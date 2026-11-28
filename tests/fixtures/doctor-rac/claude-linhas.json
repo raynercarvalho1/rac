@@ -1,0 +1,285 @@
+{
+"descricao": "Linhas (>=60 caracteres) do CLAUDE.md anterior ao Doctor RAC (28/11/2026) que seguem LITERAIS no CLAUDE.md ou nos documentos para onde o detalhe foi movido; hash sha1 (16) da linha com espaços normalizados",
+"linhas": [
+{
+"h": "03fe5fa207802592",
+"t": "Última ação antes do commit: registrar o conhecimento do lot"
+},
+{
+"h": "bf2668a09d375724",
+"t": "## POLÍTICA PERMANENTE DE AUTONOMIA OPERACIONAL (23/11/2026,"
+},
+{
+"h": "00ce0021bab7bc3b",
+"t": "Vale para o Claude Code, o ChatGPT e qualquer outro agente d"
+},
+{
+"h": "d6d21f0431d76806",
+"t": "- **Liberado, sem autorização individual nem confirmação pré"
+},
+{
+"h": "f3bf5d2bb6be6a3a",
+"t": "- **Proibido interromper** para perguntar \"posso fazer commi"
+},
+{
+"h": "5fde4c21b34ddc8e",
+"t": "- **Execução de ponta a ponta:** entender e achar a causa → "
+},
+{
+"h": "ae4fe04605ce1a30",
+"t": "- **Relatório obrigatório ao final** (a autorização prévia n"
+},
+{
+"h": "5113704c0fd85283",
+"t": "- **Responsabilidade técnica:** soluções completas (não reme"
+},
+{
+"h": "89aaa5dfab114c94",
+"t": "- **Limites (não são pedidos de autorização):** a política n"
+},
+{
+"h": "8ac9c1bc3cadfee6",
+"t": "- **Padrão de preservação (não é portão de aprovação):** por"
+},
+{
+"h": "f7f2dc22a08e4c5b",
+"t": "## PROTOCOLO PERMANENTE DE TRABALHO E AUTONOMIA (todos os ch"
+},
+{
+"h": "b7bd19e48e20549d",
+"t": "## RAC Knowledge (memória técnica do projeto, `docs/conhecim"
+},
+{
+"h": "0811df371fdeeeef",
+"t": "Os agentes não têm acesso ao banco: o conhecimento chega por"
+},
+{
+"h": "a6fad77729fb530b",
+"t": "- Não registrar detalhe trivial. **Nunca** registrar senha, "
+},
+{
+"h": "8ddce7a30a73f940",
+"t": "- Planejamento oficial (visão, arquitetura, roadmap, decisõe"
+},
+{
+"h": "598647541f5e3c1e",
+"t": "- Ao fim de cada dia de trabalho, registrar em `docs/planeja"
+},
+{
+"h": "be0c134d674a1e4a",
+"t": "o que fizemos (concluído, testes, commits, PRs, publicações "
+},
+{
+"h": "64800dcf3a2c853c",
+"t": "dependências) e o que vamos fazer (próximos passos, priorida"
+},
+{
+"h": "911ffbf520ccdb2c",
+"t": "- Toda funcionalidade relevante só está **concluída** com tr"
+},
+{
+"h": "ab061134ae5c808a",
+"t": "- Tela nova usa o Design System (`css/rac.css`, `js/kit.js`:"
+},
+{
+"h": "2fe977797c110089",
+"t": "- A validação visual é parte do lote: capturas (computador, "
+},
+{
+"h": "0fdc8c52f065bb74",
+"t": "- JavaScript ES5 puro, sem framework, sem build e sem depend"
+},
+{
+"h": "c5914a3b454b7202",
+"t": "- Todo gráfico novo usa `racDica.ligar`/`racDica.em`, com va"
+},
+{
+"h": "83d6c1929797af5b",
+"t": "- Em edições por script Python: caminho e regex como string "
+},
+{
+"h": "deb8ead3ec41b045",
+"t": "- O Claude **prepara, valida e publica** de ponta a ponta (p"
+},
+{
+"h": "c035d79ed70572e6",
+"t": "- Durante o trabalho, rode só o teste do módulo (`node --tes"
+},
+{
+"h": "83ffde06bd0e12e4",
+"t": "- Sempre: `node --test tests/*.test.mjs` passando, e `VERSAO"
+},
+{
+"h": "a6388963452ebb80",
+"t": "- SQL novo (skill `rac-sql-novo`): arquivo numerado em `supa"
+},
+{
+"h": "7956c54960675117",
+"t": "e a tabela incluída em `tests/seguranca.test.mjs`. O agente "
+},
+{
+"h": "7c5fe4bc79cdd242",
+"t": "- Tabela pessoal nova: entra no backup (`NUCLEO.SEG_TABELAS`"
+},
+{
+"h": "9d2a94f81309e659",
+"t": "Restauração nunca grava sem prévia e confirmação, e nunca so"
+},
+{
+"h": "9cfd4b5c0d6ce7c2",
+"t": "- Edge Function: o agente publica (Supabase MCP `deploy_edge"
+},
+{
+"h": "3185a439b65fca04",
+"t": "- Pelo computador do dono (fluxo antigo): commit na `main` c"
+},
+{
+"h": "4c7de1189698e4cf",
+"t": "Aplicar o **Protocolo Permanente de Trabalho e Autonomia** e"
+},
+{
+"h": "08cc977c4a6babd8",
+"t": "- Trabalhar em branch de tarefa `claude/*` e integrar na `ma"
+},
+{
+"h": "1aa8d5425e4b2071",
+"t": "- Adicionar arquivos pelos caminhos explícitos; nunca `git a"
+},
+{
+"h": "d7afc46c668cc9c4",
+"t": "- `--force-with-lease` em branch `claude/*` é permitido (nec"
+},
+{
+"h": "737cd31551a5b0eb",
+"t": "- Testes na nuvem (máquina preparada pelo ambiente \"RAC\", `d"
+},
+{
+"h": "24bb242be30ddb63",
+"t": "Configuração técnica (`.claude/settings.json`, versionado; v"
+},
+{
+"h": "da23928df0cf47dc",
+"t": "- **Liberado (allow):** edição de qualquer arquivo (inclusiv"
+},
+{
+"h": "9e875f4072602f5f",
+"t": "- **Negado (deny), só as guardas de higiene:** push para `ma"
+},
+{
+"h": "0445dce09413a9f2",
+"t": "- **Pedir (ask): vazio.** Nenhuma operação do projeto fica à"
+},
+{
+"h": "ba05dcca14317bdf",
+"t": "- `.claude/settings.local.json` fica ignorado pelo Git; nenh"
+},
+{
+"h": "579b983153c67ebf",
+"t": "- **Autonomia:** usar IA e APIs pagas para desenvolver, test"
+},
+{
+"h": "bd5240e74c9ac4dc",
+"t": "- Toda IA passa pela função `rac-ia` e, no site, só por `rac"
+},
+{
+"h": "8bc4c836ae5fb52d",
+"t": "- Ação nova (skill `rac-acao-ia`) = entrada em `acoes.ts` (m"
+},
+{
+"h": "f7ba7f15a0b30432",
+"t": "em `demo.ts` (exceto ação só REAL, como `hoje.analise`) + te"
+},
+{
+"h": "64b1435672862a4b",
+"t": "- A IA nunca grava: o resultado vai para a conferência exist"
+},
+{
+"h": "64ccdeda75928d6d",
+"t": "- Única exceção (decisão do dono em 31/10/2026): o resumo da"
+},
+{
+"h": "7926df69870df95d",
+"t": "sozinho às 6h, 12h e 18h pela `rac-newsletter`, que pede à `"
+},
+{
+"h": "816d2cbdb06c2845",
+"t": "resposta REAL validada (o banco confere a chamada). Uma cham"
+},
+{
+"h": "bdeacebaa8b0e74c",
+"t": "- RAC Hoje (`hoje.analise`, docs/hoje.md): só REAL e sem dem"
+},
+{
+"h": "f5131e2ddd96881e",
+"t": "o erro `sem_real`, nunca uma análise simulada; só do dono (o"
+},
+{
+"h": "0fed0bb9605272d1",
+"t": "**Segunda exceção (decisão do dono em 22/11/2026):** com o i"
+},
+{
+"h": "29980453b718d1bd",
+"t": "desligado por padrão), a tela do Hoje pede a análise sozinha"
+},
+{
+"h": "4e1903944d24588d",
+"t": "das 14h, horário de Brasília, com o app aberto), pelo mesmo "
+},
+{
+"h": "0c32e11a964f9ea8",
+"t": "servidor conta as chamadas do dia (`ia_custos`, funcionalida"
+},
+{
+"h": "9b7b52c0de8fb89e",
+"t": "erro. As perguntas saíram da tela do Hoje por decisão do don"
+},
+{
+"h": "5b5d7404cd1d754d",
+"t": "- Nada de repetição paga automática, de troca de modelo na r"
+},
+{
+"h": "0ddcdacebdb4d8b3",
+"t": "- Preços só em `ia_precos` (com fonte e data), nunca no códi"
+},
+{
+"h": "c0c0a877ec66660f",
+"t": "- Servidor remoto oficial, só do projeto `hofnhbxnfebfnncwxr"
+},
+{
+"h": "3aa46bf9932777b0",
+"t": "- Os servidores MCP são lidos no início da sessão; sem a aut"
+},
+{
+"h": "f2d2f36a0d3d1b9c",
+"t": "- Leitura (`list_tables`, `list_migrations`, `list_extension"
+},
+{
+"h": "976315684dd9c331",
+"t": "- Antes de alterar produção: ler a migration inteira; confer"
+},
+{
+"h": "238b2a4ec121f5df",
+"t": "- `apply_migration` grava no histórico do Supabase com númer"
+},
+{
+"h": "06c060e7ac745d93",
+"t": "- Nunca escrever senhas, chaves secretas, tokens, CPF, docum"
+},
+{
+"h": "f9427b28ce4e5e15",
+"t": "- A única chave no código é a pública (publishable) do Supab"
+},
+{
+"h": "6d83b0287cd8a1e8",
+"t": "- Segredos do servidor só em Edge Functions → Secrets ou no "
+},
+{
+"h": "4fb0903bfd43fe26",
+"t": "- Sem automação ou raspagem do LinkedIn; respeitar os termos"
+},
+{
+"h": "bc25d2854c297e29",
+"t": "- Credenciais de nuvem (Cloudflare e similares) só em Enviro"
+}
+]
+}

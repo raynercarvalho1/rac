@@ -80,3 +80,38 @@ Caminhos para a Fase 2 (cada um é decisão do dono):
 Regras recomendadas na Fase 2, além das da Fase 1: "Require a pull request before merging" (0 aprovações; métodos merge e squash)
 e, se desejado, "Require status checks to pass" com o check `testes`. Atenção: um PR que mexa só nos JSON dos robôs não roda o
 `testes` (paths-ignore) e ficaria travado com essa exigência.
+
+## Operação de produção pelo agente: publicação, Git e Supabase (detalhe movido do CLAUDE.md em 28/11/2026, Doctor RAC)
+O `CLAUDE.md` guarda só a regra curta; o procedimento completo, **sem nenhuma alteração de conteúdo**, está abaixo. Em conflito, vale a Política Permanente de Autonomia Operacional do `CLAUDE.md`.
+
+### Publicação (skill `rac-publicar`)
+- O Claude **prepara, valida e publica** de ponta a ponta (política de autonomia, 23/11/2026): SQL → função → site, conferindo cada resultado antes de afirmar que está publicado. Nada disso pede autorização.
+- Durante o trabalho, rode só o teste do módulo (`node --test tests/x.test.mjs`); a suíte inteira só na preparação da publicação.
+- Sempre: `node --test tests/*.test.mjs` passando, e `VERSAO` (sw.js) e `MOD_VERSAO` (js/app.js) trocadas juntas.
+- SQL novo (skill `rac-sql-novo`): arquivo numerado em `supabase/` (pode rodar de novo sem erro), com RLS ligado, `revoke all ... from anon`
+  e a tabela incluída em `tests/seguranca.test.mjs`. O agente aplica em produção (Supabase MCP, `apply_migration`) e confere o resultado; depois troca o cabeçalho do arquivo para "aplicada" com a data. Tabela nova precisa dar `select, insert, update` à `service_role` quando a rotina diária da função grava nela (como `garmin_ativ` e `garmin_rotas`).
+- Tabela pessoal nova: entra no backup (`NUCLEO.SEG_TABELAS`, com pk/fk) e ganha a trava restritiva "mfa" do 022 (há teste).
+  Restauração nunca grava sem prévia e confirmação, e nunca sobrescreve sem o dono marcar (docs/seguranca.md).
+- Edge Function: o agente publica (Supabase MCP `deploy_edge_function`, ou o workflow manual `garmin-publicar.yml` quando o token do Supabase estiver no Environment) e confere a versão ativa antes do site ir ao ar.
+- Pelo computador do dono (fluxo antigo): commit na `main` como `github-actions[bot]`, e o dono roda `git pull --rebase` e `git push` (os robôs também publicam). Pela nuvem, vale a seção abaixo.
+
+#### Git pelo Claude Code Cloud
+
+Aplicar o **Protocolo Permanente de Trabalho e Autonomia** e a **Política Permanente de Autonomia Operacional** acima. Regras técnicas:
+- Trabalhar em branch de tarefa `claude/*` e integrar na `main` por PR (merge liberado); nunca empurrar direto para `main`/`master`.
+- Adicionar arquivos pelos caminhos explícitos; nunca `git add -A` ou `git add .` (arrastam arquivos por engano; o repositório é público). Uma tarefa coerente por commit.
+- `--force-with-lease` em branch `claude/*` é permitido (necessário depois de `rebase` ou `commit --amend`); `--force` puro e `+refspec` ficam fora (use o `--with-lease`).
+- Testes na nuvem (máquina preparada pelo ambiente "RAC", `docs/nuvem.md`): `bash scripts/nuvem_testes.sh tests/x.test.mjs` (módulo) e `bash scripts/nuvem_testes.sh` (tudo, como o CI). Não rodar `npm install` dentro do repositório.
+
+Configuração técnica (`.claude/settings.json`, versionado; vale em sessão nova com um repositório só; o teste `tests/permissoes.test.mjs` mantém a política efetiva):
+- **Liberado (allow):** edição de qualquer arquivo (inclusive `.claude/` e `.github/workflows/`), Git de rotina e de reescrita da própria branch (`add`, `commit`, `commit --amend`, `switch`, `checkout`, `merge`, `rebase`, `stash`, `reset`, `restore`, `rm`, `branch -d/-D`, `worktree`, `push origin claude/*` e `--force-with-lease` em `claude/*`, `push --delete` de branch `claude/*`), `gh` (PR, merge, API, runs, workflows), ferramentas do GitHub (inclusive `merge_pull_request`, `enable_pr_auto_merge`, `actions_run_trigger`), testes, o RAC Knowledge, a CLI `supabase`, `psql` e a API de gerenciamento do Supabase (precisam de credencial, que o agente nunca imprime), e as ferramentas do Supabase MCP.
+- **Negado (deny), só as guardas de higiene:** push para `main`/`master`, `--force` sem lease, `+refspec`, `--all`, `--mirror`, `git add -A`/`.`, escrita direta de arquivo pela API do GitHub (`push_files`, `create_or_update_file`, `delete_file`, que escapam do Git e da PR), `rm -rf` na raiz ou no home, e leitura/edição de `.env*` e `privado/`.
+- **Pedir (ask): vazio.** Nenhuma operação do projeto fica à espera de aprovação. Se a plataforma (modo de permissão da sessão, confirmação de um conector) ainda interromper, isso é restrição técnica externa: relatar, não simular.
+- `.claude/settings.local.json` fica ignorado pelo Git; nenhum segredo vai em `settings.json`.
+
+### Supabase MCP (acesso ao banco do RAC pelo Claude Code)
+- Servidor remoto oficial, só do projeto `hofnhbxnfebfnncwxrds` (`.mcp.json`, sem segredo; `features=docs,database,debugging,development,branching,functions`: com `functions` para publicar Edge Functions, sem `storage` e sem ferramentas de conta). Autenticação **OAuth no navegador**, feita pelo dono (`/mcp` → supabase → Authenticate, ou conectar o Supabase em claude.ai → Connectors e abrir sessão nova). Nunca pedir nem guardar senha do banco, `service_role`, PAT ou token; nada disso vai para arquivo, commit ou chat.
+- Os servidores MCP são lidos no início da sessão; sem a autenticação feita, as ferramentas `mcp__supabase__*` não aparecem. Não simular resultado. `psql`, a CLI `supabase` e a API de gerenciamento também estão liberados quando houver credencial; o agente nunca imprime nem guarda a credencial.
+- Leitura (`list_tables`, `list_migrations`, `list_extensions`, `get_advisors`, `get_logs`, `execute_sql` com `select`) confere o estado real antes de qualquer lote com banco. **Escrita (`apply_migration`, `execute_sql` que altera, `deploy_edge_function`, branches) é liberada ao agente** (política de 23/11/2026): aplicar, conferir por leitura o resultado e registrar. Se o conector pedir uma confirmação na tela do dono e ela expirar, é restrição da plataforma: relatar, tentar o caminho alternativo (por exemplo, o dono ou outro agente rodar o SQL) e **nunca declarar aplicado sem conferir por leitura**.
+- Antes de alterar produção: ler a migration inteira; conferir o impacto (tabelas, políticas, funções, dados); a sequência (`list_migrations` × arquivos de `supabase/`); rodar a conferência só leitura de `supabase/conferencias/`; preferir testar a mudança estrutural em PGlite (`tests/*_sql.test.mjs`) antes de produção. Depois de aplicar: rodar a conferência, trocar o cabeçalho da migration para aplicada (com a data) e registrar no histórico diário.
+- `apply_migration` grava no histórico do Supabase com número próprio: o arquivo `supabase/NNN_*.sql` do repositório continua sendo a fonte; usar o mesmo texto, sem editar na hora.

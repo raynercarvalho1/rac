@@ -43,6 +43,7 @@
       "Bash(node --test *)",
       "Bash(node --check *)",
       "Bash(node scripts/conhecimento.mjs antes *)",
+      "Bash(node scripts/conhecimento.mjs mapa *)",
       "Bash(node scripts/conhecimento.mjs buscar *)",
       "Bash(node scripts/conhecimento.mjs listar *)",
       "Bash(node scripts/conhecimento.mjs ver *)",

@@ -395,3 +395,26 @@ from public.ia_uso order by criado_em desc limit 3;
 - `nucleo.test.mjs` e `mercado.test.mjs`: o resultado REAL passa pela mesma leitura do fluxo manual; DEMO não vira texto.
 - `seguranca.test.mjs` e `banco.test.mjs`: depois das Fases B e C, a função recusa sem login, CORS só do site, tabelas e
   funções existem e estão fechadas.
+
+## Regras de produto da IA e exceções do dono (detalhe movido do CLAUDE.md em 28/11/2026, Doctor RAC)
+O `CLAUDE.md` guarda só as regras essenciais (tudo passa por `racIA()` e pela função `rac-ia`; a IA nunca grava; preços só em `ia_precos`); o texto completo, **sem nenhuma alteração de conteúdo**, está abaixo.
+
+### IA (RAC Intelligence, docs/rac-intelligence.md)
+- **Autonomia:** usar IA e APIs pagas para desenvolver, testar e entregar uma tarefa **não pede autorização** (política de 23/11/2026). O que segue define o **comportamento do produto** (quem chama, limites de uso e interruptores do dono no site), não portão de aprovação do agente.
+- Toda IA passa pela função `rac-ia` e, no site, só por `racIA()`. Nenhum outro arquivo chama a Anthropic (há teste).
+- Ação nova (skill `rac-acao-ia`) = entrada em `acoes.ts` (modelo, papéis, limites, JSON obrigatório, validação) + demonstração
+  em `demo.ts` (exceto ação só REAL, como `hoje.analise`) + testes.
+- A IA nunca grava: o resultado vai para a conferência existente e só o clique em Salvar grava. Resposta DEMO nunca chega ao que salva.
+- Única exceção (decisão do dono em 31/10/2026): o resumo da Newsletter (`newsletter.resumo`, sempre Haiku) é feito
+  sozinho às 6h, 12h e 18h pela `rac-newsletter`, que pede à `rac-ia` pela porta da rotina e salva a edição "ia" só com
+  resposta REAL validada (o banco confere a chamada). Uma chamada por edição, no máximo 3 por dia, sem repetir depois de
+  erro (docs/newsletter.md).
+- RAC Hoje (`hoje.analise`, docs/hoje.md): só REAL e sem demonstração, por decisão do dono (02/11/2026). Em DEMO a `rac-ia` responde
+  o erro `sem_real`, nunca uma análise simulada; só do dono (o banco proíbe para a casa); a pedido do dono (botão com confirmação).
+  **Segunda exceção (decisão do dono em 22/11/2026):** com o interruptor "Análise automática" **ligado pelo dono** (`PESSOAL.hojeIaAuto`,
+  desligado por padrão), a tela do Hoje pede a análise sozinha, **no máximo 2 por dia** (1ª abertura ou volta ao app a partir das 6h e a partir
+  das 14h, horário de Brasília, com o app aberto), pelo mesmo caminho do botão (`hjAnalisar`). A marca da janela é gravada antes de chamar, o
+  servidor conta as chamadas do dia (`ia_custos`, funcionalidade `hoje`) e, com 2 ou sem conseguir contar, não chama; sem repetir depois de
+  erro. As perguntas saíram da tela do Hoje por decisão do dono (24/11/2026: ele só lê a análise); o motor (`hojeAnalisar` com pergunta) segue no código, sem botão (docs/hoje.md).
+- Nada de repetição paga automática, de troca de modelo na recusa nem de liberar reserva incerta por prazo.
+- Preços só em `ia_precos` (com fonte e data), nunca no código.

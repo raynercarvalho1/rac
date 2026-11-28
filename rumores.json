@@ -1,178 +1,179 @@
 {
- "coletado": "2026-11-28T15:27:44.707926+00:00",
+ "coletado": "2026-11-28T23:38:52.979203+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
   {
-   "t": "Cardinals Open To Trading Victor Scott II, Looking For Short-Term Pitching Adds",
-   "link": "https://www.mlbtraderumors.com/2026/11/cardinals-open-to-trading-victor-scott-ii-looking-for-short-term-pitching-adds.html",
-   "data": "2026-11-28T15:17:48+00:00",
-   "resumo": "Victor Scott II could be an odd man out of the St. Louis outfield, as The Athletic’s Ken Rosenthal, Katie Woo, and Will Sammon write that the Cardinals are “listening on” clubs interested in acquiring the former Gold Glove finalist. The depth of trade interest in Scott isn’t…",
+   "t": "Guardians To Re-Sign Foster Griffin",
+   "link": "https://www.mlbtraderumors.com/2026/11/guardians-to-sign-foster-griffin.html",
+   "data": "2026-11-28T23:35:14+00:00",
+   "resumo": "November 28: The Guardians have officially announced the signing. Infielder Jose Tena was designated for assignment to clear a spot on the 40-man roster. November 25: The Guardians and left-hander Foster Griffin have reportedly agreed to a three-year, $48MM deal. Talk Nats…",
+   "tags": [
+    "Cleveland Guardians",
+    "Newsstand",
+    "Transactions",
+    "Foster Griffin"
+   ]
+  },
+  {
+   "t": "Guardians Designate José Tena For Assignment",
+   "link": "https://www.mlbtraderumors.com/2026/11/guardians-designate-jose-tena-for-assignment.html",
+   "data": "2026-11-28T23:34:48+00:00",
+   "resumo": "The Guardians announced that they have designated infielder José Tena for assignment. That’s the corresponding move to open a 40-man spot for left-hander Foster Griffin, whose signing is now official. More to come.",
+   "tags": [
+    "Cleveland Guardians",
+    "Transactions",
+    "Jose Tena"
+   ]
+  },
+  {
+   "t": "Reds To Sign Frankie Montas",
+   "link": "https://www.mlbtraderumors.com/2026/11/reds-to-sign-frankie-montas-2.html",
+   "data": "2026-11-28T23:20:14+00:00",
+   "resumo": "The Reds are adding free agent righty Frankie Montas on a one-year deal, per Jon Heyman of the New York Post. It’s a $5MM agreement with another 4.5MM available in incentives. Montas is represented by the Boras Corporation. More to come…",
+   "tags": [
+    "Cincinnati Reds",
+    "Transactions",
+    "Frankie Montas"
+   ]
+  },
+  {
+   "t": "Blue Jays To Sign Adrian Morejon",
+   "link": "https://www.mlbtraderumors.com/2026/11/blue-jays-to-sign-adrian-morejon.html",
+   "data": "2026-11-28T23:00:19+00:00",
+   "resumo": "The Blue Jays are signing left-hander Adrian Morejon, reports Jeff Passan of ESPN. It’s a five-year, $115MM agreement. Morejon will receive a $15MM signing bonus. He’s a client of EVOLV Sports Management. The contract doesn’t include opt-outs, relays Bob Nightengale of USA…",
+   "tags": [
+    "Newsstand",
+    "Toronto Blue Jays",
+    "Transactions",
+    "Adrian Morejon"
+   ]
+  },
+  {
+   "t": "Mets, Carson Benge Agree To Extension",
+   "link": "https://www.mlbtraderumors.com/2026/11/mets-carson-benge-agree-to-extension.html",
+   "data": "2026-11-28T22:56:38+00:00",
+   "resumo": "The Mets have agreed to an eight-year, $130MM extension with outfielder Carson Benge, reports Jon Heyman of the New York Post. Heyman adds that there are $10MM in deferrals. Anthony DiComo of MLB.com says there is an option for a ninth year. There are no opt-outs, per Joel…",
+   "tags": [
+    "New York Mets",
+    "Newsstand",
+    "Carson Benge"
+   ]
+  },
+  {
+   "t": "Mets To Sign Alex Vesia",
+   "link": "https://www.mlbtraderumors.com/2026/11/mets-to-sign-alex-vesia.html",
+   "data": "2026-11-28T22:25:30+00:00",
+   "resumo": "Left-hander Alex Vesia is heading to the Mets, per Will Sammon of The Athletic. It’s a three-year, $39MM deal for the Klutch Sports client. Right after Adrian Morejon comes off the board, another top lefty follows. Vesia was known to be looking for a three-year pact, and he…",
+   "tags": [
+    "New York Mets",
+    "Newsstand",
+    "Transactions",
+    "Alex Vesia"
+   ]
+  },
+  {
+   "t": "Brandon Woodruff Talking To Brewers, Other Teams About Pitching In 2027",
+   "link": "https://www.mlbtraderumors.com/2026/11/brandon-woodruff-talking-to-brewers-other-teams-about-pitching-in-2027.html",
+   "data": "2026-11-28T22:13:48+00:00",
+   "resumo": "The Brewers’ World Series title was the culmination of Brandon Woodruff’s 13 years in the Milwaukee organization, and the club’s longest-tenured player even got to pitch in the Fall Classic in an unlikely comeback story. When facing the possibility of a season-ending shoulder…",
+   "tags": [
+    "Milwaukee Brewers",
+    "Brandon Woodruff"
+   ]
+  },
+  {
+   "t": "Cardinals To Sign Griffin Canning",
+   "link": "https://www.mlbtraderumors.com/2026/11/cardinals-to-sign-griffin-canning.html",
+   "data": "2026-11-28T20:54:17+00:00",
+   "resumo": "The Cardinals have agreed to a one-year contract with free agent starter Griffin Canning, ESPN’s Jeff Passan reports. Canning is represented by THE TEAM. He’ll make $3.25MM, per Mark Feinsand of MLB.com. Canning spent last season in San Diego. He worked in a flexible role,…",
    "tags": [
     "St. Louis Cardinals",
-    "Kris Bubic",
-    "Victor Scott"
-   ]
-  },
-  {
-   "t": "Brewers Sign Christian Montes De Oca To Minors Contract",
-   "link": "https://www.mlbtraderumors.com/2026/11/brewers-sign-christian-montes-de-oca-to-minors-contract.html",
-   "data": "2026-11-28T14:38:03+00:00",
-   "resumo": "The Brewers have signed right-hander Christian Montes De Oca to a minor league deal, as first reported by the Diamondbacks Prospects X feed. MLB.com’s Adam McCalvy adds that the contract includes an invitation to Milwaukee’s big league Spring Training camp. The 27-year-old…",
-   "tags": [
-    "Milwaukee Brewers",
     "Transactions",
-    "Christian Montes De Oca"
+    "Griffin Canning"
    ]
   },
   {
-   "t": "The Opener: Chisholm, Cubs, Diamondbacks",
-   "link": "https://www.mlbtraderumors.com/2026/11/the-opener-chisholm-cubs-diamondbacks.html",
-   "data": "2026-11-28T13:52:29+00:00",
-   "resumo": "It’s very unlikely that any transaction made today will top the one the Red Sox made on this day back in 1958. Coming off his freshman year at Notre Dame, future Hall-of-Famer Carl Yastrzemski began his pro career by signing with the Sox for a $108K bonus. 1. Toronto JazzFest…",
+   "t": "White Sox Sign Nick Martinez",
+   "link": "https://www.mlbtraderumors.com/2026/11/white-sox-sign-nick-martinez.html",
+   "data": "2026-11-28T20:44:38+00:00",
+   "resumo": "The White Sox have signed Nick Martinez to a two-year deal worth $44MM, according to Jon Heyman of the New York Post. The contract is a straight two-year pact without any opt-outs, USA Today’s Bob Nightengale adds. Martinez is represented by the Boras Corporation, and the deal…",
    "tags": [
-    "The Opener"
-   ]
-  },
-  {
-   "t": "Cubs To Sign Ryan Yarbrough",
-   "link": "https://www.mlbtraderumors.com/2026/11/cubs-to-sign-ryan-yarbrough.html",
-   "data": "2026-11-28T13:02:55+00:00",
-   "resumo": "TODAY: Yarbrough will earn $2.5MM in 2027, and the contract includes a $3.5MM club option for 2028, according to the New York Post’s Joel Sherman. NOVEMBER 27: The Cubs and left-hander Ryan Yarbrough have agreed to a one-year deal, reports Robert Murray of FanSided. The salary…",
-   "tags": [
-    "Chicago Cubs",
-    "Transactions",
-    "Ryan Yarbrough"
-   ]
-  },
-  {
-   "t": "Blue Jays To Sign Jazz Chisholm Jr.",
-   "link": "https://www.mlbtraderumors.com/2026/11/blue-jays-nearing-deal-with-jazz-chisholm-jr.html",
-   "data": "2026-11-28T05:00:19+00:00",
-   "resumo": "The Blue Jays are in agreement with infielder Jazz Chisholm Jr. on a one-year deal. Chisholm is guaranteed $34.5MM between a $6MM signing bonus, $12.5MM salary for 2027, and a $16MM player option (which has a $1.5MM buyout). If Chisholm turns down the player option, Toronto…",
-   "tags": [
-    "Newsstand",
-    "Toronto Blue Jays",
-    "Transactions",
-    "Jazz Chisholm Jr."
-   ]
-  },
-  {
-   "t": "Cubs To Sign Hiromi Itoh",
-   "link": "https://www.mlbtraderumors.com/2026/11/cubs-to-sign-hiromi-itoh.html",
-   "data": "2026-11-28T04:55:40+00:00",
-   "resumo": "The Cubs and right-hander Hiromi Itoh have agreed to a deal, reports Robert Murray of FanSided. The specifics of the agreement have not yet been publicly reported. Itoh was posted by the Hokkaido Nippon-Ham Fighters of Japan’s Nippon Professional Baseball. The Cubs will also…",
-   "tags": [
-    "Chicago Cubs",
+    "Chicago White Sox",
     "Newsstand",
     "Transactions",
-    "Hiromi Itoh"
+    "Nick Martinez"
    ]
   },
   {
-   "t": "Blue Jays Sign Rhylan Thomas To Minor League Deal",
-   "link": "https://www.mlbtraderumors.com/2026/11/blue-jays-sign-rhylan-thomas-to-minor-league-deal.html",
-   "data": "2026-11-28T04:33:16+00:00",
-   "resumo": "The Blue Jays have signed outfielder Rhylan Thomas to a minor league deal, according to his transactions tracker at MLB.com. The PSI Sports Management client will presumably in big league camp in spring training but that hasn’t been specified. Thomas, 27 in April, has a limited…",
+   "t": "Braves Re-Sign Mauricio Dubon",
+   "link": "https://www.mlbtraderumors.com/2026/11/braves-re-sign-mauricio-dubon.html",
+   "data": "2026-11-28T19:46:00+00:00",
+   "resumo": "The Braves announced that utilityman Mauricio Dubon has re-signed with the team on a three-year, $30MM contract. The deal breaks down as a $10MM salary for Dubon in each year. Atlanta has an open spot on its 40-man roster, so no other transaction is required. Dubon is…",
+   "tags": [
+    "Atlanta Braves",
+    "Newsstand",
+    "Transactions",
+    "Mauricio Dubon"
+   ]
+  },
+  {
+   "t": "Diamondbacks Sign Kona Takahashi",
+   "link": "https://www.mlbtraderumors.com/2026/11/diamondbacks-to-sign-kona-takahashi.html",
+   "data": "2026-11-28T19:32:56+00:00",
+   "resumo": "TODAY: Takahashi’s deal is now official, per a Diamondbacks press release. NOVEMBER 27: The Diamondbacks are in agreement with right-hander Kona Takahashi on a contract, according to FanSided’s Robert Murray. It’s a one-year deal, per Will Sammon of The Athletic. John Gambadoro…",
+   "tags": [
+    "Arizona Diamondbacks",
+    "Transactions",
+    "Kona Takahashi"
+   ]
+  },
+  {
+   "t": "Blue Jays Sign Omar Martinez To Minors Contract",
+   "link": "https://www.mlbtraderumors.com/2026/11/blue-jays-sign-omar-martinez-to-minors-contract.html",
+   "data": "2026-11-28T19:27:09+00:00",
+   "resumo": "The Blue Jays have signed catcher Omar Martinez to a minor league deal, the New York Post’s Jon Heyman reports. Martinez’s contract includes an invitation to Toronto’s big league Spring Training camp. After beginning his pro career at age 16 with the Yankees’ Dominican Summer…",
    "tags": [
     "Toronto Blue Jays",
     "Transactions",
-    "Rhylan Thomas"
+    "Omar Martinez"
    ]
   },
   {
-   "t": "Cubs Sign Trevor Rogers",
-   "link": "https://www.mlbtraderumors.com/2026/11/cubs-to-sign-trevor-rogers.html",
-   "data": "2026-11-28T04:30:34+00:00",
-   "resumo": "Nov. 27: The Cubs have officially announced the signing of Rogers. Per Jon Heyman of The New York Post, Rogers will make a salary of $17MM next year, followed by $23MM in the next three years, and then $24MM in the final season. $2.5MM is deferred annually in the final four…",
+   "t": "Orioles Designate Braden Nett For Assignment",
+   "link": "https://www.mlbtraderumors.com/2026/11/orioles-designate-braden-nett-for-assignment.html",
+   "data": "2026-11-28T18:54:10+00:00",
+   "resumo": "The Orioles announced that right-hander Braden Nett has been designated for assignment. The move opens up a 40-man roster spot for Luis Robert Jr., whose one-year contract is now official. It’s the second DFA for Nett in less than two weeks, as Baltimore only just claimed the…",
    "tags": [
     "Baltimore Orioles",
-    "Chicago Cubs",
+    "Transactions",
+    "Braden Nett",
+    "Luis Robert"
+   ]
+  },
+  {
+   "t": "Orioles Re-Sign Luis Robert Jr.",
+   "link": "https://www.mlbtraderumors.com/2026/11/orioles-luis-robert-jr-reportedly-finalizing-contract.html",
+   "data": "2026-11-28T18:50:41+00:00",
+   "resumo": "TODAY: The Orioles have officially announced the Robert signing, and designated right-hander Braden Nett for assignment in the 40-man roster move. (Nett’s DFA is covered in greater detail in this post.) NOVEMBER 25: The Orioles are reportedly in agreement to bring back center…",
+   "tags": [
+    "Baltimore Orioles",
     "Newsstand",
     "Transactions",
-    "Trevor Rogers"
+    "Braden Nett",
+    "Luis Robert"
    ]
   },
   {
-   "t": "Brewers Sign Antonio Senzatela",
-   "link": "https://www.mlbtraderumors.com/2026/11/brewers-sign-antonio-senzatela.html",
-   "data": "2026-11-28T02:25:17+00:00",
-   "resumo": "November 27: The bonuses are based on games started, per a report from Ken Rosenthal, Katie Woo and Will Sammon of The Athletic. Senzatela will make $300K if he makes five starts and another $300K for his tenth start, then $600K for his 15th, 20th, 25th and 30th start. November…",
+   "t": "Yankees, Blue Jays “Among The Finalists” For Adrian Morejon",
+   "link": "https://www.mlbtraderumors.com/2026/11/yankees-blue-jays-among-the-finalists-for-adrian-morejon.html",
+   "data": "2026-11-28T18:10:09+00:00",
+   "resumo": "A “decision [is] possible as soon as today” from Adrian Morejon, Sportsnet’s Ben Nicholson-Smith writes, as the southpaw’s “market is very strong.” The Yankees and Blue Jays are “among the finalists” for the former All-Star’s services, though it isn’t known how many other clubs…",
    "tags": [
-    "Milwaukee Brewers",
-    "Transactions",
-    "Antonio Senzatela",
-    "Tyler Black"
-   ]
-  },
-  {
-   "t": "Twins To Sign Ryan Fitzgerald To Major League Deal",
-   "link": "https://www.mlbtraderumors.com/2026/11/twins-to-sign-ryan-fitzgerald-to-major-league-deal.html",
-   "data": "2026-11-28T01:15:06+00:00",
-   "resumo": "The Twins and utility player Ryan Fitzgerald are in agreement on a major league deal, reports Ken Rosenthal of The Athletic. The Twins have open 40-man spots and won’t need to make a corresponding move to add the Gaeta Sports Management client. Fitzgerald, 33 in June, was a…",
-   "tags": [
-    "Minnesota Twins",
-    "Transactions",
-    "Ryan Fitzgerald"
-   ]
-  },
-  {
-   "t": "Twins Sign Kevin Ginkel",
-   "link": "https://www.mlbtraderumors.com/2026/11/twins-to-sign-kevin-ginkel.html",
-   "data": "2026-11-28T00:50:50+00:00",
-   "resumo": "November 27: The Twins have officially announced their Ginkel signing. November 25: The Twins are signing free agent reliever Kevin Ginkel to a two-year contract that guarantees $18MM, reports Mark Feinsand of MLB.com. The deal is pending a physical for the Excel Sports…",
-   "tags": [
-    "Minnesota Twins",
-    "Newsstand",
-    "Transactions",
-    "Kevin Ginkel"
-   ]
-  },
-  {
-   "t": "Rockies Designate Hayden Harris For Assignment",
-   "link": "https://www.mlbtraderumors.com/2026/11/rockies-designate-hayden-harris-for-assignment.html",
-   "data": "2026-11-28T00:20:49+00:00",
-   "resumo": "The Rockies announced that they have designated left-hander Hayden Harris for assignment. That opens a roster spot for fellow lefty David Peterson, whose signing is now official. They will have to open one more roster spot to make their deal with Patrick Sandoval official.…",
-   "tags": [
-    "Colorado Rockies",
-    "Transactions",
-    "Hayden Harris"
-   ]
-  },
-  {
-   "t": "Rockies Sign David Peterson",
-   "link": "https://www.mlbtraderumors.com/2026/11/rockies-to-sign-david-peterson.html",
-   "data": "2026-11-28T00:03:59+00:00",
-   "resumo": "November 27: The Rockies officially announced Peterson’s signing today. Lefty Hayden Harris was designated for assignment as the corresponding move. November 25: The Rockies and left-hander David Peterson are in agreement on a two-year deal, reports Thomas Harding of MLB.com.…",
-   "tags": [
-    "Colorado Rockies",
-    "Newsstand",
-    "Transactions",
-    "David Peterson"
-   ]
-  },
-  {
-   "t": "Tigers Designate Beau Brieske, Tsung-Che Cheng For Assignment",
-   "link": "https://www.mlbtraderumors.com/2026/11/tigers-designate-beau-brieske-tsung-che-cheng-for-assignment.html",
-   "data": "2026-11-27T23:25:42+00:00",
-   "resumo": "The Tigers officially announced their deals with right-hander Luis Gil and infielder Ha-Seong Kim this afternoon. To make room for those two on the 40-man roster, right-hander Beau Brieske and Tsung-Che Cheng have been designated for assignment. Brieske, 29 in April, has shown…",
-   "tags": [
-    "Detroit Tigers",
-    "Transactions",
-    "Beau Brieske",
-    "Tsung-Che Cheng"
-   ]
-  },
-  {
-   "t": "Tigers Sign Ha-Seong Kim",
-   "link": "https://www.mlbtraderumors.com/2026/11/tigers-to-sign-ha-seong-kim.html",
-   "data": "2026-11-27T22:06:41+00:00",
-   "resumo": "November 27: The Tigers officially announced Kim’s deal today. Jason Beck of MLB.com provides specifics on the incentives. Kim gets $250K for getting to 400 plate appearances and the same bonus at 450, 500 and 550 plate appearances. November 24: The Tigers and infielder…",
-   "tags": [
-    "Detroit Tigers",
-    "Newsstand",
-    "Transactions",
-    "Ha-Seong Kim"
+    "New York Yankees",
+    "San Diego Padres",
+    "Toronto Blue Jays",
+    "Adrian Morejon"
    ]
   }
  ],

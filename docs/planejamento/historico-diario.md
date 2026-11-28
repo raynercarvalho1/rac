@@ -2298,4 +2298,3 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Dono: validar no iPhone real (toque nos marcadores, rolagem sobre o mapa, teclado do endereço) e decidir quando consolidar a Saúde no Mapa (hoje: Importar manual, N-67).
 - Próximo lote do roadmap: Lote 7 (Projetos e Descobrir; viagens como projeto).
-

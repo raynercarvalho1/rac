@@ -2197,3 +2197,16 @@ Família e da Casa.
 - Validação do dono no iPhone: câmera, galeria, captura sem internet e a Caixa.
 - Pendências reais: arquivo compartilhado pelo sistema (exige Share Target em POST), migração com prévia de `pessoal.salvos` para a Biblioteca, provedores de Captura e Biblioteca na Timeline.
 - **Lote 5:** Intelligence (sinais, preferências e IA opcional), podendo usar a Caixa para `captura.sugerir`.
+
+## 28/11/2026 (2) · Lote 4: publicação verificada
+
+### 1. O que fizemos
+- **PR #124 mesclado na `main`** (merge `49f5f0a`) com o CI do PR verde na cabeça `f0d422b`. **Testes da `main` (run 446): sucesso** no commit do merge.
+- **Domínio verificado por leitura:** `sw.js` com `VERSAO = "2026-11-28.1"`, `js/app.js` com `MOD_VERSAO="2026-11-28.1"`, `index.html` com `rac.css?v=2026-11-28.1`, `#caixa-view` e `#biblioteca-view`; os 9 arquivos alterados (captura, biblioteca, provedores, núcleo, app, rotas, css, index) têm o mesmo conteúdo da `main`. Fumaça no Chromium contra o site real, sem login: carrega sem erro, os 4 módulos novos respondem 200 e as rotas `caixa` e `biblioteca` existem.
+- Banco: migration 071 e complementos 071b e 071c aplicados e conferidos por leitura (registro do dia anterior).
+
+### 2. O que estamos fazendo
+- Nada em aberto no código. **Validação do dono** no iPhone e no computador com dados reais (câmera, galeria, captura sem internet, Caixa, Biblioteca): o agente não tem sessão do app; o dono informou que os testes foram feitos.
+
+### 3. O que vamos fazer
+- **Lote 5:** Intelligence (Documento 18). Pendências do Lote 4 que seguem abertas por decisão: arquivo compartilhado pelo sistema, migração com prévia de `pessoal.salvos`, Captura e Biblioteca na Timeline.

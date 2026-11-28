@@ -45,11 +45,12 @@ test("wmGastoSerie: por dia até 7 dias, por semana até 31 (a sobra do começo 
   const a12 = N.wmGastoSerie(LINHAS, N.wsPeriodo("12m", "2026-11-27")); assert.equal(a12.length, 13, "do mês do começo ao mês de hoje"); assert.equal(a12[a12.length - 1].rotulo, "11/26");
   assert.deepEqual(N.wmGastoSerie(LINHAS, N.wsPeriodo("hoje", "2026-11-27")), [], "um dia só não tem gráfico");
 });
-test("wmLojasRecentes e wmCategoriasTop: sem repetir loja, mais recente primeiro; categorias pelas mesmas contas da Central, com 'Outras' agrupando o resto", () => {
+test("wmLojasRecentes e wmCategoriasTop: sem repetir loja, mais recente primeiro; categorias pelas mesmas contas da Central, sem balde 'Outras': só categorias reais e a contagem das que ficaram de fora", () => {
   const l = N.wmLojasRecentes(LINHAS, 5); assert.deepEqual(l.map((x) => x.loja), ["Mercado A", "Padaria B", "Mercado C"]); assert.equal(l[0].total, 40); assert.equal(l[0].itens, 2);
   assert.equal(N.wmLojasRecentes(LINHAS, 1).length, 1); assert.deepEqual(N.wmLojasRecentes([], 3), []);
-  const c = N.wmCategoriasTop(LINHAS, N.wsPeriodo("mes", "2026-11-27"), 2); assert.equal(c.total, 72.5); assert.equal(c.linhas[0].categoria, "Mercearia"); assert.equal(c.linhas.length, 3);
-  assert.equal(c.linhas[2].categoria, "Outras"); assert.equal(Math.round(c.linhas.reduce((t, x) => t + x.total, 0) * 100) / 100, 72.5, "nada se perde ao agrupar");
+  const c = N.wmCategoriasTop(LINHAS, N.wsPeriodo("mes", "2026-11-27"), 2); assert.equal(c.total, 72.5); assert.equal(c.linhas[0].categoria, "Mercearia"); assert.equal(c.linhas.length, 2);
+  assert.ok(!c.linhas.some((x) => x.categoria === "Outras"), "nenhum balde inventado"); assert.equal(c.restantes, 1);
+  const t = N.wmCategoriasTop(LINHAS, N.wsPeriodo("mes", "2026-11-27"), 20); assert.equal(t.restantes, 0); assert.equal(Math.round(t.linhas.reduce((u, x) => u + x.total, 0) * 100) / 100, 72.5, "todas as categorias somam o total");
 });
 
 /* ---------- hoje e saúde ---------- */
@@ -179,7 +180,7 @@ test("compras.*: leem a visão 'compras' com o período pedido; gasto, notas, ca
   assert.doesNotMatch(a.texto(await a.rodar("compras.gastos", { periodo: "mes", grafico: false })), /colunas/);
   const so = a.texto(await a.rodar("compras.gastos", { periodo: "mes", categoria: "Padaria" })); assert.match(so, /R\$ 12,50/, "a categoria filtra o total"); assert.match(so, /Padaria/);
   assert.match(a.texto(await a.rodar("compras.recentes", { limite: 2, modo: "detalhado" })), /Mercado A.*2 itens/s); assert.doesNotMatch(a.texto(await a.rodar("compras.recentes", { limite: 1 })), /Padaria/);
-  const c = a.texto(await a.rodar("compras.categorias", { periodo: "mes", limite: 2 })); assert.match(c, /Mercearia:R\$ 50,00/); assert.match(c, /Outras/);
+  const c = a.texto(await a.rodar("compras.categorias", { periodo: "mes", limite: 2 })); assert.match(c, /Mercearia:R\$ 50,00/); assert.doesNotMatch(c, /Outras/); assert.match(c, /Ver as outras 1 categoria/);
   assert.match(a.texto(await a.rodar("compras.lojas", { limite: 2 })), /Mercado A/); assert.match(a.texto(await a.rodar("compras.lista", {})), /Leite/); assert.doesNotMatch(a.texto(await a.rodar("compras.lista", {})), /Pão/, "só o que falta comprar");
   assert.equal((await ambiente().rodar("compras.gastos", {})).vazio, true); assert.equal((await ambiente().rodar("compras.recentes", {})).vazio, true); assert.equal((await ambiente().rodar("compras.lista", {})).vazio, true);
   await assert.rejects(() => ambiente({ falhar: "compras" }).rodar("compras.gastos", {}), /tabela fora/); assert.equal(a.escritas.length, 0, "nenhuma escrita");

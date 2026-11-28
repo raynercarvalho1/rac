@@ -119,14 +119,16 @@
       var det=ctx.config.modo==="detalhado";
       return h("div",{class:"rac-pilha"},rkLista(n.map(function(x){return {titulo:x.loja||"Compra",sub:dataBR(x.data).slice(0,5)+(det?" · "+x.itens+(x.itens===1?" item":" itens"):""),meta:h("b",{class:"rac-t-cartao",text:wmReais(x.total)}),href:"#mercado"}}),true),wmMaisLink("Abrir a Central de Compras","#mercado"))})}});
   widgetRegistrar({tipo:"compras.categorias",icone:"🏷️",versao:1,titulo:"Compras: por categoria",categoria:"Compras",dominio:"compras",compartilhavel:true,exige:{modulo:"mercado"},
-    descricao:"As categorias em que mais se gastou no período, com valor e participação.",
-    tamanhos:{min:[4,0],padrao:[6,0],max:[12,8]},acoes:[{rotulo:"Abrir as categorias",rota:"#mercado/categorias"}],
-    config:[{chave:"periodo",rotulo:"Período",tipo:"periodo",padrao:"mes"},{chave:"limite",rotulo:"Quantas categorias",tipo:"numero",min:2,max:8,padrao:5}],
+    descricao:"As categorias em que mais se gastou no período, com valor e participação. Cada barra abre a categoria (produtos, preços e comparação).",
+    tamanhos:{min:[4,0],padrao:[6,0],max:[12,10]},acoes:[{rotulo:"Abrir a Central de Compras",rota:"#mercado"}],
+    config:[{chave:"periodo",rotulo:"Período",tipo:"periodo",padrao:"mes"},{chave:"limite",rotulo:"Quantas categorias",tipo:"numero",min:2,max:20,padrao:5}],
     renderizar:function(ctx){var per=NUCLEO.wsPeriodo(ctx.config.periodo,hojeISO());
       return wmLinhas(per.de).then(function(l){var c=NUCLEO.wmCategoriasTop(l,per,ctx.config.limite);
         if(!c.linhas.length||!c.total)return {vazio:true,texto:"Nenhuma compra no período ("+per.rotulo+")."};
-        return h("div",{class:"rac-pilha rac-grafico"},h("span",{class:"rac-t-rotulo",text:per.rotulo+" · total "+wmReais(c.total)}),
-          rsBarras(c.linhas.map(function(x){return {nome:x.categoria,v:x.total,txt:wmReais(x.total),dica:wmReais(x.total)+" · "+Math.round(x.pct*100)+"% do total",href:x.categoria==="Outras"?null:"#mercado/categorias"}})))})}});
+        var corpo=h("div",{class:"rac-pilha rac-grafico"},h("span",{class:"rac-t-rotulo",text:per.rotulo+" · total "+wmReais(c.total)}),
+          rsBarras(c.linhas.map(function(x){return {nome:x.categoria,v:x.total,txt:wmReais(x.total),dica:wmReais(x.total)+" · "+Math.round(x.pct*100)+"% do total",href:"#mercado/categoria/"+encodeURIComponent(x.categoria)}})));
+        if(c.restantes)corpo.appendChild(wmMaisLink("Ver as outras "+c.restantes+(c.restantes===1?" categoria":" categorias")+" na Central","#mercado"));
+        return corpo})}});
   widgetRegistrar({tipo:"compras.lojas",icone:"🏪",versao:1,titulo:"Compras: últimos estabelecimentos",categoria:"Compras",dominio:"compras",compartilhavel:true,exige:{modulo:"mercado"},
     descricao:"Os estabelecimentos onde você comprou por último (sem repetir), com a data e o valor da última nota.",
     tamanhos:{min:[3,0],padrao:[6,0],max:[12,8]},acoes:[{rotulo:"Abrir a Central de Compras",rota:"#mercado"}],

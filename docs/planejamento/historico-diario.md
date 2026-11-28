@@ -2257,3 +2257,14 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Decisão do dono sobre liberar a IA dos sinais; Etapa B (rotina e push consolidado); "Sugerido agora" e página por contexto; Lote 6 ou 7, a critério do dono.
+
+## 28/11/2026 (6) · Minha Casa: widget Compras por categoria
+
+### 1. O que fizemos
+- Widget `compras.categorias`: removido o balde "Outras" (só categorias reais, `wmCategoriasTop` devolve `restantes`); cada barra abre `#mercado/categoria/<nome>` em vez da Gestão de categorias; link "Ver as outras N" quando sobram categorias; limite configurável até 20. Teste `tests/workspace_casa_nucleo.test.mjs` atualizado; versão 2026-11-28.3.
+
+### 2. O que estamos fazendo
+- Commit, PR, CI e merge; publicação só após verificação.
+
+### 3. O que vamos fazer
+- Tratar a tela Gestão de categorias (confusa, apontada pelo dono) em lote próprio.

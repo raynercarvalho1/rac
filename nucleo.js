@@ -5166,10 +5166,9 @@
   function wmLojasRecentes(linhas,n){var vistos={},out=[];
     mkUltimasNotas(linhas,60).forEach(function(z){var k=String(z.loja||"").toLowerCase();if(!k||vistos[k])return;vistos[k]=1;out.push({loja:z.loja,data:z.data,total:z.total,itens:z.itens})});
     return out.slice(0,n||5)}
-  /* categorias do período, as maiores primeiro, juntando o resto em "Outras" quando passa de n; usa as mesmas contas da Central (mkcCategorias) */
-  function wmCategoriasTop(linhas,per,n){var c=mkcCategorias(mkcFiltrar(linhas,{de:per.de,ate:per.ate})),L=c.linhas.slice(0,n||5),resto=c.linhas.slice(n||5);
-    if(resto.length)L.push({categoria:"Outras",total:Math.round(resto.reduce(function(s,x){return s+x.total},0)*100)/100,pct:resto.reduce(function(s,x){return s+x.pct},0),itens:resto.reduce(function(s,x){return s+x.itens},0)});
-    return {total:c.total,linhas:L}}
+  /* categorias do período, as maiores primeiro, só as n primeiras e sempre categorias reais (sem balde "Outras" inventado); "restantes" diz quantas ficaram de fora; mesmas contas da Central (mkcCategorias) */
+  function wmCategoriasTop(linhas,per,n){var c=mkcCategorias(mkcFiltrar(linhas,{de:per.de,ate:per.ate})),k=n||5;
+    return {total:c.total,linhas:c.linhas.slice(0,k),restantes:Math.max(0,c.linhas.length-k)}}
   /* resumo do dia a partir dos itens da Agenda ({data,t,sub,href}): quantos hoje, amanhã e nos próximos 7 dias, e os itens de hoje em ordem. Não calcula "atrasado": a Agenda mistura retornos, aniversários e vencimentos */
   function wmDiaResumo(itens,hoje){var am=somaDiasISO(hoje,1),fim=somaDiasISO(hoje,7),r={hoje:[],amanha:0,semana:0};
     (itens||[]).forEach(function(e){var d=String(e&&e.data||"").slice(0,10);if(d===hoje)r.hoje.push(e);else if(d===am){r.amanha++;r.semana++}else if(d>am&&d<=fim)r.semana++});

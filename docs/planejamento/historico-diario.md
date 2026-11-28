@@ -2227,10 +2227,41 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - **Lote 5** (Intelligence), já com o protocolo novo. Pendências do Doctor RAC por decisão: o `historico-diario.md` (240 KB) segue como está (cronologia preservada; consulta só por data); nenhum registro do RAC Knowledge foi removido por parecer duplicado (os pares parecidos têm informação complementar).
 
-## 28/11/2026 (4) · Minha Casa: widget Compras por categoria
+## 28/11/2026 (4) · Lote 5: RAC Intelligence (organização, percepção e IA opcional)
 
 ### 1. O que fizemos
-- Widget `compras.categorias`: removido o balde "Outras" (só categorias reais, `wmCategoriasTop` devolve `restantes`); cada barra abre `#mercado/categoria/<nome>` em vez da Gestão de categorias; link "Ver as outras N" quando sobram categorias; limite configurável até 20. Teste `tests/workspace_casa_nucleo.test.mjs` atualizado; versão 2026-11-28.2.
+- **Verificação inicial:** branch `claude/rac-intelligence-lote-5-vhe4jh` limpa, apontando para `dff52e6` (merge do PR #126, Doctor RAC), sem commits posteriores; **Testes da `main` (run 450) com sucesso** nesse commit. Doctor RAC e auditorias documentais não foram repetidos.
+- **Diagnóstico e arquitetura** (RAC Knowledge `antes`, Documentos 04 e 17 e o código real): a tabela `sinais` (067) só tem o Monitor; as detecções determinísticas estavam espalhadas; a Caixa já classifica por regras; a `rac-ia` tem molde pronto (`saude.resumo`). Decisões N-51 a N-58 em `19`, seção 10, com conflitos, Grill Me e provas.
+- **Nível 1 e 2:** `NUCLEO.sg*` em `nucleo.js` (formato único do sinal, 6 regras puras para 9 tipos, ordem de importância, limites 7 e 3 por área, preferências, dispensar, adiar, restaurar, hipóteses por pares conhecidos, sugestão da Caixa e pacote mínimo para a IA); `js/sinais.js` (coletor com a sessão da pessoa, tempo-limite e falha isolada por fonte; página `#sinais`: carregando, vazio, erro, parcial, sucesso; Ajustes) e `js/widgets-sinais.js` (widget `sinais.abertos`). Rota, seção do `index.html`, dependências do `app.js`, `sw.js` (versão `2026-11-28.2`) e CSS mínimo.
+- **Nível 3:** ação `sinais.explicar` na `rac-ia` (Haiku, só dono, só REAL, validação de números, ids e links) e botão "Explicar com IA" com confirmação. **Não liberada** (proposta `supabase/propostas/072_ia_sinais_explicar.sql`, não aplicada). Nenhuma chamada paga foi feita.
+- **Testes novos:** `intelligence_nucleo` (18), `intelligence_ia` (6) e `intelligence_tela` (9, Chromium: porquê, dispensar e adiar, tipos desligados que nem leem, Guardar na Caixa só cria um item pendente, falha de fonte isolada, IA com confirmação e sem título no pacote, DEMO ignorada, a Fernanda sem acesso, widget e validação visual em 3 larguras × 2 temas). Duas listas de ações REAL em testes antigos ganharam `sinais.explicar`.
+- **RAC Knowledge:** 2 decisões, 1 procedimento e 1 erro (teste de tela que não fecha o navegador); índice e verificação em dia. Documentos 04, 07, 17, 18, 19 e 20, `rac-intelligence.md` e o mapa atualizados.
+
+### 2. O que estamos fazendo
+- Suíte completa, commit, PR, CI e merge; depois a publicação do site no Pages e a verificação (ainda não feitas quando este registro foi escrito: o resultado entra no registro de publicação).
+- **Impedimento real:** o Supabase MCP não conectou nesta sessão. Nada de banco ou função foi aplicado, e nada precisava ser: o lote não tem migration.
+
+### 3. O que vamos fazer
+- Decisão do dono: liberar ou não a IA dos sinais (aplicar a 072, publicar a `rac-ia` e ligar a ação), com os limites de consumo de hoje.
+- Etapa B (rotina no servidor e push consolidado), "Sugerido agora" e página por contexto, e os tipos que dependem de Projetos, Descobrir e medicamentos; Lote 6 (Mapa) ou Lote 7, a critério do dono.
+
+## 28/11/2026 (5) · Lote 5: publicação verificada
+
+### 1. O que fizemos
+- **PR #127 mesclado na `main`** (merge `5adb4dc`), CI do PR verde (run 451, cabeça `7dd246d`). **Testes da `main` (run 452)** reprovaram uma vez no teste de navegador "widget timeline.recente na Minha Casa" (timeout de 15 s) e **passaram na reexecução do mesmo commit**; localmente, 14 de 15 rodadas dos testes de Timeline passaram e, no commit anterior ao lote, 6 de 6. Tratado como intermitência sob carga, sem defeito identificado no código novo; fica anotado como risco conhecido.
+- **Domínio verificado** (`raynercarvalho.com.br`): `sw.js` com `VERSAO = "2026-11-28.2"` e os 8 arquivos alterados (`nucleo.js`, `js/sinais.js`, `js/widgets-sinais.js`, `js/rotas.js`, `js/app.js`, `index.html`, `css/rac.css`, `sw.js`) com hash idêntico ao da `main`. Fumaça no site real sem login (o agente não tem sessão do app): núcleo com `sg*`, `#sinais-view` presente, 9 tipos, módulos `sinais` e `widgets-sinais` carregam e registram o widget, sem erro de página e sem resposta 4xx.
+- **Banco e funções:** nada aplicado e nada publicado (o lote não tem migration; a `rac-ia` com `sinais.explicar` não foi republicada e a proposta `072` não foi aplicada).
+
+### 2. O que estamos fazendo
+- Nada em aberto no código. **Validação do dono** com dados reais (página `#sinais`, Ajustes, widget na Minha Casa, "Guardar na Caixa").
+
+### 3. O que vamos fazer
+- Decisão do dono sobre liberar a IA dos sinais; Etapa B (rotina e push consolidado); "Sugerido agora" e página por contexto; Lote 6 ou 7, a critério do dono.
+
+## 28/11/2026 (6) · Minha Casa: widget Compras por categoria
+
+### 1. O que fizemos
+- Widget `compras.categorias`: removido o balde "Outras" (só categorias reais, `wmCategoriasTop` devolve `restantes`); cada barra abre `#mercado/categoria/<nome>` em vez da Gestão de categorias; link "Ver as outras N" quando sobram categorias; limite configurável até 20. Teste `tests/workspace_casa_nucleo.test.mjs` atualizado; versão 2026-11-28.3.
 
 ### 2. O que estamos fazendo
 - Commit, PR, CI e merge; publicação só após verificação.

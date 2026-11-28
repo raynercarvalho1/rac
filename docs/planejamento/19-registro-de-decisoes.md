@@ -322,3 +322,48 @@ Como no Lote 3, o briefing pediu não interromper o trabalho com perguntas que a
 | Apagar da Biblioteca apaga o arquivo? | Não; e arquivo apontado por item não se apaga no cofre | `captura_sql`, `captura_tela` |
 | Foto grande no iPhone? | `encolher()` (2000 px, JPEG) antes de guardar; limite de 50 MB e formatos conferidos antes | `captura_nucleo`, `captura_tela` |
 | A Fernanda perde alguma coisa? | Não: a folha dela é a de antes (sem campo de captura) e o formulário do compartilhar continua | `captura_tela`, `captura_contextual` |
+
+## 10. Lote 5 (28/11/2026): RAC Intelligence (organização, percepção e IA opcional), Brainstorm, Grill Me e decisões
+
+### 10.1 Como foram usados
+Como nos lotes anteriores, o briefing pediu não repetir perguntas já respondidas. Brainstorm e Grill Me foram aplicados sobre o código real (provedores, fontes, `sinais`, `rac-ia`, Caixa) e **nenhuma dúvida dependia do dono**. Duas coisas ficaram fora por **impedimento real e por regra do briefing**, não por decisão técnica: o Supabase MCP não conectou nesta sessão (nada de banco ou função pôde ser aplicado) e liberar uma ação de IA em REAL exige autorização do dono (proposta `072`, não aplicada).
+
+### 10.2 O que já existia, o que era parcial e o que foi criado
+| Camada | Já existia | Parcial | Criado no Lote 5 |
+|---|---|---|---|
+| Nível 1 (organização) | `cpClassificar` (Caixa), régua `NUCLEO.pri*`, `mk*`, `sauClassificar`, dedupe da Timeline | espalhado, sem contrato comum | **reuso**: a classificação da Caixa vira o resumo de sugestões do sinal; `priId` e `priQuando` dão id e texto do prazo |
+| Nível 2 (percepção) | tabela `sinais` (067, só Monitor), vigia `monitor-alerta`, detecções soltas em `NUCLEO.hoje*` e `saudeInsights` | formato comum só no servidor | `NUCLEO.sg*` (formato único, 6 regras puras, prioridade, limites, preferências, hipóteses) e `js/sinais.js` (coletor e página `#sinais`) |
+| Nível 3 (IA) | `rac-ia`, orçamento, `ia_uso`, `saude.resumo` como molde | `hoje.analise` com pacote de fatos | ação `sinais.explicar` (só REAL, só dono, pacote mínimo) |
+| Apresentação | widgets, `rkSelo`, `rkAlerta`, kit | — | widget `sinais.abertos` e página `#sinais` |
+
+### 10.3 Conflitos entre documentação e código
+| Achado | Resolução |
+|---|---|
+| Documento 17 (3.3) pede `espaco_id` e `visivel_para` em `sinais` | **Adiado de propósito**: enquanto os sinais são só do dono (a casa continua como está, N-13), não há sinal de espaço a filtrar; a coluna entra com o primeiro sinal de espaço compartilhado (Lote 8) |
+| Documento 04 prevê "Etapa A no navegador" e "Etapa B no servidor" | O Lote 5 entrega a **Etapa A**; a B (rotina, push consolidado) depende de função e banco e fica como pendência |
+| A tabela `sinais` não tem preferências nem adiar | Preferências e adiar ficam em `PESSOAL["sinais-prefs"]` (uma chave), sem migration |
+| Documento 17 lista `captura.sugerir` e `espaco.resumo` | `captura.sugerir`: a Caixa já classifica por regras, sem ganho comprovado para IA. `espaco.resumo`: depende de sinais por espaço (Lote 8). Ficam fora |
+
+### 10.4 Decisões (N-51 a N-58)
+| # | Decisão | Motivo |
+|---|---|---|
+| N-51 | Percepção **no navegador**, sobre fontes e provedores existentes, com a sessão de quem vê; **nenhuma tabela, fila, migration ou Edge Function nova**. A tabela `sinais` segue do Monitor e é lida como fonte (`monitor.processo`) | Isolamento por construção (o RLS decide o que existe para a pessoa), nenhuma cópia de dado de negócio, custo zero |
+| N-52 | Catálogo v1 de 9 tipos (Agenda, documentos e veículos, Caixa, Monitor, gasto do mês, sono curto, batimentos, carga de treino, relógio parado). **Saúde e finanças vêm desligados** (Documento 04, seção 7) e um tipo desligado **nem lê a fonte** | Privacidade e economia de leitura; o dono escolhe o que observar |
+| N-53 | Sinal = regra + versão + fonte + período + números. Quatro categorias nunca misturadas: fato, sinal, hipótese e sugestão. Hipótese só de **pares enumerados** em `SG_RELACOES` (nunca inferida) e sempre com "pode haver relação" | Falso positivo e causalidade inventada são o maior risco de uma inteligência |
+| N-54 | Dispensar, adiar e ligar tipos em `PESSOAL["sinais-prefs"]`. Sinal dispensado volta **só se o marco mudar** (a severidade sempre conta); adiar até 60 dias; no máximo 7 sinais e 3 por área; 200 estados | Sem ruído e sem alerta repetido |
+| N-55 | IA `sinais.explicar` (Haiku, só dono, **só REAL, sem demonstração**), a pedido e **com confirmação**; o pacote tem só tipo, área, severidade e números (nunca título, texto da pessoa, data ou link); o servidor descarta número fora dos fatos, id inventado e link; a resposta **só aparece na tela** (não é guardada, sem P2) e nunca executa nada | Menor exposição possível; a IA explica, a regra calcula |
+| N-56 | A Caixa recebe **sugestão só por clique** ("Guardar na Caixa" cria um item pendente de tarefa, origem `widget`), nunca encaminha, nunca com dado de saúde, e o sinal é dispensado depois | Cumpre "a Caixa pode receber sugestões, não encaminhar sozinha" |
+| N-57 | A ação **não é liberada** em produção: a proposta `072` fica em `supabase/propostas/` (não aplicada). Sem ela, o botão avisa "IA indisponível" e todo o resto funciona igual | Briefing: não liberar REAL, não mexer em orçamento, sem chamada paga de teste |
+| N-58 | **Sem push e sem notificação nova** neste lote | Exige Edge Function e banco (Etapa B); o limite de 3 push por dia segue como regra para quando vier |
+
+### 10.5 Grill Me: perguntas, respostas e prova
+| Pergunta | Resposta | Prova |
+|---|---|---|
+| Um sinal de saúde pode ser lido por quem não deve? | A página e o widget são do dono (`exige.dono`, `compartilhavel:false`); o motor recusa em espaço compartilhado; saúde só é lida se ligada; a Fernanda nem abre a rota | `intelligence_tela` (Fernanda, widget), `intelligence_nucleo` |
+| Dados de um espaço vazam para outro por correlação? | Não há leitura entre espaços: tudo vem da sessão da pessoa (RLS) e a correlação é só entre tipos conhecidos, dentro do mesmo conjunto visível | `intelligence_nucleo` (hipóteses), revisão do coletor |
+| O que a IA recebe? | `<fato id tipo area severidade>` com números; nunca título nem texto | `intelligence_nucleo` (pacote), `intelligence_tela` (corpo enviado) |
+| A IA pode mandar executar algo? | Não: campos extras são descartados e a página só mostra texto | `intelligence_ia` |
+| E se a IA cair ou responder DEMO? | Aviso, sinais intactos, nada cobrado quando falha antes de enviar; DEMO nunca vira interpretação | `intelligence_tela` |
+| Gasto "anormal" em começo de mês? | Só a partir do dia 8, base de R$ 200 e diferença de R$ 200 | `intelligence_nucleo` |
+| O mesmo aviso todo dia? | Id estável, dispensar até piorar, adiar com data, limite de 7 | `intelligence_nucleo` |
+| Uma fonte lenta trava a página? | Tempo-limite de 9 s por fonte e falha isolada com aviso | `intelligence_tela` |

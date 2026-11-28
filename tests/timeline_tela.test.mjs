@@ -135,7 +135,9 @@ test("widget timeline.recente na Minha Casa: usa os provedores da Timeline (pess
     assert.ok(pessoal.length === 5 && pessoal.some((i) => i.startsWith("inbox:")) && pessoal.some((i) => i.startsWith("saude:")), "no espaço pessoal entram as fontes privadas: " + pessoal.join(","));
     assert.equal(await pag.locator('.wk-item a:has-text("Abrir a Timeline")').getAttribute("href"), "#timeline"); await pag.locator(".wk-item .tl-ev").first().click(); assert.match(await pag.evaluate(() => location.hash), /^#(inbox|newsletter|saude|olivia|civic|eddie|agenda|compras|mercado|fiscal)/);
     /* espaço compartilhado: só a casa */
-    await pag.evaluate(() => { history.replaceState(null, "", "#workspace"); localStorage.setItem("rac-ws-espaco:" + EU.id, "e-casa"); WK.espacos = null; renderWorkspace(); }); const antes = await pag.evaluate(() => window.__db.chamadas.length);
+    /* volta de verdade para a Minha Casa (hashchange + route) e espera a seção ficar visível: com replaceState a rota do clique anterior (#inbox, #saude…) podia terminar DEPOIS e deixar a seção escondida, e o teste esperava um elemento invisível (corrida, intermitente no CI) */
+    await pag.evaluate(() => { location.hash = "#workspace"; }); await pag.waitForFunction(() => document.getElementById("workspace") && !document.getElementById("workspace").hidden && location.hash === "#workspace", null, { timeout: 15000 });
+    await pag.evaluate(() => { localStorage.setItem("rac-ws-espaco:" + EU.id, "e-casa"); WK.espacos = null; renderWorkspace(); }); const antes = await pag.evaluate(() => window.__db.chamadas.length);
     await pag.evaluate(() => { window.__db.chamadas.length = 0; }); await pag.evaluate(() => { WK.espacos = null; renderWorkspace(); }); await pag.waitForSelector(".wk-item .tl-ev", { timeout: 15000 }); await pag.waitForTimeout(400);
     const casa = await pag.$$eval(".wk-item .tl-ev", (l) => l.map((e) => e.getAttribute("data-id"))); assert.ok(casa.length >= 4 && casa.every((i) => /^(familia|compras|mercado|fiscal)/.test(i)), "só da casa: " + casa.join(",")); assert.equal(await pag.locator(".wk-item .tl-resumo").count(), 0, "configuração do item: sem resumo");
     const ch = await pag.evaluate(() => window.__db.chamadas); assert.deepEqual(ch.filter((c) => /^(garmin|inbox|newsletter)/.test(c)), [], "o privado nem foi consultado: " + ch.join(",")); assert.ok(antes >= 0);
@@ -153,6 +155,6 @@ test("compatibilidade: a barra do celular, o menu lateral e a Minha Casa continu
   const { pag, fechar } = await abrir({}, { largura: 390, altura: 844, hash: "#workspace" });
   try {
     const r = await pag.evaluate(() => ({ barra: [...document.querySelectorAll("#barra a")].map((a) => a.getAttribute("data-k")), menu: [...document.querySelectorAll("#navgrp a.it")].map((a) => a.getAttribute("data-k")), amb: ambienteDe("timeline"), inicial: rotaInicial(), v: MOD_VERSAO }));
-    assert.deepEqual(r.barra, ["workspace", "rachoje", "mba", "saude", "mercado", "inbox"], "a barra não mudou"); assert.ok(r.menu.includes("timeline") && r.menu.includes("workspace") && r.menu.includes("rachoje")); assert.equal(r.amb, "casa"); assert.equal(r.v, "2026-11-28.2");
+    assert.deepEqual(r.barra, ["workspace", "rachoje", "mba", "saude", "mercado", "inbox"], "a barra não mudou"); assert.ok(r.menu.includes("timeline") && r.menu.includes("workspace") && r.menu.includes("rachoje")); assert.equal(r.amb, "casa"); assert.equal(r.v, "2026-11-28.3");
   } finally { await fechar(); }
 });

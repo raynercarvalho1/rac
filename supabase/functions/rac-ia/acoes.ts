@@ -661,6 +661,67 @@ const saudeResumo: Acao = {
   },
 };
 
+/* ---------- RAC Intelligence (Lote 5): explicar os sinais abertos (Haiku 5.5; só dono; só REAL, sem demonstração) ---------- */
+/* Nível 3 da inteligência (docs/planejamento/17): as REGRAS já acharam os sinais; a IA só ajuda a ler. O site manda um pacote MÍNIMO (sgPacoteIA): tipo, área, severidade e números de cada sinal, em
+   <fato id="f01" …>. Nunca vão título, texto de compromisso, conteúdo da Caixa, nome, local nem dado bruto. A IA não calcula nem inventa: todo número do texto precisa estar nos fatos, cada frase cita
+   ids de fatos enviados, relação entre sinais é sempre HIPÓTESE e nada vira ação (a resposta só aparece na tela; quem decide é a pessoa). Nunca grava. Sem demonstração: em DEMO a função responde sem_real. */
+const SINAIS_REGRAS =
+  "Você recebe alguns sinais que o RAC já detectou por regras objetivas (prazos, caixa de entrada, compras, saúde). Cada <fato> traz id, tipo, área, severidade e números. Escreva SEMPRE em português do Brasil, em tom próximo e objetivo, falando com a pessoa (\"você\").\n" +
+  "Regras: use apenas o que está em <dados>; não invente valores, causas, diagnósticos, doenças nem conselhos médicos; não prometa resultados; não escreva links. Todo número do texto tem de estar nos dados, exatamente como escrito. " +
+  "Relações entre sinais são HIPÓTESES: escreva \"pode haver relação\" ou \"talvez\", nunca afirme causa. Não repita o que os dados já dizem sem acrescentar clareza. Sem sinais suficientes para uma relação, devolva a lista vazia.\n" +
+  "resumo: 1 a 3 frases sobre o conjunto. sinais: para cada fato relevante (no máximo 8), o id e uma explicação de 1 frase de por que isso importa. relacoes: de 0 a 3 hipóteses ligando 2 a 4 ids de áreas diferentes ou coincidentes. sugestao: 1 frase com um próximo passo leve e prático, ou texto vazio.";
+const sinaisExplicar: Acao = {
+  id: "sinais.explicar",
+  modulo: "sinais",
+  modelo: "claude-haiku-5-5",
+  papeis: ["dono"],
+  real: true, // só REAL (sem demonstração); vale apenas quando o dono liberar a ação no banco (proposta em supabase/propostas/); nunca automática
+  maxTokens: 1500,
+  esforco: "low",
+  imagensMax: 0,
+  textoMax: 4500,
+  contexto: { data: "texto" },
+  sistema: REGRAS_GERAIS + "\n\n" + SINAIS_REGRAS,
+  esquema: {
+    type: "object",
+    properties: {
+      resumo: { type: "string" },
+      sinais: { type: "array", items: { type: "object", properties: { id: { type: "string" }, explicacao: { type: "string" } }, required: ["id", "explicacao"], additionalProperties: false } },
+      relacoes: { type: "array", items: { type: "object", properties: { ids: { type: "array", items: { type: "string" } }, texto: { type: "string" } }, required: ["ids", "texto"], additionalProperties: false } },
+      sugestao: { type: "string" },
+    },
+    required: ["resumo", "sinais", "relacoes", "sugestao"],
+    additionalProperties: false,
+  },
+  validar(r, ctx, entrada) {
+    if (typeof ctx.data !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(ctx.data)) return { ok: false, motivo: "data do contexto inválida" };
+    const o = objeto(r); if (!o) return { ok: false, motivo: "resposta não é um objeto" };
+    const fatos = fatosDaEntrada(entrada); if (!fatos.size) return { ok: false, motivo: "a entrada não tem fatos" };
+    const permitidos = new Set(numerosDe(entrada?.texto ?? "")); for (let i = 0; i <= 10; i++) permitidos.add(i);   // contagens pequenas
+    const limpo = (v: unknown, max: number) => semLinks(txt(v, max));
+    const resumo = limpo(o.resumo, 500); if (resumo.length < 30) return { ok: false, motivo: "resumo curto demais" };
+    const vistos = new Set<string>(), sinais: { id: string; explicacao: string }[] = [];
+    for (const x of Array.isArray(o.sinais) ? o.sinais : []) {
+      const it = objeto(x); if (!it) continue; const id = txt(it.id, 8), ex = limpo(it.explicacao, 300);
+      if (!fatos.has(id)) return { ok: false, motivo: "cita um fato que não foi enviado: " + id };
+      if (vistos.has(id) || ex.length < 10) continue; vistos.add(id); sinais.push({ id, explicacao: ex });
+    }
+    if (!sinais.length) return { ok: false, motivo: "nenhum sinal explicado" };
+    const relacoes: { ids: string[]; texto: string; natureza: string }[] = [];
+    for (const x of Array.isArray(o.relacoes) ? o.relacoes : []) {
+      const it = objeto(x); if (!it) continue; const ids = (Array.isArray(it.ids) ? it.ids : []).map((i) => txt(i, 8)), texto = limpo(it.texto, 300);
+      if (ids.length < 2 || ids.length > 4 || new Set(ids).size !== ids.length) continue;
+      if (ids.some((i) => !fatos.has(i))) return { ok: false, motivo: "relação cita um fato que não foi enviado" };
+      if (texto.length >= 10) relacoes.push({ ids, texto, natureza: "hipotese" });
+      if (relacoes.length >= 3) break;
+    }
+    const sugestao = limpo(o.sugestao, 240);
+    const todos = [resumo, ...sinais.map((s) => s.explicacao), ...relacoes.map((q) => q.texto), sugestao], fora = todos.flatMap((t) => numerosDe(t)).filter((n) => !permitidos.has(n));
+    if (fora.length) return { ok: false, motivo: "número fora dos fatos: " + fora.slice(0, 3).join(", ") };
+    return { ok: true, avisos: [], resultado: { resumo, sinais, relacoes, sugestao } };
+  },
+};
+
 /* ---------- Central Fiscal: nota em foto ou PDF (Sonnet 5.5; dono e casa (057); só REAL, sem demonstração) ---------- */
 /* Lote 1.4 (docs/fiscal.md). A IA só LÊ: o RAC valida a conta (nfValidarSoma/nfVeredito), a situação e a duplicidade, e a confiança mínima de 0,90 vale
    para a gravação como validada. Sem demonstração: em DEMO a função responde sem_real (como o RAC Hoje). */
@@ -868,7 +929,7 @@ const radarEquivalencia: Acao = {
 export const ACOES: Record<string, Acao> = {
   [abastecimento.id]: abastecimento, [mercadoNota.id]: mercadoNota, [newsletterResumo.id]: newsletterResumo,
   [esportesAnalise.id]: esportesAnalise, [esportesGiro.id]: esportesGiro, [alimentacaoPedido.id]: alimentacaoPedido,
-  [hojeAnalise.id]: hojeAnalise, [saudeResumo.id]: saudeResumo, [fiscalNota.id]: fiscalNota, [radarEquivalencia.id]: radarEquivalencia,
+  [hojeAnalise.id]: hojeAnalise, [saudeResumo.id]: saudeResumo, [sinaisExplicar.id]: sinaisExplicar, [fiscalNota.id]: fiscalNota, [radarEquivalencia.id]: radarEquivalencia,
 };
 
 /* monta o pedido ao provedor: instruções fixas no "system"; imagens e texto do usuário como dados, entre <dados> */

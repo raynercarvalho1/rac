@@ -70,6 +70,7 @@ o modo da casa nunca esteve em REAL, e em DEMO a função responde antes de qual
 | `esportes.giro` | esportes | `claude-haiku-5-5` | só dono | **não (DEMO fixo nesta etapa)** | 3.000 tokens | só texto (14.000 caracteres, pacote de fatos com id); contexto `data` |
 | `fiscal.nota` | fiscal | `claude-sonnet-5-5` | só dono | **só REAL, sem demonstração** (Lote 1.4, 08/11/2026; precisa do `036_ia_fiscal.sql`, da função republicada e de `fiscal.nota` em `acoes_reais`; **ainda não ligada**) | 12.000 tokens | até 4 imagens (fotos ou páginas de PDF) + texto do PDF sem CPF (6.000 caracteres); sem contexto. Saída com `confianca` e `incertos`; a validação (`docs/fiscal.md`) é do RAC, a IA não aprova |
 | `alimentacao.pedido` | alimentacao | `claude-sonnet-5-5` | dono e casa | **não (DEMO fixo nesta etapa; o banco nem aceita em REAL)** | 6.000 tokens | até 4 fotos e texto (4.000 caracteres); pedido ou recibo com itens, taxas, gorjeta e descontos |
+| `sinais.explicar` | sinais | `claude-haiku-5-5` | só dono | **só REAL, sem demonstração** (Lote 5, 28/11/2026; **não liberada**: precisa da proposta `supabase/propostas/072_ia_sinais_explicar.sql`, da `rac-ia` publicada e de `sinais.explicar` em `acoes_reais`) | 1.500 tokens | só texto (4.500 caracteres): `<fato id="f01" tipo area severidade>` com números dos sinais; contexto `data`. Nunca título nem texto da pessoa |
 
 As ações da Central Esportiva (`docs/esportes.md`) só aceitam respostas que citam ids de fatos enviados e cujos números aparecem
 nos fatos citados; a constraint do banco não as aceita em `acoes_reais`.
@@ -418,3 +419,6 @@ O `CLAUDE.md` guarda só as regras essenciais (tudo passa por `racIA()` e pela f
   erro. As perguntas saíram da tela do Hoje por decisão do dono (24/11/2026: ele só lê a análise); o motor (`hojeAnalisar` com pergunta) segue no código, sem botão (docs/hoje.md).
 - Nada de repetição paga automática, de troca de modelo na recusa nem de liberar reserva incerta por prazo.
 - Preços só em `ia_precos` (com fonte e data), nunca no código.
+
+## Sinais e IA opcional (Lote 5, 28/11/2026)
+Os **sinais** (`docs/planejamento/17`, seção 8) nascem de regras no navegador e **não usam IA**. A IA entra só no botão "Explicar com IA" da página `#sinais`: confirmação antes de enviar, uma chamada por confirmação, nunca repetida sozinha, só `racIA("sinais","sinais.explicar",…)`. O pacote (`NUCLEO.sgPacoteIA`) leva tipo, área, severidade e números; **título, texto da pessoa, data e link nunca saem**. A resposta é validada no servidor (id de fato enviado, número presente nos fatos, sem link, relação sempre como hipótese, campos extras descartados) e **só aparece na tela**: nada é gravado ou executado. Resposta DEMO ou erro viram aviso, e os sinais por regras seguem intactos. **Não é exceção de chamada automática**: só a pedido. Enquanto a `072` não for aplicada e a ação ligada pelo dono, o botão responde "IA indisponível" e nada é cobrado.

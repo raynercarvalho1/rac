@@ -5353,7 +5353,10 @@
   /* Agenda: itens {data,t,sub,tipo,href,semRetorno,lembrete,id}; docs e veículos têm a regra própria de 30 dias */
   function sgRegraAgenda(itens,hoje){var out=[];
     (itens||[]).forEach(function(e){if(!e||!e.data||e.semRetorno||e.tipo==="docs"||e.tipo==="veiculo")return;var d=sgDif(hoje,String(e.data).slice(0,10));
-      if(d>3||d<-30)return;var s=sgNovo({tipo:"agenda.vencendo",entidade:priId(e),hoje:hoje,severidade:d<0?"urgente":d<=1?"atencao":"info",titulo:e.t,resumo:priQuando(d)+(e.sub?" · "+e.sub:""),periodo:"hoje a 3 dias à frente",
+      if(d>3||d<-30)return;
+      /* prazo CALCULADO pelo RAC (follow-up de candidatura, aviso de backup) nunca é "urgente" e, sem id próprio, não leva a data no id: o item "vence hoje" todo dia, e um id com a data faria o sinal dispensado voltar amanhã */
+      var calc=e.prazo==="calculado",ent=calc&&!e.id?(e.tipo||"")+"|"+norm(e.t).replace(/[^a-z0-9]+/g," ").trim():priId(e),
+        s=sgNovo({tipo:"agenda.vencendo",entidade:ent,hoje:hoje,severidade:d<0?(calc?"atencao":"urgente"):d<=1?"atencao":"info",titulo:e.t,resumo:priQuando(d)+(e.sub?" · "+e.sub:""),periodo:"hoje a 3 dias à frente",
         fatos:[{r:"Data",v:dataBRDe(String(e.data).slice(0,10))},{r:"Prazo",v:priQuando(d)}],link:e.href});
       if(s){s.dias=d;out.push(s)}});return out}
   function sgRegraDocumentos(itens,hoje){var out=[];

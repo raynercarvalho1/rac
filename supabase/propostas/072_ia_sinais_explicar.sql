@@ -6,6 +6,9 @@
 -- Não cria tabela, não muda RLS, não altera limite, câmbio, teto nem margem. O consumo entra em ia_uso (modulo 'sinais') dentro do mesmo limite mensal da IA.
 -- Cada chamada é paga (Haiku) e só acontece quando o dono toca em "Explicar com IA" depois de confirmar; nunca sozinha, sem repetição automática.
 -- Sem esta proposta aplicada, o site continua inteiro: os sinais, o "por que estou vendo isto", as relações e os avisos são por regras, sem IA.
+-- Revisada em 28/11/2026 (Lote 5.1) contra a produção, por leitura: ia_config tem modo REAL, acoes_reais = {newsletter.resumo, hoje.analise, fiscal.nota, saude.resumo}, acoes_reais_casa = {fiscal.nota},
+-- acoes_casa = {abastecimento.interpretar, fiscal.nota, mercado.nota}, limite_brl 50; a restrição atual aceita exatamente as cinco ações da 066 (a lista deste arquivo é essa mais sinais.explicar).
+-- A trava ia_config_sinais_so_dono cobre acoes_reais_casa E acoes_casa (a casa nunca recebe a ação, nem por engano). Reversão: 072_reversao_ia_sinais_explicar.sql.
 -- Ordem: este arquivo → republicar a rac-ia → (opcional) ligar a ação. Se a 016, a 020, a 028, a 036 ou a 066 rodarem de novo, rode este logo depois.
 begin;
 
@@ -14,7 +17,7 @@ alter table public.ia_config add constraint ia_config_acoes_reais_permitidas
   check (acoes_reais <@ array['abastecimento.interpretar', 'newsletter.resumo', 'hoje.analise', 'fiscal.nota', 'saude.resumo', 'sinais.explicar']::text[]);
 alter table public.ia_config drop constraint if exists ia_config_sinais_so_dono;
 alter table public.ia_config add constraint ia_config_sinais_so_dono
-  check (not ('sinais.explicar' = any (acoes_reais_casa)));
+  check (not ('sinais.explicar' = any (acoes_reais_casa)) and not ('sinais.explicar' = any (acoes_casa)));
 
 commit;
 

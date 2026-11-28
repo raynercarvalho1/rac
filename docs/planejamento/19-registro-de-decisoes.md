@@ -367,3 +367,28 @@ Como nos lotes anteriores, o briefing pediu não repetir perguntas já respondid
 | Gasto "anormal" em começo de mês? | Só a partir do dia 8, base de R$ 200 e diferença de R$ 200 | `intelligence_nucleo` |
 | O mesmo aviso todo dia? | Id estável, dispensar até piorar, adiar com data, limite de 7 | `intelligence_nucleo` |
 | Uma fonte lenta trava a página? | Tempo-limite de 9 s por fonte e falha isolada com aviso | `intelligence_tela` |
+
+## 11. Lote 5.1 (28/11/2026): validação com dados reais e preparação da IA dos sinais
+
+### 11.1 Como foi validado
+O agente não tem a sessão autenticada do app. A validação usou o conector do Supabase **somente para leitura**: cada regra foi conferida contra os registros reais de produção (agenda, registros, candidaturas, Caixa, `sinais` do Monitor, Garmin e compras), com títulos substituídos por hash, e nada de valor pessoal foi gravado em log, teste ou documento (os testes usam números fictícios de mesmo formato). O que só se vê no app logado (a página e o widget com seus dados) não foi observado pelo agente.
+
+### 11.2 Resultado por tipo
+| Tipo | Dado real encontrado | Resultado |
+|---|---|---|
+| Agenda: prazo chegando | nenhum lembrete aberto; 7 candidaturas em "candidatei", todas já "sem retorno" (excluídas por desenho); backup de 2 dias | **sem sinal, correto**; achado: id e severidade de prazo calculado (abaixo) |
+| Documentos e veículos | seguro com vigência a mais de 60 dias; garantia de bateria já vencida e fora da regra; revisões sem "próxima" no registro mais novo | **sem sinal, correto** (a Agenda só considera o registro mais novo de cada tipo) |
+| Caixa | 0 pendentes | **sem dados suficientes** (só testes sintéticos) |
+| Monitor | 6 incidentes, todos fechados | **sem dados suficientes** para abertos |
+| Finanças | mês corrente acima do mesmo trecho do mês anterior, entre 25% e 50%, base e diferença acima dos mínimos, sem valor nulo | **correto e útil** (informativo); cálculo idêntico ao do widget de gasto |
+| Saúde: sono, batimentos, carga, relógio | 329 dias de relógio; último dia = hoje; números dentro do normal | **sem sinal, correto** (conferido por conta manual independente da regra) |
+O dono já tinha ligado saúde e finanças em Ajustes (preferência gravada em `sinais-prefs`, sem dispensados nem adiados); o padrão do código continua desligado e nada foi ligado pelo agente.
+
+### 11.3 Problemas e decisões
+| # | Achado | Classe | Decisão |
+|---|---|---|---|
+| N-59 | Prazo **calculado** sem id próprio (aviso de backup) leva a data no id: "vence hoje" todo dia, então o sinal dispensado ou adiado **voltava no dia seguinte** | incorreto | O id desses itens usa tipo e título, sem data. Teste de dispensar e adiar atravessando dias |
+| N-60 | Atraso de prazo calculado (follow-up de candidatura) aparecia como "urgente" | correto, mas exagerado | Prazo calculado nunca passa de "atenção"; prazo de verdade atrasado segue "urgente" |
+| N-61 | A trava `ia_config_sinais_so_dono` da 072 cobria só `acoes_reais_casa` | permissão | Passa a cobrir também `acoes_casa`; provado em PGlite |
+| N-62 | A ativação ficou **dividida em 5 passos com conferência**, a IA continua desligada e a decisão de ligar é do dono | controle | Procedimento e reversão em `docs/rac-intelligence.md`; reversão em `072_reversao_ia_sinais_explicar.sql` |
+Observação sem mudança (sem evidência real): itens de aula e aniversário também usam o texto "vence"; fica como possível ajuste de apresentação se virarem ruído.

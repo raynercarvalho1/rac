@@ -174,3 +174,25 @@ test("as regras só LEEM: não alteram a entrada e rodar duas vezes dá o mesmo 
   const a = JSON.stringify([N.sgRegraAgenda(entrada, HOJE), N.sgRegraDocumentos(entrada, HOJE)]), b = JSON.stringify([N.sgRegraAgenda(entrada, HOJE), N.sgRegraDocumentos(entrada, HOJE)]);
   assert.equal(a, b); assert.equal(JSON.stringify(entrada), antes);
 });
+
+/* Lote 5.1: achados da validação com os dados reais (leitura do banco de produção, sem expor registros) */
+test("5.1 · prazo calculado (backup, follow-up): o id NÃO leva a data (dispensar vale amanhã) e a severidade nunca passa de atenção", () => {
+  const backup = (h) => N.sgRegraAgenda([{ data: h, t: "Baixar um backup do site", sub: "nunca foi feito", tipo: "sistema", href: "#sistema", prazo: "calculado" }], h)[0];
+  const hoje = backup(HOJE), amanha = backup(dia(1));
+  assert.equal(hoje.id, amanha.id, "mesmo id em dias diferentes"); assert.doesNotMatch(hoje.id, /\d{4}-\d{2}-\d{2}/);
+  const p = N.sgDispensar(null, hoje, HOJE); assert.equal(N.sgAplicar([amanha], p, dia(1)).visiveis.length, 0, "dispensado hoje, continua dispensado amanhã");
+  const adiado = N.sgAdiar(null, hoje, dia(3), HOJE); assert.equal(N.sgAplicar([backup(dia(1))], adiado, dia(1)).visiveis.length, 0, "adiado até o dia 3, não volta antes");
+  const follow = N.sgRegraAgenda([{ data: dia(-6), t: "Vaga X", sub: "candidatura", tipo: "carreira", href: "#carreira", prazo: "calculado", id: "cand:1" }], HOJE)[0];
+  assert.equal(follow.severidade, "atencao", "atraso de prazo calculado não é urgente"); assert.equal(follow.id, "agenda.vencendo|cand:1", "com id próprio, usa o id");
+  const duro = N.sgRegraAgenda([ag(-6, "Pagar IPVA", { tipo: "lembrete", href: "" })], HOJE)[0]; assert.equal(duro.severidade, "urgente", "prazo de verdade atrasado segue urgente");
+});
+
+test("5.1 · cenário de validação (valores fictícios no formato dos reais: gasto 36% acima; sono, batimentos e carga normais; relógio em dia): só o gasto dispara; sem Caixa, Monitor, documentos e prazos, nenhum sinal", () => {
+  const compras = [{ data: "2026-11-10", mercado: "A", numero: "1", valor_total: 3000 }, { data: "2026-10-10", mercado: "A", numero: "2", valor_total: 2200 }];
+  const g = N.sgRegraGasto(compras, HOJE); assert.equal(g.length, 1); assert.equal(g[0].severidade, "info"); assert.match(g[0].titulo, /36% acima/); assert.ok(g[0].fatos.some((f) => /R\$ 800,00/.test(f.v)));
+  const sono = [8, 6.5, 7, 7.5, null], fc = [50, 54, 49, 48, 50, 50, 52];
+  const dias = dSaude((i) => ({ sono: { total: i > -5 ? (sono[i + 4] == null ? null : sono[i + 4] * 3600) : 25000 }, fcRepouso: i > -7 ? fc[i + 6] : 52 }));
+  const A = (c) => Array.from({ length: 5 }, (_, w) => ativ(-7 * w - 1, c[w]));
+  assert.deepEqual(N.sgRegraSaude(dias, A([110, 120, 100, 30, 140]), HOJE).map((s) => s.tipo), [], "nenhum sinal de saúde com números normais");
+  assert.deepEqual([N.sgRegraCaptura([], HOJE), N.sgRegraMonitor([], HOJE), N.sgRegraDocumentos([], HOJE), N.sgRegraAgenda([], HOJE)].flat(), []);
+});

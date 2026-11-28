@@ -392,3 +392,18 @@ O dono já tinha ligado saúde e finanças em Ajustes (preferência gravada em `
 | N-61 | A trava `ia_config_sinais_so_dono` da 072 cobria só `acoes_reais_casa` | permissão | Passa a cobrir também `acoes_casa`; provado em PGlite |
 | N-62 | A ativação ficou **dividida em 5 passos com conferência**, a IA continua desligada e a decisão de ligar é do dono | controle | Procedimento e reversão em `docs/rac-intelligence.md`; reversão em `072_reversao_ia_sinais_explicar.sql` |
 Observação sem mudança (sem evidência real): itens de aula e aniversário também usam o texto "vence"; fica como possível ajuste de apresentação se virarem ruído.
+
+## 12. Lote 6 (28/11/2026): Mapa e Lugares, decisões
+
+Auditoria antes de implementar (fatos): `garmin_rotas` 1000 linhas (até 150 pontos, só do dono); `mercados` 10 linhas sem coordenada; `PESSOAL.saudeLugares` com 6 marcações válidas (todas com mercado de mesmo nome) e 5 entradas de cache de endereço (todas falhas); a Saúde guarda tudo em `pessoal` e desenha com Leaflet em `js/saude.js` (reaproveitado, sem segundo mapa); `lug*` do núcleo já cobria notas, mercados, sugestão pelo GPS e passeios (mantidos). Decisões:
+
+| # | Decisão | Motivo |
+|---|---|---|
+| N-63 | A migração põe cada marcação no **espaço pessoal** do dono, não na Casa | Preserva a regra "só do dono" do cartão da Saúde (a Fernanda não ganha acesso a coordenadas); mover para a Casa é decisão futura do dono |
+| N-64 | **Casa e trabalho:** na tabela só o **autor** lê, altera e apaga (nem o proprietário do espaço, nem editor, administrador ou leitor); os demais veem só o **centro da célula de 0,01°** pela função `lug_publicos`, sempre sem endereço. As colunas `lat_borrada/lon_borrada` são **geradas** pelo banco e `NUCLEO.lugBorrar` faz a mesma conta (um teste compara as duas) | A proteção precisa existir no servidor, não só na tela; uma conta só, testável |
+| N-65 | O widget `mapa.percursos` é **privado** (`compartilhavel:false`, só dono), lê só pela `lug_publicos` e **corta o começo e o fim dos percursos a até 900 m** dos centros borrados | Um percurso que sai e volta de casa revelaria a casa mesmo com o ponto borrado |
+| N-66 | Geocodificação **sob demanda** com **cache persistente de resultado e de falha** em `lugares_geocache` (falha vale 30 dias; "Tentar de novo" ignora), 1,1 s entre consultas ao Nominatim, mínimo de 5 caracteres, só o texto digitado sai; o resultado é só sugestão até **Salvar** | Política do Nominatim e privacidade (N-22); falha repetida não repete consulta |
+| N-67 | **Transição da Saúde:** o cartão Lugares continua lendo e gravando `PESSOAL.saudeLugares` (a tabela `pessoal` não é alterada); marcações novas dele entram no Mapa por **Importar** (manual); edições do Mapa não voltam para a Saúde. A consolidação é lote próprio | Preservar o comportamento e permitir reverter sem perda |
+| N-68 | Camada **Viagens** só reservada no registro de camadas (chip desligado e explicado); nada é inferido de treinos ou compras | Viagens são do Lote 7 |
+| N-69 | Estabelecimento no mapa = mercado com **lugar confirmado**; lugar de tipo casa ou trabalho nunca vira estabelecimento; marcar grava só `lugares` e `mercados.lugar_id` | Marcar não pode alterar compra nem nota |
+| N-70 | Busca global acha lugares **por nome** (privado, sem coordenada) e nunca casa ou trabalho | Nome basta para abrir o Mapa; nada sensível no índice |

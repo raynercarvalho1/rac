@@ -105,7 +105,7 @@ test("consulta contextual · evolução arquitetural transversal: decisões de e
 test("consulta contextual · lote novo (Lote 5): a seção do roadmap e do Documento 04 pelo número da linha, e o estado vigente (hoje, o Lote 5 publicado) sem os estados substituídos (o Lote 4 publicado passou a ser substituído)", () => {
   const s = rodar("antes", TAREFAS.lote); assert.ok(Buffer.byteLength(s) < TETO, "tamanho " + Buffer.byteLength(s));
   assert.match(s, /docs\/planejamento\/18-roadmap-tecnico\.md:\d+ · Lote 5 · Intelligence/); assert.match(s, /docs\/planejamento\/04-rac-intelligence\.md:\d+/);
-  assert.match(s, /\[estado\/novo-rac-lote-5-rac-intelligence-publicado-e-verificado/); assert.ok(!/\[estado\/novo-rac-lote-4-publicado-e-verificado/.test(s), "o estado do Lote 4 foi substituído pelo do Lote 5"); assert.ok(!/\[estado\/novo-rac-lote-4-captura-caixa-e-biblioteca-implementado/.test(s), "o estado substituído fica fora do contexto");
+  assert.match(s, /\[estado\/novo-rac-lote-6-mapa-e-lugares/); assert.ok(!/\[estado\/novo-rac-lote-5-rac-intelligence-publicado-e-verificado/.test(s), "o estado do Lote 5 foi substituído pelo do Lote 6"); assert.ok(!/\[estado\/novo-rac-lote-4-publicado-e-verificado/.test(s), "o estado do Lote 4 foi substituído pelo do Lote 5"); assert.ok(!/\[estado\/novo-rac-lote-4-captura-caixa-e-biblioteca-implementado/.test(s), "o estado substituído fica fora do contexto");
   assert.match(s, /\[regra\/toda-ia-passa-pela-rac-ia\]/, "a regra de IA aparece");
 });
 

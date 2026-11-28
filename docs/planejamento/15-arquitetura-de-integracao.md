@@ -195,5 +195,9 @@ Os widgets de Hoje, Saúde e Compras (Documento 14, "Estado de implementação (
 
 **Fora do lote:** IA na classificação, OCR, Projetos completos, migração de `pessoal.salvos`, arquivo compartilhado pelo sistema (exigiria Share Target em POST com o service worker; o iOS não tem Share Target), provedores de Captura e Biblioteca na Timeline (só busca).
 
+## Estado de implementação (Lote 6, 28/11/2026): Mapa e Lugares
+
+**Como ficou a seção 6:** `lugares` por espaço (tipo, lat/lon, precisão, endereço, origem, `origem_ref`), `mercados.lugar_id` opcional e `lugares_geocache`; **notas e registros não ganharam `lugar_id`** (a auditoria só comprovou necessidade em mercados; as compras chegam ao lugar pelo mercado). Treinos seguem em `garmin_rotas`. Camadas: percursos, estabelecimentos (só com lugar confirmado, filtro por área de consumo), lugares salvos e viagens reservada. Leitura única em `js/prov-lugares.js` (a página e o widget usam a mesma). Privacidade: casa e trabalho só do autor no banco; os demais veem o centro da célula de 0,01° por `lug_publicos`; widget privado com corte do começo e do fim dos percursos. Geocodificação só sob demanda, com cache de resultado e falha e 1,1 s entre consultas. Detalhes e limites: `docs/rac-mapa.md`; decisões N-63 a N-70 no Documento 19, seção 12.
+
 ## Regra de código dos provedores (movida do CLAUDE.md em 28/11/2026, Doctor RAC)
 Timeline e Busca (Lote 3, 27/11/2026): quem agrega dados de vários módulos usa **provedores** (`js/prov.js` e `js/prov-<dominio>.js`: `provRegistrar` com `lerJanela`, `lerProximos`, `buscar`), nunca tabela de cópia nem leitura direta das telas. Cada provedor lê com a sessão de quem vê (RLS), declara `compartilhavel` (saúde, e-mail e agenda pessoal são `false`) e devolve referências leves com id estável `<provedor>:<tabela>:<chave>`; o orquestrador impõe espaço e origem. Provedor novo = arquivo leve + `MOD_DEPS` + teste em `tests/timeline_prov.test.mjs`.

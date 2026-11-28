@@ -53,7 +53,7 @@ test("o catálogo: as 44 tabelas da 048 com a trava, ia_precos e rac_segredos de
   assert.equal(CATALOGO.length, 47);
   assert.deepEqual(CATALOGO.filter((c) => c.trava).map((c) => c.tabela), PESSOAIS_048, "as mesmas 44, na mesma ordem");
   assert.deepEqual(CATALOGO.filter((c) => !c.trava).map((c) => c.tabela), ["ia_precos", "rac_segredos", "seguranca_catalogo"]);
-  const seg = N.SEG_TABELAS.filter((d) => d.dep !== "051" && d.dep !== "059" && d.dep !== "060" && d.dep !== "062" && d.dep !== "065" && d.dep !== "070" && d.dep !== "071").map((d) => d.t);   // as 4 tabelas do Inbox (051) entram no catálogo pela própria 051, não por esta lista da 050
+  const seg = N.SEG_TABELAS.filter((d) => d.dep !== "051" && d.dep !== "059" && d.dep !== "060" && d.dep !== "062" && d.dep !== "065" && d.dep !== "070" && d.dep !== "071" && d.dep !== "073").map((d) => d.t);   // as 4 tabelas do Inbox (051) entram no catálogo pela própria 051, não por esta lista da 050
   assert.deepEqual(CATALOGO.filter((c) => c.backup).map((c) => c.tabela).sort(), [...seg].sort(), "backup = true exatamente nas tabelas do backup do site (NUCLEO.SEG_TABELAS)");
   assert.ok(CATALOGO.every((c) => !c.backup || c.trava), "o que vai para o backup tem a trava");
   /* a origem de cada linha é a migration que criou a tabela */

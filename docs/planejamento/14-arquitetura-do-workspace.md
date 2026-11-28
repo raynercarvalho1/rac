@@ -72,7 +72,7 @@ acoes           [{id, rotulo, rota}]              // "Ver mais" abre o módulo o
 | Estudos | MBA: aula e avaliações (`mba.proximos`) | `mba` |
 | Descobrir | Newsletter do dia (`newsletter.destaques`), Esportes (`esportes.jogos`), Sorocaba (`noticias.sorocaba`), Vagas (`vagas.novas`) | `newsletter`, JSON dos robôs |
 | Utilidade | Captura rápida (`captura.rapida`), Caixa de entrada da Captura (`captura.caixa`), Linha do tempo (`timeline.recente`), Sinais (`sinais.abertos`), Atalhos (`atalhos.rotas`), Nota fixa (`nota.fixa`) | Fases 3, 4 e 5 |
-| Mapa | Mapa de percursos (`mapa.percursos`) | Fase 6 |
+| Mapa | Mapa de percursos e lugares (`mapa.percursos`) | **Fase 6 (Lote 6, 28/11/2026): implementado**; privado, só do dono, nunca em espaço compartilhado; lê pelo mesmo provedor da página `#mapa` e só pela `lug_publicos` (casa e trabalho borrados, começo e fim dos percursos cortados perto deles) |
 
 Widgets das fases 3 a 7 entram no catálogo quando o módulo existir; o motor não precisa mudar (extensibilidade por registro).
 

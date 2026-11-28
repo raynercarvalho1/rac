@@ -386,7 +386,7 @@
     bb.onclick=function(){if(!window.confirm("Buscar na Garmin a rota de cada treino que ainda não tem (em blocos pequenos, com pausas)? Só acrescenta; nada é apagado."))return;bb.disabled=bm.disabled=true;
       saudeRotasBuscar(function(t){st.textContent=t}).then(function(r){bb.disabled=bm.disabled=false;if(!(r&&r.limitado))st.textContent="✓ Rotas completas. Toque em “Mostrar o mapa”."})
       .catch(function(e){logErro("Garmin (rotas)",e);bb.disabled=bm.disabled=false;st.textContent="Não consegui: "+e.message})};
-    [h("div",{class:"rac-linha-flex"},bm,bb),st,caixa].forEach(function(n){corpo.appendChild(n)});
+    [h("div",{class:"rac-linha-flex"},bm,bb,h("a",{class:"rac-btn rac-btn--sec",href:"#mapa/percursos"},"🗺️ Abrir no Mapa")),st,caixa].forEach(function(n){corpo.appendChild(n)});
     return rkCard("Mapa geral dos percursos",corpo,{sub:"Todos os percursos do filtro acima num só mapa. Só você vê; o ponto de partida aparece como um ponto pequeno.",origem:"Rotas simplificadas (até 150 pontos por treino), guardadas na sua conta."})}
   /* lugares (Lote 5): mercados (marcação do dono ou sugestão pelo GPS, que ele confirma), passeios por nome do local; só do dono; respeita "esconder o local" */
   function shLugares(fil,C){
@@ -435,7 +435,7 @@
         function(e){buscando=false;logErro("Garmin (lugares)",e);st.textContent="Não consegui procurar os endereços: "+e.message})}
     bt.onclick=function(){bt.disabled=true;st.textContent="Lendo compras e rotas…";
       saudeLugaresLer().then(function(d){D=d;bt.disabled=false;pintar();achar()}).catch(function(e){logErro("Garmin (lugares)",e);bt.disabled=false;st.textContent="Não consegui: "+e.message})};
-    [bt,st,busca,caixa,lista].forEach(function(n){corpo.appendChild(n)});
+    [h("div",{class:"rac-linha-flex"},bt,h("a",{class:"rac-btn rac-btn--sec",href:"#mapa/lugares"},"🗺️ Abrir no Mapa")),st,busca,caixa,lista].forEach(function(n){corpo.appendChild(n)});
     return rkCard("Lugares: compras e passeios",corpo,{sub:"Onde ficam os mercados e os passeios. O local do mercado é marcação sua (ou sugestão pelo GPS dos treinos, que você confirma); o RAC procura sozinho o endereço de cada mercado pelo CNPJ (cadastro público, BrasilAPI) e o localiza no OpenStreetMap, uma vez por mercado, e você só confirma; o que você digitar na busca também vai ao ViaCEP e ao OpenStreetMap. Só isso sai do RAC.",origem:"Compras do Mercado e rotas dos treinos; marcações guardadas na sua conta, só do dono."})}
   /* extras do relógio (Lote 2): só o dono; testar não grava, completar só acrescenta chaves em dias que já existem (saudeExtras, em js/saude.js) */
   function shExtras(S){

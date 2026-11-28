@@ -1,4 +1,4 @@
--- 073 · PENDENTE de aplicar em produção (Lote 6 do novo RAC · Mapa e Lugares; docs/planejamento/15-arquitetura-de-integracao.md seção 6, 18 e 19 (N-22)).
+-- 073 · APLICADA EM PRODUÇÃO em 28/11/2026 (migration 20261128174407; conferida por leitura: 6 lugares migrados com as coordenadas idênticas à origem, 6 mercados vinculados, 5 linhas de cache, origem em pessoal intacta, RLS e trava mfa nas 2 tabelas, 0 grants para anon, 2 linhas no catálogo). (Lote 6 do novo RAC · Mapa e Lugares; docs/planejamento/15-arquitetura-de-integracao.md seção 6, 18 e 19 (N-22)).
 -- LUGARES COMO ENTIDADE PRÓPRIA. Aditiva: 2 tabelas novas, 1 coluna opcional nova (mercados.lugar_id) e funções novas; nenhuma linha, política ou coluna existente muda. Pode rodar de novo sem erro.
 -- Requer a 002 (membros), a 022 (rac_aal_ok), a 050 (seguranca_catalogo) e a 070 (espacos, rac_pode_no_espaco).
 --

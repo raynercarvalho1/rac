@@ -76,8 +76,8 @@
     var res=NUCLEO.lugResumoCamadas({percursos:MAPA.camadas.percursos?d.percursos:[],estabelecimentos:MAPA.camadas.estabelecimentos?d.estabelecimentos:[],lugares:MAPA.camadas.lugares?d.lugares:[],semLugar:d.semLugar,semRota:d.semRota});
     var caixa=h("div",{class:"mp-mapa",role:"application","aria-label":"Mapa com percursos, estabelecimentos e lugares. A lista ao lado tem as mesmas informações."}),
       leg=h("ul",{class:"mp-legenda rac-t-legenda","aria-label":"Legenda"},
-        h("li",null,h("i",{class:"mp-pt mp-pt--linha","aria-hidden":"true"}),"Percurso ("+res.percursos+")"),h("li",null,h("i",{class:"mp-pt mp-pt--estab","aria-hidden":"true"}),"Estabelecimento ("+res.estabelecimentos+")"),
-        h("li",null,h("i",{class:"mp-pt mp-pt--lugar","aria-hidden":"true"}),"Lugar salvo"),h("li",null,h("i",{class:"mp-pt mp-pt--area","aria-hidden":"true"}),"Casa ou trabalho: só a área"),h("li",null,h("i",{class:"mp-pt mp-pt--nova","aria-hidden":"true"}),"Posição a confirmar")),
+        h("li",null,h("i",{class:"mp-pt mp-pt--linha","aria-hidden":"true",style:"background:"+saudeCorRota("running")}),"Percurso ("+res.percursos+")"),h("li",null,h("i",{class:"mp-pt","aria-hidden":"true",style:"background:"+MP_COR.estab}),"Estabelecimento ("+res.estabelecimentos+")"),
+        h("li",null,h("i",{class:"mp-pt","aria-hidden":"true",style:"background:"+MP_COR.lugar}),"Lugar salvo"),h("li",null,h("i",{class:"mp-pt mp-pt--area","aria-hidden":"true",style:"border-color:"+MP_COR.area}),"Casa ou trabalho: só a área"),h("li",null,h("i",{class:"mp-pt","aria-hidden":"true",style:"background:"+MP_COR.nova}),"Posição a confirmar")),
       status=h("p",{class:"rac-t-sec mp-status",role:"status",text:MAPA.msg||mpResumoTexto(res)});
     col.appendChild(rkCard(null,h("div",{class:"rac-pilha"},caixa,leg,status)));
     mpPainel();

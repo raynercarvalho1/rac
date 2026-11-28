@@ -2283,3 +2283,19 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Apresentar a auditoria ao dono e aguardar a **confirmação final** para os 5 passos de ativação (`docs/rac-intelligence.md`). Validar a página e o widget no app logado, e os tipos que ainda não tiveram dados reais (Caixa, Monitor).
+
+## 28/11/2026 (8) · Lote 6: Mapa e Lugares
+
+### 1. O que fizemos
+- **Auditoria:** estado real do banco por leitura (10 mercados, 1000 rotas, 6 marcações válidas e 5 entradas de cache em `PESSOAL.saudeLugares`; migrations até a 072) e do código (`lug*`, `js/saude.js`, `js/saude-hub.js`, provedores, widgets, backup). Reaproveitado o Leaflet da Saúde; nenhum segundo mapa.
+- **Banco:** migration 073 (`lugares`, `lugares_geocache`, `mercados.lugar_id`, `lug_publicos`, RLS por espaço, trava mfa, catálogo, migração idempotente e reversível de `saudeLugares`). Prévia em produção, PGlite (RLS por papel, borrado, MFA, migração, idempotência, reversão) e **aplicada em produção** (20261128174407), conferida por leitura: 6 lugares com coordenadas idênticas à origem, 6 mercados vinculados, 5 linhas de cache, `pessoal` intacta, 0 grants para anon.
+- **Site:** `#mapa` (`js/mapa.js`, `js/prov-lugares.js`), camadas de percursos, estabelecimentos e lugares salvos (viagens reservada), filtros de período e área, criar/editar/trocar/remover, geocodificação sob demanda com cache e 1,1 s entre consultas, casa e trabalho só como área, widget `mapa.percursos`, botões "Abrir no Mapa" na Saúde. Versão 2026-11-28.5.
+- **Testes:** `lugares_sql`, `mapa_nucleo`, `mapa_tela`, `mapa_visual` (3 larguras × 2 temas, capturas com o Leaflet real) e ajustes em testes de rotas, versões, catálogo e dependências. A validação com o Leaflet real achou um erro de enquadramento que o mapa falso não pegava (registrado como erro no RAC Knowledge).
+
+### 2. O que estamos fazendo
+- PR, CI, merge e verificação da publicação do site (resultado registrado depois da verificação).
+
+### 3. O que vamos fazer
+- Dono: validar no iPhone real (toque nos marcadores, rolagem sobre o mapa, teclado do endereço) e decidir quando consolidar a Saúde no Mapa (hoje: Importar manual, N-67).
+- Próximo lote do roadmap: Lote 7 (Projetos e Descobrir; viagens como projeto).
+

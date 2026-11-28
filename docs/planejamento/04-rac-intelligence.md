@@ -1,7 +1,7 @@
 # RAC · 04 · RAC Intelligence: inteligência proativa, não um chatbot
 
-Diagnóstico da IA atual e arquitetura proposta para a inteligência proativa (13/11/2026). **Nada desta proposta foi
-implementado.** O detalhe técnico da camada existente continua em `docs/rac-intelligence.md` e `docs/hoje.md`.
+Diagnóstico da IA atual e arquitetura proposta para a inteligência proativa (13/11/2026). **Esta proposta é de 13/11/2026; o Lote 5 (28/11/2026) implementou a Etapa A
+(ver o fim do [Documento 17](17-arquitetura-de-inteligencia.md)).** O detalhe técnico da camada existente continua em `docs/rac-intelligence.md` e `docs/hoje.md`.
 Convenções [Fato] / [Hipótese] / [Recomendação]: ver o [Documento 1](01-visao-e-mapa-mestre.md#como-ler-este-conjunto).
 
 ## 1. Como a IA funciona hoje [Fato]

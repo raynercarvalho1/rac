@@ -144,6 +144,14 @@
       if(!l.length)return {vazio:true,texto:"A lista de compras está vazia."};
       return h("div",{class:"rac-pilha"},rkLista(l.map(function(x){return {titulo:x.item,meta:x.qtd?h("span",{class:"rac-t-sec",text:String(x.qtd)}):null,href:"#lista"}}),true),wmMaisLink("Abrir a Lista de compras","#lista"))})}});
 
+  /* ---------- MAPA (Lote 6): percursos, estabelecimentos e lugares, pelo MESMO provedor e o MESMO desenho da página #mapa (js/mapa.js, js/prov-lugares.js); só leitura; só do dono e nunca em espaço compartilhado.
+     Casa e trabalho chegam BORRADOS (lug_publicos) e o começo e o fim dos percursos perto deles são cortados. ---------- */
+  widgetRegistrar({tipo:"mapa.percursos",icone:"🗺️",versao:1,titulo:"Mapa: percursos e lugares",categoria:"Mapa",dominio:"mapa",compartilhavel:false,exige:{modulo:"mapa",dono:true},
+    descricao:"Os percursos dos treinos com GPS, os estabelecimentos das compras e os lugares salvos num mapa, no período escolhido. Só você vê; casa e trabalho aparecem só como área, e o começo e o fim dos percursos perto deles não são mostrados.",
+    tamanhos:{min:[4,0],padrao:[6,0],max:[12,8]},acoes:[{rotulo:"Abrir o Mapa",rota:"#mapa"}],
+    config:[{chave:"periodo",rotulo:"Período",tipo:"periodo",padrao:"30d"},{chave:"percursos",rotulo:"Percursos dos treinos",tipo:"booleano",padrao:true},{chave:"estabelecimentos",rotulo:"Estabelecimentos das compras",tipo:"booleano",padrao:false},{chave:"lugares",rotulo:"Lugares salvos",tipo:"booleano",padrao:false}],
+    renderizar:function(ctx){return precisa(["mapa"]).then(function(){return mapaWidgetCorpo(ctx)})}});
+
   /* ---------- TIMELINE (Lote 3): os acontecimentos recentes, pelos MESMOS provedores da página Timeline (js/prov.js); nenhuma consulta própria, nenhuma cópia ---------- */
   var WM_TL_CATS=NUCLEO.TL_CATEGORIAS.map(function(c){return {valor:c,rotulo:NUCLEO.TL_CAT_ROTULO[c]}});
   widgetRegistrar({tipo:"timeline.recente",icone:"🕒",versao:1,titulo:"Timeline: recentes",categoria:"Timeline",dominio:"timeline",compartilhavel:true,

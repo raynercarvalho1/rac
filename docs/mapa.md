@@ -119,3 +119,11 @@ Migrations aplicadas em produção (conferido em 27/11/2026 por `list_migrations
 | Captura universal (botão `+` do dono em toda tela, campo de texto, foto e arquivo, fila offline com arquivos, Share Target como item pendente) | `js/captura.js` (`capCompositor`, `capCriar`, `capSubirArquivos`), `js/app.js` (`abrirCaptura`, `capAtualizar`, `executarOp`, `processarFila`, `filaTentarDe`, `capturaCompartilhada`), `nucleo.js` (`cp*`, `CP_*`) | `docs/planejamento/15-arquitetura-de-integracao.md` ("Estado de implementação (Lote 4)"), `19` (seção 9), `docs/seguranca.md` | `captura_nucleo.test.mjs` (classificação em português), `captura_tela.test.mjs` (Chromium), `captura_contextual.test.mjs` | `071` (aplicada em 28/11/2026); conferência `supabase/conferencias/071_conferir_producao.sql` | — |
 | Caixa de entrada (`#caixa`, só do dono) e widget `captura.caixa` | `js/captura.js` (`renderCaixa`, `cx*`), `js/widgets-modulos.js`, `js/prov-captura.js` (busca), `css/rac.css` | `15`, `20` (seção 12) | `captura_tela.test.mjs` | `071` | — |
 | Biblioteca (`#biblioteca`, só do dono; ambiente Minha Biblioteca) | `js/biblioteca.js` (`renderBiblioteca`, `bbl*`), `js/prov-biblioteca.js` (busca), `nucleo.js` (`bib*`, `BIB_*`), `js/rotas.js` | `15`, `20` | `captura_nucleo.test.mjs`, `captura_tela.test.mjs`, `captura_sql.test.mjs` (PGlite: RLS, Storage, isolamento) | `071` | — |
+
+## Novo RAC, Lote 5 (28/11/2026): RAC Intelligence, sinais e IA opcional (site `2026-11-28.2`)
+| Tema | Onde | Documento | Teste | SQL | Função |
+|---|---|---|---|---|---|
+| Sinais (regras puras, prioridade, preferências, hipóteses, pacote para a IA) | `nucleo.js` (`sg*`, `SG_*`) | `17` (seção 8), `19` (seção 10) | `intelligence_nucleo.test.mjs` | nenhuma (usa a `067` só para ler o Monitor) | — |
+| Página `#sinais` (só do dono) e coletor | `js/sinais.js` (`renderSinais`, `sgx*`), `js/rotas.js`, `css/rac.css` | `17`, `20` (seção 13) | `intelligence_tela.test.mjs` | — | — |
+| Widget `sinais.abertos` | `js/widgets-sinais.js` | `17`, `14` | `intelligence_tela.test.mjs` | — | — |
+| IA dos sinais (`sinais.explicar`, só REAL, a pedido) | `supabase/functions/rac-ia/acoes.ts`, `racIA()` em `js/sinais.js` | `rac-intelligence.md` | `intelligence_ia.test.mjs` | proposta `072` (não aplicada) | `rac-ia` |

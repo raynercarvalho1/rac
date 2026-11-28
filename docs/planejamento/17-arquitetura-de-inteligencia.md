@@ -102,3 +102,9 @@ Todas as regras do `CLAUDE.md` e de `docs/rac-intelligence.md` permanecem: **só
 - **Resumo com informação errada** → validação dos números contra os fatos, conferência humana antes de guardar.
 - **Servidor lento em muitas regras** → sinais calculados por job (como `monitor-alerta`) com limite por rodada; o cliente só lê a tabela.
 - **Mudança de regra altera histórico** → `regra_versao` no sinal (já existe).
+
+## 8. Estado de implementação (Lote 5, 28/11/2026)
+
+**Implementado** (decisões N-51 a N-58 em [19, seção 10](19-registro-de-decisoes.md)): `NUCLEO.sg*` (formato do sinal, 6 regras, prioridade, limites, preferências, hipóteses conhecidas, sugestão da Caixa, pacote mínimo para a IA), `js/sinais.js` (coletor com a sessão da pessoa e página `#sinais`), widget `sinais.abertos` (`js/widgets-sinais.js`) e a ação `sinais.explicar` na `rac-ia` (só REAL, só dono, a pedido com confirmação). Sem migration, sem tabela, sem função nova.
+**Diferenças da especificação:** os sinais são calculados no navegador (Etapa A do Documento 04), não gravados em `sinais`; `espaco_id`/`visivel_para` ficam para o primeiro sinal de espaço compartilhado; preferências e dispensar em `PESSOAL["sinais-prefs"]`; `captura.sugerir` e `espaco.resumo` fora do lote (ver 19, 10.3).
+**Pendente (real):** push consolidado e rotina no servidor (Etapa B); seção "Sugerido agora" e página sugerida por contexto; tipos `projetos.parado`, `descoberta.novo`, `familia.remedio_acabando` e `saude.queda_prontidao` (dependem de Projetos, Descobrir e medicamentos); liberar `sinais.explicar` em REAL (proposta `supabase/propostas/072_ia_sinais_explicar.sql`, decisão do dono) e publicar a `rac-ia`.

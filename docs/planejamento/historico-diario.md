@@ -2244,3 +2244,16 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Decisão do dono: liberar ou não a IA dos sinais (aplicar a 072, publicar a `rac-ia` e ligar a ação), com os limites de consumo de hoje.
 - Etapa B (rotina no servidor e push consolidado), "Sugerido agora" e página por contexto, e os tipos que dependem de Projetos, Descobrir e medicamentos; Lote 6 (Mapa) ou Lote 7, a critério do dono.
+
+## 28/11/2026 (5) · Lote 5: publicação verificada
+
+### 1. O que fizemos
+- **PR #127 mesclado na `main`** (merge `5adb4dc`), CI do PR verde (run 451, cabeça `7dd246d`). **Testes da `main` (run 452)** reprovaram uma vez no teste de navegador "widget timeline.recente na Minha Casa" (timeout de 15 s) e **passaram na reexecução do mesmo commit**; localmente, 14 de 15 rodadas dos testes de Timeline passaram e, no commit anterior ao lote, 6 de 6. Tratado como intermitência sob carga, sem defeito identificado no código novo; fica anotado como risco conhecido.
+- **Domínio verificado** (`raynercarvalho.com.br`): `sw.js` com `VERSAO = "2026-11-28.2"` e os 8 arquivos alterados (`nucleo.js`, `js/sinais.js`, `js/widgets-sinais.js`, `js/rotas.js`, `js/app.js`, `index.html`, `css/rac.css`, `sw.js`) com hash idêntico ao da `main`. Fumaça no site real sem login (o agente não tem sessão do app): núcleo com `sg*`, `#sinais-view` presente, 9 tipos, módulos `sinais` e `widgets-sinais` carregam e registram o widget, sem erro de página e sem resposta 4xx.
+- **Banco e funções:** nada aplicado e nada publicado (o lote não tem migration; a `rac-ia` com `sinais.explicar` não foi republicada e a proposta `072` não foi aplicada).
+
+### 2. O que estamos fazendo
+- Nada em aberto no código. **Validação do dono** com dados reais (página `#sinais`, Ajustes, widget na Minha Casa, "Guardar na Caixa").
+
+### 3. O que vamos fazer
+- Decisão do dono sobre liberar a IA dos sinais; Etapa B (rotina e push consolidado); "Sugerido agora" e página por contexto; Lote 6 ou 7, a critério do dono.

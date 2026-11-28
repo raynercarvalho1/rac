@@ -122,3 +122,12 @@ Sem a 062 a tela abre e diz o que falta; nada mais do site é afetado.
 
 `tests/conhecimento_nucleo.test.mjs` (regras puras, arquivos do repositório, índice, protocolo no `CLAUDE.md`), `tests/conhecimento_sql.test.mjs` (PGlite: RLS, mfa, histórico, gatilho,
 segredos, privilégios), `tests/conhecimento_tela.test.mjs` (a tela real num ambiente falso, inclusive a importação). Mais: `tests/rotas.test.mjs`, `tests/seguranca*.test.mjs`.
+
+## Consulta contextual (Doctor RAC, 28/11/2026)
+O objetivo é recuperar **só o que a tarefa pede**, sem perder segurança. Comandos (todos só leitura, sem rede nem banco):
+- `node scripts/conhecimento.mjs antes "a tarefa"`: formato **compacto**. Traz as regras em uma linha (o texto completo está no `CLAUDE.md` e em `ver regra/...`), o **estado vigente** (o mais pertinente à tarefa e o mais recente; os substituídos ficam de fora), até 4 **erros** e 5 decisões ou procedimentos pertinentes (cada grupo ranqueado à parte para um erro nunca ficar escondido atrás de decisão), os documentos que esses registros citam, as **linhas de `docs/mapa.md`** da tarefa e as **seções de documentos** (arquivo e linha) para ler só a seção. `--completo` devolve o formato antigo, com os registros inteiros.
+- `node scripts/conhecimento.mjs mapa termos`: só as linhas do mapa que casam com os termos (o mapa inteiro tem mais de 36 KB).
+- `ver <tipo/nome>` abre um registro inteiro; `buscar` e `listar` marcam "(superado por ...)".
+- **Substituição:** um registro novo que escreve "supera <tipo>/<nome>" no texto marca o citado como substituído. O substituído **continua guardado** (histórico preservado) e deixa de ocupar o contexto da `antes`. `verificar` avisa (sem reprovar) quando um "supera" cita registro inexistente.
+- **Duplicidade:** `novo` avisa quando já existe registro ativo do mesmo tipo com título parecido; se for o mesmo assunto, corrija o existente ou cite "supera". Nada é apagado por parecer duplicado: registros semelhantes podem ter informação complementar.
+- **Fonte oficial de cada tipo de informação:** regras permanentes = `CLAUDE.md`; arquitetura e decisões dos lotes = `docs/planejamento/`; conhecimento operacional = RAC Knowledge; cronologia = `historico-diario.md`; localização de módulos = `docs/mapa.md`. Um registro do RAC Knowledge resume e aponta para o documento oficial (`docs/...` no texto); não o copia.

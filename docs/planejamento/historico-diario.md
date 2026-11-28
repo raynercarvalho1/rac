@@ -2210,3 +2210,19 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - **Lote 5:** Intelligence (Documento 18). Pendências do Lote 4 que seguem abertas por decisão: arquivo compartilhado pelo sistema, migração com prévia de `pessoal.salvos`, Captura e Biblioteca na Timeline.
+
+## 28/11/2026 (3) · Lote 4.1 Doctor RAC: auditoria, saneamento documental e otimização de contexto
+
+### 1. O que fizemos
+- **Auditoria** (sem implementar nada do site, sem tocar no Supabase, nas funções ou no Pages): CLAUDE.md (138 linhas, 23,7 KB), `docs/` (51 documentos fora do RAC Knowledge, 117 registros), `scripts/conhecimento.mjs`, `docs/mapa.md` (36 KB) e o histórico diário (240 KB, só leitura cronológica, preservado integralmente). **Achado principal:** o desperdício não estava em texto literalmente copiado (nenhuma linha longa repetida entre documentos) e sim no **contexto carregado por tarefa**: o `antes` devolvia de 30 a 34 KB (todas as regras por inteiro, todos os estados e os registros relacionados por inteiro), as regras do RAC Knowledge repetiam o CLAUDE.md, e o mapa inteiro era lido para achar uma linha.
+- **CLAUDE.md** reorganizado em A (regras permanentes), B (protocolo de trabalho) e C (referências): 94 linhas e 18,8 KB. O detalhe de publicação, Git e Supabase MCP foi movido **sem alteração** para `docs/nuvem.md`; as exceções de IA do dono para `docs/rac-intelligence.md`; as regras de código dos widgets e dos provedores para `docs/planejamento/14-arquitetura-do-workspace.md` e `docs/planejamento/15-arquitetura-de-integracao.md`. Duplicações de "quando parar" e "autonomia por lote" foram unificadas na política. Leitura integral do arquivo deixou de ser exigida a cada tarefa.
+- **RAC Knowledge:** `antes` compacto (regras em uma linha, estado vigente sem os substituídos, até 4 erros e 5 decisões ou procedimentos pertinentes ranqueados por relevância, documentos citados, linhas do mapa e seções de documentos com arquivo e linha); `mapa <termos>`; marcação de **registros substituídos** ("supera <ref>"; continuam guardados); aviso de registro parecido ao criar; `verificar` avisa citações de "supera" sem registro; `--completo` mantém o formato antigo.
+- **Saneamento:** marcadores de migration de `docs/mapa.md` conferidos pelo `list_migrations` real (050, 057 a 060 e 062 a 071 aplicadas; só 041, 044 e 061 sem registro) e uma extensão de arquivo errada em `docs/fiscal.md`. Três registros de estado antigos passaram a ser substituídos pelos vigentes (Lotes 1 a 3 → Lote 4; Monitor M1 e M2 → M3 e M4; Gmail em código → Inbox em produção); nenhum foi apagado.
+- **Testes:** `tests/doctor_rac.test.mjs` (13): estrutura A·B·C e teto de tamanho, preservação de todas as linhas literais do CLAUDE.md anterior e das regras reformuladas, nenhum registro do RAC Knowledge desapareceu, índice e comandos funcionando, referências de caminho, marcadores do mapa, três tarefas simuladas (correção localizada, evolução transversal, lote novo) com tamanho limitado e conteúdo certo, substituição e duplicidade. Testes antigos atualizados onde o formato mudou de propósito (`antes` compacto e o comando `mapa` liberado em `.claude/settings.json`).
+- **Medido** (bytes e palavras; tokens são estimativa): CLAUDE.md 23.661 → 18.761 bytes (−20,7%), 3.283 → 2.549 palavras (−22,4%), 138 → 94 linhas (−31,9%); `antes` das três tarefas de exemplo 32.636 / 30.020 / 34.426 → 8.357 / 7.657 / 7.421 bytes (−74% a −78%); consulta ao mapa 36.712 → de 3 a 5 KB.
+
+### 2. O que estamos fazendo
+- PR, CI e merge na `main` (documentação e ferramenta de consulta; sem publicação do site). O resultado entra no registro de integração.
+
+### 3. O que vamos fazer
+- **Lote 5** (Intelligence), já com o protocolo novo. Pendências do Doctor RAC por decisão: o `historico-diario.md` (240 KB) segue como está (cronologia preservada; consulta só por data); nenhum registro do RAC Knowledge foi removido por parecer duplicado (os pares parecidos têm informação complementar).

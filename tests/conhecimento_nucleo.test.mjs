@@ -124,9 +124,9 @@ test("os registros do repositório: todos válidos, refs únicas, relações exi
   for (const rel of ["regra/autorizacoes-do-dono", "regra/a-funcao-garmin-e-intocavel", "regra/javascript-es5-puro", "regra/fernanda-papel-casa", "regra/repositorio-publico-sem-segredos", "regra/toda-ia-passa-pela-rac-ia", "regra/git-na-nuvem", "regra/tabela-pessoal-nova", "procedimento/publicar-sql-funcao-site", "procedimento/sql-novo-ate-a-producao", "procedimento/testes-na-nuvem-como-o-ci", "erro/nome-global-repetido-sobrescreve-outro-modulo", "erro/radar-falhava-com-42501-no-service-role"]) assert.ok(refs.has(rel), "registro essencial: " + rel);
 });
 
-test("a ferramenta em linha de comando: 'antes' traz regras, estado e o relacionado à tarefa; 'verificar' passa; comando desconhecido dá erro", () => {
+test("a ferramenta em linha de comando: 'antes --completo' (o formato de antes do Doctor RAC) traz regras, estado e o relacionado à tarefa por inteiro; 'verificar' passa; comando desconhecido dá erro", () => {
   const saida = []; const log = console.log, err = console.error; console.log = (...a) => saida.push(a.join(" ")); console.error = () => {};
-  try { assert.equal(principal(["antes", "migration nova tabela pessoal SQL em produção"]), 0); assert.equal(principal(["verificar"]), 0); assert.equal(principal(["buscar", "garmin"]), 0); assert.equal(principal(["ver", "erro/radar-falhava-com-42501-no-service-role"]), 0); assert.equal(principal(["ver", "regra/nao-existe"]), 1); assert.equal(principal(["xpto"]), 2); }
+  try { assert.equal(principal(["antes", "migration nova tabela pessoal SQL em produção", "--completo"]), 0); assert.equal(principal(["verificar"]), 0); assert.equal(principal(["buscar", "garmin"]), 0); assert.equal(principal(["ver", "erro/radar-falhava-com-42501-no-service-role"]), 0); assert.equal(principal(["ver", "regra/nao-existe"]), 1); assert.equal(principal(["xpto"]), 2); }
   finally { console.log = log; console.error = err; }
   const t = saida.join("\n"); assert.match(t, /## Regras permanentes/); assert.match(t, /## Estado atual do projeto/); assert.match(t, /## Relacionados à tarefa[\s\S]*SQL novo até a produção/); assert.match(t, /intocável/); assert.match(t, /42501/);
 });
@@ -147,7 +147,7 @@ test("reforço do protocolo: lembrete no topo do CLAUDE.md, checklist de conclus
   const dep = c.slice(c.indexOf("**DEPOIS de implementar**"), c.indexOf("Não registrar detalhe trivial"));
   for (const t of ["decisão nova", "erro relevante", "procedimento que mudou", "estado do projeto", "indice", "verificar", "commit do lote"]) assert.ok(dep.includes(t), "checklist de conclusão cita: " + t);
   const allow = JSON.parse(ler(".claude/settings.json")).permissions.allow.filter((r) => r.includes("conhecimento.mjs"));
-  assert.deepEqual(allow.map((r) => r.replace(/^Bash\(node scripts\/conhecimento\.mjs |\)$/g, "")).sort(), ["antes *", "buscar *", "indice", "listar *", "novo *", "verificar", "ver *"].sort(), "só os subcomandos combinados; nada de curinga no script");
+  assert.deepEqual(allow.map((r) => r.replace(/^Bash\(node scripts\/conhecimento\.mjs |\)$/g, "")).sort(), ["antes *", "buscar *", "indice", "listar *", "mapa *", "novo *", "verificar", "ver *"].sort(), "só os subcomandos combinados; nada de curinga no script");
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rac-kn-")), dir = path.join(tmp, "registros"), arq = path.join(tmp, "indice.json");
   try { for (const nome of ["../fora", "a/b/c", "..", "x..y", "ABC", "ab"]) assert.ok(!criar({ tipo: "regra", titulo: "Titulo valido", nome }, dir, arq).ok, "nome recusado: " + nome); assert.ok(!fs.existsSync(path.join(tmp, "fora.md")) && !fs.existsSync(dir), "nada escrito"); assert.ok(criar({ tipo: "regra", titulo: "Titulo valido", nome: "nome-bom" }, dir, arq).ok); }
   finally { fs.rmSync(tmp, { recursive: true, force: true }); }

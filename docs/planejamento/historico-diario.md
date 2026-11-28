@@ -2226,3 +2226,14 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - **Lote 5** (Intelligence), já com o protocolo novo. Pendências do Doctor RAC por decisão: o `historico-diario.md` (240 KB) segue como está (cronologia preservada; consulta só por data); nenhum registro do RAC Knowledge foi removido por parecer duplicado (os pares parecidos têm informação complementar).
+
+## 28/11/2026 (4) · Minha Casa: widget Compras por categoria
+
+### 1. O que fizemos
+- Widget `compras.categorias`: removido o balde "Outras" (só categorias reais, `wmCategoriasTop` devolve `restantes`); cada barra abre `#mercado/categoria/<nome>` em vez da Gestão de categorias; link "Ver as outras N" quando sobram categorias; limite configurável até 20. Teste `tests/workspace_casa_nucleo.test.mjs` atualizado; versão 2026-11-28.2.
+
+### 2. O que estamos fazendo
+- Commit, PR, CI e merge; publicação só após verificação.
+
+### 3. O que vamos fazer
+- Tratar a tela Gestão de categorias (confusa, apontada pelo dono) em lote próprio.

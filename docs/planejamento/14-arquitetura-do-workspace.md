@@ -224,7 +224,7 @@ não pode entrar), configurar, **mover** (arrastar com o mouse ou toque longo, s
 | `saude.evolucao` Evolução | fonte `saude`, `NUCLEO.wmSaudeSerie` (dia sem registro = branco) | indicador, janela 7/14/30 | **privado**, dono; respeita "ocultar valores" | `#saude` |
 | `compras.gastos` Gasto do período | tabela `compras` (linhas), `wsPeriodo`, `wmGasto`, `wmGastoSerie` | período, categoria, gráfico | compartilhável, módulo mercado | `#mercado` |
 | `compras.recentes` Notas recentes | `compras`, `mkUltimasNotas` | quantidade, resumida/detalhada | compartilhável | `#mercado` |
-| `compras.categorias` Por categoria | `compras`, `mkcCategorias` (+ "Outras") | período, quantidade | compartilhável | `#mercado/categorias` |
+| `compras.categorias` Por categoria | `compras`, `mkcCategorias` (só categorias reais; cada barra abre `#mercado/categoria/<nome>`) | período, quantidade | compartilhável | `#mercado` |
 | `compras.lojas` Últimos estabelecimentos | `compras`, `wmLojasRecentes` | quantidade | compartilhável | `#mercado` |
 | `compras.lista` Lista a comprar | `lista` tipo compra, abertas | limite | compartilhável, módulo lista | `#lista` |
 | `nota.fixa`, `atalhos.rotas`, `data.hoje` (Lote 1) | — | — | compartilháveis | — |

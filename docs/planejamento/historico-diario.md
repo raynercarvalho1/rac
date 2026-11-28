@@ -2268,3 +2268,18 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Tratar a tela Gestão de categorias (confusa, apontada pelo dono) em lote próprio.
+
+## 28/11/2026 (7) · Lote 5.1: validação com dados reais e preparação da IA dos sinais
+
+### 1. O que fizemos
+- **Contexto:** branch limpa no commit do Lote 5; estado vigente, N-51 a N-58, seção 10 do Documento 19 e a proposta 072 recuperados pelo RAC Knowledge.
+- **Frente A (validação):** sem sessão autenticada do app, cada regra foi conferida contra os registros reais de produção por **leitura** no Supabase (títulos em hash; nada pessoal em log, teste ou documento). Resultado: agenda, documentos e saúde corretos e sem sinal; finanças com um sinal informativo correto; Caixa e Monitor sem dados para provar. Detalhe em `19`, seção 11.
+- **Correções (com teste):** prazo calculado (aviso de backup) tinha a data no id e o sinal dispensado ou adiado voltava no dia seguinte (N-59); prazo calculado nunca passa de "atenção" (N-60). Site `2026-11-28.4`.
+- **Frente B (auditoria da IA):** `rac-ia` v21 ativa e idêntica ao repositório antes do Lote 5 (publicar acrescenta só a ação); `ia_config` e a restrição de produção conferidas; 072 revisada (trava também em `acoes_casa`, N-61), reversão `072_reversao_ia_sinais_explicar.sql`, conferência `072_conferir_producao.sql`; testes ponta a ponta com a Anthropic falsa (inerte antes da liberação, só dono, payload mínimo, falhas, consumo) e em PGlite (aplicar, ligar, reverter). Orçamento intocado: R$ 50, câmbio 6, sem recarga.
+- **Não feito, por regra do pedido:** a 072 não foi aplicada, a `rac-ia` não foi republicada e a ação não foi ligada; nenhuma chamada paga.
+
+### 2. O que estamos fazendo
+- Suíte completa, PR, CI, merge e publicação do site (resultado no registro de publicação).
+
+### 3. O que vamos fazer
+- Apresentar a auditoria ao dono e aguardar a **confirmação final** para os 5 passos de ativação (`docs/rac-intelligence.md`). Validar a página e o widget no app logado, e os tipos que ainda não tiveram dados reais (Caixa, Monitor).

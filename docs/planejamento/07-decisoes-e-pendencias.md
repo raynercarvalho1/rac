@@ -402,3 +402,7 @@ Detalhes: `docs/central-areas.md`.
 ## Lote 5 do novo RAC (28/11/2026): decisões permanentes e pendências
 - **Decisões** (detalhe em `19-registro-de-decisoes.md`, seção 10, N-51 a N-58): sinais calculados no navegador sobre as fontes existentes, sem tabela nem migration; catálogo de 9 tipos com saúde e finanças desligados por padrão; hipótese só de pares conhecidos; dispensar e adiar em `PESSOAL["sinais-prefs"]`; IA `sinais.explicar` só REAL, a pedido, com confirmação e pacote sem título; sugestão à Caixa só por clique; ação **não liberada** (proposta 072) e sem push.
 - **Pendências reais:** decisão do dono sobre liberar a IA dos sinais (aplicar a 072, publicar a `rac-ia`, ligar a ação); Etapa B (rotina no servidor e push consolidado); "Sugerido agora" e página por contexto; tipos que dependem de Projetos, Descobrir e medicamentos; `espaco_id` em `sinais` com o primeiro sinal de espaço compartilhado; validação do dono com dados reais.
+
+## Lote 5.1 (28/11/2026): validação real e preparação da IA dos sinais
+- **Decisões** (`19`, seção 11, N-59 a N-62): id estável e teto "atenção" para prazo calculado; trava da 072 também em `acoes_casa`; ativação em 5 passos com reversão pronta; IA desligada até a confirmação final do dono.
+- **Pendências reais:** a **confirmação final do dono** para aplicar a 072, publicar a `rac-ia` v22 e ligar a ação (procedimento em `docs/rac-intelligence.md`); validar com dados reais a página e o widget no app logado e os tipos sem dados (Caixa e Monitor com itens abertos).

@@ -66,3 +66,63 @@ test("proposta 072: NÃO aplicada, aditiva, só dono, não liga a ação, não m
   assert.ok(!/limite_brl|cambio|teto|margem|insert into|delete from|drop table|create table|update public\.ia_config/i.test(so), "não altera orçamento, nem liga a ação, nem cria tabela");
   assert.ok(!fs.existsSync(new URL("../supabase/072_ia_sinais_explicar.sql", import.meta.url)), "só proposta: nenhum arquivo numerado de aplicação");
 });
+
+/* ===== Lote 5.1: auditoria da ativação (servidor ponta a ponta com a Anthropic FALSA; nenhuma chamada paga) ===== */
+import { atenderPedido } from "../supabase/functions/rac-ia/servico.ts";
+function bancoRac(cfg, papel = "dono") {
+  const b = { reservas: [], concluidas: [], falhas: [] };
+  Object.assign(b, { papelEDono: async () => ({ papel, dono: "dono-1" }), config: async () => cfg, preco: async () => ({ entrada_usd_mtok: 0.1, saida_usd_mtok: 0.5, max_entrada_tokens: 200000, conferido_em: "2026-10-30" }),
+    reservar: async (a) => { b.reservas.push(a); return { ok: true, id: "uso-1", comprometido_usd: 1.2, teto_usd: 6.7 }; }, marcarEnvio: async () => true, falhouSemEnvio: async (...a) => { b.falhas.push(a); return true; }, marcarIncerto: async () => true,
+    concluir: async (...a) => { b.concluidas.push(a); return true; } });
+  return b;
+}
+const CFG0 = { modo: "REAL", acoes_reais: ["newsletter.resumo", "hoje.analise", "fiscal.nota", "saude.resumo"], acoes_reais_casa: ["fiscal.nota"], acoes_casa: ["abastecimento.interpretar", "fiscal.nota", "mercado.nota"], limite_brl: 50, cambio_brl_usd: 6, margem_impostos: 0.12, margem_seguranca: 0.1, fator_correcao: 1 };   // o que a produção tem em 28/11/2026
+const LIBERADA = { ...CFG0, acoes_reais: [...CFG0.acoes_reais, "sinais.explicar"] };
+const pedidoS = (id = "k1", texto = ENTRADA.texto) => ({ versao: 1, modulo: "sinais", acao: "sinais.explicar", idempotencia: "sinais-teste-" + id, entrada: { texto, imagens: [] }, contexto: { data: HOJE } });
+const provFalso = (resposta, vistos = []) => ({ nome: "anthropic", contarTokens: async (p) => { vistos.push(p); return 900; }, gerar: async (p) => { vistos.push(p); return { tipo: "ok", texto: JSON.stringify(resposta), uso: { entrada: 900, saida: 300 }, modelo: "claude-haiku-5-5", requisicao: "msg_teste" }; } });
+const quebra = { nome: "x", contarTokens: async () => { throw new Error("não deve chamar"); }, gerar: async () => { throw new Error("não deve chamar"); } };
+
+test("ativação · ANTES da liberação (estado de produção hoje): a ação é inerte: sem_real, nada reservado, nenhuma chamada paga, mesmo com a função nova publicada", async () => {
+  for (const cfg of [CFG0, { ...LIBERADA, modo: "DEMO" }]) {
+    const b = bancoRac(cfg), r = await atenderPedido("dono-1", pedidoS(), { banco: b, provedor: quebra });
+    assert.equal(r.corpo.erro.codigo, "sem_real"); assert.equal(b.reservas.length, 0); assert.equal(r.corpo.resultado, undefined);
+  }
+  const semChave = await atenderPedido("dono-1", pedidoS("2"), { banco: bancoRac(LIBERADA), provedor: null }); assert.equal(semChave.corpo.erro.codigo, "sem_real", "sem chave no servidor também fica inerte");
+});
+
+test("ativação · autorização exclusiva do dono: a casa nunca usa, mesmo que alguém liste a ação em acoes_casa e acoes_reais_casa", async () => {
+  for (const cfg of [LIBERADA, { ...LIBERADA, acoes_casa: [...LIBERADA.acoes_casa, "sinais.explicar"], acoes_reais_casa: ["fiscal.nota", "sinais.explicar"] }]) {
+    const b = bancoRac(cfg, "casa"), r = await atenderPedido("fernanda", pedidoS(), { banco: b, provedor: quebra });
+    assert.equal(r.corpo.erro.codigo, "sem_permissao"); assert.equal(b.reservas.length, 0);
+  }
+});
+
+test("ativação · liberada: UMA chamada Haiku, payload só com <fato> (sem título nem texto), reserva dentro do teto, resultado validado, consumo concluído e registrado", async () => {
+  const vistos = [], b = bancoRac(LIBERADA), r = await atenderPedido("dono-1", pedidoS(), { banco: b, provedor: provFalso(bom, vistos) });
+  assert.equal(r.corpo.ok, true, JSON.stringify(r.corpo)); assert.equal(r.corpo.modo, "REAL"); assert.deepEqual(Object.keys(r.corpo.resultado), ["resumo", "sinais", "relacoes", "sugestao"]);
+  assert.equal(b.reservas.length, 1); assert.equal(b.reservas[0].modulo, "sinais"); assert.equal(b.reservas[0].acao, "sinais.explicar"); assert.equal(b.reservas[0].modelo, "claude-haiku-5-5"); assert.ok(b.reservas[0].reservado_usd < 0.05, "reserva pequena: " + b.reservas[0].reservado_usd);
+  assert.equal(b.concluidas.length, 1, "o consumo é registrado (ia_uso)"); const gerou = vistos.filter((p) => p), enviado = JSON.stringify(vistos);
+  assert.ok(gerou.length >= 1 && /<fato id=\\?"f01\\?"/.test(enviado)); assert.ok(!/Consulta|Pagar|Caixa de|título|Eddie|senha/i.test(enviado.replace(/"sistema":"[^"]*"/g, "").replace(/Caixa de entrada parada/g, "")), "o pedido ao provedor só tem os fatos");
+  assert.ok(!/"imagens":\[\{/.test(enviado), "nenhuma imagem");
+});
+
+test("ativação · falhas: resposta inválida, número inventado e erro do provedor viram erro controlado, sem repetir e sem resultado; a tela cai no fallback por regras", async () => {
+  const invalida = { ...bom, resumo: "Você dormiu 9 horas e o prazo venceu há 40 dias, algo bem estranho de acontecer." };
+  let chamadas = 0; const prov = (res) => ({ nome: "anthropic", contarTokens: async () => 900, gerar: async () => { chamadas++; return typeof res === "function" ? res() : { tipo: "ok", texto: JSON.stringify(res), uso: { entrada: 900, saida: 100 }, modelo: "claude-haiku-5-5", requisicao: "m" }; } });
+  const a = await atenderPedido("dono-1", pedidoS("a"), { banco: bancoRac(LIBERADA), provedor: prov(invalida) }); assert.equal(a.corpo.ok, false); assert.equal(a.corpo.erro.codigo, "resposta_invalida"); assert.equal(a.corpo.resultado, undefined); assert.equal(chamadas, 1, "não repete sozinha");
+  const b = await atenderPedido("dono-1", pedidoS("b"), { banco: bancoRac(LIBERADA), provedor: prov(() => { throw new Error("overloaded"); }) }); assert.equal(b.corpo.ok, false); assert.equal(b.corpo.resultado, undefined); assert.equal(chamadas, 2);
+  const c = await atenderPedido("dono-1", pedidoS("c", "sem fatos aqui"), { banco: bancoRac(LIBERADA), provedor: prov(bom) }); assert.equal(c.corpo.ok, false, "entrada sem fatos é recusada");
+});
+
+test("ativação · orçamento: teto interno em R$ 50 (≈ US$ 6,70), sem recarga automática no código, preço só em ia_precos, e a 072 não toca em nada disso", () => {
+  const so = ler("supabase/propostas/072_ia_sinais_explicar.sql").replace(/--.*$/gm, ""), rev = ler("supabase/propostas/072_reversao_ia_sinais_explicar.sql").replace(/--.*$/gm, "");
+  for (const s of [so, rev]) assert.ok(!/limite_brl|cambio_brl_usd|margem_|fator_correcao|ia_precos|ia_uso|recarga|create table|drop table|delete from/i.test(s), "só mexe nas listas de ações");
+  const src = ler("supabase/functions/rac-ia/acoes.ts"); assert.ok(!/preco|usd_mtok|0\.10|recarga/i.test(src.slice(src.indexOf("sinaisExplicar"), src.indexOf("Central Fiscal: nota em foto"))), "nenhum preço no código da ação");
+});
+
+test("reversão: a reversão da 072 desliga a ação, devolve a restrição anterior (as cinco ações da 066), só dono não vale mais, e não toca em tabelas, RLS nem grants", () => {
+  const rev = ler("supabase/propostas/072_reversao_ia_sinais_explicar.sql"), so = rev.replace(/--.*$/gm, "");
+  assert.match(rev, /REVERSÃO da proposta 072/); assert.match(so, /array_remove\(acoes_reais, 'sinais\.explicar'\)/); assert.match(so, /drop constraint if exists ia_config_sinais_so_dono/);
+  assert.match(so, /array\['abastecimento\.interpretar', 'newsletter\.resumo', 'hoje\.analise', 'fiscal\.nota', 'saude\.resumo'\]/); assert.ok(!/sinais\.explicar'\]/.test(so.slice(so.indexOf("add constraint ia_config_acoes_reais_permitidas"))));
+  assert.ok(!/policy|grant|revoke|alter table public\.(?!ia_config)/i.test(so)); assert.ok(so.indexOf("array_remove") < so.indexOf("add constraint ia_config_acoes_reais_permitidas"), "primeiro desliga, depois aperta a restrição");
+});

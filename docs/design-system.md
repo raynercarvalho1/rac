@@ -89,3 +89,35 @@ Modelo para as próximas páginas: `js/<modulo>.js` com a tela; regras puras no 
 ## Testes que protegem
 `tests/design_system.test.mjs` (catraca; tokens nos 3 temas; contraste WCAG de 40 pares; componentes só com tokens; escopo do dono; menu por área e barra a partir do registro; página; kit; piloto; ES5; versões e cache offline) ·
 `tests/rotas.test.mjs` (equivalência com a cópia de antes, aceitando só a rota `componentes` e os atributos de área) · `tests/hoje.test.mjs`, `tests/fontes.test.mjs`, `tests/graficos.test.mjs`.
+
+## Metis 3.6.0 · referência visual oficial do dono (29/11/2026, Etapa 1)
+
+**Referência:** Metis Bootstrap Admin Template v3.6.0, commit `4c5966d27c6af679f3b9062d64e58a9b06470b05` (MIT; aviso em `docs/metis-licenca.md`). O código original fica fora do repositório (clone temporário); nada do template, nem Bootstrap, Alpine ou Vite, entra na aplicação. A arquitetura do RAC (HTML, CSS, JS ES5, Supabase, Pages, Service Worker) não mudou. **Escopo:** só o dono (`html.logado:not(.casa)`); a casa (Fernanda) e a Central de Compras (`#mercado`) não são tocadas.
+
+**Como foi aplicado (um só Design System):** os tokens `--rac-*` e as variáveis antigas (`--bg`, `--ink`, `--line`…) são remapeados no bloco "Camada Metis" de `css/rac.css` (seção 1, única com cores escritas); os componentes `rac-*` e `rk*` herdam sem mudar de código. Tema: o mesmo `data-theme` e a mesma chave `rac-tema`; o botão do cabeçalho só chama o `setTheme` existente.
+
+| Metis (v3.6.0, SCSS de origem) | Valor | Token RAC |
+|---|---|---|
+| `_variables` $primary (azul 600) | `#2563eb` | `--rac-dodger`, `--rac-ok/aviso/erro-fill` seguem success/warning/danger 600 |
+| zinc 50/100/200 (fundo, superfície rebaixada, borda) | `#fafafa` `#f4f4f5` `#e4e4e7` | `--bg`, `--rac-papel-2`, `--rac-borda` |
+| painel / tinta primária / secundária | `#fff` `#18181b` `#52525b` | `--rac-papel`, `--ink`, `--rac-neutro` |
+| escuro: app / painel / hover / borda / texto | `#09090b` `#18181b` `#27272a` `#27272a` `#f4f4f5` | idem, no bloco escuro |
+| subtle (Bootstrap, mistura 80%) | `#d3e0fb` `#d0eddb` `#f7e4cd` `#f8d4d4` | `--rac-azul-suave`, `--rac-tinta-*` |
+| texto de ênfase 700 (claro) / 300 (escuro) | `#1d4ed8` `#15803d` `#b91c1c` / `#93c5fd` `#86efac` `#fca5a5` | `--rac-info`, `--rac-ok`, `--rac-erro` |
+| raios | 6 / 8 / 10 px | `--rac-raio-1/2/3` (6, 8, 8) |
+| sombras | só em flutuantes; cartão sem sombra | `--rac-sombra-1: none`, `-2`, `-3` |
+| layout | cabeçalho 56, barra 240, mini 64 | `--rac-topo-h`, `--rac-lado-w`, `--rac-lado-mini-w` |
+| tipografia | Inter, 14 px, títulos 600 | `--f-ui`, `--rac-fs-*` |
+
+**Adaptações e desvios (decisões técnicas):**
+- Ícones: SVG em linha do RAC no lugar do Bootstrap Icons (sem dependência).
+- Ponto de quebra mobile: 860 px (o do RAC), não 992 px do Metis, para não mexer na barra inferior e no menu em gaveta existentes.
+- A barra inferior do celular e o botão de captura ficam (não existem no Metis); só ganham a superfície plana do Metis.
+- Menu: agrupado pelos ambientes aprovados (Casa, Biblioteca, Descobrir, Vida, Sistema); "Meus Projetos" só aparece quando houver rota (sem página sem função).
+- A foto de fundo e o seletor "Fundo" ficam só para a casa; o dono usa a superfície lisa do Metis (a preferência salva não é apagada).
+- Fonte Inter via o mesmo Google Fonts já usado (um peso a mais na mesma requisição).
+- Borda de campo no valor original (zinc 300, contraste baixo, como no Metis); texto de aviso usa amber 800 (`#92400e`) para manter 4,5:1 sobre a tinta.
+- Cabeçalho: a busca e o botão ☰ são os mesmos nós da barra lateral, movidos por `shellMetis()` (`js/app.js`); o ☰ recolhe a barra no computador (`lado-mini`, lembrado em `rac-lado-mini`).
+
+**Limites conhecidos:** Etapas 3 a 5 (telas compartilhadas, demais ambientes, legado) ainda herdam só tokens e superfícies, sem revisão tela a tela; sem teste em iPhone real.
+

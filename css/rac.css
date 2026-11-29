@@ -92,7 +92,7 @@
 html.logado:not(.casa){
   --rac-dodger:#2563EB; --rac-dodger-forte:#1350D4; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
   --rac-ok-fill:#16A34A; --rac-aviso-fill:#D97706; --rac-erro-fill:#DC2626; --rac-info-fill:#2563EB; --rac-sobre-fill:#FFFFFF;
-  --rac-azul-grad:linear-gradient(135deg,#2563EB 0%,#1D4ED8 100%);
+  --rac-azul-grad:linear-gradient(135deg,#2F5FCC 0%,#2A55BD 45%,#1F3F94 100%);
   --rac-papel:#FFFFFF; --rac-papel-2:#F4F4F5; --rac-papel-3:#E4E4E7; --rac-azul-suave:#D3E0FB;
   --rac-borda:#E4E4E7; --rac-linha-campo:#D4D4D8; --rac-info:#1D4ED8; --rac-neutro:#52525B;
   --rac-ok:#166534; --rac-aviso:#92400E; --rac-erro:#B91C1C;
@@ -100,13 +100,13 @@ html.logado:not(.casa){
   --rac-raio-1:6px; --rac-raio-2:8px; --rac-raio-3:8px;
   --rac-sombra-1:none; --rac-sombra-2:0 8px 24px rgba(9,9,11,.08),0 2px 6px rgba(9,9,11,.04); --rac-sombra-3:0 16px 40px rgba(9,9,11,.12),0 4px 10px rgba(9,9,11,.05);
   --rac-mov-rapido:100ms; --rac-mov-medio:150ms; --rac-lado-w:240px; --rac-lado-mini-w:64px; --rac-topo-h:56px;
-  --f-ui:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --f-body:var(--f-ui); --f-display:var(--f-ui); --rac-mix-cat:65%; --rac-veu-ico:linear-gradient(rgba(0,0,0,.26),rgba(0,0,0,.26)); --f-mono:"Fira Code","SF Mono",Monaco,Consolas,monospace; --fz:0px; --rac-fs-num:26px; --rac-fs-num-g:34px; --rac-fs-pagina:28px; --rac-fs-secao:17px; --rac-fs-cartao:15px; --rac-fs-texto:14px; --rac-fs-sec:13px; --rac-fs-legenda:12px;
+  --f-ui:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --f-body:var(--f-ui); --f-display:var(--f-ui); --rac-mix-cat:65%; --rac-veu-ico:linear-gradient(rgba(0,0,0,.26),rgba(0,0,0,.26)); --f-mono:"Fira Code","SF Mono",Monaco,Consolas,monospace; --fz:0px; --rac-fs-num:22px; --rac-fs-num-g:28px; --rac-fs-pagina:24px; --rac-fs-secao:16px; --rac-fs-cartao:14px; --rac-fs-texto:14px; --rac-fs-sec:12.5px; --rac-fs-legenda:11.5px;
   --bg:#FAFAFA; --surface:#FFFFFF; --ink:#18181B; --muted:#52525B; --line:#E4E4E7; --side:#FFFFFF; --hover:#F4F4F5; --glass:#FFFFFF; --veil:none;
   --accent:#2563EB; --accent-ink:#FFFFFF; --brand:#2563EB; --good:#166534; --warn:#92400E; --bad:#B91C1C; --img-ground:#FAFAFA;
   --shadow:0 1px 3px rgba(9,9,11,.06),0 1px 2px rgba(9,9,11,.04)}
 @media (prefers-color-scheme: dark){html.logado:not(.casa):not([data-theme="light"]){
   --rac-dodger:#2563EB; --rac-dodger-forte:#1D4ED8; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
-  --rac-azul-grad:linear-gradient(135deg,#2563EB 0%,#1D4ED8 100%);
+  --rac-azul-grad:linear-gradient(135deg,#2F5FCC 0%,#2A55BD 45%,#1F3F94 100%);
   --rac-papel:#18181B; --rac-papel-2:#09090B; --rac-papel-3:#27272A; --rac-azul-suave:#07142F;
   --rac-borda:#27272A; --rac-linha-campo:#3F3F46; --rac-info:#93C5FD; --rac-neutro:#A1A1AA;
   --rac-ok:#86EFAC; --rac-aviso:#FCD34D; --rac-erro:#FCA5A5; --rac-mix-cat:25%;
@@ -117,7 +117,7 @@ html.logado:not(.casa){
   --shadow:0 0 0 1px #27272A; color-scheme:dark}}}
 html.logado:not(.casa)[data-theme="dark"]{
   --rac-dodger:#2563EB; --rac-dodger-forte:#1D4ED8; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
-  --rac-azul-grad:linear-gradient(135deg,#2563EB 0%,#1D4ED8 100%);
+  --rac-azul-grad:linear-gradient(135deg,#2F5FCC 0%,#2A55BD 45%,#1F3F94 100%);
   --rac-papel:#18181B; --rac-papel-2:#09090B; --rac-papel-3:#27272A; --rac-azul-suave:#07142F;
   --rac-borda:#27272A; --rac-linha-campo:#3F3F46; --rac-info:#93C5FD; --rac-neutro:#A1A1AA;
   --rac-ok:#86EFAC; --rac-aviso:#FCD34D; --rac-erro:#FCA5A5; --rac-mix-cat:25%;
@@ -294,13 +294,17 @@ a.rac-linha-item:hover{background:var(--rac-papel-2)}
 .wl.denso>li{background:none;border:0;border-radius:var(--rac-raio-1);padding:8px 6px;gap:10px}
 .wl.denso>li+li{border-top:1px solid var(--line)}
 .rac-lista{gap:10px}
-.rac-lista .rac-linha-item{background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:12px 14px;gap:12px}
+.rac-lista .rac-linha-item{width:100%;box-sizing:border-box;background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:12px 14px;gap:12px}
+.rac-linha-meta,.plr .plq,.plr .plt,.mkt,.kbt{font-variant-numeric:tabular-nums}
+.rac-linha-meta,.plr .plt,.mkt{white-space:nowrap}
 .rac-lista>li:last-child .rac-linha-item{border-bottom:1px solid var(--rac-borda)}
 a.rac-lista .rac-linha-item:hover,.rac-lista a.rac-linha-item:hover{background:var(--rac-papel-3)}
 /* registros próprios da Central de Compras: a nota (details.mknota), a linha de produto/valor (.plst>.plr) e "Últimas compras" (.mk-ultlin); o ícone entra por js/categorias.js */
 .plst:has(>.plr.rac-reg){display:grid;gap:8px}
 .plst>.plr.rac-reg{grid-template-columns:auto minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:auto;gap:4px 12px;background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:10px 12px}
 .plst>.plr.rac-reg:hover{background:var(--rac-papel-3)}
+.plst>.plr.rac-reg .pln,details.mknota.rac-reg>summary .mkn{min-width:0;overflow-wrap:anywhere}
+.plst>.plr.rac-reg .plq,.plst>.plr.rac-reg .plt{text-align:right}
 details.mknota.rac-reg{background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:12px 14px;margin:0 0 10px}
 details.mknota.rac-reg[open]>summary{margin-bottom:12px}
 details.mknota.rac-reg>summary:hover .mkn b{text-decoration:underline}
@@ -599,6 +603,32 @@ html.casa #navgrp h4.areat,html.casa #barra{display:none}
   html.logado:not(.casa) .sidetop .logo{display:none}
 }
 
+/* Acabamento Metis 1.1 (só dono; docs/design-system.md): escala tipográfica um nível abaixo (os tokens --rac-fs-* acima já descem; aqui os tamanhos que vêm de regras próprias),
+   barras de compras com a coluna de valores comum e o cabeçalho azul mais sóbrio. A casa (Fernanda) não é tocada. */
+html.logado:not(.casa) .ptitle h1{font-size:clamp(22px,3.2vw,26px)}
+html.logado:not(.casa) .rh-hero h2{font-size:calc(26px + var(--fz))}
+html.logado:not(.casa) .rh-hero-data{font-size:calc(13px + var(--fz));opacity:.88}
+html.logado:not(.casa) .rh-hero{box-shadow:none}
+html.logado:not(.casa) .rh-hero::after{background:radial-gradient(closest-side,rgba(255,255,255,.07),rgba(255,255,255,0))}
+html.logado:not(.casa) .rh-hero .rac-btn--sec,html.logado:not(.casa) .rh-hero .rac-btn--fantasma{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:var(--rac-sobre-fill)}
+html.logado:not(.casa) .rh-hero .rac-btn--sec:hover,html.logado:not(.casa) .rh-hero .rac-btn--fantasma:hover{background:rgba(255,255,255,.2)}
+html.logado:not(.casa) .rh-faixa-v{font-size:calc(17px + var(--fz))}
+html.logado:not(.casa) .kpi .kv,html.logado:not(.casa) .moncard .kv{font-size:calc(22px + var(--fz))}
+html.logado:not(.casa) .kgasto .kv{font-size:calc(19px + var(--fz))}
+html.logado:not(.casa) .ag-dia .dd{font-size:calc(14.5px + var(--fz))}
+html.logado:not(.casa) #mercado .mk-tit h1{font-size:calc(22px + var(--fz))}
+html.logado:not(.casa) #mercado .kbloco .kbt{font-size:calc(15px + var(--fz))}
+html.logado:not(.casa) #mercado .kbloco .kbm{font-size:calc(14px + var(--fz))}
+html.logado:not(.casa) #mercado .mk-ult .mk-ultlin.destaque .kbm{font-size:calc(15px + var(--fz))}
+html.logado:not(.casa) #mercado .mk-ult .mk-ultlin.destaque .kbt{font-size:calc(17px + var(--fz))}
+html.logado:not(.casa) #mercado .mkt{font-size:calc(14px + var(--fz))}
+html.logado:not(.casa) .hb{font-size:calc(13.5px + var(--fz))}
+html.logado:not(.casa) .hbl{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+@supports (grid-template-columns:subgrid){
+  html.logado:not(.casa) .hbars{grid-template-columns:minmax(0,140px) minmax(0,1fr) max-content;column-gap:10px;row-gap:8px}
+  html.logado:not(.casa) .hbars>.hb:not(.cmp){grid-template-columns:subgrid;grid-column:1/-1;column-gap:10px}
+}
+@media (max-width:760px){html.logado:not(.casa) .rh-hero h2{font-size:calc(22px + var(--fz))}}
 /* ---------- 4. PILOTO · RAC HOJE (#rachoje) ---------- */
 .rh{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--rac-esp-4);min-width:0}
 .rh>*{min-width:0}

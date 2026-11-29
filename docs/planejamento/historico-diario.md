@@ -2416,3 +2416,13 @@ Família e da Casa.
 - Nada em andamento; aguardando orientação do proprietário.
 ### 3. O que vamos fazer
 - Pendências documentadas (não bloqueadoras): conferir com dado real as rotas carreira, rede, alimentacao e compras (matriz do doc 22); roteiro do iPhone real, Radar, planilha e XML (`docs/roteiro-validacao-metis.md`); recomendações da Auditoria de Consolidação (doc 21) aguardam avaliação do proprietário. Lote 7 e Lote 8 não iniciados.
+
+
+## 29/11/2026 (10) · Metis 1.1: acabamento visual (tipografia, cartões de compras e cabeçalho azul)
+### 1. O que fizemos
+- Versão 2026-11-29.8 (só dono): escala tipográfica um nível abaixo; linhas de lista do Design System na largura inteira (corrigido o `inline-flex` que encolhia os cartões); valores em coluna (tabulares, alinhados à direita) e barras de compras com coluna de valores comum (`subgrid`); cabeçalho azul da Minha Casa com degradê de três tons, sem sombra e com brilho discreto, contraste testado.
+- Verificação: Fernanda 11 rotas × 2 combinações idênticas pixel a pixel antes × depois; `tests/acabamento_metis.test.mjs` (reprova no código anterior). Detalhes em `docs/design-system.md` ("Acabamento Metis 1.1").
+### 2. O que estamos fazendo
+- PR e CI; aguardando a revisão do proprietário (sem integração antes dela).
+### 3. O que vamos fazer
+- Fechar a etapa Metis após a revisão. A Consolidação Técnica (doc 21) não foi iniciada.

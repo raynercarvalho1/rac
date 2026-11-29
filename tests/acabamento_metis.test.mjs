@@ -1,0 +1,57 @@
+// Acabamento Metis 1.1 (só dono): (A) escala tipográfica um nível abaixo, (B) cartões e barras de compras preenchendo a largura com a coluna de valores alinhada,
+// (C) cabeçalho azul com degradê discreto e contraste suficiente. A casa (Fernanda) não muda. Parte estática (css/rac.css) e parte em Chromium (app completo com Supabase simulado).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { pular, abrirApp, raiz } from "./_app_simulado.mjs";
+
+const css = fs.readFileSync(raiz + "css/rac.css", "utf8");
+const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const ctr = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const mistura = (fg, bg, a) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(fg.slice(i, i + 2), 16) * a + parseInt(bg.slice(i, i + 2), 16) * (1 - a)).toString(16).padStart(2, "0")).join("");
+
+test("C · degradê do azul do dono: três tons, transição suave, branco legível em todos (também o subtítulo a 88%) e a casa mantém o dela", () => {
+  const donos = css.match(/html\.logado:not\(\.casa\)\{[\s\S]*?--rac-azul-grad:(linear-gradient\([^;]*\));/);
+  assert.ok(donos, "o degradê do dono");
+  const tons = donos[1].match(/#[0-9A-Fa-f]{6}/g); assert.equal(tons.length, 3, "três tons: variação discreta, não duas cores chapadas");
+  for (const t of tons) { assert.ok(ctr("#FFFFFF", t) >= 4.5, `branco sobre ${t}: ${ctr("#FFFFFF", t).toFixed(2)}`); assert.ok(ctr(mistura("#FFFFFF", t, 0.88), t) >= 4.5, `subtítulo (88%) sobre ${t}`); }
+  const [r, g, b] = tons.map((t) => [1, 3, 5].map((i) => parseInt(t.slice(i, i + 2), 16))); const dist = (p, q) => Math.max(...p.map((v, i) => Math.abs(v - q[i])));
+  assert.ok(dist(r, g) < 40 && dist(g, b) < 60, "passos pequenos entre um tom e o seguinte (sem salto de cor)");
+  assert.match(css, /--rac-azul-grad:linear-gradient\(135deg,#0B5FA8 0%,#004A87 55%,#00315C 100%\)/, "o degradê da casa não mudou");
+  assert.match(css, /html\.logado:not\(\.casa\) \.rh-hero\{box-shadow:none\}/); assert.match(css, /html\.logado:not\(\.casa\) \.rh-hero::after\{background:radial-gradient\(closest-side,rgba\(255,255,255,\.07\)/);
+});
+
+test("A · escala tipográfica do dono desceu um nível; os tokens da casa continuam os de antes", () => {
+  assert.match(css, /--rac-fs-num:22px; --rac-fs-num-g:28px; --rac-fs-pagina:24px; --rac-fs-secao:16px; --rac-fs-cartao:14px; --rac-fs-texto:14px; --rac-fs-sec:12\.5px; --rac-fs-legenda:11\.5px;/);
+  assert.match(css, /--rac-fs-num:34px; --rac-fs-num-g:44px; --rac-fs-pagina:26px; --rac-fs-secao:19px; --rac-fs-cartao:16px;/, "a casa mantém a escala dela");
+  assert.match(css, /--rac-fs-texto:14px/, "o texto corrido fica em 14 px (leitura no iPhone)");
+  const bloco = css.slice(css.indexOf("/* Acabamento Metis 1.1"), css.indexOf("/* ---------- 4. PILOTO"));
+  for (const linha of bloco.split("\n").filter((l) => /^[^\/\s@}]/.test(l))) assert.ok(/^html\.logado:not\(\.casa\)/.test(linha), "regra fora do escopo do dono: " + linha.slice(0, 60));
+});
+
+for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["computador 1440", 1440, 900], ["tablet 820", 820, 1100], ["celular 390", 390, 844]]) {
+  test(`B · dono · ${nome} · ${tema}: linhas de lista com a largura inteira e números em coluna; barras de compras com a coluna de valores comum; títulos menores`, { skip: pular, timeout: 90000 }, async () => {
+    const { pag, erros, fechar } = await abrirApp({ papel: "dono", tema, largura: w, altura: h, hash: "#rachoje" });
+    try {
+      await pag.waitForSelector("main .rac-lista .rac-linha-item", { timeout: 15000 });
+      const m = await pag.evaluate(() => {
+        const larg = (e) => Math.round(e.getBoundingClientRect().width), it = [...document.querySelectorAll("main .rac-lista > li")].filter((e) => e.offsetParent), fs = (s) => { const e = document.querySelector(s); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
+        return { curtas: it.filter((li) => li.firstElementChild && larg(li.firstElementChild) < larg(li) - 1).length, total: it.length, h1: fs(".ptitle h1"), over: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 };
+      });
+      assert.ok(m.total >= 2, "há linhas de lista"); assert.equal(m.curtas, 0, "toda linha preenche a largura do contêiner da lista"); assert.ok(m.h1 <= 26, "título da página " + m.h1); assert.equal(m.over, false);
+      await pag.evaluate(() => { location.hash = "#mercado/painel"; }); await pag.waitForSelector(".hbars .hb", { timeout: 15000 }); await pag.waitForTimeout(500);
+      const b = await pag.evaluate(() => { const g = [...document.querySelectorAll(".hbars")].filter((e) => e.offsetParent)[0], l = [...g.children].filter((e) => e.classList.contains("hb")); const r = (e) => e.getBoundingClientRect();
+        return { n: l.length, trilhas: l.map((x) => [Math.round(r(x.querySelector(".hbt")).left), Math.round(r(x.querySelector(".hbt")).right)]), valores: l.map((x) => Math.round(r(x.querySelector(".hbv")).right)), pad: Math.round(r(g).right) }; });
+      assert.ok(b.n >= 2); assert.equal(new Set(b.trilhas.map((t) => t[0])).size, 1, "as barras começam no mesmo x"); assert.equal(new Set(b.trilhas.map((t) => t[1])).size, 1, "as barras terminam no mesmo x (coluna de valores comum)"); assert.equal(new Set(b.valores).size, 1, "valores alinhados à direita na mesma coluna");
+      assert.deepEqual(erros, []);
+    } finally { await fechar(); }
+  });
+}
+
+test("A · casa: a escala e o degradê da Fernanda continuam (execução real, sem as regras do dono)", { skip: pular, timeout: 90000 }, async () => {
+  const { pag, fechar } = await abrirApp({ papel: "casa", tema: "light", largura: 1280, altura: 800, hash: "#mercado" });
+  try {
+    const v = await pag.evaluate(() => { const c = getComputedStyle(document.documentElement); return { cartao: c.getPropertyValue("--rac-fs-cartao").trim(), grad: c.getPropertyValue("--rac-azul-grad").trim() }; });
+    assert.equal(v.cartao, "16px"); assert.match(v.grad, /#0B5FA8/i);
+  } finally { await fechar(); }
+});

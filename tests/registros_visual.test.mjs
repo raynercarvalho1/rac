@@ -42,3 +42,16 @@ test("registros · lista densa (class denso) e tabela continuam sem cartão", { 
     assert.equal(m.icones, 0, "lista densa não ganha ícone"); assert.equal(m.borda, "0px", "lista densa não vira cartão"); assert.equal(m.fundo, "rgba(0, 0, 0, 0)"); assert.equal(m.semIco, 0, 'data-cat="none" desliga o ícone');
   } finally { await fechar(); }
 });
+
+/* indicador em destaque (azul, texto branco) clicável: no hover continua azul. Reprovava antes da correção: o hover do dono trocava o fundo para cinza-claro e o texto branco sumia (visto na Minha Casa, "Compras: gasto do período") */
+for (const papel of ["dono", "casa"]) for (const tema of ["light", "dark"]) {
+  test(`indicador em destaque · ${papel} · tema ${tema}: o hover não troca o fundo azul (texto branco continua legível)`, { skip: pular, timeout: 90000 }, async () => {
+    const { pag, fechar } = await abrirApp({ papel, tema, largura: 1280, altura: 800 });
+    try {
+      await pag.evaluate(() => { const a = document.createElement("a"); a.className = "rac-kpi rac-kpi--destaque"; a.id = "t-kpi"; a.href = "#t"; a.innerHTML = '<span class="rac-t-rotulo">Gasto · este mês</span><b class="rac-t-num">R$ 3.551,12</b>'; document.querySelector("main").prepend(a); });
+      const lido = () => pag.evaluate(() => { const cs = getComputedStyle(document.getElementById("t-kpi")); return { img: cs.backgroundImage, cor: getComputedStyle(document.querySelector("#t-kpi .rac-t-num")).color }; });
+      const antes = await lido(); await pag.hover("#t-kpi"); await pag.waitForTimeout(250); const hover = await lido();
+      assert.match(antes.img, /gradient/, "em repouso o fundo é o degradê azul"); assert.match(hover.img, /gradient/, "no hover continua o degradê azul: " + hover.img); assert.match(hover.cor, /255, 255, 255/, "o número continua branco");
+    } finally { await fechar(); }
+  });
+}

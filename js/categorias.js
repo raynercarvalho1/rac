@@ -1,0 +1,86 @@
+/* Dia a Dia RAC — registros e ícones por categoria (padrão global; docs/design-system.md, "Registros e ícones por categoria").
+   Carregada em toda página, antes de js/app.js. Mora aqui só o DESENHO (um ícone SVG por categoria, caixa de 40 px, tom suave) e o decorador que põe o ícone no começo de cada
+   registro das listas; a REGRA (qual categoria vale para um registro) é NUCLEO.catDe (nucleo.js), a partir dos metadados reais do registro, nunca do título; as cores
+   são os tokens --rac-cat-* de css/rac.css. Sem dependência e sem tela própria: não lê banco, não grava nada e não muda o que cada módulo mostra.
+   Como uma lista entra no padrão (as três formas, da mais simples à mais precisa):
+     1. nada a fazer: toda <ul class="wl"> dentro de uma página com categoria na rota (campo "cat" de js/rotas.js) ganha o ícone dessa categoria;
+     2. data-cat="<categoria>" na lista (ou "none" para uma lista densa, sem ícone nem cartão: <ul class="wl denso">);
+     3. data-cat="<categoria>" no <li> quando o registro tem categoria própria (vem de NUCLEO.catDe). */
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  /* traços de 24×24, estilo do registro de rotas (traço 2, pontas redondas); "preenchido" = só o animais (a pata) */
+  var ICONES = {
+    saude: ["M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z", "M3.2 12h6.3l.5-1 2 4.5 2-7 1.5 3.5h5.3"],
+    esportes: ["M22 12h-2.5a2 2 0 0 0-1.9 1.5l-2.4 8.4a.25.25 0 0 1-.5 0L9.2 2.2a.25.25 0 0 0-.5 0L6.4 10.5A2 2 0 0 1 4.5 12H2"],
+    animais: { cheio: true, formas: ["ellipse:6,10,2,2.6", "ellipse:10,5.8,2,2.6", "ellipse:14.5,5.8,2,2.6", "ellipse:18.5,10,2,2.6", "path:M12 11.5c-3 0-6 4.2-6 6.4 0 1.6 1.3 2.4 2.8 2.4 1.2 0 2-.6 3.2-.6s2 .6 3.2.6c1.5 0 2.8-.8 2.8-2.4 0-2.2-3-6.4-6-6.4z"] },
+    educacao: ["M3 8l9-4 9 4-9 4z", "M7 10.5V15c0 1.4 2.2 3 5 3s5-1.6 5-3v-4.5M21 8v6"],
+    financas: ["M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1", "M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"],
+    compras: ["M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6", "circle:10,20,1.2", "circle:17,20,1.2"],
+    veiculos: ["M5 16V11.5L7 6.5h10l2 5V16", "M3.5 11.5h17V16h-17z", "circle:7.5,16.5,1.4", "circle:16.5,16.5,1.4"],
+    agenda: ["rect:3,4,18,18,2", "M8 2v4M16 2v4M3 10h18", "M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"],
+    documentos: ["M7 3h7l5 5v13H7z", "M14 3v5h5M10 13h6M10 17h6"],
+    carreira: ["rect:3,7.5,18,12,2", "M9 7.5V5h6v2.5M3 13h18M11 13v2h2v-2"],
+    familia: ["M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"],
+    sistema: ["circle:12,12,3", "M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"],
+    neutro: ["circle:12,12,3.2", "circle:12,12,8.5"]
+  };
+  function catEl(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) if (attrs.hasOwnProperty(k)) e.setAttribute(k, attrs[k]); return e; }
+  function catForma(def, cheio) {
+    var m = /^(path|ellipse|circle|rect):(.*)$/.exec(def), t = m ? m[1] : "path", v = m ? m[2] : def, n;
+    if (t === "path") return catEl("path", { d: v });
+    n = v.split(",");
+    if (t === "circle") return catEl("circle", { cx: n[0], cy: n[1], r: n[2] });
+    if (t === "ellipse") return catEl("ellipse", { cx: n[0], cy: n[1], rx: n[2], ry: n[3] });
+    return catEl("rect", { x: n[0], y: n[1], width: n[2], height: n[3], rx: n[4] || 0 });
+  }
+  /* o SVG de uma categoria (sem a caixa) */
+  function catSvg(chave) {
+    var d = ICONES[chave] || ICONES.neutro, cheio = !!(d && d.cheio), formas = cheio ? d.formas : d, s = catEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" }), i;
+    s.setAttribute("fill", cheio ? "currentColor" : "none"); if (!cheio) { s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "2"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); }
+    for (i = 0; i < formas.length; i++) s.appendChild(catForma(formas[i], cheio));
+    return s;
+  }
+  /* a caixa de 40 px com o ícone (a cor vem do data-cat, por CSS); decorativa: o texto do registro já diz o que é */
+  function catIcone(chave) {
+    var c = ICONES[chave] ? chave : "neutro", b = document.createElement("span");
+    b.className = "rac-cat-ico"; b.setAttribute("data-cat", c); b.setAttribute("aria-hidden", "true"); b.appendChild(catSvg(c)); return b;
+  }
+  /* a categoria padrão da página aberta, do campo "cat" do registro de rotas (js/rotas.js) */
+  function catRotaPadrao() {
+    var h = (location.hash || "").replace(/^#/, "").split("/")[0], r = window.ROTAS && window.ROTAS[h];
+    return r && r.cat ? r.cat : "";
+  }
+  /* decora os registros de uma raiz: <ul class="wl"> (a lista padrão do site) e a lista do Design System (rac-lista) */
+  var SEL = "ul.wl, ul.rac-lista";
+  function catDecorar(raiz) {
+    var listas, i, j, ul, li, padrao, cat, kids, k, ja, host;
+    if (!raiz || !raiz.querySelectorAll) return;
+    padrao = catRotaPadrao(); listas = raiz.querySelectorAll(SEL);
+    for (i = 0; i < listas.length; i++) {
+      ul = listas[i]; if (ul.getAttribute("data-cat") === "none" || /(^|\s)denso(\s|$)/.test(ul.className)) continue;
+      kids = ul.children;
+      for (j = 0; j < kids.length; j++) {
+        li = kids[j]; if (li.tagName !== "LI") continue;
+        if (li.getAttribute("data-cat") === "none") continue;
+        /* na lista do Design System a linha inteira é o <a>/<div class="rac-linha-item">: o ícone entra DENTRO dela; já tem ícone próprio (rac-linha-ico) = fica como está */
+        host = /(^|\s)rac-lista(\s|$)/.test(ul.className) ? li.firstElementChild : li; if (!host) continue;
+        k = host.firstElementChild; ja = k && /(^|\s)(rac-cat-ico|rac-linha-ico)(\s|$)/.test(k.className || ""); if (ja) continue;
+        if (host !== li && !/(^|\s)rac-linha-item(\s|$)/.test(host.className || "")) continue;
+        cat = li.getAttribute("data-cat") || ul.getAttribute("data-cat") || padrao || "neutro";
+        host.insertBefore(catIcone(cat), host.firstChild); if (!/(^|\s)rac-reg(\s|$)/.test(li.className)) li.className += (li.className ? " " : "") + "rac-reg";
+      }
+    }
+  }
+  /* observa a área principal: os módulos desenham depois de ler o banco, então a decoração roda de novo quando a página muda (junta várias mudanças numa só) */
+  var tempo = null, alvo = null;
+  function catAgendar() { if (tempo) return; tempo = setTimeout(function () { tempo = null; catDecorar(alvo); }, 40); }
+  function catIniciar() {
+    alvo = document.querySelector("main"); if (!alvo) return;
+    catDecorar(alvo);
+    if (window.MutationObserver) new MutationObserver(catAgendar).observe(alvo, { childList: true, subtree: true });
+    window.addEventListener("hashchange", catAgendar);
+  }
+  window.RACcat = { icone: catIcone, svg: catSvg, decorar: catDecorar, categoriaDaRota: catRotaPadrao, ICONES: ICONES };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", catIniciar); else catIniciar();
+})();

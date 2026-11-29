@@ -2378,3 +2378,18 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Depois da avaliação: Fase 0 de higiene (documentação, relógio nos testes, scripts de validação versionados, SRI das bibliotecas), se aprovada; medição real de desempenho no iPhone; decisões do dono listadas na seção 7 da auditoria.
+
+## 29/11/2026 (7) · Registros em cartão, ícones por categoria e menu lateral rolável (todo o site)
+
+### 1. O que fizemos
+- **Documentação e auditoria integradas:** PR #137 (encerramento da Fundação, roteiro de validações, Auditoria de Consolidação) mesclado (`5fe83df`), CI verde.
+- **Menu lateral:** defeito real do dono corrigido (a barra crescia até ≈ 2.500 px e a roda do mouse rolava a página): altura da tela, rolagem independente, título de grupo fixo; teste novo que reprova no código antigo.
+- **Registros em cartão com ícone por categoria, para todos os perfis:** regra central `NUCLEO.catDe` (metadados reais, nunca o título), 12 ícones SVG + neutro, tokens por categoria (claro/escuro), decorador `js/categorias.js`; aplicado a ≈ 110 listas, Hoje, Agenda, Timeline (cartão compacto), Busca, Caixa, Sinais, Biblioteca, componentes da Minha Casa, Vagas e lista de compras/tarefas.
+- **Correção:** o hover do indicador em destaque trocava o fundo azul por cinza-claro e o texto branco sumia (regra do Metis, só do dono); teste para dono e Fernanda.
+- **Matriz de cobertura** das 40 rotas (`docs/planejamento/22-matriz-registros-e-icones.md`); versão 2026-11-29.6.
+
+### 2. O que estamos fazendo
+- PR deste lote e CI.
+
+### 3. O que vamos fazer
+- Mercado e Central de Compras (registros próprios), com comparação da Fernanda; conferência das rotas vazias no teste com dados reais (dono).

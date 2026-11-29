@@ -2312,3 +2312,15 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Etapa 2 (RAC Hoje e Minha Casa tela a tela), depois Etapas 3 a 5; Central de Compras e Mercado por último, preservando a experiência da Fernanda.
+
+## 29/11/2026 (2) · Metis 3.6.0: fundação aprovada e publicada; Etapa 2 (primitivos)
+
+### 1. O que fizemos
+- **Fundação aprovada pelo dono e publicada:** PR #132 mesclado (`d57b1d6`) com CI verde no commit final `11aea24` (testes: 2.689 + 73, 0 falhas); deploy do Pages concluído e **versão 2026-11-29.1 conferida no domínio**. Regressões achadas na revisão (texto branco sobre fundo liso, contraste do verde) já estavam corrigidas.
+- **Etapa 2 (esta entrega, versão 2026-11-29.2):** botões, chips, abas, campos, tabelas, selos e cartões antigos no padrão do Metis (raio 6 px, foco azul de 2 px, Inter nos títulos), sem tokens novos; Mercado e a casa intactos.
+
+### 2. O que estamos fazendo
+- PR da Etapa 2, CI e conferência da publicação.
+
+### 3. O que vamos fazer
+- Revisão tela a tela do restante (contraste de pílulas de Vagas/Newsletter, Saúde, Esportes), depois ambientes restantes; Mercado e Central de Compras por último; teste no iPhone real pelo dono.

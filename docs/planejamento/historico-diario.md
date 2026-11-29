@@ -2405,3 +2405,14 @@ Família e da Casa.
 - PR e CI do lote; capturas e relatório para revisão. Sem integração antes da revisão.
 ### 3. O que vamos fazer
 - Conferir com dado real as rotas marcadas pendentes (carreira, rede, alimentacao, compras); roteiro do iPhone real.
+
+
+## 29/11/2026 (9) · Fechamento da etapa Metis: auditoria das PRs #137, #138 e #139
+### 1. O que fizemos
+- Auditoria somente leitura (nenhum código, banco ou publicação alterado). PRs mescladas na `main`: #137 (5fe83df, 14:29 UTC), #138 (c2e27d9, 16:42 UTC) e #139 (29ed09c, 19:04 UTC). CI "Testes" verde no #137, no #138 e no #139 (a execução da própria PR); no push de merge do #137 e do #138 também verde.
+- Publicação conferida no ar: `sw.js` e `js/app.js` em 2026-11-29.7, `index.html` com `rac.css?v=2026-11-29.7`, `js/categorias.js` com a tabela `PROPRIOS` (HTTP 200), iguais à `main`. A cópia local estava limpa.
+- **Validação real do proprietário** (no site, após reiniciar o acesso): barra lateral com rolagem independente, ícones por categoria nos menus (incluindo Saúde) e ícones por categoria nos registros próprios. Os registros "em PR" do RAC Knowledge foram superados pelo estado de fechamento.
+### 2. O que estamos fazendo
+- Nada em andamento; aguardando orientação do proprietário.
+### 3. O que vamos fazer
+- Pendências documentadas (não bloqueadoras): conferir com dado real as rotas carreira, rede, alimentacao e compras (matriz do doc 22); roteiro do iPhone real, Radar, planilha e XML (`docs/roteiro-validacao-metis.md`); recomendações da Auditoria de Consolidação (doc 21) aguardam avaliação do proprietário. Lote 7 e Lote 8 não iniciados.

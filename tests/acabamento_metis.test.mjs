@@ -43,6 +43,8 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["computador 1
       const b = await pag.evaluate(() => { const g = [...document.querySelectorAll(".hbars")].filter((e) => e.offsetParent)[0], l = [...g.children].filter((e) => e.classList.contains("hb")); const r = (e) => e.getBoundingClientRect();
         return { n: l.length, trilhas: l.map((x) => [Math.round(r(x.querySelector(".hbt")).left), Math.round(r(x.querySelector(".hbt")).right)]), valores: l.map((x) => Math.round(r(x.querySelector(".hbv")).right)), pad: Math.round(r(g).right) }; });
       assert.ok(b.n >= 2); assert.equal(new Set(b.trilhas.map((t) => t[0])).size, 1, "as barras começam no mesmo x"); assert.equal(new Set(b.trilhas.map((t) => t[1])).size, 1, "as barras terminam no mesmo x (coluna de valores comum)"); assert.equal(new Set(b.valores).size, 1, "valores alinhados à direita na mesma coluna");
+      const cortados = await pag.evaluate(() => [...document.querySelectorAll("#t-anat .rac-linha-meta, #t-anat .rac-linha-corpo b, #t-anat td, #t-anat th")].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "-webkit-box").map((e) => e.textContent.trim().slice(0, 20)));
+      assert.deepEqual(cortados, [], "nenhum texto cortado");
       assert.deepEqual(erros, []);
     } finally { await fechar(); }
   });
@@ -77,7 +79,7 @@ test("anatomia: regras do celular (linha de cima com ícone e data; título na l
   const tl = fs.readFileSync(raiz + "js/timeline.js", "utf8"); assert.match(tl, /dia===NUCLEO\.somaDiasISO\(hoje,-1\)\?"ontem"/, "hoje, ontem, dd/mm e, em outro ano, dd/mm/aaaa");
 });
 
-for (const papel of ["dono", "casa"]) for (const [nome, w, h] of [["celular 390", 390, 844], ["tablet 820", 820, 1100], ["computador 1280", 1280, 800]]) {
+for (const papel of ["dono", "casa"]) for (const [nome, w, h] of [["iPhone 16 Pro Max 440", 440, 956], ["celular 390", 390, 844], ["tablet 820", 820, 1100], ["computador 1280", 1280, 800]]) {
   test(`anatomia · ${papel} · ${nome}: linha com data vai para a linha de cima no celular e no tablet vertical, linha com valor fica na coluna da direita; tabela numérica à direita`, { skip: pular, timeout: 90000 }, async () => {
     const { pag, erros, fechar } = await abrirApp({ papel, tema: "light", largura: w, altura: h, hash: "#rachoje" });
     try {

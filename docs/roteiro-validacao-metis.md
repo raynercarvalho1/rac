@@ -1,5 +1,7 @@
 # Roteiro curto de validação (Metis 3.6.0 · versão 2026-11-29.5)
 
+**Aparelho de referência: iPhone 16 Pro Max (440 × 956 pontos, 3x).** A automação valida nessa tela; a conferência no aparelho real continua sendo sua.
+
 Quatro verificações que a automação não consegue fazer: o aparelho real e os serviços reais. Nenhuma exige apagar nem duplicar dados. Marque o que passou e anote (com captura de tela) o que não passou.
 
 **Regra de segurança para todas:** na dúvida, pare antes do botão que grava. Cada passo abaixo diz onde fica esse botão.

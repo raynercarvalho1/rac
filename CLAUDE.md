@@ -46,6 +46,7 @@ Vale para ChatGPT, Claude Code e qualquer outro agente. Em conflito, valem a pol
 ## Qualidade visual e UX (decisão do dono, 27/11/2026)
 - Toda funcionalidade relevante só está **concluída** com três qualidades: **funcional**, **técnica** e **visual e de experiência** (hierarquia clara, composição coerente com o Design System, estados vazio/carregando/erro/sucesso desenhados, desktop, tablet e celular, tema claro e escuro equivalentes).
 - Tela nova usa o Design System (`css/rac.css`, `js/kit.js`: faixa, `rkBtn`, `rkCard`, `rkEstado`, `rkSelo`, tokens), nunca `panel()`/`ghostbtn` para código novo; sem reformulação indiscriminada das telas antigas (a consolidação é por tela, com antes × depois).
+- **Aparelho de referência do dono (30/11/2026): iPhone 16 Pro Max** = tela de **440 × 956 pontos, densidade 3x**. Toda validação visual de celular testa **primeiro nessa tela** (Chromium com `isMobile` e esse tamanho; sem iPhone real na nuvem), além das demais larguras. Texto cortado, data truncada ou rolagem lateral nesse tamanho reprova o lote.
 - A validação visual é parte do lote: capturas (computador, tablet, celular, claro e escuro, modo normal e de edição), medição (rolagem lateral, sobreposição, alvos de 44 px, contraste) e correção do que aparecer; o relatório traz uma seção "Qualidade visual e UX". Referência e método: `docs/planejamento/20-auditoria-visual-e-ux.md`, exemplo de teste: `tests/workspace_visual.test.mjs`.
 
 ## IA (RAC Intelligence)

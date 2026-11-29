@@ -67,7 +67,7 @@
   function catDecorar(raiz) {
     var listas, i, j, ul, li, padrao, cat, kids, k, ja, host;
     if (!raiz || !raiz.querySelectorAll) return;
-    catRegistrosProprios(raiz);
+    catRegistrosProprios(raiz); catLinhasDoDS(raiz); catTabelas(raiz);
     padrao = catRotaPadrao(); listas = raiz.querySelectorAll(SEL);
     for (i = 0; i < listas.length; i++) {
       ul = listas[i];
@@ -110,6 +110,32 @@
         ref = regra.depois ? el.querySelector(":scope > " + regra.depois) : null;
         if (ref) el.insertBefore(ico, ref.nextSibling); else el.insertBefore(ico, el.firstChild);
         if (!/(^|\s)rac-reg(\s|$)/.test(cartao.className)) cartao.className += (cartao.className ? " " : "") + "rac-reg";
+      }
+    }
+  }
+  /* linha do Design System (.rac-linha-item, vinda de rkLista ou desenhada pelo módulo): o dado da direita é um VALOR (dinheiro, medida, contagem)? fica na coluna da direita;
+     é data, hora ou situação? vai para a linha de cima, com o ícone, e o título ocupa a largura toda (no celular e no tablet vertical; o CSS decide) */
+  var CAT_VALOR = /(R\$|US\$|€)\s?[\d.,]+|^[−+\-]?\d[\d.,]*\s?(km|kg|g|ml|l|min|h|%|un|bpm|kcal)?$/i;
+  function catLinhasDoDS(raiz) {
+    var linhas = raiz.querySelectorAll(".rac-linha-item"), i, m, k;
+    for (i = 0; i < linhas.length; i++) {
+      if (/(^|\s)rac-linha-item--cima(\s|$)/.test(linhas[i].className)) continue;
+      m = null; for (k = linhas[i].firstElementChild; k && !m; k = k.nextElementSibling) if (/(^|\s)rac-linha-meta(\s|$)/.test(k.className || "")) m = k;
+      if (m && !CAT_VALOR.test((m.textContent || "").trim())) linhas[i].className += " rac-linha-item--cima";
+    }
+  }
+  /* colunas numéricas das tabelas (dinheiro, medida, percentual, contagem): alinhadas à direita; o cabeçalho acompanha a coluna */
+  var CAT_NUM = /^[−+\-]?\s?((R\$|US\$|€)\s?)?\d[\d.,]*\s?(%|km|kg|g|ml|l|min|h|un|bpm|kcal|\/un|\/kg)?$/i;
+  function catTabelas(raiz) {
+    var tabs = raiz.querySelectorAll("table"), t, linhas, c, i, j, todas, cel, n;
+    for (t = 0; t < tabs.length; t++) {
+      linhas = tabs[t].querySelectorAll("tbody tr"); if (!linhas.length) continue;
+      n = linhas[0].children.length;
+      for (c = 0; c < n; c++) {
+        todas = true; for (i = 0; i < linhas.length && todas; i++) { cel = linhas[i].children[c]; if (!cel) { todas = false; break; } j = (cel.textContent || "").trim(); if (j && j !== "–" && j !== "—" && !CAT_NUM.test(j)) todas = false; }
+        if (!todas) continue;
+        for (i = 0; i < linhas.length; i++) { cel = linhas[i].children[c]; if (cel && !/(^|\s)num(\s|$)/.test(cel.className)) cel.className += (cel.className ? " " : "") + "num"; }
+        cel = tabs[t].querySelectorAll("thead tr")[0]; cel = cel && cel.children[c]; if (cel && !/(^|\s)num(\s|$)/.test(cel.className)) cel.className += (cel.className ? " " : "") + "num";
       }
     }
   }

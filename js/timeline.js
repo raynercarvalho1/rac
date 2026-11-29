@@ -10,7 +10,7 @@
   function tlnNomeEspaco(id){var n=null;(TLN.espacos||[]).forEach(function(e){if(e.id===id)n=(e.tipo==="pessoal"?"🔒 ":"👥 ")+e.nome});return n||(id==="casa"?"👥 Casa":"🔒 Pessoal")}
   /* a linha de um evento (também usada pelo widget): o clique leva ao registro original. opc: {resumo:false, data:true, compacto:true, espaco:true} */
   function tlLinha(e,opc){opc=opc||{};var hoje=hojeISO(),dia=NUCLEO.tlDia(e.quando),hora=e.diaInteiro?"":NUCLEO.tlHora(e.quando),
-      quando=opc.data?(dia===hoje?"hoje":dataBR(dia).slice(0,5))+(hora?" "+hora:""):hora,   /* evento de dia inteiro, sob o cabeçalho do dia, não repete "dia todo" em cada linha */
+      quando=opc.data?(dia===hoje?"hoje":dia===NUCLEO.somaDiasISO(hoje,-1)?"ontem":dia.slice(0,4)===hoje.slice(0,4)?dataBR(dia).slice(0,5):dataBR(dia))+(hora?" "+hora:""):hora,   /* evento de dia inteiro, sob o cabeçalho do dia, não repete "dia todo" em cada linha */
       cor=TLN_COR[e.categoria]||"var(--rac-texto-2)",ext=/^https:/.test(e.link),
       a=h("a",{class:"tl-ev"+(e.futuro?" tl-ev--futuro":"")+(opc.compacto?" tl-ev--compacto":""),href:e.link,style:"--tl-cor:"+cor,"data-id":e.id,target:ext?"_blank":null,rel:ext?"noopener":null});
     a.appendChild(h("span",{class:"tl-quando rac-t-legenda",text:quando}));

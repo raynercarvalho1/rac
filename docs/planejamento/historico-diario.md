@@ -2405,3 +2405,34 @@ Família e da Casa.
 - PR e CI do lote; capturas e relatório para revisão. Sem integração antes da revisão.
 ### 3. O que vamos fazer
 - Conferir com dado real as rotas marcadas pendentes (carreira, rede, alimentacao, compras); roteiro do iPhone real.
+
+
+## 29/11/2026 (9) · Fechamento da etapa Metis: auditoria das PRs #137, #138 e #139
+### 1. O que fizemos
+- Auditoria somente leitura (nenhum código, banco ou publicação alterado). PRs mescladas na `main`: #137 (5fe83df, 14:29 UTC), #138 (c2e27d9, 16:42 UTC) e #139 (29ed09c, 19:04 UTC). CI "Testes" verde no #137, no #138 e no #139 (a execução da própria PR); no push de merge do #137 e do #138 também verde.
+- Publicação conferida no ar: `sw.js` e `js/app.js` em 2026-11-29.7, `index.html` com `rac.css?v=2026-11-29.7`, `js/categorias.js` com a tabela `PROPRIOS` (HTTP 200), iguais à `main`. A cópia local estava limpa.
+- **Validação real do proprietário** (no site, após reiniciar o acesso): barra lateral com rolagem independente, ícones por categoria nos menus (incluindo Saúde) e ícones por categoria nos registros próprios. Os registros "em PR" do RAC Knowledge foram superados pelo estado de fechamento.
+### 2. O que estamos fazendo
+- Nada em andamento; aguardando orientação do proprietário.
+### 3. O que vamos fazer
+- Pendências documentadas (não bloqueadoras): conferir com dado real as rotas carreira, rede, alimentacao e compras (matriz do doc 22); roteiro do iPhone real, Radar, planilha e XML (`docs/roteiro-validacao-metis.md`); recomendações da Auditoria de Consolidação (doc 21) aguardam avaliação do proprietário. Lote 7 e Lote 8 não iniciados.
+
+
+## 29/11/2026 (10) · Metis 1.1: acabamento visual (tipografia, cartões de compras e cabeçalho azul)
+### 1. O que fizemos
+- Versão 2026-11-29.8 (só dono): escala tipográfica um nível abaixo; linhas de lista do Design System na largura inteira (corrigido o `inline-flex` que encolhia os cartões); valores em coluna (tabulares, alinhados à direita) e barras de compras com coluna de valores comum (`subgrid`); cabeçalho azul da Minha Casa com degradê de três tons, sem sombra e com brilho discreto, contraste testado.
+- Verificação: Fernanda 11 rotas × 2 combinações idênticas pixel a pixel antes × depois; `tests/acabamento_metis.test.mjs` (reprova no código anterior). Detalhes em `docs/design-system.md` ("Acabamento Metis 1.1").
+### 2. O que estamos fazendo
+- PR e CI; aguardando a revisão do proprietário (sem integração antes dela).
+### 3. O que vamos fazer
+- Fechar a etapa Metis após a revisão. A Consolidação Técnica (doc 21) não foi iniciada.
+
+
+## 29/11/2026 (11) · Metis 1.2: anatomia dos registros, datas, tabelas, paleta e degradê (dono e Fernanda)
+### 1. O que fizemos
+- Pedido do proprietário a partir de capturas do iPhone (Timeline, Agenda, Saúde, Compras): data e hora na linha de cima, título na largura toda, valores alinhados, tudo para os dois perfis, e mais sofisticação de cor. Decisões do grill: Fernanda recebe tudo preservando a identidade (foto e verde); entrega no mesmo PR #140; aprovação delegada ("quando terminar eu já considero aprovado": mesclar e publicar).
+- Versão 2026-11-29.9: anatomia (`.rac-linha-item--cima`, `.tl-ev` empilhado até 760 px), título em até 2 linhas, datas hoje/ontem/dd-mm/dd-mm-aaaa, colunas numéricas de tabela à direita, paleta slate do dono com degradê de fundo e do botão primário, ícones de categoria mais suaves, botão primário da Fernanda com degradê tonal. Corrigida a causa das larguras e quebras ruins: uma regra de alvo de toque (`li>a:only-child`) rebaixava `a.rac-linha-item` para `inline-flex`.
+### 2. O que estamos fazendo
+- CI do PR #140, merge e conferência da publicação.
+### 3. O que vamos fazer
+- Ajustes que o proprietário pedir depois de ver no iPhone. A Consolidação Técnica (doc 21) não foi iniciada.

@@ -74,7 +74,7 @@ test("componentes: um por função, só tokens que existem, foco visível, alvo 
 });
 
 test("shell do dono: toda regra nova vale só para html.logado:not(.casa) (ou esconde o que é do dono para a casa); Central de Compras fica de fora", () => {
-  const regras = shell.replace(/\/\*[\s\S]*?\*\//g, "").split(/\}\s*(?=[^}]*\{)/).map((r) => r.trim().replace(/^@media[^{]*\{\s*/, "")).filter((r) => r && !/^\}/.test(r));
+  const regras = shell.replace(/\/\*[\s\S]*?\*\//g, "").split(/\}\s*(?=[^}]*\{)/).map((r) => r.trim().replace(/^@(media|supports)[^{]*\{\s*/, "")).filter((r) => r && !/^\}/.test(r));
   assert.ok(regras.length > 20);
   for (const r of regras) { const sel = r.split("{")[0].trim(); if (!sel) continue; for (const s of sel.split(",")) assert.match(s.trim(), /^(html\.logado:not\(\.casa\)|html\.casa|#barra\{?$|#barra)/, "seletor fora do escopo do dono: " + s.trim()); }
   assert.match(shell, /section:not\(#mercado\) \.panel/, "a Central de Compras não é tocada"); /* Metis Etapa 5 (29/11/2026, decisão do dono): o #mercado pode ser modernizado SÓ para o dono: toda menção a ele no shell tem de vir logo depois de "html.logado:not(.casa) " (a Fernanda, papel casa, continua com o visual de sempre) */

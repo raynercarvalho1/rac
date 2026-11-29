@@ -2426,3 +2426,13 @@ Família e da Casa.
 - PR e CI; aguardando a revisão do proprietário (sem integração antes dela).
 ### 3. O que vamos fazer
 - Fechar a etapa Metis após a revisão. A Consolidação Técnica (doc 21) não foi iniciada.
+
+
+## 29/11/2026 (11) · Metis 1.2: anatomia dos registros, datas, tabelas, paleta e degradê (dono e Fernanda)
+### 1. O que fizemos
+- Pedido do proprietário a partir de capturas do iPhone (Timeline, Agenda, Saúde, Compras): data e hora na linha de cima, título na largura toda, valores alinhados, tudo para os dois perfis, e mais sofisticação de cor. Decisões do grill: Fernanda recebe tudo preservando a identidade (foto e verde); entrega no mesmo PR #140; aprovação delegada ("quando terminar eu já considero aprovado": mesclar e publicar).
+- Versão 2026-11-29.9: anatomia (`.rac-linha-item--cima`, `.tl-ev` empilhado até 760 px), título em até 2 linhas, datas hoje/ontem/dd-mm/dd-mm-aaaa, colunas numéricas de tabela à direita, paleta slate do dono com degradê de fundo e do botão primário, ícones de categoria mais suaves, botão primário da Fernanda com degradê tonal. Corrigida a causa das larguras e quebras ruins: uma regra de alvo de toque (`li>a:only-child`) rebaixava `a.rac-linha-item` para `inline-flex`.
+### 2. O que estamos fazendo
+- CI do PR #140, merge e conferência da publicação.
+### 3. O que vamos fazer
+- Ajustes que o proprietário pedir depois de ver no iPhone. A Consolidação Técnica (doc 21) não foi iniciada.

@@ -43,49 +43,49 @@
 
 /* Registros e ícones por categoria (padrão global, todos os perfis; docs/design-system.md): caixa suave + glifo, um par por categoria, claro e escuro. O desenho está em js/categorias.js. */
 :root{
-  --rac-cat-saude-bg:#FFE4E6; --rac-cat-saude-fg:#BE123C;
-  --rac-cat-esportes-bg:#E0F2FE; --rac-cat-esportes-fg:#0369A1;
-  --rac-cat-animais-bg:#FEF3C7; --rac-cat-animais-fg:#B45309;
-  --rac-cat-educacao-bg:#E0E7FF; --rac-cat-educacao-fg:#4338CA;
-  --rac-cat-financas-bg:#D1FAE5; --rac-cat-financas-fg:#047857;
-  --rac-cat-compras-bg:#FFEDD5; --rac-cat-compras-fg:#C2410C;
-  --rac-cat-veiculos-bg:#E2E8F0; --rac-cat-veiculos-fg:#334155;
-  --rac-cat-agenda-bg:#EDE9FE; --rac-cat-agenda-fg:#6D28D9;
-  --rac-cat-documentos-bg:#CCFBF1; --rac-cat-documentos-fg:#0F766E;
-  --rac-cat-carreira-bg:#CFFAFE; --rac-cat-carreira-fg:#0E7490;
-  --rac-cat-familia-bg:#FCE7F3; --rac-cat-familia-fg:#BE185D;
-  --rac-cat-sistema-bg:#F4F4F5; --rac-cat-sistema-fg:#3F3F46;
-  --rac-cat-neutro-bg:#F4F4F5; --rac-cat-neutro-fg:#52525B;
+  --rac-cat-saude-bg:#FFF0F1; --rac-cat-saude-fg:#BE123C;
+  --rac-cat-esportes-bg:#EEF8FE; --rac-cat-esportes-fg:#0369A1;
+  --rac-cat-animais-bg:#FEF8E0; --rac-cat-animais-fg:#B45309;
+  --rac-cat-educacao-bg:#EEF2FF; --rac-cat-educacao-fg:#4338CA;
+  --rac-cat-financas-bg:#E6FCF1; --rac-cat-financas-fg:#047857;
+  --rac-cat-compras-bg:#FFF5E8; --rac-cat-compras-fg:#C2410C;
+  --rac-cat-veiculos-bg:#EFF2F7; --rac-cat-veiculos-fg:#334155;
+  --rac-cat-agenda-bg:#F5F3FE; --rac-cat-agenda-fg:#6D28D9;
+  --rac-cat-documentos-bg:#E3FDF7; --rac-cat-documentos-fg:#0F766E;
+  --rac-cat-carreira-bg:#E5FCFE; --rac-cat-carreira-fg:#0E7490;
+  --rac-cat-familia-bg:#FDF2F8; --rac-cat-familia-fg:#BE185D;
+  --rac-cat-sistema-bg:#F9F9FA; --rac-cat-sistema-fg:#3F3F46;
+  --rac-cat-neutro-bg:#F9F9FA; --rac-cat-neutro-fg:#52525B;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --rac-cat-saude-bg:#4C0519; --rac-cat-saude-fg:#FDA4AF;
-  --rac-cat-esportes-bg:#082F49; --rac-cat-esportes-fg:#7DD3FC;
-  --rac-cat-animais-bg:#451A03; --rac-cat-animais-fg:#FCD34D;
-  --rac-cat-educacao-bg:#1E1B4B; --rac-cat-educacao-fg:#A5B4FC;
-  --rac-cat-financas-bg:#022C22; --rac-cat-financas-fg:#6EE7B7;
-  --rac-cat-compras-bg:#431407; --rac-cat-compras-fg:#FDBA74;
-  --rac-cat-veiculos-bg:#1E293B; --rac-cat-veiculos-fg:#CBD5E1;
-  --rac-cat-agenda-bg:#2E1065; --rac-cat-agenda-fg:#C4B5FD;
-  --rac-cat-documentos-bg:#042F2E; --rac-cat-documentos-fg:#5EEAD4;
-  --rac-cat-carreira-bg:#083344; --rac-cat-carreira-fg:#67E8F9;
-  --rac-cat-familia-bg:#500724; --rac-cat-familia-fg:#F9A8D4;
-  --rac-cat-sistema-bg:#27272A; --rac-cat-sistema-fg:#D4D4D8;
-  --rac-cat-neutro-bg:#27272A; --rac-cat-neutro-fg:#A1A1AA;
+  --rac-cat-saude-bg:#320A1C; --rac-cat-saude-fg:#FDA4AF;
+  --rac-cat-esportes-bg:#092339; --rac-cat-esportes-fg:#7DD3FC;
+  --rac-cat-animais-bg:#2E170F; --rac-cat-animais-fg:#FCD34D;
+  --rac-cat-educacao-bg:#16173A; --rac-cat-educacao-fg:#A5B4FC;
+  --rac-cat-financas-bg:#062221; --rac-cat-financas-fg:#6EE7B7;
+  --rac-cat-compras-bg:#2D1311; --rac-cat-compras-fg:#FDBA74;
+  --rac-cat-veiculos-bg:#162030; --rac-cat-veiculos-fg:#CBD5E1;
+  --rac-cat-agenda-bg:#201149; --rac-cat-agenda-fg:#C4B5FD;
+  --rac-cat-documentos-bg:#072328; --rac-cat-documentos-fg:#5EEAD4;
+  --rac-cat-carreira-bg:#092636; --rac-cat-carreira-fg:#67E8F9;
+  --rac-cat-familia-bg:#340B22; --rac-cat-familia-fg:#F9A8D4;
+  --rac-cat-sistema-bg:#1C1F26; --rac-cat-sistema-fg:#D4D4D8;
+  --rac-cat-neutro-bg:#1C1F26; --rac-cat-neutro-fg:#A1A1AA;
 }}
 :root[data-theme="dark"]{
-  --rac-cat-saude-bg:#4C0519; --rac-cat-saude-fg:#FDA4AF;
-  --rac-cat-esportes-bg:#082F49; --rac-cat-esportes-fg:#7DD3FC;
-  --rac-cat-animais-bg:#451A03; --rac-cat-animais-fg:#FCD34D;
-  --rac-cat-educacao-bg:#1E1B4B; --rac-cat-educacao-fg:#A5B4FC;
-  --rac-cat-financas-bg:#022C22; --rac-cat-financas-fg:#6EE7B7;
-  --rac-cat-compras-bg:#431407; --rac-cat-compras-fg:#FDBA74;
-  --rac-cat-veiculos-bg:#1E293B; --rac-cat-veiculos-fg:#CBD5E1;
-  --rac-cat-agenda-bg:#2E1065; --rac-cat-agenda-fg:#C4B5FD;
-  --rac-cat-documentos-bg:#042F2E; --rac-cat-documentos-fg:#5EEAD4;
-  --rac-cat-carreira-bg:#083344; --rac-cat-carreira-fg:#67E8F9;
-  --rac-cat-familia-bg:#500724; --rac-cat-familia-fg:#F9A8D4;
-  --rac-cat-sistema-bg:#27272A; --rac-cat-sistema-fg:#D4D4D8;
-  --rac-cat-neutro-bg:#27272A; --rac-cat-neutro-fg:#A1A1AA;
+  --rac-cat-saude-bg:#320A1C; --rac-cat-saude-fg:#FDA4AF;
+  --rac-cat-esportes-bg:#092339; --rac-cat-esportes-fg:#7DD3FC;
+  --rac-cat-animais-bg:#2E170F; --rac-cat-animais-fg:#FCD34D;
+  --rac-cat-educacao-bg:#16173A; --rac-cat-educacao-fg:#A5B4FC;
+  --rac-cat-financas-bg:#062221; --rac-cat-financas-fg:#6EE7B7;
+  --rac-cat-compras-bg:#2D1311; --rac-cat-compras-fg:#FDBA74;
+  --rac-cat-veiculos-bg:#162030; --rac-cat-veiculos-fg:#CBD5E1;
+  --rac-cat-agenda-bg:#201149; --rac-cat-agenda-fg:#C4B5FD;
+  --rac-cat-documentos-bg:#072328; --rac-cat-documentos-fg:#5EEAD4;
+  --rac-cat-carreira-bg:#092636; --rac-cat-carreira-fg:#67E8F9;
+  --rac-cat-familia-bg:#340B22; --rac-cat-familia-fg:#F9A8D4;
+  --rac-cat-sistema-bg:#1C1F26; --rac-cat-sistema-fg:#D4D4D8;
+  --rac-cat-neutro-bg:#1C1F26; --rac-cat-neutro-fg:#A1A1AA;
 }
 /* Camada Metis 3.6.0 (referência visual oficial; docs/design-system.md, 'Metis 3.6.0'): só o dono. Remapeia os tokens --rac-* e as variáveis antigas para os valores reais do Metis
    (zinc, azul 600, raios 6/8, cartão sem sombra, Inter 14 px); a casa (Fernanda) não é tocada. Escuro = tema [data-bs-theme=dark] do Metis. Contraste de borda de campo = o do original (gray-300). */
@@ -93,39 +93,39 @@ html.logado:not(.casa){
   --rac-dodger:#2563EB; --rac-dodger-forte:#1350D4; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
   --rac-ok-fill:#16A34A; --rac-aviso-fill:#D97706; --rac-erro-fill:#DC2626; --rac-info-fill:#2563EB; --rac-sobre-fill:#FFFFFF;
   --rac-azul-grad:linear-gradient(135deg,#2F5FCC 0%,#2A55BD 45%,#1F3F94 100%);
-  --rac-papel:#FFFFFF; --rac-papel-2:#F4F4F5; --rac-papel-3:#E4E4E7; --rac-azul-suave:#D3E0FB;
-  --rac-borda:#E4E4E7; --rac-linha-campo:#D4D4D8; --rac-info:#1D4ED8; --rac-neutro:#52525B;
+  --rac-papel:#FFFFFF; --rac-papel-2:#F3F5F9; --rac-papel-3:#E5E9F2; --rac-azul-suave:#D3E0FB;
+  --rac-borda:#E1E6EF; --rac-linha-campo:#C9D1E0; --rac-info:#1D4ED8; --rac-neutro:#475569;
   --rac-ok:#166534; --rac-aviso:#92400E; --rac-erro:#B91C1C;
   --rac-tinta-ok:#D0EDDB; --rac-tinta-aviso:#F7E4CD; --rac-tinta-erro:#F8D4D4; --rac-tinta-info:#D3E0FB;
   --rac-raio-1:6px; --rac-raio-2:8px; --rac-raio-3:8px;
-  --rac-sombra-1:none; --rac-sombra-2:0 8px 24px rgba(9,9,11,.08),0 2px 6px rgba(9,9,11,.04); --rac-sombra-3:0 16px 40px rgba(9,9,11,.12),0 4px 10px rgba(9,9,11,.05);
+  --rac-sombra-1:none; --rac-sombra-2:0 8px 24px rgba(15,23,42,.08),0 2px 6px rgba(15,23,42,.04); --rac-sombra-3:0 16px 40px rgba(15,23,42,.12),0 4px 10px rgba(15,23,42,.05);
   --rac-mov-rapido:100ms; --rac-mov-medio:150ms; --rac-lado-w:240px; --rac-lado-mini-w:64px; --rac-topo-h:56px;
   --f-ui:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --f-body:var(--f-ui); --f-display:var(--f-ui); --rac-mix-cat:65%; --rac-veu-ico:linear-gradient(rgba(0,0,0,.26),rgba(0,0,0,.26)); --f-mono:"Fira Code","SF Mono",Monaco,Consolas,monospace; --fz:0px; --rac-fs-num:22px; --rac-fs-num-g:28px; --rac-fs-pagina:24px; --rac-fs-secao:16px; --rac-fs-cartao:14px; --rac-fs-texto:14px; --rac-fs-sec:12.5px; --rac-fs-legenda:11.5px;
-  --bg:#FAFAFA; --surface:#FFFFFF; --ink:#18181B; --muted:#52525B; --line:#E4E4E7; --side:#FFFFFF; --hover:#F4F4F5; --glass:#FFFFFF; --veil:none;
-  --accent:#2563EB; --accent-ink:#FFFFFF; --brand:#2563EB; --good:#166534; --warn:#92400E; --bad:#B91C1C; --img-ground:#FAFAFA;
-  --shadow:0 1px 3px rgba(9,9,11,.06),0 1px 2px rgba(9,9,11,.04)}
+  --bg:#F6F8FC; --surface:#FFFFFF; --ink:#0F172A; --muted:#475569; --line:#E1E6EF; --side:#FFFFFF; --hover:#F3F5F9; --glass:#FFFFFF; --veil:none;
+  --accent:#2563EB; --accent-ink:#FFFFFF; --brand:#2563EB; --good:#166534; --warn:#92400E; --bad:#B91C1C; --img-ground:#F6F8FC; --rac-fundo-grad:linear-gradient(180deg,#F9FBFE 0%,#EDF1F8 100%); --rac-pri-grad:linear-gradient(180deg,#3669E3 0%,#2563EB 52%,#1F56D2 100%);
+  --shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04)}
 @media (prefers-color-scheme: dark){html.logado:not(.casa):not([data-theme="light"]){
   --rac-dodger:#2563EB; --rac-dodger-forte:#1D4ED8; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
   --rac-azul-grad:linear-gradient(135deg,#2F5FCC 0%,#2A55BD 45%,#1F3F94 100%);
-  --rac-papel:#18181B; --rac-papel-2:#09090B; --rac-papel-3:#27272A; --rac-azul-suave:#07142F;
-  --rac-borda:#27272A; --rac-linha-campo:#3F3F46; --rac-info:#93C5FD; --rac-neutro:#A1A1AA;
+  --rac-papel:#111A2B; --rac-papel-2:#0A111F; --rac-papel-3:#1B2740; --rac-azul-suave:#0B1B38;
+  --rac-borda:#1F2B44; --rac-linha-campo:#34425E; --rac-info:#93C5FD; --rac-neutro:#9AA9C0;
   --rac-ok:#86EFAC; --rac-aviso:#FCD34D; --rac-erro:#FCA5A5; --rac-mix-cat:25%;
   --rac-tinta-ok:#04210F; --rac-tinta-aviso:#2B1801; --rac-tinta-erro:#2C0808; --rac-tinta-info:#07142F;
   --rac-sombra-2:0 8px 24px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3); --rac-sombra-3:0 16px 40px rgba(0,0,0,.6),0 4px 10px rgba(0,0,0,.3);
-  --bg:#09090B; --surface:#18181B; --ink:#F4F4F5; --muted:#A1A1AA; --line:#27272A; --side:#18181B; --hover:#27272A; --glass:#18181B; --veil:none;
-  --accent:#93C5FD; --accent-ink:#09090B; --brand:#2563EB; --good:#86EFAC; --warn:#FCD34D; --bad:#FCA5A5; --img-ground:#09090B;
-  --shadow:0 0 0 1px #27272A; color-scheme:dark}}}
+  --bg:#080D18; --surface:#111A2B; --ink:#EEF2F8; --muted:#9AA9C0; --line:#1F2B44; --side:#111A2B; --hover:#1B2740; --glass:#111A2B; --veil:none;
+  --accent:#93C5FD; --accent-ink:#09090B; --brand:#2563EB; --good:#86EFAC; --warn:#FCD34D; --bad:#FCA5A5; --img-ground:#080D18; --rac-fundo-grad:linear-gradient(180deg,#0B1222 0%,#070B15 100%); --rac-pri-grad:linear-gradient(180deg,#3669E3 0%,#2563EB 52%,#1F56D2 100%);
+  --shadow:0 0 0 1px #1F2B44; color-scheme:dark}}}
 html.logado:not(.casa)[data-theme="dark"]{
   --rac-dodger:#2563EB; --rac-dodger-forte:#1D4ED8; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
   --rac-azul-grad:linear-gradient(135deg,#2F5FCC 0%,#2A55BD 45%,#1F3F94 100%);
-  --rac-papel:#18181B; --rac-papel-2:#09090B; --rac-papel-3:#27272A; --rac-azul-suave:#07142F;
-  --rac-borda:#27272A; --rac-linha-campo:#3F3F46; --rac-info:#93C5FD; --rac-neutro:#A1A1AA;
+  --rac-papel:#111A2B; --rac-papel-2:#0A111F; --rac-papel-3:#1B2740; --rac-azul-suave:#0B1B38;
+  --rac-borda:#1F2B44; --rac-linha-campo:#34425E; --rac-info:#93C5FD; --rac-neutro:#9AA9C0;
   --rac-ok:#86EFAC; --rac-aviso:#FCD34D; --rac-erro:#FCA5A5; --rac-mix-cat:25%;
   --rac-tinta-ok:#04210F; --rac-tinta-aviso:#2B1801; --rac-tinta-erro:#2C0808; --rac-tinta-info:#07142F;
   --rac-sombra-2:0 8px 24px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3); --rac-sombra-3:0 16px 40px rgba(0,0,0,.6),0 4px 10px rgba(0,0,0,.3);
-  --bg:#09090B; --surface:#18181B; --ink:#F4F4F5; --muted:#A1A1AA; --line:#27272A; --side:#18181B; --hover:#27272A; --glass:#18181B; --veil:none;
-  --accent:#93C5FD; --accent-ink:#09090B; --brand:#2563EB; --good:#86EFAC; --warn:#FCD34D; --bad:#FCA5A5; --img-ground:#09090B;
-  --shadow:0 0 0 1px #27272A; color-scheme:dark}
+  --bg:#080D18; --surface:#111A2B; --ink:#EEF2F8; --muted:#9AA9C0; --line:#1F2B44; --side:#111A2B; --hover:#1B2740; --glass:#111A2B; --veil:none;
+  --accent:#93C5FD; --accent-ink:#09090B; --brand:#2563EB; --good:#86EFAC; --warn:#FCD34D; --bad:#FCA5A5; --img-ground:#080D18; --rac-fundo-grad:linear-gradient(180deg,#0B1222 0%,#070B15 100%); --rac-pri-grad:linear-gradient(180deg,#3669E3 0%,#2563EB 52%,#1F56D2 100%);
+  --shadow:0 0 0 1px #1F2B44; color-scheme:dark}
 
 /* ---------- 2. COMPONENTES ---------- */
 /* tipografia */
@@ -349,7 +349,7 @@ a.kn-item.rac-reg>.rac-cat-ico{grid-row:1/span 3}
 /* ---------- 3. SHELL DO DONO (a casa não é afetada) ---------- */
 /* Metis 3.6.0 · estrutura: cabeçalho fixo de 56 px, barra lateral fixa de 240 px (64 px recolhida), conteúdo fluido de 24 px; cartão plano com borda de 1 px (sem sombra), raio 8 px, Inter 14 px.
    Original: src-modern/styles/scss/layout/{_header,_sidebar,_main}.scss e components/{_navigation,_cards}.scss (v3.6.0, commit 4c5966d). */
-html.logado:not(.casa) body{font:400 14px/1.5 var(--f-body);background:var(--bg);color:var(--ink)}
+html.logado:not(.casa) body{font:400 14px/1.5 var(--f-body);background:var(--bg);background-image:var(--rac-fundo-grad);background-attachment:fixed;color:var(--ink)}
 html.logado:not(.casa) .bgimg,html.logado:not(.casa) .bgpick,html.logado:not(.casa) .credit{display:none}
 html.logado:not(.casa) .app{display:block;padding:0;min-height:100vh;overflow-x:clip}
 html.logado:not(.casa) .main{max-width:none;width:calc(100% - var(--rac-lado-w));margin:0 0 0 var(--rac-lado-w);padding:calc(var(--rac-topo-h) + 24px) 24px 48px;min-width:0;overflow-x:clip;transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
@@ -569,7 +569,7 @@ html.logado:not(.casa) .main section:not(#mercado) .vhide,html.logado:not(.casa)
 html.logado:not(.casa) .main section:not(#mercado) .more,html.logado:not(.casa) .main section:not(#mercado) .nllink,html.logado:not(.casa) #mercado .more,html.logado:not(.casa) #mercado .nllink{display:inline-flex;align-items:center}
 html.logado:not(.casa) .main section:not(#mercado) summary,html.logado:not(.casa) #mercado summary{min-height:var(--rac-alvo);min-width:var(--rac-alvo);padding-block:.75rem;box-sizing:border-box}
 html.logado:not(.casa) .main section:not(#mercado) a.grow,html.logado:not(.casa) #mercado a.grow{min-height:var(--rac-alvo)}
-html.logado:not(.casa) .main section:not(#mercado) li>a:only-child,html.logado:not(.casa) #mercado li>a:only-child,html.logado:not(.casa) .main section:not(#mercado) .stack>p>a.link,html.logado:not(.casa) .main section:not(#mercado) a.link:only-child{display:inline-flex;align-items:center;min-height:var(--rac-alvo)}
+html.logado:not(.casa) .main section:not(#mercado) li>a:only-child:not(.rac-linha-item),html.logado:not(.casa) #mercado li>a:only-child:not(.rac-linha-item),html.logado:not(.casa) .main section:not(#mercado) .stack>p>a.link,html.logado:not(.casa) .main section:not(#mercado) a.link:only-child{display:inline-flex;align-items:center;min-height:var(--rac-alvo)}
 html.logado:not(.casa) .main section:not(#mercado) input[type=file],html.logado:not(.casa) #mercado input[type=file]{min-height:var(--rac-alvo)}
 }
 /* menu lateral (dono): a barra tem a altura da tela e rola sozinha (a roda do mouse, o trackpad e o toque rolam o MENU, nunca a página); o título do grupo atual fica à vista */
@@ -623,12 +623,15 @@ html.logado:not(.casa) #mercado .mk-ult .mk-ultlin.destaque .kbm{font-size:calc(
 html.logado:not(.casa) #mercado .mk-ult .mk-ultlin.destaque .kbt{font-size:calc(17px + var(--fz))}
 html.logado:not(.casa) #mercado .mkt{font-size:calc(14px + var(--fz))}
 html.logado:not(.casa) .hb{font-size:calc(13.5px + var(--fz))}
+html.logado:not(.casa) .rac-btn--pri,html.logado:not(.casa) .main section:not(#mercado) .ghostbtn.pri,html.logado:not(.casa) .main section:not(#mercado) .mkadd,html.logado:not(.casa) .main section:not(#mercado) .btn.pri,html.logado:not(.casa) .main section:not(#mercado) .xacts a.pri{background-image:var(--rac-pri-grad)}
 html.logado:not(.casa) .hbl{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 @supports (grid-template-columns:subgrid){
   html.logado:not(.casa) .hbars{grid-template-columns:minmax(0,140px) minmax(0,1fr) max-content;column-gap:10px;row-gap:8px}
   html.logado:not(.casa) .hbars>.hb:not(.cmp){grid-template-columns:subgrid;grid-column:1/-1;column-gap:10px}
 }
 @media (max-width:760px){html.logado:not(.casa) .rh-hero h2{font-size:calc(22px + var(--fz))}}
+/* Fernanda (Metis 1.2): botão primário com degradê tonal no verde dela; foto de fundo, painéis e menu não mudam */
+html.casa .rac-btn--pri,html.casa .mkadd,html.casa .btn.pri,html.casa .ghostbtn.pri,html.casa .xacts a.pri{background-image:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,white),var(--accent))}
 /* ---------- 4. PILOTO · RAC HOJE (#rachoje) ---------- */
 .rh{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--rac-esp-4);min-width:0}
 .rh>*{min-width:0}
@@ -1323,3 +1326,29 @@ body.wk-no-arrasto{user-select:none;-webkit-user-select:none;cursor:grabbing}
   .mp-chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
   .mp-chips::-webkit-scrollbar{display:none}
 }
+
+/* ===== Anatomia dos registros (Metis 1.2; todos os perfis; docs/design-system.md, "Anatomia dos registros") =====
+   Linha com VALOR (dinheiro, medida): [ícone] nome e descrição, valor numa coluna à direita. Linha com DATA, HORA ou SITUAÇÃO (Timeline, Agenda, Caixa…): no celular e no tablet vertical a linha de cima
+   leva o ícone e a data/hora/situação e a de baixo o título na largura toda; no computador continua numa linha só. Título: até 2 linhas e reticências quando o registro abre ao tocar. */
+a.rac-linha-item .rac-linha-corpo>b,.tl-titulo{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:break-word;word-break:normal}
+.tl-resumo{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.tl-quando{white-space:nowrap}
+@media (max-width:760px){
+  .rac-lista .rac-linha-item{padding:12px;gap:10px}
+  .rac-lista .rac-cat-ico{width:32px;height:32px;border-radius:var(--rac-raio-1)}
+  .rac-lista .rac-cat-ico svg{width:18px;height:18px}
+  .rac-linha-item.rac-linha-item--cima{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ico meta" "corpo corpo";column-gap:0;row-gap:6px;align-items:center}
+  .rac-linha-item--cima>.rac-cat-ico,.rac-linha-item--cima>.rac-linha-ico,.rac-linha-item--cima>.rac-marca{grid-area:ico;margin-right:10px}
+  .rac-linha-item--cima>.rac-linha-meta{grid-area:meta;text-align:left}
+  .rac-linha-item--cima>.rac-linha-corpo{grid-area:corpo}
+  .tl-ev,.tl-ev--compacto{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ico quando fim" "corpo corpo corpo";column-gap:10px;row-gap:6px;align-items:center;padding:10px 12px}
+  .tl-ev::before{display:none}
+  .tl-ev>.tl-quando{grid-area:quando;text-align:left}
+  .tl-ev>.rac-cat-ico,.tl-ev>.tl-marca{grid-area:ico;width:32px;height:32px}
+  .tl-ev>.tl-corpo{grid-area:corpo}
+  .tl-ev>.tl-fim{grid-area:fim;flex-direction:row;align-items:center}
+}
+/* números em tabela e valores de item de nota: alinhados à direita, algarismos tabulares (a classe .num é posta por js/categorias.js nas colunas numéricas) */
+table td,table th{font-variant-numeric:tabular-nums}
+table td.num,table th.num{text-align:right;white-space:nowrap}
+.mkitlinha .end{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}

@@ -25,7 +25,7 @@ test("A · escala tipográfica do dono desceu um nível; os tokens da casa conti
   assert.match(css, /--rac-fs-num:22px; --rac-fs-num-g:28px; --rac-fs-pagina:24px; --rac-fs-secao:16px; --rac-fs-cartao:14px; --rac-fs-texto:14px; --rac-fs-sec:12\.5px; --rac-fs-legenda:11\.5px;/);
   assert.match(css, /--rac-fs-num:34px; --rac-fs-num-g:44px; --rac-fs-pagina:26px; --rac-fs-secao:19px; --rac-fs-cartao:16px;/, "a casa mantém a escala dela");
   assert.match(css, /--rac-fs-texto:14px/, "o texto corrido fica em 14 px (leitura no iPhone)");
-  const bloco = css.slice(css.indexOf("/* Acabamento Metis 1.1"), css.indexOf("/* ---------- 4. PILOTO"));
+  const bloco = css.slice(css.indexOf("/* Acabamento Metis 1.1"), css.indexOf("/* Fernanda (Metis 1.2)"));
   for (const linha of bloco.split("\n").filter((l) => /^[^\/\s@}]/.test(l))) assert.ok(/^html\.logado:not\(\.casa\)/.test(linha), "regra fora do escopo do dono: " + linha.slice(0, 60));
 });
 
@@ -55,3 +55,51 @@ test("A · casa: a escala e o degradê da Fernanda continuam (execução real, s
     assert.equal(v.cartao, "16px"); assert.match(v.grad, /#0B5FA8/i);
   } finally { await fechar(); }
 });
+
+/* ===== Metis 1.2: anatomia dos registros, datas, tabelas e paleta ===== */
+test("paleta do dono (slate): neutros e texto com contraste, degradê de fundo e do botão primário nos dois temas; a casa não ganha o fundo do dono", () => {
+  const claro = css.slice(css.indexOf("html.logado:not(.casa){\n  --rac-dodger:#2563EB"), css.indexOf("@media (prefers-color-scheme: dark){html.logado:not(.casa)"));
+  const pega = (blk, k) => { const m = new RegExp("--" + k + ":(#[0-9A-Fa-f]{6})").exec(blk); assert.ok(m, k); return m[1]; };
+  assert.ok(ctr(pega(claro, "ink"), pega(claro, "bg")) >= 7); assert.ok(ctr(pega(claro, "muted"), pega(claro, "rac-papel-2")) >= 4.5);
+  const escuro = css.slice(css.indexOf('html.logado:not(.casa)[data-theme="dark"]{'));
+  assert.ok(ctr(pega(escuro, "ink"), pega(escuro, "rac-papel")) >= 7); assert.ok(ctr(pega(escuro, "muted"), pega(escuro, "rac-papel-2")) >= 4.5);
+  for (const blk of [claro, escuro]) { assert.match(blk, /--rac-fundo-grad:linear-gradient\(180deg,#[0-9A-F]{6} 0%,#[0-9A-F]{6} 100%\)/); const t = blk.match(/--rac-pri-grad:linear-gradient\([^;]*\)/)[0].match(/#[0-9A-Fa-f]{6}/g); assert.equal(t.length, 3); for (const c of t) assert.ok(ctr("#FFFFFF", c) >= 4.5, "branco sobre " + c); }
+  assert.match(css, /html\.logado:not\(\.casa\) body\{[^}]*background-image:var\(--rac-fundo-grad\)/);
+  assert.ok(!/html\.casa body\{[^}]*rac-fundo-grad/.test(css), "a casa mantém a foto de fundo");
+  assert.match(css, /html\.casa \.rac-btn--pri,html\.casa \.mkadd[^{]*\{background-image:linear-gradient\(180deg,color-mix\(in srgb,var\(--accent\) 88%,white\),var\(--accent\)\)\}/, "botão primário da Fernanda: degradê tonal no verde dela");
+});
+
+test("anatomia: regras do celular (linha de cima com ícone e data; título na largura toda), título em até 2 linhas e números em tabela", () => {
+  assert.match(css, /@media \(max-width:760px\)\{[^@]*\.rac-linha-item\.rac-linha-item--cima\{display:grid;[^}]*grid-template-areas:"ico meta" "corpo corpo"/);
+  assert.match(css, /\.tl-ev,\.tl-ev--compacto\{grid-template-columns:auto minmax\(0,1fr\) auto;grid-template-areas:"ico quando fim" "corpo corpo corpo"/);
+  assert.match(css, /a\.rac-linha-item \.rac-linha-corpo>b,\.tl-titulo\{display:-webkit-box;[^}]*-webkit-line-clamp:2/);
+  assert.match(css, /li>a:only-child:not\(\.rac-linha-item\)/, "a regra de alvo de toque não rebaixa a linha para inline-flex");
+  const tl = fs.readFileSync(raiz + "js/timeline.js", "utf8"); assert.match(tl, /dia===NUCLEO\.somaDiasISO\(hoje,-1\)\?"ontem"/, "hoje, ontem, dd/mm e, em outro ano, dd/mm/aaaa");
+});
+
+for (const papel of ["dono", "casa"]) for (const [nome, w, h] of [["celular 390", 390, 844], ["tablet 820", 820, 1100], ["computador 1280", 1280, 800]]) {
+  test(`anatomia · ${papel} · ${nome}: linha com data vai para a linha de cima no celular e no tablet vertical, linha com valor fica na coluna da direita; tabela numérica à direita`, { skip: pular, timeout: 90000 }, async () => {
+    const { pag, erros, fechar } = await abrirApp({ papel, tema: "light", largura: w, altura: h, hash: "#rachoje" });
+    try {
+      await pag.evaluate(() => {
+        const main = document.querySelector("main"), d = document.createElement("div"); d.id = "t-anat";
+        d.innerHTML = '<ul class="rac-lista"><li><a class="rac-linha-item" href="#x"><span class="rac-linha-corpo"><b class="rac-t-cartao">Consulta de rotina com um título bem comprido para quebrar a linha na tela do telefone</b><span class="rac-t-sec">descrição</span></span><span class="rac-linha-meta">qui., 03/12</span></a></li>'
+          + '<li><a class="rac-linha-item" href="#y"><span class="rac-linha-corpo"><b class="rac-t-cartao">Amazon Servicos de Varejo do Brasil</b><span class="rac-t-sec">última compra em 28/11</span></span><span class="rac-linha-meta"><b>R$ 62,69</b></span></a></li></ul>'
+          + '<table><thead><tr><th>Item</th><th>Qtd</th><th>Total</th></tr></thead><tbody><tr><td>Arroz</td><td>2</td><td>R$ 28,90</td></tr><tr><td>Feijão</td><td>1</td><td>R$ 8,50</td></tr></tbody></table>';
+        main.appendChild(d);
+      });
+      await pag.waitForSelector("#t-anat .rac-linha-item--cima", { timeout: 8000 }); await pag.waitForTimeout(300);
+      const m = await pag.evaluate(() => {
+        const [data, valor] = [...document.querySelectorAll("#t-anat .rac-linha-item")], r = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e);
+        const corpo = (e) => r(e.querySelector(".rac-linha-corpo")), meta = (e) => r(e.querySelector(".rac-linha-meta")), tb = [...document.querySelectorAll("#t-anat table td:nth-child(3), #t-anat table th:nth-child(3)")];
+        return { cima: /rac-linha-item--cima/.test(data.className), valorCima: /rac-linha-item--cima/.test(valor.className), dataDisplay: cs(data).display, valorDisplay: cs(valor).display,
+          dataEmCima: meta(data).bottom <= corpo(data).top + 1, tituloLargo: Math.round(corpo(data).width), cartaoLargo: Math.round(r(data).width), valorADireita: Math.round(r(valor).right - meta(valor).right), valorMesmaLinha: Math.abs((meta(valor).top + meta(valor).bottom) / 2 - (corpo(valor).top + corpo(valor).bottom) / 2) < 30,
+          tabelaDireita: tb.every((e) => cs(e).textAlign === "right" || cs(e).textAlign === "end"), over: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 };
+      });
+      assert.equal(m.cima, true, "data/situação: linha marcada para a linha de cima"); assert.equal(m.valorCima, false, "valor em dinheiro fica na coluna da direita"); assert.equal(m.tabelaDireita, true, "coluna numérica da tabela alinhada à direita"); assert.equal(m.over, false);
+      if (w <= 760) { assert.equal(m.dataDisplay, "grid"); assert.equal(m.dataEmCima, true, "a data fica acima do título"); assert.ok(m.tituloLargo >= m.cartaoLargo - 50, `título na largura do cartão (${m.tituloLargo} de ${m.cartaoLargo})`); }
+      assert.ok(m.valorADireita <= 20, "o valor encosta na borda direita do cartão (" + m.valorADireita + ")"); assert.equal(m.valorMesmaLinha, true);
+      assert.deepEqual(erros, []);
+    } finally { await fechar(); }
+  });
+}

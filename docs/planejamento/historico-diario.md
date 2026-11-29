@@ -2324,3 +2324,16 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Revisão tela a tela do restante (contraste de pílulas de Vagas/Newsletter, Saúde, Esportes), depois ambientes restantes; Mercado e Central de Compras por último; teste no iPhone real pelo dono.
+
+## 29/11/2026 (3) · Metis 3.6.0: Etapa 3 (telas dos quatro grupos)
+
+### 1. O que fizemos
+- **Etapa 2 integrada e publicada:** PR #133 mesclado (`fcc80cb`), CI verde, site servindo 2026-11-29.2 (conferido no domínio).
+- **Etapa 3 (versão 2026-11-29.3):** contraste dos selos `.vp`, `.nlcat`, `.hjtag` e do ícone de categoria; janela de captura no padrão do modal do Metis; correção da barra recolhida (escondia a navegação); interação exercitada em 620 cliques e no cabeçalho; comparação da Fernanda (16 capturas).
+- **Não feito (por escopo):** Mercado e Central de Compras; banco, RLS, login, integrações; Lote 7 e 8.
+
+### 2. O que estamos fazendo
+- PR da Etapa 3, CI, merge e conferência da versão publicada.
+
+### 3. O que vamos fazer
+- Ambientes e telas restantes ainda não revisadas individualmente; Mercado e Central de Compras por último; teste no iPhone real pelo dono.

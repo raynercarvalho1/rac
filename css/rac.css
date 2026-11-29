@@ -349,6 +349,8 @@ html.logado:not(.casa) .capfundo .ghostbtn{background:var(--rac-papel);border-co
 html.logado:not(.casa) .capfundo input:not([type=checkbox]):not([type=radio]):not([type=file]),html.logado:not(.casa) .capfundo select,html.logado:not(.casa) .capfundo textarea{border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-1);background:var(--rac-papel);color:var(--rac-texto)}
 html.logado:not(.casa) .capfundo input:focus,html.logado:not(.casa) .capfundo select:focus,html.logado:not(.casa) .capfundo textarea:focus{outline:0;border-color:var(--rac-dodger);box-shadow:0 0 0 2px rgba(37,99,235,.25)}
 html.logado:not(.casa) .capbtn{box-shadow:var(--rac-sombra-2)}
+/* ícone de categoria (letra branca sobre a cor da categoria): escurece a cor para manter 4,5:1 */
+html.logado:not(.casa) .main section:not(#mercado) span.ico{background-image:linear-gradient(rgba(0,0,0,.26),rgba(0,0,0,.26))}
 /* barras fixas da página ficam abaixo do cabeçalho de 56 px */
 html.logado:not(.casa) .wk-editbar{top:calc(var(--rac-topo-h) + var(--rac-esp-2))}
 html.casa #navgrp h4.areat,html.casa #barra{display:none}

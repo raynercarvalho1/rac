@@ -281,13 +281,13 @@ a.rac-linha-item:hover{background:var(--rac-papel-2)}
 /* registro em cartão (padrão global; Metis: superfície própria, borda de 1 px, raio 8 px, 8 a 12 px entre registros, 12 a 16 px por dentro): vale para a lista padrão (ul.wl) e para a lista do Design System (rac-lista).
    Lista densa (histórico, status, menu) = class "denso" na lista: mantém a linha fina de antes. */
 .wl{gap:10px}
-.wl>li{background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-2);padding:12px 14px;gap:12px}
+.wl>li{background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:12px 14px;gap:12px}
 .wl>li+li{border-top:1px solid var(--rac-borda)}
 .wl.denso{gap:2px}
 .wl.denso>li{background:none;border:0;border-radius:var(--rac-raio-1);padding:8px 6px;gap:10px}
 .wl.denso>li+li{border-top:1px solid var(--line)}
 .rac-lista{gap:10px}
-.rac-lista .rac-linha-item{background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-2);padding:12px 14px;gap:12px}
+.rac-lista .rac-linha-item{background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:12px 14px;gap:12px}
 .rac-lista>li:last-child .rac-linha-item{border-bottom:1px solid var(--rac-borda)}
 a.rac-lista .rac-linha-item:hover,.rac-lista a.rac-linha-item:hover{background:var(--rac-papel-3)}
 .rac-lista--leve .rac-linha-item{padding:8px 10px}

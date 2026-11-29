@@ -2393,3 +2393,15 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Mercado e Central de Compras (registros próprios), com comparação da Fernanda; conferência das rotas vazias no teste com dados reais (dono).
+
+
+## 29/11/2026 (8) · Registros próprios (Mercado, Central de Compras, Fiscal, Estudos, família, Knowledge) e conferência das rotas vazias
+### 1. O que fizemos
+- Confirmado: o PR #138 foi mesclado (c2e27d9), a CI da `main` passou e a versão 2026-11-29.6 foi verificada no ar (o relato "nada funciona" vinha de o PR ainda estar aberto).
+- Novo PR na versão 2026-11-29.7: tabela `PROPRIOS` em `js/categorias.js` (nota e linha de produto do Mercado, nota do Fiscal, item de estudo, Knowledge, aniversário), ícone em "Últimas compras", categorias e estabelecimentos do Mercado, registro da família (`.famcard`) e Conexões; produtos com a categoria real em `data-cat`. Sem mudança de regra de negócio, dado, RLS ou integração.
+- Testes novos: `registros_mercado.test.mjs` (dono e Fernanda, claro e escuro, computador e celular) e `registros_proprios.test.mjs`.
+- Verificações: matriz das 40 rotas com dados ricos (sem rolagem lateral e sem erro), menu lateral em 32 combinações, Fernanda antes × depois em 11 rotas (`docs/planejamento/22-matriz-registros-e-icones.md`).
+### 2. O que estamos fazendo
+- PR e CI do lote; capturas e relatório para revisão. Sem integração antes da revisão.
+### 3. O que vamos fazer
+- Conferir com dado real as rotas marcadas pendentes (carreira, rede, alimentacao, compras); roteiro do iPhone real.

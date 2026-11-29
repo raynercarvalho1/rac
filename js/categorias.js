@@ -67,6 +67,7 @@
   function catDecorar(raiz) {
     var listas, i, j, ul, li, padrao, cat, kids, k, ja, host;
     if (!raiz || !raiz.querySelectorAll) return;
+    catRegistrosProprios(raiz);
     padrao = catRotaPadrao(); listas = raiz.querySelectorAll(SEL);
     for (i = 0; i < listas.length; i++) {
       ul = listas[i];
@@ -82,6 +83,33 @@
         if (host !== li && !/(^|\s)rac-linha-item(\s|$)/.test(host.className || "")) continue;
         cat = li.getAttribute("data-cat") || ul.getAttribute("data-cat") || catDoContorno(ul) || padrao || "neutro";
         host.insertBefore(catIcone(cat), host.firstChild); if (!/(^|\s)rac-reg(\s|$)/.test(li.className)) li.className += (li.className ? " " : "") + "rac-reg";
+      }
+    }
+  }
+  /* registros próprios que não são <ul class="wl">: cada módulo desenha a sua linha (nota e produto do Mercado, nota do Fiscal, item de estudo, registro do Knowledge, aniversário…).
+     Mesmo cartão e mesmo ícone das listas. Cada entrada: seletor do registro; "resumo" = o ícone entra no <summary> e o cartão é o <details>; "depois" = o ícone entra depois desse filho
+     (a caixa de marcar); "so" = só conta se tiver esse filho; "cat" = categoria fixa da família (a categoria real do registro vem do data-cat que o módulo põe, ex.: a do produto). */
+  var PROPRIOS = [
+    { sel: ".plst > .plr", cat: "compras" },
+    { sel: "details.mknota > summary", resumo: true, so: ".when", cat: "compras" },
+    { sel: "ul.fxlista > li > details > summary", resumo: true, cat: "financas" },
+    { sel: ".exl > label", depois: "input", cat: "educacao" },
+    { sel: ".kn-item", cat: "sistema" },
+    { sel: ".bdrow", cat: "agenda" }
+  ];
+  function catPrimeiroIcone(el, depois) { var k = depois ? el.querySelector(":scope > " + depois) : null; k = k ? k.nextElementSibling : el.firstElementChild; return !!k && /(^|\s)rac-cat-ico(\s|$)/.test(k.className || ""); }
+  function catRegistrosProprios(raiz) {
+    var n, i, lista, el, cartao, ico, ref, cat, regra;
+    for (n = 0; n < PROPRIOS.length; n++) {
+      regra = PROPRIOS[n]; lista = raiz.querySelectorAll(regra.sel);
+      for (i = 0; i < lista.length; i++) {
+        el = lista[i]; cartao = regra.resumo ? el.parentNode : el;
+        if (regra.so && !el.querySelector(regra.so)) continue;
+        if (catPrimeiroIcone(el, regra.depois)) continue;
+        cat = cartao.getAttribute("data-cat") || el.getAttribute("data-cat") || regra.cat; ico = catIcone(cat);
+        ref = regra.depois ? el.querySelector(":scope > " + regra.depois) : null;
+        if (ref) el.insertBefore(ico, ref.nextSibling); else el.insertBefore(ico, el.firstChild);
+        if (!/(^|\s)rac-reg(\s|$)/.test(cartao.className)) cartao.className += (cartao.className ? " " : "") + "rac-reg";
       }
     }
   }

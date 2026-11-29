@@ -44,7 +44,7 @@
   /* um cartão de conexão: o porquê, as peças encontradas e as ações */
   function cartaoConexao(c,compacto,redesenhar){
     var box=h("div",{class:"conx"});
-    box.appendChild(h("div",{class:"conxh"},h("b",{text:"🔗 "+c.nome}),h("span",{class:"sub",text:[c.noticias.length?c.noticias.length+" notícia"+(c.noticias.length>1?"s":""):"",c.vagas.length?c.vagas.length+" vaga"+(c.vagas.length>1?"s":""):"",c.mba.length?"MBA":"",c.estudos.length?"estudos":"",c.projetos.length?"projeto":""].filter(Boolean).join(" · ")})));
+    box.appendChild(h("div",{class:"conxh"},window.RACcat?RACcat.deMeta({categoria:"carreira"}):null,h("b",{text:(window.RACcat?"":"🔗 ")+c.nome}),h("span",{class:"sub",text:[c.noticias.length?c.noticias.length+" notícia"+(c.noticias.length>1?"s":""):"",c.vagas.length?c.vagas.length+" vaga"+(c.vagas.length>1?"s":""):"",c.mba.length?"MBA":"",c.estudos.length?"estudos":"",c.projetos.length?"projeto":""].filter(Boolean).join(" · ")})));
     box.appendChild(h("p",{class:"conxp",text:conexaoTexto(c)}));
     var n=c.noticias[0],acts=h("div",{class:"vfil"});
     acts.appendChild(ext(n.u,"Ler a notícia","ghostbtn"));

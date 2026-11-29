@@ -441,8 +441,9 @@
         lista.forEach(function(r){
           var a=r.data.slice(0,4);if(a!==ano){ano=a;box.appendChild(h("h2",{class:"sec",text:a}))}
           var ti=tipoInfo(r.tipo),card=h("article",{class:"panel famcard","data-reg":r.id});
-          card.appendChild(h("div",{class:"vpills"},h("span",{class:"vp",text:ti[1]}),h("span",{class:"when",text:dataBR(r.data)}),r.proxima?h("span",{class:"sub",text:"próxima: "+dataBR(r.proxima)}):null));
-          card.appendChild(h("h3",{text:r.titulo}));
+          card.appendChild(h("div",{class:"rac-reg-cab"},window.RACcat?RACcat.deMeta({quem:r.quem||quem,tipo:r.tipo}):null,h("div",{class:"rac-reg-corpo"},
+            h("div",{class:"vpills"},h("span",{class:"vp",text:ti[1]}),h("span",{class:"when",text:dataBR(r.data)}),r.proxima?h("span",{class:"sub",text:"próxima: "+dataBR(r.proxima)}):null),
+            h("h3",{text:r.titulo}))));
           if(r.valor)card.appendChild(h("p",null,h("b",{text:(ti[3]||"Valor")+": "}),r.valor+(r.tipo==="peso"&&/^[\d.,]+$/.test(r.valor)?" kg":"")));
           if(r.tipo==="peso"&&r.dados){[["altura","Comprimento"],["cabeca","Perímetro cefálico"]].forEach(function(x){if(typeof r.dados[x[0]]==="number")card.appendChild(h("p",null,h("b",{text:x[1]+": "}),fmtN(r.dados[x[0]])+" cm"))})}
           if(r.detalhes)card.appendChild(h("p",{class:"famdet",text:r.detalhes}));

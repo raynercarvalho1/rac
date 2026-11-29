@@ -342,7 +342,7 @@
   /* Lista de produtos (nome, quantidade e total) que quebra linha em vez de cortar; cada um abre o histórico de preço */
   function listaProdutos(l) {
     return h("div", { class: "plst" }, l.map(function (x) {
-      var b = h("button", { type: "button", class: "plr", title: "Ver o histórico de preço de " + x.p },
+      var b = h("button", { type: "button", class: "plr", "data-cat": NU().catDe({ categoria: x.c }), title: "Ver o histórico de preço de " + x.p },
         h("span", { class: "pln" }, h("b", { text: x.p }), h("span", { class: "sub", text: x.c })),
         h("span", { class: "plq", text: fmtQtd(x.q, x.u) }),
         h("span", { class: "plt", text: money(x.t) }));
@@ -360,8 +360,8 @@
     p.appendChild(h("h2", { text: "Últimas compras" }));
     lista.forEach(function (l, n) {
       var f = l[0], tot = sum(l, function (x) { return x.valor_total; });
-      var b = h("button", { type: "button", class: "kbloco mk-ultlin" + (n === 0 ? " destaque" : ""), "aria-expanded": "false" },
-        h("span", { class: "kbd", text: dataBR(f.data) }), h("b", { class: "kbm", text: semCidade(estabDe(f)) }), h("b", { class: "kbt", text: money(tot) }),
+      var b = h("button", { type: "button", class: "kbloco mk-ultlin" + (n === 0 ? " destaque" : "") + (window.RACcat ? " mk-ultlin--ico" : ""), "aria-expanded": "false" },
+        window.RACcat ? RACcat.deMeta({ categoria: "compras" }) : null, h("span", { class: "kbd", text: dataBR(f.data) }), h("b", { class: "kbm", text: semCidade(estabDe(f)) }), h("b", { class: "kbt", text: money(tot) }),
         h("span", { class: "sub", text: l.length + (l.length === 1 ? " item" : " itens") + (f.forma_pagamento ? " · " + f.forma_pagamento : "") }));
       var itens = listaProdutos(agruparProdutos(l)); itens.hidden = true;
       b.onclick = function () { var abre = itens.hidden; itens.hidden = !abre; b.setAttribute("aria-expanded", String(abre)); };
@@ -1510,13 +1510,13 @@
     var p = panel("Explorar por categoria", "Abra uma categoria para ver os produtos, quanto gastou em cada um, os preços pagos e onde comprou (" + cmRotPer(per).replace(/^em /, "") + (CU.canal ? ", " + (CU.canal === "online" ? "online" : "presencial") : "") + "). Os filtros de estabelecimento e categoria acima não valem aqui.");
     if (!X.categorias.length) p.appendChild(h("p", { class: "empty", text: "Nenhuma compra no período." }));
     else p.appendChild(h("div", { class: "mkcats" }, X.categorias.map(function (c) {
-      return h("a", { class: "mkcat", href: linkCat(c.nome) }, h("b", { text: c.nome }), h("span", { class: "sub", text: c.produtos + (c.produtos === 1 ? " produto" : " produtos") + " · " + money(c.total) }));
+      return h("a", { class: "mkcat" + (window.RACcat ? " mkcat--ico" : ""), href: linkCat(c.nome) }, window.RACcat ? RACcat.deMeta({ categoria: c.nome }) : null, h("b", { text: c.nome }), h("span", { class: "sub", text: c.produtos + (c.produtos === 1 ? " produto" : " produtos") + " · " + money(c.total) }));
     })));
     fr.appendChild(p);
     if (X.estabelecimentos.length) {
       var e = panel("Explorar por estabelecimento", "Cada loja com as compras, os produtos que você leva lá e a comparação de preços com os outros lugares.");
       e.appendChild(h("div", { class: "mkcats" }, X.estabelecimentos.map(function (x) {
-        return h("a", { class: "mkcat", href: linkEst(x.nome) }, h("b", { text: x.nome }), h("span", { class: "sub", text: x.compras + (x.compras === 1 ? " compra" : " compras") + " · " + x.produtos + (x.produtos === 1 ? " produto" : " produtos") + " · " + money(x.total) }));
+        return h("a", { class: "mkcat" + (window.RACcat ? " mkcat--ico" : ""), href: linkEst(x.nome) }, window.RACcat ? RACcat.deMeta({ categoria: "compras" }) : null, h("b", { text: x.nome }), h("span", { class: "sub", text: x.compras + (x.compras === 1 ? " compra" : " compras") + " · " + x.produtos + (x.produtos === 1 ? " produto" : " produtos") + " · " + money(x.total) }));
       })));
       fr.appendChild(e);
     }

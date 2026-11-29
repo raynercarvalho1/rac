@@ -345,7 +345,7 @@ html.logado:not(.casa) .hd-btn svg,html.logado:not(.casa) .admin-header .sidebtn
 html.logado:not(.casa) .hd-btn:focus-visible,html.logado:not(.casa) .admin-header .sidebtn:focus-visible,html.logado:not(.casa) .hd-marca:focus-visible{outline:2px solid var(--rac-foco);outline-offset:-2px}
 @media(max-width:860px){html.logado:not(.casa) .hd-marca .w{display:none}html.logado:not(.casa) .hd-busca{max-width:none}}
 /* barra lateral (Metis .admin-sidebar + .sidebar-nav): fixa abaixo do cabeçalho, 1 px de borda, item ativo com fundo neutro, texto forte e trilho de 2 px em azul */
-html.logado:not(.casa) .side{position:fixed;top:var(--rac-topo-h);left:0;bottom:0;height:auto;width:var(--rac-lado-w);max-height:none;border-radius:0;box-shadow:none;background:var(--rac-papel);border-right:1px solid var(--rac-borda);padding:12px;gap:12px;z-index:34;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1)}
+html.logado:not(.casa) .side{position:fixed;top:var(--rac-topo-h);left:0;bottom:0;height:calc(100vh - var(--rac-topo-h));height:calc(100dvh - var(--rac-topo-h));width:var(--rac-lado-w);max-height:calc(100vh - var(--rac-topo-h));max-height:calc(100dvh - var(--rac-topo-h));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border-radius:0;box-shadow:none;background:var(--rac-papel);border-right:1px solid var(--rac-borda);padding:12px;gap:12px;z-index:34;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1)}
 html.logado:not(.casa) .sidetop{display:none}
 html.logado:not(.casa) #navgrp{gap:2px}
 html.logado:not(.casa) #navgrp>h4:not(.areat){display:none}
@@ -535,6 +535,10 @@ html.logado:not(.casa) .main section:not(#mercado) a.grow,html.logado:not(.casa)
 html.logado:not(.casa) .main section:not(#mercado) li>a:only-child,html.logado:not(.casa) #mercado li>a:only-child,html.logado:not(.casa) .main section:not(#mercado) .stack>p>a.link,html.logado:not(.casa) .main section:not(#mercado) a.link:only-child{display:inline-flex;align-items:center;min-height:var(--rac-alvo)}
 html.logado:not(.casa) .main section:not(#mercado) input[type=file],html.logado:not(.casa) #mercado input[type=file]{min-height:var(--rac-alvo)}
 }
+/* menu lateral (dono): a barra tem a altura da tela e rola sozinha (a roda do mouse, o trackpad e o toque rolam o MENU, nunca a página); o título do grupo atual fica à vista */
+html.logado:not(.casa) #navgrp h4.areat{position:sticky;top:-12px;z-index:2;background:var(--rac-papel);margin:0;padding:10px 12px 6px}
+html.logado:not(.casa) #navgrp h4.areat:first-of-type{padding-top:2px}
+html.logado:not(.casa) .side{scroll-padding:48px 0 24px}
 /* barras fixas da página ficam abaixo do cabeçalho de 56 px */
 html.logado:not(.casa) .wk-editbar{top:calc(var(--rac-topo-h) + var(--rac-esp-2))}
 html.casa #navgrp h4.areat,html.casa #barra{display:none}

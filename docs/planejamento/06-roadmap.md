@@ -226,3 +226,20 @@ O dono aprovou o conceito **RAC — Seu espaço. Sua vida. Seu mundo.** e cinco 
 [18 · Roadmap técnico](18-roadmap-tecnico.md): Lote 1 (espaços e motor de Workspace), 2 (Minha Casa configurável e navegação), 3 (Timeline e Busca), 4 (Captura e Biblioteca), 5 (Intelligence), 6 (Mapa), 7 (Projetos e Descobrir), 8 (consolidação familiar).
 Este é o **roadmap do produto daqui em diante**; as fases F0 a F8 acima seguem como registro do plano de 13/11/2026 e de seus andamentos. As frentes já abertas (migração de Compras e Carreira do `gmApi` para o Inbox; RAC Financeiro Inteligente) continuam registradas e a **ordem entre elas e o Lote 1 é decisão do dono**.
 O Lote 0 não implementou nada, não alterou banco, função nem site.
+
+
+## 4. Nova frente proposta · RAC Memórias (29/11/2026)
+
+**Estado: ideia aprovada para entrar no planejamento; implementação ainda não priorizada nem autorizada.**
+
+O proprietário propôs um diário visual privado para registrar acontecimentos pessoais e familiares com fotos, vídeos, textos, datas, locais e pessoas. Não é uma rede social. Ambiente sugerido: **Minha Vida**.
+
+- Experiência desejada: timeline, detalhe de cada memória, álbuns, calendário, busca, mapa, retrospectivas e “Neste mesmo dia”.
+- Arquitetura inicial proposta: metadados no PostgreSQL e mídias no Supabase Storage privado; miniaturas, otimização, paginação e carregamento sob demanda.
+- Requisitos: RLS, URLs temporárias, compartilhamento explícito, backup independente dos objetos, exportação, medição de armazenamento/tráfego e alertas de custo.
+- Não contratar servidor/serviço adicional antes de medir plano, consumo, volume e custo. R2 ou serviço de vídeo ficam como alternativas futuras, não decisões.
+- Fases sugeridas: descoberta/arquitetura → MVP fotográfico → organização → vídeos → recursos familiares e retrospectivas.
+
+Especificação: [Documento 23 · Proposta RAC Memórias](23-proposta-rac-memorias.md).
+
+**Prioridade e sequência:** decidir somente após a auditoria de fechamento Metis e a revisão geral do roadmap. Comparar Memórias com as pendências técnicas e funcionais existentes; não iniciar automaticamente.

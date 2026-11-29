@@ -297,6 +297,28 @@ a.rac-linha-item:hover{background:var(--rac-papel-2)}
 .rac-lista .rac-linha-item{background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:12px 14px;gap:12px}
 .rac-lista>li:last-child .rac-linha-item{border-bottom:1px solid var(--rac-borda)}
 a.rac-lista .rac-linha-item:hover,.rac-lista a.rac-linha-item:hover{background:var(--rac-papel-3)}
+/* registros próprios da Central de Compras: a nota (details.mknota), a linha de produto/valor (.plst>.plr) e "Últimas compras" (.mk-ultlin); o ícone entra por js/categorias.js */
+.plst:has(>.plr.rac-reg){display:grid;gap:8px}
+.plst>.plr.rac-reg{grid-template-columns:auto minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:auto;gap:4px 12px;background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:10px 12px}
+.plst>.plr.rac-reg:hover{background:var(--rac-papel-3)}
+details.mknota.rac-reg{background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:12px 14px;margin:0 0 10px}
+details.mknota.rac-reg[open]>summary{margin-bottom:12px}
+details.mknota.rac-reg>summary:hover .mkn b{text-decoration:underline}
+@media (max-width:560px){details.mknota.rac-reg>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center}details.mknota.rac-reg>summary>.rac-cat-ico{grid-row:1/span 2}details.mknota.rac-reg>summary>.when{grid-column:2;grid-row:1}details.mknota.rac-reg>summary>.mkn{grid-column:2;grid-row:2}details.mknota.rac-reg>summary>.mkt{grid-column:3;grid-row:1/span 2}}
+.conxh>.rac-cat-ico{width:32px;height:32px;align-self:center;border-radius:var(--rac-raio-1)}
+.conxh>.rac-cat-ico svg{width:18px;height:18px}
+.conx{background:var(--rac-papel-2);border-color:var(--rac-borda);border-radius:8px}
+.exl:has(>label.rac-reg){gap:8px}
+.exl>label.rac-reg{align-items:center;background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:10px 12px}
+.exl>label.rac-reg:first-child{border-top:1px solid var(--rac-borda)}
+.exl>label.rac-reg:hover{background:var(--rac-papel-3)}
+.fxlista>li:has(>details.rac-reg){margin:0 0 8px}
+details.fxdet.rac-reg{background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:10px 12px}
+details.fxdet.rac-reg>summary{display:flex;align-items:center;gap:12px;cursor:pointer}
+a.kn-item.rac-reg{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:start}
+a.kn-item.rac-reg>.rac-cat-ico{grid-row:1/span 3}
+.bdrow.rac-reg{grid-template-columns:auto 48px minmax(0,1fr) auto auto;background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:10px 12px;margin:0 0 8px}
+.dayh+.bdrow.rac-reg{border-top:1px solid var(--rac-borda)}
 /* cabeçalho de um registro em cartão (ícone da categoria + título e descrição) para os cartões que não são lista */
 .rac-reg-cab{display:flex;align-items:flex-start;gap:12px;min-width:0}
 .rac-reg-corpo{min-width:0;flex:1}

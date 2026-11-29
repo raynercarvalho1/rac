@@ -78,7 +78,63 @@ Desenho: `js/categorias.js` (ícones SVG de 24×24, caixa de 40 px); cores: toke
 | `#sistema` | Sistema | Sistema | sistema | Aplicado e verificado com dados (2 ícone(s), 2 registro(s) em cartão). | — | sem rolagem lateral, 0 erro(s) |
 | `#seguranca` | Segurança | Sistema | sistema | Aplicado e verificado com dados (3 ícone(s), 3 registro(s) em cartão). | Verificada | sem rolagem lateral, 0 erro(s) |
 
-## 4. Pendências conhecidas (honestas)
-1. **Mercado e Central de Compras:** os registros (últimas compras, notas, estabelecimentos) são linhas próprias; ficam para o próximo PR, com comparação da Fernanda, por serem a tela de abertura dela.
-2. **Rotas "vazias no teste":** o padrão é genérico (lista `wl`/`rac-lista`), mas não foi visto com dados reais nessas telas; a conferência com dados de produção é do dono.
-3. **Famílias fora do padrão por natureza:** legenda do Mapa, resumos `bdmini` de Aniversários, listas de links (`clean`), tabelas.
+## 4. Atualização de 29/11/2026 (versão 2026-11-29.7): Mercado, Central de Compras e rotas que estavam vazias
+**Registros próprios convertidos** (mesmo cartão e mesmo ícone, para o dono e para a Fernanda; tabela `PROPRIOS` em `js/categorias.js` e módulos que já trazem a categoria real):
+- Central de Compras: nota (`details.mknota` com a data no resumo), "Últimas compras" (`.mk-ultlin`), linha de produto/valor (`.plst > .plr`, com a categoria real do produto em `data-cat`), categoria e estabelecimento (`a.mkcat`).
+- Central Fiscal: "Notas já gravadas" (`ul.fxlista`, Finanças). Estudos e aulas do MBA: item de estudo com caixa de marcar (`.exl > label`, Educação; a caixa continua na frente). Registro da família (Eddie, Olivia, Veículos, Documentos: `.famcard`, ícone por `quem` + `tipo`). RAC Knowledge (`a.kn-item`, Sistema). Aniversários (`.bdrow`, Agenda). Conexões (`.conx`, Carreira, no lugar do emoji 🔗).
+- **Fora do padrão por natureza (justificado):** seletor de mês/área do Mercado (`kblocos`, botões de filtro), indicadores (KPI), itens dentro de uma nota aberta (`mkitem`, linhas de detalhe), tabelas, listas de links (`clean`), legenda do Mapa, resumos `bdmini`, linhas de estado com marcador próprio (✓/⚠/✗).
+
+**Fernanda, antes × depois** (cópia limpa da `main` × esta versão, mesma simulação, 11 rotas × 2 combinações: computador claro e celular escuro; diferença de pixel acima de um limiar): mudaram só as telas com registros convertidos (Central de Compras: ícone nas últimas compras, 7.915 px; Eddie e Documentos: ícone no registro). Lista, Olivia, Segurança, Rede, Central Fiscal (sem notas no simulador), Compras online, Veículos e Alimentação ficaram iguais. Os ícones das notas fiscais gravadas dela só aparecem com notas reais.
+
+**Menu lateral:** 32 combinações (dono e Fernanda × 8 tamanhos de tela × 2 temas, aberta e recolhida): rolagem própria, sem rolagem lateral, sem ficar atrás da barra inferior, página parada ao rolar o menu do dono.
+
+### Matriz de cobertura por rota (40 rotas)
+| Rota | Dono (4 combinações: celular/desktop × claro/escuro) | Fernanda | Situação |
+|---|---|---|---|
+| `#inicio` | 23 ícone(s), sem rolagem lateral, 0 erro(s) | — | **Validado com dados** |
+| `#newsletter` | 90 ícone(s), sem rolagem lateral, 0 erro(s) | — | **Validado com dados** |
+| `#rachoje` | 34 ícone(s), sem rolagem lateral, 0 erro(s) | — | **Validado com dados** |
+| `#workspace` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | — | Por natureza: Minha Casa: cada widget é um cartão e as listas dentro dele recebem o ícone do domínio (testes do workspace). |
+| `#timeline` | 10 ícone(s), sem rolagem lateral, 0 erro(s) | — | **Validado com dados** |
+| `#caixa` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | — | Implementado; validado por teste do componente: cartões da Caixa: testes da Caixa (fixtures próprias); vazia no simulador. |
+| `#sinais` | 2 ícone(s), sem rolagem lateral, 0 erro(s) | — | **Validado com dados** |
+| `#biblioteca` | 6 ícone(s), sem rolagem lateral, 0 erro(s) | — | **Validado com dados** |
+| `#iacustos` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | — | Por natureza: tabelas de custo por ação/modelo: dado tabular, continua tabela. |
+| `#componentes` | 3 ícone(s), sem rolagem lateral, 0 erro(s) | — | **Validado com dados** |
+| `#conexoes` | 36 ícone(s), sem rolagem lateral, 0 erro(s) | — | **Validado com dados** |
+| `#agenda` | 4 ícone(s), sem rolagem lateral, 0 erro(s) | — | **Validado com dados** |
+| `#inbox` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | — | Implementado; validado por teste do componente: mensagens: testes do Inbox (fixtures próprias); vazio no simulador. |
+| `#monitor` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | — | Por natureza: linhas de estado (✓/⚠/✗) com marcador próprio: sem ícone de categoria (decisão documentada, `sem`). |
+| `#busca` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | — | Implementado; validado por teste do componente: resultados: testes da Busca (fixtures próprias); sem consulta no simulador. |
+| `#resumo` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | — | Por natureza: indicadores e gráficos (KPI): não são registros. |
+| `#painel` | 1 ícone(s), sem rolagem lateral, 0 erro(s) | — | **Validado com dados** |
+| `#esportes` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | — | Por natureza: placar e jogos com logotipo e estado próprios: sem ícone de categoria (decisão documentada, `sem`). |
+| `#x` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | — | Por natureza: cabeçalho de perfil e links: navegação. |
+| `#saude` | 1 ícone(s), sem rolagem lateral, 0 erro(s) | — | **Validado com dados** |
+| `#mapa` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | — | Por natureza: mapa, legenda e estatísticas: não são registros. |
+| `#mba` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | — | Implementado; validado por teste do componente: itens de aula (`.exl`) usam o mesmo componente do Estudos (validado); sem aulas no simulador. |
+| `#carreira` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | — | **Pendente de conferir com dado real**: funil e e-mails das candidaturas vazios no simulador (os cartões de vaga, em Vagas, estão validados). |
+| `#rede` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | 0 ícone(s), sem rolagem lateral, 0 erro(s) | **Pendente de conferir com dado real**: sem dados no simulador (conexões do LinkedIn). |
+| `#mercado` | 41 ícone(s), sem rolagem lateral, 0 erro(s) | 41 ícone(s), sem rolagem lateral, 0 erro(s) | **Validado com dados** |
+| `#alimentacao` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | 0 ícone(s), sem rolagem lateral, 0 erro(s) | **Pendente de conferir com dado real**: pedido de delivery: tela vazia no simulador. |
+| `#compras` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | 0 ícone(s), sem rolagem lateral, 0 erro(s) | **Pendente de conferir com dado real**: pedidos online: o simulador não reproduz o formato dos pedidos e a tela mostrou o estado de erro (hipótese: dado fora do formato, não defeito; confirmar com dado real). |
+| `#fiscal` | 6 ícone(s), sem rolagem lateral, 0 erro(s) | 6 ícone(s), sem rolagem lateral, 0 erro(s) | **Validado com dados** |
+| `#lista` | 8 ícone(s), sem rolagem lateral, 0 erro(s) | 8 ícone(s), sem rolagem lateral, 0 erro(s) | **Validado com dados** |
+| `#olivia` | 1 ícone(s), sem rolagem lateral, 0 erro(s) | 1 ícone(s), sem rolagem lateral, 0 erro(s) | **Validado com dados** |
+| `#eddie` | 2 ícone(s), sem rolagem lateral, 0 erro(s) | 2 ícone(s), sem rolagem lateral, 0 erro(s) | **Validado com dados** |
+| `#aniversarios` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | — | Implementado; validado por teste do componente: linhas `.bdrow`: teste com marcação sintética (`registros_proprios`). |
+| `#veiculos` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | 0 ícone(s), sem rolagem lateral, 0 erro(s) | Implementado; validado por teste do componente: mesmo cartão de registro da família do Eddie (validado); sem registros de veículo no simulador. |
+| `#documentos` | 1 ícone(s), sem rolagem lateral, 0 erro(s) | 1 ícone(s), sem rolagem lateral, 0 erro(s) | **Validado com dados** |
+| `#vagas` | 135 ícone(s), sem rolagem lateral, 0 erro(s) | — | **Validado com dados** |
+| `#estudos` | 22 ícone(s), sem rolagem lateral, 0 erro(s) | — | **Validado com dados** |
+| `#em-breve` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | — | Por natureza: tela informativa. |
+| `#conhecimento` | 0 ícone(s), sem rolagem lateral, 0 erro(s) | — | Implementado; validado por teste do componente: cartão `.kn-item`: teste com marcação sintética; vazio no simulador. |
+| `#sistema` | 18 ícone(s), sem rolagem lateral, 0 erro(s) | — | **Validado com dados** |
+| `#seguranca` | 3 ícone(s), sem rolagem lateral, 0 erro(s) | 1 ícone(s), sem rolagem lateral, 0 erro(s) | **Validado com dados** |
+
+Resumo: validado com dados: 21 rotas; implementado e validado por teste do componente: 7; por natureza: 8; **pendente de conferir com dado real: 4** (carreira, rede, alimentacao, compras).
+
+## 5. Pendências conhecidas (honestas)
+1. As rotas marcadas "Pendente de conferir com dado real" precisam de dado de produção (o simulador não reproduz esses formatos); a regra é a mesma das demais listas e os componentes estão cobertos por teste.
+2. Famílias fora do padrão por natureza: ver a lista justificada acima.
+3. iPhone real: roteiro em `docs/roteiro-validacao-metis.md`.

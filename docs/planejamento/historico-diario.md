@@ -2337,3 +2337,16 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Ambientes e telas restantes ainda não revisadas individualmente; Mercado e Central de Compras por último; teste no iPhone real pelo dono.
+
+## 29/11/2026 (4) · Metis 3.6.0: Etapa 4 (organização pessoal, família, gestão)
+
+### 1. O que fizemos
+- **Etapa 3 integrada e publicada:** PR #134 mesclado (`ca2e445`), CI da `main` verde, site servindo 2026-11-29.3 (conferido no domínio).
+- **Etapa 4 (versão 2026-11-29.4):** cartões de indicador do Resumo planos, botões de ação e primário no padrão do Metis, ícone de bloco neutro, campo de arquivo e caixa de seleção do Metis, alvos de 44 px no celular; 1.002 interações em 3 larguras e 2 temas sem erro; Fernanda comparada (16 capturas).
+- **Não feito (por escopo):** Mercado e Central de Compras; banco, RLS, login, integrações; Lote 7 e 8.
+
+### 2. O que estamos fazendo
+- PR da Etapa 4, CI, merge e conferência da versão publicada.
+
+### 3. O que vamos fazer
+- Revisão de Mercado e Central de Compras (por último, preservando a experiência da Fernanda) e teste no iPhone real pelo dono.

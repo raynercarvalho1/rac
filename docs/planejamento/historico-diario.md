@@ -2350,3 +2350,17 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Revisão de Mercado e Central de Compras (por último, preservando a experiência da Fernanda) e teste no iPhone real pelo dono.
+
+## 29/11/2026 (5) · Metis 3.6.0: Etapa 5 (Mercado e Central de Compras, só dono)
+
+### 1. O que fizemos
+- **Etapa 4 integrada e publicada:** PR #135 mesclado (`256dc9a`), CI da `main` verde, site servindo 2026-11-29.4.
+- **Etapa 5 (versão 2026-11-29.5):** Mercado e Central de Compras no padrão do Metis só para o dono (acento azul, tema escuro, abas, botões, campos, cartões do Radar/categorias/produtos); alvos de toque: 553 → 87 (controles reais corrigidos); teste `mercado_visual` (dono × Fernanda).
+- **Regressão achada e corrigida na revisão:** um `@media` sem fechamento mostrou à Fernanda os títulos de grupo do menu (visto na comparação pixel a pixel antes do PR); teste novo de nível da regra da casa. Teste do Monitor tornado determinístico (já mesclado no #135).
+- **Não feito (por escopo):** banco, RLS, login, integrações, regras de negócio; Lote 7 e 8.
+
+### 2. O que estamos fazendo
+- PR da Etapa 5, CI e conferência da versão publicada.
+
+### 3. O que vamos fazer
+- Teste no iPhone real (dono); Radar e importação com arquivos reais; manutenção do padrão nas telas novas.

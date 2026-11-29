@@ -54,16 +54,16 @@ html.logado:not(.casa){
   --rac-raio-1:6px; --rac-raio-2:8px; --rac-raio-3:8px;
   --rac-sombra-1:none; --rac-sombra-2:0 8px 24px rgba(9,9,11,.08),0 2px 6px rgba(9,9,11,.04); --rac-sombra-3:0 16px 40px rgba(9,9,11,.12),0 4px 10px rgba(9,9,11,.05);
   --rac-mov-rapido:100ms; --rac-mov-medio:150ms; --rac-lado-w:240px; --rac-lado-mini-w:64px; --rac-topo-h:56px;
-  --f-ui:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --f-body:var(--f-ui); --f-display:var(--f-ui); --f-mono:"Fira Code","SF Mono",Monaco,Consolas,monospace; --fz:0px; --rac-fs-num:26px; --rac-fs-num-g:34px; --rac-fs-pagina:28px; --rac-fs-secao:17px; --rac-fs-cartao:15px; --rac-fs-texto:14px; --rac-fs-sec:13px; --rac-fs-legenda:12px;
+  --f-ui:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --f-body:var(--f-ui); --f-display:var(--f-ui); --rac-mix-cat:65%; --rac-veu-ico:linear-gradient(rgba(0,0,0,.26),rgba(0,0,0,.26)); --f-mono:"Fira Code","SF Mono",Monaco,Consolas,monospace; --fz:0px; --rac-fs-num:26px; --rac-fs-num-g:34px; --rac-fs-pagina:28px; --rac-fs-secao:17px; --rac-fs-cartao:15px; --rac-fs-texto:14px; --rac-fs-sec:13px; --rac-fs-legenda:12px;
   --bg:#FAFAFA; --surface:#FFFFFF; --ink:#18181B; --muted:#52525B; --line:#E4E4E7; --side:#FFFFFF; --hover:#F4F4F5; --glass:#FFFFFF; --veil:none;
-  --accent:#2563EB; --accent-ink:#FFFFFF; --brand:#2563EB; --good:#166534; --warn:#B45309; --bad:#B91C1C; --img-ground:#FAFAFA;
+  --accent:#2563EB; --accent-ink:#FFFFFF; --brand:#2563EB; --good:#166534; --warn:#92400E; --bad:#B91C1C; --img-ground:#FAFAFA;
   --shadow:0 1px 3px rgba(9,9,11,.06),0 1px 2px rgba(9,9,11,.04)}
 @media (prefers-color-scheme: dark){html.logado:not(.casa):not([data-theme="light"]){
   --rac-dodger:#2563EB; --rac-dodger-forte:#1D4ED8; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
   --rac-azul-grad:linear-gradient(135deg,#2563EB 0%,#1D4ED8 100%);
   --rac-papel:#18181B; --rac-papel-2:#09090B; --rac-papel-3:#27272A; --rac-azul-suave:#07142F;
   --rac-borda:#27272A; --rac-linha-campo:#3F3F46; --rac-info:#93C5FD; --rac-neutro:#A1A1AA;
-  --rac-ok:#86EFAC; --rac-aviso:#FCD34D; --rac-erro:#FCA5A5;
+  --rac-ok:#86EFAC; --rac-aviso:#FCD34D; --rac-erro:#FCA5A5; --rac-mix-cat:25%;
   --rac-tinta-ok:#04210F; --rac-tinta-aviso:#2B1801; --rac-tinta-erro:#2C0808; --rac-tinta-info:#07142F;
   --rac-sombra-2:0 8px 24px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3); --rac-sombra-3:0 16px 40px rgba(0,0,0,.6),0 4px 10px rgba(0,0,0,.3);
   --bg:#09090B; --surface:#18181B; --ink:#F4F4F5; --muted:#A1A1AA; --line:#27272A; --side:#18181B; --hover:#27272A; --glass:#18181B; --veil:none;
@@ -74,7 +74,7 @@ html.logado:not(.casa)[data-theme="dark"]{
   --rac-azul-grad:linear-gradient(135deg,#2563EB 0%,#1D4ED8 100%);
   --rac-papel:#18181B; --rac-papel-2:#09090B; --rac-papel-3:#27272A; --rac-azul-suave:#07142F;
   --rac-borda:#27272A; --rac-linha-campo:#3F3F46; --rac-info:#93C5FD; --rac-neutro:#A1A1AA;
-  --rac-ok:#86EFAC; --rac-aviso:#FCD34D; --rac-erro:#FCA5A5;
+  --rac-ok:#86EFAC; --rac-aviso:#FCD34D; --rac-erro:#FCA5A5; --rac-mix-cat:25%;
   --rac-tinta-ok:#04210F; --rac-tinta-aviso:#2B1801; --rac-tinta-erro:#2C0808; --rac-tinta-info:#07142F;
   --rac-sombra-2:0 8px 24px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3); --rac-sombra-3:0 16px 40px rgba(0,0,0,.6),0 4px 10px rgba(0,0,0,.3);
   --bg:#09090B; --surface:#18181B; --ink:#F4F4F5; --muted:#A1A1AA; --line:#27272A; --side:#18181B; --hover:#27272A; --glass:#18181B; --veil:none;
@@ -296,7 +296,7 @@ html.logado:not(.casa) .seg button[aria-pressed="true"],html.logado:not(.casa) .
   html.logado:not(.casa).lado-mini{--rac-lado-w:var(--rac-lado-mini-w)}
   html.logado:not(.casa).lado-mini .side{padding:12px 8px;overflow-x:hidden}
   html.logado:not(.casa).lado-mini #navgrp a.it{justify-content:center;padding:10px 0}
-  html.logado:not(.casa).lado-mini #navgrp a.it .t,html.logado:not(.casa).lado-mini #navgrp a.it .cnt,html.logado:not(.casa).lado-mini .sidefoot,html.logado:not(.casa).lado-mini .side .grp,html.logado:not(.casa).lado-mini #navgrp h4.areat{display:none}
+  html.logado:not(.casa).lado-mini #navgrp a.it .t,html.logado:not(.casa).lado-mini #navgrp a.it .cnt,html.logado:not(.casa).lado-mini .sidefoot,html.logado:not(.casa).lado-mini .side .grp:not(#navgrp),html.logado:not(.casa).lado-mini #navgrp h4.areat{display:none}
 }
 /* título da página (Metis page header: título à esquerda e ações à direita) */
 html.logado:not(.casa) .ptitle{color:var(--rac-texto);text-shadow:none;margin:0 0 20px;gap:12px}
@@ -333,6 +333,24 @@ html.logado:not(.casa) .main section:not(#mercado) .rac-tabela tbody tr:hover td
 html.logado:not(.casa) .main section:not(#mercado) .card,html.logado:not(.casa) .main section:not(#mercado) a.card{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 html.logado:not(.casa) .main section:not(#mercado) a.card:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo);transform:none;box-shadow:none}
 html.logado:not(.casa) .main section:not(#mercado) .foot{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Metis 3.6.0 · Etapa 3: contraste dos selos antigos (.vp, .nlcat, .hjtag), mínimo de 4,5:1 nos dois temas */
+html.logado:not(.casa) .main section:not(#mercado) .vp.hib{color:var(--rac-info)}
+html.logado:not(.casa) .main section:not(#mercado) .vp.new{background:var(--rac-erro-fill);color:var(--rac-sobre-fill)}
+html.logado:not(.casa) .main section:not(#mercado) .nlcat{color:color-mix(in srgb,var(--cc,var(--accent)) var(--rac-mix-cat),var(--ink))}
+html.logado:not(.casa) .main section:not(#mercado) .hje-ok,html.logado:not(.casa) .main section:not(#mercado) .icc-reconciliado{color:var(--rac-ok)}
+/* Metis 3.6.0 · Etapa 3: janela de captura (modal do Metis: raio 10 px, borda de 1 px, sombra de elemento flutuante, fundo escurecido) e botão flutuante */
+html.logado:not(.casa) .capfundo{background:rgba(9,9,11,.5)}
+html.logado:not(.casa) .capfundo .capfolha{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3) var(--rac-raio-3) 0 0;box-shadow:var(--rac-sombra-3);-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(min-width:861px){html.logado:not(.casa) .capfundo{align-items:center}html.logado:not(.casa) .capfundo .capfolha{border-radius:10px}}
+html.logado:not(.casa) .capfundo .capop{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-2);font-weight:500}
+html.logado:not(.casa) .capfundo .capop:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo)}
+html.logado:not(.casa) .capfundo .ghostbtn,html.logado:not(.casa) .capfundo button:not(.capop):not(.ghost){border-radius:var(--rac-raio-1);font-weight:500}
+html.logado:not(.casa) .capfundo .ghostbtn{background:var(--rac-papel);border-color:var(--rac-linha-campo);color:var(--rac-texto)}
+html.logado:not(.casa) .capfundo input:not([type=checkbox]):not([type=radio]):not([type=file]),html.logado:not(.casa) .capfundo select,html.logado:not(.casa) .capfundo textarea{border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-1);background:var(--rac-papel);color:var(--rac-texto)}
+html.logado:not(.casa) .capfundo input:focus,html.logado:not(.casa) .capfundo select:focus,html.logado:not(.casa) .capfundo textarea:focus{outline:0;border-color:var(--rac-dodger);box-shadow:0 0 0 2px rgba(37,99,235,.25)}
+html.logado:not(.casa) .capbtn{box-shadow:var(--rac-sombra-2)}
+/* ícone de categoria (letra branca sobre a cor da categoria): escurece a cor para manter 4,5:1 */
+html.logado:not(.casa) .main section:not(#mercado) span.ico{background-image:var(--rac-veu-ico)}
 /* barras fixas da página ficam abaixo do cabeçalho de 56 px */
 html.logado:not(.casa) .wk-editbar{top:calc(var(--rac-topo-h) + var(--rac-esp-2))}
 html.casa #navgrp h4.areat,html.casa #barra{display:none}

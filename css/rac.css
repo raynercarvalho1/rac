@@ -445,6 +445,8 @@ html.logado:not(.casa) #mercado input:not([type=checkbox]):not([type=radio]):not
 html.logado:not(.casa) #mercado .ghostbtn,html.logado:not(.casa) #mercado .btn,html.logado:not(.casa) #mercado .chipb,html.logado:not(.casa) #mercado .xacts a,html.logado:not(.casa) #mercado .filebtn,html.logado:not(.casa) #mercado button:not([class]):not([aria-pressed]){min-height:var(--rac-alvo)}
 html.logado:not(.casa) #mercado input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html.logado:not(.casa) #mercado select{min-height:var(--rac-alvo)}
 }
+html.logado:not(.casa) #mercado .rtcard,html.logado:not(.casa) #mercado .mkcat,html.logado:not(.casa) #mercado .mkpc{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
+html.logado:not(.casa) #mercado a.mkcat:hover,html.logado:not(.casa) #mercado a.mkpc:hover,html.logado:not(.casa) #mercado .mkcat:hover,html.logado:not(.casa) #mercado .mkpc:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo);box-shadow:none;transform:none}
 /* barras fixas da página ficam abaixo do cabeçalho de 56 px */
 html.logado:not(.casa) .wk-editbar{top:calc(var(--rac-topo-h) + var(--rac-esp-2))}
 html.casa #navgrp h4.areat,html.casa #barra{display:none}

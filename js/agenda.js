@@ -10,6 +10,8 @@
   function agdLink(e){var u=String(e&&e.href||"");if(!u)return null;if(u.charAt(0)==="#")return {href:u,ext:false};
     return e.ext&&/^https?:\/\//i.test(u)?{href:u,ext:true}:null}
   function agdAreaNome(k){return AGENDA_TIPOS[k]?AGENDA_TIPOS[k][1]:"Outros"}
+  /* ícone da categoria do registro (padrão global, js/categorias.js); sem ele, o emoji de sempre */
+  function agdIcoCat(reg,emoji){return window.RACcat?window.RACcat.icone(NUCLEO.catDe({area:reg&&reg.area,tipo:reg&&reg.tipo})):h("span",{class:"ag-ico","aria-hidden":"true",text:emoji})}
   function agdAreaIco(k){return AGENDA_TIPOS[k]?AGENDA_TIPOS[k][0]:"•"}
   function agdTomSelo(tom){return tom==="alta"?"erro":tom==="media"?"aviso":"neutro"}
   /* as ações rápidas (Feito, Adiar 3 dias, Sem retorno/Encerrar) são as de sempre (proximaAcao grava pelos mesmos caminhos do funil e da Agenda);
@@ -23,7 +25,7 @@
   /* uma linha da lista: marca de prioridade, ícone da área, título e detalhe (link inteiro quando há destino), quando e as ações */
   function agdLinha(e,hoje,depois){
     var tom=NUCLEO.agdTom(e,hoje),l=agdLink(e),
-      corpo=[h("span",{class:"rac-marca "+(tom?"rac-marca--"+tom:"ag-marca-vazia"),"aria-hidden":"true"}),h("span",{class:"ag-ico","aria-hidden":"true",text:agendaIco(e)}),
+      corpo=[h("span",{class:"rac-marca "+(tom?"rac-marca--"+tom:"ag-marca-vazia"),"aria-hidden":"true"}),agdIcoCat(e,agendaIco(e)),
         h("span",{class:"rac-linha-corpo"},h("b",{class:"rac-t-cartao",text:e.t}),e.sub?h("span",{class:"rac-t-sec",text:e.sub}):null),
         h("span",{class:"rac-linha-meta"},rkSelo(agdTomSelo(tom),NUCLEO.agdQuando(e.data,hoje)))],
       main=l?h("a",{class:"rac-linha-item ag-main",href:l.href,target:l.ext?"_blank":null,rel:l.ext?"noopener":null},corpo):h("div",{class:"rac-linha-item ag-main"},corpo);
@@ -84,7 +86,7 @@
   /* Próxima melhor ação: a seleção é a da régua do núcleo (proximasSelecao, a mesma do cartão do Início); só o destaque tem os botões, as outras linhas só levam ao módulo */
   function agdNivelSelo(n){return rkSelo(n==="urgente"?"erro":n==="importante"?"aviso":"info",PROX_NIVEIS[n][0])}
   function agdLinhaProx(it){var l=agdLink(it),tom=it.nivel==="urgente"?"alta":it.nivel==="importante"?"media":null,
-      corpo=[h("span",{class:"rac-marca "+(tom?"rac-marca--"+tom:"ag-marca-vazia"),"aria-hidden":"true"}),h("span",{class:"ag-ico","aria-hidden":"true",text:it.ico||agdAreaIco(it.area)}),
+      corpo=[h("span",{class:"rac-marca "+(tom?"rac-marca--"+tom:"ag-marca-vazia"),"aria-hidden":"true"}),agdIcoCat(it,it.ico||agdAreaIco(it.area)),
         h("span",{class:"rac-linha-corpo"},h("b",{class:"rac-t-cartao",text:(it.cid?"Follow-up: ":"")+it.titulo}),h("span",{class:"rac-t-sec",text:it.motivo})),h("span",{class:"rac-linha-meta"},agdNivelSelo(it.nivel))];
     return h("li",{class:"ag-item"},l?h("a",{class:"rac-linha-item ag-main",href:l.href,target:l.ext?"_blank":null,rel:l.ext?"noopener":null},corpo):h("div",{class:"rac-linha-item ag-main"},corpo))}
   function agdPintarProxima(S,s,erro){var box=S.prox;box.innerHTML="";
@@ -94,7 +96,7 @@
       if(s.vazio)corpo.appendChild(rkEstado("ok","Tudo em dia. Nenhuma ação urgente agora."));
       if(s.destaque){var d=s.destaque,l=agdLink(d),tit=(d.cid?"Follow-up: ":"")+d.titulo,
         t=l?h("a",{class:"rac-t-secao ag-dest-titulo",href:l.href,target:l.ext?"_blank":null,rel:l.ext?"noopener":null,text:tit}):h("b",{class:"rac-t-secao ag-dest-titulo",text:tit});
-        corpo.appendChild(h("div",{class:"ag-destaque"},h("div",{class:"ag-dest-cab"},h("span",{class:"ag-ico","aria-hidden":"true",text:d.ico||agdAreaIco(d.area)}),agdNivelSelo(d.nivel)),t,
+        corpo.appendChild(h("div",{class:"ag-destaque"},h("div",{class:"ag-dest-cab"},agdIcoCat(d,d.ico||agdAreaIco(d.area)),agdNivelSelo(d.nivel)),t,
           h("span",{class:"rac-t-sec",text:d.motivo}),agdBotoes({cid:d.cid||null,lid:d.lid||null},d.acoes||[],depois,false,d.titulo,true)))}
       if(s.secundarias.length)corpo.appendChild(h("ul",{class:"rac-lista ag-lista"},s.secundarias.map(agdLinhaProx)));
       if(s.mais>0)corpo.appendChild(h("span",{class:"rac-t-sec",text:"e mais "+s.mais+" na lista abaixo"}))}

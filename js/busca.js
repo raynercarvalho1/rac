@@ -15,7 +15,7 @@
     if(location.hash===x.link)route();else location.hash=x.link}
   function busgLinha(x,aoAbrir,opc){opc=opc||{};var ext=x.externo,cor=TLN_COR[x.categoria]||"var(--rac-texto-2)",
       a=h("a",{class:"bg-res",href:x.acao?"#":x.link,"data-id":x.id,style:"--tl-cor:"+cor,target:!x.acao&&ext?"_blank":null,rel:!x.acao&&ext?"noopener":null});
-    a.appendChild(h("span",{class:"tl-marca","aria-hidden":"true",text:TLN_CAT_ICO[x.categoria]||"•"}));
+    a.appendChild(RACcat.deMeta({categoria:x.categoria,tipo:x.tipo,dominio:x.dominio}));
     var corpo=h("span",{class:"tl-corpo"},h("b",{class:"rac-t-cartao tl-titulo",text:x.titulo}));if(x.resumo)corpo.appendChild(h("span",{class:"rac-t-sec tl-resumo",text:x.resumo}));
     var meta=[];if(opc.origem!==false)meta.push(x.origem);if(opc.espaco&&BUSG.espacos&&BUSG.espacos.length>1)meta.push(busgNomeEspaco(x.espaco));if(x.quando)meta.push(dataBR(NUCLEO.tlDia(x.quando)));
     if(meta.length)corpo.appendChild(h("span",{class:"tl-meta rac-t-legenda",text:meta.join(" · ")}));a.appendChild(corpo);   /* agrupado por origem, a origem já é o título do grupo: não se repete na linha */

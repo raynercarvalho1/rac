@@ -83,7 +83,7 @@
     disp.onclick=function(){sgxSalvar(NUCLEO.sgDispensar(sgxPrefs(),s,hoje));SGX.msg={tipo:"ok",titulo:"Sinal dispensado",texto:"Ele só volta se a situação piorar. Em Dispensados você restaura."};sgxDesenhar()};
     ajuda.appendChild(adiar);ajuda.appendChild(disp);
     var cx=NUCLEO.sgSugestaoCaixa(s);if(cx){var g=rkBtn("sec","Guardar na Caixa");g.setAttribute("aria-label","Guardar uma sugestão na Caixa de entrada");g.onclick=function(){sgxGuardar(s,cx,g)};ajuda.appendChild(g)}
-    var cab=h("div",{class:"cx-cab"},h("span",{class:"cx-ico","aria-hidden":"true",text:SGX_AREA_ICO[s.area]||"•"}),h("div",{class:"cx-corpo-item"},
+    var cab=h("div",{class:"cx-cab"},RACcat.deMeta({area:s.area,tipo:s.tipo}),h("div",{class:"cx-corpo-item"},
       h("div",{class:"cx-acoes"},rkSelo(SGX_SEV_SELO[s.severidade]||"neutro",NUCLEO.SG_SEV_ROTULO[s.severidade]),rkSelo("neutro",NUCLEO.SG_AREA_ROTULO[s.area]||s.area)),
       h("b",{class:"rac-t-cartao",text:s.titulo}),s.resumo?h("span",{class:"rac-t-sec",text:s.resumo}):null));
     var f=s.fatos.length?h("dl",{class:"sg-fatos"},s.fatos.map(function(x){return h("div",null,h("dt",{text:x.r}),h("dd",{text:String(x.v)}))})):null;
@@ -106,7 +106,7 @@
   function sgxEscondidos(corpo,v,aba){var l=aba==="adiados"?v.ocultos.adiados:v.ocultos.dispensados;
     if(!l.length){corpo.appendChild(rkEstado("vazio",aba==="adiados"?"Nenhum sinal adiado.":"Nenhum sinal dispensado."));return}
     l.forEach(function(s){var b=rkBtn("sec","Voltar a mostrar");b.onclick=function(){sgxSalvar(NUCLEO.sgRestaurar(sgxPrefs(),s.id));SGX.msg={tipo:"ok",titulo:"Sinal de volta à lista"};sgxDesenhar()};
-      corpo.appendChild(h("div",{class:"rac-card cx-item sg-card"},h("div",{class:"cx-cab"},h("span",{class:"cx-ico","aria-hidden":"true",text:SGX_AREA_ICO[s.area]||"•"}),h("div",{class:"cx-corpo-item"},h("b",{class:"rac-t-cartao",text:s.titulo}),h("span",{class:"rac-t-sec",text:aba==="adiados"?"Adiado até "+dataBR(s.adiadoAte):"Dispensado"}))),h("div",{class:"cx-acoes"},b)))})}
+      corpo.appendChild(h("div",{class:"rac-card cx-item sg-card"},h("div",{class:"cx-cab"},RACcat.deMeta({area:s.area,tipo:s.tipo}),h("div",{class:"cx-corpo-item"},h("b",{class:"rac-t-cartao",text:s.titulo}),h("span",{class:"rac-t-sec",text:aba==="adiados"?"Adiado até "+dataBR(s.adiadoAte):"Dispensado"}))),h("div",{class:"cx-acoes"},b)))})}
   /* ---------- ajustes: ligar e desligar tipos, severidade mínima, quantidade ---------- */
   function sgxAjustes(corpo,v){var voltar=h("a",{class:"rac-btn rac-btn--sec",href:"#sinais"},"← Voltar aos sinais");corpo.appendChild(h("div",{class:"cx-acoes"},voltar));
     corpo.appendChild(h("p",{class:"rac-t-sec",text:"Escolha o que o RAC pode observar. Um tipo desligado nem lê os dados dele. Saúde e finanças começam desligados. Tudo é calculado no seu aparelho, sobre dados que você já tem."}));

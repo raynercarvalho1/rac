@@ -2,52 +2,9 @@
 // Protege o que a Etapa 5 já quebrou uma vez: uma regra @media sem fechamento mostrou, no menu da Fernanda, os títulos de grupo do dono. Sem Playwright o teste é pulado; roda no GitHub.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import http from "node:http";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { pular, abrirApp } from "./_app_simulado.mjs";
 
-const raiz = fileURLToPath(new URL("../", import.meta.url));
-let pw = null;
-try { pw = await import("playwright"); } catch (_) { /* sem Playwright: pula */ }
-const pular = !pw ? "Playwright não instalado (roda no GitHub)" : false;
-const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".webmanifest": "application/manifest+json" };
-const abrirNavegador = () => pw.chromium.launch(process.env.RAC_CHROMIUM ? { executablePath: process.env.RAC_CHROMIUM } : {});
-
-function falso(papel) {
-  const CATS = ["Mercearia", "Padaria", "Açougue/Frios", "Hortifruti", "Chocolates/Doces", "Bebidas", "Limpeza", "Higiene Pessoal", "Casa/Utilidades", "Farmácia"];
-  const PRODS = [["Arroz 5 kg", "Mercearia", 28.9], ["Feijão carioca 1 kg", "Mercearia", 8.5], ["Pão francês", "Padaria", 14.2], ["Filé de frango", "Açougue/Frios", 19.9], ["Banana prata", "Hortifruti", 6.4], ["Chocolate ao leite", "Chocolates/Doces", 7.9], ["Refrigerante 2 L", "Bebidas", 9.5], ["Água sanitária", "Limpeza", 5.2], ["Sabonete", "Higiene Pessoal", 3.1], ["Esponja", "Casa/Utilidades", 4.8], ["Dipirona", "Farmácia", 12.7], ["Leite integral 1 L", "Mercearia", 5.6], ["Queijo mussarela", "Açougue/Frios", 42], ["Tomate", "Hortifruti", 8.9], ["Cerveja lata", "Bebidas", 4.5]];
-  const MERC = ["Mercado Alfa", "Atacadão Beta", "Padaria Central", "Farmácia Vida"]; const rows = []; let id = 1;
-  for (let m = 0; m < 6; m++) for (let n = 0; n < 7; n++) { const mes = new Date(Date.UTC(2026, 10 - m, 1)), dia = 2 + n * 4, d = new Date(Date.UTC(mes.getUTCFullYear(), mes.getUTCMonth(), dia)); if (d > new Date("2026-11-28")) continue;
-    const merc = MERC[(m + n) % 4], num = "N" + m + n; for (let k = 0; k < 6; k++) { const p = PRODS[(m * 3 + n * 2 + k) % PRODS.length], q = 1 + (k % 3), vu = Math.round(p[2] * (0.92 + ((m + k) % 5) * 0.04) * 100) / 100;
-      rows.push({ id: id++, data: d.toISOString().slice(0, 10), mes: d.toISOString().slice(0, 7), mercado: merc, numero: num, forma_pagamento: "Cartão", categoria: p[1], descricao: p[0].toUpperCase(), produto: p[0], produto_id: null, quantidade: q, unidade: "UN", valor_unitario: vu, valor_total: Math.round(vu * q * 100) / 100, desconto: 0, observacao: null, subcategoria: null }); } }
-  return { rows, papel };
-}
-
-async function abrir(papel, tema, largura, altura) {
-  const servidor = http.createServer((req, res) => {
-    let p = decodeURIComponent(new URL(req.url, "http://x").pathname); if (p.endsWith("/")) p += "index.html"; const f = path.join(raiz, p);
-    if (!f.startsWith(raiz) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { "Content-Type": TIPOS[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
-  });
-  await new Promise((ok) => servidor.listen(0, "127.0.0.1", ok));
-  const nav = await abrirNavegador(), ctx = await nav.newContext({ viewport: { width: largura, height: altura }, colorScheme: tema, reducedMotion: "reduce" }), pag = await ctx.newPage(), erros = [];
-  pag.on("pageerror", (e) => erros.push(e.message));
-  await pag.addInitScript(({ F, tema }) => {
-    try { localStorage.setItem("rac-tema", tema); } catch (e) {}
-    const tab = { compras: F.rows, membros: F.papel === "casa" ? [{ dono: "u-dono" }] : [], compras_online: [], pedidos: [], notas: [], itens: [], produtos: [], mercados: [] };
-    function q(t) { let dados = tab[t] || [], modo = "lista"; const b = { select() { return b; }, order() { return b; }, eq() { return b; }, neq() { return b; }, in() { return b; }, is() { return b; }, gte() { return b; }, lte() { return b; }, gt() { return b; }, lt() { return b; }, like() { return b; }, ilike() { return b; }, or() { return b; }, not() { return b; }, filter() { return b; }, limit() { return b; }, match() { return b; }, contains() { return b; },
-      range(a, z) { dados = dados.slice(a, z + 1); return b; }, single() { modo = "um"; return b; }, maybeSingle() { modo = "um"; return b; }, insert() { return b; }, update() { return b; }, upsert() { return b; }, delete() { return b; },
-      then(ok, er) { return Promise.resolve({ data: modo === "um" ? (dados[0] || null) : dados, error: null }).then(ok, er); } }; return b; }
-    const cli = { from: (t) => q(t), rpc: () => Promise.resolve({ data: null, error: null }), functions: { invoke: () => Promise.resolve({ data: null, error: null }) }, storage: { from: () => ({}) },
-      auth: { getSession: () => Promise.resolve({ data: { session: { user: { id: F.papel === "casa" ? "u-casa" : "u-dono", email: "x@example.com" }, access_token: "t" } } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), mfa: { getAuthenticatorAssuranceLevel: () => Promise.resolve({ data: { nextLevel: "aal1", currentLevel: "aal1" } }) }, getUser: () => Promise.resolve({ data: { user: { id: "u-dono" } } }), signOut: () => Promise.resolve({}) } };
-    window.supabase = { createClient: () => cli };
-  }, { F: falso(papel), tema });
-  await pag.goto(`http://127.0.0.1:${servidor.address().port}/`);
-  await pag.waitForFunction(() => document.documentElement.classList.contains("logado"), null, { timeout: 20000 });
-  await pag.waitForTimeout(1000);
-  return { pag, erros, fechar: async () => { await nav.close(); servidor.close(); } };
-}
+const abrir = (papel, tema, largura, altura) => abrirApp({ papel, tema, largura, altura });
 const ir = async (pag, hash) => { await pag.evaluate((h) => { location.hash = "#" + h; }, hash); await pag.waitForFunction(() => document.querySelector("#mercado-view .mk-nav"), null, { timeout: 15000 }); await pag.waitForTimeout(500); await pag.evaluate(() => window.scrollTo(0, 0)); };
 const VISTAS = ["mercado/central", "mercado/area/mercado", "mercado/precos", "mercado/notas"];
 

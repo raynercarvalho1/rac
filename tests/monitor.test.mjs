@@ -502,7 +502,7 @@ test("resumo no Sistema e página #monitor: a mesma coleta (sem ler de novo) e s
 });
 
 test("ligações: rota #monitor (subpágina de Sistema), seção, resumo no Sistema, sem gravação nem credencial, ES5", () => {
-  assert.match(ler("js/rotas.js"), /\{id:"monitor",titulo:"Monitor de integrações",grupo:null,mods:\["sistema"\],abrir:function\(\)\{\$\("#ptitle"\)\.textContent="Monitor de integrações";renderMonitor\(\)\}\}/);
+  assert.match(ler("js/rotas.js"), /\{id:"monitor",(?:cat:"sistema",)?titulo:"Monitor de integrações",grupo:null,mods:\["sistema"\],abrir:function\(\)\{\$\("#ptitle"\)\.textContent="Monitor de integrações";renderMonitor\(\)\}\}/);
   assert.match(ler("index.html"), /<section id="monitor" hidden><div id="monitor-view" class="stack"><\/div><\/section>/);
   assert.match(SIS, /try\{root\.appendChild\(sisSaude\(\)\)\}catch\(e\)\{logErro\("saúde do RAC",e\)\}\n\s+try\{root\.appendChild\(sisMonitorResumo\(\)\)\}/);
   assert.ok(!/panel\("Robôs de coleta"/.test(SIS), "um lugar só para os robôs");

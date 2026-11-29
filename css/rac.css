@@ -41,6 +41,52 @@
   --rac-azul-grad:linear-gradient(135deg,#0B5FA8 0%,#08467F 55%,#062B52 100%);
   --rac-sombra-1:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.6)}
 
+/* Registros e ícones por categoria (padrão global, todos os perfis; docs/design-system.md): caixa suave + glifo, um par por categoria, claro e escuro. O desenho está em js/categorias.js. */
+:root{
+  --rac-cat-saude-bg:#FFE4E6; --rac-cat-saude-fg:#BE123C;
+  --rac-cat-esportes-bg:#E0F2FE; --rac-cat-esportes-fg:#0369A1;
+  --rac-cat-animais-bg:#FEF3C7; --rac-cat-animais-fg:#B45309;
+  --rac-cat-educacao-bg:#E0E7FF; --rac-cat-educacao-fg:#4338CA;
+  --rac-cat-financas-bg:#D1FAE5; --rac-cat-financas-fg:#047857;
+  --rac-cat-compras-bg:#FFEDD5; --rac-cat-compras-fg:#C2410C;
+  --rac-cat-veiculos-bg:#E2E8F0; --rac-cat-veiculos-fg:#334155;
+  --rac-cat-agenda-bg:#EDE9FE; --rac-cat-agenda-fg:#6D28D9;
+  --rac-cat-documentos-bg:#CCFBF1; --rac-cat-documentos-fg:#0F766E;
+  --rac-cat-carreira-bg:#CFFAFE; --rac-cat-carreira-fg:#0E7490;
+  --rac-cat-familia-bg:#FCE7F3; --rac-cat-familia-fg:#BE185D;
+  --rac-cat-sistema-bg:#F4F4F5; --rac-cat-sistema-fg:#3F3F46;
+  --rac-cat-neutro-bg:#F4F4F5; --rac-cat-neutro-fg:#52525B;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --rac-cat-saude-bg:#4C0519; --rac-cat-saude-fg:#FDA4AF;
+  --rac-cat-esportes-bg:#082F49; --rac-cat-esportes-fg:#7DD3FC;
+  --rac-cat-animais-bg:#451A03; --rac-cat-animais-fg:#FCD34D;
+  --rac-cat-educacao-bg:#1E1B4B; --rac-cat-educacao-fg:#A5B4FC;
+  --rac-cat-financas-bg:#022C22; --rac-cat-financas-fg:#6EE7B7;
+  --rac-cat-compras-bg:#431407; --rac-cat-compras-fg:#FDBA74;
+  --rac-cat-veiculos-bg:#1E293B; --rac-cat-veiculos-fg:#CBD5E1;
+  --rac-cat-agenda-bg:#2E1065; --rac-cat-agenda-fg:#C4B5FD;
+  --rac-cat-documentos-bg:#042F2E; --rac-cat-documentos-fg:#5EEAD4;
+  --rac-cat-carreira-bg:#083344; --rac-cat-carreira-fg:#67E8F9;
+  --rac-cat-familia-bg:#500724; --rac-cat-familia-fg:#F9A8D4;
+  --rac-cat-sistema-bg:#27272A; --rac-cat-sistema-fg:#D4D4D8;
+  --rac-cat-neutro-bg:#27272A; --rac-cat-neutro-fg:#A1A1AA;
+}}
+:root[data-theme="dark"]{
+  --rac-cat-saude-bg:#4C0519; --rac-cat-saude-fg:#FDA4AF;
+  --rac-cat-esportes-bg:#082F49; --rac-cat-esportes-fg:#7DD3FC;
+  --rac-cat-animais-bg:#451A03; --rac-cat-animais-fg:#FCD34D;
+  --rac-cat-educacao-bg:#1E1B4B; --rac-cat-educacao-fg:#A5B4FC;
+  --rac-cat-financas-bg:#022C22; --rac-cat-financas-fg:#6EE7B7;
+  --rac-cat-compras-bg:#431407; --rac-cat-compras-fg:#FDBA74;
+  --rac-cat-veiculos-bg:#1E293B; --rac-cat-veiculos-fg:#CBD5E1;
+  --rac-cat-agenda-bg:#2E1065; --rac-cat-agenda-fg:#C4B5FD;
+  --rac-cat-documentos-bg:#042F2E; --rac-cat-documentos-fg:#5EEAD4;
+  --rac-cat-carreira-bg:#083344; --rac-cat-carreira-fg:#67E8F9;
+  --rac-cat-familia-bg:#500724; --rac-cat-familia-fg:#F9A8D4;
+  --rac-cat-sistema-bg:#27272A; --rac-cat-sistema-fg:#D4D4D8;
+  --rac-cat-neutro-bg:#27272A; --rac-cat-neutro-fg:#A1A1AA;
+}
 /* Camada Metis 3.6.0 (referência visual oficial; docs/design-system.md, 'Metis 3.6.0'): só o dono. Remapeia os tokens --rac-* e as variáveis antigas para os valores reais do Metis
    (zinc, azul 600, raios 6/8, cartão sem sombra, Inter 14 px); a casa (Fernanda) não é tocada. Escuro = tema [data-bs-theme=dark] do Metis. Contraste de borda de campo = o do original (gray-300). */
 html.logado:not(.casa){
@@ -232,6 +278,45 @@ a.rac-linha-item:hover{background:var(--rac-papel-2)}
 .rac-amostra{display:flex;align-items:center;gap:var(--rac-esp-2);min-width:0}
 @media (prefers-reduced-motion: reduce){.rac-btn,.rac-atalho,.rac-kpi{transition:none}.rac-btn[aria-busy="true"]::after,.rac-esqueleto>i{animation:none}}
 
+/* registro em cartão (padrão global; Metis: superfície própria, borda de 1 px, raio 8 px, 8 a 12 px entre registros, 12 a 16 px por dentro): vale para a lista padrão (ul.wl) e para a lista do Design System (rac-lista).
+   Lista densa (histórico, status, menu) = class "denso" na lista: mantém a linha fina de antes. */
+.wl{gap:10px}
+.wl>li{background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:12px 14px;gap:12px}
+.wl>li+li{border-top:1px solid var(--rac-borda)}
+.wl.compacto{gap:8px}
+.wl.compacto>li{padding:8px 12px;gap:10px}
+.wl.compacto .rac-cat-ico{width:32px;height:32px;border-radius:var(--rac-raio-1)}
+.wl.compacto .rac-cat-ico svg{width:18px;height:18px}
+/* a lista de compras e a de tarefas (checkbox + texto + remover): cada item num cartão, sem ícone (o próprio checkbox é o controle) */
+.listaul{display:grid;gap:8px}
+.listaul li,.listaul li:first-child{background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:0 12px 0 10px}
+.wl.denso{gap:2px}
+.wl.denso>li{background:none;border:0;border-radius:var(--rac-raio-1);padding:8px 6px;gap:10px}
+.wl.denso>li+li{border-top:1px solid var(--line)}
+.rac-lista{gap:10px}
+.rac-lista .rac-linha-item{background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:12px 14px;gap:12px}
+.rac-lista>li:last-child .rac-linha-item{border-bottom:1px solid var(--rac-borda)}
+a.rac-lista .rac-linha-item:hover,.rac-lista a.rac-linha-item:hover{background:var(--rac-papel-3)}
+/* cabeçalho de um registro em cartão (ícone da categoria + título e descrição) para os cartões que não são lista */
+.rac-reg-cab{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.rac-reg-corpo{min-width:0;flex:1}
+/* caixa do ícone da categoria */
+.rac-cat-ico{flex:none;width:40px;height:40px;border-radius:var(--rac-raio-2);display:grid;place-items:center;background:var(--cat-bg,var(--rac-papel-3));color:var(--cat-fg,var(--rac-neutro))}
+.rac-cat-ico svg{width:22px;height:22px;display:block}
+.rac-cat-ico[data-cat="saude"]{--cat-bg:var(--rac-cat-saude-bg);--cat-fg:var(--rac-cat-saude-fg)}
+.rac-cat-ico[data-cat="esportes"]{--cat-bg:var(--rac-cat-esportes-bg);--cat-fg:var(--rac-cat-esportes-fg)}
+.rac-cat-ico[data-cat="animais"]{--cat-bg:var(--rac-cat-animais-bg);--cat-fg:var(--rac-cat-animais-fg)}
+.rac-cat-ico[data-cat="educacao"]{--cat-bg:var(--rac-cat-educacao-bg);--cat-fg:var(--rac-cat-educacao-fg)}
+.rac-cat-ico[data-cat="financas"]{--cat-bg:var(--rac-cat-financas-bg);--cat-fg:var(--rac-cat-financas-fg)}
+.rac-cat-ico[data-cat="compras"]{--cat-bg:var(--rac-cat-compras-bg);--cat-fg:var(--rac-cat-compras-fg)}
+.rac-cat-ico[data-cat="veiculos"]{--cat-bg:var(--rac-cat-veiculos-bg);--cat-fg:var(--rac-cat-veiculos-fg)}
+.rac-cat-ico[data-cat="agenda"]{--cat-bg:var(--rac-cat-agenda-bg);--cat-fg:var(--rac-cat-agenda-fg)}
+.rac-cat-ico[data-cat="documentos"]{--cat-bg:var(--rac-cat-documentos-bg);--cat-fg:var(--rac-cat-documentos-fg)}
+.rac-cat-ico[data-cat="carreira"]{--cat-bg:var(--rac-cat-carreira-bg);--cat-fg:var(--rac-cat-carreira-fg)}
+.rac-cat-ico[data-cat="familia"]{--cat-bg:var(--rac-cat-familia-bg);--cat-fg:var(--rac-cat-familia-fg)}
+.rac-cat-ico[data-cat="sistema"]{--cat-bg:var(--rac-cat-sistema-bg);--cat-fg:var(--rac-cat-sistema-fg)}
+.rac-cat-ico[data-cat="neutro"]{--cat-bg:var(--rac-cat-neutro-bg);--cat-fg:var(--rac-cat-neutro-fg)}
+
 /* cabeçalho do shell (Metis): só aparece para o dono (regras na seção 3) */
 .admin-header{display:none}
 
@@ -249,7 +334,9 @@ html.logado:not(.casa) .main section:not(#mercado) .panel{background:var(--rac-p
 html.logado:not(.casa) .main section:not(#mercado) .panel>h2{font:600 calc(15px + var(--fz))/1.3 var(--f-ui);letter-spacing:-.01em}
 html.logado:not(.casa) .rac-card,html.logado:not(.casa) .rac-kpi{border:1px solid var(--rac-borda);-webkit-backdrop-filter:none;backdrop-filter:none}
 html.logado:not(.casa) .rac-card--plano,html.logado:not(.casa) .rac-kpi--sec{background:var(--rac-papel-2)}
-html.logado:not(.casa) a.rac-kpi:hover,html.logado:not(.casa) a.rac-kpi:focus-visible{transform:none;box-shadow:none;border-color:var(--rac-linha-campo);background:var(--rac-papel-2)}
+html.logado:not(.casa) a.rac-kpi:not(.rac-kpi--destaque):hover,html.logado:not(.casa) a.rac-kpi:not(.rac-kpi--destaque):focus-visible{transform:none;box-shadow:none;border-color:var(--rac-linha-campo);background:var(--rac-papel-2)}
+/* o indicador em destaque (fundo azul, texto branco) não pode trocar de fundo no hover: o texto branco sumia sobre o cinza-claro */
+html.logado:not(.casa) a.rac-kpi--destaque:hover,html.logado:not(.casa) a.rac-kpi--destaque:focus-visible{transform:none;box-shadow:none;filter:brightness(1.08)}
 html.logado:not(.casa) .rac-t-rotulo{font-weight:500;letter-spacing:.06em}
 html.logado:not(.casa) .rac-t-num,html.logado:not(.casa) .rac-t-pagina,html.logado:not(.casa) .rac-t-secao{font-weight:600;letter-spacing:-.02em}
 /* cabeçalho (Metis .admin-header): menu, marca, busca à esquerda; tema à direita; opaco, 1 px de borda */
@@ -269,7 +356,7 @@ html.logado:not(.casa) .hd-btn svg,html.logado:not(.casa) .admin-header .sidebtn
 html.logado:not(.casa) .hd-btn:focus-visible,html.logado:not(.casa) .admin-header .sidebtn:focus-visible,html.logado:not(.casa) .hd-marca:focus-visible{outline:2px solid var(--rac-foco);outline-offset:-2px}
 @media(max-width:860px){html.logado:not(.casa) .hd-marca .w{display:none}html.logado:not(.casa) .hd-busca{max-width:none}}
 /* barra lateral (Metis .admin-sidebar + .sidebar-nav): fixa abaixo do cabeçalho, 1 px de borda, item ativo com fundo neutro, texto forte e trilho de 2 px em azul */
-html.logado:not(.casa) .side{position:fixed;top:var(--rac-topo-h);left:0;bottom:0;height:auto;width:var(--rac-lado-w);max-height:none;border-radius:0;box-shadow:none;background:var(--rac-papel);border-right:1px solid var(--rac-borda);padding:12px;gap:12px;z-index:34;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1)}
+html.logado:not(.casa) .side{position:fixed;top:var(--rac-topo-h);left:0;bottom:0;height:calc(100vh - var(--rac-topo-h));height:calc(100dvh - var(--rac-topo-h));width:var(--rac-lado-w);max-height:calc(100vh - var(--rac-topo-h));max-height:calc(100dvh - var(--rac-topo-h));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border-radius:0;box-shadow:none;background:var(--rac-papel);border-right:1px solid var(--rac-borda);padding:12px;gap:12px;z-index:34;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1)}
 html.logado:not(.casa) .sidetop{display:none}
 html.logado:not(.casa) #navgrp{gap:2px}
 html.logado:not(.casa) #navgrp>h4:not(.areat){display:none}
@@ -459,6 +546,10 @@ html.logado:not(.casa) .main section:not(#mercado) a.grow,html.logado:not(.casa)
 html.logado:not(.casa) .main section:not(#mercado) li>a:only-child,html.logado:not(.casa) #mercado li>a:only-child,html.logado:not(.casa) .main section:not(#mercado) .stack>p>a.link,html.logado:not(.casa) .main section:not(#mercado) a.link:only-child{display:inline-flex;align-items:center;min-height:var(--rac-alvo)}
 html.logado:not(.casa) .main section:not(#mercado) input[type=file],html.logado:not(.casa) #mercado input[type=file]{min-height:var(--rac-alvo)}
 }
+/* menu lateral (dono): a barra tem a altura da tela e rola sozinha (a roda do mouse, o trackpad e o toque rolam o MENU, nunca a página); o título do grupo atual fica à vista */
+html.logado:not(.casa) #navgrp h4.areat{position:sticky;top:-12px;z-index:2;background:var(--rac-papel);margin:0;padding:10px 12px 6px}
+html.logado:not(.casa) #navgrp h4.areat:first-of-type{padding-top:2px}
+html.logado:not(.casa) .side{scroll-padding:48px 0 24px}
 /* barras fixas da página ficam abaixo do cabeçalho de 56 px */
 html.logado:not(.casa) .wk-editbar{top:calc(var(--rac-topo-h) + var(--rac-esp-2))}
 html.casa #navgrp h4.areat,html.casa #barra{display:none}
@@ -1061,15 +1152,11 @@ body.wk-no-arrasto{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .tl-contagem{margin:0;color:var(--on-img)}
 .tl-grupo{display:flex;flex-direction:column;gap:var(--rac-esp-2)}
 .tl-grupo-tit{margin:0}
-.tl-lista{display:flex;flex-direction:column}
-.tl-ev,.bg-res{position:relative;display:grid;grid-template-columns:52px 34px minmax(0,1fr) auto;gap:var(--rac-esp-3);align-items:start;padding:var(--rac-esp-3) 0;min-height:var(--rac-alvo);text-decoration:none;color:inherit;border-top:1px solid var(--rac-borda)}
-.tl-lista>.tl-ev:first-child,.tl-lista>.bg-res:first-child{border-top:0}
-.bg-res{grid-template-columns:34px minmax(0,1fr) auto}
-.tl-ev::before{content:"";position:absolute;left:calc(52px + var(--rac-esp-3) + 16px);top:0;bottom:0;width:2px;background:var(--rac-borda)}
-.tl-lista>.tl-ev:first-child::before{top:var(--rac-esp-3)}
-.tl-lista>.tl-ev:last-child::before{bottom:calc(100% - var(--rac-esp-3) - 34px)}
+.tl-lista{display:flex;flex-direction:column;gap:8px}
+.tl-ev,.bg-res{position:relative;display:grid;grid-template-columns:52px 40px minmax(0,1fr) auto;gap:var(--rac-esp-3);align-items:center;padding:10px 12px;min-height:var(--rac-alvo);text-decoration:none;color:inherit;background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px}
+.bg-res{grid-template-columns:40px minmax(0,1fr) auto}
 .tl-ev:hover,.bg-res:hover,.tl-ev:focus-visible,.bg-res:focus-visible{background:var(--rac-azul-suave);outline:none}
-.tl-quando{text-align:right;padding-top:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl-quando{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tl-marca{position:relative;z-index:1;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--rac-papel);border:2px solid var(--tl-cor,var(--rac-borda));font-size:16px;line-height:1}
 .tl-ev--futuro .tl-marca{border-style:dashed}
 .tl-corpo{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -1083,9 +1170,9 @@ body.wk-no-arrasto{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .tl-agendado-cab .rac-t-legenda{margin-left:auto}
 .tl-mais{display:flex;justify-content:center}
 .tl-fim-lista{text-align:center;margin:0;color:var(--on-img)}
-.tl-ev--compacto{grid-template-columns:44px 30px minmax(0,1fr) auto;padding:var(--rac-esp-2) 0}
-.tl-ev--compacto::before{left:calc(44px + var(--rac-esp-3) + 14px)}
-.tl-ev--compacto .tl-marca{width:30px;height:30px;font-size:14px}
+.tl-ev--compacto{grid-template-columns:44px 32px minmax(0,1fr) auto;padding:8px 10px}
+.tl-ev--compacto .rac-cat-ico{width:32px;height:32px}
+.tl-ev--compacto .rac-cat-ico svg{width:18px;height:18px}
 .bg-topo{display:flex;flex-direction:column;gap:var(--rac-esp-3)}
 .bg-campo{width:100%;font-size:calc(17px + var(--fz))}
 .bg-rapida{display:flex;flex-direction:column}

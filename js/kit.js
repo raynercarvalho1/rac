@@ -43,13 +43,13 @@
   function rkInfo(ico,titulo,texto,href){
     var t=href?h("a",{href:href,class:"rac-t-cartao",text:titulo}):h("b",{class:"rac-t-cartao",text:titulo});
     return h("div",{class:"rac-info"},h("span",{class:"rac-info-ico","aria-hidden":"true",text:ico}),h("div",{class:"rac-info-corpo"},t,texto?h("span",{class:"rac-t-sec",text:texto}):null))}
-  /* lista: linhas {titulo, sub, meta (texto ou nó), href, marca (alta, media, ok, info)}; linha com href é link inteiro */
+  /* lista: linhas {titulo, sub, meta (texto ou nó), href, marca (alta, media, ok, info), cat (categoria do registro, de NUCLEO.catDe; o ícone é posto por js/categorias.js)}; linha com href é link inteiro */
   function rkLista(linhas,leve){
     return h("ul",{class:"rac-lista"+(leve?" rac-lista--leve":"")},linhas.map(function(l){
       var corpo=[l.marca?h("span",{class:"rac-marca rac-marca--"+l.marca,"aria-hidden":"true"}):null,l.ico?h("span",{class:"rac-linha-ico","aria-hidden":"true"},l.ico):null,h("span",{class:"rac-linha-corpo"},h("b",{class:"rac-t-cartao",text:l.titulo}),l.sub?h("span",{class:"rac-t-sec",text:l.sub}):null),
         l.meta?h("span",{class:"rac-linha-meta"},l.meta):null];
       var ok=l.href&&String(l.href).charAt(0)==="#";
-      return h("li",null,ok?h("a",{class:"rac-linha-item",href:l.href},corpo):h("div",{class:"rac-linha-item"},corpo))}))}
+      return h("li",l.cat?{"data-cat":l.cat}:null,ok?h("a",{class:"rac-linha-item",href:l.href},corpo):h("div",{class:"rac-linha-item"},corpo))}))}
   /* recolher: <details> com resumo na linha e o detalhe técnico escondido até pedir */
   function rkRecolher(titulo,resumo,filhos,aberto){
     var d=h("details",{class:"rac-recolher"},h("summary",null,h("span",{text:titulo}),resumo||null),h("div",{class:"rac-recolher-corpo"},filhos));if(aberto)d.setAttribute("open","");return d}

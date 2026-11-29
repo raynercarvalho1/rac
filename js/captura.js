@@ -109,7 +109,7 @@
       corpo.appendChild(h("div",{class:"rac-card cx-tudo"},tudo))}
     lista.forEach(function(i){corpo.appendChild(cxCartao(i))})}
   /* o que espera na fila DESTE aparelho: ainda não chegou ao banco (sem internet) ou travou com erro (dá para tentar de novo ou descartar) */
-  function cxFila(fila){var lis=fila.map(function(f){var it=f.dados,erro=f.erro,linha=h("div",{class:"cx-fila-item"},h("span",{class:"cx-ico","aria-hidden":"true",text:NUCLEO.CP_TIPO_ICO[it.tipo]||"📝"}),
+  function cxFila(fila){var lis=fila.map(function(f){var it=f.dados,erro=f.erro,linha=h("div",{class:"cx-fila-item"},RACcat.deMeta({tipo:it.tipo}),
         h("div",{class:"cx-corpo-item"},h("b",{class:"rac-t-cartao",text:cxTitulo(it)}),h("span",{class:"rac-t-legenda",text:erro?"Não subiu: "+erro:"Aguardando a conexão"+(f.arquivos?" · "+f.arquivos+(f.arquivos===1?" arquivo guardado no aparelho":" arquivos guardados no aparelho"):"")})),
         h("div",{class:"cx-acoes"},erro?rkSelo("erro","erro"):rkSelo("info","na fila")));
       if(erro){var t=rkBtn("sec","Tentar novamente"),d=rkBtn("ter","Descartar da fila");t.onclick=function(){filaTentarDe(it.id);cxCarregar()};
@@ -122,7 +122,7 @@
       function(e){CAPX.msg={tipo:"erro",titulo:"Não consegui atualizar",texto:e&&e.message};cxDesenhar();throw e})}
   function cxCartao(it){var sug=it.estado==="pendente"?NUCLEO.cpClassificar({texto:it.conteudo,tipo:it.tipo==="texto"||it.tipo==="link"||it.tipo==="foto"||it.tipo==="arquivo"?"":it.tipo,anexos:it.anexos,hoje:hojeISO()}):null,
       aberto=CAPX.aberto===it.id,anexo=(it.anexos||[])[0];
-    var cab=h("div",{class:"cx-cab"},h("span",{class:"cx-ico","aria-hidden":"true",text:NUCLEO.CP_TIPO_ICO[it.tipo]||"📝"}),
+    var cab=h("div",{class:"cx-cab"},RACcat.deMeta({tipo:it.tipo}),
       h("div",{class:"cx-corpo-item"},h("b",{class:"rac-t-cartao",text:cxTitulo(it)}),h("span",{class:"rac-t-legenda",text:NUCLEO.CP_TIPO_ROTULO[it.tipo]+" · "+cxQuando(it.criado_em)+(anexo?" · "+anexo.nome:"")+(it._local?" · ⏳ sincronizando":"")})));
     var c=h("div",{class:"rac-card cx-item","data-id":it.id},cab),ac=h("div",{class:"cx-acoes"});
     if(it.conteudo&&it.conteudo.length>cxTitulo(it).length+3)c.appendChild(h("p",{class:"rac-t-sec cx-texto",text:it.conteudo.length>400?it.conteudo.slice(0,400)+"…":it.conteudo}));

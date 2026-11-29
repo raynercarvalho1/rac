@@ -77,9 +77,12 @@ test("shell do dono: toda regra nova vale só para html.logado:not(.casa) (ou es
   const regras = shell.replace(/\/\*[\s\S]*?\*\//g, "").split(/\}\s*(?=[^}]*\{)/).map((r) => r.trim().replace(/^@media[^{]*\{\s*/, "")).filter((r) => r && !/^\}/.test(r));
   assert.ok(regras.length > 20);
   for (const r of regras) { const sel = r.split("{")[0].trim(); if (!sel) continue; for (const s of sel.split(",")) assert.match(s.trim(), /^(html\.logado:not\(\.casa\)|html\.casa|#barra\{?$|#barra)/, "seletor fora do escopo do dono: " + s.trim()); }
-  assert.match(shell, /section:not\(#mercado\) \.panel/, "a Central de Compras não é tocada"); assert.ok(!/#mercado/.test(shell.replace(/\/\*[\s\S]*?\*\//g, "").replace(/section:not\(#mercado\)/g, "")), "nenhuma regra mira o #mercado");
+  assert.match(shell, /section:not\(#mercado\) \.panel/, "a Central de Compras não é tocada"); /* Metis Etapa 5 (29/11/2026, decisão do dono): o #mercado pode ser modernizado SÓ para o dono: toda menção a ele no shell tem de vir logo depois de "html.logado:not(.casa) " (a Fernanda, papel casa, continua com o visual de sempre) */
+  assert.ok(!/(?<!html\.logado:not\(\.casa\) )#mercado/.test(shell.replace(/\/\*[\s\S]*?\*\//g, "").replace(/section:not\(#mercado\)/g, "")), "toda regra que mira o #mercado é só do dono (html.logado:not(.casa) #mercado)");
   assert.match(shell, /html\.casa #navgrp h4\.areat,html\.casa #barra\{display:none\}/, "a casa não vê grupos nem a barra");
   assert.match(shell, /\n#barra\{display:none\}/, "a barra inferior é escondida por padrão");
+  /* a regra que esconde para a Fernanda os títulos de grupo e a barra tem de estar no nível principal da folha (Metis Etapa 5: um @media sem a chave final a deixou aninhada em max-width:860px e o menu dela mudou no desktop) */
+  { const antes = shell.slice(0, shell.indexOf("html.casa #navgrp h4.areat,html.casa #barra{display:none}")).replace(/\/\*[\s\S]*?\*\//g, ""); assert.equal(antes.split("{").length - 1 - (antes.split("}").length - 1), 0, "a regra html.casa #navgrp h4.areat não pode estar dentro de um @media"); }
   assert.match(shell, /@media\(min-width:861px\)\{html\.logado:not\(\.casa\) \.app\{/, "a grade de duas colunas é só do computador (no celular vale a de uma coluna)");
   /* a classe "casa" é posta no <html> pelo login; a regra de sempre para a casa continua no index.html */
   assert.match(lerArq("js/app.js"), /html\.classList\.toggle\("casa",PAPEL==="casa"\)/); assert.match(html, /html\.casa \.side \.search/);

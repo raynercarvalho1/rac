@@ -371,14 +371,93 @@ html.logado:not(.casa) .main section:not(#mercado) input[type=file]{border:1px s
 html.logado:not(.casa) .main section:not(#mercado) input[type=file]::file-selector-button{margin-right:.75rem;padding:.4375rem .75rem;border:0;border-right:1px solid var(--rac-linha-campo);background:var(--rac-papel-2);color:var(--rac-texto);font:500 14px var(--f-ui);cursor:pointer}
 html.logado:not(.casa) .main section:not(#mercado) input[type=checkbox],html.logado:not(.casa) .main section:not(#mercado) input[type=radio],html.logado:not(.casa) .main section:not(#mercado) input[type=range]{accent-color:var(--rac-dodger)}
 /* Etapa 4: botão primário do Metis (azul 600 com texto branco nos dois temas; o --accent claro do tema escuro serve para texto e links, não para preenchimento) */
-html.logado:not(.casa) .main section:not(#mercado) button:not([class]),html.logado:not(.casa) .main section:not(#mercado) .filebtn,html.logado:not(.casa) .main section:not(#mercado) .chipb.on,html.logado:not(.casa) .main section:not(#mercado) .kn-primario,html.logado:not(.casa) .main section:not(#mercado) .kn-pill.on{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
-html.logado:not(.casa) .main section:not(#mercado) button:not([class]):hover,html.logado:not(.casa) .main section:not(#mercado) .filebtn:hover{background:var(--rac-dodger-forte);filter:none}
-html.logado:not(.casa) .main section:not(#mercado) button:not([class]),html.logado:not(.casa) .main section:not(#mercado) .filebtn,html.logado:not(.casa) .main section:not(#mercado) .chipb,html.logado:not(.casa) .main section:not(#mercado) .kn-primario,html.logado:not(.casa) .main section:not(#mercado) .kn-pill{border-radius:var(--rac-raio-1);font-weight:500}
+html.logado:not(.casa) .main section:not(#mercado) button:not([class]):not([aria-pressed]),html.logado:not(.casa) .main section:not(#mercado) .filebtn,html.logado:not(.casa) .main section:not(#mercado) .chipb.on,html.logado:not(.casa) .main section:not(#mercado) .kn-primario,html.logado:not(.casa) .main section:not(#mercado) .kn-pill.on{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado:not(.casa) .main section:not(#mercado) button:not([class]):not([aria-pressed]):hover,html.logado:not(.casa) .main section:not(#mercado) .filebtn:hover{background:var(--rac-dodger-forte);filter:none}
+html.logado:not(.casa) .main section:not(#mercado) button:not([class]):not([aria-pressed]),html.logado:not(.casa) .main section:not(#mercado) .filebtn,html.logado:not(.casa) .main section:not(#mercado) .chipb,html.logado:not(.casa) .main section:not(#mercado) .kn-primario,html.logado:not(.casa) .main section:not(#mercado) .kn-pill{border-radius:var(--rac-raio-1);font-weight:500}
 html.logado:not(.casa) .main section:not(#mercado) .filebtn{padding:0 var(--rac-esp-4);min-height:var(--rac-alvo);display:inline-flex;align-items:center}
 /* Etapa 4: alvos de toque de 44 px no celular para os botões e campos antigos */
 @media(max-width:860px){
-html.logado:not(.casa) .main section:not(#mercado) .ghostbtn,html.logado:not(.casa) .main section:not(#mercado) .btn,html.logado:not(.casa) .main section:not(#mercado) .chipb,html.logado:not(.casa) .main section:not(#mercado) .xacts a,html.logado:not(.casa) .main section:not(#mercado) .filebtn,html.logado:not(.casa) .main section:not(#mercado) button:not([class]){min-height:var(--rac-alvo)}
+html.logado:not(.casa) .main section:not(#mercado) .ghostbtn,html.logado:not(.casa) .main section:not(#mercado) .btn,html.logado:not(.casa) .main section:not(#mercado) .chipb,html.logado:not(.casa) .main section:not(#mercado) .xacts a,html.logado:not(.casa) .main section:not(#mercado) .filebtn,html.logado:not(.casa) .main section:not(#mercado) button:not([class]):not([aria-pressed]){min-height:var(--rac-alvo)}
 html.logado:not(.casa) .main section:not(#mercado) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html.logado:not(.casa) .main section:not(#mercado) select{min-height:var(--rac-alvo)}
+}
+/* ===== Metis 3.6.0 · Etapa 5: Mercado e Central de Compras, SÓ para o dono (a Fernanda, papel casa, não é tocada: cada regra abaixo começa por html.logado:not(.casa)) =====
+   Reaproveita, sem criar estilo novo, as regras já aprovadas (Etapas 1 a 4) para o #mercado; o resto abaixo é específico da casca do Mercado (cabeçalho, abas) e dos tokens da ilha clara.
+   Só visual: nenhuma função, dado, filtro, ordenação ou ação muda (o título duplicado fica oculto, não removido). */
+html.logado:not(.casa)[data-sec]{--accent:var(--rac-info)}
+html.logado:not(.casa)[data-sec="mercado"] body{background:var(--bg)}
+html.logado:not(.casa) #mercado{--bg:inherit;--surface:inherit;--glass:inherit;--side:inherit;--ink:inherit;--muted:inherit;--line:inherit;--hover:inherit;--accent:inherit;--accent-ink:inherit;--good:inherit;--warn:inherit;--bad:inherit;--live:inherit;--on-img:inherit;--shadow:inherit;color-scheme:inherit}
+html.logado:not(.casa) #mercado .mk-tit h1{display:none}
+html.logado:not(.casa) #mercado .mk-nav{background:var(--rac-papel-2);border:0;border-radius:var(--rac-raio-2);box-shadow:none}
+html.logado:not(.casa) #mercado .mk-nav a{border-radius:var(--rac-raio-1);font-weight:500}
+html.logado:not(.casa) #mercado .mk-nav a:hover{background:var(--rac-papel-3)}
+html.logado:not(.casa) #mercado .mk-nav a[aria-current="page"]{background:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado:not(.casa) #mercado .mk-nav2 a{font-weight:500}
+html.logado:not(.casa) #mercado .mk-nav2 a[aria-current="page"]{font-weight:600}
+html.logado:not(.casa) #mercado .panel{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
+html.logado:not(.casa) #mercado .panel>h2{font:600 calc(15px + var(--fz))/1.3 var(--f-ui);letter-spacing:-.01em}
+html.logado:not(.casa) #mercado .rac-btn,html.logado:not(.casa) #mercado .ghostbtn,html.logado:not(.casa) #mercado .rac-chip,html.logado:not(.casa) #mercado .rac-selo,html.logado:not(.casa) #mercado .vp,html.logado:not(.casa) #mercado .hjtag,html.logado:not(.casa) #mercado .nlcat{border-radius:var(--rac-raio-1)}
+html.logado:not(.casa) #mercado .rac-btn,html.logado:not(.casa) #mercado .ghostbtn,html.logado:not(.casa) #mercado .rac-chip{font-weight:500}
+html.logado:not(.casa) #mercado .ghostbtn{background:var(--rac-papel);border-color:var(--rac-linha-campo);color:var(--rac-texto)}
+html.logado:not(.casa) #mercado .ghostbtn:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo)}
+html.logado:not(.casa) #mercado .ghostbtn.pri{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado:not(.casa) #mercado .ghostbtn.danger{border-color:var(--rac-erro);color:var(--rac-erro)}
+html.logado:not(.casa) #mercado .pills{border-radius:8px;background:var(--rac-papel-2);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.logado:not(.casa) #mercado .pills a{border-radius:6px;font-weight:500}
+html.logado:not(.casa) #mercado .pills a[aria-current="page"],html.logado:not(.casa) #mercado .seg button[aria-pressed="true"],html.logado:not(.casa) #mercado .seg a[aria-pressed="true"]{background:var(--rac-papel);color:var(--rac-texto);font-weight:600;box-shadow:0 0 0 1px var(--rac-borda)}
+html.logado:not(.casa) #mercado input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),html.logado:not(.casa) #mercado select,html.logado:not(.casa) #mercado textarea,html.logado:not(.casa) #mercado .rac-campo-entrada{border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-1);background:var(--rac-papel);color:var(--rac-texto)}
+html.logado:not(.casa) #mercado input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):focus,html.logado:not(.casa) #mercado select:focus,html.logado:not(.casa) #mercado textarea:focus,html.logado:not(.casa) #mercado .rac-campo-entrada:focus{outline:0;border-color:var(--rac-dodger);box-shadow:0 0 0 2px rgba(37,99,235,.25)}
+html.logado:not(.casa) #mercado .rac-tabela-rolo{border:1px solid var(--rac-borda);border-radius:var(--rac-raio-2);background:var(--rac-papel)}
+html.logado:not(.casa) #mercado .rac-tabela th,html.logado:not(.casa) #mercado .rac-tabela td{padding:.625rem .75rem}
+html.logado:not(.casa) #mercado .rac-tabela th{letter-spacing:.5px;font-weight:600}
+html.logado:not(.casa) #mercado .rac-tabela tbody tr:hover td{background:var(--rac-papel-2)}
+html.logado:not(.casa) #mercado .card,html.logado:not(.casa) #mercado a.card{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.logado:not(.casa) #mercado a.card:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo);transform:none;box-shadow:none}
+html.logado:not(.casa) #mercado .foot{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.logado:not(.casa) #mercado .vp.hib{color:var(--rac-info)}
+html.logado:not(.casa) #mercado .vp.new{background:var(--rac-erro-fill);color:var(--rac-sobre-fill)}
+html.logado:not(.casa) #mercado .nlcat{color:color-mix(in srgb,var(--cc,var(--accent)) var(--rac-mix-cat),var(--ink))}
+html.logado:not(.casa) #mercado .hje-ok,html.logado:not(.casa) #mercado .icc-reconciliado{color:var(--rac-ok)}
+html.logado:not(.casa) #mercado span.ico{background-image:var(--rac-veu-ico)}
+html.logado:not(.casa) #mercado .wcard{background:var(--rac-papel);color:var(--rac-texto);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
+html.logado:not(.casa) #mercado .wcard .sub,html.logado:not(.casa) #mercado .wcard .wrot{color:var(--rac-texto-2)}
+html.logado:not(.casa) #mercado .wcard .wrot{font-weight:500}
+html.logado:not(.casa) #mercado .wcard .wnum{font-weight:600;letter-spacing:-.02em}
+html.logado:not(.casa) #mercado .wcard .wdif{color:var(--rac-texto)}
+html.logado:not(.casa) #mercado .wcard .wver{color:var(--rac-info);opacity:1}
+html.logado:not(.casa) #mercado a.wcard{color:var(--rac-texto)}
+html.logado:not(.casa) #mercado a.wcard:hover,html.logado:not(.casa) #mercado a.wcard:focus-visible{transform:none;box-shadow:none;background:var(--rac-papel-2);border-color:var(--rac-linha-campo)}
+html.logado:not(.casa) #mercado .mkadd{min-height:var(--rac-alvo);padding:0 var(--rac-esp-4);border-radius:var(--rac-raio-1);box-shadow:none;font-weight:500;background:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado:not(.casa) #mercado .mkadd:hover{filter:none;background:var(--rac-dodger-forte)}
+html.logado:not(.casa) #mercado .btn{border-radius:var(--rac-raio-1);text-transform:none;letter-spacing:0;font-family:var(--f-ui);font-weight:500;background:var(--rac-papel);border-color:var(--rac-linha-campo);color:var(--rac-texto)}
+html.logado:not(.casa) #mercado .btn.pri,html.logado:not(.casa) #mercado .xacts a.pri{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado:not(.casa) #mercado .xacts a{border-radius:var(--rac-raio-1);font-weight:500}
+html.logado:not(.casa) #mercado .wh .ico{background:var(--rac-papel-2);background-image:none;color:var(--rac-texto-2)}
+html.logado:not(.casa) #mercado input[type=file]{border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-1);background:var(--rac-papel);color:var(--rac-texto);padding:0}
+html.logado:not(.casa) #mercado input[type=file]::file-selector-button{margin-right:.75rem;padding:.4375rem .75rem;border:0;border-right:1px solid var(--rac-linha-campo);background:var(--rac-papel-2);color:var(--rac-texto);font:500 14px var(--f-ui);cursor:pointer}
+html.logado:not(.casa) #mercado input[type=checkbox],html.logado:not(.casa) #mercado input[type=radio],html.logado:not(.casa) #mercado input[type=range]{accent-color:var(--rac-dodger)}
+html.logado:not(.casa) #mercado button:not([class]):not([aria-pressed]),html.logado:not(.casa) #mercado .filebtn,html.logado:not(.casa) #mercado .chipb.on,html.logado:not(.casa) #mercado .kn-primario,html.logado:not(.casa) #mercado .kn-pill.on{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado:not(.casa) #mercado button:not([class]):not([aria-pressed]):hover,html.logado:not(.casa) #mercado .filebtn:hover{background:var(--rac-dodger-forte);filter:none}
+html.logado:not(.casa) #mercado button:not([class]):not([aria-pressed]),html.logado:not(.casa) #mercado .filebtn,html.logado:not(.casa) #mercado .chipb,html.logado:not(.casa) #mercado .kn-primario,html.logado:not(.casa) #mercado .kn-pill{border-radius:var(--rac-raio-1);font-weight:500}
+html.logado:not(.casa) #mercado .filebtn{padding:0 var(--rac-esp-4);min-height:var(--rac-alvo);display:inline-flex;align-items:center}
+html.logado:not(.casa) #mercado .ghostbtn,html.logado:not(.casa) #mercado .btn,html.logado:not(.casa) #mercado .chipb,html.logado:not(.casa) #mercado .xacts a,html.logado:not(.casa) #mercado .filebtn,html.logado:not(.casa) #mercado button:not([class]):not([aria-pressed]){min-height:var(--rac-alvo)}
+html.logado:not(.casa) #mercado input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html.logado:not(.casa) #mercado select{min-height:var(--rac-alvo)}
+@media(max-width:860px){
+html.logado:not(.casa) #mercado .ghostbtn,html.logado:not(.casa) #mercado .btn,html.logado:not(.casa) #mercado .chipb,html.logado:not(.casa) #mercado .xacts a,html.logado:not(.casa) #mercado .filebtn,html.logado:not(.casa) #mercado button:not([class]):not([aria-pressed]){min-height:var(--rac-alvo)}
+html.logado:not(.casa) #mercado input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html.logado:not(.casa) #mercado select{min-height:var(--rac-alvo)}
+}
+html.logado:not(.casa) #mercado .rtcard,html.logado:not(.casa) #mercado .mkcat,html.logado:not(.casa) #mercado .mkpc{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
+html.logado:not(.casa) #mercado a.mkcat:hover,html.logado:not(.casa) #mercado a.mkpc:hover,html.logado:not(.casa) #mercado .mkcat:hover,html.logado:not(.casa) #mercado .mkpc:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo);box-shadow:none;transform:none}
+/* Etapa 5: alvos de toque de 44 px (celular e tablet) para os controles de verdade que ainda ficavam menores: abas, dispensar, recolher, "ver tudo", resumos de seção, campo de arquivo e os botões Voltar/Início/Atualizar do topo.
+   Fora desta regra, por serem exceção legítima: caixas de seleção com rótulo clicável e links dentro de texto corrido. */
+@media(max-width:1200px){html.logado:not(.casa) .ptitle .homebtn{min-width:var(--rac-alvo);min-height:var(--rac-alvo)}}
+@media(max-width:860px){
+html.logado:not(.casa) .main section:not(#mercado) .seg button,html.logado:not(.casa) .main section:not(#mercado) .seg a,html.logado:not(.casa) .main section:not(#mercado) .pills a,html.logado:not(.casa) .main section:not(#mercado) .vhide,html.logado:not(.casa) .main section:not(#mercado) .nllink,html.logado:not(.casa) .main section:not(#mercado) .more,html.logado:not(.casa) .main section:not(#mercado) .recolher,html.logado:not(.casa) .main section:not(#mercado) .listarm,html.logado:not(.casa) .main section:not(#mercado) .ghost,html.logado:not(.casa) .main section:not(#mercado) .inb-pilula,html.logado:not(.casa) .main section:not(#mercado) .rac-linha-item,html.logado:not(.casa) .main section:not(#mercado) .mk-nav a,html.logado:not(.casa) .main section:not(#mercado) .mk-nav2 a,html.logado:not(.casa) #mercado .seg button,html.logado:not(.casa) #mercado .seg a,html.logado:not(.casa) #mercado .pills a,html.logado:not(.casa) #mercado .vhide,html.logado:not(.casa) #mercado .nllink,html.logado:not(.casa) #mercado .more,html.logado:not(.casa) #mercado .recolher,html.logado:not(.casa) #mercado .listarm,html.logado:not(.casa) #mercado .ghost,html.logado:not(.casa) #mercado .inb-pilula,html.logado:not(.casa) #mercado .rac-linha-item,html.logado:not(.casa) #mercado .mk-nav a,html.logado:not(.casa) #mercado .mk-nav2 a{min-height:var(--rac-alvo)}
+html.logado:not(.casa) .main section:not(#mercado) .vhide,html.logado:not(.casa) .main section:not(#mercado) .recolher,html.logado:not(.casa) .main section:not(#mercado) .listarm,html.logado:not(.casa) #mercado .vhide,html.logado:not(.casa) #mercado .recolher,html.logado:not(.casa) #mercado .listarm{min-width:var(--rac-alvo)}
+html.logado:not(.casa) .main section:not(#mercado) .more,html.logado:not(.casa) .main section:not(#mercado) .nllink,html.logado:not(.casa) #mercado .more,html.logado:not(.casa) #mercado .nllink{display:inline-flex;align-items:center}
+html.logado:not(.casa) .main section:not(#mercado) summary,html.logado:not(.casa) #mercado summary{min-height:var(--rac-alvo);min-width:var(--rac-alvo);padding-block:.75rem;box-sizing:border-box}
+html.logado:not(.casa) .main section:not(#mercado) a.grow,html.logado:not(.casa) #mercado a.grow{min-height:var(--rac-alvo)}
+html.logado:not(.casa) .main section:not(#mercado) li>a:only-child,html.logado:not(.casa) #mercado li>a:only-child,html.logado:not(.casa) .main section:not(#mercado) .stack>p>a.link,html.logado:not(.casa) .main section:not(#mercado) a.link:only-child{display:inline-flex;align-items:center;min-height:var(--rac-alvo)}
+html.logado:not(.casa) .main section:not(#mercado) input[type=file],html.logado:not(.casa) #mercado input[type=file]{min-height:var(--rac-alvo)}
 }
 /* barras fixas da página ficam abaixo do cabeçalho de 56 px */
 html.logado:not(.casa) .wk-editbar{top:calc(var(--rac-topo-h) + var(--rac-esp-2))}

@@ -287,6 +287,9 @@ a.rac-linha-item:hover{background:var(--rac-papel-2)}
 .wl.compacto>li{padding:8px 12px;gap:10px}
 .wl.compacto .rac-cat-ico{width:32px;height:32px;border-radius:var(--rac-raio-1)}
 .wl.compacto .rac-cat-ico svg{width:18px;height:18px}
+/* a lista de compras e a de tarefas (checkbox + texto + remover): cada item num cartão, sem ícone (o próprio checkbox é o controle) */
+.listaul{display:grid;gap:8px}
+.listaul li,.listaul li:first-child{background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:0 12px 0 10px}
 .wl.denso{gap:2px}
 .wl.denso>li{background:none;border:0;border-radius:var(--rac-raio-1);padding:8px 6px;gap:10px}
 .wl.denso>li+li{border-top:1px solid var(--line)}

@@ -2364,3 +2364,17 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Teste no iPhone real (dono); Radar e importação com arquivos reais; manutenção do padrão nas telas novas.
+
+## 29/11/2026 (6) · Metis 3.6.0: encerramento da Fundação de Experiência e Auditoria de Consolidação
+
+### 1. O que fizemos
+- **Etapa 5 integrada e publicada:** PR #136 mesclado (`f3f85e4`), CI do PR e da `main` verdes, site servindo 2026-11-29.5 (conferido no domínio). **As cinco etapas da Fundação de Experiência baseada no Metis 3.6.0 estão concluídas e aprovadas pelo dono** (PR #132 a #136).
+- **Roteiro de validações** (`docs/roteiro-validacao-metis.md`): iPhone real, Radar com consulta real, importação de planilha e de XML, todos com ponto de parada antes de gravar.
+- **Auditoria de Consolidação** (`docs/planejamento/21-auditoria-de-consolidacao.md`): diagnóstico só leitura (ambientes e navegação, duplicidades, desempenho e mobile, integrações e custos, débitos e divergências documentais), com correções necessárias separadas das melhorias opcionais e um plano de evolução em fases.
+- **Não feito (por regra do pedido):** nenhuma implementação, nenhuma alteração de banco, RLS, autenticação, integrações ou dados; Lote 7 e Lote 8 não iniciados; nenhum dado de produção lido.
+
+### 2. O que estamos fazendo
+- Aguardando a avaliação do dono sobre o diagnóstico e a execução do roteiro de validações.
+
+### 3. O que vamos fazer
+- Depois da avaliação: Fase 0 de higiene (documentação, relógio nos testes, scripts de validação versionados, SRI das bibliotecas), se aprovada; medição real de desempenho no iPhone; decisões do dono listadas na seção 7 da auditoria.

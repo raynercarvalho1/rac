@@ -2298,3 +2298,17 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Dono: validar no iPhone real (toque nos marcadores, rolagem sobre o mapa, teclado do endereço) e decidir quando consolidar a Saúde no Mapa (hoje: Importar manual, N-67).
 - Próximo lote do roadmap: Lote 7 (Projetos e Descobrir; viagens como projeto).
+
+## 29/11/2026 (1) · Metis 3.6.0: Etapa 1 (fundação visual do dono)
+
+### 1. O que fizemos
+- **Referência fixada:** Metis v3.6.0, commit `4c5966d27c6af679f3b9062d64e58a9b06470b05` (MIT, `docs/metis-licenca.md`); clone temporário fora do repositório; SCSS de variáveis, temas, cabeçalho, barra lateral, navegação e cartões auditado.
+- **Fundação (`css/rac.css`, `index.html`, `js/app.js`, `js/rotas.js`):** tokens do Metis remapeados para `--rac-*` só para o dono; cabeçalho fixo de 56 px (marca, busca, tema), barra lateral de 240 px (64 px recolhida), cartão plano com borda de 1 px, Inter 14 px; menu por ambientes aprovados (Meus Projetos oculto: sem rota); versão 2026-11-29.1.
+- **Testes:** suíte ajustada onde o contrato mudou de propósito (menu por ambientes, versões, barra de edição abaixo do cabeçalho); testes visuais de Minha Casa, Mapa, Timeline e Busca passam em 3 larguras × 2 temas. Capturas conferidas por mim em 1440 e 390 px (não versionadas).
+- **Não feito (por escopo):** nenhuma tabela, RLS, função, IA paga ou dependência nova; Lote 7 e 8 intocados; sem teste em iPhone real.
+
+### 2. O que estamos fazendo
+- Fechamento da Etapa 1 (suíte completa, PR e CI) e primeira revisão visual do RAC Hoje.
+
+### 3. O que vamos fazer
+- Etapa 2 (RAC Hoje e Minha Casa tela a tela), depois Etapas 3 a 5; Central de Compras e Mercado por último, preservando a experiência da Fernanda.

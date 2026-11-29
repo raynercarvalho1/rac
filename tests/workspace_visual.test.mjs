@@ -90,7 +90,7 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["computador 1
       assert.ok(barraAntes.x >= 0 && barraAntes.x + barraAntes.width <= w + 1, "a barra cabe na largura da tela");
       await pag.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await pag.waitForTimeout(200);
       const barraDepois = await pag.locator(".wk-editbar").boundingBox();
-      assert.ok(barraDepois.y >= -1 && barraDepois.y < 40, "rolando a página, a barra de personalizar continua fixa no topo: y=" + Math.round(barraDepois.y));
+      assert.ok(barraDepois.y >= -1 && barraDepois.y < 40 + 56, "rolando a página, a barra de personalizar continua fixa no topo: y=" + Math.round(barraDepois.y));
       await pag.evaluate(() => window.scrollTo(0, 0));
       const f2 = (await pag.evaluate(medir.contraste, [".wk-editbar .rac-selo", ".wk-editbar .rac-btn--sec", ".wk-editbar .wk-edit-nome", ".wk-tam", ".wk-item-tit", ".wk-nota"])).filter((x) => x.r < x.minimo);
       assert.deepEqual(f2, [], "personalizar: contraste do texto");

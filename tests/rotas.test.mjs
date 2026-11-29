@@ -45,7 +45,7 @@ test("o menu lateral gerado é o mesmo HTML de antes, item por item e na mesma o
   const novo = novoTodos.filter((a) => !/data-k="inbox"/.test(a) && !/data-k="conhecimento"/.test(a) && !/data-k="workspace"/.test(a) && !/data-k="timeline"/.test(a) && !/data-k="caixa"/.test(a) && !/data-k="biblioteca"/.test(a) && !/data-k="sinais"/.test(a) && !/data-k="mapa"/.test(a));
   assert.equal(velho.length, 26, "29 menos Alimentação (lote B), Compras online (lote C) e o Início (reestruturação visual, 22/11/2026), que saíram do menu"); assert.equal(R.menu, R.html, "o menu inserido na página é o do registro");
   /* Fase 3: cada item ganhou data-area e --o (o menu do dono é agrupado por CSS); fora isso o HTML é o de antes */
-  const semFase3 = (x) => x.replace(' data-casa="1"', "").replace(/ data-area="[a-z]+" style="--o:\d+"/, "");
+  const semFase3 = (x) => x.replace(' data-casa="1"', "").replace(/ data-area="[a-z]+"( data-amb="[a-z]+")? style="--o:\d+"/, "");
   assert.deepEqual(novo.map(semFase3), velho, "mesmo HTML (ícone, cor, nome, contador), na mesma ordem");
   /* antes: uma regra de CSS listava as páginas da casa; agora o item traz data-casa e a regra só olha para ele */
   const naCss = [...ANTES_MENU.matchAll(/:not\(\[data-k="([a-z-]+)"\]\)/g)].map((m) => m[1]);

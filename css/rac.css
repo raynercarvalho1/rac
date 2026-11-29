@@ -41,6 +41,46 @@
   --rac-azul-grad:linear-gradient(135deg,#0B5FA8 0%,#08467F 55%,#062B52 100%);
   --rac-sombra-1:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.6)}
 
+/* Camada Metis 3.6.0 (referência visual oficial; docs/design-system.md, 'Metis 3.6.0'): só o dono. Remapeia os tokens --rac-* e as variáveis antigas para os valores reais do Metis
+   (zinc, azul 600, raios 6/8, cartão sem sombra, Inter 14 px); a casa (Fernanda) não é tocada. Escuro = tema [data-bs-theme=dark] do Metis. Contraste de borda de campo = o do original (gray-300). */
+html.logado:not(.casa){
+  --rac-dodger:#2563EB; --rac-dodger-forte:#1350D4; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
+  --rac-ok-fill:#16A34A; --rac-aviso-fill:#D97706; --rac-erro-fill:#DC2626; --rac-info-fill:#2563EB; --rac-sobre-fill:#FFFFFF;
+  --rac-azul-grad:linear-gradient(135deg,#2563EB 0%,#1D4ED8 100%);
+  --rac-papel:#FFFFFF; --rac-papel-2:#F4F4F5; --rac-papel-3:#E4E4E7; --rac-azul-suave:#D3E0FB;
+  --rac-borda:#E4E4E7; --rac-linha-campo:#D4D4D8; --rac-info:#1D4ED8; --rac-neutro:#52525B;
+  --rac-ok:#166534; --rac-aviso:#92400E; --rac-erro:#B91C1C;
+  --rac-tinta-ok:#D0EDDB; --rac-tinta-aviso:#F7E4CD; --rac-tinta-erro:#F8D4D4; --rac-tinta-info:#D3E0FB;
+  --rac-raio-1:6px; --rac-raio-2:8px; --rac-raio-3:8px;
+  --rac-sombra-1:none; --rac-sombra-2:0 8px 24px rgba(9,9,11,.08),0 2px 6px rgba(9,9,11,.04); --rac-sombra-3:0 16px 40px rgba(9,9,11,.12),0 4px 10px rgba(9,9,11,.05);
+  --rac-mov-rapido:100ms; --rac-mov-medio:150ms; --rac-lado-w:240px; --rac-lado-mini-w:64px; --rac-topo-h:56px;
+  --f-ui:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --f-body:var(--f-ui); --f-mono:"Fira Code","SF Mono",Monaco,Consolas,monospace; --fz:0px; --rac-fs-num:26px; --rac-fs-num-g:34px; --rac-fs-pagina:28px; --rac-fs-secao:17px; --rac-fs-cartao:15px; --rac-fs-texto:14px; --rac-fs-sec:13px; --rac-fs-legenda:12px;
+  --bg:#FAFAFA; --surface:#FFFFFF; --ink:#18181B; --muted:#52525B; --line:#E4E4E7; --side:#FFFFFF; --hover:#F4F4F5; --glass:#FFFFFF; --veil:none;
+  --accent:#2563EB; --accent-ink:#FFFFFF; --brand:#2563EB; --good:#166534; --warn:#B45309; --bad:#B91C1C; --img-ground:#FAFAFA;
+  --shadow:0 1px 3px rgba(9,9,11,.06),0 1px 2px rgba(9,9,11,.04)}
+@media (prefers-color-scheme: dark){html.logado:not(.casa):not([data-theme="light"]){
+  --rac-dodger:#2563EB; --rac-dodger-forte:#1D4ED8; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
+  --rac-azul-grad:linear-gradient(135deg,#2563EB 0%,#1D4ED8 100%);
+  --rac-papel:#18181B; --rac-papel-2:#09090B; --rac-papel-3:#27272A; --rac-azul-suave:#07142F;
+  --rac-borda:#27272A; --rac-linha-campo:#3F3F46; --rac-info:#93C5FD; --rac-neutro:#A1A1AA;
+  --rac-ok:#86EFAC; --rac-aviso:#FCD34D; --rac-erro:#FCA5A5;
+  --rac-tinta-ok:#04210F; --rac-tinta-aviso:#2B1801; --rac-tinta-erro:#2C0808; --rac-tinta-info:#07142F;
+  --rac-sombra-2:0 8px 24px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3); --rac-sombra-3:0 16px 40px rgba(0,0,0,.6),0 4px 10px rgba(0,0,0,.3);
+  --bg:#09090B; --surface:#18181B; --ink:#F4F4F5; --muted:#A1A1AA; --line:#27272A; --side:#18181B; --hover:#27272A; --glass:#18181B; --veil:none;
+  --accent:#93C5FD; --accent-ink:#09090B; --brand:#2563EB; --good:#86EFAC; --warn:#FCD34D; --bad:#FCA5A5; --img-ground:#09090B;
+  --shadow:0 0 0 1px #27272A; color-scheme:dark}}}
+html.logado:not(.casa)[data-theme="dark"]{
+  --rac-dodger:#2563EB; --rac-dodger-forte:#1D4ED8; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
+  --rac-azul-grad:linear-gradient(135deg,#2563EB 0%,#1D4ED8 100%);
+  --rac-papel:#18181B; --rac-papel-2:#09090B; --rac-papel-3:#27272A; --rac-azul-suave:#07142F;
+  --rac-borda:#27272A; --rac-linha-campo:#3F3F46; --rac-info:#93C5FD; --rac-neutro:#A1A1AA;
+  --rac-ok:#86EFAC; --rac-aviso:#FCD34D; --rac-erro:#FCA5A5;
+  --rac-tinta-ok:#04210F; --rac-tinta-aviso:#2B1801; --rac-tinta-erro:#2C0808; --rac-tinta-info:#07142F;
+  --rac-sombra-2:0 8px 24px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3); --rac-sombra-3:0 16px 40px rgba(0,0,0,.6),0 4px 10px rgba(0,0,0,.3);
+  --bg:#09090B; --surface:#18181B; --ink:#F4F4F5; --muted:#A1A1AA; --line:#27272A; --side:#18181B; --hover:#27272A; --glass:#18181B; --veil:none;
+  --accent:#93C5FD; --accent-ink:#09090B; --brand:#2563EB; --good:#86EFAC; --warn:#FCD34D; --bad:#FCA5A5; --img-ground:#09090B;
+  --shadow:0 0 0 1px #27272A; color-scheme:dark}
+
 /* ---------- 2. COMPONENTES ---------- */
 /* tipografia */
 .rac-t-num{font:650 calc(var(--rac-fs-num) + var(--fz))/1.05 var(--f-ui);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--rac-texto)}
@@ -192,33 +232,94 @@ a.rac-linha-item:hover{background:var(--rac-papel-2)}
 .rac-amostra{display:flex;align-items:center;gap:var(--rac-esp-2);min-width:0}
 @media (prefers-reduced-motion: reduce){.rac-btn,.rac-atalho,.rac-kpi{transition:none}.rac-btn[aria-busy="true"]::after,.rac-esqueleto>i{animation:none}}
 
+/* cabeçalho do shell (Metis): só aparece para o dono (regras na seção 3) */
+.admin-header{display:none}
+
 /* ---------- 3. SHELL DO DONO (a casa não é afetada) ---------- */
-/* superfícies: todos os cartões antigos (.panel) ganham o papel do workspace; Central de Compras (#mercado) fica como está */
-html.logado:not(.casa) .main section:not(#mercado) .panel{background:var(--rac-papel);border:0;border-radius:var(--rac-raio-3);box-shadow:var(--rac-sombra-1)}
-html.logado:not(.casa) .main section:not(#mercado) .panel>h2{font:700 calc(18px + var(--fz))/1.25 var(--f-ui);letter-spacing:-.015em}
-html.logado:not(.casa) .main{max-width:1240px}
-@media(min-width:861px){html.logado:not(.casa) .app{grid-template-columns:268px minmax(0,1fr);gap:24px}}
-/* título da página */
-html.logado:not(.casa) .ptitle h1{font-weight:700;letter-spacing:-.025em}
-/* barra lateral: papel branco, grupos por área, item ativo com tinta azul e indicador */
-html.logado:not(.casa) .side{border-radius:var(--rac-raio-3);box-shadow:var(--rac-sombra-3);padding:16px 12px;gap:14px}
+/* Metis 3.6.0 · estrutura: cabeçalho fixo de 56 px, barra lateral fixa de 240 px (64 px recolhida), conteúdo fluido de 24 px; cartão plano com borda de 1 px (sem sombra), raio 8 px, Inter 14 px.
+   Original: src-modern/styles/scss/layout/{_header,_sidebar,_main}.scss e components/{_navigation,_cards}.scss (v3.6.0, commit 4c5966d). */
+html.logado:not(.casa) body{font:400 14px/1.5 var(--f-body);background:var(--bg);color:var(--ink)}
+html.logado:not(.casa) .bgimg,html.logado:not(.casa) .bgpick,html.logado:not(.casa) .credit{display:none}
+html.logado:not(.casa) .app{display:block;padding:0;min-height:100vh;overflow-x:clip}
+html.logado:not(.casa) .main{max-width:none;width:calc(100% - var(--rac-lado-w));margin:0 0 0 var(--rac-lado-w);padding:calc(var(--rac-topo-h) + 24px) 24px 48px;min-width:0;overflow-x:clip;transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+@media(min-width:861px){html.logado:not(.casa) .app{display:block}}
+@media(max-width:860px){html.logado:not(.casa) .main{margin-left:0;width:100%;transition:none;padding:calc(var(--rac-topo-h) + 16px) 16px 24px}}
+/* superfícies: todos os cartões antigos (.panel) viram o cartão do Metis; Central de Compras (#mercado) fica como está */
+html.logado:not(.casa) .main section:not(#mercado) .panel{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
+html.logado:not(.casa) .main section:not(#mercado) .panel>h2{font:600 calc(15px + var(--fz))/1.3 var(--f-ui);letter-spacing:-.01em}
+html.logado:not(.casa) .rac-card,html.logado:not(.casa) .rac-kpi{border:1px solid var(--rac-borda);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.logado:not(.casa) .rac-card--plano,html.logado:not(.casa) .rac-kpi--sec{background:var(--rac-papel-2)}
+html.logado:not(.casa) a.rac-kpi:hover,html.logado:not(.casa) a.rac-kpi:focus-visible{transform:none;box-shadow:none;border-color:var(--rac-linha-campo);background:var(--rac-papel-2)}
+html.logado:not(.casa) .rac-t-rotulo{font-weight:500;letter-spacing:.06em}
+html.logado:not(.casa) .rac-t-num,html.logado:not(.casa) .rac-t-pagina,html.logado:not(.casa) .rac-t-secao{font-weight:600;letter-spacing:-.02em}
+/* cabeçalho (Metis .admin-header): menu, marca, busca à esquerda; tema à direita; opaco, 1 px de borda */
+html.logado:not(.casa) .admin-header{display:flex;position:fixed;top:0;left:0;right:0;height:var(--rac-topo-h);z-index:35;align-items:center;gap:12px;padding:0 16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--rac-papel);border-bottom:1px solid var(--rac-borda)}
+html.logado:not(.casa) .hd-marca{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--rac-texto);font:700 18px/1 var(--f-ui);letter-spacing:-.01em;min-height:var(--rac-alvo);flex:none}
+html.logado:not(.casa) .hd-marca .r{font:600 10px/1 var(--f-ui);letter-spacing:.06em;color:var(--rac-sobre-fill);background:var(--rac-dodger);padding:4px 5px 3px;border-radius:4px}
+html.logado:not(.casa) .hd-busca{position:relative;flex:1 1 auto;max-width:420px;min-width:0}
+html.logado:not(.casa) .hd-busca .search{padding:0}
+html.logado:not(.casa) .hd-busca .search input{background:var(--rac-papel-2);border:1px solid transparent;border-radius:8px;padding:8px 12px 8px 36px;min-height:38px;color:var(--rac-texto);font:400 14px var(--f-ui);transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+html.logado:not(.casa) .hd-busca .search input:hover{background:var(--rac-papel-3)}
+html.logado:not(.casa) .hd-busca .search input:focus{outline:0;background:var(--rac-papel);border-color:var(--rac-dodger-claro);box-shadow:0 0 0 .2rem rgba(37,99,235,.15)}
+html.logado:not(.casa) .hd-busca .results{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:70vh;overflow-y:auto;background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:8px;box-shadow:var(--rac-sombra-2);padding:4px;z-index:40}
+html.logado:not(.casa) .hd-acoes{margin-left:auto;display:flex;align-items:center;gap:4px}
+html.logado:not(.casa) .hd-btn,html.logado:not(.casa) .admin-header .sidebtn{display:inline-flex;align-items:center;justify-content:center;min-width:var(--rac-alvo);min-height:var(--rac-alvo);padding:0;border:0;border-radius:8px;background:transparent;color:var(--rac-texto-2);-webkit-backdrop-filter:none;backdrop-filter:none;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+html.logado:not(.casa) .hd-btn:hover,html.logado:not(.casa) .admin-header .sidebtn:hover{background:var(--rac-papel-2);color:var(--rac-texto)}
+html.logado:not(.casa) .hd-btn svg,html.logado:not(.casa) .admin-header .sidebtn svg{width:18px;height:18px}
+html.logado:not(.casa) .hd-btn:focus-visible,html.logado:not(.casa) .admin-header .sidebtn:focus-visible,html.logado:not(.casa) .hd-marca:focus-visible{outline:2px solid var(--rac-foco);outline-offset:-2px}
+@media(max-width:860px){html.logado:not(.casa) .hd-marca .w{display:none}html.logado:not(.casa) .hd-busca{max-width:none}}
+/* barra lateral (Metis .admin-sidebar + .sidebar-nav): fixa abaixo do cabeçalho, 1 px de borda, item ativo com fundo neutro, texto forte e trilho de 2 px em azul */
+html.logado:not(.casa) .side{position:fixed;top:var(--rac-topo-h);left:0;bottom:0;height:auto;width:var(--rac-lado-w);max-height:none;border-radius:0;box-shadow:none;background:var(--rac-papel);border-right:1px solid var(--rac-borda);padding:12px;gap:12px;z-index:34;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1)}
+html.logado:not(.casa) .sidetop{display:none}
 html.logado:not(.casa) #navgrp{gap:2px}
 html.logado:not(.casa) #navgrp>h4:not(.areat){display:none}
-html.logado:not(.casa) #navgrp h4.areat{order:var(--o);margin:14px 0 4px;padding:0 10px;font:600 calc(11px + var(--fz)) var(--f-ui);letter-spacing:.09em;text-transform:uppercase;color:var(--rac-texto-2)}
-html.logado:not(.casa) #navgrp h4.areat:first-of-type{margin-top:2px}
-html.logado:not(.casa) #navgrp a.it{order:var(--o);position:relative;min-height:40px;padding:6px 10px;border-radius:var(--rac-raio-1);gap:12px;font-weight:500;color:var(--rac-texto)}
-html.logado:not(.casa) #navgrp a.it .ico{width:24px;height:24px;border-radius:7px;background:var(--rac-papel-2);color:var(--ic,var(--rac-neutro))}
-html.logado:not(.casa) #navgrp a.it .ico svg{width:15px;height:15px}
-html.logado:not(.casa) #navgrp a.it:hover{background:var(--rac-papel-2)}
-html.logado:not(.casa) #navgrp a.it[aria-current="page"]{background:var(--rac-azul-suave);color:var(--rac-info);font-weight:700}
-html.logado:not(.casa) #navgrp a.it[aria-current="page"]::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--rac-dodger)}
-html.logado:not(.casa) #navgrp a.it[aria-current="page"] .ico{background:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado:not(.casa) #navgrp h4.areat{order:var(--o);margin:12px 0 2px;padding:8px 12px 4px;font:500 11px/1.3 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--rac-texto-2)}
+html.logado:not(.casa) #navgrp h4.areat:first-of-type{margin-top:0}
+html.logado:not(.casa) #navgrp a.it{order:var(--o);position:relative;min-height:40px;padding:10px 12px;border-radius:8px;gap:12px;font:400 14px/1.3 var(--f-ui);color:var(--rac-texto);margin-bottom:2px;transition:background-color .12s ease,color .12s ease}
+html.logado:not(.casa) #navgrp a.it .ico{width:20px;height:20px;border-radius:0;background:none;color:var(--rac-texto-2);transition:color .15s ease}
+html.logado:not(.casa) #navgrp a.it .ico svg{width:16px;height:16px}
+html.logado:not(.casa) #navgrp a.it img.ico{width:20px;height:20px;border-radius:4px;padding:1px;box-shadow:none}
+html.logado:not(.casa) #navgrp a.it:hover{background:var(--rac-papel-2);color:var(--rac-texto)}
+html.logado:not(.casa) #navgrp a.it:hover .ico{color:var(--rac-texto)}
+html.logado:not(.casa) #navgrp a.it[aria-current="page"]{background:var(--hover);color:var(--rac-texto);font-weight:600}
+html.logado:not(.casa) #navgrp a.it[aria-current="page"] .ico{background:none;color:var(--rac-texto)}
+html.logado:not(.casa) #navgrp a.it[aria-current="page"]::before{content:"";position:absolute;left:-12px;top:5px;bottom:5px;width:2px;border-radius:0 2px 2px 0;background:var(--rac-dodger)}
 html.logado:not(.casa) #navgrp a.it:focus-visible{outline:2px solid var(--rac-foco);outline-offset:-2px}
+html.logado:not(.casa) .side .grp h4{font:500 11px/1.3 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--rac-texto-2);padding:8px 12px 4px}
+html.logado:not(.casa) .side a.it{padding:10px 12px;border-radius:8px;font:400 14px/1.3 var(--f-ui)}
+html.logado:not(.casa) .side .grp a.it .ico{border-radius:4px}
+html.logado:not(.casa) .sidefoot{border-top:1px solid var(--rac-borda);padding:12px 4px 0}
+html.logado:not(.casa) .seg{background:var(--rac-papel-2);border-radius:8px}
+html.logado:not(.casa) .seg button[aria-pressed="true"],html.logado:not(.casa) .seg a[aria-pressed="true"]{background:var(--rac-papel);box-shadow:0 0 0 1px var(--rac-borda)}
+/* barra recolhida no computador (Metis sidebar-mini, 64 px): só os ícones */
+@media(min-width:861px){
+  html.logado:not(.casa).lado-mini{--rac-lado-w:var(--rac-lado-mini-w)}
+  html.logado:not(.casa).lado-mini .side{padding:12px 8px;overflow-x:hidden}
+  html.logado:not(.casa).lado-mini #navgrp a.it{justify-content:center;padding:10px 0}
+  html.logado:not(.casa).lado-mini #navgrp a.it .t,html.logado:not(.casa).lado-mini #navgrp a.it .cnt,html.logado:not(.casa).lado-mini .sidefoot,html.logado:not(.casa).lado-mini .side .grp,html.logado:not(.casa).lado-mini #navgrp h4.areat{display:none}
+}
+/* título da página (Metis page header: título à esquerda e ações à direita) */
+html.logado:not(.casa) .ptitle{color:var(--rac-texto);text-shadow:none;margin:0 0 20px;gap:12px}
+html.logado:not(.casa) .ptitle h1{font:600 28px/1.3 var(--f-ui);letter-spacing:-.02em;font-weight:600}
+html.logado:not(.casa) .ptitle .ico{width:36px;height:36px;border-radius:8px;box-shadow:none;background:var(--rac-papel-2);color:var(--rac-texto-2)}
+html.logado:not(.casa) .ptitle .sidebtn{display:none}
+html.logado:not(.casa) .ptitle .homebtn{background:var(--rac-papel);color:var(--rac-texto);border:1px solid var(--rac-linha-campo);border-radius:6px;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px 12px 6px 8px;min-height:var(--rac-alvo)}
+html.logado:not(.casa) .ptitle .homebtn:hover{background:var(--rac-papel-2)}
+html.logado:not(.casa) .ptitle .date{color:var(--rac-texto-2);font:400 13px var(--f-ui)}
+@media(max-width:860px){html.logado:not(.casa) .ptitle h1{font-size:22px}}
+/* texto que o RAC escrevia em branco direto sobre a foto de fundo: no fundo liso do Metis vira texto de página (sem sombra) */
+html.logado:not(.casa) h2.sec,html.logado:not(.casa) .blk>.note,html.logado:not(.casa) .blk>div>.empty,html.logado:not(.casa) .onphoto,html.logado:not(.casa) .hi h2,html.logado:not(.casa) .hi .sub,html.logado:not(.casa) .hi .clock,html.logado:not(.casa) .tl-contagem,html.logado:not(.casa) .tl-fim-lista{color:var(--rac-texto);text-shadow:none}
+html.logado:not(.casa) .hi .sub{opacity:1;color:var(--rac-texto-2)}
+html.logado:not(.casa) .stack>p.sub[style*="text-shadow"]{color:var(--rac-texto-2)!important;text-shadow:none!important}
+html.logado:not(.casa) h2.sec small{color:var(--rac-texto-2)}
+html.logado:not(.casa) .stack>p>a.link{color:var(--rac-info);text-shadow:none}
+/* barras fixas da página ficam abaixo do cabeçalho de 56 px */
+html.logado:not(.casa) .wk-editbar{top:calc(var(--rac-topo-h) + var(--rac-esp-2))}
 html.casa #navgrp h4.areat,html.casa #barra{display:none}
 #barra{display:none}
 /* celular: barra inferior de atalhos (do registro de rotas) e botões flutuantes acima dela */
 @media(max-width:860px){
-  html.logado:not(.casa) #barra{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:var(--rac-z-barra);height:calc(var(--rac-barra-h) + env(safe-area-inset-bottom,0px));padding:6px max(8px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(8px,env(safe-area-inset-left,0px));background:var(--side);box-shadow:0 -6px 24px -10px rgba(0,30,70,.35);justify-content:space-around;gap:2px}
+  html.logado:not(.casa) #barra{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:var(--rac-z-barra);height:calc(var(--rac-barra-h) + env(safe-area-inset-bottom,0px));padding:6px max(8px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(8px,env(safe-area-inset-left,0px));background:var(--side);border-top:1px solid var(--rac-borda);justify-content:space-around;gap:2px}
   html.logado:not(.casa) #barra a,html.logado:not(.casa) #barra button{flex:1;min-width:0;min-height:var(--rac-alvo);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:var(--rac-raio-1);background:none;border:0;padding:4px 2px;color:var(--rac-texto-2);text-decoration:none;font:600 calc(11px + var(--fz)) var(--f-ui);cursor:pointer}
   html.logado:not(.casa) #barra .ico{width:28px;height:24px;display:grid;place-items:center;background:none;color:inherit;border-radius:var(--rac-raio-pilula)}
   html.logado:not(.casa) #barra .ico svg{width:20px;height:20px}
@@ -233,7 +334,10 @@ html.casa #navgrp h4.areat,html.casa #barra{display:none}
   html.logado:not(.casa) .capbtn{bottom:calc(var(--rac-barra-h) + 14px + env(safe-area-inset-bottom,0px))}
   html.logado:not(.casa) .voltarbtn{bottom:calc(var(--rac-barra-h) + 14px + env(safe-area-inset-bottom,0px))}
   html.logado:not(.casa) .topobtn{bottom:calc(var(--rac-barra-h) + 82px + env(safe-area-inset-bottom,0px))}
-  html.logado:not(.casa) .side{bottom:calc(8px + var(--rac-barra-h))}
+  html.logado:not(.casa) .side{top:var(--rac-topo-h);left:0;bottom:0;width:min(280px,86vw);transform:translateX(-100%);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:41}
+  html.logado:not(.casa) .app.open .side{transform:none;box-shadow:var(--rac-sombra-3)}
+  html.logado:not(.casa) .sidetop{display:flex;justify-content:flex-end;padding:0}
+  html.logado:not(.casa) .sidetop .logo{display:none}
 }
 
 /* ---------- 4. PILOTO · RAC HOJE (#rachoje) ---------- */

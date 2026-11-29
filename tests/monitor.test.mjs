@@ -433,7 +433,7 @@ test("tela: falha, Radar sem registro, robô parado e tabela ilegível aparecem 
   const al = t.alertas(); assert.equal(al.length, 4); assert.match(al[0], /Rotina das 6h.*Falhou em .*Onde: Supabase · fonte: rotina_log/); assert.match(al[1], /Robô de notícias.*Onde: GitHub Actions/);
   assert.match(al[1], /Investigar no GitHub/); assert.doesNotMatch(al[0], /Investigar/, "a rotina roda no banco: sem link do GitHub");
   assert.match(al[2] + al[3], /Radar de Preços/);
-  const d2 = dadosBons(); d2.rotina_log = [{ quando: iso(Date.now() - 2 * H), ok: true, resumo: {} }, { quando: iso(Date.now() - 26 * H), ok: false, resumo: {} }];
+  const d2 = dadosBons(); d2.rotina_log = [{ quando: iso(Date.now()), ok: true, resumo: {} }, { quando: iso(Date.now() - 26 * H), ok: false, resumo: {} }];
   const r = tela({ resp: d2 }); await espera();
   assert.match(r.linhas()[0].txt, /Falhou em \d\d\/\d\d,? \d\d:\d\d e recuperou em \d\d\/\d\d,? \d\d:\d\d\./); assert.equal(r.linhas()[0].nome, "Rotina das 6h · ok", "falha resolvida não deixa o painel vermelho");
 });

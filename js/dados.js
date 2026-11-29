@@ -8,7 +8,7 @@
   /* criados conta quantas vezes createClient rodou (o teste exige 1, mesmo com pedidos simultâneos antes da biblioteca chegar) */
   var DADOS={cliente:null,pedido:null,criados:0};
   function dadosScript(src){return new Promise(function(ok,erro){
-    var s=document.createElement("script");s.src=src;s.onload=function(){ok()};s.onerror=function(){erro(new Error("não carregou "+src))};document.head.appendChild(s)})}
+    var s=document.createElement("script"),h=window.RACnucleo&&window.RACnucleo.SRI_LIBS[src];if(h){s.integrity=h;s.crossOrigin="anonymous"}s.src=src;s.onload=function(){ok()};s.onerror=function(){erro(new Error("não carregou "+src))};document.head.appendChild(s)})}
   /* o cliente único: a sessão continua na mesma chave do aparelho ("rac-mercado-auth"), então ninguém precisa entrar de novo */
   function dadosCliente(){
     if(DADOS.cliente)return Promise.resolve(DADOS.cliente);

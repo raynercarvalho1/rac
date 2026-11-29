@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-11-29.9",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-11-29.10",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -1115,7 +1115,7 @@
   var GOOGLE_CLIENT_ID="266486773468-3nndrpaqv0q25ea3s3llpjv5ibvav20l.apps.googleusercontent.com";
   var GSI_JS="https://accounts.google.com/gsi/client",GM_SCOPE="https://www.googleapis.com/auth/gmail.readonly";
   function carregarScript(src){return new Promise(function(res,rej){if(document.querySelector('script[src="'+src+'"]')){res();return}
-    var sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=function(){rej(new Error("não carregou "+src))};document.head.appendChild(sc)})}
+    var sc=document.createElement("script"),h=NUCLEO.SRI_LIBS[src];if(h){sc.integrity=h;sc.crossOrigin="anonymous"}sc.src=src;sc.onload=res;sc.onerror=function(){rej(new Error("não carregou "+src))};document.head.appendChild(sc)})}
   if(GOOGLE_CLIENT_ID)carregarScript(GSI_JS).catch(function(){});
   function gmToken(slot){try{var t=JSON.parse(localStorage.getItem("rac-gm-"+slot)||"null");return t&&t.exp>Date.now()+60000?t.tk:null}catch(e){return null}}
   function gmApi(tk,path){return fetch("https://gmail.googleapis.com/gmail/v1/users/me/"+path,{headers:{Authorization:"Bearer "+tk}}).then(function(r){

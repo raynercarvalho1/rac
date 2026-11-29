@@ -46,7 +46,7 @@
   function loadScript(src) {
     return new Promise(function (res, rej) {
       if (document.querySelector('script[src="' + src + '"]')) { res(); return; }
-      var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = function () { rej(new Error("não carregou " + src)); };
+      var s = document.createElement("script"), h = window.RACnucleo && window.RACnucleo.SRI_LIBS[src]; if (h) { s.integrity = h; s.crossOrigin = "anonymous"; } s.src = src; s.onload = res; s.onerror = function () { rej(new Error("não carregou " + src)); };
       document.head.appendChild(s);
     });
   }

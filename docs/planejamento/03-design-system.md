@@ -1,5 +1,7 @@
 # RAC · 03 · Design System
 
+> **Documento histórico (proposta de 13/11/2026).** A identidade vigente do dono hoje é o Metis 3.6.0 (guia vivo: [docs/design-system.md](../design-system.md)); a identidade Dodger descrita aqui vale para a Fernanda. Não use este documento como estado atual.
+
 Proposta do **RAC Design System** (13/11/2026). Nada aqui foi implementado: é o diagnóstico do visual atual, a direção
 visual, os tokens, os componentes e o plano de adoção gradual. Convenções [Fato] / [Hipótese] / [Recomendação]: ver o
 [Documento 1](01-visao-e-mapa-mestre.md#como-ler-este-conjunto).

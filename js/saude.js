@@ -107,8 +107,8 @@
   var TREINO_DET={},LEAFLET_JS="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js",LEAFLET_CSS="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
   function carregarLeaflet(){
     if(window.L)return Promise.resolve();
-    if(!document.querySelector('link[href="'+LEAFLET_CSS+'"]'))document.head.appendChild(h("link",{rel:"stylesheet",href:LEAFLET_CSS}));
-    return new Promise(function(ok,erro){var s=document.createElement("script");s.src=LEAFLET_JS;s.onload=ok;s.onerror=function(){erro(new Error("mapa indisponível"))};document.head.appendChild(s)})}
+    if(!document.querySelector('link[href="'+LEAFLET_CSS+'"]'))document.head.appendChild(h("link",{rel:"stylesheet",href:LEAFLET_CSS,integrity:NUCLEO.SRI_LIBS[LEAFLET_CSS],crossorigin:"anonymous"}));
+    return new Promise(function(ok,erro){var s=document.createElement("script");s.integrity=NUCLEO.SRI_LIBS[LEAFLET_JS];s.crossOrigin="anonymous";s.src=LEAFLET_JS;s.onload=ok;s.onerror=function(){erro(new Error("mapa indisponível"))};document.head.appendChild(s)})}
   function hms(seg){if(seg==null)return "—";seg=Math.round(seg);var h2=Math.floor(seg/3600),m=Math.floor(seg%3600/60),s=seg%60;return (h2?h2+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")}
   function ritmoDe(v,tipo){if(!v)return "—";if(/swimming/.test(tipo)){var s2=100/v;return hms(s2)+" /100 m"}if(/running|walking|hiking/.test(tipo))return hms(1000/v)+" /km";return fmtN(Math.round(v*36)/10)+" km/h"}
   /* cor da rota pela velocidade: azul (mais lento) → verde → amarelo → vermelho (mais rápido), como no Connect */

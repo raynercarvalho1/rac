@@ -701,8 +701,8 @@
     var sal=v.s&&!/^A combinar$/i.test(v.s)?h("div",{class:"vsal",text:v.s}):null;
     return h("article",{class:"panel vcard"},
       h("div",{class:"vpills"},v.d<=3?h("span",{class:"vp new",text:"Nova"}):null,h("span",{class:"vp "+cls,text:v.m}),v.nv?h("span",{class:"vp",text:v.nv}):null,h("span",{class:"when vage",text:v.a})),
-      h("h3",{text:v.t}),
-      h("div",{class:"emp"},v.e||"Empresa não informada",v.cidade?h("span",{text:" · "+v.cidade.replace(/\s*\((Presencial|Híbrido)\)\s*$/,"")}):null),
+      h("div",{class:"rac-reg-cab"},window.RACcat?RACcat.deMeta({categoria:"carreira"}):null,h("div",{class:"rac-reg-corpo"},h("h3",{text:v.t}),
+        h("div",{class:"emp"},v.e||"Empresa não informada",v.cidade?h("span",{text:" · "+v.cidade.replace(/\s*\((Presencial|Híbrido)\)\s*$/,"")}):null))),
       sal,
       vgCompat(v),
       h("div",{class:"vfoot"},ext(lk[0],lk[1],"ghostbtn pri"),v.or?ext(v.or,"Post original","ghostbtn"):null,vgFunilBtn(v),vgHideBtn(v)))}

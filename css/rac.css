@@ -297,6 +297,9 @@ a.rac-linha-item:hover{background:var(--rac-papel-2)}
 .rac-lista .rac-linha-item{background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:12px 14px;gap:12px}
 .rac-lista>li:last-child .rac-linha-item{border-bottom:1px solid var(--rac-borda)}
 a.rac-lista .rac-linha-item:hover,.rac-lista a.rac-linha-item:hover{background:var(--rac-papel-3)}
+/* cabeçalho de um registro em cartão (ícone da categoria + título e descrição) para os cartões que não são lista */
+.rac-reg-cab{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.rac-reg-corpo{min-width:0;flex:1}
 /* caixa do ícone da categoria */
 .rac-cat-ico{flex:none;width:40px;height:40px;border-radius:var(--rac-raio-2);display:grid;place-items:center;background:var(--cat-bg,var(--rac-papel-3));color:var(--cat-fg,var(--rac-neutro))}
 .rac-cat-ico svg{width:22px;height:22px;display:block}

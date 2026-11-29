@@ -60,6 +60,8 @@
     var h = (location.hash || "").replace(/^#/, "").split("/")[0], r = window.ROTAS && window.ROTAS[h];
     return r && r.cat ? r.cat : "";
   }
+  /* categoria de quem contém a lista (o componente da Minha Casa traz a do seu domínio: Compras, Saúde…); "neutro" ali = segue a regra da rota */
+  function catDoContorno(ul) { var e = ul.parentNode, v; while (e && e.getAttribute) { v = e.getAttribute("data-cat"); if (v && v !== "neutro") return v; e = e.parentNode; } return ""; }
   /* decora os registros de uma raiz: <ul class="wl"> (a lista padrão do site) e a lista do Design System (rac-lista) */
   var SEL = "ul.wl, ul.rac-lista";
   function catDecorar(raiz) {
@@ -78,7 +80,7 @@
         host = /(^|\s)rac-lista(\s|$)/.test(ul.className) ? li.firstElementChild : li; if (!host) continue;
         ja = false; for (k = host.firstElementChild; k && !ja; k = k.nextElementSibling) ja = /(^|\s)(rac-cat-ico|rac-linha-ico)(\s|$)/.test(k.className || ""); if (ja) continue;   /* a linha já tem ícone (o dela ou o da categoria): não repete */
         if (host !== li && !/(^|\s)rac-linha-item(\s|$)/.test(host.className || "")) continue;
-        cat = li.getAttribute("data-cat") || ul.getAttribute("data-cat") || padrao || "neutro";
+        cat = li.getAttribute("data-cat") || ul.getAttribute("data-cat") || catDoContorno(ul) || padrao || "neutro";
         host.insertBefore(catIcone(cat), host.firstChild); if (!/(^|\s)rac-reg(\s|$)/.test(li.className)) li.className += (li.className ? " " : "") + "rac-reg";
       }
     }
@@ -92,6 +94,8 @@
     if (window.MutationObserver) new MutationObserver(catAgendar).observe(alvo, { childList: true, subtree: true });
     window.addEventListener("hashchange", catAgendar);
   }
-  window.RACcat = { icone: catIcone, svg: catSvg, decorar: catDecorar, categoriaDaRota: catRotaPadrao, ICONES: ICONES };
+  /* o ícone de um registro, a partir dos seus metadados reais (NUCLEO.catDe): é o que os módulos chamam */
+  function catDeMeta(meta) { return catIcone(window.NUCLEO ? window.NUCLEO.catDe(meta) : "neutro"); }
+  window.RACcat = { deMeta: catDeMeta, icone: catIcone, svg: catSvg, decorar: catDecorar, categoriaDaRota: catRotaPadrao, ICONES: ICONES };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", catIniciar); else catIniciar();
 })();

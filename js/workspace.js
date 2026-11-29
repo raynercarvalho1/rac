@@ -299,7 +299,7 @@
   function wkRotuloAltura(lin){return lin===0?"altura automática":lin<=2?"altura baixa":lin<=4?"altura média":"altura alta"}
   function wkItem(x,secaoId){
     var it=x.item,def=x.def,sit=x.situacao,cols=NUCLEO.wsColunasPara(window.innerWidth),
-      el=h("article",{class:"rac-card wk-item wk-sit-"+sit+(it.estado!=="ativo"||x.pessoalOculto?" wk-apagado":""),"data-id":it.id,"data-secao":secaoId,
+      el=h("article",{class:"rac-card wk-item wk-sit-"+sit+(it.estado!=="ativo"||x.pessoalOculto?" wk-apagado":""),"data-id":it.id,"data-secao":secaoId,"data-cat":(def?NUCLEO.catDe({categoria:def.categoria,dominio:def.dominio}):"neutro"),
         style:"--c12:"+it.col+";--c8:"+NUCLEO.wsEscala(it.col,8)+";--lin:"+it.lin}),
       tit=def?def.titulo:"Componente indisponível",cab=h("div",{class:"wk-item-cab"});
     if(WK.edicao){var al=h("button",{type:"button",class:"wk-alca","data-foco":"alca:"+it.id,"aria-label":"Mover "+tit+". Setas movem; Shift com as setas muda o tamanho.",title:"Arraste para mover (ou use as setas)",text:"⠿"});

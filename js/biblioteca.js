@@ -39,7 +39,7 @@
   function bblCartao(i){var ab=NUCLEO.bibAbrir(i),aberto=BBL.aberto===i.id,c=h("div",{class:"rac-card bb-item","data-id":i.id}),multi=(BBL.espacos||[]).length>1;
     var meta=[NUCLEO.BIB_ROTULO[i.tipo]];if(i.url)meta.push(NUCLEO.cpHost(i.url));if(i.ref&&i.ref.nome&&i.tipo!=="link")meta.push(i.ref.nome);if(i.origem&&i.origem!=="manual")meta.push("de "+({captura:"Captura",descobrir:"Descobrir",newsletter:"Newsletter",inbox:"Inbox",projetos:"Projetos"}[i.origem]||i.origem));
     if(multi&&i.espaco_id)meta.push(bblEspNome(i.espaco_id));
-    c.appendChild(h("div",{class:"cx-cab"},h("span",{class:"cx-ico","aria-hidden":"true",text:NUCLEO.BIB_ICO[i.tipo]||"📄"}),h("div",{class:"cx-corpo-item"},h("b",{class:"rac-t-cartao",text:i.titulo}),h("span",{class:"rac-t-legenda",text:meta.join(" · ")})),
+    c.appendChild(h("div",{class:"cx-cab"},RACcat.deMeta({tipo:i.tipo}),h("div",{class:"cx-corpo-item"},h("b",{class:"rac-t-cartao",text:i.titulo}),h("span",{class:"rac-t-legenda",text:meta.join(" · ")})),
       i.legado?rkSelo("neutro","Conexões"):null));
     if(i.descricao)c.appendChild(h("p",{class:"rac-t-sec cx-texto",text:i.descricao}));
     if(i.texto)c.appendChild(h("p",{class:"rac-t-sec cx-texto bb-texto",text:aberto||i.texto.length<=240?i.texto:i.texto.slice(0,240)+"…"}));

@@ -14,7 +14,7 @@
       cor=TLN_COR[e.categoria]||"var(--rac-texto-2)",ext=/^https:/.test(e.link),
       a=h("a",{class:"tl-ev"+(e.futuro?" tl-ev--futuro":"")+(opc.compacto?" tl-ev--compacto":""),href:e.link,style:"--tl-cor:"+cor,"data-id":e.id,target:ext?"_blank":null,rel:ext?"noopener":null});
     a.appendChild(h("span",{class:"tl-quando rac-t-legenda",text:quando}));
-    a.appendChild(h("span",{class:"tl-marca","aria-hidden":"true",text:TLN_CAT_ICO[e.categoria]||"•"}));
+    a.appendChild(RACcat.deMeta({categoria:e.categoria,tipo:e.tipo,dominio:e.dominio}));
     var corpo=h("span",{class:"tl-corpo"},h("b",{class:"rac-t-cartao tl-titulo",text:e.titulo}));
     if(opc.resumo!==false&&e.resumo)corpo.appendChild(h("span",{class:"rac-t-sec tl-resumo",text:e.resumo}));
     var meta=h("span",{class:"tl-meta rac-t-legenda"},e.origem||"",opc.espaco&&TLN.espacos&&TLN.espacos.length>1?" · "+tlnNomeEspaco(e.espaco):"");

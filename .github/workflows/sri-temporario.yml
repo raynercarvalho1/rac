@@ -10,7 +10,7 @@ jobs:
         run: |
           for u in \
             "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" \
-            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" \
+            "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" \
             "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" \
             "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" \
             "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"; do

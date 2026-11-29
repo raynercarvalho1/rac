@@ -430,7 +430,7 @@
      Substituiu o cartão Prioridades do dia (as regras de prioridade são as mesmas). */
   function hjCardItens(x){var itens=x.itens||[],corpo=h("div",{class:"rac-pilha",style:"gap:8px"});
     function linha(it){var d=hjPrazoTxt(it),nv=String(it.nivel).replace("é","e");
-      return {titulo:it.titulo,sub:[d,it.sub].filter(Boolean).join(" · "),href:hjDestino(it),marca:nv==="alta"?"alta":nv==="media"?"media":null,
+      return {titulo:it.titulo,sub:[d,it.sub].filter(Boolean).join(" · "),href:hjDestino(it),cat:NUCLEO.catDe({area:it.area}),marca:nv==="alta"?"alta":nv==="media"?"media":null,
         meta:rkSelo(nv==="alta"?"erro":nv==="media"?"aviso":"neutro",HJ_PRIO[it.nivel]||it.nivel)}}
     if(!itens.length)corpo.appendChild(rkEstado("vazio","Nada pedindo atenção nas fontes lidas."));
     else{var lista=h("div",null,rkLista(itens.slice(0,3).map(linha)));corpo.appendChild(lista);

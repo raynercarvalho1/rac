@@ -5537,6 +5537,7 @@
     documentos:"documentos",documento:"documentos",docs:"documentos",garantia:"documentos",contrato:"documentos",apolice:"documentos",identidade:"documentos",
     carreira:"carreira",vagas:"carreira",vaga:"carreira",rede:"carreira",candidatura:"carreira",
     familia:"familia",casa:"familia",olivia:"familia",bebe:"familia",infantil:"familia",
+    tarefas:"familia",tarefa:"familia",km:"veiculos",
     sistema:"sistema",seguranca:"sistema",monitor:"sistema",ia:"sistema",conhecimento:"sistema",backup:"sistema"};
   /* a chave inteira primeiro (as categorias compostas do Mercado, como Açougue/Frios, estão na tabela); depois só o prefixo antes do ponto (tipo "mercado.nota" → "mercado") */
   function catAlias(v){var n=norm(v).replace(/^\s+|\s+$/g,"");if(!n)return "";if(CAT_ALIAS.hasOwnProperty(n))return CAT_ALIAS[n];

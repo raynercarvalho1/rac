@@ -46,6 +46,15 @@
     var c = ICONES[chave] ? chave : "neutro", b = document.createElement("span");
     b.className = "rac-cat-ico"; b.setAttribute("data-cat", c); b.setAttribute("aria-hidden", "true"); b.appendChild(catSvg(c)); return b;
   }
+  /* como cada lista conhecida se comporta (uma tabela só; o resto do site não precisa saber): denso = linhas de dados (conta, ficha, jogos, fatos): sem cartão e sem ícone;
+     compacto = histórico e atividade: cartão menor; sem = cartão sem ícone de categoria (a linha já traz o seu próprio: status, logotipo, miniatura). */
+  var MODOS = {
+    denso: ["alconta", "ccconta", "ccdocs", "cadtxt", "cadficha", "hjfontes", "hjitens", "tabjogos", "ecfatos", "ecpontos", "buscares", "inbc-msgs", "nlpesos"],
+    compacto: ["hjhist", "iahist", "abhist", "nlguard"],
+    sem: ["sissaude", "agl", "proxl", "wtimes", "rumores"]
+  };
+  function catTem(ul, nomes) { var i; for (i = 0; i < nomes.length; i++) if ((" " + ul.className + " ").indexOf(" " + nomes[i] + " ") >= 0) return true; return false; }
+  function catClasse(ul, c) { if ((" " + ul.className + " ").indexOf(" " + c + " ") < 0) ul.className += " " + c; }
   /* a categoria padrão da página aberta, do campo "cat" do registro de rotas (js/rotas.js) */
   function catRotaPadrao() {
     var h = (location.hash || "").replace(/^#/, "").split("/")[0], r = window.ROTAS && window.ROTAS[h];
@@ -58,14 +67,16 @@
     if (!raiz || !raiz.querySelectorAll) return;
     padrao = catRotaPadrao(); listas = raiz.querySelectorAll(SEL);
     for (i = 0; i < listas.length; i++) {
-      ul = listas[i]; if (ul.getAttribute("data-cat") === "none" || /(^|\s)denso(\s|$)/.test(ul.className)) continue;
+      ul = listas[i];
+      if (catTem(ul, MODOS.denso)) catClasse(ul, "denso"); if (catTem(ul, MODOS.compacto)) catClasse(ul, "compacto"); if (catTem(ul, MODOS.sem)) ul.setAttribute("data-cat", "none");
+      if (ul.getAttribute("data-cat") === "none" || /(^|\s)denso(\s|$)/.test(ul.className)) continue;
       kids = ul.children;
       for (j = 0; j < kids.length; j++) {
         li = kids[j]; if (li.tagName !== "LI") continue;
         if (li.getAttribute("data-cat") === "none") continue;
         /* na lista do Design System a linha inteira é o <a>/<div class="rac-linha-item">: o ícone entra DENTRO dela; já tem ícone próprio (rac-linha-ico) = fica como está */
         host = /(^|\s)rac-lista(\s|$)/.test(ul.className) ? li.firstElementChild : li; if (!host) continue;
-        k = host.firstElementChild; ja = k && /(^|\s)(rac-cat-ico|rac-linha-ico)(\s|$)/.test(k.className || ""); if (ja) continue;
+        ja = false; for (k = host.firstElementChild; k && !ja; k = k.nextElementSibling) ja = /(^|\s)(rac-cat-ico|rac-linha-ico)(\s|$)/.test(k.className || ""); if (ja) continue;   /* a linha já tem ícone (o dela ou o da categoria): não repete */
         if (host !== li && !/(^|\s)rac-linha-item(\s|$)/.test(host.className || "")) continue;
         cat = li.getAttribute("data-cat") || ul.getAttribute("data-cat") || padrao || "neutro";
         host.insertBefore(catIcone(cat), host.firstChild); if (!/(^|\s)rac-reg(\s|$)/.test(li.className)) li.className += (li.className ? " " : "") + "rac-reg";
@@ -73,8 +84,8 @@
     }
   }
   /* observa a área principal: os módulos desenham depois de ler o banco, então a decoração roda de novo quando a página muda (junta várias mudanças numa só) */
-  var tempo = null, alvo = null;
-  function catAgendar() { if (tempo) return; tempo = setTimeout(function () { tempo = null; catDecorar(alvo); }, 40); }
+  var alvo = null, ocupado = false;
+  function catAgendar() { if (ocupado) return; ocupado = true; try { catDecorar(alvo); } finally { ocupado = false; } }
   function catIniciar() {
     alvo = document.querySelector("main"); if (!alvo) return;
     catDecorar(alvo);

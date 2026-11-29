@@ -121,3 +121,7 @@ Modelo para as próximas páginas: `js/<modulo>.js` com a tela; regras puras no 
 
 **Limites conhecidos:** Etapas 3 a 5 (telas compartilhadas, demais ambientes, legado) ainda herdam só tokens e superfícies, sem revisão tela a tela; sem teste em iPhone real.
 
+
+### Metis 3.6.0 · Etapa 2 (29/11/2026): primitivos antigos no padrão do Metis
+Etapa 1 mesclada (PR #132, `d57b1d6`) e publicada: o site serve `VERSAO 2026-11-29.1` (conferido no domínio). A direção visual foi aprovada pelo dono. Esta etapa leva aos componentes antigos o mesmo padrão, só pelo bloco "Etapa 2" de `css/rac.css` (seção 3, escopo do dono, fora do `#mercado`): botões (`.rac-btn`, `.ghostbtn`), chips, abas (`.pills`, `.seg`), selos (`.rac-selo`, `.vp`, `.hjtag`, `.nlcat`) com **raio de 6 px** (nada em pílula, como `$btn-border-radius` e `$badge-border-radius` do Metis); campos com borda zinc 300 e **foco azul de 2 px** (`$input-focus-width`); tabelas (`.rac-tabela`) com borda de 1 px, célula `.625rem .75rem` e hover neutro; cartões `.card` planos. A fonte de títulos (`--f-display`, antes Barlow Condensed) passa a Inter para o dono. Tokens: nenhum novo.
+**Limites:** Central de Compras/Mercado e a casa (Fernanda) ficam por último/intactas; a revisão visual é por varredura em 40 rotas × 3 larguras × 2 temas (sem rolagem lateral nem erros) e capturas, sem teste em iPhone real.

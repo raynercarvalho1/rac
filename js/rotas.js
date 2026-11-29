@@ -90,9 +90,11 @@
   function rotaInicial(){return isOwner()?"workspace":"inicio"}
   var RAC_AREAS=[["hoje","Hoje"],["vida","Vida e família"],["fin","Finanças e compras"],["carreira","Carreira e estudos"],["info","Informação"],["sis","Sistema"]];
   /* o menu lateral: os itens com grupo, na ordem do registro (o mesmo HTML que estava no index.html; data-casa marca o que a casa vê) */
-  function rotasMenuHtml(){var pos=0;return RAC_AREAS.map(function(a,i){return "\n      <h4 class=\"areat\" data-area=\""+a[0]+"\" style=\"--o:"+(i*100)+"\">"+a[1]+"</h4>"}).join("")+RAC_ROTAS.filter(function(r){return r.grupo}).map(function(r){
-    var ai=0;RAC_AREAS.forEach(function(a,i){if(a[0]===r.area)ai=i});pos++;
-    return "\n      <a class=\"it\" href=\"#"+r.id+"\" data-k=\""+r.id+"\""+(r.casa?" data-casa=\"1\"":"")+" data-area=\""+r.area+"\" style=\"--o:"+(ai*100+pos)+"\"><span class=\"ico\" style=\"--ic:var(--"+r.cor+")"+(r.icoEstilo||"")+"\">"+r.ico+"</span><span class=\"t\">"+r.titulo+"</span>"+
+  /* Metis 3.6.0 (Etapa 1): o menu do dono é agrupado pelos ambientes aprovados (Documento 13, seção 3); Meus Projetos só aparece quando tiver rota (nenhuma página sem função). A área de cada rota (data-area) segue no HTML. */
+  function rotasMenuGrupos(){return RAC_AMBIENTES.filter(function(a){return RAC_ROTAS.some(function(r){return r.grupo&&r.ambiente===a.id})})}
+  function rotasMenuHtml(){var pos=0,gr=rotasMenuGrupos();return gr.map(function(a,i){return "\n      <h4 class=\"areat\" data-area=\""+a.id+"\" style=\"--o:"+(i*100)+"\">"+a.nome+"</h4>"}).join("")+RAC_ROTAS.filter(function(r){return r.grupo}).map(function(r){
+    var ai=0;gr.forEach(function(a,i){if(a.id===r.ambiente)ai=i});pos++;
+    return "\n      <a class=\"it\" href=\"#"+r.id+"\" data-k=\""+r.id+"\""+(r.casa?" data-casa=\"1\"":"")+" data-area=\""+r.area+"\" data-amb=\""+r.ambiente+"\" style=\"--o:"+(ai*100+pos)+"\"><span class=\"ico\" style=\"--ic:var(--"+r.cor+")"+(r.icoEstilo||"")+"\">"+r.ico+"</span><span class=\"t\">"+r.titulo+"</span>"+
       (r.cnt?"<span class=\"cnt\" id=\""+r.cnt+"\"></span>":"")+"</a>"}).join("")+"\n    "}
   /* a barra inferior do celular (só o dono, só até 860 px, por CSS): os atalhos vêm do MESMO registro (curto = nome curto) + o botão que abre o menu */
   function rotasBarraHtml(){return "<nav id=\"barra\" aria-label=\"Atalhos\">"+RAC_ROTAS.filter(function(r){return r.curto}).sort(function(a,b){return (a.barra||99)-(b.barra||99)}).map(function(r){   /* a ordem da barra é do campo barra; a do registro (e a do menu lateral) não muda */

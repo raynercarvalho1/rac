@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-11-28.5",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-11-29.1",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -144,7 +144,7 @@
     if(!open&&travaY!=null){document.documentElement.classList.remove("travado");document.body.style.top="";scrollTo(0,travaY);travaY=null}
     app.classList.toggle("open",open);$("#openside").setAttribute("aria-expanded",open?"true":"false")}
   addEventListener("resize",function(){if(travaY!=null&&innerWidth>860)setSide(false)});
-  $("#openside").addEventListener("click",function(){setSide(true)});
+  $("#openside").addEventListener("click",function(){if(innerWidth>860&&!document.documentElement.classList.contains("casa"))ladoMini(!document.documentElement.classList.contains("lado-mini"));else setSide(true)});
   var barraMenu=$("#barramenu");if(barraMenu)barraMenu.addEventListener("click",function(){setSide(true)});
   $("#closeside").addEventListener("click",function(){setSide(false)});
   $("#scrimbg").addEventListener("click",function(){setSide(false)});
@@ -212,9 +212,24 @@
   function setTheme(t){
     if(t==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t);
     document.querySelectorAll("#themepick button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")});
-    try{localStorage.setItem("rac-tema",t)}catch(e){}}
+    try{localStorage.setItem("rac-tema",t)}catch(e){}hdTemaAtualiza()}
   document.querySelectorAll("#themepick button").forEach(function(b){b.onclick=function(){setTheme(b.dataset.t)}});
   setTheme((function(){try{return localStorage.getItem("rac-tema")||"light"}catch(e){return "light"}})());
+  /* Metis 3.6.0 · cabeçalho do dono: a busca e o botão ☰ da barra lateral vão para o cabeçalho (os mesmos nós, com os mesmos eventos) e voltam se quem entra for a casa;
+     o botão de tema só alterna claro/escuro pelo MESMO setTheme (a escolha Auto continua no seletor da barra); o ☰ recolhe a barra no computador (lembra a escolha). */
+  var SVG_SOL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>',
+      SVG_LUA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>';
+  function temaEscuro(){var t=document.documentElement.getAttribute("data-theme");return t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
+  function hdTemaAtualiza(){var b=$("#hdtema");if(b&&SVG_SOL)b.innerHTML=temaEscuro()?SVG_SOL:SVG_LUA}
+  function ladoMini(sim){document.documentElement.classList.toggle("lado-mini",!!sim);var b=$("#openside");if(b)b.setAttribute("aria-expanded",sim?"false":"true");try{localStorage.setItem("rac-lado-mini",sim?"1":"0")}catch(e){}}
+  function shellMetis(dono){
+    var sd=$("#side"),lugar=$("#busca-lugar"),busca=sd&&sd.querySelector(".search"),res=$("#results"),hb=$("#hdbusca"),hm=$("#hd-menu"),ob=$("#openside"),pt=$(".ptitle");
+    if(!sd||!lugar||!busca||!res||!hb||!hm||!ob||!pt)return;
+    if(dono){hb.appendChild(busca);hb.appendChild(res);hm.appendChild(ob)}
+    else{lugar.parentNode.insertBefore(busca,lugar.nextSibling);busca.parentNode.insertBefore(res,busca.nextSibling);pt.insertBefore(ob,pt.firstChild)}
+    var mini=false;try{mini=localStorage.getItem("rac-lado-mini")==="1"}catch(e){}
+    document.documentElement.classList.toggle("lado-mini",!!dono&&mini);hdTemaAtualiza()}
+  var hdt=$("#hdtema");if(hdt)hdt.addEventListener("click",function(){setTheme(temaEscuro()?"light":"dark")});
 
   /* ===== Perfis no X, por categoria =====
      Ler posts pela API do X é pago, então o site leva direto ao X: a busca "Mais recentes" com since_time
@@ -614,6 +629,7 @@
   function iniciar(){
     var html=document.documentElement;
     html.classList.add("logado");html.classList.toggle("casa",PAPEL==="casa");
+    shellMetis(PAPEL!=="casa");
     $("#gate").hidden=true;$("#quem").textContent=EU.email;syncSelo();if(PAPEL!=="casa")inboxBarraAtualizar();
     if(!$(".capbtn")){var cb=h("button",{type:"button",class:"capbtn","aria-label":"Anotar rápido",title:"Anotar rápido (lista, tarefa, lembrete, ideia, link, peso, gasto, km)",text:"+"});cb.onclick=function(){capClicar()};document.body.appendChild(cb);
       if(!CAP_OBS&&window.MutationObserver){CAP_OBS=true;new MutationObserver(capAtualizar).observe(document.documentElement,{attributes:true,attributeFilter:["data-sec"]})}}

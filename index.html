@@ -19,7 +19,7 @@
 (function(){var t="light";try{t=localStorage.getItem("rac-tema")||"light"}catch(e){}
   if(t!=="auto")document.documentElement.setAttribute("data-theme",t)})();
 </script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Outfit:wght@500;600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&family=Outfit:wght@500;600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* --fz: quanto a fonte cresce; no computador tudo fica 2px maior */
 :root{--fz:0px}
@@ -1198,7 +1198,7 @@ details.kn-item summary{cursor:pointer;min-height:44px;display:flex;align-items:
 #mercado .mk-linkcompra{text-decoration:none;color:inherit;cursor:pointer;border-radius:8px}#mercado a.plr:hover,#mercado a.mk-linkcompra:hover{background:var(--hover)}#mercado .mkpc a.mk-linkcompra{display:block;padding:2px 4px;margin:0 -4px}#mercado .mkpc a.mk-inline{display:inline;padding:0;margin:0;color:var(--accent);font-weight:600}
 @media (max-width:760px){#mercado .mk-nav{grid-template-columns:repeat(3,minmax(0,1fr))}#mercado .rtd-busca{grid-template-columns:minmax(0,1fr)}#mercado .rtd-grade{grid-template-columns:minmax(0,1fr)}}
 </style>
-<link rel="stylesheet" href="css/rac.css?v=2026-11-28.5">
+<link rel="stylesheet" href="css/rac.css?v=2026-11-29.1">
 </head>
 <body>
 
@@ -1219,11 +1219,19 @@ details.kn-item summary{cursor:pointer;min-height:44px;display:flex;align-items:
   </form>
 </div>
 <div class="app" id="app">
+  <!-- Metis 3.6.0: cabeçalho fixo do dono (css/rac.css, "cabeçalho"); o botão ☰ e a busca da barra lateral são movidos para cá por shellMetis() (js/app.js); para a casa fica escondido -->
+  <header class="admin-header" id="admin-header">
+    <span id="hd-menu"></span>
+    <a class="hd-marca" href="#workspace" aria-label="Dia a Dia RAC, início"><span class="w">diaadia</span><span class="r">RAC</span></a>
+    <div class="hd-busca" id="hdbusca"></div>
+    <div class="hd-acoes"><button type="button" class="hd-btn" id="hdtema" aria-label="Alternar tema claro e escuro" title="Alternar tema claro e escuro"></button></div>
+  </header>
   <aside class="side" id="side" aria-label="Navegação">
     <div class="sidetop">
       <a class="logo" href="#workspace" aria-label="Dia a Dia RAC, início"><span class="w">diaadia</span><span class="r">RAC</span></a>
       <button type="button" class="iconbtn closebtn" id="closeside" aria-label="Fechar menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
     </div>
+    <span id="busca-lugar" hidden></span>
     <div class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="buscalateral" type="search" placeholder="Buscar em tudo…" aria-label="Buscar no site" autocomplete="off">

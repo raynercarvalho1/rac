@@ -351,6 +351,25 @@ html.logado:not(.casa) .capfundo input:focus,html.logado:not(.casa) .capfundo se
 html.logado:not(.casa) .capbtn{box-shadow:var(--rac-sombra-2)}
 /* ícone de categoria (letra branca sobre a cor da categoria): escurece a cor para manter 4,5:1 */
 html.logado:not(.casa) .main section:not(#mercado) span.ico{background-image:var(--rac-veu-ico)}
+/* Metis 3.6.0 · Etapa 4: o que ainda era identidade antiga nas telas de organização pessoal, família e gestão.
+   Cartão de indicador plano (stats-card do Metis: sem degradê nem hover que levanta), botões de ação em raio 6 px, ícone de bloco neutro, campo de arquivo e caixa de seleção do Metis. */
+html.logado:not(.casa) .main section:not(#mercado) .wcard{background:var(--rac-papel);color:var(--rac-texto);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
+html.logado:not(.casa) .main section:not(#mercado) .wcard .sub,html.logado:not(.casa) .main section:not(#mercado) .wcard .wrot{color:var(--rac-texto-2)}
+html.logado:not(.casa) .main section:not(#mercado) .wcard .wrot{font-weight:500}
+html.logado:not(.casa) .main section:not(#mercado) .wcard .wnum{font-weight:600;letter-spacing:-.02em}
+html.logado:not(.casa) .main section:not(#mercado) .wcard .wdif{color:var(--rac-texto)}
+html.logado:not(.casa) .main section:not(#mercado) .wcard .wver{color:var(--rac-info);opacity:1}
+html.logado:not(.casa) .main section:not(#mercado) a.wcard{color:var(--rac-texto)}
+html.logado:not(.casa) .main section:not(#mercado) a.wcard:hover,html.logado:not(.casa) .main section:not(#mercado) a.wcard:focus-visible{transform:none;box-shadow:none;background:var(--rac-papel-2);border-color:var(--rac-linha-campo)}
+html.logado:not(.casa) .main section:not(#mercado) .mkadd{min-height:var(--rac-alvo);padding:0 var(--rac-esp-4);border-radius:var(--rac-raio-1);box-shadow:none;font-weight:500;background:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado:not(.casa) .main section:not(#mercado) .mkadd:hover{filter:none;background:var(--rac-dodger-forte)}
+html.logado:not(.casa) .main section:not(#mercado) .btn{border-radius:var(--rac-raio-1);text-transform:none;letter-spacing:0;font-family:var(--f-ui);font-weight:500;background:var(--rac-papel);border-color:var(--rac-linha-campo);color:var(--rac-texto)}
+html.logado:not(.casa) .main section:not(#mercado) .btn.pri,html.logado:not(.casa) .main section:not(#mercado) .xacts a.pri{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado:not(.casa) .main section:not(#mercado) .xacts a{border-radius:var(--rac-raio-1);font-weight:500}
+html.logado:not(.casa) .main section:not(#mercado) .wh .ico{background:var(--rac-papel-2);background-image:none;color:var(--rac-texto-2)}
+html.logado:not(.casa) .main section:not(#mercado) input[type=file]{border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-1);background:var(--rac-papel);color:var(--rac-texto);padding:0}
+html.logado:not(.casa) .main section:not(#mercado) input[type=file]::file-selector-button{margin-right:.75rem;padding:.4375rem .75rem;border:0;border-right:1px solid var(--rac-linha-campo);background:var(--rac-papel-2);color:var(--rac-texto);font:500 14px var(--f-ui);cursor:pointer}
+html.logado:not(.casa) .main section:not(#mercado) input[type=checkbox],html.logado:not(.casa) .main section:not(#mercado) input[type=radio],html.logado:not(.casa) .main section:not(#mercado) input[type=range]{accent-color:var(--rac-dodger)}
 /* barras fixas da página ficam abaixo do cabeçalho de 56 px */
 html.logado:not(.casa) .wk-editbar{top:calc(var(--rac-topo-h) + var(--rac-esp-2))}
 html.casa #navgrp h4.areat,html.casa #barra{display:none}

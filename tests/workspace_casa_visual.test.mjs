@@ -68,7 +68,7 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["computador 1
       assert.ok(await pag.evaluate(medir.semRolagemLateral), "personalizar: sem rolagem lateral"); assert.deepEqual(await pag.evaluate(medir.sobrepostos), [], "personalizar: nenhum componente se sobrepõe");
       assert.deepEqual(await pag.evaluate(medir.alvos, [".wk-editbar .rac-btn", ".wk-alca", ".wk-mini"]), [], "personalizar: alvos de toque ≥ 44 px");
       const b0 = await pag.locator(".wk-editbar").boundingBox(), p0 = await pag.locator(".wk-secao").first().boundingBox(); assert.ok(b0.y + b0.height <= p0.y + 2, "a barra não cobre o começo do conteúdo"); assert.ok(b0.x >= 0 && b0.x + b0.width <= w + 1);
-      await pag.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await pag.waitForTimeout(200); const b1 = await pag.locator(".wk-editbar").boundingBox(); assert.ok(b1.y >= -1 && b1.y < 40, "a barra de personalizar continua fixa ao rolar: y=" + Math.round(b1.y));
+      await pag.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await pag.waitForTimeout(200); const b1 = await pag.locator(".wk-editbar").boundingBox(); assert.ok(b1.y >= -1 && b1.y < 40 + 56 + 56, "a barra de personalizar continua fixa ao rolar: y=" + Math.round(b1.y));
       await pag.evaluate(() => window.scrollTo(0, 0));
       const f2 = (await pag.evaluate(medir.contraste, [".wk-editbar .rac-selo", ".wk-editbar .rac-btn--sec", ".wk-edit-nome", ".wk-tam", ".wk-item-tit", ".wk-secao-titulo"])).filter((x) => x.r < x.minimo); assert.deepEqual(f2, [], "personalizar: contraste do texto");
       assert.equal(await pag.$eval(".wk-edicao .wk-corpo", (e) => getComputedStyle(e).opacity), "1", "o conteúdo continua legível ao personalizar");

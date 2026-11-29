@@ -2436,3 +2436,13 @@ Família e da Casa.
 - CI do PR #140, merge e conferência da publicação.
 ### 3. O que vamos fazer
 - Ajustes que o proprietário pedir depois de ver no iPhone. A Consolidação Técnica (doc 21) não foi iniciada.
+
+## 29/11/2026 (12) · Consolidação Técnica: Fase 0 (higiene)
+### 1. O que fizemos
+- Autorizada pelo proprietário. Metis 1.2 já publicado (PR #140, versão 2026-11-29.9) e iPhone 16 Pro Max registrado como aparelho de referência (PR #142).
+- Fase 0 do doc 21, sem mudança visual nem de banco: **C1** documentos do Metis atualizados (design-system, 03 histórico, CLAUDE.md); **C2** relógio simulado (`scripts/relogio_falso.mjs`, `scripts/testes_relogio.sh`): 24 testes de Node puro, 534 de 534 em 6 instantes futuros, nenhum frágil; **C3** scripts de validação visual versionados (`scripts/validacao_visual_*`, `docs/validacao-visual.md`, `nuvem_testes.sh --node`); **C4** as 7 propostas SQL registradas em `07-decisoes-e-pendencias.md` (decisão do dono; nada aplicado); **C5** verificado: os 7 usos de "ES6" são texto, nada a corrigir; **C6** SRI em 9 arquivos de CDN (a auditoria contava 4) e cache `rac-libs-2` no service worker; versão 2026-11-29.10.
+### 2. O que estamos fazendo
+- PR, CI (que confere as hashes na rede de verdade) e merge da Fase 0.
+### 3. O que vamos fazer
+- Fase 1 (medir no iPhone 16 Pro Max, O1) e Fase 2 (decisões do dono: propostas SQL, Fernanda migra para o Metis?, rotas sem menu, estrutura de Minha Vida). Lote 7 e Lote 8 não iniciados.
+

@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { semSri } from "./_sem_sri.mjs";
 import { abrir as abrirBase, pular, pw, iso, utc, PESSOAL, CASA, raiz, base } from "./_timeline_comum.mjs";
 
 createRequire(import.meta.url)("../nucleo.js");
@@ -106,6 +107,7 @@ function instalarMapa(cfg) {
 export async function abrirMapa({ largura = 1280, altura = 900, tema = "light", hash = "#mapa", papel = "dono", cfg = {}, lugares = LUGARES(), mercados = MERCADOS(), tabelas = {}, geocache = [] } = {}) {
   const t = await abrirBase({ ...cfg, tabelas: { ...DADOS(), ...tabelas, ...(cfg.tabelas || {}) } }, { largura, altura, tema, hash: "#componentes", papel });
   const dir = process.env.RAC_LEAFLET;
+  await semSri(t.pag);   // o Leaflet daqui é falso (ou o real, de arquivo): o SRI do site o recusaria
   await t.pag.route(/leaflet(\.min)?\.(js|css)/, (r) => {
     const u = r.request().url();
     if (dir && /\.css/.test(u)) return r.fulfill({ contentType: "text/css", body: fs.readFileSync(path.join(dir, "leaflet.css")) });

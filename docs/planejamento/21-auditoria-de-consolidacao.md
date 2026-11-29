@@ -111,3 +111,15 @@
 
 ## 8. Registro de método
 Contagens por `wc`, `grep` e `gzip` sobre o repositório na `main` (`f3f85e4`); medições de carregamento com Chromium/Playwright contra servidor local e Supabase simulado; rotas e ambientes lidos de `js/rotas.js`; custos e limites lidos de `docs/rac-intelligence.md` e `docs/radar-fontes.md`. Nenhum dado de produção foi lido.
+
+## 9. Fase 0 · Higiene: execução (29/11/2026)
+Autorizada pelo proprietário ("Pode seguir para a Consolidação Técnica"). Sem mudança visual nem de banco.
+| Id | Resultado |
+|---|---|
+| C1 | **Feito.** `docs/design-system.md` e `docs/planejamento/03-design-system.md` dizem que o Metis é a referência vigente do dono e que a identidade Dodger descrita ali vale para a Fernanda (o 03 é histórico); `CLAUDE.md` cita o Metis, o escopo `html.logado:not(.casa)` e o aparelho de referência. Teste: `tests/consolidacao_fase0.test.mjs`. |
+| C2 | **Feito, com limite.** `scripts/relogio_falso.mjs` e `scripts/testes_relogio.sh` rodam os 24 testes de Node puro que usam a data em 6 instantes futuros (virada de dia e de ano, 28/02, 29/02, janela das 09h UTC, +400 dias): **534 de 534 em todos; nenhum teste frágil achado**. Em datas anteriores a hoje, 22 testes de `fiscal_foto_gravar` falham, o que não é defeito (o relógio não volta). **Limite:** os testes de navegador (Chromium) e os de banco (PGlite) não aceitam o relógio simulado (o navegador e o Postgres têm o relógio deles); para eles a recomendação é fixar o relógio dentro da página (`page.clock`) em lote próprio. |
+| C3 | **Feito.** Scripts versionados em `scripts/validacao_visual_*` e `nuvem_testes.sh --node`; procedimento em `docs/validacao-visual.md` e no RAC Knowledge. |
+| C4 | **Registrado** em `07-decisoes-e-pendencias.md` (as 7 propostas, com estado real e recomendação); a decisão continua do dono. |
+| C5 | **Verificado, nada a corrigir.** As 7 linhas com `=>`, `const`, `let` ou crase em `nucleo.js`, `js/inbox.js` e `js/conhecimento.js` são **texto**: comentários, mensagens e uma expressão regular com crase dentro de string. Nenhum é código ES6 (a hipótese do item 23 era "não verifiquei se são código"). |
+| C6 | **Feito, com achado novo.** A auditoria contou 4 bibliotecas; o código carrega **9 arquivos de CDN por `<script>`/`<link>`** (Supabase, pdf.js, jszip, Tesseract, sql.js, jsQR, Leaflet JS e CSS, xlsx). Todos ganharam `integrity` + `crossOrigin="anonymous"` pela tabela `NUCLEO.SRI_LIBS` (`nucleo.js`) nos carregadores de `dados.js`, `app.js`, `carreira.js`, `saude.js` e `mercado.js`. As hashes foram calculadas numa execução temporária do GitHub Actions (este ambiente não alcança as CDNs) e o CI as confere a cada execução e carrega as bibliotecas no Chromium com a hash certa e com uma errada (`tests/sri_cdn.test.mjs`). O cache de bibliotecas do service worker passou de `rac-libs` para `rac-libs-2` (o antigo guardava respostas opacas, que não servem a um pedido com CORS; o `activate` apaga o nome antigo). Ficam fora do SRI por natureza: o worker do pdf.js, o `.wasm` do sql.js, as imagens do Leaflet, os arquivos que o Tesseract busca sozinho e o script do login do Google. |
+

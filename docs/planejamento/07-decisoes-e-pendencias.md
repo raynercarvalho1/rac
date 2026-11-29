@@ -406,3 +406,15 @@ Detalhes: `docs/central-areas.md`.
 ## Lote 5.1 (28/11/2026): validação real e preparação da IA dos sinais
 - **Decisões** (`19`, seção 11, N-59 a N-62): id estável e teto "atenção" para prazo calculado; trava da 072 também em `acoes_casa`; ativação em 5 passos com reversão pronta; IA desligada até a confirmação final do dono.
 - **Pendências reais:** a **confirmação final do dono** para aplicar a 072, publicar a `rac-ia` v22 e ligar a ação (procedimento em `docs/rac-intelligence.md`); validar com dados reais a página e o widget no app logado e os tipos sem dados (Caixa e Monitor com itens abertos).
+
+## Consolidação Técnica · Fase 0 (29/11/2026): registro das propostas SQL (C4, decisão do dono)
+Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhuma proposta foi aplicada nem alterada**; o MCP do Supabase não estava conectado nesta sessão, então o estado de produção citado vem dos cabeçalhos dos arquivos). A decisão de cada uma é do dono; a recomendação é só uma sugestão.
+| Proposta | Estado | O que faz | Recomendação |
+|---|---|---|---|
+| `041_mercado_categorias_oficiais` | pendente | Junta "Limpeza/Descartáveis" em "Limpeza" nos dados (`produtos`, `itens`, `orcamentos`). O site já mostra igual sem ela. | Adiar: sem ganho funcional; se aplicar, rodar antes a conferência `supabase/conferencias/041_conferir_producao.sql`. |
+| `044_ia_radar_equivalencia` | pendente | Permite a IA do Radar (equivalência de produto), paga por chamada. | Adiar até o dono decidir usar IA no Radar. |
+| `055_inbox_agendamento` | **já aplicada** (agendamento ativo, conferido em 26/11/2026) | Sincronização do Inbox a cada 10 minutos. | Sem decisão: fica em `propostas/` porque os testes e o Monitor leem o horário dali. |
+| `061_fiscal_consulta_agendamento` | reservada | Consulta oficial à SEFAZ (ainda não habilitada). | Adiar até haver certificado e decisão de habilitar. |
+| `072_ia_sinais_explicar` | pendente (decisão de produto) | Permite a IA explicar sinais (Haiku, paga por chamada). | Adiar até a decisão da IA dos sinais (ativação em 5 passos em `docs/rac-intelligence.md`). |
+| `072_reversao_…` e `073_reversao_lugares` | **rollback documentado** (não são pendências) | Desfazem a 072 e a 073. | Manter onde estão. |
+

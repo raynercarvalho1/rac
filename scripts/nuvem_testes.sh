@@ -3,6 +3,7 @@
 # Uso:  bash scripts/nuvem_testes.sh                      Grupo 1 e Grupo 2, com as regras do CI (preparação da publicação)
 #       bash scripts/nuvem_testes.sh tests/x.test.mjs ...  só esses arquivos (teste do módulo, durante o trabalho)
 #       bash scripts/nuvem_testes.sh --grupo2              só mostra os arquivos do Grupo 2 (lidos do testes.yml)
+#       bash scripts/nuvem_testes.sh --node scripts/x.mjs ...  roda um script de validação visual com o mesmo ambiente
 # Prepara a máquina antes, se preciso (scripts/nuvem_preparar.sh). Detalhes: docs/nuvem.md
 set -uo pipefail
 
@@ -23,6 +24,8 @@ export CI=true
 cd "$RAIZ" || exit 1
 echo "nuvem_testes: node $(node -v), python $(python3 --version 2>&1 | cut -d' ' -f2)"
 
+# --node <script> ...: roda um script de validação (scripts/validacao_visual_*.mjs) com o mesmo ambiente dos testes (docs/validacao-visual.md)
+if [ "${1:-}" = "--node" ]; then shift; exec node "$@"; fi
 if [ $# -gt 0 ]; then node --test "$@"; exit $?; fi
 
 LOGS="$(mktemp -d)"

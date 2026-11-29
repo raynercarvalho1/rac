@@ -4,6 +4,7 @@
 // Roda no GitHub (testes.yml instala o Playwright); no computador, sem o Playwright instalado, é pulado.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { semSri } from "./_sem_sri.mjs";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -1016,6 +1017,7 @@ test("Início: cartão E-mail integrado ao Inbox (390, 820 e 1440 px), duas cont
       /* o Início também desenha Esportes, clima, notícias etc., que chamam serviços externos (ESPN, Open-Meteo…): no CI a ESPN responde sem CORS e o console acusa erro. Este teste é do cartão E-mail,
          então TODA requisição fora do servidor local recebe uma resposta controlada (vazia, com CORS liberado) e nada externo é alcançado; o filtro do console acima continua valendo, sem silenciar nada. */
       const externas = [];
+      await semSri(pag);   // as bibliotecas de CDN aqui são respostas vazias: o SRI do site as recusaria
       await pag.route((u) => !u.href.startsWith(base), (rota) => {
         const rq = rota.request(), tipo = rq.resourceType(); externas.push(new URL(rq.url()).host);
         const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET, POST, OPTIONS" };
@@ -1080,6 +1082,7 @@ test("Inbox: menu do protótipo (390, 820 e 1440 px): uma conta expandida por ve
       const pag = await nav.newPage({ viewport }), erros = [];
       pag.on("pageerror", (e) => erros.push("erro: " + e.message));
       pag.on("console", (m) => { if (m.type() === "error" && (m.location().url || base).startsWith(base)) erros.push("console: " + m.text()); });
+      await semSri(pag);   // as bibliotecas de CDN aqui são respostas vazias: o SRI do site as recusaria
       await pag.route((u) => !u.href.startsWith(base), (rota) => { const rq = rota.request(), t = rq.resourceType(), cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };   /* nada externo é alcançado (ver o teste do cartão E-mail) */
         if (rq.method() === "OPTIONS" || t === "image" || t === "font" || t === "media") return rota.fulfill({ status: 204, headers: cors });
         return rota.fulfill({ status: 200, headers: cors, contentType: t === "script" ? "application/javascript" : t === "stylesheet" ? "text/css" : "application/json", body: t === "script" || t === "stylesheet" ? "" : "{}" }); });

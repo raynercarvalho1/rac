@@ -305,7 +305,7 @@
     ["Gastos da família por quem (registros com custo)","SELECT quem, ROUND(SUM(custo),2) AS gasto FROM registros WHERE custo IS NOT NULL GROUP BY quem ORDER BY gasto DESC;"]];
   function carSqlBanco(st){
     if(SQLDB)return Promise.resolve(SQLDB);
-    function lib(){return window.initSqlJs?Promise.resolve():new Promise(function(ok,erro){var s=document.createElement("script");s.src=SQLJS+"sql-wasm.js";s.onload=ok;s.onerror=function(){erro(new Error("não consegui baixar o SQLite"))};document.head.appendChild(s)})}
+    function lib(){return window.initSqlJs?Promise.resolve():new Promise(function(ok,erro){var s=document.createElement("script"),h=NUCLEO.SRI_LIBS[SQLJS+"sql-wasm.js"];if(h){s.integrity=h;s.crossOrigin="anonymous"}s.src=SQLJS+"sql-wasm.js";s.onload=ok;s.onerror=function(){erro(new Error("não consegui baixar o SQLite"))};document.head.appendChild(s)})}
     function pag(t,cols,de,acc){return SB.from(t).select(cols).range(de,de+999).then(sbOk).then(function(l){acc=acc.concat(l);return l.length===1000?pag(t,cols,de+1000,acc):acc})}
     st("Carregando o SQLite e os seus dados…");
     return Promise.all([lib().then(function(){return window.initSqlJs({locateFile:function(f){return SQLJS+f}})}),pag("compras","data,mes,mercado,categoria,produto,quantidade,valor_unitario,valor_total",0,[]),

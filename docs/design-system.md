@@ -4,6 +4,8 @@ Fase 3 (13/11/2026). É o guia **vivo** de como usar o que está no código. O d
 [Documento 03](planejamento/03-design-system.md) (não repetir a auditoria); o que foi feito e quando está no [histórico diário](planejamento/historico-diario.md).
 Só o que está marcado como feito existe no código; o resto é plano.
 
+> **Vigente desde 29/11/2026 (Consolidação Técnica, C1):** a referência visual oficial do **dono** é o **Metis 3.6.0** (seções "Metis 3.6.0", "Registros e ícones", "Metis 1.1" e "Metis 1.2", mais abaixo), aplicada só em `html.logado:not(.casa)` e protegida por `tests/design_system.test.mjs`. As seções "Direção aprovada" e "O que existe" descrevem a identidade Dodger/Outfit, que hoje vale para a **Fernanda** (`html.casa`). Padrões que valem para os dois perfis: registros em cartão com ícone por categoria, anatomia dos registros e tabelas numéricas. Aparelho de referência: iPhone 16 Pro Max (440 × 956, 3x).
+
 ## Direção aprovada: RAC Modern Workspace
 
 | Referência | Entra como | Onde se vê |

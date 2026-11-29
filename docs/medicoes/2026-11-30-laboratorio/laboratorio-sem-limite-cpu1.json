@@ -1,0 +1,794 @@
+{
+ "resumo": {
+  "tipo": "SIMULAÇÃO DE LABORATÓRIO (Chromium, não é o iPhone)",
+  "perfil": "sem-limite",
+  "cpu": 1,
+  "repeticoes": 3,
+  "versao": "2026-11-29.10",
+  "medianas": {
+   "fcpMs": 220,
+   "lcpMs": 472,
+   "logadoMs": 136,
+   "hojeProntoMs": 394,
+   "loadMs": 533,
+   "tbtMs": 0,
+   "cls": 0,
+   "reqFrio": 47,
+   "bytesFrio": 903329,
+   "reqSwFrio": 75,
+   "bytesSwFrio": 652040,
+   "reqAteHoje": 31,
+   "bytesAteHoje": 832049,
+   "scriptsDoSiteFrio": 25,
+   "heapMB": 7,
+   "hojeProntoQuenteMs": 367,
+   "bytesQuente": 21146,
+   "reqQuente": 32,
+   "rolagemP95ms": 17,
+   "rolagemPctLentos": 1,
+   "navegacaoMs": {
+    "mercado": 80,
+    "saude": 24,
+    "agenda": 21,
+    "timeline": 17,
+    "rachoje": 36
+   }
+  },
+  "sobreposicaoPaginaServiceWorker": {
+   "arquivosEmAmbos": 28,
+   "bytesSwEmArquivosDaPagina": 263089,
+   "bytesSwSoDoSw": 388951,
+   "arquivosSoDoSw": [
+    "sw.js",
+    "index.html",
+    "manifest.webmanifest",
+    "js/conhecimento.js",
+    "js/radar.js",
+    "js/esportes-central.js",
+    "js/conexoes.js",
+    "js/saude-hub.js",
+    "js/agenda.js",
+    "js/inbox-demo.js",
+    "js/lista.js",
+    "js/carreira.js",
+    "js/bebe.js",
+    "js/oms.js",
+    "js/resumo.js",
+    "js/rede.js",
+    "js/seguranca.js",
+    "js/alimentacao.js",
+    "js/compras.js",
+    "js/fiscal.js",
+    "js/iacustos.js",
+    "js/componentes.js",
+    "js/widgets.js",
+    "js/widgets-base.js",
+    "js/widgets-modulos.js",
+    "js/prov.js",
+    "js/prov-registros.js",
+    "js/prov-saude.js",
+    "js/prov-fiscal.js",
+    "js/prov-compras.js",
+    "js/prov-inbox.js",
+    "js/prov-newsletter.js",
+    "js/prov-lembretes.js",
+    "js/prov-agenda.js",
+    "js/prov-conteudo.js",
+    "js/timeline.js",
+    "js/sinais.js",
+    "js/widgets-sinais.js",
+    "js/prov-captura.js",
+    "js/prov-biblioteca.js",
+    "js/biblioteca.js",
+    "js/prov-lugares.js",
+    "js/mapa.js",
+    "js/busca.js",
+    "js/workspace.js",
+    "icons/icon-192.png",
+    "icons/icon-512.png"
+   ]
+  },
+  "scriptsCargaFria": [
+   "js/dados.js",
+   "js/rotas.js",
+   "mercado.js",
+   "nucleo.js",
+   "js/categorias.js",
+   "js/app.js",
+   "js/fontes.js",
+   "js/kit.js",
+   "js/graficos.js",
+   "js/fonte-familia.js",
+   "js/fonte-mba.js",
+   "js/fonte-newsletter.js",
+   "js/fonte-saude.js",
+   "js/fonte-agenda.js",
+   "js/hoje.js",
+   "js/inbox-servico.js",
+   "js/esportes.js",
+   "js/mba.js",
+   "js/newsletter.js",
+   "js/saude.js",
+   "js/familia.js",
+   "js/inbox.js",
+   "js/sistema.js",
+   "js/painel.js",
+   "js/captura.js"
+  ],
+  "scriptsPorTela": {
+   "mercado": [],
+   "saude": [
+    "js/saude-hub.js"
+   ],
+   "agenda": [
+    "js/agenda.js"
+   ],
+   "timeline": [
+    "js/prov.js",
+    "js/prov-registros.js",
+    "js/prov-saude.js",
+    "js/prov-fiscal.js",
+    "js/prov-compras.js",
+    "js/prov-newsletter.js",
+    "js/prov-lembretes.js",
+    "js/prov-inbox.js",
+    "js/prov-agenda.js",
+    "js/timeline.js"
+   ],
+   "rachoje": []
+  },
+  "outrosHosts": [
+   "www.mlbstatic.com",
+   "a.espncdn.com",
+   "fonts.googleapis.com",
+   "fonts.gstatic.com",
+   "api.open-meteo.com",
+   "statsapi.mlb.com",
+   "accounts.google.com",
+   "site.api.espn.com"
+  ],
+  "estabilidade": [
+   {
+    "navegacoesDoDocumento": 15,
+    "eventosLoad": 2,
+    "quedas": 0,
+    "errosDePagina": 0
+   },
+   {
+    "navegacoesDoDocumento": 15,
+    "eventosLoad": 2,
+    "quedas": 0,
+    "errosDePagina": 0
+   },
+   {
+    "navegacoesDoDocumento": 15,
+    "eventosLoad": 2,
+    "quedas": 0,
+    "errosDePagina": 0
+   }
+  ]
+ },
+ "execucoes": [
+  {
+   "rep": 1,
+   "perfil": "sem-limite",
+   "cpu": 1,
+   "frio": {
+    "marcos": {
+     "logado": 232,
+     "dcl": 286,
+     "fcp": 321,
+     "lcp": 472,
+     "hojePronto": 394,
+     "telaPronta": 394,
+     "load": 533
+    },
+    "tbtMs": 0,
+    "cls": 0,
+    "heapMB": 7,
+    "requisicoes": 47,
+    "bytes": 903329,
+    "requisicoesSW": 75,
+    "bytesSW": 652040,
+    "sobreposicao": {
+     "arquivosEmAmbos": 28,
+     "bytesSwEmArquivosDaPagina": 263089,
+     "bytesSwSoDoSw": 388951,
+     "arquivosSoDoSw": [
+      "sw.js",
+      "index.html",
+      "manifest.webmanifest",
+      "js/conhecimento.js",
+      "js/radar.js",
+      "js/esportes-central.js",
+      "js/conexoes.js",
+      "js/saude-hub.js",
+      "js/agenda.js",
+      "js/inbox-demo.js",
+      "js/lista.js",
+      "js/carreira.js",
+      "js/bebe.js",
+      "js/oms.js",
+      "js/resumo.js",
+      "js/rede.js",
+      "js/seguranca.js",
+      "js/alimentacao.js",
+      "js/compras.js",
+      "js/fiscal.js",
+      "js/iacustos.js",
+      "js/componentes.js",
+      "js/widgets.js",
+      "js/widgets-base.js",
+      "js/widgets-modulos.js",
+      "js/prov.js",
+      "js/prov-registros.js",
+      "js/prov-saude.js",
+      "js/prov-fiscal.js",
+      "js/prov-compras.js",
+      "js/prov-inbox.js",
+      "js/prov-newsletter.js",
+      "js/prov-lembretes.js",
+      "js/prov-agenda.js",
+      "js/prov-conteudo.js",
+      "js/timeline.js",
+      "js/sinais.js",
+      "js/widgets-sinais.js",
+      "js/prov-captura.js",
+      "js/prov-biblioteca.js",
+      "js/biblioteca.js",
+      "js/prov-lugares.js",
+      "js/mapa.js",
+      "js/busca.js",
+      "js/workspace.js",
+      "icons/icon-192.png",
+      "icons/icon-512.png"
+     ]
+    },
+    "requisicoesAteHoje": 31,
+    "bytesAteHoje": 832049,
+    "falhasExternas": 10,
+    "scriptsDoSite": 25,
+    "scripts": [
+     "js/dados.js",
+     "js/rotas.js",
+     "mercado.js",
+     "nucleo.js",
+     "js/categorias.js",
+     "js/app.js",
+     "js/fontes.js",
+     "js/kit.js",
+     "js/graficos.js",
+     "js/fonte-familia.js",
+     "js/fonte-mba.js",
+     "js/fonte-newsletter.js",
+     "js/fonte-saude.js",
+     "js/fonte-agenda.js",
+     "js/hoje.js",
+     "js/inbox-servico.js",
+     "js/esportes.js",
+     "js/mba.js",
+     "js/newsletter.js",
+     "js/saude.js",
+     "js/familia.js",
+     "js/inbox.js",
+     "js/sistema.js",
+     "js/painel.js",
+     "js/captura.js"
+    ],
+    "outrosHosts": [
+     "www.mlbstatic.com",
+     "a.espncdn.com",
+     "fonts.googleapis.com",
+     "fonts.gstatic.com",
+     "api.open-meteo.com",
+     "statsapi.mlb.com",
+     "accounts.google.com",
+     "site.api.espn.com"
+    ]
+   },
+   "rolagem": {
+    "quadros": 182,
+    "p95ms": 17,
+    "quadrosLentos": 1,
+    "pctLentos": 1
+   },
+   "navegacao": {
+    "mercado": {
+     "ms": 80,
+     "requisicoes": 1,
+     "bytes": 214,
+     "scripts": []
+    },
+    "saude": {
+     "ms": 24,
+     "requisicoes": 2,
+     "bytes": 24930,
+     "scripts": [
+      "js/saude-hub.js"
+     ]
+    },
+    "agenda": {
+     "ms": 30,
+     "requisicoes": 2,
+     "bytes": 6232,
+     "scripts": [
+      "js/agenda.js"
+     ]
+    },
+    "timeline": {
+     "ms": 16,
+     "requisicoes": 11,
+     "bytes": 22464,
+     "scripts": [
+      "js/prov.js",
+      "js/prov-registros.js",
+      "js/prov-saude.js",
+      "js/prov-fiscal.js",
+      "js/prov-compras.js",
+      "js/prov-newsletter.js",
+      "js/prov-lembretes.js",
+      "js/prov-inbox.js",
+      "js/prov-agenda.js",
+      "js/timeline.js"
+     ]
+    },
+    "rachoje": {
+     "ms": 33,
+     "requisicoes": 2,
+     "bytes": 5776,
+     "scripts": []
+    }
+   },
+   "quente": {
+    "marcos": {
+     "logado": 120,
+     "dcl": 137,
+     "fcp": 164,
+     "lcp": 436,
+     "load": 314,
+     "hojePronto": 378,
+     "telaPronta": 378
+    },
+    "requisicoes": 32,
+    "bytes": 21146,
+    "doCache": 0,
+    "controladoPeloSW": true
+   },
+   "estabilidade": {
+    "navegacoesDoDocumento": 15,
+    "eventosLoad": 2,
+    "quedas": 0,
+    "errosDePagina": 0
+   },
+   "har": {
+    "requisicoes": 240,
+    "falhas": 0,
+    "hosts": [
+     "localhost:44563",
+     "fonts.googleapis.com",
+     "www.mlbstatic.com",
+     "a.espncdn.com",
+     "fonts.gstatic.com",
+     "api.open-meteo.com",
+     "accounts.google.com",
+     "statsapi.mlb.com",
+     "site.api.espn.com"
+    ]
+   }
+  },
+  {
+   "rep": 2,
+   "perfil": "sem-limite",
+   "cpu": 1,
+   "frio": {
+    "marcos": {
+     "logado": 136,
+     "dcl": 195,
+     "fcp": 220,
+     "lcp": 416,
+     "hojePronto": 304,
+     "telaPronta": 304,
+     "load": 509
+    },
+    "tbtMs": 0,
+    "cls": 0,
+    "heapMB": 7,
+    "requisicoes": 47,
+    "bytes": 903337,
+    "requisicoesSW": 75,
+    "bytesSW": 652040,
+    "sobreposicao": {
+     "arquivosEmAmbos": 28,
+     "bytesSwEmArquivosDaPagina": 263089,
+     "bytesSwSoDoSw": 388951,
+     "arquivosSoDoSw": [
+      "sw.js",
+      "index.html",
+      "manifest.webmanifest",
+      "js/conhecimento.js",
+      "js/radar.js",
+      "js/esportes-central.js",
+      "js/saude-hub.js",
+      "js/conexoes.js",
+      "js/agenda.js",
+      "js/inbox-demo.js",
+      "js/lista.js",
+      "js/carreira.js",
+      "js/bebe.js",
+      "js/oms.js",
+      "js/resumo.js",
+      "js/rede.js",
+      "js/seguranca.js",
+      "js/alimentacao.js",
+      "js/compras.js",
+      "js/fiscal.js",
+      "js/iacustos.js",
+      "js/componentes.js",
+      "js/widgets.js",
+      "js/widgets-base.js",
+      "js/widgets-modulos.js",
+      "js/prov.js",
+      "js/prov-registros.js",
+      "js/prov-saude.js",
+      "js/prov-fiscal.js",
+      "js/prov-compras.js",
+      "js/prov-inbox.js",
+      "js/prov-newsletter.js",
+      "js/prov-lembretes.js",
+      "js/prov-agenda.js",
+      "js/prov-conteudo.js",
+      "js/timeline.js",
+      "js/sinais.js",
+      "js/widgets-sinais.js",
+      "js/biblioteca.js",
+      "js/prov-biblioteca.js",
+      "js/prov-captura.js",
+      "js/prov-lugares.js",
+      "js/mapa.js",
+      "js/busca.js",
+      "js/workspace.js",
+      "icons/icon-192.png",
+      "icons/icon-512.png"
+     ]
+    },
+    "requisicoesAteHoje": 25,
+    "bytesAteHoje": 736554,
+    "falhasExternas": 10,
+    "scriptsDoSite": 25,
+    "scripts": [
+     "js/dados.js",
+     "js/app.js",
+     "js/rotas.js",
+     "js/categorias.js",
+     "nucleo.js",
+     "mercado.js",
+     "js/fontes.js",
+     "js/kit.js",
+     "js/graficos.js",
+     "js/fonte-familia.js",
+     "js/fonte-mba.js",
+     "js/fonte-newsletter.js",
+     "js/fonte-saude.js",
+     "js/fonte-agenda.js",
+     "js/hoje.js",
+     "js/inbox-servico.js",
+     "js/mba.js",
+     "js/newsletter.js",
+     "js/esportes.js",
+     "js/familia.js",
+     "js/saude.js",
+     "js/inbox.js",
+     "js/sistema.js",
+     "js/painel.js",
+     "js/captura.js"
+    ],
+    "outrosHosts": [
+     "fonts.googleapis.com",
+     "a.espncdn.com",
+     "www.mlbstatic.com",
+     "fonts.gstatic.com",
+     "api.open-meteo.com",
+     "statsapi.mlb.com",
+     "site.api.espn.com",
+     "accounts.google.com"
+    ]
+   },
+   "rolagem": {
+    "quadros": 182,
+    "p95ms": 17,
+    "quadrosLentos": 0,
+    "pctLentos": 0
+   },
+   "navegacao": {
+    "mercado": {
+     "ms": 66,
+     "requisicoes": 1,
+     "bytes": 214,
+     "scripts": []
+    },
+    "saude": {
+     "ms": 28,
+     "requisicoes": 2,
+     "bytes": 24930,
+     "scripts": [
+      "js/saude-hub.js"
+     ]
+    },
+    "agenda": {
+     "ms": 21,
+     "requisicoes": 2,
+     "bytes": 6232,
+     "scripts": [
+      "js/agenda.js"
+     ]
+    },
+    "timeline": {
+     "ms": 17,
+     "requisicoes": 11,
+     "bytes": 22464,
+     "scripts": [
+      "js/prov.js",
+      "js/prov-registros.js",
+      "js/prov-saude.js",
+      "js/prov-fiscal.js",
+      "js/prov-compras.js",
+      "js/prov-inbox.js",
+      "js/prov-newsletter.js",
+      "js/prov-lembretes.js",
+      "js/prov-agenda.js",
+      "js/timeline.js"
+     ]
+    },
+    "rachoje": {
+     "ms": 36,
+     "requisicoes": 2,
+     "bytes": 5776,
+     "scripts": []
+    }
+   },
+   "quente": {
+    "marcos": {
+     "logado": 100,
+     "dcl": 137,
+     "fcp": 158,
+     "lcp": 392,
+     "load": 291,
+     "hojePronto": 355,
+     "telaPronta": 355
+    },
+    "requisicoes": 32,
+    "bytes": 21146,
+    "doCache": 0,
+    "controladoPeloSW": true
+   },
+   "estabilidade": {
+    "navegacoesDoDocumento": 15,
+    "eventosLoad": 2,
+    "quedas": 0,
+    "errosDePagina": 0
+   },
+   "har": {
+    "requisicoes": 240,
+    "falhas": 0,
+    "hosts": [
+     "localhost:41059",
+     "fonts.googleapis.com",
+     "www.mlbstatic.com",
+     "a.espncdn.com",
+     "fonts.gstatic.com",
+     "api.open-meteo.com",
+     "accounts.google.com",
+     "statsapi.mlb.com",
+     "site.api.espn.com"
+    ]
+   }
+  },
+  {
+   "rep": 3,
+   "perfil": "sem-limite",
+   "cpu": 1,
+   "frio": {
+    "marcos": {
+     "logado": 104,
+     "dcl": 166,
+     "fcp": 191,
+     "lcp": 544,
+     "hojePronto": 482,
+     "telaPronta": 482,
+     "load": 602
+    },
+    "tbtMs": 0,
+    "cls": 0,
+    "heapMB": 7,
+    "requisicoes": 47,
+    "bytes": 832073,
+    "requisicoesSW": 80,
+    "bytesSW": 723320,
+    "sobreposicao": {
+     "arquivosEmAmbos": 33,
+     "bytesSwEmArquivosDaPagina": 334369,
+     "bytesSwSoDoSw": 388951,
+     "arquivosSoDoSw": [
+      "sw.js",
+      "index.html",
+      "manifest.webmanifest",
+      "js/conhecimento.js",
+      "js/radar.js",
+      "js/esportes-central.js",
+      "js/saude-hub.js",
+      "js/conexoes.js",
+      "js/agenda.js",
+      "js/inbox-demo.js",
+      "js/lista.js",
+      "js/carreira.js",
+      "js/bebe.js",
+      "js/oms.js",
+      "js/rede.js",
+      "js/resumo.js",
+      "js/seguranca.js",
+      "js/alimentacao.js",
+      "js/compras.js",
+      "js/fiscal.js",
+      "js/iacustos.js",
+      "js/componentes.js",
+      "js/widgets-base.js",
+      "js/widgets.js",
+      "js/widgets-modulos.js",
+      "js/prov.js",
+      "js/prov-registros.js",
+      "js/prov-saude.js",
+      "js/prov-fiscal.js",
+      "js/prov-compras.js",
+      "js/prov-inbox.js",
+      "js/prov-lembretes.js",
+      "js/prov-agenda.js",
+      "js/prov-newsletter.js",
+      "js/prov-conteudo.js",
+      "js/timeline.js",
+      "js/widgets-sinais.js",
+      "js/sinais.js",
+      "js/biblioteca.js",
+      "js/prov-biblioteca.js",
+      "js/prov-captura.js",
+      "js/busca.js",
+      "js/mapa.js",
+      "js/prov-lugares.js",
+      "js/workspace.js",
+      "icons/icon-512.png",
+      "icons/icon-192.png"
+     ]
+    },
+    "requisicoesAteHoje": 31,
+    "bytesAteHoje": 832073,
+    "falhasExternas": 10,
+    "scriptsDoSite": 25,
+    "scripts": [
+     "js/dados.js",
+     "js/rotas.js",
+     "js/categorias.js",
+     "mercado.js",
+     "js/app.js",
+     "nucleo.js",
+     "js/fontes.js",
+     "js/kit.js",
+     "js/graficos.js",
+     "js/fonte-familia.js",
+     "js/fonte-mba.js",
+     "js/fonte-newsletter.js",
+     "js/fonte-saude.js",
+     "js/fonte-agenda.js",
+     "js/hoje.js",
+     "js/mba.js",
+     "js/inbox-servico.js",
+     "js/newsletter.js",
+     "js/saude.js",
+     "js/familia.js",
+     "js/esportes.js",
+     "js/inbox.js",
+     "js/sistema.js",
+     "js/painel.js",
+     "js/captura.js"
+    ],
+    "outrosHosts": [
+     "www.mlbstatic.com",
+     "fonts.googleapis.com",
+     "a.espncdn.com",
+     "fonts.gstatic.com",
+     "api.open-meteo.com",
+     "statsapi.mlb.com",
+     "accounts.google.com",
+     "site.api.espn.com"
+    ]
+   },
+   "rolagem": {
+    "quadros": 182,
+    "p95ms": 17,
+    "quadrosLentos": 1,
+    "pctLentos": 1
+   },
+   "navegacao": {
+    "mercado": {
+     "ms": 85,
+     "requisicoes": 1,
+     "bytes": 214,
+     "scripts": []
+    },
+    "saude": {
+     "ms": 11,
+     "requisicoes": 2,
+     "bytes": 24930,
+     "scripts": [
+      "js/saude-hub.js"
+     ]
+    },
+    "agenda": {
+     "ms": 20,
+     "requisicoes": 2,
+     "bytes": 6232,
+     "scripts": [
+      "js/agenda.js"
+     ]
+    },
+    "timeline": {
+     "ms": 29,
+     "requisicoes": 11,
+     "bytes": 22464,
+     "scripts": [
+      "js/prov.js",
+      "js/prov-saude.js",
+      "js/prov-registros.js",
+      "js/prov-lembretes.js",
+      "js/prov-agenda.js",
+      "js/prov-fiscal.js",
+      "js/prov-compras.js",
+      "js/prov-inbox.js",
+      "js/prov-newsletter.js",
+      "js/timeline.js"
+     ]
+    },
+    "rachoje": {
+     "ms": 38,
+     "requisicoes": 2,
+     "bytes": 5776,
+     "scripts": []
+    }
+   },
+   "quente": {
+    "marcos": {
+     "logado": 104,
+     "dcl": 141,
+     "fcp": 158,
+     "lcp": 404,
+     "load": 309,
+     "hojePronto": 367,
+     "telaPronta": 367
+    },
+    "requisicoes": 29,
+    "bytes": 20481,
+    "doCache": 0,
+    "controladoPeloSW": true
+   },
+   "estabilidade": {
+    "navegacoesDoDocumento": 15,
+    "eventosLoad": 2,
+    "quedas": 0,
+    "errosDePagina": 0
+   },
+   "har": {
+    "requisicoes": 242,
+    "falhas": 0,
+    "hosts": [
+     "localhost:33925",
+     "fonts.googleapis.com",
+     "www.mlbstatic.com",
+     "a.espncdn.com",
+     "fonts.gstatic.com",
+     "api.open-meteo.com",
+     "accounts.google.com",
+     "statsapi.mlb.com",
+     "site.api.espn.com"
+    ]
+   }
+  }
+ ]
+}

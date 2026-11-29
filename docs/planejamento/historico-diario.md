@@ -2446,3 +2446,14 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Fase 1 (medir no iPhone 16 Pro Max, O1) e Fase 2 (decisões do dono: propostas SQL, Fernanda migra para o Metis?, rotas sem menu, estrutura de Minha Vida). Lote 7 e Lote 8 não iniciados.
 
+## 30/11/2026 (13) · Fase 1 · O1: protocolo de medição no iPhone 16 Pro Max e linha de base simulada
+### 1. O que fizemos
+- Fase 0 aprovada pelo proprietário. Conferido: CI da `main` verde após o #143 (`cbd0b15`) e site no ar em 2026-11-29.10 (`sw.js`, `app.js`, `rac.css`, cache `rac-libs-2`).
+- **Limpeza administrativa pendente, sem bloquear nada:** a branch temporária `claude/rac-sri-hashes` (workflow que calculou as hashes SRI) continua no GitHub; o proxy da sessão não permite apagar branches. O proprietário pode apagá-la na tela do GitHub.
+- Fase 1 preparada, **sem alterar o site**: protocolo `docs/medicao-desempenho.md` (regras, hipóteses H1 a H8, ficha de condições, caminhos A com Mac e B por vídeo, cenários S1 a S8, Wi-Fi × rede móvel, evidências e privacidade do HAR); ferramentas `scripts/medicao_inventario.mjs` (CALCULADO), `medicao_har_resumo.mjs` (resumo sem dado pessoal), `medicao_laboratorio.mjs` e `medicao_relatorio.mjs` (SIMULADO); linha de base simulada em `docs/medicoes/2026-11-30-laboratorio/`. O auxiliar de testes ganhou opções para o laboratório (servidor que imita o GitHub Pages, `localhost` para ligar o service worker), sem efeito nos demais testes.
+- Achados simulados/calculados (a confirmar no aparelho): a primeira visita transfere ≈ 1,5 MB gzip (página + pré-carregamento do service worker, com arquivos repetidos); o RAC Hoje carrega 10 módulos além dos 9 declarados (≈ 167 KB gzip); rede lenta domina a carga fria; a carga quente faz dezenas de revalidações 304.
+### 2. O que estamos fazendo
+- Aguardando as medições REAIS do proprietário no iPhone 16 Pro Max (protocolo, seções 4 a 6).
+### 3. O que vamos fazer
+- Receber os resultados, produzir a linha de base REAL, comparar com a simulada e recomendar otimizações justificadas pelos dados. A Fase 2 e qualquer otimização só depois disso. Lote 7 e Lote 8 não iniciados.
+

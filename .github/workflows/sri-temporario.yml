@@ -1,0 +1,19 @@
+name: SRI temporário
+on:
+  push:
+    branches: ["claude/rac-sri-hashes"]
+jobs:
+  hashes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Calcular SRI das bibliotecas de CDN
+        run: |
+          for u in \
+            "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" \
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" \
+            "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" \
+            "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" \
+            "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"; do
+            curl -sSL -D h.txt -o f.bin "$u"
+            echo "SRI|$u|sha384-$(openssl dgst -sha384 -binary f.bin | openssl base64 -A)|bytes=$(wc -c < f.bin)|cors=$(grep -i '^access-control-allow-origin' h.txt | tr -d '\r' | head -1)|http=$(head -1 h.txt | tr -d '\r')"
+          done

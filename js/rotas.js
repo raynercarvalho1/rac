@@ -78,7 +78,7 @@
   var RAC_AMBIENTES=[{id:"casa",nome:"Minha Casa",rota:"workspace",pronto:true},{id:"biblioteca",nome:"Minha Biblioteca",rota:"biblioteca",pronto:true},{id:"projetos",nome:"Meus Projetos",rota:null,pronto:false},
     {id:"descobrir",nome:"Descobrir",rota:null,pronto:false},{id:"vida",nome:"Minha Vida",rota:null,pronto:false},{id:"sistema",nome:"Sistema",rota:"sistema",pronto:true,fora:true}];
   var RAC_AMBIENTE_DE={inicio:"casa",rachoje:"casa",workspace:"casa",timeline:"casa",caixa:"casa",biblioteca:"biblioteca",agenda:"casa",aniversarios:"casa",lista:"casa",resumo:"casa",painel:"casa",
-    mapa:"vida",olivia:"vida",eddie:"vida",documentos:"vida",veiculos:"vida",saude:"vida",mercado:"vida",fiscal:"vida",compras:"vida",alimentacao:"vida",inbox:"vida",mba:"vida",carreira:"vida",estudos:"vida",conexoes:"vida",rede:"vida",
+    mapa:"vida",olivia:"vida",eddie:"vida",documentos:"vida",veiculos:"vida",saude:"casa",mercado:"casa",fiscal:"casa",compras:"vida",alimentacao:"vida",inbox:"vida",mba:"vida",carreira:"vida",estudos:"vida",conexoes:"vida",rede:"vida",
     vagas:"descobrir",newsletter:"descobrir",esportes:"descobrir",x:"descobrir",sistema:"sistema",monitor:"sistema",seguranca:"sistema",iacustos:"sistema",conhecimento:"sistema",componentes:"sistema","em-breve":"sistema",busca:"casa"};
   RAC_ROTAS.forEach(function(r){r.ambiente=RAC_AMBIENTE_DE[r.id]||"casa"});
   function ambienteDe(id){return ROTAS[id]?ROTAS[id].ambiente:"casa"}
@@ -92,9 +92,11 @@
   /* o menu lateral: os itens com grupo, na ordem do registro (o mesmo HTML que estava no index.html; data-casa marca o que a casa vê) */
   /* Metis 3.6.0 (Etapa 1): o menu do dono é agrupado pelos ambientes aprovados (Documento 13, seção 3); Meus Projetos só aparece quando tiver rota (nenhuma página sem função). A área de cada rota (data-area) segue no HTML. */
   function rotasMenuGrupos(){return RAC_AMBIENTES.filter(function(a){return RAC_ROTAS.some(function(r){return r.grupo&&r.ambiente===a.id})})}
+  /* ordem do menu do dono dentro de Minha Casa (30/11/2026): só o --o muda; o menu da casa (Fernanda) segue a ordem do registro, sem grupos */
+  var RAC_MENU_ORDEM=["rachoje","mercado","fiscal","workspace","saude","timeline","agenda","caixa","sinais","resumo","painel","lista","aniversarios"];
   function rotasMenuHtml(){var pos=0,gr=rotasMenuGrupos();return gr.map(function(a,i){return "\n      <h4 class=\"areat\" data-area=\""+a.id+"\" style=\"--o:"+(i*100)+"\">"+a.nome+"</h4>"}).join("")+RAC_ROTAS.filter(function(r){return r.grupo}).map(function(r){
-    var ai=0;gr.forEach(function(a,i){if(a.id===r.ambiente)ai=i});pos++;
-    return "\n      <a class=\"it\" href=\"#"+r.id+"\" data-k=\""+r.id+"\""+(r.casa?" data-casa=\"1\"":"")+" data-area=\""+r.area+"\" data-amb=\""+r.ambiente+"\" style=\"--o:"+(ai*100+pos)+"\"><span class=\"ico\" style=\"--ic:var(--"+r.cor+")"+(r.icoEstilo||"")+"\">"+r.ico+"</span><span class=\"t\">"+r.titulo+"</span>"+
+    var ai=0;gr.forEach(function(a,i){if(a.id===r.ambiente)ai=i});pos++;var oi=RAC_MENU_ORDEM.indexOf(r.id);var po=oi<0?pos:oi+1;
+    return "\n      <a class=\"it\" href=\"#"+r.id+"\" data-k=\""+r.id+"\""+(r.casa?" data-casa=\"1\"":"")+" data-area=\""+r.area+"\" data-amb=\""+r.ambiente+"\" style=\"--o:"+(ai*100+po)+"\"><span class=\"ico\" style=\"--ic:var(--"+r.cor+")"+(r.icoEstilo||"")+"\">"+r.ico+"</span><span class=\"t\">"+r.titulo+"</span>"+
       (r.cnt?"<span class=\"cnt\" id=\""+r.cnt+"\"></span>":"")+"</a>"}).join("")+"\n    "}
   /* a barra inferior do celular (só o dono, só até 860 px, por CSS): os atalhos vêm do MESMO registro (curto = nome curto) + o botão que abre o menu */
   function rotasBarraHtml(){return "<nav id=\"barra\" aria-label=\"Atalhos\">"+RAC_ROTAS.filter(function(r){return r.curto}).sort(function(a,b){return (a.barra||99)-(b.barra||99)}).map(function(r){   /* a ordem da barra é do campo barra; a do registro (e a do menu lateral) não muda */

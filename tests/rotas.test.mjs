@@ -146,3 +146,13 @@ test("Reestruturação visual (Lote 1): o dono abre na Minha Casa (Lote 2 do nov
   assert.equal(ver("casa", "#mercado").estado.VOLTAR_PAI, "", "a casa continua sem botão de subir ao Início");
   assert.match(html, /<a class="logo" href="#workspace"/); assert.match(html, /id="homebtn" href="#workspace"/);
 });
+
+/* Ordem do menu do dono em Minha Casa (30/11/2026): só o --o muda; o DOM (ordem do registro, que a casa usa) fica como estava */
+test("menu do dono: Minha Casa começa por Hoje, Compras, Fiscal, Casa e Saúde, na ordem pedida; os outros grupos e o menu da casa seguem o registro", () => {
+  const ordem = ["rachoje", "mercado", "fiscal", "workspace", "saude", "timeline", "agenda", "caixa", "sinais", "resumo", "painel", "lista", "aniversarios"];
+  const itens = [...R.menu.matchAll(/<a class="it" href="#(\S+)" data-k="[^"]+"[^>]*? data-amb="([a-z]+)" style="--o:(\d+)">/g)].map((m) => ({ id: m[1], amb: m[2], o: Number(m[3]) }));
+  assert.deepEqual(itens.filter((i) => i.amb === "casa").sort((a, b) => a.o - b.o).map((i) => i.id), ordem, "grupo Minha Casa na ordem pedida");
+  for (const amb of ["biblioteca", "descobrir"]) assert.ok(itens.some((i) => i.amb === amb), amb);
+  const ids = itens.map((i) => i.id); assert.equal(new Set(ids).size, ids.length, "nenhum item duplicado");
+  assert.deepEqual(ids, R.rotas.filter((r) => r.grupo).map((r) => r.id), "o DOM segue a ordem do registro");
+});

@@ -73,6 +73,19 @@ test("primeira utilização (computador): boas-vindas com três jeitos de começ
     assert.deepEqual((await secoes(pag)).map((s) => s.titulo.replace(/^[▾▸]\s*/, "")), ["Meu dia", "Saúde", "Compras"]);
     assert.equal(await pag.locator(".wk-aba").count(), 0, "uma página só: nada de abas");
     assert.equal(await pag.locator(".wk-editbar, .wk-handle, .wk-alca, .wk-redim").count(), 0, "visão normal: nenhum controle de edição ocupa espaço");
+    /* faixa limpa: só o ⋯ no canto direito (Personalizar mora no menu) */
+    assert.equal(await pag.locator(".wk-hero .wk-barra button").count(), 1, "a faixa tem um único botão, o ⋯");
+    const canto = await pag.evaluate(() => { const b = document.querySelector(".wk-hero .wk-barra button").getBoundingClientRect(), f = document.querySelector(".wk-hero").getBoundingClientRect(); return { dir: f.right - b.right, topo: b.top - f.top }; });
+    assert.ok(canto.dir >= 0 && canto.dir <= 24 && canto.topo >= 0 && canto.topo <= 24, "o ⋯ fica no canto superior direito da faixa: " + JSON.stringify(canto));
+    /* recolher e expandir cada componente (só neste aparelho; nada é gravado no banco) */
+    const alvoRec = pag.locator('.wk-item[data-id] .wk-recolher').first(), idRec = await pag.locator(".wk-item").first().getAttribute("data-id"), nomeRec = await alvoRec.getAttribute("aria-label");
+    assert.match(nomeRec, /^Recolher /); assert.equal(await alvoRec.getAttribute("aria-expanded"), "true"); assert.ok(await pag.locator(`.wk-item[data-id="${idRec}"] .wk-corpo`).count() === 1);
+    await alvoRec.click(); await pag.waitForSelector(`.wk-item[data-id="${idRec}"].wk-recolhido`);
+    assert.equal(await pag.locator(`.wk-item[data-id="${idRec}"] .wk-corpo`).count(), 0, "recolhido: só o cabeçalho");
+    assert.match(await pag.locator(`.wk-item[data-id="${idRec}"] .wk-recolher`).getAttribute("aria-label"), /^Expandir /); assert.equal(await pag.locator(`.wk-item[data-id="${idRec}"] .wk-recolher`).getAttribute("aria-expanded"), "false");
+    await pag.evaluate(() => renderWorkspace()); await pag.waitForSelector(".wk-item"); assert.equal(await pag.locator(`.wk-item[data-id="${idRec}"].wk-recolhido`).count(), 1, "o estado recolhido é lembrado ao reabrir");
+    await pag.locator(`.wk-item[data-id="${idRec}"] .wk-recolher`).click(); await pag.waitForSelector(`.wk-item[data-id="${idRec}"] .wk-corpo`); assert.equal(await pag.locator(`.wk-item[data-id="${idRec}"].wk-recolhido`).count(), 0);
+    assert.deepEqual(await escritasFora(pag), [], "recolher não grava nada no banco");
     /* Hoje: números reais da agenda (2 hoje, 1 amanhã, 4 na semana) e tarefas abertas da Lista */
     const resumo = await textoItem(pag, "hoje.resumo"); assert.ok(+/Hoje\s*(\d+)\s*compromissos/.exec(resumo)[1] >= 2, "os 2 lembretes de hoje (mais os avisos automáticos da Agenda): " + resumo); assert.match(resumo, /Amanhã\s*[1-9]\d*\s*ite/); assert.ok(+/Próximos 7 dias\s*(\d+)/.exec(resumo)[1] >= 4); assert.match(resumo, /Tarefas abertas\s*2\s*tarefas/); assert.match(resumo, /Consulta da Olivia/);
     assert.match(await textoItem(pag, "hoje.tarefas"), /Trocar o filtro da água/);
@@ -110,7 +123,7 @@ test("personalizar de ponta a ponta: mesmo tipo duas vezes com períodos diferen
   const { pag, erros, fechar } = await abrir({ paginas: [PAG()] });
   try {
     await assentou(pag); const sec0 = await secoes(pag); assert.equal(sec0.length, 2);
-    await pag.click('button[aria-label="Personalizar esta página"]'); await pag.waitForSelector(".wk-edicao");
+    await pag.click(".wk-hero .wk-barra button[aria-label=\x27Mais ações da página\x27]"); await pag.click(".wk-menu-it:has-text('Personalizar')"); await pag.waitForSelector(".wk-edicao");
     assert.ok(await pag.locator(".wk-alca").count() >= 4, "no modo personalizar aparecem as alças");
     /* duplicar o gasto e dar outro período à cópia: configurações independentes */
     await pag.click('.wk-item[data-id="w_000003"] button[aria-label^="Ações de"]'); await pag.click(".wk-menu-it:has-text('Duplicar')");
@@ -134,7 +147,7 @@ test("personalizar de ponta a ponta: mesmo tipo duas vezes com períodos diferen
     /* cancelar descarta tudo: o layout salvo continua o de antes */
     await pag.click('.wk-barra button:has-text("Cancelar")'); await pag.waitForSelector(".wk-hero"); assert.deepEqual((await secoes(pag)).map((s) => s.tipos.length), sec0.map((s) => s.tipos.length)); assert.equal((await salvoDe(pag))[0].versao, 1, "nada foi gravado ao cancelar");
     /* de novo, e desta vez concluir */
-    await pag.click('button[aria-label="Personalizar esta página"]'); await pag.click('.wk-item[data-id="w_000003"] button[aria-label^="Ações de"]'); await pag.click(".wk-menu-it:has-text('Duplicar')");
+    await pag.click(".wk-hero .wk-barra button[aria-label=\x27Mais ações da página\x27]"); await pag.click(".wk-menu-it:has-text('Personalizar')"); await pag.click('.wk-item[data-id="w_000003"] button[aria-label^="Ações de"]'); await pag.click(".wk-menu-it:has-text('Duplicar')");
     const novo = (await pag.$$eval(".wk-grade[data-secao='s2'] > .wk-item", (l) => l.map((e) => e.getAttribute("data-id"))))[1];
     await pag.click(`.wk-item[data-id="${novo}"] button[aria-label^="Ações de"]`); await pag.click(".wk-menu-it:has-text('Configurar')"); await pag.selectOption(".wk-folha select >> nth=0", "12m"); await pag.click(".wk-folha button:has-text('Aplicar')");
     await pag.click('button[aria-label="Mais ações da personalização"]'); await pag.click(".wk-menu-it:has-text('+ Seção')"); await pag.keyboard.type("Favoritos"); await pag.keyboard.press("Tab");
@@ -174,7 +187,7 @@ test("PRIVACIDADE: em espaço compartilhado a Saúde (e o Hoje) são recusados a
     assert.ok(chamadas.some((c) => c === "compras.select"), JSON.stringify(chamadas));
     assert.ok(await pag.locator("button:has-text('Abrir no meu espaço pessoal')").count() >= 1, (await pag.textContent('.wk-pagina')).slice(0, 600));
     /* o catálogo diz por que não pode adicionar */
-    await pag.click(".wk-barra button[aria-label^='Personalizar']"); await pag.click(".wk-barra button[aria-label='Adicionar componente']"); await pag.fill(".wk-busca", "Saúde");
+    await pag.click(".wk-hero .wk-barra button[aria-label=\x27Mais ações da página\x27]"); await pag.click(".wk-menu-it:has-text('Personalizar')"); await pag.click(".wk-barra button[aria-label='Adicionar componente']"); await pag.fill(".wk-busca", "Saúde");
     await pag.fill(".wk-busca", "saude"); assert.ok(await pag.locator(".wk-cat-it").count() >= 3, "a busca ignora acento: 'saude' acha os componentes de Saúde"); const cat = await pag.textContent(".wk-catalogo"); assert.match(cat, /Saúde/); assert.match(cat, /compartilhado|privado/i); assert.equal(await pag.locator(".wk-cat-it button:has-text('Adicionar'):not([disabled])").count(), 0, "nenhum componente de Saúde pode ser adicionado aqui");
     await pag.keyboard.press("Escape");
     /* a pessoa muda o layout por conta própria (configuração à mão): continua recusado, porque a regra é do motor e não do aviso na tela */

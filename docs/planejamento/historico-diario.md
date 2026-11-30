@@ -2468,3 +2468,12 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Investigação de desempenho só a partir de um problema concreto observado. A Fase 2 (decisões do dono: propostas SQL, Fernanda no Metis, rotas sem menu, estrutura de Minha Vida) depende de nova orientação do responsável. Lote 7 e Lote 8 não iniciados.
 
+
+## 30/11/2026 (15) · Minha Casa: recolher/expandir por componente e Personalizar no menu ⋯ do canto
+### 1. O que fizemos
+- Pedido do dono (visto no iPhone): cada componente da Minha Casa ganhou a seta de **recolher/expandir** no cabeçalho (só na vista, lembrada no aparelho, sem gravar no banco; recolhido não consulta dados). **Personalizar** e o filtro "ocultos por mim" saíram da faixa azul e foram para o menu **⋯**, agora sozinho no canto superior direito da faixa. Corrigido o rótulo de seção ("MEU DIA", "SAÚDE"…), que estava branco sobre fundo claro (ilegível).
+- Arquivos: `js/workspace.js`, `css/rac.css`, testes `workspace_tela`, `workspace_visual`, `workspace_casa_tela` (novo teste de recolher e do canto), `workspace_casa_visual`. Versão 2026-11-30.1. Testes do módulo: 36 de 36 passando; sem SQL, função ou IA.
+### 2. O que estamos fazendo
+- Commit e push na branch `claude/charming-bohr-nkvxst`; sem PR (não pedido nesta sessão).
+### 3. O que vamos fazer
+- O dono confere no iPhone e, se aprovar, abrimos o PR para publicar.

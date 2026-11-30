@@ -236,14 +236,14 @@
       bt("sec",[h("span",{text:"Cancelar"})],"Cancelar",function(){if(WK.sujo&&!confirm("Descartar as alterações não salvas desta página?"))return;wkSair(true)});
       bt("pri",[h("span",{text:WK.salvando?"Salvando…":"Concluir"})],"Concluir",function(){wkSalvar()},{disabled:WK.salvando?"":null,"aria-busy":WK.salvando?"true":null}).classList.add("wk-concluir")
     }else{
-      if(wkPode("editar")&&!WK.futuro)bt("fantasma",[h("span",{class:"wk-ic","aria-hidden":"true",text:"✎"}),h("span",{text:"Personalizar"})],"Personalizar esta página",wkEntrarEdicao);
-      var m=bt("fantasma",[h("span",{text:"⋯"})],"Mais ações da página",function(){wkMenuPagina(m)},{"aria-haspopup":"menu"});m.classList.add("wk-mini");
-      var ocultos=wkOcultosPessoais().length;
-      if(ocultos){var mo=bt("fantasma",[h("span",{text:(WK.mostrarOcultos?"Esconder":"Mostrar")+" "+ocultos+" oculto"+(ocultos>1?"s":"")+" por mim"})],"Alternar os componentes que você ocultou",function(){WK.mostrarOcultos=!WK.mostrarOcultos;wkDesenhar()})}}
+      /* só o ⋯ no canto da faixa (Personalizar e o filtro de ocultos moram no menu): a faixa fica limpa e igual em todo aparelho */
+      var m=bt("fantasma",[h("span",{"aria-hidden":"true",text:"⋯"})],"Mais ações da página",function(){wkMenuPagina(m)},{"aria-haspopup":"menu"});m.classList.add("wk-mini","wk-mais-pag")}
   }
   function wkMenuPagina(botao){
-    var p=WK.pagina,pode=wkPode("editar");
-    wkMenu(botao,[{rotulo:wkFavorita(p.id)?"✓ É minha página inicial":"Definir como minha página inicial",acao:function(){wkPrefGravar(p.id,{favorita:true}).then(wkDesenhar,function(e){wkAviso(wkMsg(e),"erro")})},desligado:wkFavorita(p.id)},
+    var p=WK.pagina,pode=wkPode("editar"),ocultos=wkOcultosPessoais().length,topo=[];
+    if(pode&&!WK.futuro)topo.push({rotulo:"✎ Personalizar esta página",acao:wkEntrarEdicao},"-");
+    if(ocultos)topo.push({rotulo:(WK.mostrarOcultos?"Esconder":"Mostrar")+" "+ocultos+" oculto"+(ocultos>1?"s":"")+" por mim",titulo:"Alterna os componentes que você ocultou só para você",acao:function(){WK.mostrarOcultos=!WK.mostrarOcultos;wkDesenhar()}},"-");
+    wkMenu(botao,topo.concat([{rotulo:wkFavorita(p.id)?"✓ É minha página inicial":"Definir como minha página inicial",acao:function(){wkPrefGravar(p.id,{favorita:true}).then(wkDesenhar,function(e){wkAviso(wkMsg(e),"erro")})},desligado:wkFavorita(p.id)},
       {rotulo:"Nova página…",acao:function(){wkNovaPagina("vazia")},desligado:!pode},"-",{rotulo:"Renomear página…",acao:function(){var t=prompt("Novo nome da página:",p.titulo);if(t===null)return;wkRenomear(p,t).then(wkDesenhar,function(e){wkAviso(e.conflito?"A página mudou em outro aparelho. Atualize e tente de novo.":wkMsg(e),"erro")})},desligado:!pode},
       {rotulo:"Mover página para a esquerda",acao:function(){wkMoverPagina(p,-1).then(wkDesenhar,function(e){wkAviso(wkMsg(e),"erro")})},desligado:!pode},
       {rotulo:"Mover página para a direita",acao:function(){wkMoverPagina(p,1).then(wkDesenhar,function(e){wkAviso(wkMsg(e),"erro")})},desligado:!pode},
@@ -251,7 +251,7 @@
       (WK.espacos||[]).filter(function(e){return e.id!==WK.espaco.id}).map(function(e){return {rotulo:"Ir para o espaço: "+(e.tipo==="pessoal"?"🔒 ":"👥 ")+e.nome,acao:function(){wkTrocarEspaco(e.id)}}}),
       (WK.espacos||[]).length>1?["-"]:[],[
       {rotulo:"Arquivar página…",perigo:true,titulo:"A página sai da lista; os dados dos módulos não são tocados.",desligado:!wkPode("administrar")&&!(WK.espaco&&WK.espaco.tipo==="pessoal"),
-        acao:function(){if(!confirm("Arquivar a página “"+p.titulo+"”? Ela deixa de aparecer, mas nenhum dado dos módulos é apagado."))return;wkArquivar(p).then(wkDesenhar,function(e){wkAviso(wkMsg(e),"erro")})}}]))}
+        acao:function(){if(!confirm("Arquivar a página “"+p.titulo+"”? Ela deixa de aparecer, mas nenhum dado dos módulos é apagado."))return;wkArquivar(p).then(wkDesenhar,function(e){wkAviso(wkMsg(e),"erro")})}}])))}
   /* histórico: as últimas versões salvas; escolher uma abre a edição já com aquele layout (a pessoa confere e conclui) */
   function wkHistorico(){
     var p=WK.pagina,corpo=h("div",{class:"stack"},loading()),f=wkFolha("Histórico de versões",corpo);
@@ -296,12 +296,15 @@
   function wkRecolhidaChave(secaoId){return WK.pagina.id+":"+secaoId}
   function wkRecolhida(s){var v=WK.recolhidas[wkRecolhidaChave(s.id)];return v===undefined?!!s.recolhida:v}
   function wkRecolherLocal(secaoId,rec){WK.recolhidas[wkRecolhidaChave(secaoId)]=rec;try{wkLS("rac-ws-recolhidas:"+EU.id,JSON.stringify(WK.recolhidas))}catch(e){}}
+  function wkItemRecolhido(id){return !!WK.recolhidas[wkRecolhidaChave("i:"+id)]}
   function wkRotuloAltura(lin){return lin===0?"altura automática":lin<=2?"altura baixa":lin<=4?"altura média":"altura alta"}
   function wkItem(x,secaoId){
     var it=x.item,def=x.def,sit=x.situacao,cols=NUCLEO.wsColunasPara(window.innerWidth),
       el=h("article",{class:"rac-card wk-item wk-sit-"+sit+(it.estado!=="ativo"||x.pessoalOculto?" wk-apagado":""),"data-id":it.id,"data-secao":secaoId,"data-cat":(def?NUCLEO.catDe({categoria:def.categoria,dominio:def.dominio}):"neutro"),
         style:"--c12:"+it.col+";--c8:"+NUCLEO.wsEscala(it.col,8)+";--lin:"+it.lin}),
-      tit=def?def.titulo:"Componente indisponível",cab=h("div",{class:"wk-item-cab"});
+      tit=def?def.titulo:"Componente indisponível",cab=h("div",{class:"wk-item-cab"}),
+      vivo=!WK.edicao&&sit!=="indisponivel"&&sit!=="versao_futura"&&sit!=="sem_permissao"&&sit!=="desativado",recolhido=vivo&&wkItemRecolhido(it.id);
+    if(recolhido)el.classList.add("wk-recolhido");
     if(WK.edicao){var al=h("button",{type:"button",class:"wk-alca","data-foco":"alca:"+it.id,"aria-label":"Mover "+tit+". Setas movem; Shift com as setas muda o tamanho.",title:"Arraste para mover (ou use as setas)",text:"⠿"});
       wkLigarArrasto(al,it.id);al.addEventListener("keydown",function(e){wkTeclaAlca(e,x)});cab.appendChild(al)}
     cab.appendChild(h("h3",{class:"rac-t-cartao wk-item-tit",text:tit}));
@@ -311,6 +314,9 @@
     if(WK.edicao){var mn=h("button",{type:"button",class:"rac-btn rac-btn--icone wk-mini","data-foco":"menu:"+it.id,"aria-haspopup":"menu","aria-label":"Ações de "+tit,text:"⋯"});mn.onclick=function(){wkMenuItem(mn,x)};cab.appendChild(mn)}
     else if(WK.espaco&&WK.espaco.tipo==="compartilhado"){var oc=h("button",{type:"button",class:"rac-btn rac-btn--ter wk-mini wk-oculta","aria-label":"Ocultar "+tit+" só para mim",title:"Ocultar só para mim",text:x.pessoalOculto?"Mostrar":"Ocultar"});
       oc.onclick=function(){var l=wkOcultosPessoais().slice(),i=l.indexOf(it.id);if(i>=0)l.splice(i,1);else l.push(it.id);wkPrefGravar(WK.pagina.id,{ocultos:NUCLEO.wsOcultosValidos(WK.layout,l)}).then(wkDesenhar,function(e){wkAviso(wkMsg(e),"erro")})};cab.appendChild(oc)}
+    /* recolher/expandir o componente na vista: vale só neste aparelho (como as seções) e o corpo recolhido nem consulta dados */
+    if(vivo){var bc=h("button",{type:"button",class:"rac-btn rac-btn--icone wk-recolher","aria-expanded":recolhido?"false":"true","aria-label":(recolhido?"Expandir ":"Recolher ")+tit,title:recolhido?"Expandir":"Recolher"},h("span",{class:"wk-seta","aria-hidden":"true",text:"▾"}));
+      bc.onclick=function(){wkRecolherLocal("i:"+it.id,!recolhido);WK.foco="recolher:"+it.id;wkDesenharGrade()};bc.setAttribute("data-foco","recolher:"+it.id);cab.appendChild(bc)}
     el.appendChild(cab);
     var corpo=h("div",{class:"wk-corpo"});
     if(sit==="indisponivel"){var r=h("button",{type:"button",class:"ghostbtn",text:"Remover da página"});r.onclick=function(){wkOp({op:"remover",id:it.id},"Componente removido da página.")};
@@ -321,8 +327,8 @@
       corpo.appendChild(rkEstado("aviso",txt,ir))}
     else if(sit==="desativado")corpo.appendChild(rkEstado("aviso","Componente desativado: não consulta dados nem gera avisos. Reative no menu ⋯."));
     else if(sit==="oculto"&&WK.edicao)corpo.appendChild(rkEstado("aviso","Oculto: não aparece na vista. Mostre pelo menu ⋯."));
-    else corpo.appendChild(widgetCorpo(def,it,wkCtxWidget(it)));
-    el.appendChild(corpo);
+    else if(!recolhido)corpo.appendChild(widgetCorpo(def,it,wkCtxWidget(it)));
+    if(!recolhido)el.appendChild(corpo);
     if(WK.edicao&&cols>1){var rz=h("button",{type:"button",class:"wk-redim","aria-label":"Redimensionar "+tit,title:"Arraste para redimensionar",text:"◢"});wkLigarRedim(rz,x,el);el.appendChild(rz)}
     return el}
   /* ---------- menu de um componente, configuração e catálogo ---------- */

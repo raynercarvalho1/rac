@@ -81,7 +81,7 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["computador 1
       const faixa = await pag.evaluate(() => { const hero = document.querySelector(".wk-hero h2"), cs = getComputedStyle(hero); return { cor: cs.color, grad: getComputedStyle(document.querySelector(".wk-hero")).backgroundImage.slice(0, 40) }; });
       assert.match(faixa.cor, /rgb\(255, 255, 255\)|rgba\(255, 255, 255/, "a faixa azul tem texto branco"); assert.match(faixa.grad, /gradient/);
       /* --- modo personalizar --- */
-      await pag.click(".wk-barra button[aria-label^='Personalizar']"); await pag.waitForSelector(".wk-edicao"); await pag.waitForTimeout(250);
+      await pag.click(".wk-hero .wk-barra button[aria-label=\x27Mais ações da página\x27]"); await pag.click(".wk-menu-it:has-text('Personalizar')"); await pag.waitForSelector(".wk-edicao"); await pag.waitForTimeout(250);
       assert.ok(await pag.evaluate(medir.semRolagemLateral), "personalizar: sem rolagem lateral");
       assert.deepEqual(await pag.evaluate(medir.sobrepostos), [], "personalizar: nenhum componente se sobrepõe");
       assert.deepEqual(await pag.evaluate(medir.alvos, [".wk-editbar .rac-btn", ".wk-alca", ".wk-mini"]), [], "personalizar: alvos de toque ≥ 44 px");

@@ -1067,7 +1067,10 @@ html.logado:not(.casa) #barra,.voltarbtn,.topobtn,.capbtn{-webkit-transform:tran
 .wk{display:flex;flex-direction:column;gap:var(--rac-esp-4)}
 .wk-topo{display:flex;flex-direction:column;gap:var(--rac-esp-4)}
 .wk-edicao .wk-topo{display:contents}   /* a barra fixa precisa de um pai alto (a página inteira) para continuar no topo ao rolar */
-.wk-hero .wk-barra{display:flex;flex-wrap:wrap;gap:var(--rac-esp-2);justify-content:flex-end;position:relative;z-index:1}
+.wk-hero{grid-template-columns:minmax(0,1fr)}
+.wk-hero>div:first-child{padding-right:calc(var(--rac-alvo) + var(--rac-esp-2))}   /* o título nunca passa por baixo do ⋯ do canto */
+.wk-hero .wk-barra{position:absolute;top:var(--rac-esp-3);right:var(--rac-esp-3);z-index:1}
+.wk-hero .wk-mais-pag{width:var(--rac-alvo);padding:0;font-size:22px;line-height:1}
 .wk-hero .wk-ic{font-size:16px;line-height:1}
 .wk-barra{display:flex;align-items:center;gap:var(--rac-esp-2)}
 .wk-nav{display:flex;flex-wrap:wrap;align-items:center;gap:var(--rac-esp-2) var(--rac-esp-3);background:var(--rac-papel);border-radius:var(--rac-raio-3);box-shadow:var(--rac-sombra-1);padding:var(--rac-esp-2)}
@@ -1093,13 +1096,20 @@ html.logado:not(.casa) #barra,.voltarbtn,.topobtn,.capbtn{-webkit-transform:tran
 .wk-pagina{display:flex;flex-direction:column;gap:var(--rac-esp-5)}
 .wk-secao{display:flex;flex-direction:column;gap:var(--rac-esp-3)}
 .wk-secao-cab{display:flex;align-items:center;gap:var(--rac-esp-2)}
-.wk-secao-nome{background:none;border:0;padding:0 var(--rac-esp-1);min-height:var(--rac-alvo);color:var(--rac-sobre-fill);font:700 calc(13px + var(--fz)) var(--f-ui);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;text-align:left;opacity:.92}
+.wk-secao-nome{background:none;border:0;padding:0 var(--rac-esp-1);min-height:var(--rac-alvo);color:var(--rac-texto-2);font:700 calc(13px + var(--fz)) var(--f-ui);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;text-align:left}
 .wk-secao-titulo{flex:0 1 360px;min-width:0}
 .wk-grade{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--rac-esp-4);align-items:stretch}
 .wk-item{grid-column:span var(--c12,4);min-width:0;min-height:calc(var(--lin,0) * 96px);position:relative;gap:var(--rac-esp-2)}
 .wk-item-cab{display:flex;align-items:center;gap:var(--rac-esp-2);min-height:var(--rac-alvo)}
 .wk-item-tit{flex:1 1 auto;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk-corpo{flex:1 1 auto;min-width:0}
+.wk-recolher{flex:0 0 auto;border-color:transparent;background:transparent;color:var(--rac-texto-2)}
+.wk-recolher:hover{background:var(--rac-azul-suave);color:var(--rac-info)}
+.wk-recolher:focus-visible{outline:2px solid var(--rac-foco);outline-offset:2px}
+.wk-seta{display:inline-block;font-size:18px;line-height:1;transition:transform .15s ease}
+.wk-recolher[aria-expanded="false"] .wk-seta{transform:rotate(-90deg)}
+.wk-item.wk-recolhido{min-height:0;align-self:start}   /* recolhido: só o cabeçalho, sem a altura mínima do tamanho escolhido */
+@media (prefers-reduced-motion:reduce){.wk-seta{transition:none}}
 .wk-nota{white-space:pre-wrap;margin:var(--rac-esp-1) 0 0}
 .wk-data{margin:0}
 .wk-atalhos{display:flex;flex-wrap:wrap;gap:var(--rac-esp-2)}
@@ -1159,8 +1169,7 @@ body.wk-no-arrasto{user-select:none;-webkit-user-select:none;cursor:grabbing}
 @media(min-width:861px){.wk-toast{bottom:24px}}
 @media(max-width:1180px) and (min-width:861px){.wk-grade{grid-template-columns:repeat(8,minmax(0,1fr))}.wk-item{grid-column:span var(--c8,4)}}
 @media(max-width:860px){
-  .wk-grade{grid-template-columns:minmax(0,1fr)}.wk-item{grid-column:1/-1;min-height:calc(var(--lin,0) * 64px)}
-  .wk-hero{grid-template-columns:minmax(0,1fr)}.wk-hero .wk-barra{justify-content:flex-start}
+  .wk-grade{grid-template-columns:minmax(0,1fr)}.wk-item{grid-column:1/-1;min-height:calc(var(--lin,0) * 64px)}.wk-item.wk-recolhido{min-height:0}
   .wk-editbar{padding:var(--rac-esp-3)}.wk-editbar .wk-barra{width:100%;justify-content:space-between}.wk-editbar .wk-barra .rac-btn--sec,.wk-editbar .wk-barra .rac-btn--pri{padding:0 var(--rac-esp-3)}
   .wk-editbar .wk-concluir{flex:1 1 auto}
   .wk-alvo-antes::before,.wk-alvo-depois::before{left:0;right:0;width:auto;height:6px;bottom:auto;top:-13px}.wk-alvo-depois::before{top:auto;bottom:-13px}

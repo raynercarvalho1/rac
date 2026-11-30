@@ -100,7 +100,7 @@ test("computador (1280): sem páginas → criar pelo modelo → personalizar (ca
     assert.match(await pag.textContent(".wk-bemvindo"), /Bem-vindo à sua casa/);
     await pag.click('.wk-modelo:has-text("Meu dia") button');   // a primeira página nasce "Minha Casa", sem perguntar o nome
     await pag.waitForSelector(".wk-item", { timeout: 5000 }); assert.match(await pag.textContent(".wk-hero h2"), /Minha Casa/);
-    await pag.click('button[aria-label="Personalizar esta página"]'); await pag.waitForSelector(".wk-edicao", { timeout: 5000 });
+    await pag.click(".wk-hero .wk-barra button[aria-label=\x27Mais ações da página\x27]"); await pag.click(".wk-menu-it:has-text('Personalizar')"); await pag.waitForSelector(".wk-edicao", { timeout: 5000 });
     const tipos = await pag.$$eval(".wk-item", (l) => l.map((e) => e.getAttribute("data-id")));
     assert.ok(tipos.length >= 2, "o modelo trouxe componentes: " + tipos.length);
     assert.match(await pag.textContent(".wk-editbar"), /Personalizando/);
@@ -151,7 +151,7 @@ test("computador (1280): sem páginas → criar pelo modelo → personalizar (ca
     await pag.evaluate(async () => { renderWorkspace(); }); await pag.waitForSelector(".wk-item"); assert.deepEqual(await ordem(pag), antesOrdem);
     await pag.waitForFunction((i) => document.querySelector(`.wk-item[data-id="${i}"]`).textContent.includes("Comprar pão"), nova);
     assert.match(await pag.textContent(`.wk-item[data-id="${nova}"]`), /Recados/); assert.match(await pag.textContent(`.wk-item[data-id="${nova}"]`), /Comprar pão/);
-    assert.equal(await pag.locator(".wk-alca").count(), 0, "fora da edição não há alças"); assert.equal(await pag.locator("button:has-text('Personalizar')").count(), 1);
+    assert.equal(await pag.locator(".wk-alca").count(), 0, "fora da edição não há alças"); assert.equal(await pag.locator(".wk-hero .wk-barra button").count(), 1, "a faixa tem só o botão ⋯ no canto"); assert.equal(await pag.locator("button:has-text('Personalizar')").count(), 0, "Personalizar não é mais botão solto: está no menu ⋯");
     assert.deepEqual(erros, [], "nenhum erro no navegador");
   } finally { await fechar(); }
 });
@@ -160,7 +160,7 @@ test("computador: arrastar com o mouse pela alça reordena (entre seções tamb�
   /* janela alta de propósito: arrastar para perto da borda de baixo (70 px) liga a rolagem automática da página, e a posição dos componentes depende das fontes de cada máquina; sem rolagem, o teste mede só a regra de soltar (instabilidade vista no CI do Lote 2 com a janela de 900 px) */
   const { pag, erros, fechar } = await abrir({ espacos: [PESSOAL], paginas: [pg("p1", "Casa", lay([it(1), it(2), it(3)], [it(4)]))] }, { altura: 1400 });
   try {
-    await barra(pag, "Personalizar").click(); await pag.waitForSelector(".wk-edicao");
+    await pag.click(".wk-hero .wk-barra button[aria-label=\x27Mais ações da página\x27]"); await pag.click(".wk-menu-it:has-text('Personalizar')"); await pag.waitForSelector(".wk-edicao");
     const centro = async (sel) => { const b = await pag.locator(sel).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, b }; };
     /* arrasta o 3º para antes do 1º */
     let de = await centro(`.wk-item[data-id="${W(3)}"] .wk-alca`), para = await centro(`.wk-item[data-id="${W(1)}"]`);
@@ -195,7 +195,7 @@ test("tablet (1000): grade de 8 colunas com o mesmo documento; celular (390): 1 
     assert.equal(await c.pag.$eval(".wk-grade", (g) => getComputedStyle(g).gridTemplateColumns.split(" ").length), 1, "1 coluna no celular");
     assert.deepEqual(await ordem(c.pag), [W(1), W(2)], "o item marcado para esconder no celular não aparece na vista");
     assert.ok(await c.pag.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "sem rolagem lateral");
-    await barra(c.pag, "Personalizar").click(); await c.pag.waitForSelector(".wk-edicao");
+    await c.pag.click(".wk-hero .wk-barra button[aria-label=\x27Mais ações da página\x27]"); await c.pag.click(".wk-menu-it:has-text('Personalizar')"); await c.pag.waitForSelector(".wk-edicao");
     assert.deepEqual(await ordem(c.pag), [W(1), W(2), W(3)], "na edição aparece tudo (inclusive o que se esconde no celular)");
     assert.equal(await c.pag.locator(".wk-redim").count(), 0, "sem alça de canto: uma coluna só");
     const alvo = await c.pag.locator(".wk-alca").first().boundingBox(); assert.ok(alvo.width >= 44 && alvo.height >= 44, "alvo de toque ≥ 44 px: " + alvo.width + "x" + alvo.height);
@@ -213,12 +213,12 @@ test("conflito entre aparelhos, falha ao salvar, widget que sumiu do catálogo e
   try {
     /* widget indisponível: aparece o aviso, a configuração continua e sobrevive a salvar */
     assert.match(await pag.textContent(`.wk-item[data-id="${W(9)}"]`), /não existe mais nesta versão do app/);
-    await barra(pag, "Personalizar").click(); await pag.waitForSelector(".wk-edicao");
+    await pag.click(".wk-hero .wk-barra button[aria-label=\x27Mais ações da página\x27]"); await pag.click(".wk-menu-it:has-text('Personalizar')"); await pag.waitForSelector(".wk-edicao");
     /* cancelar descarta */
     await pag.click(`.wk-item[data-id="${W(1)}"] button[aria-label^="Ações de"]`); await pag.click(".wk-menu-it:has-text('Remover da página')"); assert.equal((await ordem(pag)).length, 2);
     await barra(pag, "Cancelar").click(); await pag.waitForSelector(".wk-edicao", { state: "detached" }); assert.equal((await ordem(pag)).length, 3, "cancelar volta ao que estava salvo");
     /* falha ao salvar: avisa, continua editando, o rascunho fica */
-    await barra(pag, "Personalizar").click(); await pag.click(`.wk-item[data-id="${W(2)}"] button[aria-label^="Ações de"]`); await pag.click(".wk-menu-it:has-text('Remover da página')");
+    await pag.click(".wk-hero .wk-barra button[aria-label=\x27Mais ações da página\x27]"); await pag.click(".wk-menu-it:has-text('Personalizar')"); await pag.click(`.wk-item[data-id="${W(2)}"] button[aria-label^="Ações de"]`); await pag.click(".wk-menu-it:has-text('Remover da página')");
     await pag.evaluate(() => { window.__db.falhar = "rede caiu"; }); await barra(pag, "Concluir").click();
     await pag.waitForFunction(() => /Não salvou/.test(document.querySelector(".wk-aviso").textContent)); assert.match(await pag.textContent(".wk-aviso"), /Suas alterações continuam aqui/);
     assert.equal(await pag.locator(".wk-edicao").count(), 1, "continua no modo de edição"); assert.ok(await pag.evaluate(() => Object.keys(localStorage).some((k) => k.indexOf("rac-ws-rascunho:") === 0)));
@@ -233,7 +233,7 @@ test("conflito entre aparelhos, falha ao salvar, widget que sumiu do catálogo e
     const f = await salvo(pag, "p1"); assert.equal(f.versao, antesVersao + 1); assert.ok(!f.layout.secoes[0].itens.some((i) => i.id === W(2)), "minha remoção foi salva sobre a versão nova"); assert.equal(f.layout.secoes[0].itens.find((i) => i.id === W(1)).col, 9);
     assert.deepEqual(f.layout.secoes[0].itens.find((i) => i.id === W(9)).config, { guardada: "sim" }, "a configuração do widget que sumiu ficou intacta");
     /* conflito só de título/ordem (layout igual ao que esta tela leu): salva sozinho, sem incomodar */
-    await barra(pag, "Personalizar").click(); await pag.click(`.wk-item[data-id="${W(1)}"] button[aria-label^="Ações de"]`); await pag.click(".wk-menu-it:has-text('Duplicar')");
+    await pag.click(".wk-hero .wk-barra button[aria-label=\x27Mais ações da página\x27]"); await pag.click(".wk-menu-it:has-text('Personalizar')"); await pag.click(`.wk-item[data-id="${W(1)}"] button[aria-label^="Ações de"]`); await pag.click(".wk-menu-it:has-text('Duplicar')");
     await pag.evaluate(() => { const p = window.__db.workspace_paginas[0]; p.titulo = "Casa (renomeada)"; p.versao += 1; });
     await barra(pag, "Concluir").click(); await pag.waitForSelector(".wk-edicao", { state: "detached" }); assert.equal(await pag.locator(".wk-folha").count(), 0, "sem pergunta quando só o título mudou");
     const g = await salvo(pag, "p1"); assert.equal(g.titulo, "Casa (renomeada)"); assert.equal(g.layout.secoes[0].itens.filter((i) => i.tipo === "nota.fixa").length, 2);
@@ -250,12 +250,12 @@ test("permissões na tela: o leitor não vê 'Personalizar'; em espaço comparti
     await l.pag.click(`.wk-item[data-id="${W(1)}"] button:has-text('Ocultar')`); await l.pag.waitForFunction((i) => !document.querySelector(`.wk-item[data-id="${i}"]`), W(1));
     assert.equal(await l.pag.evaluate(() => JSON.stringify(window.__db.workspace_pessoal.map((x) => x.ocultos))), JSON.stringify([[W(1)]]), "a preferência é só da pessoa (workspace_pessoal), o layout não mudou");
     assert.equal(await l.pag.evaluate(() => window.__db.escritas.filter((e) => e === "workspace_paginas.update").length), 0, "ocultar para mim não altera a página compartilhada");
-    await l.pag.click("button:has-text('Mostrar 1 oculto')"); assert.equal(await l.pag.locator(`.wk-item[data-id="${W(1)}"]`).count(), 1);
+    await l.pag.click(".wk-hero .wk-barra button[aria-label='Mais ações da página']"); await l.pag.click(".wk-menu-it:has-text('Mostrar 1 oculto')"); assert.equal(await l.pag.locator(`.wk-item[data-id="${W(1)}"]`).count(), 1);
     assert.deepEqual(l.erros, []);
   } finally { await l.fechar(); }
   const c = await abrir({ espacos: [CASA], paginas: [pg("p2", "Casa", lay([it(1)]), { espaco_id: "e-casa" })] });
   try {
-    await barra(c.pag, "Personalizar").click(); await c.pag.waitForSelector(".wk-edicao"); await c.pag.click(".wk-add");
+    await c.pag.click(".wk-hero .wk-barra button[aria-label=\x27Mais ações da página\x27]"); await c.pag.click(".wk-menu-it:has-text('Personalizar')"); await c.pag.waitForSelector(".wk-edicao"); await c.pag.click(".wk-add");
     const agenda = c.pag.locator(".wk-cat-it", { hasText: "Agenda: próximos" });
     assert.equal(await agenda.locator("button").isDisabled(), true, "tipo privado bloqueado em espaço compartilhado"); assert.match(await agenda.textContent(), /Privado: não pode ficar em espaço compartilhado/);
     assert.equal(await c.pag.locator(".wk-cat-it", { hasText: "Nota fixa" }).locator("button").isDisabled(), false, "tipos compartilháveis seguem liberados");

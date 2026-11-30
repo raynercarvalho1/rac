@@ -2468,3 +2468,11 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Investigação de desempenho só a partir de um problema concreto observado. A Fase 2 (decisões do dono: propostas SQL, Fernanda no Metis, rotas sem menu, estrutura de Minha Vida) depende de nova orientação do responsável. Lote 7 e Lote 8 não iniciados.
 
+
+## 30/11/2026 (15) · Atividades recentes em português na Minha Casa
+### 1. O que fizemos
+- Tipos de atividade da Garmin que apareciam em inglês na linha de atividades (widget Saúde: atividades recentes da Minha Casa, RAC Hoje e Timeline) agora usam os mesmos nomes da Saúde (walking → Caminhada, strength_training → Musculação). Nova função pura `NUCLEO.sauNomeTipo`; `hojeTreinoLinha` e o fallback de `ativTipo` a usam. Teste em `tests/nucleo.test.mjs`. Versão 2026-11-30.1.
+### 2. O que estamos fazendo
+- Aguardando o merge e a publicação para conferir no site.
+### 3. O que vamos fazer
+- Conferir no iPhone a Minha Casa em português.

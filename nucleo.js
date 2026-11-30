@@ -4414,10 +4414,13 @@
     return ks.map(function(k){var o=g[k];return {chave:o.chave,data:o.data,loja:o.loja,total:Math.round(o.soma*100)/100,itens:o.itens,id:o.id}})
       .sort(function(a,b){return b.data.localeCompare(a.data)||b.id-a.id}).slice(0,n||5)}
   /* Hoje, Lote 2: a linha do último treino do relógio (tipo, dia, distância, duração) e o link para a página do treino (onde mora o mapa). Sem início válido, nada. */
-  function hojeTreinoLinha(a){if(!a||!/^\d{4}-\d{2}-\d{2}/.test(String(a.inicio||"")))return null;var d=a.dados||{},ds=String(a.inicio).slice(0,10).split("-"),p=[ds[2]+"/"+ds[1]],t=String(a.tipo||"treino").replace(/_/g," ");
+  /* nome em português dos tipos de atividade da Garmin (mesmos nomes da Saúde); tipo desconhecido segue com o texto da Garmin, sem inventar tradução */
+  var SAU_NOME_TIPO={running:"Corrida",treadmill_running:"Esteira",walking:"Caminhada",casual_walking:"Caminhada",speed_walking:"Caminhada",strength_training:"Musculação",lap_swimming:"Natação",open_water_swimming:"Águas abertas",cycling:"Bike",fitness_equipment:"Aparelhos",hiking:"Trilha"};
+  function sauNomeTipo(t){var k=String(t||"treino");if(SAU_NOME_TIPO[k])return SAU_NOME_TIPO[k];k=k.replace(/_/g," ");return k.charAt(0).toUpperCase()+k.slice(1)}
+  function hojeTreinoLinha(a){if(!a||!/^\d{4}-\d{2}-\d{2}/.test(String(a.inicio||"")))return null;var d=a.dados||{},ds=String(a.inicio).slice(0,10).split("-"),p=[ds[2]+"/"+ds[1]],t=sauNomeTipo(a.tipo);
     if(d.distancia>0)p.push(/swimming/.test(a.tipo)?Math.round(d.distancia)+" m":String(Math.round(d.distancia/10)/100).replace(".",",")+" km");
     if(d.duracao>0){var h=Math.floor(d.duracao/3600),m=Math.round((d.duracao%3600)/60);p.push(h?h+"h"+(m<10?"0":"")+m:Math.round(d.duracao/60)+" min")}
-    return {id:a.id==null?"":String(a.id),titulo:t.charAt(0).toUpperCase()+t.slice(1),sub:p.join(" · "),href:a.id==null?"#saude":"#saude/treino/"+a.id}}
+    return {id:a.id==null?"":String(a.id),titulo:t,sub:p.join(" · "),href:a.id==null?"#saude":"#saude/treino/"+a.id}}
   /* Hoje, Lote 4: a análise automática 2 vezes por dia (autorizada pelo dono em 22/11/2026: até 2 chamadas pagas por dia, a partir das 6h e a partir das 14h, com o app aberto,
      interruptor desligado por padrão). Horário de Brasília (-03:00, sem horário de verão). Tudo aqui é conta pura: quem chama, grava a marca e conta no servidor é js/hoje.js. */
   function hojeIaJanela(agoraMs){var d=new Date(agoraMs-3*3600e3),h=d.getUTCHours();return {dia:d.toISOString().slice(0,10),janela:h<6?null:h<14?"manha":"tarde"}}
@@ -5580,7 +5583,7 @@
     ATU_VOLTAR_MS:ATU_VOLTAR_MS,atuVoltar:atuVoltar,NOTIF_VALIDADE_MS:NOTIF_VALIDADE_MS,notifHash:notifHash,notifFresco:notifFresco,
     MON_PROCESSOS:MON_PROCESSOS,MON_JANELA_MS:MON_JANELA_MS,monCron:monCron,monCronProxima:monCronProxima,monCronAnterior:monCronAnterior,monDeRotina:monDeRotina,monDeNewsletter:monDeNewsletter,
     monDeRadar:monDeRadar,monDeFiscal:monDeFiscal,monDeInbox:monDeInbox,monDeGithub:monDeGithub,MON_RODANDO_MAX:MON_RODANDO_MAX,MON_CAT:MON_CAT,monPainel:monPainel,monFiltro:monFiltro,monRobos:monRobos,monAvaliar:monAvaliar,monResumo:monResumo,
-    TREINO_OCULTOS:TREINO_OCULTOS,HOJE_FONTES:HOJE_FONTES,hojeReais:hojeReais,hojeEstadoFontes:hojeEstadoFontes,hojePrioridade:hojePrioridade,hojeNivel:hojeNivel,PRI_VALIDADE_CALC:PRI_VALIDADE_CALC,priPontos:priPontos,priNivel:priNivel,priId:priId,priFollowup:priFollowup,priItem:priItem,priOportunidade:priOportunidade,priOrdenar:priOrdenar,priSelecionar:priSelecionar,priSaude:priSaude,hojeItem:hojeItem,hojeDedup:hojeDedup,hojeOrdenar:hojeOrdenar,
+    TREINO_OCULTOS:TREINO_OCULTOS,sauNomeTipo:sauNomeTipo,HOJE_FONTES:HOJE_FONTES,hojeReais:hojeReais,hojeEstadoFontes:hojeEstadoFontes,hojePrioridade:hojePrioridade,hojeNivel:hojeNivel,PRI_VALIDADE_CALC:PRI_VALIDADE_CALC,priPontos:priPontos,priNivel:priNivel,priId:priId,priFollowup:priFollowup,priItem:priItem,priOportunidade:priOportunidade,priOrdenar:priOrdenar,priSelecionar:priSelecionar,priSaude:priSaude,hojeItem:hojeItem,hojeDedup:hojeDedup,hojeOrdenar:hojeOrdenar,
     hojeFinancas:hojeFinancas,hojeSaude:hojeSaude,hojeVagas:hojeVagas,hojeItens:hojeItens,hojeMudancas:hojeMudancas,hojeLimpar:hojeLimpar,hojeContexto:hojeContexto,hojeChave:hojeChave,hojeTextoChave:hojeTextoChave,hojeRuido:hojeRuido,hojeSemHoras:hojeSemHoras,hojeFontesUteis:hojeFontesUteis,hojeQualidadeFontes:hojeQualidadeFontes,HOJE_PESSOAIS:HOJE_PESSOAIS,
     IA_AVISOS_PADRAO:IA_AVISOS_PADRAO,iaCustoChamada:iaCustoChamada,iaUsdFino:iaUsdFino,iaDiaBR:iaDiaBR,iaMonitor:iaMonitor,iaClasse:iaClasse,iaInformadoProvedor:iaInformadoProvedor,iaStatusCustos:iaStatusCustos,iaOpcoes:iaOpcoes,iaHistorico:iaHistorico,IA_CLASSES:IA_CLASSES,hojeDefasagem:hojeDefasagem,hojeCitados:hojeCitados,
     CO_LOJAS:CO_LOJAS,CO_CATEGORIAS:CO_CATEGORIAS,CO_DOC_NOME:CO_DOC_NOME,coCategoria:coCategoria,coNum:coNum,coData:coData,coPagamento:coPagamento,coRecorrencia:coRecorrencia,coLerTexto:coLerTexto,

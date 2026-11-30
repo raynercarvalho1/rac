@@ -1844,8 +1844,8 @@ test("Lote 2: 'Últimas compras' mostra as 5 notas mais recentes, loja sem a cid
 test("Lote 2: o último treino aparece no cartão de Saúde com link para o treino; sem treino, nada; lido uma vez por abertura", async () => {
   const ativ = [{ id: "9", inicio: "2026-11-21T08:10:00", tipo: "running", dados: { distancia: 5230, duracao: 1805 } }];
   const s = telaSite({ resp: { ...RESP, garmin_ativ: ativ }, jsons: JSONS }); const box = new El("div"); s.ctx.hjUltimoTreino(box); await fluxo();
-  const a = varre(box, (e) => e.tagName === "A")[0]; assert.ok(a, "o link do treino"); assert.equal(a.attrs.href, "#saude/treino/9"); assert.match(box.textContent, /Último treino[\s\S]*Running[\s\S]*5,23 km/);
-  const outra = new El("div"); s.ctx.hjUltimoTreino(outra); assert.match(outra.textContent, /Running/, "a segunda vez usa o que já foi lido");
+  const a = varre(box, (e) => e.tagName === "A")[0]; assert.ok(a, "o link do treino"); assert.equal(a.attrs.href, "#saude/treino/9"); assert.match(box.textContent, /Último treino[\s\S]*Corrida[\s\S]*5,23 km/);
+  const outra = new El("div"); s.ctx.hjUltimoTreino(outra); assert.match(outra.textContent, /Corrida/, "a segunda vez usa o que já foi lido");
   const n = telaSite({ resp: { ...RESP, garmin_ativ: [] }, jsons: JSONS }), vazio = new El("div"); n.ctx.hjUltimoTreino(vazio); await fluxo(); assert.equal(vazio.children.length, 0, "sem treino, nada aparece");
 });
 
@@ -1886,7 +1886,7 @@ test("Lote 4: as compras e o treino de ontem entram no 'O que mudou' (e só se f
   s.ctx.hjUltimasCompras(); s.ctx.hjUltimoTreino(new El("div")); await fluxo();
   const t = s.ctx.hjCardMudou({ hoje: HOJE, mudancas: [] }).textContent;
   assert.match(t, /Compras de ontem: 2 notas · Padaria B, Mercado A · R\$\s?48,50/); assert.ok(!/Loja C/.test(t), "compra de 3 dias atrás não entra");
-  assert.match(t, /Treino de ontem: Running · 5,23 km · 30 min/);
+  assert.match(t, /Treino de ontem: Corrida · 5,23 km · 30 min/);
   const antigo = telaSite({ resp: { ...RESP, compras: [compras[3]], garmin_ativ: [{ id: "8", inicio: N.somaDiasISO(HOJE, -4) + "T08:10:00", tipo: "running", dados: { distancia: 5000, duracao: 1800 } }] }, jsons: JSONS });
   antigo.ctx.hjUltimasCompras(); antigo.ctx.hjUltimoTreino(new El("div")); await fluxo();
   assert.equal(antigo.ctx.hjCardMudou({ hoje: HOJE, mudancas: [] }), null, "sem compra nem treino de ontem, nenhuma linha");

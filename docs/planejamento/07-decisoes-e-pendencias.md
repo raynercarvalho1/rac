@@ -418,3 +418,7 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 | `072_ia_sinais_explicar` | pendente (decisão de produto) | Permite a IA explicar sinais (Haiku, paga por chamada). | Adiar até a decisão da IA dos sinais (ativação em 5 passos em `docs/rac-intelligence.md`). |
 | `072_reversao_…` e `073_reversao_lugares` | **rollback documentado** (não são pendências) | Desfazem a 072 e a 073. | Manter onde estão. |
 
+## 30/11/2026 · Fase 1 (medição e desempenho) encerrada: decisão do responsável
+- **Decisão:** Fase 1 completa e bem-sucedida. S1 a S7 realizados no iPhone 16 Pro Max, com funcionamento normal e sem problemas percebidos (validação qualitativa, sem métricas quantitativas); **S8 dispensado**; resultados simulados e calculados preservados como tais; **nenhuma otimização é consequência automática**; investigações futuras partem de **um problema concreto observado**, não de repetir o protocolo.
+- **Pendências de desempenho:** nenhuma. Próximo passo possível (Fase 2, decisões do dono) só com nova orientação.
+

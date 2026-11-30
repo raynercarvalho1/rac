@@ -56,3 +56,22 @@ test("protocolo: regras do proprietário, evidências separadas (REAL, CALCULADO
   for (const c of ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"]) assert.ok(d.includes("**" + c + " "), "cenário " + c);
   assert.match(d, /nunca vai para o reposit[óo]rio|NÃO vai para o repositório/i);
 });
+
+test("encerramento da Fase 1: concluída por decisão do responsável, validação real qualitativa SEM métricas inventadas, S8 dispensado, simulado e calculado preservados, sem otimização automática", () => {
+  const d = ler("docs/medicao-desempenho.md"), b = ler("docs/medicoes/2026-11-30-laboratorio/linha-de-base.md"), v21 = ler("docs/planejamento/21-auditoria-de-consolidacao.md"), hist = ler("docs/planejamento/historico-diario.md"), d07 = ler("docs/planejamento/07-decisoes-e-pendencias.md");
+  assert.ok(d.indexOf("FASE 1 ENCERRADA") > 0 && d.indexOf("FASE 1 ENCERRADA") < d.indexOf("## 0. Regras desta fase"), "banner de encerramento no topo");
+  for (const x of [/S1 a S7/, /iPhone 16 Pro Max/, /sem problemas percebidos/, /predominantemente qualitativa/, /S8[^.]*dispensado por decisão do responsável/, /nenhuma foi inventada/, /Nenhuma otimiza[çc][ãa]o é consequência automática/, /problema concreto observado/, /não deve ser repetido por rotina/]) assert.match(d, x, "falta no protocolo: " + x);
+  assert.match(d, /## 11\. Encerramento da Fase 1/); assert.match(d, /Pend[êe]ncias de desempenho:\*\* nenhuma/i);
+  assert.ok(!/pendente de execução pelo proprietário/.test(d), "o protocolo não pode mais dizer que a medição real está pendente");
+  /* simulado e calculado preservados e rotulados; hipóteses, não defeitos */
+  assert.match(d, /SIMULADO \(laboratório\)[^\n]*Preservado como simulação/); assert.match(d, /CALCULADO \(inventário\)[^\n]*Preservado como cálculo/); assert.match(d, /G1 a G7[^\n]*hipóteses/);
+  assert.match(b, /SIMULADO/); assert.match(b, /CALCULADO/); assert.match(b, /qualitativa/); assert.match(b, /não há métricas quantitativas reais/); assert.match(b, /hipóteses registradas, não defeitos confirmados/);
+  assert.ok(!/Nenhuma medição REAL no iPhone 16 Pro Max foi feita ainda/.test(b), "texto antigo removido");
+  /* o relato real não ganha número: nenhuma tabela ou linha rotulada REAL com tempo, MB ou requisições */
+  assert.ok(!/\|\s*S\d-[a-z]+-\d+\s*\|\s*REAL\s*\|[^\n]*\d/i.test(d.replace(/\| S1-wifi-01 \| REAL \|[^\n]*\n/, "")), "nenhuma linha REAL preenchida com números");
+  assert.ok(!/(REAL)[^\n]{0,80}\b\d+([.,]\d+)?\s*(ms|s|MB|KB)\b/.test(d.split("## 9.")[1].split("## 10.")[0]), "a seção 9 não atribui métrica numérica ao REAL");
+  assert.match(v21, /## 10\. Fase 1 · Medir: ENCERRADA \(30\/11\/2026\)/); assert.match(v21, /S8 dispensado/); assert.match(v21, /sem otimização consequente/);
+  assert.match(hist, /## 30\/11\/2026 \(14\) · Encerramento definitivo da Fase 1/); assert.match(d07, /Fase 1 \(medição e desempenho\) encerrada: decisão do responsável/);
+  /* nada de produção mudou: a versão publicada continua a da Fase 0 */
+  assert.match(ler("sw.js"), /VERSAO = "2026-11-29\.10"/);
+});

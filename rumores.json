@@ -1,72 +1,131 @@
 {
- "coletado": "2026-11-30T08:10:27.408402+00:00",
+ "coletado": "2026-11-30T22:29:04.405217+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
   {
-   "t": "Giants To Sign Kenley Jansen",
-   "link": "https://www.mlbtraderumors.com/2026/11/giants-sign-kenley-jansen.html",
-   "data": "2026-11-30T07:07:06+00:00",
-   "resumo": "The Giants and right-hander Kenley Jansen are in agreement on a contract, per Ken Rosenthal and Will Sammon of The Athletic. It’s a one-year, $9MM pact, reports Alex Pavlovic of NBC Sports Bay Area. Jansen is represented by THE TEAM. The 39-year-old Jansen’s Hall of Fame career…",
+   "t": "Rays Sign Zack Littell To Minors Contract",
+   "link": "https://www.mlbtraderumors.com/2026/11/rays-sign-zack-littell-to-minors-contract.html",
+   "data": "2026-11-30T22:24:27+00:00",
+   "resumo": "The Rays and right-hander Zack Littell have reunited, as The Athletic’s Will Sammon reports that the two sides have agreed to a minor league contract. Littell is represented by CAA Sports. More to come…",
+   "tags": [
+    "Tampa Bay Rays",
+    "Transactions",
+    "Zack Littell"
+   ]
+  },
+  {
+   "t": "Twins, Taj Bradley Agree To Five-Year Extension",
+   "link": "https://www.mlbtraderumors.com/2026/11/twins-taj-bradley-extension.html",
+   "data": "2026-11-30T22:05:33+00:00",
+   "resumo": "4:05pm: Bradley’s deal is worth a guaranteed $72MM, reports Bobby Nightengale of the Minnesota Star Tribune. 1:23pm: The Twins and breakout righty Taj Bradley are in agreement on a contract extension of “at least” five years, reports Jon Heyman of the New York Post. It’s a…",
+   "tags": [
+    "Minnesota Twins",
+    "Newsstand",
+    "Transactions",
+    "Taj Bradley"
+   ]
+  },
+  {
+   "t": "Nationals To Sign Taylor Hearn",
+   "link": "https://www.mlbtraderumors.com/2026/11/nationals-to-sign-taylor-hearn.html",
+   "data": "2026-11-30T21:59:56+00:00",
+   "resumo": "The Nationals have an agreement in place with left-hander Taylor Hearn, reports Jeff Passan of ESPN. It’s a one-year deal worth $2.5MM, plus a club option for 2028 worth $2.75MM. Hearn can also earn another $600K via incentives. More to come.",
+   "tags": [
+    "Transactions",
+    "Washington Nationals",
+    "Taylor Hearn"
+   ]
+  },
+  {
+   "t": "Rays To Sign Matthew Boyd",
+   "link": "https://www.mlbtraderumors.com/2026/11/rays-to-sign-matthew-boyd.html",
+   "data": "2026-11-30T21:37:16+00:00",
+   "resumo": "The Rays and left-hander Matthew Boyd have reportedly agreed to a one-year deal worth $13MM. Jon Heyman of The New York Post first reported the guarantee. Jeff Passan of ESPN specified it was a one-year deal for the Boras Corporation client. Tampa has an open 40-man spot and…",
    "tags": [
     "Newsstand",
-    "San Francisco Giants",
+    "Tampa Bay Rays",
     "Transactions",
-    "Kenley Jansen"
+    "Matthew Boyd"
    ]
   },
   {
-   "t": "Astros Sign Nolan Jones To Minor League Contract",
-   "link": "https://www.mlbtraderumors.com/2026/11/astros-sign-nolan-jones-to-minor-league-contract.html",
-   "data": "2026-11-30T06:12:43+00:00",
-   "resumo": "The Astros signed outfielder Nolan Jones to a minors contract, Jon Heyman of the New York Post reports. Jones will earn $2MM if he makes Houston’s active roster. The former top prospect has a .247/.336/.396 slash line and 30 home runs over 1218 plate appearances with the…",
+   "t": "Rays, Drew Rasmussen Agree To Extension",
+   "link": "https://www.mlbtraderumors.com/2026/11/rays-drew-rasmussen-agree-to-three-year-extension.html",
+   "data": "2026-11-30T21:32:54+00:00",
+   "resumo": "3:32pm: Per Jon Heyman of The New York Post, Rasmussen’s 2028 and 2029 salaries can go up as much as $7MM for a Cy Young win in the prior season. The salaries can also be bumped by $5MM for a second or third place finish in Cy voting, $3MM for fourth or fifth, and $2MM […]",
    "tags": [
-    "Houston Astros",
+    "Newsstand",
+    "Tampa Bay Rays",
     "Transactions",
-    "Nolan Jones"
+    "Drew Rasmussen"
    ]
   },
   {
-   "t": "Latest On The Dodgers’ Pitching Pursuits",
-   "link": "https://www.mlbtraderumors.com/2026/11/latest-on-the-dodgers-pitching-pursuits.html",
-   "data": "2026-11-30T05:46:50+00:00",
-   "resumo": "For all of the action we’ve seen in the pre-lockout offseason market, the Dodgers are surprisingly one of the few clubs that has yet to sign a Major League free agent. Los Angeles has made a few minor league signings and picked up Royce Lewis from the Twins for Bobby Miller,…",
+   "t": "Phillies To Sign Daulton Varsho",
+   "link": "https://www.mlbtraderumors.com/2026/11/phillies-sign-daulton-varsho.html",
+   "data": "2026-11-30T21:27:50+00:00",
+   "resumo": "The Phillies and free agent outfielder Daulton Varsho have agreed to a one-year contract, reports Matt Gelb of The Athletic. The Boras Corporation client will be paid $12MM. It’s a bit of a homecoming for the former Gold Glover, as Varsho’s father Gary was both a player and…",
+   "tags": [
+    "Newsstand",
+    "Philadelphia Phillies",
+    "Transactions",
+    "Daulton Varsho"
+   ]
+  },
+  {
+   "t": "Dodgers To Sign Clay Holmes",
+   "link": "https://www.mlbtraderumors.com/2026/11/dodgers-sign-clay-holmes.html",
+   "data": "2026-11-30T21:20:11+00:00",
+   "resumo": "The Dodgers are making their first free agent splash of the offseason, reportedly agreeing to terms with free agent righty Clay Holmes on a two-year, $34MM contract. Holmes, a client of THE·TEAM, can take home another $6MM in roster bonuses over the course of the contract.…",
    "tags": [
     "Los Angeles Dodgers",
-    "Alex Vesia",
-    "Evan Phillips",
-    "Nick Martinez",
-    "Tyler Mahle"
-   ]
-  },
-  {
-   "t": "Padres Sign Vinny Capra To Minors Deal",
-   "link": "https://www.mlbtraderumors.com/2026/11/padres-sign-vinny-capra-to-minors-deal.html",
-   "data": "2026-11-30T04:57:11+00:00",
-   "resumo": "In what may not quite be the biggest baseball news out of San Diego tonight, the Padres have signed infielder Vinny Capra to a minor league deal, as per FanSided’s Robert Murray. It can be assumed that the contract includes an invitation to the Padres’ big league camp. Capra…",
-   "tags": [
-    "San Diego Padres",
-    "Transactions",
-    "Vinny Capra"
-   ]
-  },
-  {
-   "t": "Padres To Re-Sign Ty France",
-   "link": "https://www.mlbtraderumors.com/2026/11/padres-close-to-agreement-with-ty-france.html",
-   "data": "2026-11-30T04:36:30+00:00",
-   "resumo": "10:36PM: France’s deal is worth $45MM but the length of the contract isn’t yet known, as per The Athletic’s Patrick Mooney, Ken Rosenthal, Dennis Lin, Katie Woo, and Mitch Bannon. 8:43PM: The Padres’ wild night isn’t quite over yet, as first baseman Ty France is also re-signing…",
-   "tags": [
     "Newsstand",
-    "San Diego Padres",
     "Transactions",
-    "Ty France"
+    "Clay Holmes"
+   ]
+  },
+  {
+   "t": "Yankees To Re-Sign Paul Blackburn",
+   "link": "https://www.mlbtraderumors.com/2026/11/yankees-to-re-sign-paul-blackburn-2.html",
+   "data": "2026-11-30T21:18:37+00:00",
+   "resumo": "The Yankees and right-hander Paul Blackburn have agreed to a two-year, $12MM contract, reports Jorge Castillo of ESPN. The righty is a client of the Boras Corporation. The Yanks have one 40-man spot open right now but also still need to make their signing of Luis Arraez…",
+   "tags": [
+    "New York Yankees",
+    "Newsstand",
+    "Transactions",
+    "Paul Blackburn"
+   ]
+  },
+  {
+   "t": "Reds To Sign Pavin Smith To Minor League Deal",
+   "link": "https://www.mlbtraderumors.com/2026/11/reds-to-sign-pavin-smith.html",
+   "data": "2026-11-30T21:09:56+00:00",
+   "resumo": "The Reds are going to sign first baseman Pavin Smith, reports Jon Heyman of The New York Post. It’s a minor league deal with an invite to big league camp for the Excel Sports Management client, per Mark Sheldon of MLB.com. More to come.",
+   "tags": [
+    "Cincinnati Reds",
+    "Transactions",
+    "Pavin Smith"
+   ]
+  },
+  {
+   "t": "Yankees Claim Philip Abner, Outright Chase Hampton",
+   "link": "https://www.mlbtraderumors.com/2026/11/yankees-claim-philip-abner-outright-chase-hampton.html",
+   "data": "2026-11-30T20:57:00+00:00",
+   "resumo": "The Yankees announced that they have claimed left-hander Philip Abner off waivers from the Nationals and sent right-hander Chase Hampton outright to Triple-A Scranton/Wilkes-Barre. There wasn’t any previous reporting of either player being designated for assignment. It seems…",
+   "tags": [
+    "New York Yankees",
+    "Transactions",
+    "Washington Nationals",
+    "Chase Hampton",
+    "Philip Abner"
    ]
   },
   {
    "t": "Cardinals Extend Alec Burleson",
    "link": "https://www.mlbtraderumors.com/2026/11/cardinals-extend-alec-burleson.html",
-   "data": "2026-11-30T04:10:49+00:00",
-   "resumo": "The Cardinals and Alec Burleson have agreed to a four-year extension with a club option for the 2031 season, ESPN’s Jeff Passan reports. The deal is worth $55MM over the four guaranteed years, and The New York Post’s Jon Heyman reports that the option is worth $22MM. Burleson…",
+   "data": "2026-11-30T20:37:49+00:00",
+   "resumo": "Nov. 30: Burleson’s contract includes a $2MM signing bonus and will pay him a $6MM salary in 2027, Robert Murray of FanSided reports. He’ll then earn $11MM in 2028, $17.5MM in 2029 and $18MM in 2030. The club option is valued at $22.5MM and comes with a $500K buyout. Nov. 29:…",
    "tags": [
     "Newsstand",
     "St. Louis Cardinals",
@@ -75,119 +134,75 @@
    ]
   },
   {
-   "t": "Padres Re-Sign Michael King",
-   "link": "https://www.mlbtraderumors.com/2026/11/padres-re-sign-michael-king.html",
-   "data": "2026-11-30T03:27:23+00:00",
-   "resumo": "The Padres have reunited with Michael King on a four-year, $108MMM contract. The deal includes an opt-out clause after the second season, and $60MM of the salary (including an $8MM signing bonus) is frontloaded into the contract’s first two years. There is also a partial…",
+   "t": "Rangers Sign Luke Raley",
+   "link": "https://www.mlbtraderumors.com/2026/11/rangers-to-sign-luke-raley.html",
+   "data": "2026-11-30T20:35:00+00:00",
+   "resumo": "November 30: The Rangers have officially announced the Raley signing. Raley’s salary will be $3.25MM plus incentives worth $250K, per Robert Murray of FanSided. November 29: The Rangers are adding outfielder/first baseman Luke Raley on a one-year deal. Raley, who was recently…",
    "tags": [
-    "Newsstand",
-    "San Diego Padres",
+    "Texas Rangers",
     "Transactions",
-    "Michael King"
+    "Luke Raley"
    ]
   },
   {
-   "t": "Padres To Sign Shane Bieber",
-   "link": "https://www.mlbtraderumors.com/2026/11/padres-to-sign-shane-bieber.html",
-   "data": "2026-11-30T03:02:57+00:00",
-   "resumo": "The Padres are somehow still at it, as ESPN’s Jeff Passan and Jesse Rogers report that San Diego has signed right-hander Shane Bieber (a client of Rosenhaus Sports Representation). Terms have not yet been disclosed. It’s been a Sunday evening frenzy for president of baseball…",
+   "t": "White Sox Designate Rikuu Nishida For Assignment",
+   "link": "https://www.mlbtraderumors.com/2026/11/white-sox-designate-rikuu-nishida-for-assignment.html",
+   "data": "2026-11-30T20:25:59+00:00",
+   "resumo": "The White Sox announced that they have designated outfielder Rikuu Nishida for assignment. With their signings of right-hander Nick Martinez and outfielder Tyrone Taylor becoming official today, they need to open one spot on the 40-man roster. Nishida, 26 in May, is a…",
    "tags": [
-    "Newsstand",
-    "San Diego Padres",
-    "Transactions",
-    "Michael Soroka",
-    "Shane Bieber"
-   ]
-  },
-  {
-   "t": "Padres To Sign Bryan Abreu",
-   "link": "https://www.mlbtraderumors.com/2026/11/padres-to-sign-bryan-abreu.html",
-   "data": "2026-11-30T02:28:18+00:00",
-   "resumo": "The Padres have agreed to a deal with right-hander Bryan Abreu, according to FanSided’s Robert Murray. ESPN’s Jeff Passan reports that the deal is a three-year agreement worth $37.5MM. Abreu is represented by ISE Baseball. It’s part of a stunning half-hour for San Diego. The…",
-   "tags": [
-    "Newsstand",
-    "San Diego Padres",
-    "Transactions",
-    "Bryan Abreu"
-   ]
-  },
-  {
-   "t": "Padres To Sign Seiya Suzuki",
-   "link": "https://www.mlbtraderumors.com/2026/11/padres-to-sign-seiya-suzuki.html",
-   "data": "2026-11-30T02:21:24+00:00",
-   "resumo": "The Padres agreed to a deal with outfielder Seiya Suzuki, as reported by The Athletic’s Ken Rosenthal. Suzuki’s contract is a five-year deal worth $110MM, according to the New York Post’s Jon Heyman. Suzuki is represented by THE TEAM. San Diego was having a relatively quiet…",
-   "tags": [
-    "Newsstand",
-    "San Diego Padres",
-    "Transactions",
-    "Fernando Tatis Jr.",
-    "Jake Cronenworth",
-    "Seiya Suzuki"
-   ]
-  },
-  {
-   "t": "Cubs, White Sox Interested In Logan Webb",
-   "link": "https://www.mlbtraderumors.com/2026/11/cubs-white-sox-interested-in-logan-webb.html",
-   "data": "2026-11-30T02:01:26+00:00",
-   "resumo": "Reports emerged last weekend that the Giants were at least somewhat “open to listening” to teams interested in a trade involving San Francisco ace Logan Webb. 670 The Score’s Bruce Levine writes that the Cubs and White Sox who have “monitored” Webb’s market, and it’s fair to…",
-   "tags": [
-    "Chicago Cubs",
     "Chicago White Sox",
-    "San Francisco Giants",
-    "Adrian Morejon",
-    "Logan Webb"
-   ]
-  },
-  {
-   "t": "Blue Jays Designate Christian Cairo For Assignment",
-   "link": "https://www.mlbtraderumors.com/2026/11/blue-jays-designate-christian-cairo-for-assignment.html",
-   "data": "2026-11-30T00:38:11+00:00",
-   "resumo": "The Blue Jays announced that infielder Christian Cairo has been designated for assignment. The move creates a 40-man roster opening for Adrian Morejon, whose five-year, $115MM contract is now official. This is the fourth time in less than three months that Cairo has been…",
-   "tags": [
-    "Toronto Blue Jays",
     "Transactions",
-    "Adrian Morejon",
-    "Christian Cairo"
+    "Rikuu Nishida"
    ]
   },
   {
-   "t": "Blue Jays Sign Adrian Morejon",
-   "link": "https://www.mlbtraderumors.com/2026/11/blue-jays-to-sign-adrian-morejon.html",
-   "data": "2026-11-30T00:33:19+00:00",
-   "resumo": "TODAY: Morejon’s signing has been officially announced, and the Blue Jays designated infielder Christian Cairo for assignment to create 40-man roster space. (Cairo’s DFA is covered in greater detail here.) NOVEMBER 28: The Blue Jays have landed the top reliever on the market.…",
+   "t": "White Sox To Sign Tyrone Taylor",
+   "link": "https://www.mlbtraderumors.com/2026/11/white-sox-to-sign-tyrone-taylor.html",
+   "data": "2026-11-30T20:24:44+00:00",
+   "resumo": "November 30: The Taylor signing has now been officially announced by the White Sox. November 24: The White Sox and free agent outfielder Tyrone Taylor have reportedly agreed to a contract worth $17MM over two years. Taylor is represented by THE·TEAM. The Sox have an open 40-man…",
    "tags": [
+    "Chicago White Sox",
     "Newsstand",
-    "Toronto Blue Jays",
     "Transactions",
-    "Adrian Morejon",
-    "Christian Cairo"
+    "Tyrone Taylor"
    ]
   },
   {
-   "t": "Blue Jays Hire Drew MacPhail As Assistant General Manager",
-   "link": "https://www.mlbtraderumors.com/2026/11/blue-jays-hire-drew-macphail-as-assistant-general-manager.html",
-   "data": "2026-11-30T00:27:43+00:00",
-   "resumo": "The Blue Jays announced that Drew MacPhail has been hired as an assistant general manager. As per the team’s media release, “MacPhail will oversee the Player Development and Physical & Mental Performance departments, while also contributing to Major League strategic planning…",
+   "t": "Mets To Sign Joel Payamps",
+   "link": "https://www.mlbtraderumors.com/2026/11/mets-to-sign-joel-payamps.html",
+   "data": "2026-11-30T20:22:39+00:00",
+   "resumo": "The Mets have signed Joel Payamps, according to Jon Heyman of the New York Post. It appears to be a minor league deal. The veteran right-hander will earn $2.5MM if he makes New York’s roster, plus additional incentive bonus money is available. Payamps tossed only 7 2/3 big…",
    "tags": [
-    "Minnesota Twins",
-    "Toronto Blue Jays",
-    "Drew MacPhail"
-   ]
-  },
-  {
-   "t": "Cardinals Notes: Canning, Mahle, Coaches",
-   "link": "https://www.mlbtraderumors.com/2026/11/cardinals-notes-canning-mahle-coaches.html",
-   "data": "2026-11-30T00:08:58+00:00",
-   "resumo": "The Cardinals signed Griffin Canning to a one-year, $3.25MM deal yesterday, though this deal won’t end the club’s search for rotation help. Derrick Goold of the St. Louis Post-Dispatch writes that the Cardinals plan to use Canning out of the bullpen, in what will be Canning’s…",
-   "tags": [
-    "Notes",
-    "St. Louis Cardinals",
-    "Griffin Canning",
-    "Tyler Mahle"
+    "New York Mets",
+    "Transactions",
+    "Joel Payamps"
    ]
   }
  ],
  "dodgers": [
+  {
+   "t": "Dodgers To Sign Clay Holmes",
+   "link": "https://www.mlbtraderumors.com/2026/11/dodgers-sign-clay-holmes.html",
+   "data": "2026-11-30T21:20:11+00:00",
+   "resumo": "The Dodgers are making their first free agent splash of the offseason, reportedly agreeing to terms with free agent righty Clay Holmes on a two-year, $34MM contract. Holmes, a client of THE·TEAM, can take home another $6MM in roster bonuses over the course of the contract.…",
+   "tags": [
+    "Los Angeles Dodgers",
+    "Newsstand",
+    "Transactions",
+    "Clay Holmes"
+   ]
+  },
+  {
+   "t": "Dodgers To Re-Sign Jake Cousins",
+   "link": "https://www.mlbtraderumors.com/2026/11/dodgers-to-re-sign-jake-cousins.html",
+   "data": "2026-11-30T16:35:03+00:00",
+   "resumo": "Right-hander Jake Cousins is staying with the Dodgers on a minor league deal, reports Fabian Ardaya of The Athletic. Cousins was designated for assignment, then non-tendered in mid-November. Cousins spent the past season in the organization but was limited to a handful of…",
+   "tags": [
+    "Los Angeles Dodgers",
+    "Transactions",
+    "Jake Cousins"
+   ]
+  },
   {
    "t": "Latest On The Dodgers’ Pitching Pursuits",
    "link": "https://www.mlbtraderumors.com/2026/11/latest-on-the-dodgers-pitching-pursuits.html",
@@ -345,30 +360,6 @@
     "Christian Cairo",
     "Christian Zazueta",
     "Jackson Ferris"
-   ]
-  },
-  {
-   "t": "Kris Bubic Drawing Widespread Interest",
-   "link": "https://www.mlbtraderumors.com/2026/11/kris-bubic-drawing-widespread-interest.html",
-   "data": "2026-11-15T02:27:44+00:00",
-   "resumo": "While Tarik Skubal is getting the big headlines, another former Dodgers lefty is also drawing plenty of attention. Will Sammon and Ken Rosenthal of The Athletic report that Kris Bubic is picking up interest “from contenders and non-contenders alike.” Bubic has been slowed by…",
-   "tags": [
-    "Los Angeles Dodgers",
-    "Kris Bubic"
-   ]
-  },
-  {
-   "t": "NL East Notes: Braves, Iglesias, Nationals, Thompson, Marlins",
-   "link": "https://www.mlbtraderumors.com/2026/11/nl-east-notes-braves-iglesias-nationals-thompson-marlins.html",
-   "data": "2026-11-14T20:33:38+00:00",
-   "resumo": "The Braves made a big new bullpen addition by signing Evan Phillips on Thursday, and the Tigers just added a prominent high-leverage reliever in Emilio Pagan. Even after these moves, reporter Francys Romero writes that Atlanta and Detroit are still interested in veteran closer…",
-   "tags": [
-    "Atlanta Braves",
-    "Detroit Tigers",
-    "Los Angeles Dodgers",
-    "Miami Marlins",
-    "New York Yankees",
-    "Notes"
    ]
   }
  ]

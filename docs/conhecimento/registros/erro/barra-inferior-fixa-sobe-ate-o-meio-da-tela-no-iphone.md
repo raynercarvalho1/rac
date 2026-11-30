@@ -6,6 +6,7 @@ tags: iphone, barra, position-fixed, safari, rolagem
 estado: ativo
 origem: js/app.js
 data: 2026-11-25
+guarda: nenhuma: hipótese não confirmada, só reproduz no Safari do iPhone real
 ---
 
 No iPhone, a barra inferior e os botões flutuantes (←, ↑, +) ficavam no meio da tela e só voltavam ao rolar a página (visto na Segurança, 25/11/2026). Já houve um caso parecido no Inbox (versão 2026-11-24.9), tratado com camada própria (`translate3d`) em `css/rac.css`; sozinha ela não bastou.

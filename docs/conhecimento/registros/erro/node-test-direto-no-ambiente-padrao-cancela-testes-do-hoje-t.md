@@ -6,6 +6,7 @@ tags: testes, node, nuvem
 estado: ativo
 origem: reestruturação visual, 22/11/2026
 data: 2026-11-22
+guarda: nenhuma: depende da versão do Node da máquina; o aviso está no checklist e em scripts/nuvem_testes.sh
 ---
 
 ## Causa

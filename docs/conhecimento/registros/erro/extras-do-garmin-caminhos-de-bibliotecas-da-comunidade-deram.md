@@ -6,6 +6,7 @@ tags: garmin, extras, endpoints
 estado: ativo
 origem: Lote 2 corrigido, 23/11/2026
 data: 2026-11-23
+guarda: nenhuma: depende da API real da Garmin; teste local não prova o caminho do endpoint
 ---
 
 O cliente oficial devolve o JSON bruto e não descreve o formato das respostas.

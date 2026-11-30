@@ -5,7 +5,7 @@
 //   node scripts/conhecimento.mjs mapa termos               só as linhas de docs/mapa.md que casam com os termos (não leia o mapa inteiro)
 //   node scripts/conhecimento.mjs buscar termos [--tipo erro] [--tag x] [--categoria y] [--estado ativo]
 //   node scripts/conhecimento.mjs ver <tipo/nome>           um registro inteiro
-//   node scripts/conhecimento.mjs novo --tipo erro --titulo "..." [--categoria c] [--tags a,b] [--origem "PR #1"] [--conteudo "..."] [--motivo|--causa|--solucao|--prevencao "..."] [--relacionados tipo/nome,...] [--estado ativo] [--nome slug]
+//   node scripts/conhecimento.mjs novo --tipo erro --titulo "..." [--guarda "tests/x.test.mjs"] [--categoria c] [--tags a,b] [--origem "PR #1"] [--conteudo "..."] [--motivo|--causa|--solucao|--prevencao "..."] [--relacionados tipo/nome,...] [--estado ativo] [--nome slug]
 //   node scripts/conhecimento.mjs indice                    refaz o índice (depois de criar ou editar um .md à mão)
 //   node scripts/conhecimento.mjs verificar                 confere os arquivos e se o índice está em dia (o teste do CI faz o mesmo)
 import fs from "node:fs";
@@ -38,6 +38,7 @@ export function lerTudo(dir = DIR) {
   }
   const refs = new Set(itens.map((i) => i.ref));
   for (const i of itens) for (const x of i.relacionados) if (!refs.has(x)) problemas.push(`${i.ref}: relacionado inexistente (${x})`);
+  for (const i of itens) for (const g of N.knGuardaNenhuma(i.guarda) ? [] : N.knGuardaLista(i.guarda)) if (!fs.existsSync(path.join(RAIZ, g))) problemas.push(`${i.ref}: a guarda ${g} não existe`);
   itens.sort((a, b) => a.ref.localeCompare(b.ref));
   return { itens, problemas };
 }
@@ -50,7 +51,7 @@ export function indiceEmDia(dir = DIR, arq = INDICE) {
 /* cria o arquivo de um registro novo (args no formato da linha de comando) e refaz o índice; devolve { ok, msg } */
 export function criar(a, dir = DIR, arq = INDICE) {
   const reg = { tipo: a.tipo, titulo: a.titulo, categoria: a.categoria || "", tags: N.knTags(a.tags), estado: a.estado || "ativo", origem: a.origem || "", data_ref: a.data || new Date().toISOString().slice(0, 10),
-    relacionados: String(a.relacionados || "").split(",").map((x) => x.trim()).filter(Boolean), conteudo: a.conteudo || "", motivo: a.motivo || "", causa: a.causa || "", solucao: a.solucao || "", prevencao: a.prevencao || "" };
+    relacionados: String(a.relacionados || "").split(",").map((x) => x.trim()).filter(Boolean), conteudo: a.conteudo || "", motivo: a.motivo || "", causa: a.causa || "", solucao: a.solucao || "", prevencao: a.prevencao || "", guarda: a.guarda || "" };
   const slug = a.nome || N.knSlug(reg.titulo || ""), p = N.knValidar(reg);
   if (!/^[a-z0-9][a-z0-9._-]{2,100}$/.test(slug) || slug.includes("..")) p.push("nome do arquivo inválido (minúsculas, números, ponto, hífen e sublinhado; sem barra)");   // o comando é liberado em .claude/settings.json: nunca escreve fora de docs/conhecimento
   if (p.length) return { ok: false, msg: "Não criei: " + p.join("; ") };
@@ -82,11 +83,47 @@ export function superados(itens) {
 const primeiraFrase = (t, max) => { const x = String(t || "").replace(/\s+/g, " ").trim(), m = /^(.{40,}?[.!?])(\s|$)/.exec(x); const f = m ? m[1] : x; return f.length > max ? f.slice(0, max - 1).trimEnd() + "…" : f; };
 const resumo = (i, max) => { const corpo = [i.conteudo, i.causa && "Causa: " + i.causa, i.solucao && "Solução: " + i.solucao, i.prevencao && "Prevenção: " + i.prevencao, i.motivo && "Motivo: " + i.motivo].filter(Boolean).join(" "); const x = corpo.replace(/\s+/g, " ").replace(/#+ /g, "").trim(); return x.length > max ? x.slice(0, max - 1).trimEnd() + "…" : x; };
 /* pontua os registros pelas palavras da tarefa; palavra que aparece em quase tudo vale pouco */
-function pontuar(lista, palavras) {
+function pontuar(lista, palavras, extras = []) {
   const pont = new Map(), n = Math.max(lista.length, 1);
-  for (const p of palavras) { const achados = N.knBusca(lista, { q: p }); const peso = Math.log(n / (1 + achados.length)) + 1; for (const i of achados) { const noTitulo = norm(i.titulo + " " + (i.tags || []).join(" ")).includes(p); pont.set(i, (pont.get(i) || 0) + Math.max(peso, 0.2) * (noTitulo ? 3 : 1)); } }
+  for (const p of [...palavras, ...extras]) { const fator = extras.includes(p) ? 0.4 : 1; const achados = N.knBusca(lista, { q: p }); const peso = Math.log(n / (1 + achados.length)) + 1; for (const i of achados) { const noTitulo = norm(i.titulo + " " + (i.tags || []).join(" ")).includes(p); pont.set(i, (pont.get(i) || 0) + Math.max(peso, 0.2) * (noTitulo ? 3 : 1) * fator); } }
   return [...pont.entries()].sort((a, b) => b[1] - a[1] || String(b[0].data_ref).localeCompare(String(a[0].data_ref)));
 }
+/* sinônimos: quem escreve "traduzir" ou "idioma" também precisa ver os registros sobre "texto em português"; grupos de palavras do mesmo assunto (sem acento) */
+export const SINONIMOS = [
+  ["texto", "portugues", "ingles", "traduzir", "traducao", "idioma", "rotulo", "legenda", "mensagem", "label"],
+  ["banco", "migration", "sql", "nuvem", "rls", "tabela", "grant", "privilegio", "coluna", "policy"],
+  ["css", "visual", "layout", "tema", "escuro", "claro", "largura", "celular", "iphone", "metis", "estilo", "design", "contraste"],
+  ["publicar", "publicacao", "deploy", "pages", "versao", "service", "cache", "release"],
+  ["teste", "testes", "ci", "node", "playwright", "chromium", "validacao"],
+  ["garmin", "saude", "treino", "relogio", "sono", "atividade", "caminhada", "musculacao"],
+  ["ia", "anthropic", "claude", "modelo", "haiku", "sonnet", "prompt"],
+  ["inbox", "email", "imap", "gmail", "outlook", "icloud", "caixa"],
+  ["mapa", "lugares", "leaflet", "rota", "gps", "percurso"],
+  ["fiscal", "compra", "compras", "mercado", "nota", "pedido", "preco"],
+  ["sinal", "sinais", "aviso", "alerta", "notificacao", "lembrete"],
+  ["monitor", "vigia", "observabilidade", "robo", "rotina", "cron"],
+  ["service_role", "secret", "segredo", "credencial", "chave", "token", "senha"],
+  ["data", "hora", "relogio", "dia", "fuso", "calendario"]
+];
+/* devolve as palavras da tarefa mais as do mesmo grupo (as acrescentadas valem menos na pontuação) */
+export function comSinonimos(palavras) {
+  const extras = new Set();
+  for (const g of SINONIMOS) if (palavras.some((p) => g.includes(p) || g.some((x) => casa(x, p) || casa(p, x)))) for (const x of g) if (!palavras.includes(x)) extras.add(x);
+  return { palavras, extras: [...extras] };
+}
+/* checklist curto das regras transversais: aparece em TODO "antes", qualquer que seja a tarefa */
+export const CHECKLIST = [
+  "Texto visível em português (regra/todo-texto-visivel-em-portugues; guarda: tests/textos_portugues.test.mjs). Termo da API entra no mapa de tradução, nunca na tela.",
+  "JavaScript ES5, sem dependência nova; nome global único (procure antes; tests/estrutura.test.mjs).",
+  "Repositório público: nenhum segredo nem dado pessoal em código, doc, log ou registro.",
+  "Banco: migration numerada (pasta de SQL do projeto), RLS, revoke anon, trava mfa, backup e tests/seguranca; Edge Function lê com service_role = GRANT mínimo na própria migration.",
+  "IA só pela rac-ia (racIA()); a IA nunca grava; sem preço no código.",
+  "Visual: Design System (kit.js/rac.css), três larguras, dois temas, iPhone 440 × 956; nada de texto solto sobre a foto.",
+  "Testes: nunca fixar a data de hoje; só o módulo durante o trabalho; na nuvem use bash scripts/nuvem_testes.sh (Node 24; cancelled ≠ 0 = ambiente errado).",
+  "Publicar: VERSAO (sw.js) e MOD_VERSAO (js/app.js) juntas; nunca declarar aplicado/publicado sem conferir por leitura.",
+  "Ao terminar: registrar o conhecimento do lote (erro novo com guarda:), rodar indice e verificar, e dizer no relatório \"RAC Knowledge: registrado …\" ou \"nada novo, porque …\"."
+];
+
 /* linhas de docs/mapa.md que casam com os termos (cada linha de tabela é um módulo) */
 export function linhasDoMapa(palavras, max = 4, arq = path.join(RAIZ, "docs/mapa.md")) {
   if (!fs.existsSync(arq) || !palavras.length) return [];
@@ -124,17 +161,18 @@ function antesCompleto(itens, tarefa) {
 
 function antes(itens, tarefa, opc = {}) {
   if (opc.completo) return antesCompleto(itens, tarefa);
-  const sup = superados(itens), at = itens.filter((i) => i.estado === "ativo" && !sup.has(i.ref)), palavras = palavrasDe(tarefa), sai = [];
+  const sup = superados(itens), at = itens.filter((i) => i.estado === "ativo" && !sup.has(i.ref)), palavras = palavrasDe(tarefa), sin = comSinonimos(palavras), sai = [];
   sai.push("# RAC Knowledge · antes de implementar (compacto: `ver <ref>` abre um registro inteiro; `--completo` traz tudo)\n");
+  sai.push("## Checklist das regras transversais (vale para toda tarefa)\n" + CHECKLIST.map((c) => "- [ ] " + c).join("\n") + "\n");
   sai.push("## Regras permanentes (uma linha cada; o texto completo está no CLAUDE.md e em `ver regra/...`)\n" + (at.filter((i) => i.tipo === "regra").map((i) => `- [${i.ref}] ${i.titulo}`).join("\n") || "(nenhuma)"));
   /* estado vigente: o mais pertinente à tarefa e o mais recente (o que foi substituído fica de fora) */
-  const estados = at.filter((i) => i.tipo === "estado"), porTarefa = pontuar(estados, palavras).slice(0, 3).map((e) => e[0]), recentes = [...estados].sort((a, b) => String(b.data_ref).localeCompare(String(a.data_ref))).slice(0, 2), ve = [...new Set([...porTarefa, ...recentes])];
+  const estados = at.filter((i) => i.tipo === "estado"), porTarefa = pontuar(estados, palavras, sin.extras).slice(0, 3).map((e) => e[0]), recentes = [...estados].sort((a, b) => String(b.data_ref).localeCompare(String(a.data_ref))).slice(0, 2), ve = [...new Set([...porTarefa, ...recentes])];
   sai.push("\n## Estado vigente (substituídos omitidos: " + [...sup.keys()].filter((r) => r.startsWith("estado/")).length + ")\n" + (ve.map((i) => `- [${i.ref}] ${i.titulo}\n  ${resumo(i, 420)}`).join("\n") || "(nenhum)"));
-  const cand = itens.filter((x) => x.estado !== "arquivado" && !sup.has(x.ref) && ["decisao", "erro", "procedimento"].includes(x.tipo)), pont = pontuar(cand, palavras);
+  const cand = itens.filter((x) => x.estado !== "arquivado" && !sup.has(x.ref) && ["decisao", "erro", "procedimento"].includes(x.tipo)), pont = pontuar(cand, palavras, sin.extras);
   /* erros e outros são ranqueados à parte (erro registrado não pode ficar escondido atrás de decisão); em cada grupo, só o que chega a 45% da melhor pontuação */
   const grupo = (l, max) => { const topo = l.length ? l[0][1] : 0; return l.filter((e) => e[1] >= topo * 0.45).slice(0, max).map((e) => e[0]); };
   const rel = [...grupo(pont.filter((e) => e[0].tipo === "erro"), 4), ...grupo(pont.filter((e) => e[0].tipo !== "erro"), 5)];
-  sai.push("\n## Relacionados à tarefa: erros, depois decisões e procedimentos (" + rel.length + " de " + pont.length + " encontrados)\n" + (rel.length ? rel.map((i) => `- [${i.ref}] ${i.titulo}\n  ${resumo(i, 380)}`).join("\n") : tarefa ? "(nada encontrado para: " + palavras.join(", ") + ")" : "(passe a tarefa entre aspas)"));
+  sai.push("\n## Relacionados à tarefa: erros, depois decisões e procedimentos (" + rel.length + " de " + pont.length + " encontrados)\n" + (rel.length ? rel.map((i) => `- [${i.ref}] ${i.titulo}${i.tipo === "erro" ? (N.knGuardaOk(i.guarda) && !N.knGuardaNenhuma(i.guarda) ? " (guarda: " + i.guarda + ")" : " (sem guarda automática)") : ""}\n  ${resumo(i, 380)}`).join("\n") : tarefa ? "(nada encontrado para: " + palavras.join(", ") + ")" : "(passe a tarefa entre aspas)"));
   const fontes = [...new Set([...rel, ...ve].flatMap((i) => [...resumo(i, 4000).matchAll(/\b(docs\/[A-Za-z0-9_./-]+\.md)/g)].map((m) => m[1])))].slice(0, 6);
   if (fontes.length) sai.push("\n## Documentos citados por esses registros\n" + fontes.map((f) => "- " + f).join("\n"));
   const mapa = linhasDoMapa(palavras); if (mapa.length) sai.push("\n## Mapa (docs/mapa.md, só as linhas pertinentes)\n" + mapa.map((m) => `- (linha ${m.k}) ` + m.l.replace(/\s+/g, " ").slice(0, 600)).join("\n"));
@@ -156,7 +194,9 @@ export function principal(argv) {
     if (!r.emDia) { console.error("docs/conhecimento/indice.json está desatualizado: rode  node scripts/conhecimento.mjs indice"); return 1; }
     const refs = new Set(r.itens.map((i) => i.ref)), avisos = [];
     for (const i of r.itens) for (const m of String(i.conteudo || "").matchAll(/[Ss]upera (?:o registro |a decisão |o texto antigo de )?((?:estado|decisao|erro|regra|procedimento|diario)\/[a-z0-9._-]+)/g)) { const alvo = m[1].replace(/[.]+$/, ""); if (!refs.has(alvo)) avisos.push(`${i.ref}: "supera" cita registro inexistente (${alvo})`); }
-    console.log(`ok: ${r.itens.length} registros, índice em dia` + (avisos.length ? `\naviso (não reprova): ${avisos.length} citação(ões) de "supera" sem registro:\n- ` + avisos.join("\n- ") : "")); return 0;
+    const erros = r.itens.filter((i) => i.tipo === "erro"), comG = erros.filter((i) => i.guarda && !N.knGuardaNenhuma(i.guarda)), semJust = erros.filter((i) => !i.guarda);
+    for (const i of erros.filter((x) => x.estado === "resolvido" && !x.guarda)) avisos.push(`${i.ref}: erro resolvido sem guarda (acrescente "guarda: tests/x.test.mjs" ou "guarda: nenhuma: motivo")`);
+    console.log(`ok: ${r.itens.length} registros, índice em dia; erros com guarda automática: ${comG.length} de ${erros.length}` + (semJust.length ? ` (${semJust.length} sem guarda nem justificativa)` : "") + (avisos.length ? `\naviso (não reprova): ${avisos.length} item(ns):\n- ` + avisos.join("\n- ") : "")); return 0;
   }
   const { itens, problemas } = lerTudo();
   if (problemas.length) console.error("Aviso (arquivos com problema, ignorados):\n- " + problemas.join("\n- ") + "\n");

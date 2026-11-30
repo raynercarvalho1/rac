@@ -6,6 +6,7 @@ tags: metis, css, fernanda
 estado: ativo
 origem: Metis Etapa 5
 data: 2026-11-29
+guarda: tests/guardas_erros.test.mjs
 ---
 
 Sintoma: no desktop, o menu lateral da Fernanda mostrou os títulos de grupo do dono (Minha Casa, Minha Biblioteca, Descobrir, Minha Vida, Sistema). Visto na comparação pixel a pixel antes do PR; os testes estáticos passavam.

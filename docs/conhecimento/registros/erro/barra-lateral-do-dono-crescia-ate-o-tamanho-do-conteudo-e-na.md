@@ -6,6 +6,7 @@ tags: metis, menu, hover
 estado: ativo
 origem: Registros e ícones
 data: 2026-11-29
+guarda: tests/menu_lateral.test.mjs, tests/registros_visual.test.mjs
 ---
 
 Sintoma 1: no desktop do dono os últimos itens do menu ficavam inacessíveis sem reduzir o zoom (barra de ≈ 2.500 px, a roda do mouse rolava a página). Sintoma 2: ao passar o mouse no indicador azul (Compras: gasto do período) o conteúdo sumia.

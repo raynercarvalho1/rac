@@ -6,6 +6,7 @@ tags: testes, data
 estado: ativo
 origem: Lote 4, 28/11/2026
 data: 2026-11-28
+guarda: nenhuma: depende de julgamento (qual data é de 'hoje'); o padrão correto é injetar a data (tests/captura_nucleo.test.mjs)
 ---
 
 ## Causa

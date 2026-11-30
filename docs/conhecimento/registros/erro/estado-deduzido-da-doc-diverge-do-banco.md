@@ -7,6 +7,7 @@ estado: resolvido
 origem: RAC Knowledge, estado seed de 20/11/2026
 data: 2026-11-20
 relacionados: estado/estado-do-projeto-em-20-11-2026, erro/migration-pendente-nao-se-confunde-com-aplicada
+guarda: nenhuma: exige ler o banco real (list_migrations); o agente não pode fixar isso num teste offline
 ---
 
 O registro de estado semeado dizia 054, 057, 059 e 060 pendentes, mas o banco real já as tinha aplicadas.

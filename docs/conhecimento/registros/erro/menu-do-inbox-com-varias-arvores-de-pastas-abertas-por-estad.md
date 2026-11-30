@@ -6,6 +6,7 @@ tags: inbox, menu, interface
 estado: ativo
 origem: PR #58; docs/inbox.md (Menu e Gerenciar contas)
 data: 2026-11-20
+guarda: tests/inbox_menu_contas.test.mjs
 ---
 
 ## Causa

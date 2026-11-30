@@ -6,6 +6,7 @@ tags: metis, barra-lateral
 estado: ativo
 origem: Metis Etapa 3
 data: 2026-11-29
+guarda: tests/menu_lateral.test.mjs
 ---
 
 Sintoma: no modo recolhido (64 px) a barra lateral ficava vazia.

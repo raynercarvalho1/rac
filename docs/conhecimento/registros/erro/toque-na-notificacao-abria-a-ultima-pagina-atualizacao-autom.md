@@ -6,6 +6,7 @@ tags: notificacao, iphone, atualizacao
 estado: ativo
 origem: lote 27/11/2026
 data: 2026-11-27
+guarda: nenhuma: causa provável não reproduzida; só validável no iPhone (tests/notificacao.test.mjs cobre o destino guardado, não a corrida)
 ---
 
 Ao tocar numa notificação (ex.: Newsletter) com o app em segundo plano, abria a página que estava aberta antes (ex.: e-mail do Inbox).

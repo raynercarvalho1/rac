@@ -6,6 +6,7 @@ tags: migration, pendente, producao
 estado: ativo
 origem: CLAUDE.md; tests/banco.test.mjs
 data: 2026-11-20
+guarda: tests/banco.test.mjs
 ---
 
 Considerar aplicada uma migration só porque o arquivo está no repositório.

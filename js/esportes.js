@@ -591,7 +591,7 @@
         var dec=ld.decisions||{},decBox=null;
         if(dec.winner||dec.loser){
           decBox=h("div",{class:"dec"});
-          [["winner","Vencedor"],["loser","Perdedor"],["save","Save"]].forEach(function(k){var p=dec[k[0]];if(p)decBox.appendChild(h("div",null,h("span",{class:"sub",text:k[1]}),mlbCell(p.id,p.fullName)))})}
+          [["winner","Vencedor"],["loser","Perdedor"],["save","Salvamento"]].forEach(function(k){var p=dec[k[0]];if(p)decBox.appendChild(h("div",null,h("span",{class:"sub",text:k[1]}),mlbCell(p.id,p.fullName)))})}
         box.appendChild(scoreBand(g,[
           (gd.gameInfo&&gd.gameInfo.attendance)?"Público: "+gd.gameInfo.attendance.toLocaleString("pt-BR"):null,
           (gd.gameInfo&&gd.gameInfo.gameDurationMinutes)?"Duração: "+Math.floor(gd.gameInfo.gameDurationMinutes/60)+"h"+pad(gd.gameInfo.gameDurationMinutes%60):null],decBox));

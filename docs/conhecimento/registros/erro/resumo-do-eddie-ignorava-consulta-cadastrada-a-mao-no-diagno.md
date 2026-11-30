@@ -6,6 +6,7 @@ tags: eddie, resumo, consulta
 estado: ativo
 origem: relato do dono 24/11/2026, versão 2026-11-24.6
 data: 2026-11-24
+guarda: nenhuma: a regra de 'mais recente' mora em js/familia.js (famAgora), sem teste; falta extrair para nucleo.js
 ---
 
 ## Causa

@@ -6,6 +6,7 @@ tags: inbox, gmail, outlook, rotina, aviso
 estado: ativo
 origem: revisão do lote 4 (21/11/2026)
 data: 2026-11-21
+guarda: tests/inbox_automatico_oauth.test.mjs
 ---
 
 ## Causa

@@ -6,6 +6,7 @@ tags: ci, banco, rede, supabase
 estado: ativo
 origem: 22/11/2026, run 337 da main
 data: 2026-11-22
+guarda: nenhuma: falha de rede externa (Supabase de produção), não de código
 ---
 
 ## Causa

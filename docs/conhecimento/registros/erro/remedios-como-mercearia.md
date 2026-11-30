@@ -6,6 +6,7 @@ tags: mercado, classificacao, fiscal
 estado: resolvido
 origem: docs/planejamento/historico-diario.md (20/11/2026)
 data: 2026-11-20
+guarda: tests/mercado_classificacao.test.mjs
 ---
 
 Nota da Drogasil entrou com os dois medicamentos em Mercearia.

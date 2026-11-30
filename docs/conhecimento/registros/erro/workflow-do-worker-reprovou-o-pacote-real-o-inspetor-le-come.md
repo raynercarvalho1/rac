@@ -7,6 +7,7 @@ estado: ativo
 origem: run 6 do rac-inbox-worker-publicar, 27/11/2026
 data: 2026-11-27
 relacionados: decisao/icloud-sem-move-copia-confirmada-marca-deleted-e-uid-expunge
+guarda: nenhuma: exige empacotar o Worker de verdade (wrangler), o que o CI comum não faz
 ---
 
 ## Causa

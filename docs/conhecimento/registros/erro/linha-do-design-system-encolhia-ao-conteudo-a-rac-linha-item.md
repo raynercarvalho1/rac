@@ -6,6 +6,7 @@ tags: css, cartoes
 estado: ativo
 origem: PR #140
 data: 2026-11-29
+guarda: tests/acabamento_metis.test.mjs
 ---
 
 Sintoma: no celular, os cartões de 'Compras: últimos estabelecimentos' e do 'Agenda: próximos' tinham larguras diferentes (242 a 324 px) e os valores não alinhavam.

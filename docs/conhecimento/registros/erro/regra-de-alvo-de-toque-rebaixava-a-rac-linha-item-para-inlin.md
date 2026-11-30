@@ -6,6 +6,7 @@ tags: css
 estado: ativo
 origem: PR #140
 data: 2026-11-29
+guarda: tests/acabamento_metis.test.mjs
 ---
 
 Sintoma: no celular, linhas com data ou situação não empilhavam e cartões de link encolhiam ao conteúdo, enquanto as linhas div funcionavam.

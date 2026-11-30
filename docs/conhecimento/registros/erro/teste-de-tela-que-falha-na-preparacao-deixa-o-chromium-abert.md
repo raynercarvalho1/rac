@@ -6,6 +6,7 @@ tags: playwright, testes
 estado: ativo
 origem: Lote 5, 28/11/2026
 data: 2026-11-28
+guarda: nenhuma: cada tests/*_tela tem seu próprio ambiente(); precisa corrigir um a um, sem varredura confiável
 ---
 
 ## Causa

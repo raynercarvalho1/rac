@@ -6,6 +6,7 @@ tags: rac-intelligence, sinais
 estado: ativo
 origem: Lote 5.1, 28/11/2026
 data: 2026-11-28
+guarda: tests/intelligence_nucleo.test.mjs
 ---
 
 ## Causa

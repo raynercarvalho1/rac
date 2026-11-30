@@ -7,6 +7,7 @@ estado: ativo
 origem: teste real do dono, 27/11/2026 10:19
 data: 2026-11-27
 relacionados: erro/icloud-arquivar-e-excluir-falham-sem-move-e-pastas-sem-atrib
+guarda: nenhuma: depende de conta iCloud já gravada e do servidor real; coberto só por conferência manual
 ---
 
 ## Causa

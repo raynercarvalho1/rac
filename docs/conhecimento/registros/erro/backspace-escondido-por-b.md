@@ -6,6 +6,7 @@ tags: python, regex, controle
 estado: resolvido
 origem: CLAUDE.md; tests/estrutura.test.mjs
 data: 2026-11-20
+guarda: tests/estrutura.test.mjs
 ---
 
 Edição por script Python com `\b` em string comum gerou caractere de controle dentro do código.

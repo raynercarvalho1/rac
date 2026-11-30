@@ -6,6 +6,7 @@ tags: garmin, rotas, 429, extras
 estado: ativo
 origem: Lote 3, 23/11/2026
 data: 2026-11-23
+guarda: tests/garmin_extras.test.mjs
 ---
 
 O Garmin também manda os horários de início como texto sem fuso; os leitores aceitam texto e número.

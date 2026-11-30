@@ -7,6 +7,7 @@ estado: ativo
 origem: 27/11/2026, function_logs e inbox_pastas
 data: 2026-11-27
 relacionados: decisao/inbox-lote-4-gmail-e-outlook-gerenciam-e-enviam-pelos-mesmos
+guarda: nenhuma: comportamento do servidor iCloud real, que o teste simulado não reproduz
 ---
 
 ## Causa

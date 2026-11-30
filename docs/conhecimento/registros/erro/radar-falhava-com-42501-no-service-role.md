@@ -6,6 +6,7 @@ tags: service_role, grant, rls
 estado: resolvido
 origem: supabase/047_radar_service_role.sql
 data: 2026-11-20
+guarda: tests/guardas_erros.test.mjs
 ---
 
 A rotina do Radar respondia 500 com `42501 permission denied for table radar_lojas`.

@@ -2485,3 +2485,17 @@ Família e da Casa.
 - Aguardando PR, CI e merge.
 ### 3. O que vamos fazer
 - Conferir o menu no site publicado (o dono).
+
+
+## 30/11/2026 (17) · RAC Knowledge preventivo: regra de português, guardas automáticas e ganchos
+### 1. O que fizemos
+- Regra geral `regra/todo-texto-visivel-em-portugues` (supera a decisão só da Garmin) e `tests/textos_portugues.test.mjs`, que varre os textos entre aspas de `js/*.js` e `nucleo.js` atrás de palavras em inglês, com lista de exceções motivadas. Achou "Save" na tela de jogos (agora "Salvamento").
+- Campo opcional `guarda:` nos registros de erro (caminho de teste ou `nenhuma: motivo`); `verificar` reprova guarda inexistente, avisa erro resolvido sem guarda e informa "erros com guarda automática: N de M".
+- Dos 35 erros: 20 passaram a ter guarda automática (16 apontam para teste que já existia; 4 ganharam teste novo em `tests/guardas_erros.test.mjs`: chaves do CSS, id repetido no index.html, GRANT ao service_role das tabelas das Edge Functions e das tabelas lidas pela view do Monitor); 15 ficaram com `nenhuma: motivo`.
+- A guarda de chaves achou um defeito real: `}` sobrando em `css/rac.css` descartava a regra do tema escuro manual do dono (medido no Chromium); corrigido. Versão 2026-11-30.3.
+- `antes` mostra sempre o checklist de regras transversais, marca a guarda de cada erro e usa sinônimos na busca. Ganchos em `.claude/settings.json`: SessionStart roda o `antes`; PreToolUse em Bash bloqueia `git commit` quando o `verificar` falha (`scripts/hook_conhecimento.mjs`).
+### 2. O que estamos fazendo
+- Aguardando PR, CI e merge.
+### 3. O que vamos fazer
+- Confirmar numa sessão nova que o SessionStart aparece no contexto; extrair `famAgora` (js/familia.js) para o núcleo com teste, para o erro do resumo do Eddie ganhar guarda.
+

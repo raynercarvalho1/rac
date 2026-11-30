@@ -6,6 +6,7 @@ tags: global, estrutura
 estado: resolvido
 origem: tests/estrutura.test.mjs
 data: 2026-11-20
+guarda: tests/estrutura.test.mjs
 ---
 
 Uma função de topo com o mesmo nome em dois módulos: o segundo sobrescreve o primeiro sem erro.

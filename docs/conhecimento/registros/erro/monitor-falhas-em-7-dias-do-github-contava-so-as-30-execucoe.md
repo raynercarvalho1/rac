@@ -6,6 +6,7 @@ tags: monitor, github, observabilidade
 estado: ativo
 origem: Monitor M1 e M2, 26/11/2026
 data: 2026-11-26
+guarda: tests/monitor.test.mjs
 ---
 
 ## Causa

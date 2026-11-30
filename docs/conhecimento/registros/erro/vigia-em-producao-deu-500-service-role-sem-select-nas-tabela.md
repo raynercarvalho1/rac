@@ -7,6 +7,7 @@ estado: ativo
 origem: Monitor M3 e M4, 26/11/2026
 data: 2026-11-26
 relacionados: erro/radar-falhava-com-42501-no-service-role
+guarda: tests/guardas_erros.test.mjs
 ---
 
 ## Causa

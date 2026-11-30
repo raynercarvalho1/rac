@@ -6,6 +6,7 @@ tags: leaflet, testes, mapa
 estado: ativo
 origem: Lote 6
 data: 2026-11-28
+guarda: nenhuma: exige o Leaflet real (CDN) na captura visual, rodada manual do lote (RAC_LEAFLET)
 ---
 
 ## Causa

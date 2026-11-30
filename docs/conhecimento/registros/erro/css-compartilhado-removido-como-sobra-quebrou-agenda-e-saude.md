@@ -6,6 +6,7 @@ tags: css, agenda, saude, rh-kpis, limpeza
 estado: resolvido
 origem: pedido do dono em 22/11/2026 (prints do iPhone); commit c787aa0
 data: 2026-11-22
+guarda: tests/agenda_tela.test.mjs
 ---
 
 Na Agenda os 4 cartões de indicadores viraram faixas estreitas empilhadas; no cabeçalho da Saúde o botão "Atualizar agora" ficou por cima do título.

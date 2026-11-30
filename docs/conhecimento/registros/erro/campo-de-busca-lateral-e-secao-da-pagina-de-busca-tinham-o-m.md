@@ -6,6 +6,7 @@ tags: busca, roteador, id-duplicado
 estado: ativo
 origem: Lote 3, 27/11/2026
 data: 2026-11-27
+guarda: tests/guardas_erros.test.mjs
 ---
 
 A pagina #busca (Ver todos os resultados) nao aparecia: ao abrir a rota o roteador mostrava um elemento e escondia os outros pelo id da rota, e o primeiro #busca do documento era o campo de pesquisa da barra lateral, nao a secao da pagina.

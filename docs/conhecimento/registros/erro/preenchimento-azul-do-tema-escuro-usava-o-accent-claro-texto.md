@@ -6,6 +6,7 @@ tags: metis, tema-escuro
 estado: ativo
 origem: Metis Etapa 4
 data: 2026-11-29
+guarda: tests/acabamento_metis.test.mjs
 ---
 
 Sintoma: botões sem classe, .filebtn e chips ativos ficavam azul-claro com texto escuro no tema escuro (Aniversários, Lista de compras), fora do padrão do Metis.

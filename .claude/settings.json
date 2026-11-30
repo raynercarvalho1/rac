@@ -167,5 +167,30 @@
       "Edit(./privado/**)"
     ],
     "ask": []
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hook_conhecimento.mjs\" sessao",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hook_conhecimento.mjs\" commit",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
   }
 }

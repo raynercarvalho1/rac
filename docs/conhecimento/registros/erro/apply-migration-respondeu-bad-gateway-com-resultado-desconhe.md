@@ -6,6 +6,7 @@ tags: supabase, migration, conector
 estado: ativo
 origem: Lote 1, 27/11/2026
 data: 2026-11-27
+guarda: nenhuma: depende do conector Supabase real (gateway); o procedimento de conferir por hash e leitura está na prevenção
 ---
 
 ## Causa

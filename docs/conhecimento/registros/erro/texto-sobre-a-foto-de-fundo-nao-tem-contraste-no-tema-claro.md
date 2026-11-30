@@ -6,6 +6,7 @@ tags: novo-rac, visual, teste, playwright
 estado: ativo
 origem: Lote 2, 27/11/2026
 data: 2026-11-27
+guarda: nenhuma: a medição de contraste é feita por captura de cada tela nova, não por varredura estática
 ---
 
 A boas-vindas da Minha Casa tinha título e texto soltos sobre a foto de fundo: contraste 1,09 no tema claro (o escuro passava). Segundo achado do mesmo lote: o `waitForFunction` do Chromium pendurava, uma vez em cerca de 12 execuções sob carga.

@@ -715,6 +715,8 @@ test("Saúde no Hoje: a linha do último treino (tipo, dia, distância, duraçã
   assert.deepEqual(N.hojeTreinoLinha(a), { id: "9", titulo: "Trail running", sub: "21/11 · 5,23 km · 30 min", href: "#saude/treino/9" });
   assert.equal(N.hojeTreinoLinha({ ...a, dados: { distancia: 800, duracao: 4000 }, tipo: "lap_swimming" }).sub, "21/11 · 800 m · 1h07", "natação em metros; mais de uma hora em h e min");
   assert.equal(N.hojeTreinoLinha({ id: "1", inicio: "2026-11-21T08:10:00", tipo: "strength_training" }).sub, "21/11", "sem dados, só o dia");
+  assert.equal(N.hojeTreinoLinha({ id: "2", inicio: "2026-11-21T08:10:00", tipo: "walking" }).titulo, "Caminhada", "tipo da Garmin em português");
+  assert.equal(N.hojeTreinoLinha({ id: "3", inicio: "2026-11-21T08:10:00", tipo: "strength_training" }).titulo, "Musculação");
   assert.equal(N.hojeTreinoLinha(null), null); assert.equal(N.hojeTreinoLinha({ id: "1", tipo: "x" }), null, "sem início não há o que mostrar");
 });
 

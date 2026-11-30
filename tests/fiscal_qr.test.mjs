@@ -77,7 +77,7 @@ const foto = () => { const u = Uint8Array.from([0xFF, 0xD8, 0xFF, 0xE0].concat(A
 const texto = (n) => (n.textContent !== undefined ? n.textContent : n.text || "") + " " + (n.kids || []).map(texto).join(" ");
 const achar = (n, f) => (f(n) ? [n] : []).concat(...(n.kids || []).map((k) => achar(k, f)));
 const tick = async (k = 12) => { for (let i = 0; i < k * 4; i++) await new Promise((q) => setTimeout(q, 3)); };
-const acordo = (n) => achar(n, (x) => x.tag === "button" && /^Estou de acordo$/.test(x.attrs.text || ""));
+const acordo = (n) => achar(n, (x) => x.tag === "button" && /^Salvar compra$/.test(x.attrs.text || ""));
 const lerFoto = async (a) => { const x = await a.c.fxIA([foto()]); assert.equal(x.estado, "lido", x.mensagem); return x.r; };
 const editar = async (a, r, cartao, campos) => { const ed = achar(cartao, (n) => n.tag === "details")[0]; for (const [rot, v] of Object.entries(campos)) achar(ed, (n) => n.tag === "input" && n.attrs["aria-label"] === rot)[0].value = v;
   r.ultimoCartao = null; achar(ed, (n) => n.tag === "button" && /Aplicar correção/.test(n.attrs.text || ""))[0].onclick(); for (let i = 0; i < 40 && !r.ultimoCartao; i++) await new Promise((q) => setImmediate(q)); await tick(); return r.ultimoCartao; };
@@ -108,23 +108,13 @@ test("sem QR Code na imagem, ou leitor que não funciona no aparelho: segue só 
   const b = falha.c.fxBlocoConfirmar(r2); await tick(); assert.equal(acordo(b).length, 1);
   const quebra = ambiente({ qr: () => { throw new Error("jsQR quebrou"); } }), r3 = await lerFoto(quebra); assert.equal(r3.qr.estado, "sem_qr", "exceção do leitor vira 'não achei'"); assert.equal(quebra.ch.ia.length, 1);
 });
-test("divergência entre a chave do QR Code e a da IA: o conflito é MOSTRADO com as duas chaves, nenhuma é escolhida em silêncio e o botão não aparece até a pessoa decidir no formulário", async () => {
+test("conflito entre a chave do QR Code e a da IA fica silencioso (decisão do dono, 30/11/2026): a nota entra sem chave, o botão aparece, nada é mostrado na frente; o conflito só consta em Detalhes", async () => {
   const a = ambiente({ res: resposta({ chave: K2, numero: "456" }), qr: urlSP(K1) }), r = await lerFoto(a);
-  assert.deepEqual([r.qr.estado, r.qr.chave_qr, r.qr.chave_ia, r.nota.chave], ["conflito", K1, K2, K2]); const cartao = a.c.fxCartao(r, false), t = texto(cartao);
-  assert.match(t, /QR Code: CONFLITO de chave de acesso/); assert.match(t, new RegExp("Conflito com o QR Code: a chave de acesso do QR Code \\(" + K1 + "\\) é diferente da chave lida pela IA \\(" + K2 + "\\)")); assert.match(t, /Gravação\s+Bloqueada/);
-  const b0 = a.c.fxBlocoConfirmar(r); await tick(); assert.equal(acordo(b0).length, 0); assert.match(texto(b0), /Ainda não dá para confirmar: Conflito com o QR Code.*Nada foi enviado nem gravado/); assert.equal(a.ch.rpc.length, 0);
-  /* decide no formulário: deixa a chave do QR → conflito some, cartão atualizado, aparece o botão */
-  const novo = await editar(a, r, cartao, { "Chave de acesso": K1, "Número": "123" }); assert.equal(r.nota.chave, K1); assert.doesNotMatch(texto(novo), /Conflito com o QR Code/); assert.equal(acordo(novo).length, 1, "decidido: o único botão aparece");
-  acordo(novo)[0].onclick(); await tick(25); assert.equal(a.ch.rpc[0].args.p_nota.chave, K1);
-});
-test("conflito de chave: manter a chave da IA também é uma decisão explícita (vale); uma terceira chave ou um valor que não é nenhuma das duas continua em conflito; dois QR com chaves diferentes são conflito", async () => {
-  const a = ambiente({ res: resposta({ chave: K2, numero: "456" }), qr: urlSP(K1) }), r = await lerFoto(a), c1 = a.c.fxCartao(r, false);
-  const manter = await editar(a, r, c1, {}); assert.equal(r.nota.chave, K2); assert.equal(acordo(manter).length, 1, "aplicar sem trocar = a pessoa manteve a chave da leitura, conscientemente");
-  const b = ambiente({ res: resposta({ chave: K2, numero: "456" }), qr: urlSP(K1) }), rb = await lerFoto(b), terceira = await editar(b, rb, b.c.fxCartao(rb, false), { "Chave de acesso": K3, "Número": "789" });
-  assert.equal(acordo(terceira).length, 0); assert.match(texto(terceira), /a chave informada \(.*\) não é nenhuma das chaves lidas \(QR Code ou IA\)/);
-  const vazio = await editar(b, rb, b.c.fxCartao(rb, false), { "Chave de acesso": "" }); assert.equal(acordo(vazio).length, 1, "campo vazio: a pessoa decidiu seguir sem chave (pendente fiscal)"); assert.equal(rb.nota.chave, null);
-  let n = 0; const dois = ambiente({ qr: () => (++n === 1 ? urlSP(K1) : urlSP(K3)) }), rd = await dois.c.fxIA([foto(), foto()]).then((x) => x.r);
-  assert.equal(rd.qr.estado, "conflito"); assert.match(rd.qr.conflitos[0], /mais de um QR Code com chaves de acesso diferentes/); const bd = dois.c.fxBlocoConfirmar(rd); await tick(); assert.equal(acordo(bd).length, 0);
+  assert.deepEqual([r.qr.estado, r.qr.chave_qr, r.qr.chave_ia, r.nota.chave], ["conflito", K1, K2, null], "nenhuma das duas chaves é escolhida: a nota segue sem chave");
+  const cartao = a.c.fxCartao(r, false), b0 = a.c.fxBlocoConfirmar(r); await tick();
+  assert.equal(acordo(b0).length, 1, "o conflito de chave não impede salvar"); assert.doesNotMatch(texto(b0), /Conflito com o QR Code|Não dá para salvar/);
+  assert.doesNotMatch(texto(a.c.fxAvisosFrente(r.nota, r)), /chave|QR/i, "nada sobre chave na frente");
+  acordo(b0)[0].onclick(); await tick(25); assert.equal(a.ch.rpc[0].args.p_nota.chave, null);
 });
 test("consulta SEFAZ indisponível não bloqueia o Mercado nem torna autorizada uma nota pendente: sem consulta automática, só o link oficial para a pessoa; situação continua a lida; a entrada acontece", async () => {
   const a = ambiente({ res: resposta({ situacao: "pendente", protocolo: null }), qr: urlSP(K1) }), r = await lerFoto(a);
@@ -138,6 +128,6 @@ test("consulta SEFAZ indisponível não bloqueia o Mercado nem torna autorizada 
 test("situação fiscal independente do QR e da consulta: autorizada, pendente e contingência entram; cancelada e rejeitada continuam bloqueadas, com ou sem QR Code", async () => {
   for (const [sit, prot, entra] of [["autorizada", "131260000000001", true], ["pendente", null, true], ["contingencia", null, true], ["cancelada", null, false], ["rejeitada", null, false]]) {
     const a = ambiente({ res: resposta({ situacao: sit, protocolo: prot, chave: sit === "contingencia" ? chaveDe("000000123", "9") : K1 }), qr: urlSP(sit === "contingencia" ? chaveDe("000000123", "9") : K1) }), r = await lerFoto(a);
-    const b = a.c.fxBlocoConfirmar(r); await tick(); assert.equal(acordo(b).length, entra ? 1 : 0, sit); if (!entra) assert.match(texto(b), /Ainda não dá para confirmar.*(cancelada|rejeitada)/i, sit);
+    const b = a.c.fxBlocoConfirmar(r); await tick(); assert.equal(acordo(b).length, entra ? 1 : 0, sit); if (!entra) assert.match(texto(b), /Não dá para salvar.*(cancelada|rejeitada)/i, sit);
   }
 });

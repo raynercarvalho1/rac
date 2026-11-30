@@ -102,33 +102,44 @@
   function fxLinha(r,v){return h("div",{class:"row"},h("span",{class:"grow",text:r}),h("b",{text:v}))}
   /* validação à vista: a conta (consistente / divergente / baixa confiança), o total calculado contra o fiscal, a diferença em reais e o que a gravação pode fazer. A situação fiscal tem linha própria no cartão. */
   /* conflito de chave com o QR Code: impede confirmar até a pessoa decidir no formulário (aplicar a correção); depois vale a chave que ela deixou, desde que seja uma das duas */
-  function fxQrConflitos(r){var q=r&&r.qr;if(!q||q.estado!=="conflito")return [];
-    if(!q.decidida)return (q.conflitos||[]).slice();
-    var ch=String(r.nota&&r.nota.chave||"").replace(/\D/g,"");
-    return ch&&(q.chaves||[]).indexOf(ch)<0?["a chave informada ("+ch+") não é nenhuma das chaves lidas (QR Code ou IA): use uma delas ou deixe o campo vazio."]:[]}
+  /* conflito de chave com o QR Code: some da tela (decisão do dono, 30/11/2026); fxResultadoIA já esvazia a chave em conflito, então a nota entra sem chave */
+  function fxQrConflitos(r){return []}
+  /* opções da decisão de gravação para foto e PDF: confiança da IA e conta que não fecha só avisa */
+  function fxOpc(r){var ia=r&&r.ia;return ia?{confianca:ia.confianca,qr_conflitos:[],tolerar_divergencia:true}:undefined}
   function fxValidacao(n,r){
-    var ia=r&&r.ia,d=NUCLEO.nfDecisaoGravacao(n,r&&r.dup||null,ia?{confianca:ia.confianca,qr_conflitos:fxQrConflitos(r)}:undefined),dc=d,v=d.veredito,s=v.soma,box=h("div",{class:"fxvalid"});
+    var ia=r&&r.ia,d=NUCLEO.nfDecisaoGravacao(n,r&&r.dup||null,fxOpc(r)),dc=d,v=d.veredito,s=v.soma,box=h("div",{class:"fxvalid"});
     box.appendChild(h("h4",{text:"Validação da nota"}));
     box.appendChild(fxLinha("Conta dos itens",v.rotulo));
     if(s.total_calculado!=null&&s.total_fiscal!=null){box.appendChild(fxLinha("Total calculado pelos itens",fxMoeda(s.total_calculado)));box.appendChild(fxLinha("Total fiscal",fxMoeda(s.total_fiscal)));box.appendChild(fxLinha("Diferença",v.diferenca_texto||"—"))}
     v.motivos.forEach(function(m){box.appendChild(h("div",{class:"fxaviso fxbloq",text:(m.tipo==="divergencia"?"Divergência: ":m.codigo==="confianca_baixa"?"Baixa confiança: ":"Dados incompletos: ")+m.texto}))});
     v.bloqueios.forEach(function(b){box.appendChild(h("div",{class:"fxaviso fxbloq",text:b.texto}))});
-    fxQrConflitos(r).forEach(function(t){box.appendChild(h("div",{class:"fxaviso fxbloq",text:"Conflito com o QR Code: "+t}))});
     v.avisos.forEach(function(a){if((n.avisos||[]).indexOf(a)<0)box.appendChild(h("div",{class:"fxaviso",text:a}))});
     d.bloqueios_dup.forEach(function(b){box.appendChild(h("div",{class:"fxaviso fxbloq",text:b}))});d.avisos_dup.forEach(function(a){box.appendChild(h("div",{class:"fxaviso",text:a}))});
     /* a linha "Gravação" diz se o "Estou de acordo" vai existir: dados essenciais, conta, situação fiscal, conflito de chave e duplicidade (a confiança da IA só informa) */
     box.appendChild(fxLinha("Gravação",dc.modo==="validada"?"Pode ser gravada como validada e lançada no Mercado":dc.modo==="pendente_fiscal"?"Pode ser gravada sem validação oficial; a compra entra no Mercado normalmente":"Bloqueada: não pode ser confirmada"));
     return box}
+  /* avisos da frente: só o que muda o dinheiro (a chave, a situação fiscal, o QR e as incertezas da IA ficam em "Detalhes"; decisão do dono, 30/11/2026) */
+  function fxAvisosFrente(n,r){
+    var box=h("div",{class:"fxfrente"}),ia=r.ia,dec=NUCLEO.nfDecisaoGravacao(n,r.dup||null,fxOpc(r)),v=dec.veredito;
+    if(n.situacao==="cancelada"||n.situacao==="rejeitada")box.appendChild(h("div",{class:"fxaviso fxbloq",text:"Nota "+(NUCLEO.NF_SITUACOES[n.situacao]||n.situacao).toLowerCase()+": não entra no Mercado."}));
+    if(v.classe==="divergente"&&dec.pode)box.appendChild(h("div",{class:"fxaviso",text:"Os itens não somam o total da nota ("+(v.diferenca_texto||"diferença")+"). A compra entra com o total da nota."}));
+    if(ia&&ia.confianca>=NUCLEO.NF_CONF_MIN&&ia.confianca<NUCLEO.NF_CONF_ALERTA)box.appendChild(h("div",{class:"fxaviso",text:"Leitura com baixa confiança ("+fxPct(ia.confianca)+"): confira os valores com a nota."}));
+    return box}
   function fxCartao(r,repetida){
     var n=r.nota,c=h("div",{class:"panel fxnota"});
-    c.appendChild(h("h3",{text:r.nome}));
-    if(r.erro){c.appendChild(h("div",{class:"fxaviso",text:r.erro}));return c}
-    var em=n.emitente||{},V=n.valores||{};
-    c.appendChild(h("p",{class:"sub",text:(n.tipo||"Nota")+" · nº "+(n.numero||"?")+" · série "+(n.serie||"?")+" · "+(n.data_emissao?dataBR(n.data_emissao):"data não identificada")}));
-    if(n.situacao!=="pendente")c.appendChild(fxLinha("Situação fiscal",(NUCLEO.NF_SITUACOES[n.situacao]||n.situacao)+(n.situacao==="autorizada"?"":n.situacao==="cancelada"||n.situacao==="rejeitada"?" — não vale como compra":"")));   /* "Pendente" não aparece na tela (decisão do dono, 21/11/2026) */
-    c.appendChild(fxLinha("Emitente",(em.nome||"não identificado")+(em.cnpj?" · "+fxCnpj(em.cnpj):"")+(em.uf?" · "+em.uf:"")));
-    c.appendChild(fxLinha("Chave de acesso",n.chave?fxGrupos(n.chave,4):"não identificada"));
-    c.appendChild(fxLinha("Chave confere",n.chave_valida?"Sim (dígito verificador, CNPJ, modelo, série, número e mês batem)":"NÃO — veja os avisos"));
+    if(r.erro){c.appendChild(h("h3",{text:r.nome}));c.appendChild(h("div",{class:"fxaviso",text:r.erro}));return c}
+    var em=n.emitente||{},V=n.valores||{},ni=(n.itens||[]).length;
+    c.appendChild(h("h3",{text:em.nome||"Estabelecimento não identificado"}));
+    c.appendChild(h("p",{class:"sub",text:[n.data_emissao?dataBR(n.data_emissao):"sem data",V.total!=null?fxMoeda(V.total):"sem total",ni+(ni===1?" item":" itens")].join(" · ")}));
+    c.appendChild(fxAvisosFrente(n,r));
+    if(repetida)c.appendChild(h("div",{class:"fxaviso",text:"Esta nota já apareceu neste lote: provável arquivo repetido."}));
+    if(r.arquivo||r.ia)c.appendChild(fxBlocoConfirmar(r));
+    if(r.ia)c.appendChild(fxEditor(r,c));
+    var d=h("details",{class:"fxdetalhes"});d.appendChild(h("summary",{text:"Detalhes"}));
+    if(n.situacao!=="pendente")d.appendChild(fxLinha("Situação fiscal",(NUCLEO.NF_SITUACOES[n.situacao]||n.situacao)+(n.situacao==="cancelada"||n.situacao==="rejeitada"?" — não vale como compra":"")));
+    d.appendChild(fxLinha("Emitente",(em.nome||"não identificado")+(em.cnpj?" · "+fxCnpj(em.cnpj):"")+(em.uf?" · "+em.uf:"")));
+    d.appendChild(fxLinha("Chave de acesso",n.chave?fxGrupos(n.chave,4):"não identificada"));
+    d.appendChild(fxLinha("Chave confere",n.chave_valida?"Sim":"Não (a nota entra sem validação pela chave)"));
     var it=h("ul",{class:"fxitens"});
     (n.itens||[]).forEach(function(i){
       it.appendChild(h("li",null,h("div",{class:"fxitem"},
@@ -136,21 +147,20 @@
         h("span",{class:"fxqtd",text:fxQtd(i.qtd)+" "+(i.unidade&&i.unidade.original||"")+" × "+fxMoeda(i.unitario)}),
         i.desconto?h("span",{class:"fxdesc",text:"Desconto: − "+fxMoeda(i.desconto)}):null),
         h("b",{class:"fxtot",text:fxMoeda(i.total)})))});
-    c.appendChild(h("h4",{text:(n.itens||[]).length+(((n.itens||[]).length===1)?" item":" itens")}));c.appendChild(it);
-    c.appendChild(fxLinha("Produtos",fxMoeda(V.produtos)));
-    if(V.descontos)c.appendChild(fxLinha("Descontos","− "+fxMoeda(V.descontos)));
-    if(V.frete)c.appendChild(fxLinha("Frete",fxMoeda(V.frete)));
-    if(V.outras)c.appendChild(fxLinha("Outras despesas",fxMoeda(V.outras)));
-    c.appendChild(fxLinha("Total da nota",fxMoeda(V.total)));
-    c.appendChild(fxLinha("Valor pago",fxMoeda(V.a_pagar)));
-    (n.pagamentos||[]).forEach(function(p){c.appendChild(fxLinha("Pagamento",(p.forma||"forma não identificada")+(p.bandeira?" · "+p.bandeira:"")+(p.final?" · final "+p.final:"")+" · "+fxMoeda(p.valor)))});
-    if(V.impostos!=null)c.appendChild(fxLinha("Tributos aproximados",fxMoeda(V.impostos)));
-    (n.avisos||[]).forEach(function(a){c.appendChild(h("div",{class:"fxaviso",text:a}))});
-    c.appendChild(fxValidacao(n,r));
-    if(r.ia)c.appendChild(fxBlocoIA(r,c));
-    if(repetida)c.appendChild(h("div",{class:"fxaviso",text:"Esta chave de acesso já apareceu neste lote: provável arquivo repetido."}));
-    if(r.arquivo)c.appendChild(fxBlocoConfirmar(r));
-    c.appendChild(h("p",{class:"sub",text:r.ia?"Não gera despesa. O arquivo original só vai ao cofre privado da casa quando você clica em “Estou de acordo”.":"Não gera despesa. CPF e nome do consumidor do XML não são lidos nem mostrados; o arquivo original, que os contém, é guardado inteiro no cofre privado da casa."}));
+    d.appendChild(h("h4",{text:ni+(ni===1?" item":" itens")}));d.appendChild(it);
+    d.appendChild(fxLinha("Produtos",fxMoeda(V.produtos)));
+    if(V.descontos)d.appendChild(fxLinha("Descontos","− "+fxMoeda(V.descontos)));
+    if(V.frete)d.appendChild(fxLinha("Frete",fxMoeda(V.frete)));
+    if(V.outras)d.appendChild(fxLinha("Outras despesas",fxMoeda(V.outras)));
+    d.appendChild(fxLinha("Total da nota",fxMoeda(V.total)));
+    d.appendChild(fxLinha("Valor pago",fxMoeda(V.a_pagar)));
+    (n.pagamentos||[]).forEach(function(p){d.appendChild(fxLinha("Pagamento",(p.forma||"forma não identificada")+(p.bandeira?" · "+p.bandeira:"")+(p.final?" · final "+p.final:"")+" · "+fxMoeda(p.valor)))});
+    if(V.impostos!=null)d.appendChild(fxLinha("Tributos aproximados",fxMoeda(V.impostos)));
+    (n.avisos||[]).forEach(function(a){d.appendChild(h("div",{class:"fxaviso",text:a}))});
+    d.appendChild(fxValidacao(n,r));
+    if(r.ia)d.appendChild(fxBlocoIA(r,c));
+    d.appendChild(h("p",{class:"sub",text:"Não gera despesa. Nada é gravado antes do seu clique em “Salvar compra”; Não cria despesa. "+(r.ia?"O arquivo original vai ao cofre privado da casa quando você salva.":"CPF e nome do consumidor do XML não são lidos nem mostrados; o arquivo original, que os contém, é guardado inteiro no cofre privado da casa.")}));
+    c.appendChild(d);
     return c}
   /* ---------- Lote 1.4: nota em foto ou PDF lida pela IA (dono e casa; ação fiscal.nota da rac-ia; docs/fiscal.md) ----------
      O arquivo é conferido pelo CONTEÚDO (bytes), o PDF só é desenhado (nunca executado), o texto do PDF perde o CPF antes de sair do aparelho e a IA só devolve JSON:
@@ -200,7 +210,7 @@
     /* QR Code: a chave validada complementa a leitura da IA; se divergir da chave da IA, vira conflito mostrado (nunca escolhe em silêncio) */
     var ach=((qrAch&&qrAch.textos)||[]).map(NUCLEO.nfQrChave),vq=ach.filter(function(x){return x.ok}),chs=[];vq.forEach(function(x){if(chs.indexOf(x.chave)<0)chs.push(x.chave)});
     var cq=chs.length>1?{estado:"conflito",lido:ia.lido,chave_qr:null,chave_ia:null,avisos:[],conflitos:["há mais de um QR Code com chaves de acesso diferentes ("+chs.join(" e ")+"): confira qual é a nota e deixe a chave correta no formulário “Corrigir os dados lidos”."]}:NUCLEO.nfQrConferir(ia.lido,vq[0]||ach[0]||null);
-    ia.lido=cq.lido;var nota=NUCLEO.nfNormalizar(ia.lido);
+    ia.lido=cq.lido;if(cq.estado==="conflito"&&ia.lido)ia.lido.chave=null;var nota=NUCLEO.nfNormalizar(ia.lido);
     var r={nome:lista.map(function(f){return f.name||"arquivo"}).join(", ").slice(0,160),nota:nota,lido:ia.lido,arquivo:null,fotos:lista,tipoDoc:lote.tipo,
       ia:{confianca:ia.confianca,incertos:ia.incertos,itens_incertos:ia.itens_incertos,avisos:ia.avisos.concat(resp.avisos||[]),formato:ia.formato,idChamada:resp.id||null,modelo:resp.modelo||null,consumo:resp.consumo||null},
       qr:{estado:cq.estado,leitor:(qrAch&&qrAch.leitor)||"indisponivel",chave_qr:cq.chave_qr,chave_ia:cq.chave_ia,chaves:chs.length>1?chs:[cq.chave_qr,cq.chave_ia].filter(Boolean),avisos:cq.avisos,conflitos:cq.conflitos,decidida:false,consulta:NUCLEO.nfConsultaSefaz(vq[0]||null)}};
@@ -244,9 +254,7 @@
     (ia.avisos||[]).forEach(function(a){box.appendChild(h("div",{class:"fxaviso",text:a}))});
     (r.dupAvisos||[]).forEach(function(a){box.appendChild(h("div",{class:"fxaviso",text:a}))});
     if(ia.consumo&&ia.consumo.mes&&ia.consumo.mes.alerta)box.appendChild(h("div",{class:"fxaviso",text:"A IA já usou "+ia.consumo.mes.percentual+"% do limite do mês."}));
-    box.appendChild(fxEditor(r,c));
     box.appendChild(fxOriginais(r));
-    box.appendChild(fxBlocoConfirmar(r));
     return box}
   function fxCampo(rotulo,valor,inp){var i=h("input",{type:"text","aria-label":rotulo});i.value=valor==null?"":String(valor);inp[rotulo]=i;return h("label",{class:"fxcampo"},rotulo+": ",i)}
   /* correção manual: o que a pessoa digita volta pelo núcleo (nfCorrigir → nfNormalizar) e TODAS as regras rodam de novo e o cartão é atualizado. Não há caixa de "conferi": a única confirmação humana é o botão "Estou de acordo". */
@@ -260,7 +268,7 @@
         var e=h("input",{type:"text","aria-label":x[1]+" do item "+(k+1)});e.value=x[2]==null?"":String(x[2]);o[x[0]]=e;linha.appendChild(h("label",{class:"fxcampo"},x[1]+": ",e))});
       o.unidade=i.unidade;o.codigo=i.codigo;itIn.push(o);d.appendChild(linha)});
     var btn=h("button",{type:"button",class:"ghostbtn pri",text:"Aplicar correção e revalidar"}),st=h("p",{class:"sub",role:"status"});
-    d.appendChild(h("p",{class:"sub",text:"Corrija o que estiver errado e aplique: a conta, a situação fiscal, o QR Code e a duplicidade são conferidos de novo e o cartão é atualizado. Campo que a nota não traz pode ficar vazio. Não há outra confirmação além do botão “Estou de acordo”."}));
+    d.appendChild(h("p",{class:"sub",text:"Corrija o que estiver errado e aplique: a conta, a situação fiscal, o QR Code e a duplicidade são conferidos de novo e o cartão é atualizado. Campo que a nota não traz pode ficar vazio. Não há outra confirmação além do botão “Salvar compra”."}));
     d.appendChild(h("div",{class:"vfil"},btn));d.appendChild(st);
     btn.onclick=function(){
       var val=function(k){return inp[k].value};
@@ -307,10 +315,10 @@
         return Promise.all(fs.map(function(f){return f.arrayBuffer()})).then(function(bufs){
           return Promise.all(bufs.map(function(b){return crypto.subtle.digest("SHA-256",b).then(fxHex)})).then(function(shas){
             var arqs=fs.map(function(f,i){return {nome:f.name,mime:infos[i].mime,tamanho:bufs[i].byteLength,sha256:shas[i]}}),
-              g=NUCLEO.nfParaGravarDoc(r.lido,r.nota,{id:id,dono:DONO,idem:idem,tipo:r.tipoDoc,arquivos:arqs,confianca:r.ia.confianca,revisada:true,qr_conflitos:fxQrConflitos(r),incertos:r.ia.incertos,modelo_ia:r.ia.modelo,ia_uso_id:r.ia.idChamada});
+              g=NUCLEO.nfParaGravarDoc(r.lido,r.nota,{id:id,dono:DONO,idem:idem,tipo:r.tipoDoc,arquivos:arqs,confianca:r.ia.confianca,revisada:true,qr_conflitos:[],tolerar_divergencia:true,incertos:r.ia.incertos,modelo_ia:r.ia.modelo,ia_uso_id:r.ia.idChamada});
             if(!g.ok)return fim("invalido","Não dá para gravar: "+g.erros.join(" ")+" Nada foi enviado nem gravado.",{erros:g.erros});
             return fxDuplicidadeDoc(r.nota,shas).then(function(dx){
-              var dec=NUCLEO.nfDecisaoGravacao(r.nota,dx.dup,{confianca:r.ia.confianca,qr_conflitos:fxQrConflitos(r)});
+              var dec=NUCLEO.nfDecisaoGravacao(r.nota,dx.dup,fxOpc(r));
               r.dup=dx.dup;
               var a0=dx.dup.achados.filter(function(x){return x.origem==="nota"&&x.nivel==="confirmada"})[0];
               if(dec.bloqueios_dup.length&&!(entrada&&a0&&a0.id===id)){      /* com a confirmação única, a nota que já existe sendo desta mesma leitura não é duplicidade: o banco devolve o estado e conclui a entrada */
@@ -366,14 +374,14 @@
       return {dec:NUCLEO.nfEntradaDecisoes(nota,l[1],l[0],ap),aviso:null}},function(){
       return {dec:null,aviso:"Não consegui ler seus produtos do Mercado agora: o RAC usa o mesmo produto quando a descrição for igual a uma já comprada e cria os demais."}})}
   function fxResumoEntrada(dec){
-    var box=h("div",{class:"fxdet"}),m=dec.mercado,rs=dec.resumo;
-    box.appendChild(h("h4",{text:"Compra no Mercado"}));
-    box.appendChild(fxLinha("Estabelecimento",m.nome+(m.tipo==="cnpj"?" · já cadastrado (mesmo CNPJ)":m.tipo==="nome"?" · já cadastrado (nome parecido, "+m.pontos+"%)":" · novo estabelecimento")));
-    dec.itens.forEach(function(x){
-      var t=x.tipo==="nova"?"produto novo “"+x.nome+"” · "+x.categoria+(x.revisar?" (categoria a revisar)":"")+(x.ambigua?" · parecido com mais de um produto: não escolhi nenhum":""):"produto “"+x.nome+"” · já existe"+(x.tipo==="aproximada"?" ("+x.pontos+"% parecido)":"");
-      box.appendChild(h("div",{class:"sub",text:(x.ordem+1)+". "+(x.descricao||"(sem descrição)")+" → "+t}))});
-    box.appendChild(h("p",{class:"sub",text:rs.existentes+(rs.existentes===1?" item usa":" itens usam")+" produto já cadastrado; "+rs.novos+(rs.novos===1?" produto novo será criado":" produtos novos serão criados")+". Depois você pode trocar o produto de qualquer item no Mercado: a nota fiscal não muda."}));
-    return box}
+    var box=h("div",{class:"fxdet fxresumo"}),m=dec.mercado,rs=dec.resumo;
+    box.appendChild(h("p",{class:"sub",text:"Mercado: "+m.nome+(m.tipo==="cnpj"||m.tipo==="nome"?"":" (novo)")+" · "+rs.existentes+(rs.existentes===1?" item conhecido":" itens conhecidos")+", "+rs.novos+(rs.novos===1?" novo":" novos")}));
+    function txt(x){return (x.ordem+1)+". "+(x.descricao||"(sem descrição)")+" → "+(x.tipo==="nova"?"produto novo “"+x.nome+"” · "+x.categoria+(x.revisar?" (categoria a revisar)":"")+(x.ambigua?" · parecido com mais de um produto: não escolhi nenhum":""):"produto “"+x.nome+"” · já existe"+(x.tipo==="aproximada"?" ("+x.pontos+"% parecido)":""))}
+    dec.itens.forEach(function(x){if(x.tipo==="nova"&&x.revisar)box.appendChild(h("div",{class:"fxaviso",text:txt(x)}))});
+    var d=h("details",{class:"fxdet"});d.appendChild(h("summary",{text:"Ver os "+dec.itens.length+" itens do Mercado"}));
+    dec.itens.forEach(function(x){d.appendChild(h("div",{class:"sub",text:txt(x)}))});
+    d.appendChild(h("p",{class:"sub",text:"Depois você pode trocar o produto de qualquer item no Mercado: a nota fiscal não muda."}));
+    box.appendChild(d);return box}
   function fxLinkMercado(){return h("a",{href:"#mercado",class:"ghostbtn",style:"display:inline-block;margin-top:8px",text:"Abrir o Mercado"})}
   /* "Tentar de novo": retoma o que já foi confirmado, sem repetir a leitura e sem pedir outra confirmação */
   function fxBotaoTentar(notaId,nota,st,aoFim){
@@ -398,12 +406,11 @@
   /* o único botão de confirmação humana. Só existe quando há condição real para registrar: dados essenciais, conta que fecha, nota não cancelada/rejeitada, sem conflito de chave e sem duplicidade. A confiança da IA só informa. */
   function fxBlocoConfirmar(r){
     var n=r.nota,ia=r.ia,box=h("div",{class:"fxsalvar"}),st=h("p",{class:"sub",role:"status"}),av=h("div"),pv=h("div"),
-      btn=h("button",{type:"button",class:"ghostbtn pri",text:"Estou de acordo"}),bw=h("div",{class:"vfil"},btn),
-      opc=ia?{confianca:ia.confianca,qr_conflitos:fxQrConflitos(r)}:undefined,dec0=NUCLEO.nfDecisaoGravacao(n,r.dup||null,opc);
+      btn=h("button",{type:"button",class:"ghostbtn pri",text:"Salvar compra"}),bw=h("div",{class:"vfil"},btn),
+      opc=fxOpc(r),dec0=NUCLEO.nfDecisaoGravacao(n,r.dup||null,opc);
     if(r.confirmado)return fxResultadoBloco(r.confirmado);
-    if(!dec0.pode&&dec0.bloqueios_dup.length<dec0.bloqueios.length)return h("div",{class:"fxsalvar"},h("div",{class:"fxaviso fxbloq",role:"status",text:"Ainda não dá para confirmar: "+dec0.bloqueios.join(" ")+" Leia de novo com outra foto"+(ia?" ou corrija os dados lidos no formulário acima":"")+". Nada foi enviado nem gravado."}));
+    if(!dec0.pode&&dec0.bloqueios_dup.length<dec0.bloqueios.length)return h("div",{class:"fxsalvar"},h("div",{class:"fxaviso fxbloq",role:"status",text:"Não dá para salvar: "+dec0.bloqueios.join(" ")+" Leia de novo com outra foto"+(ia?" ou use “Corrigir os dados lidos”":"")+". Nada foi gravado."}));
     box.appendChild(av);box.appendChild(pv);
-    box.appendChild(h("p",{class:"sub",text:"Ao clicar, o RAC grava a nota na Central Fiscal (o original vai ao cofre privado) e lança a compra no Mercado"+". Não cria despesa."}));
     btn.disabled=true;box.appendChild(bw);box.appendChild(st);
     function pronto(){
       var dec=NUCLEO.nfDecisaoGravacao(n,r.dup||null,opc);
@@ -434,18 +441,18 @@
     var box=h("div",{class:"fxdet"}),st=h("p",{class:"sub",role:"status"}),e=ent&&ent.estado;
     box.appendChild(h("h4",{text:"Entrada no Mercado"}));
     if(e==="concluida"||e==="ja_no_mercado"){
-      box.appendChild(h("p",{class:"qrok",role:"status",text:"✓ "+(e==="ja_no_mercado"?"A compra desta nota já estava no Mercado":"Lançada no Mercado")+(ent.confirmado_em?" · “Estou de acordo” em "+fxFmtDH(ent.confirmado_em):"")+"."}));
+      box.appendChild(h("p",{class:"qrok",role:"status",text:"✓ "+(e==="ja_no_mercado"?"A compra desta nota já estava no Mercado":"Lançada no Mercado")+(ent.confirmado_em?" · "+fxFmtDH(ent.confirmado_em):"")+"."}));
       if(ent.revisar)box.appendChild(h("div",{class:"fxaviso fxbloq",text:"Revisar: a nota fiscal foi "+(ent.revisar==="nota_rejeitada"?"rejeitada":"cancelada")+" depois da entrada. A compra foi mantida no Mercado."}));
       box.appendChild(fxLinkMercado());return box}
     if(e==="pendente"||e==="falhou"){
       var est=NUCLEO.nfEstadosNota(n,ent).filter(function(x){return x.chave==="mercado"})[0]||{};
-      box.appendChild(h("p",{class:"qrwarn",role:"status",text:"⚠ "+(est.automatica?"Aguardando nova tentativa: a nota está gravada e confirmada, o lançamento no Mercado não foi concluído"+(ent.erro?" ("+ent.erro+")":"")+". O RAC tenta de novo sozinho"+(est.proxima_em?" (próxima por volta de "+fxFmtDH(est.proxima_em)+")":"")+"; você não precisa confirmar outra vez.":"Falha na entrada: a nota está gravada e confirmada, mas o lançamento no Mercado não foi concluído"+(ent.erro?": "+ent.erro:".")+" As tentativas automáticas se esgotaram: use “Tentar de novo” (não precisa ler nem confirmar outra vez).")}));
+      box.appendChild(h("p",{class:"qrwarn",role:"status",text:"⚠ "+(est.automatica?"A nota está salva; o RAC conclui o lançamento no Mercado sozinho (você não precisa fazer nada).":"Falha na entrada: a nota está gravada e confirmada, mas o lançamento no Mercado não foi concluído"+(ent.erro?": "+ent.erro:".")+" As tentativas automáticas se esgotaram: use “Tentar de novo” (não precisa ler nem confirmar outra vez).")}));
       box.appendChild(h("div",{class:"vfil"},fxBotaoTentar(n.id,n,st,function(){if(FX.recarregar)FX.recarregar()})));box.appendChild(st);return box}
     if(n.situacao==="cancelada"||n.situacao==="rejeitada"){box.appendChild(h("p",{class:"sub",text:"Nota "+(NUCLEO.NF_SITUACOES[n.situacao]||n.situacao).toLowerCase()+": não vale como compra e não entra no Mercado."}));return box}
     /* nota gravada antes da confirmação única: cada nota pede o seu "Estou de acordo" */
-    var btn=h("button",{type:"button",class:"ghostbtn pri",text:"Estou de acordo"}),pv=h("div"),dec=null;
+    var btn=h("button",{type:"button",class:"ghostbtn pri",text:"Salvar compra"}),pv=h("div"),dec=null;
     btn.disabled=true;
-    box.appendChild(h("p",{class:"sub",text:"Esta nota foi gravada antes da entrada automática e ainda não está no Mercado. Confira os itens e clique em “Estou de acordo” para lançá-la (não cria despesa; a situação fiscal não impede)."}));
+    box.appendChild(h("p",{class:"sub",text:"Esta nota foi gravada antes da entrada automática e ainda não está no Mercado. Confira e toque em “Salvar compra” para lançá-la (não cria despesa)."}));
     box.appendChild(pv);box.appendChild(h("div",{class:"vfil"},btn));box.appendChild(st);
     fxLer("notas_fiscais_itens","ordem,descricao,unidade","nota_id",n.id,{col:"ordem",asc:true,lim:1000}).then(function(its){
       return fxPrepararEntrada({emitente:{nome:n.emitente_nome,cnpj:n.emitente_cnpj},itens:its.map(function(i){return {descricao:i.descricao,unidade:i.unidade}})})}).then(function(x){
@@ -529,12 +536,12 @@
   function fxListaPainel(){
     var p=h("div",{class:"panel"}),corpo=h("div"),st=h("p",{class:"sub",role:"status"}),dono=typeof isDonoOuCasa==="function"&&isDonoOuCasa();
     p.appendChild(h("h3",{text:"Notas já gravadas"}));
-    p.appendChild(h("p",{class:"sub",text:"A nota normal aparece só com o nome do emitente, a data e o valor; uma etiqueta só surge quando algo precisa de você (cancelada, rejeitada ou ainda não lançada no Mercado). Abra uma nota para ver o documento original"+(dono?", o histórico da situação fiscal e as tentativas de leitura":"")+"."}));
+    
     p.appendChild(st);p.appendChild(corpo);
     function linha(n,tent,ents){
       var est=NUCLEO.nfEstadosNota(n,ents?ents[n.id]:null).filter(function(x){return ents||x.chave!=="mercado"}),d=h("details",{class:"fxdet"}),cor=h("div"),aberto=false,sm=h("summary",null,h("span",{text:(n.emitente_nome||"Emitente não identificado")+" · "+(n.valor_total!=null?fxMoeda(n.valor_total):"—")+" · "+(n.data_emissao?dataBR(n.data_emissao):"sem data")+" "}));
       /* lista silenciosa (decisão do dono, 21/11/2026): a nota normal não mostra etiqueta; só aparece o que precisa de você (cancelada ou rejeitada; não lançada, aguardando nova tentativa ou falha na entrada no Mercado). Os quatro estados continuam no detalhe da nota. */
-      est.forEach(function(x){var fora=n.situacao==="cancelada"||n.situacao==="rejeitada",mostra=x.chave==="fiscal"?x.tom==="fxruim":x.chave==="mercado"?(x.tom!=="fxok"&&!fora):false;if(mostra)sm.appendChild(h("span",{class:"fxchip "+x.tom,title:x.chave,text:x.rotulo}))});
+      est.forEach(function(x){var fora=n.situacao==="cancelada"||n.situacao==="rejeitada",mostra=x.chave==="fiscal"?x.tom==="fxruim":x.chave==="mercado"?(x.tom!=="fxok"&&!fora&&!x.automatica):false;if(mostra)sm.appendChild(h("span",{class:"fxchip "+x.tom,title:x.chave,text:x.rotulo}))});
       d.appendChild(sm);d.appendChild(cor);
       d.ontoggle=function(){if(d.open&&!aberto){aberto=true;fxDetalheNota(n,tent,dono,cor,ents)}};
       return h("li",null,d)}

@@ -235,7 +235,7 @@ test("foto legível: um envio à IA com a foto reduzida, nota lida e validada, n
   const t = texto(c.fxCartao(x.r, false));
   assert.match(t, /Leitura por IA \(foto\)/); assert.match(t, /Confiança da leitura.*96%/); assert.match(t, /Confiança da leitura \(informação\).*96%/); assert.match(t, /confiança mínima de 60%|Confiança da leitura \(informação\)/); assert.doesNotMatch(t, /Mínimo para validar|Conferi/); assert.match(t, /Conta dos itens.*Consistente/); assert.match(t, /Pode ser gravada como validada e lançada no Mercado/);
   assert.doesNotMatch(t, /ainda não disponível/); assert.match(t, /Corrigir os dados lidos/);
-  assert.equal(achar(c.fxCartao(x.r, false), (n) => n.tag === "button" && /^Estou de acordo$/.test(n.attrs.text || "")).length, 1, "a foto lida tem o botão 'Estou de acordo'; só o clique grava");
+  assert.equal(achar(c.fxCartao(x.r, false), (n) => n.tag === "button" && /^Salvar compra$/.test(n.attrs.text || "")).length, 1, "a foto lida tem o botão 'Estou de acordo'; só o clique grava");
 });
 test("PDF de uma página e de várias: o texto vai SEM CPF, as páginas viram imagens (até 4) e o pdf.js só desenha", async () => {
   for (const pag of [1, 3]) {
@@ -307,21 +307,21 @@ test("a tela mostra cada caso: confiança baixa (só informa), divergência, pen
 });
 test("correção manual na tela: o editor NÃO tem caixa de conferência; aplicar refaz a nota, roda tudo de novo e atualiza o cartão; a confiança segue só informativa", async () => {
   const { c } = ambiente({ ia: { ok: true, versao: 1, modo: "REAL", resultado: resposta({ confianca: 0.7, total: 60 }), avisos: [], id: "u" } }); const x = await c.fxIA([arq("n.jpg", JPG, "corrigir", "image/jpeg")]);
-  const cartao = c.fxCartao(x.r, false), antes = texto(cartao); assert.match(antes, /Conta dos itens Divergente/); assert.match(antes, /Divergência: A conta dos itens/); assert.match(antes, /Confiança da leitura \(informação\) 70%/); assert.match(antes, /Gravação\s+Bloqueada: não pode ser confirmada/, "a conta errada impede; a confiança de 70% não");
+  const cartao = c.fxCartao(x.r, false), antes = texto(cartao); assert.match(antes, /Conta dos itens Divergente/); assert.match(antes, /Divergência: A conta dos itens/); assert.match(antes, /Confiança da leitura \(informação\) 70%/); assert.match(antes, /Os itens não somam o total da nota/); assert.match(antes, /Gravação\s+Pode ser gravada/, "foto/PDF: a conta errada só avisa (30/11/2026)");
   const campo = (rotulo) => achar(cartao, (n) => n.tag === "input" && n.attrs["aria-label"] === rotulo)[0];
   assert.equal(achar(cartao, (n) => n.tag === "input" && n.attrs.type === "checkbox").length, 0, "sem a caixa 'Conferi'"); assert.doesNotMatch(antes, /Conferi todos os campos|confiança passa a 100%/);
-  assert.match(antes, /Não há outra confirmação além do botão “Estou de acordo”/);
+  assert.match(antes, /Não há outra confirmação além do botão “Salvar compra”/);
   campo("Total da nota").value = "54,00"; const btn = achar(cartao, (n) => n.tag === "button" && /Aplicar correção/.test(n.attrs.text || ""))[0]; btn.onclick();
   for (let i = 0; i < 30 && !x.r.ultimoCartao; i++) await new Promise((r) => setImmediate(r));
   for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 3));
   const depois = texto(x.r.ultimoCartao);
   assert.equal(x.r.nota.valores.total, 54); assert.equal(x.r.ia.revisada, undefined, "não existe mais 'revisada'"); assert.match(depois, /Confiança da leitura \(informação\) 70%/, "a confiança não vira 100%"); assert.match(depois, /Conta dos itens Consistente/); assert.match(depois, /Gravação\s+Pode ser gravada como validada/);
-  assert.equal(achar(x.r.ultimoCartao, (n) => n.tag === "button" && /^Estou de acordo$/.test(n.attrs.text || "")).length, 1, "com os dados válidos aparece o único botão");
+  assert.equal(achar(x.r.ultimoCartao, (n) => n.tag === "button" && /^Salvar compra$/.test(n.attrs.text || "")).length, 1, "com os dados válidos aparece o único botão");
   // erro de conta que continua não libera
   const { c: c2 } = ambiente({ ia: { ok: true, versao: 1, modo: "REAL", resultado: resposta({ total: 60 }), avisos: [], id: "u" } }); const y = await c2.fxIA([arq("n.jpg", JPG, "corrigir2", "image/jpeg")]);
   const cart2 = c2.fxCartao(y.r, false); achar(cart2, (n) => n.tag === "button" && /Aplicar/.test(n.attrs.text || ""))[0].onclick();
   for (let i = 0; i < 30 && !y.r.ultimoCartao; i++) await new Promise((r) => setImmediate(r));
-  assert.match(texto(y.r.ultimoCartao), /Conta dos itens.*Divergente[\s\S]*Gravação.*Bloqueada/); assert.doesNotMatch(texto(y.r.ultimoCartao), /Ao clicar, o RAC grava/);
+  assert.match(texto(y.r.ultimoCartao), /Conta dos itens.*Divergente[\s\S]*Gravação.*Pode ser gravada/); assert.doesNotMatch(texto(y.r.ultimoCartao), /Ao clicar, o RAC grava/);
 });
 test("a tela oferece a leitura por IA ao dono e à casa (Fernanda, desde 16/11/2026); quem manda é o banco (acoes_casa) e a função", () => {
   const js = ler("js/fiscal.js");

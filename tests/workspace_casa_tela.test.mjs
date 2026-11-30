@@ -78,7 +78,7 @@ test("primeira utilização (computador): boas-vindas com três jeitos de começ
     assert.match(await textoItem(pag, "hoje.tarefas"), /Trocar o filtro da água/);
     /* Saúde: médias reais e atividades do relógio */
     const ind = await textoItem(pag, "saude.indicadores"); assert.match(ind, /Sono/); assert.match(ind, /\d,\d h/); assert.match(ind, /Passos por dia/); assert.match(ind, /média de 7 dias/);
-    const atv = await textoItem(pag, "saude.atividades"); assert.match(atv, /Running/); assert.match(atv, /5,2 km/); assert.doesNotMatch(atv, /undefined|NaN/);
+    const atv = await textoItem(pag, "saude.atividades"); assert.match(atv, /Corrida/); assert.match(atv, /5,2 km/); assert.doesNotMatch(atv, /undefined|NaN/);
     /* Compras: o gasto do mês bate com as contas das linhas; notas recentes agrupadas por nota; lojas sem repetir */
     const esperadoMes = await pag.evaluate((l) => { const mes = new Date().toISOString().slice(0, 7); return null; }, null);   // (a conta do mês depende do dia; conferimos pelo núcleo abaixo)
     const gasto = await textoItem(pag, "compras.gastos"), contas = await pag.evaluate((l) => { const hoje = new Date(), d = (x) => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"), p = window.RACnucleo.wsPeriodo("mes", d(hoje)); return window.RACnucleo.wmGasto(l, p).atual.total; }, COMPRAS);

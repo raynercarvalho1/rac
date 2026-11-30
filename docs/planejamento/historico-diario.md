@@ -2476,3 +2476,12 @@ Família e da Casa.
 - Aguardando o merge e a publicação para conferir no site.
 ### 3. O que vamos fazer
 - Conferir no iPhone a Minha Casa em português.
+
+
+## 30/11/2026 (16) · Ordem do menu lateral do dono
+### 1. O que fizemos
+- Menu do dono: o grupo Minha Casa passou a começar por RAC Hoje, Central de Compras (Contas), Central Fiscal (Notas), Minha Casa e Saúde, seguidos de Timeline, Agenda, Caixa de entrada, Sinais, Resumo, Produtividade, Lista de compras e Aniversários. Saúde, Central de Compras e Central Fiscal mudaram do grupo Minha Vida para Minha Casa (`RAC_AMBIENTE_DE`); a ordem vem de `RAC_MENU_ORDEM` em `js/rotas.js` (só o `--o` do item). Sem mudança de nomes, ícones, contadores, rotas, permissões nem do menu da Fernanda. Versão 2026-11-30.2. Teste novo em `tests/rotas.test.mjs`; suíte completa verde.
+### 2. O que estamos fazendo
+- Aguardando PR, CI e merge.
+### 3. O que vamos fazer
+- Conferir o menu no site publicado (o dono).

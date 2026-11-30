@@ -2457,3 +2457,14 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Receber os resultados, produzir a linha de base REAL, comparar com a simulada e recomendar otimizações justificadas pelos dados. A Fase 2 e qualquer otimização só depois disso. Lote 7 e Lote 8 não iniciados.
 
+## 30/11/2026 (14) · Encerramento definitivo da Fase 1 (medição e desempenho)
+### 1. O que fizemos
+- Decisão expressa do responsável: **Fase 1 completa e bem-sucedida**. S1 a S7 realizados no iPhone 16 Pro Max: funcionamento normal, sem problemas percebidos de desempenho, navegação, rolagem ou estabilidade. **S8 dispensado**. A validação real foi **predominantemente qualitativa**; nenhuma métrica quantitativa foi medida nem inventada.
+- Conferido: CI da `main` verde após o #144 (`5f1a87c`); site no ar sem mudança (2026-11-29.10).
+- Documentação atualizada: `docs/medicao-desempenho.md` (banner e seções 9 e 11), `docs/medicoes/2026-11-30-laboratorio/linha-de-base.md`, doc 21 (seção 10), `07-decisoes-e-pendencias.md` e RAC Knowledge. Resultados simulados e calculados preservados e rotulados como tais.
+- Sem código de produção alterado, sem otimização, sem nova rodada de testes.
+### 2. O que estamos fazendo
+- Nada em andamento nesta frente. A Fase 1 permanece oficialmente encerrada.
+### 3. O que vamos fazer
+- Investigação de desempenho só a partir de um problema concreto observado. A Fase 2 (decisões do dono: propostas SQL, Fernanda no Metis, rotas sem menu, estrutura de Minha Vida) depende de nova orientação do responsável. Lote 7 e Lote 8 não iniciados.
+

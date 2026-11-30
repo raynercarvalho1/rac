@@ -1,5 +1,7 @@
 # Medição de desempenho no iPhone 16 Pro Max (Fase 1 · O1 da Auditoria de Consolidação)
 
+> **FASE 1 ENCERRADA em 30/11/2026, por decisão expressa do responsável pelo projeto: completa e bem-sucedida.** Os cenários **S1 a S7** foram realizados no iPhone 16 Pro Max; o responsável relata **funcionamento normal, sem problemas percebidos de desempenho, navegação, rolagem ou estabilidade**. O **S8** (Wi-Fi × rede móvel × dados reduzidos × offline) está **dispensado por decisão do responsável**. A validação real foi **predominantemente qualitativa: não há tempos, volumes de transferência nem outras métricas quantitativas medidas no aparelho, e nenhuma foi inventada ou estimada a partir do relato.** Os resultados **simulados** (laboratório) e **calculados** (inventário) foram preservados e continuam identificados como tais. **Nenhuma otimização é consequência automática desta fase.** Este protocolo **não deve ser repetido por rotina**: qualquer investigação futura de desempenho parte de um **problema concreto observado**. As seções 1 a 8 ficam como registro do que foi proposto, não como pendência.
+
 Protocolo para o proprietário medir o RAC no aparelho dele e para o agente analisar. Origem: `docs/planejamento/21-auditoria-de-consolidacao.md` (itens 10 a 13, risco R3). Versão do site medida: **2026-11-29.10**. Aparelho de referência: **iPhone 16 Pro Max (440 × 956 pt, 3x)**.
 
 ## 0. Regras desta fase
@@ -109,10 +111,17 @@ Repetições: **S1 = 3** (cada uma exige entrar de novo); **S2 e S4 = 5**; os de
 ## 8. Referências para ler os números (não são metas do projeto)
 Valores de referência públicos de experiência móvel (Core Web Vitals): LCP até 2,5 s (bom), INP até 200 ms (bom), CLS até 0,1 (bom). Para decisão, a regra desta fase é outra: **só se otimiza o que os números REAIS mostrarem como gargalo percebido** (por exemplo, "RAC Hoje pronto" acima de ≈ 3 s em rede móvel, abertura quente acima de ≈ 1 s, travada visível na rolagem, recarregamento inesperado) ou transferência inicial desproporcional. O limite exato é uma decisão do proprietário depois de ver a linha de base.
 
-## 9. Linha de base (resultado desta fase)
-- **SIMULADO (laboratório) · feita em 30/11/2026:** `docs/medicoes/2026-11-30-laboratorio/linha-de-base.md` (tabelas, scripts por tela e gargalos). Brutos em `laboratorio-*.json` na mesma pasta.
-- **CALCULADO (inventário):** saída de `node scripts/medicao_inventario.mjs`, resumida na linha de base.
-- **REAL (iPhone 16 Pro Max):** **pendente de execução pelo proprietário** (seções 4 a 6). Quando chegarem os resultados, o agente acrescenta a linha de base REAL, compara com a simulada e recomenda as otimizações justificadas pelos dados. **A Fase 2 e qualquer otimização só começam depois disso.**
+## 9. Linha de base e encerramento (resultado desta fase)
+- **SIMULADO (laboratório) · feito em 30/11/2026:** `docs/medicoes/2026-11-30-laboratorio/linha-de-base.md` (tabelas, scripts por tela e gargalos candidatos). Brutos em `laboratorio-*.json` na mesma pasta. **Preservado como simulação; não vale como medição do iPhone.**
+- **CALCULADO (inventário):** saída de `node scripts/medicao_inventario.mjs`, resumida na linha de base. **Preservado como cálculo; não é medição de rede.**
+- **REAL (iPhone 16 Pro Max): qualitativo.** S1 a S7 executados pelo responsável, com funcionamento normal e **sem problemas percebidos** de desempenho, navegação, rolagem ou estabilidade. **Sem métricas quantitativas reais.** Os "gargalos candidatos" da linha de base simulada (G1 a G7) **ficam como hipóteses registradas, não como defeitos confirmados**: a experiência real relatada não os confirma como problema.
+- **S8: dispensado por decisão do responsável.** Não será solicitada nenhuma nova medição, gravação, teste de rede ou validação.
+
+## 11. Encerramento da Fase 1 (30/11/2026)
+1. **Situação:** Fase 1 **encerrada**, completa e bem-sucedida, por decisão do responsável.
+2. **O que não acontece como consequência:** nenhuma otimização de desempenho, nenhuma mudança de código de produção, nenhuma nova rodada de testes e nenhum início automático da Fase 2.
+3. **Regra para o futuro:** só se investiga desempenho a partir de **um problema concreto observado** (por exemplo, uma lentidão, travada ou recarregamento visto no uso). Nesse caso, as ferramentas de `scripts/medicao_*.mjs` e o laboratório estão disponíveis para **localizar a causa**; este protocolo completo **não é repetido** por rotina.
+4. **Pendências de desempenho:** nenhuma. G1 a G7 são hipóteses guardadas, sem prioridade.
 
 ## 10. Limites conhecidos
 - O laboratório usa Chromium (não o WebKit do iPhone), banco simulado com resposta instantânea, servidor local que imita o GitHub Pages sem a latência real do CDN de lá, e as APIs externas não respondem lá. Os números simulados são **relativos**, não absolutos.

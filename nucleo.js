@@ -2809,7 +2809,7 @@
     if(!itens.length||itens.length>990)er.push("A nota precisa de 1 a 990 itens.");
     var pagamentos=(n.pagamentos||[]).slice(0,10).map(function(p,k){p=p||{};if(p.valor==null)er.push("O pagamento "+(k+1)+" não tem valor.");
       return {codigo:null,forma:p.forma?String(p.forma).slice(0,40):null,valor:p.valor!=null?nfArred(p.valor,2):null,bandeira:p.bandeira?String(p.bandeira).slice(0,30):null,final:p.final||null}});
-    var dec=nfDecisaoGravacao(n,null,{confianca:nfConfiancaIA({confianca:o.confianca}),qr_conflitos:o.qr_conflitos}),ve=dec.veredito,s=ve.soma;
+    var dec=nfDecisaoGravacao(n,null,{confianca:nfConfiancaIA({confianca:o.confianca}),qr_conflitos:o.qr_conflitos,tolerar_divergencia:o.tolerar_divergencia}),ve=dec.veredito,s=ve.soma;
     var comp=nfArred(((s.acrescimos||0)-((V.frete||0)+(V.outras||0)))-(s.desonerado||0),2);
     var protocolo=n.protocolo||null;
     var nota={id:o.id,modelo:n.modelo,chave:chave,numero:/^\d{1,9}$/.test(String(n.numero||""))?String(n.numero):null,serie:/^\d{1,3}$/.test(String(n.serie||""))?String(n.serie):null,
@@ -2959,6 +2959,7 @@
   var NF_ORIGENS={nota:"na Central Fiscal",compras:"em Compras online",mercado:"no Mercado",despesa:"nas despesas"};
   function nfDecisaoGravacao(nota,dup,opts){var ve=nfVeredito(nota,opts),bl=[],av=ve.avisos.slice(),bd=[],ad=[];
     if(ve.acao==="bloquear")ve.bloqueios.forEach(function(b){bl.push(b.texto)});
+    else if(ve.classe==="divergente"&&opts&&opts.tolerar_divergencia)ve.motivos.forEach(function(m){av.push("A conta não fecha: "+m.texto)});   /* foto/PDF (decisão do dono, 30/11/2026): conta que não fecha avisa e não bloqueia; o banco rateia a diferença para a compra fechar com o total pago */
     else if(ve.classe!=="consistente")ve.motivos.forEach(function(m){bl.push((ve.classe==="divergente"?"A conta não fecha: ":m.codigo==="confianca_baixa"?"Baixa confiança: ":"Dados incompletos: ")+m.texto)});
     if(opts&&Array.isArray(opts.qr_conflitos))opts.qr_conflitos.forEach(function(t){bl.push("Conflito com o QR Code: "+t)});
     if(dup){

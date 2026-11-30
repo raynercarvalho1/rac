@@ -2485,3 +2485,13 @@ Família e da Casa.
 - Aguardando PR, CI e merge.
 ### 3. O que vamos fazer
 - Conferir o menu no site publicado (o dono).
+
+
+## 30/11/2026 (17) · Entrada de nota curta na Central Fiscal
+### 1. O que fizemos
+- Pedido do dono: a tela de entrada de nota tinha avisos demais (chave, SEFAZ, pendente, QR). Decididos e implementados em `js/fiscal.js`: cartão curto (emitente, data, total, itens, resumo do Mercado), só avisos que afetam o dinheiro, botão **Salvar compra** (antes "Estou de acordo") e **Detalhes** recolhido com o resto; chave e conflito de chave silenciosos; em foto/PDF a conta que não fecha só avisa (`nfDecisaoGravacao`, opção `tolerar_divergencia`); lista de notas sem quebra do nome e com nova tentativa automática silenciosa.
+- Testes fiscais ajustados à nova regra (209 passando). Site `2026-11-30.3`. Sem migration, função ou IA. Consulta à SEFAZ em segundo plano **não feita** (sem canal oficial permitido).
+### 2. O que estamos fazendo
+- Aguardando conferência visual no iPhone; sem PR, merge nem publicação ainda.
+### 3. O que vamos fazer
+- Conferir tela de entrada, Detalhes e lista no iPhone e, se aprovado, PR e publicação.

@@ -318,7 +318,12 @@ details.mknota.rac-reg>summary:hover .mkn b{text-decoration:underline}
 .exl>label.rac-reg:hover{background:var(--rac-papel-3)}
 .fxlista>li:has(>details.rac-reg){margin:0 0 8px}
 details.fxdet.rac-reg{background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:10px 12px}
-details.fxdet.rac-reg>summary{display:flex;align-items:center;gap:12px;cursor:pointer}
+details.fxdet.rac-reg>summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;cursor:pointer}
+details.fxdet.rac-reg>summary>span:first-of-type{flex:1 1 14rem;min-width:0;overflow-wrap:anywhere}
+/* entrada de nota: resumo curto e "Detalhes" recolhido (30/11/2026) */
+.fxfrente{display:grid;gap:6px;margin:6px 0}
+details.fxdetalhes{margin-top:10px}
+details.fxdetalhes>summary,details.fxeditor>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 a.kn-item.rac-reg{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:start}
 a.kn-item.rac-reg>.rac-cat-ico{grid-row:1/span 3}
 .bdrow.rac-reg{grid-template-columns:auto 48px minmax(0,1fr) auto auto;background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:10px 12px;margin:0 0 8px}

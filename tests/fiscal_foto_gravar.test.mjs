@@ -90,7 +90,7 @@ const texto = (n) => (n.textContent !== undefined ? n.textContent : n.text || ""
 const achar = (n, f) => (f(n) ? [n] : []).concat(...(n.kids || []).map((k) => achar(k, f)));
 const tick = async (k = 12) => { for (let i = 0; i < k * 4; i++) await new Promise((q) => setTimeout(q, 3)); };     // por tempo (e não só por voltas do laço): o SHA-256 do navegador de verdade roda em outra thread e sob carga demora mais
 const ENT = N.nfEntradaPayload({ mercado: {}, itens: [] });
-const acordo = (n) => achar(n, (x) => x.tag === "button" && /^Estou de acordo$/.test(x.attrs.text || ""));
+const acordo = (n) => achar(n, (x) => x.tag === "button" && /^Salvar compra$/.test(x.attrs.text || ""));
 const lerFoto = async (a, fs = [foto()]) => { const x = await a.c.fxIA(fs); assert.equal(x.estado, "lido", x.mensagem); return x.r; };
 const N9 = "6a6a6a6a-0000-4000-8000-000000000009";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -191,14 +191,14 @@ test("salvar QUATRO imagens da mesma nota: quatro originais, uma nota, uma chama
 });
 test("nota pendente fiscal (contingência): 'Estou de acordo' grava como pendente fiscal e lança no Mercado; o texto diz que a SEFAZ não impede a entrada", async () => {
   const a = ambiente({ res: resposta({ situacao: "contingencia", protocolo: null }) }), r = await lerFoto(a);
-  const bloco = a.c.fxBlocoConfirmar(r); await tick(); assert.equal(acordo(bloco).length, 1); assert.doesNotMatch(texto(bloco), /pendente/i, "nada de 'pendente' na tela (decisão do dono, 21/11/2026)"); assert.match(texto(bloco), /lança a compra no Mercado\. Não cria despesa/); assert.doesNotMatch(texto(bloco), /Registrar tentativa|Salvar como pendente/);
+  const bloco = a.c.fxBlocoConfirmar(r); await tick(); assert.equal(acordo(bloco).length, 1); assert.doesNotMatch(texto(bloco), /pendente/i, "nada de 'pendente' na tela (decisão do dono, 21/11/2026)"); assert.match(texto(bloco), /Mercado: .*(conhecido|novo)/); assert.doesNotMatch(texto(bloco), /Registrar tentativa|Salvar como pendente/);
   const x = await a.c.fxSalvarDoc(r, ENT); assert.equal(x.estado, "concluida", x.mensagem); assert.match(x.mensagem, /Nota gravada na Central Fiscal \(contingência\) e lançada no Mercado: 4 itens, total R\$ 54,00\. 3 produtos novos\./);
   assert.equal(a.ch.rpc[0].nome, "nota_fiscal_confirmar"); assert.equal(a.ch.rpc[0].args.p_formato, "doc"); assert.equal(a.ch.rpc[0].args.p_nota.situacao, "contingencia"); assert.equal(a.ch.rpc[0].args.p_conferir, false, "foto nunca é conferida na gravação"); assert.deepEqual(J(a.ch.rpc[0].args.p_decisoes), J(ENT));
 });
 test("nota que não pode ser confirmada (conta divergente, cancelada, dado essencial ausente): sem botão, só o motivo e o caminho (outra foto ou o editor); não existe 'Registrar tentativa bloqueada'; nada é enviado nem gravado", async () => {
-  for (const res of [resposta({ total: 60 }), resposta({ situacao: "cancelada" }), resposta({ data_emissao: null })]) {
+  for (const res of [resposta({ situacao: "cancelada" }), resposta({ data_emissao: null })]) {
     const a = ambiente({ res }), r = await lerFoto(a), bloco = a.c.fxBlocoConfirmar(r); await tick();
-    assert.equal(acordo(bloco).length, 0, "sem 'Estou de acordo'"); assert.equal(achar(bloco, (n) => n.tag === "button").length, 0, "nenhum botão: nem de recusa, nem de registrar tentativa"); assert.match(texto(bloco), /Ainda não dá para confirmar.*Leia de novo com outra foto ou corrija os dados lidos no formulário acima.*Nada foi enviado nem gravado/);
+    assert.equal(acordo(bloco).length, 0, "sem 'Estou de acordo'"); assert.equal(achar(bloco, (n) => n.tag === "button").length, 0, "nenhum botão: nem de recusa, nem de registrar tentativa"); assert.match(texto(bloco), /Não dá para salvar.*Leia de novo com outra foto ou use “Corrigir os dados lidos”.*Nada foi gravado/);
     assert.deepEqual([a.ch.up.length, a.ch.rpc.length], [0, 0]);
   }
   const b = ambiente({ res: resposta({ data_emissao: null }) }), rb = await lerFoto(b); assert.match(texto(b.c.fxCartao(rb, false)), /Dados incompletos: Falta a data da nota/); assert.match(texto(b.c.fxCartao(rb, false)), /Gravação\s+Bloqueada: não pode ser confirmada/);
@@ -206,7 +206,7 @@ test("nota que não pode ser confirmada (conta divergente, cancelada, dado essen
 test("confiança mínima de 60%: de 60% a 96% o 'Estou de acordo' aparece (60–69% com aviso de baixa confiança); abaixo de 60% não aparece; nada é enviado antes do botão", async () => {
   for (const conf of [0.6, 0.62, 0.69, 0.7, 0.8, 0.9, 0.96]) {
     const a = ambiente({ res: resposta({ confianca: conf }) }), r = await lerFoto(a), bloco = a.c.fxBlocoConfirmar(r); await tick();
-    assert.equal(acordo(bloco).length, 1, "confiança " + conf); assert.equal(acordo(bloco)[0].disabled, false); assert.doesNotMatch(texto(bloco), /Ainda não dá para confirmar/);
+    assert.equal(acordo(bloco).length, 1, "confiança " + conf); assert.equal(acordo(bloco)[0].disabled, false); assert.doesNotMatch(texto(bloco), /Não dá para salvar/);
     assert.match(texto(a.c.fxCartao(r, false)), new RegExp("Confiança da leitura[^%]*" + Math.round(conf * 100) + "%")); assert.deepEqual([a.ch.up.length, a.ch.rpc.length], [0, 0], "antes do clique nada vai ao banco nem ao cofre");
     assert.equal(/confira todos os valores com o documento/i.test(texto(a.c.fxCartao(r, false))), conf < 0.7, "aviso só entre 60% e 69%: " + conf);
   }
@@ -223,7 +223,7 @@ test("foto com 80% de confiança e dados consistentes: um clique em 'Estou de ac
 });
 test("correção manual seguida de confirmação única: o editor corrige o total, o cartão é atualizado (conta passa a fechar), corrigir gera identificador novo e UM clique em 'Estou de acordo' grava e lança", async () => {
   const a = ambiente({ res: resposta({ total: 60, valor_pago: 60 }) }), r = await lerFoto(a);
-  const b0 = a.c.fxBlocoConfirmar(r); await tick(); assert.equal(acordo(b0).length, 0, "a conta não fecha: sem botão");
+  const b0 = a.c.fxBlocoConfirmar(r); await tick(); assert.equal(acordo(b0).length, 1, "a conta não fecha: só avisa (decisão do dono, 30/11/2026), o botão existe"); assert.match(texto(a.c.fxCartao(r, false)), /Os itens não somam o total da nota/);
   const cartao = a.c.fxCartao(r, false), ed = achar(cartao, (n) => n.tag === "details")[0], campo = (t) => achar(ed, (n) => n.tag === "input" && n.attrs["aria-label"] === t)[0];
   assert.equal(achar(ed, (n) => n.tag === "input" && n.attrs.type === "checkbox").length, 0, "o editor não tem caixa 'Conferi'");
   campo("Total da nota").value = "54,00"; campo("Total dos produtos").value = "56,13"; achar(ed, (n) => n.tag === "button" && /Aplicar correção/.test(n.attrs.text || ""))[0].onclick(); for (let i = 0; i < 30 && !r.ultimoCartao; i++) await new Promise((q) => setImmediate(q));
@@ -413,7 +413,7 @@ test("fxEntradaMercado: já estava no Mercado, resposta inesperada, erro de perm
 });
 test("Estou de acordo na tela (foto): UM clique grava e lança; a compra mostrada vem da resposta do banco; resultado único com ✓ e atalho para o Mercado; sem despesa; o botão não clica duas vezes", async () => {
   const a = ambiente(), r = await lerFoto(a), bloco = a.c.fxBlocoConfirmar(r); await tick();
-  assert.match(texto(bloco), /Compra no Mercado.*Estabelecimento\s+Mercado Exemplo · novo estabelecimento.*produto novo/); assert.match(texto(bloco), /Ao clicar, o RAC grava a nota na Central Fiscal.*e lança a compra no Mercado.*Não cria despesa/);
+  assert.match(texto(bloco), /Mercado: Mercado Exemplo \(novo\).*produto novo/);
   const b = acordo(bloco)[0]; assert.ok(b && b.disabled === false); assert.deepEqual([a.ch.rpc.length, a.ch.up.length], [0, 0], "antes do clique nada é enviado nem gravado");
   b.onclick(); b.onclick(); await tick(25);
   assert.deepEqual(a.ch.rpc.map((q) => q.nome), ["nota_fiscal_confirmar"], "um clique, uma chamada (o segundo clique é ignorado)"); assert.equal(a.ch.up.length, 1);
@@ -455,12 +455,12 @@ test("lista de notas: lançada (com a revisão), aguardando nova tentativa (reto
   const a = ambiente({ tab: { notas_fiscais: [{ ...NP, id: ids[0], emitente_nome: "A LANCADA" }, { ...NP, id: ids[1], emitente_nome: "B FALHOU" }, { ...NP, id: ids[2], emitente_nome: "C ANTIGA" }, { ...NP, id: ids[3], emitente_nome: "D CANCELADA", situacao: "cancelada" }],
     notas_fiscais_tentativas: [], notas_fiscais_situacoes: [], notas_fiscais_docs: [], notas_fiscais_itens: [{ nota_id: ids[2], ordem: 0, descricao: "ARROZ TIPO 1 5KG", unidade: "un" }, { nota_id: ids[2], ordem: 1, descricao: "QUEIJO", unidade: "g" }],
     notas_fiscais_entradas: [{ nota_id: ids[0], estado: "concluida", confirmado_em: "2026-11-16T12:00:00Z", mercado_nota_id: "m1", revisar: "nota_cancelada" }, { nota_id: ids[1], estado: "falhou", erro: "motivo X", tentativas: 1, proxima_em: "2099-11-21T12:00:00Z", confirmado_em: "2026-11-16T12:00:00Z" }] } });
-  const { det } = await aberta(a), t = texto(det[0]); assert.match(t, /Lançada no Mercado · revisar: nota cancelada depois da entrada/); assert.doesNotMatch(t, /Estou de acordo|Contingência/, "só o que precisa de atenção"); assert.match(texto(det[1]), /Aguardando nova tentativa/); assert.match(texto(det[3]), /Cancelada/); assert.doesNotMatch(texto(det[3]), /Não lançada/, "cancelada mostra uma etiqueta só");
+  const { det } = await aberta(a), t = texto(det[0]); assert.match(t, /Lançada no Mercado · revisar: nota cancelada depois da entrada/); assert.doesNotMatch(t, /Estou de acordo|Contingência/, "só o que precisa de atenção"); assert.doesNotMatch(texto(det[1]), /Aguardando nova tentativa/, "nova tentativa automática é silenciosa (30/11/2026)"); assert.match(texto(det[3]), /Cancelada/); assert.doesNotMatch(texto(det[3]), /Não lançada/, "cancelada mostra uma etiqueta só");
   const abrir = async (d) => { d.open = true; d.ontoggle(); await tick(14); return d; };
-  await abrir(det[0]); assert.match(texto(det[0]), /✓ Lançada no Mercado · “Estou de acordo” em.*Revisar: a nota fiscal foi cancelada depois da entrada\. A compra foi mantida/); assert.equal(achar(det[0], (n) => n.tag === "a" && n.attrs.href === "#mercado").length, 1);
-  await abrir(det[1]); assert.match(texto(det[1]), /⚠ Aguardando nova tentativa.*gravada e confirmada.*motivo X.*tenta de novo sozinho.*não precisa confirmar outra vez/); assert.match(texto(det[1]), /Validação fiscal oficial.*ainda não habilitada/); const tentar = achar(det[1], (n) => n.tag === "button" && n.attrs.text === "Tentar de novo")[0]; assert.ok(tentar); assert.equal(acordo(det[1]).length, 0);
+  await abrir(det[0]); assert.match(texto(det[0]), /✓ Lançada no Mercado · .*.*Revisar: a nota fiscal foi cancelada depois da entrada\. A compra foi mantida/); assert.equal(achar(det[0], (n) => n.tag === "a" && n.attrs.href === "#mercado").length, 1);
+  await abrir(det[1]); assert.match(texto(det[1]), /⚠ A nota está salva.*conclui o lançamento no Mercado sozinho.*não precisa fazer nada/); assert.match(texto(det[1]), /Validação fiscal oficial.*ainda não habilitada/); const tentar = achar(det[1], (n) => n.tag === "button" && n.attrs.text === "Tentar de novo")[0]; assert.ok(tentar); assert.equal(acordo(det[1]).length, 0);
   tentar.onclick(); await tick(20); assert.deepEqual(J(a.ch.rpc.at(-1)), { nome: "nota_fiscal_entrada_mercado", args: { p_nota_id: ids[1] } }); assert.match(texto(det[1]), /✓ Nota gravada na Central Fiscal \(contingência\) e lançada no Mercado/);
-  await abrir(det[2]); assert.match(texto(det[2]), /gravada antes da entrada automática.*Compra no Mercado.*Estabelecimento.*1\. ARROZ TIPO 1 5KG → produto novo.*2\. QUEIJO → produto novo/); const ok = acordo(det[2])[0]; assert.ok(ok && ok.disabled === false);
+  await abrir(det[2]); assert.match(texto(det[2]), /gravada antes da entrada automática.*Mercado: .*1\. ARROZ TIPO 1 5KG → produto novo.*2\. QUEIJO → produto novo/); const ok = acordo(det[2])[0]; assert.ok(ok && ok.disabled === false);
   const antes = a.ch.rpc.length; ok.onclick(); await tick(20); const ch = a.ch.rpc.at(-1); assert.equal(a.ch.rpc.length, antes + 1); assert.equal(ch.nome, "nota_fiscal_entrada_mercado"); assert.equal(ch.args.p_nota_id, ids[2]); assert.equal(ch.args.p_concordo, true); assert.equal(ch.args.p_decisoes.itens.length, 2); assert.equal(ch.args.p_decisoes.itens[1].novo.unidade, "kg", "g vira kg");
   assert.match(texto(det[2]), /✓ Nota gravada na Central Fiscal \(contingência\) e lançada no Mercado/);
   await abrir(det[3]); assert.match(texto(det[3]), /Nota cancelada: não vale como compra e não entra no Mercado/); assert.equal(acordo(det[3]).length, 0);

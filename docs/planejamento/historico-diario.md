@@ -2521,3 +2521,16 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Tratar Lotes 7 e 8 como encerrados, nunca como backlog. Só reabrir mediante nova decisão expressa do proprietário. Próximas prioridades serão definidas separadamente.
+
+
+## 01/12/2026 (1) · Política de testes proporcional ao risco e CI em partes paralelas
+### 1. O que fizemos
+- Decisão do dono: reduzir testes redundantes em Chromium; o iPhone 16 Pro Max real é a validação visual principal. Política por tipo de alteração gravada no `CLAUDE.md` (regra permanente), em `docs/nuvem.md` ("Política de testes") e em `docs/validacao-visual.md`; regra e decisão no RAC Knowledge.
+- `scripts/nuvem_testes.sh --sugerir` (só sugere os testes do que mudou, ou "suíte completa" para alteração transversal).
+- Workflow `testes.yml`: Grupo 1 em 3 partes paralelas, Grupo 2 em paralelo só com PGlite, cache de npm e Playwright, job final `testes`; `tests/ci_particao.test.mjs` prova que nenhum teste some. Nenhum teste removido ou pulado; ruleset da `main` e CI completo do PR mantidos.
+- Diagnóstico medido (execuções de 01/12/2026): job único em série, instalação 55 s, Grupo 1 414 s, Grupo 2 32 s, 8,5 a 12 min por execução.
+### 2. O que estamos fazendo
+- Medindo o CI novo em execuções reais (PR) para registrar o antes e o depois; nenhum ganho é afirmado sem essa medição.
+### 3. O que vamos fazer
+- Registrar os tempos medidos, ajustar o equilíbrio das partes se uma ficar muito mais lenta e aplicar a política nos próximos lotes.
+

@@ -54,7 +54,13 @@ jobs:
       - name: Instalar o Playwright, o Chromium e o PGlite
         run: |
           npm install --no-save --no-package-lock playwright@1.48.2 @electric-sql/pglite@0.5.10
-          npx playwright install --with-deps chromium
+          # o apt do runner oscila (uma instalação levou 470 s e outra falhou em 01/12/2026): até 3 tentativas, 240 s cada, antes de desistir
+          for T in 1 2 3; do
+            timeout 240 npx playwright install --with-deps chromium && break
+            echo "::warning::instalação do Chromium falhou ou passou de 240 s (tentativa $T de 3)"
+            [ "$T" = "3" ] && exit 1
+            sleep 5
+          done
       # Grupo 1: estrutura, regressão e tudo o que não precisa de banco simulado (inclui os testes que leem o Supabase real, só leitura, como antes).
       # Estes testes só leem o texto do SQL: NÃO provam o comportamento do banco.
       # Se algum teste falhar, os nomes e as mensagens dos que falharam aparecem como anotações públicas da execução (o log completo exige login).

@@ -319,7 +319,8 @@ details.mknota.rac-reg>summary:hover .mkn b{text-decoration:underline}
 .fxlista>li:has(>details.rac-reg){margin:0 0 8px}
 details.fxdet.rac-reg{background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:8px;padding:10px 12px}
 details.fxdet.rac-reg>summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;cursor:pointer}
-details.fxdet.rac-reg>summary>span:first-of-type{flex:1 1 14rem;min-width:0;overflow-wrap:anywhere}
+details.fxdet.rac-reg>summary>span:not(.rac-cat-ico):not(.fxchip){flex:1 1 14rem;min-width:0;overflow-wrap:anywhere}
+details.fxdet.rac-reg>summary>.rac-cat-ico{flex:none}   /* o ícone da categoria nunca cresce (erro de 01/12/2026: o 1º span era o ícone e esticava no desktop) */
 /* entrada de nota: resumo curto e "Detalhes" recolhido (30/11/2026) */
 .fxfrente{display:grid;gap:6px;margin:6px 0}
 details.fxdetalhes{margin-top:10px}

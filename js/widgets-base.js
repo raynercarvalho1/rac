@@ -10,9 +10,13 @@
     tamanhos:{min:[2,0],padrao:[4,0],max:[12,6]},
     config:[{chave:"titulo",rotulo:"Título",tipo:"texto-curto",max:60,padrao:"Anotação"},
       {chave:"texto",rotulo:"Texto",tipo:"texto-curto",max:500,longo:true,padrao:"",ajuda:"Quem vê esta página vê este texto: não escreva dado privado em página compartilhada."}],
-    renderizar:function(ctx){var t=String(ctx.config.texto||"");
-      if(!t)return {vazio:true,texto:"Nota vazia. Use Configurar para escrever."};
-      return h("div",null,ctx.config.titulo?h("b",{class:"rac-t-cartao",text:ctx.config.titulo}):null,h("p",{class:"wk-nota",text:t}))}});
+    renderizar:function(ctx){var t=String(ctx.config.texto||""),direto=!!(ctx.editavel&&ctx.editar),
+        bt=direto?rkBtn("sec",t?"✎ Editar nota":"✎ Escrever nota",{"aria-label":t?"Editar a nota fixa":"Escrever a nota fixa"}):null;
+      if(bt)bt.onclick=ctx.editar;
+      if(!t){if(!bt&&!ctx.bloqueioEdicao&&!ctx.edicao)return {vazio:true,texto:"Nota vazia."};
+        if(!bt&&!ctx.bloqueioEdicao)return {vazio:true,texto:"Nota vazia. Para escrever, toque no ⋯ deste cartão e em Configurar."};
+        return h("div",{class:"wk-nota-vazia"},h("p",{class:"rac-t-sec",text:"Nota vazia."+(bt?" Toque abaixo para escrever; ela fica salva na página.":"")}),ctx.bloqueioEdicao?h("p",{class:"rac-t-legenda",text:ctx.bloqueioEdicao}):null,bt?h("div",{class:"wk-linha-btn"},bt):null)}
+      return h("div",null,ctx.config.titulo?h("b",{class:"rac-t-cartao",text:ctx.config.titulo}):null,h("p",{class:"wk-nota",text:t}),bt?h("div",{class:"wk-linha-btn wk-nota-ed"},bt):null)}});
   widgetRegistrar({tipo:"atalhos.rotas",icone:"🔗",versao:1,titulo:"Atalhos",categoria:"Utilidade",dominio:"navegacao",compartilhavel:true,
     descricao:"Botões para as páginas do RAC que você mais usa.",
     tamanhos:{min:[3,0],padrao:[6,0],max:[12,3]},

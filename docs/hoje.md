@@ -328,3 +328,6 @@ guardada quando a página continua aberta, mensagens que dizem "incerta" ou "nã
 
 ## Minha Casa (Lote 2 do novo RAC, 27/11/2026)
 O RAC Hoje continua inteiro (menu, barra do celular e `#rachoje`). A tela inicial do dono passou a ser a Minha Casa (`#workspace`), que traz **peças** do Hoje como widgets (Resumo do dia e Tarefas da casa, mais Agenda: próximos), sem copiar a tela, sem IA, Gmail nem Garmin; a análise com IA, os interruptores e o histórico seguem só aqui. Detalhes: `docs/planejamento/14-arquitetura-do-workspace.md`.
+
+**Nota fixa: editar direto (01/12/2026).** O cartão da nota fixa tem o botão **✎ Escrever nota / Editar nota**, que abre a folha com título e texto e **grava a página na hora** (botão Salvar, aviso "Salvo. O conteúdo já está no cartão."); não precisa entrar em Personalizar. É a mesma operação `configurar` do Workspace (o texto fica em `config.texto` do widget, em `workspace_paginas.layout`), sem tabela nova. Se o banco recusar, a tela volta ao que estava e o texto digitado continua na folha. Não aparece para quem só pode ver o espaço, com rascunho pendente ou página de versão futura; no modo Personalizar o caminho de sempre (⋯ → Configurar → Aplicar → Concluir) não mudou.
+

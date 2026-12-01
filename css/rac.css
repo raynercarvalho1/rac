@@ -1254,6 +1254,13 @@ body.wk-no-arrasto{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .cap-linha .cap-tipo{flex:1 1 140px;min-width:0;width:auto}
 .cap-linha .rac-btn{flex:0 0 auto}
 .cap-st:empty{display:none}
+.cap-pend{align-self:flex-start;text-align:left;white-space:normal;min-height:44px}
+.cap-pend[hidden]{display:none}
+.cx-destaque{outline:3px solid var(--rac-foco);outline-offset:2px;transition:outline-color .4s}
+.wk-nota-ed{margin-top:var(--rac-esp-2)}
+.wk-cfg-rapida label{display:flex;flex-direction:column;gap:var(--rac-esp-1);font-weight:600}
+.wk-cfg-rapida input[type=text],.wk-cfg-rapida textarea{width:100%;box-sizing:border-box;min-height:44px;font-size:16px;font-weight:400}
+.wk-cfg-rapida textarea{min-height:180px;resize:vertical}
 .cap-st .rac-estado{padding:var(--rac-esp-2) 0}
 .capcnt{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:var(--rac-raio-pilula);display:grid;place-items:center;background:var(--rac-erro-fill);color:var(--rac-sobre-fill);font:700 12px/1 var(--f-ui);box-shadow:0 0 0 2px var(--bg)}
 .cx-corpo,.bb-corpo{min-width:0}

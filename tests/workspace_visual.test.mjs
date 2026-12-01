@@ -22,7 +22,7 @@ const L = (n, tipo, extra = {}) => ({ id: "w_00000" + n, tipo, v: 1, col: 4, lin
 const CFG = { espacos: [{ id: "e-pessoal", tipo: "pessoal", nome: "Pessoal", papel: "proprietario" }, { id: "e-casa", tipo: "compartilhado", nome: "Casa", papel: "editor", casa: true }],
   paginas: [{ id: "p1", espaco_id: "e-pessoal", titulo: "Minha Casa", ordem: 0, layout: { schema: 1, secoes: [
     { id: "s1", titulo: "Hoje", itens: [L(1, "data.hoje", { col: 4 }), L(2, "nota.fixa", { col: 8, config: { titulo: "Recados", texto: "Comprar pão\nLigar para a escola\nConsulta do Eddie às 15h" } }), L(3, "atalhos.rotas", { col: 12, config: { rotas: ["agenda", "saude", "mercado", "lista"] } })] },
-    { id: "s2", titulo: "Mais", itens: [L(4, "nota.fixa", { col: 6, config: { titulo: "Metas", texto: "Treinar 3x por semana" } }), L(5, "nota.fixa", { col: 6, config: { titulo: "Estudos", texto: "Aula de SQL" } })] }] } },
+    { id: "s2", titulo: "Mais", itens: [L(4, "nota.fixa", { col: 6, config: { titulo: "Metas", texto: "Treinar 3x por semana" } }), L(5, "nota.fixa", { col: 6, config: { titulo: "Estudos", texto: "Aula de SQL" } }), L(6, "nota.fixa", { col: 6, config: { titulo: "Rápida", texto: "" } })] }] } },
     { id: "p2", espaco_id: "e-pessoal", titulo: "Trabalho", ordem: 1, layout: { schema: 1, secoes: [] } }] };
 
 async function abrir(tema, largura, altura) {
@@ -74,8 +74,9 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["computador 1
       /* --- modo ver --- */
       assert.ok(await pag.evaluate(medir.semRolagemLateral), "ver: sem rolagem lateral");
       assert.deepEqual(await pag.evaluate(medir.sobrepostos), [], "ver: nenhum componente se sobrepõe");
-      assert.deepEqual(await pag.evaluate(medir.alvos, [".wk-barra .rac-btn", ".wk-aba", ".wk-sel-espaco"]), [], "ver: alvos de toque ≥ 44 px");
-      const faltam = (await pag.evaluate(medir.contraste, [".wk-aba[aria-selected='true']", ".wk-aba:not([aria-selected='true'])", ".wk-item-tit", ".wk-nota", ".wk-data", ".wk-atalho", ".wk-secao-nome"])).filter((x) => x.r < x.minimo);
+      assert.deepEqual(await pag.evaluate(medir.alvos, [".wk-barra .rac-btn", ".wk-aba", ".wk-sel-espaco", ".wk-nota-ed .rac-btn", ".wk-nota-vazia .rac-btn"]), [], "ver: alvos de toque ≥ 44 px");
+      assert.equal(await pag.locator(".wk-nota-vazia .rac-btn").count(), 1, "ver: a nota vazia convida a escrever"); assert.equal(await pag.locator(".wk-nota-ed .rac-btn").count(), 3, "ver: cada nota com texto tem o botão de editar");
+      const faltam = (await pag.evaluate(medir.contraste, [".wk-aba[aria-selected='true']", ".wk-aba:not([aria-selected='true'])", ".wk-item-tit", ".wk-nota", ".wk-nota-vazia p", ".wk-data", ".wk-atalho", ".wk-secao-nome"])).filter((x) => x.r < x.minimo);
       // a faixa azul e o rótulo de seção ficam sobre degradê/fundo do app: medidos à parte (abaixo)
       assert.deepEqual(faltam.filter((x) => x.s !== ".wk-secao-nome"), [], "ver: contraste do texto");
       const faixa = await pag.evaluate(() => { const hero = document.querySelector(".wk-hero h2"), cs = getComputedStyle(hero); return { cor: cs.color, grad: getComputedStyle(document.querySelector(".wk-hero")).backgroundImage.slice(0, 40) }; });

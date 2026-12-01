@@ -81,13 +81,43 @@ Regras recomendadas na Fase 2, além das da Fase 1: "Require a pull request befo
 e, se desejado, "Require status checks to pass" com o check `testes`. Atenção: um PR que mexa só nos JSON dos robôs não roda o
 `testes` (paths-ignore) e ficaria travado com essa exigência.
 
+## Política de testes (01/12/2026, decisão do dono)
+**Princípio:** a intensidade da validação é proporcional ao risco e ao escopo. O iPhone 16 Pro Max real é a validação visual principal; o Chromium da nuvem complementa com o que for pertinente, não reproduz toda combinação de tela, resolução e cenário. O CI completo do PR continua sendo a proteção antes do merge.
+
+| Tipo de alteração | Durante o trabalho | Chromium / visual | Antes do merge |
+|---|---|---|---|
+| CSS, ícone, espaçamento, dimensão, tipografia pontuais | testes do componente (`--sugerir`, ou `mapa <termo>`) + teste novo que reprove o erro | 1 medição ou captura do que mudou (440 × 956); desktop só se a mudança for de desktop; sem bateria completa nem várias resoluções | CI completo do PR |
+| JavaScript de um módulo | testes do módulo | só se o módulo tem tela: o teste de tela dele | CI completo do PR |
+| Banco, segurança, migrations, Edge Functions | os testes específicos (`seguranca*`, `*_sql`, Grupo 2 PGlite): nunca reduzidos | nenhum | CI completo do PR + conferência por leitura em produção (procedimento abaixo) |
+| Transversal, estrutural ou alto risco (`nucleo.js`, `js/app.js`, rotas, `kit.js`, `sw.js` além da versão, workflow, tokens e tema globais) | suíte completa local (`bash scripts/nuvem_testes.sh`) | validação visual ampla (`docs/validacao-visual.md`) | CI completo do PR |
+
+- `bash scripts/nuvem_testes.sh --sugerir [base]` só **sugere** (não roda): lê o Git, ignora alteração só de versão e diz "suíte completa" ou lista os testes que citam os arquivos alterados. É ponto de partida: em `css/rac.css` a lista é grande e a escolha do componente é do agente.
+- Proibido: excluir teste útil, marcar como pulado, ou reduzir cobertura de segurança e regressão para ganhar velocidade. Bateria Chromium completa ou capturas em várias resoluções exigem justificativa técnica escrita no relatório.
+
+### Texto anterior do CLAUDE.md (substituído em 01/12/2026; preservado aqui)
+- A validação visual é parte do lote: capturas (computador, tablet, celular, claro e escuro, modo normal e de edição), medição (rolagem lateral, sobreposição, alvos de 44 px, contraste) e correção do que aparecer; o relatório traz uma seção "Qualidade visual e UX". Referência e método: `docs/planejamento/20-auditoria-visual-e-ux.md`, exemplo de teste: `tests/workspace_visual.test.mjs`.
+- Durante o trabalho, rode só o teste do módulo (`node --test tests/x.test.mjs`); a suíte inteira só na preparação da publicação. Sempre: `node --test tests/*.test.mjs` passando e `VERSAO` (sw.js) e `MOD_VERSAO` (js/app.js) trocadas juntas (AAAA-MM-DD.N). Na nuvem: `bash scripts/nuvem_testes.sh tests/x.test.mjs` (módulo) e `bash scripts/nuvem_testes.sh` (tudo, como o CI); não rodar `npm install` dentro do repositório.
+- Durante o trabalho, rode só o teste do módulo (`node --test tests/x.test.mjs`); a suíte inteira só na preparação da publicação.
+- Sempre: `node --test tests/*.test.mjs` passando, e `VERSAO` (sw.js) e `MOD_VERSAO` (js/app.js) trocadas juntas.
+
+### Pipeline do GitHub Actions (`.github/workflows/testes.yml`)
+- **Antes (medido):** um job único `testes`, em série: instalação ≈ 55 s, Grupo 1 ≈ 414 s, Grupo 2 ≈ 32 s; 8 min 33 s a 12 min 1 s por execução (mediana 9 min 25 s).
+- **Estrutura atual:** Grupo 1 em 3 partes paralelas (os mesmos arquivos, repartidos pela posição; `tests/ci_particao.test.mjs` prova que a união é exata), Grupo 2 em paralelo com só o PGlite (sem Chromium) e o job final **`testes`**, que só passa se tudo passou (nome mantido). Cada parte registra o seu tempo, o tempo de instalação e o resultado do cache no resumo da execução.
+- **Por que 3 partes:** o tempo de parede ≈ instalação (9 a 29 s, em paralelo) + testes/3 (144 a 207 s por parte); com 1 runner seriam ≈ 414 s de testes, com 2 ≈ 230 s. O paralelismo extra não soma tempo de parede e, sem o `apt`, não acrescenta ponto de falha. Divisão por posição ficou equilibrada (partes de 144, 147 e 164 s na execução 3).
+- **Instalação sem `apt` (correção de 01/12/2026):** o `playwright install --with-deps` baixava só pacotes de fontes dos espelhos da Ubuntu, que oscilaram (7 min 28 s numa execução, falha de conexão em outra). Agora: `npm install` + `npx playwright install chromium` (navegador do cache `~/.cache/ms-playwright` ou do CDN do Playwright) e uma checagem com `ldd`; **só se faltar biblioteca de verdade** roda `playwright install-deps` uma vez, sem repetição. Sem laço de tentativas. `tests/ci_particao.test.mjs` impede a volta do `--with-deps` e do laço.
+- **Mantido:** `pull_request` e `push` na `main` (o `push` valida o resultado da integração e alimenta o selo da página Sistema; roda depois do merge, fora do caminho crítico do desenvolvimento: o deploy do Pages é independente e ninguém espera por ele; eliminá-lo só se houver como provar que a árvore da `main` é idêntica à testada no PR, e não foi feito para não reduzir proteção), `schedule`, `concurrency` (commit novo cancela o PR antigo), as regras do Grupo 2 (nenhum teste ignorado, pelo menos 20) e o ruleset da `main`.
+- **Medições e causa raiz, inclusive as execuções lentas e a que falhou:** `docs/medicoes/2026-12-01-ci-playwright.md`.
+- **Medição pós-correção (execução controlada, 01/12/2026):** parede **3 min 08 s** contra a mediana de 9 min 25 s da linha de base (≈ 67 % menos); instalação 2 a 3 s; cache do navegador restaurado (178 MB, restore-key hit); `apt` e `install-deps` não rodaram; Grupo 1 em 142 a 160 s por parte; Grupo 2 em 51 s. Uma execução saudável apenas; variação entre execuções saudáveis do dia: 3 min 08 s a 4 min 12 s.
+- **Risco observado:** sem o `--with-deps` o runner não tem as 9 fontes (CJK, unifont, freefont); nenhum teste dependeu delas na execução controlada. Se um teste de layout passar a falhar por fonte, a solução é fixar a fonte no teste, não voltar o `apt` ao caminho normal.
+- Só vale o que foi medido; os números ficam também no RAC Knowledge (`decisao/politica-de-testes-proporcional-ao-risco-e-ci-em-partes-para`) e no `historico-diario.md`.
+
 ## Operação de produção pelo agente: publicação, Git e Supabase (detalhe movido do CLAUDE.md em 28/11/2026, Doctor RAC)
 O `CLAUDE.md` guarda só a regra curta; o procedimento completo, **sem nenhuma alteração de conteúdo**, está abaixo. Em conflito, vale a Política Permanente de Autonomia Operacional do `CLAUDE.md`.
 
 ### Publicação (skill `rac-publicar`)
 - O Claude **prepara, valida e publica** de ponta a ponta (política de autonomia, 23/11/2026): SQL → função → site, conferindo cada resultado antes de afirmar que está publicado. Nada disso pede autorização.
-- Durante o trabalho, rode só o teste do módulo (`node --test tests/x.test.mjs`); a suíte inteira só na preparação da publicação.
-- Sempre: `node --test tests/*.test.mjs` passando, e `VERSAO` (sw.js) e `MOD_VERSAO` (js/app.js) trocadas juntas.
+- Testes proporcionais ao risco (política de 01/12/2026, seção "Política de testes", abaixo): durante o trabalho rode os testes do módulo; a suíte completa roda no CI do PR (portão do merge) e localmente só em alteração transversal.
+- Sempre: CI completo do PR verde, e `VERSAO` (sw.js) e `MOD_VERSAO` (js/app.js) trocadas juntas.
 - SQL novo (skill `rac-sql-novo`): arquivo numerado em `supabase/` (pode rodar de novo sem erro), com RLS ligado, `revoke all ... from anon`
   e a tabela incluída em `tests/seguranca.test.mjs`. O agente aplica em produção (Supabase MCP, `apply_migration`) e confere o resultado; depois troca o cabeçalho do arquivo para "aplicada" com a data. Tabela nova precisa dar `select, insert, update` à `service_role` quando a rotina diária da função grava nela (como `garmin_ativ` e `garmin_rotas`).
 - Tabela pessoal nova: entra no backup (`NUCLEO.SEG_TABELAS`, com pk/fk) e ganha a trava restritiva "mfa" do 022 (há teste).

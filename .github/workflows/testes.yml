@@ -1,4 +1,6 @@
-# A cada publicação e a cada Pull Request para a main: roda os testes do site (tests/*.test.mjs) em dois grupos (estrutura/regressão e banco com PGlite).
+# A cada publicação e a cada Pull Request para a main: roda TODOS os testes do site (tests/*.test.mjs) em dois grupos (estrutura/regressão e banco com PGlite).
+# Desde 01/12/2026 o Grupo 1 é dividido em 3 partes que rodam em paralelo (mesmos testes, só em máquinas diferentes) e o Grupo 2 roda ao mesmo tempo;
+# o job final "testes" junta o resultado e só passa se tudo passou (nenhum teste foi removido nem pulado). Política: docs/nuvem.md, "Política de testes".
 # O resultado da main aparece na página Sistema (o selo do GitHub mostra só a branch principal; as execuções de PR não mexem nele).
 name: Testes
 
@@ -25,7 +27,75 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  testes:
+  # Grupo 1 em 3 partes paralelas: cada parte pega os arquivos pela posição (NR % 3), então a união das partes é exatamente o Grupo 1 inteiro (tests/ci_particao.test.mjs prova isso)
+  grupo1:
+    name: "Grupo 1 · parte ${{ matrix.parte }} de 3"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      # cache só de download (pacotes do npm e navegador do Playwright); a chave muda quando este arquivo muda, então versão nova baixa de novo
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/ms-playwright
+          key: deps-${{ runner.os }}-${{ hashFiles('.github/workflows/testes.yml') }}
+          restore-keys: deps-${{ runner.os }}-
+      # navegador de verdade para tests/navegador.test.mjs e Postgres dentro do Node (PGlite) para tests/alimentacao_banco.test.mjs
+      # (o site em si não tem dependências; isto é só do teste).
+      # SEM apt no caminho normal (causa raiz da lentidão e da falha de 01/12/2026): o runner (ubuntu-latest = 26.04) já traz todas as bibliotecas do Chromium;
+      # o "--with-deps" só baixava 9 pacotes de FONTES dos espelhos da Ubuntu, que oscilaram (7 min 28 s, e uma falha de conexão). O navegador vem do cache
+      # (~/.cache/ms-playwright) ou do CDN do Playwright. Só se o ldd achar biblioteca faltando é que roda o install-deps, UMA vez, sem repetição.
+      - name: Instalar o Playwright, o Chromium e o PGlite
+        id: instalar
+        run: |
+          SECONDS=0
+          npm install --no-save --no-package-lock playwright@1.48.2 @electric-sql/pglite@0.5.10
+          npx playwright install chromium
+          CHROME=$(node -p "require('playwright').chromium.executablePath()")
+          FALTAM=$(ldd "$CHROME" 2>&1 | grep "not found" || true)
+          if [ -n "$FALTAM" ]; then
+            echo "::warning::bibliotecas do sistema ausentes para o Chromium, rodando install-deps uma vez: $FALTAM"
+            npx playwright install-deps chromium
+          fi
+          echo "cache do navegador: ${{ steps.cache.outputs.cache-hit == 'true' && 'hit exato' || 'sem hit exato (miss ou restore-key)' }}; instalação ${SECONDS}s"
+          echo "::notice::Instalação parte ${{ matrix.parte }}: ${SECONDS}s; cache do navegador: ${{ steps.cache.outputs.cache-hit == 'true' && 'hit exato' || 'sem hit exato' }}"
+      # Grupo 1: estrutura, regressão e tudo o que não precisa de banco simulado (inclui os testes que leem o Supabase real, só leitura, como antes).
+      # Estes testes só leem o texto do SQL: NÃO provam o comportamento do banco.
+      # Se algum teste falhar, os nomes e as mensagens dos que falharam aparecem como anotações públicas da execução (o log completo exige login).
+      - name: "Grupo 1 · estrutura e regressão (sem Postgres simulado), parte ${{ matrix.parte }} de 3"
+        shell: bash
+        env:
+          PARTE: ${{ matrix.parte }}
+        run: |
+          ARQS=$(ls tests/*.test.mjs | grep -v -E 'tests/(banco_lote3|alimentacao_banco|banco_nota_salvar)\.test\.mjs' | awk -v n=3 -v k="$PARTE" 'NR % n == k % n')
+          echo "Parte $PARTE de 3: $(echo "$ARQS" | wc -w) arquivos"
+          SECONDS=0
+          set +e
+          node --test $ARQS > grupo1.txt 2>&1
+          ST=$?
+          set -e
+          cat grupo1.txt
+          { echo "### Grupo 1 · parte $PARTE de 3 (${SECONDS}s)"; echo '```'; grep -E '^ℹ (tests|pass|fail|skipped)' grupo1.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -E '^ℹ (tests|pass|fail|skipped)' grupo1.txt | tr '\n' ' ' | sed "s/^/::notice::Grupo 1 parte $PARTE (${SECONDS}s): /"; echo
+          if [ "$ST" != "0" ]; then
+            grep -E '^\s*✖|AssertionError|Error:|actual:|expected:|message:' grupo1.txt | head -40 | cut -c1-400 | while IFS= read -r L; do echo "::error::G1 $L"; done
+          fi
+          exit $ST
+  # Grupo 2: o SQL das migrations 027, 030, 031, 032, 033 e 034 rodando de verdade no Postgres do PGlite (ver "Fidelidade" no cabeçalho de
+  # tests/banco_lote3.test.mjs). Nenhum teste pode ficar ignorado aqui: se o PGlite não instalou, o teste falha em vez de pular.
+  # Roda em paralelo com o Grupo 1 e só precisa do PGlite (sem Chromium).
+  grupo2:
+    name: "Grupo 2 · banco (PGlite)"
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -33,42 +103,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      # navegador de verdade para tests/navegador.test.mjs e Postgres dentro do Node (PGlite) para tests/alimentacao_banco.test.mjs
-      # (o site em si não tem dependências; isto é só do teste)
-      - name: Instalar o Playwright, o Chromium e o PGlite
-        run: |
-          npm install --no-save --no-package-lock playwright@1.48.2 @electric-sql/pglite@0.5.10
-          npx playwright install --with-deps chromium
-      # Grupo 1: estrutura, regressão e tudo o que não precisa de banco simulado (inclui os testes que leem o Supabase real, só leitura, como antes).
-      # Estes testes só leem o texto do SQL: NÃO provam o comportamento do banco.
-      # Se algum teste falhar, os nomes e as mensagens dos que falharam aparecem como anotações públicas da execução (o log completo exige login).
-      - name: "Grupo 1 · estrutura e regressão (sem Postgres simulado)"
-        shell: bash
-        run: |
-          ARQS=$(ls tests/*.test.mjs | grep -v -E 'tests/(banco_lote3|alimentacao_banco|banco_nota_salvar)\.test\.mjs')
-          set +e
-          node --test $ARQS > grupo1.txt 2>&1
-          ST=$?
-          set -e
-          cat grupo1.txt
-          { echo "### Grupo 1 · estrutura e regressão"; echo '```'; grep -E '^ℹ (tests|pass|fail|skipped)' grupo1.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          grep -E '^ℹ (tests|pass|fail|skipped)' grupo1.txt | tr '\n' ' ' | sed 's/^/::notice::Grupo 1: /'; echo
-          if [ "$ST" != "0" ]; then
-            grep -E '^\s*✖|AssertionError|Error:|actual:|expected:|message:' grupo1.txt | head -40 | cut -c1-400 | while IFS= read -r L; do echo "::error::G1 $L"; done
-          fi
-          exit $ST
-      # Grupo 2: o SQL das migrations 027, 030, 031, 032, 033 e 034 rodando de verdade no Postgres do PGlite (ver "Fidelidade" no cabeçalho de
-      # tests/banco_lote3.test.mjs). Nenhum teste pode ficar ignorado aqui: se o PGlite não instalou, o teste falha em vez de pular.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('.github/workflows/testes.yml') }}
+          restore-keys: npm-${{ runner.os }}-
+      - name: Instalar o PGlite
+        run: npm install --no-save --no-package-lock @electric-sql/pglite@0.5.10
       - name: "Grupo 2 · banco (PGlite): migrations 027, 030, 031, 032, 033, 034"
         shell: bash
         run: |
+          SECONDS=0
           set +e
           node --test --test-reporter=spec tests/banco_lote3.test.mjs tests/alimentacao_banco.test.mjs tests/banco_nota_salvar.test.mjs > grupo2.txt 2>&1
           ST=$?
           set -e
           cat grupo2.txt
-          { echo "### Grupo 2 · banco (PGlite)"; echo '```'; grep -E '^ℹ (tests|pass|fail|skipped)' grupo2.txt; grep -E 'PGlite · versão' grupo2.txt || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          grep -E '^ℹ (tests|pass|fail|skipped)|PGlite · versão' grupo2.txt | tr '\n' ' ' | sed 's/^/::notice::Grupo 2: /'; echo
+          { echo "### Grupo 2 · banco (PGlite) (${SECONDS}s)"; echo '```'; grep -E '^ℹ (tests|pass|fail|skipped)' grupo2.txt; grep -E 'PGlite · versão' grupo2.txt || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -E '^ℹ (tests|pass|fail|skipped)|PGlite · versão' grupo2.txt | tr '\n' ' ' | sed "s/^/::notice::Grupo 2 (${SECONDS}s): /"; echo
           if [ "$ST" != "0" ]; then
             grep -E '^\s*✖|AssertionError|Error:|actual:|expected:|message:|SyntaxError|error:' grupo2.txt | head -60 | cut -c1-500 | while IFS= read -r L; do echo "::error::G2 $L"; done
           fi
@@ -80,3 +132,18 @@ jobs:
             exit 1
           fi
           exit $ST
+  # Resultado único: mantém o nome "testes" (o do job antigo) e só passa se as 3 partes do Grupo 1 e o Grupo 2 passaram
+  testes:
+    name: testes
+    needs: [grupo1, grupo2]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conferir o resultado dos grupos
+        env:
+          G1: ${{ needs.grupo1.result }}
+          G2: ${{ needs.grupo2.result }}
+        run: |
+          echo "Grupo 1: $G1 · Grupo 2: $G2"
+          if [ "$G1" != "success" ] || [ "$G2" != "success" ]; then echo "::error::Há grupo de testes que não passou (Grupo 1: $G1, Grupo 2: $G2)."; exit 1; fi

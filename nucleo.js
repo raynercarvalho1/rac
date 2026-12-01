@@ -4418,7 +4418,7 @@
   /* nome em português dos tipos de atividade da Garmin (mesmos nomes da Saúde); tipo desconhecido segue com o texto da Garmin, sem inventar tradução */
   var SAU_NOME_TIPO={running:"Corrida",treadmill_running:"Esteira",walking:"Caminhada",casual_walking:"Caminhada",speed_walking:"Caminhada",strength_training:"Musculação",lap_swimming:"Natação",open_water_swimming:"Águas abertas",cycling:"Bike",fitness_equipment:"Aparelhos",hiking:"Trilha"};
   /* nome da atividade que a Garmin grava ("Strength", "São Paulo Walking"): só o final em inglês que é nome padrão da Garmin vira português; nome digitado pela pessoa fica como está */
-  function sauNomeAtiv(n){if(n==null)return n;return String(n).replace(/(^|\s)(Strength Training|Strength)$/i,"$1Atividade de Força").replace(/(^|\s)Walking$/i,"$1Caminhada")}
+  function sauNomeAtiv(n){if(n==null)return n;return String(n).replace(/(^|\s)(Strength Training|Strength)$/i,"$1Musculação").replace(/(^|\s)Walking$/i,"$1Caminhada")}
   function sauNomeTipo(t){var k=String(t||"treino");if(SAU_NOME_TIPO[k])return SAU_NOME_TIPO[k];k=k.replace(/_/g," ");return k.charAt(0).toUpperCase()+k.slice(1)}
   function hojeTreinoLinha(a){if(!a||!/^\d{4}-\d{2}-\d{2}/.test(String(a.inicio||"")))return null;var d=a.dados||{},ds=String(a.inicio).slice(0,10).split("-"),p=[ds[2]+"/"+ds[1]],t=sauNomeTipo(a.tipo);
     if(d.distancia>0)p.push(/swimming/.test(a.tipo)?Math.round(d.distancia)+" m":String(Math.round(d.distancia/10)/100).replace(".",",")+" km");

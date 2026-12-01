@@ -254,7 +254,7 @@
     var volta=h("a",{href:"#saude/atividades",class:"ghostbtn",text:"← Atividades"});
     if(!a){root.appendChild(h("div",{class:"panel"},volta,h("p",{class:"empty",text:"Treino não encontrado."})));return}
     var T=ativTipo(a.tipo),d=a.dados;
-    var topo=panel(T[1]+" "+(d.nome||T[0]),new Date(a.inicio).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" às "+a.inicio.slice(11,16)+(d.local&&!NUCLEO.sauPrefs(PESSOAL.saudePrefs).esconderLocal?" · "+d.local:""));   /* o dono pode esconder o local (Saúde → Inteligência → Ajustes) */
+    var topo=panel(T[1]+" "+(NUCLEO.sauNomeAtiv(d.nome)||T[0]),new Date(a.inicio).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" às "+a.inicio.slice(11,16)+(d.local&&!NUCLEO.sauPrefs(PESSOAL.saudePrefs).esconderLocal?" · "+d.local:""));   /* o dono pode esconder o local (Saúde → Inteligência → Ajustes) */
     topo.insertBefore(h("div",{class:"vfil"},volta),topo.firstChild);root.appendChild(topo);
     var st=h("p",{class:"sub",role:"status",text:"Carregando o treino…"});topo.appendChild(st);
     var corpo=h("div",{class:"stack"});root.appendChild(corpo);

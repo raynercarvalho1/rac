@@ -2535,3 +2535,11 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Registrar os tempos medidos, ajustar o equilíbrio das partes se uma ficar muito mais lenta e aplicar a política nos próximos lotes.
 
+
+## 01/12/2026 (1) · Nome "Strength" das atividades em português
+### 1. O que fizemos
+- O nome da atividade que a Garmin grava ("Strength", "Strength Training", "<cidade> Strength") aparece como "Atividade de Força" na Saúde (página do treino, Último treino, lista), no Painel e no Resumo; "Walking" no fim do nome vira "Caminhada". Nome digitado pela pessoa não muda. Função pura `NUCLEO.sauNomeAtiv`, teste em `tests/nucleo.test.mjs`. Versão 2026-12-01.2.
+### 2. O que estamos fazendo
+- Aguardando o CI, o merge e a conferência do dono na Saúde.
+### 3. O que vamos fazer
+- Se aparecer outro nome padrão da Garmin em inglês, entra em `sauNomeAtiv`.

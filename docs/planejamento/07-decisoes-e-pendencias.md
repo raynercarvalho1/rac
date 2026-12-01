@@ -422,3 +422,10 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Decisão:** Fase 1 completa e bem-sucedida. S1 a S7 realizados no iPhone 16 Pro Max, com funcionamento normal e sem problemas percebidos (validação qualitativa, sem métricas quantitativas); **S8 dispensado**; resultados simulados e calculados preservados como tais; **nenhuma otimização é consequência automática**; investigações futuras partem de **um problema concreto observado**, não de repetir o protocolo.
 - **Pendências de desempenho:** nenhuma. Próximo passo possível (Fase 2, decisões do dono) só com nova orientação.
 
+
+
+## 01/12/2026 · Encerramento definitivo dos antigos Lotes 7 e 8
+
+- **Decisão do proprietário:** retirar definitivamente do roadmap do Novo RAC o Lote 7 (Meus Projetos e Descobrir) e o Lote 8 (Consolidação da experiência familiar). Ambos ficam **encerrados sem implementação**; não são pendências, dependências ou próximos passos. Foram considerados desnecessários à evolução aprovada.
+- **Efeito operacional:** o roadmap executável termina no Lote 6 (Mapa). Não criar telas, rotas, tabelas, migrations, automações ou projetos para os escopos cancelados. Preservar o modelo familiar atual, os dados, a experiência da Fernanda e o `PAPEL` legado. Qualquer reabertura exige nova decisão expressa do proprietário.
+- **Fontes atualizadas:** Documentos 13, 16, 18, 19 e 21; este registro consolida a decisão e supera referências antigas que apresentavam os Lotes 7/8 como futuros ou pendentes. Menções no histórico anterior permanecem como registro cronológico, não como backlog.

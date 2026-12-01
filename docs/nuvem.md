@@ -104,7 +104,10 @@ e, se desejado, "Require status checks to pass" com o check `testes`. Atenção:
 - **Antes (medido):** um job único `testes`, em série: instalação ≈ 55 s, Grupo 1 ≈ 414 s, Grupo 2 ≈ 32 s; execuções de 8,5 a 12 min (execuções concluídas de 01/12/2026).
 - **Agora:** Grupo 1 em 3 partes paralelas (os mesmos arquivos, repartidos pela posição, `tests/ci_particao.test.mjs` prova que a união é exata), Grupo 2 em paralelo com só o PGlite (sem Chromium), cache de `~/.npm` e do navegador do Playwright (chave = hash do próprio workflow) e o job final **`testes`** que só passa se tudo passou (nome mantido). Cada parte registra o seu tempo no resumo da execução.
 - **Mantido:** `pull_request` e `push` na `main` (o `push` valida o resultado da integração e alimenta o selo da página Sistema; não é duplicata descartável), `schedule`, `concurrency` (commit novo cancela o PR antigo), as regras do Grupo 2 (nenhum teste ignorado, pelo menos 20) e o ruleset da `main`.
-- **Ganho:** só vale o que foi medido em execuções reais; os números estão no RAC Knowledge (`decisao/politica-de-testes-proporcional-ao-risco-e-ci-em-partes-para`) e no `historico-diario.md`.
+- **Medições (PR #155, execuções reais de 01/12/2026; GitHub-hosted, 4 vCPU):**
+  - *Execução 1 (cache vazio):* parede total **11 min 36 s**. Testes do Grupo 1 por parte: 157 s, 172 s e 207 s (antes: 414 s em série); Grupo 2: 49 s de testes (58 s o job). Instalação 18 s nas partes 1 e 2, mas **470 s** na parte 3 (a etapa `playwright install --with-deps`, apt do runner, ficou lenta só nesse runner): essa oscilação da infraestrutura dominou a parede e **o ganho de parede NÃO ficou demonstrado nesta execução**. O ganho medido é só no tempo de teste por máquina (≈ 2x menor por parte).
+  - Antes (execuções de 01/12/2026 sem a mudança): 8 min 33 s a 12 min.
+- Só vale o que foi medido; os números ficam também no RAC Knowledge (`decisao/politica-de-testes-proporcional-ao-risco-e-ci-em-partes-para`) e no `historico-diario.md`.
 
 ## Operação de produção pelo agente: publicação, Git e Supabase (detalhe movido do CLAUDE.md em 28/11/2026, Doctor RAC)
 O `CLAUDE.md` guarda só a regra curta; o procedimento completo, **sem nenhuma alteração de conteúdo**, está abaixo. Em conflito, vale a Política Permanente de Autonomia Operacional do `CLAUDE.md`.

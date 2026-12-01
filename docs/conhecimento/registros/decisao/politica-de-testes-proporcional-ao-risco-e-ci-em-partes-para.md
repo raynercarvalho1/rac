@@ -9,7 +9,7 @@ data: 2026-12-01
 relacionados: regra/politica-de-testes-proporcional-ao-risco
 ---
 
-Arquivos: .github/workflows/testes.yml, scripts/nuvem_testes.sh, tests/ci_particao.test.mjs, CLAUDE.md, docs/nuvem.md, docs/validacao-visual.md. Medições antes e depois: ver o estado vigente e o histórico diário de 01/12/2026.
+Arquivos: .github/workflows/testes.yml, scripts/nuvem_testes.sh, tests/ci_particao.test.mjs, CLAUDE.md, docs/nuvem.md, docs/validacao-visual.md. Medição 1 (PR #155, cache vazio): parede 11 min 36 s; Grupo 1 por parte 157/172/207 s contra 414 s em série; Grupo 2 49 s; instalação 18 s, com um runner em 470 s (apt do Playwright) que dominou a parede. Ganho de parede ainda não demonstrado; medições seguintes em docs/nuvem.md.
 
 ## Motivo
 

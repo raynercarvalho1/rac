@@ -93,6 +93,10 @@ const ordem = (pag, secao) => pag.$$eval(secao ? `.wk-grade[data-secao="${secao}
 const salvo = (pag, id) => pag.evaluate((i) => JSON.parse(JSON.stringify(window.__db.workspace_paginas.find((p) => p.id === i))), id);
 const barra = (pag, t) => pag.locator(".wk-barra button", { hasText: t });
 const W = (n) => "w_" + String(n).padStart(6, "0");
+/* a folha de escrever da nota põe o foco no texto depois de abrir (a folha foca o 1º campo aos 30 ms e a nota move para o texto aos 60 ms): só digitar quando o foco chegou, senão o fill disputa o foco */
+/* a folha foca o primeiro campo aos 30 ms: digitar só depois, senão o fill disputa o foco com ela (flake sob carga) */
+const focoNaFolha = (pag) => pag.waitForFunction(() => !!document.activeElement && !!document.activeElement.closest(".wk-folha"), null, { timeout: 5000 });
+const focoNoTexto = (pag) => pag.waitForFunction(() => document.activeElement && document.activeElement.tagName === "TEXTAREA" && !!document.activeElement.closest(".wk-folha"), null, { timeout: 5000 });
 
 test("computador (1280): sem páginas → criar pelo modelo → personalizar (catálogo, configurar, setas, menu, ocultar, desativar, remover) → desfazer → concluir → reabrir com a composição preservada", { skip: pular, timeout: 120000 }, async () => {
   const { pag, erros, fechar } = await abrir({ espacos: [PESSOAL, CASA] });
@@ -120,7 +124,7 @@ test("computador (1280): sem páginas → criar pelo modelo → personalizar (ca
     await pag.keyboard.press("Shift+ArrowRight"); assert.equal(await col(nova), "5"); await pag.keyboard.press("Shift+ArrowLeft"); assert.equal(await col(nova), "4");
     /* configurar */
     await pag.click(`.wk-item[data-id="${nova}"] button[aria-label^="Ações de"]`); await pag.click(".wk-menu-it:has-text('Configurar')");
-    await pag.fill('.wk-folha textarea', "Comprar pão\nLigar para a escola"); await pag.fill('.wk-folha input[type=text]', "Recados"); await pag.click(".wk-folha button:has-text('Aplicar')");
+    await focoNaFolha(pag); await pag.fill('.wk-folha textarea', "Comprar pão\nLigar para a escola"); await pag.fill('.wk-folha input[type=text]', "Recados"); await pag.click(".wk-folha button:has-text('Aplicar')");
     await pag.waitForFunction((i) => document.querySelector(`.wk-item[data-id="${i}"]`).textContent.includes("Comprar pão"), nova);   /* o corpo do widget se desenha de forma assíncrona */
     assert.match(await pag.textContent(`.wk-item[data-id="${nova}"]`), /Recados/);
     /* ocultar, desativar e remover são coisas diferentes; nenhuma toca em dado de negócio */
@@ -294,17 +298,17 @@ test("nota fixa: escrever e editar direto pela vista (sem Personalizar), salvar 
     assert.equal(await pag.locator(`${card(2)} button:text-is("✎ Editar nota")`).count(), 1, "a nota com texto também se edita direto");
     /* escrever → Salvar: grava a página na hora, confirma e mostra no cartão */
     await pag.click(`${card(1)} button:text-is("✎ Escrever nota")`); await pag.waitForSelector(".wk-folha"); assert.match(await pag.textContent(".wk-folha .caph"), /Editar: Nota fixa/);
-    await pag.fill(".wk-folha textarea", "Comprar pão\nLigar para a escola"); assert.equal(await pag.locator('.wk-folha button:text-is("Salvar")').count(), 1); await pag.click('.wk-folha button:text-is("Salvar")');
+    await focoNoTexto(pag); await pag.fill(".wk-folha textarea", "Comprar pão\nLigar para a escola"); assert.equal(await pag.locator('.wk-folha button:text-is("Salvar")').count(), 1); await pag.click('.wk-folha button:text-is("Salvar")');
     await pag.waitForSelector(".wk-folha", { state: "detached" }); assert.match(await pag.textContent(".wk-aviso"), /Salvo\. O conteúdo já está no cartão/);
     assert.match(await texto(1), /Comprar pão/); assert.equal(await pag.locator(".wk-edicao").count(), 0, "continua na vista, sem entrar em Personalizar");
     let s = await salvo(pag, "p1"); assert.equal(s.layout.secoes[0].itens.find((i) => i.id === W(1)).config.texto, "Comprar pão\nLigar para a escola"); assert.equal(s.versao, 2); assert.equal(s.layout.secoes[0].itens.find((i) => i.id === W(1)).config.titulo, "Recados", "o título ficou");
     /* reler a página (como depois de sair e voltar): o texto está no banco */
     await pag.evaluate(() => renderWorkspace()); await pag.waitForSelector(card(1)); assert.match(await texto(1), /Ligar para a escola/); assert.equal(await pag.locator(`${card(1)} button:text-is("✎ Editar nota")`).count(), 1);
     /* editar uma nota existente */
-    await pag.click(`${card(2)} button:text-is("✎ Editar nota")`); await pag.waitForSelector(".wk-folha"); assert.equal(await pag.inputValue(".wk-folha textarea"), "Texto 2", "a folha abre com o texto atual");
-    await pag.fill(".wk-folha textarea", "Texto 2 editado"); await pag.click('.wk-folha button:text-is("Salvar")'); await pag.waitForSelector(".wk-folha", { state: "detached" }); assert.match(await texto(2), /Texto 2 editado/);
+    await pag.click(`${card(2)} button:text-is("✎ Editar nota")`); await pag.waitForSelector(".wk-folha"); await focoNoTexto(pag); assert.equal(await pag.inputValue(".wk-folha textarea"), "Texto 2", "a folha abre com o texto atual"); assert.equal(await pag.evaluate(() => document.activeElement.tagName), "TEXTAREA", "o foco está no texto, não no título");
+    await focoNoTexto(pag); await pag.fill(".wk-folha textarea", "Texto 2 editado"); await pag.click('.wk-folha button:text-is("Salvar")'); await pag.waitForSelector(".wk-folha", { state: "detached" }); assert.match(await texto(2), /Texto 2 editado/);
     /* o banco recusa: avisa, a folha fica com o que foi escrito, o cartão e a página não mudam, nada fica "sujo" */
-    await pag.click(`${card(2)} button:text-is("✎ Editar nota")`); await pag.fill(".wk-folha textarea", "não vai salvar"); await pag.evaluate(() => { window.__db.falhar = "rede caiu"; });
+    await pag.click(`${card(2)} button:text-is("✎ Editar nota")`); await focoNoTexto(pag); await pag.fill(".wk-folha textarea", "não vai salvar"); await pag.evaluate(() => { window.__db.falhar = "rede caiu"; });
     const versao = (await salvo(pag, "p1")).versao; await pag.click('.wk-folha button:text-is("Salvar")'); await pag.waitForFunction(() => /Não salvou/.test(document.querySelector(".wk-folha").textContent));
     assert.equal(await pag.inputValue(".wk-folha textarea"), "não vai salvar"); assert.match(await texto(2), /Texto 2 editado/); assert.doesNotMatch(await texto(2), /não vai salvar/); assert.equal((await salvo(pag, "p1")).versao, versao);
     assert.equal(await pag.evaluate(() => WK.sujo), false, "sem meia alteração pendente"); assert.equal(await pag.evaluate(() => Object.keys(localStorage).filter((k) => k.indexOf("rac-ws-rascunho:") === 0).length), 0);

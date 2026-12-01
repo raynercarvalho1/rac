@@ -107,7 +107,9 @@ e, se desejado, "Require status checks to pass" com o check `testes`. Atenção:
 - **Medições (PR #155, execuções reais de 01/12/2026; GitHub-hosted, 4 vCPU):**
   - *Execução 1 (cache vazio):* parede total **11 min 36 s**. Testes do Grupo 1 por parte: 157 s, 172 s e 207 s (antes: 414 s em série); Grupo 2: 49 s de testes (58 s o job). Instalação 18 s nas partes 1 e 2, mas **470 s** na parte 3 (a etapa `playwright install --with-deps`, apt do runner, ficou lenta só nesse runner): essa oscilação da infraestrutura dominou a parede e **o ganho de parede NÃO ficou demonstrado nesta execução**. O ganho medido é só no tempo de teste por máquina (≈ 2x menor por parte).
   - *Execução 2 (cache preenchido):* a parte 3 **falhou na instalação** (`playwright install --with-deps`, exit 1; os testes nem começaram; as partes 1 e 2 passaram). Foi falha de infraestrutura do apt do runner, não de teste, e se repetiu na mesma parte da execução 1: a instalação ganhou **até 3 tentativas com limite de 240 s** (`testes.yml`).
-  - Antes (execuções de 01/12/2026 sem a mudança): 8 min 33 s a 12 min.
+  - *Execução 3 (cache preenchido, instalação com tentativas):* parede **3 min 18 s**; testes do Grupo 1 por parte 144, 147 e 164 s; instalação 9 a 29 s; Grupo 2 48 s; job final 3 s. Todos os testes passaram.
+  - Antes (8 execuções bem-sucedidas de 01/12/2026, sem a mudança): 8 min 33 s a 12 min 1 s, mediana 9 min 25 s.
+  - **Leitura honesta:** com a infraestrutura normal a parede caiu de ≈ 9,5 min para ≈ 3,3 min (uma execução limpa; as duas primeiras foram afetadas pelo apt do runner). O resultado é de poucas amostras: confirme nas próximas execuções antes de tratá-lo como definitivo. O ganho vem do paralelismo; o cache de download pesa pouco (a instalação já era de 18 a 55 s).
 - Só vale o que foi medido; os números ficam também no RAC Knowledge (`decisao/politica-de-testes-proporcional-ao-risco-e-ci-em-partes-para`) e no `historico-diario.md`.
 
 ## Operação de produção pelo agente: publicação, Git e Supabase (detalhe movido do CLAUDE.md em 28/11/2026, Doctor RAC)

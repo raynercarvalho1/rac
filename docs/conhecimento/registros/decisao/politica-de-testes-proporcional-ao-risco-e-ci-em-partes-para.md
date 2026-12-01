@@ -9,7 +9,7 @@ data: 2026-12-01
 relacionados: regra/politica-de-testes-proporcional-ao-risco
 ---
 
-Arquivos: .github/workflows/testes.yml, scripts/nuvem_testes.sh, tests/ci_particao.test.mjs, CLAUDE.md, docs/nuvem.md, docs/validacao-visual.md. Medição 1 (PR #155, cache vazio): parede 11 min 36 s; Grupo 1 por parte 157/172/207 s contra 414 s em série; Grupo 2 49 s; instalação 18 s, com um runner em 470 s (apt do Playwright) que dominou a parede. Ganho de parede ainda não demonstrado; medições seguintes em docs/nuvem.md.
+Arquivos: .github/workflows/testes.yml, scripts/nuvem_testes.sh, tests/ci_particao.test.mjs, CLAUDE.md, docs/nuvem.md, docs/validacao-visual.md. Medição 1 (PR #155, cache vazio): parede 11 min 36 s; Grupo 1 por parte 157/172/207 s contra 414 s em série; Grupo 2 49 s; instalação 18 s, com um runner em 470 s (apt do Playwright) que dominou a parede. Execução 2: instalação do Chromium falhou numa parte (apt do runner); agora há 3 tentativas de 240 s. Execução 3: parede 3 min 18 s (partes 144/147/164 s), contra mediana de 9 min 25 s das 8 execuções anteriores do dia (8:33 a 12:01). Poucas amostras: confirmar nas próximas; o ganho vem do paralelismo, o cache pesa pouco. Detalhe em docs/nuvem.md.
 
 ## Motivo
 

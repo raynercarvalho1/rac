@@ -2530,7 +2530,7 @@ Família e da Casa.
 - Workflow `testes.yml`: Grupo 1 em 3 partes paralelas, Grupo 2 em paralelo só com PGlite, cache de npm e Playwright, job final `testes`; `tests/ci_particao.test.mjs` prova que nenhum teste some. Nenhum teste removido ou pulado; ruleset da `main` e CI completo do PR mantidos.
 - Diagnóstico medido (execuções de 01/12/2026): job único em série, instalação 55 s, Grupo 1 414 s, Grupo 2 32 s, 8,5 a 12 min por execução.
 ### 2. O que estamos fazendo
-- Medindo o CI novo em execuções reais (PR #155). Execução 1 (cache vazio): parede 11 min 36 s; testes do Grupo 1 em 157, 172 e 207 s por parte (antes 414 s em série); um runner levou 470 s só na instalação do Chromium (apt) e dominou a parede, então o ganho de parede ainda não está demonstrado.
+- Medindo o CI novo em execuções reais (PR #155). Execução 1 (cache vazio): parede 11 min 36 s; testes do Grupo 1 em 157, 172 e 207 s por parte (antes 414 s em série); um runner levou 470 s só na instalação do Chromium (apt) e dominou a parede, então o ganho de parede ainda não estava demonstrado. Execução 2: a instalação do Chromium falhou numa parte (apt do runner); a instalação passou a ter até 3 tentativas de 240 s. Execução 3: parede 3 min 18 s (partes de 144, 147 e 164 s), contra mediana de 9 min 25 s das 8 execuções anteriores de 01/12/2026 (8 min 33 s a 12 min 1 s); poucas amostras, a confirmar.
 ### 3. O que vamos fazer
 - Registrar os tempos medidos, ajustar o equilíbrio das partes se uma ficar muito mais lenta e aplicar a política nos próximos lotes.
 

@@ -2492,6 +2492,6 @@ Família e da Casa.
 - Pedido do dono: a tela de entrada de nota tinha avisos demais (chave, SEFAZ, pendente, QR). Decididos e implementados em `js/fiscal.js`: cartão curto (emitente, data, total, itens, resumo do Mercado), só avisos que afetam o dinheiro, botão **Salvar compra** (antes "Estou de acordo") e **Detalhes** recolhido com o resto; chave e conflito de chave silenciosos; em foto/PDF a conta que não fecha só avisa (`nfDecisaoGravacao`, opção `tolerar_divergencia`); lista de notas sem quebra do nome e com nova tentativa automática silenciosa.
 - Testes fiscais ajustados à nova regra (209 passando). Site `2026-11-30.3`. Sem migration, função ou IA. Consulta à SEFAZ em segundo plano **não feita** (sem canal oficial permitido).
 ### 2. O que estamos fazendo
-- Aguardando conferência visual no iPhone; sem PR, merge nem publicação ainda.
+- PR #148 mesclado na `main` (90b7945), CI e deploy do Pages com sucesso; versão servida e visual no iPhone ainda por conferir. Data da nota da CIA BRASILEIRA gravada como 08/11/2026 em produção (decisão do dono); falta a entrada dela no Mercado ("Tentar de novo").
 ### 3. O que vamos fazer
-- Conferir tela de entrada, Detalhes e lista no iPhone e, se aprovado, PR e publicação.
+- Conferir tela de entrada, Detalhes e lista no iPhone e concluir a entrada da nota da CIA BRASILEIRA no Mercado.

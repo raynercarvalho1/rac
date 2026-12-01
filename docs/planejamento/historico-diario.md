@@ -2508,3 +2508,16 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - **Validação concluída pelo dono no iPhone (01/12/2026):** nota fixa, Capturar, confirmação do destino e abertura do item funcionaram. Frente encerrada; sem pendência de validação.
 
+
+
+## 01/12/2026 (2) · Encerramento definitivo dos antigos Lotes 7 e 8
+
+### 1. O que fizemos
+- Por decisão expressa do proprietário, os antigos Lotes 7 (Meus Projetos e Descobrir) e 8 (Consolidação da experiência familiar) foram **encerrados sem implementação e retirados do roadmap**. Foram considerados desnecessários à evolução aprovada. Atualizadas as fontes de planejamento para que não apareçam como pendências ou próximos passos: Documentos 13, 16, 18, 19, 21 e 07.
+- O roadmap executável do Novo RAC termina no Lote 6 (Mapa). Preservados o modelo familiar atual, o `PAPEL` legado, os dados e a experiência da Fernanda. Nenhuma tela, tabela, migration ou funcionalidade foi criada para os escopos encerrados.
+
+### 2. O que estamos fazendo
+- Consolidação documental da decisão em uma branch e PR; nenhuma alteração de código ou banco.
+
+### 3. O que vamos fazer
+- Tratar Lotes 7 e 8 como encerrados, nunca como backlog. Só reabrir mediante nova decisão expressa do proprietário. Próximas prioridades serão definidas separadamente.

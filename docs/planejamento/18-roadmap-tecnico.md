@@ -2,7 +2,10 @@
 
 Documento 7 do conjunto Novo RAC (Lote 0, 27/11/2026). Lotes de implementação, dependências, riscos, critérios de aceite e sequência recomendada.
 Ele **estende** o [roadmap geral](06-roadmap.md) (que cobre as fases F0 a F8 do plano de 13/11/2026 e as frentes Saúde e Inbox) e **não** o substitui: aqui só o **Novo RAC**.
-Tudo é **[Recomendação]**; nada foi implementado. Regras do `CLAUDE.md` valem para todos os lotes (autonomia ponta a ponta; SQL → função → site; versão em `sw.js` e `js/app.js`; testes; relatório; registro no RAC Knowledge).
+
+> **Decisão do proprietário (01/12/2026): Lotes 7 e 8 encerrados definitivamente e retirados do roadmap.** Não são funcionalidades entregues nem pendências de implementação: seus escopos foram descartados por não serem necessários à evolução aprovada do RAC. Não reabrir, replanejar ou apresentá-los como próximos passos sem nova decisão expressa do proprietário. As especificações antigas foram substituídas pelo registro de encerramento ao final deste documento; permanecem apenas como histórico da proposta.
+
+As regras do `CLAUDE.md` valem para todos os lotes (autonomia ponta a ponta; SQL → função → site; versão em `sw.js` e `js/app.js`; testes; relatório; registro no RAC Knowledge).
 
 ## 1. Sequência e ajustes por dependência comprovada
 
@@ -15,10 +18,10 @@ Tudo é **[Recomendação]**; nada foi implementado. Regras do `CLAUDE.md` valem
 | 4 Captura universal | **Lote 4** | Caixa de Captura, share target, **Biblioteca básica** | Biblioteca básica entra aqui: é o destino de "referência" e "link" |
 | 5 Intelligence | **Lote 5** | Sinais por espaço, preferências, widgets de sinais, ações de IA opcionais | — |
 | 6 Mapa | **Lote 6** | Lugares, vínculo e Mapa | Pode ocorrer antes do Lote 5 (independente), a critério do dono |
-| 7 Projetos e Descobrir | **Lote 7** | Projetos completos e Descobrir (home + área) | — |
-| 8 Consolidação da experiência familiar | **Lote 8** | Espaços legados migrados, páginas e preferências da Fernanda, fim do `PAPEL` fixo | — |
+| 7 Projetos e Descobrir | **Encerrado (01/12/2026)** | Escopo descartado; não implementar | **Cancelado por decisão do proprietário** |
+| 8 Consolidação da experiência familiar | **Encerrado (01/12/2026)** | Escopo descartado; não implementar | **Cancelado por decisão do proprietário** |
 
-**Trocas permitidas:** 3 ↔ 4 (independentes entre si) e 5 ↔ 6. **Proibido:** adiantar 8 antes de 1; implementar 2 sem 1.
+**Trocas históricas permitidas:** 3 ↔ 4 e 5 ↔ 6. As restrições que mencionavam adiantar o Lote 8 deixam de ter efeito, pois os Lotes 7 e 8 foram encerrados.
 **Fora desta sequência, sem bloqueio mútuo:** migração de Compras e Carreira do `gmApi` para o Inbox e o RAC Financeiro Inteligente (frentes já registradas no [histórico](historico-diario.md)); a ordem entre elas e o Lote 1 é decisão de prioridade do dono.
 **Sem micro-lotes:** cada lote é uma unidade funcional completa, entregue em um ou poucos PRs, com **uma** condição de publicação.
 
@@ -78,7 +81,7 @@ Nomes de arquivos novos seguem padrões (`js/workspace*.js`, `js/prov-*.js`); ar
 
 - **Objetivo:** linha do tempo única e busca que respeita espaço e permissão, sobre os registros originais.
 - **Escopo:** contrato do evento e dos provedores ([Documento 15](15-arquitetura-de-integracao.md#2-rac-timeline)); provedores de `registros`, `garmin_ativ`, `notas`, `compras_online`, `inbox_mensagens_ref`, `newsletter_edicoes`, lembretes e agenda; página Timeline e widget `timeline.recente`; filtros, agrupamentos e paginação por cursor; Busca global (barra) com provedores de busca; abrir o original.
-- **Fora de escopo:** tabela de eventos, índice textual novo (só se a medição exigir), Mapa, eventos de Projetos (Lote 7).
+- **Fora de escopo:** tabela de eventos, índice textual novo (só se a medição exigir), Mapa, eventos de Projetos (fora do escopo aprovado; sem implementação prevista).
 - **Arquivos e módulos:** `js/prov-*.js` (um por domínio), js/timeline.js, `nucleo.js` (`tl*`), `js/sistema.js` (busca), `js/rotas.js`; **banco:** nenhuma tabela; possíveis **índices** por data onde `get_advisors` indicar (migration aditiva).
 - **Dependências:** Lote 1 (espaços); `NUCLEO.agendaItens`.
 - **Banco:** só índices aditivos, se necessários.
@@ -122,7 +125,7 @@ Nomes de arquivos novos seguem padrões (`js/workspace*.js`, `js/prov-*.js`); ar
 
 - **Objetivo:** ver onde as coisas aconteceram.
 - **Escopo:** `lugares` e vínculo `lugar_id`; migração prévia de `pessoal.saudeLugares`; página e widget Mapa com camadas (percursos, estabelecimentos, viagens); geocodificação sob demanda e com cache; "borrar" casa e trabalho.
-- **Fora de escopo:** rastreamento contínuo, geocodificação em lote automática, viagens completas (entram no Lote 7 como projeto).
+- **Fora de escopo:** rastreamento contínuo, geocodificação em lote automática, viagens completas (fora do escopo aprovado; não serão implementadas como parte deste roadmap).
 - **Arquivos e módulos:** js/mapa.js, js/prov-lugares.js, `nucleo.js` (`lug*` já existe em parte: reaproveitar), `js/saude-hub.js` (sem mudar comportamento), migration.
 - **Dependências:** Lotes 1 e 3.
 - **Banco:** `lugares` e coluna opcional `lugar_id` em `mercados` (aditiva); RLS por espaço, `mfa`, backup.
@@ -133,35 +136,14 @@ Nomes de arquivos novos seguem padrões (`js/workspace*.js`, `js/prov-*.js`); ar
 - **Riscos:** política do Nominatim, dados sensíveis → sob demanda, cache, borrado.
 - **Condição de publicação:** SQL aplicado e conferido → site; validação do dono.
 
-## Lote 7 · Meus Projetos e Descobrir (Fase 7)
+## Lotes 7 e 8 · Encerramento definitivo (01/12/2026)
 
-- **Objetivo:** Projetos completos e Descobrir (curadoria na Casa + área própria).
-- **Escopo:** `projetos`, `projeto_tarefas`, vínculos com Biblioteca e Timeline; migração prévia de `pessoal.projetos`; página de projeto; tarefas com data na Agenda; Descobrir (preferências de interesse, silenciar, salvar na Biblioteca, marcar lido), widgets de curadoria; vínculo de MBA/Carreira a projetos.
-- **Fora de escopo:** gerenciador de tarefas completo (Kanban avançado, dependências), IA de curadoria automática nova.
-- **Arquivos e módulos:** js/projetos.js, js/descobrir.js, `nucleo.js` (`pj*`, `dc*`), `js/widgets-*.js`, migration.
-- **Dependências:** Lotes 1 a 4; Lote 5 para `projetos.parado`.
-- **Banco:** `projetos`, `projeto_tarefas`, `descobrir_prefs` (ou `usuario_prefs`); RLS por espaço e concessão; backup.
-- **Segurança:** concessão por projeto (situação 2); auditoria de mudança de papel.
-- **Testes:** PGlite (papéis e concessões), migração, tela, regressão de Conexões/MBA/Carreira.
-- **Critérios de aceite:** criar projeto com tarefas, notas, referências e histórico; compartilhar com uma pessoa; Descobrir na Casa e em área própria, salvando na Biblioteca; ideias antigas migradas sem perda.
-- **Riscos:** escopo de "projeto" crescer → limite por [Documento 15](15-arquitetura-de-integracao.md#7-projetos); migração de JSON.
-- **Condição de publicação:** SQL → site; validação do dono.
+Os antigos escopos de **Meus Projetos e Descobrir** (Lote 7) e de **Consolidação da experiência familiar** (Lote 8) foram **retirados do roadmap por decisão expressa do proprietário**. Não serão implementados, não bloqueiam os Lotes 1 a 6 e não devem aparecer em listas de pendências, próximos passos ou dependências.
 
-## Lote 8 · Consolidação da experiência familiar (Fase 8)
-
-- **Objetivo:** unificar o legado ao modelo de espaços e entregar a experiência familiar flexível.
-- **Escopo:** `espaco_id` nas tabelas legadas (`mercados`, `produtos`, `notas`, `itens`, `registros`, `lista`, `bebe`, `pessoal` compartilhada) preenchido pelo espaço "Casa"; políticas reescritas com `dono_da_casa()` como alias; `espaco_modulos` substitui `casa: true`; páginas e preferências próprias da Fernanda; convite de novos membros; fim do `PAPEL` fixo no cliente.
-- **Fora de escopo:** qualquer mudança visual para a Fernanda sem decisão do dono; novos módulos.
-- **Arquivos e módulos:** migrations (várias, em ordem), `js/app.js`, `js/rotas.js`, `nucleo.js`, testes de segurança e de regressão.
-- **Dependências:** todos os anteriores; backup completo antes.
-- **Banco:** alterações estruturais e de política **em tabelas em uso** → **prévia, backup verificado, conferência por leitura antes e depois, rollback escrito**; executadas por tabela, não em bloco único.
-- **Segurança:** teste de política para cada tabela × cada papel; comparação antes × depois da Fernanda (como na Fase 2); `tests/seguranca*.test.mjs`.
-- **Testes:** PGlite de cada migration; regressão de todas as telas da casa; restauração de backup de teste.
-- **Critérios de aceite:** a Fernanda vê e faz o mesmo de hoje (ou o que o dono decidir); novo membro convidado vê só o que lhe é concedido; nenhum dado legado perdido; `dono_da_casa()` ainda funciona.
-- **Riscos:** o maior do plano (dados e RLS em uso) → lote próprio, por tabela, com rollback e validação do dono antes de cada etapa em produção.
-- **Condição de publicação:** cada migration aplicada e conferida em produção, uma por vez, com o site compatível com as duas formas durante a transição; validação do dono e da Fernanda.
-
----
+- **Lote 7:** encerrado sem implementação. A proposta de Projetos completos e Descobrir foi considerada desnecessária para a evolução atual do RAC.
+- **Lote 8:** encerrado sem implementação. A migração estrutural das tabelas legadas, a substituição do `PAPEL` fixo e a criação de páginas/preferências próprias para a Fernanda não fazem parte do plano aprovado. Preservam-se o modelo atual, os dados e a experiência da Fernanda; nenhuma migração é inferida desta decisão.
+- **Efeitos no produto:** ambientes Projetos e Descobrir permanecem não disponíveis; não criar telas, tabelas, rotas, migrações ou automações para esses escopos. A camada familiar continua no estado implementado e validado, sem uma consolidação estrutural futura programada.
+- **Reabertura:** somente mediante nova decisão explícita do proprietário, com novo escopo e justificativa; não tratar a proposta antiga como backlog.
 
 ## 3. Dependências em uma vista
 
@@ -193,7 +175,7 @@ documentação e `docs/mapa.md` atualizados · histórico diário e RAC Knowledg
 
 > **Estado do Lote 2 (27/11/2026): implementado** (Minha Casa com 10 widgets de Hoje, Saúde e Compras, modelos, primeira utilização, ambientes no registro de rotas, Casa na barra do celular, migration 058 reconciliada). **Sem migration nova**, porque os widgets leem o que os módulos já leem. Detalhes: [14](14-arquitetura-do-workspace.md), [13](13-visao-e-arquitetura-do-novo-rac.md), [19 · seção 7](19-registro-de-decisoes.md) e [20 · seção 10](20-auditoria-visual-e-ux.md). Diferenças da especificação acima: a página padrão **não** é gerada por código a partir do Hoje (são modelos escolhidos pelo usuário); abas por página (Trabalho, Fim de semana…) usam as páginas do Lote 1; o menu por 5 ambientes ficou só na estrutura (campo `ambiente`), por decisão do briefing do lote. Próximo: Lote 3 (Timeline e Busca).
 
-> **Estado do Lote 3 (27/11/2026): implementado** (Timeline com 9 provedores, Busca global sobre 14, widget `timeline.recente`). **Sem migration** (índices existentes medidos em produção). Detalhes: [15 · Estado de implementação (Lote 3)](15-arquitetura-de-integracao.md), [19 · seção 8](19-registro-de-decisoes.md) e [20 · seção 11](20-auditoria-visual-e-ux.md). Diferenças da especificação: o provedor `inbox_mensagens_ref` lê só o cache de cabeçalhos das pastas de entrada; `compras_online` e o Mercado (`notas`) são dois provedores; `lugares`/`captura` ficam para os Lotes 4 e 6. Próximo: Lote 4 (Captura universal e Biblioteca básica).
+> **Estado do Lote 3 (27/11/2026): implementado** (Timeline com 9 provedores, Busca global sobre 14, widget `timeline.recente`). **Sem migration** (índices existentes medidos em produção). Detalhes: [15 · Estado de implementação (Lote 3)](15-arquitetura-de-integracao.md), [19 · seção 8](19-registro-de-decisoes.md) e [20 · seção 11](20-auditoria-visual-e-ux.md). Diferenças da especificação: o provedor `inbox_mensagens_ref` lê só o cache de cabeçalhos das pastas de entrada; `compras_online` e o Mercado (`notas`) são dois provedores; `lugares`/`captura` ficam para os Lotes 4 e 6. Próximo: sem próximo lote definido; os Lotes 7 e 8 não fazem parte do roadmap vigente.
 
 > **Estado do Lote 4 (28/11/2026): implementado** (Captura universal, Caixa de entrada `#caixa`, Biblioteca `#biblioteca`, widget `captura.caixa`, busca em Biblioteca e Caixa; migration 071 aplicada em produção e conferida por leitura). Detalhes: [15 · Estado de implementação (Lote 4)](15-arquitetura-de-integracao.md), [19 · seção 9](19-registro-de-decisoes.md) e [20 · seção 12](20-auditoria-visual-e-ux.md). Diferenças da especificação: Share Target segue em GET (sem arquivo pelo sistema); migração de `pessoal.salvos` fica para depois (os links antigos aparecem na Biblioteca só como leitura); um anexo por captura. Próximo: Lote 5 (Intelligence).
 

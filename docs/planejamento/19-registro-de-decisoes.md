@@ -15,8 +15,8 @@ Nada é apagado: decisões novas que substituírem estas citam a antiga. As deci
 | **N-08** | **Captura universal** acessível em todos os ambientes (texto, ideia, link, foto, arquivo, tarefa, referência, observação) | [Aprovada] |
 | **N-09** | **Privado, compartilhado entre autorizados e de espaço compartilhado** desde o início; propriedade e permissões **no banco**, não numa preferência de interface; nada privado vaza em widget, busca, Timeline ou inteligência | [Aprovada] |
 | **N-11** | **RAC Intelligence em três níveis** (organização determinística, percepção, IA); a **IA é opcional** e não é requisito do funcionamento básico | [Aprovada] |
-| **N-15** | **Meus Projetos e Descobrir** ficam na arquitetura (Projetos: objetivos, tarefas, documentos, notas, referências e histórico; Descobrir: curadoria na home e área própria); **Mapa** integra atividades, estabelecimentos, compras, viagens e registros com localização | [Aprovada] |
-| **N-16** | Fases de referência: 0 auditoria; 1 motor de Workspace; 2 Minha Casa; 3 Timeline; 4 Captura; 5 Intelligence; 6 Mapa; 7 Projetos e Descobrir; 8 experiência familiar (ajustável por dependência comprovada) | [Aprovada] |
+| **N-15** | Proposta de Meus Projetos e Descobrir: **retirada da arquitetura executável** por decisão do proprietário em 01/12/2026; ambientes não serão implementados | [SUPERADA; escopo cancelado] |
+| **N-16** | Fases executáveis vigentes: 0 auditoria; 1 Workspace; 2 Minha Casa; 3 Timeline; 4 Captura; 5 Intelligence; 6 Mapa. As antigas fases 7 e 8 foram encerradas em 01/12/2026 | [SUPERADA; roadmap atualizado] |
 
 ## 2. Decisões técnicas tomadas no Lote 0
 
@@ -407,3 +407,8 @@ Auditoria antes de implementar (fatos): `garmin_rotas` 1000 linhas (até 150 pon
 | N-68 | Camada **Viagens** só reservada no registro de camadas (chip desligado e explicado); nada é inferido de treinos ou compras | Viagens são do Lote 7 |
 | N-69 | Estabelecimento no mapa = mercado com **lugar confirmado**; lugar de tipo casa ou trabalho nunca vira estabelecimento; marcar grava só `lugares` e `mercados.lugar_id` | Marcar não pode alterar compra nem nota |
 | N-70 | Busca global acha lugares **por nome** (privado, sem coordenada) e nunca casa ou trabalho | Nome basta para abrir o Mapa; nada sensível no índice |
+
+
+## 13. Encerramento dos antigos Lotes 7 e 8 (01/12/2026)
+
+Decisão expressa do proprietário: os Lotes 7 (Meus Projetos e Descobrir) e 8 (Consolidação da experiência familiar) estão **encerrados definitivamente, sem implementação**, e foram retirados do roadmap vigente por não serem necessários. Não são pendências, dependências ou próximos passos. A arquitetura executável vigente termina no Lote 6 (Mapa). Preservar o modelo atual de dados, permissões, `PAPEL` legado e a experiência da Fernanda; não iniciar migração estrutural, novas telas, tabelas ou rotas desses escopos. A proposta só pode ser reaberta por nova decisão explícita do proprietário. Este registro substitui as referências anteriores a Lotes 7/8 como etapas futuras; o histórico da proposta permanece para rastreabilidade.

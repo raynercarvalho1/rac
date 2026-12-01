@@ -1,5 +1,7 @@
 # RAC · 16 · Arquitetura de identidade e compartilhamento
 
+> **Atualização de 01/12/2026:** o antigo Lote 8 (consolidação estrutural da experiência familiar) foi encerrado sem implementação e retirado do roadmap. Esta arquitetura permanece como referência do estado implementado no Lote 1 e das regras de segurança; as migrações futuras descritas como Lote 8 não são plano vigente nem pendência.
+
 Documento 5 do conjunto Novo RAC (Lote 0, 27/11/2026). Define usuários, espaços, propriedade e permissões para o novo RAC. Parte do estado real descrito na
 [seção 6 do diagnóstico](12-diagnostico-do-rac-atual.md#6-identidade-e-permissões-fato-salvo-onde-marcado). **[Recomendação]; nenhuma migration foi criada neste lote.**
 Decisões `N-xx`: [Registro](19-registro-de-decisoes.md).
@@ -119,5 +121,5 @@ não passam pela trava restritiva das tabelas; (8) no máximo 10 espaços compar
 apagar um usuário que ainda é dono de espaço é recusado pelo banco (decisão consciente: nada some por efeito colateral; exige destino explícito).
 **Cadastro público do Supabase: DESATIVADO** (confirmado pelo dono em 27/11/2026; a hipótese do diagnóstico está resolvida). Nenhum caminho novo de cadastro ou de convite por e-mail foi criado: participantes entram por `user_id` de contas já existentes.
 
-**Ainda não existe (próximos lotes):** convite por e-mail e tela de membros (Lote 8), compartilhamento de um recurso específico (`concessoes`), `espaco_id` nas tabelas legadas e fim do `PAPEL` fixo no cliente (Lote 8), transferência de propriedade.
+**Ainda não existe e não está no roadmap vigente:** convite por e-mail e tela de membros; compartilhamento de um recurso específico (`concessoes`); `espaco_id` nas tabelas legadas; fim do `PAPEL` fixo no cliente; transferência de propriedade. Esses itens estavam associados ao antigo Lote 8, encerrado sem implementação em 01/12/2026. Não tratá-los como pendências.
 **Risco residual:** o cliente ainda decide o que mostrar pelo `PAPEL` (legado); os widgets novos dependem só do RLS. Remover contas em `auth.users` que sejam donas de espaço exige antes mover ou arquivar o espaço.

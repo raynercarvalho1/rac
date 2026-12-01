@@ -93,14 +93,14 @@
 | O7 | Dividir `nucleo.js` em blocos por área carregados sob demanda | alto (se R3 se confirmar) | **alta** | Só se a medição mandar |
 | O8 | Se a Fernanda migrar para o Metis: um só caminho de CSS, removendo as 48 regras duplicadas e o escopo do dono | médio | média | Decisão do dono |
 | O9 | Medição contínua (PerformanceObserver em ES5, sem dependência) | médio | pequena | |
-| O10 | Meus Projetos: **somente** depois de o dono decidir (Lote 7 não iniciado) | — | — | Fora desta auditoria |
+| O10 | Meus Projetos: proposta retirada do roadmap em 01/12/2026; antigo Lote 7 encerrado sem implementação | — | — | Encerrado por decisão do proprietário |
 
 ## 6. Plano de evolução sugerido (sem criar complexidade)
 - **Fase 0 · Higiene (1 lote pequeno):** C1, C2, C3, C5, C6; C4 como decisão registrada. Sem mudança visual, sem banco.
 - **Fase 1 · Medir:** roteiro de validação (`docs/roteiro-validacao-metis.md`) + O1. Resultado: números reais para decidir a Fase 3.
 - **Fase 2 · Decisões do dono:** destino das 7 propostas; a Fernanda migra para o Metis? (O8); rotas sem menu (O5); estrutura de Minha Vida (O4).
 - **Fase 3 · Otimização conservadora:** O3, O2 e, se a medição justificar, O7. Sempre com comparação da Fernanda antes e depois.
-- **Fase 4 · Consolidação de produto:** O6 e, se decidido, Meus Projetos (Lote 7), em lotes próprios.
+- **Fase 4 · Consolidação de produto:** O6. Meus Projetos/Descobrir foram retirados do roadmap em 01/12/2026 e não constituem frente futura.
 
 ## 7. Decisões que dependem do dono
 1. Aprovar a Fase 0 como próximo lote (somente documentação, testes e segurança de baixo risco)?

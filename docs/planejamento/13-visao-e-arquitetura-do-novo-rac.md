@@ -1,5 +1,7 @@
 # RAC · 13 · Visão e arquitetura do novo RAC
 
+> **Atualização de 01/12/2026:** os antigos Lotes 7 (Projetos/Descobrir) e 8 (consolidação familiar) foram encerrados sem implementação e retirados do roadmap. Os ambientes Projetos e Descobrir continuam conceituais/não disponíveis; a migração familiar e a remoção do `PAPEL` legado não estão planejadas. Ver decisão vigente em [19 · seção 13](19-registro-de-decisoes.md#13-encerramento-dos-antigos-lotes-7-e-8-01122026).
+
 Documento 2 do conjunto Novo RAC (Lote 0, 27/11/2026). Parte do [diagnóstico](12-diagnostico-do-rac-atual.md) e das decisões de produto já aprovadas pelo dono.
 Tudo aqui é **[Recomendação] aprovada em conceito e ainda não implementada**; os números `N-xx` remetem ao [Registro de decisões](19-registro-de-decisoes.md).
 O que existe hoje continua descrito nos Documentos 01 a 11.
@@ -108,8 +110,7 @@ antes do que a sequência de fases sugeria.
 
 ## 7. O que não muda
 
-Nenhuma rota é removida; nenhum dado é movido no Lote 0; o `PAPEL` continua valendo até a consolidação familiar; as regras de IA (só `rac-ia`, nunca grava), de segurança (RLS, `mfa`, backup) e de código (ES5, global com prefixo, testes)
-seguem integralmente.
+Nenhuma rota é removida; nenhum dado é movido no Lote 0; o `PAPEL` continua como compatibilidade legada, sem migração familiar programada (o antigo Lote 8 foi encerrado em 01/12/2026); as regras de IA (só `rac-ia`, nunca grava), de segurança (RLS, `mfa`, backup) e de código (ES5, global com prefixo, testes) seguem integralmente.
 
 ## Estado de implementação da navegação (Lote 2, 27/11/2026)
 

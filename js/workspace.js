@@ -372,6 +372,7 @@
       campos[c.chave]={el:el,c:c};rot.appendChild(el);corpo.appendChild(rot);if(c.ajuda)corpo.appendChild(h("p",{class:"sub",text:c.ajuda}))});
     var ok=rapido?rkBtn("pri","Salvar"):h("button",{type:"button",text:"Aplicar"});corpo.appendChild(h("div",{class:"vfil"},ok));corpo.appendChild(st);
     var f=wkFolha((rapido?"Editar: ":"Configurar: ")+def.titulo,corpo);
+    if(rapido)setTimeout(function(){var t=corpo.querySelector("textarea");if(t&&t.parentNode)t.focus()},60);   /* escrever é o que se quer: o foco vai para o texto (a folha põe o foco no primeiro campo, o título, aos 30 ms) */
     ok.onclick=function(){var cfg=NUCLEO.wsClonar(it.config);
       Object.keys(campos).forEach(function(k){var c=campos[k].c,el=campos[k].el;
         if(c.tipo==="numero")cfg[k]=el.value===""?undefined:Number(el.value);else if(c.tipo==="booleano")cfg[k]=el.checked;

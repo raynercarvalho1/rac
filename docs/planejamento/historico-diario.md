@@ -2501,9 +2501,10 @@ Família e da Casa.
 ### 1. O que fizemos
 - Pedido do dono (uso real no iPhone). Causas: a nota fixa mandava "Use Configurar", mas o Configurar só existe em Personalizar → ⋯ e o Aplicar não grava (só Concluir grava); o Capturar guardava em `captura_itens` (Caixa de entrada, `#caixa`) sem dizer isso, e o número vermelho do + não tinha nome nem destino.
 - Implementado: botão Escrever/Editar nota no cartão (grava na hora, reverte se falhar); confirmação do Capturar com o destino e "Abrir este item" (`#caixa/<id>`); contador com nome e atalho na folha; id estável por tentativa (sem duplicar). Arquivos: `js/workspace.js`, `js/widgets-base.js`, `js/captura.js`, `js/rotas.js`, `js/app.js`, `css/rac.css`, testes de tela e visual. Site `2026-12-01.1`. Sem migration, função ou IA.
-- Testes: captura_tela, workspace_tela e workspace_visual passando localmente (Chromium); suíte completa e CI: ver o estado abaixo.
+- Testes: captura_tela, workspace_tela e workspace_visual passando localmente (Chromium); suíte completa verde localmente. PR #150 mesclado (3e03cd1); deploy do Pages concluído e `sw.js` servido com `2026-12-01.1`.
+- **Falha no CI da `main`** após o merge: um teste novo (nota fixa) digitava na folha enquanto ela movia o foco (30 ms) e, sob carga, o texto caía no campo Título; o teste antigo "computador (1280)" já tinha a mesma corrida na base. Correção: a folha de escrever foca o texto, e os testes esperam o foco antes de digitar (nada pulado). Detalhe em `erro/teste-de-tela-digitava-na-folha-enquanto-ela-movia-o-foco-fl`.
 ### 2. O que estamos fazendo
-- Aguardando PR, CI, merge e publicação para conferir no site.
+- PR de correção dos testes (e do foco da folha) aguardando CI e merge.
 ### 3. O que vamos fazer
 - O dono conferir no iPhone: escrever a nota fixa, guardar no + e abrir o item pela confirmação.
 

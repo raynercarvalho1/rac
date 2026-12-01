@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-11-30.3",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-01.1",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -1373,15 +1373,15 @@
   /* [cap-ctx:ini] */
   /* Botão + do DONO (Lote 3 da reestruturação visual): abre as ações da tela aberta (campo acoes do registro, js/rotas.js) e some onde não há ação; a Fernanda (casa) mantém
      a folha "Anotar rápido" completa em todas as telas. A tela aberta é o data-sec que route() grava; um observador atualiza o botão a cada mudança. */
-  var CAP_OBS=false;
+  var CAP_OBS=false,CAP_ROTULO="Capturar",CAP_TITULO="";   /* CAP_ROTULO: o nome do botão + sem o número (capBadge acrescenta os pendentes) */
   function capSecao(){return document.documentElement.getAttribute("data-sec")||""}
   function capAcoes(sec){var r=ROTAS[sec];return isOwner()&&r&&r.acoes&&r.acoes.length?r.acoes:null}
   /* Lote 4 (28/11/2026): o dono tem a Captura universal em QUALQUER tela (o botão não some mais); o que muda por tela é só a lista de atalhos que a folha mostra abaixo do campo de captura.
      A Fernanda (casa) segue com a folha de antes. O número no botão são os itens pendentes na caixa (js/captura.js, capBadge). */
   function capAtualizar(){var b=$(".capbtn");if(!b)return;var a=capAcoes(capSecao()),casa=!isOwner();
     b.classList.toggle("capoculto",false);
-    b.setAttribute("aria-label",casa?"Anotar rápido":a?"Capturar ou adicionar nesta tela":"Capturar");
-    b.title=casa?"Anotar rápido (lista, tarefa, lembrete, ideia, link, peso, gasto, km)":a?"Capturar (texto, link, foto, arquivo) ou adicionar nesta tela ("+a.map(function(x){return x[2].toLowerCase()}).join(", ")+")":"Capturar (texto, link, foto, arquivo, tarefa…)";
+    CAP_ROTULO=casa?"Anotar rápido":a?"Capturar ou adicionar nesta tela":"Capturar";b.setAttribute("aria-label",CAP_ROTULO);
+    CAP_TITULO=b.title=casa?"Anotar rápido (lista, tarefa, lembrete, ideia, link, peso, gasto, km)":a?"Capturar (texto, link, foto, arquivo) ou adicionar nesta tela ("+a.map(function(x){return x[2].toLowerCase()}).join(", ")+")":"Capturar (texto, link, foto, arquivo, tarefa…)";
     if(typeof capBadge==="function")capBadge()}
   function capClicar(){abrirCaptura(null,null,capAcoes(capSecao()))}
   /* [cap-ctx:fim] */

@@ -80,7 +80,7 @@ test("texto em 2 toques: + e Guardar criam um item PENDENTE (id do aparelho, esp
   const { pag, erros, fechar } = await ambiente();
   try {
     await abrirFolha(pag); await pag.fill("#capfundo .cap-txt", "comprar leite, pão e café"); await pag.click('#capfundo .cap-comp button:text-is("Guardar")');
-    await pag.waitForSelector("#capfundo .rac-estado--ok"); assert.match(await pag.textContent("#capfundo .cap-st"), /Guardado na caixa\. Sugestão: Adicionar à lista de compras \(3 itens\)/);
+    await pag.waitForSelector("#capfundo .rac-estado--ok"); assert.match(await pag.textContent("#capfundo .cap-st"), /foi guardado na Caixa de entrada\. Ainda não está em nenhum módulo.*sugestão: Adicionar à lista de compras \(3 itens\)/);
     assert.equal(await pag.inputValue("#capfundo .cap-txt"), "", "o campo limpa para a próxima captura");
     const b = await bd(pag), it = b.t.captura_itens[0]; assert.equal(b.t.captura_itens.length, 1); assert.match(it.id, /^[0-9a-f-]{36}$/); assert.equal(it.espaco_id, ESP); assert.equal(it.criado_por, USR); assert.equal(it.estado, "pendente"); assert.equal(it.origem, "app"); assert.equal(it.sugestao.destino, "lista");
     assert.deepEqual(b.t.lista, [], "só sugeriu: nada foi para a Lista"); assert.deepEqual(b.t.biblioteca_itens, []); assert.deepEqual(await pag.evaluate(() => PESSOAL.lembretes), []);
@@ -116,7 +116,7 @@ test("SEM INTERNET: texto e foto entram na MESMA fila (com a foto guardada no ap
     await pag.evaluate(() => precisa(["captura"]).then(() => capAquecer())); await pag.waitForTimeout(300);   /* o espaço fica guardado no aparelho */
     await pag.context().setOffline(true); await pag.evaluate(() => { window.__bd.rede = false; });
     await abrirFolha(pag); await pag.fill("#capfundo .cap-txt", "ideia: app de receitas"); await pag.click('#capfundo .cap-comp button:text-is("Guardar")');
-    await pag.waitForSelector("#capfundo .rac-estado--ok"); assert.match(await pag.textContent("#capfundo .cap-st"), /Sem internet: guardado neste aparelho/);
+    await pag.waitForSelector("#capfundo .rac-estado--ok"); assert.match(await pag.textContent("#capfundo .cap-st"), /Sem internet: .*ficou guardado neste aparelho e sobe sozinho para a Caixa de entrada/);
     await pag.setInputFiles('#capfundo input[capture]', { name: "nota.jpg", mimeType: "image/jpeg", buffer: PNG }); await esperar(pag, () => JSON.parse(localStorage.getItem("rac-fila") || "[]").length === 2);
     const f = await fila(pag); assert.equal(f.length, 2); assert.ok(f.every((o) => o.t === "captura_itens" && o.acao === "upsert" && o.reter === true)); assert.equal(f[1].arquivos.length, 1);
     assert.equal((await idb(pag)).length, 1, "a foto espera no aparelho (IndexedDB)"); assert.equal((await bd(pag)).t.captura_itens.length, 0);
@@ -284,8 +284,57 @@ test("qualidade visual: Caixa, Biblioteca e a folha de captura em celular, table
       await pag.click('#biblioteca-view button:has-text("＋ Guardar")'); await pag.waitForSelector(".bb-form"); relatorio.push([nome, tema, "biblioteca-form", await medir(pag, "#biblioteca-view")]);
       await pag.click(".capbtn"); await pag.waitForSelector("#capfundo .cap-txt"); relatorio.push([nome, tema, "folha", await medir(pag, "#capfundo")]);
       if (tema === "light" && nome === "celular") await pag.screenshot({ path: raiz + `docs/planejamento/img/lote4-captura-${nome}-${tema}.png` });
+      await pag.fill("#capfundo .cap-txt", "teste de confirmação com um texto razoavelmente comprido para quebrar linha na folha do celular"); await pag.click('#capfundo .cap-comp button:text-is("Guardar")'); await pag.waitForSelector("#capfundo .rac-estado--ok"); relatorio.push([nome, tema, "folha-confirmada", await medir(pag, "#capfundo")]);
       assert.deepEqual(erros, [], nome + " " + tema);
     } finally { await fechar(); }
   }
   for (const [nome, tema, tela, m] of relatorio) { const rot = `${nome}/${tema}/${tela}`; assert.ok(m.rolagemLateral <= 1, rot + ": rolagem lateral " + m.rolagemLateral); assert.deepEqual(m.pequenos, [], rot + ": alvos menores que 44 px"); assert.deepEqual(m.estouro, [], rot + ": cartão estourando a tela"); assert.equal(m.sobrepostos, 0, rot + ": botões sobrepostos"); }
+});
+
+
+test("Capturar diz ONDE guardou e leva ao item: confirmação com o destino real (Caixa de entrada, pendente), 'Abrir este item' (#caixa/<id>) destaca o registro, o número do + tem nome e a folha traz o atalho da Caixa; o item continua lá ao reler", { skip: pular, timeout: 120000 }, async () => {
+  const { pag, erros, fechar } = await ambiente();
+  try {
+    await abrirFolha(pag); assert.equal(await pag.locator("#capfundo .cap-pend:visible").count(), 0, "sem pendentes não há atalho");
+    await pag.fill("#capfundo .cap-txt", "teste"); await pag.click('#capfundo .cap-comp button:text-is("Guardar")'); await pag.waitForSelector("#capfundo .rac-estado--ok");
+    const txt = await pag.textContent("#capfundo .cap-st"); assert.match(txt, /“teste” foi guardado na Caixa de entrada/); assert.match(txt, /Ainda não está em nenhum módulo: aguarda você confirmar o destino \(sugestão: Guardar na Biblioteca como nota · Sem destino específico\)/);
+    const id = (await bd(pag)).t.captura_itens[0].id, link = pag.locator('#capfundo .cap-st a:text-is("Abrir este item")'); assert.equal(await link.getAttribute("href"), "#caixa/" + id);
+    assert.match(await pag.getAttribute(".capbtn", "aria-label"), /\(1 item aguarda destino na Caixa de entrada\)/); assert.equal(await pag.textContent(".capbtn .capcnt"), "1");
+    /* o atalho da folha (a mesma contagem do número vermelho) e o "Abrir este item" levam à Caixa, com o item marcado */
+    await pag.click('#capfundo button:text-is("Fechar")'); await abrirFolha(pag);
+    assert.match(await pag.textContent("#capfundo .cap-pend"), /1 item aguarda destino na Caixa de entrada · Abrir a Caixa/);
+    await pag.click("#capfundo .cap-pend"); await pag.waitForSelector("#caixa-view .cx-item"); assert.equal(await pag.evaluate(() => location.hash), "#caixa"); assert.equal(await pag.locator("#capfundo").count(), 0, "a folha fecha ao ir");
+    await abrirFolha(pag); await pag.fill("#capfundo .cap-txt", "outra coisa"); await pag.click('#capfundo .cap-comp button:text-is("Guardar")'); await pag.waitForSelector("#capfundo .rac-estado--ok");
+    const id2 = (await bd(pag)).t.captura_itens[1].id; await pag.click('#capfundo .cap-st a:text-is("Abrir este item")');
+    await pag.waitForSelector(`#caixa-view .cx-item[data-id="${id2}"].cx-destaque`); assert.equal(await pag.evaluate(() => location.hash), "#caixa/" + id2); assert.equal(await pag.locator("#caixa-view .cx-item").count(), 2);
+    /* reler (como depois de atualizar a página): o que está no banco aparece de novo, no filtro certo */
+    await pag.evaluate((i) => { CAPX.itens = []; CAPX.filtro = "arquivado"; renderCaixa(i); }, id2); await pag.waitForSelector(`#caixa-view .cx-item[data-id="${id2}"].cx-destaque`);
+    assert.match(await pag.textContent("#caixa-view .cx-corpo"), /teste/); assert.equal(await pag.locator("#caixa-view .cx-item").count(), 2, "o filtro foi para onde o item está (Pendentes)");
+    /* endereço de um item que não existe: avisa, sem fingir */
+    await pag.evaluate(() => { location.hash = "#caixa/00000000-0000-4000-8000-000000000000"; }); await pag.waitForSelector("#caixa-view .rac-alerta, #caixa-view [role=alert], #caixa-view .rac-estado");
+    assert.match(await pag.textContent("#caixa-view"), /Não achei esse item/);
+    assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});
+
+test("Capturar sem duplicar: toque duplo cria UM item; se o banco recusa, o erro aparece, nada é criado e tentar de novo reaproveita o MESMO id; mudar o texto começa uma captura nova", { skip: pular, timeout: 120000 }, async () => {
+  const { pag, erros, fechar } = await ambiente();
+  try {
+    await abrirFolha(pag); await pag.fill("#capfundo .cap-txt", "toque duplo");
+    await pag.dblclick('#capfundo .cap-comp button:text-is("Guardar")'); await pag.waitForSelector("#capfundo .rac-estado--ok"); await pag.waitForTimeout(300);
+    assert.equal((await bd(pag)).t.captura_itens.length, 1, "dois toques, um item");
+    /* o banco recusa: erro visível, nada gravado, o texto continua no campo */
+    await pag.evaluate(() => { window.__ids = []; window.__bd.recusar = { t: "captura_itens", op: "upsert", msg: "o banco recusou", quando: (p) => { window.__ids.push(p.id); return true; } }; });
+    await pag.fill("#capfundo .cap-txt", "vai falhar"); await pag.click('#capfundo .cap-comp button:text-is("Guardar")'); await pag.waitForSelector("#capfundo .rac-estado--erro, #capfundo [role=alert]");
+    assert.match(await pag.textContent("#capfundo .cap-st"), /Nada foi duplicado: toque em Guardar para tentar de novo/); assert.equal(await pag.inputValue("#capfundo .cap-txt"), "vai falhar"); assert.equal((await bd(pag)).t.captura_itens.length, 1);
+    /* o problema some: o mesmo toque grava, com o id da primeira tentativa */
+    await pag.evaluate(() => { window.__bd.recusar = null; }); await pag.click('#capfundo .cap-comp button:text-is("Guardar")'); await pag.waitForSelector("#capfundo .rac-estado--ok");
+    const b = await bd(pag), ids = await pag.evaluate(() => window.__ids); assert.equal(b.t.captura_itens.length, 2); assert.equal(b.t.captura_itens[1].id, ids[0], "a nova tentativa reaproveitou o id");
+    /* mudar o texto depois de um erro = captura nova (id novo) */
+    await pag.evaluate(() => { window.__ids = []; window.__bd.recusar = { t: "captura_itens", op: "upsert", msg: "o banco recusou", quando: (p) => { window.__ids.push(p.id); return true; } }; });
+    await pag.fill("#capfundo .cap-txt", "primeiro texto"); await pag.click('#capfundo .cap-comp button:text-is("Guardar")'); await pag.waitForSelector("#capfundo .rac-estado--erro, #capfundo [role=alert]");
+    await pag.evaluate(() => { window.__bd.recusar = null; }); await pag.fill("#capfundo .cap-txt", "texto corrigido"); await pag.click('#capfundo .cap-comp button:text-is("Guardar")'); await pag.waitForSelector("#capfundo .rac-estado--ok");
+    const c = (await bd(pag)).t.captura_itens; assert.equal(c.length, 3); assert.equal(c[2].conteudo, "texto corrigido"); assert.notEqual(c[2].id, (await pag.evaluate(() => window.__ids))[0]);
+    assert.deepEqual(erros.filter((e) => !/o banco recusou/.test(e)), []);
+  } finally { await fechar(); }
 });

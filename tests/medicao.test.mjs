@@ -73,5 +73,5 @@ test("encerramento da Fase 1: concluída por decisão do responsável, validaç�
   assert.match(v21, /## 10\. Fase 1 · Medir: ENCERRADA \(30\/11\/2026\)/); assert.match(v21, /S8 dispensado/); assert.match(v21, /sem otimização consequente/);
   assert.match(hist, /## 30\/11\/2026 \(14\) · Encerramento definitivo da Fase 1/); assert.match(d07, /Fase 1 \(medição e desempenho\) encerrada: decisão do responsável/);
   /* a Fase 1 não mexeu em produção; versões posteriores (lotes seguintes) seguem o formato AAAA-MM-DD.N */
-  assert.match(ler("sw.js"), /VERSAO = "2026-11-\d{2}\.\d+"/);
+  assert.match(ler("sw.js"), /VERSAO = "2026-1[12]-\d{2}\.\d+"/);
 });

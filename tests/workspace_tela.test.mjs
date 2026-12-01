@@ -282,3 +282,45 @@ test("páginas: criar vazia, nome repetido recusado, renomear, mover, página in
     assert.deepEqual(erros, []);
   } finally { await fechar(); }
 });
+
+
+test("nota fixa: escrever e editar direto pela vista (sem Personalizar), salvar com confirmação, persistir ao reler; falha não deixa meia alteração; leitor só vê; no modo Personalizar o caminho antigo segue", { skip: pular, timeout: 120000 }, async () => {
+  const vazia = it(1, "nota.fixa", { config: { titulo: "Recados", texto: "" } }), cheia = it(2);
+  const { pag, erros, fechar } = await abrir({ espacos: [PESSOAL], paginas: [pg("p1", "Casa", lay([vazia, cheia]))] });
+  const card = (n) => `.wk-item[data-id="${W(n)}"]`, texto = (n) => pag.textContent(card(n));
+  try {
+    /* a nota vazia convida a escrever, sem mandar procurar um "Configurar" que a vista não tem */
+    assert.match(await texto(1), /Nota vazia\. Toque abaixo para escrever/); assert.doesNotMatch(await texto(1), /Use Configurar/); assert.equal(await pag.locator(`${card(1)} button:text-is("✎ Escrever nota")`).count(), 1);
+    assert.equal(await pag.locator(`${card(2)} button:text-is("✎ Editar nota")`).count(), 1, "a nota com texto também se edita direto");
+    /* escrever → Salvar: grava a página na hora, confirma e mostra no cartão */
+    await pag.click(`${card(1)} button:text-is("✎ Escrever nota")`); await pag.waitForSelector(".wk-folha"); assert.match(await pag.textContent(".wk-folha .caph"), /Editar: Nota fixa/);
+    await pag.fill(".wk-folha textarea", "Comprar pão\nLigar para a escola"); assert.equal(await pag.locator('.wk-folha button:text-is("Salvar")').count(), 1); await pag.click('.wk-folha button:text-is("Salvar")');
+    await pag.waitForSelector(".wk-folha", { state: "detached" }); assert.match(await pag.textContent(".wk-aviso"), /Salvo\. O conteúdo já está no cartão/);
+    assert.match(await texto(1), /Comprar pão/); assert.equal(await pag.locator(".wk-edicao").count(), 0, "continua na vista, sem entrar em Personalizar");
+    let s = await salvo(pag, "p1"); assert.equal(s.layout.secoes[0].itens.find((i) => i.id === W(1)).config.texto, "Comprar pão\nLigar para a escola"); assert.equal(s.versao, 2); assert.equal(s.layout.secoes[0].itens.find((i) => i.id === W(1)).config.titulo, "Recados", "o título ficou");
+    /* reler a página (como depois de sair e voltar): o texto está no banco */
+    await pag.evaluate(() => renderWorkspace()); await pag.waitForSelector(card(1)); assert.match(await texto(1), /Ligar para a escola/); assert.equal(await pag.locator(`${card(1)} button:text-is("✎ Editar nota")`).count(), 1);
+    /* editar uma nota existente */
+    await pag.click(`${card(2)} button:text-is("✎ Editar nota")`); await pag.waitForSelector(".wk-folha"); assert.equal(await pag.inputValue(".wk-folha textarea"), "Texto 2", "a folha abre com o texto atual");
+    await pag.fill(".wk-folha textarea", "Texto 2 editado"); await pag.click('.wk-folha button:text-is("Salvar")'); await pag.waitForSelector(".wk-folha", { state: "detached" }); assert.match(await texto(2), /Texto 2 editado/);
+    /* o banco recusa: avisa, a folha fica com o que foi escrito, o cartão e a página não mudam, nada fica "sujo" */
+    await pag.click(`${card(2)} button:text-is("✎ Editar nota")`); await pag.fill(".wk-folha textarea", "não vai salvar"); await pag.evaluate(() => { window.__db.falhar = "rede caiu"; });
+    const versao = (await salvo(pag, "p1")).versao; await pag.click('.wk-folha button:text-is("Salvar")'); await pag.waitForFunction(() => /Não salvou/.test(document.querySelector(".wk-folha").textContent));
+    assert.equal(await pag.inputValue(".wk-folha textarea"), "não vai salvar"); assert.match(await texto(2), /Texto 2 editado/); assert.doesNotMatch(await texto(2), /não vai salvar/); assert.equal((await salvo(pag, "p1")).versao, versao);
+    assert.equal(await pag.evaluate(() => WK.sujo), false, "sem meia alteração pendente"); assert.equal(await pag.evaluate(() => Object.keys(localStorage).filter((k) => k.indexOf("rac-ws-rascunho:") === 0).length), 0);
+    await pag.evaluate(() => { window.__db.falhar = null; }); await pag.click('.wk-folha button:text-is("Salvar")'); await pag.waitForSelector(".wk-folha", { state: "detached" }); assert.match(await texto(2), /não vai salvar/); assert.equal((await salvo(pag, "p1")).versao, versao + 1, "tentar de novo grava uma vez só");
+    /* em Personalizar o botão direto some e o caminho antigo (⋯ → Configurar → Aplicar → Concluir) continua igual */
+    await barra(pag, "Personalizar").click(); await pag.waitForSelector(".wk-edicao"); assert.equal(await pag.locator(`${card(1)} button:text-is("✎ Editar nota")`).count(), 0);
+    await pag.click(`${card(1)} button[aria-label^="Ações de"]`); await pag.click(".wk-menu-it:has-text('Configurar')"); await pag.waitForSelector('.wk-folha button:text-is("Aplicar")'); await pag.click('.wk-folha button:text-is("Aplicar")');
+    await pag.waitForSelector(".wk-folha", { state: "detached" }); assert.equal(await pag.evaluate(() => WK.sujo), true, "Aplicar só altera a tela; falta Concluir"); await barra(pag, "Cancelar").click();
+    assert.deepEqual(erros.filter((e) => !/rede caiu/.test(e)), []);
+  } finally { await fechar(); }
+  /* o leitor só vê: nenhum botão de escrever e nenhuma instrução que ele não pode seguir */
+  const LEITOR = { ...CASA, id: "e-leitor", nome: "Reforma", papel: "leitor", casa: false };
+  const l = await abrir({ espacos: [PESSOAL, LEITOR], paginas: [pg("p9", "Reforma", lay([it(1, "nota.fixa", { config: { titulo: "Recados", texto: "" } })]), { espaco_id: "e-leitor" })] });
+  try {
+    await l.pag.click(".wk-outros button:has-text('Reforma')"); await l.pag.waitForSelector(".wk-item");
+    assert.equal(await l.pag.locator('button:text-is("✎ Escrever nota")').count(), 0); assert.match(await l.pag.textContent(".wk-item"), /Nota vazia\./); assert.doesNotMatch(await l.pag.textContent(".wk-item"), /Configurar|Toque abaixo/);
+    assert.deepEqual(l.erros, []);
+  } finally { await l.fechar(); }
+});

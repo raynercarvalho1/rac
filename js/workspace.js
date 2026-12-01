@@ -21,7 +21,11 @@
   function wkAcessivel(id){return isOwner()||DA_CASA.indexOf(id)>=0}
   function wkCtxTipo(){return {tipoEspaco:WK.espaco&&WK.espaco.tipo,papel:wkPapel(),modulos:tabs.filter(wkAcessivel),dono:isOwner()}}
   function wkLer(nome,c){return fonteOuErro(nome,c||{})}
-  function wkCtxWidget(it){return {config:NUCLEO.wsConfigNormalizar(WIDGETS[it.tipo],it.config).config,tamanho:{col:it.col,lin:it.lin},edicao:WK.edicao,usuario:{id:EU&&EU.id},espaco:WK.espaco,ler:wkLer,acessivel:wkAcessivel,abrir:function(a){location.hash=a}}}
+  /* editar/editavel: edição direta pela vista (sem Personalizar), só para widgets que a pedem (nota fixa). Não vale com rascunho pendente, página de versão futura ou papel sem permissão de editar. */
+  function wkEditarDireto(){return !WK.edicao&&!WK.rascunho&&!WK.futuro&&wkPode("editar")}
+  function wkCtxWidget(it){return {config:NUCLEO.wsConfigNormalizar(WIDGETS[it.tipo],it.config).config,tamanho:{col:it.col,lin:it.lin},edicao:WK.edicao,usuario:{id:EU&&EU.id},espaco:WK.espaco,ler:wkLer,acessivel:wkAcessivel,abrir:function(a){location.hash=a},
+    editavel:wkEditarDireto(),bloqueioEdicao:!WK.edicao&&WK.rascunho&&!WK.futuro&&wkPode("editar")?"Há alterações não salvas nesta página: continue ou descarte o rascunho acima para editar.":"",
+    editar:function(){var a=NUCLEO.wsAcharItem(WK.layout,it.id);if(!a||!wkEditarDireto())return;wkConfigurar({item:WK.layout.secoes[a.si].itens[a.ii],def:WIDGETS[it.tipo]},true)}}}
   function wkAnunciar(t){if(WK.anuncio)WK.anuncio.textContent=t}
   function wkOcultosPessoais(){var p=WK.pagina,r=null;WK.prefs.forEach(function(x){if(p&&x.pagina_id===p.id)r=x});return r?r.ocultos||[]:[]}
   function wkFavorita(id){var f=false;WK.prefs.forEach(function(x){if(x.pagina_id===id&&x.favorita)f=true});return f}
@@ -343,8 +347,20 @@
   function wkIndiceDe(id){var a=NUCLEO.wsAcharItem(WK.layout,id);return a?a.ii:0}
   function wkMoverPasso(id,delta){var r=NUCLEO.wsMoverPasso(WK.layout,id,delta);if(!r.ok){wkAviso(wkMotivo(r.motivo),"aviso");return}
     var a=NUCLEO.wsAcharItem(r.layout,id);wkOp({op:"mover",id:id,secao:r.layout.secoes[a.si].id,indice:a.ii},"Movido para a posição "+(a.ii+1)+" da seção "+(a.si+1)+".")}
-  function wkConfigurar(x){
-    var it=x.item,def=x.def,corpo=h("div",{class:"stack"}),campos={},st=h("p",{class:"sub",role:"status"});
+  /* rapido=true: edição direta pela vista. A MESMA operação "configurar" é aplicada e a página é gravada na hora (wkSalvar); se não gravar, a tela volta ao que estava e o texto digitado continua na folha. */
+  function wkSalvarConfig(it,cfg,ok,st,f){
+    var pag=WK.pagina,snap={layout:WK.layout,undo:WK.undo.slice(),redo:WK.redo.slice(),ops:WK.ops.slice(),sujo:WK.sujo};
+    if(WK.salvando){st.textContent="Aguarde: ainda salvando.";return}
+    ok.disabled=true;st.textContent="Salvando…";
+    var r=wkOp({op:"configurar",id:it.id,tipo:it.tipo,config:cfg});
+    if(!r.ok){ok.disabled=false;st.textContent=wkMotivo(r.motivo);return}
+    wkSalvar().then(function(salvou){
+      if(salvou){f.fechar(true);wkAviso("Salvo. O conteúdo já está no cartão.","ok");return}
+      if(WK.pagina===pag){WK.layout=snap.layout;WK.undo=snap.undo;WK.redo=snap.redo;WK.ops=snap.ops;WK.opsRedo=[];WK.sujo=snap.sujo;wkGuardarRascunho();wkDesenharGrade();wkBarra();
+        ok.disabled=false;st.textContent="Não salvou. O que você escreveu continua aqui: toque em Salvar para tentar de novo."}
+      else f.fechar(true)})}
+  function wkConfigurar(x,rapido){
+    var it=x.item,def=x.def,corpo=h("div",{class:"stack"+(rapido?" wk-cfg-rapida":"")}),campos={},st=h("p",{class:"sub",role:"status"});
     def.config.forEach(function(c){var v=it.config[c.chave],el,rot=h("label",null,c.rotulo);
       if(c.tipo==="periodo"){el=h("select");[["hoje","Hoje"],["7d","7 dias"],["30d","30 dias"],["mes","Este mês"],["12m","12 meses"]].forEach(function(o){el.appendChild(h("option",{value:o[0],text:o[1],selected:o[0]===v?"":null}))})}
       else if(c.tipo==="selecao"&&c.multiplo){el=h("div",{class:"wk-checks",role:"group","aria-label":c.rotulo});(c.opcoes||[]).forEach(function(o){var val=o.valor!==undefined?o.valor:o,ck=h("input",{type:"checkbox",value:val,checked:(v||[]).indexOf(val)>=0?"":null});el.appendChild(h("label",{class:"wk-check"},ck,o.rotulo||val))})}
@@ -354,14 +370,15 @@
       else if(c.longo){el=h("textarea",{rows:"4",maxlength:String(c.max||500)});el.value=v||""}
       else{el=h("input",{type:"text",maxlength:String(c.max||120),value:v||""})}
       campos[c.chave]={el:el,c:c};rot.appendChild(el);corpo.appendChild(rot);if(c.ajuda)corpo.appendChild(h("p",{class:"sub",text:c.ajuda}))});
-    var ok=h("button",{type:"button",text:"Aplicar"});corpo.appendChild(h("div",{class:"vfil"},ok));corpo.appendChild(st);
-    var f=wkFolha("Configurar: "+def.titulo,corpo);
+    var ok=rapido?rkBtn("pri","Salvar"):h("button",{type:"button",text:"Aplicar"});corpo.appendChild(h("div",{class:"vfil"},ok));corpo.appendChild(st);
+    var f=wkFolha((rapido?"Editar: ":"Configurar: ")+def.titulo,corpo);
     ok.onclick=function(){var cfg=NUCLEO.wsClonar(it.config);
       Object.keys(campos).forEach(function(k){var c=campos[k].c,el=campos[k].el;
         if(c.tipo==="numero")cfg[k]=el.value===""?undefined:Number(el.value);else if(c.tipo==="booleano")cfg[k]=el.checked;
         else if(c.tipo==="selecao"&&c.multiplo)cfg[k]=[].slice.call(el.querySelectorAll("input:checked")).map(function(i){return i.value});
         else if(c.tipo==="selecao"){var o=(c.opcoes||[]).filter(function(o){return String(o.valor!==undefined?o.valor:o)===el.value})[0];cfg[k]=o?(o.valor!==undefined?o.valor:o):el.value}
         else cfg[k]=el.value});
+      if(rapido){wkSalvarConfig(it,cfg,ok,st,f);return}
       var r=wkOp({op:"configurar",id:it.id,tipo:it.tipo,config:cfg},"Configuração aplicada.");if(r.ok){f.fechar(true)}else st.textContent=wkMotivo(r.motivo)}}
   /* o catálogo: busca, categorias em chips, um cartão por componente (ícone, nome, o que faz, tamanho e aviso quando não pode entrar: privado em espaço compartilhado, sem acesso ao módulo…) */
   function wkCatalogo(secaoId){

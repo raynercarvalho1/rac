@@ -2495,3 +2495,15 @@ Família e da Casa.
 - PR #148 mesclado na `main` (90b7945), CI e deploy do Pages com sucesso; versão servida e visual no iPhone ainda por conferir. Data da nota da CIA BRASILEIRA gravada como 08/11/2026 em produção (decisão do dono); falta a entrada dela no Mercado ("Tentar de novo").
 ### 3. O que vamos fazer
 - Conferir tela de entrada, Detalhes e lista no iPhone e concluir a entrada da nota da CIA BRASILEIRA no Mercado.
+
+
+## 01/12/2026 (1) · Nota fixa editável na vista e Capturar com destino claro
+### 1. O que fizemos
+- Pedido do dono (uso real no iPhone). Causas: a nota fixa mandava "Use Configurar", mas o Configurar só existe em Personalizar → ⋯ e o Aplicar não grava (só Concluir grava); o Capturar guardava em `captura_itens` (Caixa de entrada, `#caixa`) sem dizer isso, e o número vermelho do + não tinha nome nem destino.
+- Implementado: botão Escrever/Editar nota no cartão (grava na hora, reverte se falhar); confirmação do Capturar com o destino e "Abrir este item" (`#caixa/<id>`); contador com nome e atalho na folha; id estável por tentativa (sem duplicar). Arquivos: `js/workspace.js`, `js/widgets-base.js`, `js/captura.js`, `js/rotas.js`, `js/app.js`, `css/rac.css`, testes de tela e visual. Site `2026-12-01.1`. Sem migration, função ou IA.
+- Testes: captura_tela, workspace_tela e workspace_visual passando localmente (Chromium); suíte completa e CI: ver o estado abaixo.
+### 2. O que estamos fazendo
+- Aguardando PR, CI, merge e publicação para conferir no site.
+### 3. O que vamos fazer
+- O dono conferir no iPhone: escrever a nota fixa, guardar no + e abrir o item pela confirmação.
+

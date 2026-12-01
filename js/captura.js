@@ -33,7 +33,7 @@
   function capCriar(o){o=o||{};var texto=String(o.texto||"").trim(),files=(o.arquivos||[]).slice(0,1);
     if(!texto&&!files.length)return Promise.reject(new Error("Escreva algo ou anexe uma foto ou arquivo."));
     if(texto.length>NUCLEO.CP_MAX_TEXTO)return Promise.reject(new Error("O texto passa de 20 mil letras."));
-    return capEspaco().then(function(esp){var id=novoId();
+    return capEspaco().then(function(esp){var id=o.id||novoId();
       return Promise.all(files.map(capPreparar)).then(function(prep){
         var anexos=prep.map(function(p){return {path:NUCLEO.cpCaminho(esp.id,EU.id,id,p.nome),nome:p.nome,tipo:p.tipo,tamanho:p.blob.size}});
         return Promise.all(prep.map(function(p,i){return capArqPut(anexos[i].path,p.blob,anexos[i])})).then(function(){
@@ -44,7 +44,11 @@
         }).catch(function(e){return Promise.all(anexos.map(function(a){return capArqDel(a.path)})).then(function(){throw e})})})})}
   /* ---------- o número no botão "+" (pendentes no banco + o que espera na fila deste aparelho) ---------- */
   function capContar(){return Promise.resolve().then(function(){return SB.from("captura_itens").select("id",{count:"exact",head:true}).eq("estado","pendente")}).then(function(r){if(r.error)throw new Error(r.error.message);CAPX.pend=r.count||0;capBadge()},function(){capBadge()})}
-  function capBadge(){var b=$(".capbtn");if(!b||!isOwner())return;var n=CAPX.pend+NUCLEO.cpFilaItens(filaLer()).length,c=b.querySelector(".capcnt");
+  /* O número vermelho do "+" = itens que você capturou e ainda não decidiu onde guardar (pendentes na Caixa de entrada, #caixa) + os que esperam internet neste aparelho. Ele ganha nome (leitor de tela e dica) e a folha de captura traz o atalho para a Caixa. */
+  function capTextoPend(n){return n+(n===1?" item aguarda":" itens aguardam")+" destino na Caixa de entrada"}
+  function capBadge(){var b=$(".capbtn");if(!b||!isOwner())return;var n=CAPX.pend+NUCLEO.cpFilaItens(filaLer()).length,c=b.querySelector(".capcnt"),rot=CAP_ROTULO+(n?" ("+capTextoPend(n)+")":"");
+    b.setAttribute("aria-label",rot);b.title=n?rot:(CAP_TITULO||rot);
+    var l=document.querySelector(".cap-pend");if(l){l.hidden=!n;l.textContent=n?"📥 "+capTextoPend(n)+" · Abrir a Caixa":""}
     if(!n){if(c)c.remove();return}if(!c){c=h("span",{class:"capcnt","aria-hidden":"true"});b.appendChild(c)}c.textContent=n>99?"99+":String(n)}
   function capAquecer(){capEspaco().then(function(){return capContar()},function(){capBadge()})}
   function capAbrirArquivo(bucket,path,nome){var w=window.open("","_blank");   /* abre a janela no toque (o iPhone bloqueia depois) e só depois pede a URL temporária */
@@ -59,20 +63,24 @@
       tipo=h("select",{class:"rac-campo-entrada cap-tipo","aria-label":"Tipo do que você está guardando"},CAP_TIPOS_ESC.map(function(t){return h("option",{value:t[0],text:t[1]})})),
       cam=h("input",{type:"file",accept:"image/*",capture:"environment",hidden:"","aria-hidden":"true",tabindex:"-1"}),arq=h("input",{type:"file",accept:CAP_ACEITA,hidden:"","aria-hidden":"true",tabindex:"-1"}),
       bFoto=rkBtn("sec","📷 Foto",{"aria-label":"Tirar uma foto ou escolher da galeria"}),bArq=rkBtn("sec","📎 Arquivo"),bOk=rkBtn("pri","Guardar"),st=h("div",{class:"cap-st","aria-live":"polite"});
+    var tentativa=null,enviando=false;   /* mesmo id até gravar: tocar de novo depois de um erro nunca cria um segundo item (o banco ignora o id repetido); mudar o texto começa uma captura nova */
     function ocupado(sim){[txt,tipo,bFoto,bArq,bOk].forEach(function(e){e.disabled=!!sim})}
     function mostrar(no){st.innerHTML="";if(no)st.appendChild(no)}
-    function enviar(arquivos){var t=txt.value;if(!t.trim()&&!arquivos.length){txt.focus();return}
-      ocupado(true);mostrar(rkEstado("carregando","Guardando…"));
-      capCriar({texto:t,tipo:tipo.value,arquivos:arquivos,origem:opc.origem||"app"}).then(function(r){txt.value="";tipo.value="";
-        var sug=r.item.sugestao&&r.item.sugestao.rotulo,a=h("a",{class:"rac-btn rac-btn--ter",href:"#caixa"},"Abrir a caixa"+(CAPX.pend?" ("+CAPX.pend+")":""));a.onclick=function(){if(opc.fechar)opc.fechar()};
-        mostrar(rkEstado("ok",(r.enfileirado?"⏳ Sem internet: guardado neste aparelho, sobe sozinho. ":"Guardado na caixa. ")+(sug?"Sugestão: "+sug+".":""),a));ocupado(false);txt.focus()},
-        function(e){mostrar(rkEstado("erro",(e&&e.message)||"Não consegui guardar.",null));ocupado(false)})}
+    function enviar(arquivos){var t=txt.value;if(enviando)return;if(!t.trim()&&!arquivos.length){txt.focus();return}
+      enviando=true;if(!tentativa)tentativa=novoId();ocupado(true);mostrar(rkEstado("carregando","Guardando…"));
+      capCriar({id:tentativa,texto:t,tipo:tipo.value,arquivos:arquivos,origem:opc.origem||"app"}).then(function(r){txt.value="";tipo.value="";tentativa=null;enviando=false;
+        var s=r.item.sugestao||{},trecho=NUCLEO.cpTitulo(r.item.conteudo,r.item.anexos,60)||"item",ir=h("a",{class:"rac-btn rac-btn--pri",href:"#caixa/"+r.id},"Abrir este item");ir.onclick=function(){if(opc.fechar)opc.fechar()};
+        mostrar(rkEstado("ok",(r.enfileirado?"⏳ Sem internet: “"+trecho+"” ficou guardado neste aparelho e sobe sozinho para a Caixa de entrada. ":"“"+trecho+"” foi guardado na Caixa de entrada. ")+"Ainda não está em nenhum módulo: aguarda você confirmar o destino"+(s.rotulo?" (sugestão: "+s.rotulo+(s.motivo?" · "+s.motivo:"")+")":"")+".",ir));
+        ocupado(false);txt.focus();if(st.scrollIntoView)st.scrollIntoView({block:"nearest"})},
+        function(e){enviando=false;mostrar(rkEstado("erro",((e&&e.message)||"Não consegui guardar.")+" Nada foi duplicado: toque em Guardar para tentar de novo.",null));ocupado(false)})}
+    txt.addEventListener("input",function(){tentativa=null});
     bOk.onclick=function(){enviar([])};
     bFoto.onclick=function(){cam.value="";cam.click()};bArq.onclick=function(){arq.value="";arq.click()};
     [cam,arq].forEach(function(inp){inp.onchange=function(){var f=inp.files&&inp.files[0];inp.value="";if(f)enviar([f])}});
     txt.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();bOk.click()}});
     txt.addEventListener("paste",function(e){var f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0];if(f){e.preventDefault();enviar([f])}});
-    host.appendChild(h("div",{class:"cap-comp"},txt,h("div",{class:"cap-linha"},tipo,bFoto,bArq,bOk),cam,arq,st));
+    var pend=h("a",{class:"rac-btn rac-btn--ter cap-pend",href:"#caixa",hidden:""});pend.onclick=function(){if(opc.fechar)opc.fechar()};
+    host.appendChild(h("div",{class:"cap-comp"},pend,txt,h("div",{class:"cap-linha"},tipo,bFoto,bArq,bOk),cam,arq,st));capBadge();
     setTimeout(function(){if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))txt.focus()},60)}
 
   /* ===================== a Caixa de entrada (#caixa) ===================== */
@@ -81,7 +89,7 @@
   function cxQuando(iso){var d=new Date(iso);if(isNaN(d))return "";var hoje=hojeISO(),dia=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2),hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
     return dia===hoje?"hoje "+hm:dia.slice(8,10)+"/"+dia.slice(5,7)+" "+hm}
   function cxChip(texto,ativo,fn){var b=h("button",{type:"button",class:"rac-chip","aria-pressed":ativo?"true":"false",text:texto});b.onclick=fn;return b}
-  function renderCaixa(){var root=$("#caixa-view");root.innerHTML="";CAPX.raiz=root;
+  function renderCaixa(foco){var root=$("#caixa-view");root.innerHTML="";CAPX.raiz=root;CAPX.foco=foco||null;
     if(!isOwner()){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"A Caixa de entrada ainda não está liberada para esta conta."})));return}
     var novo=rkBtn("fantasma","＋ Capturar"),bib=h("a",{class:"rac-btn rac-btn--fantasma",href:"#biblioteca"},"📚 Biblioteca");novo.onclick=function(){abrirCaptura()};
     root.appendChild(h("div",{class:"cx"},h("div",{class:"rh-hero wk-hero"},h("div",null,h("h2",{text:"Caixa de entrada"}),h("p",{class:"rh-hero-data",text:"Tudo o que você capturou e ainda não decidiu onde guardar. Nada vai a lugar nenhum sem a sua confirmação."})),h("div",{class:"wk-barra"},novo,bib)),
@@ -89,7 +97,11 @@
     cxCarregar()}
   function cxCarregar(){var seq=++CAPX.seq;CAPX.carregando=true;CAPX.erro=null;cxDesenhar();
     return Promise.resolve().then(function(){return SB.from("captura_itens").select("*").order("criado_em",{ascending:false}).limit(300)}).then(sbOk).then(function(l){if(seq!==CAPX.seq)return;CAPX.itens=l||[];CAPX.carregando=false;
-      CAPX.pend=CAPX.itens.filter(function(i){return i.estado==="pendente"}).length;capBadge();cxDesenhar()},
+      CAPX.pend=CAPX.itens.filter(function(i){return i.estado==="pendente"}).length;capBadge();
+      /* aberto por #caixa/<id>: vai para o filtro onde o item está; se ele não está no banco nem na fila deste aparelho, avisa em vez de mostrar a lista como se nada tivesse sido pedido */
+      if(CAPX.foco){var al=CAPX.itens.filter(function(i){return i.id===CAPX.foco})[0],naFila=NUCLEO.cpFilaItens(filaLer()).some(function(f){return f.id===CAPX.foco});
+        if(al)CAPX.filtro=al.estado;else if(!naFila){CAPX.msg={tipo:"aviso",titulo:"Não achei esse item",texto:"Ele pode ter sido excluído. O que está na Caixa aparece abaixo."};CAPX.foco=null}}
+      cxDesenhar()},
       function(e){if(seq!==CAPX.seq)return;CAPX.carregando=false;CAPX.erro=semRede(e)?"Sem conexão: mostrando só o que está neste aparelho.":"Não consegui ler a caixa agora.";logErro("captura",e);cxDesenhar()})}
   function cxItemLocal(id,mud){CAPX.itens=CAPX.itens.map(function(i){return i.id===id?Object.assign({},i,mud):i})}
   function cxTitulo(i){return NUCLEO.cpTitulo(i.conteudo,i.anexos,90)||"(sem título)"}
@@ -97,7 +109,7 @@
     var c=NUCLEO.cpContar(CAPX.itens),fila=NUCLEO.cpFilaItens(filaLer());
     if(CAPX.msg){corpo.appendChild(rkAlerta(CAPX.msg.tipo,CAPX.msg.titulo,CAPX.msg.texto||"",null));CAPX.msg=null}
     if(c.antigos)corpo.appendChild(rkAlerta("aviso",c.antigos+(c.antigos===1?" item espera":" itens esperam")+" há mais de 3 dias","Decida o destino, arquive ou descarte. Nada expira sozinho.",null));
-    if(fila.length)corpo.appendChild(cxFila(fila));
+    if(fila.length){corpo.appendChild(cxFila(fila));cxDestacar(corpo)}
     var chips=h("div",{class:"cx-chips",role:"group","aria-label":"Estado dos itens"});CX_FILTROS.forEach(function(f){chips.appendChild(cxChip(f[1]+" ("+c[f[0]]+")",CAPX.filtro===f[0],function(){CAPX.filtro=f[0];CAPX.aberto=null;CAPX.confirmaTudo=false;cxDesenhar()}))});
     corpo.appendChild(h("div",{class:"rac-card cx-ctl"},chips));
     if(CAPX.carregando&&!CAPX.itens.length){corpo.appendChild(rkEstado("carregando","Lendo a caixa…"));return}
@@ -107,9 +119,12 @@
     if(CAPX.filtro==="pendente"&&lista.length>1){var tudo=CAPX.confirmaTudo?rkBtn("perigo","Confirmar: arquivar "+lista.length+" itens"):rkBtn("ter","Arquivar tudo");
       tudo.onclick=function(){if(!CAPX.confirmaTudo){CAPX.confirmaTudo=true;cxDesenhar();return}CAPX.confirmaTudo=false;lista.reduce(function(p,i){return p.then(function(){return cxMudar(i,"arquivado")})},Promise.resolve()).then(cxDesenhar)};
       corpo.appendChild(h("div",{class:"rac-card cx-tudo"},tudo))}
-    lista.forEach(function(i){corpo.appendChild(cxCartao(i))})}
+    lista.forEach(function(i){corpo.appendChild(cxCartao(i))});cxDestacar(corpo)}
+  /* o item pedido pelo endereço (#caixa/<id>): rola até ele e o marca por um instante; vale uma vez */
+  function cxDestacar(corpo){if(!CAPX.foco)return;var el=corpo.querySelector('[data-id="'+CAPX.foco+'"]');if(!el)return;CAPX.foco=null;el.classList.add("cx-destaque");
+    if(el.scrollIntoView)el.scrollIntoView({block:"center"});if(el.setAttribute){el.setAttribute("tabindex","-1");try{el.focus({preventScroll:true})}catch(e){}}setTimeout(function(){el.classList.remove("cx-destaque")},4000)}
   /* o que espera na fila DESTE aparelho: ainda não chegou ao banco (sem internet) ou travou com erro (dá para tentar de novo ou descartar) */
-  function cxFila(fila){var lis=fila.map(function(f){var it=f.dados,erro=f.erro,linha=h("div",{class:"cx-fila-item"},RACcat.deMeta({tipo:it.tipo}),
+  function cxFila(fila){var lis=fila.map(function(f){var it=f.dados,erro=f.erro,linha=h("div",{class:"cx-fila-item","data-id":it.id},RACcat.deMeta({tipo:it.tipo}),
         h("div",{class:"cx-corpo-item"},h("b",{class:"rac-t-cartao",text:cxTitulo(it)}),h("span",{class:"rac-t-legenda",text:erro?"Não subiu: "+erro:"Aguardando a conexão"+(f.arquivos?" · "+f.arquivos+(f.arquivos===1?" arquivo guardado no aparelho":" arquivos guardados no aparelho"):"")})),
         h("div",{class:"cx-acoes"},erro?rkSelo("erro","erro"):rkSelo("info","na fila")));
       if(erro){var t=rkBtn("sec","Tentar novamente"),d=rkBtn("ter","Descartar da fila");t.onclick=function(){filaTentarDe(it.id);cxCarregar()};

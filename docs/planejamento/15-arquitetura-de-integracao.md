@@ -178,6 +178,9 @@ Os widgets de Hoje, Saúde e Compras (Documento 14, "Estado de implementação (
 
 **Desempenho (banco simulado, 10 mil registros em 5 tabelas, sem rede):** primeira página de 50 eventos na janela de 7 dias: 94 linhas transferidas, poucos milissegundos; "tudo" (sem período): 251 linhas de 10 mil; busca: 13 linhas. As linhas por página são no máximo `limite × provedores`. Latência real de rede não foi medida pelo agente.
 
+## Captura: confirmação, destino e contador (01/12/2026)
+O destino do que se captura no botão + (tipo automático ou não) é sempre a **Caixa de entrada** (`captura_itens`, estado `pendente`, página `#caixa`): nada vai a módulo sem confirmação, e a Caixa não é a Inbox de e-mail. A confirmação mostra o trecho guardado, onde ficou e a sugestão; **Abrir este item** leva a `#caixa/<id>` (filtro certo, item destacado; id inexistente avisa). O **número vermelho** do + = itens pendentes na Caixa + os que esperam internet neste aparelho; tem nome (aria-label e dica) e a folha mostra "N itens aguardam destino na Caixa de entrada · Abrir a Caixa". Cada captura usa o mesmo id até gravar: tocar de novo depois de um erro não duplica (`capCompositor`); mudar o texto começa uma captura nova. Testes: `tests/captura_tela.test.mjs`.
+
 ## Estado de implementação (Lote 4, 28/11/2026): Captura universal, Caixa de entrada e Biblioteca básica
 
 **Arquivos:** `js/captura.js` (campo de captura, fila com arquivos, Caixa `#caixa`), `js/biblioteca.js` (`#biblioteca`), `js/prov-biblioteca.js` e `js/prov-captura.js` (busca), `nucleo.js` (`cp*`, `bib*`, `CP_*`, `BIB_*`), `js/app.js` (botão `+`, `executarOp` com `upsert` e arquivos, `processarFila` que retém, `capturaCompartilhada`), `js/widgets-modulos.js` (widget `captura.caixa`), `supabase/071_captura_biblioteca.sql`, `css/rac.css` (bloco do Lote 4).

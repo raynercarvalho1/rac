@@ -43,6 +43,7 @@ jobs:
           node-version: "24"
       # cache só de download (pacotes do npm e navegador do Playwright); a chave muda quando este arquivo muda, então versão nova baixa de novo
       - uses: actions/cache@v4
+        id: cache
         with:
           path: |
             ~/.npm
@@ -50,17 +51,24 @@ jobs:
           key: deps-${{ runner.os }}-${{ hashFiles('.github/workflows/testes.yml') }}
           restore-keys: deps-${{ runner.os }}-
       # navegador de verdade para tests/navegador.test.mjs e Postgres dentro do Node (PGlite) para tests/alimentacao_banco.test.mjs
-      # (o site em si não tem dependências; isto é só do teste)
+      # (o site em si não tem dependências; isto é só do teste).
+      # SEM apt no caminho normal (causa raiz da lentidão e da falha de 01/12/2026): o runner (ubuntu-latest = 26.04) já traz todas as bibliotecas do Chromium;
+      # o "--with-deps" só baixava 9 pacotes de FONTES dos espelhos da Ubuntu, que oscilaram (7 min 28 s, e uma falha de conexão). O navegador vem do cache
+      # (~/.cache/ms-playwright) ou do CDN do Playwright. Só se o ldd achar biblioteca faltando é que roda o install-deps, UMA vez, sem repetição.
       - name: Instalar o Playwright, o Chromium e o PGlite
+        id: instalar
         run: |
+          SECONDS=0
           npm install --no-save --no-package-lock playwright@1.48.2 @electric-sql/pglite@0.5.10
-          # o apt do runner oscila (uma instalação levou 470 s e outra falhou em 01/12/2026): até 3 tentativas, 240 s cada, antes de desistir
-          for T in 1 2 3; do
-            timeout 240 npx playwright install --with-deps chromium && break
-            echo "::warning::instalação do Chromium falhou ou passou de 240 s (tentativa $T de 3)"
-            [ "$T" = "3" ] && exit 1
-            sleep 5
-          done
+          npx playwright install chromium
+          CHROME=$(node -p "require('playwright').chromium.executablePath()")
+          FALTAM=$(ldd "$CHROME" 2>&1 | grep "not found" || true)
+          if [ -n "$FALTAM" ]; then
+            echo "::warning::bibliotecas do sistema ausentes para o Chromium, rodando install-deps uma vez: $FALTAM"
+            npx playwright install-deps chromium
+          fi
+          echo "cache do navegador: ${{ steps.cache.outputs.cache-hit == 'true' && 'hit exato' || 'sem hit exato (miss ou restore-key)' }}; instalação ${SECONDS}s"
+          echo "::notice::Instalação parte ${{ matrix.parte }}: ${SECONDS}s; cache do navegador: ${{ steps.cache.outputs.cache-hit == 'true' && 'hit exato' || 'sem hit exato' }}"
       # Grupo 1: estrutura, regressão e tudo o que não precisa de banco simulado (inclui os testes que leem o Supabase real, só leitura, como antes).
       # Estes testes só leem o texto do SQL: NÃO provam o comportamento do banco.
       # Se algum teste falhar, os nomes e as mensagens dos que falharam aparecem como anotações públicas da execução (o log completo exige login).

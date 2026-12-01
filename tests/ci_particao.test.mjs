@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const raiz = new URL("../", import.meta.url), ler = (p) => fs.readFileSync(new URL(p, raiz), "utf8");
-const WF = ler(".github/workflows/testes.yml");
+const WF = ler(".github/workflows/testes.yml"), WFS = WF.replace(/^\s*#.*$/gm, "");   // WFS = sem os comentários
 const temBash = spawnSync("bash", ["-c", "exit 0"]).status === 0;
 
 test("o Grupo 1 é repartido em partes paralelas e a união das partes é exatamente o Grupo 1 inteiro (sem perder nem repetir arquivo)", { skip: temBash ? false : "bash não encontrado" }, () => {
@@ -35,6 +35,10 @@ test("o workflow mantém o que protege a main: PR e push, concurrency, Grupo 2 s
   assert.match(WF, /\[ "\$PULADOS" != "0" \] \|\| \[ -z "\$TESTES" \] \|\| \[ "\$TESTES" -lt 20 \]/, "Grupo 2: nenhum teste de banco ignorado");
   assert.match(WF, /fail-fast: false/, "uma parte que falha não esconde as outras");
   for (const proibido of [/continue-on-error/, /--test-skip/, /--test-name-pattern/, /--test-only/, /\|\| true\s*\n\s*(?:node --test)/]) assert.doesNotMatch(WF, proibido, String(proibido));
+  assert.doesNotMatch(WFS, /--with-deps/, "sem apt no caminho normal: o --with-deps baixava só fontes dos espelhos da Ubuntu e falhou/oscilou (01/12/2026)");
+  assert.doesNotMatch(WFS, /for T in/, "sem laço de repetição da instalação");
+  assert.match(WF, /ldd "\$CHROME"[^\n]*grep "not found"/, "o install-deps só roda se faltar biblioteca de verdade");
+  assert.equal((WFS.match(/playwright install-deps/g) || []).length, 1, "uma única chamada, sem repetição");
   assert.equal((WF.match(/node --test /g) || []).length, 2, "só duas chamadas de node --test: Grupo 1 (por parte) e Grupo 2");
 });
 

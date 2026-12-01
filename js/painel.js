@@ -80,7 +80,7 @@
     var rec=[];
     if(D.compras.ok){var nt={};D.compras.v.forEach(function(x){var k=x.data+"|"+x.mercado+"|"+(x.numero||"");nt[k]=nt[k]||{d:x.data,t:"Compra no "+String(x.mercado||"mercado").replace(/\s*\(.*\)$/,""),v:0,ico:"🛒",href:"#mercado"};nt[k].v+=+x.valor_total||0});
       Object.keys(nt).forEach(function(k){var n=nt[k];n.sub=brl(n.v);rec.push(n)})}
-    tr.forEach(function(a){rec.push({d:a.inicio.slice(0,10),t:(a.dados.nome||ativTipo(a.tipo)[0]),sub:a.dados.distancia?fmtN(Math.round(a.dados.distancia/100)/10)+" km":hmDur(a.dados.duracao),ico:ativTipo(a.tipo)[1],href:"#saude/treino/"+a.id})});
+    tr.forEach(function(a){rec.push({d:a.inicio.slice(0,10),t:(NUCLEO.sauNomeAtiv(a.dados.nome)||ativTipo(a.tipo)[0]),sub:a.dados.distancia?fmtN(Math.round(a.dados.distancia/100)/10)+" km":hmDur(a.dados.duracao),ico:ativTipo(a.tipo)[1],href:"#saude/treino/"+a.id})});
     if(D.registros.ok)D.registros.v.forEach(function(r){var F=typeof FAM!=="undefined"&&FAM[r.quem];if(!F)return;rec.push({d:r.data,t:r.titulo,sub:F.n,ico:(typeof AGENDA_ICO!=="undefined"&&AGENDA_ICO[r.quem])||"📄",href:F.veic?"#veiculos/"+r.quem:F.docs?"#documentos":"#"+r.quem})});
     est.forEach(function(x){rec.push({d:x.d,t:x.t,sub:"concluído · "+x.orig,ico:"🎓",href:x.orig==="MBA"?"#mba":x.orig==="Estudos"?"#estudos":"#carreira"})});
     tf.forEach(function(x){rec.push({d:x.d,t:x.t,sub:"tarefa feita",ico:"✅",href:"#lista/tarefas"})});

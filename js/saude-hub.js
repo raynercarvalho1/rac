@@ -98,7 +98,7 @@
     var esq=h("div",{class:"rh-prio sh-col"}),dir=h("div",{class:"rh-lado sh-col"});L.push(esq,dir);
     var a=C.ativs[0];
     if(a){var T=ativTipo(a.tipo),d=a.dados,l=[distTxt(a),d.duracao?durTxt(d.duracao):"",ritmo(a),d.fc?"batimentos "+Math.round(d.fc):""].filter(Boolean).join(" · ");
-      esq.appendChild(rkCard("Último treino",rkLista([{titulo:T[1]+" "+(d.nome||T[0]),sub:dataBR(a.inicio.slice(0,10))+", "+a.inicio.slice(11,16)+(d.local&&!C.pr.esconderLocal&&(d.nome||"").indexOf(d.local)<0?" · "+d.local:"")+(l?" · "+shV(l):""),href:"#saude/treino/"+a.id,meta:d.efeitoAerobico?"efeito "+shV(fmtN(d.efeitoAerobico)):null}])))}
+      esq.appendChild(rkCard("Último treino",rkLista([{titulo:T[1]+" "+(NUCLEO.sauNomeAtiv(d.nome)||T[0]),sub:dataBR(a.inicio.slice(0,10))+", "+a.inicio.slice(11,16)+(d.local&&!C.pr.esconderLocal&&(d.nome||"").indexOf(d.local)<0?" · "+d.local:"")+(l?" · "+shV(l):""),href:"#saude/treino/"+a.id,meta:d.efeitoAerobico?"efeito "+shV(fmtN(d.efeitoAerobico)):null}])))}
     else esq.appendChild(rkCard("Último treino",rkEstado("vazio","Nenhum treino registrado.")));
     var sem=NUCLEO.pnSemana(C.hoje),dela=C.ativs.filter(function(x){return x.inicio.slice(0,10)>=sem}),ts=dela.filter(NUCLEO.sauContaTreino),cam=dela.length-ts.length,dsem={};ts.forEach(function(x){dsem[x.inicio.slice(0,10)]=1});
     var meta=C.pr.treinos,pct=Math.min(100,Math.round(ts.length/meta*100)),cw=h("div",{class:"rac-pilha",style:"gap:12px"});
@@ -199,7 +199,7 @@
     return L}
   /* ---- Atividades ---- */
   function shLinhaAtiv(a,esc){var d=a.dados,T=ativTipo(a.tipo),l=[distTxt(a),d.duracao?durTxt(d.duracao):"",ritmo(a),d.fc?"batimentos "+Math.round(d.fc)+(d.fcMax?" (máx. "+Math.round(d.fcMax)+")":""):"",d.carga?"carga "+Math.round(d.carga):"",d.series?d.series+" séries":""].filter(Boolean).join(" · ");
-    return {titulo:T[1]+" "+(d.nome||T[0])+(d.recorde?" 🏅":""),sub:new Date(a.inicio).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",year:"2-digit"})+", "+a.inicio.slice(11,16)+(d.local&&!esc&&(d.nome||"").indexOf(d.local)<0?" · "+d.local:"")+(l?" · "+shV(l):""),
+    return {titulo:T[1]+" "+(NUCLEO.sauNomeAtiv(d.nome)||T[0])+(d.recorde?" 🏅":""),sub:new Date(a.inicio).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",year:"2-digit"})+", "+a.inicio.slice(11,16)+(d.local&&!esc&&(d.nome||"").indexOf(d.local)<0?" · "+d.local:"")+(l?" · "+shV(l):""),
       meta:d.efeitoAerobico?"efeito "+shV(fmtN(d.efeitoAerobico)):null,href:"#saude/treino/"+a.id}}
   function shChips(opcs,atual,aoMudar,rotulo){var cx=h("div",{class:"ag-chips",role:"group","aria-label":rotulo});
     opcs.forEach(function(o){var b=h("button",{type:"button",class:"rac-chip","aria-pressed":String(atual===o[0]),text:o[1]});b.onclick=function(){aoMudar(o[0])};cx.appendChild(b)});return cx}

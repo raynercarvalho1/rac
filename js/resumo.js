@@ -66,7 +66,7 @@
     var n=function(v){return Math.round(v).toLocaleString("pt-BR")},km=function(v){return fmtN(Math.round(v*10)/10)+" km"};
     if(o.treinos)card("treinos","#E5484D","🏋️",String(o.treinos),o.treinos===1?"treino":"treinos",[o.km>=1?km(o.km):"",hmDur(o.seg)+" de treino",o.diasTreino+" de "+o.dias+" dias com treino"].filter(Boolean).join(" · "),dif(o.treinos,ant&&ant.treinos,function(v){return String(v)}));
     if(o.fav)card("esporte","#B5641B",T(o.fav)[1],T(o.fav)[0],"esporte que mais apareceu",o.favN+"×"+(per.length===4&&o.mesTop?" · mês mais ativo: "+MESES[+o.mesTop.slice(5)-1]+" ("+o.mesTopN+")":""));
-    if(o.maior&&o.maior.dados.distancia>=1000)card("distancia","#0E8A6A","📍",km(o.maior.dados.distancia/1000),"maior distância",(o.maior.dados.nome||T(o.maior.tipo)[0])+" · "+dataBR(o.maior.inicio.slice(0,10)));
+    if(o.maior&&o.maior.dados.distancia>=1000)card("distancia","#0E8A6A","📍",km(o.maior.dados.distancia/1000),"maior distância",(NUCLEO.sauNomeAtiv(o.maior.dados.nome)||T(o.maior.tipo)[0])+" · "+dataBR(o.maior.inicio.slice(0,10)));
     if(o.passosDia)card("passos","#2E8BD8","👟",n(o.passosDia),"passos por dia",n(o.passos)+" no total"+(o.diaPassos?" · recorde: "+n(o.diaPassos.dados.passos)+" em "+dataBR(o.diaPassos.data):""),dif(o.passosDia,ant&&ant.passosDia,n));
     if(o.sono)card("sono","#5B5BD6","😴",hmDur(o.sono),"de sono por noite",[o.notaSono?"nota média "+Math.round(o.notaSono):"",o.melhorNoite?"melhor noite: "+dataBR(o.melhorNoite.data)+" ("+o.melhorNoite.dados.sono.nota+")":""].filter(Boolean).join(" · "),dif(o.sono,ant&&ant.sono,function(v){return Math.round(v/60)+" min"}));
     if(o.vfc)card("vfc","#7C6FE0","💓",Math.round(o.vfc)+" ms","variabilidade cardíaca média à noite",o.fcRep?"batimentos em repouso: "+Math.round(o.fcRep)+" por minuto, em média":"",dif(o.vfc,ant&&ant.vfc,function(v){return Math.round(v)+" ms"}));
@@ -97,7 +97,7 @@
     function link(href,t){return h("div",{class:"vfil"},h("a",{href:href,class:"ghostbtn",text:t}))}
     box.appendChild(h("p",{class:"sub rsper",text:"De "+dataBR(o.ini)+" a "+dataBR(o.fim)+" · "+o.dias+" dias"}));
     var diaA=function(a){return a.inicio.slice(0,10)},porData=function(a,b){return b.inicio.localeCompare(a.inicio)};
-    function treinosTab(L){return rsTabela(["Data","Esporte","Nome","Distância","Tempo"],L.slice(0,300).map(function(a){return {href:"#saude/treino/"+a.id,c:[dataBR(diaA(a)),T(a.tipo)[1]+" "+T(a.tipo)[0],a.dados.nome||"",kmA(a),hmDur(a.dados.duracao)]}}))}
+    function treinosTab(L){return rsTabela(["Data","Esporte","Nome","Distância","Tempo"],L.slice(0,300).map(function(a){return {href:"#saude/treino/"+a.id,c:[dataBR(diaA(a)),T(a.tipo)[1]+" "+T(a.tipo)[0],NUCLEO.sauNomeAtiv(a.dados.nome)||"",kmA(a),hmDur(a.dados.duracao)]}}))}
     function porEsporte(at){var g={};at.forEach(function(a){var x=g[a.tipo]=g[a.tipo]||{n:0,s:0,m:0};x.n++;x.s+=a.dados.duracao||0;x.m+=a.dados.distancia||0});
       return rsBarras(Object.keys(g).sort(function(a,b){return g[b].n-g[a].n}).map(function(t){var x=g[t];return {nome:T(t)[1]+" "+T(t)[0],sub:hmDur(x.s)+(x.m>=1000?" · "+km(x.m/1000):""),v:x.n,txt:x.n+"×",dica:x.n+(x.n===1?" treino":" treinos")+" · "+hmDur(x.s)+(x.m>=1000?" · "+km(x.m/1000):"")}}))}
     var at=(o.at||[]).slice().sort(porData),ds=(o.ds||[]).slice().sort(function(a,b){return b.data.localeCompare(a.data)}),dd=function(d){return d.dados||{}};
@@ -118,7 +118,7 @@
       var ad=at.filter(function(a){return a.dados.distancia}).sort(function(a,b){return b.dados.distancia-a.dados.distancia});
       box.appendChild(rsKpis([["Maior",ad[0]?kmA(ad[0]):"—"],["Total",km(o.km)],["Média por treino",ad.length?km(o.km/ad.length):"—"],["Treinos com distância",ad.length]]));
       sec("Quilômetros"+porQ).appendChild(rsColunas(B,serie(ad,diaA,function(a){return a.dados.distancia/1000}),function(v){return fmtN(Math.round(v*10)/10)},function(i,v){var L=noBalde(ad,diaA,i);return [B[i].nome,v?km(v)+" em "+L.length+(L.length===1?" treino":" treinos"):"sem distância"]}));
-      sec("As maiores distâncias","Toque para abrir o treino.").appendChild(rsTabela(["#","Data","Esporte","Nome","Distância","Tempo"],ad.slice(0,25).map(function(a,i){return {href:"#saude/treino/"+a.id,c:[String(i+1),dataBR(diaA(a)),T(a.tipo)[0],a.dados.nome||"",kmA(a),hmDur(a.dados.duracao)]}})))}
+      sec("As maiores distâncias","Toque para abrir o treino.").appendChild(rsTabela(["#","Data","Esporte","Nome","Distância","Tempo"],ad.slice(0,25).map(function(a,i){return {href:"#saude/treino/"+a.id,c:[String(i+1),dataBR(diaA(a)),T(a.tipo)[0],NUCLEO.sauNomeAtiv(a.dados.nome)||"",kmA(a),hmDur(a.dados.duracao)]}})))}
     else if(k==="passos"){
       var dp=ds.filter(function(d){return dd(d).passos}),rec=dp.slice().sort(function(a,b){return dd(b).passos-dd(a).passos});
       box.appendChild(rsKpis([["Por dia",o.passosDia?n(o.passosDia):"—"],["Total",n(o.passos)],["Recorde",rec[0]?n(dd(rec[0]).passos)+" em "+dataBR(rec[0].data).slice(0,5):""],["Dias com 10 mil ou mais",dp.filter(function(d){return dd(d).passos>=1e4}).length+" de "+dp.length]]));

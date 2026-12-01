@@ -206,3 +206,9 @@ test("gravar: função ainda não aplicada no banco vira mensagem clara (nada fi
   const { c, ch } = sbFalso({ rpc: [{ error: { code: "PGRST202", message: "Could not find the function public.nota_fiscal_salvar" } }] });
   const x = await c.fxSalvar(await lerNota(c), false); assert.equal(x.estado, "erro"); assert.match(x.mensagem, /migration 034 não foi aplicada/); assert.equal(ch.remove.length, 1);
 });
+test("lista de notas: o ícone da categoria não cresce no desktop; só o texto da linha ocupa o espaço livre (erro de 01/12/2026)", () => {
+  const css = fs.readFileSync(new URL("../css/rac.css", import.meta.url), "utf8");
+  assert.doesNotMatch(css, /details\.fxdet\.rac-reg>summary>span:first-of-type/, "o 1º span da linha é o ícone");
+  assert.match(css, /details\.fxdet\.rac-reg>summary>span:not\(\.rac-cat-ico\):not\(\.fxchip\)\{flex:1 1 14rem/);
+  assert.match(css, /details\.fxdet\.rac-reg>summary>\.rac-cat-ico\{flex:none\}/);
+});

@@ -1370,6 +1370,7 @@ table td.num,table th.num{text-align:right;white-space:nowrap}
 .oli-rapido{margin-top:var(--rac-esp-3);gap:var(--rac-esp-2)}
 .oli-lista .dayh{margin:var(--rac-esp-4) 0 var(--rac-esp-2);text-transform:capitalize}
 .oli-dia{gap:var(--rac-esp-2)}
+.oli-lista>.dayh:first-child{margin-top:0}
 /* cartão de atividade: grade fixa (ícone | título | data) e a descrição abaixo, alinhada ao texto do título */
 .oli-lista .oli-linha.rac-linha-item{display:grid;grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"ico tit data" ". desc desc";column-gap:var(--rac-esp-3);row-gap:2px;align-items:start;cursor:pointer;min-width:0}
 .oli-ico{grid-area:ico;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;border-radius:var(--rac-raio-2);background:var(--rac-papel-3)}

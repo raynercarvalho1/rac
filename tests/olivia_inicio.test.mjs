@@ -120,15 +120,18 @@ test("Medicação: administrações são individuais; receita/tratamento (dados.
   assert.equal(N.famMeds(regs, "2026-11-03").length, 1); assert.equal(N.famMeds(regs, "2026-11-03")[0].m.nome, "Amoxicilina");
   assert.equal(N.famDoseTxt(2.5, "ml"), "2,5 ml"); assert.equal(N.famDoseTxt("", "ml"), "ml"); assert.equal(N.famDoseTxt("1/2", "comprimido"), "1/2 comprimido");
 });
-test("Início: o 'Resumo de hoje' foi removido por inteiro e 'Atividades recentes' é a primeira seção depois das abas, com os atalhos de registro dentro dela", () => {
+test("Início: sem 'Resumo de hoje' e sem o quadro de título e atalhos; a primeira coisa depois das abas é a lista de atividades (um único painel, sem título)", () => {
   const f = ler("js/familia.js"), n = ler("nucleo.js"), c = ler("css/rac.css");
   for (const t of ["Resumo de hoje", "Registros hoje", "oli-resumo", "oli-zero", "Nada registrado hoje", "lançados hoje com data anterior"]) assert.ok(!f.includes(t) && !c.includes(t), t + " não pode voltar à tela");
   for (const t of ["famResumoDia", "famAtivGrupo", "FAM_ATIV_GRUPOS", "famDiaLocal"]) assert.ok(!n.includes(t) && !f.includes(t), t + " saiu junto com o resumo");
   const ini = f.slice(f.indexOf("function famInicio("), f.indexOf("function famRemedios("));
-  assert.equal((ini.match(/panel\(/g) || []).length, 1, "um único painel no Início");
-  assert.match(ini, /panel\("Atividades recentes"/); assert.match(ini, /ctx\.novo\("medicacao"\)/); assert.match(ini, /ctx\.novo\("vacina"\)/); assert.match(ini, /ctx\.novo\("consulta"\)/);
-  /* na ordem da tela: abas → Início (Atividades recentes) → Como está agora… */
+  assert.equal((ini.match(/panel\(/g) || []).length, 0, "nenhum panel() com título no Início"); assert.ok(!ini.includes("Atividades recentes"), "o título 'Atividades recentes' saiu");
+  for (const t of ["Registrar medicação", "ctx.novo(", "famBtn(", "oli-rapido", "Todos os registros, do mais recente"]) assert.ok(!ini.includes(t), t + " não pode voltar ao Início (o + Adicionar registro do topo cobre o cadastro)");
+  assert.equal((ini.match(/famAtivLista\(/g) || []).length, 1, "a lista de atividades é o único conteúdo");
   assert.match(f, /F\.bebe\?famInicio\(quem,regs,atvCtx\):null,famAgora\(quem,regs,ir\)/);
+  /* o cadastro continua no topo da página e na aba Remédios */
+  assert.match(f, /text:"\+ Adicionar registro"/); const rem = f.slice(f.indexOf("function famRemedios("), f.indexOf("/* Formulário de registro"));
+  assert.ok(rem.includes('ctx.novo("medicacao")') && rem.includes("Registrar medicação"), "Remédios mantém o botão Registrar medicação");
 });
 test("cartão de atividade: grade fixa ícone | título | data e a descrição abaixo, alinhada ao título; sem as classes que o Design System reorganiza sozinho", () => {
   const f = ler("js/familia.js"), c = ler("css/rac.css"), item = f.slice(f.indexOf("function famAtivItem("), f.indexOf("function famAtivLista("));

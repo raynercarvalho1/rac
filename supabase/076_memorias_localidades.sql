@@ -36,9 +36,8 @@ alter table public.lugares
   add constraint lugares_municipio_ibge_formato check (municipio_codigo_ibge is null or municipio_codigo_ibge ~ '^[0-9]{7}$'),
   drop constraint if exists lugares_localidade_coerente,
   add constraint lugares_localidade_coerente check (
-    (pais_codigo is distinct from 'BR' and (uf_codigo is null and municipio_codigo_ibge is null))
-    or pais_codigo is null
-    or pais_codigo = 'BR'
+    ((uf_codigo is null and municipio_codigo_ibge is null) or pais_codigo = 'BR')
+    and (municipio_codigo_ibge is null or uf_codigo is not null)
   );
 
 alter table public.mem_momentos
@@ -50,9 +49,8 @@ alter table public.mem_momentos
   add constraint mem_momentos_municipio_ibge_formato check (municipio_codigo_ibge is null or municipio_codigo_ibge ~ '^[0-9]{7}$'),
   drop constraint if exists mem_momentos_localidade_coerente,
   add constraint mem_momentos_localidade_coerente check (
-    (pais_codigo is distinct from 'BR' and (uf_codigo is null and municipio_codigo_ibge is null))
-    or pais_codigo is null
-    or pais_codigo = 'BR'
+    ((uf_codigo is null and municipio_codigo_ibge is null) or pais_codigo = 'BR')
+    and (municipio_codigo_ibge is null or uf_codigo is not null)
   );
 
 create index if not exists lugares_municipio_ibge on public.lugares (municipio_codigo_ibge) where municipio_codigo_ibge is not null;

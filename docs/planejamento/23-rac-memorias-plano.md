@@ -95,3 +95,9 @@
 - [ ] Commit, push, PR, CI verde, merge.
 - [ ] Produção na ordem: conferir os Secrets `R2_*` (lista de nomes); aplicar a 074 (Supabase MCP, mesmo texto do arquivo) e conferir por leitura; publicar `rac-arquivos` (`verify_jwt=true`); conferir o CORS do bucket (pedido `OPTIONS` de teste); site no ar com a versão nova.
 - [ ] Verificação real: enviar uma foto e um vídeo, ler, excluir e restaurar; relatório com o que ficou para o dono validar no iPhone (Rayner e Fernanda).
+
+
+### Atualização de metadados das Memórias (migration 075, em desenvolvimento)
+- `mem_midias.titulo`, `mem_midias.descricao` e `mem_midias.memoria_em` pertencem à mídia e são compartilhados entre dono e casa sob a mesma RLS/MFA da 074.
+- A data efetiva segue a precedência: data própria da memória → data do momento → captura original. A correção nunca modifica `arquivos.capturado_em`.
+- A migration 075 é aditiva e não mexe nos objetos do R2, nos registros de captura, nem no escopo de permissões.

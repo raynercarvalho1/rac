@@ -20,7 +20,8 @@ const REGS = [
   R("tratamento", -2, "Receita da pediatra", { dados: { vet: "Dra. Ana", meds: [{ nome: "Amoxicilina", dose: "5 ml", como: "de 8 em 8 horas", dias: 7, inicio: iso(-2) }] } })];
 let falhas = 0;
 for (const tema of ["light", "dark"]) for (const [nome, w, h, f] of [["iphone", 440, 956, 3], ["tab", 820, 1100, 1], ["pc", 1440, 900, 1]]) {
-  const { pag, erros, fechar } = await abrirApp({ tema, largura: w, altura: h, hash: "#olivia", tabelas: { registros: REGS }, contexto: f > 1 ? { deviceScaleFactor: 2 } : {} });
+  const { pag, erros, fechar } = await abrirApp({ tema, largura: w, altura: h, hash: "#olivia", tabelas: { registros: REGS }, contexto: f > 1 ? { deviceScaleFactor: 2 } : {},
+    antesDeAbrir: (p) => p.addInitScript(() => { const c = window.supabase.createClient; window.supabase.createClient = (...a) => { const cli = c(...a), f = cli.storage.from; cli.storage.from = (b) => ({ ...f(b), createSignedUrls: () => Promise.resolve({ data: [], error: null }) }); return cli; }; }) });
   try {
     await pag.waitForSelector(".oli-linha", { timeout: 15000 });
     const m = await pag.evaluate(() => ({ lateral: document.documentElement.scrollWidth > innerWidth + 1, itens: document.querySelectorAll("#olivia-view .oli-linha").length, dias: [...document.querySelectorAll("#olivia-view .oli-lista .dayh")].map((e) => e.textContent), vac: [...document.querySelectorAll("#olivia-view .oli-linha")].filter((e) => /Vacina/.test(e.textContent) && /2ª dose|Pneumo|Rota|VIP|Penta/.test(e.textContent)).length, kpis: [...document.querySelectorAll("#olivia-view .oli-resumo > div")].map((e) => e.textContent),

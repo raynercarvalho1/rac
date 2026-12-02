@@ -231,7 +231,8 @@
     if(typeof d.litros==="number")card.appendChild(h("p",{class:"sub",text:fmtLitros(d.litros)+" litros"+(d.precoLitro?" a "+brl(d.precoLitro)+"/l":"")+(d.combustivel?" · "+d.combustivel:"")+(r.tipo==="abastecimento"?" · "+(d.tanque==="cheio"?"tanque cheio":d.tanque==="parcial"?"parcial":"tanque não informado"):"")+(d.pagamento?" · "+d.pagamento:"")}));
     if(r.tipo==="abastecimento"&&(d.origem||d.atualizadoEm))card.appendChild(h("p",{class:"sub",text:[d.origem==="ia"?"Lido pela IA e conferido":d.origem==="claude"?"Lido pelo Claude e conferido":d.origem==="manual"?"Lançado à mão":"",d.atualizadoEm?"editado em "+dataBR(d.atualizadoEm.slice(0,10)):""].filter(Boolean).join(" · ")}));
     (d.alertas||[]).forEach(function(a){card.appendChild(h("p",{class:"qrwarn",text:"⚠ "+a}))});
-    var quem=[d.clinica,d.vet].filter(Boolean).join(" · ");if(quem)card.appendChild(h("p",{class:"sub",text:quem}));
+    var quem=[d.clinica,r.tipo==="medicacao"?"":d.vet].filter(Boolean).join(" · ");if(quem)card.appendChild(h("p",{class:"sub",text:quem}));
+    if(r.tipo==="medicacao"&&d.vet)card.appendChild(h("p",null,h("b",{text:"Orientação: "}),d.vet));
     if(r.tipo==="medicacao"&&d.via)card.appendChild(h("p",null,h("b",{text:"Via: "}),d.via));
     if(d.motivo)card.appendChild(h("p",null,h("b",{text:"Motivo: "}),d.motivo));
     if(d.diagnostico)card.appendChild(h("p",null,h("b",{text:"Diagnóstico: "}),d.diagnostico));
@@ -708,6 +709,7 @@
   /* ===== Olivia · Início (Dia a dia da Olivia) e Remédios: atividades recentes, um registro por atividade, e as administrações de medicação =====
      Regras puras em NUCLEO (famAtividades, famResumoDia, famAdmins…); aqui só a tela. Cada registro é uma linha própria: nada é agrupado nem some. */
   function famMedTxt(regs){return NUCLEO.famAdmins(regs).length?"O que foi prescrito (receitas e tratamentos). As doses realmente dadas ficam em “Administrações registradas”. Em destaque, o que está em uso hoje.":"Do mais recente para o mais antigo. Em destaque, o que está em uso hoje."}
+  function famBtn(tipo,texto){return h("button",{type:"button",class:"rac-btn rac-btn--"+tipo,text:texto})}
   function famDiaTitulo(iso,hoje){var d=dataBR(iso);return iso===hoje?"Hoje · "+d:iso===maisDias(hoje,-1)?"Ontem · "+d:new Date(iso+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long"})+" · "+d}
   /* o complemento de cada tipo (segunda linha do cartão) */
   function famAtivInfo(r){
@@ -727,7 +729,7 @@
     var linha=h("div",{class:"rac-linha-item oli-linha",role:"button",tabindex:"0","aria-expanded":"false"},
       h("span",{class:"rac-linha-ico oli-ico","aria-hidden":"true",text:NUCLEO.FAM_ATIV_ICO[r.tipo]||NUCLEO.FAM_ATIV_ICO.outro}),
       h("span",{class:"rac-linha-corpo"},h("b",{class:"rac-t-cartao",text:r.titulo}),h("span",{class:"rac-t-sec"},h("span",{class:"vp oli-tipo",text:ti[1]}),info?" "+info:"")),
-      h("span",{class:"rac-linha-meta oli-quando"},dataBR(r.data),hora?h("b",{text:" · "+hora}):null));
+      h("span",{class:"rac-linha-meta oli-quando"},r.data.slice(0,4)===hojeISO().slice(0,4)?dataBR(r.data).slice(0,5):dataBR(r.data),hora?h("b",{text:" · "+hora}):null));
     var li=h("li",{"data-cat":"none","data-reg":r.id},linha);
     function alternar(){ab=!ab;linha.setAttribute("aria-expanded",String(ab));
       if(!det){det=h("div",{class:"oli-det"});
@@ -736,7 +738,7 @@
         if(r.detalhes)det.appendChild(h("p",{class:"famdet",text:r.detalhes}));
         var imgs=(r.arquivos||[]).filter(function(a){return ctx.urls&&ctx.urls[a.path]&&/^image\//.test(a.tipo)}).slice(0,4);
         if(imgs.length)det.appendChild(h("div",{class:"famarq"},imgs.map(function(a){return h("a",{href:ctx.urls[a.path],target:"_blank",rel:"noopener",title:a.nome},h("img",{src:ctx.urls[a.path],alt:a.nome,loading:"lazy"}))})));
-        var ed=window.rkBtn?rkBtn("sec","Editar"):h("button",{type:"button",class:"ghostbtn",text:"Editar"}),ver=window.rkBtn?rkBtn("ter","Ver completo"):h("button",{type:"button",class:"ghostbtn",text:"Ver completo"});
+        var ed=famBtn("sec","Editar"),ver=famBtn("ter","Ver completo");
         ed.onclick=function(){ctx.editar(r)};ver.onclick=function(){ctx.ver(r)};
         det.appendChild(h("div",{class:"vfil oli-acoes"},ed,ver));li.appendChild(det)}
       det.hidden=!ab}
@@ -745,12 +747,12 @@
   /* lista de atividades com um dia por bloco e "Ver mais": carrega aos poucos, sem pesar na abertura */
   function famAtivLista(lista,regs,ctx,passo,vazio){
     var box=h("div",{class:"oli-lista"}),mostrados=0,ult=null,ul=null,mais=h("div",{class:"vfil oli-mais"}),hoje=hojeISO();
-    if(!lista.length){box.appendChild(window.rkEstado?rkEstado("vazio",vazio):h("p",{class:"empty",text:vazio}));return box}
+    if(!lista.length){box.appendChild(h("p",{class:"empty",text:vazio}));return box}
     function mais20(){lista.slice(mostrados,mostrados+passo).forEach(function(r){
       if(r.data!==ult){ult=r.data;box.insertBefore(h("h3",{class:"dayh",text:famDiaTitulo(r.data,hoje)}),mais);ul=h("ul",{class:"rac-lista oli-dia"});box.insertBefore(ul,mais)}
       ul.appendChild(famAtivItem(r,regs,ctx))});
       mostrados=Math.min(lista.length,mostrados+passo);mais.innerHTML="";
-      if(mostrados<lista.length){var b=window.rkBtn?rkBtn("sec","Ver mais ("+(lista.length-mostrados)+" restantes)"):h("button",{type:"button",class:"ghostbtn",text:"Ver mais"});b.onclick=mais20;mais.appendChild(b)}}
+      if(mostrados<lista.length){var b=famBtn("sec","Ver mais ("+(lista.length-mostrados)+" restantes)");b.onclick=mais20;mais.appendChild(b)}}
     box.appendChild(mais);mais20();return box}
   /* Início da Olivia: resumo de hoje + atividades recentes */
   function famInicio(quem,regs,ctx){
@@ -760,7 +762,7 @@
     rs.appendChild(h("div",{class:"kgasto oli-resumo"},kp.map(function(k){return h("div",{class:k[1]?null:"oli-zero"},h("span",{class:"kl",text:k[0]}),h("b",{class:"kv",text:String(k[1])}))})));
     if(!res.total)rs.appendChild(h("p",{class:"sub",text:res.ultimo?"Nada registrado hoje ainda. O último registro foi em "+dataBR(res.ultimo)+".":"Nada registrado hoje ainda."}));
     if(res.tardios)rs.appendChild(h("p",{class:"sub",text:res.tardios+(res.tardios===1?" registro lançado hoje com data anterior aparece nas atividades abaixo.":" registros lançados hoje com data anterior aparecem nas atividades abaixo.")}));
-    var rap=h("div",{class:"vfil oli-rapido"}),b1=window.rkBtn?rkBtn("pri","💊 Registrar medicação"):h("button",{type:"button",text:"💊 Registrar medicação"}),b2=window.rkBtn?rkBtn("sec","💉 Vacina"):h("button",{type:"button",class:"ghostbtn",text:"💉 Vacina"}),b3=window.rkBtn?rkBtn("sec","+ Outro registro"):h("button",{type:"button",class:"ghostbtn",text:"+ Outro registro"});
+    var rap=h("div",{class:"vfil oli-rapido"}),b1=famBtn("pri","💊 Registrar medicação"),b2=famBtn("sec","💉 Vacina"),b3=famBtn("sec","+ Outro registro");
     b1.onclick=function(){ctx.novo("medicacao")};b2.onclick=function(){ctx.novo("vacina")};b3.onclick=function(){ctx.novo("consulta")};
     rap.appendChild(b1);rap.appendChild(b2);rap.appendChild(b3);rs.appendChild(rap);box.appendChild(rs);
     var pa=panel("Atividades recentes","Todos os registros, do mais recente para o mais antigo. Toque numa atividade para ver os detalhes e editar.");
@@ -771,13 +773,13 @@
     var box=h("div",{class:"stack"}),ad=NUCLEO.famAdmins(regs),trat=famTratamentos(regs);
     if(FAM[quem].medicacao){
       var p=panel("Administrações registradas","Cada dose dada é um registro próprio, com data, hora, quantidade e via.");
-      var novo=window.rkBtn?rkBtn("pri","💊 Registrar medicação"):h("button",{type:"button",text:"💊 Registrar medicação"});novo.onclick=function(){ctx.novo("medicacao")};p.appendChild(h("div",{class:"vfil oli-rapido"},novo));
+      var novo=famBtn("pri","💊 Registrar medicação");novo.onclick=function(){ctx.novo("medicacao")};p.appendChild(h("div",{class:"vfil oli-rapido"},novo));
       if(ad.length){var pm=NUCLEO.famAdminsPorMed(regs);
         p.appendChild(h("h3",{class:"dayh",text:"Por medicamento"}));
         p.appendChild(h("ul",{class:"wl denso oli-pormed"},pm.map(function(m){var u=m.ultimo,hr=NUCLEO.famHora(u);
           return h("li",null,h("span",{class:"grow"},h("b",{text:m.nome}),h("span",{class:"sub",text:"última em "+dataBR(u.data)+(hr?" às "+hr:"")+(NUCLEO.famDoseTxt(dadosDe(u).dose,dadosDe(u).unidade)?" · "+NUCLEO.famDoseTxt(dadosDe(u).dose,dadosDe(u).unidade):"")})),h("span",{class:"end",text:m.n+(m.n===1?" vez":" vezes")}))})));
         p.appendChild(h("h3",{class:"dayh",text:"Histórico"}));p.appendChild(famAtivLista(ad,regs,ctx,20,""))}
-      else p.appendChild(window.rkEstado?rkEstado("vazio","Nenhuma medicação registrada ainda. Toque em “Registrar medicação” a cada dose dada."):h("p",{class:"empty",text:"Nenhuma medicação registrada ainda."}));
+      else p.appendChild(h("p",{class:"empty",text:"Nenhuma medicação registrada ainda. Toque em “Registrar medicação” a cada dose dada."}));
       box.appendChild(p)}
     if(trat)box.appendChild(trat);
     else if(!FAM[quem].medicacao)box.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"Nenhuma receita ou tratamento registrado ainda."})));

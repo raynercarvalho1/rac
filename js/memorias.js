@@ -206,6 +206,7 @@
     var capa=mo?rkBtn("ter","Usar como capa do momento"):null;if(capa)capa.onclick=function(){mmGravar(SB.from("mem_momentos").update({capa_arquivo_id:m.id}).eq("id",mo.id),"Não consegui mudar a capa.")};
     c.appendChild(rkCard(null,h("div",{class:"stack mm-ver-info"},
       h("p",{class:"rac-t-sec",text:(m.capturado_em?"Captura original: "+mmDataTxt(m.capturado_em)+" · "+String(m.capturado_em).slice(11,16):"Captura original: sem data")+(m.origem_data==="exif"?" · EXIF":" · arquivo")}),
+      h("p",{class:"rac-t-sec",text:"Data efetiva da memória: "+(NUCLEO.memDataItem(m,mo)?mmDataTxt(NUCLEO.memDataItem(m,mo)):"Sem data")+(m.memoria_em?" · definida nesta memória":mo&&mo.data?" · herdada do momento":" · captura original")}),
       mo?h("p",{class:"rac-t-sec"},"Momento: ",h("a",{class:"mm-link",href:"#memorias/momento/"+mo.id,text:mo.titulo})):null,m.albuns.length?h("p",{class:"rac-t-sec",text:"Álbuns: "+m.albuns.join(", ")}):null,
       h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-titulo",text:"Título da memória"}),tituloMem),
       h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-descricao",text:"Descrição"}),descricaoMem),
@@ -214,7 +215,7 @@
     return c}
   function mmCorrigirData(m){var i=h("input",{type:"datetime-local",class:"rac-campo-entrada",id:"mm-v-data",value:m.memoria_em?String(m.memoria_em).slice(0,16):""});
     i.onchange=function(){Promise.resolve().then(function(){return SB.rpc("arq_corrigir_data",{p_id:m.id,p_data:i.value?i.value+":00":null})}).then(sbOk).then(function(){MMS.d=null;mmCarregar()},function(){MMS.msg={tipo:"erro",titulo:"Não consegui corrigir a data da memória."};mmDesenhar()})};
-    return h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-data",text:"Data da memória (opcional)"}),i,h("span",{class:"rac-t-legenda",text:"Em branco: usa a data do momento; sem momento, usa a data original da captura."}))}
+    return h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-data",text:"Data da memória (opcional)"}),i,h("span",{class:"rac-t-legenda",text:"Em branco: usa a data do momento, quando houver; caso contrário, a captura original."}))}
   function mmLixeira1(m,sim){Promise.resolve().then(function(){return SB.rpc("arq_lixeira",{p_id:m.id,p_sim:sim})}).then(sbOk).then(function(){MMS.msg={tipo:"ok",titulo:sim?"Foi para a lixeira":"Restaurada"};MMS.d=null;mmCarregar();if(sim)history.back()},
     function(e){MMS.msg={tipo:"erro",titulo:"Não consegui "+(sim?"excluir":"restaurar")+".",texto:semRede(e)?"Sem conexão.":""};mmDesenhar()})}
   /* ---------- Álbuns ---------- */
@@ -308,7 +309,7 @@
   function mmAdicionar(){var d=MMS.d,c=h("div",{class:"stack"}),pes=MMS.addPessoas||(MMS.addPessoas=[]);
     var inp=h("input",{type:"file",accept:"image/*,video/*",multiple:"",id:"mm-a-arq",class:"mm-oculto"}),escolha=rkBtn("pri","Escolher fotos e vídeos");escolha.onclick=function(){inp.click()};
     var tit=h("input",{class:"rac-campo-entrada",id:"mm-a-tit",type:"text",maxlength:"160",placeholder:"Ex.: Primeiro passeio da Olivia"});
-    var dataMem=h("input",{class:"rac-campo-entrada",id:"mm-a-data",type:"date",value:hojeISO()});
+    var dataMem=h("input",{class:"rac-campo-entrada",id:"mm-a-data",type:"date",value:""});
     var desc=h("textarea",{class:"rac-campo-entrada",id:"mm-a-desc",rows:"3",maxlength:"4000",placeholder:"Conte um pouco sobre esta memória…"});
     var mom=h("select",{class:"rac-campo-entrada",id:"mm-a-mom"},h("option",{value:"",text:"Sem momento (só na linha do tempo)"}),d.momentos.map(function(x){return h("option",{value:x.id,text:x.titulo+(x.data?" · "+mmDataTxt(x.data):"")})}),h("option",{value:"novo",text:"＋ Criar um momento novo…"}));
     mom.value=MMS.addMomento||"";mom.onchange=function(){if(mom.value==="novo"){MMS.voltarAdicionar=true;mmIr("momento/novo");return}MMS.addMomento=mom.value};
@@ -330,7 +331,7 @@
     desenharEnvios();
     c.appendChild(rkCard(null,h("div",{class:"stack"},h("p",{class:"rac-t-sec",text:"O original é preservado. Título, data e descrição identificam a memória; se escolher um momento, a data dele será usada quando não houver uma data própria."}),
       h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-tit",text:"Título da memória"}),tit),
-      h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-data",text:"Data da memória"}),dataMem),
+      h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-data",text:"Data da memória (opcional)"}),dataMem),
       h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-desc",text:"Descrição"}),desc),
       h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-mom",text:"Momento (opcional)"}),mom),h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Quem aparece"}),chips),escolha,inp)));
     c.appendChild(lista);var pend=mmPendentes();if(pend)c.appendChild(pend);return c}

@@ -47,3 +47,5 @@ Reconhecimento de rostos por IA (etapa 4, decisão própria de privacidade), imp
 - A correção de data (arq_corrigir_data) altera somente mem_midias.memoria_em; a captura original e sua origem permanecem intactas.
 - O formulário Adicionar recebe título, data e descrição; o visualizador permite editar os metadados e limpar a data explícita para voltar à precedência automática.
 - Estado desta branch: migration e interface em implementação; ainda não aplicada em produção nem publicada.
+
+- Segurança adicional da 075: `memoria_em` não recebe grant de UPDATE direto; a alteração passa pela RPC `arq_corrigir_data`, que valida o intervalo e a permissão de editor.

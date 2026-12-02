@@ -45,7 +45,7 @@ const MOM = [{ id: "m1", titulo: "Praia", data: "2025-12-02", pessoas: ["Olivia"
   { id: "m2", titulo: "Aniversário", data: "2026-03-10", pessoas: [], descricao: "Bolo de chocolate" }];
 const MID = [
   { id: "a1", momento_id: "m1", capturado_em: "2025-12-02T10:00:00", pessoas: [] },
-  { id: "a2", momento_id: null, capturado_em: "2024-12-02T08:00:00", pessoas: ["Olivia"], legenda: "Primeiro sorriso", albuns: ["Olivia"] },
+  { id: "a2", momento_id: null, capturado_em: "2024-12-02T08:00:00", pessoas: ["Olivia"], titulo: "Primeiro sorriso", descricao: "Ela sorriu para a câmera", legenda: "Primeiro sorriso", albuns: ["Olivia"] },
   { id: "a3", momento_id: null, capturado_em: "2026-03-10T18:00:00", pessoas: [] },
   { id: "a4", momento_id: null, capturado_em: null, pessoas: [] },
   { id: "a5", momento_id: "m2", capturado_em: null, pessoas: ["olívia"], favorito: true }];
@@ -105,6 +105,8 @@ test("memBuscar: texto sem acento em título, descrição, legenda, álbum, luga
   assert.deepEqual(N.memBuscar(D, { texto: "ubatuba" }).momentos.map((m) => m.id), ["m1"]);
   assert.deepEqual(N.memBuscar(D, { texto: "ubatuba" }).midias.map((m) => m.id), ["a1"]);
   assert.deepEqual(N.memBuscar(D, { texto: "SORRISO" }).midias.map((m) => m.id), ["a2"]);
+  assert.deepEqual(N.memBuscar(D, { texto: "camera" }).midias.map((m) => m.id), ["a2"], "busca inclui a descrição própria da memória");
+  assert.deepEqual(N.memBuscar(D, { texto: "primeiro sorriso" }).midias.map((m) => m.id), ["a2"], "busca inclui o título próprio da memória");
   assert.deepEqual(N.memBuscar(D, { texto: "olivia" }).midias.map((m) => m.id), ["a2"]);
   assert.deepEqual(N.memBuscar(D, { texto: "chocolate" }).momentos.map((m) => m.id), ["m2"]);
   assert.deepEqual(N.memBuscar(D, { de: "2026-01-01", ate: "2026-12-31" }).midias.map((m) => m.id), ["a3", "a5"]);

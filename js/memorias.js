@@ -194,6 +194,8 @@
     var bx=rkBtn("sec","Baixar original");bx.onclick=function(){RACarquivos.invocar({operacao:"urls_leitura",ids:[m.id],variante:"baixar"}).then(function(r){if(r&&r.ok&&r.urls[m.id])location.href=r.urls[m.id]})};
     var ex=rkBtn("perigo","Excluir");ex.onclick=function(){if(confirm("Mandar para a lixeira? Dá para restaurar por 30 dias."))mmLixeira1(m,true)};
     c.appendChild(h("div",{class:"mm-acoes"},fav,bx,ex));
+    var tituloMem=h("input",{class:"rac-campo-entrada",id:"mm-v-titulo",maxlength:"160",value:m.titulo||"",placeholder:"Título da memória"});tituloMem.onchange=function(){mmGravar(SB.from("mem_midias").update({titulo:tituloMem.value.trim().slice(0,160)}).eq("arquivo_id",m.id),"Não consegui salvar o título.")};
+    var descricaoMem=h("textarea",{class:"rac-campo-entrada",id:"mm-v-descricao",rows:"3",maxlength:"4000"});descricaoMem.value=m.descricao||"";descricaoMem.onchange=function(){mmGravar(SB.from("mem_midias").update({descricao:descricaoMem.value.slice(0,4000)}).eq("arquivo_id",m.id),"Não consegui salvar a descrição.")};
     var leg=h("input",{class:"rac-campo-entrada",id:"mm-v-leg",value:m.legenda,placeholder:"Escreva uma legenda"});leg.onchange=function(){mmGravar(SB.from("mem_midias").update({legenda:leg.value.slice(0,2000)}).eq("arquivo_id",m.id),"Não consegui salvar a legenda.")};
     var pes=m.pessoas.slice(),chips=h("div",{class:"mm-chips"},MM_PESSOAS.map(function(p){var on=pes.indexOf(p)>=0,b=h("button",{type:"button",class:"mm-chip"+(on?" mm-chip--on":""),"aria-pressed":on?"true":"false",text:p});
       b.onclick=function(){if(on)pes.splice(pes.indexOf(p),1);else pes.push(p);mmGravar(SB.from("mem_midias").update({pessoas:pes}).eq("arquivo_id",m.id),"Não consegui salvar.")};return b}));
@@ -203,8 +205,10 @@
     alb.onchange=function(){if(alb.value)mmGravar(SB.from("mem_album_itens").insert({album_id:alb.value,arquivo_id:m.id,espaco_id:MMS.esp}),"Não consegui pôr no álbum.")};
     var capa=mo?rkBtn("ter","Usar como capa do momento"):null;if(capa)capa.onclick=function(){mmGravar(SB.from("mem_momentos").update({capa_arquivo_id:m.id}).eq("id",mo.id),"Não consegui mudar a capa.")};
     c.appendChild(rkCard(null,h("div",{class:"stack mm-ver-info"},
-      h("p",{class:"rac-t-sec",text:(m.capturado_em?mmDataTxt(m.capturado_em)+" · "+String(m.capturado_em).slice(11,16):"Sem data")+(m.origem_data==="exif"?" · data da câmera":m.origem_data==="manual"?" · data corrigida":" · data do arquivo")}),
+      h("p",{class:"rac-t-sec",text:(m.capturado_em?"Captura original: "+mmDataTxt(m.capturado_em)+" · "+String(m.capturado_em).slice(11,16):"Captura original: sem data")+(m.origem_data==="exif"?" · EXIF":" · arquivo")}),
       mo?h("p",{class:"rac-t-sec"},"Momento: ",h("a",{class:"mm-link",href:"#memorias/momento/"+mo.id,text:mo.titulo})):null,m.albuns.length?h("p",{class:"rac-t-sec",text:"Álbuns: "+m.albuns.join(", ")}):null,
+      h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-titulo",text:"Título da memória"}),tituloMem),
+      h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-descricao",text:"Descrição"}),descricaoMem),
       h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-leg",text:"Legenda"}),leg),h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Quem aparece"}),chips),
       h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-mom",text:"Momento"}),momSel),alb,mmCorrigirData(m),capa)));
     return c}

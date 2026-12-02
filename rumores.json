@@ -1,190 +1,219 @@
 {
- "coletado": "2026-12-01T15:59:43.937958+00:00",
+ "coletado": "2026-12-02T15:05:18.770504+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
   {
-   "t": "Phillies To Sign Ramón Laureano",
-   "link": "https://www.mlbtraderumors.com/2026/12/phillies-talks-sign-ramon-laureano.html",
-   "data": "2026-12-01T15:40:24+00:00",
-   "resumo": "Dec. 1, 9:40am: Laureano is guaranteed $10MM, reports Bob Nightengale of USA Today. 8:57am: The Phillies and Laureano have now agreed to terms, Heyman reports. The deal is pending a physical. Nov. 30: The Phillies added one outfielder earlier today when they agreed to a…",
+   "t": "Nationals Sign Nick Pivetta",
+   "link": "https://www.mlbtraderumors.com/2026/12/nationals-to-sign-nick-pivetta.html",
+   "data": "2026-12-02T14:45:11+00:00",
+   "resumo": "Today: The Athletic’s Spencer Nusbaum reports the full details of Pivetta’s contract incentives. He will earn an additional $250K for reaching each of 60, 70, 80 and 90 innings. Then, he can earn an additional $500K for reaching each of 100, 110, 120, and 130 innings, and an…",
    "tags": [
-    "Philadelphia Phillies",
+    "Newsstand",
     "Transactions",
-    "Ramon Laureano"
+    "Washington Nationals",
+    "Nick Pivetta"
    ]
   },
   {
-   "t": "Padres, Mason Miller Agree To Extension",
-   "link": "https://www.mlbtraderumors.com/2026/12/padres-mason-miller-agree-to-extension.html",
-   "data": "2026-12-01T15:13:16+00:00",
-   "resumo": "The Padres have agreed to a contract extension with closer Mason Miller, reports Jeff Passan of ESPN. It’s a six-year, $83MM agreement, per Jon Heyman of the New York Post. Heyman adds that Miller will earn a $5MM signing bonus. Miller is represented by Covenant Sports Group.…",
+   "t": "Royals Re-Sign Craig Kimbrel",
+   "link": "https://www.mlbtraderumors.com/2026/12/royals-to-re-sign-craig-kimbrel.html",
+   "data": "2026-12-02T14:35:39+00:00",
+   "resumo": "Today: Jon Heyman provides the full breakdown of Kimbrel’s performance incentives. The right-hander will earn a $250K bonus if he reaches 20 appearances. After that, he’ll earn an additional $250K for every five games he pitches, up to 45 games. December 1: After finishing 2026…",
    "tags": [
+    "Kansas City Royals",
+    "Transactions",
+    "Craig Kimbrel"
+   ]
+  },
+  {
+   "t": "Major League Baseball Implements Lockout",
+   "link": "https://www.mlbtraderumors.com/2026/12/major-league-baseball-to-implement-lockout-when-cba-expires.html",
+   "data": "2026-12-02T05:01:09+00:00",
+   "resumo": "Major League Baseball officially implemented the lockout at 12:01 am Eastern Time on Wednesday. Commissioner Rob Manfred made the announcement in a “letter to fans” on Tuesday evening. “I deeply regret to inform you that, after months of negotiations with the Major League…",
+   "tags": [
+    "2026-27 Collective Bargaining",
+    "Newsstand"
+   ]
+  },
+  {
+   "t": "Padres Acquire Jarren Duran",
+   "link": "https://www.mlbtraderumors.com/2026/12/padres-to-acquire-jarren-duran.html",
+   "data": "2026-12-02T04:59:01+00:00",
+   "resumo": "The Padres have acquired outfielder Jarren Duran from the Red Sox, according to announcements from both clubs. The Red Sox receive three prospects in return. They are outfielder Alex Conover, right-hander Ryan Lynch and right-hander Kannon Kemp. Infielder Gage Workman has been…",
+   "tags": [
+    "Boston Red Sox",
     "Newsstand",
     "San Diego Padres",
     "Transactions",
-    "Mason Miller"
+    "Gage Workman",
+    "Jarren Duran"
    ]
   },
   {
-   "t": "Marlins To Sign Randal Grichuk",
-   "link": "https://www.mlbtraderumors.com/2026/12/marlins-sign-randal-grichuk.html",
-   "data": "2026-12-01T14:34:59+00:00",
-   "resumo": "The Marlins and veteran outfielder Randal Grichuk are in agreement on a one-year, $5MM contract for the 2027 season, reports Jeff Passan of ESPN. The Paragon Sports International client will receive a $1MM signing bonus and a $4MM salary. MLBTR’s Tim Dierkes reports that…",
+   "t": "Brewers Trade Garrett Stallings To Astros",
+   "link": "https://www.mlbtraderumors.com/2026/12/brewers-trade-garrett-stallings-to-astros.html",
+   "data": "2026-12-02T04:58:51+00:00",
+   "resumo": "The Brewers are trading right-hander Garrett Stallings to the Astros for prospect Luis De Leon, relays Curt Hogg of The Milwaukee Journal-Sentinel. Milwaukee designated Stallings for assignment a few hours ago to finalize the Michael Soroka signing; Houston already had an…",
    "tags": [
-    "Miami Marlins",
+    "Houston Astros",
+    "Milwaukee Brewers",
     "Transactions",
-    "Randal Grichuk"
+    "Garrett Stallings"
    ]
   },
   {
-   "t": "Red Sox To Sign Aaron Civale",
-   "link": "https://www.mlbtraderumors.com/2026/12/red-sox-to-sign-aaron-civale.html",
-   "data": "2026-12-01T14:03:01+00:00",
-   "resumo": "The Red Sox are signing veteran right-hander Aaron Civale to a one-year, $4MM deal. The agreement includes a club option for 2028. Civale is a client of Jack Toffey Sports Management. Boston has an opening on its 40-man roster, so no corresponding move will be needed. Civale…",
+   "t": "Mets Sign Carson Benge To Eight-Year Contract Extension",
+   "link": "https://www.mlbtraderumors.com/2026/12/mets-carson-benge-agree-to-extension.html",
+   "data": "2026-12-02T04:55:38+00:00",
+   "resumo": "TODAY: Jon Heyman of the New York Post has the extension’s financial breakdown, beginning with a $2.5MM signing bonus for Benge. The outfielder earns $2MM in 2027, $6MM in 2028, $12MM in 2029, $16MM in 2030, $20MM in 2031, $22MM in 2032, $24MM in 2034, and finally $24.5MM in…",
    "tags": [
-    "Boston Red Sox",
+    "New York Mets",
+    "Newsstand",
     "Transactions",
-    "Aaron Civale"
+    "Carson Benge"
    ]
   },
   {
-   "t": "Ketel Marte Reportedly Only Willing To Waive No-Trade Clause For Pre-Lockout Deals",
-   "link": "https://www.mlbtraderumors.com/2026/11/ketel-marte-reportedly-only-willing-to-waive-no-trade-clause-for-pre-lockout-deals.html",
-   "data": "2026-12-01T05:59:54+00:00",
-   "resumo": "Ketel Marte’s future in Arizona has been a lingering story for months, and his availability in any sort of trade is further complicated by Marte’s 10-and-5 rights, which allows him to veto any deal. Marte had previously not given the Diamondbacks much indication over his…",
+   "t": "Ketel Marte Trade Not Expected Before Lockout",
+   "link": "https://www.mlbtraderumors.com/2026/12/latest-on-ketel-marte-2.html",
+   "data": "2026-12-02T04:35:44+00:00",
+   "resumo": "10:35pm: Gambadoro reports that Marte is not expected to be traded before the lockout. 10:25pm: There are 35 minutes to go until the 12:01 am Eastern lockout. The deadline has spurred one major swap with Jarren Duran off to San Diego, but it has otherwise been fairly quiet on…",
    "tags": [
     "Arizona Diamondbacks",
-    "Newsstand",
+    "Baltimore Orioles",
+    "Boston Red Sox",
     "Ketel Marte"
    ]
   },
   {
-   "t": "Pirates Sign Nick Robertson To Minors Contract",
-   "link": "https://www.mlbtraderumors.com/2026/11/pirates-sign-nick-robertson-to-minors-contract.html",
-   "data": "2026-12-01T05:07:43+00:00",
-   "resumo": "The Pirates have signed right-hander Nick Robertson to a minor league deal, according to 7 News’ Ari Alexander. The contract includes an invitation to Pittsburgh’s big league spring camp. All of Robertson’s MLB experience came during the 2023-24 seasons, when he posted a 5.30…",
-   "tags": [
-    "Pittsburgh Pirates",
-    "Transactions",
-    "Nick Robertson"
-   ]
-  },
-  {
-   "t": "Tigers Sign Dylan Ross To Minor League Deal",
-   "link": "https://www.mlbtraderumors.com/2026/11/tigers-sign-dylan-ross-to-minor-league-deal.html",
-   "data": "2026-12-01T04:36:55+00:00",
-   "resumo": "The Tigers signed Dylan Ross to a minor league contract, according to The Athletic’s Will Sammon and Cody Stavenhagen. It’s a two-year deal, which usually only occurs when a player is recovering from an injury, though there hasn’t been any indication Ross isn’t healthy. The…",
-   "tags": [
-    "Detroit Tigers",
-    "Transactions",
-    "Dylan Ross"
-   ]
-  },
-  {
-   "t": "White Sox Sign Nick Martinez",
-   "link": "https://www.mlbtraderumors.com/2026/11/white-sox-sign-nick-martinez.html",
-   "data": "2026-12-01T04:23:38+00:00",
-   "resumo": "November 30: The Sox have officially announced the Martinez signing, and the 40-man roster is now full. Jon Heyman reports that Martinez earns an even $22MM in each year of his contract, and there is some “limited” no-trade protection included. November 28: The White Sox have…",
-   "tags": [
-    "Chicago White Sox",
-    "Newsstand",
-    "Transactions",
-    "Nick Martinez"
-   ]
-  },
-  {
-   "t": "Rays To Sign Jeffrey Springs",
-   "link": "https://www.mlbtraderumors.com/2026/11/rays-to-sign-jeffrey-springs.html",
-   "data": "2026-12-01T04:13:23+00:00",
-   "resumo": "The Rays are bringing back free agent left-hander Jeffrey Springs on a one-year, $4MM deal, report Will Sammon and Ken Rosenthal of The Athletic. There are an additional $4MM in performance bonuses for the Alliance Sports Management client. The Rays have two openings on their…",
-   "tags": [
-    "Tampa Bay Rays",
-    "Transactions",
-    "Jeffrey Springs"
-   ]
-  },
-  {
-   "t": "Red Sox Looking To Supplement Pitching Depth",
-   "link": "https://www.mlbtraderumors.com/2026/11/red-sox-looking-to-supplement-pitching-depth.html",
-   "data": "2026-12-01T04:10:09+00:00",
-   "resumo": "The Red Sox made an early strike in free agency with the Jake Bauers signing. They’ve gone very quiet since then, sitting out the hectic past couple weeks on the free agent front. They haven’t added anyone since acquiring backup catcher Nick Fortes from Tampa Bay around the…",
-   "tags": [
-    "Boston Red Sox",
-    "Aaron Civale"
-   ]
-  },
-  {
-   "t": "Royals To Sign Myles Straw",
-   "link": "https://www.mlbtraderumors.com/2026/11/royals-to-sign-myles-straw.html",
-   "data": "2026-12-01T03:42:35+00:00",
-   "resumo": "The Royals have agreed to a contract with outfielder Myles Straw, Sportsnet’s Ben Nicholson-Smith reports. The Athletic’s Chandler Rome reports that Straw’s deal is a one-year pact worth $4.5MM, with up to $1.5MM more available in bonuses. Kansas City has a full 40-man roster,…",
-   "tags": [
-    "Kansas City Royals",
-    "Transactions",
-    "Myles Straw"
-   ]
-  },
-  {
-   "t": "Yankees Trade José Caballero To Mariners",
-   "link": "https://www.mlbtraderumors.com/2026/11/mariners-to-reacquire-jose-caballero-from-yankees.html",
-   "data": "2026-12-01T03:24:39+00:00",
-   "resumo": "The Mariners and Yankees announced a trade that sends infielder José Caballero back to Seattle for reliever Michael Rucker and pitching prospect Nate Taylor. Caballero and Rucker each occupy 40-man roster spots, so no further moves were necessary. Caballero returns to the team…",
-   "tags": [
-    "New York Yankees",
-    "Newsstand",
-    "Seattle Mariners",
-    "Transactions",
-    "Jose Caballero",
-    "Michael Rucker"
-   ]
-  },
-  {
-   "t": "Nationals Re-Sign Carson Palmquist To Minors Contract",
-   "link": "https://www.mlbtraderumors.com/2026/11/nationals-re-sign-carson-palmquist-to-minors-contract.html",
-   "data": "2026-12-01T03:13:47+00:00",
-   "resumo": "The Nationals announced that left-hander Carson Palmquist is back with the team on a minor league deal that includes an invite to Washington’s big league spring camp. Palmquist was designated for assignment and then non-tendered by the Nats earlier this month. This new contract…",
-   "tags": [
-    "Transactions",
-    "Washington Nationals",
-    "Carson Palmquist"
-   ]
-  },
-  {
-   "t": "Rangers Sign Shota Imanaga",
-   "link": "https://www.mlbtraderumors.com/2026/11/rangers-to-sign-shota-imanaga.html",
-   "data": "2026-12-01T02:57:27+00:00",
-   "resumo": "The Rangers announced a three-year deal with starter Shota Imanaga that includes a mutual option for 2030. The Octagon client is reportedly guaranteed $51MM. It’s the latest move in an active offseason for free agent pitching deals. It’s also the first notable strike by the…",
-   "tags": [
-    "Newsstand",
-    "Texas Rangers",
-    "Transactions",
-    "Shota Imanaga"
-   ]
-  },
-  {
-   "t": "Diamondbacks Release Tyler Locklear",
-   "link": "https://www.mlbtraderumors.com/2026/11/diamondbacks-release-tyler-locklear.html",
-   "data": "2026-12-01T02:42:23+00:00",
-   "resumo": "The Diamondbacks have released Tyler Locklear, according to the team’s official transactions page. This type of straight release without an initial transaction (i.e. being designated for assignment or outrighted) is fairly unusual, unless the D’Backs made such a move without a…",
+   "t": "Diamondbacks Sign Anthony Banda To Minor League Deal",
+   "link": "https://www.mlbtraderumors.com/2026/12/diamondbacks-sign-anthony-banda-to-minor-league-deal.html",
+   "data": "2026-12-02T04:23:01+00:00",
+   "resumo": "The Diamondbacks have signed left-hander Anthony Banda to a minors contract, The Athletic’s Fabian Ardaya reports. Banda will earn $2.25MM if he makes Arizona’s active roster, and another $500K in performance bonuses are also available for the veteran left-hander. It’s a bit of…",
    "tags": [
     "Arizona Diamondbacks",
     "Transactions",
-    "Tyler Locklear"
+    "Anthony Banda"
+   ]
+  },
+  {
+   "t": "Nationals Designate Matt Waldron For Assignment",
+   "link": "https://www.mlbtraderumors.com/2026/12/nationals-designate-matt-waldron-for-assignment.html",
+   "data": "2026-12-02T04:15:04+00:00",
+   "resumo": "The Nationals announced that right-hander Matt Waldron has been designated for assignment. That’s the corresponding move to open a 40-man spot for left-hander Taylor Hearn, whose signing is now official. Waldron, 30, is the only active knuckleballer in the big leagues. He made…",
+   "tags": [
+    "Transactions",
+    "Washington Nationals",
+    "Matt Waldron"
+   ]
+  },
+  {
+   "t": "Reds Designate Paxton Schultz, Chase Solesky For Assignment",
+   "link": "https://www.mlbtraderumors.com/2026/12/reds-designate-paxton-schultz-chase-solesky-for-assignment.html",
+   "data": "2026-12-02T03:56:47+00:00",
+   "resumo": "The Reds announced they’ve designated relievers Paxton Schultz and Chase Solesky for assignment. Cincinnati needed to clear two roster spots to finalize their four previously reported one-year free agent additions: Frankie Montas, Jimmy Herget, Cole Sulser, and Enyel De Los…",
+   "tags": [
+    "Cincinnati Reds",
+    "Transactions",
+    "Chase Solesky",
+    "Leo Balcazar",
+    "Paxton Schultz"
+   ]
+  },
+  {
+   "t": "White Sox, Chris Murphy Avoid Arbitration",
+   "link": "https://www.mlbtraderumors.com/2026/12/white-sox-chris-murphy-avoid-arbitration.html",
+   "data": "2026-12-02T03:10:37+00:00",
+   "resumo": "The White Sox announced today that they have avoided arbitration with left-hander Chris Murphy. The specific salary hasn’t been pinned down but James Fegan of the Chicago Sun-Times reports it will be $45K greater than whatever next year’s minimum salary turns out to be. Murphy,…",
+   "tags": [
+    "Chicago White Sox",
+    "Transactions",
+    "Chris Murphy"
+   ]
+  },
+  {
+   "t": "Rockies Trade Jeff Criswell To Astros",
+   "link": "https://www.mlbtraderumors.com/2026/12/rockies-trade-jeff-criswell-to-astros.html",
+   "data": "2026-12-02T03:04:18+00:00",
+   "resumo": "The Rockies announced they’ve traded righty Jeff Criswell to the Astros for minor league pitcher Charlie Weber. Colorado designated Criswell for assignment over the weekend when they finalized the Patrick Sandoval signing. Houston has a couple openings on their 40-man roster,…",
+   "tags": [
+    "Colorado Rockies",
+    "Houston Astros",
+    "Transactions",
+    "Jeff Criswell"
+   ]
+  },
+  {
+   "t": "Yankees Designate Bradley Hanner For Assignment",
+   "link": "https://www.mlbtraderumors.com/2026/12/yankees-dfa-bradley-hanner.html",
+   "data": "2026-12-02T02:55:17+00:00",
+   "resumo": "The Yankees will designate right-hander Bradley Hanner for assignment in order to clear a roster spot for newly re-signed righty Paul Blackburn, reports Joel Sherman of the New York Post. That’ll get New York’s 40-man roster down to 40 players ahead of the lockout. Hanner…",
+   "tags": [
+    "New York Yankees",
+    "Transactions",
+    "Bradley Hanner"
+   ]
+  },
+  {
+   "t": "Cubs Designate Justin Dean For Assignment",
+   "link": "https://www.mlbtraderumors.com/2026/12/cubs-designate-justin-dean-for-assignment.html",
+   "data": "2026-12-02T02:37:48+00:00",
+   "resumo": "The Cubs announced they’ve designated outfielder Justin Dean for assignment. They needed to open a spot on the 40-man roster to finalize their free agent deals with Hiromi Itoh and Ryan Yarbrough before the lockout. Dean has spent nearly a full calendar year on Chicago’s 40-man…",
+   "tags": [
+    "Chicago Cubs",
+    "Transactions",
+    "Justin Dean"
+   ]
+  },
+  {
+   "t": "Cubs Sign Ryan Yarbrough",
+   "link": "https://www.mlbtraderumors.com/2026/12/cubs-to-sign-ryan-yarbrough.html",
+   "data": "2026-12-02T02:35:55+00:00",
+   "resumo": "December 1: The Cubs have officially announced the Yarbrough signing. Outfielder Justin Dean has been designated for assignment as the corresponding move. November 28: Yarbrough will earn $2.5MM in 2027, and the contract includes a $3.5MM club option for 2028, according to the…",
+   "tags": [
+    "Chicago Cubs",
+    "Transactions",
+    "Ryan Yarbrough"
    ]
   }
  ],
  "dodgers": [
   {
-   "t": "Dodgers To Sign Clay Holmes",
-   "link": "https://www.mlbtraderumors.com/2026/11/dodgers-sign-clay-holmes.html",
-   "data": "2026-11-30T21:20:11+00:00",
-   "resumo": "The Dodgers are making their first free agent splash of the offseason, reportedly agreeing to terms with free agent righty Clay Holmes on a two-year, $34MM contract. Holmes, a client of THE·TEAM, can take home another $6MM in roster bonuses over the course of the contract.…",
+   "t": "Dodgers Designate Ronan Kopp For Assignment",
+   "link": "https://www.mlbtraderumors.com/2026/12/dodgers-designate-ronan-kopp-for-assignment.html",
+   "data": "2026-12-02T00:04:27+00:00",
+   "resumo": "The Dodgers announced that left-hander Ronan Kopp has been designated for assignment. That’s the corresponding move to open a 40-man spot for right-hander Clay Holmes, whose signing is now official. Kopp, now 24, was drafted by the Dodgers in the 12th round of the 2021 draft.…",
+   "tags": [
+    "Los Angeles Dodgers",
+    "Transactions",
+    "Ronan Kopp"
+   ]
+  },
+  {
+   "t": "Dodgers Sign Clay Holmes",
+   "link": "https://www.mlbtraderumors.com/2026/12/dodgers-sign-clay-holmes.html",
+   "data": "2026-12-02T00:03:11+00:00",
+   "resumo": "December 1: The Dodgers have now officially announced the Holmes signing. November 30: The Dodgers are making their first free agent splash of the offseason, reportedly agreeing to terms with free agent righty Clay Holmes on a two-year, $34MM contract. Holmes, a client of…",
    "tags": [
     "Los Angeles Dodgers",
     "Newsstand",
     "Transactions",
     "Clay Holmes"
+   ]
+  },
+  {
+   "t": "Multiple Teams Interested In Sean Newcomb",
+   "link": "https://www.mlbtraderumors.com/2026/12/multiple-teams-interested-in-sean-newcomb.html",
+   "data": "2026-12-01T21:15:44+00:00",
+   "resumo": "All four left-handed relief pitchers (and five of the six righties) on MLBTR’s Top 50 Free Agents list have come off the board. That leaves Sean Newcomb as arguably the best southpaw reliever still available, though he has company in the likes of Gregory Soto, José Alvarado,…",
+   "tags": [
+    "Baltimore Orioles",
+    "Cleveland Guardians",
+    "Los Angeles Dodgers",
+    "Miami Marlins",
+    "Minnesota Twins",
+    "New York Yankees"
    ]
   },
   {
@@ -331,30 +360,6 @@
     "Transactions",
     "Chase Lee",
     "Christian Cairo"
-   ]
-  },
-  {
-   "t": "Seth Halvorsen Undergoes Tommy John Surgery",
-   "link": "https://www.mlbtraderumors.com/2026/11/seth-halvorsen-undergoes-tommy-john-surgery.html",
-   "data": "2026-11-18T22:16:48+00:00",
-   "resumo": "The Dodgers announced that right-hander Seth Halvorsen has undergone ulnar collateral ligament reconstruction surgery, also known as Tommy John surgery, on his throwing arm. He will miss the entire 2027 season. Halvorsen, 27 in February, was acquired from the Rockies ahead of…",
-   "tags": [
-    "Los Angeles Dodgers",
-    "Seth Halvorsen"
-   ]
-  },
-  {
-   "t": "Dodgers Designate Jake Cousins, Christian Cairo For Assignment",
-   "link": "https://www.mlbtraderumors.com/2026/11/dodgers-designate-jake-cousins-christian-cairo-for-assignment.html",
-   "data": "2026-11-17T23:34:45+00:00",
-   "resumo": "The Dodgers announced they’ve designated reliever Jake Cousins and infielder Christian Cairo for assignment. They needed to open two spots on the 40-man roster to select four pitchers: righty Christian Zazueta and left-handers Jackson Ferris, Adam Serwinowski and Luke Fox. The…",
-   "tags": [
-    "Los Angeles Dodgers",
-    "Transactions",
-    "Adam Serwinowski",
-    "Christian Cairo",
-    "Christian Zazueta",
-    "Jackson Ferris"
    ]
   }
  ]

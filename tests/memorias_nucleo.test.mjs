@@ -50,9 +50,11 @@ const MID = [
   { id: "a4", momento_id: null, capturado_em: null, pessoas: [] },
   { id: "a5", momento_id: "m2", capturado_em: null, pessoas: ["olívia"], favorito: true }];
 
-test("memDataItem: data da captura, senão a do momento; sem nada = null (nunca hoje)", () => {
+test("memDataItem: data explícita da memória > data do momento > captura original", () => {
+  assert.equal(N.memDataItem({ memoria_em: "2024-01-05T10:00:00", capturado_em: "2025-12-02T10:00:00" }, MOM[0]), "2024-01-05");
   assert.equal(N.memDataItem(MID[0], MOM[0]), "2025-12-02");
   assert.equal(N.memDataItem(MID[4], MOM[1]), "2026-03-10");
+  assert.equal(N.memDataItem({ capturado_em: "2024-01-05T10:00:00" }, { data: "2025-04-01" }), "2025-04-01", "data do momento precede captura");
   assert.equal(N.memDataItem(MID[3], null), null);
 });
 

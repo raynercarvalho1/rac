@@ -9,8 +9,9 @@ alter table public.mem_midias
   add column if not exists memoria_em timestamp;
 
 -- O site já pode editar metadados da mídia sob RLS do espaço Casa.
-grant update (momento_id, favorito, legenda, pessoas, titulo, descricao, memoria_em)
+grant update (momento_id, favorito, legenda, pessoas, titulo, descricao)
   on public.mem_midias to authenticated;
+-- memoria_em não é gravável diretamente pelo cliente: só a RPC validada arq_corrigir_data pode alterá-la.
 
 -- Compatibilidade: mantém o nome RPC usado pela interface, mas corrigir a data da memória
 -- NUNCA altera arquivos.capturado_em (a captura original permanece imutável).

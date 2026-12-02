@@ -1367,16 +1367,17 @@ table td.num,table th.num{text-align:right;white-space:nowrap}
 .mkitlinha .end{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* Olivia · Início e Remédios (atividades recentes e administrações de medicação). Só tokens do Design System. */
-.faminicio .oli-resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:var(--rac-esp-3)}
-.faminicio .oli-zero .kv{opacity:.45}
 .oli-rapido{margin-top:var(--rac-esp-3);gap:var(--rac-esp-2)}
 .oli-lista .dayh{margin:var(--rac-esp-4) 0 var(--rac-esp-2);text-transform:capitalize}
 .oli-dia{gap:var(--rac-esp-2)}
-.oli-linha{cursor:pointer;flex-wrap:wrap;align-items:center}
-.oli-linha .rac-linha-corpo{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
-.oli-ico{font-size:22px;line-height:1;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;border-radius:var(--rac-raio-2);background:var(--rac-papel-3)}
-.oli-tipo{margin-right:4px}
-.oli-quando{white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:auto;text-align:right}
+/* cartão de atividade: grade fixa (ícone | título | data) e a descrição abaixo, alinhada ao texto do título */
+.oli-lista .oli-linha.rac-linha-item{display:grid;grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"ico tit data" ". desc desc";column-gap:var(--rac-esp-3);row-gap:2px;align-items:start;cursor:pointer;min-width:0}
+.oli-ico{grid-area:ico;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;border-radius:var(--rac-raio-2);background:var(--rac-papel-3)}
+.oli-tit{grid-area:tit;min-width:0;min-height:32px;display:flex;align-items:center;font-size:calc(15px + var(--fz));font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.oli-quando{grid-area:data;min-height:32px;display:flex;align-items:center;white-space:nowrap;font-size:calc(13px + var(--fz));color:var(--rac-texto-2);font-variant-numeric:tabular-nums}
+.oli-quando b{margin-left:4px;color:var(--rac-texto)}
+.oli-desc{grid-area:desc;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px var(--rac-esp-2);font-size:calc(13.5px + var(--fz));color:var(--rac-texto-2);overflow-wrap:anywhere}
+.oli-info{min-width:0;overflow-wrap:anywhere}
 .oli-det{margin:var(--rac-esp-2) 0 var(--rac-esp-3);padding:var(--rac-esp-3);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-1);background:var(--rac-papel)}
 .oli-det[hidden]{display:none}
 .oli-det p{margin:0 0 var(--rac-esp-2);overflow-wrap:anywhere}

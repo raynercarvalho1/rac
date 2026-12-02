@@ -33,7 +33,7 @@ function montar() {
   const gravados = [];
   const SB = { from: () => ({ insert: (d) => { gravados.push(["insert", d]); return { select: () => ({ single: () => Promise.resolve({ data: { id: "r1", arquivos: [] }, error: null }) }) }; },
     update: (d) => { gravados.push(["update", d]); return { eq: () => ({ select: () => ({ single: () => Promise.resolve({ data: { id: "r1", arquivos: [] }, error: null }) }) }) }; } }) };
-  const ctx = vm.createContext({ console, Promise, Object, Array, JSON, Date, Math, String, Number, Error, isFinite, parseInt, parseFloat, RegExp, h, panel: (t) => h("div", { class: "panel" }, h("h2", { text: t })), hojeISO: () => "2026-11-09", SB, sbOk: (r) => { if (r.error) throw new Error(r.error.message); return r.data; },
+  const ctx = vm.createContext({ console, Promise, Object, Array, JSON, Date, Math, String, Number, Error, isFinite, parseInt, parseFloat, RegExp, h, panel: (t) => h("div", { class: "panel" }, h("h2", { text: t })), hojeISO: () => "2026-12-02", dataBR: (i) => String(i).split("-").reverse().join("/"), fmtN: (v) => String(v), SB, sbOk: (r) => { if (r.error) throw new Error(r.error.message); return r.data; },
     NUCLEO: N, atuModulo() {}, window: {}, document: {}, location: {}, localStorage: { getItem: () => null, setItem() {} } });
   /* a configuração dos integrantes e dos tipos vem da fonte da Família (js/fonte-familia.js, Fase 2 · A4), que o site carrega antes da tela */
   for (const f of ["js/fontes.js", "js/fonte-familia.js"]) vm.runInContext(ler(f), ctx, { filename: f });
@@ -103,15 +103,14 @@ test("Início: quatro vacinas do mesmo dia aparecem como quatro atividades, orde
   const regs = [R("v1", "vacina", HOJE, "Pentavalente", { criado_em: HOJE + "T10:00:00Z" }), R("v2", "vacina", HOJE, "Pneumocócica", { criado_em: HOJE + "T10:01:00Z" }), R("v3", "vacina", HOJE, "Rotavírus", { criado_em: HOJE + "T10:02:00Z" }), R("v4", "vacina", HOJE, "VIP", { criado_em: HOJE + "T10:03:00Z" }),
     R("c1", "consulta", "2026-12-01", "Pediatra"), R("p1", "peso", "2026-11-20", "Pesagem", { valor: "6,8" }), R("n1", "nascimento", "2026-05-30", "Nascimento")];
   const a = N.famAtividades(regs, HOJE); assert.equal(a.length, 7); igual(a.slice(0, 4).map((r) => r.titulo), ["VIP", "Rotavírus", "Pneumocócica", "Pentavalente"]); igual(a.slice(4).map((r) => r.id), ["c1", "p1", "n1"]);
-  const res = N.famResumoDia(regs, HOJE); assert.equal(res.total, 4); assert.equal(res.por.vacina, 4); assert.equal(res.por.medicacao, 0); assert.equal(res.ultimo, HOJE);
+  assert.equal(a.filter((r) => r.data === HOJE && r.tipo === "vacina").length, 4, "as quatro vacinas do dia continuam individuais");
 });
-test("Início: a hora ordena dentro do dia, futuro/ficha/foto de perfil ficam de fora e o que foi lançado hoje com data antiga é contado", () => {
+test("Início: a hora ordena dentro do dia e futuro, ficha da caderneta e foto de perfil ficam de fora; lançado hoje com data antiga continua na lista", () => {
   const regs = [R("m1", "medicacao", HOJE, "Dipirona", { dados: { hora: "08:00" } }), R("m2", "medicacao", HOJE, "Paracetamol", { dados: { hora: "14:30" } }), R("m3", "medicacao", HOJE, "Vitamina D"),
     R("f1", "consulta", "2027-01-10", "Retorno agendado"), R("cad", "outro", "2026-06-01", "Caderneta", { dados: { caderneta: true } }), R("pf", "midia", "2026-06-02", "Foto de perfil", { dados: { perfil: true } }),
     R("tarde", "vacina", "2026-11-28", "BCG", { criado_em: HOJE + "T13:00:00Z" })];
   const a = N.famAtividades(regs, HOJE); igual(a.map((r) => r.id), ["m2", "m1", "m3", "tarde"]);
-  const res = N.famResumoDia(regs, HOJE); assert.equal(res.total, 3); assert.equal(res.por.medicacao, 3); assert.equal(res.tardios, 1);
-  assert.equal(N.famResumoDia([], HOJE).total, 0); assert.equal(N.famResumoDia([], HOJE).ultimo, null);
+  assert.equal(N.famAtividades([], HOJE).length, 0);
 });
 test("Medicação: administrações são individuais; receita/tratamento (dados.meds) não vira administração e as receitas seguem lidas por famMeds", () => {
   const trat = R("t1", "tratamento", "2026-11-01", "Receita", { dados: { meds: [{ nome: "Amoxicilina", dose: "5 ml", dias: 7 }] } });
@@ -120,6 +119,49 @@ test("Medicação: administrações são individuais; receita/tratamento (dados.
   const pm = N.famAdminsPorMed(regs); assert.equal(pm.length, 2); assert.equal(pm[0].n, 2); assert.equal(pm[0].ultimo.id, "a2");
   assert.equal(N.famMeds(regs, "2026-11-03").length, 1); assert.equal(N.famMeds(regs, "2026-11-03")[0].m.nome, "Amoxicilina");
   assert.equal(N.famDoseTxt(2.5, "ml"), "2,5 ml"); assert.equal(N.famDoseTxt("", "ml"), "ml"); assert.equal(N.famDoseTxt("1/2", "comprimido"), "1/2 comprimido");
+});
+test("Início: o 'Resumo de hoje' foi removido por inteiro e 'Atividades recentes' é a primeira seção depois das abas, com os atalhos de registro dentro dela", () => {
+  const f = ler("js/familia.js"), n = ler("nucleo.js"), c = ler("css/rac.css");
+  for (const t of ["Resumo de hoje", "Registros hoje", "oli-resumo", "oli-zero", "Nada registrado hoje", "lançados hoje com data anterior"]) assert.ok(!f.includes(t) && !c.includes(t), t + " não pode voltar à tela");
+  for (const t of ["famResumoDia", "famAtivGrupo", "FAM_ATIV_GRUPOS", "famDiaLocal"]) assert.ok(!n.includes(t) && !f.includes(t), t + " saiu junto com o resumo");
+  const ini = f.slice(f.indexOf("function famInicio("), f.indexOf("function famRemedios("));
+  assert.equal((ini.match(/panel\(/g) || []).length, 1, "um único painel no Início");
+  assert.match(ini, /panel\("Atividades recentes"/); assert.match(ini, /ctx\.novo\("medicacao"\)/); assert.match(ini, /ctx\.novo\("vacina"\)/); assert.match(ini, /ctx\.novo\("consulta"\)/);
+  /* na ordem da tela: abas → Início (Atividades recentes) → Como está agora… */
+  assert.match(f, /F\.bebe\?famInicio\(quem,regs,atvCtx\):null,famAgora\(quem,regs,ir\)/);
+});
+test("cartão de atividade: grade fixa ícone | título | data e a descrição abaixo, alinhada ao título; sem as classes que o Design System reorganiza sozinho", () => {
+  const f = ler("js/familia.js"), c = ler("css/rac.css"), item = f.slice(f.indexOf("function famAtivItem("), f.indexOf("function famAtivLista("));
+  const linha = item.slice(item.indexOf('var linha=h('), item.indexOf("var li=h("));
+  igual([...linha.matchAll(/class:"(oli-[a-z]+)/g)].map((m) => m[1]), ["oli-linha", "oli-ico", "oli-tit", "oli-quando", "oli-desc", "oli-info"].filter((x) => linha.includes('class:"' + x)), "estrutura");
+  const ordem = ["oli-ico", "oli-tit", "oli-quando", "oli-desc"].map((x) => linha.indexOf(x)); assert.ok(ordem.every((x, i) => x > 0 && (i === 0 || x > ordem[i - 1])), "ícone, título, data e descrição, nessa ordem");
+  assert.ok(!linha.includes("rac-linha-meta") && !linha.includes("rac-linha-corpo") && !linha.includes("rac-linha-ico"), "o JS do Design System não move a data para outra linha");
+  assert.match(c, /\.oli-lista \.oli-linha\.rac-linha-item\{display:grid;grid-template-columns:32px minmax\(0,1fr\) auto;grid-template-areas:"ico tit data" "\. desc desc"/);
+  assert.match(c, /\.oli-ico\{grid-area:ico;width:32px;height:32px/); assert.match(c, /\.oli-tit\{grid-area:tit;min-width:0;min-height:32px;display:flex;align-items:center/);
+  assert.match(c, /\.oli-quando\{grid-area:data;min-height:32px;display:flex;align-items:center;white-space:nowrap/); assert.match(c, /\.oli-desc\{grid-area:desc;min-width:0/);
+});
+test("cartão de atividade para todos os tipos, título curto e longo e descrição extensa: um item por registro, com a mesma estrutura", () => {
+  const { ctx } = montar(); vm.runInContext('globalThis.__a={famAtivItem:famAtivItem,famAtivInfo:famAtivInfo}', ctx);
+  ctx.window = { }; const longo = "Vacinas e Febre do sexto mês de vida da Olivia com observação muito longa no título para quebrar linha".repeat(2), desc = "Hoje a Olivia teve febre de 38.5 graus no final do dia por volta das 18h depois das vacinas. ".repeat(6);
+  const tipos = [["vacina", "BCG"], ["sintoma", longo], ["medicacao", "Paracetamol gotas"], ["consulta", "Pediatra"], ["exame", "Hemograma"], ["peso", "Pesagem"], ["momento", "Passeio"], ["outro", "Outro"]];
+  for (const [tipo, titulo] of tipos) {
+    const li = ctx.__a.famAtivItem(R("x" + tipo, tipo, HOJE, titulo, { detalhes: desc, valor: tipo === "peso" ? "6,8" : null, dados: tipo === "medicacao" ? { hora: "14:30", dose: 2.5, unidade: "ml", via: "Oral" } : {} }), [], { urls: {}, editar() {}, ver() {} });
+    const ln = li.kids[0], cls = ln.kids.map((k) => k.attrs.class.split(" ")[0]);
+    igual(cls, ["oli-ico", "oli-tit", "oli-quando", "oli-desc"], tipo); assert.equal(ln.kids[1].attrs.text, titulo, "o título inteiro, sem cortar no código");
+    assert.ok(ln.kids[2].texto.includes(tipo === "medicacao" ? "14:30" : "/"), "data (e hora quando há)"); assert.ok(ln.kids[3].kids[0].attrs.text.length > 0, "identificação do tipo");
+  }
+  assert.equal(ctx.__a.famAtivInfo(R("d", "sintoma", HOJE, "t", { detalhes: desc })).length, 80, "descrição longa vira uma linha de apoio de 80 caracteres; o texto inteiro fica nos detalhes");
+});
+test("barra inferior do iPhone: continua fixa, com camada própria e área segura, e o ajuste da janela só desiste com teclado de verdade e rola de fato em dois quadros", () => {
+  const c = ler("css/rac.css"), a = ler("js/app.js");
+  assert.match(c, /html\.logado:not\(\.casa\) #barra\{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:var\(--rac-z-barra\);height:calc\(var\(--rac-barra-h\) \+ env\(safe-area-inset-bottom,0px\)\)/);
+  assert.match(c, /html\.logado:not\(\.casa\) #barra,\.voltarbtn,\.topobtn,\.capbtn\{-webkit-transform:translate3d\(0,0,0\);transform:translate3d\(0,0,0\);-webkit-backface-visibility:hidden;backface-visibility:hidden\}/);
+  const aj = a.slice(a.indexOf("function iosTeclado()"), a.indexOf("processarFila();setTimeout(capturaCompartilhada"));
+  assert.ok(!/INPUT\|TEXTAREA\|SELECT/.test(aj), "select e campo de data/hora não seguram o ajuste: mantêm o foco depois de fechar o seletor");
+  assert.match(aj, /requestAnimationFrame\(function\(\)\{window\.scrollTo\(0,y\)\}\)/, "a volta acontece no quadro seguinte (rolagem real)"); assert.match(aj, /fim\?-1:1/, "no fim da página o primeiro passo é para cima");
+  for (const ev of ['"focusout"', '"change"', '"pageshow"']) assert.ok(aj.includes(ev), ev); assert.match(aj, /visualViewport\.addEventListener\("resize",iosAjuste\)/);
+  assert.ok(!/window\.scrollTo\(0,y\+1\);window\.scrollTo\(0,y\)/.test(a), "o vai-e-volta síncrono (que se anulava) não volta");
+  assert.match(ler("js/familia.js"), /af\.blur&&af!==document\.body\)af\.blur\(\)/, "o redesenho da Família tira o foco antes de remover o campo");
 });
 test("telas e integração: Início e Remédios desenhados pela Família, Eddie e veículos sem mudança, provedor da linha do tempo leva a hora", () => {
   const f = ler("js/familia.js"), p = ler("js/prov-registros.js"), fonte = ler("js/fonte-familia.js");

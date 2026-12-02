@@ -640,9 +640,15 @@
     if(!$(".topobtn")){var tb=h("button",{type:"button",class:"topobtn","aria-label":"Voltar ao topo da página",title:"Voltar ao topo",hidden:""},"↑");
       tb.onclick=function(){scrollTo({top:0,behavior:"smooth"})};document.body.appendChild(tb);
       var olhar=function(){tb.hidden=(window.scrollY||document.documentElement.scrollTop)<500};addEventListener("scroll",olhar,{passive:true});addEventListener("hashchange",function(){setTimeout(olhar,50)})}
-    /* iPhone: depois do teclado (código do MFA, nome da passkey) ou do Face ID, o Safari às vezes deixa a janela "encolhida": a barra inferior e os botões flutuantes ficam no meio da tela até rolar. Um vai-e-volta de 1px na rolagem refaz o desenho */
-    var iosAjusteT=null,iosAjuste=function(){clearTimeout(iosAjusteT);iosAjusteT=setTimeout(function(){var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;var y=window.scrollY||document.documentElement.scrollTop||0;window.scrollTo(0,y+1);window.scrollTo(0,y)},350)};
-    document.addEventListener("focusout",iosAjuste);addEventListener("pageshow",iosAjuste);
+    /* iPhone: depois do teclado, de um seletor (select, data, hora), do Face ID ou de um redesenho com campo em foco, o Safari às vezes deixa a janela "encolhida": a barra inferior e os botões flutuantes
+       ficam no meio da tela até rolar. Só rolagem REAL refaz a posição deles: o antigo vai-e-volta de 1px no mesmo instante se anulava sem desenhar nada, e o ajuste desistia sempre que um select
+       (que mantém o foco depois de escolher) ou um campo de data/hora estava em foco. Agora: dois quadros (rAF), sentido seguro no fim da página, e só adia se há TECLADO de verdade (campo de texto em foco). */
+    var iosAjusteT=null,iosTexto=/^(text|search|email|url|tel|password|number)?$/i;
+    function iosTeclado(){var ae=document.activeElement;return !!ae&&(ae.tagName==="TEXTAREA"||(ae.tagName==="INPUT"&&iosTexto.test(ae.getAttribute("type")||"")))}
+    function iosAjuste(){clearTimeout(iosAjusteT);iosAjusteT=setTimeout(function(){if(iosTeclado())return;
+      var y=window.scrollY||document.documentElement.scrollTop||0,fim=y+innerHeight>=document.documentElement.scrollHeight-1,d=fim?-1:1;
+      window.scrollTo(0,y+d);requestAnimationFrame(function(){window.scrollTo(0,y)})},350)}
+    document.addEventListener("focusout",iosAjuste);document.addEventListener("change",iosAjuste,true);addEventListener("pageshow",iosAjuste);
     if(window.visualViewport)window.visualViewport.addEventListener("resize",iosAjuste);
     processarFila();setTimeout(capturaCompartilhada,400);if(isOwner())setTimeout(function(){precisa(["captura"]).then(function(){capAquecer()},function(){})},3000);
     if(isOwner()){items=SEM_TABELA?lsRead():(PESSOAL.aniversarios||[]);render();montarSideX()}

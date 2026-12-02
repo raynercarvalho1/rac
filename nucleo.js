@@ -5615,7 +5615,10 @@
   function memPessoas(midia,momento){var out=[],vistos={};[(momento&&momento.pessoas)||[],(midia&&midia.pessoas)||[]].forEach(function(l){l.forEach(function(p){var k=norm(p).trim();if(!k||vistos[k])return;vistos[k]=1;out.push(k==="olivia"?"Olivia":String(p).trim())})});return out}
   /* linha do tempo: meses (mais recente primeiro); em cada mês, momentos e dias de fotos soltas (no mesmo dia, o momento primeiro); "Sem data" no fim */
   function memLinha(midias,momentos){var M=memMapa(momentos),meses={},sem=[],porMom={};
-    (midias||[]).forEach(function(m){if(m.momento_id&&M[m.momento_id]){(porMom[m.momento_id]=porMom[m.momento_id]||[]).push(m);return}var d=memData(m,null);if(!d){sem.push(m);return}
+    (midias||[]).forEach(function(m){var mo=M[m.momento_id];
+      if(m.memoria_em){var dm=memData(m,mo);if(!dm){sem.push(m);return}var km=dm.slice(0,7),gm=meses[km]=meses[km]||{dias:{},moms:[]};(gm.dias[dm]=gm.dias[dm]||[]).push(m);return}
+      if(m.momento_id&&mo){(porMom[m.momento_id]=porMom[m.momento_id]||[]).push(m);return}
+      var d=memData(m,null);if(!d){sem.push(m);return}
       var k=d.slice(0,7),g=meses[k]=meses[k]||{dias:{},moms:[]};(g.dias[d]=g.dias[d]||[]).push(m)});
     (momentos||[]).forEach(function(mo){var ms=porMom[mo.id]||[],d=memData(null,mo);if(!d){ms.forEach(function(m){d=d||memData(m,null)})}if(!d){sem=sem.concat(ms);return}
       var k=d.slice(0,7),g=meses[k]=meses[k]||{dias:{},moms:[]};g.moms.push({tipo:"momento",dia:d,momento:mo,midias:ms})});

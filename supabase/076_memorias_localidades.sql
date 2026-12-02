@@ -7,7 +7,10 @@ begin;
 alter table public.lugares
   add column if not exists pais_codigo char(2),
   add column if not exists uf_codigo char(2),
-  add column if not exists municipio_codigo_ibge char(7);
+  add column if not exists municipio_codigo_ibge char(7),
+  add column if not exists cidade text check (cidade is null or length(cidade) <= 80),
+  add column if not exists estado text check (estado is null or length(estado) <= 80),
+  add column if not exists pais text check (pais is null or length(pais) <= 80);
 
 alter table public.mem_momentos
   add column if not exists pais_codigo char(2),

@@ -171,9 +171,9 @@
     return Promise.resolve().then(function(){return SB.from("mem_midias").select("pessoas,momento_id").eq("arquivo_id",id).limit(1)}).then(sbOk).then(function(l){var a=l&&l[0]||{},pes=(a.pessoas||[]).slice();
       (extra.pessoas||[]).forEach(function(p){if(pes.indexOf(p)<0)pes.push(p)});var dados={pessoas:pes};
       if(extra.momento_id)dados.momento_id=extra.momento_id;
-      if(extra.titulo!==undefined)dados.titulo=extra.titulo;
-      if(extra.descricao!==undefined)dados.descricao=extra.descricao;
-      if(extra.memoria_em!==undefined)dados.memoria_em=extra.memoria_em;
+      if(extra.titulo)dados.titulo=extra.titulo;
+      if(extra.descricao)dados.descricao=extra.descricao;
+      if(extra.memoria_em)dados.memoria_em=extra.memoria_em;
       return SB.from("mem_midias").update(dados).eq("arquivo_id",id)}).then(sbOk)}
   function mmGravar(p,erro,depois){Promise.resolve().then(function(){return p}).then(sbOk).then(function(){if(depois)depois();MMS.d=null;mmCarregar()},function(e){MMS.msg={tipo:"erro",titulo:erro,texto:semRede(e)?"Sem conexão.":""};mmDesenhar()})}
   /* ---------- Visualizador ---------- */

@@ -2575,3 +2575,13 @@ Família e da Casa.
 - Suíte completa, PR, CI, merge e conferência no ar.
 ### 3. O que vamos fazer
 - O dono confirma no iPhone real (sem WebKit na nuvem) que a barra não se desloca mais; se voltar, anotar o que fez antes (seletor, teclado, salvar formulário).
+
+
+## 02/12/2026 (3) · Olivia: Início só com a lista de atividades
+### 1. O que fizemos
+- A pedido do dono (captura do iPhone), removido o quadro marcado no Início: título "Atividades recentes", subtítulo e os botões Registrar medicação, Vacina e Outro registro, por redundância com o "+ Adicionar registro" do topo. A lista de atividades é agora o primeiro conteúdo após as abas; o botão Registrar medicação da aba Remédios foi mantido. Versão 2026-12-02.3.
+- Testes: `tests/olivia_inicio.test.mjs` passou a reprovar o retorno do quadro; validação visual (iPhone 16 Pro Max, tablet e computador, claro e escuro) sem falhas.
+### 2. O que estamos fazendo
+- PR, CI, merge e conferência no ar.
+### 3. O que vamos fazer
+- Nada pendente além da conferência do dono no iPhone.

@@ -757,13 +757,9 @@
       mostrados=Math.min(lista.length,mostrados+passo);mais.innerHTML="";
       if(mostrados<lista.length){var b=famBtn("sec","Ver mais ("+(lista.length-mostrados)+" restantes)");b.onclick=mais20;mais.appendChild(b)}}
     box.appendChild(mais);mais20();return box}
-  /* Início da Olivia: só as atividades recentes (o resumo do dia foi removido por ser redundante), com os atalhos de registro no topo do painel */
+  /* Início da Olivia: só a lista de atividades recentes, sem título nem atalhos (o "+ Adicionar registro" do topo da página já cobre o cadastro) */
   function famInicio(quem,regs,ctx){
-    var atv=NUCLEO.famAtividades(regs,hojeISO()),box=h("div",{class:"stack faminicio"});
-    var pa=panel("Atividades recentes","Todos os registros, do mais recente para o mais antigo. Toque numa atividade para ver os detalhes e editar.");
-    var rap=h("div",{class:"vfil oli-rapido"}),b1=famBtn("pri","💊 Registrar medicação"),b2=famBtn("sec","💉 Vacina"),b3=famBtn("sec","+ Outro registro");
-    b1.onclick=function(){ctx.novo("medicacao")};b2.onclick=function(){ctx.novo("vacina")};b3.onclick=function(){ctx.novo("consulta")};
-    rap.appendChild(b1);rap.appendChild(b2);rap.appendChild(b3);pa.appendChild(rap);
+    var atv=NUCLEO.famAtividades(regs,hojeISO()),box=h("div",{class:"stack faminicio"}),pa=h("div",{class:"panel"});
     pa.appendChild(famAtivLista(atv,regs,ctx,20,"Ainda não há atividades. Use “+ Adicionar registro” para lançar a primeira."));box.appendChild(pa);
     return box}
   /* aba Remédios: administrações (o que foi dado) em cima, receitas e tratamentos (o que foi prescrito) embaixo */

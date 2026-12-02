@@ -448,3 +448,7 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 
 - **Decisão do dono:** remover por inteiro o "Resumo de hoje" (redundante com "Atividades recentes"); "Atividades recentes" é a primeira seção após as abas, com os atalhos de registro dentro dela. Cartões de atividade em grade fixa (ícone 32 px, título e data na mesma linha, descrição abaixo alinhada ao título).
 - **Barra inferior fixa deslocada no iPhone:** causa identificada no código (ajuste `iosAjuste` sem efeito real e que desistia com `select`/data/hora em foco); registro e prevenção em RAC Knowledge `erro/barra-inferior-fixa-sobe-ate-o-meio-da-tela-no-iphone`. A confirmação no WebKit do aparelho é do dono.
+
+## 02/12/2026 (3) · Início da Olivia só com a lista
+
+- **Decisão do dono:** remover o quadro "Atividades recentes" (título, subtítulo e botões de atalho) do Início; fica só a lista de atividades. O cadastro segue no "+ Adicionar registro" do topo e, para medicação, na aba Remédios.

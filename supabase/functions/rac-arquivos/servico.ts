@@ -11,6 +11,7 @@ export type Banco = {
   concluir(id: string, pessoas: string[], momento: string | null): Promise<void>;
   apagarLinha(id: string): Promise<void>;
   vencidos(espaco: string): Promise<{ id: string; ext: string; upload_id: string | null; estado: string }[]>;
+  exigirEditar(espaco: string): Promise<void>;   // lança sem_permissao/mfa_exigida: conferido ANTES de qualquer exclusão no R2
 };
 export type R2Cfg = { endpoint: string; bucket: string; cred: Cred };
 type Http = (url: string, init?: RequestInit) => Promise<{ status: number; ok: boolean; text(): Promise<string>; headers: { get(n: string): string | null } }>;
@@ -46,16 +47,31 @@ async function urlsEnvio(ctx: Ctx, l: { espaco_id: string; id: string; ext: stri
   const d = derivadoDe(l.tipo);
   return { partes, derivados: { mini: await url(ctx, "PUT", chave(l, "mini.jpg"), EXPIRA_ENVIO_S), [d]: await url(ctx, "PUT", chave(l, d + ".jpg"), EXPIRA_ENVIO_S) } };
 }
-/* partes que já estão no R2 com o tamanho certo (a última pode ser menor), com o ETag que o próprio R2 informa */
-async function listadas(ctx: Ctx, l: Linha): Promise<Map<number, string>> {
-  const r = await r2(ctx, "GET", chave(l, `original.${l.ext}`), { uploadId: l.upload_id!, "max-parts": "1000" });
-  if (r.status === 404) return new Map();
-  if (!r.ok) throw new ErroR2("listar");
-  const total = partesDe(l.tamanho).length, m = new Map<number, string>();
-  for (const p of lerPartes(await r.text())) if (p.tamanho === (p.n === total ? l.tamanho - (total - 1) * PARTE : PARTE)) m.set(p.n, p.etag);
-  return m;
+/* o envio no R2: partes já feitas com o tamanho certo (a última pode ser menor) e o ETag que o próprio R2 informa;
+   uploadId inexistente (404) = ou o multipart JÁ foi concluído (o original inteiro existe: "completo") ou morreu ("morto": começar outro) */
+async function situacao(ctx: Ctx, l: Linha): Promise<{ partes: Map<number, string>; completo: boolean; morto: boolean }> {
+  const k = chave(l, `original.${l.ext}`), r = await r2(ctx, "GET", k, { uploadId: l.upload_id!, "max-parts": "1000" });
+  if (r.ok) {
+    const total = partesDe(l.tamanho).length, m = new Map<number, string>();
+    for (const p of lerPartes(await r.text())) if (p.tamanho === (p.n === total ? l.tamanho - (total - 1) * PARTE : PARTE)) m.set(p.n, p.etag);
+    return { partes: m, completo: false, morto: false };
+  }
+  if (r.status !== 404) throw new ErroR2("listar");
+  const h = await r2(ctx, "HEAD", k), completo = h.ok && Number(h.headers.get("content-length")) === l.tamanho;
+  return { partes: new Map(), completo, morto: !completo };
 }
-const feitas = async (ctx: Ctx, l: Linha) => new Set((await listadas(ctx, l)).keys());
+async function novoMultipart(ctx: Ctx, l: Linha) {
+  const r = await r2(ctx, "POST", chave(l, `original.${l.ext}`), { uploads: "" }, undefined, { "content-type": l.tipo });
+  const up = r.ok ? lerUploadId(await r.text()) : null;
+  if (!up) throw new ErroR2("iniciar");
+  await ctx.banco!.upload(l.id, up);
+  return up;
+}
+/* conclui no banco; se o momento escolhido sumiu no meio do envio, a foto entra sem momento (o arquivo nunca se perde por isso) */
+async function concluirNoBanco(ctx: Ctx, id: string, pessoas: string[], momento: string | null) {
+  try { await ctx.banco!.concluir(id, pessoas, momento); }
+  catch (e) { if (momento && erroDoBanco(e) === "momento_invalido") await ctx.banco!.concluir(id, pessoas, null); else throw e; }
+}
 async function apagarObjetos(ctx: Ctx, l: Linha) {
   if (l.estado === "enviando" && l.upload_id) { const a = await r2(ctx, "DELETE", chave(l, `original.${l.ext}`), { uploadId: l.upload_id }); if (!a.ok && a.status !== 404) throw new ErroR2("abortar"); }
   for (const v of variantes(l)) { const r = await r2(ctx, "DELETE", chave(l, v)); if (!r.ok && r.status !== 404) throw new ErroR2("apagar"); }
@@ -74,15 +90,16 @@ export async function atender(corpo: unknown, ctx: Ctx): Promise<Resp> {
     if (op === "iniciar_envio") {
       const a = await ctx.banco.iniciar(p);
       if (a.existente) return ok({ id: a.id, existente: true });
-      const l: Linha = { id: a.id, espaco_id: p.espaco_id as string, ext: p.ext as string, tipo: p.tipo as string, tamanho: p.tamanho as number, estado: "enviando", upload_id: a.upload_id, excluido: false, criado_por: ctx.usuario.id };
+      // retomada: a extensão e o tipo vêm do REGISTRO existente (o mesmo conteúdo pode chegar com outro nome), nunca do pedido
+      const l: Linha | null = a.upload_id ? await uma(ctx, a.id) : { id: a.id, espaco_id: p.espaco_id as string, ext: p.ext as string, tipo: p.tipo as string, tamanho: p.tamanho as number, estado: "enviando", upload_id: null, excluido: false, criado_por: ctx.usuario.id };
+      if (!l) return falha("nao_encontrado", 404);
       let up = a.upload_id, ja = new Set<number>();
-      if (up) ja = await feitas(ctx, l);
-      else {
-        const r = await r2(ctx, "POST", chave(l, `original.${l.ext}`), { uploads: "" }, undefined, { "content-type": l.tipo });
-        up = r.ok ? lerUploadId(await r.text()) : null;
-        if (!up) throw new ErroR2("iniciar");
-        await ctx.banco.upload(l.id, up);
+      if (up) {
+        const s = await situacao(ctx, l);
+        if (s.completo) return ok({ id: l.id, existente: false, completo: true, feitas: partesDe(l.tamanho), ...(await urlsEnvio(ctx, l, up, [])) });
+        if (s.morto) up = null; else ja = new Set(s.partes.keys());
       }
+      if (!up) up = await novoMultipart(ctx, l);
       const faltam = partesDe(l.tamanho).filter((n) => !ja.has(n));
       return ok({ id: l.id, existente: false, feitas: [...ja], ...(await urlsEnvio(ctx, l, up, faltam)) });
     }
@@ -91,7 +108,10 @@ export async function atender(corpo: unknown, ctx: Ctx): Promise<Resp> {
       if (!l || l.criado_por !== ctx.usuario.id) return falha("nao_encontrado", 404);
       if (l.estado === "pronto") return ok({ pronto: true, faltam: [] });
       if (!l.upload_id) return falha("nao_encontrado", 404);
-      const ja = await feitas(ctx, l), faltam = partesDe(l.tamanho).filter((n) => !ja.has(n));
+      const s = await situacao(ctx, l);
+      if (s.completo) return ok({ pronto: false, completo: true, feitas: partesDe(l.tamanho), faltam: [], partes: [] });
+      if (s.morto) return falha("envio_incompleto", 409);
+      const ja = new Set(s.partes.keys()), faltam = partesDe(l.tamanho).filter((n) => !ja.has(n));
       return ok({ pronto: false, feitas: [...ja], faltam, ...(await urlsEnvio(ctx, l, l.upload_id, faltam)) });
     }
     if (op === "concluir_envio") {
@@ -100,21 +120,24 @@ export async function atender(corpo: unknown, ctx: Ctx): Promise<Resp> {
       if (l.estado !== "pronto") {
         if (!l.upload_id || l.criado_por !== ctx.usuario.id) return falha("nao_encontrado", 404);
         // as partes vêm da lista do PRÓPRIO R2 (não do aparelho): a retomada depois de fechar o app não depende de ETag guardado
-        const m = await listadas(ctx, l), esperadas = partesDe(l.tamanho);
-        if (!esperadas.every((n) => m.has(n))) return falha("envio_incompleto", 409);
-        const partes = esperadas.map((n) => ({ n, etag: m.get(n)! }));
-        const k = chave(l, `original.${l.ext}`), c = await r2(ctx, "POST", k, { uploadId: l.upload_id }, xmlConcluir(partes), { "content-type": "application/xml" });
-        const txt = c.ok ? await c.text() : "";
-        if (!c.ok || !/CompleteMultipartUploadResult/.test(txt)) return falha("envio_incompleto", 409);
-        const h = await r2(ctx, "HEAD", k);
-        if (!h.ok || Number(h.headers.get("content-length")) !== l.tamanho) return falha("envio_incompleto", 409);
+        const s = await situacao(ctx, l), esperadas = partesDe(l.tamanho), k = chave(l, `original.${l.ext}`);
+        if (s.morto) return falha("envio_incompleto", 409);
+        if (!s.completo) {   // completo = o R2 já concluiu numa tentativa anterior (o banco é que falhou): só falta o banco
+          if (!esperadas.every((n) => s.partes.has(n))) return falha("envio_incompleto", 409);
+          const c = await r2(ctx, "POST", k, { uploadId: l.upload_id }, xmlConcluir(esperadas.map((n) => ({ n, etag: s.partes.get(n)! }))), { "content-type": "application/xml" });
+          const txt = c.ok ? await c.text() : "";
+          if (!c.ok || !/CompleteMultipartUploadResult/.test(txt)) return falha("envio_incompleto", 409);
+          const h = await r2(ctx, "HEAD", k);
+          if (!h.ok || Number(h.headers.get("content-length")) !== l.tamanho) return falha("envio_incompleto", 409);
+        }
       }
-      await ctx.banco.concluir(l.id, p.pessoas as string[], p.momento_id as string | null);
+      await concluirNoBanco(ctx, l.id, p.pessoas as string[], p.momento_id as string | null);
       return ok({ id: l.id });
     }
     if (op === "abortar_envio") {
       const l = await uma(ctx, p.id as string);
       if (!l || l.estado !== "enviando" || l.criado_por !== ctx.usuario.id) return falha("nao_encontrado", 404);
+      await ctx.banco.exigirEditar(l.espaco_id);
       await apagarObjetos(ctx, l); await ctx.banco.apagarLinha(l.id);
       return ok({});
     }
@@ -132,6 +155,7 @@ export async function atender(corpo: unknown, ctx: Ctx): Promise<Resp> {
       const l = await uma(ctx, p.id as string);
       if (!l) return falha("nao_encontrado", 404);
       if (!l.excluido) return falha("fora_da_lixeira", 409);
+      await ctx.banco.exigirEditar(l.espaco_id);   // quem só LÊ o espaço nunca chega a apagar nada no R2
       await apagarObjetos(ctx, l); await ctx.banco.apagarLinha(l.id);   // o R2 primeiro: se falhar, a linha fica e a limpeza tenta de novo
       return ok({});
     }

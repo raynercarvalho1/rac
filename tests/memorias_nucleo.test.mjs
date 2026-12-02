@@ -115,3 +115,14 @@ test("memLixeiraVencida: 30 dias por padrão", () => {
   assert.equal(N.memLixeiraVencida("2026-12-20T12:00:00Z", agora, 10), true);
   assert.equal(N.memLixeiraVencida(null, agora), false);
 });
+
+test("memMovData: data de criação do vídeo pelo mvhd (versão 0 e 1); sem mvhd ou zero = null", () => {
+  const mov = (ver, seg) => { const corpo = ver === 1 ? 32 : 20, b = new DataView(new ArrayBuffer(8 + 8 + corpo)); b.setUint32(0, 16 + corpo); [..."moov"].forEach((c, i) => b.setUint8(4 + i, c.charCodeAt(0)));
+    b.setUint32(8, 8 + corpo); [..."mvhd"].forEach((c, i) => b.setUint8(12 + i, c.charCodeAt(0))); b.setUint8(16, ver);
+    if (ver === 1) { b.setUint32(20, Math.floor(seg / 4294967296)); b.setUint32(24, seg % 4294967296); } else b.setUint32(20, seg); return b.buffer; };
+  const s2025 = Date.UTC(2025, 6, 14, 12, 30, 5) / 1000 + 2082844800;
+  assert.equal(N.memMovData(mov(0, s2025)), Date.UTC(2025, 6, 14, 12, 30, 5));
+  assert.equal(N.memMovData(mov(1, s2025)), Date.UTC(2025, 6, 14, 12, 30, 5));
+  assert.equal(N.memMovData(mov(0, 0)), null);
+  assert.equal(N.memMovData(new ArrayBuffer(32)), null);
+});

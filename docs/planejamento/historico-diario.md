@@ -2585,3 +2585,18 @@ Família e da Casa.
 - PR, CI, merge e conferência no ar.
 ### 3. O que vamos fazer
 - Nada pendente além da conferência do dono no iPhone.
+
+## 02/12/2026 (4) · RAC Memórias: entrega 1 (etapas 1 a 3)
+
+### 1. O que fizemos
+- **Pedido do dono:** módulo Memórias (fotos e vídeos da família no Cloudflare R2), compartilhado com a Fernanda; desenho e plano aprovados (`docs/planejamento/23-rac-memorias.md` e `-plano.md`); execução nativa com revisão independente no fim.
+- **Conferências antes:** a 061 é proposta reservada (SEFAZ) e não afeta a 074; a `rac-inbox` v24 roda o código `i4.4` (repositório em `i4.5`, não alterada); Secrets R2 e CORS conferidos pelo diagnóstico real da função.
+- **Implementado:** núcleo (`mem*`, `arqPartes`, `memExifData`, `memMovData`), migration 074, função `rac-arquivos` (SigV4 sem dependência, multipart, leitura, lixeira, diagnóstico), motor de envio (`js/arquivos.js`) e tela (`js/memorias.js`: Início com Neste dia, linha do tempo por data e pela idade da Olivia, momento, visualizador, álbuns, mapa só do marcado, Crescimento da Olivia, busca, favoritos, lixeira, Adicionar); versão `2026-12-02.4`.
+- **Produção:** migration 074 aplicada (20261202181041) e conferida por leitura; `rac-arquivos` publicada (v3, `rac-arquivos@1.2`); diagnóstico real do R2 ok em v1.0, v1.1 e v1.2 (Secrets presentes, CORS para o site, escrita, leitura e exclusão de objeto temporário; nenhum arquivo da família tocado).
+- **Revisão independente:** 10 achados; 9 corrigidos no lote (o principal: exclusão no R2 só com papel de editor) e 1 registrado como pendência (autoria no INSERT, migration futura).
+- **Testes:** módulo (núcleo 11, banco PGlite 7, assinatura com os exemplos oficiais da AWS 4, função 13, motor 6, tela no Chromium 5) e validação visual a 440, 820 e 1440 px nos dois temas sem falhas; suíte completa rodada.
+### 2. O que estamos fazendo
+- PR, CI, merge e conferência do site no ar (`2026-12-02.4`).
+### 3. O que vamos fazer
+- Validação do dono e da Fernanda no iPhone 16 Pro Max (foto e vídeo 4K reais, retomada, Neste dia e Olivia com dados reais); depois, a migration 075 (autoria) e o plano de cópia dos originais e de migração dos outros arquivos para o R2.
+

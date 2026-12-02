@@ -1,5 +1,5 @@
 // RAC Memórias · contrato da função rac-arquivos: operações, códigos fechados (nunca texto do R2 ou do banco) e validação do pedido. Testes: tests/arquivos_servico.test.mjs.
-export const VERSAO_FUNCAO = "rac-arquivos@1.1";
+export const VERSAO_FUNCAO = "rac-arquivos@1.2";
 export const PARTE = 10485760, TAMANHO_MAX = 10485760000, IDS_MAX = 120, EXPIRA_ENVIO_S = 900, EXPIRA_LEITURA_S = 7200;
 export const ERROS: Record<string, number> = {
   metodo: 405, corpo_invalido: 400, muito_grande: 413, pedido_invalido: 400, operacao_invalida: 400, nao_autenticado: 401, sem_login: 401, mfa_exigida: 403, sem_permissao: 403,

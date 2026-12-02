@@ -38,17 +38,25 @@
       img.onload=function(){var w=img.naturalWidth,h=img.naturalHeight;Promise.all([reduzir(img,w,h,MINI,0.78),reduzir(img,w,h,LEVE,0.82)]).then(function(b){URL.revokeObjectURL(u);ok({largura:w,altura:h,mini:b[0],leve:b[1]})},function(e){URL.revokeObjectURL(u);erro(e)})};
       img.onerror=function(){URL.revokeObjectURL(u);erro(new Error("sem_previa"))};img.src=u})}
     function prevVideo(f){return new Promise(function(ok,erro){var u=URL.createObjectURL(f),v=document.createElement("video"),fim=false;
-      var sair=function(e,r){if(fim)return;fim=true;clearTimeout(t);URL.revokeObjectURL(u);e?erro(e):ok(r)},t=setTimeout(function(){sair(new Error("sem_previa"))},8000);
-      v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";
+      var sair=function(e,r){if(fim)return;fim=true;clearTimeout(t);URL.revokeObjectURL(u);if(v.parentNode)v.parentNode.removeChild(v);e?erro(e):ok(r)},t=setTimeout(function(){sair(new Error("sem_previa"))},8000);
+      v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none";document.body.appendChild(v);   /* o iOS só decodifica o quadro com o vídeo na página */
       v.onloadedmetadata=function(){try{v.currentTime=Math.min(0.5,(v.duration||1)/10)}catch(e){sair(e)}};
       v.onseeked=function(){var w=v.videoWidth,h=v.videoHeight;if(!w||!h)return sair(new Error("sem_previa"));
         Promise.all([reduzir(v,w,h,MINI,0.78),reduzir(v,w,h,LEVE,0.82)]).then(function(b){sair(null,{largura:w,altura:h,duracao:isFinite(v.duration)?Math.round(v.duration*100)/100:null,mini:b[0],capa:b[1]})},sair)};
       v.onerror=function(){sair(new Error("sem_previa"))};v.src=u})}
+    /* data de criação de vídeo: anda pelos átomos do topo (só cabeçalhos de 16 bytes) até o moov e lê o mvhd; nunca o vídeo inteiro */
+    function movData(f){var pos=0,voltas=0;
+      function prox(){if(pos+8>f.size||voltas++>40)return Promise.resolve(null);
+        return lerFatia(f,pos,Math.min(f.size,pos+16)).then(function(b){var v=new DataView(b),tam=v.getUint32(0),tipo=String.fromCharCode(v.getUint8(4),v.getUint8(5),v.getUint8(6),v.getUint8(7));
+          if(tam===1&&b.byteLength>=16)tam=v.getUint32(8)*4294967296+v.getUint32(12);else if(tam===0)tam=f.size-pos;if(tam<8)return null;
+          if(tipo==="moov")return lerFatia(f,pos,Math.min(f.size,pos+Math.min(tam,4194304))).then(function(m){return nucleo().memMovData(m)});
+          pos+=tam;return prox()})}
+      return prox().then(null,function(){return null})}
     /* o que se sabe do arquivo antes de enviar: tipo, tamanho de tela, data (EXIF, senão a do arquivo) e as prévias (null se não deu) */
     function preparar(f){
       if(C.preparar)return C.preparar(f);
       var tipo=tipoDe(f),video=/^video\//.test(tipo),data=f.lastModified?{em:dataLocal(f.lastModified),origem:"arquivo"}:{em:null,origem:"arquivo"};
-      var exif=video?Promise.resolve(null):lerFatia(f,0,Math.min(f.size,131072)).then(function(b){return nucleo().memExifData(b)},function(){return null});
+      var exif=video?movData(f).then(function(ms){return ms?dataLocal(ms):null}):lerFatia(f,0,Math.min(f.size,131072)).then(function(b){return nucleo().memExifData(b)},function(){return null});
       var prev=(video?prevVideo(f):prevImagem(f)).then(null,function(){return {}});
       return Promise.all([exif,prev]).then(function(r){var p=r[1]||{};
         return {tipo:tipo,ext:extDe(f),largura:p.largura||null,altura:p.altura||null,duracao:p.duracao||null,capturado_em:r[0]||data.em,origem_data:r[0]?"exif":data.origem,mini:p.mini||null,leve:p.leve||null,capa:p.capa||null}})}
@@ -66,6 +74,7 @@
         return enviarHttp(urls[n],f.slice(ini,fim)).then(function(r){
           if(r&&r.status>=200&&r.status<300){aoBytes(fim-ini);return}
           if(r&&(r.status===403||r.status===400)&&tent<TENTATIVAS)return renovar().then(function(){return uma(n,tent+1)});
+          if(r&&r.status>=500&&tent<TENTATIVAS)return esperar(1000*Math.pow(2,tent-1)).then(function(){return uma(n,tent+1)});   /* falha passageira do R2 */
           throw new Error("envio_recusado")},function(){
           if(tent<TENTATIVAS)return esperar(1000*Math.pow(2,tent-1)).then(function(){return uma(n,tent+1)});
           throw new Error("rede")})}
@@ -87,7 +96,7 @@
         if(der.mini&&info.mini)ds.push(enviarHttp(der.mini,info.mini).then(null,function(){}));
         if(der.leve&&info.leve)ds.push(enviarHttp(der.leve,info.leve).then(null,function(){}));
         if(der.capa&&info.capa)ds.push(enviarHttp(der.capa,info.capa).then(null,function(){}));
-        var urls={};(r.partes||[]).forEach(function(p){urls[p.n]=p.url});
+        var urls={};if(!r.completo)(r.partes||[]).forEach(function(p){urls[p.n]=p.url});   /* completo = o R2 já tem o original inteiro: só falta concluir */
         var feitos=(nucleo().arqPartes(f.size,PARTE).filter(function(p){return (r.feitas||[]).indexOf(p.n)>=0}).reduce(function(s,p){return s+(p.fim-p.ini)},0));
         prog({fase:"enviando",fracao:feitos/f.size});
         return Promise.all(ds).then(function(){return subirPartes(f,id,urls,function(b){feitos+=b;prog({fase:"enviando",fracao:Math.min(1,feitos/f.size)})})})
@@ -98,8 +107,9 @@
     /* retomar depois de fechar a página: o MESMO arquivo (nome, tamanho e data) escolhido de novo; só o que falta sobe */
     function retomar(id,f,aoProgresso){var p=pendentes().filter(function(x){return x.id===id})[0];
       if(!p)return Promise.resolve({ok:false,erro:"nao_encontrado"});
-      if(!f||f.size!==p.tamanho||(f.name||"")!==p.nome||(f.lastModified||0)!==p.modificado)return Promise.resolve({ok:false,erro:"arquivo_diferente"});
-      return enviar(f,{espaco_id:p.espaco_id,pessoas:p.pessoas,momento_id:p.momento_id},aoProgresso)}
+      /* o iPhone muda nome e data do arquivo a cada escolha: confere o tamanho; o conteúdo quem garante é o hash (outro conteúdo vira outro envio e o pendente antigo é descartado) */
+      if(!f||f.size!==p.tamanho)return Promise.resolve({ok:false,erro:"arquivo_diferente"});
+      return enviar(f,{espaco_id:p.espaco_id,pessoas:p.pessoas,momento_id:p.momento_id},aoProgresso).then(function(r){if(r.ok&&r.id!==id)return descartar(id).then(function(){return r});return r})}
     function descartar(id){return invocar({operacao:"abortar_envio",id:id}).then(function(r){tirar(id);return r},function(){tirar(id);return {ok:false,erro:"rede"}})}
 
     raiz.RACarquivos={PARTE:PARTE,config:C,preparar:preparar,hashArquivo:hashArquivo,enviar:enviar,pendentes:pendentes,retomar:retomar,descartar:descartar,tipoDe:tipoDe,extDe:extDe,invocar:invocar};

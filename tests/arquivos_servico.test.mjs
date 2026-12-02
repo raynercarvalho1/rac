@@ -13,24 +13,27 @@ const U = "11111111-1111-4111-8111-111111111111", X = "33333333-3333-4333-8333-3
 const MB = 1048576, H = "c".repeat(64);
 const PED = (extra = {}) => ({ operacao: "iniciar_envio", espaco_id: E, modulo: "memorias", ext: "mov", tipo: "video/quicktime", tamanho: 25 * MB, hash: H, capturado_em: "2025-07-14T09:30:05", origem_data: "exif", largura: 3840, altura: 2160, duracao: 61.5, ...extra });
 
-function bancoFalso({ negar = false, existente = false, linha = {} } = {}) {
+function bancoFalso({ negar = false, existente = false, linha = {}, leitor = false, momentoSumiu = false } = {}) {
   const ch = [], L = { id: A, espaco_id: E, ext: "mov", tipo: "video/quicktime", tamanho: 25 * MB, estado: "enviando", upload_id: null, excluido: false, criado_por: U, ...linha };
   const nega = () => { if (negar) throw new Error("sem_permissao"); };
   return { ch, L,
     async iniciar(p) { ch.push(["iniciar", p.espaco_id]); nega(); return { id: A, existente, upload_id: L.upload_id }; },
     async obter(ids) { ch.push(["obter", ids]); nega(); return ids.includes(L.id) ? [L] : []; },
     async upload(id, up) { ch.push(["upload", id, up]); L.upload_id = up; },
-    async concluir(id, pes, mo) { ch.push(["concluir", id, pes, mo]); L.estado = "pronto"; },
+    async concluir(id, pes, mo) { ch.push(["concluir", id, pes, mo]); if (mo && momentoSumiu) throw new Error("momento_invalido"); L.estado = "pronto"; },
+    async exigirEditar(esp) { ch.push(["exigirEditar", esp]); if (leitor) throw new Error("sem_permissao"); },
     async apagarLinha(id) { ch.push(["apagarLinha", id]); },
     async vencidos() { return [{ id: A, ext: "mov", upload_id: null, estado: "pronto" }]; } };
 }
 /* R2 de mentira: responde pelo método e pela consulta; registra cada chamada */
-function r2Falso({ partes = [], tamanhoHead = 25 * MB, falhaDelete = false } = {}) {
+function r2Falso({ partes = [], tamanhoHead = 25 * MB, falhaDelete = false, listar404 = false, head404 = false } = {}) {
   const ch = [];
   const http = async (url, init = {}) => {
     const u = new URL(url), m = init.method || "GET"; ch.push([m, u.pathname, u.search]);
     const resp = (status, body = "", hd = {}) => ({ status, ok: status >= 200 && status < 300, text: async () => body, headers: { get: (n) => hd[n.toLowerCase()] ?? null } });
     if (m === "POST" && u.searchParams.has("uploads")) return resp(200, "<InitiateMultipartUploadResult><UploadId>UP-1</UploadId></InitiateMultipartUploadResult>");
+    if (m === "GET" && u.searchParams.has("uploadId") && listar404) return resp(404);
+    if (m === "HEAD" && head404) return resp(404);
     if (m === "GET" && u.searchParams.has("uploadId")) return resp(200, "<ListPartsResult>" + partes.map((p) => `<Part><PartNumber>${p.n}</PartNumber><ETag>"e${p.n}"</ETag><Size>${p.t}</Size></Part>`).join("") + "</ListPartsResult>");
     if (m === "POST" && u.searchParams.has("uploadId")) return resp(200, "<CompleteMultipartUploadResult/>");
     if (m === "HEAD") return resp(200, "", { "content-length": String(tamanhoHead) });
@@ -152,4 +155,34 @@ test("index.ts: verify_jwt documentado, claims do usuário na transação, senha
   assert.match(t, /set_config\('request\.jwt\.claims', \$1, true\)/);
   assert.match(t, /rac_rotina_ok/);
   assert.ok(!/console\.log\([^)]*(corpo|texto|jwt|R2_SECRET)/.test(t));
+});
+
+test("revisão: quem só lê o espaço não apaga nada no R2 (excluir de vez e abortar conferem 'editar' ANTES)", async () => {
+  let k = ctx({ banco: bancoFalso({ leitor: true, linha: { estado: "pronto", excluido: true } }) });
+  const r = await atender({ operacao: "excluir_definitivo", id: A }, k.c);
+  assert.equal(r.corpo.erro, "sem_permissao"); assert.equal(k.r.ch.length, 0, "nenhuma chamada ao R2");
+  k = ctx({ banco: bancoFalso({ leitor: true, linha: { upload_id: "UP-1" } }) });
+  assert.equal((await atender({ operacao: "abortar_envio", id: A }, k.c)).corpo.erro, "sem_permissao"); assert.equal(k.r.ch.length, 0);
+});
+
+test("revisão: R2 já concluiu mas o banco falhou: concluir de novo só grava no banco; iniciar de novo diz 'completo'; uploadId morto abre outro", async () => {
+  let k = ctx({ banco: bancoFalso({ linha: { upload_id: "UP-1" } }), r2f: r2Falso({ listar404: true }) });
+  assert.equal((await atender({ operacao: "concluir_envio", id: A }, k.c)).corpo.ok, true);
+  assert.ok(!k.r.ch.some((c) => c[0] === "POST"), "não tenta concluir o multipart de novo");
+  assert.ok(k.b.ch.some((c) => c[0] === "concluir"));
+  k = ctx({ banco: bancoFalso({ linha: { upload_id: "UP-1", ext: "mov" } }), r2f: r2Falso({ listar404: true }) });
+  const r = await atender(PED({ ext: "qt" }), k.c);
+  assert.deepEqual([r.corpo.completo, r.corpo.partes.length], [true, 0]);
+  k = ctx({ banco: bancoFalso({ linha: { upload_id: "UP-1" } }), r2f: r2Falso({ listar404: true, head404: true }) });
+  const m = await atender(PED({ ext: "qt" }), k.c);
+  assert.deepEqual(m.corpo.partes.map((p) => p.n), [1, 2, 3]);
+  assert.match(m.corpo.partes[0].url, /original\.mov\?.*uploadId=UP-1\b/, "a extensão vem do registro, não do pedido; o uploadId novo vem do R2");
+  assert.deepEqual(k.b.ch.find((c) => c[0] === "upload"), ["upload", A, "UP-1"]);
+});
+
+test("revisão: momento apagado no meio do envio: a foto entra sem momento, nunca se perde", async () => {
+  const k = ctx({ banco: bancoFalso({ momentoSumiu: true, linha: { upload_id: "UP-1" } }), r2f: r2Falso({ partes: [{ n: 1, t: 10 * MB }, { n: 2, t: 10 * MB }, { n: 3, t: 5 * MB }] }) });
+  const r = await atender({ operacao: "concluir_envio", id: A, momento_id: "bbbbbbbb-0000-4000-8000-000000000001" }, k.c);
+  assert.equal(r.corpo.ok, true);
+  assert.deepEqual(k.b.ch.filter((c) => c[0] === "concluir").map((c) => c[3]), ["bbbbbbbb-0000-4000-8000-000000000001", null]);
 });

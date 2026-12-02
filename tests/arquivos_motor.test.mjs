@@ -76,7 +76,7 @@ test("queda de rede: repete a parte; se não voltar, guarda o pendente (só meta
   assert.deepEqual(Object.keys(pend[0]).sort(), ["em", "espaco_id", "id", "modificado", "momento_id", "nome", "pessoas", "tamanho"], "nada do conteúdo do arquivo");
   const mem = A.config.armazenamento;
   const s = servidor({ feitas: [1, 3] }); A.config.armazenamento = mem;
-  assert.equal((await A.retomar(ID, arquivo(25 * MB, "outro.mov"))).erro, "arquivo_diferente");
+  assert.equal((await A.retomar(ID, arquivo(24 * MB))).erro, "arquivo_diferente", "tamanho diferente não é o mesmo arquivo");
   const r2 = await A.retomar(ID, arquivo(25 * MB));
   assert.equal(r2.ok, true);
   assert.deepEqual(s.put.filter((p) => /\/p\d/.test(p[0])).map((p) => p[0]), ["https://r2/p2?v=1"], "só a parte que faltava");
@@ -97,4 +97,15 @@ test("hash: o mesmo conteúdo dá o mesmo hash, calculado parte a parte", async 
   const [h1, h2] = [await A.hashArquivo(f1), await A.hashArquivo(f2)];
   assert.match(h1, /^[0-9a-f]{64}$/); assert.equal(h1, h2);
   assert.deepEqual(f1.fatias, [10 * MB, 2 * MB]);
+});
+
+test("revisão: R2 com falha passageira (503) repete a parte; envio já completo no R2 só conclui", async () => {
+  let s = servidor(), vezes = 0;
+  A.config.fetch = async (url, init) => { s.put.push([url, init.body.size]); if (url === "https://r2/p1?v=1" && vezes++ === 0) return { status: 503 }; return { status: 200 }; };
+  assert.equal((await A.enviar(arquivo(25 * MB), { espaco_id: E })).ok, true);
+  assert.equal(s.put.filter((p) => p[0] === "https://r2/p1?v=1").length, 2);
+  s = servidor();
+  const orig = A.config.invocar; A.config.invocar = async (c) => c.operacao === "iniciar_envio" ? { ok: true, id: ID, existente: false, completo: true, partes: [], feitas: [1, 2, 3], derivados: {} } : orig(c);
+  assert.equal((await A.enviar(arquivo(25 * MB), { espaco_id: E })).ok, true);
+  assert.equal(s.put.length, 0); assert.ok(s.ch.includes("concluir_envio"));
 });

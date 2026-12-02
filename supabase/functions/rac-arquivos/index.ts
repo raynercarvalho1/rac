@@ -36,6 +36,7 @@ function bancoDoUsuario(sql: ReturnType<typeof postgres>, claims: string): Banco
     async concluir(id, pessoas, momento) { await q("select public.arq_concluir($1::uuid, $2::text[], $3::uuid)", [id, "{" + pessoas.map((x) => '"' + x.replace(/["\\]/g, "") + '"').join(",") + "}", momento]); },
     async apagarLinha(id) { await q("select public.arq_apagar_linha($1::uuid)", [id]); },
     async vencidos(esp) { return await q("select * from public.arq_vencidos($1::uuid)", [esp]); },
+    async exigirEditar(esp) { await q("select public.arq_exigir($1::uuid, 'editar')", [esp]); },
   };
 }
 

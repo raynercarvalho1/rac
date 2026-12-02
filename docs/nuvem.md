@@ -81,6 +81,19 @@ Regras recomendadas na Fase 2, além das da Fase 1: "Require a pull request befo
 e, se desejado, "Require status checks to pass" com o check `testes`. Atenção: um PR que mexa só nos JSON dos robôs não roda o
 `testes` (paths-ignore) e ficaria travado com essa exigência.
 
+## Brainstorm e Grill Me (regra do dono, 02/12/2026)
+**Regra:** toda implementação passa por Brainstorm e Grill Me antes de codificar, numa só rodada consolidada. Objetivo: a melhor solução com menos retrabalho, comandos e tokens. Não é cerimônia nem portão de aprovação.
+
+**Quando e quanto:** depois do `conhecimento.mjs antes` e da leitura do código pertinente; antes da primeira edição. Correção pequena (CSS, texto, bug local): 3 a 5 linhas mentais, sem registro. Funcionalidade ou módulo novo: tabela curta de alternativas e perguntas no relatório. Estrutural, banco ou segurança: registro em `docs/planejamento/19-registro-de-decisoes.md` (padrão das seções "Brainstorm, Grill Me e decisões" dos lotes).
+
+**Brainstorm (achar a melhor forma):** alternativas viáveis; o que já existe e serve (`kit.js`, `nucleo.js`, provedores, widgets, tabelas); a opção mais simples que atende; impactos e dependências; o que NÃO fazer para evitar duplicação.
+
+**Grill Me (derrubar a própria solução):** o que está ambíguo? o que dá errado com dado vazio, erro, Fernanda (`DA_CASA`), tema escuro, celular 440 × 956? o que gera retrabalho depois? há um jeito melhor ou menor? o teste prova o risco real?
+
+**Como responder:** o agente responde pelo código, banco (leitura) e documentos, com a resposta recomendada, e segue. O skill `grilling`, que entrevista o usuário em rodadas, **não se usa por padrão** (ver `19-registro-de-decisoes.md` §5.1); só se o dono pedir. Pergunta ao dono só para produto, preferência pessoal ou informação que apenas ele tem, de forma objetiva e única. Não repetir análise já feita, não reler documento inteiro, não criar etapa intermediária.
+
+**Relatório:** uma linha "Brainstorm/Grill Me: escolhi X porque Y; descartei Z; risco coberto por W" (omitida só em ajuste trivial, dizendo isso).
+
 ## Política de testes (01/12/2026, decisão do dono)
 **Princípio:** a intensidade da validação é proporcional ao risco e ao escopo. O iPhone 16 Pro Max real é a validação visual principal; o Chromium da nuvem complementa com o que for pertinente, não reproduz toda combinação de tela, resolução e cenário. O CI completo do PR continua sendo a proteção antes do merge.
 

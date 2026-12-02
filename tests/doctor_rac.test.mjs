@@ -23,12 +23,18 @@ const claude = ler("CLAUDE.md"), fix = (n) => JSON.parse(ler("tests/fixtures/doc
 const rodar = (...args) => execFileSync("node", [path.join(RAIZ, "scripts/conhecimento.mjs"), ...args], { cwd: RAIZ, encoding: "utf8" });
 const norm = (l) => l.replace(/\s+/g, " ").trim();
 
+test("CLAUDE.md: Brainstorm e Grill Me obrigatórios antes de implementar, com a explicação em docs/nuvem.md", () => {
+  assert.match(claude, /Brainstorm \+ Grill Me/); assert.match(claude, /única rodada consolidada/); assert.match(claude, /Complementa \(não substitui\)/);
+  assert.ok(claude.indexOf("Brainstorm + Grill Me") > claude.indexOf("# B · PROTOCOLO DE TRABALHO") && claude.indexOf("Brainstorm + Grill Me") < claude.indexOf("# C · REFERÊNCIAS"), "a regra está no protocolo B");
+  assert.match(ler("docs/nuvem.md"), /## Brainstorm e Grill Me/);
+});
+
 test("CLAUDE.md: estrutura A · B · C, enxuto (teto) e com o aviso de que não precisa ser relido a cada tarefa", () => {
   const a = claude.indexOf("# A · REGRAS PERMANENTES"), b = claude.indexOf("# B · PROTOCOLO DE TRABALHO"), c = claude.indexOf("# C · REFERÊNCIAS");
   assert.ok(a > 0 && b > a && c > b, "A, B e C, nessa ordem");
   assert.ok(claude.indexOf("POLÍTICA PERMANENTE DE AUTONOMIA OPERACIONAL") > a && claude.indexOf("POLÍTICA PERMANENTE DE AUTONOMIA OPERACIONAL") < b, "a política está nas regras permanentes");
   assert.ok(claude.indexOf("## Consulta contextual") > b && claude.indexOf("## RAC Knowledge") > b && claude.indexOf("## Planejamento e histórico diário") > b, "o protocolo está em B");
-  assert.ok(Buffer.byteLength(claude) <= 19000, "teto de 19 KB (antes: 23,6 KB); detalhe novo vai para o documento especializado, não para cá: " + Buffer.byteLength(claude));
+  assert.ok(Buffer.byteLength(claude) <= 20000, "teto de 20 KB (02/12/2026, regra Brainstorm e Grill Me; antes: 23,6 KB); detalhe novo vai para o documento especializado, não para cá: " + Buffer.byteLength(claude));
   assert.ok(claude.split("\n").length <= 100, "teto de 100 linhas (antes: 138)");
   assert.match(claude, /não precisa ser relido a cada tarefa/); assert.match(claude, /primeira sessão relevante/); assert.match(claude, /auditoria do próprio arquivo/); assert.match(claude, /mudança arquitetural transversal/);
   for (const f of ["docs/mapa.md", "docs/planejamento/", "docs/conhecimento.md", "docs/nuvem.md", "docs/rac-intelligence.md", "docs/seguranca.md", "docs/design-system.md", "historico-diario.md"]) assert.ok(claude.includes(f), "a seção C aponta para " + f);

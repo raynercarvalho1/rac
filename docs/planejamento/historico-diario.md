@@ -2543,3 +2543,12 @@ Família e da Casa.
 - Aguardando o CI, o merge e a conferência do dono na Saúde.
 ### 3. O que vamos fazer
 - Se aparecer outro nome padrão da Garmin em inglês, entra em `sauNomeAtiv`.
+
+
+## 02/12/2026 · Protocolo permanente de Brainstorm e Grill Me
+### 1. O que fizemos
+- Decisão do proprietário gravada como regra permanente: Brainstorm e Grill Me, numa rodada consolidada e proporcional, antes de toda implementação. Documentado em `CLAUDE.md` (seção do protocolo B), `docs/nuvem.md` (como aplicar), `docs/planejamento/07-decisoes-e-pendencias.md` e no RAC Knowledge (`regra/brainstorm-e-grill-me-em-toda-implementacao`, índice atualizado). Teto do `CLAUDE.md` no teste do Doctor RAC subiu de 19 KB para 20 KB para caber a regra, e um teste novo garante que ela continue presente. Nenhuma alteração de código de produção, banco ou site.
+### 2. O que estamos fazendo
+- Integrando por PR e CI.
+### 3. O que vamos fazer
+- Aplicar o protocolo em todos os lotes a partir daqui, com a linha "Brainstorm/Grill Me" no relatório.

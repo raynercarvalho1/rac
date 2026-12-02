@@ -1,7 +1,6 @@
 -- 076 · RAC Memórias: localidades estruturadas (país, UF e município).
 -- Aditiva e compatível: mantém os campos textuais atuais e todos os registros existentes.
--- Catálogo de países/territórios e localidades brasileiras é versionado em dados/localidades.json,
--- gerado por scripts/atualizar_localidades.py a partir das APIs oficiais.
+-- O catálogo offline e os seletores serão entregues na etapa de interface/dados.
 begin;
 
 alter table public.lugares

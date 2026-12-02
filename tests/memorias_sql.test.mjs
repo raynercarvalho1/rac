@@ -61,12 +61,12 @@ const casa = async (db) => (await db.query("select id from public.espacos where 
 const iniciar = (db, uid, esp, hash = H1, tam = 1000, aal = "aal1") => srv(db, uid, "select * from public.arq_iniciar($1, 'memorias', 'jpg', 'image/jpeg', $2, $3, '2025-07-14 09:30:05', 'exif', 4032, 3024, null)", [esp, tam, hash], aal);
 
 test("075 (texto): aditiva, preserva a captura original e altera só a data da memória", { skip: pular && !process.env.CI }, () => {
-  assert.match(S75, /\\nbegin;[\\s\\S]*\\ncommit;/);
-  assert.match(S75, /alter table public\\.mem_midias/);
-  assert.match(S75, /update public\\.mem_midias set memoria_em = p_data/);
-  assert.doesNotMatch(S75, /update public\\.arquivos set capturado_em/);
+  assert.match(S75, /\nbegin;[\s\S]*\ncommit;/);
+  assert.match(S75, /alter table public\.mem_midias/);
+  assert.match(S75, /update public\.mem_midias set memoria_em = p_data/);
+  assert.doesNotMatch(S75, /update public\.arquivos set capturado_em/);
   assert.match(S75, /set search_path = ''/);
-  assert.match(S75, /grant execute on function public\\.arq_corrigir_data\\(uuid, timestamp\\) to authenticated/);
+  assert.match(S75, /grant execute on function public\.arq_corrigir_data\(uuid, timestamp\) to authenticated/);
 });
 test("074 (texto): uma transação, aditiva, funções com search_path vazio, nada para anon, catálogo", { skip: pular && !process.env.CI }, () => {
   assert.match(S74, /\nbegin;[\s\S]*\ncommit;/);

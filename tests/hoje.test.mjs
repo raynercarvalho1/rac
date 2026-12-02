@@ -340,7 +340,7 @@ test("só o dono: a casa (Fernanda) não coleta nem analisa, e nenhuma consulta 
   assert.equal(s.b.log.length, 0);
   const app = ler("js/app.js");
   const RT = registro();
-  assert.deepEqual(RT.DA_CASA, ["rede", "mercado", "alimentacao", "compras", "fiscal", "lista", "olivia", "eddie", "veiculos", "documentos", "seguranca"], "as páginas da Fernanda são as mesmas (a Central Fiscal entrou por decisão do dono em 07/11/2026); a ordem é a do menu (registro de rotas, A3)");
+  assert.deepEqual(RT.DA_CASA, ["rede", "mercado", "alimentacao", "compras", "fiscal", "lista", "olivia", "eddie", "veiculos", "documentos", "memorias", "seguranca"], "as páginas da Fernanda são as mesmas (a Central Fiscal entrou por decisão do dono em 07/11/2026; as Memórias em 02/12/2026); a ordem é a do menu (registro de rotas, A3)");
   assert.deepEqual(RT.ROTA_MODS.rachoje, ["hoje"], "o RAC Hoje tem página (#rachoje), mas só o dono chega nela");
   assert.ok(!RT.DA_CASA.some((x) => /hoje|iacustos/.test(x)), "a Fernanda não vê o RAC Hoje nem os Custos de IA");
   assert.match(ler("supabase/028_hoje.sql"), /check \(not \('hoje\.analise' = any \(acoes_reais_casa\)\)\)/, "o banco proíbe o RAC Hoje para a casa");

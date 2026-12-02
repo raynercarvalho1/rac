@@ -8,7 +8,7 @@
 **Desenho:** `docs/planejamento/23-rac-memorias.md` (aprovado em 02/12/2026).
 
 ## Restrições globais
-- ES5 puro, sem dependência nova no site; tudo global: conferir nome antes de criar (`tests/estrutura`).
+- ES5 puro, sem dependência nova no site; tudo global: conferir nome antes de criar (`tests/estrutura.test.mjs`).
 - Funções puras em `nucleo.js` com prefixo `mem`/`arq`, teste em `tests/memorias_nucleo.test.mjs`.
 - Tela nova só com Design System (`rk*`, tokens de `css/rac.css`, sem cor escrita); estados vazio, carregando, erro, sucesso; iPhone 440 × 956 primeiro; temas do dono e da casa.
 - Bucket privado; chaves do R2 só nos Secrets da função; URL sempre temporária; códigos de erro fechados, nunca texto do R2 ou do banco.

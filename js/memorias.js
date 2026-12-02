@@ -298,7 +298,7 @@
       c.appendChild(h("div",{class:"mm-lixo"},h("span",{class:"mm-lixo-img"},mmImg(m,"mini")),h("span",{class:"mm-lixo-txt"},h("b",{class:"rac-t-cartao",text:m.video?"Vídeo":"Foto"}),h("span",{class:"rac-t-legenda",text:"Excluída em "+mmDataTxt(m.excluido_em)})),h("span",{class:"mm-acoes"},rs,ap)))});return c}
   /* ---------- Adicionar ---------- */
   function mmAdicionar(){var d=MMS.d,c=h("div",{class:"stack"}),pes=MMS.addPessoas||(MMS.addPessoas=[]);
-    var inp=h("input",{type:"file",accept:"image/*,video/*",multiple:"",id:"mm-a-arq",class:"mm-oculto"}),esc=rkBtn("pri","Escolher fotos e vídeos");esc.onclick=function(){inp.click()};
+    var inp=h("input",{type:"file",accept:"image/*,video/*",multiple:"",id:"mm-a-arq",class:"mm-oculto"}),escolha=rkBtn("pri","Escolher fotos e vídeos");escolha.onclick=function(){inp.click()};
     var mom=h("select",{class:"rac-campo-entrada",id:"mm-a-mom"},h("option",{value:"",text:"Sem momento (só na linha do tempo)"}),d.momentos.map(function(x){return h("option",{value:x.id,text:x.titulo+(x.data?" · "+mmDataTxt(x.data):"")})}),h("option",{value:"novo",text:"＋ Criar um momento novo…"}));
     mom.value=MMS.addMomento||"";mom.onchange=function(){if(mom.value==="novo"){MMS.voltarAdicionar=true;mmIr("momento/novo");return}MMS.addMomento=mom.value};
     var chips=h("div",{class:"mm-chips"},MM_PESSOAS.map(function(p){var on=pes.indexOf(p)>=0,b=h("button",{type:"button",class:"mm-chip"+(on?" mm-chip--on":""),"aria-pressed":on?"true":"false",text:(p==="Olivia"?"Olivia aparece":p)});
@@ -318,5 +318,5 @@
       proximo()};
     desenharEnvios();
     c.appendChild(rkCard(null,h("div",{class:"stack"},h("p",{class:"rac-t-sec",text:"O original é guardado como está; o RAC faz uma versão leve para mostrar rápido. Pode fechar o app no meio: o envio fica pausado para continuar."}),
-      h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-mom",text:"Momento"}),mom),h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Quem aparece"}),chips),esc,inp)));
+      h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-mom",text:"Momento"}),mom),h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Quem aparece"}),chips),escolha,inp)));
     c.appendChild(lista);var pend=mmPendentes();if(pend)c.appendChild(pend);return c}

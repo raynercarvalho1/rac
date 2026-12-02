@@ -2554,3 +2554,12 @@ Família e da Casa.
 - Suíte completa final, PR, CI, merge e conferência no ar.
 ### 3. O que vamos fazer
 - Pendências possíveis (fora do escopo): repetir dose com um toque, vincular administração a uma receita, lembrete da próxima dose, eventos do Napper no Início. A conferência no iPhone real é do dono.
+
+
+## 02/12/2026 · Protocolo permanente de Brainstorm e Grill Me
+### 1. O que fizemos
+- Decisão do proprietário gravada como regra permanente: Brainstorm e Grill Me, numa rodada consolidada e proporcional, antes de toda implementação. Documentado em `CLAUDE.md` (seção do protocolo B), `docs/nuvem.md` (como aplicar), `docs/planejamento/07-decisoes-e-pendencias.md` e no RAC Knowledge (`regra/brainstorm-e-grill-me-em-toda-implementacao`, índice atualizado). Teto do `CLAUDE.md` no teste do Doctor RAC subiu de 19 KB para 20 KB para caber a regra, e um teste novo garante que ela continue presente. Nenhuma alteração de código de produção, banco ou site.
+### 2. O que estamos fazendo
+- Integrando por PR e CI.
+### 3. O que vamos fazer
+- Aplicar o protocolo em todos os lotes a partir daqui, com a linha "Brainstorm/Grill Me" no relatório.

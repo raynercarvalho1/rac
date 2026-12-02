@@ -429,3 +429,10 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Decisão do proprietário:** retirar definitivamente do roadmap do Novo RAC o Lote 7 (Meus Projetos e Descobrir) e o Lote 8 (Consolidação da experiência familiar). Ambos ficam **encerrados sem implementação**; não são pendências, dependências ou próximos passos. Foram considerados desnecessários à evolução aprovada.
 - **Efeito operacional:** o roadmap executável termina no Lote 6 (Mapa). Não criar telas, rotas, tabelas, migrations, automações ou projetos para os escopos cancelados. Preservar o modelo familiar atual, os dados, a experiência da Fernanda e o `PAPEL` legado. Qualquer reabertura exige nova decisão expressa do proprietário.
 - **Fontes atualizadas:** Documentos 13, 16, 18, 19 e 21; este registro consolida a decisão e supera referências antigas que apresentavam os Lotes 7/8 como futuros ou pendentes. Menções no histórico anterior permanecem como registro cronológico, não como backlog.
+
+
+## 02/12/2026 · Olivia: medicação por administração e Início como painel de atividades
+
+- **Decisão (dono delegou a análise ao agente):** medicação é o tipo `medicacao` na tabela `registros` (sem tabela nem migration), um registro por dose dada, com hora, dose, unidade, via, motivo e quem orientou em `dados`. Receita e tratamento seguem como o que foi **prescrito** (`dados.meds`) e nunca contam como administração. Só a Olivia tem a opção.
+- **Início da Olivia:** a aba Resumo passou a se chamar Início e abre com "Resumo de hoje" e "Atividades recentes" (um item por registro, nada agrupado, 20 por vez), seguido dos indicadores de saúde que já existiam. Caderneta, Dia a dia (Napper), Crescimento e vacinas, Mês a mês, Exames, Remédios e Linha do tempo foram preservados. Detalhes: RAC Knowledge `decisao/olivia-medicacao-e-um-registro-por-administracao-inicio-e-um`.
+- **Fora do escopo (evoluções possíveis):** repetir uma dose com um toque, vincular a administração a uma receita, lembrete da próxima dose e eventos do Napper no Início.

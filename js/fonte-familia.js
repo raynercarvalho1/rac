@@ -4,7 +4,7 @@
    RAC Hoje usam esta mesma configuração, e o RAC Hoje a lê pela fonte "familia" (fonteLer), sem carregar a tela.
    Os valores são os mesmos de antes. Na Fase 4 (Família e Casa) os integrantes passam a vir de uma tabela; quem lê pela fonte não muda. */
   function tipoInfo(k){return TIPOS.concat(TIPOS_VEIC).filter(function(t){return t[0]===k})[0]||TIPOS[TIPOS.length-1]}
-  var FAM={eddie:{n:"Eddie",peso:true,pesoEmTodos:true},olivia:{n:"Olivia",peso:true,bebe:true,
+  var FAM={eddie:{n:"Eddie",peso:true,pesoEmTodos:true},olivia:{n:"Olivia",peso:true,bebe:true,medicacao:true,
     /* compras do Mercado que também são gastos dela: lata de NAN, fraldas e lenços (entram sozinhas nos Gastos) */
     merc:{termos:["nan","fralda","pampers","huggies","umedec"],re:/(^|[^a-zà-ú])nan([^a-zà-ú]|$)|fralda|pampers|huggies|umedec/i}},
     /* veículos: mesma tabela de registros, outra lista de tipos e outro resumo; aparecem na página Veículos.
@@ -20,6 +20,7 @@
     ["abastecimento","Abastecimento","Ex.: Etanol","Posto"],["seguro","Seguro","Ex.: Seguro Allianz 2026","Seguradora"],["documento","Licenciamento e impostos","Ex.: Licenciamento 2026",""],
     ["bateria","Bateria","Ex.: Bateria Moura","Loja"],["pneu","Pneus","Ex.: 4 pneus novos","Loja"],["outro","Outro","",""]];
   var TIPOS=[["exame","Exame","Ex.: Hemograma completo","Resultado"],["consulta","Consulta","Ex.: Consulta de rotina","Profissional"],["tratamento","Receita / tratamento","Ex.: Receita da endocrinologista","Profissional"],
+    ["medicacao","Medicação","Ex.: Paracetamol gotas","Dose"],
     ["sintoma","Sintomas","Ex.: Diarreia e vômito",""],["vacina","Vacina","Ex.: V10, Antirrábica, Hepatite B","Dose"],["preventivo","Antipulgas / vermífugo","Ex.: Bravecto","Produto"],
     ["peso","Peso","Ex.: Pesagem","Peso (kg)"],["alimentacao","Alimentação","Ex.: Troca de ração","Ração"],["pedido","Pedido de exames","Ex.: Exames de controle",""],["diario","Diário (mamadas e fraldas)","Ex.: Diário da semana",""],["produto","Fraldas e produtos","Ex.: Pacote de fraldas","Marca"],
     ["momento","Momento","Ex.: Primeiro passeio na praia","Onde"],["carta","Carta para o futuro","Ex.: Para você ler aos 18 anos","Abrir em"],["midia","Fotos e vídeos","Ex.: Fotos do aniversário",""],

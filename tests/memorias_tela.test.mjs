@@ -79,6 +79,7 @@ test("linha do tempo por data e pela idade da Olivia; momento; mapa só com o ma
     await pag.waitForFunction(() => window.__mm.rpcs.some((r) => r[0] === "arq_lixeira" && r[1].p_sim === false));
     await ir(pag, "#memorias/adicionar");
     t = (await medir(pag)).texto; assert.match(t, /Escolher fotos e vídeos/); assert.match(t, /Olivia aparece/);
+    assert.match(t, /Título da memória/); assert.match(t, /Data da memória/); assert.match(t, /Descrição/);
     await ir(pag, "#memorias/albuns");
     t = (await medir(pag)).texto; assert.match(t, /Olivia/); assert.match(t, /1 item/);
     assert.deepEqual(erros, []);
@@ -89,6 +90,9 @@ test("visualizador: favoritar grava em mem_midias; excluir manda para a lixeira 
   const { pag, erros, fechar } = await memorias();
   try {
     await ir(pag, "#memorias/ver/a2");
+    assert.equal(await pag.locator("#mm-v-titulo").count(), 1);
+    assert.equal(await pag.locator("#mm-v-descricao").count(), 1);
+    assert.equal(await pag.locator("#mm-v-data").count(), 1);
     await pag.click("text=♡ Favoritar");
     await pag.waitForFunction(() => window.__db.escritas.includes("mem_midias.update"));
     await ir(pag, "#memorias/ver/a2");

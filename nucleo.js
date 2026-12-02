@@ -945,7 +945,9 @@
     {t:"workspace_paginas",pk:["id"],dono:"criado_por",fk:{espaco_id:"espacos"},so:"exportar",dep:"070"},{t:"workspace_pessoal",pk:["pagina_id"],fk:{pagina_id:"workspace_paginas"},so:"exportar",dep:"070"},
     {t:"captura_itens",pk:["id"],dono:"criado_por",fk:{espaco_id:"espacos"},so:"exportar",dep:"071"},{t:"biblioteca_itens",pk:["id"],dono:"criado_por",fk:{espaco_id:"espacos"},so:"exportar",dep:"071"},
     /* Novo RAC, Lote 6 (073): lugares (coordenadas exatas; só exportam: o vínculo mercados.lugar_id e as permissões por espaço se refazem pelo Mapa) e o cache da geocodificação. */
-    {t:"lugares",pk:["id"],dono:"criado_por",fk:{espaco_id:"espacos"},so:"exportar",dep:"073"},{t:"lugares_geocache",pk:["chave"],so:"exportar",dep:"073"}];
+    {t:"lugares",pk:["id"],dono:"criado_por",fk:{espaco_id:"espacos"},so:"exportar",dep:"073"},{t:"lugares_geocache",pk:["chave"],so:"exportar",dep:"073"},
+    /* RAC Memórias (074): só os metadados; as fotos e os vídeos ficam no Cloudflare R2, fora do backup do site (docs/seguranca.md). */
+    {t:"arquivos",pk:["id"],dono:"criado_por",fk:{espaco_id:"espacos"},so:"exportar",dep:"074"},{t:"mem_momentos",pk:["id"],dono:"criado_por",fk:{espaco_id:"espacos"},so:"exportar",dep:"074"},{t:"mem_midias",pk:["arquivo_id"],so:"exportar",dep:"074"},{t:"mem_albuns",pk:["id"],dono:"criado_por",fk:{espaco_id:"espacos"},so:"exportar",dep:"074"},{t:"mem_album_itens",pk:["album_id","arquivo_id"],so:"exportar",dep:"074"}];
   /* nunca saem nem voltam: a chave dos atalhos (restaurar reativaria uma chave já trocada) e a chave do Google Maps */
   var SEG_CHAVES_FORA={atalho:"chave dos atalhos do iPhone",googleMaps:"chave do Google Maps"};
   var SEG_SEGREDO=/senha|password|passwd|token|secret|segredo|api_?key|apikey|chave_?api|private_?key|access_?key|p256dh|vapid/i;

@@ -12,17 +12,17 @@ const app = lerArq("js/app.js"), html = lerArq("index.html");
 const antes = (() => { const c = {}; vm.createContext(c); vm.runInContext(ANTES_JS.replace(/function route\(\)\{[\s\S]*$/, ""), c); return JSON.parse(JSON.stringify({ tabs: c.tabs, DA_CASA: c.DA_CASA, ROTA_MODS: c.ROTA_MODS })); })();
 const ordenado = (l) => [...l].sort();
 /* Fase 3 · DS-1: a rota nova "componentes" (só do dono, sem item no menu) e, desde o RAC Inbox I1, o "inbox" e, com o RAC Knowledge, o "conhecimento" (só do dono, com item no menu); o resto tem de ser igual */
-const NOVAS = ["componentes", "inbox", "conhecimento", "monitor", "workspace", "timeline", "caixa", "biblioteca", "sinais", "mapa"], semNovas = (l) => l.filter((x) => !NOVAS.includes(x));
+const NOVAS = ["componentes", "inbox", "conhecimento", "monitor", "workspace", "timeline", "caixa", "biblioteca", "sinais", "mapa", "memorias"], semNovas = (l) => l.filter((x) => !NOVAS.includes(x));
 
 test("as mesmas páginas, a mesma lista da casa e os mesmos módulos por rota (antes × depois)", () => {
-  assert.equal(R.tabs.length, 40);   // + mapa (Lote 6 do novo RAC, 28/11/2026: só do dono, com item no menu); + sinais (Lote 5 do novo RAC, 28/11/2026); + caixa e biblioteca (Lote 4 do novo RAC, 28/11/2026); + timeline (Lote 3 do novo RAC, 27/11/2026)
+  assert.equal(R.tabs.length, 41);   // + memorias (RAC Memórias, 02/12/2026: dono e casa, com item no menu); + mapa (Lote 6 do novo RAC, 28/11/2026: só do dono, com item no menu); + sinais (Lote 5 do novo RAC, 28/11/2026); + caixa e biblioteca (Lote 4 do novo RAC, 28/11/2026); + timeline (Lote 3 do novo RAC, 27/11/2026)
      // + workspace (Lote 1 do novo RAC, 27/11/2026: só do dono, com item no menu) assert.deepEqual(ordenado(semNovas(R.tabs)), ordenado(antes.tabs), "todas as rotas de antes, só a página de componentes a mais");
   assert.ok(R.tabs.includes("componentes") && !R.DA_CASA.includes("componentes"), "a página de componentes existe e a casa não a vê");
   assert.ok(R.tabs.includes("inbox") && !R.DA_CASA.includes("inbox"), "o Inbox existe e a Fernanda (casa) não o vê"); assert.deepEqual(R.ROTA_MODS.inbox, ["inbox"]);
   assert.ok(R.tabs.includes("conhecimento") && !R.DA_CASA.includes("conhecimento"), "o RAC Knowledge existe e a Fernanda (casa) não o vê"); assert.deepEqual(R.ROTA_MODS.conhecimento, ["conhecimento"]);
-  assert.deepEqual(ordenado(R.DA_CASA), ordenado(antes.DA_CASA), "a Fernanda vê exatamente as mesmas páginas");
-  assert.deepEqual(ordenado(R.DA_CASA), ["alimentacao", "compras", "documentos", "eddie", "fiscal", "lista", "mercado", "olivia", "rede", "seguranca", "veiculos"]);
-  assert.deepEqual(R.ROTA_MODS.componentes, ["componentes"]); const { componentes: _c, inbox: _i, conhecimento: _k, monitor: _mo, workspace: _ws, timeline: _tl, caixa: _cx, biblioteca: _bb, sinais: _sg, mapa: _mp, agenda: _a, saude: _s, ...modsSemNova } = R.ROTA_MODS; const { agenda: _b, saude: _s2, ...modsAntesSemAgenda } = antes.ROTA_MODS;
+  assert.deepEqual(ordenado(R.DA_CASA.filter((x) => x !== "memorias")), ordenado(antes.DA_CASA), "a Fernanda vê as mesmas páginas de antes, mais as Memórias (decisão do dono, 02/12/2026)");
+  assert.deepEqual(ordenado(R.DA_CASA), ["alimentacao", "compras", "documentos", "eddie", "fiscal", "lista", "memorias", "mercado", "olivia", "rede", "seguranca", "veiculos"]);
+  assert.deepEqual(R.ROTA_MODS.componentes, ["componentes"]); const { componentes: _c, inbox: _i, conhecimento: _k, monitor: _mo, workspace: _ws, timeline: _tl, caixa: _cx, biblioteca: _bb, sinais: _sg, mapa: _mp, memorias: _mm, agenda: _a, saude: _s, ...modsSemNova } = R.ROTA_MODS; const { agenda: _b, saude: _s2, ...modsAntesSemAgenda } = antes.ROTA_MODS;
   assert.deepEqual(modsSemNova, modsAntesSemAgenda, "cada rota carrega os mesmos módulos sob demanda");
   /* DS-4.1: a Agenda saiu do Sistema para o próprio módulo (js/agenda.js); ele depende do Sistema, então abrir a Agenda continua carregando o que carregava */
   assert.deepEqual(antes.ROTA_MODS.agenda, ["sistema"]); assert.deepEqual(R.ROTA_MODS.agenda, ["agenda"]);
@@ -42,7 +42,7 @@ test("o menu lateral gerado é o mesmo HTML de antes, item por item e na mesma o
   assert.equal(novoTodos.filter((a) => /data-k="inbox"/.test(a) && !/data-casa/.test(a)).length, 1, "o Inbox está no menu e fora do menu da casa");
   assert.equal(novoTodos.filter((a) => /data-k="conhecimento"/.test(a) && !/data-casa/.test(a)).length, 1, "o RAC Knowledge está no menu do dono e fora do menu da casa");
   assert.equal(novoTodos.filter((a) => /data-k="workspace"/.test(a) && !/data-casa/.test(a)).length, 1, "o Workspace (Lote 1 do novo RAC) está no menu do dono e fora do menu da casa");
-  const novo = novoTodos.filter((a) => !/data-k="inbox"/.test(a) && !/data-k="conhecimento"/.test(a) && !/data-k="workspace"/.test(a) && !/data-k="timeline"/.test(a) && !/data-k="caixa"/.test(a) && !/data-k="biblioteca"/.test(a) && !/data-k="sinais"/.test(a) && !/data-k="mapa"/.test(a));
+  const novo = novoTodos.filter((a) => !/data-k="inbox"/.test(a) && !/data-k="conhecimento"/.test(a) && !/data-k="workspace"/.test(a) && !/data-k="timeline"/.test(a) && !/data-k="caixa"/.test(a) && !/data-k="biblioteca"/.test(a) && !/data-k="sinais"/.test(a) && !/data-k="mapa"/.test(a) && !/data-k="memorias"/.test(a));
   assert.equal(velho.length, 26, "29 menos Alimentação (lote B), Compras online (lote C) e o Início (reestruturação visual, 22/11/2026), que saíram do menu"); assert.equal(R.menu, R.html, "o menu inserido na página é o do registro");
   /* Fase 3: cada item ganhou data-area e --o (o menu do dono é agrupado por CSS); fora isso o HTML é o de antes */
   const semFase3 = (x) => x.replace(' data-casa="1"', "").replace(/ data-area="[a-z]+"( data-amb="[a-z]+")? style="--o:\d+"/, "");
@@ -89,7 +89,7 @@ function juntarSecoes(log, cru) {
     /* DS-4.1: abrir a Agenda carrega o módulo "agenda" (que traz o "sistema" como dependência) em vez de só o "sistema"; fora do modo cru, é comparado como o mesmo pedido de antes */
     if (!cru && x[0] === "precisa" && x[1] === "agenda") x = ["precisa", "sistema"];
     if (x[0] === "precisa" && x[1] === "busca") continue;   // o carregamento do módulo da Busca global (Lote 3 do novo RAC) não existia na cópia de antes
-    if (x[0] === "set" && (x[1] === "#componentes" || x[1] === "#inbox" || x[1] === "#conhecimento" || x[1] === "#monitor" || x[1] === "#workspace" || x[1] === "#timeline" || x[1] === "#caixa" || x[1] === "#biblioteca" || x[1] === "#sinais" || x[1] === "#mapa" || x[1] === "#buscabtn")) continue;   // a seção nova (Fase 3) não existia na cópia de antes
+    if (x[0] === "set" && (x[1] === "#componentes" || x[1] === "#inbox" || x[1] === "#conhecimento" || x[1] === "#monitor" || x[1] === "#workspace" || x[1] === "#timeline" || x[1] === "#caixa" || x[1] === "#biblioteca" || x[1] === "#sinais" || x[1] === "#mapa" || x[1] === "#memorias" || x[1] === "#buscabtn")) continue;   // a seção nova (Fase 3) não existia na cópia de antes
     if (x[0] === "set" && x[2] === "hidden" && /^#[a-z-]+$/.test(x[1]) && !/^#(sp-|homebtn|voltarbtn)/.test(x[1])) { if (!bloco) { bloco = []; out.push(["seções", bloco]); } bloco.push(x[1] + "=" + x[3]); continue; }
     if (bloco) bloco.sort(); bloco = null; out.push(x);
   }
@@ -149,7 +149,7 @@ test("Reestruturação visual (Lote 1): o dono abre na Minha Casa (Lote 2 do nov
 
 /* Ordem do menu do dono em Minha Casa (30/11/2026): só o --o muda; o DOM (ordem do registro, que a casa usa) fica como estava */
 test("menu do dono: Minha Casa começa por Hoje, Compras, Fiscal, Casa e Saúde, na ordem pedida; os outros grupos e o menu da casa seguem o registro", () => {
-  const ordem = ["rachoje", "mercado", "fiscal", "workspace", "saude", "timeline", "agenda", "caixa", "sinais", "resumo", "painel", "lista", "aniversarios"];
+  const ordem = ["rachoje", "mercado", "fiscal", "workspace", "saude", "timeline", "agenda", "caixa", "sinais", "resumo", "painel", "lista", "aniversarios", "memorias"];
   const itens = [...R.menu.matchAll(/<a class="it" href="#(\S+)" data-k="[^"]+"[^>]*? data-amb="([a-z]+)" style="--o:(\d+)">/g)].map((m) => ({ id: m[1], amb: m[2], o: Number(m[3]) }));
   assert.deepEqual(itens.filter((i) => i.amb === "casa").sort((a, b) => a.o - b.o).map((i) => i.id), ordem, "grupo Minha Casa na ordem pedida");
   for (const amb of ["biblioteca", "descobrir"]) assert.ok(itens.some((i) => i.amb === amb), amb);

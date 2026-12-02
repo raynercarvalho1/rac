@@ -1,0 +1,322 @@
+  /* RAC Memórias (docs/memorias.md; desenho em docs/planejamento/23-rac-memorias.md): o arquivo da história da família, compartilhado entre o dono e a casa (espaço Casa, migration 074).
+     Telas: Início, Linha do tempo (por data e pela idade da Olivia), Momento, Visualizador, Álbuns, Mapa (só momentos marcados), Crescimento da Olivia, Busca, Favoritos, Lixeira e a folha Adicionar.
+     Leitura pelo banco (RLS do espaço); imagens e vídeos por URL temporária da função rac-arquivos (lote de até 120); envio pelo motor js/arquivos.js. Regras puras em nucleo.js (mem*).
+     Escreve só em mem_momentos, mem_midias (favorito, legenda, pessoas, momento), mem_albuns, mem_album_itens, lugares (lugar novo do momento, no espaço Casa) e arq_lixeira. */
+  var MMS={raiz:null,seq:0,esp:null,carregando:false,erro:null,d:null,urls:{mini:{},leve:{},original:{}},fila:{},tFila:null,msg:null,sub:"",id:"",envios:[],nasc:null,busca:{texto:"",de:"",ate:"",pessoa:"",favoritos:false},
+    ordemAlbum:{},cmp:[],purgado:false,form:null};
+  var MM_PESSOAS=["Olivia","Fernanda","Rayner","Eddie"];
+  var MM_ICO={linha:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><circle cx="12" cy="7" r="2.2"/><circle cx="12" cy="16" r="2.2"/><path d="M14.5 7H20M4 16h5.5"/></svg>',
+    mapa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+    albuns:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/><path d="m3 16 4-4 4 4 3-3 3 3"/></svg>',
+    olivia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/><path d="M12 4c.6-1 1.6-1.4 2.6-1.2"/></svg>'};
+
+  function renderMemorias(sub,id){var root=$("#memorias-view");if(!root)return;
+    if(!isDonoOuCasa()){root.innerHTML="";root.appendChild(rkEstado("vazio","As Memórias são da família da casa."));return}
+    MMS.raiz=root;MMS.sub=sub||"";MMS.id=id||"";
+    if(!MMS.d&&!MMS.carregando)mmCarregar();else mmDesenhar()}
+  function mmIr(rota){location.hash="#memorias"+(rota?"/"+rota:"")}
+  /* ---------- dados ---------- */
+  function mmCarregar(){var seq=++MMS.seq;MMS.carregando=true;MMS.erro=null;mmDesenhar();
+    /* leitura em páginas de 1000 (o limite do servidor), em ordem estável, para não cortar o acervo */
+    var q=function(t,cols,ord){return RACdados.paginar(function(de){var c=SB.from(t).select(cols||"*");(ord||["id"]).forEach(function(o){c=c.order(o,{ascending:true})});return c.range(de,de+999)})};
+    Promise.resolve().then(function(){return SB.rpc("mem_espaco_casa")}).then(sbOk).then(function(esp){MMS.esp=esp||null;
+      return Promise.all([q("arquivos","id,espaco_id,ext,tipo,tamanho,largura,altura,duracao,capturado_em,origem_data,estado,criado_por,criado_em,excluido_em"),q("mem_midias","*",["arquivo_id"]),q("mem_momentos"),q("mem_albuns"),q("mem_album_itens","*",["album_id","arquivo_id"]),
+        esp?q("lugares","id,espaco_id,nome,tipo,lat,lon,endereco").then(function(l){return l.filter(function(x){return x.espaco_id===esp&&x.tipo!=="casa"&&x.tipo!=="trabalho"})},function(){return []}):Promise.resolve([]),
+        Promise.resolve().then(function(){return SB.from("registros").select("data").eq("quem","olivia").eq("tipo","nascimento").limit(1)}).then(sbOk).then(function(l){return l&&l[0]?l[0].data:null},function(){return null})])})
+    .then(function(r){if(seq!==MMS.seq)return;MMS.nasc=r[6];MMS.d=mmMontar(r[0],r[1],r[2],r[3],r[4],r[5]);MMS.carregando=false;mmDesenhar();mmPurgar()},function(e){if(seq!==MMS.seq)return;MMS.carregando=false;
+      MMS.erro=semRede(e)?"Sem conexão: não consegui abrir as Memórias agora.":"Não consegui abrir as Memórias agora.";logErro("memorias",e);mmDesenhar()})}
+  function mmMontar(arqs,midias,momentos,albuns,itens,lugares){var A={},L={},M={},AL={},porArq={};
+    arqs.forEach(function(a){A[a.id]=a});lugares.forEach(function(l){L[l.id]=l});
+    momentos.forEach(function(m){m.lugar_nome=m.lugar_id&&L[m.lugar_id]?L[m.lugar_id].nome:"";M[m.id]=m});
+    albuns.forEach(function(a){a.itens=[];AL[a.id]=a});itens.forEach(function(i){if(AL[i.album_id]){AL[i.album_id].itens.push(i);(porArq[i.arquivo_id]=porArq[i.arquivo_id]||[]).push(AL[i.album_id].nome)}});
+    var vivas=[],lixo=[];
+    midias.forEach(function(x){var a=A[x.arquivo_id];if(!a||a.estado!=="pronto")return;
+      var m={id:a.id,tipo:a.tipo,video:/^video\//.test(a.tipo),ext:a.ext,duracao:a.duracao,capturado_em:a.capturado_em,origem_data:a.origem_data,criado_por:a.criado_por,criado_em:a.criado_em,excluido_em:a.excluido_em,
+        momento_id:x.momento_id,favorito:x.favorito,legenda:x.legenda||"",pessoas:x.pessoas||[],albuns:porArq[a.id]||[]};
+      (a.excluido_em?lixo:vivas).push(m)});
+    var ord=function(a,b){var x=NUCLEO.memDataItem(a,M[a.momento_id])||"",y=NUCLEO.memDataItem(b,M[b.momento_id])||"";return x<y?1:x>y?-1:(a.capturado_em||"")<(b.capturado_em||"")?1:-1};
+    vivas.sort(ord);
+    return {midias:vivas,lixo:lixo,momentos:momentos,M:M,albuns:albuns.sort(function(a,b){return (a.ordem-b.ordem)||(a.nome<b.nome?-1:1)}),AL:AL,lugares:lugares,L:L}}
+  function mmRecarregar(){MMS.d=null;mmCarregar()}
+  /* as URLs temporárias valem 1 a 2 h: passados 50 min, pede de novo (app aberto por muito tempo no iPhone) */
+  function mmUrlsValidas(){if(!MMS.urlsT||Date.now()-MMS.urlsT>3e6){MMS.urls={mini:{},leve:{},original:{}};MMS.urlsT=Date.now()}}
+  function mmPurgar(){if(MMS.purgado||!MMS.esp||!window.RACarquivos)return;MMS.purgado=true;
+    RACarquivos.invocar({operacao:"purgar_vencidos",espaco_id:MMS.esp}).then(function(r){if(r&&r.ok&&r.apagados)mmRecarregar()},function(){})}
+  /* ---------- imagens por URL temporária, em lote ---------- */
+  function mmImg(m,v,cls,alt){mmUrlsValidas();var im=h("img",{class:"mm-img"+(cls?" "+cls:""),alt:alt||"",loading:"lazy",decoding:"async","data-id":m.id,"data-v":v});
+    var u=MMS.urls[v][m.id];if(u)im.src=u;else{(MMS.fila[v]=MMS.fila[v]||{})[m.id]=1;clearTimeout(MMS.tFila);MMS.tFila=setTimeout(mmBuscarUrls,30)}
+    im.onerror=function(){im.removeAttribute("src");   /* URL vencida: tenta UMA vez com URL nova; sem prévia (ex.: HEIC no Chrome) fica o fundo neutro */
+      if(!im.getAttribute("data-retry")){im.setAttribute("data-retry","1");delete MMS.urls[v][m.id];(MMS.fila[v]=MMS.fila[v]||{})[m.id]=1;clearTimeout(MMS.tFila);MMS.tFila=setTimeout(mmBuscarUrls,30)}else im.classList.add("mm-img--sem")};return im}
+  function mmBuscarUrls(){Object.keys(MMS.fila).forEach(function(v){var ids=Object.keys(MMS.fila[v]);MMS.fila[v]={};
+    for(var i=0;i<ids.length;i+=120)(function(lote){RACarquivos.invocar({operacao:"urls_leitura",ids:lote,variante:v}).then(function(r){if(!r||!r.ok)return;
+      Object.keys(r.urls||{}).forEach(function(id){MMS.urls[v][id]=r.urls[id]});
+      var els=MMS.raiz?MMS.raiz.querySelectorAll('img[data-v="'+v+'"]'):[];for(var k=0;k<els.length;k++){var u=MMS.urls[v][els[k].getAttribute("data-id")];if(u&&!els[k].getAttribute("src"))els[k].src=u}},function(){})})(ids.slice(i,i+120))})}
+  function mmThumb(m,lista){var b=h("button",{type:"button",class:"mm-thumb","aria-label":(m.video?"Vídeo":"Foto")+(m.legenda?": "+m.legenda:"")},mmImg(m,"mini"),
+    m.video?h("span",{class:"mm-selo-video","aria-hidden":"true",text:"▶ "+mmDur(m.duracao)}):null,m.favorito?h("span",{class:"mm-selo-fav","aria-hidden":"true",text:"♥"}):null);
+    b.onclick=function(){MMS.lista=(lista||[m]).map(function(x){return x.id});mmIr("ver/"+m.id)};return b}
+  function mmGrade(lista){return h("div",{class:"mm-grade"},lista.map(function(m){return mmThumb(m,lista)}))}
+  function mmDur(s){if(!s&&s!==0)return "";s=Math.round(s);return Math.floor(s/60)+":"+(s%60<10?"0":"")+s%60}
+  function mmDataTxt(iso){if(!iso)return "Sem data";var p=String(iso).slice(0,10).split("-");return +p[2]+" de "+NUCLEO.MEM_MESES[+p[1]-1].toLowerCase()+" de "+p[0]}
+  /* ---------- moldura ---------- */
+  function mmDesenhar(){var root=MMS.raiz;if(!root)return;root.innerHTML="";root.className="stack mm";
+    var titulos={"":"Memórias",linha:"Linha do tempo",idade:"Linha do tempo",albuns:"Álbuns",album:"Álbum",mapa:"Mapa de memórias",olivia:"Crescimento da Olivia",busca:"Buscar",favoritos:"Favoritos",lixeira:"Lixeira",momento:"Momento",ver:"Memória",adicionar:"Adicionar"};
+    var add=rkBtn("pri","＋ Adicionar",{"aria-label":"Adicionar fotos e vídeos"});add.onclick=function(){mmIr("adicionar")};
+    var cab=h("header",{class:"mm-cab"},MMS.sub?h("a",{class:"rac-btn rac-btn--ter mm-voltar",href:"#memorias","aria-label":"Voltar ao início das Memórias",text:"‹"}):null,
+      h("div",{class:"mm-cab-txt"},MMS.sub?h("h2",{class:"rac-t-pagina",text:titulos[MMS.sub]||"Memórias"}):h("p",{class:"rac-t-sec mm-lema",text:"Nossa história, em imagens."})),MMS.sub==="adicionar"?null:add);
+    root.appendChild(cab);
+    if(MMS.msg){root.appendChild(rkAlerta(MMS.msg.tipo,MMS.msg.titulo,MMS.msg.texto||"",null));MMS.msg=null}
+    if(MMS.carregando){root.appendChild(rkEstado("carregando","Abrindo as Memórias…"));return}
+    if(MMS.erro){var t=rkBtn("sec","Tentar de novo");t.onclick=mmRecarregar;root.appendChild(rkEstado("erro",MMS.erro,t));return}
+    if(!MMS.esp){root.appendChild(rkEstado("vazio","Não encontrei o espaço da Casa. Ele é criado quando a casa é configurada no Sistema."));return}
+    var f={"":mmInicio,linha:mmLinha,idade:mmLinha,momento:mmMomento,ver:mmVer,albuns:mmAlbuns,album:mmAlbum,mapa:mmMapa,olivia:mmOlivia,busca:mmBusca,favoritos:mmFavoritos,lixeira:mmLixeira,adicionar:mmAdicionar}[MMS.sub]||mmInicio;
+    root.appendChild(f())}
+  /* ---------- Início ---------- */
+  function mmInicio(){var d=MMS.d,c=h("div",{class:"stack"});
+    var lupa=h("span",{class:"mm-lupa","aria-hidden":"true"});lupa.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>';var busca=h("a",{class:"mm-busca",href:"#memorias/busca"},lupa,h("span",{text:"Buscar uma memória…"}));c.appendChild(busca);
+    var pend=mmPendentes();if(pend)c.appendChild(pend);
+    c.appendChild(h("nav",{class:"mm-atalhos","aria-label":"Explorar as Memórias"},[["linha","Linha do tempo"],["mapa","Mapa"],["albuns","Álbuns"],["olivia","Olivia"]].map(function(a){
+      var ic=h("span",{class:"mm-atalho-ico","aria-hidden":"true"});ic.innerHTML=MM_ICO[a[0]];return h("a",{class:"mm-atalho",href:"#memorias/"+a[0]},ic,h("span",{text:a[1]}))})));
+    if(!d.midias.length){var b=rkBtn("pri","Adicionar as primeiras");b.onclick=function(){mmIr("adicionar")};c.appendChild(rkEstado("vazio","Nenhuma memória ainda. Fotos e vídeos que você ou a Fernanda adicionarem aparecem aqui.",b));return c}
+    var nd=NUCLEO.memNesteDia(d.midias,d.momentos,hojeISO());
+    var sec=h("section",{class:"mm-neste","aria-label":"Neste dia"},h("h3",{class:"rac-t-secao",text:"Neste dia"}));
+    if(nd.length){var g=nd[0],m=g.midias[0],hero=h("button",{type:"button",class:"mm-hero","aria-label":"Abrir a memória de "+g.anos+(g.anos===1?" ano":" anos")+" atrás"},mmImg(m,"leve","mm-hero-img"));
+      hero.onclick=function(){MMS.lista=g.midias.map(function(x){return x.id});mmIr("ver/"+m.id)};
+      sec.appendChild(hero);sec.appendChild(h("p",{class:"rac-t-cartao",text:"Há "+g.anos+(g.anos===1?" ano":" anos")+", em "+mmDataTxt(g.data)}));
+      var olv=MMS.nasc&&NUCLEO.memIdadeMeses(MMS.nasc,g.data);if(olv!==null&&olv!==false&&MMS.nasc&&g.midias.some(function(x){return NUCLEO.memPessoas(x,d.M[x.momento_id]).indexOf("Olivia")>=0}))sec.appendChild(h("p",{class:"rac-t-sec",text:olv===0?"A Olivia era recém-nascida.":"A Olivia tinha "+NUCLEO.memRotuloIdade(olv)+"."}));
+      if(nd.length>1||g.midias.length>1)sec.appendChild(mmGrade([].concat.apply([],nd.map(function(x){return x.midias})).slice(1,9)))}
+    else sec.appendChild(rkEstado("vazio","Nada registrado em "+mmDataTxt(hojeISO()).replace(/ de \d{4}$/,"")+" de outros anos. Volte amanhã."));
+    c.appendChild(sec);
+    var rec=d.midias.slice().sort(function(a,b){return a.criado_em<b.criado_em?1:-1}).slice(0,12);
+    c.appendChild(rkSecao(null,"Adicionadas recentemente",h("div",{class:"mm-faixa"},rec.map(function(m){return mmThumb(m,rec)})),rkLink("ter","Ver tudo","#memorias/linha")));
+    var fav=d.midias.filter(function(m){return m.favorito}).slice(0,12);
+    if(fav.length)c.appendChild(rkSecao(null,"Favoritos",h("div",{class:"mm-faixa"},fav.map(function(m){return mmThumb(m,fav)})),rkLink("ter","Ver todos","#memorias/favoritos")));
+    c.appendChild(h("p",{class:"rac-t-legenda mm-rodape"},h("a",{class:"mm-link",href:"#memorias/lixeira",text:"Lixeira ("+d.lixo.length+")"})));
+    return c}
+  function mmPendentes(){var l=window.RACarquivos?RACarquivos.pendentes():[];if(!l.length)return null;
+    var box=h("div",{class:"stack"});l.forEach(function(p){var inp=h("input",{type:"file",accept:"image/*,video/*",class:"mm-oculto","aria-label":"Escolher de novo "+p.nome});
+      var bt=rkBtn("sec","Continuar"),ds=rkBtn("ter","Descartar");bt.onclick=function(){inp.click()};
+      inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;bt.disabled=true;bt.textContent="Enviando…";
+        RACarquivos.retomar(p.id,f,function(pr){bt.textContent=pr.fase==="enviando"?Math.round(pr.fracao*100)+"%":"Enviando…"}).then(function(r){
+          MMS.msg=r.ok?{tipo:"ok",titulo:"Envio concluído",texto:p.nome}:{tipo:"erro",titulo:r.erro==="arquivo_diferente"?"Não é o mesmo arquivo":"O envio parou de novo",texto:r.erro==="arquivo_diferente"?"Escolha exatamente “"+p.nome+"”.":"Tente de novo com uma conexão melhor."};
+          if(r.ok)mmRecarregar();else mmDesenhar()})};
+      ds.onclick=function(){RACarquivos.descartar(p.id).then(function(){mmDesenhar()})};
+      box.appendChild(rkAlerta("aviso","1 envio pausado: "+p.nome,"Escolha o mesmo arquivo para continuar de onde parou.",h("div",{class:"mm-acoes"},bt,ds,inp)))});return box}
+  /* ---------- Linha do tempo ---------- */
+  function mmAbas(){return h("div",{class:"mm-abas",role:"tablist"},[["linha","Por data"],["idade","Pela idade da Olivia"]].map(function(a){return h("a",{class:"mm-aba"+(MMS.sub===a[0]?" mm-aba--ativa":""),role:"tab","aria-selected":MMS.sub===a[0]?"true":"false",href:"#memorias/"+a[0],text:a[1]})}))}
+  function mmLinha(){var d=MMS.d,c=h("div",{class:"stack"},mmAbas());
+    if(MMS.sub==="idade")return mmPorIdade(c);
+    if(!d.midias.length&&!d.momentos.length){c.appendChild(rkEstado("vazio","A linha do tempo começa quando a primeira foto chegar."));return c}
+    NUCLEO.memLinha(d.midias,d.momentos).forEach(function(g){var s=h("section",{class:"mm-mes","aria-label":g.rotulo},h("h3",{class:"mm-mes-tit",text:g.rotulo}));
+      g.grupos.forEach(function(x){if(x.tipo==="momento")s.appendChild(mmCartaoMomento(x.momento,x.midias));
+        else{s.appendChild(h("p",{class:"rac-t-legenda mm-dia",text:x.dia?mmDataTxt(x.dia):"Sem data"}));s.appendChild(mmGrade(x.midias))}});
+      c.appendChild(s)});return c}
+  function mmPorIdade(c){var d=MMS.d;if(!MMS.nasc){c.appendChild(rkEstado("vazio","Adicione o registro “Nascimento” da Olivia (em Olivia) para ver a linha do tempo pela idade."));return c}
+    var g=NUCLEO.memOlivia(d.midias,d.momentos,MMS.nasc);if(!g.length){c.appendChild(rkEstado("vazio","Marque “Olivia aparece” ao adicionar fotos (ou no momento) para elas entrarem aqui."));return c}
+    g.slice().reverse().forEach(function(x){c.appendChild(h("section",{class:"mm-mes","aria-label":x.rotulo},h("h3",{class:"mm-mes-tit",text:x.rotulo}),mmGrade(x.midias)))});return c}
+  function mmCartaoMomento(mo,ms){var capa=mo.capa_arquivo_id?ms.filter(function(m){return m.id===mo.capa_arquivo_id})[0]:null,mos=(capa?[capa]:[]).concat(ms.filter(function(m){return m!==capa})).slice(0,4);
+    var mosaico=h("div",{class:"mm-mosaico mm-mosaico--"+Math.max(1,mos.length)},mos.length?mos.map(function(m){return mmImg(m,"mini")}):h("span",{class:"mm-mosaico-vazio","aria-hidden":"true",text:"✦"}));
+    return h("a",{class:"mm-momento",href:"#memorias/momento/"+mo.id},mosaico,h("span",{class:"mm-momento-txt"},h("b",{class:"rac-t-cartao",text:(mo.favorito?"♥ ":"")+mo.titulo}),
+      h("span",{class:"rac-t-sec",text:[mo.data?mmDataTxt(mo.data):"Sem data",mo.lugar_nome||mo.cidade||""].filter(Boolean).join(" · ")}),h("span",{class:"rac-t-legenda",text:ms.length+(ms.length===1?" item":" itens")})))}
+  /* ---------- Momento ---------- */
+  function mmMomento(){var d=MMS.d,mo=d.M[MMS.id],c=h("div",{class:"stack"});
+    if(MMS.id==="novo"||MMS.form&&MMS.form.momento===MMS.id)return mmFormMomento(MMS.id==="novo"?null:mo);
+    if(!mo){c.appendChild(rkEstado("vazio","Este momento não existe mais.",rkLink("sec","Ver a linha do tempo","#memorias/linha")));return c}
+    var ms=d.midias.filter(function(m){return m.momento_id===mo.id}),capa=ms.filter(function(m){return m.id===mo.capa_arquivo_id})[0]||ms[0];
+    if(capa)c.appendChild(h("div",{class:"mm-hero mm-hero--fixo"},mmImg(capa,"leve","mm-hero-img")));
+    c.appendChild(h("div",{class:"mm-mom-info"},h("h3",{class:"rac-t-secao",text:mo.titulo}),h("p",{class:"rac-t-sec",text:[mo.data?mmDataTxt(mo.data)+(mo.data_fim&&mo.data_fim!==mo.data?" a "+mmDataTxt(mo.data_fim):""):"Sem data",mo.lugar_nome,[mo.cidade,mo.estado,mo.pais].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}),
+      mo.pessoas&&mo.pessoas.length?h("div",{class:"mm-chips"},mo.pessoas.map(function(p){return h("span",{class:"rac-selo rac-selo--info",text:p})})):null,mo.descricao?h("p",{class:"rac-t-texto mm-desc",text:mo.descricao}):null,
+      mo.mostrar_no_mapa?h("span",{class:"rac-selo rac-selo--ok",text:"No mapa"}):null));
+    var fav=rkBtn("sec",mo.favorito?"♥ Favorito":"♡ Favoritar",{"aria-pressed":mo.favorito?"true":"false"}),ed=rkBtn("sec","Editar"),ad=rkBtn("sec","＋ Fotos aqui"),ex=rkBtn("perigo","Excluir momento");
+    fav.onclick=function(){mmGravar(SB.from("mem_momentos").update({favorito:!mo.favorito}).eq("id",mo.id),"Não consegui favoritar.")};
+    ed.onclick=function(){MMS.form={momento:mo.id};mmDesenhar()};ad.onclick=function(){MMS.addMomento=mo.id;mmIr("adicionar")};
+    ex.onclick=function(){if(confirm("Excluir o momento “"+mo.titulo+"”? As fotos e vídeos continuam nas Memórias."))mmGravar(SB.from("mem_momentos").delete().eq("id",mo.id),"Não consegui excluir.",function(){mmIr("linha")})};
+    c.appendChild(h("div",{class:"mm-acoes"},fav,ed,ad,ex));
+    c.appendChild(ms.length?mmGrade(ms):rkEstado("vazio","Nenhuma foto neste momento ainda."));return c}
+  function mmFormMomento(mo){var d=MMS.d,v=mo||{titulo:"",data:hojeISO(),data_fim:null,descricao:"",lugar_id:null,cidade:"",estado:"",pais:"",pessoas:[],mostrar_no_mapa:false},c=h("form",{class:"rac-card stack mm-form"});
+    var campo=function(rot,id,tipo,val){var i=h("input",{class:"rac-campo-entrada",id:id,type:tipo||"text",value:val||""});return [h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":id,text:rot}),i),i]};
+    var t=campo("Título","mm-f-tit","text",v.titulo),dt=campo("Data","mm-f-data","date",v.data),df=campo("Até (opcional)","mm-f-fim","date",v.data_fim);
+    var ds=h("textarea",{class:"rac-campo-entrada",id:"mm-f-desc",rows:"3"});ds.value=v.descricao||"";
+    var lug=h("select",{class:"rac-campo-entrada",id:"mm-f-lug"},h("option",{value:"",text:"Sem lugar"}),d.lugares.map(function(l){return h("option",{value:l.id,text:l.nome})}));lug.value=v.lugar_id||"";
+    var novoNome=h("input",{class:"rac-campo-entrada",placeholder:"Nome (ex.: Praia Grande)","aria-label":"Nome do lugar novo"}),novoEnd=h("input",{class:"rac-campo-entrada",placeholder:"Endereço ou cidade para achar no mapa","aria-label":"Endereço do lugar novo"});
+    var achar=rkBtn("sec","Achar e usar este lugar");
+    achar.onclick=function(){if(!novoNome.value.trim()||!novoEnd.value.trim()){MMS.msg={tipo:"aviso",titulo:"Preencha o nome e o endereço do lugar."};return mmDesenhar()}
+      achar.disabled=true;achar.textContent="Procurando…";mpdGeocodificar(novoEnd.value.trim()).then(function(g){
+        return Promise.resolve().then(function(){return SB.from("lugares").insert({espaco_id:MMS.esp,nome:novoNome.value.trim().slice(0,120),tipo:"viagem",lat:g.lat,lon:g.lon,precisao:"aproximada",origem:"geocodificado",endereco:novoEnd.value.trim().slice(0,240)}).select("id,espaco_id,nome,tipo,lat,lon,endereco")}).then(sbOk)})
+      .then(function(r){d.lugares.push(r[0]);d.L[r[0].id]=r[0];lug.appendChild(h("option",{value:r[0].id,text:r[0].nome}));lug.value=r[0].id;achar.textContent="✓ "+r[0].nome;mapaCx.disabled=false},
+        function(e){achar.disabled=false;achar.textContent="Achar e usar este lugar";alert(e&&e.message?e.message:"Não achei esse endereço.")})};
+    var ci=campo("Cidade","mm-f-cid","text",v.cidade),es=campo("Estado","mm-f-est","text",v.estado),pa=campo("País","mm-f-pais","text",v.pais);
+    var mapaCx=h("input",{type:"checkbox",id:"mm-f-mapa"});mapaCx.checked=!!v.mostrar_no_mapa;mapaCx.disabled=!v.lugar_id;lug.onchange=function(){mapaCx.disabled=!lug.value;if(!lug.value)mapaCx.checked=false};
+    var pes=(v.pessoas||[]).slice(),chips=h("div",{class:"mm-chips"});
+    var desenharChips=function(){chips.innerHTML="";MM_PESSOAS.forEach(function(p){var on=pes.indexOf(p)>=0,b=h("button",{type:"button",class:"mm-chip"+(on?" mm-chip--on":""),"aria-pressed":on?"true":"false",text:p});
+      b.onclick=function(){if(on)pes.splice(pes.indexOf(p),1);else pes.push(p);desenharChips()};chips.appendChild(b)})};desenharChips();
+    var salvar=h("button",{type:"submit",class:"rac-btn rac-btn--pri",text:mo?"Salvar":"Criar momento"}),cancelar=rkBtn("ter","Cancelar");
+    cancelar.onclick=function(){MMS.form=null;if(mo)mmDesenhar();else history.back()};
+    c.onsubmit=function(e){e.preventDefault();var tit=t[1].value.trim();if(!tit){t[1].focus();return}
+      if(df[1].value&&dt[1].value&&df[1].value<dt[1].value){alert("A data final é antes da inicial.");return}
+      var dados={titulo:tit.slice(0,160),data:dt[1].value||null,data_fim:df[1].value||null,descricao:ds.value.slice(0,4000),lugar_id:lug.value||null,cidade:ci[1].value.trim()||null,estado:es[1].value.trim()||null,pais:pa[1].value.trim()||null,pessoas:pes,mostrar_no_mapa:!!(lug.value&&mapaCx.checked)};
+      salvar.disabled=true;var p=mo?SB.from("mem_momentos").update(dados).eq("id",mo.id).select("id"):SB.from("mem_momentos").insert(Object.assign({espaco_id:MMS.esp},dados)).select("id");
+      Promise.resolve().then(function(){return p}).then(sbOk).then(function(r){MMS.form=null;MMS.msg={tipo:"ok",titulo:mo?"Momento salvo":"Momento criado"};var id=r&&r[0]&&r[0].id;
+        if(MMS.voltarAdicionar){MMS.voltarAdicionar=false;MMS.addMomento=id;MMS.d=null;MMS.carregando=false;mmIr("adicionar");mmCarregar();return}
+        MMS.d=null;mmCarregar();if(id)mmIr("momento/"+id)},function(e){salvar.disabled=false;MMS.msg={tipo:"erro",titulo:"Não consegui salvar o momento.",texto:semRede(e)?"Sem conexão.":""};mmDesenhar()})};
+    c.appendChild(h("h3",{class:"rac-t-secao",text:mo?"Editar momento":"Novo momento"}));c.appendChild(t[0]);c.appendChild(h("div",{class:"mm-duas"},dt[0],df[0]));
+    c.appendChild(h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-f-desc",text:"Pequena história"}),ds));
+    c.appendChild(h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Quem estava"}),chips));
+    c.appendChild(h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-f-lug",text:"Lugar"}),lug));
+    c.appendChild(rkRecolher("Lugar novo","",h("div",{class:"stack"},novoNome,novoEnd,achar)));
+    c.appendChild(h("div",{class:"mm-tres"},ci[0],es[0],pa[0]));
+    c.appendChild(h("label",{class:"mm-check","for":"mm-f-mapa"},mapaCx,h("span",null,h("b",{text:"Mostrar no mapa"}),h("span",{class:"rac-t-legenda",text:" Só aparece no mapa o que você marcar aqui (precisa de um lugar)."}))));
+    c.appendChild(h("div",{class:"mm-acoes"},salvar,cancelar));return c}
+  /* foto que já estava guardada (mesmo conteúdo): aplica o momento e as pessoas escolhidos agora, sem tirar as que já tinha */
+  function mmAplicarEscolhas(id,extra){if(!extra.momento_id&&!(extra.pessoas||[]).length)return Promise.resolve();
+    return Promise.resolve().then(function(){return SB.from("mem_midias").select("pessoas,momento_id").eq("arquivo_id",id).limit(1)}).then(sbOk).then(function(l){var a=l&&l[0]||{},pes=(a.pessoas||[]).slice();
+      (extra.pessoas||[]).forEach(function(p){if(pes.indexOf(p)<0)pes.push(p)});var dados={pessoas:pes};if(extra.momento_id)dados.momento_id=extra.momento_id;
+      return SB.from("mem_midias").update(dados).eq("arquivo_id",id)}).then(null,function(){})}
+  function mmGravar(p,erro,depois){Promise.resolve().then(function(){return p}).then(sbOk).then(function(){if(depois)depois();MMS.d=null;mmCarregar()},function(e){MMS.msg={tipo:"erro",titulo:erro,texto:semRede(e)?"Sem conexão.":""};mmDesenhar()})}
+  /* ---------- Visualizador ---------- */
+  function mmVer(){var d=MMS.d,m=d.midias.filter(function(x){return x.id===MMS.id})[0]||d.lixo.filter(function(x){return x.id===MMS.id})[0];
+    if(!m)return rkEstado("vazio","Esta memória não existe mais.",rkLink("sec","Voltar","#memorias"));
+    var lista=(MMS.lista||d.midias.map(function(x){return x.id})).filter(function(id){return d.midias.some(function(x){return x.id===id})}),i=lista.indexOf(m.id),mo=d.M[m.momento_id];
+    var ir=function(k){var j=i+k;if(j>=0&&j<lista.length)location.replace("#memorias/ver/"+lista[j])};
+    var palco=h("div",{class:"mm-palco"});
+    if(m.video){var vid=h("video",{class:"mm-video",controls:"",playsinline:"",preload:"metadata"});
+      ["leve","original"].forEach(function(v){RACarquivos.invocar({operacao:"urls_leitura",ids:[m.id],variante:v}).then(function(r){var u=r&&r.ok&&r.urls[m.id];if(!u)return;if(v==="leve")vid.poster=u;else vid.src=u},function(){})});
+      vid.onerror=function(){palco.appendChild(rkAlerta("aviso","Este navegador não toca este vídeo.","Use “Baixar original” ou abra no iPhone.",null))};palco.appendChild(vid)}
+    else palco.appendChild(mmImg(m,"leve","mm-palco-img",m.legenda||"Foto"));
+    var x0=null;palco.addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});palco.addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)ir(dx<0?1:-1)});
+    var ant=rkBtn("ter","‹",{"aria-label":"Anterior",disabled:i<=0?"disabled":null}),prox=rkBtn("ter","›",{"aria-label":"Próxima",disabled:i<0||i>=lista.length-1?"disabled":null});ant.onclick=function(){ir(-1)};prox.onclick=function(){ir(1)};
+    var c=h("div",{class:"stack mm-ver"},h("div",{class:"mm-palco-nav"},ant,palco,prox));
+    if(m.excluido_em){var rs=rkBtn("pri","Restaurar");rs.onclick=function(){mmLixeira1(m,false)};c.appendChild(rkAlerta("aviso","Na lixeira","Some de vez 30 dias depois de excluída.",rs));return c}
+    var fav=rkBtn("sec",m.favorito?"♥ Favorito":"♡ Favoritar",{"aria-pressed":m.favorito?"true":"false"});fav.onclick=function(){mmGravar(SB.from("mem_midias").update({favorito:!m.favorito}).eq("arquivo_id",m.id),"Não consegui favoritar.")};
+    var bx=rkBtn("sec","Baixar original");bx.onclick=function(){RACarquivos.invocar({operacao:"urls_leitura",ids:[m.id],variante:"baixar"}).then(function(r){if(r&&r.ok&&r.urls[m.id])location.href=r.urls[m.id]})};
+    var ex=rkBtn("perigo","Excluir");ex.onclick=function(){if(confirm("Mandar para a lixeira? Dá para restaurar por 30 dias."))mmLixeira1(m,true)};
+    c.appendChild(h("div",{class:"mm-acoes"},fav,bx,ex));
+    var leg=h("input",{class:"rac-campo-entrada",id:"mm-v-leg",value:m.legenda,placeholder:"Escreva uma legenda"});leg.onchange=function(){mmGravar(SB.from("mem_midias").update({legenda:leg.value.slice(0,2000)}).eq("arquivo_id",m.id),"Não consegui salvar a legenda.")};
+    var pes=m.pessoas.slice(),chips=h("div",{class:"mm-chips"},MM_PESSOAS.map(function(p){var on=pes.indexOf(p)>=0,b=h("button",{type:"button",class:"mm-chip"+(on?" mm-chip--on":""),"aria-pressed":on?"true":"false",text:p});
+      b.onclick=function(){if(on)pes.splice(pes.indexOf(p),1);else pes.push(p);mmGravar(SB.from("mem_midias").update({pessoas:pes}).eq("arquivo_id",m.id),"Não consegui salvar.")};return b}));
+    var momSel=h("select",{class:"rac-campo-entrada",id:"mm-v-mom"},h("option",{value:"",text:"Sem momento"}),d.momentos.map(function(x){return h("option",{value:x.id,text:x.titulo})}));momSel.value=m.momento_id||"";
+    momSel.onchange=function(){mmGravar(SB.from("mem_midias").update({momento_id:momSel.value||null}).eq("arquivo_id",m.id),"Não consegui mudar o momento.")};
+    var alb=h("select",{class:"rac-campo-entrada",id:"mm-v-alb"},h("option",{value:"",text:"Adicionar a um álbum…"}),d.albuns.filter(function(a){return !a.itens.some(function(i){return i.arquivo_id===m.id})}).map(function(a){return h("option",{value:a.id,text:a.nome})}));
+    alb.onchange=function(){if(alb.value)mmGravar(SB.from("mem_album_itens").insert({album_id:alb.value,arquivo_id:m.id,espaco_id:MMS.esp}),"Não consegui pôr no álbum.")};
+    var capa=mo?rkBtn("ter","Usar como capa do momento"):null;if(capa)capa.onclick=function(){mmGravar(SB.from("mem_momentos").update({capa_arquivo_id:m.id}).eq("id",mo.id),"Não consegui mudar a capa.")};
+    c.appendChild(rkCard(null,h("div",{class:"stack mm-ver-info"},
+      h("p",{class:"rac-t-sec",text:(m.capturado_em?mmDataTxt(m.capturado_em)+" · "+String(m.capturado_em).slice(11,16):"Sem data")+(m.origem_data==="exif"?" · data da câmera":m.origem_data==="manual"?" · data corrigida":" · data do arquivo")}),
+      mo?h("p",{class:"rac-t-sec"},"Momento: ",h("a",{class:"mm-link",href:"#memorias/momento/"+mo.id,text:mo.titulo})):null,m.albuns.length?h("p",{class:"rac-t-sec",text:"Álbuns: "+m.albuns.join(", ")}):null,
+      h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-leg",text:"Legenda"}),leg),h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Quem aparece"}),chips),
+      h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-mom",text:"Momento"}),momSel),alb,mmCorrigirData(m),capa)));
+    return c}
+  function mmCorrigirData(m){var i=h("input",{type:"datetime-local",class:"rac-campo-entrada",id:"mm-v-data",value:m.capturado_em?String(m.capturado_em).slice(0,16):""});
+    i.onchange=function(){if(!i.value)return;Promise.resolve().then(function(){return SB.rpc("arq_corrigir_data",{p_id:m.id,p_data:i.value+":00"})}).then(sbOk).then(function(){MMS.d=null;mmCarregar()},function(){MMS.msg={tipo:"erro",titulo:"Não consegui corrigir a data."};mmDesenhar()})};
+    return h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-data",text:"Data e hora (corrigir)"}),i)}
+  function mmLixeira1(m,sim){Promise.resolve().then(function(){return SB.rpc("arq_lixeira",{p_id:m.id,p_sim:sim})}).then(sbOk).then(function(){MMS.msg={tipo:"ok",titulo:sim?"Foi para a lixeira":"Restaurada"};MMS.d=null;mmCarregar();if(sim)history.back()},
+    function(e){MMS.msg={tipo:"erro",titulo:"Não consegui "+(sim?"excluir":"restaurar")+".",texto:semRede(e)?"Sem conexão.":""};mmDesenhar()})}
+  /* ---------- Álbuns ---------- */
+  function mmAlbuns(){var d=MMS.d,c=h("div",{class:"stack"}),novo=rkBtn("sec","＋ Novo álbum");
+    novo.onclick=function(){var n=prompt("Nome do álbum (ex.: Primeiro ano da Olivia)");if(n&&n.trim())mmGravar(SB.from("mem_albuns").insert({espaco_id:MMS.esp,nome:n.trim().slice(0,80),ordem:d.albuns.length}),"Não consegui criar o álbum.")};
+    c.appendChild(h("div",{class:"mm-acoes"},novo));
+    if(!d.albuns.length){c.appendChild(rkEstado("vazio","Nenhum álbum ainda. Sugestões: Olivia, Viagens, Família, Aniversários."));return c}
+    var ids={};d.midias.forEach(function(m){ids[m.id]=m});
+    c.appendChild(h("div",{class:"mm-albuns"},d.albuns.map(function(a){var vivos=a.itens.filter(function(i){return ids[i.arquivo_id]}),capa=ids[a.capa_arquivo_id]||(vivos[0]&&ids[vivos[0].arquivo_id]);
+      return h("a",{class:"mm-album",href:"#memorias/album/"+a.id},h("span",{class:"mm-album-capa"},capa?mmImg(capa,"mini"):h("span",{class:"mm-mosaico-vazio","aria-hidden":"true",text:"✦"})),
+        h("b",{class:"rac-t-cartao",text:a.nome}),h("span",{class:"rac-t-legenda",text:vivos.length+(vivos.length===1?" item":" itens")}))})));return c}
+  function mmAlbum(){var d=MMS.d,a=d.AL[MMS.id],c=h("div",{class:"stack"});if(!a)return rkEstado("vazio","Este álbum não existe mais.",rkLink("sec","Ver os álbuns","#memorias/albuns"));
+    var ids={};d.midias.forEach(function(m){ids[m.id]=m});var asc=!!MMS.ordemAlbum[a.id];
+    var ms=a.itens.map(function(i){return ids[i.arquivo_id]}).filter(Boolean).sort(function(x,y){var p=x.capturado_em||"",q=y.capturado_em||"";return asc?(p<q?-1:1):(p<q?1:-1)});
+    var ren=rkBtn("sec","Renomear"),ord=rkBtn("sec",asc?"Mais recentes primeiro":"Mais antigas primeiro"),add=rkBtn("sec","＋ Fotos"),ex=rkBtn("perigo","Excluir álbum");
+    ren.onclick=function(){var n=prompt("Nome do álbum",a.nome);var ds=n!==null?prompt("Descrição (opcional)",a.descricao||""):null;if(n&&n.trim())mmGravar(SB.from("mem_albuns").update({nome:n.trim().slice(0,80),descricao:(ds||"").slice(0,1000)}).eq("id",a.id),"Não consegui renomear.")};
+    ord.onclick=function(){MMS.ordemAlbum[a.id]=!asc;mmDesenhar()};
+    add.onclick=function(){MMS.escolher={album:a.id,sel:{}};mmDesenhar()};
+    ex.onclick=function(){if(confirm("Excluir o álbum “"+a.nome+"”? As fotos continuam nas Memórias."))mmGravar(SB.from("mem_albuns").delete().eq("id",a.id),"Não consegui excluir.",function(){mmIr("albuns")})};
+    c.appendChild(h("div",null,h("h3",{class:"rac-t-secao",text:a.nome}),a.descricao?h("p",{class:"rac-t-sec",text:a.descricao}):null));
+    c.appendChild(h("div",{class:"mm-acoes"},add,ord,ren,ex));
+    if(MMS.escolher&&MMS.escolher.album===a.id)c.appendChild(mmEscolher(a));
+    if(!ms.length)c.appendChild(rkEstado("vazio","Álbum vazio. Toque em “＋ Fotos” para escolher."));
+    else{var g=h("div",{class:"mm-grade"});ms.forEach(function(m){var t=mmThumb(m,ms),tira=h("button",{type:"button",class:"mm-tirar","aria-label":"Tirar do álbum",text:"×"});
+      tira.onclick=function(){mmGravar(SB.from("mem_album_itens").delete().eq("album_id",a.id).eq("arquivo_id",m.id),"Não consegui tirar do álbum.")};
+      var capa=h("button",{type:"button",class:"mm-tirar mm-tirar--capa","aria-label":"Usar como capa",text:"★"});capa.onclick=function(){mmGravar(SB.from("mem_albuns").update({capa_arquivo_id:m.id}).eq("id",a.id),"Não consegui mudar a capa.")};
+      g.appendChild(h("div",{class:"mm-cel"},t,tira,capa))});c.appendChild(g)}
+    return c}
+  function mmEscolher(a){var d=MMS.d,e=MMS.escolher,ja={};a.itens.forEach(function(i){ja[i.arquivo_id]=1});var livres=d.midias.filter(function(m){return !ja[m.id]});
+    var g=h("div",{class:"mm-grade"});livres.forEach(function(m){var b=h("button",{type:"button",class:"mm-thumb"+(e.sel[m.id]?" mm-thumb--sel":""),"aria-pressed":e.sel[m.id]?"true":"false","aria-label":"Escolher"},mmImg(m,"mini"));
+      b.onclick=function(){if(e.sel[m.id])delete e.sel[m.id];else e.sel[m.id]=1;b.classList.toggle("mm-thumb--sel");b.setAttribute("aria-pressed",e.sel[m.id]?"true":"false");ok.textContent="Adicionar "+Object.keys(e.sel).length};g.appendChild(b)});
+    var ok=rkBtn("pri","Adicionar 0"),cn=rkBtn("ter","Cancelar");cn.onclick=function(){MMS.escolher=null;mmDesenhar()};
+    ok.onclick=function(){var l=Object.keys(e.sel);if(!l.length)return;MMS.escolher=null;mmGravar(SB.from("mem_album_itens").insert(l.map(function(id,i){return {album_id:a.id,arquivo_id:id,espaco_id:MMS.esp,ordem:a.itens.length+i}})),"Não consegui pôr no álbum.")};
+    return rkCard("Escolher fotos e vídeos",h("div",{class:"stack"},livres.length?g:rkEstado("vazio","Tudo já está neste álbum."),h("div",{class:"mm-acoes"},ok,cn)))}
+  /* ---------- Mapa (só momentos marcados) ---------- */
+  function mmMapa(){var d=MMS.d,c=h("div",{class:"stack"}),anos={},ano=MMS.anoMapa||"";
+    var marcados=d.momentos.filter(function(m){return m.mostrar_no_mapa&&m.lugar_id&&d.L[m.lugar_id]});
+    marcados.forEach(function(m){if(m.data)anos[m.data.slice(0,4)]=1});
+    var sel=h("select",{class:"rac-campo-entrada","aria-label":"Período"},h("option",{value:"",text:"Todos os anos"}),Object.keys(anos).sort().reverse().map(function(a){return h("option",{value:a,text:a})}));sel.value=ano;
+    sel.onchange=function(){MMS.anoMapa=sel.value;mmDesenhar()};c.appendChild(sel);
+    var lista=marcados.filter(function(m){return !ano||(m.data||"").slice(0,4)===ano});
+    if(!lista.length){c.appendChild(rkEstado("vazio","Nenhum momento no mapa. Num momento, escolha um lugar e marque “Mostrar no mapa”."));return c}
+    var div=h("div",{class:"mm-mapa",role:"region","aria-label":"Mapa das memórias"});c.appendChild(div);
+    var porLugar={};lista.forEach(function(m){(porLugar[m.lugar_id]=porLugar[m.lugar_id]||[]).push(m)});
+    setTimeout(function(){carregarLeaflet().then(function(){var L=window.L,mp=L.map(div,{scrollWheelZoom:false}),b=[];
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(mp);
+      Object.keys(porLugar).forEach(function(id){var l=d.L[id],ms=porLugar[id];b.push([l.lat,l.lon]);
+        var pop=h("div",null,h("b",{text:l.nome}),h("br"),ms.map(function(m){return h("div",null,h("a",{href:"#memorias/momento/"+m.id,text:m.titulo}))}));
+        L.marker([l.lat,l.lon],{title:l.nome+" ("+ms.length+")"}).addTo(mp).bindPopup(pop)});
+      if(b.length===1)mp.setView(b[0],11);else mp.fitBounds(L.latLngBounds(b),{padding:[30,30]})},function(){div.appendChild(rkEstado("erro","Não consegui carregar o mapa."))})},0);
+    var grupos={};lista.forEach(function(m){var k=[m.pais||"Sem país",m.estado||"",m.cidade||d.L[m.lugar_id].nome].join(" · ");(grupos[k]=grupos[k]||[]).push(m)});
+    c.appendChild(rkLista(Object.keys(grupos).sort().map(function(k){return {titulo:k,sub:grupos[k].map(function(m){return m.titulo}).join(", "),href:"#memorias/momento/"+grupos[k][0].id}})));return c}
+  /* ---------- Crescimento da Olivia ---------- */
+  function mmOlivia(){var d=MMS.d,c=h("div",{class:"stack"});
+    if(!MMS.nasc){c.appendChild(rkEstado("vazio","Adicione o registro “Nascimento” da Olivia (em Olivia) para organizar as fotos pela idade.",rkLink("sec","Abrir Olivia","#olivia")));return c}
+    var g=NUCLEO.memOlivia(d.midias,d.momentos,MMS.nasc);
+    if(!g.length){c.appendChild(rkEstado("vazio","Marque “Olivia aparece” ao adicionar fotos para ver o crescimento dela aqui."));return c}
+    var marcos={0:"Primeiro mês",6:"6 meses",12:"1 ano",24:"2 anos",36:"3 anos"};
+    if(MMS.cmp.length===2){var ga=g.filter(function(x){return x.meses===MMS.cmp[0]})[0],gb=g.filter(function(x){return x.meses===MMS.cmp[1]})[0];
+      if(ga&&gb){var lp=rkBtn("ter","Fechar comparação");lp.onclick=function(){MMS.cmp=[];mmDesenhar()};
+        c.appendChild(rkCard("Comparar",h("div",{class:"stack"},h("div",{class:"mm-comparar"},[ga,gb].map(function(x){return h("figure",{class:"mm-comp"},mmImg(x.midias[0],"leve","mm-comp-img",x.rotulo),h("figcaption",{class:"rac-t-cartao",text:x.rotulo}))})),lp)))}}
+    else c.appendChild(h("p",{class:"rac-t-sec",text:"Toque em “Comparar” em dois meses para ver lado a lado."}));
+    g.forEach(function(x){var cmpB=rkBtn("ter",MMS.cmp.indexOf(x.meses)>=0?"✓ Comparar":"Comparar",{"aria-pressed":MMS.cmp.indexOf(x.meses)>=0?"true":"false"});
+      cmpB.onclick=function(){var i=MMS.cmp.indexOf(x.meses);if(i>=0)MMS.cmp.splice(i,1);else{MMS.cmp.push(x.meses);if(MMS.cmp.length>2)MMS.cmp.shift()}MMS.cmp.sort(function(a,b){return a-b});mmDesenhar()};
+      c.appendChild(h("section",{class:"mm-mes","aria-label":x.rotulo},h("div",{class:"mm-mes-cab"},h("h3",{class:"mm-mes-tit",text:x.rotulo}),marcos[x.meses]?rkSelo("info",marcos[x.meses]):null,cmpB),h("div",{class:"mm-faixa"},x.midias.map(function(m){return mmThumb(m,x.midias)}))))});
+    return c}
+  /* ---------- Busca e Favoritos ---------- */
+  function mmBusca(){var d=MMS.d,f=MMS.busca,c=h("div",{class:"stack"});
+    var tx=h("input",{type:"search",class:"rac-campo-entrada",id:"mm-b-txt",value:f.texto,placeholder:"Título, legenda, lugar, cidade, álbum…",enterkeyhint:"search"}),de=h("input",{type:"date",class:"rac-campo-entrada",id:"mm-b-de",value:f.de}),ate=h("input",{type:"date",class:"rac-campo-entrada",id:"mm-b-ate",value:f.ate});
+    var pe=h("select",{class:"rac-campo-entrada",id:"mm-b-pes"},h("option",{value:"",text:"Qualquer pessoa"}),MM_PESSOAS.map(function(p){return h("option",{value:p,text:p})}));pe.value=f.pessoa;
+    var fv=h("input",{type:"checkbox",id:"mm-b-fav"});fv.checked=f.favoritos;
+    var res=h("div",{class:"stack"}),rodar=function(){f.texto=tx.value;f.de=de.value;f.ate=ate.value;f.pessoa=pe.value;f.favoritos=fv.checked;res.innerHTML="";
+      var r=NUCLEO.memBuscar({momentos:d.momentos,midias:d.midias},f);
+      if(!r.momentos.length&&!r.midias.length){res.appendChild(rkEstado("vazio","Nada encontrado. Tente outra palavra ou outro período."));return}
+      if(r.momentos.length)res.appendChild(rkSecao(null,r.momentos.length+(r.momentos.length===1?" momento":" momentos"),h("div",{class:"stack"},r.momentos.map(function(mo){return mmCartaoMomento(mo,d.midias.filter(function(m){return m.momento_id===mo.id}))}))));
+      if(r.midias.length)res.appendChild(rkSecao(null,r.midias.length+(r.midias.length===1?" foto ou vídeo":" fotos e vídeos"),mmGrade(r.midias)))};
+    tx.oninput=rodar;de.onchange=rodar;ate.onchange=rodar;pe.onchange=rodar;fv.onchange=rodar;
+    c.appendChild(rkCard(null,h("div",{class:"stack"},h("label",{class:"rac-campo-rotulo","for":"mm-b-txt",text:"Buscar"}),tx,h("div",{class:"mm-duas"},h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-b-de",text:"De"}),de),h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-b-ate",text:"Até"}),ate)),
+      h("div",{class:"mm-duas"},h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-b-pes",text:"Pessoa"}),pe),h("label",{class:"mm-check","for":"mm-b-fav"},fv,h("span",{text:"Só favoritos"}))))));
+    c.appendChild(res);rodar();return c}
+  function mmFavoritos(){var d=MMS.d,c=h("div",{class:"stack"}),mos=d.momentos.filter(function(m){return m.favorito}),ms=d.midias.filter(function(m){return m.favorito});
+    if(!mos.length&&!ms.length){c.appendChild(rkEstado("vazio","Nenhum favorito ainda. Toque em ♡ numa foto ou num momento."));return c}
+    mos.forEach(function(mo){c.appendChild(mmCartaoMomento(mo,d.midias.filter(function(m){return m.momento_id===mo.id})))});if(ms.length)c.appendChild(mmGrade(ms));return c}
+  /* ---------- Lixeira ---------- */
+  function mmLixeira(){var d=MMS.d,c=h("div",{class:"stack"});c.appendChild(h("p",{class:"rac-t-sec",text:"O que você ou a Fernanda excluíram fica aqui por 30 dias e depois some de vez."}));
+    if(!d.lixo.length){c.appendChild(rkEstado("vazio","A lixeira está vazia."));return c}
+    d.lixo.forEach(function(m){var rs=rkBtn("sec","Restaurar"),ap=rkBtn("perigo","Excluir de vez");rs.onclick=function(){mmLixeira1(m,false)};
+      ap.onclick=function(){if(!confirm("Excluir de vez? Não dá para desfazer."))return;ap.disabled=true;RACarquivos.invocar({operacao:"excluir_definitivo",id:m.id}).then(function(r){MMS.msg=r&&r.ok?{tipo:"ok",titulo:"Excluída de vez"}:{tipo:"erro",titulo:"Não consegui excluir agora.",texto:"Tente de novo mais tarde."};MMS.d=null;mmCarregar()})};
+      c.appendChild(h("div",{class:"mm-lixo"},h("span",{class:"mm-lixo-img"},mmImg(m,"mini")),h("span",{class:"mm-lixo-txt"},h("b",{class:"rac-t-cartao",text:m.video?"Vídeo":"Foto"}),h("span",{class:"rac-t-legenda",text:"Excluída em "+mmDataTxt(m.excluido_em)})),h("span",{class:"mm-acoes"},rs,ap)))});return c}
+  /* ---------- Adicionar ---------- */
+  function mmAdicionar(){var d=MMS.d,c=h("div",{class:"stack"}),pes=MMS.addPessoas||(MMS.addPessoas=[]);
+    var inp=h("input",{type:"file",accept:"image/*,video/*",multiple:"",id:"mm-a-arq",class:"mm-oculto"}),escolha=rkBtn("pri","Escolher fotos e vídeos");escolha.onclick=function(){inp.click()};
+    var mom=h("select",{class:"rac-campo-entrada",id:"mm-a-mom"},h("option",{value:"",text:"Sem momento (só na linha do tempo)"}),d.momentos.map(function(x){return h("option",{value:x.id,text:x.titulo+(x.data?" · "+mmDataTxt(x.data):"")})}),h("option",{value:"novo",text:"＋ Criar um momento novo…"}));
+    mom.value=MMS.addMomento||"";mom.onchange=function(){if(mom.value==="novo"){MMS.voltarAdicionar=true;mmIr("momento/novo");return}MMS.addMomento=mom.value};
+    var chips=h("div",{class:"mm-chips"},MM_PESSOAS.map(function(p){var on=pes.indexOf(p)>=0,b=h("button",{type:"button",class:"mm-chip"+(on?" mm-chip--on":""),"aria-pressed":on?"true":"false",text:(p==="Olivia"?"Olivia aparece":p)});
+      b.onclick=function(){if(pes.indexOf(p)>=0)pes.splice(pes.indexOf(p),1);else pes.push(p);mmDesenhar()};return b}));
+    var lista=h("div",{class:"stack mm-envios"});
+    /* a lista é procurada na página a cada atualização (a tela pode ter sido redesenhada no meio do envio) */
+    var desenharEnvios=function(){var el=MMS.raiz&&MMS.raiz.querySelector(".mm-envios")||lista;el.innerHTML="";lista=el;MMS.envios.forEach(function(e){var pct=Math.round((e.fracao||0)*100);
+      lista.appendChild(h("div",{class:"mm-envio"},h("span",{class:"mm-envio-nome",text:e.nome}),h("span",{class:"rac-t-legenda",text:{fila:"Na fila",preparando:"Preparando…",conferindo:"Conferindo… "+pct+"%",enviando:"Enviando "+pct+"%",concluindo:"Concluindo…",pronto:e.existente?"Já estava guardada":"✓ Pronto",erro:"✗ "+(e.erro==="rede"?"Sem conexão: fica pausado para continuar":e.erro==="tipo_nao_aceito"?"Só fotos e vídeos":"Não deu certo")}[e.fase]||""}),
+        h("div",{class:"mm-barra",role:"progressbar","aria-valuemin":"0","aria-valuemax":"100","aria-valuenow":String(e.fase==="pronto"?100:pct),"aria-label":"Progresso de "+e.nome},h("i",{style:"width:"+(e.fase==="pronto"?100:pct)+"%"}))))})};
+    inp.onchange=function(){var fs=[].slice.call(inp.files||[]);inp.value="";if(!fs.length)return;
+      var extra={espaco_id:MMS.esp,pessoas:pes.slice(),momento_id:MMS.addMomento||null};
+      fs.forEach(function(f){MMS.envios.push({nome:f.name||"arquivo",fase:"fila",fracao:0,f:f,extra:extra})});desenharEnvios();
+      if(MMS.enviando)return;MMS.enviando=true;   /* um só laço de envio: arquivos escolhidos no meio entram na mesma fila */
+      var proximo=function(){var e=MMS.envios.filter(function(x){return x.fase==="fila"})[0];if(!e){MMS.enviando=false;var ok=MMS.envios.filter(function(x){return x.fase==="pronto"}).length;MMS.msg={tipo:ok===MMS.envios.length?"ok":"aviso",titulo:ok+" de "+MMS.envios.length+" adicionados"};MMS.envios=[];MMS.d=null;MMS.carregando=false;mmCarregar();if(MMS.sub==="adicionar")mmIr(MMS.addMomento?"momento/"+MMS.addMomento:"");return}
+        RACarquivos.enviar(e.f,e.extra,function(p){e.fase=p.fase;e.fracao=p.fracao;if(MMS.sub==="adicionar")desenharEnvios()}).then(function(r){e.f=null;if(r.ok){e.fase="pronto";e.existente=r.existente}else{e.fase="erro";e.erro=r.erro}
+          desenharEnvios();return r.ok&&r.existente?mmAplicarEscolhas(r.id,e.extra):null}).then(proximo,proximo)};
+      proximo()};
+    desenharEnvios();
+    c.appendChild(rkCard(null,h("div",{class:"stack"},h("p",{class:"rac-t-sec",text:"O original é guardado como está; o RAC faz uma versão leve para mostrar rápido. Pode fechar o app no meio: o envio fica pausado para continuar."}),
+      h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-mom",text:"Momento"}),mom),h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Quem aparece"}),chips),escolha,inp)));
+    c.appendChild(lista);var pend=mmPendentes();if(pend)c.appendChild(pend);return c}

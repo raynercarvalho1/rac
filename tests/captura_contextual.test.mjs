@@ -13,7 +13,7 @@ const js = (x) => JSON.parse(JSON.stringify(x)), acoesDe = (id) => js((R.ROTAS[i
 
 test("registro: cada tela do dono declara as suas ações, e as telas sem ação não têm campo", () => {
   const esperado = { rachoje: ["compra", "lembrete", "gasto"], agenda: ["lembrete"], inbox: ["inbox-novo"], mercado: ["#fiscal", "compra"], lista: ["compra", "tarefa"], mba: ["lembrete", "link"], estudos: ["lembrete", "link"],
-    carreira: ["link", "ideia", "lembrete"], vagas: ["link", "lembrete"], conexoes: ["ideia", "link"], olivia: ["peso", "gasto"], eddie: ["peso", "gasto"], veiculos: ["km", "gasto"] };
+    carreira: ["link", "ideia", "lembrete"], vagas: ["link", "lembrete"], conexoes: ["ideia", "link"], olivia: ["peso", "gasto"], eddie: ["peso", "gasto"], veiculos: ["km", "gasto"], memorias: ["#memorias/adicionar"] };
   for (const [id, ids] of Object.entries(esperado)) assert.deepEqual(acoesDe(id), ids, id);
   const comAcoes = js(R.RAC_ROTAS.filter((r) => r.acoes).map((r) => r.id)).sort(); assert.deepEqual(comAcoes, Object.keys(esperado).sort(), "só estas telas têm ação");
   for (const id of ["saude", "esportes", "newsletter", "x", "sistema", "seguranca", "fiscal", "documentos", "inicio", "resumo", "painel", "iacustos", "conhecimento"]) assert.ok(!R.ROTAS[id].acoes, id + " não tem ação (sem ação, sem botão)");

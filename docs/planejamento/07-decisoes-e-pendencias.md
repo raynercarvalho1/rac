@@ -442,3 +442,9 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Decisão:** toda implementação do RAC (funcionalidade, correção ou evolução) passa por Brainstorm e Grill Me numa única rodada consolidada antes de codificar, com profundidade proporcional à complexidade. Metas: melhor solução, máximo reaproveitamento da arquitetura, menos retrabalho, comandos e tokens, sem reduzir a qualidade da análise.
 - **Limites:** não cria etapa, reunião ou aprovação; decisões técnicas rotineiras não interrompem o dono; só produto, preferência pessoal ou informação que só o dono tem viram pergunta objetiva. Complementa a consulta ao RAC Knowledge, a autonomia, os lotes, a política de testes e o relatório final.
 - **Fontes:** `CLAUDE.md` (protocolo B), `docs/nuvem.md` ("Brainstorm e Grill Me"), RAC Knowledge `regra/brainstorm-e-grill-me-em-toda-implementacao`. Sem alteração de código nem banco.
+
+
+## 02/12/2026 (2) · Início da Olivia sem "Resumo de hoje"; barra inferior do iPhone
+
+- **Decisão do dono:** remover por inteiro o "Resumo de hoje" (redundante com "Atividades recentes"); "Atividades recentes" é a primeira seção após as abas, com os atalhos de registro dentro dela. Cartões de atividade em grade fixa (ícone 32 px, título e data na mesma linha, descrição abaixo alinhada ao título).
+- **Barra inferior fixa deslocada no iPhone:** causa identificada no código (ajuste `iosAjuste` sem efeito real e que desistia com `select`/data/hora em foco); registro e prevenção em RAC Knowledge `erro/barra-inferior-fixa-sobe-ate-o-meio-da-tela-no-iphone`. A confirmação no WebKit do aparelho é do dono.

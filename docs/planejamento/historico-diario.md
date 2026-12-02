@@ -2563,3 +2563,15 @@ Família e da Casa.
 - Integrando por PR e CI.
 ### 3. O que vamos fazer
 - Aplicar o protocolo em todos os lotes a partir daqui, com a linha "Brainstorm/Grill Me" no relatório.
+
+
+## 02/12/2026 (2) · Olivia: Início enxuto, cartões alinhados e barra inferior do iPhone
+### 1. O que fizemos
+- Removido o bloco "Resumo de hoje" (e as funções do núcleo que só ele usava); "Atividades recentes" passou a ser a primeira seção, com os atalhos Registrar medicação, Vacina e Outro registro dentro do painel.
+- Cartões de atividade refeitos em grade fixa (ícone 32 px | título | data, descrição abaixo na coluna do título), sem as classes do Design System que moviam a data; medido por cartão (0 desalinhamentos) com vacina, sintoma, medicação, título longo e descrição extensa, iPhone 16 Pro Max, tablet e computador, claro e escuro.
+- Barra inferior: causa identificada no código (vai-e-volta de 1px síncrono que se anulava; ajuste que desistia com `select`/data/hora em foco; campo em foco removido no redesenho). `iosAjuste` rola de verdade em dois quadros e a Família tira o foco antes de redesenhar. Versão 2026-12-02.2.
+- Testes: `tests/olivia_inicio.test.mjs` ampliado (13), novo `tests/barra_ios_ajuste.test.mjs` (Chromium; reprova no código antigo), `scripts/validacao_visual_olivia.mjs` com medição de alinhamento e da barra.
+### 2. O que estamos fazendo
+- Suíte completa, PR, CI, merge e conferência no ar.
+### 3. O que vamos fazer
+- O dono confirma no iPhone real (sem WebKit na nuvem) que a barra não se desloca mais; se voltar, anotar o que fez antes (seletor, teclado, salvar formulário).

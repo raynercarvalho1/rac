@@ -42,12 +42,14 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h, f] of [["iphone", 
       return { lateral: document.documentElement.scrollWidth > innerWidth + 1, itens: linhas.length, primeira: primeira && (primeira.querySelector("h2")?.textContent || ""), resumo: /Resumo de hoje/.test(raiz.textContent), falhas, vac: linhas.filter((e) => /^Vacina |^Pentavalente|^Pneumo|^Rotav|^Poliomi/.test(e.querySelector(".oli-tit").textContent)).length, ico: raiz.querySelectorAll(".oli-lista .rac-cat-ico").length };
     });
     console.log(tema, nome, JSON.stringify({ ...m, falhas: m.falhas.length }), m.falhas.slice(0, 4).join(" | ")); if (m.lateral || m.falhas.length || m.vac !== 5 || m.ico || m.resumo || m.primeira !== "Atividades recentes") falhas++;
+    await pag.evaluate(() => { window.scrollTo(0, 0); document.querySelector("#olivia-view .oli-lista").scrollIntoView({ block: "start" }); window.scrollBy(0, 40); }); await pag.waitForTimeout(250); await pag.screenshot({ path: `${SAIDA}/cartoes-${nome}-${tema}.png` });
     /* barra inferior e botões flutuantes colados ao fundo da janela no começo, no meio e no fim da rolagem (Chromium; o deslocamento do iPhone só aparece no WebKit do aparelho) */
-    for (const pos of ["topo", "meio", "fim"]) {
+    const posBarra = []; for (const pos of ["topo", "meio", "fim"]) {
       await pag.evaluate((p) => { const max = document.documentElement.scrollHeight - innerHeight; window.scrollTo(0, p === "topo" ? 0 : p === "meio" ? max / 2 : max); }, pos); await pag.waitForTimeout(250);
-      const b = await pag.evaluate(() => { const bar = document.getElementById("barra"), r = bar && bar.getBoundingClientRect(), cap = document.querySelector(".capbtn"), c = cap && cap.getBoundingClientRect(); return { barra: r && Math.round(r.bottom) - innerHeight, visivel: !!(bar && bar.offsetParent), cap: c && Math.round(c.bottom) - innerHeight }; });
-      if (w <= 480 && (!b.visivel || b.barra !== 0 || (b.cap != null && b.cap > 0))) { falhas++; console.log("  barra fora do fundo em", pos, JSON.stringify(b)); }
+      const b = await pag.evaluate(() => { const bar = document.getElementById("barra"), r = bar && bar.getBoundingClientRect(), cap = document.querySelector(".capbtn"), c = cap && cap.getBoundingClientRect(); return { barra: r && Math.round(r.bottom) - innerHeight, visivel: !!bar && getComputedStyle(bar).display !== "none" && r.height > 0, cap: c && Math.round(c.bottom) - innerHeight }; });
+      posBarra.push(JSON.stringify(b)); if (w <= 480 && (!b.visivel || b.barra !== 0 || (b.cap != null && b.cap > 0))) { falhas++; console.log("  barra fora do fundo em", pos, JSON.stringify(b)); }
     }
+    if (w <= 480 && new Set(posBarra).size !== 1) { falhas++; console.log("  barra mudou de posição durante a rolagem", posBarra); }
     await pag.screenshot({ path: `${SAIDA}/inicio-${nome}-${tema}.png`, fullPage: false });
     await pag.click(".oli-linha"); await pag.waitForTimeout(200); await pag.screenshot({ path: `${SAIDA}/inicio-aberto-${nome}-${tema}.png` });
     const mais = await pag.$(".oli-mais button"); if (mais) { await mais.click(); await pag.waitForTimeout(200); console.log("  ver mais →", await pag.evaluate(() => document.querySelectorAll("#olivia-view .oli-linha").length)); }

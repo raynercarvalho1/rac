@@ -10,7 +10,7 @@ async function preparar(pag) {
   await pag.evaluate(() => {
     const alto = document.createElement("div"); alto.id = "teste-alto"; alto.style.cssText = "height:4000px;width:10px"; document.querySelector("main").appendChild(alto);
     const sel = document.createElement("select"); sel.id = "t-sel"; sel.innerHTML = "<option>a</option><option>b</option>"; const hora = document.createElement("input"); hora.type = "time"; hora.id = "t-hora";
-    const txt = document.createElement("input"); txt.type = "text"; txt.id = "t-txt"; document.body.append(sel, hora, txt);
+    const txt = document.createElement("input"); txt.type = "text"; txt.id = "t-txt"; for (const e of [sel, hora, txt]) e.style.cssText = "position:fixed;top:0;left:0;width:20px;opacity:.01"; document.body.append(sel, hora, txt);   // fixos: focar não rola a página
     window.__rolou = 0; addEventListener("scroll", () => { window.__rolou++; });
   });
 }

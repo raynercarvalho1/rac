@@ -21,3 +21,12 @@ Em `js/app.js`, um vai-e-volta de 1px na rolagem depois de `focusout`, `pageshow
 ## Prevenção
 
 Evitar rolagem suave programática e manter a camada própria da barra; se voltar, o dono deve dizer o que fez antes (teclado, Face ID, toque em Prévia) para localizar a causa real.
+
+## Atualização 02/12/2026 (volta na Olivia; causa identificada no código, a confirmar no aparelho)
+
+O sintoma voltou na página da Olivia (captura do dono: barra e botões flutuantes cerca de 320 pt acima do fundo, a altura de um teclado). Auditoria: nenhum ancestral de `#barra` tem `transform`, `filter`, `perspective`, `contain` nem `overflow` que mude o `position:fixed`; o CSS da barra (fixa, `translate3d`, área segura) estava íntegro. A falha estava no ajuste de `js/app.js` (`iosAjuste`):
+1. o vai-e-volta `scrollTo(y+1); scrollTo(y)` rodava no mesmo instante, então se anulava sem rolagem real entre dois quadros e o WebKit não refazia a posição dos elementos fixos (por isso o erro "voltava");
+2. o ajuste desistia sempre que um `INPUT`, `TEXTAREA` ou `SELECT` estava em foco, mas o `select` mantém o foco depois de escolher e o campo de horário/data também (seletor nativo): o formulário de medicação (3 selects e um horário) abria esse caminho;
+3. ao salvar, o formulário saía do DOM com o campo ainda em foco, e o teclado podia fechar sem `focusout`.
+
+Solução (2026-12-02.2): `iosAjuste` agora rola de verdade em dois quadros (`requestAnimationFrame`), usa o sentido para cima no fim da página, só adia com teclado de verdade (campo de texto em foco, não `select` nem data/hora) e também reage a `change`; `renderFamilia` tira o foco antes de redesenhar. Prevenção: `tests/barra_ios_ajuste.test.mjs` (Chromium: rolagem real, select e horário em foco, fim da página, teclado aberto; reprova no código antigo) e asserções estáticas em `tests/olivia_inicio.test.mjs` (CSS da barra e forma do ajuste). Limite: o deslocamento em si só aparece no WebKit do iPhone (sem WebKit na nuvem); a confirmação é do dono no aparelho. Se voltar, anotar o que foi feito antes (seletor, teclado, salvar formulário).

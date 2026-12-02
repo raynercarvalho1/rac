@@ -266,3 +266,7 @@ Não há Edge Function nova nem alterada. Desfazer o 022: `drop policy "mfa" on 
 - **Backup:** o backup do site exporta só os metadados (só-exportar, `dep:"074"`); **os objetos do R2 não entram no backup do site**. A cópia dos originais continua sendo responsabilidade do dono (ex.: biblioteca do iPhone/iCloud) até haver uma rotina de cópia do R2.
 - O GPS das fotos não é gravado no banco; o mapa só mostra momentos marcados pelo dono ou pela casa.
 - Diagnóstico do R2 sem login de usuário: só com a senha da rotina (Vault), testa um objeto temporário fora dos espaços (`docs/memorias.md`).
+
+
+## RAC Memórias · atualização 075 em desenvolvimento
+A migration 075 acrescenta título, descrição e data própria da memória em `mem_midias`. A correção da data passa a gravar `memoria_em`, preservando `arquivos.capturado_em` como metadado original. Os objetos do R2 continuam fora do backup do site; a migration não altera bucket, chaves, URLs ou permissões de objetos.

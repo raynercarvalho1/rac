@@ -3,10 +3,10 @@
    Só LÊ. Depende de js/prov.js e js/fonte-familia.js (FAM e rótulos dos tipos). */
   function pvRegAlvo(F,quem){return F.veic?"#veiculos/"+quem:F.docs?"#documentos":"#"+quem}
   function pvRegEvento(r){var F=FAM[r.quem];if(!F)return null;var info=tipoInfo(r.tipo),dom=F.veic?"veiculos":F.docs?"documentos":"familia",resumo=[F.n,info[1],r.valor].filter(Boolean).join(" · ");
-    return {id:NUCLEO.tlId("familia","registros",r.id),quando:NUCLEO.tlQuandoDe(r.data),diaInteiro:true,categoria:F.veic||F.docs?"casa":"familia",tipo:dom+"."+String(r.tipo||"outro").replace(/[^a-z0-9_]/g,"_"),
+    return {id:NUCLEO.tlId("familia","registros",r.id),quando:NUCLEO.tlQuandoDe(r.data,r.hora),diaInteiro:!r.hora,categoria:F.veic||F.docs?"casa":"familia",tipo:dom+"."+String(r.tipo||"outro").replace(/[^a-z0-9_]/g,"_"),
       titulo:r.titulo,resumo:resumo,pessoa:F.n,anexo:Array.isArray(r.arquivos)&&r.arquivos.length>0,link:pvRegAlvo(F,r.quem),versaoFonte:r.criado_em}}
   provRegistrar({dominio:"registros",rotulo:"Família e casa",categoria:"familia",categorias:["familia","casa"],tipos:[],espaco:"casa",compartilhavel:true,
-    lerJanela:function(op){var q=SB.from("registros").select("id,quem,tipo,data,titulo,valor,arquivos,criado_em").lte("data",provDiaDoCursor(op.cursor,op.ate));
+    lerJanela:function(op){var q=SB.from("registros").select("id,quem,tipo,data,titulo,valor,arquivos,criado_em,hora:dados->>hora").lte("data",provDiaDoCursor(op.cursor,op.ate));
       if(op.de)q=q.gte("data",op.de);
       return q.order("data",{ascending:false}).order("id",{ascending:false}).limit(op.limite).then(sbOk).then(function(l){return {eventos:l.map(pvRegEvento).filter(Boolean),esgotado:l.length<op.limite}})},
     buscar:function(op){var q=provFiltroBusca(SB.from("registros").select("id,quem,tipo,data,titulo,detalhes,valor,arquivos"),["titulo","detalhes","valor"],op.termos);

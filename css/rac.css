@@ -1365,3 +1365,20 @@ a.rac-linha-item .rac-linha-corpo>b,.tl-titulo{display:-webkit-box;-webkit-box-o
 table td,table th{font-variant-numeric:tabular-nums}
 table td.num,table th.num{text-align:right;white-space:nowrap}
 .mkitlinha .end{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Olivia · Início e Remédios (atividades recentes e administrações de medicação). Só tokens do Design System. */
+.faminicio .oli-resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:var(--rac-esp-3)}
+.faminicio .oli-zero .kv{opacity:.45}
+.oli-rapido{margin-top:var(--rac-esp-3);gap:var(--rac-esp-2)}
+.oli-lista .dayh{margin:var(--rac-esp-4) 0 var(--rac-esp-2);text-transform:capitalize}
+.oli-dia{gap:var(--rac-esp-2)}
+.oli-linha{cursor:pointer;flex-wrap:wrap;align-items:center}
+.oli-linha .rac-linha-corpo{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.oli-ico{font-size:22px;line-height:1;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;border-radius:var(--rac-raio-2);background:var(--rac-papel-3)}
+.oli-tipo{margin-right:4px}
+.oli-quando{white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:auto;text-align:right}
+.oli-det{margin:var(--rac-esp-2) 0 var(--rac-esp-3);padding:var(--rac-esp-3);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-1);background:var(--rac-papel)}
+.oli-det[hidden]{display:none}
+.oli-det p{margin:0 0 var(--rac-esp-2);overflow-wrap:anywhere}
+.oli-mais{justify-content:center;margin-top:var(--rac-esp-3)}
+

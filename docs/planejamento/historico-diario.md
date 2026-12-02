@@ -2545,6 +2545,17 @@ Família e da Casa.
 - Se aparecer outro nome padrão da Garmin em inglês, entra em `sauNomeAtiv`.
 
 
+## 02/12/2026 (1) · Olivia: medicações e nova página inicial
+### 1. O que fizemos
+- Análise de produto, UX e arquitetura em rodada única (dono delegou ao agente). Decisão: medicação é o tipo `medicacao` na tabela `registros`, um registro por dose (hora, dose, unidade, via, motivo e quem orientou em `dados`), sem tabela nem migration; receita e tratamento seguem como o prescrito.
+- Formulário da Olivia com Medicação; aba Remédios com "Administrações registradas" (por medicamento e histórico) acima de "Remédios e tratamentos"; aba Resumo virou **Início** (Resumo de hoje + Atividades recentes, um item por registro, 20 por vez, toque abre detalhes com Editar e Ver completo). Provedor da Timeline leva a hora. Regras puras em `nucleo.js` (`famAtividades`, `famResumoDia`, `famAdmins`, `famAdminsPorMed`, `famDoseTxt`).
+- Testes: `tests/olivia_inicio.test.mjs` (9) e `scripts/validacao_visual_olivia.mjs` (iPhone 16 Pro Max, tablet e computador, claro e escuro: quatro vacinas individuais, sem rolagem lateral nem texto cortado). Versão do site 2026-12-02.1. Uma primeira suíte completa falhou em 3 testes (kit carregado na Família, regex de versão, token de cor), corrigidos.
+### 2. O que estamos fazendo
+- Suíte completa final, PR, CI, merge e conferência no ar.
+### 3. O que vamos fazer
+- Pendências possíveis (fora do escopo): repetir dose com um toque, vincular administração a uma receita, lembrete da próxima dose, eventos do Napper no Início. A conferência no iPhone real é do dono.
+
+
 ## 02/12/2026 · Protocolo permanente de Brainstorm e Grill Me
 ### 1. O que fizemos
 - Decisão do proprietário gravada como regra permanente: Brainstorm e Grill Me, numa rodada consolidada e proporcional, antes de toda implementação. Documentado em `CLAUDE.md` (seção do protocolo B), `docs/nuvem.md` (como aplicar), `docs/planejamento/07-decisoes-e-pendencias.md` e no RAC Knowledge (`regra/brainstorm-e-grill-me-em-toda-implementacao`, índice atualizado). Teto do `CLAUDE.md` no teste do Doctor RAC subiu de 19 KB para 20 KB para caber a regra, e um teste novo garante que ela continue presente. Nenhuma alteração de código de produção, banco ou site.

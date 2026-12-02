@@ -51,7 +51,7 @@
     for(var i=0;i<ids.length;i+=120)(function(lote){RACarquivos.invocar({operacao:"urls_leitura",ids:lote,variante:v}).then(function(r){if(!r||!r.ok)return;
       Object.keys(r.urls||{}).forEach(function(id){MMS.urls[v][id]=r.urls[id]});
       var els=MMS.raiz?MMS.raiz.querySelectorAll('img[data-v="'+v+'"]'):[];for(var k=0;k<els.length;k++){var u=MMS.urls[v][els[k].getAttribute("data-id")];if(u&&!els[k].getAttribute("src"))els[k].src=u}},function(){})})(ids.slice(i,i+120))})}
-  function mmThumb(m,lista){var b=h("button",{type:"button",class:"mm-thumb","aria-label":(m.video?"Vídeo":"Foto")+(m.legenda?": "+m.legenda:"")},mmImg(m,"mini"),
+  function mmThumb(m,lista){var b=h("button",{type:"button",class:"mm-thumb","aria-label":(m.titulo?m.titulo+": ":"")+(m.video?"Vídeo":"Foto")+(m.legenda?": "+m.legenda:"")},mmImg(m,"mini"),
     m.video?h("span",{class:"mm-selo-video","aria-hidden":"true",text:"▶ "+mmDur(m.duracao)}):null,m.favorito?h("span",{class:"mm-selo-fav","aria-hidden":"true",text:"♥"}):null);
     b.onclick=function(){MMS.lista=(lista||[m]).map(function(x){return x.id});mmIr("ver/"+m.id)};return b}
   function mmGrade(lista){return h("div",{class:"mm-grade"},lista.map(function(m){return mmThumb(m,lista)}))}
@@ -228,7 +228,7 @@
         h("b",{class:"rac-t-cartao",text:a.nome}),h("span",{class:"rac-t-legenda",text:vivos.length+(vivos.length===1?" item":" itens")}))})));return c}
   function mmAlbum(){var d=MMS.d,a=d.AL[MMS.id],c=h("div",{class:"stack"});if(!a)return rkEstado("vazio","Este álbum não existe mais.",rkLink("sec","Ver os álbuns","#memorias/albuns"));
     var ids={};d.midias.forEach(function(m){ids[m.id]=m});var asc=!!MMS.ordemAlbum[a.id];
-    var ms=a.itens.map(function(i){return ids[i.arquivo_id]}).filter(Boolean).sort(function(x,y){var p=x.capturado_em||"",q=y.capturado_em||"";return asc?(p<q?-1:1):(p<q?1:-1)});
+    var ms=a.itens.map(function(i){return ids[i.arquivo_id]}).filter(Boolean).sort(function(x,y){var p=NUCLEO.memDataItem(x,d.M[x.momento_id])||"",q=NUCLEO.memDataItem(y,d.M[y.momento_id])||"";return asc?(p<q?-1:1):(p<q?1:-1)});
     var ren=rkBtn("sec","Renomear"),ord=rkBtn("sec",asc?"Mais recentes primeiro":"Mais antigas primeiro"),add=rkBtn("sec","＋ Fotos"),ex=rkBtn("perigo","Excluir álbum");
     ren.onclick=function(){var n=prompt("Nome do álbum",a.nome);var ds=n!==null?prompt("Descrição (opcional)",a.descricao||""):null;if(n&&n.trim())mmGravar(SB.from("mem_albuns").update({nome:n.trim().slice(0,80),descricao:(ds||"").slice(0,1000)}).eq("id",a.id),"Não consegui renomear.")};
     ord.onclick=function(){MMS.ordemAlbum[a.id]=!asc;mmDesenhar()};

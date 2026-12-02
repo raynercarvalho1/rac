@@ -1,4 +1,4 @@
--- 074 · PENDENTE (RAC Memórias, entrega 1; docs/planejamento/23-rac-memorias.md e 23-rac-memorias-plano.md).
+-- 074 · APLICADA EM PRODUÇÃO em 02/12/2026 (migration 20261202181041; conferida por leitura: 5 tabelas com RLS e trava "mfa", 14 políticas, 0 grants para anon, o site sem escrita em arquivos, funções de envio só do servidor, 5 linhas no catálogo). RAC Memórias, entrega 1; docs/planejamento/23-rac-memorias.md e 23-rac-memorias-plano.md.
 -- Aditiva: 5 tabelas novas e funções novas; NENHUMA tabela, política ou linha existente muda. Pode rodar de novo sem erro.
 -- Requer a 002 (membros), a 022 (rac_aal_ok), a 050 (seguranca_catalogo), a 070 (espacos, rac_pode_no_espaco) e a 073 (lugares). Não depende da 061 (reservada, SEFAZ).
 --

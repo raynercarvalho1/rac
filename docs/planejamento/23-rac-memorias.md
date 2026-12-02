@@ -1,6 +1,6 @@
 # RAC Memórias · desenho aprovado para a entrega 1 (etapas 1 a 3)
 
-**Estado:** desenho em aprovação (02/12/2026). Nada implementado. Decisões do dono marcadas **(dono)**; o resto é escolha técnica do agente, marcada **(técnica)**, corrigível.
+**Estado (02/12/2026):** desenho aprovado pelo dono e implementado (plano em `23-rac-memorias-plano.md`; técnico em `docs/memorias.md`). Migration 074 aplicada e conferida; função `rac-arquivos` v2 (`rac-arquivos@1.1`) publicada e com o R2 validado (escrita, leitura e exclusão de objeto temporário); site na versão `2026-12-02.4` pelo PR do lote. Falta a validação do dono no iPhone. Decisões do dono marcadas **(dono)**; o resto é escolha técnica do agente, marcada **(técnica)**, corrigível.
 
 ## 1. Intenção
 O arquivo digital da história da família: fotos, vídeos, momentos, lugares e pequenas histórias que Rayner e Fernanda guardam e revisitam ao longo dos anos. Não é só galeria: linha do tempo, mapa, álbuns, momentos, "Neste dia" e o crescimento da Olivia. Prioridade para o iPhone (440 × 956 pt), bom também no desktop, bonito nos dois temas.

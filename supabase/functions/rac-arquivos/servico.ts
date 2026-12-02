@@ -48,7 +48,7 @@ async function urlsEnvio(ctx: Ctx, l: { espaco_id: string; id: string; ext: stri
 }
 /* partes que já estão no R2 com o tamanho certo (a última pode ser menor), com o ETag que o próprio R2 informa */
 async function listadas(ctx: Ctx, l: Linha): Promise<Map<number, string>> {
-  const r = await r2(ctx, "GET", chave(l, `original.${l.ext}`), { uploadId: l.upload_id!, "max-parts": "10000" });
+  const r = await r2(ctx, "GET", chave(l, `original.${l.ext}`), { uploadId: l.upload_id!, "max-parts": "1000" });
   if (r.status === 404) return new Map();
   if (!r.ok) throw new ErroR2("listar");
   const total = partesDe(l.tamanho).length, m = new Map<number, string>();

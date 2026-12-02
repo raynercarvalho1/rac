@@ -452,3 +452,9 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 ## 02/12/2026 (3) · Início da Olivia só com a lista
 
 - **Decisão do dono:** remover o quadro "Atividades recentes" (título, subtítulo e botões de atalho) do Início; fica só a lista de atividades. O cadastro segue no "+ Adicionar registro" do topo e, para medicação, na aba Remédios.
+
+## 02/12/2026 · RAC Memórias (entrega 1, etapas 1 a 3)
+
+- **Decisões do dono:** Memórias é espaço familiar compartilhado (a Fernanda vê, edita e os dois podem excluir de vez); armazenamento no Cloudflare R2 (bucket privado `rac-arquivos`); originais sempre preservados com versões leves à parte; mapa só com momentos escolhidos; entrega única das etapas 1 a 3 (opção C); envio direto do aparelho ao R2 por autorização temporária (caminho A); execução nativa com revisão independente no fim. Fora: IA de rostos e migração dos arquivos antigos.
+- **Decisões técnicas:** espaço Casa (070) como permissão; GPS das fotos não gravado; lugar do momento do mesmo espaço e nunca casa/trabalho; tabela `arquivos` compartilhada para a migração futura dos outros módulos; conclusão do multipart pela lista de partes do próprio R2; limite de 10 GiB por arquivo; lixeira de 30 dias limpa ao abrir a tela (sem cron); diagnóstico do R2 pela senha da rotina.
+- **Pendências:** validação no iPhone 16 Pro Max pelo dono e pela Fernanda (envio real de foto e vídeo 4K, retomada, Neste dia e Olivia com dados reais); cópia dos originais do R2 fora do backup do site; plano de migração dos outros arquivos (backups → Família/Compras/Captura → notas fiscais).

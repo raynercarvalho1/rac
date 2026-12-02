@@ -2616,3 +2616,16 @@ Família e da Casa.
 - Verificação da compatibilidade do SQL, das regras de data, dos testes de tela e da execução do CI no PR #163.
 ### 3. O que vamos fazer
 - Corrigir qualquer falha de teste/revisão; após CI verde, integrar o PR, aplicar a 075 em produção, publicar o site e validar as duas mídias reais no iPhone.
+
+
+## 02/12/2026 (6) · RAC Memórias: base de localidades estruturadas (migration 076)
+### 1. O que fizemos
+- Recuperado o escopo: Brasil completo, países/territórios selecionáveis, sem catálogo mundial de cidades; IBGE para UFs e municípios; listas dependentes e preenchimento automático como comportamento da interface futura.
+- Auditoria de produção: 7 lugares; cidade/estado/país permaneciam texto livre em `mem_momentos`. Nenhum registro antigo foi reescrito.
+- Criada e aplicada a migration aditiva 076: códigos de país ISO alpha-2, UF e município IBGE em `lugares` e `mem_momentos`; metadados cidade/estado/país em `lugares`; índices e trigger de coerência/vínculo no mesmo espaço.
+- Verificado em produção: migration `20261202235544` registrada; colunas presentes; trigger instalado; migration 075 mantida.
+- Teste de contrato SQL criado em `tests/memorias_localidades_sql.test.mjs`.
+### 2. O que estamos fazendo
+- Revisão do diff e validação CI da branch `gpt/memorias-localidades-076`.
+### 3. O que vamos fazer
+- Integrar o PR após CI verde; implementar o catálogo JSON versionado com os dados oficiais do IBGE e países/territórios; atualizar os formulários de lugares e momentos para seleção estruturada.

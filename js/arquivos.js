@@ -4,103 +4,103 @@
    Retomada: só metadados (nome, tamanho, data) ficam em localStorage ("rac-arq-pendentes"); com a página fechada o navegador perde o arquivo, então a pessoa o escolhe de novo e só
    as partes que faltam sobem (o servidor lista as partes no próprio R2). Exporta window.RACarquivos. */
 (function(raiz){
-  var PARTE=10485760,PARALELO=3,TENTATIVAS=3,CHAVE="rac-arq-pendentes",MINI=400,LEVE=1600;
-  var C={invocar:null,fetch:null,armazenamento:null,preparar:null,esperar:null};
-  function nucleo(){return raiz.NUCLEO||raiz.RACnucleo}
-  function arm(){return C.armazenamento||raiz.localStorage}
-  function esperar(ms){return C.esperar?C.esperar(ms):new Promise(function(ok){setTimeout(ok,ms)})}
-  function invocar(corpo){
-    if(C.invocar)return C.invocar(corpo);
-    return raiz.SB.functions.invoke("rac-arquivos",{body:corpo}).then(function(r){
-      if(r&&r.error){var c=r.error.context;if(c&&typeof c.json==="function")return c.json().then(function(j){return {ok:false,erro:j&&j.erro||"rede"}},function(){return {ok:false,erro:"rede"}});return {ok:false,erro:"rede"}}
-      return r&&r.data||{ok:false,erro:"rede"}},function(){return {ok:false,erro:"rede"}})}
-  function enviarHttp(url,corpo){return (C.fetch||raiz.fetch)(url,{method:"PUT",body:corpo})}
+    var PARTE=10485760,PARALELO=3,TENTATIVAS=3,CHAVE="rac-arq-pendentes",MINI=400,LEVE=1600;
+    var C={invocar:null,fetch:null,armazenamento:null,preparar:null,esperar:null};
+    function nucleo(){return raiz.NUCLEO||raiz.RACnucleo}
+    function arm(){return C.armazenamento||raiz.localStorage}
+    function esperar(ms){return C.esperar?C.esperar(ms):new Promise(function(ok){setTimeout(ok,ms)})}
+    function invocar(corpo){
+      if(C.invocar)return C.invocar(corpo);
+      return raiz.SB.functions.invoke("rac-arquivos",{body:corpo}).then(function(r){
+        if(r&&r.error){var c=r.error.context;if(c&&typeof c.json==="function")return c.json().then(function(j){return {ok:false,erro:j&&j.erro||"rede"}},function(){return {ok:false,erro:"rede"}});return {ok:false,erro:"rede"}}
+        return r&&r.data||{ok:false,erro:"rede"}},function(){return {ok:false,erro:"rede"}})}
+    function enviarHttp(url,corpo){return (C.fetch||raiz.fetch)(url,{method:"PUT",body:corpo})}
 
-  /* tipo e extensão */
-  var POR_EXT={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",heic:"image/heic",heif:"image/heif",webp:"image/webp",gif:"image/gif",mov:"video/quicktime",mp4:"video/mp4",m4v:"video/x-m4v"};
-  function extDe(f){var m=/\.([a-z0-9]{1,8})$/i.exec(f.name||""),e=m?m[1].toLowerCase():"";if(e)return e;for(var k in POR_EXT)if(POR_EXT[k]===f.type)return k;return "bin"}
-  function tipoDe(f){var t=String(f.type||"").toLowerCase();if(/^(image|video)\/[a-z0-9.+-]{1,60}$/.test(t))return t;return POR_EXT[extDe(f)]||""}
-  function dataLocal(ms){var d=new Date(ms),z=function(n){return (n<10?"0":"")+n};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+"T"+z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds())}
+    /* tipo e extensão */
+    var POR_EXT={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",heic:"image/heic",heif:"image/heif",webp:"image/webp",gif:"image/gif",mov:"video/quicktime",mp4:"video/mp4",m4v:"video/x-m4v"};
+    function extDe(f){var m=/\.([a-z0-9]{1,8})$/i.exec(f.name||""),e=m?m[1].toLowerCase():"";if(e)return e;for(var k in POR_EXT)if(POR_EXT[k]===f.type)return k;return "bin"}
+    function tipoDe(f){var t=String(f.type||"").toLowerCase();if(/^(image|video)\/[a-z0-9.+-]{1,60}$/.test(t))return t;return POR_EXT[extDe(f)]||""}
+    function dataLocal(ms){var d=new Date(ms),z=function(n){return (n<10?"0":"")+n};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+"T"+z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds())}
 
-  /* leitura de UMA fatia (nunca o arquivo inteiro) */
-  function lerFatia(f,ini,fim){var b=f.slice(ini,fim);if(b.arrayBuffer)return b.arrayBuffer();return new Promise(function(ok,erro){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=erro;r.readAsArrayBuffer(b)})}
-  function hex(buf){var b=new Uint8Array(buf),s="";for(var i=0;i<b.length;i++)s+=(b[i]<16?"0":"")+b[i].toString(16);return s}
-  /* hash do arquivo = SHA-256 da lista de SHA-256 de cada parte de 10 MiB (o mesmo arquivo dá sempre o mesmo hash; evita subir duas vezes) */
-  function hashArquivo(f,aoProg){var partes=nucleo().arqPartes(f.size,PARTE),hs=[],i=0;
-    function prox(){if(i>=partes.length)return raiz.crypto.subtle.digest("SHA-256",new TextEncoder().encode(hs.join(""))).then(hex);
-      var p=partes[i++];return lerFatia(f,p.ini,p.fim).then(function(b){return raiz.crypto.subtle.digest("SHA-256",b)}).then(function(d){hs.push(hex(d));if(aoProg)aoProg(i/partes.length);return prox()})}
-    return prox()}
+    /* leitura de UMA fatia (nunca o arquivo inteiro) */
+    function lerFatia(f,ini,fim){var b=f.slice(ini,fim);if(b.arrayBuffer)return b.arrayBuffer();return new Promise(function(ok,erro){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=erro;r.readAsArrayBuffer(b)})}
+    function hex(buf){var b=new Uint8Array(buf),s="";for(var i=0;i<b.length;i++)s+=(b[i]<16?"0":"")+b[i].toString(16);return s}
+    /* hash do arquivo = SHA-256 da lista de SHA-256 de cada parte de 10 MiB (o mesmo arquivo dá sempre o mesmo hash; evita subir duas vezes) */
+    function hashArquivo(f,aoProg){var partes=nucleo().arqPartes(f.size,PARTE),hs=[],i=0;
+      function prox(){if(i>=partes.length)return raiz.crypto.subtle.digest("SHA-256",new TextEncoder().encode(hs.join(""))).then(hex);
+        var p=partes[i++];return lerFatia(f,p.ini,p.fim).then(function(b){return raiz.crypto.subtle.digest("SHA-256",b)}).then(function(d){hs.push(hex(d));if(aoProg)aoProg(i/partes.length);return prox()})}
+      return prox()}
 
-  /* prévias por canvas */
-  function reduzir(fonte,w,h,lado,q){var e=Math.min(1,lado/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*e));c.height=Math.max(1,Math.round(h*e));
-    c.getContext("2d").drawImage(fonte,0,0,c.width,c.height);return new Promise(function(ok){c.toBlob(function(b){ok(b)},"image/jpeg",q)})}
-  function prevImagem(f){return new Promise(function(ok,erro){var u=URL.createObjectURL(f),img=new Image();
-    img.onload=function(){var w=img.naturalWidth,h=img.naturalHeight;Promise.all([reduzir(img,w,h,MINI,0.78),reduzir(img,w,h,LEVE,0.82)]).then(function(b){URL.revokeObjectURL(u);ok({largura:w,altura:h,mini:b[0],leve:b[1]})},function(e){URL.revokeObjectURL(u);erro(e)})};
-    img.onerror=function(){URL.revokeObjectURL(u);erro(new Error("sem_previa"))};img.src=u})}
-  function prevVideo(f){return new Promise(function(ok,erro){var u=URL.createObjectURL(f),v=document.createElement("video"),fim=false;
-    var sair=function(e,r){if(fim)return;fim=true;clearTimeout(t);URL.revokeObjectURL(u);e?erro(e):ok(r)},t=setTimeout(function(){sair(new Error("sem_previa"))},8000);
-    v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";
-    v.onloadedmetadata=function(){try{v.currentTime=Math.min(0.5,(v.duration||1)/10)}catch(e){sair(e)}};
-    v.onseeked=function(){var w=v.videoWidth,h=v.videoHeight;if(!w||!h)return sair(new Error("sem_previa"));
-      Promise.all([reduzir(v,w,h,MINI,0.78),reduzir(v,w,h,LEVE,0.82)]).then(function(b){sair(null,{largura:w,altura:h,duracao:isFinite(v.duration)?Math.round(v.duration*100)/100:null,mini:b[0],capa:b[1]})},sair)};
-    v.onerror=function(){sair(new Error("sem_previa"))};v.src=u})}
-  /* o que se sabe do arquivo antes de enviar: tipo, tamanho de tela, data (EXIF, senão a do arquivo) e as prévias (null se não deu) */
-  function preparar(f){
-    if(C.preparar)return C.preparar(f);
-    var tipo=tipoDe(f),video=/^video\//.test(tipo),data=f.lastModified?{em:dataLocal(f.lastModified),origem:"arquivo"}:{em:null,origem:"arquivo"};
-    var exif=video?Promise.resolve(null):lerFatia(f,0,Math.min(f.size,131072)).then(function(b){return nucleo().memExifData(b)},function(){return null});
-    var prev=(video?prevVideo(f):prevImagem(f)).then(null,function(){return {}});
-    return Promise.all([exif,prev]).then(function(r){var p=r[1]||{};
-      return {tipo:tipo,ext:extDe(f),largura:p.largura||null,altura:p.altura||null,duracao:p.duracao||null,capturado_em:r[0]||data.em,origem_data:r[0]?"exif":data.origem,mini:p.mini||null,leve:p.leve||null,capa:p.capa||null}})}
+    /* prévias por canvas */
+    function reduzir(fonte,w,h,lado,q){var e=Math.min(1,lado/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*e));c.height=Math.max(1,Math.round(h*e));
+      c.getContext("2d").drawImage(fonte,0,0,c.width,c.height);return new Promise(function(ok){c.toBlob(function(b){ok(b)},"image/jpeg",q)})}
+    function prevImagem(f){return new Promise(function(ok,erro){var u=URL.createObjectURL(f),img=new Image();
+      img.onload=function(){var w=img.naturalWidth,h=img.naturalHeight;Promise.all([reduzir(img,w,h,MINI,0.78),reduzir(img,w,h,LEVE,0.82)]).then(function(b){URL.revokeObjectURL(u);ok({largura:w,altura:h,mini:b[0],leve:b[1]})},function(e){URL.revokeObjectURL(u);erro(e)})};
+      img.onerror=function(){URL.revokeObjectURL(u);erro(new Error("sem_previa"))};img.src=u})}
+    function prevVideo(f){return new Promise(function(ok,erro){var u=URL.createObjectURL(f),v=document.createElement("video"),fim=false;
+      var sair=function(e,r){if(fim)return;fim=true;clearTimeout(t);URL.revokeObjectURL(u);e?erro(e):ok(r)},t=setTimeout(function(){sair(new Error("sem_previa"))},8000);
+      v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";
+      v.onloadedmetadata=function(){try{v.currentTime=Math.min(0.5,(v.duration||1)/10)}catch(e){sair(e)}};
+      v.onseeked=function(){var w=v.videoWidth,h=v.videoHeight;if(!w||!h)return sair(new Error("sem_previa"));
+        Promise.all([reduzir(v,w,h,MINI,0.78),reduzir(v,w,h,LEVE,0.82)]).then(function(b){sair(null,{largura:w,altura:h,duracao:isFinite(v.duration)?Math.round(v.duration*100)/100:null,mini:b[0],capa:b[1]})},sair)};
+      v.onerror=function(){sair(new Error("sem_previa"))};v.src=u})}
+    /* o que se sabe do arquivo antes de enviar: tipo, tamanho de tela, data (EXIF, senão a do arquivo) e as prévias (null se não deu) */
+    function preparar(f){
+      if(C.preparar)return C.preparar(f);
+      var tipo=tipoDe(f),video=/^video\//.test(tipo),data=f.lastModified?{em:dataLocal(f.lastModified),origem:"arquivo"}:{em:null,origem:"arquivo"};
+      var exif=video?Promise.resolve(null):lerFatia(f,0,Math.min(f.size,131072)).then(function(b){return nucleo().memExifData(b)},function(){return null});
+      var prev=(video?prevVideo(f):prevImagem(f)).then(null,function(){return {}});
+      return Promise.all([exif,prev]).then(function(r){var p=r[1]||{};
+        return {tipo:tipo,ext:extDe(f),largura:p.largura||null,altura:p.altura||null,duracao:p.duracao||null,capturado_em:r[0]||data.em,origem_data:r[0]?"exif":data.origem,mini:p.mini||null,leve:p.leve||null,capa:p.capa||null}})}
 
-  /* pendentes (só metadados) */
-  function pendentes(){try{var l=JSON.parse(arm().getItem(CHAVE)||"[]");return Array.isArray(l)?l:[]}catch(e){return []}}
-  function guardar(l){try{arm().setItem(CHAVE,JSON.stringify(l))}catch(e){}}
-  function marcar(p){var l=pendentes().filter(function(x){return x.id!==p.id});l.push(p);guardar(l)}
-  function tirar(id){guardar(pendentes().filter(function(x){return x.id!==id}))}
+    /* pendentes (só metadados) */
+    function pendentes(){try{var l=JSON.parse(arm().getItem(CHAVE)||"[]");return Array.isArray(l)?l:[]}catch(e){return []}}
+    function guardar(l){try{arm().setItem(CHAVE,JSON.stringify(l))}catch(e){}}
+    function marcar(p){var l=pendentes().filter(function(x){return x.id!==p.id});l.push(p);guardar(l)}
+    function tirar(id){guardar(pendentes().filter(function(x){return x.id!==id}))}
 
-  /* envia as partes que faltam: 3 ao mesmo tempo; até 3 tentativas por parte; URL vencida (403/400) = pede URLs novas ao servidor e continua */
-  function subirPartes(f,id,urls,aoBytes){var fila=Object.keys(urls).map(Number).sort(function(a,b){return a-b}),erroFinal=null,renovando=null;
-    function renovar(){if(!renovando)renovando=invocar({operacao:"estado_envio",id:id}).then(function(r){renovando=null;if(!r||!r.ok)throw new Error(r&&r.erro||"rede");(r.partes||[]).forEach(function(p){urls[p.n]=p.url})});return renovando}
-    function uma(n,tent){var ini=(n-1)*PARTE,fim=Math.min(f.size,n*PARTE);
-      return enviarHttp(urls[n],f.slice(ini,fim)).then(function(r){
-        if(r&&r.status>=200&&r.status<300){aoBytes(fim-ini);return}
-        if(r&&(r.status===403||r.status===400)&&tent<TENTATIVAS)return renovar().then(function(){return uma(n,tent+1)});
-        throw new Error("envio_recusado")},function(){
-        if(tent<TENTATIVAS)return esperar(1000*Math.pow(2,tent-1)).then(function(){return uma(n,tent+1)});
-        throw new Error("rede")})}
-    function trabalhador(){if(erroFinal||!fila.length)return Promise.resolve();var n=fila.shift();return uma(n,1).then(trabalhador,function(e){erroFinal=e})}
-    var ts=[];for(var i=0;i<PARALELO;i++)ts.push(trabalhador());
-    return Promise.all(ts).then(function(){if(erroFinal)throw erroFinal})}
+    /* envia as partes que faltam: 3 ao mesmo tempo; até 3 tentativas por parte; URL vencida (403/400) = pede URLs novas ao servidor e continua */
+    function subirPartes(f,id,urls,aoBytes){var fila=Object.keys(urls).map(Number).sort(function(a,b){return a-b}),erroFinal=null,renovando=null;
+      function renovar(){if(!renovando)renovando=invocar({operacao:"estado_envio",id:id}).then(function(r){renovando=null;if(!r||!r.ok)throw new Error(r&&r.erro||"rede");(r.partes||[]).forEach(function(p){urls[p.n]=p.url})});return renovando}
+      function uma(n,tent){var ini=(n-1)*PARTE,fim=Math.min(f.size,n*PARTE);
+        return enviarHttp(urls[n],f.slice(ini,fim)).then(function(r){
+          if(r&&r.status>=200&&r.status<300){aoBytes(fim-ini);return}
+          if(r&&(r.status===403||r.status===400)&&tent<TENTATIVAS)return renovar().then(function(){return uma(n,tent+1)});
+          throw new Error("envio_recusado")},function(){
+          if(tent<TENTATIVAS)return esperar(1000*Math.pow(2,tent-1)).then(function(){return uma(n,tent+1)});
+          throw new Error("rede")})}
+      function trabalhador(){if(erroFinal||!fila.length)return Promise.resolve();var n=fila.shift();return uma(n,1).then(trabalhador,function(e){erroFinal=e})}
+      var ts=[];for(var i=0;i<PARALELO;i++)ts.push(trabalhador());
+      return Promise.all(ts).then(function(){if(erroFinal)throw erroFinal})}
 
-  /* envia UM arquivo. extra = {espaco_id, pessoas, momento_id}. aoProgresso({fase, fracao}). Resolve {ok, id, existente} ou {ok:false, erro, id?} (nunca lança) */
-  function enviar(f,extra,aoProgresso){var prog=aoProgresso||function(){},id=null;extra=extra||{};
-    if(!f||!f.size)return Promise.resolve({ok:false,erro:"arquivo_vazio"});
-    if(!tipoDe(f))return Promise.resolve({ok:false,erro:"tipo_nao_aceito"});
-    prog({fase:"preparando",fracao:0});
-    var info=null;
-    return preparar(f).then(function(i){info=i;prog({fase:"conferindo",fracao:0});return hashArquivo(f,function(x){prog({fase:"conferindo",fracao:x})})}).then(function(hash){
-      return invocar({operacao:"iniciar_envio",espaco_id:extra.espaco_id,modulo:"memorias",ext:info.ext,tipo:info.tipo,tamanho:f.size,hash:hash,capturado_em:info.capturado_em,origem_data:info.origem_data,largura:info.largura,altura:info.altura,duracao:info.duracao})})
-    .then(function(r){if(!r||!r.ok)throw new Error(r&&r.erro||"rede");id=r.id;if(r.existente)return {ok:true,id:id,existente:true};
-      marcar({id:id,nome:f.name||"",tamanho:f.size,modificado:f.lastModified||0,espaco_id:extra.espaco_id,pessoas:extra.pessoas||[],momento_id:extra.momento_id||null,em:Date.now()});
-      var der=r.derivados||{},ds=[];
-      if(der.mini&&info.mini)ds.push(enviarHttp(der.mini,info.mini).then(null,function(){}));
-      if(der.leve&&info.leve)ds.push(enviarHttp(der.leve,info.leve).then(null,function(){}));
-      if(der.capa&&info.capa)ds.push(enviarHttp(der.capa,info.capa).then(null,function(){}));
-      var urls={};(r.partes||[]).forEach(function(p){urls[p.n]=p.url});
-      var feitos=(nucleo().arqPartes(f.size,PARTE).filter(function(p){return (r.feitas||[]).indexOf(p.n)>=0}).reduce(function(s,p){return s+(p.fim-p.ini)},0));
-      prog({fase:"enviando",fracao:feitos/f.size});
-      return Promise.all(ds).then(function(){return subirPartes(f,id,urls,function(b){feitos+=b;prog({fase:"enviando",fracao:Math.min(1,feitos/f.size)})})})
-        .then(function(){prog({fase:"concluindo",fracao:1});return invocar({operacao:"concluir_envio",id:id,pessoas:extra.pessoas||[],momento_id:extra.momento_id||null})})
-        .then(function(c){if(!c||!c.ok)throw new Error(c&&c.erro||"rede");tirar(id);prog({fase:"pronto",fracao:1});return {ok:true,id:id,existente:false}})})
-    .then(null,function(e){prog({fase:"erro",fracao:0});return {ok:false,erro:String(e&&e.message||"rede"),id:id}})}
+    /* envia UM arquivo. extra = {espaco_id, pessoas, momento_id}. aoProgresso({fase, fracao}). Resolve {ok, id, existente} ou {ok:false, erro, id?} (nunca lança) */
+    function enviar(f,extra,aoProgresso){var prog=aoProgresso||function(){},id=null;extra=extra||{};
+      if(!f||!f.size)return Promise.resolve({ok:false,erro:"arquivo_vazio"});
+      if(!tipoDe(f))return Promise.resolve({ok:false,erro:"tipo_nao_aceito"});
+      prog({fase:"preparando",fracao:0});
+      var info=null;
+      return preparar(f).then(function(i){info=i;prog({fase:"conferindo",fracao:0});return hashArquivo(f,function(x){prog({fase:"conferindo",fracao:x})})}).then(function(hash){
+        return invocar({operacao:"iniciar_envio",espaco_id:extra.espaco_id,modulo:"memorias",ext:info.ext,tipo:info.tipo,tamanho:f.size,hash:hash,capturado_em:info.capturado_em,origem_data:info.origem_data,largura:info.largura,altura:info.altura,duracao:info.duracao})})
+      .then(function(r){if(!r||!r.ok)throw new Error(r&&r.erro||"rede");id=r.id;if(r.existente)return {ok:true,id:id,existente:true};
+        marcar({id:id,nome:f.name||"",tamanho:f.size,modificado:f.lastModified||0,espaco_id:extra.espaco_id,pessoas:extra.pessoas||[],momento_id:extra.momento_id||null,em:Date.now()});
+        var der=r.derivados||{},ds=[];
+        if(der.mini&&info.mini)ds.push(enviarHttp(der.mini,info.mini).then(null,function(){}));
+        if(der.leve&&info.leve)ds.push(enviarHttp(der.leve,info.leve).then(null,function(){}));
+        if(der.capa&&info.capa)ds.push(enviarHttp(der.capa,info.capa).then(null,function(){}));
+        var urls={};(r.partes||[]).forEach(function(p){urls[p.n]=p.url});
+        var feitos=(nucleo().arqPartes(f.size,PARTE).filter(function(p){return (r.feitas||[]).indexOf(p.n)>=0}).reduce(function(s,p){return s+(p.fim-p.ini)},0));
+        prog({fase:"enviando",fracao:feitos/f.size});
+        return Promise.all(ds).then(function(){return subirPartes(f,id,urls,function(b){feitos+=b;prog({fase:"enviando",fracao:Math.min(1,feitos/f.size)})})})
+          .then(function(){prog({fase:"concluindo",fracao:1});return invocar({operacao:"concluir_envio",id:id,pessoas:extra.pessoas||[],momento_id:extra.momento_id||null})})
+          .then(function(c){if(!c||!c.ok)throw new Error(c&&c.erro||"rede");tirar(id);prog({fase:"pronto",fracao:1});return {ok:true,id:id,existente:false}})})
+      .then(null,function(e){prog({fase:"erro",fracao:0});return {ok:false,erro:String(e&&e.message||"rede"),id:id}})}
 
-  /* retomar depois de fechar a página: o MESMO arquivo (nome, tamanho e data) escolhido de novo; só o que falta sobe */
-  function retomar(id,f,aoProgresso){var p=pendentes().filter(function(x){return x.id===id})[0];
-    if(!p)return Promise.resolve({ok:false,erro:"nao_encontrado"});
-    if(!f||f.size!==p.tamanho||(f.name||"")!==p.nome||(f.lastModified||0)!==p.modificado)return Promise.resolve({ok:false,erro:"arquivo_diferente"});
-    return enviar(f,{espaco_id:p.espaco_id,pessoas:p.pessoas,momento_id:p.momento_id},aoProgresso)}
-  function descartar(id){return invocar({operacao:"abortar_envio",id:id}).then(function(r){tirar(id);return r},function(){tirar(id);return {ok:false,erro:"rede"}})}
+    /* retomar depois de fechar a página: o MESMO arquivo (nome, tamanho e data) escolhido de novo; só o que falta sobe */
+    function retomar(id,f,aoProgresso){var p=pendentes().filter(function(x){return x.id===id})[0];
+      if(!p)return Promise.resolve({ok:false,erro:"nao_encontrado"});
+      if(!f||f.size!==p.tamanho||(f.name||"")!==p.nome||(f.lastModified||0)!==p.modificado)return Promise.resolve({ok:false,erro:"arquivo_diferente"});
+      return enviar(f,{espaco_id:p.espaco_id,pessoas:p.pessoas,momento_id:p.momento_id},aoProgresso)}
+    function descartar(id){return invocar({operacao:"abortar_envio",id:id}).then(function(r){tirar(id);return r},function(){tirar(id);return {ok:false,erro:"rede"}})}
 
-  raiz.RACarquivos={PARTE:PARTE,config:C,preparar:preparar,hashArquivo:hashArquivo,enviar:enviar,pendentes:pendentes,retomar:retomar,descartar:descartar,tipoDe:tipoDe,extDe:extDe,invocar:invocar};
+    raiz.RACarquivos={PARTE:PARTE,config:C,preparar:preparar,hashArquivo:hashArquivo,enviar:enviar,pendentes:pendentes,retomar:retomar,descartar:descartar,tipoDe:tipoDe,extDe:extDe,invocar:invocar};
 })(typeof window!=="undefined"?window:globalThis);

@@ -247,6 +247,18 @@ begin
   update public.arquivos set excluido_em = case when p_sim then coalesce(excluido_em, now()) end, excluido_por = case when p_sim then coalesce(excluido_por, u) end where id = p_id;
 end $$;
 
+-- corrigir a data da captura (os dois editores): a data original vira "manual"
+create or replace function public.arq_corrigir_data(p_id uuid, p_data timestamp) returns void
+  language plpgsql security definer set search_path = '' as $$
+declare a record;
+begin
+  select * into a from public.arquivos where id = p_id;
+  if not found then raise exception 'nao_encontrado' using errcode = 'P0002'; end if;
+  perform public.arq_exigir(a.espaco_id, 'editar');
+  if p_data is null or p_data < '1900-01-01' or p_data > now() + interval '1 day' then raise exception 'data_invalida' using errcode = '23514'; end if;
+  update public.arquivos set capturado_em = p_data, origem_data = 'manual' where id = p_id;
+end $$;
+
 -- apaga a LINHA (a função já apagou os objetos no R2): só da lixeira ou envio não concluído
 create or replace function public.arq_apagar_linha(p_id uuid) returns void
   language plpgsql security definer set search_path = '' as $$
@@ -278,9 +290,10 @@ revoke all on function public.arq_concluir(uuid, text[], uuid) from public, anon
 revoke all on function public.arq_apagar_linha(uuid) from public, anon, authenticated;
 revoke all on function public.arq_vencidos(uuid) from public, anon, authenticated;
 revoke all on function public.arq_lixeira(uuid, boolean) from public, anon;
+revoke all on function public.arq_corrigir_data(uuid, timestamp) from public, anon;
 grant execute on function public.arq_exigir(uuid, text), public.arq_iniciar(uuid, text, text, text, bigint, text, timestamp, text, integer, integer, numeric), public.arq_obter(uuid[]),
   public.arq_upload(uuid, text), public.arq_concluir(uuid, text[], uuid), public.arq_apagar_linha(uuid), public.arq_vencidos(uuid) to service_role;
-grant execute on function public.arq_lixeira(uuid, boolean) to authenticated;
+grant execute on function public.arq_lixeira(uuid, boolean), public.arq_corrigir_data(uuid, timestamp) to authenticated;
 
 -- 8) catálogo da auditoria (050) -------------------------------------------------------------------------------------------------------------------------------------------------
 insert into public.seguranca_catalogo (tabela, trava_mfa, backup, origem, motivo) values

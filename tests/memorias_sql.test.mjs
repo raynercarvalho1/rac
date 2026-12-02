@@ -97,6 +97,10 @@ test("Rayner e Fernanda: envio, conclusão, leitura, edição e lixeira no espa�
   assert.ok(l.lx); assert.equal(l.excluido_por, F);
   await com(db, R, "select public.arq_lixeira($1, false)", [a.id]);
   assert.equal((await com(db, F, "select excluido_em from public.arquivos"))[0].excluido_em, null, "o Rayner restaura o que a Fernanda excluiu");
+  await com(db, F, "select public.arq_corrigir_data($1, '2024-12-25 10:00:00')", [a.id]);
+  assert.deepEqual(Object.values((await com(db, R, "select capturado_em::text c, origem_data o from public.arquivos"))[0]), ["2024-12-25 10:00:00", "manual"], "a data corrigida vale para os dois");
+  assert.ok(/data_invalida/.test(await msg(com(db, F, "select public.arq_corrigir_data($1, '2999-01-01 00:00:00')", [a.id]))));
+  assert.ok(/sem_permissao/.test(await msg(com(db, X, "select public.arq_corrigir_data($1, '2024-12-25 10:00:00')", [a.id]))));
   assert.ok(/fora_da_lixeira/.test(await msg(srv(db, R, "select public.arq_apagar_linha($1)", [a.id]))), "só apaga de vez o que está na lixeira");
   await com(db, R, "select public.arq_lixeira($1, true)", [a.id]);
   await srv(db, F, "select public.arq_apagar_linha($1)", [a.id]);

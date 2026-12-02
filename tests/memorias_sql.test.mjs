@@ -67,6 +67,7 @@ test("075 (texto): aditiva, preserva a captura original e altera só a data da m
   assert.doesNotMatch(S75, /update public\.arquivos set capturado_em/);
   assert.match(S75, /set search_path = ''/);
   assert.match(S75, /grant execute on function public\.arq_corrigir_data\(uuid, timestamp\) to authenticated/);
+  assert.doesNotMatch(S75, /grant update \([^;]*memoria_em/);
 });
 test("074 (texto): uma transação, aditiva, funções com search_path vazio, nada para anon, catálogo", { skip: pular && !process.env.CI }, () => {
   assert.match(S74, /\nbegin;[\s\S]*\ncommit;/);
@@ -106,7 +107,8 @@ test("Rayner e Fernanda: envio, conclusão, leitura, edição e lixeira no espa�
   assert.ok(l.lx); assert.equal(l.excluido_por, F);
   await com(db, R, "select public.arq_lixeira($1, false)", [a.id]);
   assert.equal((await com(db, F, "select excluido_em from public.arquivos"))[0].excluido_em, null, "o Rayner restaura o que a Fernanda excluiu");
-  await com(db, F, "update public.mem_midias set titulo = 'Primeiro passeio', descricao = 'Um dia especial', memoria_em = '2024-12-25 10:00:00' where arquivo_id = $1", [a.id]);
+  await com(db, F, "update public.mem_midias set titulo = 'Primeiro passeio', descricao = 'Um dia especial' where arquivo_id = $1", [a.id]);
+  await com(db, F, "select public.arq_corrigir_data($1, '2024-12-25 10:00:00')", [a.id]);
   assert.deepEqual(Object.values((await com(db, R, "select titulo, descricao, memoria_em::text from public.mem_midias"))[0]), ["Primeiro passeio", "Um dia especial", "2024-12-25 10:00:00"], "metadados da memória são compartilhados");
   await com(db, F, "select public.arq_corrigir_data($1, '2024-12-25 11:00:00')", [a.id]);
   assert.deepEqual(Object.values((await com(db, R, "select capturado_em::text c, origem_data o from public.arquivos"))[0]), ["2025-07-14 09:30:05", "exif"], "a captura original não muda");

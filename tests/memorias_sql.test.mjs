@@ -12,7 +12,7 @@ const ler = (a) => fs.readFileSync(new URL("../" + a, import.meta.url), "utf8").
 let PGlite = null;
 try { PGlite = (await import(process.env.RAC_PGLITE ? pathToFileURL(path.resolve(process.env.RAC_PGLITE)).href : "@electric-sql/pglite")).PGlite; } catch (_) { /* sem PGlite: pula, menos no CI */ }
 const pular = !PGlite;
-const S74 = ler("supabase/074_memorias.sql"), S73 = ler("supabase/073_lugares.sql"), S70 = ler("supabase/070_espacos_e_workspace.sql"), S50 = ler("supabase/050_seguranca_catalogo.sql");
+const S75 = ler("supabase/075_memorias_metadados.sql"), S74 = ler("supabase/074_memorias.sql"), S73 = ler("supabase/073_lugares.sql"), S70 = ler("supabase/070_espacos_e_workspace.sql"), S50 = ler("supabase/050_seguranca_catalogo.sql");
 const trecho = (arq, ini, fim) => { const t = ler(arq), i = t.indexOf(ini); assert.ok(i >= 0, ini); return t.slice(i, t.indexOf(fim, i) + fim.length); };
 const R = "11111111-1111-4111-8111-111111111111", F = "22222222-2222-4222-8222-222222222222", X = "33333333-3333-4333-8333-333333333333", M = "66666666-6666-4666-8666-666666666666";
 const H1 = "a".repeat(64), H2 = "b".repeat(64);
@@ -46,6 +46,7 @@ async function banco() {
   `);
   await db.exec(S73);
   await db.exec(S74); await db.exec(S74);   // reexecutável
+  await db.exec(S75); await db.exec(S75);   // 075 também reexecutável
   return db;
 }
 const com = async (db, uid, sql, params = [], { papel = "authenticated", aal = "aal1" } = {}) => {
@@ -59,6 +60,15 @@ const msg = async (p) => { try { await p; } catch (e) { return String(e.message)
 const casa = async (db) => (await db.query("select id from public.espacos where casa_de = $1", [R])).rows[0].id;
 const iniciar = (db, uid, esp, hash = H1, tam = 1000, aal = "aal1") => srv(db, uid, "select * from public.arq_iniciar($1, 'memorias', 'jpg', 'image/jpeg', $2, $3, '2025-07-14 09:30:05', 'exif', 4032, 3024, null)", [esp, tam, hash], aal);
 
+test("075 (texto): aditiva, preserva a captura original e altera só a data da memória", { skip: pular && !process.env.CI }, () => {
+  assert.match(S75, /\nbegin;[\s\S]*\ncommit;/);
+  assert.match(S75, /alter table public\.mem_midias/);
+  assert.match(S75, /update public\.mem_midias set memoria_em = p_data/);
+  assert.doesNotMatch(S75, /update public\.arquivos set capturado_em/);
+  assert.match(S75, /set search_path = ''/);
+  assert.match(S75, /grant execute on function public\.arq_corrigir_data\(uuid, timestamp\) to authenticated/);
+  assert.doesNotMatch(S75, /grant update \([^;]*memoria_em/);
+});
 test("074 (texto): uma transação, aditiva, funções com search_path vazio, nada para anon, catálogo", { skip: pular && !process.env.CI }, () => {
   assert.match(S74, /\nbegin;[\s\S]*\ncommit;/);
   const s = S74.replace(/--.*$/gm, "");
@@ -97,8 +107,14 @@ test("Rayner e Fernanda: envio, conclusão, leitura, edição e lixeira no espa�
   assert.ok(l.lx); assert.equal(l.excluido_por, F);
   await com(db, R, "select public.arq_lixeira($1, false)", [a.id]);
   assert.equal((await com(db, F, "select excluido_em from public.arquivos"))[0].excluido_em, null, "o Rayner restaura o que a Fernanda excluiu");
+  await com(db, F, "update public.mem_midias set titulo = 'Primeiro passeio', descricao = 'Um dia especial' where arquivo_id = $1", [a.id]);
   await com(db, F, "select public.arq_corrigir_data($1, '2024-12-25 10:00:00')", [a.id]);
-  assert.deepEqual(Object.values((await com(db, R, "select capturado_em::text c, origem_data o from public.arquivos"))[0]), ["2024-12-25 10:00:00", "manual"], "a data corrigida vale para os dois");
+  assert.deepEqual(Object.values((await com(db, R, "select titulo, descricao, memoria_em::text from public.mem_midias"))[0]), ["Primeiro passeio", "Um dia especial", "2024-12-25 10:00:00"], "metadados da memória são compartilhados");
+  await com(db, F, "select public.arq_corrigir_data($1, '2024-12-25 11:00:00')", [a.id]);
+  assert.deepEqual(Object.values((await com(db, R, "select capturado_em::text c, origem_data o from public.arquivos"))[0]), ["2025-07-14 09:30:05", "exif"], "a captura original não muda");
+  assert.equal((await com(db, R, "select memoria_em::text from public.mem_midias"))[0].memoria_em, "2024-12-25 11:00:00", "a correção altera somente a data da memória");
+  await com(db, F, "select public.arq_corrigir_data($1, null)", [a.id]);
+  assert.equal((await com(db, R, "select memoria_em from public.mem_midias"))[0].memoria_em, null, "é possível limpar a data manual");
   assert.ok(/data_invalida/.test(await msg(com(db, F, "select public.arq_corrigir_data($1, '2999-01-01 00:00:00')", [a.id]))));
   assert.ok(/sem_permissao/.test(await msg(com(db, X, "select public.arq_corrigir_data($1, '2024-12-25 10:00:00')", [a.id]))));
   assert.ok(/fora_da_lixeira/.test(await msg(srv(db, R, "select public.arq_apagar_linha($1)", [a.id]))), "só apaga de vez o que está na lixeira");

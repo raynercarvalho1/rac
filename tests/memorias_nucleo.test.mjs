@@ -45,14 +45,16 @@ const MOM = [{ id: "m1", titulo: "Praia", data: "2025-12-02", pessoas: ["Olivia"
   { id: "m2", titulo: "Aniversário", data: "2026-03-10", pessoas: [], descricao: "Bolo de chocolate" }];
 const MID = [
   { id: "a1", momento_id: "m1", capturado_em: "2025-12-02T10:00:00", pessoas: [] },
-  { id: "a2", momento_id: null, capturado_em: "2024-12-02T08:00:00", pessoas: ["Olivia"], legenda: "Primeiro sorriso", albuns: ["Olivia"] },
+  { id: "a2", momento_id: null, capturado_em: "2024-12-02T08:00:00", pessoas: ["Olivia"], titulo: "Primeiro sorriso", descricao: "Ela sorriu para a câmera", legenda: "Primeiro sorriso", albuns: ["Olivia"] },
   { id: "a3", momento_id: null, capturado_em: "2026-03-10T18:00:00", pessoas: [] },
   { id: "a4", momento_id: null, capturado_em: null, pessoas: [] },
   { id: "a5", momento_id: "m2", capturado_em: null, pessoas: ["olívia"], favorito: true }];
 
-test("memDataItem: data da captura, senão a do momento; sem nada = null (nunca hoje)", () => {
+test("memDataItem: data explícita da memória > data do momento > captura original", () => {
+  assert.equal(N.memDataItem({ memoria_em: "2024-01-05T10:00:00", capturado_em: "2025-12-02T10:00:00" }, MOM[0]), "2024-01-05");
   assert.equal(N.memDataItem(MID[0], MOM[0]), "2025-12-02");
   assert.equal(N.memDataItem(MID[4], MOM[1]), "2026-03-10");
+  assert.equal(N.memDataItem({ capturado_em: "2024-01-05T10:00:00" }, { data: "2025-04-01" }), "2025-04-01", "data do momento precede captura");
   assert.equal(N.memDataItem(MID[3], null), null);
 });
 
@@ -64,6 +66,10 @@ test("memLinha: meses do mais recente ao mais antigo, momentos e dias agrupados,
   assert.equal(mar[1].tipo, "dia"); assert.equal(mar[1].dia, "2026-03-10");
   assert.deepEqual(L[1].grupos[0].midias.map((m) => m.id), ["a1"]);
   assert.equal(L[3].ano, null); assert.deepEqual(L[3].grupos[0].midias.map((m) => m.id), ["a4"]);
+  const custom = N.memLinha([{ id: "custom", momento_id: "m1", memoria_em: "2024-01-05T12:00:00", capturado_em: "2025-12-02T10:00:00" }], MOM);
+  const customGroup = custom.filter((g) => g.rotulo === "Janeiro de 2024")[0];
+  assert.ok(customGroup, "a data própria cria o grupo de janeiro de 2024");
+  assert.equal(customGroup.grupos[0].tipo, "dia", "data própria tira a mídia da data agrupada do momento");
 });
 
 test("memNesteDia: mesmo dia e mês em anos anteriores, do mais recente; 29/02 aparece em 28/02 de ano não bissexto", () => {
@@ -99,6 +105,8 @@ test("memBuscar: texto sem acento em título, descrição, legenda, álbum, luga
   assert.deepEqual(N.memBuscar(D, { texto: "ubatuba" }).momentos.map((m) => m.id), ["m1"]);
   assert.deepEqual(N.memBuscar(D, { texto: "ubatuba" }).midias.map((m) => m.id), ["a1"]);
   assert.deepEqual(N.memBuscar(D, { texto: "SORRISO" }).midias.map((m) => m.id), ["a2"]);
+  assert.deepEqual(N.memBuscar(D, { texto: "camera" }).midias.map((m) => m.id), ["a2"], "busca inclui a descrição própria da memória");
+  assert.deepEqual(N.memBuscar(D, { texto: "primeiro sorriso" }).midias.map((m) => m.id), ["a2"], "busca inclui o título próprio da memória");
   assert.deepEqual(N.memBuscar(D, { texto: "olivia" }).midias.map((m) => m.id), ["a2"]);
   assert.deepEqual(N.memBuscar(D, { texto: "chocolate" }).momentos.map((m) => m.id), ["m2"]);
   assert.deepEqual(N.memBuscar(D, { de: "2026-01-01", ate: "2026-12-31" }).midias.map((m) => m.id), ["a3", "a5"]);

@@ -2600,3 +2600,19 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Validação do dono e da Fernanda no iPhone 16 Pro Max (foto e vídeo 4K reais, retomada, Neste dia e Olivia com dados reais); depois, a migration 075 (autoria) e o plano de cópia dos originais e de migração dos outros arquivos para o R2.
 
+
+
+## 02/12/2026 (5) · RAC Memórias: metadados próprios e separação das datas (migration 075)
+### 1. O que fizemos
+- Recomeçada a partir da `main` que recebeu o PR #162; branch nova `gpt/memorias-data-campos-075`.
+- Auditoria real do Supabase: migration 074 presente; 2 arquivos concluídos, 2 mídias soltas, nenhum momento cadastrado; os dois arquivos têm data de captura e origem de arquivo.
+- Confirmado que `arq_corrigir_data` da 074 sobrescrevia `arquivos.capturado_em`.
+- Criada migration aditiva 075 com título, descrição e `memoria_em` em `mem_midias`; RPC de correção passa a alterar só `memoria_em`, aceitando NULL.
+- Regra efetiva: data explícita da memória → data do momento → captura original. A mídia com data própria fica no seu próprio grupo da linha do tempo.
+- Formulário Adicionar e visualizador receberam campos próprios; busca e ordenação usam a data efetiva; captura original fica visível e preservada.
+- Versão do site preparada em `2026-12-02.5`; documentação e testes atualizados.
+- PR #163 aberto; migration ainda não aplicada em produção e site ainda não publicado.
+### 2. O que estamos fazendo
+- Verificação da compatibilidade do SQL, das regras de data, dos testes de tela e da execução do CI no PR #163.
+### 3. O que vamos fazer
+- Corrigir qualquer falha de teste/revisão; após CI verde, integrar o PR, aplicar a 075 em produção, publicar o site e validar as duas mídias reais no iPhone.

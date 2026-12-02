@@ -32,7 +32,7 @@
     var vivas=[],lixo=[];
     midias.forEach(function(x){var a=A[x.arquivo_id];if(!a||a.estado!=="pronto")return;
       var m={id:a.id,tipo:a.tipo,video:/^video\//.test(a.tipo),ext:a.ext,duracao:a.duracao,capturado_em:a.capturado_em,origem_data:a.origem_data,criado_por:a.criado_por,criado_em:a.criado_em,excluido_em:a.excluido_em,
-        momento_id:x.momento_id,favorito:x.favorito,legenda:x.legenda||"",pessoas:x.pessoas||[],albuns:porArq[a.id]||[]};
+        momento_id:x.momento_id,favorito:x.favorito,legenda:x.legenda||"",titulo:x.titulo||"",descricao:x.descricao||"",memoria_em:x.memoria_em||null,pessoas:x.pessoas||[],albuns:porArq[a.id]||[]};
       (a.excluido_em?lixo:vivas).push(m)});
     var ord=function(a,b){var x=NUCLEO.memDataItem(a,M[a.momento_id])||"",y=NUCLEO.memDataItem(b,M[b.momento_id])||"";return x<y?1:x>y?-1:(a.capturado_em||"")<(b.capturado_em||"")?1:-1};
     vivas.sort(ord);
@@ -51,7 +51,7 @@
     for(var i=0;i<ids.length;i+=120)(function(lote){RACarquivos.invocar({operacao:"urls_leitura",ids:lote,variante:v}).then(function(r){if(!r||!r.ok)return;
       Object.keys(r.urls||{}).forEach(function(id){MMS.urls[v][id]=r.urls[id]});
       var els=MMS.raiz?MMS.raiz.querySelectorAll('img[data-v="'+v+'"]'):[];for(var k=0;k<els.length;k++){var u=MMS.urls[v][els[k].getAttribute("data-id")];if(u&&!els[k].getAttribute("src"))els[k].src=u}},function(){})})(ids.slice(i,i+120))})}
-  function mmThumb(m,lista){var b=h("button",{type:"button",class:"mm-thumb","aria-label":(m.video?"Vídeo":"Foto")+(m.legenda?": "+m.legenda:"")},mmImg(m,"mini"),
+  function mmThumb(m,lista){var b=h("button",{type:"button",class:"mm-thumb","aria-label":(m.titulo?m.titulo+": ":"")+(m.video?"Vídeo":"Foto")+(m.legenda?": "+m.legenda:"")},mmImg(m,"mini"),
     m.video?h("span",{class:"mm-selo-video","aria-hidden":"true",text:"▶ "+mmDur(m.duracao)}):null,m.favorito?h("span",{class:"mm-selo-fav","aria-hidden":"true",text:"♥"}):null);
     b.onclick=function(){MMS.lista=(lista||[m]).map(function(x){return x.id});mmIr("ver/"+m.id)};return b}
   function mmGrade(lista){return h("div",{class:"mm-grade"},lista.map(function(m){return mmThumb(m,lista)}))}
@@ -167,10 +167,15 @@
     c.appendChild(h("label",{class:"mm-check","for":"mm-f-mapa"},mapaCx,h("span",null,h("b",{text:"Mostrar no mapa"}),h("span",{class:"rac-t-legenda",text:" Só aparece no mapa o que você marcar aqui (precisa de um lugar)."}))));
     c.appendChild(h("div",{class:"mm-acoes"},salvar,cancelar));return c}
   /* foto que já estava guardada (mesmo conteúdo): aplica o momento e as pessoas escolhidos agora, sem tirar as que já tinha */
-  function mmAplicarEscolhas(id,extra){if(!extra.momento_id&&!(extra.pessoas||[]).length)return Promise.resolve();
+  function mmAplicarEscolhas(id,extra){extra=extra||{};
     return Promise.resolve().then(function(){return SB.from("mem_midias").select("pessoas,momento_id").eq("arquivo_id",id).limit(1)}).then(sbOk).then(function(l){var a=l&&l[0]||{},pes=(a.pessoas||[]).slice();
-      (extra.pessoas||[]).forEach(function(p){if(pes.indexOf(p)<0)pes.push(p)});var dados={pessoas:pes};if(extra.momento_id)dados.momento_id=extra.momento_id;
-      return SB.from("mem_midias").update(dados).eq("arquivo_id",id)}).then(null,function(){})}
+      (extra.pessoas||[]).forEach(function(p){if(pes.indexOf(p)<0)pes.push(p)});var dados={pessoas:pes};
+      if(extra.momento_id)dados.momento_id=extra.momento_id;
+      if(extra.titulo)dados.titulo=extra.titulo;
+      if(extra.descricao)dados.descricao=extra.descricao;
+      return SB.from("mem_midias").update(dados).eq("arquivo_id",id)}).then(sbOk).then(function(){
+        if(extra.memoria_em)return SB.rpc("arq_corrigir_data",{p_id:id,p_data:extra.memoria_em});
+      }).then(function(r){if(r&&r.error)throw r.error})}
   function mmGravar(p,erro,depois){Promise.resolve().then(function(){return p}).then(sbOk).then(function(){if(depois)depois();MMS.d=null;mmCarregar()},function(e){MMS.msg={tipo:"erro",titulo:erro,texto:semRede(e)?"Sem conexão.":""};mmDesenhar()})}
   /* ---------- Visualizador ---------- */
   function mmVer(){var d=MMS.d,m=d.midias.filter(function(x){return x.id===MMS.id})[0]||d.lixo.filter(function(x){return x.id===MMS.id})[0];
@@ -190,6 +195,8 @@
     var bx=rkBtn("sec","Baixar original");bx.onclick=function(){RACarquivos.invocar({operacao:"urls_leitura",ids:[m.id],variante:"baixar"}).then(function(r){if(r&&r.ok&&r.urls[m.id])location.href=r.urls[m.id]})};
     var ex=rkBtn("perigo","Excluir");ex.onclick=function(){if(confirm("Mandar para a lixeira? Dá para restaurar por 30 dias."))mmLixeira1(m,true)};
     c.appendChild(h("div",{class:"mm-acoes"},fav,bx,ex));
+    var tituloMem=h("input",{class:"rac-campo-entrada",id:"mm-v-titulo",maxlength:"160",value:m.titulo||"",placeholder:"Título da memória"});tituloMem.onchange=function(){mmGravar(SB.from("mem_midias").update({titulo:tituloMem.value.trim().slice(0,160)}).eq("arquivo_id",m.id),"Não consegui salvar o título.")};
+    var descricaoMem=h("textarea",{class:"rac-campo-entrada",id:"mm-v-descricao",rows:"3",maxlength:"4000"});descricaoMem.value=m.descricao||"";descricaoMem.onchange=function(){mmGravar(SB.from("mem_midias").update({descricao:descricaoMem.value.slice(0,4000)}).eq("arquivo_id",m.id),"Não consegui salvar a descrição.")};
     var leg=h("input",{class:"rac-campo-entrada",id:"mm-v-leg",value:m.legenda,placeholder:"Escreva uma legenda"});leg.onchange=function(){mmGravar(SB.from("mem_midias").update({legenda:leg.value.slice(0,2000)}).eq("arquivo_id",m.id),"Não consegui salvar a legenda.")};
     var pes=m.pessoas.slice(),chips=h("div",{class:"mm-chips"},MM_PESSOAS.map(function(p){var on=pes.indexOf(p)>=0,b=h("button",{type:"button",class:"mm-chip"+(on?" mm-chip--on":""),"aria-pressed":on?"true":"false",text:p});
       b.onclick=function(){if(on)pes.splice(pes.indexOf(p),1);else pes.push(p);mmGravar(SB.from("mem_midias").update({pessoas:pes}).eq("arquivo_id",m.id),"Não consegui salvar.")};return b}));
@@ -199,14 +206,17 @@
     alb.onchange=function(){if(alb.value)mmGravar(SB.from("mem_album_itens").insert({album_id:alb.value,arquivo_id:m.id,espaco_id:MMS.esp}),"Não consegui pôr no álbum.")};
     var capa=mo?rkBtn("ter","Usar como capa do momento"):null;if(capa)capa.onclick=function(){mmGravar(SB.from("mem_momentos").update({capa_arquivo_id:m.id}).eq("id",mo.id),"Não consegui mudar a capa.")};
     c.appendChild(rkCard(null,h("div",{class:"stack mm-ver-info"},
-      h("p",{class:"rac-t-sec",text:(m.capturado_em?mmDataTxt(m.capturado_em)+" · "+String(m.capturado_em).slice(11,16):"Sem data")+(m.origem_data==="exif"?" · data da câmera":m.origem_data==="manual"?" · data corrigida":" · data do arquivo")}),
+      h("p",{class:"rac-t-sec",text:(m.capturado_em?"Captura original: "+mmDataTxt(m.capturado_em)+" · "+String(m.capturado_em).slice(11,16):"Captura original: sem data")+(m.origem_data==="exif"?" · EXIF":" · arquivo")}),
+      h("p",{class:"rac-t-sec",text:"Data efetiva da memória: "+(NUCLEO.memDataItem(m,mo)?mmDataTxt(NUCLEO.memDataItem(m,mo)):"Sem data")+(m.memoria_em?" · definida nesta memória":mo&&mo.data?" · herdada do momento":" · captura original")}),
       mo?h("p",{class:"rac-t-sec"},"Momento: ",h("a",{class:"mm-link",href:"#memorias/momento/"+mo.id,text:mo.titulo})):null,m.albuns.length?h("p",{class:"rac-t-sec",text:"Álbuns: "+m.albuns.join(", ")}):null,
+      h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-titulo",text:"Título da memória"}),tituloMem),
+      h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-descricao",text:"Descrição"}),descricaoMem),
       h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-leg",text:"Legenda"}),leg),h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Quem aparece"}),chips),
       h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-mom",text:"Momento"}),momSel),alb,mmCorrigirData(m),capa)));
     return c}
-  function mmCorrigirData(m){var i=h("input",{type:"datetime-local",class:"rac-campo-entrada",id:"mm-v-data",value:m.capturado_em?String(m.capturado_em).slice(0,16):""});
-    i.onchange=function(){if(!i.value)return;Promise.resolve().then(function(){return SB.rpc("arq_corrigir_data",{p_id:m.id,p_data:i.value+":00"})}).then(sbOk).then(function(){MMS.d=null;mmCarregar()},function(){MMS.msg={tipo:"erro",titulo:"Não consegui corrigir a data."};mmDesenhar()})};
-    return h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-data",text:"Data e hora (corrigir)"}),i)}
+  function mmCorrigirData(m){var i=h("input",{type:"datetime-local",class:"rac-campo-entrada",id:"mm-v-data",value:m.memoria_em?String(m.memoria_em).slice(0,16):""});
+    i.onchange=function(){Promise.resolve().then(function(){return SB.rpc("arq_corrigir_data",{p_id:m.id,p_data:i.value?i.value+":00":null})}).then(sbOk).then(function(){MMS.d=null;mmCarregar()},function(){MMS.msg={tipo:"erro",titulo:"Não consegui corrigir a data da memória."};mmDesenhar()})};
+    return h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-data",text:"Data da memória (opcional)"}),i,h("span",{class:"rac-t-legenda",text:"Em branco: usa a data do momento, quando houver; caso contrário, a captura original."}))}
   function mmLixeira1(m,sim){Promise.resolve().then(function(){return SB.rpc("arq_lixeira",{p_id:m.id,p_sim:sim})}).then(sbOk).then(function(){MMS.msg={tipo:"ok",titulo:sim?"Foi para a lixeira":"Restaurada"};MMS.d=null;mmCarregar();if(sim)history.back()},
     function(e){MMS.msg={tipo:"erro",titulo:"Não consegui "+(sim?"excluir":"restaurar")+".",texto:semRede(e)?"Sem conexão.":""};mmDesenhar()})}
   /* ---------- Álbuns ---------- */
@@ -220,7 +230,7 @@
         h("b",{class:"rac-t-cartao",text:a.nome}),h("span",{class:"rac-t-legenda",text:vivos.length+(vivos.length===1?" item":" itens")}))})));return c}
   function mmAlbum(){var d=MMS.d,a=d.AL[MMS.id],c=h("div",{class:"stack"});if(!a)return rkEstado("vazio","Este álbum não existe mais.",rkLink("sec","Ver os álbuns","#memorias/albuns"));
     var ids={};d.midias.forEach(function(m){ids[m.id]=m});var asc=!!MMS.ordemAlbum[a.id];
-    var ms=a.itens.map(function(i){return ids[i.arquivo_id]}).filter(Boolean).sort(function(x,y){var p=x.capturado_em||"",q=y.capturado_em||"";return asc?(p<q?-1:1):(p<q?1:-1)});
+    var ms=a.itens.map(function(i){return ids[i.arquivo_id]}).filter(Boolean).sort(function(x,y){var p=NUCLEO.memDataItem(x,d.M[x.momento_id])||"",q=NUCLEO.memDataItem(y,d.M[y.momento_id])||"";return asc?(p<q?-1:1):(p<q?1:-1)});
     var ren=rkBtn("sec","Renomear"),ord=rkBtn("sec",asc?"Mais recentes primeiro":"Mais antigas primeiro"),add=rkBtn("sec","＋ Fotos"),ex=rkBtn("perigo","Excluir álbum");
     ren.onclick=function(){var n=prompt("Nome do álbum",a.nome);var ds=n!==null?prompt("Descrição (opcional)",a.descricao||""):null;if(n&&n.trim())mmGravar(SB.from("mem_albuns").update({nome:n.trim().slice(0,80),descricao:(ds||"").slice(0,1000)}).eq("id",a.id),"Não consegui renomear.")};
     ord.onclick=function(){MMS.ordemAlbum[a.id]=!asc;mmDesenhar()};
@@ -299,6 +309,9 @@
   /* ---------- Adicionar ---------- */
   function mmAdicionar(){var d=MMS.d,c=h("div",{class:"stack"}),pes=MMS.addPessoas||(MMS.addPessoas=[]);
     var inp=h("input",{type:"file",accept:"image/*,video/*",multiple:"",id:"mm-a-arq",class:"mm-oculto"}),escolha=rkBtn("pri","Escolher fotos e vídeos");escolha.onclick=function(){inp.click()};
+    var tit=h("input",{class:"rac-campo-entrada",id:"mm-a-tit",type:"text",maxlength:"160",placeholder:"Ex.: Primeiro passeio da Olivia"});
+    var dataMem=h("input",{class:"rac-campo-entrada",id:"mm-a-data",type:"date",value:""});
+    var desc=h("textarea",{class:"rac-campo-entrada",id:"mm-a-desc",rows:"3",maxlength:"4000",placeholder:"Conte um pouco sobre esta memória…"});
     var mom=h("select",{class:"rac-campo-entrada",id:"mm-a-mom"},h("option",{value:"",text:"Sem momento (só na linha do tempo)"}),d.momentos.map(function(x){return h("option",{value:x.id,text:x.titulo+(x.data?" · "+mmDataTxt(x.data):"")})}),h("option",{value:"novo",text:"＋ Criar um momento novo…"}));
     mom.value=MMS.addMomento||"";mom.onchange=function(){if(mom.value==="novo"){MMS.voltarAdicionar=true;mmIr("momento/novo");return}MMS.addMomento=mom.value};
     var chips=h("div",{class:"mm-chips"},MM_PESSOAS.map(function(p){var on=pes.indexOf(p)>=0,b=h("button",{type:"button",class:"mm-chip"+(on?" mm-chip--on":""),"aria-pressed":on?"true":"false",text:(p==="Olivia"?"Olivia aparece":p)});
@@ -306,17 +319,20 @@
     var lista=h("div",{class:"stack mm-envios"});
     /* a lista é procurada na página a cada atualização (a tela pode ter sido redesenhada no meio do envio) */
     var desenharEnvios=function(){var el=MMS.raiz&&MMS.raiz.querySelector(".mm-envios")||lista;el.innerHTML="";lista=el;MMS.envios.forEach(function(e){var pct=Math.round((e.fracao||0)*100);
-      lista.appendChild(h("div",{class:"mm-envio"},h("span",{class:"mm-envio-nome",text:e.nome}),h("span",{class:"rac-t-legenda",text:{fila:"Na fila",preparando:"Preparando…",conferindo:"Conferindo… "+pct+"%",enviando:"Enviando "+pct+"%",concluindo:"Concluindo…",pronto:e.existente?"Já estava guardada":"✓ Pronto",erro:"✗ "+(e.erro==="rede"?"Sem conexão: fica pausado para continuar":e.erro==="tipo_nao_aceito"?"Só fotos e vídeos":"Não deu certo")}[e.fase]||""}),
+      lista.appendChild(h("div",{class:"mm-envio"},h("span",{class:"mm-envio-nome",text:e.nome}),h("span",{class:"rac-t-legenda",text:{fila:"Na fila",preparando:"Preparando…",conferindo:"Conferindo… "+pct+"%",enviando:"Enviando "+pct+"%",concluindo:"Concluindo…",pronto:e.metadadosErro?"Enviado; falha ao salvar os dados":e.existente?"Já estava guardada":"✓ Pronto",erro:"✗ "+(e.erro==="rede"?"Sem conexão: fica pausado para continuar":e.erro==="tipo_nao_aceito"?"Só fotos e vídeos":"Não deu certo")}[e.fase]||""}),
         h("div",{class:"mm-barra",role:"progressbar","aria-valuemin":"0","aria-valuemax":"100","aria-valuenow":String(e.fase==="pronto"?100:pct),"aria-label":"Progresso de "+e.nome},h("i",{style:"width:"+(e.fase==="pronto"?100:pct)+"%"}))))})};
     inp.onchange=function(){var fs=[].slice.call(inp.files||[]);inp.value="";if(!fs.length)return;
-      var extra={espaco_id:MMS.esp,pessoas:pes.slice(),momento_id:MMS.addMomento||null};
+      var extra={espaco_id:MMS.esp,pessoas:pes.slice(),momento_id:MMS.addMomento||null,titulo:tit.value.trim().slice(0,160),descricao:desc.value.slice(0,4000),memoria_em:dataMem.value?dataMem.value+"T12:00:00":null};
       fs.forEach(function(f){MMS.envios.push({nome:f.name||"arquivo",fase:"fila",fracao:0,f:f,extra:extra})});desenharEnvios();
       if(MMS.enviando)return;MMS.enviando=true;   /* um só laço de envio: arquivos escolhidos no meio entram na mesma fila */
-      var proximo=function(){var e=MMS.envios.filter(function(x){return x.fase==="fila"})[0];if(!e){MMS.enviando=false;var ok=MMS.envios.filter(function(x){return x.fase==="pronto"}).length;MMS.msg={tipo:ok===MMS.envios.length?"ok":"aviso",titulo:ok+" de "+MMS.envios.length+" adicionados"};MMS.envios=[];MMS.d=null;MMS.carregando=false;mmCarregar();if(MMS.sub==="adicionar")mmIr(MMS.addMomento?"momento/"+MMS.addMomento:"");return}
+      var proximo=function(){var e=MMS.envios.filter(function(x){return x.fase==="fila"})[0];if(!e){MMS.enviando=false;var ok=MMS.envios.filter(function(x){return x.fase==="pronto"}).length,meta=MMS.envios.filter(function(x){return x.metadadosErro}).length;MMS.msg={tipo:ok===MMS.envios.length&&!meta?"ok":"aviso",titulo:meta?ok+" arquivos enviados; "+meta+" com falha ao salvar metadados":ok+" de "+MMS.envios.length+" adicionados"};MMS.envios=[];MMS.d=null;MMS.carregando=false;mmCarregar();if(MMS.sub==="adicionar")mmIr(MMS.addMomento?"momento/"+MMS.addMomento:"");return}
         RACarquivos.enviar(e.f,e.extra,function(p){e.fase=p.fase;e.fracao=p.fracao;if(MMS.sub==="adicionar")desenharEnvios()}).then(function(r){e.f=null;if(r.ok){e.fase="pronto";e.existente=r.existente}else{e.fase="erro";e.erro=r.erro}
-          desenharEnvios();return r.ok&&r.existente?mmAplicarEscolhas(r.id,e.extra):null}).then(proximo,proximo)};
+          desenharEnvios();return r.ok?mmAplicarEscolhas(r.id,e.extra).then(null,function(){e.metadadosErro=true;desenharEnvios()}):null}).then(proximo,proximo)};
       proximo()};
     desenharEnvios();
-    c.appendChild(rkCard(null,h("div",{class:"stack"},h("p",{class:"rac-t-sec",text:"O original é guardado como está; o RAC faz uma versão leve para mostrar rápido. Pode fechar o app no meio: o envio fica pausado para continuar."}),
-      h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-mom",text:"Momento"}),mom),h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Quem aparece"}),chips),escolha,inp)));
+    c.appendChild(rkCard(null,h("div",{class:"stack"},h("p",{class:"rac-t-sec",text:"O original é preservado. Título, data e descrição identificam a memória; se escolher um momento, a data dele será usada quando não houver uma data própria."}),
+      h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-tit",text:"Título da memória"}),tit),
+      h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-data",text:"Data da memória (opcional)"}),dataMem),
+      h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-desc",text:"Descrição"}),desc),
+      h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-mom",text:"Momento (opcional)"}),mom),h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Quem aparece"}),chips),escolha,inp)));
     c.appendChild(lista);var pend=mmPendentes();if(pend)c.appendChild(pend);return c}

@@ -38,3 +38,14 @@ Cloudflare → R2 → `rac-arquivos` → Settings → CORS: origem `https://rayn
 
 ## Fora desta entrega
 Reconhecimento de rostos por IA (etapa 4, decisão própria de privacidade), importar do iCloud/Google Fotos, mover os arquivos dos outros módulos para o R2 (plano: backups → Família/Compras/Captura → notas fiscais), conversão de vídeo, link público, widget na Minha Casa e provedor da Timeline/Busca.
+
+
+## Atualização 02/12/2026 · migration 075 (em desenvolvimento)
+- Separar a data original de captura (arquivos.capturado_em) da data atribuída à memória (mem_midias.memoria_em) e da data do momento (mem_momentos.data).
+- Precedência da data efetiva para linha do tempo, Neste dia, crescimento e busca: data da memória explícita → data do momento → captura original.
+- Mídias soltas passam a guardar título e descrição próprios (mem_midias.titulo, mem_midias.descricao).
+- A correção de data (arq_corrigir_data) altera somente mem_midias.memoria_em; a captura original e sua origem permanecem intactas.
+- O formulário Adicionar recebe título, data e descrição; o visualizador permite editar os metadados e limpar a data explícita para voltar à precedência automática.
+- Estado desta branch: migration e interface em implementação; ainda não aplicada em produção nem publicada.
+
+- Segurança adicional da 075: `memoria_em` não recebe grant de UPDATE direto; a alteração passa pela RPC `arq_corrigir_data`, que valida o intervalo e a permissão de editor.

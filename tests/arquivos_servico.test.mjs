@@ -90,15 +90,15 @@ test("retomar (Foco 3): com uploadId, só as partes que faltam ganham URL nova; 
   assert.deepEqual(r2.corpo.partes.map((p) => p.n), [2, 3], "iniciar de novo o mesmo arquivo também retoma");
 });
 
-test("concluir: exige todas as partes; tamanho divergente no R2 = envio_incompleto e nada é marcado", async () => {
-  const P = [{ n: 1, etag: '"e1"' }, { n: 2, etag: '"e2"' }, { n: 3, etag: '"e3"' }];
-  let k = ctx({ banco: bancoFalso({ linha: { upload_id: "UP-1" } }) });
-  assert.equal((await atender({ operacao: "concluir_envio", id: A, partes: P.slice(0, 2) }, k.c)).corpo.erro, "envio_incompleto");
-  k = ctx({ banco: bancoFalso({ linha: { upload_id: "UP-1" } }), r2f: r2Falso({ tamanhoHead: 5 }) });
-  assert.equal((await atender({ operacao: "concluir_envio", id: A, partes: P }, k.c)).corpo.erro, "envio_incompleto");
+test("concluir: as partes vêm da lista do R2; faltando parte ou tamanho divergente = envio_incompleto e nada é marcado", async () => {
+  const TODAS = [{ n: 1, t: 10 * MB }, { n: 2, t: 10 * MB }, { n: 3, t: 5 * MB }];
+  let k = ctx({ banco: bancoFalso({ linha: { upload_id: "UP-1" } }), r2f: r2Falso({ partes: TODAS.slice(0, 2) }) });
+  assert.equal((await atender({ operacao: "concluir_envio", id: A }, k.c)).corpo.erro, "envio_incompleto");
+  k = ctx({ banco: bancoFalso({ linha: { upload_id: "UP-1" } }), r2f: r2Falso({ partes: TODAS, tamanhoHead: 5 }) });
+  assert.equal((await atender({ operacao: "concluir_envio", id: A }, k.c)).corpo.erro, "envio_incompleto");
   assert.ok(!k.b.ch.some((c) => c[0] === "concluir"));
-  k = ctx({ banco: bancoFalso({ linha: { upload_id: "UP-1" } }) });
-  const r = await atender({ operacao: "concluir_envio", id: A, partes: P, pessoas: ["Olivia"], momento_id: null }, k.c);
+  k = ctx({ banco: bancoFalso({ linha: { upload_id: "UP-1" } }), r2f: r2Falso({ partes: TODAS }) });
+  const r = await atender({ operacao: "concluir_envio", id: A, pessoas: ["Olivia"], momento_id: null }, k.c);
   assert.equal(r.corpo.ok, true);
   assert.deepEqual(k.b.ch.find((c) => c[0] === "concluir"), ["concluir", A, ["Olivia"], null]);
 });

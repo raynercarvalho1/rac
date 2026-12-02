@@ -1,5 +1,5 @@
 // RAC Memórias · contrato da função rac-arquivos: operações, códigos fechados (nunca texto do R2 ou do banco) e validação do pedido. Testes: tests/arquivos_servico.test.mjs.
-export const VERSAO_FUNCAO = "rac-arquivos@1.0";
+export const VERSAO_FUNCAO = "rac-arquivos@1.1";
 export const PARTE = 10485760, TAMANHO_MAX = 21474836480, IDS_MAX = 120, EXPIRA_ENVIO_S = 900, EXPIRA_LEITURA_S = 7200;
 export const ERROS: Record<string, number> = {
   metodo: 405, corpo_invalido: 400, muito_grande: 413, pedido_invalido: 400, operacao_invalida: 400, nao_autenticado: 401, sem_login: 401, mfa_exigida: 403, sem_permissao: 403,
@@ -28,9 +28,8 @@ export function validar(c: unknown): Record<string, unknown> | null {
     case "estado_envio": case "abortar_envio": case "excluir_definitivo":
       return ehUuid(o.id) ? { operacao: op, id: o.id } : null;
     case "concluir_envio":
-      if (!ehUuid(o.id) || !Array.isArray(o.partes) || o.partes.length < 1 || o.partes.length > 2048 || !o.partes.every((p) => p && int((p as { n: unknown }).n, 1, 10000) && typeof (p as { etag: unknown }).etag === "string" && (p as { etag: string }).etag.length <= 200)
-        || !opcional(o.pessoas, pessoasOk) || !opcional(o.momento_id, ehUuid)) return null;
-      return { operacao: op, id: o.id, partes: (o.partes as { n: number; etag: string }[]).map((p) => ({ n: p.n, etag: p.etag })), pessoas: o.pessoas ?? [], momento_id: o.momento_id ?? null };
+      if (!ehUuid(o.id) || !opcional(o.pessoas, pessoasOk) || !opcional(o.momento_id, ehUuid)) return null;   // as partes o servidor lista no próprio R2
+      return { operacao: op, id: o.id, pessoas: o.pessoas ?? [], momento_id: o.momento_id ?? null };
     case "urls_leitura":
       if (!Array.isArray(o.ids) || o.ids.length < 1 || o.ids.length > IDS_MAX || !o.ids.every(ehUuid) || !["mini", "leve", "original", "baixar"].includes(String(o.variante))) return null;
       return { operacao: op, ids: [...new Set(o.ids as string[])], variante: o.variante };

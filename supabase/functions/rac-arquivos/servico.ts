@@ -46,15 +46,16 @@ async function urlsEnvio(ctx: Ctx, l: { espaco_id: string; id: string; ext: stri
   const d = derivadoDe(l.tipo);
   return { partes, derivados: { mini: await url(ctx, "PUT", chave(l, "mini.jpg"), EXPIRA_ENVIO_S), [d]: await url(ctx, "PUT", chave(l, d + ".jpg"), EXPIRA_ENVIO_S) } };
 }
-/* partes que já estão no R2 com o tamanho certo (a última pode ser menor) */
-async function feitas(ctx: Ctx, l: Linha): Promise<Set<number>> {
+/* partes que já estão no R2 com o tamanho certo (a última pode ser menor), com o ETag que o próprio R2 informa */
+async function listadas(ctx: Ctx, l: Linha): Promise<Map<number, string>> {
   const r = await r2(ctx, "GET", chave(l, `original.${l.ext}`), { uploadId: l.upload_id!, "max-parts": "10000" });
-  if (r.status === 404) return new Set();
+  if (r.status === 404) return new Map();
   if (!r.ok) throw new ErroR2("listar");
-  const total = partesDe(l.tamanho).length, s = new Set<number>();
-  for (const p of lerPartes(await r.text())) if (p.tamanho === (p.n === total ? l.tamanho - (total - 1) * PARTE : PARTE)) s.add(p.n);
-  return s;
+  const total = partesDe(l.tamanho).length, m = new Map<number, string>();
+  for (const p of lerPartes(await r.text())) if (p.tamanho === (p.n === total ? l.tamanho - (total - 1) * PARTE : PARTE)) m.set(p.n, p.etag);
+  return m;
 }
+const feitas = async (ctx: Ctx, l: Linha) => new Set((await listadas(ctx, l)).keys());
 async function apagarObjetos(ctx: Ctx, l: Linha) {
   if (l.estado === "enviando" && l.upload_id) { const a = await r2(ctx, "DELETE", chave(l, `original.${l.ext}`), { uploadId: l.upload_id }); if (!a.ok && a.status !== 404) throw new ErroR2("abortar"); }
   for (const v of variantes(l)) { const r = await r2(ctx, "DELETE", chave(l, v)); if (!r.ok && r.status !== 404) throw new ErroR2("apagar"); }
@@ -98,8 +99,10 @@ export async function atender(corpo: unknown, ctx: Ctx): Promise<Resp> {
       if (!l) return falha("nao_encontrado", 404);
       if (l.estado !== "pronto") {
         if (!l.upload_id || l.criado_por !== ctx.usuario.id) return falha("nao_encontrado", 404);
-        const partes = p.partes as { n: number; etag: string }[], esperadas = partesDe(l.tamanho);
-        if (partes.length !== esperadas.length || !esperadas.every((n) => partes.some((x) => x.n === n))) return falha("envio_incompleto", 409);
+        // as partes vêm da lista do PRÓPRIO R2 (não do aparelho): a retomada depois de fechar o app não depende de ETag guardado
+        const m = await listadas(ctx, l), esperadas = partesDe(l.tamanho);
+        if (!esperadas.every((n) => m.has(n))) return falha("envio_incompleto", 409);
+        const partes = esperadas.map((n) => ({ n, etag: m.get(n)! }));
         const k = chave(l, `original.${l.ext}`), c = await r2(ctx, "POST", k, { uploadId: l.upload_id }, xmlConcluir(partes), { "content-type": "application/xml" });
         const txt = c.ok ? await c.text() : "";
         if (!c.ok || !/CompleteMultipartUploadResult/.test(txt)) return falha("envio_incompleto", 409);

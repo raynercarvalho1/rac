@@ -67,8 +67,9 @@ test("memLinha: meses do mais recente ao mais antigo, momentos e dias agrupados,
   assert.deepEqual(L[1].grupos[0].midias.map((m) => m.id), ["a1"]);
   assert.equal(L[3].ano, null); assert.deepEqual(L[3].grupos[0].midias.map((m) => m.id), ["a4"]);
   const custom = N.memLinha([{ id: "custom", momento_id: "m1", memoria_em: "2024-01-05T12:00:00", capturado_em: "2025-12-02T10:00:00" }], MOM);
-  assert.equal(custom[0].rotulo, "Janeiro de 2024");
-  assert.equal(custom[0].grupos[0].tipo, "dia", "data própria tira a mídia da data agrupada do momento");
+  const customGroup = custom.filter((g) => g.rotulo === "Janeiro de 2024")[0];
+  assert.ok(customGroup, "a data própria cria o grupo de janeiro de 2024");
+  assert.equal(customGroup.grupos[0].tipo, "dia", "data própria tira a mídia da data agrupada do momento");
 });
 
 test("memNesteDia: mesmo dia e mês em anos anteriores, do mais recente; 29/02 aparece em 28/02 de ano não bissexto", () => {

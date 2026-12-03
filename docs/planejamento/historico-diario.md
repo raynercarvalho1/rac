@@ -2642,3 +2642,7 @@ Família e da Casa.
 - Validar contagem e integridade do catálogo em produção, rodar testes do módulo e CI do PR; revisar a integração do formulário antes do merge.
 ### 3. O que vamos fazer
 - Corrigir eventuais falhas, abrir PR e integrar somente com CI verde; confirmar publicação Pages e testar fluxo em desktop e iPhone.
+
+### Correção após CI inicial
+- CI identificou: sequência de migrations desatualizada no teste `banco_lote3`; catálogo sem política MFA exigida pela regra transversal; versões `index.html`/testes ainda apontavam para `2026-12-02.5`.
+- Corrigido: 077 agora cria as políticas restritivas MFA; migration 078 aplicada em produção para corrigir as tabelas já criadas; testes de segurança e ordem de migrations atualizados; cache busting e expectativas dos testes alinhados a `2026-12-03.1`.

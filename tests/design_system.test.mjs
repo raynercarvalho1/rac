@@ -95,7 +95,7 @@ test("menu por área: o registro de rotas tem a área de cada item, a ordem do r
   const areas = [...R.menu.matchAll(/<h4 class="areat" data-area="([a-z]+)"[^>]*>([^<]+)<\/h4>/g)].map((m) => m[1]);
   assert.deepEqual(areas, ["casa", "biblioteca", "descobrir", "vida", "sistema"], "Metis 3.6.0 (29/11/2026): o menu do dono é agrupado pelos ambientes aprovados; Meus Projetos só aparece com rota");
   for (const r of com) { assert.ok(areas.includes(r.ambiente), r.id); assert.ok(r.area, "a área de cada rota continua no registro: " + r.id); }
-  const ordem = [...R.menu.matchAll(/<a class="it" href="#([a-z-]+)"/g)].map((m) => m[1]); assert.deepEqual(ordem, com.map((r) => r.id), "o menu da casa (sem grupos) segue a ordem de sempre");
+  const ordem = [...R.menu.matchAll(/<a class="it" href="#([a-z-]+)"/g)].map((m) => m[1]); assert.deepEqual(ordem, com.filter((r) => r.menu !== false).map((r) => r.id), "o menu da casa (sem grupos) segue a ordem do registro e omite a pausa de Vagas"); assert.ok(!ordem.includes("vagas"), "Vagas fica fora do menu durante a pausa");
   const barra = [...registroBarra().matchAll(/<a href="#([a-z]+)"/g)].map((m) => m[1]); assert.deepEqual(barra, ["workspace", "rachoje", "mba", "saude", "mercado", "inbox"], "na ordem do campo barra (a Casa abre a barra, acrescentada no Lote 2; os cinco de antes seguem na mesma ordem)");
   assert.match(registroBarra(), /id="barramenu"/); assert.ok(barra.every((id) => com.some((r) => r.id === id)), "a barra só aponta para rotas do registro");
 });

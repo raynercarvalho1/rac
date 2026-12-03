@@ -100,7 +100,7 @@ export function secoesDeDocs(palavras, max = 6, raiz = RAIZ) {
   const arqs = []; const varre = (d) => { if (!fs.existsSync(d)) return; for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) { if (!["conhecimento", "img"].includes(f.name)) varre(p); } else if (f.name.endsWith(".md") && f.name !== "historico-diario.md" && f.name !== "mapa.md") arqs.push(p); } };
   varre(path.join(raiz, "docs"));
   const out = [];
-  for (const a of arqs) fs.readFileSync(a, "utf8").split("\n").forEach((l, k) => { if (!/^#{1,3} /.test(l)) return; const n = norm(l) + " " + norm(path.basename(a)); const pts = palavras.filter((p) => casa(n, p)).length; if (pts) out.push({ pts, arq: path.relative(raiz, a), k: k + 1, t: l.replace(/^#+ /, "").slice(0, 110) }); });
+  for (const a of arqs) fs.readFileSync(a, "utf8").split("\n").forEach((l, k) => { if (!/^#{1,3} /.test(l)) return; const n = norm(l) + " " + norm(path.basename(a)); const pts = palavras.filter((p) => casa(n, p)).length; if (pts) out.push({ pts, arq: path.relative(raiz, a).replace(/\\/g, "/"), k: k + 1, t: l.replace(/^#+ /, "").slice(0, 110) }); });
   return out.sort((a, b) => b.pts - a.pts || a.arq.localeCompare(b.arq) || a.k - b.k).slice(0, max);
 }
 /* registros parecidos (mesmo tipo, títulos com muitas palavras em comum): aviso para corrigir em vez de duplicar */

@@ -11,7 +11,7 @@ const raiz = new URL("../", import.meta.url);
 const ler = (a) => fs.readFileSync(new URL(a, raiz), "utf8");
 createRequire(import.meta.url)("../nucleo.js");
 const N = globalThis.RACnucleo;
-const css = ler("css/rac.css");
+const css = ler("css/rac.css").replace(/\r\n/g, "\n");
 
 const CHAVES = ["saude", "esportes", "animais", "educacao", "financas", "compras", "veiculos", "agenda", "documentos", "carreira", "familia", "sistema"];
 

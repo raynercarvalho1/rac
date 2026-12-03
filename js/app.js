@@ -334,7 +334,7 @@
     xCats().forEach(function(c){total+=c.h.length;
       g.appendChild(h("a",{class:"it",href:"#x/"+c.k,"data-k":"x/"+c.k},catIco(c),h("span",{class:"t",text:c.n}),h("span",{class:"cnt",text:String(c.h.length)})))});
     $("#cnt-x").textContent=total}
-  $("#cnt-vagas").textContent="";
+  var cntVagasInicio=$("#cnt-vagas");if(cntVagasInicio)cntVagasInicio.textContent="";
   $("#cnt-breve").textContent=document.querySelectorAll("#em-breve .panel").length;
 
   /* Busca na barra lateral: seções, times, categorias e perfis do X */

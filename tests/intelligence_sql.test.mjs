@@ -1,4 +1,4 @@
-// Lote 5.1 · a proposta 072 e a reversão num Postgres de verdade (PGlite), partindo do estado REAL da produção em 28/11/2026 (lido por SELECT): modo REAL, quatro ações reais, casa só com fiscal.nota,
+// Lote 5.1 · a migration 072 e a reversão num Postgres de verdade (PGlite), partindo do estado REAL da produção em 28/11/2026 (lido por SELECT): modo REAL, quatro ações reais, casa só com fiscal.nota,
 // restrição da 066. Tudo fictício, sem rede. Prova: aplica sem erro (e duas vezes), só aceita a ação nova, a casa NUNCA recebe a ação (nem em acoes_reais_casa nem em acoes_casa), ligar e desligar,
 // a reversão devolve o estado anterior, e nada de orçamento muda.
 import { test } from "node:test";
@@ -25,7 +25,7 @@ const tenta = async (db, sql) => { try { await db.exec(sql); return null; } catc
 const linha = async (db) => (await db.query("select * from public.ia_config")).rows[0];
 
 test("072: aplica (e de novo, sem erro), aceita só a ação nova, NÃO liga sozinha e não mexe em limite, câmbio nem margem", { skip: pular }, async () => {
-  const db = new PGlite(); await db.exec(BASE); const antes = await linha(db), sql = ler("supabase/propostas/072_ia_sinais_explicar.sql");
+  const db = new PGlite(); await db.exec(BASE); const antes = await linha(db), sql = ler("supabase/072_ia_sinais_explicar.sql");
   await db.exec(sql); await db.exec(sql);
   const d = await linha(db); assert.deepEqual(d.acoes_reais, antes.acoes_reais, "a 072 não liga a ação"); assert.deepEqual([d.limite_brl, d.cambio_brl_usd, d.margem_seguranca, d.modo], [antes.limite_brl, antes.cambio_brl_usd, antes.margem_seguranca, antes.modo]);
   assert.equal(await tenta(db, "update public.ia_config set acoes_reais = array_append(acoes_reais,'sinais.explicar')"), null, "agora o banco aceita a ação");
@@ -34,7 +34,7 @@ test("072: aplica (e de novo, sem erro), aceita só a ação nova, NÃO liga soz
 });
 
 test("072: a casa NUNCA recebe a ação (acoes_reais_casa e acoes_casa), com a ação ligada ou não; a Fernanda segue só com o que tinha", { skip: pular }, async () => {
-  const db = new PGlite(); await db.exec(BASE); await db.exec(ler("supabase/propostas/072_ia_sinais_explicar.sql"));
+  const db = new PGlite(); await db.exec(BASE); await db.exec(ler("supabase/072_ia_sinais_explicar.sql"));
   await db.exec("update public.ia_config set acoes_reais = array_append(acoes_reais,'sinais.explicar')");
   assert.match(await tenta(db, "update public.ia_config set acoes_reais_casa = array_append(acoes_reais_casa,'sinais.explicar')"), /ia_config_sinais_so_dono/);
   assert.match(await tenta(db, "update public.ia_config set acoes_casa = array_append(acoes_casa,'sinais.explicar')"), /ia_config_sinais_so_dono/);
@@ -43,7 +43,7 @@ test("072: a casa NUNCA recebe a ação (acoes_reais_casa e acoes_casa), com a a
 
 test("reversão: desliga a ação ligada, devolve a restrição da 066 (a ação nova volta a ser recusada) e deixa todo o resto igual; pode rodar de novo", { skip: pular }, async () => {
   const db = new PGlite(); await db.exec(BASE); const original = await linha(db);
-  await db.exec(ler("supabase/propostas/072_ia_sinais_explicar.sql")); await db.exec("update public.ia_config set acoes_reais = array_append(acoes_reais,'sinais.explicar')");
+  await db.exec(ler("supabase/072_ia_sinais_explicar.sql")); await db.exec("update public.ia_config set acoes_reais = array_append(acoes_reais,'sinais.explicar')");
   const rev = ler("supabase/propostas/072_reversao_ia_sinais_explicar.sql"); await db.exec(rev); await db.exec(rev);
   const d = await linha(db); assert.deepEqual(d.acoes_reais, original.acoes_reais, "voltou a lista de antes"); assert.deepEqual(d.acoes_reais_casa, original.acoes_reais_casa); assert.deepEqual(d.acoes_casa, original.acoes_casa);
   assert.deepEqual([d.limite_brl, d.cambio_brl_usd, d.margem_seguranca, d.modo], [original.limite_brl, original.cambio_brl_usd, original.margem_seguranca, original.modo]);
@@ -51,7 +51,7 @@ test("reversão: desliga a ação ligada, devolve a restrição da 066 (a ação
   assert.equal(await tenta(db, "update public.ia_config set acoes_reais = array_append(acoes_reais,'abastecimento.interpretar')"), null, "as cinco de antes seguem aceitas");
 });
 
-test("reversão sem a 072 aplicada também roda (estado de produção hoje) e deixa a restrição exatamente como está", { skip: pular }, async () => {
+test("reversão numa base sem a 072 também roda e deixa a restrição exatamente como está", { skip: pular }, async () => {
   const db = new PGlite(); await db.exec(BASE); const original = await linha(db);
   await db.exec(ler("supabase/propostas/072_reversao_ia_sinais_explicar.sql")); assert.deepEqual(await linha(db), original);
 });

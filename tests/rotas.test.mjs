@@ -47,6 +47,8 @@ test("o menu lateral gerado é o mesmo HTML de antes, item por item e na mesma o
   assert.ok(R.tabs.includes("vagas"), "a rota Vagas continua registrada durante a pausa");
   assert.ok(!R.menu.includes("data-k=\"vagas\""), "Vagas fica fora do menu lateral durante a pausa");
   assert.match(lerArq("js/rotas.js"), /var RAC_EMPREGOS_PAUSADOS=true/);
+  assert.match(app, /var cntVagasInicio=\$\("#cnt-vagas"\);if\(cntVagasInicio\)cntVagasInicio\.textContent="";/,
+    "o início tolera a ausência do contador quando Vagas está fora do menu");
   assert.doesNotMatch(app, /wAniv\(\),wVagas\(\),wEstudos\(\)/, "o cartão de vagas não aparece no Início");
   assert.doesNotMatch(app, /vaga nova|vagas novas/, "o briefing não anuncia novas vagas");
   /* Fase 3: cada item ganhou data-area e --o (o menu do dono é agrupado por CSS); fora isso o HTML é o de antes */

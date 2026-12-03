@@ -163,7 +163,7 @@
     estado.onchange=function(){cid[1].value="";carregarMunicipios(estado.value,null).catch(function(){alert("Não consegui carregar os municípios deste estado.")})};
     municipio.onchange=function(){var op=municipio.options[municipio.selectedIndex];if(op&&municipio.value)cid[1].value=op.text};
     if(estadoInicial)carregarMunicipios(estadoInicial,v.municipio_id).then(function(){if(!v.municipio_id&&v.cidade)cid[1].value=v.cidade}).catch(function(){});
-    var localidadeBox=h("div",{class:"stack",id:"mm-f-brasil"},h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-f-est",text:"Estado"}),estado),h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-f-mun",text:"Município"}),municipio),cid[0]);
+    var localidadeBox=h("div",{class:"stack",id:"mm-f-brasil"},h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-f-est",text:"Estado"}),estado),h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-f-mun",text:"Município"}),municipio));
     var alternarPais=function(){localidadeBox.hidden=!paisBrasil();if(!paisBrasil()){estado.value="";municipio.value="";municipio.disabled=true}};
     pa[1].onchange=alternarPais;alternarPais();
     var mapaCx=h("input",{type:"checkbox",id:"mm-f-mapa"});mapaCx.checked=!!v.mostrar_no_mapa;mapaCx.disabled=!v.lugar_id;lug.onchange=function(){mapaCx.disabled=!lug.value;if(!lug.value)mapaCx.checked=false};
@@ -184,7 +184,7 @@
     c.appendChild(h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Quem estava"}),chips));
     c.appendChild(h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-f-lug",text:"Lugar"}),lug));
     c.appendChild(rkRecolher("Lugar novo","",h("div",{class:"stack"},novoNome,novoEnd,achar)));
-    c.appendChild(h("div",{class:"stack"},pa[0],localidadeBox));
+    c.appendChild(h("div",{class:"stack"},pa[0]));c.appendChild(localidadeBox);c.appendChild(cid[0]);
     c.appendChild(h("label",{class:"mm-check","for":"mm-f-mapa"},mapaCx,h("span",null,h("b",{text:"Mostrar no mapa"}),h("span",{class:"rac-t-legenda",text:" Só aparece no mapa o que você marcar aqui (precisa de um lugar)."}))));
     c.appendChild(h("div",{class:"mm-acoes"},salvar,cancelar));return c}
   /* foto que já estava guardada (mesmo conteúdo): aplica o momento e as pessoas escolhidos agora, sem tirar as que já tinha */

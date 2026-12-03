@@ -85,3 +85,10 @@ Rayner e Fernanda, cada um no seu iPhone: enviar fotos e um vídeo 4K grande, in
 - Preservados os campos textuais legados e todos os registros; nenhuma inferência automática de códigos foi feita a partir de textos livres.
 - Trigger `mem_localidade_guarda` valida lugar no mesmo espaço e propaga localidade estruturada para o momento quando disponível.
 - Pendente como etapa seguinte: catálogo versionado offline (27 UFs, municípios IBGE, países/territórios) e atualização dos formulários para listas dependentes e preenchimento automático.
+
+
+## Atualização 03/12/2026 · localidades (migration 077)
+- Decisão simplificada: catálogo relacional próprio do RAC, sem API IBGE, sem códigos oficiais como chaves e sem catálogo mundial de cidades.
+- `localidades_estados` contém 27 UFs; `localidades_municipios` contém 5.570 municípios e FK para estado. Carga SQL estática, versionada e sem dependência externa em runtime.
+- `lugares` e `mem_momentos` passam a referenciar `estado_id` e `municipio_id`; os campos `uf_codigo` e `municipio_codigo_ibge` da 076 são preservados por compatibilidade e não recebem IDs inventados.
+- Formulário de momento: país Brasil exibe estado e município dependente; trocar estado limpa município; país estrangeiro oculta os seletores brasileiros e mantém cidade/país como texto.

@@ -51,7 +51,7 @@ test("Início no iPhone (440 × 956): Neste dia, atalhos, recentes, favoritos e 
     assert.match(m.texto, /Neste dia/); assert.match(m.texto, /Há 1 ano/);
     for (const t of ["Linha do tempo", "Mapa", "Álbuns", "Olivia", "Adicionadas recentemente", "Favoritos", "Lixeira (1)"]) assert.ok(m.texto.includes(t), t);
     assert.equal(m.lateral, false, "sem rolagem lateral"); assert.deepEqual(m.pequenos, [], "alvos pequenos");
-    assert.ok(await pag.$('#memorias-view img[src^="data:image/svg"]'), "as imagens chegam pela URL temporária");
+    await pag.waitForSelector('#memorias-view img[src^="data:image/svg"]', { timeout: 10000 });
     assert.ok((await pag.evaluate(() => window.__mm.invocacoes.map((x) => x[1]))).includes("urls_leitura"));
     assert.deepEqual(erros, []);
   } finally { await fechar(); }

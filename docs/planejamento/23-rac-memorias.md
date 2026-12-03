@@ -71,13 +71,13 @@ Formato exato das respostas da função e do motor de envio; se o R2 aceita `x-a
 Rayner e Fernanda, cada um no seu iPhone: enviar fotos e um vídeo 4K grande, interromper e retomar; ver na linha do tempo do outro; criar momento com lugar e pessoas; montar álbum; favoritar; ver no mapa só o momento marcado; buscar por data e lugar; Neste dia e Crescimento da Olivia com dados reais; excluir, restaurar e excluir de vez. CI verde, migration conferida por leitura, função e site publicados e verificados.
 
 
-## Atualização 02/12/2026 · datas e metadados por mídia (migration 075, em desenvolvimento)
+## Atualização 02/12/2026 · datas e metadados por mídia (migration 075, aplicada)
 - `mem_midias` ganha título, descrição e `memoria_em`, permitindo memórias sem momento vinculado.
 - Datas independentes: captura original em `arquivos.capturado_em`; data atribuída à memória em `mem_midias.memoria_em`; data do acontecimento em `mem_momentos.data`.
 - Regra única da data efetiva: `memoria_em` explícita → data do momento → captura original. A mídia com data própria aparece nessa data na linha do tempo mesmo que esteja vinculada a outro momento.
 - A função `arq_corrigir_data` mantém o contrato RPC, mas passa a atualizar somente `memoria_em`. Campo vazio remove a data explícita e restaura a precedência automática.
 - O formulário Adicionar registra título, data e descrição; o visualizador permite editar esses metadados.
-- A migration 075 está em branch e não foi aplicada em produção.
+- A migration 075 foi aplicada em produção em 02/12/2026 (versão `20261202224150`), preservando captura, data da memória e data do momento como informações distintas.
 
 
 ## Atualização 02/12/2026 · localidades estruturadas (migration 076)

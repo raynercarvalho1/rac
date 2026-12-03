@@ -97,7 +97,7 @@
 - [ ] Verificação real: enviar uma foto e um vídeo, ler, excluir e restaurar; relatório com o que ficou para o dono validar no iPhone (Rayner e Fernanda).
 
 
-### Atualização de metadados das Memórias (migration 075, em desenvolvimento)
+### Atualização de metadados das Memórias (migration 075, aplicada)
 - `mem_midias.titulo`, `mem_midias.descricao` e `mem_midias.memoria_em` pertencem à mídia e são compartilhados entre dono e casa sob a mesma RLS/MFA da 074.
 - A data efetiva segue a precedência: data própria da memória → data do momento → captura original. A correção nunca modifica `arquivos.capturado_em`.
-- A migration 075 é aditiva e não mexe nos objetos do R2, nos registros de captura, nem no escopo de permissões.
+- A migration 075 foi aplicada em 02/12/2026 (versão `20261202224150`), é aditiva e não mexe nos objetos do R2, nos registros de captura, nem no escopo de permissões.

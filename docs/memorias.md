@@ -63,3 +63,5 @@ Reconhecimento de rostos por IA (etapa 4, decisão própria de privacidade), imp
 - O catálogo não depende de API em tempo de execução e não usa códigos IBGE como identificadores. `lugares` e `mem_momentos` receberam `estado_id` e `municipio_id`; os campos de códigos oficiais da 076 permanecem opcionais e não recebem IDs internos.
 - O formulário de momento permite escolher Brasil → estado → município; a troca de estado limpa a seleção municipal. Para outro país, os seletores brasileiros ficam ocultos e país/cidade continuam como texto.
 - RLS habilitado: catálogo somente leitura para usuários autenticados, sem acesso anônimo. A carga estática contém 27 estados e 5.570 municípios.
+
+- Correção de segurança 03/12: catálogo de localidades submetido à política restritiva `rac_aal_ok()` (MFA); migration 078 aplicada para corrigir a 077 já executada em produção.

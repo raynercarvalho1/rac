@@ -2646,3 +2646,15 @@ Família e da Casa.
 ### Correção após CI inicial
 - CI identificou: sequência de migrations desatualizada no teste `banco_lote3`; catálogo sem política MFA exigida pela regra transversal; versões `index.html`/testes ainda apontavam para `2026-12-02.5`.
 - Corrigido: 077 agora cria as políticas restritivas MFA; migration 078 aplicada em produção para corrigir as tabelas já criadas; testes de segurança e ordem de migrations atualizados; cache busting e expectativas dos testes alinhados a `2026-12-03.1`.
+
+
+## 03/12/2026 · Pausa temporária da seção de emprego
+### 1. O que fizemos
+- A pedido do dono, iniciada pausa por tempo indeterminado da seção pública de Vagas, sem excluir arquivos, rota, dados, robô, módulo Carreira, funil de candidaturas ou demais funcionalidades.
+- A rota `#vagas` permanece registrada e acessível por endereço direto; o item Vagas deixa de ser renderizado no menu lateral.
+- Suspensos os avisos de emprego no RAC: leitura dos alertas de vagas recebidos por e-mail, cartão de Vagas na tela inicial e menção a vagas novas no briefing. As funcionalidades e dados permanecem no código.
+- Versão de cache preparada: `2026-12-03.2`.
+### 2. O que estamos fazendo
+- Branch `gpt/pausar-secao-emprego` com testes de regressão; PR e CI pendentes.
+### 3. O que vamos fazer
+- Integrar após CI verde e confirmar publicação Pages; validar que Vagas não aparece no menu nem nos avisos, mantendo a rota e os dados.

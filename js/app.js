@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-03.1",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-03.2",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -1071,7 +1071,6 @@
       var a=r[1].slice(0,4);if(a.length)partes.push("Para hoje: "+a.map(function(x){return (x.cid?"Follow-up: ":"")+x.titulo+", "+x.motivo.split(" · ")[0]}).join(". ")+".");
       else partes.push("Tudo em dia. Nenhuma ação urgente agora.");
       var niver=(typeof withDates==="function"&&isOwner()?withDates():[]).filter(function(x){return x.dias===0});if(niver.length)partes.push("Hoje é aniversário de "+niver.map(function(x){return x.nome}).join(", ")+".");
-      var novas=(VG.all||[]).filter(function(v){return v.d<=1}).length;if(novas)partes.push(novas+(novas===1?" vaga nova":" vagas novas")+" de dados apareceram desde ontem.");
       var j=r[2]&&r[2].dates&&r[2].dates[0]&&r[2].dates[0].games[0];
       if(j){var casa=j.teams.home.team.id===119,adv=(casa?j.teams.away:j.teams.home).team.teamName||(casa?j.teams.away:j.teams.home).team.name;
         partes.push("Os Dodgers jogam hoje "+(casa?"em casa contra ":"fora contra ")+"os "+adv+", às "+new Date(j.gameDate).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}).replace(":00","").replace(":"," e ")+" de Brasília.")}
@@ -1084,7 +1083,7 @@
     tick();clearInterval(relogio);relogio=setInterval(tick,15000);
     root.appendChild(h("div",{class:"home"},
       h("div",{class:"hi"},h("div",null,h("h2",{text:saudacao()+", Rayner"}),briefingBtn(),h("p",{class:"sub",text:new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})})),h("div",null,clock,wx)),
-      h("div",{class:"hgrid"},wLazy(["sistema"],"wProxima"),wEmail(),wLazy(["sistema"],"wAgenda"),wLazy(["newsletter"],"wNewsletter"),wLazy(["conexoes"],"wConexoes"),wLazy(["esportes"],"wEsportes"),wNoticias(),wX(),wMercado(),wLazy(["mba"],"wMba"),wAniv(),wVagas(),wEstudos())));
+      h("div",{class:"hgrid"},wLazy(["sistema"],"wProxima"),wEmail(),wLazy(["sistema"],"wAgenda"),wLazy(["newsletter"],"wNewsletter"),wLazy(["conexoes"],"wConexoes"),wLazy(["esportes"],"wEsportes"),wNoticias(),wX(),wMercado(),wLazy(["mba"],"wMba"),wAniv(),wEstudos())));
     /* dia de aula do MBA: aviso no topo, que vira "ao vivo agora" 15 minutos antes (confere a cada minuto enquanto o Início está aberto) */
     if(isOwner())precisa(["mba"]).then(function(){var g=root.querySelector(".hgrid"),atual=null;
       function olhar(){if(!g.isConnected){clearInterval(t);return}var n=mbaAvisoAula();if(atual)atual.remove();atual=n;if(n)g.parentNode.insertBefore(n,g)}

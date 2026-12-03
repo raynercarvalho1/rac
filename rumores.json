@@ -1,8 +1,45 @@
 {
- "coletado": "2026-12-03T11:41:11.755136+00:00",
+ "coletado": "2026-12-03T17:15:47.818570+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "MLBTR Podcast: The Pre-Lockout Scramble",
+   "link": "https://www.mlbtraderumors.com/2026/12/mlbtr-podcast-the-pre-lockout-scramble.html",
+   "data": "2026-12-03T16:42:35+00:00",
+   "resumo": "The latest episode of the MLB Trade Rumors Podcast is now live on Spotify, Apple Podcasts, and wherever you get your podcasts! Make sure you subscribe as well! You can also use the player at this link to listen, if you don’t use Spotify or Apple for podcasts. This week, host…",
+   "tags": [
+    "Cleveland Guardians",
+    "Colorado Rockies",
+    "Los Angeles Dodgers",
+    "MLB Trade Rumors Podcast",
+    "New York Yankees",
+    "Philadelphia Phillies"
+   ]
+  },
+  {
+   "t": "Giants Sign Carlos Estévez, Nick Mears, Six Others To Minor League Deals",
+   "link": "https://www.mlbtraderumors.com/2026/12/giants-sign-carlos-estevez-nick-mears-several-others-minor-league-deals.html",
+   "data": "2026-12-03T15:57:55+00:00",
+   "resumo": "The Giants agreed to minor league deals with a host of veterans, most notably including relievers Carlos Estévez and Nick Mears. Also joining the Giants on minor league pacts are left-hander Anthony Gose, righties Rowan Wick and Javy Guerra, infielders Leo Jiménez and Chad…",
+   "tags": [
+    "San Francisco Giants",
+    "Transactions",
+    "Anthony Gose",
+    "Carlos Estevez",
+    "Chad Stevens",
+    "Jason Delay"
+   ]
+  },
+  {
+   "t": "The Opener: Labor Comments, Rule 5 Draft, Tatis",
+   "link": "https://www.mlbtraderumors.com/2026/12/the-opener-labor-comments-rule-5-draft-tatis.html",
+   "data": "2026-12-03T14:46:06+00:00",
+   "resumo": "Could Brandon Lowe return to the Pirates? The winter has played out well for Pittsburgh’s pursuit. 1. Meyer addresses lockout MLBPA interim executive director Bruce Meyer held a press conference yesterday. With labor negotiations going nowhere, the lead rep for the union said a…",
+   "tags": [
+    "The Opener"
+   ]
+  },
   {
    "t": "NPB’s Chunichi Dragons Re-Sign Kyle Muller",
    "link": "https://www.mlbtraderumors.com/2026/12/npbs-chunichi-dragons-re-sign-kyle-muller.html",
@@ -130,44 +167,23 @@
     "Washington Nationals",
     "Nick Pivetta"
    ]
-  },
-  {
-   "t": "Royals Re-Sign Craig Kimbrel",
-   "link": "https://www.mlbtraderumors.com/2026/12/royals-to-re-sign-craig-kimbrel.html",
-   "data": "2026-12-02T14:35:39+00:00",
-   "resumo": "Today: Jon Heyman provides the full breakdown of Kimbrel’s performance incentives. The right-hander will earn a $250K bonus if he reaches 20 appearances. After that, he’ll earn an additional $250K for every five games he pitches, up to 45 games. December 1: After finishing 2026…",
-   "tags": [
-    "Kansas City Royals",
-    "Transactions",
-    "Craig Kimbrel"
-   ]
-  },
-  {
-   "t": "Major League Baseball Implements Lockout",
-   "link": "https://www.mlbtraderumors.com/2026/12/major-league-baseball-to-implement-lockout-when-cba-expires.html",
-   "data": "2026-12-02T05:01:09+00:00",
-   "resumo": "Major League Baseball officially implemented the lockout at 12:01 am Eastern Time on Wednesday. Commissioner Rob Manfred made the announcement in a “letter to fans” on Tuesday evening. “I deeply regret to inform you that, after months of negotiations with the Major League…",
-   "tags": [
-    "2026-27 Collective Bargaining",
-    "Newsstand"
-   ]
-  },
-  {
-   "t": "Padres Acquire Jarren Duran",
-   "link": "https://www.mlbtraderumors.com/2026/12/padres-to-acquire-jarren-duran.html",
-   "data": "2026-12-02T04:59:01+00:00",
-   "resumo": "The Padres have acquired outfielder Jarren Duran from the Red Sox, according to announcements from both clubs. The Red Sox receive three prospects in return. They are outfielder Alex Conover, right-hander Ryan Lynch and right-hander Kannon Kemp. Infielder Gage Workman has been…",
-   "tags": [
-    "Boston Red Sox",
-    "Newsstand",
-    "San Diego Padres",
-    "Transactions",
-    "Gage Workman",
-    "Jarren Duran"
-   ]
   }
  ],
  "dodgers": [
+  {
+   "t": "MLBTR Podcast: The Pre-Lockout Scramble",
+   "link": "https://www.mlbtraderumors.com/2026/12/mlbtr-podcast-the-pre-lockout-scramble.html",
+   "data": "2026-12-03T16:42:35+00:00",
+   "resumo": "The latest episode of the MLB Trade Rumors Podcast is now live on Spotify, Apple Podcasts, and wherever you get your podcasts! Make sure you subscribe as well! You can also use the player at this link to listen, if you don’t use Spotify or Apple for podcasts. This week, host…",
+   "tags": [
+    "Cleveland Guardians",
+    "Colorado Rockies",
+    "Los Angeles Dodgers",
+    "MLB Trade Rumors Podcast",
+    "New York Yankees",
+    "Philadelphia Phillies"
+   ]
+  },
   {
    "t": "Dodgers Designate Ronan Kopp For Assignment",
    "link": "https://www.mlbtraderumors.com/2026/12/dodgers-designate-ronan-kopp-for-assignment.html",
@@ -336,19 +352,6 @@
     "Los Angeles Dodgers",
     "Transactions",
     "Tink Hence"
-   ]
-  },
-  {
-   "t": "Blue Jays Claim Christian Cairo, Designate Chase Lee For Assignment",
-   "link": "https://www.mlbtraderumors.com/2026/11/blue-jays-claim-christian-cairo-designate-chase-lee-for-assignment.html",
-   "data": "2026-11-19T21:45:59+00:00",
-   "resumo": "The Blue Jays announced that they have claimed infielder Christian Cairo off waivers from the Dodgers. Right-hander Chase Lee has been designated for assignment in a corresponding 40-man move. The Dodgers designated Cairo for assignment earlier this week when they added several…",
-   "tags": [
-    "Los Angeles Dodgers",
-    "Toronto Blue Jays",
-    "Transactions",
-    "Chase Lee",
-    "Christian Cairo"
    ]
   }
  ]

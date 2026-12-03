@@ -1100,7 +1100,7 @@
   }
   function alContar() {
     if (!ehDono() || !rows) return 0;
-    var L = alLer(), N = NU(), hoje = new Date().toISOString().slice(0, 10);
+    var L = alLer(), N = NU(), hoje = hojeLocal();
     return N.mkalClassificar(N.mkalGerar(rows, L.cfg), L.estado, hoje, L.cfg).resumo.novos;
   }
   /* Aba Alertas como painel: visão geral compacta (indicadores clicáveis por tipo) → lista do tipo → detalhe do alerta → ajustes.
@@ -1116,7 +1116,7 @@
     });
   }
   function viewAlertas(body) {
-    var N = NU(), hoje = new Date().toISOString().slice(0, 10), iconeDe = {}, rotuloDe = {};
+    var N = NU(), hoje = hojeLocal(), iconeDe = {}, rotuloDe = {};
     N.MKAL_TIPOS.forEach(function (t) { rotuloDe[t[0]] = t[1]; iconeDe[t[0]] = t[2]; });
     if (!ehDono()) { body.appendChild(h("div", { class: "panel" }, h("p", { class: "empty", text: "Entre na sua conta para ver os alertas de preço." }))); return; }
     var L = alLer(), cfg = L.cfg, estado = L.estado;

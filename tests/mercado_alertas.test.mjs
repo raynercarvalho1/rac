@@ -149,7 +149,7 @@ test("preferências individuais: ligar/desligar, percentuais e valores inválido
 });
 
 function abrir(pessoal) {
-  DONO = true; gravacoes = []; globalThis.PESSOAL = pessoal || {}; globalThis.location.hash = ""; T.st.al = null; T.usar(ROWS, { email: "dono@teste" });
+  DONO = true; gravacoes = []; globalThis.PESSOAL = pessoal || {}; globalThis.location.hash = ""; T.st.al = null; T.hoje(HOJE); T.usar(ROWS, { email: "dono@teste" });
   const body = new El("div"); T.viewAlertas(body); return body;
 }
 const botao = (raiz, rot, i = 0) => achar(raiz, (e) => e.tag === "button" && texto(e).trim() === rot)[i];

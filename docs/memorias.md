@@ -49,3 +49,10 @@ Reconhecimento de rostos por IA (etapa 4, decisão própria de privacidade), imp
 - Estado desta branch: migration e interface em implementação; ainda não aplicada em produção nem publicada.
 
 - Segurança adicional da 075: `memoria_em` não recebe grant de UPDATE direto; a alteração passa pela RPC `arq_corrigir_data`, que valida o intervalo e a permissão de editor.
+
+
+## Atualização 02/12/2026 · localidades estruturadas (migration 076)
+- Aplicada em produção: `lugares` e `mem_momentos` receberam `pais_codigo` (ISO alpha-2), `uf_codigo` e `municipio_codigo_ibge` (7 dígitos), preservando os campos textuais e todos os registros existentes.
+- `lugares` também recebeu `cidade`, `estado` e `pais` para manter os metadados da localidade junto à entidade lugar.
+- A função/trigger `mem_localidade_guarda` valida o vínculo do momento com um lugar do mesmo espaço e completa os campos legados/códigos quando houver dados estruturados no lugar.
+- A migration não tenta inferir códigos a partir de textos antigos ambíguos. Catálogo oficial offline e seletores dependentes (país → UF → município) ainda são a etapa de interface/dados, não incluída nesta alteração de banco.

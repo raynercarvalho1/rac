@@ -78,3 +78,10 @@ Rayner e Fernanda, cada um no seu iPhone: enviar fotos e um vídeo 4K grande, in
 - A função `arq_corrigir_data` mantém o contrato RPC, mas passa a atualizar somente `memoria_em`. Campo vazio remove a data explícita e restaura a precedência automática.
 - O formulário Adicionar registra título, data e descrição; o visualizador permite editar esses metadados.
 - A migration 075 está em branch e não foi aplicada em produção.
+
+
+## Atualização 02/12/2026 · localidades estruturadas (migration 076)
+- Migration 076 aplicada em produção: códigos de país ISO alpha-2, UF e município IBGE em `lugares` e `mem_momentos`; `lugares` também guarda cidade/estado/país como metadados próprios.
+- Preservados os campos textuais legados e todos os registros; nenhuma inferência automática de códigos foi feita a partir de textos livres.
+- Trigger `mem_localidade_guarda` valida lugar no mesmo espaço e propaga localidade estruturada para o momento quando disponível.
+- Pendente como etapa seguinte: catálogo versionado offline (27 UFs, municípios IBGE, países/territórios) e atualização dos formulários para listas dependentes e preenchimento automático.

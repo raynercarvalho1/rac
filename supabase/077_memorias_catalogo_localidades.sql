@@ -22,6 +22,12 @@ drop policy if exists "localidades estados leitura autenticada" on public.locali
 create policy "localidades estados leitura autenticada" on public.localidades_estados for select to authenticated using (true);
 drop policy if exists "localidades municipios leitura autenticada" on public.localidades_municipios;
 create policy "localidades municipios leitura autenticada" on public.localidades_municipios for select to authenticated using (true);
+do $ declare t text; begin
+ foreach t in array array['localidades_estados','localidades_municipios'] loop
+  execute format('drop policy if exists "mfa" on public.%I',t);
+  execute format('create policy "mfa" on public.%I as restrictive for all to authenticated using ((select public.rac_aal_ok())) with check ((select public.rac_aal_ok()))',t);
+ end loop;
+end $;
 insert into public.localidades_estados(sigla,nome) values
   ('AC', 'Acre'),
   ('AL', 'Alagoas'),
@@ -5671,8 +5677,8 @@ create trigger mem_localidade_guarda before insert or update of lugar_id,pais_co
 do $$ begin
  if pg_catalog.to_regclass('public.seguranca_catalogo') is not null then
   insert into public.seguranca_catalogo(tabela,trava_mfa,backup,origem,motivo) values
-   ('localidades_estados',false,false,'077','Catálogo de referência; leitura autenticada; sem dados pessoais'),
-   ('localidades_municipios',false,false,'077','Catálogo de referência; leitura autenticada; sem dados pessoais')
+   ('localidades_estados',true,true,'077','Catálogo de referência; leitura autenticada; sem dados pessoais'),
+   ('localidades_municipios',true,true,'077','Catálogo de referência; leitura autenticada; sem dados pessoais')
   on conflict(tabela) do update set motivo=excluded.motivo;
  end if;
 end $$;

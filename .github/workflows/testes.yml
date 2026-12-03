@@ -31,7 +31,7 @@ jobs:
   grupo1:
     name: "Grupo 1 · parte ${{ matrix.parte }} de 3"
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:

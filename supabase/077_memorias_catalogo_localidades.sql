@@ -5671,8 +5671,8 @@ create trigger mem_localidade_guarda before insert or update of lugar_id,pais_co
 do $$ begin
  if pg_catalog.to_regclass('public.seguranca_catalogo') is not null then
   insert into public.seguranca_catalogo(tabela,trava_mfa,backup,origem,motivo) values
-   ('localidades_estados',false,true,'077','Catálogo de referência; leitura autenticada; sem dados pessoais'),
-   ('localidades_municipios',false,true,'077','Catálogo de referência; leitura autenticada; sem dados pessoais')
+   ('localidades_estados',false,false,'077','Catálogo de referência; leitura autenticada; sem dados pessoais'),
+   ('localidades_municipios',false,false,'077','Catálogo de referência; leitura autenticada; sem dados pessoais')
   on conflict(tabela) do update set motivo=excluded.motivo;
  end if;
 end $$;

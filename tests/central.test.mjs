@@ -48,7 +48,8 @@ test("022: a trava da 2ª etapa cobre todas as tabelas pessoais e os cofres, com
   assert.deepEqual(cobertas67, ["sinais"]);
   const cobertas70 = listaMfa(ler("supabase/070_espacos_e_workspace.sql")); assert.deepEqual(cobertas70, ["espacos", "espaco_membros", "workspace_paginas", "workspace_versoes", "workspace_pessoal"]);   // a 070 (Lote 1 do novo RAC) aplica a trava no próprio laço
   const cobertas73 = listaMfa(ler("supabase/073_lugares.sql")); assert.deepEqual(cobertas73, ["lugares", "lugares_geocache"]);   // a 073 (Lote 6 do novo RAC: Mapa e Lugares) aplica a trava no próprio laço
-  const cobertas77 = listaMfa(ler("supabase/077_memorias_catalogo_localidades.sql")); assert.deepEqual(cobertas77, ["localidades_estados", "localidades_municipios"]); // 077 aplica MFA ao catálogo estático\n  const cobertas74 = listaMfa(ler("supabase/074_memorias.sql")); assert.deepEqual(cobertas74, ["arquivos", "mem_momentos", "mem_midias", "mem_albuns", "mem_album_itens"]);   // a 074 (RAC Memórias) aplica a trava no próprio laço
+  const cobertas77 = listaMfa(ler("supabase/077_memorias_catalogo_localidades.sql")); assert.deepEqual(cobertas77, ["localidades_estados", "localidades_municipios"]); // 077 aplica MFA ao catálogo estático
+  const cobertas74 = listaMfa(ler("supabase/074_memorias.sql")); assert.deepEqual(cobertas74, ["arquivos", "mem_momentos", "mem_midias", "mem_albuns", "mem_album_itens"]);   // a 074 (RAC Memórias) aplica a trava no próprio laço
   const cobertas71 = listaMfa(ler("supabase/071_captura_biblioteca.sql")); assert.deepEqual(cobertas71, ["captura_itens", "biblioteca_itens"]);   // a 071 (Lote 4 do novo RAC: Captura e Biblioteca) aplica a trava no próprio laço
   const cobertas51 = listaMfa(ler("supabase/051_inbox_fundacao.sql"));
   assert.deepEqual(cobertas51, ["inbox_contas", "inbox_pastas", "inbox_sincronizacao", "inbox_mensagens_ref"]);

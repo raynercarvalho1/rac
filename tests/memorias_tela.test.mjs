@@ -35,7 +35,7 @@ async function memorias(opc = {}) {
   }, { IMG, ESP });
   return t;
 }
-const ir = async (pag, h) => { await pag.evaluate((x) => { location.hash = x; }, h); await pag.waitForFunction(() => !document.querySelector("#memorias-view [aria-busy=true]")); await pag.waitForTimeout(120); };
+const ir = async (pag, h) => { await pag.evaluate((x) => { location.hash = x; }, h); await pag.waitForFunction(() => { const v = document.getElementById("memorias-view"); return !!v && !!v.innerText.trim() && !v.innerText.includes("Abrindo as Memórias…"); }, null, { timeout: 15000 }); };
 const medir = (pag) => pag.evaluate(() => {
   const v = document.getElementById("memorias-view"), d = document.documentElement, pequenos = [];
   v.querySelectorAll("button, a.rac-btn, .mm-atalho, .mm-chip").forEach((b) => { const r = b.getBoundingClientRect(); if (r.width && r.height && (r.height < 36 || r.width < 36)) pequenos.push((b.textContent || b.getAttribute("aria-label")).trim().slice(0, 20) + " " + Math.round(r.width) + "×" + Math.round(r.height)); });

@@ -3,7 +3,7 @@
      Leitura pelo banco (RLS do espaço); imagens e vídeos por URL temporária da função rac-arquivos (lote de até 120); envio pelo motor js/arquivos.js. Regras puras em nucleo.js (mem*).
      Escreve só em mem_momentos, mem_midias (favorito, legenda, pessoas, momento), mem_albuns, mem_album_itens, lugares (lugar novo do momento, no espaço Casa) e arq_lixeira. */
   var MMS={raiz:null,seq:0,esp:null,carregando:false,erro:null,d:null,urls:{mini:{},leve:{},original:{}},fila:{},tFila:null,msg:null,sub:"",id:"",envios:[],nasc:null,busca:{texto:"",de:"",ate:"",pessoa:"",favoritos:false},
-    ordemAlbum:{},cmp:[],purgado:false,form:null};
+    ordemAlbum:{},cmp:[],purgado:false,form:null,estados:[]};
   var MM_PESSOAS=["Olivia","Fernanda","Rayner","Eddie"];
   var MM_ICO={linha:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><circle cx="12" cy="7" r="2.2"/><circle cx="12" cy="16" r="2.2"/><path d="M14.5 7H20M4 16h5.5"/></svg>',
     mapa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
@@ -21,9 +21,10 @@
     var q=function(t,cols,ord){return RACdados.paginar(function(de){var c=SB.from(t).select(cols||"*");(ord||["id"]).forEach(function(o){c=c.order(o,{ascending:true})});return c.range(de,de+999)})};
     Promise.resolve().then(function(){return SB.rpc("mem_espaco_casa")}).then(sbOk).then(function(esp){MMS.esp=esp||null;
       return Promise.all([q("arquivos","id,espaco_id,ext,tipo,tamanho,largura,altura,duracao,capturado_em,origem_data,estado,criado_por,criado_em,excluido_em"),q("mem_midias","*",["arquivo_id"]),q("mem_momentos"),q("mem_albuns"),q("mem_album_itens","*",["album_id","arquivo_id"]),
-        esp?q("lugares","id,espaco_id,nome,tipo,lat,lon,endereco").then(function(l){return l.filter(function(x){return x.espaco_id===esp&&x.tipo!=="casa"&&x.tipo!=="trabalho"})},function(){return []}):Promise.resolve([]),
+        esp?q("lugares","id,espaco_id,nome,tipo,lat,lon,endereco,estado_id,municipio_id,cidade,estado,pais").then(function(l){return l.filter(function(x){return x.espaco_id===esp&&x.tipo!=="casa"&&x.tipo!=="trabalho"})},function(){return []}):Promise.resolve([]),
+        q("localidades_estados","id,sigla,nome",["nome"]),
         Promise.resolve().then(function(){return SB.from("registros").select("data").eq("quem","olivia").eq("tipo","nascimento").limit(1)}).then(sbOk).then(function(l){return l&&l[0]?l[0].data:null},function(){return null})])})
-    .then(function(r){if(seq!==MMS.seq)return;MMS.nasc=r[6];MMS.d=mmMontar(r[0],r[1],r[2],r[3],r[4],r[5]);MMS.carregando=false;mmDesenhar();mmPurgar()},function(e){if(seq!==MMS.seq)return;MMS.carregando=false;
+    .then(function(r){if(seq!==MMS.seq)return;MMS.nasc=r[7];MMS.estados=r[6]||[];MMS.d=mmMontar(r[0],r[1],r[2],r[3],r[4],r[5]);MMS.carregando=false;mmDesenhar();mmPurgar()},function(e){if(seq!==MMS.seq)return;MMS.carregando=false;
       MMS.erro=semRede(e)?"Sem conexão: não consegui abrir as Memórias agora.":"Não consegui abrir as Memórias agora.";logErro("memorias",e);mmDesenhar()})}
   function mmMontar(arqs,midias,momentos,albuns,itens,lugares){var A={},L={},M={},AL={},porArq={};
     arqs.forEach(function(a){A[a.id]=a});lugares.forEach(function(l){L[l.id]=l});
@@ -144,7 +145,27 @@
         return Promise.resolve().then(function(){return SB.from("lugares").insert({espaco_id:MMS.esp,nome:novoNome.value.trim().slice(0,120),tipo:"viagem",lat:g.lat,lon:g.lon,precisao:"aproximada",origem:"geocodificado",endereco:novoEnd.value.trim().slice(0,240)}).select("id,espaco_id,nome,tipo,lat,lon,endereco")}).then(sbOk)})
       .then(function(r){d.lugares.push(r[0]);d.L[r[0].id]=r[0];lug.appendChild(h("option",{value:r[0].id,text:r[0].nome}));lug.value=r[0].id;achar.textContent="✓ "+r[0].nome;mapaCx.disabled=false},
         function(e){achar.disabled=false;achar.textContent="Achar e usar este lugar";alert(e&&e.message?e.message:"Não achei esse endereço.")})};
-    var ci=campo("Cidade","mm-f-cid","text",v.cidade),es=campo("Estado","mm-f-est","text",v.estado),pa=campo("País","mm-f-pais","text",v.pais);
+    var pa=campo("País","mm-f-pais","text",v.pais||"Brasil");
+    var paisBrasil=function(){return /^br(asil)?$/i.test(pa[1].value.trim())};
+    var estado=h("select",{class:"rac-campo-entrada",id:"mm-f-est"},h("option",{value:"",text:"Selecione o estado"}),MMS.estados.map(function(x){return h("option",{value:String(x.id),text:x.nome+" ("+x.sigla+")"})}));
+    var municipio=h("select",{class:"rac-campo-entrada",id:"mm-f-mun",disabled:true},h("option",{value:"",text:"Selecione primeiro o estado"}));
+    var cid=campo("Cidade","mm-f-cid","text",v.cidade);
+    var localidadeIds=function(){return {estado_id:paisBrasil()?(estado.value?Number(estado.value):null):null,municipio_id:paisBrasil()?(municipio.value?Number(municipio.value):null):null}};
+    var carregarMunicipios=function(estadoId,selecionado){municipio.innerHTML="";municipio.appendChild(h("option",{value:"",text:estadoId?"Selecione o município":"Selecione primeiro o estado"}));municipio.disabled=!estadoId;
+      if(!estadoId)return Promise.resolve();
+      return Promise.resolve().then(function(){return SB.from("localidades_municipios").select("id,nome").eq("estado_id",estadoId).order("nome")}).then(sbOk).then(function(lista){
+        lista.forEach(function(x){municipio.appendChild(h("option",{value:String(x.id),text:x.nome}))});
+        if(selecionado)municipio.value=String(selecionado);
+      })};
+    var estadoInicial=v.estado_id||null;
+    if(!estadoInicial&&v.estado)MMS.estados.some(function(x){if(x.nome.toLowerCase()===String(v.estado).toLowerCase()||x.sigla.toLowerCase()===String(v.estado).toLowerCase()){estadoInicial=x.id;return true}return false});
+    if(estadoInicial)estado.value=String(estadoInicial);
+    estado.onchange=function(){cid[1].value="";carregarMunicipios(estado.value,null).catch(function(){alert("Não consegui carregar os municípios deste estado.")})};
+    municipio.onchange=function(){var op=municipio.options[municipio.selectedIndex];if(op&&municipio.value)cid[1].value=op.text};
+    if(estadoInicial)carregarMunicipios(estadoInicial,v.municipio_id).then(function(){if(!v.municipio_id&&v.cidade)cid[1].value=v.cidade}).catch(function(){});
+    var localidadeBox=h("div",{class:"stack",id:"mm-f-brasil"},h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-f-est",text:"Estado"}),estado),h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-f-mun",text:"Município"}),municipio));
+    var alternarPais=function(){localidadeBox.hidden=!paisBrasil();if(!paisBrasil()){estado.value="";municipio.value="";municipio.disabled=true}};
+    pa[1].onchange=alternarPais;alternarPais();
     var mapaCx=h("input",{type:"checkbox",id:"mm-f-mapa"});mapaCx.checked=!!v.mostrar_no_mapa;mapaCx.disabled=!v.lugar_id;lug.onchange=function(){mapaCx.disabled=!lug.value;if(!lug.value)mapaCx.checked=false};
     var pes=(v.pessoas||[]).slice(),chips=h("div",{class:"mm-chips"});
     var desenharChips=function(){chips.innerHTML="";MM_PESSOAS.forEach(function(p){var on=pes.indexOf(p)>=0,b=h("button",{type:"button",class:"mm-chip"+(on?" mm-chip--on":""),"aria-pressed":on?"true":"false",text:p});
@@ -153,7 +174,7 @@
     cancelar.onclick=function(){MMS.form=null;if(mo)mmDesenhar();else history.back()};
     c.onsubmit=function(e){e.preventDefault();var tit=t[1].value.trim();if(!tit){t[1].focus();return}
       if(df[1].value&&dt[1].value&&df[1].value<dt[1].value){alert("A data final é antes da inicial.");return}
-      var dados={titulo:tit.slice(0,160),data:dt[1].value||null,data_fim:df[1].value||null,descricao:ds.value.slice(0,4000),lugar_id:lug.value||null,cidade:ci[1].value.trim()||null,estado:es[1].value.trim()||null,pais:pa[1].value.trim()||null,pessoas:pes,mostrar_no_mapa:!!(lug.value&&mapaCx.checked)};
+      var loc=localidadeIds(),uf=loc.estado_id&&MMS.estados.filter(function(x){return x.id===loc.estado_id})[0];var dados={titulo:tit.slice(0,160),data:dt[1].value||null,data_fim:df[1].value||null,descricao:ds.value.slice(0,4000),lugar_id:lug.value||null,cidade:cid[1].value.trim()||null,estado:paisBrasil()?(uf?uf.nome:null):null,pais:pa[1].value.trim()||null,pais_codigo:paisBrasil()?"BR":null,uf_codigo:paisBrasil()&&uf?uf.sigla:null,municipio_codigo_ibge:null,estado_id:loc.estado_id,municipio_id:loc.municipio_id,pessoas:pes,mostrar_no_mapa:!!(lug.value&&mapaCx.checked)};
       salvar.disabled=true;var p=mo?SB.from("mem_momentos").update(dados).eq("id",mo.id).select("id"):SB.from("mem_momentos").insert(Object.assign({espaco_id:MMS.esp},dados)).select("id");
       Promise.resolve().then(function(){return p}).then(sbOk).then(function(r){MMS.form=null;MMS.msg={tipo:"ok",titulo:mo?"Momento salvo":"Momento criado"};var id=r&&r[0]&&r[0].id;
         if(MMS.voltarAdicionar){MMS.voltarAdicionar=false;MMS.addMomento=id;MMS.d=null;MMS.carregando=false;mmIr("adicionar");mmCarregar();return}
@@ -163,7 +184,7 @@
     c.appendChild(h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Quem estava"}),chips));
     c.appendChild(h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-f-lug",text:"Lugar"}),lug));
     c.appendChild(rkRecolher("Lugar novo","",h("div",{class:"stack"},novoNome,novoEnd,achar)));
-    c.appendChild(h("div",{class:"mm-tres"},ci[0],es[0],pa[0]));
+    c.appendChild(h("div",{class:"stack"},pa[0]));c.appendChild(localidadeBox);c.appendChild(cid[0]);
     c.appendChild(h("label",{class:"mm-check","for":"mm-f-mapa"},mapaCx,h("span",null,h("b",{text:"Mostrar no mapa"}),h("span",{class:"rac-t-legenda",text:" Só aparece no mapa o que você marcar aqui (precisa de um lugar)."}))));
     c.appendChild(h("div",{class:"mm-acoes"},salvar,cancelar));return c}
   /* foto que já estava guardada (mesmo conteúdo): aplica o momento e as pessoas escolhidos agora, sem tirar as que já tinha */

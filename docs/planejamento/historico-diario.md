@@ -2629,3 +2629,20 @@ Família e da Casa.
 - Revisão do diff e validação CI da branch `gpt/memorias-localidades-076`.
 ### 3. O que vamos fazer
 - Integrar o PR após CI verde; implementar o catálogo JSON versionado com os dados oficiais do IBGE e países/territórios; atualizar os formulários de lugares e momentos para seleção estruturada.
+
+
+## 03/12/2026 · RAC Memórias: catálogo próprio de localidades (077)
+### 1. O que fizemos
+- Consultado o esquema real de `lugares` e `mem_momentos`, políticas RLS e o contrato da migration 076 antes da alteração.
+- Fonte estática consultada: repositório público PNLBrasil/Municipios-Brasileiros; carga preparada com 27 UFs e 5.570 municípios. Nenhuma API será chamada pelo site.
+- Criada a migration 077 na branch `gpt/memorias-catalogo-localidades` e aplicada em produção. A migration cria catálogo relacional, FK de município para estado, colunas `estado_id`/`municipio_id` nas tabelas de Memórias, índices e trigger de consistência; preserva os códigos opcionais da 076 sem preenchê-los com IDs internos.
+- Formulário de momento atualizado com seleção dependente Brasil → estado → município e país estrangeiro com seletores brasileiros ocultos.
+- Testes de contrato adicionados; controle de versão do site atualizado para `2026-12-03.1`.
+### 2. O que estamos fazendo
+- Validar contagem e integridade do catálogo em produção, rodar testes do módulo e CI do PR; revisar a integração do formulário antes do merge.
+### 3. O que vamos fazer
+- Corrigir eventuais falhas, abrir PR e integrar somente com CI verde; confirmar publicação Pages e testar fluxo em desktop e iPhone.
+
+### Correção após CI inicial
+- CI identificou: sequência de migrations desatualizada no teste `banco_lote3`; catálogo sem política MFA exigida pela regra transversal; versões `index.html`/testes ainda apontavam para `2026-12-02.5`.
+- Corrigido: 077 agora cria as políticas restritivas MFA; migration 078 aplicada em produção para corrigir as tabelas já criadas; testes de segurança e ordem de migrations atualizados; cache busting e expectativas dos testes alinhados a `2026-12-03.1`.

@@ -56,3 +56,12 @@ Reconhecimento de rostos por IA (etapa 4, decisão própria de privacidade), imp
 - `lugares` também recebeu `cidade`, `estado` e `pais` para manter os metadados da localidade junto à entidade lugar.
 - A função/trigger `mem_localidade_guarda` valida o vínculo do momento com um lugar do mesmo espaço e completa os campos legados/códigos quando houver dados estruturados no lugar.
 - A migration não tenta inferir códigos a partir de textos antigos ambíguos. Catálogo oficial offline e seletores dependentes (país → UF → município) ainda são a etapa de interface/dados, não incluída nesta alteração de banco.
+
+
+## Atualização 03/12/2026 · catálogo próprio de localidades (migration 077)
+- Criadas `localidades_estados` (27 UFs) e `localidades_municipios` (5.570 municípios), com chave estrangeira do município para o estado e carga estática versionada na migration 077.
+- O catálogo não depende de API em tempo de execução e não usa códigos IBGE como identificadores. `lugares` e `mem_momentos` receberam `estado_id` e `municipio_id`; os campos de códigos oficiais da 076 permanecem opcionais e não recebem IDs internos.
+- O formulário de momento permite escolher Brasil → estado → município; a troca de estado limpa a seleção municipal. Para outro país, os seletores brasileiros ficam ocultos e país/cidade continuam como texto.
+- RLS habilitado: catálogo somente leitura para usuários autenticados, sem acesso anônimo. A carga estática contém 27 estados e 5.570 municípios.
+
+- Correção de segurança 03/12: catálogo de localidades submetido à política restritiva `rac_aal_ok()` (MFA); migration 078 aplicada para corrigir a 077 já executada em produção.

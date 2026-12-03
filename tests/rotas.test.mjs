@@ -116,6 +116,8 @@ test("route() faz exatamente o mesmo de antes em todas as páginas e subpáginas
     if (papel === "dono" && /^#saude/.test(hash)) continue;
     /* Reestruturação visual, Lote 1 (22/11/2026): a abertura do dono passou do Início para o Hoje; estes endereços mudam de propósito e são conferidos no teste próprio */
     if (papel === "dono" && ABERTURA_MUDOU.has(hash)) continue;
+    /* Pausa de emprego: #vagas continua acessível, mas não dispara vgAlertas() enquanto RAC_EMPREGOS_PAUSADOS estiver ativo */
+    if (hash === "#vagas") continue;
     const a = rodar(ANTES_JS, { papel, hash, carregados }), d = rodar(NOVO, { papel, hash, carregados });
     assert.deepEqual(d, a, `${papel} ${carregados ? "com" : "sem"} módulos em "${hash}"`); n++;
   }
@@ -159,5 +161,5 @@ test("menu do dono: Minha Casa começa por Hoje, Compras, Fiscal, Casa e Saúde,
   assert.deepEqual(itens.filter((i) => i.amb === "casa").sort((a, b) => a.o - b.o).map((i) => i.id), ordem, "grupo Minha Casa na ordem pedida");
   for (const amb of ["biblioteca", "descobrir"]) assert.ok(itens.some((i) => i.amb === amb), amb);
   const ids = itens.map((i) => i.id); assert.equal(new Set(ids).size, ids.length, "nenhum item duplicado");
-  assert.deepEqual(ids, R.rotas.filter((r) => r.grupo).map((r) => r.id), "o DOM segue a ordem do registro");
+  assert.deepEqual(ids, R.rotas.filter((r) => r.grupo && r.menu !== false).map((r) => r.id), "o DOM segue a ordem do registro");
 });

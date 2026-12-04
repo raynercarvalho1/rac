@@ -105,6 +105,8 @@
   /* conflito de chave com o QR Code: some da tela (decisão do dono, 30/11/2026); fxResultadoIA já esvazia a chave em conflito, então a nota entra sem chave */
   function fxQrConflitos(r){return []}
   /* opções da decisão de gravação para foto e PDF: confiança da IA e conta que não fecha só avisa */
+  /* Auditoria visual (04/12/2026), Lote 4 · só no visual do dono (html sem a classe "casa"; é apresentação, o acesso continua pelo banco): o texto longo sobre como a leitura funciona fica recolhido; a Fernanda continua com o texto aberto, como sempre */
+  function fxComoLer(p){return !document.documentElement.classList.contains("casa")?h("details",{class:"fx-como"},h("summary",{text:"Como a leitura funciona e o que é guardado"}),p):p}
   function fxOpc(r){var ia=r&&r.ia;return ia?{confianca:ia.confianca,qr_conflitos:[],tolerar_divergencia:true}:undefined}
   function fxValidacao(n,r){
     var ia=r&&r.ia,d=NUCLEO.nfDecisaoGravacao(n,r&&r.dup||null,fxOpc(r)),dc=d,v=d.veredito,s=v.soma,box=h("div",{class:"fxvalid"});
@@ -644,7 +646,7 @@
     if(cam)topo.appendChild(h("label",{class:"fxsel"},"Ou fotografar agora:",cam));
     if(casa)topo.appendChild(h("label",{class:"fxconf"},sep,h("span",{text:" Cada foto é uma nota separada (por padrão, até 4 fotos formam uma nota só)."})));
     topo.appendChild(h("div",{class:"vfil"},lerb));topo.appendChild(st);
-    topo.appendChild(h("p",{class:"sub",text:(casa?"O XML é lido neste aparelho. Foto e PDF são lidos pela IA (Claude Sonnet) com o orçamento de IA da casa, um documento por vez: nada é enviado antes do clique em ler. Um PDF vale uma nota; JPEG, PNG ou WebP, até 4 fotos por nota. O texto do PDF perde o CPF antes de sair do aparelho; numa foto não dá para apagar o CPF da imagem, então evite enquadrá-lo. ":"Fotos e PDF ainda não são lidos. ")+"O XML original, inclusive com CPF, fica no cofre privado como está; nenhum CPF vai para campo do banco. Se a leitura errar, tire outra foto e leia de novo; se continuar errando, faça a entrada manual dos itens no Mercado."}));
+    topo.appendChild(fxComoLer(h("p",{class:"sub",text:(casa?"O XML é lido neste aparelho. Foto e PDF são lidos pela IA (Claude Sonnet) com o orçamento de IA da casa, um documento por vez: nada é enviado antes do clique em ler. Um PDF vale uma nota; JPEG, PNG ou WebP, até 4 fotos por nota. O texto do PDF perde o CPF antes de sair do aparelho; numa foto não dá para apagar o CPF da imagem, então evite enquadrá-lo. ":"Fotos e PDF ainda não são lidos. ")+"O XML original, inclusive com CPF, fica no cofre privado como está; nenhum CPF vai para campo do banco. Se a leitura errar, tire outra foto e leia de novo; se continuar errando, faça a entrada manual dos itens no Mercado."})));
     /* a Central Fiscal é a ENTRADA de tudo (lote C, 21/11/2026): notas fiscais aqui; pedidos de lojas online e pedido de delivery pelos atalhos */
     var entradas=h("div",{class:"seg famseg",role:"group","aria-label":"Entradas"},h("a",{href:"#fiscal","aria-pressed":"true",text:"Notas fiscais"}),h("a",{href:"#compras/lista","aria-pressed":"false",text:"Pedidos online"}),h("a",{href:"#compras/importar","aria-pressed":"false",text:"Importar pedido online"}),h("a",{href:"#alimentacao/novo","aria-pressed":"false",text:"Pedido de delivery"}));
     topo.appendChild(entradas);

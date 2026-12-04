@@ -178,3 +178,10 @@ As cinco etapas foram aprovadas pelo dono e publicadas (PR #132 a #136; versão 
 - **Faixa da Agenda:** o título "Agenda" não se repete (fica só para leitor de tela; o cabeçalho da página já o mostra), a faixa abre com a data e o resumo; no celular o botão "Novo lembrete" sai do canto (batia na data), a frase de apresentação some e os indicadores ficam mais compactos.
 - **Aviso de leitura parcial da Agenda:** cada falha passa por `NUCLEO.erroHumano` (o texto técnico não aparece mais).
 - Os demais módulos adotam a escala nos lotes seguintes, tela por tela, com antes × depois.
+
+## Auditoria visual de 04/12/2026 · Lote 4 (telas antigas; só o dono)
+- Título de painel (`.panel > h2`) 16 px, igual ao do Lote 3.
+- Tiras de abas (`.seg`) rolam na horizontal no celular, sem cortar o último rótulo (Central Fiscal: "Importar pedido online").
+- Central Fiscal: o texto longo "como a leitura funciona" fica recolhido (`fx-como`); a Fernanda continua com o texto aberto (decidido pela classe `casa` do documento, só apresentação).
+- Central de Compras: o título repetido fica só para leitor de tela; e-mail e "Sair" numa linha; "Adicionar nota" e "Adicionar pedido" dividem a linha no celular.
+- Fora deste lote: reorganizar formulários longos (MBA) e o conteúdo de Memórias, Lista e Sistema, que já seguem o Metis e só ganharam o título de 16 px.

@@ -2646,3 +2646,13 @@ Família e da Casa.
 ### Correção após CI inicial
 - CI identificou: sequência de migrations desatualizada no teste `banco_lote3`; catálogo sem política MFA exigida pela regra transversal; versões `index.html`/testes ainda apontavam para `2026-12-02.5`.
 - Corrigido: 077 agora cria as políticas restritivas MFA; migration 078 aplicada em produção para corrigir as tabelas já criadas; testes de segurança e ordem de migrations atualizados; cache busting e expectativas dos testes alinhados a `2026-12-03.1`.
+
+
+## 04/12/2026 · RAC Memórias: validação real confirmada pelo dono
+### 1. O que fizemos
+- O dono confirmou a validação no iPhone dos fluxos de fotos, vídeos 4K, retomada de upload, Neste dia e localidades. Esses itens deixam de ser pendências de validação real.
+- PR #159 (documentação inicial do Projeto Memória com Cloudflare R2) encerrado como supersedido: a implementação evoluiu nos PRs #162–#165 e nas migrations posteriores. A branch antiga não foi integrada.
+### 2. O que estamos fazendo
+- Manter como pendências independentes a cópia externa dos originais armazenados no R2 e o plano de migração dos arquivos dos outros módulos.
+### 3. O que vamos fazer
+- Prosseguir para a próxima frente priorizada do RAC, sem repetir a validação já confirmada.

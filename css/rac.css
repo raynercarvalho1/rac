@@ -100,7 +100,7 @@ html.logado:not(.casa){
   --rac-raio-1:6px; --rac-raio-2:8px; --rac-raio-3:8px;
   --rac-sombra-1:none; --rac-sombra-2:0 8px 24px rgba(15,23,42,.08),0 2px 6px rgba(15,23,42,.04); --rac-sombra-3:0 16px 40px rgba(15,23,42,.12),0 4px 10px rgba(15,23,42,.05);
   --rac-mov-rapido:100ms; --rac-mov-medio:150ms; --rac-lado-w:240px; --rac-lado-mini-w:64px; --rac-topo-h:56px;
-  --f-ui:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --f-body:var(--f-ui); --f-display:var(--f-ui); --rac-mix-cat:65%; --rac-veu-ico:linear-gradient(rgba(0,0,0,.26),rgba(0,0,0,.26)); --f-mono:"Fira Code","SF Mono",Monaco,Consolas,monospace; --fz:0px; --rac-fs-num:22px; --rac-fs-num-g:28px; --rac-fs-pagina:24px; --rac-fs-secao:16px; --rac-fs-cartao:14px; --rac-fs-texto:14px; --rac-fs-sec:12.5px; --rac-fs-legenda:11.5px;
+  --f-ui:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --f-body:var(--f-ui); --f-display:var(--f-ui); --rac-mix-cat:65%; --rac-veu-ico:linear-gradient(rgba(0,0,0,.26),rgba(0,0,0,.26)); --f-mono:"Fira Code","SF Mono",Monaco,Consolas,monospace; --fz:0px; --rac-fs-num:22px; --rac-fs-num-g:28px; --rac-fs-pagina:24px; --rac-fs-secao:16px; --rac-fs-cartao:14px; --rac-fs-texto:14px; --rac-fs-sec:12.5px; --rac-fs-legenda:12px;
   --bg:#F6F8FC; --surface:#FFFFFF; --ink:#0F172A; --muted:#475569; --line:#E1E6EF; --side:#FFFFFF; --hover:#F3F5F9; --glass:#FFFFFF; --veil:none;
   --accent:#2563EB; --accent-ink:#FFFFFF; --brand:#2563EB; --good:#166534; --warn:#92400E; --bad:#B91C1C; --img-ground:#F6F8FC; --rac-fundo-grad:linear-gradient(180deg,#F9FBFE 0%,#EDF1F8 100%); --rac-pri-grad:linear-gradient(180deg,#3669E3 0%,#2563EB 52%,#1F56D2 100%);
   --shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04)}
@@ -1510,3 +1510,9 @@ html.logado:not(.casa) #mercado .mk-tit .sub{overflow-wrap:anywhere}
   html.logado:not(.casa) #mercado .mk-acoes{display:grid;grid-template-columns:1fr 1fr;gap:var(--rac-esp-2)}
   html.logado:not(.casa) #mercado .mk-acoes .mkadd{justify-content:center;white-space:nowrap;padding-inline:var(--rac-esp-2)}
 }
+
+/* Lote 5 da auditoria visual (04/12/2026): telas densas. Só o dono (html.casa não muda). */
+html.logado:not(.casa) .hbars>.hb.cmp{grid-column:1/-1}
+html.logado:not(.casa) .kmerc span,html.logado:not(.casa) .hbl small,html.logado:not(.casa) .nlcat,html.logado:not(.casa) .proxn,html.logado:not(.casa) .pill,html.logado:not(.casa) .qrtag,html.logado:not(.casa) .ectipo,html.logado:not(.casa) .when.dia small,html.logado:not(.casa) .pcol .pv,html.logado:not(.casa) .credit{font-size:max(12px,calc(11.5px + var(--fz)))}
+html.logado:not(.casa) .lax,html.logado:not(.casa) .tgt{font-size:12px}
+@media (max-width:860px){html.logado:not(.casa) #esportes a.link,html.logado:not(.casa) #esportes .rac-card a[href]{display:inline-flex;align-items:center;min-height:var(--rac-alvo)}}

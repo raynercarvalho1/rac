@@ -185,3 +185,10 @@ As cinco etapas foram aprovadas pelo dono e publicadas (PR #132 a #136; versão 
 - Central Fiscal: o texto longo "como a leitura funciona" fica recolhido (`fx-como`); a Fernanda continua com o texto aberto (decidido pela classe `casa` do documento, só apresentação).
 - Central de Compras: o título repetido fica só para leitor de tela; e-mail e "Sair" numa linha; "Adicionar nota" e "Adicionar pedido" dividem a linha no celular.
 - Fora deste lote: reorganizar formulários longos (MBA) e o conteúdo de Memórias, Lista e Sistema, que já seguem o Metis e só ganharam o título de 16 px.
+
+### Lote 5 da auditoria visual (04/12/2026): telas densas
+- Correção do Lote 1: a camada Metis redefinia `--rac-fs-legenda` para 11,5 px, então o ajuste da camada base não chegava ao dono. Agora a camada Metis usa 12 px; rótulos, selos e legendas passam de 12 px.
+- Textos fixos em 11 / 11,5 px do `index.html` (selos de Mercado, pílulas, tags, legendas de gráfico) sobem para no mínimo 12 px só em `html.logado:not(.casa)`.
+- Mercado, aba Comparar: `.hb.cmp` ocupava uma coluna de 12 px dentro da grade; agora ocupa a linha inteira.
+- Esportes: links de cartão com altura mínima de toque no celular.
+- Medição (440 px, tema claro): sem texto < 12 px e sem alvo < 36 px em RAC Hoje (links de texto em linha ficam fora), Compras, Inbox, Mapa e Esportes. Fernanda (`html.casa`) não muda.

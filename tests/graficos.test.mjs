@@ -42,8 +42,9 @@ test("Compras, Alimentação, Custos de IA e Painel não carregam mais o Resumo;
 
 test("nenhuma dependência escondida: todo módulo declara (MOD_DEPS) os módulos cujos nomes usa", () => {
   /* ciclos controlados de antes, documentados no Documento 02 (seção 4.2): a Família carrega o Bebê quando precisa (precisa(["bebe"]))
-     e Esportes e a Central Esportiva abrem sempre juntos pela rota (ROTA_MODS esportes: ["esportes", "esportes-central"]) */
-  const SOB_DEMANDA = { familia: ["bebe"], esportes: ["esportes-central"] };
+     e Esportes e a Central Esportiva abrem sempre juntos pela rota (ROTA_MODS esportes: ["esportes", "esportes-central"]);
+     a página de componentes carrega os protótipos RAC Tech só na subpágina (precisa(["rac-tech"]), 04/12/2026) */
+  const SOB_DEMANDA = { familia: ["bebe"], esportes: ["esportes-central"], componentes: ["rac-tech"] };
   const faltas = [];
   for (const a of MODULOS) {
     const m = a.slice(3, -3), tem = fecho(D, m), ok = SOB_DEMANDA[m] || [];
@@ -51,6 +52,7 @@ test("nenhuma dependência escondida: todo módulo declara (MOD_DEPS) os módulo
   }
   assert.deepEqual(faltas, []);
   assert.match(ler("js/familia.js"), /precisa\(\["bebe"\]\)/, "o Bebê continua sob demanda dentro da Família");
+  assert.match(ler("js/componentes.js"), /precisa\(\["rac-tech"\]\)/, "os protótipos RAC Tech continuam sob demanda dentro da página de componentes");
 });
 
 test("moeda: BRL e brl são a mesma função (eram duas cópias idênticas em js/app.js), com o mesmo resultado", () => {

@@ -200,7 +200,7 @@ Implementado na branch da PR #174 e **em revisão do dono: sem merge e sem publi
 
 ## 13. Galeria dos protótipos e do piloto
 
-Capturas reais do site (Chromium, Supabase simulado com os dados de teste; computador 1440 × 900 e iPhone 16 Pro Max 440 × 956, página inteira) em `docs/planejamento/img/rac-tech/`, nomeadas `<área>-<computador|celular>-<escuro|claro>.png`; o piloto real está em `rac-hoje-real-*` e no tablet em `*-tablet-*`.
+Capturas reais do site (Chromium, Supabase simulado com os dados de teste; computador 1440 × 900 e iPhone 16 Pro Max 440 × 956; a janela é esticada até a altura da página para mostrar a tela inteira, porque o modo "página inteira" do Playwright desloca o conteúdo centrado) em `docs/planejamento/img/rac-tech/`, nomeadas `<área>-<computador|celular>-<escuro|claro>.png`; o piloto real está em `rac-hoje-real-*` e no tablet em `*-tablet-*`.
 
 | Área | Computador escuro | Computador claro | Celular escuro | Celular claro |
 |---|---|---|---|---|
@@ -216,4 +216,6 @@ Capturas reais do site (Chromium, Supabase simulado com os dados de teste; compu
 | Menu e busca mobile | [computador escuro](planejamento/img/rac-tech/menu-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/menu-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/menu-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/menu-celular-claro.png) |
 | **RAC Hoje real (piloto)** | [computador escuro](planejamento/img/rac-tech/rac-hoje-real-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/rac-hoje-real-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/rac-hoje-real-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/rac-hoje-real-celular-claro.png) |
 
-Tablet (820 × 1180): `rac-hoje-real-tablet-escuro.png` e `rac-hoje-real-tablet-claro.png`. Folhas de contato: `galeria-escuro.png` e `galeria-claro.png`.
+Tablet (820 × 1180): `rac-hoje-real-tablet-escuro.png` e `rac-hoje-real-tablet-claro.png`. Estado vazio do RAC Hoje (sem registros): `rac-hoje-real-vazio-celular-escuro.png` e `-claro.png`. Página de componentes do Design System (botões, campos, selos, listas, tabelas, gráficos e estados carregando, vazio, erro e sucesso): `design-system-<computador|celular>-<escuro|claro>.png`. Folhas de contato (as 10 áreas, computador e celular): `galeria-escuro.png` e `galeria-claro.png`.
+
+**Validação desta entrega (04/12/2026).** Nenhuma das 52 telas capturadas tem rolagem lateral nem erro de JavaScript. A Fernanda (`html.casa`) foi comparada pixel a pixel entre a `main` e a branch: 7 telas × computador e celular × claro e escuro, **28 de 28 idênticas**, além do teste de estilo calculado.

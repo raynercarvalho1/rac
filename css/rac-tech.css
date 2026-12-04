@@ -88,7 +88,7 @@ html.logado:not(.casa) .hd-marca .rt-sinal path+path{fill:var(--rt-accent)}
 html.logado:not(.casa) .hd-marca .rt-nome{display:inline}
 html.logado:not(.casa) .hd-marca .rt-nome i{font-style:normal;color:var(--rt-accent)}
 html.logado:not(.casa) .hd-busca{margin-left:auto;max-width:340px;flex:0 1 340px}
-html.logado:not(.casa) .hd-busca .search input{background:var(--rt-surface-3);border:1px solid var(--rt-border);border-radius:var(--rt-raio-1);min-height:40px;padding:8px 12px 8px 38px;font:400 14px var(--f-ui);color:var(--rt-text)}
+html.logado:not(.casa) .hd-busca .search input{background:var(--rt-surface-3);border:1px solid var(--rt-border);border-radius:var(--rt-raio-1);min-height:44px;padding:8px 12px 8px 38px;font:400 14px var(--f-ui);color:var(--rt-text)}
 html.logado:not(.casa) .hd-busca .search input::placeholder{color:var(--rt-text-subtle)}
 html.logado:not(.casa) .hd-busca .search input:hover{background:var(--rt-surface-4)}
 html.logado:not(.casa) .hd-busca .search input:focus{background:var(--rt-surface-2);border-color:var(--rt-accent-fill);box-shadow:0 0 0 3px var(--rt-foco-anel)}
@@ -123,7 +123,7 @@ html.logado:not(.casa) .hd-buscar{display:none}
 html.logado:not(.casa) .side{background:var(--rt-surface-1);border-right:1px solid var(--rt-border);padding:16px 12px;gap:10px}
 html.logado:not(.casa) #navgrp h4.areat{background:var(--rt-surface-1);font:600 12px/1.3 var(--f-ui);letter-spacing:.04em;text-transform:none;color:var(--rt-text-subtle);padding:14px 12px 6px}
 html.logado:not(.casa) #navgrp h4.areat:first-of-type{padding-top:2px}
-html.logado:not(.casa) #navgrp a.it{min-height:40px;padding:9px 12px;border-radius:var(--rt-raio-1);gap:12px;font:500 14px/1.3 var(--f-ui);color:var(--rt-text-muted);margin-bottom:1px}
+html.logado:not(.casa) #navgrp a.it{min-height:44px;padding:9px 12px;border-radius:var(--rt-raio-1);gap:12px;font:500 14px/1.3 var(--f-ui);color:var(--rt-text-muted);margin-bottom:1px}
 html.logado:not(.casa) #navgrp a.it .ico{color:var(--rt-text-subtle)}
 html.logado:not(.casa) #navgrp a.it .ico svg{width:18px;height:18px}
 html.logado:not(.casa) #navgrp a.it:hover{background:var(--rt-surface-3);color:var(--rt-text)}
@@ -155,11 +155,11 @@ html.logado:not(.casa) .side .seg button[aria-pressed="true"]{background:var(--r
 html.logado:not(.casa) .ptitle{margin:0 0 24px;gap:8px;min-height:44px}
 html.logado:not(.casa) .ptitle h1{font:700 calc(var(--rac-fs-pagina) + var(--fz))/1.15 var(--f-ui);letter-spacing:-.03em;color:var(--rt-text)}
 html.logado:not(.casa) .ptitle .ico{display:none}
-html.logado:not(.casa) .ptitle .homebtn{background:var(--rt-surface-2);color:var(--rt-text-muted);border:1px solid var(--rt-border);border-radius:var(--rt-raio-1);font-family:var(--f-ui);font-weight:500;min-height:40px;box-shadow:none}
+html.logado:not(.casa) .ptitle .homebtn{background:var(--rt-surface-2);color:var(--rt-text-muted);border:1px solid var(--rt-border);border-radius:var(--rt-raio-1);font-family:var(--f-ui);font-weight:500;min-height:44px;box-shadow:none}
 @media(min-width:1201px){html.logado:not(.casa) .ptitle .homebtn{font-size:13px;padding:6px 12px 6px 10px}}
 @media(max-width:480px),(min-width:861px) and (max-width:1200px){html.logado:not(.casa) .ptitle .homebtn{width:44px;height:44px}}
 /* a lupa do título repetia a do cabeçalho (que já leva à Busca global em "Ver todos os resultados"): fica só a do cabeçalho */
-html.logado:not(.casa) .ptitle .buscabtn{display:none}
+
 html.logado:not(.casa) .ptitle .homebtn:hover{background:var(--rt-surface-3);color:var(--rt-text)}
 html.logado:not(.casa) .ptitle .homebtn:focus-visible{outline:2px solid var(--rt-accent-fill);outline-offset:2px}
 html.logado:not(.casa) .ptitle .date{background:none;border:0;color:var(--rt-text-subtle);font:500 13px var(--f-ui);padding:0 4px}
@@ -195,10 +195,10 @@ html.logado:not(.casa) .rac-card-rod{border-top-color:var(--rt-border)}
 html.logado:not(.casa) .main section:not(#mercado) .panel,html.logado:not(.casa) .main section:not(#mercado) .wcard,html.logado:not(.casa) .main section:not(#mercado) .card,html.logado:not(.casa) .main section:not(#mercado) .foot{background:var(--rt-surface-2);border:1px solid var(--rt-border);border-radius:var(--rt-raio-2);box-shadow:none}
 html.logado:not(.casa) .main section:not(#mercado) .panel>h2{font:600 calc(16px + var(--fz))/1.3 var(--f-ui);letter-spacing:-.015em;color:var(--rt-text)}
 html.logado:not(.casa) .main section:not(#mercado) a.card:hover,html.logado:not(.casa) .main section:not(#mercado) a.wcard:hover{background:var(--rt-surface-3);border-color:var(--rt-border)}
-html.logado:not(.casa) .rac-kpi--destaque{background:var(--rt-accent-fill);border-color:transparent;color:var(--rt-on-accent)}
+html.logado:not(.casa) .rac-kpi--destaque,html.logado:not(.casa) a.rac-kpi--destaque:hover{background:linear-gradient(135deg,var(--rt-accent-fill) 0%,var(--rt-accent-fill-hover) 100%);border-color:transparent;color:var(--rt-on-accent)}
 html.logado:not(.casa) a.rac-kpi:not(.rac-kpi--destaque):hover{background:var(--rt-surface-3);border-color:var(--rt-border)}
 /* botões: retângulo de 8 px (Linear), primário azul elétrico, secundário em superfície, terciário só texto */
-html.logado:not(.casa) .rac-btn,html.logado:not(.casa) .main section:not(#mercado) .rac-btn,html.logado:not(.casa) .main section:not(#mercado) .ghostbtn{border-radius:var(--rt-raio-1);font:600 calc(14px + var(--fz))/1 var(--f-ui);letter-spacing:-.005em;min-height:40px;transition:background-color var(--rac-mov-rapido) ease,border-color var(--rac-mov-rapido) ease,color var(--rac-mov-rapido) ease,box-shadow var(--rac-mov-rapido) ease}
+html.logado:not(.casa) .rac-btn,html.logado:not(.casa) .main section:not(#mercado) .rac-btn,html.logado:not(.casa) .main section:not(#mercado) .ghostbtn{border-radius:var(--rt-raio-1);font:600 calc(14px + var(--fz))/1 var(--f-ui);letter-spacing:-.005em;min-height:44px;transition:background-color var(--rac-mov-rapido) ease,border-color var(--rac-mov-rapido) ease,color var(--rac-mov-rapido) ease,box-shadow var(--rac-mov-rapido) ease}
 html.logado:not(.casa) .rac-btn--pri,html.logado:not(.casa) .main section:not(#mercado) .rac-btn--pri,html.logado:not(.casa) .main section:not(#mercado) .ghostbtn.pri,html.logado:not(.casa) .main section:not(#mercado) .btn.pri,html.logado:not(.casa) .main section:not(#mercado) .mkadd,html.logado:not(.casa) .main section:not(#mercado) .xacts a.pri{background:var(--rt-accent-fill);background-image:none;border-color:var(--rt-accent-fill);color:var(--rt-on-accent);box-shadow:0 8px 20px -12px var(--rt-brilho)}
 html.logado:not(.casa) .rac-btn--pri:hover,html.logado:not(.casa) .main section:not(#mercado) .rac-btn--pri:hover,html.logado:not(.casa) .main section:not(#mercado) .ghostbtn.pri:hover,html.logado:not(.casa) .main section:not(#mercado) .mkadd:hover{background:var(--rt-accent-fill-hover);border-color:var(--rt-accent-fill-hover)}
 html.logado:not(.casa) .rac-btn--sec,html.logado:not(.casa) .main section:not(#mercado) .rac-btn--sec,html.logado:not(.casa) .main section:not(#mercado) .ghostbtn,html.logado:not(.casa) .main section:not(#mercado) .btn{background:var(--rt-surface-3);border:1px solid var(--rt-border);color:var(--rt-text)}
@@ -209,7 +209,7 @@ html.logado:not(.casa) .rac-btn--icone{background:var(--rt-surface-3);border-col
 html.logado:not(.casa) .rac-btn:focus-visible,html.logado:not(.casa) .rac-chip:focus-visible,html.logado:not(.casa) .rac-atalho:focus-visible,html.logado:not(.casa) .rac-kpi:focus-visible,html.logado:not(.casa) .rac-linha-item:focus-visible,html.logado:not(.casa) .rac-recolher>summary:focus-visible,html.logado:not(.casa) .main section:not(#mercado) .ghostbtn:focus-visible{outline:2px solid var(--rt-accent-fill);outline-offset:2px;box-shadow:0 0 0 4px var(--rt-foco-anel)}
 @media(max-width:860px){html.logado:not(.casa) .rac-btn,html.logado:not(.casa) .main section:not(#mercado) .rac-btn,html.logado:not(.casa) .main section:not(#mercado) .ghostbtn{min-height:44px}}
 /* chips e abas antigas: pílulas; selecionado = azul suave com texto forte (prancha: Listas, Todas, Tecnologia) */
-html.logado:not(.casa) .rac-chip,html.logado:not(.casa) .main section:not(#mercado) .rac-chip{border-radius:var(--rt-raio-pilula);border:1px solid var(--rt-border);background:var(--rt-surface-2);color:var(--rt-text-muted);font:500 calc(13px + var(--fz)) var(--f-ui);min-height:36px}
+html.logado:not(.casa) .rac-chip,html.logado:not(.casa) .main section:not(#mercado) .rac-chip{border-radius:var(--rt-raio-pilula);border:1px solid var(--rt-border);background:var(--rt-surface-2);color:var(--rt-text-muted);font:500 calc(13px + var(--fz)) var(--f-ui);min-height:44px}
 html.logado:not(.casa) .rac-chip:hover{background:var(--rt-surface-3);color:var(--rt-text)}
 html.logado:not(.casa) .rac-chip[aria-pressed="true"],html.logado:not(.casa) .rac-chip[aria-selected="true"],html.logado:not(.casa) .main section:not(#mercado) .rac-chip[aria-pressed="true"],html.logado:not(.casa) .main section:not(#mercado) .rac-chip[aria-selected="true"]{background:var(--rt-accent-soft);border-color:var(--rt-accent-soft-2);color:var(--rt-text);font-weight:600}
 html.logado:not(.casa) .main section:not(#mercado) .pills{background:var(--rt-surface-2);border:1px solid var(--rt-border);border-radius:var(--rt-raio-pilula);padding:4px}
@@ -260,27 +260,27 @@ html.logado:not(.casa) .capfundo .capfolha{background:var(--rt-surface-2);border
 html.logado:not(.casa) .capfundo .capop{background:var(--rt-surface-3);border:1px solid var(--rt-border);border-radius:var(--rt-raio-2)}
 html.logado:not(.casa) .capfundo .capop:hover{background:var(--rt-surface-4)}
 /* registros em cartão (ul.wl) no padrão da lista RAC Tech */
-html.logado:not(.casa) .main section:not(#mercado) ul.wl>li{background:var(--rt-surface-2);border-color:var(--rt-border);border-radius:var(--rt-raio-2)}
+html.logado:not(.casa) .main section:not(#mercado) ul.wl>li{background:var(--rt-surface-2);border-color:var(--rt-border);border-radius:var(--rt-raio-1)}
 html.logado:not(.casa) .main section:not(#mercado) .rac-card ul.wl>li,html.logado:not(.casa) .main section:not(#mercado) .panel ul.wl>li{background:var(--rt-surface-3);border-color:transparent}
 @media (prefers-reduced-motion: reduce){html.logado:not(.casa) .rac-esqueleto>i{animation:none}html.logado:not(.casa) .rac-btn{transition:none}}
 
 /* ---------- 4. RAC HOJE (#rachoje): o piloto real da prancha (tela 01) ---------- */
 /* a abertura das páginas do piloto (Hoje, Agenda, Saúde) deixa de ser o bloco azul: data em sobrelinha, saudação grande, resumo; sem fundo próprio */
 html.logado:not(.casa) .rh{gap:20px}
-html.logado:not(.casa) .rh-hero{background:none;color:var(--rt-text);padding:0;border-radius:0;box-shadow:none;gap:6px 16px;align-items:start}
-html.logado:not(.casa) .rh-hero::after{display:none}
-html.logado:not(.casa) .rh-hero h2{color:var(--rt-text);font:700 calc(34px + var(--fz))/1.08 var(--f-ui);letter-spacing:-.04em;padding-right:56px}
-html.logado:not(.casa) .rh-hero>div:first-child{display:flex;flex-direction:column;min-width:0}
-html.logado:not(.casa) .rh-hero-data{order:-1;margin:0 0 6px;font:500 calc(14px + var(--fz))/1.3 var(--f-ui);color:var(--rt-text-muted);opacity:1}
-html.logado:not(.casa) .rh-hero-resumo{color:var(--rt-text-muted);font:400 calc(15px + var(--fz))/1.5 var(--f-ui);max-width:64ch;margin-top:8px}
-html.logado:not(.casa) .rh-hero-resumo p{margin:4px 0 0}
+html.logado:not(.casa) .rh-hero:not(.wk-hero){background:none;color:var(--rt-text);padding:0;border-radius:0;box-shadow:none;gap:6px 16px;align-items:start}
+html.logado:not(.casa) .rh-hero:not(.wk-hero)::after{display:none}
+html.logado:not(.casa) .rh-hero:not(.wk-hero) h2{color:var(--rt-text);font:700 calc(34px + var(--fz))/1.08 var(--f-ui);letter-spacing:-.04em;padding-right:56px}
+html.logado:not(.casa) .rh-hero:not(.wk-hero)>div:first-child{display:flex;flex-direction:column;min-width:0}
+html.logado:not(.casa) .rh-hero:not(.wk-hero) .rh-hero-data{order:-1;margin:0 0 6px;font:500 calc(14px + var(--fz))/1.3 var(--f-ui);color:var(--rt-text-muted);opacity:1}
+html.logado:not(.casa) .rh-hero:not(.wk-hero) .rh-hero-resumo{color:var(--rt-text-muted);font:400 calc(15px + var(--fz))/1.5 var(--f-ui);max-width:64ch;margin-top:8px}
+html.logado:not(.casa) .rh-hero:not(.wk-hero) .rh-hero-resumo p{margin:4px 0 0}
 html.logado:not(.casa) .rh-selo-ia{background:var(--rt-accent-soft);color:var(--rt-accent);border-radius:6px}
 html.logado:not(.casa) .rh-link{color:var(--rt-accent);text-decoration:none}
 html.logado:not(.casa) .rh-link:hover{text-decoration:underline}
-html.logado:not(.casa) .rh-hero-acoes{top:0;right:0}
+html.logado:not(.casa) .rh-hero:not(.wk-hero) .rh-hero-acoes{top:0;right:0}
 html.logado:not(.casa) .rh-icone{background:var(--rt-surface-2);color:var(--rt-text-muted);border:1px solid var(--rt-border);border-radius:var(--rt-raio-1);width:44px;height:44px}
 html.logado:not(.casa) .rh-icone:hover{background:var(--rt-surface-3);color:var(--rt-text)}
-html.logado:not(.casa) .rh-hero .rac-btn--sec,html.logado:not(.casa) .rh-hero .rac-btn--fantasma{background:var(--rt-surface-3);border-color:var(--rt-border);color:var(--rt-text)}
+html.logado:not(.casa) .rh-hero:not(.wk-hero) .rac-btn--sec,html.logado:not(.casa) .rh-hero:not(.wk-hero) .rac-btn--fantasma{background:var(--rt-surface-3);border-color:var(--rt-border);color:var(--rt-text)}
 html.logado:not(.casa) .rh-chip{background:var(--rt-surface-2);border:1px solid var(--rt-border);color:var(--rt-text-muted)}
 /* o título "RAC Hoje" e a data do topo ficariam repetidos sob a saudação: somem da vista (o h1 continua para leitores de tela) */
 html.logado:not(.casa)[data-sec="rachoje"] .ptitle{justify-content:flex-end;margin-bottom:8px}
@@ -320,7 +320,7 @@ html.logado:not(.casa) .rh-treino{background:var(--rt-surface-3);border-radius:v
 }
 @media(max-width:860px){
   html.logado:not(.casa) .rh{gap:16px}
-  html.logado:not(.casa) .rh-hero h2{font-size:calc(30px + var(--fz))}
+  html.logado:not(.casa) .rh-hero:not(.wk-hero) h2{font-size:calc(30px + var(--fz))}
   html.logado:not(.casa) .rt-horizonte{min-height:132px;padding:12px}
   html.logado:not(.casa) .rh-faixa{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   html.logado:not(.casa) .rh-faixa-it{min-height:120px;padding:14px}
@@ -333,6 +333,7 @@ html.logado:not(.casa) .rtp{display:flex;flex-direction:column;gap:20px;min-widt
 html.logado:not(.casa) .rtp-aviso{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:var(--rt-raio-2);background:var(--rt-accent-soft);border:1px solid var(--rt-accent-soft-2);color:var(--rt-text);font:500 13px/1.4 var(--f-ui)}
 html.logado:not(.casa) .rtp-aviso b{font-weight:700;color:var(--rt-accent)}
 html.logado:not(.casa) .rtp-nav{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+@media (min-width:900px){html.logado:not(.casa) .rtp-nav{flex-wrap:wrap;overflow:visible}}
 html.logado:not(.casa) .rtp-nav a{flex:none}
 html.logado:not(.casa) .rtp-tela{display:flex;flex-direction:column;gap:20px;min-width:0}
 html.logado:not(.casa) .rtp-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -384,7 +385,7 @@ html.logado:not(.casa) .rtp-icobtn:hover{background:var(--rt-surface-4);color:va
 html.logado:not(.casa) .rtp-icobtn svg{width:20px;height:20px}
 html.logado:not(.casa) .rtp-icobtn[aria-pressed="true"]{color:var(--rt-accent)}
 html.logado:not(.casa) .rtp-seg{display:flex;gap:4px;padding:4px;border-radius:var(--rt-raio-pilula);background:var(--rt-surface-2);border:1px solid var(--rt-border);width:max-content;max-width:100%}
-html.logado:not(.casa) .rtp-seg button{min-height:36px;padding:0 16px;border:0;border-radius:var(--rt-raio-pilula);background:transparent;color:var(--rt-text-muted);font:500 13px/1 var(--f-ui);cursor:pointer}
+html.logado:not(.casa) .rtp-seg button{min-height:44px;padding:0 16px;border:0;border-radius:var(--rt-raio-pilula);background:transparent;color:var(--rt-text-muted);font:500 13px/1 var(--f-ui);cursor:pointer}
 html.logado:not(.casa) .rtp-seg button:hover{color:var(--rt-text)}
 html.logado:not(.casa) .rtp-seg button[aria-pressed="true"]{background:var(--rt-accent-soft);color:var(--rt-text);font-weight:600;box-shadow:inset 0 0 0 1px var(--rt-accent-soft-2)}
 html.logado:not(.casa) .rtp-seg--cheio{width:100%;border-radius:var(--rt-raio-1)}

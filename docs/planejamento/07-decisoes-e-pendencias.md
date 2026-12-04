@@ -461,3 +461,15 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Decisões técnicas:** espaço Casa (070) como permissão; GPS das fotos não gravado; lugar do momento do mesmo espaço e nunca casa/trabalho; tabela `arquivos` compartilhada para a migração futura dos outros módulos; conclusão do multipart pela lista de partes do próprio R2; limite de 10 GiB por arquivo; lixeira de 30 dias limpa ao abrir a tela (sem cron); diagnóstico do R2 pela senha da rotina.
 - **Revisão independente (02/12):** corrigidos no lote: exclusão no R2 só com papel de editor, envio concluído no R2 e não no banco, leitura paginada (limite de 1000), URLs vencidas no app aberto, erro 5xx do R2, repetido sem momento/pessoas, envios abandonados, lista de envios, extensão na retomada, data de vídeo (mvhd), capa de vídeo no iOS. **Pendente (migration futura 075):** `criado_por` de momentos e álbuns aceita o valor do cliente no INSERT (só dentro do mesmo espaço; precisa de gatilho). Prévia que falhar no envio não é refeita.
 - **Validação no iPhone concluída pelo dono em 04/12/2026:** fotos, vídeos 4K, retomada de upload, Neste dia e localidades. Não há mais pendência de validação real para esses fluxos. **Pendências restantes:** cópia dos originais do R2 fora do backup do site; plano de migração dos outros arquivos (backups → Família/Compras/Captura → notas fiscais).
+
+## 04/12/2026 · Identidade visual RAC Tech (fundação, protótipos e piloto RAC Hoje)
+
+- **Decisão do dono:** a prancha RAC Tech (10 telas) é a referência visual da experiência do dono e substitui Metis 3.6.0, Dodger e Outfit como referência obrigatória; a Fernanda (`html.casa`) fica intacta. Especificação: `docs/rac-tech-identidade-visual.md`.
+- **Decisões técnicas (onde a prancha não define):** camada única `css/rac-tech.css` depois de `css/rac.css` (sem alterar este); cor literal só no bloco de tokens; todo seletor com `html.logado:not(.casa)`; ilustração do horizonte própria em SVG, uma por tema; sino e avatar levam a `#sinais` e `#seguranca`; título de página 28 px; raio 8 em botões e campos e alvos de 44 px; protótipos como subpágina de `#componentes`, só com dados de demonstração.
+- **Estado:** implementado e validado na branch da PR #174 (versão 2026-12-04.8), **em revisão do dono, sem merge e sem publicação**.
+- **Pendências:**
+  - Revisão do dono e decisão de merge e publicação.
+  - Validação no iPhone 16 Pro Max real.
+  - Etapa D, migrar por famílias as demais telas do dono para a composição dos protótipos (hoje só recebem tokens, shell e componentes).
+  - Decisão de produto sobre unificar os dois botões de atualizar do RAC Hoje (global da barra de título × "Reler as fontes" do painel), que já coexistiam na `main`.
+

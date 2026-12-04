@@ -2728,3 +2728,24 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Dono: ligar "Leaked password protection" no painel do Supabase Auth (não há API para o agente).
 - PRs #141, #15 e #17 (documentação antiga e POC em rascunho) tratados na entrega; avisos de performance do banco (FKs sem índice, `auth_rls_initplan`) só se a escala crescer.
+
+## 04/12/2026 (8) · RAC Tech: fundação, protótipos das 10 áreas e piloto RAC Hoje
+### 1. O que fizemos
+- Camada `css/rac-tech.css` com os tokens `--rt-*` dos dois temas (escuro primário), shell, componentes e estados, só em `html.logado:not(.casa)`; `css/rac.css` não mudou.
+- Protótipos navegáveis das 10 áreas da prancha em `#componentes/rac-tech/<área>` (`js/rac-tech.js`), com dados de demonstração e sem banco, IA ou armazenamento.
+- Piloto real no RAC Hoje: sobretítulo com a data, saudação, horizonte SVG próprio por tema, acessos rápidos com ícone e o bloco "Para hoje". Cabeçalho do dono com a marca `rac.`, sino e avatar.
+- Versão 2026-12-04.8.
+- Testes:
+  - novo `tests/rac_tech.test.mjs` (16/16): escopo, cor só nos tokens, contraste AA dos dois temas, casa com estilo calculado idêntico, piloto e protótipos;
+  - suíte completa rodada: 39 falhas, todas corrigidas (alvos de 44 px, faixa da Minha Casa, raio dos registros, degradê do indicador, busca do celular, dependência sob demanda);
+  - os 15 arquivos afetados foram rodados de novo: 265/265.
+- Casa: 28 de 28 capturas idênticas pixel a pixel (`main` × branch).
+- Galeria de 54 capturas em `docs/planejamento/img/rac-tech/`.
+- Branch `claude/focused-fermat-es3597`, sobre a PR #174. **Sem merge e sem publicação.**
+### 2. O que estamos fazendo
+- Rodando a suíte completa final e atualizando a PR #174 para a revisão do dono.
+### 3. O que vamos fazer
+- Revisão do dono: capturas, comparação com a prancha e validação no iPhone real.
+- Depois da aprovação: CI verde, merge e publicação.
+- Etapa D: migrar as telas por famílias.
+

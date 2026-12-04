@@ -94,7 +94,8 @@
 - [ ] `node scripts/conhecimento.mjs indice` e `verificar`; suíte completa `bash scripts/nuvem_testes.sh` (toca `nucleo.js`, `app.js`, `rotas.js`, `sw.js`, `index.html`).
 - [ ] Commit, push, PR, CI verde, merge.
 - [ ] Produção na ordem: conferir os Secrets `R2_*` (lista de nomes); aplicar a 074 (Supabase MCP, mesmo texto do arquivo) e conferir por leitura; publicar `rac-arquivos` (`verify_jwt=true`); conferir o CORS do bucket (pedido `OPTIONS` de teste); site no ar com a versão nova.
-- [ ] Verificação real: enviar uma foto e um vídeo, ler, excluir e restaurar; relatório com o que ficou para o dono validar no iPhone (Rayner e Fernanda).
+- [x] Validação real confirmada pelo dono em 04/12/2026 no iPhone: fotos, vídeos 4K, retomada de upload, Neste dia e localidades.
+- [ ] Verificação adicional de leitura, exclusão e restauração não foi incluída na confirmação de 04/12/2026.
 
 
 ### Atualização de metadados das Memórias (migration 075, em desenvolvimento)

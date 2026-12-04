@@ -1,4 +1,4 @@
--- REVERSÃO da proposta 072 · só roda se a 072 tiver sido aplicada e o dono quiser voltar atrás. Pode rodar de novo sem erro. NÃO está aplicada (a 072 também não).
+-- REVERSÃO da migration 072 · só roda se o dono quiser voltar atrás. Pode rodar de novo sem erro. NÃO está aplicada; a própria 072 está aplicada em produção.
 -- Faz o contrário da 072, nesta ordem, numa transação:
 --   1) DESLIGA a ação: tira 'sinais.explicar' de ia_config.acoes_reais (e de acoes_reais_casa e acoes_casa, por garantia);
 --   2) remove a trava ia_config_sinais_so_dono;

@@ -6,11 +6,11 @@ import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const raiz = fileURLToPath(new URL("../", import.meta.url));
 const ler = (a) => fs.readFileSync(raiz + a, "utf8");
-const { resumirHar } = await import(raiz + "scripts/medicao_har_resumo.mjs");
+const { resumirHar } = await import(pathToFileURL(raiz + "scripts/medicao_har_resumo.mjs").href);
 
 const entrada = (url, { status = 200, mime = "application/javascript", transf = 1000, bruto = 3000, t = "2026-11-30T12:00:00.000Z", tempo = 50, cab = [], corpo = "" } = {}) =>
   ({ startedDateTime: t, time: tempo, request: { url, method: "GET", headers: cab, cookies: [{ name: "sb-access-token", value: "SEGREDO-COOKIE" }] }, response: { status, headers: cab, content: { mimeType: mime, size: bruto, text: corpo }, bodySize: transf, _transferSize: transf } });

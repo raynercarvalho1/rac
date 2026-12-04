@@ -1,4 +1,5 @@
 -- 075 · RAC Memórias: separar captura, data da memória e data do momento.
+-- Aplicada em produção em 02/12/2026 (versão 20261202224150); reexecutável.
 -- Aditiva: preserva arquivos, originais no R2 e timestamps de captura já existentes.
 -- Data efetiva para linha do tempo/busca: memoria_em explícita > data do momento > capturado_em.
 begin;

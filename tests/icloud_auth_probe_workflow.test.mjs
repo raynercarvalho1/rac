@@ -11,7 +11,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 
 const raiz = new URL("../", import.meta.url);
-const ler = (a) => fs.readFileSync(new URL(a, raiz), "utf8");
+const ler = (a) => fs.readFileSync(new URL(a, raiz), "utf8").replace(/\r\n/g, "\n");
 const existe = (a) => fs.existsSync(new URL(a, raiz));
 const semComentarios = (t) => t.replace(/^\s*#.*$/gm, "").replace(/\s+#\s.*$/gm, "");
 const WFTXT = ler(".github/workflows/icloud-auth-probe.yml");

@@ -415,8 +415,10 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 | `044_ia_radar_equivalencia` | pendente | Permite a IA do Radar (equivalência de produto), paga por chamada. | Adiar até o dono decidir usar IA no Radar. |
 | `055_inbox_agendamento` | **já aplicada** (agendamento ativo, conferido em 26/11/2026) | Sincronização do Inbox a cada 10 minutos. | Sem decisão: fica em `propostas/` porque os testes e o Monitor leem o horário dali. |
 | `061_fiscal_consulta_agendamento` | reservada | Consulta oficial à SEFAZ (ainda não habilitada). | Adiar até haver certificado e decisão de habilitar. |
-| `072_ia_sinais_explicar` | pendente (decisão de produto) | Permite a IA explicar sinais (Haiku, paga por chamada). | Adiar até a decisão da IA dos sinais (ativação em 5 passos em `docs/rac-intelligence.md`). |
+| `072_ia_sinais_explicar` | **aplicada em 28/11/2026** (versão `20261128165609`) | Autoriza a IA a explicar sinais (Haiku); a ligação em `acoes_reais` e a chamada paga continuam passos explícitos. | Arquivo de produção em `supabase/072_ia_sinais_explicar.sql`; procedimento atual em `docs/rac-intelligence.md`. |
 | `072_reversao_…` e `073_reversao_lugares` | **rollback documentado** (não são pendências) | Desfazem a 072 e a 073. | Manter onde estão. |
+
+**Correção de estado em 03/12/2026:** a 072 foi aplicada em produção; a `rac-ia` está na v25. A ativação paga de `sinais.explicar` não foi presumida por esta correção documental e continua separada da migration.
 
 ## 30/11/2026 · Fase 1 (medição e desempenho) encerrada: decisão do responsável
 - **Decisão:** Fase 1 completa e bem-sucedida. S1 a S7 realizados no iPhone 16 Pro Max, com funcionamento normal e sem problemas percebidos (validação qualitativa, sem métricas quantitativas); **S8 dispensado**; resultados simulados e calculados preservados como tais; **nenhuma otimização é consequência automática**; investigações futuras partem de **um problema concreto observado**, não de repetir o protocolo.

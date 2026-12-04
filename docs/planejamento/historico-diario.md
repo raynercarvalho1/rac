@@ -2233,7 +2233,7 @@ Família e da Casa.
 - **Verificação inicial:** branch `claude/rac-intelligence-lote-5-vhe4jh` limpa, apontando para `dff52e6` (merge do PR #126, Doctor RAC), sem commits posteriores; **Testes da `main` (run 450) com sucesso** nesse commit. Doctor RAC e auditorias documentais não foram repetidos.
 - **Diagnóstico e arquitetura** (RAC Knowledge `antes`, Documentos 04 e 17 e o código real): a tabela `sinais` (067) só tem o Monitor; as detecções determinísticas estavam espalhadas; a Caixa já classifica por regras; a `rac-ia` tem molde pronto (`saude.resumo`). Decisões N-51 a N-58 em `19`, seção 10, com conflitos, Grill Me e provas.
 - **Nível 1 e 2:** `NUCLEO.sg*` em `nucleo.js` (formato único do sinal, 6 regras puras para 9 tipos, ordem de importância, limites 7 e 3 por área, preferências, dispensar, adiar, restaurar, hipóteses por pares conhecidos, sugestão da Caixa e pacote mínimo para a IA); `js/sinais.js` (coletor com a sessão da pessoa, tempo-limite e falha isolada por fonte; página `#sinais`: carregando, vazio, erro, parcial, sucesso; Ajustes) e `js/widgets-sinais.js` (widget `sinais.abertos`). Rota, seção do `index.html`, dependências do `app.js`, `sw.js` (versão `2026-11-28.2`) e CSS mínimo.
-- **Nível 3:** ação `sinais.explicar` na `rac-ia` (Haiku, só dono, só REAL, validação de números, ids e links) e botão "Explicar com IA" com confirmação. **Não liberada** (proposta `supabase/propostas/072_ia_sinais_explicar.sql`, não aplicada). Nenhuma chamada paga foi feita.
+- **Nível 3:** ação `sinais.explicar` na `rac-ia` (Haiku, só dono, só REAL, validação de números, ids e links) e botão "Explicar com IA" com confirmação. Naquele momento não estava liberada; a migration foi aplicada depois e hoje está em `supabase/072_ia_sinais_explicar.sql`. Nenhuma chamada paga foi feita neste lote.
 - **Testes novos:** `intelligence_nucleo` (18), `intelligence_ia` (6) e `intelligence_tela` (9, Chromium: porquê, dispensar e adiar, tipos desligados que nem leem, Guardar na Caixa só cria um item pendente, falha de fonte isolada, IA com confirmação e sem título no pacote, DEMO ignorada, a Fernanda sem acesso, widget e validação visual em 3 larguras × 2 temas). Duas listas de ações REAL em testes antigos ganharam `sinais.explicar`.
 - **RAC Knowledge:** 2 decisões, 1 procedimento e 1 erro (teste de tela que não fecha o navegador); índice e verificação em dia. Documentos 04, 07, 17, 18, 19 e 20, `rac-intelligence.md` e o mapa atualizados.
 
@@ -2705,3 +2705,25 @@ Família e da Casa.
 **O que fizemos:** Lote 6 (etapa 1) publicado (versão .5). Por pedido do dono: botão do menu lateral no canto inferior direito; emojis trocados por SVG nas telas do dono onde é seguro; variáveis antigas do dono unidas aos tokens --rac-* (144 tokens resolvidos idênticos). Versão 2026-12-04.6.
 **O que estamos fazendo:** PR, CI e publicação.
 **O que faremos:** emojis que ficaram (options, tooltips do mapa, regex, dados); limpeza do CSS embutido do index.html.
+## 03/12/2026 · Pausa temporária da seção de emprego
+### 1. O que fizemos
+- A pedido do dono, iniciada pausa por tempo indeterminado da seção pública de Vagas, sem excluir arquivos, rota, dados, robô, módulo Carreira, funil de candidaturas ou demais funcionalidades.
+- A rota `#vagas` permanece registrada e acessível por endereço direto; o item Vagas deixa de ser renderizado no menu lateral.
+- Suspensos os avisos de emprego no RAC: leitura dos alertas de vagas recebidos por e-mail, cartão de Vagas na tela inicial e menção a vagas novas no briefing. As funcionalidades e dados permanecem no código.
+- Versão de cache preparada: `2026-12-03.2`.
+### 2. O que estamos fazendo
+- Branch `gpt/pausar-secao-emprego` com testes de regressão; PR e CI pendentes.
+### 3. O que vamos fazer
+- Integrar após CI verde e confirmar publicação Pages; validar que Vagas não aparece no menu nem nos avisos, mantendo a rota e os dados.
+
+## 04/12/2026 (6) · Consolidação: pausa de Vagas integrada, banco endurecido, auditoria de robôs
+### 1. O que fizemos
+- PRs abertos revisados: #166 (pausa de Vagas) estava desatualizado e com conflitos; integrado por merge da sua branch na `main` atual, com conflitos resolvidos (versão e documentação) e um defeito corrigido (`#cnt-vagas` sem guarda em `vgDraw`/`vgLoad`, agora via `vgCont`). Versão do site `2026-12-04.7`.
+- Pausa de Vagas: menu, cartão do Início, briefing e leitura dos alertas de e-mail suspensos; rota `#vagas`, dados e robô `vagas.yml` mantidos (o robô também mantém o banco acordado). Reversão documentada na decisão do RAC Knowledge.
+- Migration 079 aplicada em produção e conferida por leitura: `rls_auto_enable()` sem EXECUTE para anon/authenticated; `ping()` com `search_path` fixo.
+- Auditoria: migrations 050 a 079 conferidas contra o repositório; Edge Functions ativas (garmin v28, rac-ia v25, rac-inbox v24, rac-arquivos v3, radar v18, monitor-alerta v4, rac-newsletter v14); robôs de notícias e vagas verdes.
+### 2. O que estamos fazendo
+- Acompanhando CI, merge e publicação do PR da consolidação.
+### 3. O que vamos fazer
+- Dono: ligar "Leaked password protection" no painel do Supabase Auth (não há API para o agente).
+- PRs #141, #15 e #17 (documentação antiga e POC em rascunho) tratados na entrega; avisos de performance do banco (FKs sem índice, `auth_rls_initplan`) só se a escala crescer.

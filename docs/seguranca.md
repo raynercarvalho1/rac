@@ -268,5 +268,5 @@ Não há Edge Function nova nem alterada. Desfazer o 022: `drop policy "mfa" on 
 - Diagnóstico do R2 sem login de usuário: só com a senha da rotina (Vault), testa um objeto temporário fora dos espaços (`docs/memorias.md`).
 
 
-## RAC Memórias · atualização 075 em desenvolvimento
-A migration 075 acrescenta título, descrição e data própria da memória em `mem_midias`. A correção da data passa a gravar `memoria_em`, preservando `arquivos.capturado_em` como metadado original. Os objetos do R2 continuam fora do backup do site; a migration não altera bucket, chaves, URLs ou permissões de objetos.
+## RAC Memórias · migration 075 aplicada
+A migration 075 (aplicada em 02/12/2026) acrescenta título, descrição e data própria da memória em `mem_midias`. A correção da data passa a gravar `memoria_em`, preservando `arquivos.capturado_em` como metadado original. Os objetos do R2 continuam fora do backup do site; a migration não altera bucket, chaves, URLs ou permissões de objetos.

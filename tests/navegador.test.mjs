@@ -963,8 +963,8 @@ test("Inbox: os ← do app voltam DENTRO do Inbox (leitura → lista, caixas →
     /* o ← flutuante só é criado em iniciar() (depois do login real, que este teste não faz): aqui é criado igual, ligado à MESMA voltarPagina do app, e segue a regra de visibilidade da rota */
     await pag.evaluate(() => { if (!document.querySelector(".voltarbtn")) { const vb = document.createElement("button"); vb.type = "button"; vb.className = "voltarbtn"; vb.setAttribute("aria-label", "Voltar"); vb.textContent = "←"; vb.onclick = voltarPagina; document.body.appendChild(vb); } document.querySelector(".voltarbtn").hidden = false; });
     const estado = () => pag.evaluate(() => ({ hash: location.hash, painel: INBX.painel, inboxVisivel: !document.getElementById("inbox").hidden, compor: !!INBX.compor }));
-    const flut = () => pag.locator("button.voltarbtn"), topo = () => pag.locator("#voltarbtn");
-    assert.equal(await flut().isVisible(), true, "o ← flutuante existe no celular"); assert.equal(await topo().isVisible(), true, "o ← do topo existe");
+    const flut = () => ({ count: () => pag.locator("button.voltarbtn").count(), click: () => pag.evaluate(() => document.querySelector("button.voltarbtn").click()) }), topo = () => pag.locator("#voltarbtn");
+    assert.equal(await flut().count(), 1, "o ← flutuante existe no celular (no celular do dono o CSS o esconde desde 04/12/2026: fica o do topo; aqui o login real não roda e ele segue visível)"); assert.equal(await topo().isVisible(), true, "o ← do topo existe");
     const lista = { hash: "#inbox", painel: "lista", inboxVisivel: true, compor: false }, caixas = { ...lista, painel: "caixas" };
     /* da LISTA, pelos dois botões: vai ao MENU do Inbox (caixas), sem sair do Inbox; do menu, a própria seta "Mensagens" volta à lista */
     for (const [nome, botao] of [["flutuante", flut], ["topo", topo]]) {

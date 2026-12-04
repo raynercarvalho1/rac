@@ -2656,3 +2656,15 @@ Família e da Casa.
 - Manter como pendências independentes a cópia externa dos originais armazenados no R2 e o plano de migração dos arquivos dos outros módulos.
 ### 3. O que vamos fazer
 - Prosseguir para a próxima frente priorizada do RAC, sem repetir a validação já confirmada.
+
+
+## 04/12/2026 · Auditoria visual completa e Lotes 1 e 2 de correção
+### 1. O que fizemos
+- Auditoria visual (Impeccable) só de leitura: 14 rotas em desktop claro e iPhone 16 Pro Max escuro, medições de alvos e fontes nos dois temas, detector e leitura de tokens. Nota 13/20 (aceitável); relatório entregue no chat; o dono aprovou e definiu a barra de 5 itens (Hoje, Inbox, Saúde, Compras, Esportes).
+- Lote 1 (fundações, só `html.logado:not(.casa)`): borda de campo com contraste de 3:1 (`--rac-linha-campo`), texto de apoio mínimo de 12 px, alvos de 44 px no celular (`.hb`, links de seção), `NUCLEO.erroHumano` nos pontos de erro mais comuns (app, agenda, sistema, saúde).
+- Lote 2 (navegação do celular): barra com 5 itens (só a rota com o campo `barra`), sem o botão Menu (o ☰ do cabeçalho abre o menu), um só "voltar" (o ← flutuante some), folga no fim da página para o botão "+".
+- Testes: suíte completa com 2.793 passando; ajustados os testes que fixavam a barra antiga e as mensagens de erro; novo teste de `erroHumano`. `hoje.test.mjs` fica com 58 testes cancelados por travamento do ambiente, o mesmo resultado sem as mudanças deste lote (conferido). Versão do site `2026-12-04.1`. Validação visual medida no iPhone 440 × 956, claro e escuro: 5 itens de 83 × 57, sem rolagem lateral, item atual marcado.
+### 2. O que estamos fazendo
+- Lotes 1 e 2 estão no commit da branch `claude/sleepy-albattani-5ugw6y`; sem PR e sem publicação ainda. Não conferidos: a tela da Fernanda (não foi tocada, regras escopadas) e o iPhone físico.
+### 3. O que vamos fazer
+- Lote 3 (padrão de página e hierarquia tipográfica), Lote 4 (telas legadas: Central de Compras, Lista, Sistema, Memórias, Fiscal, MBA), Lote 5 (Mercado e telas densas, estilos inline e cores fixas), Lote 6 (emojis para ícones SVG, unificação das duas camadas de tokens, limpeza do CSS inline).

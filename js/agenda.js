@@ -106,7 +106,7 @@
     function vale(){return n===AGD.seq&&S.raiz.isConnected}
     agendaColetarLeitura().then(function(lei){if(!vale())return;AGD.ult=lei;agdPintarAbertura(S,lei);agdPintarLista(S);agdPintarLado(S,lei)},function(e){if(!vale())return;
       AGD.ult=null;S.hero.innerHTML="";S.kpis.innerHTML="";S.aviso.innerHTML="";S.graf.innerHTML="";S.lista.innerHTML="";
-      S.lista.appendChild(rkEstado("erro","Não consegui montar a agenda ("+e.message+")."));logErro("agenda",e)});
+      S.lista.appendChild(rkEstado("erro","Não consegui montar a agenda ("+NUCLEO.erroHumano(e)+")."));logErro("agenda",e)});
     proximasSelecao().then(function(s){if(vale())agdPintarProxima(S,s,false)},function(e){if(!vale())return;agdPintarProxima(S,null,true);logErro("próxima ação",e)})}
   /* o formulário de lembrete avulso (tarefa com data): grava como sempre, em PESSOAL.lembretes, pelo pessoalGravar */
   function agdFormulario(S,depois){

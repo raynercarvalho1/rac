@@ -284,7 +284,7 @@
       var bt=h("button",{type:"button",class:"ghostbtn",text:"Testar restauração agora"});bt.onclick=function(){bt.disabled=true;bt.textContent="Testando…";sisTesteRestauracao(ult).then(function(){renderSistema()},function(e){bt.disabled=false;bt.textContent="Falhou: "+e.message})};
       var velho=!dt||dt<maisDias(hojeISO(),-9),testeVelho=!tr||tr.quando<maisDias(hojeISO(),-35);
       l5(velho||(tr&&!tr.ok)?"aviso":testeVelho?"aviso":"ok",(dt?"Último backup automático: "+dataBR(dt)+" ("+l.length+" guardados, "+sisKb(tam)+")":"Nenhum backup automático ainda")+" · baixado à mão: "+(PESSOAL.ultimoBackup?dataBR(PESSOAL.ultimoBackup):"nunca")+
-        " · teste de restauração: "+(tr?dataBR(tr.quando.slice(0,10))+(tr.ok?" ✓ ok":" ⚠ "+(tr.problemas||[]).join("; ")):"nunca feito"),ult?h("div",{class:"vfil"},bt):null)},function(e){l5("aviso","Não consegui ver os backups ("+e.message+").")});
+        " · teste de restauração: "+(tr?dataBR(tr.quando.slice(0,10))+(tr.ok?" ✓ ok":" ⚠ "+(tr.problemas||[]).join("; ")):"nunca feito"),ult?h("div",{class:"vfil"},bt):null)},function(e){l5("aviso","Não consegui ver os backups ("+NUCLEO.erroHumano(e)+").")});
     /* 6. espaço */
     var l6=linha("Espaço utilizado");
     Promise.all([Promise.all(SIS_TABS.map(sisContar)),sisQ(function(){return SB.from("registros").select("arquivos")}).then(sbOk).catch(function(){return []})]).then(function(r){

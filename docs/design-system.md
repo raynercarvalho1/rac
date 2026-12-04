@@ -164,3 +164,11 @@ As cinco etapas foram aprovadas pelo dono e publicadas (PR #132 a #136; versão 
 **Menu lateral do dono:** a barra tem a altura da tela abaixo do cabeçalho de 56 px e rola sozinha (`height:100dvh − 56px`, `overflow-y:auto`, `overscroll-behavior:contain`), com o título do grupo fixo durante a rolagem; antes crescia até o tamanho do conteúdo (≈ 2.500 px) e a roda do mouse rolava a página. Testes: `tests/menu_lateral.test.mjs` (dono e Fernanda, desktop e celular, claro e escuro, recolhida).
 **Registros próprios (versão 2026-11-29.7):** o que não é `<ul class="wl">` entra pela tabela `PROPRIOS` de `js/categorias.js` (seletor, categoria fixa da família, `resumo`/`depois`/`so`): nota e produto do Mercado, nota do Fiscal, item de estudo, registro do Knowledge e aniversário; os módulos que já sabem a categoria real a põem em `data-cat` (produto, categoria e estabelecimento do Mercado) ou chamam `RACcat.deMeta` (últimas compras, registro da família, conexões). Nova linha de registro de um módulo = uma entrada na tabela ou `RACcat.deMeta`, nunca ícone escrito à mão. Itens de detalhe dentro de uma nota, seletores de mês/área, indicadores e tabelas ficam como estão (justificado na matriz).
 **Cobertura:** matriz de todas as rotas, com situação (validado com dados, por teste do componente, por natureza ou pendente de dado real), em `docs/planejamento/22-matriz-registros-e-icones.md`.
+
+
+## Auditoria visual de 04/12/2026 · Lotes 1 e 2 (dono)
+- **Barra inferior do celular:** 5 atalhos fixos, nesta ordem: Hoje, Inbox, Saúde, Compras, Esportes. Só a rota com o campo `barra` no registro entra; Casa e MBA seguem no menu lateral. Sem botão Menu na barra: o menu abre pelo ☰ do cabeçalho.
+- **Contraste de campo:** `--rac-linha-campo` passa a 3:1 contra o fundo (claro `#7B8CA3`, escuro `#6A84A6`); desvio consciente do Metis (gray-300), por acessibilidade (WCAG 1.4.11).
+- **Texto de apoio:** nunca abaixo de 12 px (`--rac-fs-legenda`, selos, etiquetas, dias da Agenda, tags do RAC Hoje, texto pequeno do Mercado do dono).
+- **Celular do dono:** um só "voltar" (o do cabeçalho), alvos de 44 px nas ações de linha e folga no fim da página para o botão "+".
+- **Erros:** `NUCLEO.erroHumano(e)` troca texto técnico do navegador por uma frase humana; mensagem já escrita para a pessoa passa como está.

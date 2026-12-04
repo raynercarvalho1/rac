@@ -26,7 +26,7 @@
   --rac-z-menu:30; --rac-z-barra:28; --rac-z-flutuante:40; --rac-z-dica:50; --rac-z-janela:60; --rac-z-aviso:70;
   --rac-alvo:44px; --rac-barra-h:64px;
   /* tipografia: números e títulos em Outfit (limpo e tabular); texto em Hanken Grotesk; sem a fonte condensada nos números */
-  --rac-fs-num:34px; --rac-fs-num-g:44px; --rac-fs-pagina:26px; --rac-fs-secao:19px; --rac-fs-cartao:16px; --rac-fs-texto:15px; --rac-fs-sec:13px; --rac-fs-legenda:11.5px; --rac-fs-mono:12px;
+  --rac-fs-num:34px; --rac-fs-num-g:44px; --rac-fs-pagina:26px; --rac-fs-secao:19px; --rac-fs-cartao:16px; --rac-fs-texto:15px; --rac-fs-sec:13px; --rac-fs-legenda:12px; --rac-fs-mono:12px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --rac-papel:rgba(14,27,46,.94); --rac-papel-2:#142339; --rac-papel-3:#1D3150; --rac-azul-suave:#14304F; --rac-borda:rgba(255,255,255,.08);
@@ -94,7 +94,7 @@ html.logado:not(.casa){
   --rac-ok-fill:#16A34A; --rac-aviso-fill:#D97706; --rac-erro-fill:#DC2626; --rac-info-fill:#2563EB; --rac-sobre-fill:#FFFFFF;
   --rac-azul-grad:linear-gradient(135deg,#2F5FCC 0%,#2A55BD 45%,#1F3F94 100%);
   --rac-papel:#FFFFFF; --rac-papel-2:#F3F5F9; --rac-papel-3:#E5E9F2; --rac-azul-suave:#D3E0FB;
-  --rac-borda:#E1E6EF; --rac-linha-campo:#C9D1E0; --rac-info:#1D4ED8; --rac-neutro:#475569;
+  --rac-borda:#E1E6EF; --rac-linha-campo:#7B8CA3; --rac-info:#1D4ED8; --rac-neutro:#475569;
   --rac-ok:#166534; --rac-aviso:#92400E; --rac-erro:#B91C1C;
   --rac-tinta-ok:#D0EDDB; --rac-tinta-aviso:#F7E4CD; --rac-tinta-erro:#F8D4D4; --rac-tinta-info:#D3E0FB;
   --rac-raio-1:6px; --rac-raio-2:8px; --rac-raio-3:8px;
@@ -108,7 +108,7 @@ html.logado:not(.casa){
   --rac-dodger:#2563EB; --rac-dodger-forte:#1D4ED8; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
   --rac-azul-grad:linear-gradient(135deg,#2F5FCC 0%,#2A55BD 45%,#1F3F94 100%);
   --rac-papel:#111A2B; --rac-papel-2:#0A111F; --rac-papel-3:#1B2740; --rac-azul-suave:#0B1B38;
-  --rac-borda:#1F2B44; --rac-linha-campo:#34425E; --rac-info:#93C5FD; --rac-neutro:#9AA9C0;
+  --rac-borda:#1F2B44; --rac-linha-campo:#6A84A6; --rac-info:#93C5FD; --rac-neutro:#9AA9C0;
   --rac-ok:#86EFAC; --rac-aviso:#FCD34D; --rac-erro:#FCA5A5; --rac-mix-cat:25%;
   --rac-tinta-ok:#04210F; --rac-tinta-aviso:#2B1801; --rac-tinta-erro:#2C0808; --rac-tinta-info:#07142F;
   --rac-sombra-2:0 8px 24px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3); --rac-sombra-3:0 16px 40px rgba(0,0,0,.6),0 4px 10px rgba(0,0,0,.3);
@@ -119,7 +119,7 @@ html.logado:not(.casa)[data-theme="dark"]{
   --rac-dodger:#2563EB; --rac-dodger-forte:#1D4ED8; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
   --rac-azul-grad:linear-gradient(135deg,#2F5FCC 0%,#2A55BD 45%,#1F3F94 100%);
   --rac-papel:#111A2B; --rac-papel-2:#0A111F; --rac-papel-3:#1B2740; --rac-azul-suave:#0B1B38;
-  --rac-borda:#1F2B44; --rac-linha-campo:#34425E; --rac-info:#93C5FD; --rac-neutro:#9AA9C0;
+  --rac-borda:#1F2B44; --rac-linha-campo:#6A84A6; --rac-info:#93C5FD; --rac-neutro:#9AA9C0;
   --rac-ok:#86EFAC; --rac-aviso:#FCD34D; --rac-erro:#FCA5A5; --rac-mix-cat:25%;
   --rac-tinta-ok:#04210F; --rac-tinta-aviso:#2B1801; --rac-tinta-erro:#2C0808; --rac-tinta-info:#07142F;
   --rac-sombra-2:0 8px 24px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3); --rac-sombra-3:0 16px 40px rgba(0,0,0,.6),0 4px 10px rgba(0,0,0,.3);
@@ -723,7 +723,7 @@ a.ag-dest-titulo:hover{text-decoration:underline}
 /* os próximos 14 dias: uma célula por dia (data, dia da semana e quantos itens); mais azul = mais itens; hoje com contorno */
 .ag-dias{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--rac-alvo),1fr));gap:var(--rac-esp-1)}
 .ag-dia{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:var(--rac-alvo);min-height:60px;padding:6px 2px;border-radius:var(--rac-raio-1);border:2px solid transparent;background:var(--rac-papel-2);color:var(--rac-texto);cursor:pointer}
-.ag-dia .sem{font:600 calc(10.5px + var(--fz)) var(--f-ui);text-transform:uppercase;letter-spacing:.04em;color:var(--rac-texto-2)}
+.ag-dia .sem{font:600 calc(12px + var(--fz)) var(--f-ui);text-transform:uppercase;letter-spacing:.04em;color:var(--rac-texto-2)}
 .ag-dia .dd{font:700 calc(16px + var(--fz)) var(--f-ui);font-variant-numeric:tabular-nums}
 .ag-dia .qt{font:600 calc(12px + var(--fz)) var(--f-ui);font-variant-numeric:tabular-nums;color:var(--rac-texto-2)}
 .ag-dia--1{background:var(--rac-azul-suave)}.ag-dia--1 .qt{color:var(--rac-info)}
@@ -783,7 +783,7 @@ a.ag-dest-titulo:hover{text-decoration:underline}
 .inb-lateral{display:flex;flex-direction:column;gap:2px;padding:var(--rac-esp-4) var(--rac-esp-3);background:var(--rac-papel-2);overflow-y:auto;min-width:0}
 .inb-novo{display:flex;align-items:center;justify-content:center;gap:var(--rac-esp-2);min-height:44px;margin-bottom:var(--rac-esp-2);border:0;border-radius:var(--rac-raio-2);background:var(--rac-dodger);color:var(--rac-sobre-fill);font:inherit;font-weight:700;opacity:.62;cursor:not-allowed}
 .inb-grupo{display:flex;align-items:center;justify-content:space-between;margin:var(--rac-esp-5) var(--rac-esp-2) var(--rac-esp-1);color:var(--rac-texto-2);font-size:var(--rac-fs-legenda);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.inb-etiqueta{padding:1px 8px;border-radius:var(--rac-raio-pilula);background:var(--rac-papel-3);color:var(--rac-texto-2);font-size:10.5px;letter-spacing:.02em;text-transform:none}
+.inb-etiqueta{padding:1px 8px;border-radius:var(--rac-raio-pilula);background:var(--rac-papel-3);color:var(--rac-texto-2);font-size:12px;letter-spacing:.02em;text-transform:none}
 .inb-nota{margin:var(--rac-esp-1) var(--rac-esp-2);color:var(--rac-texto-2);font-size:var(--rac-fs-sec);line-height:1.4}
 .inb-item,.inb-pasta,.inb-conta{display:flex;align-items:center;gap:var(--rac-esp-3);width:100%;min-height:38px;padding:var(--rac-esp-1) var(--rac-esp-3);border:0;border-radius:var(--rac-raio-1);background:transparent;color:inherit;font:inherit;font-size:var(--rac-fs-texto);text-align:left;cursor:pointer}
 .inb-item .inb-ico,.inb-pasta .inb-ico{color:var(--rac-texto-2)}
@@ -1465,3 +1465,18 @@ table td.num,table th.num{text-align:right;white-space:nowrap}
 .mm-mom-info .rac-selo{align-self:flex-start}
 .mm-ver-info{gap:var(--rac-esp-2)}.mm-ver-info p{margin:0}
 .mm-secao-link{font-size:var(--rac-fs-sec)}
+
+/* Auditoria visual (04/12/2026), Lote 1 · alvos de toque do celular do dono: ações de linha com no mínimo 44 px (a casa não é tocada). */
+@media(max-width:860px){
+  html.logado:not(.casa) main .hb,html.logado:not(.casa) main a.rac-t-secao{min-height:var(--rac-alvo)}
+  html.logado:not(.casa) main .mkprod{padding-block:13px}
+  html.logado:not(.casa) main .hb{align-items:center}
+}
+/* Texto de apoio nunca abaixo de 12 px nas telas do dono (Mercado e RAC Hoje usam tamanhos próprios no index.html). */
+html.logado:not(.casa) #mercado-view small,html.logado:not(.casa) #mercado-view .vbv{font-size:12px}
+html.logado:not(.casa) .hjtag,html.logado:not(.casa) .hjat .hjtag{font-size:calc(12px + var(--fz))}
+/* Auditoria visual (04/12/2026), Lote 2 · celular do dono: um só "voltar" (o do cabeçalho; o ← flutuante some) e folga no fim da página para o botão "+" e a barra não cobrirem o último conteúdo. */
+@media(max-width:860px){
+  html.logado:not(.casa) .voltarbtn{display:none!important}
+  html.logado:not(.casa) .main{padding-bottom:calc(var(--rac-barra-h) + 92px + env(safe-area-inset-bottom,0px))}
+}

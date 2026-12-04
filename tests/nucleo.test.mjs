@@ -782,3 +782,13 @@ test("famDiagnostico: o mais recente entre laudo com diagnóstico e consulta cad
   assert.equal(N.famDiagnostico([{ id: "v", tipo: "vacina", data: "2026-11-30", titulo: "V10", dados: {} }, { id: "c", tipo: "consulta", data: "2026-11-30", titulo: "", dados: {} }]), null);
   assert.equal(N.famDiagnostico([]), null); assert.equal(N.famDiagnostico(null), null);
 });
+
+test("erroHumano (auditoria visual, Lote 1): erro técnico do navegador vira frase humana; mensagem já escrita para a pessoa passa; vazio e texto longo", () => {
+  assert.equal(N.erroHumano(new TypeError("Cannot read properties of null (reading 'salvos')")), "Algo não saiu como esperado nesta tela.");
+  assert.equal(N.erroHumano({ message: "SB.storage.from(...).list is not a function" }), "Algo não saiu como esperado nesta tela.");
+  assert.equal(N.erroHumano("x is not defined"), "Algo não saiu como esperado nesta tela.");
+  assert.equal(N.erroHumano(new Error("Failed to fetch")), "Sem conexão com o servidor agora.");
+  assert.equal(N.erroHumano({ message: "Sem permissão para esta conta." }), "Sem permissão para esta conta.");
+  assert.equal(N.erroHumano(null), "Algo não saiu como esperado."); assert.equal(N.erroHumano(undefined), "Algo não saiu como esperado."); assert.equal(typeof N.erroHumano({}), "string");
+  const longa = N.erroHumano("a".repeat(300)); assert.ok(longa.length <= 160 && longa.endsWith("…"));
+});

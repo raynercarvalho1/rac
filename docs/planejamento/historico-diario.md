@@ -2695,3 +2695,8 @@ Família e da Casa.
 **O que fizemos:** corrigimos o token de legenda (11,5 → 12 px na camada Metis, falha do Lote 1), subimos textos de 11/11,5 px para 12 px, corrigimos a coluna estreita do botão de comparação do Mercado e a altura dos links de Esportes. Versão 2026-12-04.4. Só o dono; Fernanda não muda.
 **O que estamos fazendo:** PR, CI e publicação do Lote 5.
 **O que faremos:** Lote 6 (emojis → ícones SVG, unificar as duas camadas de tokens, limpar CSS inline do index.html).
+
+## 04/12/2026 (5) — Lote 6 da auditoria visual (primeira etapa)
+**O que fizemos:** Lote 5 publicado (versão .4). No Lote 6, a folha Capturar do dono usa ícones SVG; Fernanda mantém emoji. Versão 2026-12-04.5.
+**O que estamos fazendo:** PR, CI e publicação da etapa.
+**O que faremos:** emojis restantes por módulo (rótulos de espaço, mapa, widgets), com teste por módulo; depois inventário de seletores para unir tokens e limpar o CSS do index.html.

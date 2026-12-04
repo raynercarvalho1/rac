@@ -2648,6 +2648,18 @@ Família e da Casa.
 - Corrigido: 077 agora cria as políticas restritivas MFA; migration 078 aplicada em produção para corrigir as tabelas já criadas; testes de segurança e ordem de migrations atualizados; cache busting e expectativas dos testes alinhados a `2026-12-03.1`.
 
 
+## 03/12/2026 · Pausa temporária da seção de emprego
+### 1. O que fizemos
+- A pedido do dono, iniciada pausa por tempo indeterminado da seção pública de Vagas, sem excluir arquivos, rota, dados, robô, módulo Carreira, funil de candidaturas ou demais funcionalidades.
+- A rota `#vagas` permanece registrada e acessível por endereço direto; o item Vagas deixa de ser renderizado no menu lateral.
+- Suspensos os avisos de emprego no RAC: leitura dos alertas de vagas recebidos por e-mail, cartão de Vagas na tela inicial e menção a vagas novas no briefing. As funcionalidades e dados permanecem no código.
+- Versão de cache preparada: `2026-12-03.2`.
+### 2. O que estamos fazendo
+- PR #166 ficou desatualizado; a pausa foi integrada pela consolidação de 04/12/2026 (PR #173).
+### 3. O que vamos fazer
+- Confirmar a publicação e que Vagas não aparece no menu nem nos avisos, mantendo a rota e os dados.
+
+
 ## 04/12/2026 · RAC Memórias: validação real confirmada pelo dono
 ### 1. O que fizemos
 - O dono confirmou a validação no iPhone dos fluxos de fotos, vídeos 4K, retomada de upload, Neste dia e localidades. Esses itens deixam de ser pendências de validação real.
@@ -2705,18 +2717,7 @@ Família e da Casa.
 **O que fizemos:** Lote 6 (etapa 1) publicado (versão .5). Por pedido do dono: botão do menu lateral no canto inferior direito; emojis trocados por SVG nas telas do dono onde é seguro; variáveis antigas do dono unidas aos tokens --rac-* (144 tokens resolvidos idênticos). Versão 2026-12-04.6.
 **O que estamos fazendo:** PR, CI e publicação.
 **O que faremos:** emojis que ficaram (options, tooltips do mapa, regex, dados); limpeza do CSS embutido do index.html.
-## 03/12/2026 · Pausa temporária da seção de emprego
-### 1. O que fizemos
-- A pedido do dono, iniciada pausa por tempo indeterminado da seção pública de Vagas, sem excluir arquivos, rota, dados, robô, módulo Carreira, funil de candidaturas ou demais funcionalidades.
-- A rota `#vagas` permanece registrada e acessível por endereço direto; o item Vagas deixa de ser renderizado no menu lateral.
-- Suspensos os avisos de emprego no RAC: leitura dos alertas de vagas recebidos por e-mail, cartão de Vagas na tela inicial e menção a vagas novas no briefing. As funcionalidades e dados permanecem no código.
-- Versão de cache preparada: `2026-12-03.2`.
-### 2. O que estamos fazendo
-- Branch `gpt/pausar-secao-emprego` com testes de regressão; PR e CI pendentes.
-### 3. O que vamos fazer
-- Integrar após CI verde e confirmar publicação Pages; validar que Vagas não aparece no menu nem nos avisos, mantendo a rota e os dados.
-
-## 04/12/2026 (6) · Consolidação: pausa de Vagas integrada, banco endurecido, auditoria de robôs
+## 04/12/2026 (7) · Consolidação: pausa de Vagas integrada, banco endurecido, auditoria de robôs
 ### 1. O que fizemos
 - PRs abertos revisados: #166 (pausa de Vagas) estava desatualizado e com conflitos; integrado por merge da sua branch na `main` atual, com conflitos resolvidos (versão e documentação) e um defeito corrigido (`#cnt-vagas` sem guarda em `vgDraw`/`vgLoad`, agora via `vgCont`). Versão do site `2026-12-04.7`.
 - Pausa de Vagas: menu, cartão do Início, briefing e leitura dos alertas de e-mail suspensos; rota `#vagas`, dados e robô `vagas.yml` mantidos (o robô também mantém o banco acordado). Reversão documentada na decisão do RAC Knowledge.

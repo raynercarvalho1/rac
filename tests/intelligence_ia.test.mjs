@@ -59,12 +59,12 @@ test("o site: IA só por racIA e só depois de confirmar; envia só o pacote mí
   assert.ok(!/pessoalGravar\(\s*"sinais-ia|\.from\("[a-z_]+"\)\.(insert|upsert|update|delete)/.test(js), "o resultado da IA não é gravado e a página não escreve em tabela de negócio");
 });
 
-test("proposta 072: NÃO aplicada, aditiva, só dono, não liga a ação, não mexe em limite, câmbio, teto nem margem; as cinco ações atuais continuam aceitas", () => {
-  const sql = ler("supabase/propostas/072_ia_sinais_explicar.sql"), so = sql.replace(/--.*$/gm, "");
-  assert.match(sql, /PROPOSTA 072 · NÃO APLICADA/); assert.match(so, /begin;/); assert.match(so, /commit;/); assert.match(so, /not \('sinais\.explicar' = any \(acoes_reais_casa\)\)/);
+test("migration 072: aplicada, aditiva, só dono, não liga a ação, não mexe em limite, câmbio, teto nem margem; as cinco ações anteriores continuam aceitas", () => {
+  const sql = ler("supabase/072_ia_sinais_explicar.sql"), so = sql.replace(/--.*$/gm, "");
+  assert.match(sql, /072 · RAC Intelligence: permite a ação sinais\.explicar\. Aplicada em produção em 28\/11\/2026/); assert.match(so, /begin;/); assert.match(so, /commit;/); assert.match(so, /not \('sinais\.explicar' = any \(acoes_reais_casa\)\)/);
   for (const a of ["abastecimento.interpretar", "newsletter.resumo", "hoje.analise", "fiscal.nota", "saude.resumo", "sinais.explicar"]) assert.ok(so.includes("'" + a + "'"), a);
   assert.ok(!/limite_brl|cambio|teto|margem|insert into|delete from|drop table|create table|update public\.ia_config/i.test(so), "não altera orçamento, nem liga a ação, nem cria tabela");
-  assert.ok(!fs.existsSync(new URL("../supabase/072_ia_sinais_explicar.sql", import.meta.url)), "só proposta: nenhum arquivo numerado de aplicação");
+  assert.ok(fs.existsSync(new URL("../supabase/072_ia_sinais_explicar.sql", import.meta.url)), "migration aplicada fica em supabase/");
 });
 
 /* ===== Lote 5.1: auditoria da ativação (servidor ponta a ponta com a Anthropic FALSA; nenhuma chamada paga) ===== */
@@ -82,7 +82,7 @@ const pedidoS = (id = "k1", texto = ENTRADA.texto) => ({ versao: 1, modulo: "sin
 const provFalso = (resposta, vistos = []) => ({ nome: "anthropic", contarTokens: async (p) => { vistos.push(p); return 900; }, gerar: async (p) => { vistos.push(p); return { tipo: "ok", texto: JSON.stringify(resposta), uso: { entrada: 900, saida: 300 }, modelo: "claude-haiku-5-5", requisicao: "msg_teste" }; } });
 const quebra = { nome: "x", contarTokens: async () => { throw new Error("não deve chamar"); }, gerar: async () => { throw new Error("não deve chamar"); } };
 
-test("ativação · ANTES da liberação (estado de produção hoje): a ação é inerte: sem_real, nada reservado, nenhuma chamada paga, mesmo com a função nova publicada", async () => {
+test("ativação · com a ação fora de acoes_reais: é inerte, não reserva nada e não faz chamada paga, mesmo com a função nova publicada", async () => {
   for (const cfg of [CFG0, { ...LIBERADA, modo: "DEMO" }]) {
     const b = bancoRac(cfg), r = await atenderPedido("dono-1", pedidoS(), { banco: b, provedor: quebra });
     assert.equal(r.corpo.erro.codigo, "sem_real"); assert.equal(b.reservas.length, 0); assert.equal(r.corpo.resultado, undefined);
@@ -115,14 +115,14 @@ test("ativação · falhas: resposta inválida, número inventado e erro do prov
 });
 
 test("ativação · orçamento: teto interno em R$ 50 (≈ US$ 6,70), sem recarga automática no código, preço só em ia_precos, e a 072 não toca em nada disso", () => {
-  const so = ler("supabase/propostas/072_ia_sinais_explicar.sql").replace(/--.*$/gm, ""), rev = ler("supabase/propostas/072_reversao_ia_sinais_explicar.sql").replace(/--.*$/gm, "");
+  const so = ler("supabase/072_ia_sinais_explicar.sql").replace(/--.*$/gm, ""), rev = ler("supabase/propostas/072_reversao_ia_sinais_explicar.sql").replace(/--.*$/gm, "");
   for (const s of [so, rev]) assert.ok(!/limite_brl|cambio_brl_usd|margem_|fator_correcao|ia_precos|ia_uso|recarga|create table|drop table|delete from/i.test(s), "só mexe nas listas de ações");
   const src = ler("supabase/functions/rac-ia/acoes.ts"); assert.ok(!/preco|usd_mtok|0\.10|recarga/i.test(src.slice(src.indexOf("sinaisExplicar"), src.indexOf("Central Fiscal: nota em foto"))), "nenhum preço no código da ação");
 });
 
 test("reversão: a reversão da 072 desliga a ação, devolve a restrição anterior (as cinco ações da 066), só dono não vale mais, e não toca em tabelas, RLS nem grants", () => {
   const rev = ler("supabase/propostas/072_reversao_ia_sinais_explicar.sql"), so = rev.replace(/--.*$/gm, "");
-  assert.match(rev, /REVERSÃO da proposta 072/); assert.match(so, /array_remove\(acoes_reais, 'sinais\.explicar'\)/); assert.match(so, /drop constraint if exists ia_config_sinais_so_dono/);
+  assert.match(rev, /REVERSÃO da migration 072/); assert.match(so, /array_remove\(acoes_reais, 'sinais\.explicar'\)/); assert.match(so, /drop constraint if exists ia_config_sinais_so_dono/);
   assert.match(so, /array\['abastecimento\.interpretar', 'newsletter\.resumo', 'hoje\.analise', 'fiscal\.nota', 'saude\.resumo'\]/); assert.ok(!/sinais\.explicar'\]/.test(so.slice(so.indexOf("add constraint ia_config_acoes_reais_permitidas"))));
   assert.ok(!/policy|grant|revoke|alter table public\.(?!ia_config)/i.test(so)); assert.ok(so.indexOf("array_remove") < so.indexOf("add constraint ia_config_acoes_reais_permitidas"), "primeiro desliga, depois aperta a restrição");
 });

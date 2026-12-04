@@ -42,23 +42,42 @@ export async function abrirApp({ papel = "dono", tema = "light", largura = 1280,
     }
     res.writeHead(200, { "Content-Type": tipo }); fs.createReadStream(f).pipe(res);
   });
-  await new Promise((ok) => servidor.listen(0, "127.0.0.1", ok));
-  const nav = await abrirNavegador(), ctx = await nav.newContext({ viewport: { width: largura, height: altura }, colorScheme: tema, reducedMotion: "reduce", ...contexto }), pag = await ctx.newPage(), erros = [];
-  pag.on("pageerror", (e) => erros.push(e.message));
-  const F = falso(papel); F.extras = tabelas;
-  await pag.addInitScript(({ F, tema }) => {
-    try { localStorage.setItem("rac-tema", tema); } catch (e) {}
-    const tab = Object.assign({ compras: F.rows, membros: F.papel === "casa" ? [{ dono: "u-dono" }] : [], compras_online: [], pedidos: [], notas: [], itens: [], produtos: [], mercados: [] }, F.extras || {});
-    function q(t) { let dados = (tab[t] || []).slice(), modo = "lista"; const b = { select() { return b; }, order() { return b; }, eq(c, v) { dados = dados.filter((x) => x[c] === v || x[c] === undefined); return b; }, neq() { return b; }, in() { return b; }, is() { return b; }, gte() { return b; }, lte() { return b; }, gt() { return b; }, lt() { return b; }, like() { return b; }, ilike() { return b; }, or() { return b; }, not() { return b; }, filter() { return b; }, limit() { return b; }, match() { return b; }, contains() { return b; },
-      range(a, z) { dados = dados.slice(a, z + 1); return b; }, single() { modo = "um"; return b; }, maybeSingle() { modo = "um"; return b; }, insert() { return b; }, update() { return b; }, upsert() { return b; }, delete() { return b; },
-      then(ok, er) { return Promise.resolve({ data: modo === "um" ? (dados[0] || null) : dados, error: null, count: dados.length }).then(ok, er); } }; return b; }
-    const cli = { from: (t) => q(t), rpc: () => Promise.resolve({ data: null, error: null }), functions: { invoke: () => Promise.resolve({ data: null, error: null }) }, storage: { from: () => ({ createSignedUrl: () => Promise.resolve({ data: null, error: null }) }) },
-      auth: { getSession: () => Promise.resolve({ data: { session: { user: { id: F.papel === "casa" ? "u-casa" : "u-dono", email: "x@example.com" }, access_token: "t" } } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), mfa: { getAuthenticatorAssuranceLevel: () => Promise.resolve({ data: { nextLevel: "aal1", currentLevel: "aal1" } }) }, getUser: () => Promise.resolve({ data: { user: { id: "u-dono" } } }), signOut: () => Promise.resolve({}) } };
-    window.supabase = { createClient: () => cli };
-  }, { F, tema });
-  if (antesDeAbrir) await antesDeAbrir(pag, ctx);
-  await pag.goto(`http://${hostDoSite}:${servidor.address().port}/${hash}`);
-  await pag.waitForFunction(() => document.documentElement.classList.contains("logado"), null, { timeout: 20000 });
-  await pag.waitForTimeout(1200);
-  return { pag, ctx, erros, url: `http://${hostDoSite}:${servidor.address().port}/`, fechar: async () => { await ctx.close(); await nav.close(); servidor.close(); } };
+  let nav = null, ctx = null, fechado = false;
+  const erros = [];
+  const fecharServidor = () => new Promise((ok, erro) => {
+    if (!servidor.listening) { ok(); return; }
+    servidor.close((e) => e ? erro(e) : ok());
+  });
+  const fechar = async () => {
+    if (fechado) return;
+    fechado = true;
+    try { if (ctx) await ctx.close(); } finally { try { if (nav) await nav.close(); } finally { await fecharServidor(); } }
+  };
+  try {
+    await new Promise((ok) => servidor.listen(0, "127.0.0.1", ok));
+    nav = await abrirNavegador();
+    ctx = await nav.newContext({ viewport: { width: largura, height: altura }, colorScheme: tema, reducedMotion: "reduce", ...contexto });
+    const pag = await ctx.newPage();
+    pag.on("pageerror", (e) => erros.push(e.stack || e.message));
+    const F = falso(papel); F.extras = tabelas;
+    await pag.addInitScript(({ F, tema }) => {
+      try { localStorage.setItem("rac-tema", tema); } catch (e) {}
+      const tab = Object.assign({ compras: F.rows, membros: F.papel === "casa" ? [{ dono: "u-dono" }] : [], compras_online: [], pedidos: [], notas: [], itens: [], produtos: [], mercados: [] }, F.extras || {});
+      function q(t) { let dados = (tab[t] || []).slice(), modo = "lista"; const b = { select() { return b; }, order() { return b; }, eq(c, v) { dados = dados.filter((x) => x[c] === v || x[c] === undefined); return b; }, neq() { return b; }, in() { return b; }, is() { return b; }, gte() { return b; }, lte() { return b; }, gt() { return b; }, lt() { return b; }, like() { return b; }, ilike() { return b; }, or() { return b; }, not() { return b; }, filter() { return b; }, limit() { return b; }, match() { return b; }, contains() { return b; },
+        range(a, z) { dados = dados.slice(a, z + 1); return b; }, single() { modo = "um"; return b; }, maybeSingle() { modo = "um"; return b; }, insert() { return b; }, update() { return b; }, upsert() { return b; }, delete() { return b; },
+        then(ok, er) { return Promise.resolve({ data: modo === "um" ? (dados[0] || null) : dados, error: null, count: dados.length }).then(ok, er); } }; return b; }
+      const cli = { from: (t) => q(t), rpc: () => Promise.resolve({ data: null, error: null }), functions: { invoke: () => Promise.resolve({ data: null, error: null }) }, storage: { from: () => ({ createSignedUrl: () => Promise.resolve({ data: null, error: null }) }) },
+        auth: { getSession: () => Promise.resolve({ data: { session: { user: { id: F.papel === "casa" ? "u-casa" : "u-dono", email: "x@example.com" }, access_token: "t" } } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), mfa: { getAuthenticatorAssuranceLevel: () => Promise.resolve({ data: { nextLevel: "aal1", currentLevel: "aal1" } }) }, getUser: () => Promise.resolve({ data: { user: { id: "u-dono" } } }), signOut: () => Promise.resolve({}) } };
+      window.supabase = { createClient: () => cli };
+    }, { F, tema });
+    if (antesDeAbrir) await antesDeAbrir(pag, ctx);
+    await pag.goto(`http://${hostDoSite}:${servidor.address().port}/${hash}`);
+    await pag.waitForFunction(() => document.documentElement.classList.contains("logado"), null, { timeout: 20000 });
+    await pag.waitForTimeout(1200);
+    return { pag, ctx, erros, url: `http://${hostDoSite}:${servidor.address().port}/`, fechar };
+  } catch (e) {
+    await fechar().catch(() => {});
+    if (erros.length) e.message += "\nErros da página:\n" + erros.join("\n");
+    throw e;
+  }
 }

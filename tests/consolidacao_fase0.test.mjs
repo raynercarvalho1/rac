@@ -4,13 +4,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const raiz = fileURLToPath(new URL("../", import.meta.url));
 const ler = (a) => fs.readFileSync(raiz + a, "utf8");
 
 test("C2 · relógio simulado: Date.now() e new Date() partem do instante pedido e andam; datas explícitas não mudam; sem a variável, nada muda", () => {
-  const roda = (env) => spawnSync(process.execPath, ["--import", raiz + "scripts/relogio_falso.mjs", "-e", "console.log(JSON.stringify({a:new Date().toISOString(),b:Date.now(),c:new Date('2020-01-02T03:04:05Z').toISOString()}))"], { env: { ...process.env, ...env }, encoding: "utf8" });
+  const roda = (env) => spawnSync(process.execPath, ["--import", pathToFileURL(raiz + "scripts/relogio_falso.mjs").href, "-e", "console.log(JSON.stringify({a:new Date().toISOString(),b:Date.now(),c:new Date('2020-01-02T03:04:05Z').toISOString()}))"], { env: { ...process.env, ...env }, encoding: "utf8" });
   const r = roda({ RAC_RELOGIO: "2030-01-01T00:00:00Z" }); assert.equal(r.status, 0, r.stderr);
   const o = JSON.parse(r.stdout); assert.match(o.a, /^2030-01-01T00:00:0\d/); assert.ok(o.b >= Date.parse("2030-01-01T00:00:00Z") && o.b < Date.parse("2030-01-01T00:00:30Z")); assert.equal(o.c, "2020-01-02T03:04:05.000Z");
   const s = JSON.parse(roda({ RAC_RELOGIO: "" }).stdout); assert.ok(Math.abs(Date.parse(s.a) - Date.now()) < 60000, "sem RAC_RELOGIO o relógio é o real");

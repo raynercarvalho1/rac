@@ -7,7 +7,7 @@ import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const raiz = new URL("../", import.meta.url), ler = (p) => fs.readFileSync(new URL(p, raiz), "utf8");
+const raiz = new URL("../", import.meta.url), ler = (p) => fs.readFileSync(new URL(p, raiz), "utf8").replace(/\r\n/g, "\n");
 const WF = ler(".github/workflows/testes.yml"), WFS = WF.replace(/^\s*#.*$/gm, "");   // WFS = sem os comentários
 const temBash = spawnSync("bash", ["-c", "exit 0"]).status === 0;
 

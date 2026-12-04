@@ -36,14 +36,23 @@ test("as mesmas páginas, a mesma lista da casa e os mesmos módulos por rota (a
 
 test("o menu lateral gerado é o mesmo HTML de antes, item por item e na mesma ordem; a regra da casa vem da mesma tabela", () => {
   /* Reestruturação visual, Lote 1: o Início saiu do menu do dono (a rota #inicio continua existindo); o resto é o HTML de antes */
-  const velho = [...ANTES_MENU.matchAll(/<a class="it"[\s\S]*?<\/a>/g)].map((m) => m[0]).filter((a) => !/data-k="inicio"/.test(a));
+  const velho = [...ANTES_MENU.matchAll(/<a class="it"[\s\S]*?<\/a>/g)].map((m) => m[0]).filter((a) => !/data-k="inicio"|data-k="vagas"/.test(a));
   const novoTodos = [...R.menu.matchAll(/<a class="it"[\s\S]*?<\/a>/g)].map((m) => m[0]);
   /* RAC Inbox I1: o item do Inbox é o único a mais; sem data-casa (a casa não o vê) */
   assert.equal(novoTodos.filter((a) => /data-k="inbox"/.test(a) && !/data-casa/.test(a)).length, 1, "o Inbox está no menu e fora do menu da casa");
   assert.equal(novoTodos.filter((a) => /data-k="conhecimento"/.test(a) && !/data-casa/.test(a)).length, 1, "o RAC Knowledge está no menu do dono e fora do menu da casa");
   assert.equal(novoTodos.filter((a) => /data-k="workspace"/.test(a) && !/data-casa/.test(a)).length, 1, "o Workspace (Lote 1 do novo RAC) está no menu do dono e fora do menu da casa");
   const novo = novoTodos.filter((a) => !/data-k="inbox"/.test(a) && !/data-k="conhecimento"/.test(a) && !/data-k="workspace"/.test(a) && !/data-k="timeline"/.test(a) && !/data-k="caixa"/.test(a) && !/data-k="biblioteca"/.test(a) && !/data-k="sinais"/.test(a) && !/data-k="mapa"/.test(a) && !/data-k="memorias"/.test(a));
-  assert.equal(velho.length, 26, "29 menos Alimentação (lote B), Compras online (lote C) e o Início (reestruturação visual, 22/11/2026), que saíram do menu"); assert.equal(R.menu, R.html, "o menu inserido na página é o do registro");
+  assert.equal(velho.length, 25, "29 menos Alimentação (lote B), Compras online (lote C), Início e Vagas (pausa temporária de emprego)"); assert.equal(R.menu, R.html, "o menu inserido na página é o do registro");
+  assert.ok(R.tabs.includes("vagas"), "a rota Vagas continua registrada durante a pausa");
+  assert.ok(!R.menu.includes("data-k=\"vagas\""), "Vagas fica fora do menu lateral durante a pausa");
+  assert.match(lerArq("js/rotas.js"), /var RAC_EMPREGOS_PAUSADOS=true/);
+  assert.match(app, /var cntVagasInicio=\$\("#cnt-vagas"\);if\(cntVagasInicio\)cntVagasInicio\.textContent="";/,
+    "o início tolera a ausência do contador quando Vagas está fora do menu");
+  assert.match(app, /function vgCont\(n\)\{var e=\$\("#cnt-vagas"\);if\(e\)e\.textContent=n\}/, "o contador da lista de Vagas tolera o menu sem o item (#vagas por endereço direto)");
+  assert.doesNotMatch(app, /\$\("#cnt-vagas"\)\.textContent=/, "nenhuma escrita sem guarda em #cnt-vagas");
+  assert.doesNotMatch(app, /wAniv\(\),wVagas\(\),wEstudos\(\)/, "o cartão de vagas não aparece no Início");
+  assert.doesNotMatch(app, /vaga nova|vagas novas/, "o briefing não anuncia novas vagas");
   /* Fase 3: cada item ganhou data-area e --o (o menu do dono é agrupado por CSS); fora isso o HTML é o de antes */
   const semFase3 = (x) => x.replace(' data-casa="1"', "").replace(/ data-area="[a-z]+"( data-amb="[a-z]+")? style="--o:\d+"/, "");
   assert.deepEqual(novo.map(semFase3), velho, "mesmo HTML (ícone, cor, nome, contador), na mesma ordem");
@@ -111,6 +120,8 @@ test("route() faz exatamente o mesmo de antes em todas as páginas e subpáginas
     if (papel === "dono" && /^#saude/.test(hash)) continue;
     /* Reestruturação visual, Lote 1 (22/11/2026): a abertura do dono passou do Início para o Hoje; estes endereços mudam de propósito e são conferidos no teste próprio */
     if (papel === "dono" && ABERTURA_MUDOU.has(hash)) continue;
+    /* Pausa de emprego: #vagas continua acessível, mas não dispara vgAlertas() enquanto RAC_EMPREGOS_PAUSADOS estiver ativo */
+    if (hash === "#vagas") continue;
     const a = rodar(ANTES_JS, { papel, hash, carregados }), d = rodar(NOVO, { papel, hash, carregados });
     assert.deepEqual(d, a, `${papel} ${carregados ? "com" : "sem"} módulos em "${hash}"`); n++;
   }
@@ -154,5 +165,5 @@ test("menu do dono: Minha Casa começa por Hoje, Compras, Fiscal, Casa e Saúde,
   assert.deepEqual(itens.filter((i) => i.amb === "casa").sort((a, b) => a.o - b.o).map((i) => i.id), ordem, "grupo Minha Casa na ordem pedida");
   for (const amb of ["biblioteca", "descobrir"]) assert.ok(itens.some((i) => i.amb === amb), amb);
   const ids = itens.map((i) => i.id); assert.equal(new Set(ids).size, ids.length, "nenhum item duplicado");
-  assert.deepEqual(ids, R.rotas.filter((r) => r.grupo).map((r) => r.id), "o DOM segue a ordem do registro");
+  assert.deepEqual(ids, R.rotas.filter((r) => r.grupo && r.menu !== false).map((r) => r.id), "o DOM segue a ordem do registro");
 });

@@ -68,7 +68,7 @@
   function agendaIco(e){return e.ico||(AGENDA_TIPOS[e.tipo]||["•"])[0]}
   /* a leitura da Agenda (agendaColetarLeitura, agendaColetar) mora na fonte da Agenda (js/fonte-agenda.js, Fase 2 · A4) e a escolha dos itens
      no núcleo (NUCLEO.agendaItens, A5); aqui fica o que é da tela */
-  function agendaAviso(r){return r&&r.falhas&&r.falhas.length?"Leitura parcial da agenda ("+r.falhas.join("; ")+"): o que aparece vem do que o site já tinha na memória e pode estar incompleto.":""}
+  function agendaAviso(r){return r&&r.falhas&&r.falhas.length?"Leitura parcial da agenda ("+r.falhas.map(function(f){var i=String(f).indexOf(": ");return i>0?String(f).slice(0,i)+": "+NUCLEO.erroHumano(String(f).slice(i+2)):NUCLEO.erroHumano(f)}).join("; ")+"): o que aparece vem do que o site já tinha na memória e pode estar incompleto.":""}
   /* ===== Próxima melhor ação: só o que pede algo de você, agora =====
      A régua é uma só e mora no núcleo (NUCLEO.pri*, docs/hoje.md "Régua de prioridades"): prazo real > prazo calculado (follow-up, com validade de 10 dias) > informativo (vaga, treino).
      Fontes: a Agenda (nunca relida: é a mesma leitura da Agenda), vagas muito compatíveis ainda fora do funil e a prontidão para treinar (só com dado de ontem ou de hoje).

@@ -2668,3 +2668,14 @@ Família e da Casa.
 - Lotes 1 e 2 estão no commit da branch `claude/sleepy-albattani-5ugw6y`; sem PR e sem publicação ainda. Não conferidos: a tela da Fernanda (não foi tocada, regras escopadas) e o iPhone físico.
 ### 3. O que vamos fazer
 - Lote 3 (padrão de página e hierarquia tipográfica), Lote 4 (telas legadas: Central de Compras, Lista, Sistema, Memórias, Fiscal, MBA), Lote 5 (Mercado e telas densas, estilos inline e cores fixas), Lote 6 (emojis para ícones SVG, unificação das duas camadas de tokens, limpeza do CSS inline).
+
+
+## 04/12/2026 (2) · Auditoria visual: Lote 3 (hierarquia tipográfica e padrão de página)
+### 1. O que fizemos
+- Dono aprovou a barra de 5 itens (já no ar na versão `2026-12-04.1`) e mandou seguir; autorizou abrir PR e fazer o merge após CI verde em todos os lotes.
+- Lote 3, piloto RAC Hoje e Agenda, só `html.logado:not(.casa)`: título de cartão 16 px (antes 14 px, igual ao corpo), título de seção 18 px; faixa da Agenda sem o título repetido, botão que batia na data corrigido no celular, indicadores compactos e aviso de leitura parcial sem texto técnico. Versão `2026-12-04.2`.
+- Testes: 66 de agenda/hoje e 213 de Agenda, Design System, Metis, Workspace, Mercado, Inbox, Timeline, Saúde, núcleo e menu, sem falha. Antes × depois no iPhone 440 × 956 (claro) e desktop 1440 (escuro).
+### 2. O que estamos fazendo
+- PR do Lote 3 em CI; merge só com tudo verde.
+### 3. O que vamos fazer
+- Lote 4: telas antigas (Central de Compras, Lista, Sistema, Memórias, Fiscal, MBA) no padrão novo; depois Lotes 5 e 6.

@@ -11,7 +11,7 @@
     return e.ext&&/^https?:\/\//i.test(u)?{href:u,ext:true}:null}
   function agdAreaNome(k){return AGENDA_TIPOS[k]?AGENDA_TIPOS[k][1]:"Outros"}
   /* ícone da categoria do registro (padrão global, js/categorias.js); sem ele, o emoji de sempre */
-  function agdIcoCat(reg,emoji){return window.RACcat?window.RACcat.icone(NUCLEO.catDe({area:reg&&reg.area,tipo:reg&&reg.tipo})):h("span",{class:"ag-ico","aria-hidden":"true",text:emoji})}
+  function agdIcoCat(reg,emoji){return window.RACcat?window.RACcat.icone(NUCLEO.catDe({area:reg&&reg.area,tipo:reg&&reg.tipo})):h("span",{class:"ag-ico","aria-hidden":"true"},window.RACcat?window.RACcat.emoji(emoji||""):(emoji||""))}
   function agdAreaIco(k){return AGENDA_TIPOS[k]?AGENDA_TIPOS[k][0]:"•"}
   function agdTomSelo(tom){return tom==="alta"?"erro":tom==="media"?"aviso":"neutro"}
   /* as ações rápidas (Feito, Adiar 3 dias, Sem retorno/Encerrar) são as de sempre (proximaAcao grava pelos mesmos caminhos do funil e da Agenda);

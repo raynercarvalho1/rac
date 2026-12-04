@@ -395,7 +395,7 @@
           why={tipo_privado:"Privado: não pode ficar em espaço compartilhado.",modulo_indisponivel:"Você não tem acesso a este módulo.",so_do_dono:"Só do dono.",papel_insuficiente:"Seu papel neste espaço não permite.",espaco_nao_suportado:"Não disponível neste tipo de espaço."}[pode.motivo];
         b.onclick=function(){var r=wkOp({op:"adicionar",tipo:d.tipo,secao:secaoSel?secaoSel.value:secaoId},d.titulo+" adicionado.");if(r.ok){WK.foco="alca:"+r.id;f.fechar(true);wkDesenharGrade();var el=WK.raiz.querySelector('[data-id="'+r.id+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:"nearest"})}};
         lista.appendChild(h("div",{class:"wk-cat-it wk-cat-card"+(pode.ok?"":" wk-cat-off")},
-          h("div",{class:"wk-cat-ico","aria-hidden":"true",text:d.icone||"🧩"}),
+          h("div",{class:"wk-cat-ico","aria-hidden":"true"},window.RACcat?window.RACcat.emoji(d.icone||"🧩"):(d.icone||"🧩")),
           h("div",{class:"wk-cat-txt"},h("b",{class:"rac-t-cartao",text:d.titulo}),h("span",{class:"rac-t-sec",text:d.descricao}),
             h("span",{class:"wk-cat-meta rac-t-legenda"},d.categoria+" · tamanho padrão "+d.tamanhos.padrao[0]+"/12"+(d.compartilhavel?"":" · privado")),why?h("span",{class:"wk-why rac-t-legenda",text:why}):null),b))});
       if(!n)lista.appendChild(rkEstado("vazio","Nenhum componente encontrado."))}

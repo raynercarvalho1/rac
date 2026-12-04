@@ -114,7 +114,7 @@
       b.onclick=function(ev){ev.stopPropagation();proximaAcao(a,it,depois)};return b}))}
   function proximaLinha(it,top){
     var n=PROX_NIVEIS[it.nivel],li=h("li",{class:"prox prox-"+it.nivel+(top?" top":"")+(it.nivel==="urgente"?" alerta":"")},
-      h("span",{class:"agico","aria-hidden":"true",text:it.ico||"•"}),
+      h("span",{class:"agico","aria-hidden":"true"},window.RACcat?window.RACcat.emoji(it.ico||"•"):(it.ico||"•")),
       h("span",{class:"grow"},h("b",{text:(it.cid?"Follow-up: ":"")+it.titulo}),h("span",{class:"sub",text:it.motivo}),top?proximaBotoes(it,it.acoes||[]):null),
       h("span",{class:"proxn proxn-"+it.nivel,title:n[1],text:n[0]}));
     if(it.href){li.classList.add("clic");li.tabIndex=0;li.onclick=function(){if(it.ext)window.open(it.href,"_blank","noopener");else location.hash=it.href};li.onkeydown=function(e){if(e.key==="Enter"&&e.target===li)li.onclick()}}

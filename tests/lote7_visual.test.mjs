@@ -1,0 +1,34 @@
+// Lote 7 da auditoria visual (04/12/2026): (A) botão de puxar o menu lateral no canto inferior direito (só o dono, celular),
+// (B) emojis trocados por ícones SVG só para o dono (a Fernanda mantém o emoji), (C) variáveis antigas do dono apontam para os tokens --rac-*.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { pular, abrirApp, raiz } from "./_app_simulado.mjs";
+
+const css = fs.readFileSync(raiz + "css/rac.css", "utf8");
+
+test("C · camada de tokens do dono: as variáveis antigas apontam para os tokens --rac-* (uma fonte só) nos três blocos do dono", () => {
+  const blocos = css.split("--rac-dodger:#2563EB;").slice(1).map((s) => s.split("--shadow:")[0]);
+  assert.equal(blocos.length, 3, "claro, escuro automático e escuro manual");
+  for (const b of blocos) for (const v of ["--surface:var(--rac-papel)", "--line:var(--rac-borda)", "--muted:var(--rac-neutro)", "--accent:var(--rac-dodger"]) assert.ok(b.includes(v), v);
+});
+
+test("A · dono no celular: o botão do menu lateral fica no canto inferior direito, acima do + de Capturar, e abre o menu", { skip: pular, timeout: 90000 }, async () => {
+  const { pag, fechar } = await abrirApp({ papel: "dono", tema: "light", largura: 440, altura: 956, hash: "#rachoje" });
+  await pag.waitForTimeout(600);
+  const m = await pag.evaluate(() => { const b = document.querySelector(".menuflut"), c = document.querySelector(".capbtn"), r = b.getBoundingClientRect(), k = c.getBoundingClientRect(); return { v: r.width > 0, dir: r.right > innerWidth - 40, acima: r.bottom <= k.top, alvo: Math.min(r.width, r.height) }; });
+  assert.ok(m.v && m.dir && m.acima, JSON.stringify(m)); assert.ok(m.alvo >= 44);
+  await pag.click(".menuflut"); await pag.waitForTimeout(400);
+  assert.ok(await pag.evaluate(() => document.querySelector(".app").classList.contains("open")), "o menu abre");
+  await fechar();
+});
+
+test("B · emojis: o dono vê o ícone SVG e a Fernanda continua com o emoji", { skip: pular, timeout: 90000 }, async () => {
+  for (const [papel, esperaSvg] of [["dono", true], ["casa", false]]) {
+    const { pag, fechar } = await abrirApp({ papel, tema: "light", largura: 440, altura: 956, hash: "#rachoje" });
+    await pag.waitForTimeout(500);
+    const r = await pag.evaluate(() => { const n = window.RACcat.emoji("🛒"), t = window.RACcat.emoji("🧩"); return { svg: !!(n.querySelector && n.querySelector("svg")), emojiMantido: t.nodeType === 3 && t.textContent === "🧩", casaTexto: n.nodeType === 3 }; });
+    assert.equal(r.svg, esperaSvg, papel); assert.ok(r.emojiMantido, "sem par, continua emoji"); assert.equal(r.casaTexto, !esperaSvg);
+    await fechar();
+  }
+});

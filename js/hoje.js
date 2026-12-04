@@ -415,15 +415,21 @@
     b.onclick=function(){var m=recolhidos(),r=!/\brecolhido\b/.test(c.className);if(r)m[titulo]=1;else delete m[titulo];try{localStorage.setItem(RECOLHIDOS,JSON.stringify(m))}catch(e){}marcar(r)};
     cab.appendChild(b);marcar(!!recolhidos()[titulo]);return c}
   /* Lote 1 da reestruturação visual: uma faixa fina no lugar dos quatro cartões grandes (atenção, gasto, orçamento ou projeção, prontidão); as mesmas contas de antes */
+  /* RAC Tech (04/12/2026): a faixa vira os "acessos rápidos" da prancha (bloco com ícone, rótulo, número e apoio). Os números, as contas e os destinos são os de antes;
+     o único bloco novo é "Para hoje" (os itens com prazo hoje, a mesma conta do resumo do dia), que leva à Agenda. */
+  var HJ_ICO_ALERTA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/></svg>',
+      HJ_ICO_CARTEIRA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5v10A2.5 2.5 0 0 0 6.5 20H20V8H6.5A2.5 2.5 0 0 1 4 7.5z"/><path d="M16 14h.01"/></svg>';
+  function hjFaixaIco(rota,svg,tom){var s=h("span",{class:"rh-faixa-ico","aria-hidden":"true"});if(tom)s.setAttribute("data-tom",tom);s.innerHTML=svg||(rota&&typeof ROTAS!=="undefined"&&ROTAS[rota]&&ROTAS[rota].ico)||"";return s}
   function hjFaixa(x){var f=x.financas,s=x.saude,it=x.itens||[],sec=h("section",{class:"rh-faixa","aria-label":"Indicadores do dia"}),
-      aten=it.filter(function(i){return i.nivel==="alta"||(i.dias!=null&&i.dias<0)}).length;
-    function item(rotulo,valor,extra,href,alerta){var el=h(href?"a":"div",href?{class:"rh-faixa-it",href:href}:{class:"rh-faixa-it"});if(alerta)el.className+=" rh-faixa-it--alerta";
-      el.appendChild(h("span",{class:"rac-t-rotulo",text:rotulo}));el.appendChild(h("b",{class:"rh-faixa-v",text:String(valor)}));if(extra)el.appendChild(extra);sec.appendChild(el)}
-    item("Pede atenção",aten,aten?null:h("span",{class:"rac-t-legenda",text:"nada urgente"}),null,aten>0);
-    if(f&&f.fontes.length)item("Gasto no mês",NUCLEO.hojeReais(f.total),rkDelta(f.pct,"alta","vs. mês passado"),"#mercado");
-    if(f&&f.orcamento)item("Orçamento usado",f.orcamento.pct+"%",h("span",{class:"rac-t-legenda",text:"de "+NUCLEO.hojeReais(f.orcamento.valor)+(f.orcamento.projecaoPct!=null?" · projeção "+f.orcamento.projecaoPct+"%":"")}),"#mercado");
-    else if(f&&f.projecao!=null)item("Projeção do mês",NUCLEO.hojeReais(f.projecao),null,"#mercado");
-    if(s&&!s.semDados&&s.prontidao!=null)item("Prontidão",s.prontidao,s.rotulo?h("span",{class:"rac-t-legenda",text:s.rotulo+(s.atraso>1?" · dados de "+s.atraso+" dias atrás":"")}):null,"#saude");
+      aten=it.filter(function(i){return i.nivel==="alta"||(i.dias!=null&&i.dias<0)}).length,pHoje=it.filter(function(i){return i.dias===0}).length;
+    function item(rotulo,valor,extra,href,alerta,ico){var el=h(href?"a":"div",href?{class:"rh-faixa-it",href:href}:{class:"rh-faixa-it"});if(alerta)el.className+=" rh-faixa-it--alerta";
+      if(ico)el.appendChild(ico);el.appendChild(h("span",{class:"rac-t-rotulo",text:rotulo}));el.appendChild(h("b",{class:"rh-faixa-v",text:String(valor)}));if(extra)el.appendChild(extra);sec.appendChild(el)}
+    item("Pede atenção",aten,aten?null:h("span",{class:"rac-t-legenda",text:"nada urgente"}),null,aten>0,hjFaixaIco(null,HJ_ICO_ALERTA,"rosa"));
+    item("Para hoje",pHoje,h("span",{class:"rac-t-legenda",text:pHoje?"ver na Agenda":"nada com prazo hoje"}),"#agenda",false,hjFaixaIco("agenda"));
+    if(f&&f.fontes.length)item("Gasto no mês",NUCLEO.hojeReais(f.total),rkDelta(f.pct,"alta","vs. mês passado"),"#mercado",false,hjFaixaIco("mercado",null,"laranja"));
+    if(f&&f.orcamento)item("Orçamento usado",f.orcamento.pct+"%",h("span",{class:"rac-t-legenda",text:"de "+NUCLEO.hojeReais(f.orcamento.valor)+(f.orcamento.projecaoPct!=null?" · projeção "+f.orcamento.projecaoPct+"%":"")}),"#mercado",false,hjFaixaIco(null,HJ_ICO_CARTEIRA,"verde"));
+    else if(f&&f.projecao!=null)item("Projeção do mês",NUCLEO.hojeReais(f.projecao),null,"#mercado",false,hjFaixaIco(null,HJ_ICO_CARTEIRA,"verde"));
+    if(s&&!s.semDados&&s.prontidao!=null)item("Prontidão",s.prontidao,s.rotulo?h("span",{class:"rac-t-legenda",text:s.rotulo+(s.atraso>1?" · dados de "+s.atraso+" dias atrás":"")}):null,"#saude",false,hjFaixaIco("saude",null,"violeta"));
     return sec}
   /* prioridades: as mesmas regras do núcleo (x.itens), cada linha leva ao módulo do dado; as 5 primeiras, o resto sob demanda */
   /* Itens do dia (Lote 4): os 3 mais importantes pelas regras do núcleo (x.itens), cada um tocável e levando ao módulo; "ver todos" abre o resto no mesmo lugar.
@@ -528,18 +534,19 @@
     rel.onclick=function(){if(HJ.ocupado)return;HJ.erro=null;HJ.aviso="";hjCarregar(true)};
     if(typeof tempo==="string")ctx.appendChild(h("span",{class:"rh-chip"},"⛅ "+tempo.replace(/^Em Sorocaba:\s*/,"Sorocaba: ").replace(/\.$/,"")));
     if(typeof esp==="string")ctx.appendChild(h("span",{class:"rh-chip"},"⚾ "+esp.replace(/\.$/,"")));
+    /* RAC Tech (prancha, tela 01): data em sobrelinha, saudação grande e o dia numa frase; logo abaixo, a faixa de horizonte (ilustração própria) com o contexto do dia */
     corpo.appendChild(h("section",{class:"rh-hero","aria-label":"Visão geral do dia"},
-      h("div",null,h("h2",{text:saudacao()+", Rayner"}),h("p",{class:"rh-hero-data",text:agora.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}),
+      h("div",null,h("p",{class:"rh-hero-data",text:agora.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}),h("h2",{text:saudacao()+", Rayner."}),
         hjResumoTopo(x,hist)),
-      h("div",{class:"rh-hero-acoes"},rel),ctx.children.length?ctx:null));
+      h("div",{class:"rh-hero-acoes"},rel)));
+    corpo.appendChild(h("div",{class:"rt-horizonte",role:ctx.children.length?"group":null,"aria-label":ctx.children.length?"Contexto do dia":null},ctx.children.length?ctx:null));
     var falhas=x.estados.filter(function(e){return e.estado==="falhou"});
     if(falhas.length)corpo.appendChild(h("div",{class:"rh-largo"},rkAlerta("aviso",falhas.length+(falhas.length===1?" fonte falhou":" fontes falharam"),falhas.map(function(e){return e.nome}).join(", ")+". O resto do painel continua valendo; a lista completa está em \"Fontes de informação\", mais abaixo.")));
-    /* 1. indicadores */
-    /* 1. os itens do dia e o que mudou, logo abaixo do "Bom dia" (Lote 4) */
-    corpo.appendChild(hjCardItens(x));
-    HJ.slotMudou=h("div",{class:"rh-largo"});hjMudouPintar();corpo.appendChild(HJ.slotMudou);
-    /* 2. indicadores, foco do dono (MBA e compras), Saúde, gastos e os blocos do dia */
+    /* 1. acessos rápidos (os indicadores do dia), os itens do dia e o que mudou (RAC Tech: a ordem da prancha, blocos logo abaixo da abertura) */
     corpo.appendChild(hjFaixa(x));
+    corpo.appendChild(hjCardItens(x));
+    HJ.slotMudou=h("div",{class:"rh-largo rh-mudou-slot"});hjMudouPintar();corpo.appendChild(HJ.slotMudou);
+    /* 2. foco do dono (MBA e compras), Saúde, gastos e os blocos do dia */
     corpo.appendChild(hjBlocosFoco());
     var cs=hjCardSaude(x);if(cs){cs.className+=" rh-largo rh-saude";corpo.appendChild(cs)}
     var cg=hjCardGastos(x);if(cg){cg.className+=" rh-largo";corpo.appendChild(cg)}

@@ -1773,10 +1773,10 @@ test("Próxima ação 10: RAC Hoje usa a mesma régua: 'sem retorno' fora, follo
 });
 
 /* Reestruturação visual, Lote 1 (docs/planejamento/11-reestruturacao-visual.md, seção 8): o Hoje é a tela inicial do dono */
-test("Lote 1: o Hoje tem a faixa fina e, depois da Saúde e antes da análise, os blocos E-mails, Newsletter, Esportes e Sorocaba, sem IA", () => {
+test("Lote 1 + RAC Tech: o Hoje abre com os acessos rápidos (a faixa) logo abaixo da saudação, como na prancha; depois itens, o que mudou, Saúde, os blocos do dia e a análise, sem IA", () => {
   const hoje = ler("js/hoje.js"), d = hoje.slice(hoje.indexOf("function hjDesenhar()"), hoje.indexOf("/* Atualização entre abas"));
-  const pos = ["hjCardItens(x)", "hjMudouPintar()", "hjFaixa(x)", "hjBlocosFoco()", "hjCardSaude(x)", "hjCardGastos(x)", "hjBlocosDia()", "Análise da IA"].map((t) => d.indexOf(t));
-  assert.ok(pos.every((p, i) => p > 0 && (!i || p > pos[i - 1])), "ordem: faixa → prioridades → saúde → blocos do dia → análise da IA: " + pos);
+  const pos = ["rt-horizonte", "hjFaixa(x)", "hjCardItens(x)", "hjMudouPintar()", "hjBlocosFoco()", "hjCardSaude(x)", "hjCardGastos(x)", "hjBlocosDia()", "Análise da IA"].map((t) => d.indexOf(t));
+  assert.ok(pos.every((p, i) => p > 0 && (!i || p > pos[i - 1])), "ordem: horizonte → faixa → itens → o que mudou → saúde → blocos do dia → análise da IA: " + pos);
   const b = hoje.slice(hoje.indexOf("function hjBlocosDia()")), b2 = b.slice(0, b.indexOf("function hjDesenhar()") > 0 ? b.indexOf("function hjDesenhar()") : 2500);
   const ordem = ["wEmail", "wNewsletter", "wEsportes", "wNoticias"].map((t) => b2.indexOf(t));
   assert.ok(ordem.every((p, i) => p > 0 && (!i || p > ordem[i - 1])), "E-mails, Newsletter, Esportes e Sorocaba, nessa ordem: " + ordem);

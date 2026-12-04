@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice">
+<!-- RAC Tech: ilustração do topo do RAC Hoje. Desenho próprio (vetor), sem foto. -->
+<defs>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9CEFF"/><stop offset=".48" stop-color="#D9E2FF"/><stop offset=".8" stop-color="#F5E2EC"/><stop offset="1" stop-color="#FFE4CF"/></linearGradient>
+<radialGradient id="s" cx=".68" cy=".7" r=".42"><stop offset="0" stop-color="#FFF3DC" stop-opacity=".95"/><stop offset=".5" stop-color="#FFE3E6" stop-opacity=".3"/><stop offset="1" stop-color="#FFE3E6" stop-opacity="0"/></radialGradient>
+<linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B3C0EA"/><stop offset="1" stop-color="#97A8DB"/></linearGradient>
+<linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A9DD4"/><stop offset="1" stop-color="#7085C6"/></linearGradient>
+<linearGradient id="m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6175B6"/><stop offset="1" stop-color="#4E62A3"/></linearGradient>
+<linearGradient id="m4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E5293"/><stop offset="1" stop-color="#33457F"/></linearGradient>
+<linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".55" stop-color="#FFFFFF" stop-opacity=".38"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="1200" height="400" fill="url(#c)"/><rect width="1200" height="400" fill="url(#s)"/>
+
+<path d="M0 232 C60 214 96 186 150 176 C196 168 226 204 268 196 C320 186 352 132 410 126 C462 120 488 168 536 170 C590 172 628 150 676 152 C720 154 748 120 806 112 C866 104 900 160 952 166 C1004 172 1040 146 1092 150 C1140 154 1172 176 1200 182 V400 H0Z" fill="url(#m1)" opacity=".9"/>
+<rect y="176" width="1200" height="110" fill="url(#n)"/>
+<path d="M0 282 C70 262 110 236 172 232 C232 228 262 262 318 258 C384 254 410 214 472 210 C534 206 566 252 626 254 C684 256 716 226 774 222 C840 218 872 262 934 264 C996 266 1030 236 1086 236 C1136 236 1170 252 1200 258 V400 H0Z" fill="url(#m2)"/>
+<rect y="244" width="1200" height="90" fill="url(#n)" opacity=".75"/>
+<path d="M0 326 C80 306 140 290 214 296 C290 302 330 330 404 326 C480 322 512 292 590 294 C672 296 704 330 782 330 C860 330 900 300 976 300 C1052 300 1100 322 1200 318 V400 H0Z" fill="url(#m3)"/>
+<path d="M0 372 C120 352 210 348 320 358 C430 368 520 346 640 350 C760 354 860 374 980 366 C1080 360 1150 352 1200 356 V400 H0Z" fill="url(#m4)"/>
+</svg>

@@ -18,7 +18,7 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["computador 1
           h1: getComputedStyle(document.querySelector("#mercado .mk-tit h1")).display, bt: getComputedStyle(document.querySelector("#mercado .mkadd")).backgroundColor, raio: getComputedStyle(document.querySelector("#mercado .mkadd")).borderRadius,
           brancos: [...document.querySelectorAll("#mercado *")].filter((e) => e.offsetParent && getComputedStyle(e).backgroundColor === "rgb(255, 255, 255)" && e.getBoundingClientRect().width > 40 && e.tagName !== "IMG").length }));
         assert.equal(m.casa, false, v + ": é o dono"); assert.equal(m.over, false, v + ": sem rolagem lateral"); assert.equal(m.h1, "none", v + ": o título repetido do Mercado fica oculto para o dono");
-        assert.equal(m.bt, "rgb(37, 99, 235)", v + ": o botão primário é o azul do Metis (não o verde antigo)"); assert.equal(m.raio, "6px", v + ": botão com raio de 6 px");
+        assert.equal(m.bt, "rgb(37, 99, 235)", v + ": o botão primário é o azul do Metis (não o verde antigo)"); assert.equal(m.raio, "8px", v + ": botão com raio de 8 px (RAC Tech: controles compactos em 8 px; antes Metis 6 px)");
         if (tema === "dark") assert.equal(m.brancos, 0, v + ": nenhum fundo branco fixo no tema escuro");
       }
       assert.deepEqual(erros, [], "sem erro de página");

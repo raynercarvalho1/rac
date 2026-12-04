@@ -1,6 +1,6 @@
 # RAC Tech — identidade visual e contrato de implementação
 
-**Estado:** direção de produto aprovada pelo dono em 04/12/2026.  
+**Estado:** direção de produto aprovada pelo dono em 04/12/2026; **fundação, protótipos das 10 áreas e piloto RAC Hoje implementados em 04/12/2026 (versão 2026-12-04.8, branch da PR #174), em revisão: sem merge nem publicação** (seção 12).  
 **Escopo:** experiência do dono em `html.logado:not(.casa)`.  
 **Referência:** prancha de 10 telas RAC Tech aprovada na conversa de 04/12/2026.  
 **Regra:** este documento substitui, para a experiência do dono, as direções Metis 3.6.0 / Dodger / Outfit anteriores. Não altera a identidade da Fernanda (`html.casa`).
@@ -167,3 +167,53 @@ Atualizar `VERSAO` e `MOD_VERSAO` conforme convenção do repositório, document
 - Não remover funcionalidades, rotas ou dados para simplificar a interface.
 - Não tratar um mockup, screenshot gerado por IA ou teste de DOM como validação visual suficiente.
 - Não declarar sucesso visual sem comparar capturas reais.
+
+## 12. Estado de implementação (04/12/2026, versão 2026-12-04.8)
+
+Implementado na branch da PR #174 e **em revisão do dono: sem merge e sem publicação**.
+
+**Arquivos.** `css/rac-tech.css` (camada única, carregada depois de `css/rac.css`, que não foi alterado), `js/rac-tech.js` (protótipos, módulo carregado sob demanda), `icons/rac-tech-horizonte-escuro.svg` e `icons/rac-tech-horizonte-claro.svg` (ilustração vetorial própria do horizonte, uma por tema), marca `rac.` e atalhos do cabeçalho em `index.html`, piloto em `js/hoje.js`, rota `#componentes/rac-tech/<área>` em `js/rotas.js` e `js/componentes.js`, cache offline em `sw.js`. Teste: `tests/rac_tech.test.mjs`.
+
+**Organização de `css/rac-tech.css`.**
+1. **Tokens** `--rt-*` dos dois temas (o escuro em `[data-theme="dark"]` e em `prefers-color-scheme: dark` sem escolha explícita, blocos idênticos), e o remapeamento dos tokens `--rac-*` e das variáveis antigas (`--bg`, `--ink`, `--line`…) para eles. É a **única** parte com cores literais: depois do marcador `fim dos tokens` o teste reprova qualquer cor que não seja `var(--rt-*)` (só `rgba` de sombra é aceito).
+2. **Shell:** cabeçalho contínuo com a barra lateral, marca `rac.` com o sinal em duas barras, busca à direita (lupa que se abre no celular), sino (`#sinais`), tema e avatar (`#seguranca`); barra lateral com item ativo em azul suave (pílula azul cheia no celular, itens de 48 px); barra inferior em vidro.
+3. **Componentes:** cartões, painéis, botões (raio 8), chips, selos, listas com caixa de ícone e seta, tabelas, campos, alertas, estados (vazio, erro, carregando com brilho), diálogo e movimento reduzido.
+4. **RAC Hoje:** data como sobretítulo, saudação de 34 px, faixa do horizonte com chips de vidro, acessos rápidos em blocos com ícone e tom, grade de 12 colunas no computador (itens 7 + "O que mudou" 5).
+5. **Protótipos** (`.rtp-*`).
+
+**Escopo.** Todo seletor começa por `html.logado:not(.casa)` (há teste). A Fernanda (`html.casa`) não recebe nenhuma regra: o teste compara, no Chromium, o estilo calculado de todos os elementos da tela da casa com e sem `rac-tech.css` (dois temas, computador e celular) e as capturas antes × depois foram comparadas pixel a pixel.
+
+**Contraste (WCAG 2.2 AA, verificado por teste nos dois temas).** Texto, texto secundário, texto sutil, acento e estados ≥ 4,5:1 sobre o fundo e as superfícies 1 a 3; borda de campo ≥ 3:1; branco sobre o azul cheio e sobre o azul de foco/hover ≥ 4,5:1; cada tom (violeta, verde, laranja, rosa, ciano, sucesso, aviso, erro) ≥ 4,5:1 sobre a própria tinta suave.
+
+**Piloto RAC Hoje (real).** Mesmos dados, fontes, regras, IA, indicadores, ações, estados e navegação; mudou a composição: sobretítulo com a data (dia da semana, dia e mês), "Bom dia, Rayner." em destaque, faixa do horizonte e acessos rápidos com ícone. Acrescentado o bloco **"Para hoje"** (itens com prazo hoje, leva à Agenda), contado dos mesmos itens que a tela já lia; sem leitura nova.
+
+**Protótipos navegáveis** (`#componentes/rac-tech/<área>`, só do dono, módulo `js/rac-tech.js`): RAC Hoje, Agenda, Central de Compras, Finanças, Saúde, Minha Casa, Memórias, Inbox, Notícias e Menu e busca mobile. Cada tela tem o aviso "Protótipo RAC Tech · dados de demonstração; nada é lido nem gravado", não lê nem grava banco, IA ou armazenamento (há teste) e tem interação real: calendário com troca de mês e dia, segmentos, filtros, marcar e desmarcar, nova lista e nova memória (só na tela), gráficos com `racDica`, e no menu a busca filtra as rotas reais do RAC e os links abrem as telas reais.
+
+**Decisões tomadas onde a prancha não define** (registradas em RAC Knowledge):
+- Ilustração do horizonte própria (SVG vetorial, sem foto nem imagem externa), uma por tema.
+- Sino e avatar do cabeçalho levam a rotas que já existem (`#sinais` e `#seguranca`); não há central de notificações nova.
+- Título de página: 28 px no computador (faixa aceita pelo teste: 22 a 32 px), saudação do RAC Hoje 34 px; botões e campos com raio 8.
+- Textos da prancha com erros de digitação não foram copiados; nomes e dados vêm dos módulos.
+- Os protótipos ficam como subpágina da página interna de componentes (`#componentes`), sem rota nova no menu.
+
+**Diferenças conhecidas em relação à prancha** (ver o relatório da entrega): os módulos reais além do RAC Hoje continuam com o desenho anterior, só recebendo os tokens, o shell e os componentes RAC Tech (Etapa D); a ilustração é vetorial e mais simples que a da imagem; os dados reais do RAC Hoje mudam a altura dos blocos em relação à prancha.
+
+## 13. Galeria dos protótipos e do piloto
+
+Capturas reais do site (Chromium, Supabase simulado com os dados de teste; computador 1440 × 900 e iPhone 16 Pro Max 440 × 956, página inteira) em `docs/planejamento/img/rac-tech/`, nomeadas `<área>-<computador|celular>-<escuro|claro>.png`; o piloto real está em `rac-hoje-real-*` e no tablet em `*-tablet-*`.
+
+| Área | Computador escuro | Computador claro | Celular escuro | Celular claro |
+|---|---|---|---|---|
+| RAC Hoje | [computador escuro](planejamento/img/rac-tech/hoje-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/hoje-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/hoje-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/hoje-celular-claro.png) |
+| Agenda | [computador escuro](planejamento/img/rac-tech/agenda-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/agenda-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/agenda-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/agenda-celular-claro.png) |
+| Central de Compras | [computador escuro](planejamento/img/rac-tech/compras-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/compras-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/compras-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/compras-celular-claro.png) |
+| Finanças | [computador escuro](planejamento/img/rac-tech/financas-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/financas-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/financas-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/financas-celular-claro.png) |
+| Saúde | [computador escuro](planejamento/img/rac-tech/saude-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/saude-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/saude-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/saude-celular-claro.png) |
+| Minha Casa | [computador escuro](planejamento/img/rac-tech/casa-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/casa-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/casa-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/casa-celular-claro.png) |
+| Memórias | [computador escuro](planejamento/img/rac-tech/memorias-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/memorias-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/memorias-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/memorias-celular-claro.png) |
+| Inbox | [computador escuro](planejamento/img/rac-tech/inbox-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/inbox-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/inbox-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/inbox-celular-claro.png) |
+| Notícias | [computador escuro](planejamento/img/rac-tech/noticias-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/noticias-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/noticias-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/noticias-celular-claro.png) |
+| Menu e busca mobile | [computador escuro](planejamento/img/rac-tech/menu-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/menu-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/menu-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/menu-celular-claro.png) |
+| **RAC Hoje real (piloto)** | [computador escuro](planejamento/img/rac-tech/rac-hoje-real-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/rac-hoje-real-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/rac-hoje-real-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/rac-hoje-real-celular-claro.png) |
+
+Tablet (820 × 1180): `rac-hoje-real-tablet-escuro.png` e `rac-hoje-real-tablet-claro.png`. Folhas de contato: `galeria-escuro.png` e `galeria-claro.png`.

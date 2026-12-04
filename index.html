@@ -1198,7 +1198,8 @@ details.kn-item summary{cursor:pointer;min-height:44px;display:flex;align-items:
 #mercado .mk-linkcompra{text-decoration:none;color:inherit;cursor:pointer;border-radius:8px}#mercado a.plr:hover,#mercado a.mk-linkcompra:hover{background:var(--hover)}#mercado .mkpc a.mk-linkcompra{display:block;padding:2px 4px;margin:0 -4px}#mercado .mkpc a.mk-inline{display:inline;padding:0;margin:0;color:var(--accent);font-weight:600}
 @media (max-width:760px){#mercado .mk-nav{grid-template-columns:repeat(3,minmax(0,1fr))}#mercado .rtd-busca{grid-template-columns:minmax(0,1fr)}#mercado .rtd-grade{grid-template-columns:minmax(0,1fr)}}
 </style>
-<link rel="stylesheet" href="css/rac.css?v=2026-12-04.7">
+<link rel="stylesheet" href="css/rac.css?v=2026-12-04.8">
+<link rel="stylesheet" href="css/rac-tech.css?v=2026-12-04.8">
 </head>
 <body>
 
@@ -1222,9 +1223,9 @@ details.kn-item summary{cursor:pointer;min-height:44px;display:flex;align-items:
   <!-- Metis 3.6.0: cabeçalho fixo do dono (css/rac.css, "cabeçalho"); o botão ☰ e a busca da barra lateral são movidos para cá por shellMetis() (js/app.js); para a casa fica escondido -->
   <header class="admin-header" id="admin-header">
     <span id="hd-menu"></span>
-    <a class="hd-marca" href="#workspace" aria-label="Dia a Dia RAC, início"><span class="w">diaadia</span><span class="r">RAC</span></a>
+    <a class="hd-marca" href="#workspace" aria-label="RAC, início"><svg class="rt-sinal" viewBox="0 0 26 20" aria-hidden="true"><path d="M7.5 1h6.2L7.2 19H1z"/><path d="M17.8 1H24l-6.5 18h-6.2z"/></svg><span class="w">diaadia</span><span class="r">RAC</span><span class="rt-nome">rac<i>.</i></span></a>
     <div class="hd-busca" id="hdbusca"></div>
-    <div class="hd-acoes"><button type="button" class="hd-btn" id="hdtema" aria-label="Alternar tema claro e escuro" title="Alternar tema claro e escuro"></button></div>
+    <div class="hd-acoes"><a class="hd-btn hd-sinais" href="#sinais" aria-label="Sinais e avisos" title="Sinais e avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></a><button type="button" class="hd-btn" id="hdtema" aria-label="Alternar tema claro e escuro" title="Alternar tema claro e escuro"></button><a class="hd-btn hd-perfil" href="#seguranca" aria-label="Conta e segurança" title="Conta e segurança"><span class="rt-avatar" aria-hidden="true">R</span></a></div>
   </header>
   <aside class="side" id="side" aria-label="Navegação">
     <div class="sidetop">

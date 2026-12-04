@@ -151,10 +151,10 @@ test("widget timeline.recente na Minha Casa: usa os provedores da Timeline (pess
   try { await f.pag.waitForFunction(() => { const i = document.querySelector(".wk-item"); return !!i && /Não consegui carregar este componente/.test(i.textContent); }, null, { timeout: 20000 }); assert.ok(await f.pag.locator('.wk-item button:has-text("Tentar de novo")').count() >= 1); } finally { await f.fechar(); }
 });
 
-test("compatibilidade: a barra do celular, o menu lateral e a Minha Casa continuam como estavam; a Timeline entra no menu (área Hoje) e nos ambientes da Casa", { skip: pular, timeout: 120000 }, async () => {
+test("compatibilidade: a barra do celular (5 atalhos desde 04/12/2026), o menu lateral e a Minha Casa continuam; a Timeline entra no menu (área Hoje) e nos ambientes da Casa", { skip: pular, timeout: 120000 }, async () => {
   const { pag, fechar } = await abrir({}, { largura: 390, altura: 844, hash: "#workspace" });
   try {
     const r = await pag.evaluate(() => ({ barra: [...document.querySelectorAll("#barra a")].map((a) => a.getAttribute("data-k")), menu: [...document.querySelectorAll("#navgrp a.it")].map((a) => a.getAttribute("data-k")), amb: ambienteDe("timeline"), inicial: rotaInicial(), v: MOD_VERSAO }));
-    assert.deepEqual(r.barra, ["workspace", "rachoje", "mba", "saude", "mercado", "inbox"], "a barra não mudou"); assert.ok(r.menu.includes("timeline") && r.menu.includes("workspace") && r.menu.includes("rachoje")); assert.equal(r.amb, "casa"); assert.equal(r.v, "2026-12-03.1");
+    assert.deepEqual(r.barra, ["rachoje", "inbox", "saude", "mercado", "esportes"], "a barra tem os 5 atalhos fixos (04/12/2026)"); assert.ok(r.menu.includes("timeline") && r.menu.includes("workspace") && r.menu.includes("rachoje")); assert.equal(r.amb, "casa"); assert.equal(r.v, "2026-12-04.1");
   } finally { await fechar(); }
 });

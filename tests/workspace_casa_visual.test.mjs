@@ -84,12 +84,12 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["computador 1
     } finally { await fechar(); }
   });
 }
-test("a barra inferior do celular (390 px) com a Casa e os cinco atalhos de antes: 7 itens, nenhum cortado, rótulos legíveis, alvos de 44 px", { skip: pular, timeout: 120000 }, async () => {
+test("a barra inferior do celular (390 px) com os 5 atalhos fixos (Hoje, Inbox, Saúde, Compras, Esportes): nenhum cortado, rótulos legíveis, alvos de 44 px", { skip: pular, timeout: 120000 }, async () => {
   const { pag, fechar } = await abrir("light", 390, 844);
   try {
     await pag.click('.wk-modelo:has-text("Meu dia") button'); await pag.waitForSelector(".wk-item");
     const r = await pag.$$eval("#barra > *", (l) => l.map((e) => { const b = e.getBoundingClientRect(), t = e.querySelector(".t"), f = t ? parseFloat(getComputedStyle(t).fontSize) : 0; return { w: b.width, h: b.height, r: b.right, fonte: f, corta: t ? t.scrollWidth > t.clientWidth + 1 : false }; }));
-    assert.equal(r.length, 7); assert.ok(r.every((x) => x.w >= 44 && x.h >= 44 && x.r <= 391 && !x.corta), JSON.stringify(r));
+    assert.equal(r.length, 5); assert.ok(r.every((x) => x.w >= 44 && x.h >= 44 && x.r <= 391 && !x.corta), JSON.stringify(r));
     await captura(pag, "lote2-barra-celular-claro-390");
   } finally { await fechar(); }
 });

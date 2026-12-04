@@ -2739,11 +2739,12 @@ Família e da Casa.
   - novo `tests/rac_tech.test.mjs` (16/16): escopo, cor só nos tokens, contraste AA dos dois temas, casa com estilo calculado idêntico, piloto e protótipos;
   - suíte completa rodada: 39 falhas, todas corrigidas (alvos de 44 px, faixa da Minha Casa, raio dos registros, degradê do indicador, busca do celular, dependência sob demanda);
   - os 15 arquivos afetados foram rodados de novo: 265/265.
+  - suíte completa final verde: 2.871 testes passaram, 0 falhas (4 pulados, 19 todo), e o grupo banco passou 73/73.
 - Casa: 28 de 28 capturas idênticas pixel a pixel (`main` × branch).
 - Galeria de 54 capturas em `docs/planejamento/img/rac-tech/`.
 - Branch `claude/focused-fermat-es3597`, sobre a PR #174. **Sem merge e sem publicação.**
 ### 2. O que estamos fazendo
-- Rodando a suíte completa final e atualizando a PR #174 para a revisão do dono.
+- PR #174 atualizada (branch avançada sem força, ainda em rascunho), aguardando o CI e a revisão do dono.
 ### 3. O que vamos fazer
 - Revisão do dono: capturas, comparação com a prancha e validação no iPhone real.
 - Depois da aprovação: CI verde, merge e publicação.

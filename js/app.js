@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-03.1",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-04.1",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -92,7 +92,7 @@
   function wLazy(mods,nome){
     var ph=h("div",{class:"panel"},h("p",{class:"sub",text:"Carregando…"}));
     precisa(mods).then(function(){var el=window[nome]();if(ph.parentNode)ph.replaceWith(el)})
-      .catch(function(e){ph.innerHTML="";ph.appendChild(h("p",{class:"sub",text:"Não consegui carregar agora ("+e.message+")."}));logErro("módulo",e)});
+      .catch(function(e){ph.innerHTML="";ph.appendChild(h("p",{class:"sub",text:"Não consegui carregar agora ("+NUCLEO.erroHumano(e)+")."}));logErro("módulo",e)});
     return ph}
   /* a seção não abriu: mostra o motivo e um botão que tenta de novo (o módulo que falhou é pedido outra vez) */
   function rotaFalhou(top,e){
@@ -1372,7 +1372,7 @@
       if(location.hash===hash){atuReporBuscas(raiz,buscas);window.scrollTo(0,y)}
       ATU.ultima[sec]=Date.now();var hr=NUCLEO.atuHora(ATU.ultima[sec]);
       atuAviso(falhas?"Atualizado às "+hr+", mas "+(falhas===1?"um bloco não carregou":falhas+" blocos não carregaram")+" (veja na página).":"Atualizado às "+hr+".",falhas?"aviso":"ok");return true},
-    function(e){logErro("atualizar",e,{secao:sec});atuAviso("Não consegui atualizar ("+(e&&e.message||e)+"). Os dados de antes continuam na tela.","erro");return false})
+    function(e){logErro("atualizar",e,{secao:sec});atuAviso("Não consegui atualizar ("+NUCLEO.erroHumano(e)+"). Os dados de antes continuam na tela.","erro");return false})
     .then(function(r){ATU.rodando=false;ATU.fresco=false;ATU.semExternos=false;atuBotao();return r})}
 
   /* ===== Captura rápida: botão "+" para anotar em segundos (lista, tarefa, lembrete, ideia, link, peso, gasto, km) ===== */

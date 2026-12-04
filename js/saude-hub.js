@@ -476,7 +476,7 @@
   /* "Atualizar agora": o mesmo pedido de sempre à função garmin (dias e treinos); depois relê o banco */
   function shSincronizar(S){if(SAUDE.sinc)return;if(S.bt)S.bt.disabled=true;
     SAUDE.sinc=saudeSincronizar(function(t){S.st.textContent=t}).then(function(){SH.lei=null;return saudeCarregar()}).then(function(){SAUDE.sinc=null;S.st.textContent="✓ Atualizado agora.";if(S.raiz.isConnected)shPintar(S)})
-      .catch(function(e){SAUDE.sinc=null;if(S.bt)S.bt.disabled=false;logErro("Garmin",e);S.st.textContent=/Failed to send|not found|404|FunctionsFetchError/i.test(e.message)?"A função “garmin” ainda não está no Supabase (veja o passo a passo).":"Não consegui atualizar: "+e.message})}
+      .catch(function(e){SAUDE.sinc=null;if(S.bt)S.bt.disabled=false;logErro("Garmin",e);S.st.textContent=/Failed to send|not found|404|FunctionsFetchError/i.test(e.message)?"A função “garmin” ainda não está no Supabase (veja o passo a passo).":"Não consegui atualizar agora. "+NUCLEO.erroHumano(e)})}
   function shCarregar(S){var n=++SH.seq;function vale(){return n===SH.seq&&S.raiz.isConnected}
     var p=SAUDE.dias?Promise.resolve(SH.lei):saudeColetarLeitura().then(function(r){SH.lei=r;if(r.estado==="completa"||r.estado==="vazia"){SAUDE.dias=r.dias;SAUDE.ativs=r.ativs;SAUDE.legado=r.legado}
       if(r.estado==="falha")throw new Error(r.falhas.join("; "));return r});

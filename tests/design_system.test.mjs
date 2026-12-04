@@ -96,8 +96,8 @@ test("menu por área: o registro de rotas tem a área de cada item, a ordem do r
   assert.deepEqual(areas, ["casa", "biblioteca", "descobrir", "vida", "sistema"], "Metis 3.6.0 (29/11/2026): o menu do dono é agrupado pelos ambientes aprovados; Meus Projetos só aparece com rota");
   for (const r of com) { assert.ok(areas.includes(r.ambiente), r.id); assert.ok(r.area, "a área de cada rota continua no registro: " + r.id); }
   const ordem = [...R.menu.matchAll(/<a class="it" href="#([a-z-]+)"/g)].map((m) => m[1]); assert.deepEqual(ordem, com.map((r) => r.id), "o menu da casa (sem grupos) segue a ordem de sempre");
-  const barra = [...registroBarra().matchAll(/<a href="#([a-z]+)"/g)].map((m) => m[1]); assert.deepEqual(barra, ["workspace", "rachoje", "mba", "saude", "mercado", "inbox"], "na ordem do campo barra (a Casa abre a barra, acrescentada no Lote 2; os cinco de antes seguem na mesma ordem)");
-  assert.match(registroBarra(), /id="barramenu"/); assert.ok(barra.every((id) => com.some((r) => r.id === id)), "a barra só aponta para rotas do registro");
+  const barra = [...registroBarra().matchAll(/<a href="#([a-z]+)"/g)].map((m) => m[1]); assert.deepEqual(barra, ["rachoje", "inbox", "saude", "mercado", "esportes"], "na ordem do campo barra: 5 atalhos fixos (decisão do dono, 04/12/2026: Hoje, Inbox, Saúde, Compras e Esportes)");
+  assert.ok(!/id="barramenu"/.test(registroBarra()), "a barra não tem mais o botão Menu (o menu abre pelo ☰ do cabeçalho)"); assert.ok(barra.every((id) => com.some((r) => r.id === id)), "a barra só aponta para rotas do registro");
 });
 function registroBarra() { const ctx = { console, Object, Array, JSON, String, document: { getElementById: () => null } }; ctx.window = ctx; vm.createContext(ctx); vm.runInContext(lerArq("js/rotas.js"), ctx); return ctx.rotasBarraHtml(); }
 

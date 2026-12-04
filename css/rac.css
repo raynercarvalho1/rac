@@ -363,7 +363,7 @@ html.logado:not(.casa) .main{max-width:none;width:calc(100% - var(--rac-lado-w))
 @media(max-width:860px){html.logado:not(.casa) .main{margin-left:0;width:100%;transition:none;padding:calc(var(--rac-topo-h) + 16px) 16px 24px}}
 /* superfícies: todos os cartões antigos (.panel) viram o cartão do Metis; Central de Compras (#mercado) fica como está */
 html.logado:not(.casa) .main section:not(#mercado) .panel{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
-html.logado:not(.casa) .main section:not(#mercado) .panel>h2{font:600 calc(15px + var(--fz))/1.3 var(--f-ui);letter-spacing:-.01em}
+html.logado:not(.casa) .main section:not(#mercado) .panel>h2{font:600 calc(16px + var(--fz))/1.3 var(--f-ui);letter-spacing:-.01em}
 html.logado:not(.casa) .rac-card,html.logado:not(.casa) .rac-kpi{border:1px solid var(--rac-borda);-webkit-backdrop-filter:none;backdrop-filter:none}
 html.logado:not(.casa) .rac-card--plano,html.logado:not(.casa) .rac-kpi--sec{background:var(--rac-papel-2)}
 html.logado:not(.casa) a.rac-kpi:not(.rac-kpi--destaque):hover,html.logado:not(.casa) a.rac-kpi:not(.rac-kpi--destaque):focus-visible{transform:none;box-shadow:none;border-color:var(--rac-linha-campo);background:var(--rac-papel-2)}
@@ -513,7 +513,7 @@ html.logado:not(.casa) #mercado .mk-nav a[aria-current="page"]{background:var(--
 html.logado:not(.casa) #mercado .mk-nav2 a{font-weight:500}
 html.logado:not(.casa) #mercado .mk-nav2 a[aria-current="page"]{font-weight:600}
 html.logado:not(.casa) #mercado .panel{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
-html.logado:not(.casa) #mercado .panel>h2{font:600 calc(15px + var(--fz))/1.3 var(--f-ui);letter-spacing:-.01em}
+html.logado:not(.casa) #mercado .panel>h2{font:600 calc(16px + var(--fz))/1.3 var(--f-ui);letter-spacing:-.01em}
 html.logado:not(.casa) #mercado .rac-btn,html.logado:not(.casa) #mercado .ghostbtn,html.logado:not(.casa) #mercado .rac-chip,html.logado:not(.casa) #mercado .rac-selo,html.logado:not(.casa) #mercado .vp,html.logado:not(.casa) #mercado .hjtag,html.logado:not(.casa) #mercado .nlcat{border-radius:var(--rac-raio-1)}
 html.logado:not(.casa) #mercado .rac-btn,html.logado:not(.casa) #mercado .ghostbtn,html.logado:not(.casa) #mercado .rac-chip{font-weight:500}
 html.logado:not(.casa) #mercado .ghostbtn{background:var(--rac-papel);border-color:var(--rac-linha-campo);color:var(--rac-texto)}
@@ -1492,4 +1492,21 @@ html.logado:not(.casa) .ag .rh-hero-data{margin-top:0;font-size:calc(14px + var(
   html.logado:not(.casa) .ag .ag-hero-desc{display:none}
   html.logado:not(.casa) .ag .rh-kpis .rac-kpi{padding:var(--rac-esp-3)}
   html.logado:not(.casa) .ag .rh-kpis .rac-t-num{font-size:calc(24px + var(--fz))}
+}
+
+/* Auditoria visual (04/12/2026), Lote 4 · telas antigas (só o dono; a Fernanda não é tocada). Título de painel 16 px (alinhado ao Lote 3). Tiras de abas (.seg) rolam na horizontal em vez de cortar o último rótulo (Central Fiscal: "Importar pedido online"). Texto longo da Central Fiscal recolhido (fx-como). Central de Compras: o título repetido fica só para leitor de tela e e-mail e "Sair" ficam numa linha; as duas ações de adicionar dividem a linha no celular. */
+@media(max-width:760px){
+  html.logado:not(.casa) .seg{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  html.logado:not(.casa) .seg::-webkit-scrollbar{display:none}
+  html.logado:not(.casa) .seg a,html.logado:not(.casa) .seg button{flex:1 0 auto;white-space:nowrap;padding-inline:var(--rac-esp-3);min-height:var(--rac-alvo);display:inline-flex;align-items:center;justify-content:center}
+}
+html.logado:not(.casa) .fx-como{margin:var(--rac-esp-3) 0}
+html.logado:not(.casa) .fx-como>summary{cursor:pointer;color:var(--rac-info);font:600 calc(13px + var(--fz))/1.4 var(--f-ui);min-height:var(--rac-alvo);display:flex;align-items:center}
+html.logado:not(.casa) .fx-como>p{margin:var(--rac-esp-2) 0 0}
+html.logado:not(.casa) #mercado .mk-tit{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:var(--rac-esp-3)}
+html.logado:not(.casa) #mercado .mk-tit h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+html.logado:not(.casa) #mercado .mk-tit .sub{overflow-wrap:anywhere}
+@media(max-width:560px){
+  html.logado:not(.casa) #mercado .mk-acoes{display:grid;grid-template-columns:1fr 1fr;gap:var(--rac-esp-2)}
+  html.logado:not(.casa) #mercado .mk-acoes .mkadd{justify-content:center;white-space:nowrap;padding-inline:var(--rac-esp-2)}
 }

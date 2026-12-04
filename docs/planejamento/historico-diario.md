@@ -2679,3 +2679,14 @@ Família e da Casa.
 - PR do Lote 3 em CI; merge só com tudo verde.
 ### 3. O que vamos fazer
 - Lote 4: telas antigas (Central de Compras, Lista, Sistema, Memórias, Fiscal, MBA) no padrão novo; depois Lotes 5 e 6.
+
+
+## 04/12/2026 (3) · Auditoria visual: Lote 4 (telas antigas)
+### 1. O que fizemos
+- Lote 3 mesclado (PR #168) e no ar na versão `2026-12-04.2`, conferido em `raynercarvalho.com.br/sw.js`.
+- Lote 4, só o dono: título de painel 16 px, abas que rolam em vez de cortar, texto longo da Central Fiscal recolhido (a Fernanda segue com o texto aberto), topo da Central de Compras mais limpo (título repetido só para leitor de tela, e-mail e "Sair" numa linha, botões de adicionar lado a lado). Versão `2026-12-04.3`.
+- Testes: suíte completa local (2.948; 2.800 passaram, 1 falha real corrigida, 112 cancelados pelo Node 22 do ambiente, que o CI roda no Node 24) e reexecução dos testes de Fiscal, Mercado, Design System, Metis, Inbox e Timeline: 138 sem falha.
+### 2. O que estamos fazendo
+- PR do Lote 4 em CI; merge só com tudo verde.
+### 3. O que vamos fazer
+- Lote 5: Mercado e telas densas (estilos inline e cores fixas); Lote 6: emojis para ícones SVG, tokens e CSS inline.

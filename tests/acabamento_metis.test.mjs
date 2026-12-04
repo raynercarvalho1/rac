@@ -22,7 +22,7 @@ test("C · degradê do azul do dono: três tons, transição suave, branco legí
 });
 
 test("A · escala tipográfica do dono desceu um nível; os tokens da casa continuam os de antes", () => {
-  assert.match(css, /--rac-fs-num:22px; --rac-fs-num-g:28px; --rac-fs-pagina:24px; --rac-fs-secao:16px; --rac-fs-cartao:14px; --rac-fs-texto:14px; --rac-fs-sec:12\.5px; --rac-fs-legenda:11\.5px;/);
+  assert.match(css, /--rac-fs-num:22px; --rac-fs-num-g:28px; --rac-fs-pagina:24px; --rac-fs-secao:16px; --rac-fs-cartao:14px; --rac-fs-texto:14px; --rac-fs-sec:12\.5px; --rac-fs-legenda:12px;/);
   assert.match(css, /--rac-fs-num:34px; --rac-fs-num-g:44px; --rac-fs-pagina:26px; --rac-fs-secao:19px; --rac-fs-cartao:16px;/, "a casa mantém a escala dela");
   assert.match(css, /--rac-fs-texto:14px/, "o texto corrido fica em 14 px (leitura no iPhone)");
   const bloco = css.slice(css.indexOf("/* Acabamento Metis 1.1"), css.indexOf("/* Fernanda (Metis 1.2)"));

@@ -61,7 +61,7 @@ test("A · casa: a escala e o degradê da Fernanda continuam (execução real, s
 /* ===== Metis 1.2: anatomia dos registros, datas, tabelas e paleta ===== */
 test("paleta do dono (slate): neutros e texto com contraste, degradê de fundo e do botão primário nos dois temas; a casa não ganha o fundo do dono", () => {
   const claro = css.slice(css.indexOf("html.logado:not(.casa){\n  --rac-dodger:#2563EB"), css.indexOf("@media (prefers-color-scheme: dark){html.logado:not(.casa)"));
-  const pega = (blk, k) => { const m = new RegExp("--" + k + ":(#[0-9A-Fa-f]{6})").exec(blk); assert.ok(m, k); return m[1]; };
+  const pega = (blk, k) => { const a = new RegExp("--" + k + ":var\\(--([a-z0-9-]+)\\)").exec(blk); if (a) return pega(blk, a[1]); const m = new RegExp("--" + k + ":(#[0-9A-Fa-f]{6})").exec(blk); assert.ok(m, k); return m[1]; };   // Lote 7: as variáveis antigas apontam para --rac-*
   assert.ok(ctr(pega(claro, "ink"), pega(claro, "bg")) >= 7); assert.ok(ctr(pega(claro, "muted"), pega(claro, "rac-papel-2")) >= 4.5);
   const escuro = css.slice(css.indexOf('html.logado:not(.casa)[data-theme="dark"]{'));
   assert.ok(ctr(pega(escuro, "ink"), pega(escuro, "rac-papel")) >= 7); assert.ok(ctr(pega(escuro, "muted"), pega(escuro, "rac-papel-2")) >= 4.5);

@@ -101,8 +101,8 @@ html.logado:not(.casa){
   --rac-sombra-1:none; --rac-sombra-2:0 8px 24px rgba(15,23,42,.08),0 2px 6px rgba(15,23,42,.04); --rac-sombra-3:0 16px 40px rgba(15,23,42,.12),0 4px 10px rgba(15,23,42,.05);
   --rac-mov-rapido:100ms; --rac-mov-medio:150ms; --rac-lado-w:240px; --rac-lado-mini-w:64px; --rac-topo-h:56px;
   --f-ui:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --f-body:var(--f-ui); --f-display:var(--f-ui); --rac-mix-cat:65%; --rac-veu-ico:linear-gradient(rgba(0,0,0,.26),rgba(0,0,0,.26)); --f-mono:"Fira Code","SF Mono",Monaco,Consolas,monospace; --fz:0px; --rac-fs-num:22px; --rac-fs-num-g:28px; --rac-fs-pagina:24px; --rac-fs-secao:16px; --rac-fs-cartao:14px; --rac-fs-texto:14px; --rac-fs-sec:12.5px; --rac-fs-legenda:12px;
-  --bg:#F6F8FC; --surface:#FFFFFF; --ink:#0F172A; --muted:#475569; --line:#E1E6EF; --side:#FFFFFF; --hover:#F3F5F9; --glass:#FFFFFF; --veil:none;
-  --accent:#2563EB; --accent-ink:#FFFFFF; --brand:#2563EB; --good:#166534; --warn:#92400E; --bad:#B91C1C; --img-ground:#F6F8FC; --rac-fundo-grad:linear-gradient(180deg,#F9FBFE 0%,#EDF1F8 100%); --rac-pri-grad:linear-gradient(180deg,#3669E3 0%,#2563EB 52%,#1F56D2 100%);
+  --bg:#F6F8FC; --surface:var(--rac-papel); --ink:#0F172A; --muted:var(--rac-neutro); --line:var(--rac-borda); --side:var(--rac-papel); --hover:var(--rac-papel-2); --glass:var(--rac-papel); --veil:none;
+  --accent:var(--rac-dodger); --accent-ink:#FFFFFF; --brand:var(--rac-dodger); --good:var(--rac-ok); --warn:var(--rac-aviso); --bad:var(--rac-erro); --img-ground:#F6F8FC; --rac-fundo-grad:linear-gradient(180deg,#F9FBFE 0%,#EDF1F8 100%); --rac-pri-grad:linear-gradient(180deg,#3669E3 0%,#2563EB 52%,#1F56D2 100%);
   --shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04)}
 @media (prefers-color-scheme: dark){html.logado:not(.casa):not([data-theme="light"]){
   --rac-dodger:#2563EB; --rac-dodger-forte:#1D4ED8; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
@@ -112,8 +112,8 @@ html.logado:not(.casa){
   --rac-ok:#86EFAC; --rac-aviso:#FCD34D; --rac-erro:#FCA5A5; --rac-mix-cat:25%;
   --rac-tinta-ok:#04210F; --rac-tinta-aviso:#2B1801; --rac-tinta-erro:#2C0808; --rac-tinta-info:#07142F;
   --rac-sombra-2:0 8px 24px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3); --rac-sombra-3:0 16px 40px rgba(0,0,0,.6),0 4px 10px rgba(0,0,0,.3);
-  --bg:#080D18; --surface:#111A2B; --ink:#EEF2F8; --muted:#9AA9C0; --line:#1F2B44; --side:#111A2B; --hover:#1B2740; --glass:#111A2B; --veil:none;
-  --accent:#93C5FD; --accent-ink:#09090B; --brand:#2563EB; --good:#86EFAC; --warn:#FCD34D; --bad:#FCA5A5; --img-ground:#080D18; --rac-fundo-grad:linear-gradient(180deg,#0B1222 0%,#070B15 100%); --rac-pri-grad:linear-gradient(180deg,#3669E3 0%,#2563EB 52%,#1F56D2 100%);
+  --bg:#080D18; --surface:var(--rac-papel); --ink:#EEF2F8; --muted:var(--rac-neutro); --line:var(--rac-borda); --side:var(--rac-papel); --hover:var(--rac-papel-3); --glass:var(--rac-papel); --veil:none;
+  --accent:var(--rac-dodger-claro); --accent-ink:#09090B; --brand:var(--rac-dodger); --good:var(--rac-ok); --warn:var(--rac-aviso); --bad:var(--rac-erro); --img-ground:#080D18; --rac-fundo-grad:linear-gradient(180deg,#0B1222 0%,#070B15 100%); --rac-pri-grad:linear-gradient(180deg,#3669E3 0%,#2563EB 52%,#1F56D2 100%);
   --shadow:0 0 0 1px #1F2B44; color-scheme:dark}}}
 html.logado:not(.casa)[data-theme="dark"]{
   --rac-dodger:#2563EB; --rac-dodger-forte:#1D4ED8; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
@@ -123,8 +123,8 @@ html.logado:not(.casa)[data-theme="dark"]{
   --rac-ok:#86EFAC; --rac-aviso:#FCD34D; --rac-erro:#FCA5A5; --rac-mix-cat:25%;
   --rac-tinta-ok:#04210F; --rac-tinta-aviso:#2B1801; --rac-tinta-erro:#2C0808; --rac-tinta-info:#07142F;
   --rac-sombra-2:0 8px 24px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3); --rac-sombra-3:0 16px 40px rgba(0,0,0,.6),0 4px 10px rgba(0,0,0,.3);
-  --bg:#080D18; --surface:#111A2B; --ink:#EEF2F8; --muted:#9AA9C0; --line:#1F2B44; --side:#111A2B; --hover:#1B2740; --glass:#111A2B; --veil:none;
-  --accent:#93C5FD; --accent-ink:#09090B; --brand:#2563EB; --good:#86EFAC; --warn:#FCD34D; --bad:#FCA5A5; --img-ground:#080D18; --rac-fundo-grad:linear-gradient(180deg,#0B1222 0%,#070B15 100%); --rac-pri-grad:linear-gradient(180deg,#3669E3 0%,#2563EB 52%,#1F56D2 100%);
+  --bg:#080D18; --surface:var(--rac-papel); --ink:#EEF2F8; --muted:var(--rac-neutro); --line:var(--rac-borda); --side:var(--rac-papel); --hover:var(--rac-papel-3); --glass:var(--rac-papel); --veil:none;
+  --accent:var(--rac-dodger-claro); --accent-ink:#09090B; --brand:var(--rac-dodger); --good:var(--rac-ok); --warn:var(--rac-aviso); --bad:var(--rac-erro); --img-ground:#080D18; --rac-fundo-grad:linear-gradient(180deg,#0B1222 0%,#070B15 100%); --rac-pri-grad:linear-gradient(180deg,#3669E3 0%,#2563EB 52%,#1F56D2 100%);
   --shadow:0 0 0 1px #1F2B44; color-scheme:dark}
 
 /* ---------- 2. COMPONENTES ---------- */
@@ -599,7 +599,8 @@ html.casa #navgrp h4.areat,html.casa #barra{display:none}
   html.logado:not(.casa) #barra .bcnt[hidden]{display:none}
   html.logado:not(.casa) #barra a:focus-visible,html.logado:not(.casa) #barra button:focus-visible{outline:2px solid var(--rac-foco);outline-offset:-2px}
   html.logado:not(.casa) .app{padding-bottom:calc(var(--rac-barra-h) + 36px + env(safe-area-inset-bottom,0px))}
-  html.logado:not(.casa) .menuflut{display:none!important}
+  /* Lote 7: o botão de puxar o menu lateral fica no canto inferior direito, logo acima do + de Capturar, sempre visível */
+  html.logado:not(.casa) .menuflut,html.logado:not(.casa) .menuflut[hidden]{display:grid!important;left:auto;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(var(--rac-barra-h) + 14px + 56px + 12px + env(safe-area-inset-bottom,0px));width:44px;height:44px;box-shadow:var(--rac-sombra-2)}
   html.logado:not(.casa) .capbtn{bottom:calc(var(--rac-barra-h) + 14px + env(safe-area-inset-bottom,0px))}
   html.logado:not(.casa) .voltarbtn{bottom:calc(var(--rac-barra-h) + 14px + env(safe-area-inset-bottom,0px))}
   html.logado:not(.casa) .topobtn{bottom:calc(var(--rac-barra-h) + 82px + env(safe-area-inset-bottom,0px))}
@@ -1520,3 +1521,8 @@ html.logado:not(.casa) .lax,html.logado:not(.casa) .tgt{font-size:12px}
 /* Lote 6 (04/12/2026): ícone SVG nas ações da Captura (só o dono; a Fernanda mantém o emoji) */
 html.logado:not(.casa) .capico-svg{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--rac-azul-suave);color:var(--rac-dodger)}
 html.logado:not(.casa) .capico-svg svg{width:20px;height:20px}
+
+/* Lote 7: ícones SVG no lugar dos emojis (só o dono). A caixa de 40 px da categoria cabe nas caixas menores. */
+html.logado:not(.casa) .wk-cat-ico .rac-cat-ico,html.logado:not(.casa) .ag-ico .rac-cat-ico{width:100%;height:100%;border-radius:inherit}
+html.logado:not(.casa) .pnico .rac-cat-ico,html.logado:not(.casa) .agico .rac-cat-ico{width:24px;height:24px;border-radius:7px}
+html.logado:not(.casa) .pnico .rac-cat-ico svg,html.logado:not(.casa) .agico .rac-cat-ico svg{width:15px;height:15px}

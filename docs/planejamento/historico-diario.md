@@ -2700,3 +2700,8 @@ Família e da Casa.
 **O que fizemos:** Lote 5 publicado (versão .4). No Lote 6, a folha Capturar do dono usa ícones SVG; Fernanda mantém emoji. Versão 2026-12-04.5.
 **O que estamos fazendo:** PR, CI e publicação da etapa.
 **O que faremos:** emojis restantes por módulo (rótulos de espaço, mapa, widgets), com teste por módulo; depois inventário de seletores para unir tokens e limpar o CSS do index.html.
+
+## 04/12/2026 (6) — Lote 7: menu lateral, emojis e tokens
+**O que fizemos:** Lote 6 (etapa 1) publicado (versão .5). Por pedido do dono: botão do menu lateral no canto inferior direito; emojis trocados por SVG nas telas do dono onde é seguro; variáveis antigas do dono unidas aos tokens --rac-* (144 tokens resolvidos idênticos). Versão 2026-12-04.6.
+**O que estamos fazendo:** PR, CI e publicação.
+**O que faremos:** emojis que ficaram (options, tooltips do mapa, regex, dados); limpeza do CSS embutido do index.html.

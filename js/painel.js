@@ -86,7 +86,7 @@
     tf.forEach(function(x){rec.push({d:x.d,t:x.t,sub:"tarefa feita",ico:"✅",href:"#lista/tarefas"})});
     rec=rec.filter(function(x){return x.d&&x.d<=hoje}).sort(function(a,b){return b.d.localeCompare(a.d)}).slice(0,10);
     var pr=panel("Atividades recentes","As 10 mais novas, de todas as áreas."),ul=h("ul",{class:"wl"});
-    rec.forEach(function(x){ul.appendChild(h("li",null,h("span",{class:"pnico",text:x.ico}),h("a",{class:"grow",href:x.href},h("b",{text:x.t||"(sem título)"}),h("span",{class:"sub",text:dataBR(x.d)+(x.sub?" · "+x.sub:"")}))))});
+    rec.forEach(function(x){ul.appendChild(h("li",null,h("span",{class:"pnico"},window.RACcat?window.RACcat.emoji(x.ico||""):(x.ico||"")),h("a",{class:"grow",href:x.href},h("b",{text:x.t||"(sem título)"}),h("span",{class:"sub",text:dataBR(x.d)+(x.sub?" · "+x.sub:"")}))))});
     pr.appendChild(rec.length?ul:pnVazio("Nenhuma atividade registrada no período."));pr.appendChild(pnFonte("Mercado, relógio Garmin, registros da família e veículos, MBA, Estudos e tarefas",D.iniAnt,D.hoje));return pr}
   /* cartão do RAC Hoje: lê o período de 3 meses (o mesmo do Painel, em cache) e mostra as 10 mais novas */
   function wAtividadesRecentes(){var box=h("div",null,h("div",{class:"panel"},loading()));

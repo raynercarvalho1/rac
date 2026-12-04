@@ -150,6 +150,18 @@
   }
   /* o ícone de um registro, a partir dos seus metadados reais (NUCLEO.catDe): é o que os módulos chamam */
   function catDeMeta(meta) { return catIcone(window.NUCLEO ? window.NUCLEO.catDe(meta) : "neutro"); }
-  window.RACcat = { deMeta: catDeMeta, icone: catIcone, svg: catSvg, decorar: catDecorar, categoriaDaRota: catRotaPadrao, ICONES: ICONES };
+  /* Emoji -> categoria do Design System. Só o dono vê o SVG; a Fernanda (html.casa) e qualquer emoji sem par continuam como emoji. */
+  var EMOJI_CAT = {
+    "🛒": "compras", "🏪": "compras", "🏠": "familia", "🐾": "animais", "🐶": "animais", "🍼": "familia", "👶": "familia", "👥": "familia",
+    "💼": "carreira", "🧳": "carreira", "🚗": "veiculos", "🚙": "veiculos", "🛵": "veiculos", "⛽": "veiculos",
+    "🎓": "educacao", "📚": "educacao", "📄": "documentos", "📎": "documentos", "🧾": "documentos", "📝": "documentos", "🗒️": "documentos", "🔗": "documentos",
+    "📅": "agenda", "🎂": "agenda", "📌": "agenda", "❤️": "saude", "💊": "saude", "🏥": "saude", "⚖️": "saude", "🏃": "esportes", "🏋️": "esportes",
+    "💰": "financas", "💸": "financas", "🛟": "sistema", "⚙️": "sistema"
+  };
+  function catEmoji(em) {
+    var k = EMOJI_CAT[em], casa = document.documentElement.classList.contains("casa");
+    return (k && !casa) ? catIcone(k) : document.createTextNode(em);
+  }
+  window.RACcat = { emoji: catEmoji, deMeta: catDeMeta, icone: catIcone, svg: catSvg, decorar: catDecorar, categoriaDaRota: catRotaPadrao, ICONES: ICONES };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", catIniciar); else catIniciar();
 })();

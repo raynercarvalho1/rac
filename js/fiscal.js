@@ -106,7 +106,7 @@
   function fxQrConflitos(r){return []}
   /* opções da decisão de gravação para foto e PDF: confiança da IA e conta que não fecha só avisa */
   /* Auditoria visual (04/12/2026), Lote 4 · só no visual do dono (html sem a classe "casa"; é apresentação, o acesso continua pelo banco): o texto longo sobre como a leitura funciona fica recolhido; a Fernanda continua com o texto aberto, como sempre */
-  function fxComoLer(p){return !document.documentElement.classList.contains("casa")?h("details",{class:"fx-como"},h("summary",{text:"Como a leitura funciona e o que é guardado"}),p):p}
+  function fxComoLer(p){var el=typeof document!=="undefined"&&document.documentElement;return el&&el.classList&&!el.classList.contains("casa")?h("details",{class:"fx-como"},h("summary",{text:"Como a leitura funciona e o que é guardado"}),p):p}
   function fxOpc(r){var ia=r&&r.ia;return ia?{confianca:ia.confianca,qr_conflitos:[],tolerar_divergencia:true}:undefined}
   function fxValidacao(n,r){
     var ia=r&&r.ia,d=NUCLEO.nfDecisaoGravacao(n,r&&r.dup||null,fxOpc(r)),dc=d,v=d.veredito,s=v.soma,box=h("div",{class:"fxvalid"});

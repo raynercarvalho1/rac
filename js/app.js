@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-04.4",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-04.5",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -1391,6 +1391,12 @@
     if(typeof capBadge==="function")capBadge()}
   function capClicar(){abrirCaptura(null,null,capAcoes(capSecao()))}
   /* [cap-ctx:fim] */
+  /* Ícone da ação: o dono vê o ícone SVG do Design System (RACcat); a Fernanda (casa) mantém o emoji de sempre */
+  var CAP_ICO_CAT={compra:"compras",tarefa:"familia",lembrete:"agenda",ideia:"neutro",link:"documentos",peso:"saude",gasto:"financas",km:"veiculos"};
+  function capIcone(op){
+    var cat=CAP_ICO_CAT[op[0]];
+    if(isOwner()&&cat&&window.RACcat){var s=h("span",{class:"capico capico-svg","aria-hidden":"true"});s.appendChild(window.RACcat.svg(cat));return s}
+    return h("span",{class:"capico",text:op[1]})}
   function capOpcoes(){
     var dono=isOwner(),o=[["compra","🛒","Item na lista de compras"],["tarefa","✅","Tarefa da casa"]];
     if(dono)o.push(["lembrete","📌","Lembrete com data"],["ideia","💡","Ideia ou projeto"],["link","🔗","Guardar um link"]);
@@ -1407,7 +1413,7 @@
       if(isOwner()){var uni=h("div",{class:"cap-uni"});corpo.appendChild(uni);
         precisa(["captura"]).then(function(){if(document.getElementById("capfundo")===fundo)capCompositor(uni,{fechar:fecharCaptura})},function(e){logErro("captura",e);uni.appendChild(h("p",{class:"sub",role:"alert",text:"Não consegui abrir a captura agora. Os atalhos abaixo continuam funcionando."}))});
         corpo.appendChild(h("p",{class:"cap-sep",text:ops?"Ou adicione direto nesta tela":"Ou escolha o destino direto"}))}
-      corpo.appendChild(h("div",{class:"capgrid"},(ops||capOpcoes()).map(function(op){var b=h("button",{type:"button",class:"capop"},h("span",{class:"capico",text:op[1]}),h("span",{text:op[2]}));b.onclick=function(){capRodar(op[0])};return b})))}
+      corpo.appendChild(h("div",{class:"capgrid"},(ops||capOpcoes()).map(function(op){var b=h("button",{type:"button",class:"capop"},capIcone(op),h("span",{text:op[2]}));b.onclick=function(){capRodar(op[0])};return b})))}
     /* o que cada ação faz: endereço de página navega, "inbox-novo" abre a Nova mensagem do Inbox, o resto é um formulário desta folha */
     function capRodar(id){if(id.charAt(0)==="#"){fecharCaptura();location.hash=id;return}
       if(id==="inbox-novo"){fecharCaptura();if(typeof inboxCompor==="function")inboxCompor("novo");return}

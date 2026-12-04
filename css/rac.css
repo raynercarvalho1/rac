@@ -1516,3 +1516,7 @@ html.logado:not(.casa) .hbars>.hb.cmp{grid-column:1/-1}
 html.logado:not(.casa) .kmerc span,html.logado:not(.casa) .hbl small,html.logado:not(.casa) .nlcat,html.logado:not(.casa) .proxn,html.logado:not(.casa) .pill,html.logado:not(.casa) .qrtag,html.logado:not(.casa) .ectipo,html.logado:not(.casa) .when.dia small,html.logado:not(.casa) .pcol .pv,html.logado:not(.casa) .credit{font-size:max(12px,calc(11.5px + var(--fz)))}
 html.logado:not(.casa) .lax,html.logado:not(.casa) .tgt{font-size:12px}
 @media (max-width:860px){html.logado:not(.casa) #esportes a.link,html.logado:not(.casa) #esportes .rac-card a[href]{display:inline-flex;align-items:center;min-height:var(--rac-alvo)}}
+
+/* Lote 6 (04/12/2026): ícone SVG nas ações da Captura (só o dono; a Fernanda mantém o emoji) */
+html.logado:not(.casa) .capico-svg{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--rac-azul-suave);color:var(--rac-dodger)}
+html.logado:not(.casa) .capico-svg svg{width:20px;height:20px}

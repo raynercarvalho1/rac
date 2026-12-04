@@ -192,3 +192,8 @@ As cinco etapas foram aprovadas pelo dono e publicadas (PR #132 a #136; versão 
 - Mercado, aba Comparar: `.hb.cmp` ocupava uma coluna de 12 px dentro da grade; agora ocupa a linha inteira.
 - Esportes: links de cartão com altura mínima de toque no celular.
 - Medição (440 px, tema claro): sem texto < 12 px e sem alvo < 36 px em RAC Hoje (links de texto em linha ficam fora), Compras, Inbox, Mapa e Esportes. Fernanda (`html.casa`) não muda.
+
+### Lote 6 da auditoria visual (04/12/2026): ícones SVG (primeira etapa) e o que ficou de fora
+- A folha **Capturar** do dono passa a usar os ícones SVG do Design System (`RACcat.svg`) nas 8 ações; a Fernanda (`html.casa`) mantém o emoji.
+- **Decisão técnica:** a troca em massa dos ~230 emojis não é segura. Eles estão dentro de dados (ícone de widget, tipo de captura, marcador de mapa), expressões regulares de importação, rótulos de espaço ("🔒 Pessoal", "👥 Casa") e textos que a Fernanda também vê. Cada troca exige reestruturar o texto em elemento e ajustar testes; fica para lotes pequenos por módulo.
+- Também fora deste lote por risco: unificar as duas camadas de tokens e limpar o CSS embutido do `index.html` (125 KB). Pedem antes um inventário de seletores que a Fernanda usa.

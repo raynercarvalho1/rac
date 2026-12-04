@@ -1480,3 +1480,16 @@ html.logado:not(.casa) .hjtag,html.logado:not(.casa) .hjat .hjtag{font-size:calc
   html.logado:not(.casa) .voltarbtn{display:none!important}
   html.logado:not(.casa) .main{padding-bottom:calc(var(--rac-barra-h) + 92px + env(safe-area-inset-bottom,0px))}
 }
+
+/* Auditoria visual (04/12/2026), Lote 3 · hierarquia tipográfica e padrão de página (piloto RAC Hoje e Agenda; só o dono). O título do cartão passava a ter o mesmo tamanho do texto (14 px, só o peso diferia): agora 16 px; o título de seção 18 px; texto 14 px, apoio 13 px e rótulo 12 px ficam. */
+html.logado:not(.casa) .rac-card-cab>.rac-t-cartao{font-size:calc(16px + var(--fz));line-height:1.3}
+html.logado:not(.casa) .rac-t-secao{font-size:calc(18px + var(--fz))}
+/* Agenda: a faixa repetia o título "Agenda" que o cabeçalho da página já mostra; o título fica só para leitor de tela e a faixa abre com a data e o resumo. Botão "Novo lembrete" sai do canto no celular (batia na data) e a frase de apresentação some no celular. */
+html.logado:not(.casa) .ag .rh-hero>div:first-child>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
+html.logado:not(.casa) .ag .rh-hero-data{margin-top:0;font-size:calc(14px + var(--fz));opacity:.92}
+@media(max-width:760px){
+  html.logado:not(.casa) .ag .rh-hero-acoes{position:static;grid-column:1/-1;justify-content:flex-start}
+  html.logado:not(.casa) .ag .ag-hero-desc{display:none}
+  html.logado:not(.casa) .ag .rh-kpis .rac-kpi{padding:var(--rac-esp-3)}
+  html.logado:not(.casa) .ag .rh-kpis .rac-t-num{font-size:calc(24px + var(--fz))}
+}

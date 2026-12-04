@@ -172,3 +172,9 @@ As cinco etapas foram aprovadas pelo dono e publicadas (PR #132 a #136; versão 
 - **Texto de apoio:** nunca abaixo de 12 px (`--rac-fs-legenda`, selos, etiquetas, dias da Agenda, tags do RAC Hoje, texto pequeno do Mercado do dono).
 - **Celular do dono:** um só "voltar" (o do cabeçalho), alvos de 44 px nas ações de linha e folga no fim da página para o botão "+".
 - **Erros:** `NUCLEO.erroHumano(e)` troca texto técnico do navegador por uma frase humana; mensagem já escrita para a pessoa passa como está.
+
+## Auditoria visual de 04/12/2026 · Lote 3 (hierarquia tipográfica e padrão de página; piloto RAC Hoje e Agenda)
+- **Escala (só o dono):** título de cartão (`.rac-card-cab > .rac-t-cartao`) 16 px/600 (antes 14 px, igual ao corpo; só o peso diferia); título de seção 18 px; corpo 14 px; apoio 13 px; rótulo e legenda 12 px. Os títulos de linha de lista seguem em 14 px.
+- **Faixa da Agenda:** o título "Agenda" não se repete (fica só para leitor de tela; o cabeçalho da página já o mostra), a faixa abre com a data e o resumo; no celular o botão "Novo lembrete" sai do canto (batia na data), a frase de apresentação some e os indicadores ficam mais compactos.
+- **Aviso de leitura parcial da Agenda:** cada falha passa por `NUCLEO.erroHumano` (o texto técnico não aparece mais).
+- Os demais módulos adotam a escala nos lotes seguintes, tela por tela, com antes × depois.

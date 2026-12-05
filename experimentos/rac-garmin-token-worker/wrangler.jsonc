@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rac-garmin-token",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-11-13",
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "vars": {
+    "GARMIN_RELAY_PUBLICA": "{\"kty\":\"EC\",\"crv\":\"P-256\",\"alg\":\"ES256\",\"x\":\"ApF_bjT76wqbEfgxfNcNWhlh8UsRUo0fJf3GBjX2dNk\",\"y\":\"8ZDLmqpgkDGu2h7Jv6qtd-OsZCWesKrDjyOY6ZewUm4\",\"key_ops\":[\"verify\"],\"ext\":true}"
+  }
+}

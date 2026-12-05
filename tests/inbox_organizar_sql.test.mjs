@@ -65,7 +65,7 @@ const contagem = async (db, pasta) => (await db.query("select total, nao_lidas f
 
 test("PGlite · sem migration nova: o gerenciamento usa só as tabelas 051/053/054 (a 063 é só do OAuth)", () => {
   const arqs = fs.readdirSync(new URL("../supabase/", import.meta.url)).filter((f) => /^\d{3}_inbox/.test(f)).sort();
-  assert.deepEqual(arqs, ["051_inbox_fundacao.sql", "052_inbox_cofre.sql", "053_inbox_cabecalhos.sql", "054_inbox_automatico.sql", "056_inbox_envios.sql", "063_inbox_oauth.sql"]);   // a 063 (OAuth) é da conexão Gmail/Outlook, não do gerenciamento
+  assert.deepEqual(arqs, ["051_inbox_fundacao.sql", "052_inbox_cofre.sql", "053_inbox_cabecalhos.sql", "054_inbox_automatico.sql", "056_inbox_envios.sql", "063_inbox_oauth.sql", "080_inbox_sync_2min.sql"]);   // a 063 (OAuth) é da conexão Gmail/Outlook e a 080 só troca o horário da rotina: nenhuma é do gerenciamento
 });
 
 test("PGlite · pastaDetalhe e mensagemRef: só do dono e da conta; pasta inativa (não selecionável) e mensagem de outra conta não aparecem", { skip: pular }, async () => {

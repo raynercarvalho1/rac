@@ -2912,3 +2912,12 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Conferir o código da `rac-inbox` v24 em produção; diagnosticar o excluir no iCloud pelo registro da função; propor a rotina do servidor abaixo de 10 min; busca no provedor; validação do dono no iPhone.
 
+## 05/12/2026 (15) · Inbox: publicação confirmada do Lote 1, excluir no iCloud validado e rotina a cada 2 min (2026-12-05.10)
+### 1. O que fizemos
+- Lote 1 publicado: PR #192 com CI verde, merge na `main` e `sw.js` do site em `2026-12-05.9` conferido. O dono validou com mensagens reais: seleção múltipla, ações em lote e excluir no iCloud.
+- Lote 2: migration `080` (job `inbox-sync` de `*/10` para `*/2 * * * *`) aplicada pelo Supabase MCP e conferida em `cron.job`; monitor, Documento 05 e testes acompanham. Matriz de paridade do Inbox em "Comprovado" para os três provedores.
+### 2. O que estamos fazendo
+- PR, CI e publicação do site `2026-12-05.10`; conferência das primeiras rodadas de 2 min em `cron.job_run_details`.
+### 3. O que vamos fazer
+- Busca no provedor, sinalizar (estrela) e anexos no envio; conferir o código da `rac-inbox` v24 contra o repositório antes de qualquer mudança na função.
+

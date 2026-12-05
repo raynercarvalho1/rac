@@ -36,6 +36,10 @@ function agendamentosReais() {
     for (const m of txt.matchAll(/cron\.(unschedule|schedule)\(\s*'([^']+)'(?:\s*,\s*'([^']+)')?/g)) {
       if (m[1] === "unschedule") delete jobs[m[2]]; else jobs[m[2]] = { arquivo: caminho, crons: [m[3].trim()] };
     }
+    /* cron.alter_job só troca o horário de um job que já existe (o comando continua o do arquivo que o agendou) */
+    for (const m of txt.matchAll(/cron\.alter_job\(\s*\(select jobid from cron\.job where jobname = '([^']+)'\)\s*,\s*schedule\s*:=\s*'([^']+)'/g)) {
+      if (jobs[m[1]]) jobs[m[1]] = { arquivo: caminho, crons: [m[2].trim()] };
+    }
   }
   return { workflows, jobs };
 }
@@ -231,11 +235,11 @@ test("estado: ok, atrasado (pelo horário previsto ou pela idade), falhou, desli
 test("inbox-sync (inbox_sincronizacao): rodada, duração somada, falha com erro, conta desligada, sem registro e limite de 30 min", () => {
   const agora = T("2026-11-26T12:00:00Z"), P = N.MON_PROCESSOS.find((p) => p.id === "inbox"), A = N.monAvaliar, iso = (m) => new Date(agora - m * MIN).toISOString();
   const L = (m, o = {}) => ({ conta_id: "a", ultima_ok_em: iso(m), ultima_tentativa_em: iso(m), falhas_seguidas: 0, duracao_ms: 400, erro: null, ...o });
-  assert.deepEqual([P.job, P.crons, P.limite, P.donoSo], ["inbox-sync", ["*/10 * * * *"], 30, true]);
+  assert.deepEqual([P.job, P.crons, P.limite, P.donoSo], ["inbox-sync", ["*/2 * * * *"], 30, true]);
   const d = N.monDeInbox([L(5), L(5, { conta_id: "b", duracao_ms: 1600 }), L(15)], [{ id: "a", sync_auto: true }, { id: "b", sync_auto: true }]);
   assert.equal(d.ultima_execucao, agora - 5 * MIN); assert.equal(d.duracao, 2, "soma da rodada (400 + 1600 ms), sem a rodada anterior"); assert.equal(d.registros, "2 pastas sincronizadas");
   assert.equal(d.falhas, null, "falhas em 7 dias não são registradas"); assert.equal(d.ultima_ok, true);
-  const ok = A(P, d, agora); assert.equal(ok.estado, "ok"); assert.equal(ok.proxima_prevista, T("2026-11-26T12:10:00Z"));
+  const ok = A(P, d, agora); assert.equal(ok.estado, "ok"); assert.equal(ok.proxima_prevista, T("2026-11-26T12:02:00Z"));
   const f = A(P, N.monDeInbox([L(5, { falhas_seguidas: 3, erro: "AUTHENTICATIONFAILED", ultima_ok_em: iso(300) })], []), agora);
   assert.equal(f.estado, "falhou"); assert.equal(f.motivo, "AUTHENTICATIONFAILED"); assert.equal(f.ultimo_sucesso, agora - 300 * MIN);
   assert.equal(N.monDeInbox([L(5, { duracao_ms: null })], []).duracao, null, "sem a duração de uma pasta não há duração da rodada");
@@ -383,7 +387,7 @@ test("tela (dono): 8 processos, 4 cartões, estado, última e próxima execuçã
   assert.match(l[0].txt, /fonte da informação: rotina_log/); assert.doesNotMatch(l[0].txt, /duração/, "a rotina não registra o início: sem duração");
   assert.match(l[4].txt, /duração 47\u00a0s · vagas: 3 itens/); assert.match(l[3].txt, /Agendamento: 15 \*\/3 \* \* \* e 40 \* \* \* \* \(UTC\) · \.github\/workflows\/noticias\.yml/);
   assert.match(l[1].txt, /Última edição gravada: .*edição da manhã/); assert.match(l[1].txt, /falhas em 7 dias: não registradas/);
-  assert.match(l[7].txt, /Última sincronização: .*duração 1,8\u00a0s · 2 pastas sincronizadas/); assert.match(l[7].txt, /Agendamento: \*\/10 \* \* \* \* \(UTC\) · supabase\/propostas\/055_inbox_agendamento\.sql/);
+  assert.match(l[7].txt, /Última sincronização: .*duração 1,8\u00a0s · 2 pastas sincronizadas/); assert.match(l[7].txt, /Agendamento: \*\/2 \* \* \* \* \(UTC\) · supabase\/080_inbox_sync_2min\.sql/);
   assert.match(l[4].txt, /Ver este robô no GitHub/); assert.doesNotMatch(l[0].txt, /Ver este robô/, "link só dos robôs do GitHub");
   assert.match(l[3].txt, /falhas nas últimas 1 execuções|falhas em 7 dias: 0/);
 });

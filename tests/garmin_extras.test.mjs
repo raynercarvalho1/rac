@@ -123,3 +123,11 @@ test("429: a coleta de extras avisa 'limitado', usa blocos de 4 com pausa e o si
   assert.match(bloco, /limitado = Object\.values\(estado\)\.some\(\(o\) => \(o\["erro 429"\] \?\? 0\) > 0\)/); assert.match(bloco, /setTimeout\(ok, 500\)/);
   assert.match(ler("js/saude.js"), /if\(d\.limitado\)\{tot\.limitado=true;return\}/);
 });
+
+test("Garmin: o pedido do token tenta de novo em 5xx/429 e não repete 401 (instabilidade de 30/11 a 05/12/2026)", () => {
+  const t = idx.slice(idx.indexOf("async function token()"), idx.indexOf("async function garmin(tok"));
+  assert.match(t, /pausas = \[0, 2000, 5000, 9000\]/, "4 tentativas com pausa crescente");
+  assert.match(t, /r\.status < 500 && r\.status !== 429/, "só 5xx e 429 repetem");
+  assert.match(t, /r\.status === 401/, "chave recusada para na hora");
+  assert.match(t, /após " \+ pausas\.length \+ " tentativas/, "o erro final diz quantas tentativas");
+});

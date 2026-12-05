@@ -2884,3 +2884,11 @@ Família e da Casa.
 - PR, CI e conferência no site real (ver o relatório do lote).
 ### 3. O que vamos fazer
 - Validação no iPhone real pelo dono.
+
+## 05/12/2026 (12) · Garmin: token com novas tentativas
+### 1. O que fizemos
+- Causa lida em `rotina_log`: de 30/11 a 05/12 a Garmin respondeu 504/500 ao pedir o token e a rotina tentava só uma vez (dados parados em 02/12). `token()` da função garmin agora tenta até 4 vezes (5xx, 429, rede); 401 não repete. Teste novo em tests/garmin_extras.test.mjs.
+### 2. O que estamos fazendo
+- PR, CI, publicação da função e conferência da sincronização (ver o relatório do lote).
+### 3. O que vamos fazer
+- Se a Garmin seguir respondendo 500 depois das tentativas, revisar a chave pessoal no painel da Garmin.

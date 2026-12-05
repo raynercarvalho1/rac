@@ -27,15 +27,30 @@ const chavePublica = () => chaveSb("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_K
 const responder = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
+/* A Garmin às vezes responde 500/502/503/504 ou 429 ao pedir o token (instabilidade do lado deles; 5 dias seguidos em 30/11 a 05/12/2026 com a rotina tentando uma vez só).
+   Tenta até 4 vezes, com pausa crescente; 401 (chave recusada) e outros 4xx não repetem. O erro final diz o último status e quantas tentativas foram. */
 async function token(): Promise<string> {
   const key = (Deno.env.get("GARMIN_PERSONAL_API_KEY") ?? "").trim();
   if (!key) throw new Error("falta o segredo GARMIN_PERSONAL_API_KEY");
-  const r = await fetch(BASE + "/personalapitoken-service/personal-api/personal-api-key/token", {
-    method: "POST", headers: { Accept: "*/*", Authorization: "ApiKey " + key },
-  });
-  if (r.status === 401) throw new Error("a Garmin recusou a chave (expirou ou foi apagada?)");
-  if (!r.ok) throw new Error("Garmin respondeu " + r.status + " ao pedir o token");
-  return (await r.text()).trim();
+  const pausas = [0, 2000, 5000, 9000];
+  let ultimo = "";
+  for (let i = 0; i < pausas.length; i++) {
+    if (pausas[i]) await new Promise((ok) => setTimeout(ok, pausas[i]));
+    try {
+      const r = await fetch(BASE + "/personalapitoken-service/personal-api/personal-api-key/token", {
+        method: "POST", headers: { Accept: "*/*", Authorization: "ApiKey " + key },
+      });
+      if (r.status === 401) throw new Error("a Garmin recusou a chave (expirou ou foi apagada?)");
+      if (r.ok) return (await r.text()).trim();
+      ultimo = "Garmin respondeu " + r.status + " ao pedir o token";
+      if (r.status < 500 && r.status !== 429) throw new Error(ultimo);
+    } catch (e) {
+      const m = (e as Error).message ?? String(e);
+      if (/recusou a chave|^Garmin respondeu 4(?!29)/.test(m)) throw e;
+      ultimo = /^Garmin respondeu/.test(m) ? m : "falha de rede ao pedir o token da Garmin (" + m + ")";
+    }
+  }
+  throw new Error(ultimo + " (após " + pausas.length + " tentativas)");
 }
 async function garmin(tok: string, path: string) {
   const r = await fetch(BASE + path, { headers: { Accept: "application/json", Authorization: "Bearer " + tok } });

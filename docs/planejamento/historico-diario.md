@@ -2940,3 +2940,14 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Busca no provedor, sinalizar (estrela) e anexos no envio; conferir o código da `rac-inbox` v24 contra o repositório antes de qualquer mudança na função.
 
+
+## 05/12/2026 (16) · Inbox: conta sem autorização avisa no Inbox e no Monitor (2026-12-05.11, migration 081)
+### 1. O que fizemos
+- PR #193 (Lote 2) com CI verde, mesclado; `sw.js` do site em `2026-12-05.10` conferido no ar.
+- Lote 3: aviso de erro no topo da lista do Inbox para conta que perdeu a autorização, com Reconectar por conta (`js/inbox.js`, `nucleo.js` `inbContasSemAutorizacao`/`inbFraseSemAutorizacao`, `css/rac.css`, `css/rac-tech.css`); Monitor do site acusa a mesma falha (`monDeInbox`, `js/sistema.js`).
+- Migration `081_monitor_inbox_autorizacao.sql` aplicada pelo Supabase MCP e conferida: `monitor_processos_em` mostra o Inbox em "falhou" ("2 contas pararam de sincronizar…", as duas Gmail); o `service_role` lê só `estado`, o endereço continua fechado. A função antes da troca era idêntica à da 067 (conferido por hash).
+- Testes: suíte completa (grupo 1 e banco PGlite) verde depois dos ajustes de versão; novos casos em `inbox_lote.test.mjs` e `monitor_sinais_sql.test.mjs` (tela e banco concordam). Validação visual `scripts/validacao_visual_inbox.mjs` com o aviso (440 e 1440, claro e escuro) sem rolagem lateral, texto cortado nem alvo pequeno.
+### 2. O que estamos fazendo
+- PR, CI e publicação do site `2026-12-05.11`; conferir se o vigia `monitor-alerta` (a cada 30 min) abre o incidente do Inbox em `sinais`.
+### 3. O que vamos fazer
+- Dono: publicar o app OAuth do Google (Em produção) e reconectar as duas contas Gmail pelo botão do aviso. Depois: busca no provedor, sinalizar (estrela), anexos no envio e rascunhos.

@@ -516,3 +516,7 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Decisão (revê a de 21/11, que mantinha 10 min):** pedido do dono por atualização mais rápida para substituir o Spark. `inbox-sync` em `*/2 * * * *` (migration 080). Motivo técnico: rodada ≤ 100 s < 120 s, trava por conta, custo dentro da cota.
 - **Fato:** o dono validou em 05/12/2026 o excluir no iCloud e as ações em lote; a decisão de 27/11 (excluir no iCloud fora do escopo) está superada.
 
+## 05/12/2026 · Inbox: conta sem autorização é falha visível (Lote 3, migration 081)
+- **Decisão técnica:** conta em `erro_autenticacao` com a sincronização automática ligada deixa o processo do Inbox em "falhou" no Monitor (banco e site, mesmo motivo) e mostra um aviso com "Reconectar" no topo da lista do Inbox. Motivo: as contas Gmail ficaram 8 dias fora da rotina sem nenhum aviso. Conta desconectada de propósito ou com a automática desligada não acusa.
+- **Pendência do dono:** publicar o app OAuth do Google (modo Produção) e reconectar as duas contas Gmail; até lá o Monitor fica em "falhou" e o vigia avisa, de propósito.
+

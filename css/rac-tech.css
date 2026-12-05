@@ -249,6 +249,7 @@ html.logado.rt .rac-alerta--info{border-color:var(--rt-accent);background:var(--
 html.logado.rt .rac-info{background:var(--rt-surface-3);border-radius:var(--rt-raio-2)}
 html.logado.rt .rac-estado{border-radius:var(--rt-raio-2);background:var(--rt-surface-3);color:var(--rt-text-muted);border:1px dashed var(--rt-border)}
 html.logado.rt .rac-estado--erro,html.logado.rt .rac-estado--ok,html.logado.rt .rac-estado--aviso{border-style:solid}
+html.logado.rt .inb-aut{border-color:var(--rt-danger);border-left-width:4px;background:var(--rt-danger-soft);color:var(--rt-text)}   /* Inbox: conta sem autorização (Lote 3) */
 html.logado.rt .rac-esqueleto>i{background:linear-gradient(90deg,var(--rt-surface-3) 0%,var(--rt-surface-4) 50%,var(--rt-surface-3) 100%);background-size:200% 100%;animation:rt-brilha 1.4s ease-in-out infinite}
 @keyframes rt-brilha{from{background-position:100% 0}to{background-position:-100% 0}}
 html.logado.rt .rac-recolher{background:var(--rt-surface-2);border:1px solid var(--rt-border);border-radius:var(--rt-raio-2)}

@@ -8,7 +8,7 @@ import { createRequire } from "node:module";
 createRequire(import.meta.url)("../nucleo.js");
 export const N = globalThis.RACnucleo;
 export const ler = (a) => fs.readFileSync(new URL("../" + a, import.meta.url), "utf8").replace(/\r\n/g, "\n");
-export const S67 = ler("supabase/067_monitor_sinais.sql"), S68 = ler("supabase/068_monitor_leitura_servico.sql");
+export const S67 = ler("supabase/067_monitor_sinais.sql"), S68 = ler("supabase/068_monitor_leitura_servico.sql"), S81 = ler("supabase/081_monitor_inbox_autorizacao.sql");
 export let PGlite = null;
 try { PGlite = (await import(process.env.RAC_PGLITE ? pathToFileURL(path.resolve(process.env.RAC_PGLITE)).href : "@electric-sql/pglite")).PGlite; } catch (_) { /* sem PGlite: pula, menos no CI */ }
 export const pular = !PGlite;
@@ -39,7 +39,7 @@ export async function banco() {
   await db.exec(trecho("supabase/008_sistema.sql", "create table if not exists public.rotina_log", "grant select on public.rotina_log to authenticated;"));   // o DDL e a política reais
   await db.exec(`
     create table public.newsletter_edicoes (id uuid primary key default gen_random_uuid(), dono uuid not null references auth.users(id), data date, turno text, criado_em timestamptz default now(), atualizado_em timestamptz default now());
-    create table public.inbox_contas (id uuid primary key default gen_random_uuid(), dono uuid not null references auth.users(id), sync_auto boolean not null default true, endereco text);
+    create table public.inbox_contas (id uuid primary key default gen_random_uuid(), dono uuid not null references auth.users(id), sync_auto boolean not null default true, endereco text, estado text not null default 'conectada');
     create table public.inbox_sincronizacao (id uuid primary key default gen_random_uuid(), dono uuid not null references auth.users(id), conta_id uuid, ultima_ok_em timestamptz, ultima_tentativa_em timestamptz,
       falhas_seguidas integer not null default 0, duracao_ms integer, erro text);
     create table public.radar_coletas (id uuid primary key default gen_random_uuid(), dono uuid not null references auth.users(id), origem text, status text, iniciada_em timestamptz, terminada_em timestamptz,
@@ -53,6 +53,7 @@ export async function banco() {
   await db.exec("revoke all on public.rotina_log, public.newsletter_edicoes, public.inbox_contas, public.inbox_sincronizacao, public.radar_coletas, public.notas_fiscais_entradas from service_role;");
   await db.exec("grant select on public.newsletter_edicoes, public.radar_coletas to service_role;");   // estas duas já eram legíveis
   await db.exec(S68); await db.exec(S68);
+  await db.exec(S81); await db.exec(S81);   // 081: conta sem autorização conta como falha (reexecutável)
   return db;
 }
 export const com = async (db, uid, sql, params = [], papel = "authenticated") => {

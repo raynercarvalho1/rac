@@ -32,7 +32,7 @@ test("texto da 067: transação, reexecutável, sem segredo, view security_invok
 
 test("as colunas que a view lê existem nas migrations reais (as tabelas de teste são só cópias mínimas)", () => {
   const todas = fs.readdirSync(new URL("../supabase/", import.meta.url)).filter((f) => /^\d{3}_.*\.sql$/.test(f)).sort().map((f) => ler("supabase/" + f)).join("\n");
-  const cols = { rotina_log: ["user_id", "quando", "ok"], newsletter_edicoes: ["dono", "criado_em", "atualizado_em"], inbox_contas: ["id", "dono", "sync_auto"],
+  const cols = { rotina_log: ["user_id", "quando", "ok"], newsletter_edicoes: ["dono", "criado_em", "atualizado_em"], inbox_contas: ["id", "dono", "sync_auto", "estado"],
     inbox_sincronizacao: ["dono", "conta_id", "ultima_ok_em", "ultima_tentativa_em", "falhas_seguidas", "duracao_ms", "erro"],
     radar_coletas: ["dono", "origem", "status", "iniciada_em", "terminada_em", "ofertas_lidas", "precos_gravados", "falhas"], notas_fiscais_entradas: ["user_id", "atualizado_em"] };
   for (const [t, l] of Object.entries(cols)) {
@@ -106,6 +106,13 @@ test("M3: a regra de cada processo no banco (rotina 25 h, newsletter 14 h, inbox
   await adm(db, "truncate public.inbox_sincronizacao"); await sinc(a, 29); assert.equal((await visao(db)).inbox.estado, "ok");
   await adm(db, "update public.inbox_contas set sync_auto = false"); await adm(db, "truncate public.inbox_sincronizacao"); await sinc(a, 5); v = await visao(db);
   assert.equal(v.inbox.estado, "desligado"); assert.equal(v.inbox.alerta, false); assert.equal(v.inbox.ultima_execucao, null);
+  /* 081: com a automática ligada, uma conta com a autorização expirada vira falha com motivo claro e alerta, mesmo com a rodada das outras ok */
+  await adm(db, "update public.inbox_contas set sync_auto = true"); await adm(db, "update public.inbox_contas set estado = 'erro_autenticacao' where id = $1", [b]); v = await visao(db);
+  assert.equal(v.inbox.estado, "falhou"); assert.equal(v.inbox.alerta, true); assert.match(v.inbox.motivo, /^1 conta parou de sincronizar: a autorização expirou; reconecte em Inbox → Gerenciar contas$/);
+  await adm(db, "update public.inbox_contas set estado = 'erro_autenticacao' where id = $1", [c]); assert.match((await visao(db)).inbox.motivo, /^2 contas pararam de sincronizar/);
+  const pr = (c) => adm(db, `select has_column_privilege('service_role', 'public.inbox_contas', '${c}', 'select') as x`).then((r) => r[0].x);
+  assert.equal(await pr("estado"), true, "o service_role lê o estado (081)"); assert.equal(await pr("endereco"), false, "o endereço continua fechado ao service_role");
+  await adm(db, "update public.inbox_contas set estado = 'conectada'");
   /* radar: só registra com oferta; sem registro no horário é "desconhecido", nunca atraso nem falha, e nunca alerta */
   await adm(db, `insert into public.radar_coletas (dono, origem, status, iniciada_em, terminada_em, ofertas_lidas, precos_gravados, falhas) values
     ('${R}', 'rotina', 'ok', $1, $2, 3, 1, 0), ('${R}', 'rotina', 'falha', $3, $4, 0, 0, 2), ('${R}', 'manual', 'falha', $5, $5, 0, 0, 1)`, [ha(300), ha(299), ha(299.5), ha(299.2), ha(10)]);
@@ -139,6 +146,13 @@ test("M3: a view dá o MESMO estado que a tela (NUCLEO.monAvaliar) nos mesmos da
       () => N.monDeInbox([{ conta_id: conta, ultima_ok_em: ha(500), ultima_tentativa_em: ha(5), falhas_seguidas: 2, erro: "autenticacao" }], [{ id: conta, sync_auto: true }]), "inbox", "falhou"],
     ["inbox desligada", async () => { await adm(db, `insert into public.inbox_contas (id, dono, sync_auto) values ('${conta}', '${R}', false)`); await adm(db, `insert into public.inbox_sincronizacao (dono, conta_id, ultima_ok_em, ultima_tentativa_em) values ('${R}', '${conta}', '${ha(5)}', '${ha(5)}')`); },
       () => N.monDeInbox([{ conta_id: conta, ultima_ok_em: ha(5), ultima_tentativa_em: ha(5), falhas_seguidas: 0 }], [{ id: conta, sync_auto: false }]), "inbox", "desligado"],
+    /* 081: a conta com a autorização expirada sai da rotina; a rodada das outras segue ok, mas o processo é FALHA (antes ficava ok em silêncio) */
+    ["inbox com conta sem autorização", async () => { await adm(db, `insert into public.inbox_contas (id, dono) values ('${conta}', '${R}')`); await adm(db, `insert into public.inbox_contas (dono, estado) values ('${R}', 'erro_autenticacao')`); await adm(db, `insert into public.inbox_sincronizacao (dono, conta_id, ultima_ok_em, ultima_tentativa_em, duracao_ms) values ('${R}', '${conta}', '${ha(1)}', '${ha(1)}', 300)`); },
+      () => N.monDeInbox([{ conta_id: conta, ultima_ok_em: ha(1), ultima_tentativa_em: ha(1), falhas_seguidas: 0, duracao_ms: 300 }], [{ id: conta, sync_auto: true, estado: "conectada" }, { id: "g", sync_auto: true, estado: "erro_autenticacao" }]), "inbox", "falhou"],
+    ["inbox só com contas sem autorização (sem rodada)", async () => { await adm(db, `insert into public.inbox_contas (dono, estado) values ('${R}', 'erro_autenticacao'), ('${R}', 'erro_autenticacao')`); },
+      () => N.monDeInbox([], [{ id: "g1", sync_auto: true, estado: "erro_autenticacao" }, { id: "g2", sync_auto: true, estado: "erro_autenticacao" }]), "inbox", "falhou"],
+    ["inbox: conta sem autorização com a automática desligada não acusa", async () => { await adm(db, `insert into public.inbox_contas (id, dono) values ('${conta}', '${R}')`); await adm(db, `insert into public.inbox_contas (dono, estado, sync_auto) values ('${R}', 'erro_autenticacao', false)`); await adm(db, `insert into public.inbox_sincronizacao (dono, conta_id, ultima_ok_em, ultima_tentativa_em, duracao_ms) values ('${R}', '${conta}', '${ha(1)}', '${ha(1)}', 300)`); },
+      () => N.monDeInbox([{ conta_id: conta, ultima_ok_em: ha(1), ultima_tentativa_em: ha(1), falhas_seguidas: 0, duracao_ms: 300 }], [{ id: conta, sync_auto: true, estado: "conectada" }, { id: "g", sync_auto: false, estado: "erro_autenticacao" }]), "inbox", "ok"],
     ["radar ok", async () => adm(db, `insert into public.radar_coletas (dono, origem, status, iniciada_em, terminada_em, ofertas_lidas) values ('${R}', 'rotina', 'ok', '2026-11-26T09:21:00Z', '2026-11-26T09:22:00Z', 3)`),
       () => N.monDeRadar([{ iniciada_em: "2026-11-26T09:21:00Z", terminada_em: "2026-11-26T09:22:00Z", status: "ok", ofertas_lidas: 3 }], AGORA), "radar", "ok"],
     ["radar sem registro no horário", async () => adm(db, `insert into public.radar_coletas (dono, origem, status, iniciada_em, terminada_em) values ('${R}', 'rotina', 'ok', '2026-11-25T21:21:00Z', '2026-11-25T21:22:00Z')`),

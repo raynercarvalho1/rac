@@ -10,7 +10,7 @@ export const raiz = fileURLToPath(new URL("../", import.meta.url));
 let pw = null;
 try { pw = await import("playwright"); } catch (_) { /* sem Playwright: os testes pulam */ }
 export const pular = !pw ? "Playwright não instalado (roda no GitHub)" : false;
-const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml" };
 const abrirNavegador = () => pw.chromium.launch(process.env.RAC_CHROMIUM ? { executablePath: process.env.RAC_CHROMIUM } : {});
 
 export function falso(papel) {

@@ -5,15 +5,18 @@
   /* cada bloco de exemplo fica numa bandeja plana (papel 2), para os cartões de exemplo (papel) se destacarem dela */
   function dscBloco(rotulo,titulo,filhos,acao){return h("div",{class:"rac-card rac-card--plano"},rkSecao(rotulo,titulo,filhos,acao))}
   function dscCores(lista){var g=h("div",{class:"rac-grade"});lista.forEach(function(c){g.appendChild(h("div",{class:"rac-pilha",style:"gap:4px"},h("div",{class:"rac-cor",style:"background:var("+c[0]+")"}),h("span",{class:"rac-t-sec",text:c[1]}),h("code",{class:"rac-t-mono",text:c[0]})))});return g}
-  function renderComponentes(){var root=$("#componentes-view");root.innerHTML="";
+  function renderComponentes(sub,area){var root=$("#componentes-view");root.innerHTML="";
     if(!isOwner()){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"Esta página é só da conta do dono."})));return}
+    /* RAC Tech (04/12/2026): #componentes/rac-tech/<área> abre os protótipos navegáveis da prancha (js/rac-tech.js, carregado só aqui; dados de demonstração) */
+    if(sub==="rac-tech"){$("#ptitle").textContent="Protótipos RAC Tech";root.appendChild(rkEstado("carregando","Abrindo o protótipo…"));
+      precisa(["rac-tech"]).then(function(){root.innerHTML="";rtpRender(root,area)},function(e){root.innerHTML="";root.appendChild(rkEstado("erro","Não consegui abrir o protótipo agora."));logErro("componentes",e)});return}
     $("#ptitle").textContent="Componentes";
     var pg=h("div",{class:"rh"});root.appendChild(pg);
     function bloco(x,larg){var d=h("div",{class:larg?"rh-largo":null},x);pg.appendChild(d);return d}
     /* abertura */
     pg.appendChild(h("section",{class:"rh-hero","aria-label":"Design System RAC"},h("div",null,h("h2",{text:"RAC Modern Workspace"}),h("p",{class:"rh-hero-data",text:"Design System RAC · Fase 3"}),
       h("p",{class:"rh-hero-resumo",text:"Estrutura de aplicativo de produtividade, acabamento de analytics minimalista e gráficos de painel analítico, com o azul Dodger como identidade e o tema claro como padrão. Esta página é só para conferir: os exemplos são ilustrativos."})),
-      h("div",{class:"rh-hero-acoes"},rkLink("fantasma","Ver o RAC Hoje (piloto)","#rachoje")),h("div",{class:"rh-hero-ctx"},h("span",{class:"rh-chip",text:"Tema claro padrão"}),h("span",{class:"rh-chip",text:"Escuro funcional"}),h("span",{class:"rh-chip",text:"Alvo de toque 44 px"}))));
+      h("div",{class:"rh-hero-acoes"},rkLink("fantasma","Ver o RAC Hoje (piloto)","#rachoje"),rkLink("pri","Protótipos RAC Tech","#componentes/rac-tech/hoje")),h("div",{class:"rh-hero-ctx"},h("span",{class:"rh-chip",text:"Tema claro padrão"}),h("span",{class:"rh-chip",text:"Escuro funcional"}),h("span",{class:"rh-chip",text:"Alvo de toque 44 px"}))));
     /* identidade */
     bloco(dscBloco("Fundamentos","Cores",dscCores([["--rac-dodger","Azul Dodger (marca, ação principal)"],["--rac-dodger-forte","Dodger forte (pressionado)"],["--rac-dodger-claro","Dodger claro (texto no escuro)"],["--rac-vermelho","Vermelho (urgente, ao vivo)"],["--rac-prata","Prata (comparação, detalhe)"],
       ["--rac-ok-fill","Sucesso"],["--rac-aviso-fill","Atenção"],["--rac-erro-fill","Erro"],["--rac-azul-suave","Tinta azul (item ativo)"],["--rac-papel","Papel (cartão)"],["--rac-papel-2","Papel 2 (área interna)"],["--rac-papel-3","Papel 3 (trilho de gráfico)"]])),true);

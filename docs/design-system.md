@@ -1,3 +1,9 @@
+> **ATUALIZAÇÃO DE DIREÇÃO (04/12/2026):** para a experiência do dono (`html.logado:not(.casa)), a direção Metis 3.6.0 / Dodger / Outfit está **substituída** pela nova identidade **RAC Tech**, aprovada pelo dono. A especificação normativa é [docs/rac-tech-identidade-visual.md](rac-tech-identidade-visual.md). Este documento permanece como inventário histórico dos componentes existentes e contratos técnicos que ainda podem ser reaproveitados; não usar sua direção estética antiga como referência para novas telas do dono. A experiência `html.casa` permanece preservada e fora do escopo.
+
+> **Implementação RAC Tech (04/12/2026, versão 2026-12-04.8, em revisão na PR #174, sem merge):** a camada vive em `css/rac-tech.css`, carregada **depois** de `css/rac.css` (que não muda). Ela redefine os tokens `--rt-*` dos dois temas e remapeia sobre eles os `--rac-*` e as variáveis antigas, de modo que `rac-*`, `rk*`, `panel()` e as telas antigas herdam a nova identidade sem mudar de código. **Código novo do dono:** usar os tokens `--rt-*` (ou os `--rac-*` remapeados), nunca cor literal; o teste `tests/rac_tech.test.mjs` reprova cor fora do bloco de tokens, seletor sem `html.logado:not(.casa)`, contraste abaixo de AA nos dois temas e qualquer diferença de estilo calculado na casa. Estado, decisões e galeria: [rac-tech-identidade-visual.md](rac-tech-identidade-visual.md), seções 12 e 13.
+
+---
+
 # Design System RAC · RAC Modern Workspace (guia de uso)
 
 Fase 3 (13/11/2026). É o guia **vivo** de como usar o que está no código. O diagnóstico visual de 13/11/2026 continua no

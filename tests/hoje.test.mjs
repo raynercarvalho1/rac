@@ -1796,6 +1796,12 @@ test("Lote 1: a tela do Hoje abre com a faixa de indicadores mesmo sem os cartõ
   assert.ok(varre(tela, (e) => /rh-faixa\b/.test(e.className || "")).length >= 1, "a faixa existe");
   assert.equal(varre(tela, (e) => /rac-kpi\b/.test(e.className || "")).length, 0, "os cartões grandes de indicador não existem mais");
 });
+test("Pede atenção: com itens a atenção o bloco é tocável e leva ao cartão Itens do dia; sem itens segue só informativo", () => {
+  const hoje = ler("js/hoje.js");
+  assert.match(hoje, /item\("Pede atenção"[^\n]*aten\?"#":null[^\n]*hjIrAosItens/, "com atenção, o bloco é um link com ação");
+  assert.match(hoje, /function hjIrAosItens\(\)\{var c=document\.getElementById\("rh-itens"\)/, "a ação vai ao cartão Itens do dia");
+  assert.match(hoje, /c\.id="rh-itens"/, "o cartão tem o id de destino");
+});
 test("Lote 1: redesenhar o Hoje (ex.: depois de uma análise) reaproveita os blocos do dia; atualizar pelo topo e reabrir a tela os refazem", async () => {
   let n = 0; const s = telaSite({ resp: RESP, jsons: JSONS, extra: { wEmail: () => { n++; return new El("div"); } } });
   s.ctx.renderHoje(); await fluxo(); assert.equal(n, 1, "abrir monta o bloco uma vez");

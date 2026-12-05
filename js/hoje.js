@@ -420,11 +420,15 @@
   var HJ_ICO_ALERTA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/></svg>',
       HJ_ICO_CARTEIRA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5v10A2.5 2.5 0 0 0 6.5 20H20V8H6.5A2.5 2.5 0 0 1 4 7.5z"/><path d="M16 14h.01"/></svg>';
   function hjFaixaIco(rota,svg,tom){var s=h("span",{class:"rh-faixa-ico","aria-hidden":"true"});if(tom)s.setAttribute("data-tom",tom);s.innerHTML=svg||(rota&&typeof ROTAS!=="undefined"&&ROTAS[rota]&&ROTAS[rota].ico)||"";return s}
+  /* "Pede atenção" leva ao cartão Itens do dia (mesma tela): abre o cartão se estiver recolhido e rola até ele */
+  function hjIrAosItens(){var c=document.getElementById("rh-itens");if(!c)return;var b=/\brecolhido\b/.test(c.className)?c.querySelector(".rac-recolher-btn"):null;if(b)b.click();
+    if(c.scrollIntoView)c.scrollIntoView({behavior:"smooth",block:"start"});var t=c.querySelector("a,button");if(t&&t.focus)try{t.focus({preventScroll:true})}catch(e){}}
   function hjFaixa(x){var f=x.financas,s=x.saude,it=x.itens||[],sec=h("section",{class:"rh-faixa","aria-label":"Indicadores do dia"}),
       aten=it.filter(function(i){return i.nivel==="alta"||(i.dias!=null&&i.dias<0)}).length,pHoje=it.filter(function(i){return i.dias===0}).length;
-    function item(rotulo,valor,extra,href,alerta,ico){var el=h(href?"a":"div",href?{class:"rh-faixa-it",href:href}:{class:"rh-faixa-it"});if(alerta)el.className+=" rh-faixa-it--alerta";
+    function item(rotulo,valor,extra,href,alerta,ico,acao){var el=h(href?"a":"div",href?{class:"rh-faixa-it",href:href}:{class:"rh-faixa-it"});if(alerta)el.className+=" rh-faixa-it--alerta";
+      if(acao&&href){el.onclick=function(e){e.preventDefault();acao()}}
       if(ico)el.appendChild(ico);el.appendChild(h("span",{class:"rac-t-rotulo",text:rotulo}));el.appendChild(h("b",{class:"rh-faixa-v",text:String(valor)}));if(extra)el.appendChild(extra);sec.appendChild(el)}
-    item("Pede atenção",aten,aten?null:h("span",{class:"rac-t-legenda",text:"nada urgente"}),null,aten>0,hjFaixaIco(null,HJ_ICO_ALERTA,"rosa"));
+    item("Pede atenção",aten,h("span",{class:"rac-t-legenda",text:aten?"ver nos itens do dia":"nada urgente"}),aten?"#":null,aten>0,hjFaixaIco(null,HJ_ICO_ALERTA,"rosa"),aten?hjIrAosItens:null);
     item("Para hoje",pHoje,h("span",{class:"rac-t-legenda",text:pHoje?"ver na Agenda":"nada com prazo hoje"}),"#agenda",false,hjFaixaIco("agenda"));
     if(f&&f.fontes.length)item("Gasto no mês",NUCLEO.hojeReais(f.total),rkDelta(f.pct,"alta","vs. mês passado"),"#mercado",false,hjFaixaIco("mercado",null,"laranja"));
     if(f&&f.orcamento)item("Orçamento usado",f.orcamento.pct+"%",h("span",{class:"rac-t-legenda",text:"de "+NUCLEO.hojeReais(f.orcamento.valor)+(f.orcamento.projecaoPct!=null?" · projeção "+f.orcamento.projecaoPct+"%":"")}),"#mercado",false,hjFaixaIco(null,HJ_ICO_CARTEIRA,"verde"));

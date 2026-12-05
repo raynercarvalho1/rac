@@ -1,8 +1,20 @@
 {
- "coletado": "2026-12-05T02:53:28.241637+00:00",
+ "coletado": "2026-12-05T11:51:08.891735+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "NPB’s Yakult Swallows Sign Garrett Acton, Nick Garcia",
+   "link": "https://www.mlbtraderumors.com/2026/12/npbs-yakult-swallows-sign-garrett-acton-nick-garcia.html",
+   "data": "2026-12-05T03:59:48+00:00",
+   "resumo": "The Yakult Swallows of NPB are expected to sign righties Garrett Acton and Nick Garcia, per reports from Yakyu Cosmopolitan and Yahoo Japan. The Twins released Acton last week to pursue an opportunity overseas. Garcia elected minor league free agency earlier this week. Acton…",
+   "tags": [
+    "2007 MLB Free Agent Starting Pitchers",
+    "Transactions",
+    "Garrett Acton",
+    "Nick Garcia"
+   ]
+  },
   {
    "t": "Cardinals To Hire Kyle Burris As Assistant GM",
    "link": "https://www.mlbtraderumors.com/2026/12/cardinals-to-hire-kyle-burris-as-assistant-gm.html",
@@ -159,18 +171,6 @@
     "This Date In Transactions History",
     "Carlos Santana",
     "J.P. Crawford"
-   ]
-  },
-  {
-   "t": "NPB’s Hiroshima Carp Sign Easton McGee, Re-Sign Elehuris Montero",
-   "link": "https://www.mlbtraderumors.com/2026/12/npbs-hiroshima-carp-sign-easton-mcgee-re-sign-elehuris-montero.html",
-   "data": "2026-12-04T01:27:20+00:00",
-   "resumo": "The Hiroshima Carp signed right-hander Easton McGee in early November, and more recently announced a new deal with first baseman Elehuris Montero. The pair each signed one-year contracts, and Japanese media outlet Chugoku reports that Montero will earn $500K. McGee appeared in…",
-   "tags": [
-    "Nippon Professional Baseball",
-    "Transactions",
-    "Easton McGee",
-    "Elehuris Montero"
    ]
   }
  ],

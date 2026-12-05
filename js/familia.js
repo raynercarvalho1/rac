@@ -29,6 +29,28 @@
   function foraRef(it){return it.max!=null&&it.v>it.max?"alto":it.min!=null&&it.v<it.min?"baixo":""}
   function pesoNum(r){var v=parseFloat(String(r.valor||"").replace(",","."));return isFinite(v)?v:null}
   function dadosDe(r){return r.dados||{}}
+  /* Ciclo de vida: metadados em dados para não exigir migration nem quebrar registros antigos. */
+  function famCiclo(r){return dadosDe(r).cicloVida||{estado:"ativo"}}
+  function famPodeFinalizar(r,quem){return !ehVeic(quem)&&!FAM[quem].docs&&["consulta","tratamento","sintoma","exame","pedido","outro"].indexOf(r.tipo)>=0}
+  function famCicloAcao(r,quem,pronto){
+    var c=famCiclo(r),b=h("button",{type:"button",class:"ghostbtn",text:c.estado==="resolvido"?"Reabrir":c.estado==="arquivado"?"Reabrir":"Finalizar"});
+    b.onclick=function(){
+      var novo,nota="";
+      if(c.estado==="ativo"){
+        if(!window.confirm("Finalizar este registro? Ele continuará no histórico, mas será identificado como resolvido."))return;
+        nota=window.prompt("Observação da finalização (opcional):","")||"";
+        novo={estado:"resolvido",em:new Date().toISOString(),nota:nota};
+      }else{
+        if(!window.confirm("Reabrir este registro?"))return;
+        novo={estado:"ativo",reabertoEm:new Date().toISOString(),estadoAnterior:c.estado};
+      }
+      b.disabled=true;
+      var d=Object.assign({},dadosDe(r));d.cicloVida=novo;
+      SB.from("registros").update({dados:d}).eq("id",r.id).then(sbOk).then(pronto)
+        .catch(function(e){b.disabled=false;alert("Não consegui atualizar o registro: "+e.message)});
+    };
+    return b;
+  }
   /* remédios de todas as receitas, com início, fim e se está em uso hoje: a regra mora no núcleo (NUCLEO.famMeds, Fase 2 · A5) */
   function famMeds(regs){return NUCLEO.famMeds(regs,hojeISO())}
   function famAtivos(regs){var vis={};return famMeds(regs).filter(function(x){var k=norm(x.m.nome).split(/\s+/).slice(0,2).join(" ");if(!x.ativo||vis[k])return false;vis[k]=1;return true})}
@@ -445,10 +467,15 @@
         var ano=null;
         lista.forEach(function(r){
           var a=r.data.slice(0,4);if(a!==ano){ano=a;box.appendChild(h("h2",{class:"sec",text:a}))}
-          var ti=tipoInfo(r.tipo),card=h("article",{class:"panel famcard","data-reg":r.id});
+          var ti=tipoInfo(r.tipo),ciclo=famCiclo(r),card=h("article",{class:"panel famcard","data-reg":r.id});
+          var pills=[h("span",{class:"vp",text:ti[1]}),h("span",{class:"when",text:dataBR(r.data)+(NUCLEO.famHora(r)?" às "+NUCLEO.famHora(r):"")})];
+          if(r.proxima)pills.push(h("span",{class:"sub",text:"próxima: "+dataBR(r.proxima)}));
+          if(ciclo.estado==="resolvido")pills.push(h("span",{class:"vp",text:"✓ Resolvido"}));
+          else if(ciclo.estado==="arquivado")pills.push(h("span",{class:"vp",text:"Arquivado"}));
           card.appendChild(h("div",{class:"rac-reg-cab"},window.RACcat?RACcat.deMeta({quem:r.quem||quem,tipo:r.tipo}):null,h("div",{class:"rac-reg-corpo"},
-            h("div",{class:"vpills"},h("span",{class:"vp",text:ti[1]}),h("span",{class:"when",text:dataBR(r.data)+(NUCLEO.famHora(r)?" às "+NUCLEO.famHora(r):"")}),r.proxima?h("span",{class:"sub",text:"próxima: "+dataBR(r.proxima)}):null),
+            h("div",{class:"vpills"},pills),
             h("h3",{text:r.titulo}))));
+          if(ciclo.estado==="resolvido"&&ciclo.nota)card.appendChild(h("p",{class:"famdet",text:"Finalizado: "+ciclo.nota}));
           if(r.valor)card.appendChild(h("p",null,h("b",{text:(ti[3]||"Valor")+": "}),r.valor+(r.tipo==="peso"&&/^[\d.,]+$/.test(r.valor)?" kg":"")));
           if(r.tipo==="peso"&&r.dados){[["altura","Comprimento"],["cabeca","Perímetro cefálico"]].forEach(function(x){if(typeof r.dados[x[0]]==="number")card.appendChild(h("p",null,h("b",{text:x[1]+": "}),fmtN(r.dados[x[0]])+" cm"))})}
           if(r.detalhes)card.appendChild(h("p",{class:"famdet",text:r.detalhes}));
@@ -474,7 +501,10 @@
                 if(dr.pesoDe)return SB.from("registros").select("dados").eq("id",dr.pesoDe).single().then(sbOk).then(function(o){var d2=Object.assign({},o&&o.dados||{});delete d2.peso;delete d2.pesoRegId;return SB.from("registros").update({dados:d2}).eq("id",dr.pesoDe).then(sbOk)}).catch(function(){})})
               .then(function(){renderFamilia(quem)})
               .catch(function(e){del.disabled=false;del.textContent="Não apagou ("+e.message+")"})};
-          card.appendChild(h("div",{class:"vfoot"},ed,del));
+          var acoes=[ed];
+          if(famPodeFinalizar(r,quem))acoes.push(famCicloAcao(r,quem,function(){renderFamilia(quem)}));
+          acoes.push(del);
+          card.appendChild(h("div",{class:"vfoot"},acoes));
           box.appendChild(card)})}
       /* do Resumo para o registro: troca de vista, rola até o cartão e abre os detalhes */
       function ir(a){
@@ -849,6 +879,8 @@
       if(!data.value){st.textContent="Escolha a data.";return}
       salvar.disabled=true;st.textContent="Salvando…";
       var dados={quem:quem,tipo:tipo.value,data:data.value,titulo:titulo.value.trim(),valor:valor.value.trim()||null,proxima:lProx.hidden?null:(prox.value||null),detalhes:det.value.trim()||null};
+      /* preserva metadados de ciclo de vida ao editar um registro existente */
+      if(reg&&reg.dados)dados.dados=Object.assign({},reg.dados);
       var cv=custo.value.trim().replace(/[R$\s]/g,""),cn=cv?parseFloat(/,/.test(cv)?cv.replace(/\./g,"").replace(",","."):cv):null;
       if(cv&&!(cn>=0)){st.textContent="O valor precisa ser um número, como 80,00.";salvar.disabled=false;return}
       if(cn!=null||(reg&&reg.dados&&reg.dados.custo!=null)){var dd0=Object.assign({},reg&&reg.dados||{});

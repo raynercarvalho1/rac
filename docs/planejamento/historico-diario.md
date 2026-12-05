@@ -2876,3 +2876,11 @@ Família e da Casa.
 - PR, CI e conferência no site real (ver o relatório do lote).
 ### 3. O que vamos fazer
 - Validação no iPhone real pelo dono.
+
+## 05/12/2026 (11) · Hoje: "Pede atenção" tocável (2026-12-05.7)
+### 1. O que fizemos
+- O bloco "Pede atenção" da faixa do Hoje (js/hoje.js, `hjFaixa`) agora, com itens em atenção, é um link que rola até o cartão "Itens do dia" (abre o cartão se estiver recolhido); sem itens segue informativo. Teste novo em tests/hoje.test.mjs; versão 2026-12-05.7.
+### 2. O que estamos fazendo
+- PR, CI e conferência no site real (ver o relatório do lote).
+### 3. O que vamos fazer
+- Validação no iPhone real pelo dono.

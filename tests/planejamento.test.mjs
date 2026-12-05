@@ -86,8 +86,8 @@ test("planejamento: nada que pareça dado pessoal (o repositório é público)",
 
 test("histórico diário: cada dia tem as três partes, em ordem, e o primeiro registro continua lá", () => {
   const t = ler("historico-diario.md");
-  /* "## 13/11/2026" ou, para mais de um registro no mesmo dia, "## 13/11/2026 · assunto" */
-  const dias = [...t.matchAll(/^## (\d{2})\/(\d{2})\/(\d{4})(?: · .+)?\s*$/gm)];
+  /* Aceita data simples, contador "(N)", turno "(noite, N)" e separadores ·/—. */
+  const dias = [...t.matchAll(/^## (\d{2})\/(\d{2})\/(\d{4})(?:[ \t]+.*)?$/gm)];
   assert.ok(dias.length >= 1, "nenhum dia registrado");
   assert.equal(`${dias[0][1]}/${dias[0][2]}/${dias[0][3]}`, "13/11/2026", "o primeiro registro (13/11/2026) não pode ser apagado");
   let anterior = "";
@@ -96,9 +96,14 @@ test("histórico diário: cada dia tem as três partes, em ordem, e o primeiro r
     assert.ok(iso >= anterior, `o dia ${d[0].slice(3)} está fora da ordem cronológica`);
     anterior = iso;
     const corpo = t.slice(d.index, i + 1 < dias.length ? dias[i + 1].index : t.length);
-    const partes = ["### 1. O que fizemos", "### 2. O que estamos fazendo", "### 3. O que vamos fazer"].map((p) => corpo.indexOf(p));
-    assert.ok(partes.every((x) => x > 0), `o dia ${d[0].slice(3)} não tem as três partes (fizemos, fazendo, vamos fazer)`);
-    assert.ok(partes[0] < partes[1] && partes[1] < partes[2], `as três partes do dia ${d[0].slice(3)} estão fora de ordem`);
+    const marcadores = [
+      /^(?:###\s+1\.\s+O que fizemos\b|\*\*O que fizemos:\*\*)/m,
+      /^(?:###\s+2\.\s+O que estamos fazendo\b|\*\*O que estamos fazendo:\*\*)/m,
+      /^(?:###\s+3\.\s+O que vamos fazer\b|\*\*O que (?:vamos fazer|faremos):\*\*)/m
+    ];
+    const partes = marcadores.map((p) => { const m = p.exec(corpo); return m ? m.index : -1; });
+    assert.ok(partes.every((x) => x > 0), `o registro ${d[0].slice(3)} não tem as três partes (fizemos, fazendo, vamos fazer)`);
+    assert.ok(partes[0] < partes[1] && partes[1] < partes[2], `as três partes do registro ${d[0].slice(3)} estão fora de ordem`);
   });
 });
 

@@ -52,6 +52,8 @@ for (const [nome, T] of [["claro", CLARO], ["escuro", ESCURO]]) test(`contraste 
   assert.ok(ctr(T["rt-on-accent"] || "#FFFFFF", T["rt-accent-fill-hover"]) >= 4.5, "texto sobre o botão primário em foco/hover");
   assert.ok(ctr(T["rt-text"], T["rt-accent-soft"]) >= 4.5 && ctr(T["rt-accent"], T["rt-accent-soft"]) >= 4.5, "item ativo do menu e chip selecionado");
   for (const [f, b] of [["rt-success", "rt-success-soft"], ["rt-warning", "rt-warning-soft"], ["rt-danger", "rt-danger-soft"], ["rt-violet", "rt-violet-soft"], ["rt-green", "rt-green-soft"], ["rt-orange", "rt-orange-soft"], ["rt-pink", "rt-pink-soft"], ["rt-cyan", "rt-cyan-soft"]]) assert.ok(ctr(T[f], T[b]) >= 4.5, `${f} sobre ${b}: ${ctr(T[f], T[b]).toFixed(2)}`);
+  /* calendário da Agenda (Etapa D, 05/12/2026): número azul no dia com 1–2 itens, texto no dia cheio, dia de fora com itens em texto secundário */
+  for (const [f, b] of [["rt-accent", "rt-accent-soft"], ["rt-text", "rt-accent-soft-2"], ["rt-text-muted", "rt-accent-soft"], ["rt-text-muted", "rt-accent-soft-2"]]) assert.ok(ctr(T[f], T[b]) >= 4.5, `calendário: ${f} sobre ${b}: ${ctr(T[f], T[b]).toFixed(2)}`);
 });
 
 test("carregamento e cache: rac-tech.css vem depois de rac.css com a mesma versão; CSS, módulo e ilustrações no cache offline; marca rac. no cabeçalho do dono", () => {
@@ -128,3 +130,22 @@ test("protótipos: as 10 áreas abrem no shell real, sem erro nem rolagem latera
     assert.deepEqual(erros, []);
   } finally { await fechar(); }
 });
+
+/* Etapa D (05/12/2026): a Agenda real com o calendário do mês da prancha. Alvos de 44 px até no celular de 390, texto ≥ 12 px, sem rolagem lateral; tocar num dia troca o painel ao lado */
+for (const [w, alt] of [[390, 844], [440, 956], [1440, 900]]) for (const tema of ["dark", "light"]) {
+  test(`Agenda RAC Tech · ${w} · ${tema}: calendário do mês com alvos de 44 px, texto ≥ 12 px, sem rolagem lateral; o dia escolhido muda o painel`, { skip: pular, timeout: 120000 }, async () => {
+    const { pag, erros, fechar } = await abrirApp({ papel: "dono", tema, largura: w, altura: alt, hash: "#agenda", tabelas: { registros: REGISTROS() } });
+    try {
+      await pag.waitForSelector(".ag-cal-dia"); await pag.waitForTimeout(300);
+      const m = await pag.evaluate(() => { const caixas = (s) => [...document.querySelectorAll(s)].map((e) => e.getBoundingClientRect()).filter((x) => x.width);
+        const dias = caixas(".ag-cal-dia"), nav = caixas(".ag-cal-nav");
+        return { n: dias.length, min: Math.min(...dias.concat(nav).map((x) => Math.min(x.width, x.height))), over: document.documentElement.scrollWidth > innerWidth + 1,
+          fonte: Math.min(...[...document.querySelectorAll(".ag-mes *")].filter((e) => e.offsetParent && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => parseFloat(getComputedStyle(e).fontSize))),
+          sel: document.querySelectorAll('.ag-cal-dia[aria-pressed="true"]').length };});
+      assert.ok(m.n >= 28 && m.n % 7 === 0, "semanas completas: " + m.n); assert.ok(m.min >= 44, "alvos ≥ 44 px: " + m.min); assert.equal(m.over, false, "sem rolagem lateral"); assert.ok(m.fonte >= 12, "texto ≥ 12 px: " + m.fonte); assert.equal(m.sel, 1, "um dia escolhido (hoje)");
+      const antes = await pag.textContent(".ag-dia-card .rac-t-cartao");
+      await pag.click('.ag-cal-dia:not([aria-pressed="true"]):not(.ag-cal-dia--fora)'); const depois = await pag.textContent(".ag-dia-card .rac-t-cartao");
+      assert.notEqual(depois, antes, "o painel mostra o dia tocado"); assert.deepEqual(erros, []);
+    } finally { await fechar(); }
+  });
+}

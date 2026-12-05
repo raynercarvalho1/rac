@@ -143,6 +143,10 @@ Os nomes e dados vêm dos módulos existentes. Não inventar dados de demonstra�
 ### Etapa D — Expansão
 Migrar os módulos em grupos coerentes, com testes visuais e funcionais próprios. Cada módulo deve atender aos critérios da seção 10 antes de avançar.
 
+**Andamento:**
+- **Agenda (05/12/2026, versão 2026-12-05.2):** a faixa "Próximos 14 dias" virou o calendário do mês da prancha (‹ mês ›, semanas de domingo a sábado, quantidade por dia, hoje com contorno, dia escolhido preenchido) com o painel do dia escolhido ao lado. Regras puras `NUCLEO.agdMes`, `agdMesRef`, `agdMesMover`, `agdDoDia`; estilo na seção 4b de `css/rac-tech.css`; trocar de mês não relê as fontes. Leitura, régua, filtro, lista, ações rápidas e novo lembrete sem mudança.
+- **Finanças:** não existe uma tela real "Finanças" no site (a área tem Mercado, Alimentação, Central de Compras e Central Fiscal, todas compartilhadas com a casa). Criar a tela ou mapear o protótipo para uma tela existente é decisão do dono, pendente.
+
 ### Etapa E — Entrega
 Atualizar `VERSAO` e `MOD_VERSAO` conforme convenção do repositório, documentação, mapa, histórico e RAC Knowledge; rodar suíte completa; PR; CI; merge/deploy somente após critérios aprovados e validação de produção.
 
@@ -215,6 +219,7 @@ Capturas reais do site (Chromium, Supabase simulado com os dados de teste; compu
 | Notícias | [computador escuro](planejamento/img/rac-tech/noticias-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/noticias-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/noticias-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/noticias-celular-claro.png) |
 | Menu e busca mobile | [computador escuro](planejamento/img/rac-tech/menu-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/menu-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/menu-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/menu-celular-claro.png) |
 | **RAC Hoje real (piloto)** | [computador escuro](planejamento/img/rac-tech/rac-hoje-real-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/rac-hoje-real-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/rac-hoje-real-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/rac-hoje-real-celular-claro.png) |
+| **Agenda real (Etapa D)** | [computador escuro](planejamento/img/rac-tech/agenda-real-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/agenda-real-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/agenda-real-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/agenda-real-celular-claro.png) |
 
 Tablet (820 × 1180): `rac-hoje-real-tablet-escuro.png` e `rac-hoje-real-tablet-claro.png`. Estado vazio do RAC Hoje (sem registros): `rac-hoje-real-vazio-celular-escuro.png` e `-claro.png`. Página de componentes do Design System (botões, campos, selos, listas, tabelas, gráficos e estados carregando, vazio, erro e sucesso): `design-system-<computador|celular>-<escuro|claro>.png`. Folhas de contato (as 10 áreas, computador e celular): `galeria-escuro.png` e `galeria-claro.png`.
 

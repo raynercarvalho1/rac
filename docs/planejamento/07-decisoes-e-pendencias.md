@@ -477,3 +477,7 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Decisões do dono:** a entrega RAC Tech (PR #174) foi validada e liberada para seguir (merge e publicação); no RAC Hoje fica **só o botão de atualizar do topo da tela** (`#atubtn`), e o ↻ "Reler as fontes" da abertura sai.
 - **Por que nada se perde:** no RAC Hoje o botão do topo refaz a rota com `ATU.fresco`, que ignora a coleta guardada e refaz os blocos do dia (o mesmo efeito do ↻), com as proteções da atualização geral (sem conexão, tarefa de IA em andamento, campo alterado). Os textos que citavam "Reler as fontes" passam a citar o botão do topo; os testes do Hoje usam o caminho do topo.
 
+## 05/12/2026 · RAC Tech Etapa D: Agenda com calendário do mês; Finanças pendente
+
+- **Decisão técnica:** na Agenda, a faixa "Próximos 14 dias" é substituída pelo calendário do mês da prancha, com o painel do dia escolhido. As regras ficam no núcleo (`agdMes`, `agdDoDia`); trocar de mês não relê as fontes. Motivo: a prancha aprovada pelo dono traz o calendário mensal, que cobre os 14 dias e mostra o mês inteiro.
+- **Pendente (decisão do dono):** não existe tela real "Finanças". Opções: criar uma tela Finanças do dono (funcionalidade nova) ou aplicar a composição do protótipo a uma tela existente (Central de Compras ou Central Fiscal, compartilhadas com a casa).

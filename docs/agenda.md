@@ -12,7 +12,8 @@ DS-4.1 (13/11/2026): a primeira página migrada para o Design System depois do p
 | Próxima melhor ação | 1 destaque (só se urgente ou importante) com as ações rápidas, até 3 linhas secundárias e "e mais N na lista abaixo" | `proximasSelecao()` (a régua de sempre, `NUCLEO.pri*`; a mesma do cartão do Início e do resumo falado) |
 | Filtro por área | chips com a contagem (Todas, Família, Veículos, MBA…); só aparece se há mais de uma área | `NUCLEO.agdAreas` e `NUCLEO.agdFiltrar`; o filtro só mexe na lista e sobrevive a redesenhar a página |
 | Lista agrupada | Atrasados · Hoje · Próximos 7 dias · Até 30 dias · Depois (até 120 dias) · Candidaturas sem retorno; cada linha é um link inteiro, com marca de prioridade, ícone da área, texto, "quando" (palavra + cor + marca) e as ações rápidas | `NUCLEO.agdGrupos`, `NUCLEO.agdQuando`, `NUCLEO.agdTom` |
-| Próximos 14 dias | uma célula por dia (data, dia da semana e quantidade; mais azul = mais itens; toque mostra o detalhe) | `NUCLEO.agdSerie` |
+| Calendário do mês (RAC Tech, 05/12/2026) | mês inteiro em semanas começando no domingo, com ‹ › para trocar de mês sem reler as fontes; cada dia mostra a quantidade (mais azul = mais itens), hoje com contorno, o dia escolhido preenchido; toque escolhe o dia; dias de fora do mês levam ao mês deles; botão "Hoje" volta | `NUCLEO.agdMes`, `agdMesRef`, `agdMesMover` |
+| Dia escolhido | ao lado do calendário (embaixo no celular): "Hoje · 5 de dezembro" ou o dia por extenso, a contagem e os itens do dia com as mesmas linhas da lista; estado vazio próprio | `NUCLEO.agdDoDia` |
 | Por área | barras com a quantidade por área (kit de gráficos, toque mostra o valor) | `NUCLEO.agdAreas` e `rsBarras` |
 | Novo lembrete | texto e data; grava em `PESSOAL.lembretes` como sempre | `pessoalGravar("lembretes", …)` |
 
@@ -32,7 +33,7 @@ DS-4.1 (13/11/2026): a primeira página migrada para o Design System depois do p
 | O quê | Arquivo |
 |---|---|
 | Tela (`renderAgenda`) | `js/agenda.js` (módulo próprio desde a DS-4.1; depende de `sistema`, `kit` e `graficos`, ver `MOD_DEPS` em `js/app.js`) |
-| Agrupar, contar, resumir, série, áreas, filtro, peso da linha | `nucleo.js` (`AGD_GRUPOS`, `agdGrupos`, `agdQuando`, `agdResumo`, `agdFrase`, `agdSerie`, `agdAreas`, `agdFiltrar`, `agdTom`; puras) |
+| Agrupar, contar, resumir, série, áreas, filtro, peso da linha | `nucleo.js` (`AGD_GRUPOS`, `agdGrupos`, `agdQuando`, `agdResumo`, `agdFrase`, `agdSerie`, `agdMes`, `agdMesRef`, `agdMesMover`, `agdDoDia`, `agdAreas`, `agdFiltrar`, `agdTom`; puras) |
 | Régua, ações rápidas e cartões do **Início** (`wProxima`, `wAgenda`) | `js/sistema.js`, **sem mudança** (o Início ainda é do desenho antigo, ver a questão D-12) |
 | Leitura | `js/fonte-agenda.js` (`agendaColetarLeitura`) e `NUCLEO.agendaItens` |
 | Componentes e CSS | `js/kit.js` (`rk*`), `css/rac.css` (esqueleto `.rh-*` do piloto + seção 5 "AGENDA", classes `.ag-*`) |
@@ -40,7 +41,7 @@ DS-4.1 (13/11/2026): a primeira página migrada para o Design System depois do p
 
 ## Testes que protegem
 
-`tests/agenda_tela.test.mjs` (a tela de verdade num ambiente falso: abertura, indicadores, grupos, links, régua, ações rápidas, filtro, 14 dias, formulário, leitura parcial/vazia/falha, resposta atrasada, ausência de acesso próprio ao banco) ·
+`tests/agenda_tela.test.mjs` (a tela de verdade num ambiente falso: abertura, indicadores, grupos, links, régua, ações rápidas, filtro, calendário do mês e dia escolhido, formulário, leitura parcial/vazia/falha, resposta atrasada, ausência de acesso próprio ao banco) ·
 `tests/nucleo.test.mjs` (blocos `agd*`, com os critérios de antes copiados) · `tests/hoje.test.mjs` (régua, cartões do Início e ações rápidas) · `tests/rotas.test.mjs` (a rota carrega o módulo novo e o Sistema junto) ·
 `tests/design_system.test.mjs` (ES5, nomes globais, sem cor escrita, cache offline).
 

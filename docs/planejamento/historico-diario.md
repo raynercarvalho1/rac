@@ -2777,3 +2777,17 @@ Família e da Casa.
 - Validação no iPhone real pelo dono.
 - Etapa D do RAC Tech: migrar as telas por famílias, começando por Agenda e Finanças.
 
+## 05/12/2026 (3) · RAC Tech Etapa D: Agenda
+### 1. O que fizemos
+- Agenda (`#agenda`, só do dono) na composição da prancha: a faixa "Próximos 14 dias" virou o calendário do mês (‹ mês ›, quantidade por dia, hoje com contorno, dia escolhido preenchido) com o painel do dia escolhido ao lado (embaixo no celular).
+- Regras puras novas no núcleo: `agdMes`, `agdMesRef`, `agdMesMover`, `agdDoDia`, com teste em `tests/nucleo.test.mjs`.
+- Trocar de mês não relê as fontes. Leitura, régua, filtro, lista, ações rápidas e novo lembrete sem mudança.
+- Testes: tela da Agenda refeita para o calendário; `tests/rac_tech.test.mjs` com contraste do calendário e Chromium em 390, 440 e 1440 px nos dois temas.
+- Versão 2026-12-05.2.
+- Finanças: não há tela real "Finanças" (a área tem Mercado, Alimentação, Central de Compras e Central Fiscal, compartilhadas com a casa); a decisão foi levada ao dono.
+### 2. O que estamos fazendo
+- PR da Agenda: CI, merge e publicação, com conferência do site publicado.
+### 3. O que vamos fazer
+- Dono decide o caminho de Finanças (tela nova ou mapear o protótipo para uma tela existente).
+- Próximas telas só do dono na Etapa D: Saúde, Inbox, Notícias e Newsletter.
+- Validação no iPhone real pelo dono.

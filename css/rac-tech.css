@@ -326,6 +326,37 @@ html.logado:not(.casa) .rh-treino{background:var(--rt-surface-3);border-radius:v
   html.logado:not(.casa) .rac-card{padding:16px}
 }
 
+/* ---------- 4b. AGENDA (#agenda): Etapa D, tela 02 da prancha (calendário do mês e o dia escolhido) ---------- */
+html.logado:not(.casa) .ag-mes{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;align-items:start}
+html.logado:not(.casa) .ag-mes:empty{display:none}
+html.logado:not(.casa) .ag-cal-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+html.logado:not(.casa) .ag-cal-titulo{font:650 calc(16px + var(--fz))/1.2 var(--f-ui);color:var(--rt-text);letter-spacing:-.01em}
+html.logado:not(.casa) .ag-cal-nav{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:var(--rt-raio-1);border:1px solid var(--rt-border);background:var(--rt-surface-2);color:var(--rt-text-muted);font:500 24px/1 var(--f-ui);cursor:pointer}
+html.logado:not(.casa) .ag-cal-nav:hover{background:var(--rt-surface-3);color:var(--rt-text)}
+html.logado:not(.casa) .ag-cal-nav:focus-visible,html.logado:not(.casa) .ag-cal-dia:focus-visible{outline:2px solid var(--rt-accent);outline-offset:2px}
+html.logado:not(.casa) .ag-cal-grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+html.logado:not(.casa) .ag-cal-sem{text-align:center;font:600 12px/1 var(--f-ui);color:var(--rt-text-subtle);padding:6px 0}
+html.logado:not(.casa) .ag-cal-dia{min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0;border:1px solid transparent;border-radius:var(--rt-raio-1);background:transparent;color:var(--rt-text);cursor:pointer;transition:background-color var(--rac-mov-rapido) ease}
+html.logado:not(.casa) .ag-cal-dia .dd{font:600 calc(15px + var(--fz))/1 var(--f-ui);font-variant-numeric:tabular-nums}
+html.logado:not(.casa) .ag-cal-dia .qt{min-height:14px;font:600 12px/1.1 var(--f-ui);font-variant-numeric:tabular-nums;color:var(--rt-accent)}
+html.logado:not(.casa) .ag-cal-dia:hover{background:var(--rt-surface-3)}
+html.logado:not(.casa) .ag-cal-dia--fora{color:var(--rt-text-subtle)}
+html.logado:not(.casa) .ag-cal-dia--1{background:var(--rt-accent-soft)}
+html.logado:not(.casa) .ag-cal-dia--2{background:var(--rt-accent-soft-2)}
+html.logado:not(.casa) .ag-cal-dia--2 .qt{color:var(--rt-text)}
+html.logado:not(.casa) .ag-cal-dia--fora.ag-cal-dia--1,html.logado:not(.casa) .ag-cal-dia--fora.ag-cal-dia--2{color:var(--rt-text-muted)}
+html.logado:not(.casa) .ag-cal-dia--hoje{border-color:var(--rt-accent)}
+html.logado:not(.casa) .ag-cal-dia[aria-pressed="true"]{background:var(--rt-accent-fill);border-color:var(--rt-accent-fill);color:var(--rt-on-accent);box-shadow:0 8px 18px -10px var(--rt-brilho)}
+html.logado:not(.casa) .ag-cal-dia[aria-pressed="true"] .qt{color:var(--rt-on-accent)}
+html.logado:not(.casa) .ag-cal-dia.dicaon{box-shadow:0 0 0 2px var(--rt-accent)}
+html.logado:not(.casa) .ag-dia-card .rac-lista{margin:0}
+@media (max-width:1100px){html.logado:not(.casa) .ag-mes{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){
+  html.logado:not(.casa) .ag-cal-card{padding:12px}
+  html.logado:not(.casa) .ag-cal-grade{gap:2px}
+  html.logado:not(.casa) .ag-cal-dia{min-height:48px}
+}
+
 /* ---------- 5. PROTÓTIPOS RAC Tech (#componentes/rac-tech/<área>; dados de demonstração, só o dono) ---------- */
 html.logado:not(.casa) .rtp{display:flex;flex-direction:column;gap:20px;min-width:0}
 html.logado:not(.casa) .rtp-aviso{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:var(--rt-raio-2);background:var(--rt-accent-soft);border:1px solid var(--rt-accent-soft-2);color:var(--rt-text);font:500 13px/1.4 var(--f-ui)}

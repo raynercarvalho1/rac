@@ -140,13 +140,31 @@ test("Agenda: o filtro por área só aparece com mais de uma área, filtra os gr
   const u = telaAgenda({ registros: REG }); u.renderAgenda(); await pausa(); await pausa(); assert.equal(porClasse(u.root, "rac-chip").length, 0, "sem o que filtrar, sem filtro");
 });
 
-test("Agenda: os próximos 14 dias têm uma célula por dia com data, dia da semana e quantidade fixas; toque mostra o detalhe", async () => {
+test("Agenda (RAC Tech, 05/12/2026): o calendário do mês tem data e quantidade fixas e dica em cada dia; o dia escolhido mostra os itens ao lado; trocar de mês ou de dia não relê", async () => {
   const c = telaAgenda(CENARIO); c.renderAgenda(); await pausa(); await pausa();
-  const cel = porClasse(c.root, "ag-dia"); assert.equal(cel.length, 14); assert.ok(classe(cel[0], "ag-dia--hoje") && classe(cel[0], "ag-dia--1") && !classe(cel[0], "ag-dia--2"), "hoje: contorno e 2 itens (aula e follow-up) = nível 1 (3 ou mais seria o nível 2)");
-  assert.deepEqual([texto(cel[0]), texto(cel[1]), texto(cel[2])], ["hoje 13 2", "sáb 14 –", "dom 15 1"], "dia da semana, data e quantidade sempre visíveis (zero vira traço)");
-  assert.equal(cel[0].attrs["aria-label"], "13/11 (hoje): 2 itens"); assert.equal(cel[1].attrs["aria-label"], "14/11 (sáb): nada");
-  assert.deepEqual([...cel[0].dica()], ["13/11 · hoje", "2 itens: Python II; Analista de Dados Jr · Beta"]); assert.deepEqual([...cel[1].dica()], ["14/11 · sáb", "nada neste dia"]);
-  assert.equal(porClasse(c.root, "ag-dia--1").length, 2, "hoje (2 itens) e o dia da revisão... só o que tem item é azul"); assert.match(texto(porClasse(c.root, "ag-dias")[0].children[0]), /hoje/);
+  assert.equal(porClasse(c.root, "ag-dia").length, 0, "a faixa de 14 dias deu lugar ao calendário");
+  const dias = () => porClasse(c.root, "ag-cal-dia"), achar = (rot) => dias().find((b) => b.attrs["aria-label"].startsWith(rot));
+  const titulo = () => texto(porClasse(c.root, "ag-cal-titulo")[0]), painel = () => porClasse(c.root, "ag-dia-card")[0];
+  assert.equal(titulo(), "Novembro 2026"); assert.equal(dias().length, 35, "novembro de 2026 começa no domingo: 5 semanas de 7 dias");
+  const d13 = achar("13/11"); assert.equal(d13.attrs["aria-label"], "13/11 (hoje): 2 itens"); assert.equal(d13.attrs["aria-pressed"], "true", "hoje começa escolhido");
+  assert.ok(classe(d13, "ag-cal-dia--hoje") && classe(d13, "ag-cal-dia--1") && !classe(d13, "ag-cal-dia--2")); assert.equal(texto(d13), "13 2", "data e quantidade sempre visíveis");
+  assert.equal(achar("14/11").attrs["aria-label"], "14/11 (sáb): nada"); assert.equal(texto(achar("14/11")), "14", "dia sem item: só a data");
+  assert.deepEqual([...d13.dica()], ["13/11 · hoje", "2 itens: Python II; Analista de Dados Jr · Beta"]); assert.deepEqual([...achar("14/11").dica()], ["14/11 · sáb", "nada neste dia"]);
+  assert.match(texto(painel()), /^Hoje · 13 de novembro 2 itens/); assert.match(texto(painel()), /Python II/);
+  const lei = c.AGD.ult;
+  achar("15/11").onclick(); assert.equal(c.AGD.sel, dia(2)); assert.equal(c.AGD.ult, lei, "escolher o dia não relê a agenda");
+  assert.match(texto(painel()), /^Domingo, 15 de novembro 1 item/); assert.equal(achar("15/11").attrs["aria-pressed"], "true"); assert.equal(achar("13/11").attrs["aria-pressed"], "false");
+  achar("16/11").onclick(); assert.match(texto(painel()), /Nada neste dia\./);
+  botao(c.root, "Hoje").onclick(); assert.equal(c.AGD.sel, HOJE); assert.equal(botao(c.root, "Hoje"), undefined, "no mês e no dia de hoje, sem o atalho");
+  todos(c.root, (x) => x.tag === "button" && x.attrs["aria-label"] === "Próximo mês")[0].onclick(); assert.equal(titulo(), "Dezembro 2026"); assert.equal(c.AGD.ult, lei, "trocar de mês não relê");
+  assert.ok(botao(c.root, "Hoje"), "fora do mês de hoje, o atalho volta"); assert.match(texto(painel()), /^Hoje · 13 de novembro/, "o dia escolhido continua o mesmo");
+  todos(c.root, (x) => x.tag === "button" && x.attrs["aria-label"] === "Mês anterior")[0].onclick(); todos(c.root, (x) => x.tag === "button" && x.attrs["aria-label"] === "Mês anterior")[0].onclick(); assert.equal(titulo(), "Outubro 2026");
+  assert.ok(classe(achar("30/09"), "ag-cal-dia--fora"), "outubro de 2026 começa na quinta: 27 a 30/09 aparecem como de fora");
+  achar("30/09").onclick(); assert.equal(titulo(), "Setembro 2026", "tocar num dia de fora vai para o mês dele");
+  c.renderAgenda(); await pausa(); await pausa(); assert.equal(titulo(), "Setembro 2026"); assert.equal(c.AGD.sel, "2026-09-30", "redesenhar a página mantém o mês e o dia escolhidos");
+  /* leitura que falhou de vez: sem calendário (zeros seriam mentira) */
+  const f = telaAgenda({ registros: { data: null, error: { message: "fora do ar" } }, backup: true }); f.FAM = {}; f.renderAgenda(); await pausa(); await pausa();
+  assert.equal(porClasse(f.root, "ag-cal-card").length, 0, "sem leitura confiável, sem calendário");
 });
 
 test("Agenda: o formulário de lembrete grava como sempre (id, data, texto, no começo da lista) e não grava vazio", async () => {

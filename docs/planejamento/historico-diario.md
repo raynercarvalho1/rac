@@ -2836,3 +2836,13 @@ Família e da Casa.
 - As demais telas por famílias: Saúde, Inbox, Notícias e Newsletter, Memórias, Minha Casa, Família e Veículos.
 - Validação no iPhone real pelo dono, inclusive com a conta da Fernanda.
 
+## 05/12/2026 (7) · Lote B publicado
+### 1. O que fizemos
+- PR #179 com o CI verde (5 jobs, suíte completa) e mesclada por squash (`c9340e0`); o CI da `main` depois do merge ficou verde (8 jobs, inclusive o deploy).
+- GitHub Pages publicou em cerca de 45 s; conferido no site real: `sw.js` 2026-12-05.4, `mercado.js` com `painelFinancas`, `nucleo.js` com `finAcumulado` e `rac-tech.css` com as seções 4c e 4d.
+### 2. O que estamos fazendo
+- Nada em andamento neste lote.
+### 3. O que vamos fazer
+- Composição da prancha nas telas que ainda têm só a identidade: Saúde, Inbox, Notícias e Newsletter, Memórias, Minha Casa, Família e Veículos.
+- Validação no iPhone real pelo dono, inclusive com a conta da Fernanda.
+

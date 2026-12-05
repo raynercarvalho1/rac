@@ -213,11 +213,11 @@ test("estados: sem dados cada widget explica o vazio e oferece o caminho; a falh
   } finally { await falha.fechar(); }
 });
 
-test("navegação e compatibilidade: a Minha Casa é a rota inicial do dono (sai da barra em 04/12/2026, segue no menu); o RAC Hoje e os módulos continuam no menu e na barra; os ambientes futuros estão no registro", { skip: pular, timeout: 120000 }, async () => {
+test("navegação e compatibilidade: o RAC Hoje é a rota inicial do dono de novo desde 05/12/2026 (a Minha Casa segue no menu; sai da barra em 04/12/2026, segue no menu); o RAC Hoje e os módulos continuam no menu e na barra; os ambientes futuros estão no registro", { skip: pular, timeout: 120000 }, async () => {
   const { pag, fechar } = await abrir({ paginas: [PAG()] }, { largura: 390, altura: 844 });
   try {
     const r = await pag.evaluate(() => ({ inicial: rotaInicial(), barra: [...document.querySelectorAll("#barra a")].map((a) => a.getAttribute("data-k")), menu: [...document.querySelectorAll("#navgrp a.it")].map((a) => a.getAttribute("data-k")), amb: RAC_AMBIENTES.map((a) => a.id + ":" + a.pronto), disp: rotasAmbientes().map((a) => a.id), tit: ROTAS.workspace.titulo, ambCasa: ambienteDe("workspace"), ambSaude: ambienteDe("saude"), todas: RAC_ROTAS.every((x) => !!x.ambiente) }));
-    assert.equal(r.inicial, "workspace"); assert.deepEqual(r.barra, ["rachoje", "inbox", "saude", "mercado", "esportes"]); assert.ok(["workspace", "rachoje", "agenda", "saude", "mercado", "inbox", "mba"].every((k) => r.menu.includes(k)), "nenhum item do menu saiu: " + r.menu.join(","));
+    assert.equal(r.inicial, "rachoje"); assert.deepEqual(r.barra, ["rachoje", "inbox", "saude", "mercado", "esportes"]); assert.ok(["workspace", "rachoje", "agenda", "saude", "mercado", "inbox", "mba"].every((k) => r.menu.includes(k)), "nenhum item do menu saiu: " + r.menu.join(","));
     assert.deepEqual(r.amb, ["casa:true", "biblioteca:true", "projetos:false", "descobrir:false", "vida:false", "sistema:true"]); assert.deepEqual(r.disp, ["casa", "biblioteca"], "a Minha Casa e a Biblioteca (Lote 4) aparecem como ambientes prontos");
     assert.equal(r.tit, "Minha Casa"); assert.equal(r.ambCasa, "casa"); assert.equal(r.ambSaude, "casa", "Saúde passou a Minha Casa (menu reordenado em 30/11/2026)"); assert.ok(r.todas);
     /* a barra cabe e os alvos de toque têm 44 px */

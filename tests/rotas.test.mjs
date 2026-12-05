@@ -143,19 +143,20 @@ test("destinos das notificações (Agenda, Resumo, Lista e outros do site) abrem
     assert.deepEqual(rodar(NOVO, { papel, hash, carregados: true }), rodar(ANTES_JS, { papel, hash, carregados: true }), papel + " " + hash);
 });
 
-test("Reestruturação visual (Lote 1): o dono abre na Minha Casa (Lote 2 do novo RAC; antes abria no Hoje); a casa nunca cai nela; #inicio continua abrindo o Início", () => {
+test("Reestruturação visual (Lote 1): o dono abre no RAC Hoje (volta em 05/12/2026; de 27/11 a 05/12 abria na Minha Casa); a casa nunca cai nele; #inicio e #workspace continuam abrindo", () => {
   const ver = (papel, hash) => rodar(NOVO, { papel, hash, carregados: true });
   const abre = (l, n) => l.some((x) => x[0] === n);
-  for (const h of ["", "#", "#inexistente"]) { const l = ver("dono", h); assert.ok(abre(l, "renderWorkspace") && !abre(l, "renderInicio") && !abre(l, "renderHoje"), `dono em "${h}" abre a Minha Casa`); assert.equal(l.estado.VOLTAR_PAI, "", "na Minha Casa não há para onde subir"); }
-  const cap = ver("dono", "#captura"); assert.deepEqual(cap.filter((x) => x[0] === "replaceState"), [["replaceState", "#workspace"]], "a captura rápida volta à Minha Casa"); assert.ok(abre(cap, "renderWorkspace"));
-  for (const h of ["", "#", "#inexistente", "#rachoje", "#inicio"]) { const l = ver("casa", h); assert.ok(abre(l, "RACmercado.render") && !abre(l, "renderHoje") && !abre(l, "renderInicio"), `a casa em "${h}" vai ao Mercado`); }
+  for (const h of ["", "#", "#inexistente"]) { const l = ver("dono", h); assert.ok(abre(l, "renderHoje") && !abre(l, "renderInicio") && !abre(l, "renderWorkspace"), `dono em "${h}" abre o RAC Hoje`); assert.equal(l.estado.VOLTAR_PAI, "", "no RAC Hoje não há para onde subir"); }
+  const cap = ver("dono", "#captura"); assert.deepEqual(cap.filter((x) => x[0] === "replaceState"), [["replaceState", "#rachoje"]], "a captura rápida volta ao RAC Hoje"); assert.ok(abre(cap, "renderHoje"));
+  for (const h of ["", "#", "#inexistente", "#rachoje", "#inicio", "#workspace"]) { const l = ver("casa", h); assert.ok(abre(l, "RACmercado.render") && !abre(l, "renderHoje") && !abre(l, "renderInicio") && !abre(l, "renderWorkspace"), `a casa em "${h}" vai ao Mercado`); }
   const capCasa = ver("casa", "#captura"); assert.ok(abre(capCasa, "renderLista") && !abre(capCasa, "renderHoje") && !abre(capCasa, "renderInicio"), "a captura da casa continua indo à Lista (o teste de equivalência acima prova que é igual a antes)");
-  const ini = ver("dono", "#inicio"); assert.ok(abre(ini, "renderInicio"), "o Início ainda abre pelo endereço"); assert.equal(ini.estado.VOLTAR_PAI, "#workspace", "do Início se volta à Minha Casa");
+  const ini = ver("dono", "#inicio"); assert.ok(abre(ini, "renderInicio"), "o Início ainda abre pelo endereço"); assert.equal(ini.estado.VOLTAR_PAI, "#rachoje", "do Início se volta ao RAC Hoje");
   assert.ok(ini.some((x) => x[0] === "set" && x[1] === "#homebtn" && x[2] === "hidden" && x[3] === false), "no Início o botão de casa aparece");
-  assert.ok(ver("dono", "#workspace").some((x) => x[0] === "set" && x[1] === "#homebtn" && x[2] === "hidden" && x[3] === true), "na Minha Casa o botão de casa some"); assert.ok(abre(ver("dono", "#rachoje"), "renderHoje"), "o RAC Hoje continua abrindo pelo endereço, no menu e na barra");
-  assert.equal(ver("dono", "#agenda").estado.VOLTAR_PAI, "#workspace", "as outras páginas sobem para a Minha Casa");
+  assert.ok(ver("dono", "#rachoje").some((x) => x[0] === "set" && x[1] === "#homebtn" && x[2] === "hidden" && x[3] === true), "no RAC Hoje o botão de casa some");
+  const wk = ver("dono", "#workspace"); assert.ok(abre(wk, "renderWorkspace"), "a Minha Casa continua abrindo pelo endereço e pelo menu"); assert.ok(wk.some((x) => x[0] === "set" && x[1] === "#homebtn" && x[2] === "hidden" && x[3] === false), "na Minha Casa o botão Início aparece e leva ao RAC Hoje");
+  assert.equal(ver("dono", "#agenda").estado.VOLTAR_PAI, "#rachoje", "as outras páginas sobem para o RAC Hoje");
   assert.equal(ver("casa", "#mercado").estado.VOLTAR_PAI, "", "a casa continua sem botão de subir ao Início");
-  assert.match(html, /<a class="logo" href="#workspace"/); assert.match(html, /id="homebtn" href="#workspace"/);
+  assert.match(html, /<a class="logo" href="#rachoje"/); assert.match(html, /id="homebtn" href="#rachoje"/); assert.match(html, /class="hd-marca" href="#rachoje"/);
 });
 
 /* Ordem do menu do dono em Minha Casa (30/11/2026): só o --o muda; o DOM (ordem do registro, que a casa usa) fica como estava */

@@ -208,7 +208,7 @@ não pode entrar), configurar, **mover** (arrastar com o mouse ou toque longo, s
 
 ## Estado de implementação (Lote 2, 27/11/2026): Minha Casa
 
-**O que é:** a Minha Casa é o Workspace do Lote 1 usado como tela inicial do dono: rota `#workspace` (título "Minha Casa", atalho "Casa" na barra do celular, primeiro item da área Hoje do menu), `rotaInicial()` do dono. Nenhuma estrutura paralela: modelos, seções, modo Personalizar, histórico, desfazer e conflito são os do Lote 1.
+**O que é:** a Minha Casa é o Workspace do Lote 1 usado como tela inicial do dono até 05/12/2026 (depois disso a tela inicial voltou a ser o RAC Hoje, ver D-L2-1b em `19-registro-de-decisoes.md`; a Minha Casa segue no menu e em `#workspace`): rota `#workspace` (título "Minha Casa", primeiro item da área Hoje do menu). Nenhuma estrutura paralela: modelos, seções, modo Personalizar, histórico, desfazer e conflito são os do Lote 1.
 
 **Primeira utilização:** sem página, a tela traz boas-vindas e três modelos (`NUCLEO.WS_MODELOS`, montados por `NUCLEO.wsModeloLayout` só com tipos que a pessoa pode usar): **Meu dia**, **Casa completa** (Meu dia, Saúde, Compras) e **Em branco** (abre o catálogo). A primeira página nasce "Minha Casa". Outros espaços do usuário aparecem como botões discretos. Com uma página só não há abas; "Nova página…" e a troca de espaço ficam no menu ⋯; o seletor de espaço só aparece dentro de espaço compartilhado.
 

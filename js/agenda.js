@@ -4,7 +4,7 @@
    agrupamento, os indicadores e a série de dias são do núcleo (NUCLEO.agd*). Desenhada com o kit (js/kit.js) e os gráficos (js/graficos.js). Só o dono vê a
    página (o registro de rotas não a dá à casa). Nada aqui lê o banco por conta própria nem grava fora de pessoalGravar. */
   /* o que sobrevive a um novo desenho da página: o filtro de área escolhido; seq descarta a resposta de uma leitura que já foi substituída por outra */
-  var AGD={filtro:"todos",seq:0,ult:null};
+  var AGD={filtro:"todos",seq:0,ult:null,mes:null,sel:null};
   var AGD_SEM=["dom","seg","ter","qua","qui","sex","sáb"];
   /* o destino de uma linha: endereço do próprio site, ou link de fora (só http/https, sempre em outra aba); sem destino, a linha não é link */
   function agdLink(e){var u=String(e&&e.href||"");if(!u)return null;if(u.charAt(0)==="#")return {href:u,ext:false};
@@ -54,7 +54,7 @@
     grupos.forEach(function(g){box.appendChild(agdCardGrupo(g,hoje,depois))})}
   /* a abertura azul: o dia e uma frase só com contagens que existem; a ação leva ao formulário */
   function agdPintarAbertura(S,lei){var hoje=hojeISO(),r=NUCLEO.agdResumo(lei.eventos,hoje),hero=S.hero,falha=lei.estado==="falha";hero.innerHTML="";
-    var novo=rkBtn("fantasma","+ Novo lembrete");novo.onclick=function(){var c=S.campo;if(c){c.scrollIntoView({block:"center"});c.focus()}};
+    var novo=rkBtn("pri","+ Novo lembrete");novo.onclick=function(){var c=S.campo;if(c){c.scrollIntoView({block:"center"});c.focus()}};
     hero.appendChild(h("div",null,h("h2",{text:"Agenda"}),h("p",{class:"rh-hero-data",text:new Date(hoje+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}),
       h("p",{class:"rh-hero-resumo",text:falha?"A leitura da agenda falhou: não dá para dizer o que está vencendo.":NUCLEO.agdFrase(r)}),
       h("p",{class:"rh-hero-resumo ag-hero-desc",text:"Tudo que tem data no site num lugar só: retornos e vacinas, seguros e garantias, aulas, avaliações e boletos do MBA, aniversários e seus lembretes."})));
@@ -67,22 +67,39 @@
     S.kpis.appendChild(rkKpi({rotulo:"Hoje",valor:r.hoje,apoio:r.hoje?r.primeiroHoje+(r.hoje>1?" e mais "+(r.hoje-1):""):"nada para hoje"}));
     S.kpis.appendChild(rkKpi({rotulo:"Próximos 7 dias",valor:r.sete,apoio:"até "+dataBR(r.ateSete)}));
     S.kpis.appendChild(rkKpi({rotulo:"Até 30 dias",valor:r.trinta,apoio:r.depois?r.depois+(r.depois===1?" item":" itens")+" mais adiante":"nada mais adiante"}))}
-  /* os próximos 14 dias: uma célula por dia com a data, o dia da semana e quantos itens; toque abre o detalhe (racDica) */
-  function agdCardDias(ev,hoje){var s=NUCLEO.agdSerie(ev,hoje,14),grade=h("div",{class:"ag-dias"});
-    s.forEach(function(x,i){var d=new Date(x.data+"T12:00:00"),p=x.data.split("-"),sem=i===0?"hoje":AGD_SEM[d.getDay()],
-        tit=ev.filter(function(e){return e.data===x.data&&!e.semRetorno}).map(function(e){return e.t}),
-        qt=x.n+(x.n===1?" item":" itens"),
-        b=h("button",{type:"button",class:"ag-dia"+(x.n>=3?" ag-dia--2":x.n>0?" ag-dia--1":"")+(i===0?" ag-dia--hoje":""),"aria-label":p[2]+"/"+p[1]+" ("+sem+"): "+(x.n?qt:"nada")},
-          h("span",{class:"sem",text:sem}),h("b",{class:"dd",text:p[2]}),h("span",{class:"qt",text:x.n?String(x.n):"–"}));
-      racDica.ligar(b,function(){return [p[2]+"/"+p[1]+" · "+sem,x.n?qt+": "+tit.slice(0,3).join("; ")+(tit.length>3?" e mais "+(tit.length-3):""):"nada neste dia"]});grade.appendChild(b)});
-    var p0=s[0].data.split("-"),p1=s[s.length-1].data.split("-");
-    return rkCard("Próximos 14 dias",grade,{sub:"De "+p0[2]+"/"+p0[1]+" a "+p1[2]+"/"+p1[1]+". Quanto mais azul, mais itens no dia.",origem:"Não conta o que está sem retorno nem o que já passou."})}
+  /* RAC Tech (Etapa D, 05/12/2026): o calendário do mês da prancha no lugar da faixa de 14 dias. Cada dia mantém a data e a quantidade fixas
+     e a dica no toque (racDica); o dia escolhido mostra os itens ao lado. Tudo da leitura já feita: trocar de mês ou de dia não relê nada */
+  function agdCardMes(S,ev,hoje){
+    var m=NUCLEO.agdMes(ev,AGD.mes,hoje,AGD.sel),grade=h("div",{class:"ag-cal-grade"});
+    ["D","S","T","Q","Q","S","S"].forEach(function(l){grade.appendChild(h("span",{class:"ag-cal-sem","aria-hidden":"true",text:l}))});
+    m.semanas.forEach(function(w){w.forEach(function(x){var p=x.data.split("-"),sem=x.hoje?"hoje":AGD_SEM[new Date(x.data+"T12:00:00").getDay()],
+        tit=NUCLEO.agdDoDia(ev,x.data).map(function(e){return e.t}),qt=x.n+(x.n===1?" item":" itens"),
+        b=h("button",{type:"button",class:"ag-cal-dia"+(x.fora?" ag-cal-dia--fora":"")+(x.hoje?" ag-cal-dia--hoje":"")+(x.n>=3?" ag-cal-dia--2":x.n>0?" ag-cal-dia--1":""),
+          "aria-pressed":x.sel?"true":"false","aria-label":p[2]+"/"+p[1]+" ("+sem+"): "+(x.n?qt:"nada")},
+          h("b",{class:"dd",text:String(x.dia)}),h("span",{class:"qt",text:x.n?String(x.n):""}));
+      racDica.ligar(b,function(){return [p[2]+"/"+p[1]+" · "+sem,x.n?qt+": "+tit.slice(0,3).join("; ")+(tit.length>3?" e mais "+(tit.length-3):""):"nada neste dia"]});
+      b.onclick=function(){AGD.sel=x.data;if(x.fora)AGD.mes=NUCLEO.agdMesRef(x.data);agdPintarMes(S)};grade.appendChild(b)})});
+    var ant=h("button",{type:"button",class:"ag-cal-nav","aria-label":"Mês anterior",text:"‹"}),seg=h("button",{type:"button",class:"ag-cal-nav","aria-label":"Próximo mês",text:"›"});
+    ant.onclick=function(){AGD.mes=NUCLEO.agdMesMover(AGD.mes,-1);agdPintarMes(S)};seg.onclick=function(){AGD.mes=NUCLEO.agdMesMover(AGD.mes,1);agdPintarMes(S)};
+    var noMes=AGD.mes.ano===+hoje.slice(0,4)&&AGD.mes.mes===+hoje.slice(5,7),volta=null;
+    if(!noMes||AGD.sel!==hoje){volta=rkBtn("ter","Hoje");volta.onclick=function(){AGD.mes=NUCLEO.agdMesRef(hoje);AGD.sel=hoje;agdPintarMes(S)}}
+    return rkCard("Calendário",h("div",{class:"ag-cal"},h("div",{class:"ag-cal-cab"},ant,h("b",{class:"ag-cal-titulo","aria-live":"polite",text:m.titulo}),seg),grade),
+      {classe:"ag-cal-card",acao:volta,origem:"O número é a quantidade de itens no dia; quanto mais azul, mais itens. Não conta o que está sem retorno."})}
+  /* o dia escolhido no calendário: as mesmas linhas da lista (com as ações rápidas), ou o vazio dito com clareza */
+  function agdCardDia(S,ev,hoje){var d=AGD.sel,itens=NUCLEO.agdDoDia(ev,d),dt=new Date(d+"T12:00:00"),
+      tit=d===hoje?"Hoje · "+dt.toLocaleDateString("pt-BR",{day:"numeric",month:"long"}):dt.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}),
+      corpo=itens.length?h("ul",{class:"rac-lista ag-lista"},itens.map(function(e){return agdLinha(e,hoje,function(){agdCarregar(S)})})):rkEstado("vazio",d<hoje?"Nada pendente neste dia.":"Nada neste dia.");
+    return rkCard(tit.charAt(0).toUpperCase()+tit.slice(1),corpo,{classe:"ag-dia-card",acao:h("span",{class:"rac-t-legenda",text:itens.length+(itens.length===1?" item":" itens")})})}
+  /* o calendário e o dia só aparecem quando a leitura trouxe algo confiável: leitura que falhou de vez não vira um mês "vazio" */
+  function agdPintarMes(S){if(!S.mes)return;var lei=AGD.ult,hoje=hojeISO();S.mes.innerHTML="";if(!lei||lei.estado==="falha")return;
+    if(!AGD.mes)AGD.mes=NUCLEO.agdMesRef(hoje);if(!AGD.sel)AGD.sel=hoje;
+    S.mes.appendChild(agdCardMes(S,lei.eventos,hoje));S.mes.appendChild(agdCardDia(S,lei.eventos,hoje))}
   /* de onde vem o que está na página, por área (as barras do kit; toque mostra o valor) */
   function agdCardAreas(ev,hoje){var areas=NUCLEO.agdAreas(ev,hoje);if(!areas.length)return null;
     var corpo=h("div",{class:"rac-grafico rac-pilha"},rsBarras(areas.map(function(a){return {nome:agdAreaIco(a.k)+" "+agdAreaNome(a.k),v:a.n,txt:String(a.n),dica:a.n+(a.n===1?" item":" itens")+" na agenda"}})));
     return rkCard("Por área",corpo,{sub:"O que aparece na lista, de todas as áreas."})}
   function agdPintarLado(S,lei){var hoje=hojeISO(),box=S.graf;box.innerHTML="";if(!lei.eventos.length)return;
-    box.appendChild(agdCardDias(lei.eventos,hoje));var ca=agdCardAreas(lei.eventos,hoje);if(ca)box.appendChild(ca)}
+    var ca=agdCardAreas(lei.eventos,hoje);if(ca)box.appendChild(ca)}
   /* Próxima melhor ação: a seleção é a da régua do núcleo (proximasSelecao, a mesma do cartão do Início); só o destaque tem os botões, as outras linhas só levam ao módulo */
   function agdNivelSelo(n){return rkSelo(n==="urgente"?"erro":n==="importante"?"aviso":"info",PROX_NIVEIS[n][0])}
   function agdLinhaProx(it){var l=agdLink(it),tom=it.nivel==="urgente"?"alta":it.nivel==="importante"?"media":null,
@@ -104,8 +121,8 @@
   /* lê a agenda e a próxima ação (duas leituras independentes: uma falha não derruba a outra) e pinta cada parte quando chega */
   function agdCarregar(S){var n=++AGD.seq;
     function vale(){return n===AGD.seq&&S.raiz.isConnected}
-    agendaColetarLeitura().then(function(lei){if(!vale())return;AGD.ult=lei;agdPintarAbertura(S,lei);agdPintarLista(S);agdPintarLado(S,lei)},function(e){if(!vale())return;
-      AGD.ult=null;S.hero.innerHTML="";S.kpis.innerHTML="";S.aviso.innerHTML="";S.graf.innerHTML="";S.lista.innerHTML="";
+    agendaColetarLeitura().then(function(lei){if(!vale())return;AGD.ult=lei;agdPintarAbertura(S,lei);agdPintarMes(S);agdPintarLista(S);agdPintarLado(S,lei)},function(e){if(!vale())return;
+      AGD.ult=null;S.hero.innerHTML="";S.kpis.innerHTML="";S.aviso.innerHTML="";S.graf.innerHTML="";S.lista.innerHTML="";if(S.mes)S.mes.innerHTML="";
       S.lista.appendChild(rkEstado("erro","Não consegui montar a agenda ("+NUCLEO.erroHumano(e)+")."));logErro("agenda",e)});
     proximasSelecao().then(function(s){if(vale())agdPintarProxima(S,s,false)},function(e){if(!vale())return;agdPintarProxima(S,null,true);logErro("próxima ação",e)})}
   /* o formulário de lembrete avulso (tarefa com data): grava como sempre, em PESSOAL.lembretes, pelo pessoalGravar */
@@ -117,10 +134,10 @@
     return rkCard("Novo lembrete",h("div",{class:"rac-pilha",style:"gap:12px"},t,d,h("div",{class:"rac-linha-flex"},ok),st),{sub:"Uma tarefa com data: ela entra na lista, aqui e na Próxima melhor ação."})}
   function renderAgenda(){
     var root=$("#agenda-view");root.innerHTML="";
-    var S={raiz:h("div",{class:"rh ag"}),hero:h("section",{class:"rh-hero","aria-label":"Resumo da agenda"}),aviso:h("div",{class:"rh-largo"}),kpis:h("section",{class:"rh-kpis","aria-label":"Indicadores da agenda"}),
+    var S={raiz:h("div",{class:"rh ag"}),hero:h("section",{class:"rh-hero","aria-label":"Resumo da agenda"}),aviso:h("div",{class:"rh-largo"}),kpis:h("section",{class:"rh-kpis","aria-label":"Indicadores da agenda"}),mes:h("section",{class:"rh-largo ag-mes","aria-label":"Calendário do mês e o dia escolhido"}),
       prox:h("div"),lista:h("div",{class:"ag-corpo"}),graf:h("div",{class:"ag-graf"}),campo:null};
     var esq=h("div",{class:"rh-prio ag-col"},S.prox,S.lista),dir=h("div",{class:"rh-lado ag-col"},S.graf,agdFormulario(S,function(){agdCarregar(S)}));
     S.hero.appendChild(h("div",null,h("h2",{text:"Agenda"}),h("p",{class:"rh-hero-resumo",text:"Lendo a agenda…"})));
     S.prox.appendChild(rkEstado("carregando","Calculando a próxima ação…"));S.lista.appendChild(rkEstado("carregando","Lendo a agenda…"));
-    [S.hero,S.aviso,S.kpis,esq,dir].forEach(function(x){S.raiz.appendChild(x)});root.appendChild(S.raiz);
+    [S.hero,S.aviso,S.kpis,S.mes,esq,dir].forEach(function(x){S.raiz.appendChild(x)});root.appendChild(S.raiz);
     agdCarregar(S)}

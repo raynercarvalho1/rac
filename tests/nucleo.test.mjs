@@ -675,6 +675,22 @@ test("Agenda: série dos próximos dias (carga por dia), áreas com contagem e f
   assert.deepEqual(N.agdFiltrar([evAg(AG_HOJE, "x", { tipo: undefined })], "outros").length, 1);
 });
 
+test("Agenda (RAC Tech, 05/12/2026): calendário do mês de domingo a sábado, com a quantidade por dia, dias de fora marcados, hoje e selecionado; troca de mês vira o ano; itens do dia", () => {
+  const ev = [evAg("2026-12-05", "a"), evAg("2026-12-05", "b"), evAg("2026-12-09", "sem retorno", { semRetorno: true }), evAg("2026-11-30", "fim de novembro"), evAg("2027-01-01", "ano novo")];
+  const m = N.agdMes(ev, { ano: 2026, mes: 12 }, "2026-12-05", "2026-12-10");
+  assert.equal(m.titulo, "Dezembro 2026"); assert.equal(m.semanas.length, 5, "1º de dezembro de 2026 é terça: 5 semanas"); assert.ok(m.semanas.every((w) => w.length === 7));
+  assert.deepEqual(m.semanas[0].map((d) => [d.dia, d.fora]), [[29, true], [30, true], [1, false], [2, false], [3, false], [4, false], [5, false]], "começa no domingo, com os dias de novembro marcados como de fora");
+  const d5 = m.semanas[0][6]; assert.deepEqual([d5.data, d5.n, d5.hoje, d5.sel, d5.passado], ["2026-12-05", 2, true, false, false]);
+  assert.equal(m.semanas[0][1].n, 1, "o dia de fora também conta o que tem"); assert.equal(m.semanas[1][3].n, 0, "sem retorno não conta (como a série)");
+  assert.equal(m.semanas.flat().find((d) => d.sel).data, "2026-12-10"); assert.equal(m.semanas[0][0].passado, true);
+  assert.equal(m.semanas[4][6].data, "2027-01-02", "a última semana completa vai até o sábado");
+  assert.equal(N.agdMes([], { ano: 2015, mes: 2 }, "2015-02-01").semanas.length, 4, "fevereiro de 2015 começa no domingo e cabe em 4 semanas");
+  assert.equal(N.agdMes([], { ano: 2026, mes: 8 }, "2026-08-01").semanas.length, 6, "agosto de 2026 começa no sábado: 6 semanas");
+  assert.deepEqual(N.agdMesMover({ ano: 2026, mes: 12 }, 1), { ano: 2027, mes: 1 }); assert.deepEqual(N.agdMesMover({ ano: 2026, mes: 1 }, -1), { ano: 2025, mes: 12 }); assert.deepEqual(N.agdMesMover({ ano: 2026, mes: 5 }, -14), { ano: 2025, mes: 3 });
+  assert.deepEqual(N.agdMesRef("2026-12-05"), { ano: 2026, mes: 12 });
+  assert.deepEqual(N.agdDoDia(ev, "2026-12-05").map((e) => e.t), ["a", "b"]); assert.deepEqual(N.agdDoDia(ev, "2026-12-09"), [], "sem retorno fica só na lista"); assert.deepEqual(N.agdDoDia(null, "2026-12-05"), []);
+});
+
 test("Agenda: o peso da linha (atrasado = alta; o resto pela régua de prioridades; sem retorno e distante = nenhum)", () => {
   assert.equal(N.agdTom(evAg(dia(-3), "boleto", { tipo: "mba" }), AG_HOJE), "alta"); assert.equal(N.agdTom(evAg(AG_HOJE, "aula", { tipo: "mba" }), AG_HOJE), "alta", "prazo real de hoje é urgente");
   assert.equal(N.agdTom(evAg(dia(2), "vacina"), AG_HOJE), "media", "prazo real em até 3 dias é importante"); assert.equal(N.agdTom(evAg(dia(20), "seguro"), AG_HOJE), null);

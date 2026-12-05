@@ -26,6 +26,14 @@ Cada compra unificada (`cuDeNotas` / `cuDeOnline`) tem:
 ## Tela (aba Central, primeira do módulo)
 Período (últimos meses, 12 meses, Tudo) + canal (Todas/Presenciais/Online) + estabelecimento + categoria, combináveis. Indicadores: gasto, compras, itens, média, total por canal e comparação com o mesmo período do mês anterior (respeita os filtros). Últimas compras (borda e selo diferenciam presencial de online), por estabelecimento e por categoria (barras com valor e rótulo fixos e `racDica`; clicar abre os itens) e a "Conferência dos totais". Abrir uma compra mostra itens, emissor, vendedor, pedido/nota, a conta (itens + frete + taxas + desconto = valor pago) e links para Notas e Compras online (telas de detalhe intactas). As abas antigas continuam; "Painel" passou a "Painel do Mercado".
 
+### Finanças RAC Tech (05/12/2026, versão 2026-12-05.4, decisão do dono)
+O protótipo "Finanças" da prancha RAC Tech mora na aba Central, para o dono e para a Fernanda. Aparece logo abaixo de "Últimas compras", só com um mês escolhido (não em "12 meses" nem em "Tudo"):
+- **Mês** com ‹ › entre os meses que têm compras (o último não avança); muda o mesmo período dos botões de mês.
+- **Gastos do mês:** o total da Central (`cuResumo`, com frete e taxas), a comparação com o mesmo período do mês anterior (`cuComparar`; verde quando caiu) e o acumulado dia a dia (`NUCLEO.finAcumulado`, até hoje no mês corrente), com no máximo uns 8 pontos de toque de 44 px e a dica do site. Abaixo, Compras (com a média) e Itens.
+- **Por categoria:** as 4 maiores e o resto em "Outros" (`NUCLEO.finCategorias`), com ícone, parte em %, valor e barra.
+- Usa o kit de composição `rtp-*` dos protótipos (`css/rac-tech.css`, seções 4c e 5). Os indicadores, filtros e quadros de sempre continuam abaixo.
+- Sem receitas nem saldo (o protótipo mostra; o site não tem esses dados).
+
 ## Integridade financeira
 - Cada fonte mantém o próprio cálculo; a Central só soma o que cada uma já calcula. Total unificado = Mercado (Σ itens) + online que conta (`coResumo.total`) − pedidos cobertos por nota.
 - Com categoria escolhida valem só os itens dela; frete, taxas e descontos gerais **não são divididos** (mesma regra de `coDetalhe`); sem categoria: Σ categorias + ajustes = total.

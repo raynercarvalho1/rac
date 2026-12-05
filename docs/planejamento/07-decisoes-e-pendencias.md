@@ -490,3 +490,9 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Efeito visível para ela:** sai a foto de fundo antiga e o seletor de fundo (são do visual antigo). A regra antiga de botão em degradê verde da casa foi retirada de `css/rac.css`.
 - **Supera** a regra de escopo de 04/12/2026 ("RAC Tech só em `html.logado:not(.casa)`, Fernanda intacta").
 
+## 05/12/2026 · RAC Tech Lote B: Finanças na Central de Compras e a Lista de compras
+
+- **Decisão do dono (opção 2):** não se cria tela Finanças; a composição do protótipo vai para a aba Central da Central de Compras, para os dois papéis.
+- **Decisões técnicas:** o bloco reaproveita as contas da Central (`cuFiltrar`, `cuResumo`, `cuComparar`) e regras puras novas (`finAcumulado`, `finCategorias`). Compras e Itens entram no lugar de receitas e saldo, que o site não tem. As classes `rtp-*` dos protótipos viram o kit de composição das telas reais, sem CSS duplicado. As abas internas (`.seg.famseg`) passam a ser pílulas em todas as telas.
+- **Diferença conhecida:** o indicador "Gasto em <mês>" continua na fileira de indicadores logo abaixo (abre o detalhe das compras do mês), então o total aparece duas vezes na Central.
+

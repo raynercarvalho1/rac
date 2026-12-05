@@ -2822,3 +2822,17 @@ Família e da Casa.
 - Depois, as demais telas por famílias (Saúde, Inbox, Notícias e Newsletter, Memórias, Família e Veículos).
 - Validação no iPhone real pelo dono, inclusive com a conta da Fernanda.
 
+## 05/12/2026 (6) · Lote A publicado; Lote B: Finanças na Central e a Lista de compras
+### 1. O que fizemos
+- **Lote A:** PR #178 com o CI verde (5 jobs) e mesclada por squash (`36621a6`); conferido no site real: `sw.js` 2026-12-05.3, `<html class="rt">`, a regra da casa no `index.html` e o `rac-tech.css` sem `:not(.casa)`.
+- **Lote B (versão 2026-12-05.4):**
+  - protótipo "Finanças" na aba Central da Central de Compras, para o dono e para a Fernanda: mês com ‹ ›, gasto do mês com a comparação e o acumulado diário, Compras, Itens e Por categoria;
+  - regras `NUCLEO.finAcumulado` e `finCategorias` com teste;
+  - Lista de compras com as abas em pílula (todas as abas internas do site) e os itens como linhas-cartão.
+- **Testes:** `rac_tech` 31/31, com Finanças nos dois papéis, celular e computador, nos dois temas, e a Lista nos dois papéis; núcleo verde.
+### 2. O que estamos fazendo
+- PR do Lote B: suíte completa, CI, merge e publicação, com conferência do site publicado.
+### 3. O que vamos fazer
+- As demais telas por famílias: Saúde, Inbox, Notícias e Newsletter, Memórias, Minha Casa, Família e Veículos.
+- Validação no iPhone real pelo dono, inclusive com a conta da Fernanda.
+

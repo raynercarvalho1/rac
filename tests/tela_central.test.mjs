@@ -34,8 +34,9 @@ function ambiente(dono = true) {
 const central = () => { const b = new El("div"); T.viewCentral(b); return b; };
 
 test("a ordem da página: últimas compras, números do mês, período e filtros, depois os quadros; nada de análise longa antes dos números", () => {
-  ambiente(); const t = texto(central()), i = (x) => t.indexOf(x);
-  const ordem = ["Últimas compras", "Gasto em novembro 2026", "Compras no mês", "Itens comprados", "Todos os estabelecimentos", "Por área de consumo", "Por mercado", "Mês a mês", "Por categoria"];
+  /* Finanças RAC Tech (05/12/2026, decisão do dono): o bloco "Gastos do mês" (com o seu próprio "Por categoria") entra entre as últimas compras e os números; o quadro "Por categoria" de sempre é o último da página */
+  ambiente(); const t = texto(central()), i = (x) => (x === "Por categoria" ? t.lastIndexOf(x) : t.indexOf(x));
+  const ordem = ["Últimas compras", "Gastos do mês", "Gasto em novembro 2026", "Compras no mês", "Itens comprados", "Todos os estabelecimentos", "Por área de consumo", "Por mercado", "Mês a mês", "Por categoria"];
   ordem.forEach((x) => assert.ok(i(x) >= 0, x)); for (let k = 1; k < ordem.length; k++) assert.ok(i(ordem[k - 1]) < i(ordem[k]), ordem[k - 1] + " antes de " + ordem[k]);
 });
 test("últimas compras: as 3 mais recentes em linhas curtas, a mais recente em destaque; tocar abre os itens", () => {

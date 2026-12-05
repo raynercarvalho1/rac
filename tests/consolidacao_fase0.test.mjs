@@ -34,6 +34,6 @@ test("C1 · documentos: o Metis é a referência vigente do dono e os documentos
   const ds = ler("docs/design-system.md"), d3 = ler("docs/planejamento/03-design-system.md"), claude = ler("CLAUDE.md");
   assert.match(ds, /Vigente desde 29\/11\/2026[^\n]*Metis 3\.6\.0[^\n]*html\.logado:not\(\.casa\)/); assert.ok(ds.indexOf("Vigente desde 29/11/2026") < ds.indexOf("## Direção aprovada"));
   assert.match(d3, /Documento histórico \(proposta de 13\/11\/2026\)/); assert.match(d3, /Metis 3\.6\.0/);
-  assert.match(claude, /visual = Metis 3\.6\.0, só em `html\.logado:not\(\.casa\)`/); assert.match(claude, /iPhone 16 Pro Max/);
+  assert.match(claude, /visual = RAC Tech \(`docs\/rac-tech-identidade-visual\.md`\), em `html\.logado\.rt`, dono e Fernanda/);   /* RAC Tech substituiu o Metis (04/12/2026) e vale para os dois papéis (05/12/2026, decisão do dono) */ assert.match(claude, /iPhone 16 Pro Max/);
   assert.ok(Buffer.byteLength(claude) <= 20000, "CLAUDE.md dentro do teto de 20 KB (02/12/2026)");
 });

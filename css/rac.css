@@ -2,7 +2,7 @@
    Carregado depois do <style> do index.html. Três camadas, nesta ordem:
    1. TOKENS --rac-* (única parte onde cor escrita em hexadecimal é permitida; tests/design_system.test.mjs trava).
    2. COMPONENTES rac-* (usam só var(--rac-*)): cartões por função, botões, selos, listas, gráficos, estados, campos.
-   3. SHELL E PÁGINAS DO DONO: tudo sob html.logado:not(.casa); a Fernanda (papel "casa") continua exatamente como antes.
+   3. SHELL E PÁGINAS DO DONO: tudo sob html.logado.rt; a Fernanda (papel "casa") continua exatamente como antes.
    Direção: produtividade moderna (estrutura e navegação), analytics minimalista (acabamento) e dashboard analítico (gráficos).
    Tema claro é o padrão e recebe o maior cuidado; o escuro redefine só os tokens. O fundo (foto) e o azul Dodger continuam a identidade. */
 
@@ -89,7 +89,7 @@
 }
 /* Camada Metis 3.6.0 (referência visual oficial; docs/design-system.md, 'Metis 3.6.0'): só o dono. Remapeia os tokens --rac-* e as variáveis antigas para os valores reais do Metis
    (zinc, azul 600, raios 6/8, cartão sem sombra, Inter 14 px); a casa (Fernanda) não é tocada. Escuro = tema [data-bs-theme=dark] do Metis. Contraste de borda de campo = o do original (gray-300). */
-html.logado:not(.casa){
+html.logado.rt{
   --rac-dodger:#2563EB; --rac-dodger-forte:#1350D4; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
   --rac-ok-fill:#16A34A; --rac-aviso-fill:#D97706; --rac-erro-fill:#DC2626; --rac-info-fill:#2563EB; --rac-sobre-fill:#FFFFFF;
   --rac-azul-grad:linear-gradient(135deg,#2F5FCC 0%,#2A55BD 45%,#1F3F94 100%);
@@ -104,7 +104,7 @@ html.logado:not(.casa){
   --bg:#F6F8FC; --surface:var(--rac-papel); --ink:#0F172A; --muted:var(--rac-neutro); --line:var(--rac-borda); --side:var(--rac-papel); --hover:var(--rac-papel-2); --glass:var(--rac-papel); --veil:none;
   --accent:var(--rac-dodger); --accent-ink:#FFFFFF; --brand:var(--rac-dodger); --good:var(--rac-ok); --warn:var(--rac-aviso); --bad:var(--rac-erro); --img-ground:#F6F8FC; --rac-fundo-grad:linear-gradient(180deg,#F9FBFE 0%,#EDF1F8 100%); --rac-pri-grad:linear-gradient(180deg,#3669E3 0%,#2563EB 52%,#1F56D2 100%);
   --shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04)}
-@media (prefers-color-scheme: dark){html.logado:not(.casa):not([data-theme="light"]){
+@media (prefers-color-scheme: dark){html.logado.rt:not([data-theme="light"]){
   --rac-dodger:#2563EB; --rac-dodger-forte:#1D4ED8; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
   --rac-azul-grad:linear-gradient(135deg,#2F5FCC 0%,#2A55BD 45%,#1F3F94 100%);
   --rac-papel:#111A2B; --rac-papel-2:#0A111F; --rac-papel-3:#1B2740; --rac-azul-suave:#0B1B38;
@@ -115,7 +115,7 @@ html.logado:not(.casa){
   --bg:#080D18; --surface:var(--rac-papel); --ink:#EEF2F8; --muted:var(--rac-neutro); --line:var(--rac-borda); --side:var(--rac-papel); --hover:var(--rac-papel-3); --glass:var(--rac-papel); --veil:none;
   --accent:var(--rac-dodger-claro); --accent-ink:#09090B; --brand:var(--rac-dodger); --good:var(--rac-ok); --warn:var(--rac-aviso); --bad:var(--rac-erro); --img-ground:#080D18; --rac-fundo-grad:linear-gradient(180deg,#0B1222 0%,#070B15 100%); --rac-pri-grad:linear-gradient(180deg,#3669E3 0%,#2563EB 52%,#1F56D2 100%);
   --shadow:0 0 0 1px #1F2B44; color-scheme:dark}}}
-html.logado:not(.casa)[data-theme="dark"]{
+html.logado.rt[data-theme="dark"]{
   --rac-dodger:#2563EB; --rac-dodger-forte:#1D4ED8; --rac-dodger-claro:#93C5FD; --rac-vermelho:#DC2626; --rac-vermelho-claro:#FCA5A5; --rac-prata:#A1A1AA;
   --rac-azul-grad:linear-gradient(135deg,#2F5FCC 0%,#2A55BD 45%,#1F3F94 100%);
   --rac-papel:#111A2B; --rac-papel-2:#0A111F; --rac-papel-3:#1B2740; --rac-azul-suave:#0B1B38;
@@ -355,290 +355,289 @@ a.kn-item.rac-reg>.rac-cat-ico{grid-row:1/span 3}
 /* ---------- 3. SHELL DO DONO (a casa não é afetada) ---------- */
 /* Metis 3.6.0 · estrutura: cabeçalho fixo de 56 px, barra lateral fixa de 240 px (64 px recolhida), conteúdo fluido de 24 px; cartão plano com borda de 1 px (sem sombra), raio 8 px, Inter 14 px.
    Original: src-modern/styles/scss/layout/{_header,_sidebar,_main}.scss e components/{_navigation,_cards}.scss (v3.6.0, commit 4c5966d). */
-html.logado:not(.casa) body{font:400 14px/1.5 var(--f-body);background:var(--bg);background-image:var(--rac-fundo-grad);background-attachment:fixed;color:var(--ink)}
-html.logado:not(.casa) .bgimg,html.logado:not(.casa) .bgpick,html.logado:not(.casa) .credit{display:none}
-html.logado:not(.casa) .app{display:block;padding:0;min-height:100vh;overflow-x:clip}
-html.logado:not(.casa) .main{max-width:none;width:calc(100% - var(--rac-lado-w));margin:0 0 0 var(--rac-lado-w);padding:calc(var(--rac-topo-h) + 24px) 24px 48px;min-width:0;overflow-x:clip;transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
-@media(min-width:861px){html.logado:not(.casa) .app{display:block}}
-@media(max-width:860px){html.logado:not(.casa) .main{margin-left:0;width:100%;transition:none;padding:calc(var(--rac-topo-h) + 16px) 16px 24px}}
+html.logado.rt body{font:400 14px/1.5 var(--f-body);background:var(--bg);background-image:var(--rac-fundo-grad);background-attachment:fixed;color:var(--ink)}
+html.logado.rt .bgimg,html.logado.rt .bgpick,html.logado.rt .credit{display:none}
+html.logado.rt .app{display:block;padding:0;min-height:100vh;overflow-x:clip}
+html.logado.rt .main{max-width:none;width:calc(100% - var(--rac-lado-w));margin:0 0 0 var(--rac-lado-w);padding:calc(var(--rac-topo-h) + 24px) 24px 48px;min-width:0;overflow-x:clip;transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+@media(min-width:861px){html.logado.rt .app{display:block}}
+@media(max-width:860px){html.logado.rt .main{margin-left:0;width:100%;transition:none;padding:calc(var(--rac-topo-h) + 16px) 16px 24px}}
 /* superfícies: todos os cartões antigos (.panel) viram o cartão do Metis; Central de Compras (#mercado) fica como está */
-html.logado:not(.casa) .main section:not(#mercado) .panel{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
-html.logado:not(.casa) .main section:not(#mercado) .panel>h2{font:600 calc(16px + var(--fz))/1.3 var(--f-ui);letter-spacing:-.01em}
-html.logado:not(.casa) .rac-card,html.logado:not(.casa) .rac-kpi{border:1px solid var(--rac-borda);-webkit-backdrop-filter:none;backdrop-filter:none}
-html.logado:not(.casa) .rac-card--plano,html.logado:not(.casa) .rac-kpi--sec{background:var(--rac-papel-2)}
-html.logado:not(.casa) a.rac-kpi:not(.rac-kpi--destaque):hover,html.logado:not(.casa) a.rac-kpi:not(.rac-kpi--destaque):focus-visible{transform:none;box-shadow:none;border-color:var(--rac-linha-campo);background:var(--rac-papel-2)}
+html.logado.rt .main section:not(#mercado) .panel{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
+html.logado.rt .main section:not(#mercado) .panel>h2{font:600 calc(16px + var(--fz))/1.3 var(--f-ui);letter-spacing:-.01em}
+html.logado.rt .rac-card,html.logado.rt .rac-kpi{border:1px solid var(--rac-borda);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.logado.rt .rac-card--plano,html.logado.rt .rac-kpi--sec{background:var(--rac-papel-2)}
+html.logado.rt a.rac-kpi:not(.rac-kpi--destaque):hover,html.logado.rt a.rac-kpi:not(.rac-kpi--destaque):focus-visible{transform:none;box-shadow:none;border-color:var(--rac-linha-campo);background:var(--rac-papel-2)}
 /* o indicador em destaque (fundo azul, texto branco) não pode trocar de fundo no hover: o texto branco sumia sobre o cinza-claro */
-html.logado:not(.casa) a.rac-kpi--destaque:hover,html.logado:not(.casa) a.rac-kpi--destaque:focus-visible{transform:none;box-shadow:none;filter:brightness(1.08)}
-html.logado:not(.casa) .rac-t-rotulo{font-weight:500;letter-spacing:.06em}
-html.logado:not(.casa) .rac-t-num,html.logado:not(.casa) .rac-t-pagina,html.logado:not(.casa) .rac-t-secao{font-weight:600;letter-spacing:-.02em}
+html.logado.rt a.rac-kpi--destaque:hover,html.logado.rt a.rac-kpi--destaque:focus-visible{transform:none;box-shadow:none;filter:brightness(1.08)}
+html.logado.rt .rac-t-rotulo{font-weight:500;letter-spacing:.06em}
+html.logado.rt .rac-t-num,html.logado.rt .rac-t-pagina,html.logado.rt .rac-t-secao{font-weight:600;letter-spacing:-.02em}
 /* cabeçalho (Metis .admin-header): menu, marca, busca à esquerda; tema à direita; opaco, 1 px de borda */
-html.logado:not(.casa) .admin-header{display:flex;position:fixed;top:0;left:0;right:0;height:var(--rac-topo-h);z-index:35;align-items:center;gap:12px;padding:0 16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--rac-papel);border-bottom:1px solid var(--rac-borda)}
-html.logado:not(.casa) .hd-marca{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--rac-texto);font:700 18px/1 var(--f-ui);letter-spacing:-.01em;min-height:var(--rac-alvo);flex:none}
-html.logado:not(.casa) .hd-marca .r{font:600 10px/1 var(--f-ui);letter-spacing:.06em;color:var(--rac-sobre-fill);background:var(--rac-dodger);padding:4px 5px 3px;border-radius:4px}
-html.logado:not(.casa) .hd-busca{position:relative;flex:1 1 auto;max-width:420px;min-width:0}
-html.logado:not(.casa) .hd-busca .search{padding:0}
-html.logado:not(.casa) .hd-busca .search input{background:var(--rac-papel-2);border:1px solid transparent;border-radius:8px;padding:8px 12px 8px 36px;min-height:38px;color:var(--rac-texto);font:400 14px var(--f-ui);transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
-html.logado:not(.casa) .hd-busca .search input:hover{background:var(--rac-papel-3)}
-html.logado:not(.casa) .hd-busca .search input:focus{outline:0;background:var(--rac-papel);border-color:var(--rac-dodger-claro);box-shadow:0 0 0 .2rem rgba(37,99,235,.15)}
-html.logado:not(.casa) .hd-busca .results{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:70vh;overflow-y:auto;background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:8px;box-shadow:var(--rac-sombra-2);padding:4px;z-index:40}
-html.logado:not(.casa) .hd-acoes{margin-left:auto;display:flex;align-items:center;gap:4px}
-html.logado:not(.casa) .hd-btn,html.logado:not(.casa) .admin-header .sidebtn{display:inline-flex;align-items:center;justify-content:center;min-width:var(--rac-alvo);min-height:var(--rac-alvo);padding:0;border:0;border-radius:8px;background:transparent;color:var(--rac-texto-2);-webkit-backdrop-filter:none;backdrop-filter:none;cursor:pointer;transition:background-color .15s ease,color .15s ease}
-html.logado:not(.casa) .hd-btn:hover,html.logado:not(.casa) .admin-header .sidebtn:hover{background:var(--rac-papel-2);color:var(--rac-texto)}
-html.logado:not(.casa) .hd-btn svg,html.logado:not(.casa) .admin-header .sidebtn svg{width:18px;height:18px}
-html.logado:not(.casa) .hd-btn:focus-visible,html.logado:not(.casa) .admin-header .sidebtn:focus-visible,html.logado:not(.casa) .hd-marca:focus-visible{outline:2px solid var(--rac-foco);outline-offset:-2px}
-@media(max-width:860px){html.logado:not(.casa) .hd-marca .w{display:none}html.logado:not(.casa) .hd-busca{max-width:none}}
+html.logado.rt .admin-header{display:flex;position:fixed;top:0;left:0;right:0;height:var(--rac-topo-h);z-index:35;align-items:center;gap:12px;padding:0 16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--rac-papel);border-bottom:1px solid var(--rac-borda)}
+html.logado.rt .hd-marca{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--rac-texto);font:700 18px/1 var(--f-ui);letter-spacing:-.01em;min-height:var(--rac-alvo);flex:none}
+html.logado.rt .hd-marca .r{font:600 10px/1 var(--f-ui);letter-spacing:.06em;color:var(--rac-sobre-fill);background:var(--rac-dodger);padding:4px 5px 3px;border-radius:4px}
+html.logado.rt .hd-busca{position:relative;flex:1 1 auto;max-width:420px;min-width:0}
+html.logado.rt .hd-busca .search{padding:0}
+html.logado.rt .hd-busca .search input{background:var(--rac-papel-2);border:1px solid transparent;border-radius:8px;padding:8px 12px 8px 36px;min-height:38px;color:var(--rac-texto);font:400 14px var(--f-ui);transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+html.logado.rt .hd-busca .search input:hover{background:var(--rac-papel-3)}
+html.logado.rt .hd-busca .search input:focus{outline:0;background:var(--rac-papel);border-color:var(--rac-dodger-claro);box-shadow:0 0 0 .2rem rgba(37,99,235,.15)}
+html.logado.rt .hd-busca .results{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:70vh;overflow-y:auto;background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:8px;box-shadow:var(--rac-sombra-2);padding:4px;z-index:40}
+html.logado.rt .hd-acoes{margin-left:auto;display:flex;align-items:center;gap:4px}
+html.logado.rt .hd-btn,html.logado.rt .admin-header .sidebtn{display:inline-flex;align-items:center;justify-content:center;min-width:var(--rac-alvo);min-height:var(--rac-alvo);padding:0;border:0;border-radius:8px;background:transparent;color:var(--rac-texto-2);-webkit-backdrop-filter:none;backdrop-filter:none;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+html.logado.rt .hd-btn:hover,html.logado.rt .admin-header .sidebtn:hover{background:var(--rac-papel-2);color:var(--rac-texto)}
+html.logado.rt .hd-btn svg,html.logado.rt .admin-header .sidebtn svg{width:18px;height:18px}
+html.logado.rt .hd-btn:focus-visible,html.logado.rt .admin-header .sidebtn:focus-visible,html.logado.rt .hd-marca:focus-visible{outline:2px solid var(--rac-foco);outline-offset:-2px}
+@media(max-width:860px){html.logado.rt .hd-marca .w{display:none}html.logado.rt .hd-busca{max-width:none}}
 /* barra lateral (Metis .admin-sidebar + .sidebar-nav): fixa abaixo do cabeçalho, 1 px de borda, item ativo com fundo neutro, texto forte e trilho de 2 px em azul */
-html.logado:not(.casa) .side{position:fixed;top:var(--rac-topo-h);left:0;bottom:0;height:calc(100vh - var(--rac-topo-h));height:calc(100dvh - var(--rac-topo-h));width:var(--rac-lado-w);max-height:calc(100vh - var(--rac-topo-h));max-height:calc(100dvh - var(--rac-topo-h));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border-radius:0;box-shadow:none;background:var(--rac-papel);border-right:1px solid var(--rac-borda);padding:12px;gap:12px;z-index:34;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1)}
-html.logado:not(.casa) .sidetop{display:none}
-html.logado:not(.casa) #navgrp{gap:2px}
-html.logado:not(.casa) #navgrp>h4:not(.areat){display:none}
-html.logado:not(.casa) #navgrp h4.areat{order:var(--o);margin:12px 0 2px;padding:8px 12px 4px;font:500 11px/1.3 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--rac-texto-2)}
-html.logado:not(.casa) #navgrp h4.areat:first-of-type{margin-top:0}
-html.logado:not(.casa) #navgrp a.it{order:var(--o);position:relative;min-height:40px;padding:10px 12px;border-radius:8px;gap:12px;font:400 14px/1.3 var(--f-ui);color:var(--rac-texto);margin-bottom:2px;transition:background-color .12s ease,color .12s ease}
-html.logado:not(.casa) #navgrp a.it .ico{width:20px;height:20px;border-radius:0;background:none;color:var(--rac-texto-2);transition:color .15s ease}
-html.logado:not(.casa) #navgrp a.it .ico svg{width:16px;height:16px}
-html.logado:not(.casa) #navgrp a.it img.ico{width:20px;height:20px;border-radius:4px;padding:1px;box-shadow:none}
-html.logado:not(.casa) #navgrp a.it:hover{background:var(--rac-papel-2);color:var(--rac-texto)}
-html.logado:not(.casa) #navgrp a.it:hover .ico{color:var(--rac-texto)}
-html.logado:not(.casa) #navgrp a.it[aria-current="page"]{background:var(--hover);color:var(--rac-texto);font-weight:600}
-html.logado:not(.casa) #navgrp a.it[aria-current="page"] .ico{background:none;color:var(--rac-texto)}
-html.logado:not(.casa) #navgrp a.it[aria-current="page"]::before{content:"";position:absolute;left:-12px;top:5px;bottom:5px;width:2px;border-radius:0 2px 2px 0;background:var(--rac-dodger)}
-html.logado:not(.casa) #navgrp a.it:focus-visible{outline:2px solid var(--rac-foco);outline-offset:-2px}
-html.logado:not(.casa) .side .grp h4{font:500 11px/1.3 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--rac-texto-2);padding:8px 12px 4px}
-html.logado:not(.casa) .side a.it{padding:10px 12px;border-radius:8px;font:400 14px/1.3 var(--f-ui)}
-html.logado:not(.casa) .side .grp a.it .ico{border-radius:4px}
-html.logado:not(.casa) .sidefoot{border-top:1px solid var(--rac-borda);padding:12px 4px 0}
-html.logado:not(.casa) .seg{background:var(--rac-papel-2);border-radius:8px}
-html.logado:not(.casa) .seg button[aria-pressed="true"],html.logado:not(.casa) .seg a[aria-pressed="true"]{background:var(--rac-papel);box-shadow:0 0 0 1px var(--rac-borda)}
+html.logado.rt .side{position:fixed;top:var(--rac-topo-h);left:0;bottom:0;height:calc(100vh - var(--rac-topo-h));height:calc(100dvh - var(--rac-topo-h));width:var(--rac-lado-w);max-height:calc(100vh - var(--rac-topo-h));max-height:calc(100dvh - var(--rac-topo-h));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border-radius:0;box-shadow:none;background:var(--rac-papel);border-right:1px solid var(--rac-borda);padding:12px;gap:12px;z-index:34;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1)}
+html.logado.rt .sidetop{display:none}
+html.logado.rt #navgrp{gap:2px}
+html.logado.rt #navgrp>h4:not(.areat){display:none}
+html.logado.rt #navgrp h4.areat{order:var(--o);margin:12px 0 2px;padding:8px 12px 4px;font:500 11px/1.3 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--rac-texto-2)}
+html.logado.rt #navgrp h4.areat:first-of-type{margin-top:0}
+html.logado.rt #navgrp a.it{order:var(--o);position:relative;min-height:40px;padding:10px 12px;border-radius:8px;gap:12px;font:400 14px/1.3 var(--f-ui);color:var(--rac-texto);margin-bottom:2px;transition:background-color .12s ease,color .12s ease}
+html.logado.rt #navgrp a.it .ico{width:20px;height:20px;border-radius:0;background:none;color:var(--rac-texto-2);transition:color .15s ease}
+html.logado.rt #navgrp a.it .ico svg{width:16px;height:16px}
+html.logado.rt #navgrp a.it img.ico{width:20px;height:20px;border-radius:4px;padding:1px;box-shadow:none}
+html.logado.rt #navgrp a.it:hover{background:var(--rac-papel-2);color:var(--rac-texto)}
+html.logado.rt #navgrp a.it:hover .ico{color:var(--rac-texto)}
+html.logado.rt #navgrp a.it[aria-current="page"]{background:var(--hover);color:var(--rac-texto);font-weight:600}
+html.logado.rt #navgrp a.it[aria-current="page"] .ico{background:none;color:var(--rac-texto)}
+html.logado.rt #navgrp a.it[aria-current="page"]::before{content:"";position:absolute;left:-12px;top:5px;bottom:5px;width:2px;border-radius:0 2px 2px 0;background:var(--rac-dodger)}
+html.logado.rt #navgrp a.it:focus-visible{outline:2px solid var(--rac-foco);outline-offset:-2px}
+html.logado.rt .side .grp h4{font:500 11px/1.3 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--rac-texto-2);padding:8px 12px 4px}
+html.logado.rt .side a.it{padding:10px 12px;border-radius:8px;font:400 14px/1.3 var(--f-ui)}
+html.logado.rt .side .grp a.it .ico{border-radius:4px}
+html.logado.rt .sidefoot{border-top:1px solid var(--rac-borda);padding:12px 4px 0}
+html.logado.rt .seg{background:var(--rac-papel-2);border-radius:8px}
+html.logado.rt .seg button[aria-pressed="true"],html.logado.rt .seg a[aria-pressed="true"]{background:var(--rac-papel);box-shadow:0 0 0 1px var(--rac-borda)}
 /* barra recolhida no computador (Metis sidebar-mini, 64 px): só os ícones */
 @media(min-width:861px){
-  html.logado:not(.casa).lado-mini{--rac-lado-w:var(--rac-lado-mini-w)}
-  html.logado:not(.casa).lado-mini .side{padding:12px 8px;overflow-x:hidden}
-  html.logado:not(.casa).lado-mini #navgrp a.it{justify-content:center;padding:10px 0}
-  html.logado:not(.casa).lado-mini #navgrp a.it .t,html.logado:not(.casa).lado-mini #navgrp a.it .cnt,html.logado:not(.casa).lado-mini .sidefoot,html.logado:not(.casa).lado-mini .side .grp:not(#navgrp),html.logado:not(.casa).lado-mini #navgrp h4.areat{display:none}
+  html.logado.rt.lado-mini{--rac-lado-w:var(--rac-lado-mini-w)}
+  html.logado.rt.lado-mini .side{padding:12px 8px;overflow-x:hidden}
+  html.logado.rt.lado-mini #navgrp a.it{justify-content:center;padding:10px 0}
+  html.logado.rt.lado-mini #navgrp a.it .t,html.logado.rt.lado-mini #navgrp a.it .cnt,html.logado.rt.lado-mini .sidefoot,html.logado.rt.lado-mini .side .grp:not(#navgrp),html.logado.rt.lado-mini #navgrp h4.areat{display:none}
 }
 /* título da página (Metis page header: título à esquerda e ações à direita) */
-html.logado:not(.casa) .ptitle{color:var(--rac-texto);text-shadow:none;margin:0 0 20px;gap:12px}
-html.logado:not(.casa) .ptitle h1{font:600 28px/1.3 var(--f-ui);letter-spacing:-.02em;font-weight:600}
-html.logado:not(.casa) .ptitle .ico{width:36px;height:36px;border-radius:8px;box-shadow:none;background:var(--rac-papel-2);color:var(--rac-texto-2)}
-html.logado:not(.casa) .ptitle .sidebtn{display:none}
-html.logado:not(.casa) .ptitle .homebtn{background:var(--rac-papel);color:var(--rac-texto);border:1px solid var(--rac-linha-campo);border-radius:6px;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px 12px 6px 8px;min-height:var(--rac-alvo)}
-html.logado:not(.casa) .ptitle .homebtn:hover{background:var(--rac-papel-2)}
-html.logado:not(.casa) .ptitle .date{color:var(--rac-texto-2);font:400 13px var(--f-ui)}
-@media(max-width:860px){html.logado:not(.casa) .ptitle h1{font-size:22px}}
+html.logado.rt .ptitle{color:var(--rac-texto);text-shadow:none;margin:0 0 20px;gap:12px}
+html.logado.rt .ptitle h1{font:600 28px/1.3 var(--f-ui);letter-spacing:-.02em;font-weight:600}
+html.logado.rt .ptitle .ico{width:36px;height:36px;border-radius:8px;box-shadow:none;background:var(--rac-papel-2);color:var(--rac-texto-2)}
+html.logado.rt .ptitle .sidebtn{display:none}
+html.logado.rt .ptitle .homebtn{background:var(--rac-papel);color:var(--rac-texto);border:1px solid var(--rac-linha-campo);border-radius:6px;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px 12px 6px 8px;min-height:var(--rac-alvo)}
+html.logado.rt .ptitle .homebtn:hover{background:var(--rac-papel-2)}
+html.logado.rt .ptitle .date{color:var(--rac-texto-2);font:400 13px var(--f-ui)}
+@media(max-width:860px){html.logado.rt .ptitle h1{font-size:22px}}
 /* texto que o RAC escrevia em branco direto sobre a foto de fundo: no fundo liso do Metis vira texto de página (sem sombra) */
-html.logado:not(.casa) h2.sec,html.logado:not(.casa) .blk>.note,html.logado:not(.casa) .blk>div>.empty,html.logado:not(.casa) .onphoto,html.logado:not(.casa) .hi h2,html.logado:not(.casa) .hi .sub,html.logado:not(.casa) .hi .clock,html.logado:not(.casa) .tl-contagem,html.logado:not(.casa) .tl-fim-lista{color:var(--rac-texto);text-shadow:none}
-html.logado:not(.casa) .hi .sub{opacity:1;color:var(--rac-texto-2)}
-html.logado:not(.casa) .stack>p.sub[style*="text-shadow"]{color:var(--rac-texto-2)!important;text-shadow:none!important}
-html.logado:not(.casa) h2.sec small{color:var(--rac-texto-2)}
-html.logado:not(.casa) .stack>p>a.link{color:var(--rac-info);text-shadow:none}
+html.logado.rt h2.sec,html.logado.rt .blk>.note,html.logado.rt .blk>div>.empty,html.logado.rt .onphoto,html.logado.rt .hi h2,html.logado.rt .hi .sub,html.logado.rt .hi .clock,html.logado.rt .tl-contagem,html.logado.rt .tl-fim-lista{color:var(--rac-texto);text-shadow:none}
+html.logado.rt .hi .sub{opacity:1;color:var(--rac-texto-2)}
+html.logado.rt .stack>p.sub[style*="text-shadow"]{color:var(--rac-texto-2)!important;text-shadow:none!important}
+html.logado.rt h2.sec small{color:var(--rac-texto-2)}
+html.logado.rt .stack>p>a.link{color:var(--rac-info);text-shadow:none}
 /* Metis 3.6.0 · Etapa 2: primitivos antigos (botão, aba, chip, campo, tabela, selo, cartão) no padrão do Metis: raio 6 px (nada em pílula), borda de 1 px, foco azul de 2 px.
    Original: components/_buttons.scss, _forms.scss, _tables.scss ($btn-border-radius 6px, $input-border-color zinc 300, $input-focus-width 2px, $badge-border-radius 6px). Mercado fica de fora. */
-html.logado:not(.casa) .main section:not(#mercado) .rac-btn,html.logado:not(.casa) .main section:not(#mercado) .ghostbtn,html.logado:not(.casa) .main section:not(#mercado) .rac-chip,html.logado:not(.casa) .main section:not(#mercado) .rac-selo,html.logado:not(.casa) .main section:not(#mercado) .vp,html.logado:not(.casa) .main section:not(#mercado) .hjtag,html.logado:not(.casa) .main section:not(#mercado) .nlcat{border-radius:var(--rac-raio-1)}
-html.logado:not(.casa) .main section:not(#mercado) .rac-btn,html.logado:not(.casa) .main section:not(#mercado) .ghostbtn,html.logado:not(.casa) .main section:not(#mercado) .rac-chip{font-weight:500}
-html.logado:not(.casa) .main section:not(#mercado) .ghostbtn{background:var(--rac-papel);border-color:var(--rac-linha-campo);color:var(--rac-texto)}
-html.logado:not(.casa) .main section:not(#mercado) .ghostbtn:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo)}
-html.logado:not(.casa) .main section:not(#mercado) .ghostbtn.pri{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
-html.logado:not(.casa) .main section:not(#mercado) .ghostbtn.danger{border-color:var(--rac-erro);color:var(--rac-erro)}
-html.logado:not(.casa) .main section:not(#mercado) .pills{border-radius:8px;background:var(--rac-papel-2);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-html.logado:not(.casa) .main section:not(#mercado) .pills a{border-radius:6px;font-weight:500}
-html.logado:not(.casa) .main section:not(#mercado) .pills a[aria-current="page"],html.logado:not(.casa) .main section:not(#mercado) .seg button[aria-pressed="true"],html.logado:not(.casa) .main section:not(#mercado) .seg a[aria-pressed="true"]{background:var(--rac-papel);color:var(--rac-texto);font-weight:600;box-shadow:0 0 0 1px var(--rac-borda)}
-html.logado:not(.casa) .main section:not(#mercado) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),html.logado:not(.casa) .main section:not(#mercado) select,html.logado:not(.casa) .main section:not(#mercado) textarea,html.logado:not(.casa) .main section:not(#mercado) .rac-campo-entrada{border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-1);background:var(--rac-papel);color:var(--rac-texto)}
-html.logado:not(.casa) .main section:not(#mercado) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):focus,html.logado:not(.casa) .main section:not(#mercado) select:focus,html.logado:not(.casa) .main section:not(#mercado) textarea:focus,html.logado:not(.casa) .main section:not(#mercado) .rac-campo-entrada:focus{outline:0;border-color:var(--rac-dodger);box-shadow:0 0 0 2px rgba(37,99,235,.25)}
-html.logado:not(.casa) .main section:not(#mercado) .rac-tabela-rolo{border:1px solid var(--rac-borda);border-radius:var(--rac-raio-2);background:var(--rac-papel)}
-html.logado:not(.casa) .main section:not(#mercado) .rac-tabela th,html.logado:not(.casa) .main section:not(#mercado) .rac-tabela td{padding:.625rem .75rem}
-html.logado:not(.casa) .main section:not(#mercado) .rac-tabela th{letter-spacing:.5px;font-weight:600}
-html.logado:not(.casa) .main section:not(#mercado) .rac-tabela tbody tr:hover td{background:var(--rac-papel-2)}
-html.logado:not(.casa) .main section:not(#mercado) .card,html.logado:not(.casa) .main section:not(#mercado) a.card{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-html.logado:not(.casa) .main section:not(#mercado) a.card:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo);transform:none;box-shadow:none}
-html.logado:not(.casa) .main section:not(#mercado) .foot{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.logado.rt .main section:not(#mercado) .rac-btn,html.logado.rt .main section:not(#mercado) .ghostbtn,html.logado.rt .main section:not(#mercado) .rac-chip,html.logado.rt .main section:not(#mercado) .rac-selo,html.logado.rt .main section:not(#mercado) .vp,html.logado.rt .main section:not(#mercado) .hjtag,html.logado.rt .main section:not(#mercado) .nlcat{border-radius:var(--rac-raio-1)}
+html.logado.rt .main section:not(#mercado) .rac-btn,html.logado.rt .main section:not(#mercado) .ghostbtn,html.logado.rt .main section:not(#mercado) .rac-chip{font-weight:500}
+html.logado.rt .main section:not(#mercado) .ghostbtn{background:var(--rac-papel);border-color:var(--rac-linha-campo);color:var(--rac-texto)}
+html.logado.rt .main section:not(#mercado) .ghostbtn:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo)}
+html.logado.rt .main section:not(#mercado) .ghostbtn.pri{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado.rt .main section:not(#mercado) .ghostbtn.danger{border-color:var(--rac-erro);color:var(--rac-erro)}
+html.logado.rt .main section:not(#mercado) .pills{border-radius:8px;background:var(--rac-papel-2);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.logado.rt .main section:not(#mercado) .pills a{border-radius:6px;font-weight:500}
+html.logado.rt .main section:not(#mercado) .pills a[aria-current="page"],html.logado.rt .main section:not(#mercado) .seg button[aria-pressed="true"],html.logado.rt .main section:not(#mercado) .seg a[aria-pressed="true"]{background:var(--rac-papel);color:var(--rac-texto);font-weight:600;box-shadow:0 0 0 1px var(--rac-borda)}
+html.logado.rt .main section:not(#mercado) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),html.logado.rt .main section:not(#mercado) select,html.logado.rt .main section:not(#mercado) textarea,html.logado.rt .main section:not(#mercado) .rac-campo-entrada{border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-1);background:var(--rac-papel);color:var(--rac-texto)}
+html.logado.rt .main section:not(#mercado) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):focus,html.logado.rt .main section:not(#mercado) select:focus,html.logado.rt .main section:not(#mercado) textarea:focus,html.logado.rt .main section:not(#mercado) .rac-campo-entrada:focus{outline:0;border-color:var(--rac-dodger);box-shadow:0 0 0 2px rgba(37,99,235,.25)}
+html.logado.rt .main section:not(#mercado) .rac-tabela-rolo{border:1px solid var(--rac-borda);border-radius:var(--rac-raio-2);background:var(--rac-papel)}
+html.logado.rt .main section:not(#mercado) .rac-tabela th,html.logado.rt .main section:not(#mercado) .rac-tabela td{padding:.625rem .75rem}
+html.logado.rt .main section:not(#mercado) .rac-tabela th{letter-spacing:.5px;font-weight:600}
+html.logado.rt .main section:not(#mercado) .rac-tabela tbody tr:hover td{background:var(--rac-papel-2)}
+html.logado.rt .main section:not(#mercado) .card,html.logado.rt .main section:not(#mercado) a.card{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.logado.rt .main section:not(#mercado) a.card:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo);transform:none;box-shadow:none}
+html.logado.rt .main section:not(#mercado) .foot{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);-webkit-backdrop-filter:none;backdrop-filter:none}
 /* Metis 3.6.0 · Etapa 3: contraste dos selos antigos (.vp, .nlcat, .hjtag), mínimo de 4,5:1 nos dois temas */
-html.logado:not(.casa) .main section:not(#mercado) .vp.hib{color:var(--rac-info)}
-html.logado:not(.casa) .main section:not(#mercado) .vp.new{background:var(--rac-erro-fill);color:var(--rac-sobre-fill)}
-html.logado:not(.casa) .main section:not(#mercado) .nlcat{color:color-mix(in srgb,var(--cc,var(--accent)) var(--rac-mix-cat),var(--ink))}
-html.logado:not(.casa) .main section:not(#mercado) .hje-ok,html.logado:not(.casa) .main section:not(#mercado) .icc-reconciliado{color:var(--rac-ok)}
+html.logado.rt .main section:not(#mercado) .vp.hib{color:var(--rac-info)}
+html.logado.rt .main section:not(#mercado) .vp.new{background:var(--rac-erro-fill);color:var(--rac-sobre-fill)}
+html.logado.rt .main section:not(#mercado) .nlcat{color:color-mix(in srgb,var(--cc,var(--accent)) var(--rac-mix-cat),var(--ink))}
+html.logado.rt .main section:not(#mercado) .hje-ok,html.logado.rt .main section:not(#mercado) .icc-reconciliado{color:var(--rac-ok)}
 /* Metis 3.6.0 · Etapa 3: janela de captura (modal do Metis: raio 10 px, borda de 1 px, sombra de elemento flutuante, fundo escurecido) e botão flutuante */
-html.logado:not(.casa) .capfundo{background:rgba(9,9,11,.5)}
-html.logado:not(.casa) .capfundo .capfolha{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3) var(--rac-raio-3) 0 0;box-shadow:var(--rac-sombra-3);-webkit-backdrop-filter:none;backdrop-filter:none}
-@media(min-width:861px){html.logado:not(.casa) .capfundo{align-items:center}html.logado:not(.casa) .capfundo .capfolha{border-radius:10px}}
-html.logado:not(.casa) .capfundo .capop{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-2);font-weight:500}
-html.logado:not(.casa) .capfundo .capop:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo)}
-html.logado:not(.casa) .capfundo .ghostbtn,html.logado:not(.casa) .capfundo button:not(.capop):not(.ghost){border-radius:var(--rac-raio-1);font-weight:500}
-html.logado:not(.casa) .capfundo .ghostbtn{background:var(--rac-papel);border-color:var(--rac-linha-campo);color:var(--rac-texto)}
-html.logado:not(.casa) .capfundo input:not([type=checkbox]):not([type=radio]):not([type=file]),html.logado:not(.casa) .capfundo select,html.logado:not(.casa) .capfundo textarea{border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-1);background:var(--rac-papel);color:var(--rac-texto)}
-html.logado:not(.casa) .capfundo input:focus,html.logado:not(.casa) .capfundo select:focus,html.logado:not(.casa) .capfundo textarea:focus{outline:0;border-color:var(--rac-dodger);box-shadow:0 0 0 2px rgba(37,99,235,.25)}
-html.logado:not(.casa) .capbtn{box-shadow:var(--rac-sombra-2)}
+html.logado.rt .capfundo{background:rgba(9,9,11,.5)}
+html.logado.rt .capfundo .capfolha{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3) var(--rac-raio-3) 0 0;box-shadow:var(--rac-sombra-3);-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(min-width:861px){html.logado.rt .capfundo{align-items:center}html.logado.rt .capfundo .capfolha{border-radius:10px}}
+html.logado.rt .capfundo .capop{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-2);font-weight:500}
+html.logado.rt .capfundo .capop:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo)}
+html.logado.rt .capfundo .ghostbtn,html.logado.rt .capfundo button:not(.capop):not(.ghost){border-radius:var(--rac-raio-1);font-weight:500}
+html.logado.rt .capfundo .ghostbtn{background:var(--rac-papel);border-color:var(--rac-linha-campo);color:var(--rac-texto)}
+html.logado.rt .capfundo input:not([type=checkbox]):not([type=radio]):not([type=file]),html.logado.rt .capfundo select,html.logado.rt .capfundo textarea{border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-1);background:var(--rac-papel);color:var(--rac-texto)}
+html.logado.rt .capfundo input:focus,html.logado.rt .capfundo select:focus,html.logado.rt .capfundo textarea:focus{outline:0;border-color:var(--rac-dodger);box-shadow:0 0 0 2px rgba(37,99,235,.25)}
+html.logado.rt .capbtn{box-shadow:var(--rac-sombra-2)}
 /* ícone de categoria (letra branca sobre a cor da categoria): escurece a cor para manter 4,5:1 */
-html.logado:not(.casa) .main section:not(#mercado) span.ico{background-image:var(--rac-veu-ico)}
+html.logado.rt .main section:not(#mercado) span.ico{background-image:var(--rac-veu-ico)}
 /* Metis 3.6.0 · Etapa 4: o que ainda era identidade antiga nas telas de organização pessoal, família e gestão.
    Cartão de indicador plano (stats-card do Metis: sem degradê nem hover que levanta), botões de ação em raio 6 px, ícone de bloco neutro, campo de arquivo e caixa de seleção do Metis. */
-html.logado:not(.casa) .main section:not(#mercado) .wcard{background:var(--rac-papel);color:var(--rac-texto);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
-html.logado:not(.casa) .main section:not(#mercado) .wcard .sub,html.logado:not(.casa) .main section:not(#mercado) .wcard .wrot{color:var(--rac-texto-2)}
-html.logado:not(.casa) .main section:not(#mercado) .wcard .wrot{font-weight:500}
-html.logado:not(.casa) .main section:not(#mercado) .wcard .wnum{font-weight:600;letter-spacing:-.02em}
-html.logado:not(.casa) .main section:not(#mercado) .wcard .wdif{color:var(--rac-texto)}
-html.logado:not(.casa) .main section:not(#mercado) .wcard .wver{color:var(--rac-info);opacity:1}
-html.logado:not(.casa) .main section:not(#mercado) a.wcard{color:var(--rac-texto)}
-html.logado:not(.casa) .main section:not(#mercado) a.wcard:hover,html.logado:not(.casa) .main section:not(#mercado) a.wcard:focus-visible{transform:none;box-shadow:none;background:var(--rac-papel-2);border-color:var(--rac-linha-campo)}
-html.logado:not(.casa) .main section:not(#mercado) .mkadd{min-height:var(--rac-alvo);padding:0 var(--rac-esp-4);border-radius:var(--rac-raio-1);box-shadow:none;font-weight:500;background:var(--rac-dodger);color:var(--rac-sobre-fill)}
-html.logado:not(.casa) .main section:not(#mercado) .mkadd:hover{filter:none;background:var(--rac-dodger-forte)}
-html.logado:not(.casa) .main section:not(#mercado) .btn{border-radius:var(--rac-raio-1);text-transform:none;letter-spacing:0;font-family:var(--f-ui);font-weight:500;background:var(--rac-papel);border-color:var(--rac-linha-campo);color:var(--rac-texto)}
-html.logado:not(.casa) .main section:not(#mercado) .btn.pri,html.logado:not(.casa) .main section:not(#mercado) .xacts a.pri{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
-html.logado:not(.casa) .main section:not(#mercado) .xacts a{border-radius:var(--rac-raio-1);font-weight:500}
-html.logado:not(.casa) .main section:not(#mercado) .wh .ico{background:var(--rac-papel-2);background-image:none;color:var(--rac-texto-2)}
-html.logado:not(.casa) .main section:not(#mercado) input[type=file]{border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-1);background:var(--rac-papel);color:var(--rac-texto);padding:0}
-html.logado:not(.casa) .main section:not(#mercado) input[type=file]::file-selector-button{margin-right:.75rem;padding:.4375rem .75rem;border:0;border-right:1px solid var(--rac-linha-campo);background:var(--rac-papel-2);color:var(--rac-texto);font:500 14px var(--f-ui);cursor:pointer}
-html.logado:not(.casa) .main section:not(#mercado) input[type=checkbox],html.logado:not(.casa) .main section:not(#mercado) input[type=radio],html.logado:not(.casa) .main section:not(#mercado) input[type=range]{accent-color:var(--rac-dodger)}
+html.logado.rt .main section:not(#mercado) .wcard{background:var(--rac-papel);color:var(--rac-texto);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
+html.logado.rt .main section:not(#mercado) .wcard .sub,html.logado.rt .main section:not(#mercado) .wcard .wrot{color:var(--rac-texto-2)}
+html.logado.rt .main section:not(#mercado) .wcard .wrot{font-weight:500}
+html.logado.rt .main section:not(#mercado) .wcard .wnum{font-weight:600;letter-spacing:-.02em}
+html.logado.rt .main section:not(#mercado) .wcard .wdif{color:var(--rac-texto)}
+html.logado.rt .main section:not(#mercado) .wcard .wver{color:var(--rac-info);opacity:1}
+html.logado.rt .main section:not(#mercado) a.wcard{color:var(--rac-texto)}
+html.logado.rt .main section:not(#mercado) a.wcard:hover,html.logado.rt .main section:not(#mercado) a.wcard:focus-visible{transform:none;box-shadow:none;background:var(--rac-papel-2);border-color:var(--rac-linha-campo)}
+html.logado.rt .main section:not(#mercado) .mkadd{min-height:var(--rac-alvo);padding:0 var(--rac-esp-4);border-radius:var(--rac-raio-1);box-shadow:none;font-weight:500;background:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado.rt .main section:not(#mercado) .mkadd:hover{filter:none;background:var(--rac-dodger-forte)}
+html.logado.rt .main section:not(#mercado) .btn{border-radius:var(--rac-raio-1);text-transform:none;letter-spacing:0;font-family:var(--f-ui);font-weight:500;background:var(--rac-papel);border-color:var(--rac-linha-campo);color:var(--rac-texto)}
+html.logado.rt .main section:not(#mercado) .btn.pri,html.logado.rt .main section:not(#mercado) .xacts a.pri{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado.rt .main section:not(#mercado) .xacts a{border-radius:var(--rac-raio-1);font-weight:500}
+html.logado.rt .main section:not(#mercado) .wh .ico{background:var(--rac-papel-2);background-image:none;color:var(--rac-texto-2)}
+html.logado.rt .main section:not(#mercado) input[type=file]{border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-1);background:var(--rac-papel);color:var(--rac-texto);padding:0}
+html.logado.rt .main section:not(#mercado) input[type=file]::file-selector-button{margin-right:.75rem;padding:.4375rem .75rem;border:0;border-right:1px solid var(--rac-linha-campo);background:var(--rac-papel-2);color:var(--rac-texto);font:500 14px var(--f-ui);cursor:pointer}
+html.logado.rt .main section:not(#mercado) input[type=checkbox],html.logado.rt .main section:not(#mercado) input[type=radio],html.logado.rt .main section:not(#mercado) input[type=range]{accent-color:var(--rac-dodger)}
 /* Etapa 4: botão primário do Metis (azul 600 com texto branco nos dois temas; o --accent claro do tema escuro serve para texto e links, não para preenchimento) */
-html.logado:not(.casa) .main section:not(#mercado) button:not([class]):not([aria-pressed]),html.logado:not(.casa) .main section:not(#mercado) .filebtn,html.logado:not(.casa) .main section:not(#mercado) .chipb.on,html.logado:not(.casa) .main section:not(#mercado) .kn-primario,html.logado:not(.casa) .main section:not(#mercado) .kn-pill.on{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
-html.logado:not(.casa) .main section:not(#mercado) button:not([class]):not([aria-pressed]):hover,html.logado:not(.casa) .main section:not(#mercado) .filebtn:hover{background:var(--rac-dodger-forte);filter:none}
-html.logado:not(.casa) .main section:not(#mercado) button:not([class]):not([aria-pressed]),html.logado:not(.casa) .main section:not(#mercado) .filebtn,html.logado:not(.casa) .main section:not(#mercado) .chipb,html.logado:not(.casa) .main section:not(#mercado) .kn-primario,html.logado:not(.casa) .main section:not(#mercado) .kn-pill{border-radius:var(--rac-raio-1);font-weight:500}
-html.logado:not(.casa) .main section:not(#mercado) .filebtn{padding:0 var(--rac-esp-4);min-height:var(--rac-alvo);display:inline-flex;align-items:center}
+html.logado.rt .main section:not(#mercado) button:not([class]):not([aria-pressed]),html.logado.rt .main section:not(#mercado) .filebtn,html.logado.rt .main section:not(#mercado) .chipb.on,html.logado.rt .main section:not(#mercado) .kn-primario,html.logado.rt .main section:not(#mercado) .kn-pill.on{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado.rt .main section:not(#mercado) button:not([class]):not([aria-pressed]):hover,html.logado.rt .main section:not(#mercado) .filebtn:hover{background:var(--rac-dodger-forte);filter:none}
+html.logado.rt .main section:not(#mercado) button:not([class]):not([aria-pressed]),html.logado.rt .main section:not(#mercado) .filebtn,html.logado.rt .main section:not(#mercado) .chipb,html.logado.rt .main section:not(#mercado) .kn-primario,html.logado.rt .main section:not(#mercado) .kn-pill{border-radius:var(--rac-raio-1);font-weight:500}
+html.logado.rt .main section:not(#mercado) .filebtn{padding:0 var(--rac-esp-4);min-height:var(--rac-alvo);display:inline-flex;align-items:center}
 /* Etapa 4: alvos de toque de 44 px no celular para os botões e campos antigos */
 @media(max-width:860px){
-html.logado:not(.casa) .main section:not(#mercado) .ghostbtn,html.logado:not(.casa) .main section:not(#mercado) .btn,html.logado:not(.casa) .main section:not(#mercado) .chipb,html.logado:not(.casa) .main section:not(#mercado) .xacts a,html.logado:not(.casa) .main section:not(#mercado) .filebtn,html.logado:not(.casa) .main section:not(#mercado) button:not([class]):not([aria-pressed]){min-height:var(--rac-alvo)}
-html.logado:not(.casa) .main section:not(#mercado) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html.logado:not(.casa) .main section:not(#mercado) select{min-height:var(--rac-alvo)}
+html.logado.rt .main section:not(#mercado) .ghostbtn,html.logado.rt .main section:not(#mercado) .btn,html.logado.rt .main section:not(#mercado) .chipb,html.logado.rt .main section:not(#mercado) .xacts a,html.logado.rt .main section:not(#mercado) .filebtn,html.logado.rt .main section:not(#mercado) button:not([class]):not([aria-pressed]){min-height:var(--rac-alvo)}
+html.logado.rt .main section:not(#mercado) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html.logado.rt .main section:not(#mercado) select{min-height:var(--rac-alvo)}
 }
-/* ===== Metis 3.6.0 · Etapa 5: Mercado e Central de Compras, SÓ para o dono (a Fernanda, papel casa, não é tocada: cada regra abaixo começa por html.logado:not(.casa)) =====
+/* ===== Metis 3.6.0 · Etapa 5: Mercado e Central de Compras, SÓ para o dono (a Fernanda, papel casa, não é tocada: cada regra abaixo começa por html.logado.rt) =====
    Reaproveita, sem criar estilo novo, as regras já aprovadas (Etapas 1 a 4) para o #mercado; o resto abaixo é específico da casca do Mercado (cabeçalho, abas) e dos tokens da ilha clara.
    Só visual: nenhuma função, dado, filtro, ordenação ou ação muda (o título duplicado fica oculto, não removido). */
-html.logado:not(.casa)[data-sec]{--accent:var(--rac-info)}
-html.logado:not(.casa)[data-sec="mercado"] body{background:var(--bg)}
-html.logado:not(.casa) #mercado{--bg:inherit;--surface:inherit;--glass:inherit;--side:inherit;--ink:inherit;--muted:inherit;--line:inherit;--hover:inherit;--accent:inherit;--accent-ink:inherit;--good:inherit;--warn:inherit;--bad:inherit;--live:inherit;--on-img:inherit;--shadow:inherit;color-scheme:inherit}
-html.logado:not(.casa) #mercado .mk-tit h1{display:none}
-html.logado:not(.casa) #mercado .mk-nav{background:var(--rac-papel-2);border:0;border-radius:var(--rac-raio-2);box-shadow:none}
-html.logado:not(.casa) #mercado .mk-nav a{border-radius:var(--rac-raio-1);font-weight:500}
-html.logado:not(.casa) #mercado .mk-nav a:hover{background:var(--rac-papel-3)}
-html.logado:not(.casa) #mercado .mk-nav a[aria-current="page"]{background:var(--rac-dodger);color:var(--rac-sobre-fill)}
-html.logado:not(.casa) #mercado .mk-nav2 a{font-weight:500}
-html.logado:not(.casa) #mercado .mk-nav2 a[aria-current="page"]{font-weight:600}
-html.logado:not(.casa) #mercado .panel{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
-html.logado:not(.casa) #mercado .panel>h2{font:600 calc(16px + var(--fz))/1.3 var(--f-ui);letter-spacing:-.01em}
-html.logado:not(.casa) #mercado .rac-btn,html.logado:not(.casa) #mercado .ghostbtn,html.logado:not(.casa) #mercado .rac-chip,html.logado:not(.casa) #mercado .rac-selo,html.logado:not(.casa) #mercado .vp,html.logado:not(.casa) #mercado .hjtag,html.logado:not(.casa) #mercado .nlcat{border-radius:var(--rac-raio-1)}
-html.logado:not(.casa) #mercado .rac-btn,html.logado:not(.casa) #mercado .ghostbtn,html.logado:not(.casa) #mercado .rac-chip{font-weight:500}
-html.logado:not(.casa) #mercado .ghostbtn{background:var(--rac-papel);border-color:var(--rac-linha-campo);color:var(--rac-texto)}
-html.logado:not(.casa) #mercado .ghostbtn:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo)}
-html.logado:not(.casa) #mercado .ghostbtn.pri{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
-html.logado:not(.casa) #mercado .ghostbtn.danger{border-color:var(--rac-erro);color:var(--rac-erro)}
-html.logado:not(.casa) #mercado .pills{border-radius:8px;background:var(--rac-papel-2);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-html.logado:not(.casa) #mercado .pills a{border-radius:6px;font-weight:500}
-html.logado:not(.casa) #mercado .pills a[aria-current="page"],html.logado:not(.casa) #mercado .seg button[aria-pressed="true"],html.logado:not(.casa) #mercado .seg a[aria-pressed="true"]{background:var(--rac-papel);color:var(--rac-texto);font-weight:600;box-shadow:0 0 0 1px var(--rac-borda)}
-html.logado:not(.casa) #mercado input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),html.logado:not(.casa) #mercado select,html.logado:not(.casa) #mercado textarea,html.logado:not(.casa) #mercado .rac-campo-entrada{border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-1);background:var(--rac-papel);color:var(--rac-texto)}
-html.logado:not(.casa) #mercado input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):focus,html.logado:not(.casa) #mercado select:focus,html.logado:not(.casa) #mercado textarea:focus,html.logado:not(.casa) #mercado .rac-campo-entrada:focus{outline:0;border-color:var(--rac-dodger);box-shadow:0 0 0 2px rgba(37,99,235,.25)}
-html.logado:not(.casa) #mercado .rac-tabela-rolo{border:1px solid var(--rac-borda);border-radius:var(--rac-raio-2);background:var(--rac-papel)}
-html.logado:not(.casa) #mercado .rac-tabela th,html.logado:not(.casa) #mercado .rac-tabela td{padding:.625rem .75rem}
-html.logado:not(.casa) #mercado .rac-tabela th{letter-spacing:.5px;font-weight:600}
-html.logado:not(.casa) #mercado .rac-tabela tbody tr:hover td{background:var(--rac-papel-2)}
-html.logado:not(.casa) #mercado .card,html.logado:not(.casa) #mercado a.card{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-html.logado:not(.casa) #mercado a.card:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo);transform:none;box-shadow:none}
-html.logado:not(.casa) #mercado .foot{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);-webkit-backdrop-filter:none;backdrop-filter:none}
-html.logado:not(.casa) #mercado .vp.hib{color:var(--rac-info)}
-html.logado:not(.casa) #mercado .vp.new{background:var(--rac-erro-fill);color:var(--rac-sobre-fill)}
-html.logado:not(.casa) #mercado .nlcat{color:color-mix(in srgb,var(--cc,var(--accent)) var(--rac-mix-cat),var(--ink))}
-html.logado:not(.casa) #mercado .hje-ok,html.logado:not(.casa) #mercado .icc-reconciliado{color:var(--rac-ok)}
-html.logado:not(.casa) #mercado span.ico{background-image:var(--rac-veu-ico)}
-html.logado:not(.casa) #mercado .wcard{background:var(--rac-papel);color:var(--rac-texto);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
-html.logado:not(.casa) #mercado .wcard .sub,html.logado:not(.casa) #mercado .wcard .wrot{color:var(--rac-texto-2)}
-html.logado:not(.casa) #mercado .wcard .wrot{font-weight:500}
-html.logado:not(.casa) #mercado .wcard .wnum{font-weight:600;letter-spacing:-.02em}
-html.logado:not(.casa) #mercado .wcard .wdif{color:var(--rac-texto)}
-html.logado:not(.casa) #mercado .wcard .wver{color:var(--rac-info);opacity:1}
-html.logado:not(.casa) #mercado a.wcard{color:var(--rac-texto)}
-html.logado:not(.casa) #mercado a.wcard:hover,html.logado:not(.casa) #mercado a.wcard:focus-visible{transform:none;box-shadow:none;background:var(--rac-papel-2);border-color:var(--rac-linha-campo)}
-html.logado:not(.casa) #mercado .mkadd{min-height:var(--rac-alvo);padding:0 var(--rac-esp-4);border-radius:var(--rac-raio-1);box-shadow:none;font-weight:500;background:var(--rac-dodger);color:var(--rac-sobre-fill)}
-html.logado:not(.casa) #mercado .mkadd:hover{filter:none;background:var(--rac-dodger-forte)}
-html.logado:not(.casa) #mercado .btn{border-radius:var(--rac-raio-1);text-transform:none;letter-spacing:0;font-family:var(--f-ui);font-weight:500;background:var(--rac-papel);border-color:var(--rac-linha-campo);color:var(--rac-texto)}
-html.logado:not(.casa) #mercado .btn.pri,html.logado:not(.casa) #mercado .xacts a.pri{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
-html.logado:not(.casa) #mercado .xacts a{border-radius:var(--rac-raio-1);font-weight:500}
-html.logado:not(.casa) #mercado .wh .ico{background:var(--rac-papel-2);background-image:none;color:var(--rac-texto-2)}
-html.logado:not(.casa) #mercado input[type=file]{border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-1);background:var(--rac-papel);color:var(--rac-texto);padding:0}
-html.logado:not(.casa) #mercado input[type=file]::file-selector-button{margin-right:.75rem;padding:.4375rem .75rem;border:0;border-right:1px solid var(--rac-linha-campo);background:var(--rac-papel-2);color:var(--rac-texto);font:500 14px var(--f-ui);cursor:pointer}
-html.logado:not(.casa) #mercado input[type=checkbox],html.logado:not(.casa) #mercado input[type=radio],html.logado:not(.casa) #mercado input[type=range]{accent-color:var(--rac-dodger)}
-html.logado:not(.casa) #mercado button:not([class]):not([aria-pressed]),html.logado:not(.casa) #mercado .filebtn,html.logado:not(.casa) #mercado .chipb.on,html.logado:not(.casa) #mercado .kn-primario,html.logado:not(.casa) #mercado .kn-pill.on{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
-html.logado:not(.casa) #mercado button:not([class]):not([aria-pressed]):hover,html.logado:not(.casa) #mercado .filebtn:hover{background:var(--rac-dodger-forte);filter:none}
-html.logado:not(.casa) #mercado button:not([class]):not([aria-pressed]),html.logado:not(.casa) #mercado .filebtn,html.logado:not(.casa) #mercado .chipb,html.logado:not(.casa) #mercado .kn-primario,html.logado:not(.casa) #mercado .kn-pill{border-radius:var(--rac-raio-1);font-weight:500}
-html.logado:not(.casa) #mercado .filebtn{padding:0 var(--rac-esp-4);min-height:var(--rac-alvo);display:inline-flex;align-items:center}
-html.logado:not(.casa) #mercado .ghostbtn,html.logado:not(.casa) #mercado .btn,html.logado:not(.casa) #mercado .chipb,html.logado:not(.casa) #mercado .xacts a,html.logado:not(.casa) #mercado .filebtn,html.logado:not(.casa) #mercado button:not([class]):not([aria-pressed]){min-height:var(--rac-alvo)}
-html.logado:not(.casa) #mercado input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html.logado:not(.casa) #mercado select{min-height:var(--rac-alvo)}
+html.logado.rt[data-sec]{--accent:var(--rac-info)}
+html.logado.rt[data-sec="mercado"] body{background:var(--bg)}
+html.logado.rt #mercado{--bg:inherit;--surface:inherit;--glass:inherit;--side:inherit;--ink:inherit;--muted:inherit;--line:inherit;--hover:inherit;--accent:inherit;--accent-ink:inherit;--good:inherit;--warn:inherit;--bad:inherit;--live:inherit;--on-img:inherit;--shadow:inherit;color-scheme:inherit}
+html.logado.rt #mercado .mk-tit h1{display:none}
+html.logado.rt #mercado .mk-nav{background:var(--rac-papel-2);border:0;border-radius:var(--rac-raio-2);box-shadow:none}
+html.logado.rt #mercado .mk-nav a{border-radius:var(--rac-raio-1);font-weight:500}
+html.logado.rt #mercado .mk-nav a:hover{background:var(--rac-papel-3)}
+html.logado.rt #mercado .mk-nav a[aria-current="page"]{background:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado.rt #mercado .mk-nav2 a{font-weight:500}
+html.logado.rt #mercado .mk-nav2 a[aria-current="page"]{font-weight:600}
+html.logado.rt #mercado .panel{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
+html.logado.rt #mercado .panel>h2{font:600 calc(16px + var(--fz))/1.3 var(--f-ui);letter-spacing:-.01em}
+html.logado.rt #mercado .rac-btn,html.logado.rt #mercado .ghostbtn,html.logado.rt #mercado .rac-chip,html.logado.rt #mercado .rac-selo,html.logado.rt #mercado .vp,html.logado.rt #mercado .hjtag,html.logado.rt #mercado .nlcat{border-radius:var(--rac-raio-1)}
+html.logado.rt #mercado .rac-btn,html.logado.rt #mercado .ghostbtn,html.logado.rt #mercado .rac-chip{font-weight:500}
+html.logado.rt #mercado .ghostbtn{background:var(--rac-papel);border-color:var(--rac-linha-campo);color:var(--rac-texto)}
+html.logado.rt #mercado .ghostbtn:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo)}
+html.logado.rt #mercado .ghostbtn.pri{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado.rt #mercado .ghostbtn.danger{border-color:var(--rac-erro);color:var(--rac-erro)}
+html.logado.rt #mercado .pills{border-radius:8px;background:var(--rac-papel-2);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.logado.rt #mercado .pills a{border-radius:6px;font-weight:500}
+html.logado.rt #mercado .pills a[aria-current="page"],html.logado.rt #mercado .seg button[aria-pressed="true"],html.logado.rt #mercado .seg a[aria-pressed="true"]{background:var(--rac-papel);color:var(--rac-texto);font-weight:600;box-shadow:0 0 0 1px var(--rac-borda)}
+html.logado.rt #mercado input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),html.logado.rt #mercado select,html.logado.rt #mercado textarea,html.logado.rt #mercado .rac-campo-entrada{border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-1);background:var(--rac-papel);color:var(--rac-texto)}
+html.logado.rt #mercado input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):focus,html.logado.rt #mercado select:focus,html.logado.rt #mercado textarea:focus,html.logado.rt #mercado .rac-campo-entrada:focus{outline:0;border-color:var(--rac-dodger);box-shadow:0 0 0 2px rgba(37,99,235,.25)}
+html.logado.rt #mercado .rac-tabela-rolo{border:1px solid var(--rac-borda);border-radius:var(--rac-raio-2);background:var(--rac-papel)}
+html.logado.rt #mercado .rac-tabela th,html.logado.rt #mercado .rac-tabela td{padding:.625rem .75rem}
+html.logado.rt #mercado .rac-tabela th{letter-spacing:.5px;font-weight:600}
+html.logado.rt #mercado .rac-tabela tbody tr:hover td{background:var(--rac-papel-2)}
+html.logado.rt #mercado .card,html.logado.rt #mercado a.card{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.logado.rt #mercado a.card:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo);transform:none;box-shadow:none}
+html.logado.rt #mercado .foot{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.logado.rt #mercado .vp.hib{color:var(--rac-info)}
+html.logado.rt #mercado .vp.new{background:var(--rac-erro-fill);color:var(--rac-sobre-fill)}
+html.logado.rt #mercado .nlcat{color:color-mix(in srgb,var(--cc,var(--accent)) var(--rac-mix-cat),var(--ink))}
+html.logado.rt #mercado .hje-ok,html.logado.rt #mercado .icc-reconciliado{color:var(--rac-ok)}
+html.logado.rt #mercado span.ico{background-image:var(--rac-veu-ico)}
+html.logado.rt #mercado .wcard{background:var(--rac-papel);color:var(--rac-texto);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
+html.logado.rt #mercado .wcard .sub,html.logado.rt #mercado .wcard .wrot{color:var(--rac-texto-2)}
+html.logado.rt #mercado .wcard .wrot{font-weight:500}
+html.logado.rt #mercado .wcard .wnum{font-weight:600;letter-spacing:-.02em}
+html.logado.rt #mercado .wcard .wdif{color:var(--rac-texto)}
+html.logado.rt #mercado .wcard .wver{color:var(--rac-info);opacity:1}
+html.logado.rt #mercado a.wcard{color:var(--rac-texto)}
+html.logado.rt #mercado a.wcard:hover,html.logado.rt #mercado a.wcard:focus-visible{transform:none;box-shadow:none;background:var(--rac-papel-2);border-color:var(--rac-linha-campo)}
+html.logado.rt #mercado .mkadd{min-height:var(--rac-alvo);padding:0 var(--rac-esp-4);border-radius:var(--rac-raio-1);box-shadow:none;font-weight:500;background:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado.rt #mercado .mkadd:hover{filter:none;background:var(--rac-dodger-forte)}
+html.logado.rt #mercado .btn{border-radius:var(--rac-raio-1);text-transform:none;letter-spacing:0;font-family:var(--f-ui);font-weight:500;background:var(--rac-papel);border-color:var(--rac-linha-campo);color:var(--rac-texto)}
+html.logado.rt #mercado .btn.pri,html.logado.rt #mercado .xacts a.pri{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado.rt #mercado .xacts a{border-radius:var(--rac-raio-1);font-weight:500}
+html.logado.rt #mercado .wh .ico{background:var(--rac-papel-2);background-image:none;color:var(--rac-texto-2)}
+html.logado.rt #mercado input[type=file]{border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-1);background:var(--rac-papel);color:var(--rac-texto);padding:0}
+html.logado.rt #mercado input[type=file]::file-selector-button{margin-right:.75rem;padding:.4375rem .75rem;border:0;border-right:1px solid var(--rac-linha-campo);background:var(--rac-papel-2);color:var(--rac-texto);font:500 14px var(--f-ui);cursor:pointer}
+html.logado.rt #mercado input[type=checkbox],html.logado.rt #mercado input[type=radio],html.logado.rt #mercado input[type=range]{accent-color:var(--rac-dodger)}
+html.logado.rt #mercado button:not([class]):not([aria-pressed]),html.logado.rt #mercado .filebtn,html.logado.rt #mercado .chipb.on,html.logado.rt #mercado .kn-primario,html.logado.rt #mercado .kn-pill.on{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
+html.logado.rt #mercado button:not([class]):not([aria-pressed]):hover,html.logado.rt #mercado .filebtn:hover{background:var(--rac-dodger-forte);filter:none}
+html.logado.rt #mercado button:not([class]):not([aria-pressed]),html.logado.rt #mercado .filebtn,html.logado.rt #mercado .chipb,html.logado.rt #mercado .kn-primario,html.logado.rt #mercado .kn-pill{border-radius:var(--rac-raio-1);font-weight:500}
+html.logado.rt #mercado .filebtn{padding:0 var(--rac-esp-4);min-height:var(--rac-alvo);display:inline-flex;align-items:center}
+html.logado.rt #mercado .ghostbtn,html.logado.rt #mercado .btn,html.logado.rt #mercado .chipb,html.logado.rt #mercado .xacts a,html.logado.rt #mercado .filebtn,html.logado.rt #mercado button:not([class]):not([aria-pressed]){min-height:var(--rac-alvo)}
+html.logado.rt #mercado input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html.logado.rt #mercado select{min-height:var(--rac-alvo)}
 @media(max-width:860px){
-html.logado:not(.casa) #mercado .ghostbtn,html.logado:not(.casa) #mercado .btn,html.logado:not(.casa) #mercado .chipb,html.logado:not(.casa) #mercado .xacts a,html.logado:not(.casa) #mercado .filebtn,html.logado:not(.casa) #mercado button:not([class]):not([aria-pressed]){min-height:var(--rac-alvo)}
-html.logado:not(.casa) #mercado input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html.logado:not(.casa) #mercado select{min-height:var(--rac-alvo)}
+html.logado.rt #mercado .ghostbtn,html.logado.rt #mercado .btn,html.logado.rt #mercado .chipb,html.logado.rt #mercado .xacts a,html.logado.rt #mercado .filebtn,html.logado.rt #mercado button:not([class]):not([aria-pressed]){min-height:var(--rac-alvo)}
+html.logado.rt #mercado input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html.logado.rt #mercado select{min-height:var(--rac-alvo)}
 }
-html.logado:not(.casa) #mercado .rtcard,html.logado:not(.casa) #mercado .mkcat,html.logado:not(.casa) #mercado .mkpc{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
-html.logado:not(.casa) #mercado a.mkcat:hover,html.logado:not(.casa) #mercado a.mkpc:hover,html.logado:not(.casa) #mercado .mkcat:hover,html.logado:not(.casa) #mercado .mkpc:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo);box-shadow:none;transform:none}
+html.logado.rt #mercado .rtcard,html.logado.rt #mercado .mkcat,html.logado.rt #mercado .mkpc{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
+html.logado.rt #mercado a.mkcat:hover,html.logado.rt #mercado a.mkpc:hover,html.logado.rt #mercado .mkcat:hover,html.logado.rt #mercado .mkpc:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo);box-shadow:none;transform:none}
 /* Etapa 5: alvos de toque de 44 px (celular e tablet) para os controles de verdade que ainda ficavam menores: abas, dispensar, recolher, "ver tudo", resumos de seção, campo de arquivo e os botões Voltar/Início/Atualizar do topo.
    Fora desta regra, por serem exceção legítima: caixas de seleção com rótulo clicável e links dentro de texto corrido. */
-@media(max-width:1200px){html.logado:not(.casa) .ptitle .homebtn{min-width:var(--rac-alvo);min-height:var(--rac-alvo)}}
+@media(max-width:1200px){html.logado.rt .ptitle .homebtn{min-width:var(--rac-alvo);min-height:var(--rac-alvo)}}
 @media(max-width:860px){
-html.logado:not(.casa) .main section:not(#mercado) .seg button,html.logado:not(.casa) .main section:not(#mercado) .seg a,html.logado:not(.casa) .main section:not(#mercado) .pills a,html.logado:not(.casa) .main section:not(#mercado) .vhide,html.logado:not(.casa) .main section:not(#mercado) .nllink,html.logado:not(.casa) .main section:not(#mercado) .more,html.logado:not(.casa) .main section:not(#mercado) .recolher,html.logado:not(.casa) .main section:not(#mercado) .listarm,html.logado:not(.casa) .main section:not(#mercado) .ghost,html.logado:not(.casa) .main section:not(#mercado) .inb-pilula,html.logado:not(.casa) .main section:not(#mercado) .rac-linha-item,html.logado:not(.casa) .main section:not(#mercado) .mk-nav a,html.logado:not(.casa) .main section:not(#mercado) .mk-nav2 a,html.logado:not(.casa) #mercado .seg button,html.logado:not(.casa) #mercado .seg a,html.logado:not(.casa) #mercado .pills a,html.logado:not(.casa) #mercado .vhide,html.logado:not(.casa) #mercado .nllink,html.logado:not(.casa) #mercado .more,html.logado:not(.casa) #mercado .recolher,html.logado:not(.casa) #mercado .listarm,html.logado:not(.casa) #mercado .ghost,html.logado:not(.casa) #mercado .inb-pilula,html.logado:not(.casa) #mercado .rac-linha-item,html.logado:not(.casa) #mercado .mk-nav a,html.logado:not(.casa) #mercado .mk-nav2 a{min-height:var(--rac-alvo)}
-html.logado:not(.casa) .main section:not(#mercado) .vhide,html.logado:not(.casa) .main section:not(#mercado) .recolher,html.logado:not(.casa) .main section:not(#mercado) .listarm,html.logado:not(.casa) #mercado .vhide,html.logado:not(.casa) #mercado .recolher,html.logado:not(.casa) #mercado .listarm{min-width:var(--rac-alvo)}
-html.logado:not(.casa) .main section:not(#mercado) .more,html.logado:not(.casa) .main section:not(#mercado) .nllink,html.logado:not(.casa) #mercado .more,html.logado:not(.casa) #mercado .nllink{display:inline-flex;align-items:center}
-html.logado:not(.casa) .main section:not(#mercado) summary,html.logado:not(.casa) #mercado summary{min-height:var(--rac-alvo);min-width:var(--rac-alvo);padding-block:.75rem;box-sizing:border-box}
-html.logado:not(.casa) .main section:not(#mercado) a.grow,html.logado:not(.casa) #mercado a.grow{min-height:var(--rac-alvo)}
-html.logado:not(.casa) .main section:not(#mercado) li>a:only-child:not(.rac-linha-item),html.logado:not(.casa) #mercado li>a:only-child:not(.rac-linha-item),html.logado:not(.casa) .main section:not(#mercado) .stack>p>a.link,html.logado:not(.casa) .main section:not(#mercado) a.link:only-child{display:inline-flex;align-items:center;min-height:var(--rac-alvo)}
-html.logado:not(.casa) .main section:not(#mercado) input[type=file],html.logado:not(.casa) #mercado input[type=file]{min-height:var(--rac-alvo)}
+html.logado.rt .main section:not(#mercado) .seg button,html.logado.rt .main section:not(#mercado) .seg a,html.logado.rt .main section:not(#mercado) .pills a,html.logado.rt .main section:not(#mercado) .vhide,html.logado.rt .main section:not(#mercado) .nllink,html.logado.rt .main section:not(#mercado) .more,html.logado.rt .main section:not(#mercado) .recolher,html.logado.rt .main section:not(#mercado) .listarm,html.logado.rt .main section:not(#mercado) .ghost,html.logado.rt .main section:not(#mercado) .inb-pilula,html.logado.rt .main section:not(#mercado) .rac-linha-item,html.logado.rt .main section:not(#mercado) .mk-nav a,html.logado.rt .main section:not(#mercado) .mk-nav2 a,html.logado.rt #mercado .seg button,html.logado.rt #mercado .seg a,html.logado.rt #mercado .pills a,html.logado.rt #mercado .vhide,html.logado.rt #mercado .nllink,html.logado.rt #mercado .more,html.logado.rt #mercado .recolher,html.logado.rt #mercado .listarm,html.logado.rt #mercado .ghost,html.logado.rt #mercado .inb-pilula,html.logado.rt #mercado .rac-linha-item,html.logado.rt #mercado .mk-nav a,html.logado.rt #mercado .mk-nav2 a{min-height:var(--rac-alvo)}
+html.logado.rt .main section:not(#mercado) .vhide,html.logado.rt .main section:not(#mercado) .recolher,html.logado.rt .main section:not(#mercado) .listarm,html.logado.rt #mercado .vhide,html.logado.rt #mercado .recolher,html.logado.rt #mercado .listarm{min-width:var(--rac-alvo)}
+html.logado.rt .main section:not(#mercado) .more,html.logado.rt .main section:not(#mercado) .nllink,html.logado.rt #mercado .more,html.logado.rt #mercado .nllink{display:inline-flex;align-items:center}
+html.logado.rt .main section:not(#mercado) summary,html.logado.rt #mercado summary{min-height:var(--rac-alvo);min-width:var(--rac-alvo);padding-block:.75rem;box-sizing:border-box}
+html.logado.rt .main section:not(#mercado) a.grow,html.logado.rt #mercado a.grow{min-height:var(--rac-alvo)}
+html.logado.rt .main section:not(#mercado) li>a:only-child:not(.rac-linha-item),html.logado.rt #mercado li>a:only-child:not(.rac-linha-item),html.logado.rt .main section:not(#mercado) .stack>p>a.link,html.logado.rt .main section:not(#mercado) a.link:only-child{display:inline-flex;align-items:center;min-height:var(--rac-alvo)}
+html.logado.rt .main section:not(#mercado) input[type=file],html.logado.rt #mercado input[type=file]{min-height:var(--rac-alvo)}
 }
 /* menu lateral (dono): a barra tem a altura da tela e rola sozinha (a roda do mouse, o trackpad e o toque rolam o MENU, nunca a página); o título do grupo atual fica à vista */
-html.logado:not(.casa) #navgrp h4.areat{position:sticky;top:-12px;z-index:2;background:var(--rac-papel);margin:0;padding:10px 12px 6px}
-html.logado:not(.casa) #navgrp h4.areat:first-of-type{padding-top:2px}
-html.logado:not(.casa) .side{scroll-padding:48px 0 24px}
+html.logado.rt #navgrp h4.areat{position:sticky;top:-12px;z-index:2;background:var(--rac-papel);margin:0;padding:10px 12px 6px}
+html.logado.rt #navgrp h4.areat:first-of-type{padding-top:2px}
+html.logado.rt .side{scroll-padding:48px 0 24px}
 /* barras fixas da página ficam abaixo do cabeçalho de 56 px */
-html.logado:not(.casa) .wk-editbar{top:calc(var(--rac-topo-h) + var(--rac-esp-2))}
-html.casa #navgrp h4.areat,html.casa #barra{display:none}
+html.logado.rt .wk-editbar{top:calc(var(--rac-topo-h) + var(--rac-esp-2))}
+html.logado.rt.casa #navgrp h4.areat,html.logado.rt.casa #barra{display:none}
 #barra{display:none}
 /* celular: barra inferior de atalhos (do registro de rotas) e botões flutuantes acima dela */
 @media(max-width:860px){
-  html.logado:not(.casa) #barra{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:var(--rac-z-barra);height:calc(var(--rac-barra-h) + env(safe-area-inset-bottom,0px));padding:6px max(8px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(8px,env(safe-area-inset-left,0px));background:var(--side);border-top:1px solid var(--rac-borda);justify-content:space-around;gap:2px}
-  html.logado:not(.casa) #barra a,html.logado:not(.casa) #barra button{flex:1;min-width:0;min-height:var(--rac-alvo);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:var(--rac-raio-1);background:none;border:0;padding:4px 2px;color:var(--rac-texto-2);text-decoration:none;font:600 calc(11px + var(--fz)) var(--f-ui);cursor:pointer}
-  html.logado:not(.casa) #barra .ico{width:28px;height:24px;display:grid;place-items:center;background:none;color:inherit;border-radius:var(--rac-raio-pilula)}
-  html.logado:not(.casa) #barra .ico svg{width:20px;height:20px}
-  html.logado:not(.casa) #barra [aria-current="page"]{color:var(--rac-info)}
-  html.logado:not(.casa) #barra [aria-current="page"] .ico{background:var(--rac-azul-suave)}
-  html.logado:not(.casa) #barra a{position:relative}
-  html.logado:not(.casa) #barra .bcnt{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:var(--rac-raio-pilula);background:var(--rac-info);color:var(--rac-papel-2);font:700 11px/18px var(--f-ui);text-align:center;pointer-events:none}
-  html.logado:not(.casa) #barra .bcnt[hidden]{display:none}
-  html.logado:not(.casa) #barra a:focus-visible,html.logado:not(.casa) #barra button:focus-visible{outline:2px solid var(--rac-foco);outline-offset:-2px}
-  html.logado:not(.casa) .app{padding-bottom:calc(var(--rac-barra-h) + 36px + env(safe-area-inset-bottom,0px))}
+  html.logado.rt #barra{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:var(--rac-z-barra);height:calc(var(--rac-barra-h) + env(safe-area-inset-bottom,0px));padding:6px max(8px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(8px,env(safe-area-inset-left,0px));background:var(--side);border-top:1px solid var(--rac-borda);justify-content:space-around;gap:2px}
+  html.logado.rt #barra a,html.logado.rt #barra button{flex:1;min-width:0;min-height:var(--rac-alvo);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:var(--rac-raio-1);background:none;border:0;padding:4px 2px;color:var(--rac-texto-2);text-decoration:none;font:600 calc(11px + var(--fz)) var(--f-ui);cursor:pointer}
+  html.logado.rt #barra .ico{width:28px;height:24px;display:grid;place-items:center;background:none;color:inherit;border-radius:var(--rac-raio-pilula)}
+  html.logado.rt #barra .ico svg{width:20px;height:20px}
+  html.logado.rt #barra [aria-current="page"]{color:var(--rac-info)}
+  html.logado.rt #barra [aria-current="page"] .ico{background:var(--rac-azul-suave)}
+  html.logado.rt #barra a{position:relative}
+  html.logado.rt #barra .bcnt{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:var(--rac-raio-pilula);background:var(--rac-info);color:var(--rac-papel-2);font:700 11px/18px var(--f-ui);text-align:center;pointer-events:none}
+  html.logado.rt #barra .bcnt[hidden]{display:none}
+  html.logado.rt #barra a:focus-visible,html.logado.rt #barra button:focus-visible{outline:2px solid var(--rac-foco);outline-offset:-2px}
+  html.logado.rt .app{padding-bottom:calc(var(--rac-barra-h) + 36px + env(safe-area-inset-bottom,0px))}
   /* Lote 7: o botão de puxar o menu lateral fica no canto inferior direito, logo acima do + de Capturar, sempre visível */
-  html.logado:not(.casa) .menuflut,html.logado:not(.casa) .menuflut[hidden]{display:grid!important;left:auto;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(var(--rac-barra-h) + 14px + 56px + 12px + env(safe-area-inset-bottom,0px));width:44px;height:44px;box-shadow:var(--rac-sombra-2)}
-  html.logado:not(.casa) .capbtn{bottom:calc(var(--rac-barra-h) + 14px + env(safe-area-inset-bottom,0px))}
-  html.logado:not(.casa) .voltarbtn{bottom:calc(var(--rac-barra-h) + 14px + env(safe-area-inset-bottom,0px))}
-  html.logado:not(.casa) .topobtn{bottom:calc(var(--rac-barra-h) + 82px + env(safe-area-inset-bottom,0px))}
-  html.logado:not(.casa) .side{top:var(--rac-topo-h);left:0;bottom:0;width:min(280px,86vw);transform:translateX(-100%);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:41}
-  html.logado:not(.casa) .app.open .side{transform:none;box-shadow:var(--rac-sombra-3)}
-  html.logado:not(.casa) .sidetop{display:flex;justify-content:flex-end;padding:0}
-  html.logado:not(.casa) .sidetop .logo{display:none}
+  html.logado.rt .menuflut,html.logado.rt .menuflut[hidden]{display:grid!important;left:auto;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(var(--rac-barra-h) + 14px + 56px + 12px + env(safe-area-inset-bottom,0px));width:44px;height:44px;box-shadow:var(--rac-sombra-2)}
+  html.logado.rt .capbtn{bottom:calc(var(--rac-barra-h) + 14px + env(safe-area-inset-bottom,0px))}
+  html.logado.rt .voltarbtn{bottom:calc(var(--rac-barra-h) + 14px + env(safe-area-inset-bottom,0px))}
+  html.logado.rt .topobtn{bottom:calc(var(--rac-barra-h) + 82px + env(safe-area-inset-bottom,0px))}
+  html.logado.rt .side{top:var(--rac-topo-h);left:0;bottom:0;width:min(280px,86vw);transform:translateX(-100%);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:41}
+  html.logado.rt .app.open .side{transform:none;box-shadow:var(--rac-sombra-3)}
+  html.logado.rt .sidetop{display:flex;justify-content:flex-end;padding:0}
+  html.logado.rt .sidetop .logo{display:none}
 }
 
 /* Acabamento Metis 1.1 (só dono; docs/design-system.md): escala tipográfica um nível abaixo (os tokens --rac-fs-* acima já descem; aqui os tamanhos que vêm de regras próprias),
    barras de compras com a coluna de valores comum e o cabeçalho azul mais sóbrio. A casa (Fernanda) não é tocada. */
-html.logado:not(.casa) .ptitle h1{font-size:clamp(22px,3.2vw,26px)}
-html.logado:not(.casa) .rh-hero h2{font-size:calc(26px + var(--fz))}
-html.logado:not(.casa) .rh-hero-data{font-size:calc(13px + var(--fz));opacity:.88}
-html.logado:not(.casa) .rh-hero{box-shadow:none}
-html.logado:not(.casa) .rh-hero::after{background:radial-gradient(closest-side,rgba(255,255,255,.07),rgba(255,255,255,0))}
-html.logado:not(.casa) .rh-hero .rac-btn--sec,html.logado:not(.casa) .rh-hero .rac-btn--fantasma{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:var(--rac-sobre-fill)}
-html.logado:not(.casa) .rh-hero .rac-btn--sec:hover,html.logado:not(.casa) .rh-hero .rac-btn--fantasma:hover{background:rgba(255,255,255,.2)}
-html.logado:not(.casa) .rh-faixa-v{font-size:calc(17px + var(--fz))}
-html.logado:not(.casa) .kpi .kv,html.logado:not(.casa) .moncard .kv{font-size:calc(22px + var(--fz))}
-html.logado:not(.casa) .kgasto .kv{font-size:calc(19px + var(--fz))}
-html.logado:not(.casa) .ag-dia .dd{font-size:calc(14.5px + var(--fz))}
-html.logado:not(.casa) #mercado .mk-tit h1{font-size:calc(22px + var(--fz))}
-html.logado:not(.casa) #mercado .kbloco .kbt{font-size:calc(15px + var(--fz))}
-html.logado:not(.casa) #mercado .kbloco .kbm{font-size:calc(14px + var(--fz))}
-html.logado:not(.casa) #mercado .mk-ult .mk-ultlin.destaque .kbm{font-size:calc(15px + var(--fz))}
-html.logado:not(.casa) #mercado .mk-ult .mk-ultlin.destaque .kbt{font-size:calc(17px + var(--fz))}
-html.logado:not(.casa) #mercado .mkt{font-size:calc(14px + var(--fz))}
-html.logado:not(.casa) .hb{font-size:calc(13.5px + var(--fz))}
-html.logado:not(.casa) .rac-btn--pri,html.logado:not(.casa) .main section:not(#mercado) .ghostbtn.pri,html.logado:not(.casa) .main section:not(#mercado) .mkadd,html.logado:not(.casa) .main section:not(#mercado) .btn.pri,html.logado:not(.casa) .main section:not(#mercado) .xacts a.pri{background-image:var(--rac-pri-grad)}
-html.logado:not(.casa) .hbl{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+html.logado.rt .ptitle h1{font-size:clamp(22px,3.2vw,26px)}
+html.logado.rt .rh-hero h2{font-size:calc(26px + var(--fz))}
+html.logado.rt .rh-hero-data{font-size:calc(13px + var(--fz));opacity:.88}
+html.logado.rt .rh-hero{box-shadow:none}
+html.logado.rt .rh-hero::after{background:radial-gradient(closest-side,rgba(255,255,255,.07),rgba(255,255,255,0))}
+html.logado.rt .rh-hero .rac-btn--sec,html.logado.rt .rh-hero .rac-btn--fantasma{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:var(--rac-sobre-fill)}
+html.logado.rt .rh-hero .rac-btn--sec:hover,html.logado.rt .rh-hero .rac-btn--fantasma:hover{background:rgba(255,255,255,.2)}
+html.logado.rt .rh-faixa-v{font-size:calc(17px + var(--fz))}
+html.logado.rt .kpi .kv,html.logado.rt .moncard .kv{font-size:calc(22px + var(--fz))}
+html.logado.rt .kgasto .kv{font-size:calc(19px + var(--fz))}
+html.logado.rt .ag-dia .dd{font-size:calc(14.5px + var(--fz))}
+html.logado.rt #mercado .mk-tit h1{font-size:calc(22px + var(--fz))}
+html.logado.rt #mercado .kbloco .kbt{font-size:calc(15px + var(--fz))}
+html.logado.rt #mercado .kbloco .kbm{font-size:calc(14px + var(--fz))}
+html.logado.rt #mercado .mk-ult .mk-ultlin.destaque .kbm{font-size:calc(15px + var(--fz))}
+html.logado.rt #mercado .mk-ult .mk-ultlin.destaque .kbt{font-size:calc(17px + var(--fz))}
+html.logado.rt #mercado .mkt{font-size:calc(14px + var(--fz))}
+html.logado.rt .hb{font-size:calc(13.5px + var(--fz))}
+html.logado.rt .rac-btn--pri,html.logado.rt .main section:not(#mercado) .ghostbtn.pri,html.logado.rt .main section:not(#mercado) .mkadd,html.logado.rt .main section:not(#mercado) .btn.pri,html.logado.rt .main section:not(#mercado) .xacts a.pri{background-image:var(--rac-pri-grad)}
+html.logado.rt .hbl{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 @supports (grid-template-columns:subgrid){
-  html.logado:not(.casa) .hbars{grid-template-columns:minmax(0,140px) minmax(0,1fr) max-content;column-gap:10px;row-gap:8px}
-  html.logado:not(.casa) .hbars>.hb:not(.cmp){grid-template-columns:subgrid;grid-column:1/-1;column-gap:10px}
+  html.logado.rt .hbars{grid-template-columns:minmax(0,140px) minmax(0,1fr) max-content;column-gap:10px;row-gap:8px}
+  html.logado.rt .hbars>.hb:not(.cmp){grid-template-columns:subgrid;grid-column:1/-1;column-gap:10px}
 }
-@media (max-width:760px){html.logado:not(.casa) .rh-hero h2{font-size:calc(22px + var(--fz))}}
+@media (max-width:760px){html.logado.rt .rh-hero h2{font-size:calc(22px + var(--fz))}}
 /* Fernanda (Metis 1.2): botão primário com degradê tonal no verde dela; foto de fundo, painéis e menu não mudam */
-html.casa .rac-btn--pri,html.casa .mkadd,html.casa .btn.pri,html.casa .ghostbtn.pri,html.casa .xacts a.pri{background-image:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,white),var(--accent))}
 /* ---------- 4. PILOTO · RAC HOJE (#rachoje) ---------- */
 .rh{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--rac-esp-4);min-width:0}
 .rh>*{min-width:0}
@@ -955,7 +954,7 @@ a.ag-dest-titulo:hover{text-decoration:underline}
 
 /* iPhone (PWA): a barra inferior e os botões flutuantes (voltar, subir, +) subiam até o meio da tela ao rolar uma lista longa (Inbox) e voltavam ao rolar para cima.
    Cada um ganha a sua própria camada de composição, o que impede o WebKit de arrastá-los junto com a camada da página. Só posição/camada: nada muda no desenho. */
-html.logado:not(.casa) #barra,.voltarbtn,.topobtn,.capbtn{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+html.logado.rt #barra,.voltarbtn,.topobtn,.capbtn{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 
 /* ---------- RAC Inbox · I3: escrever, responder, encaminhar (docs/inbox.md, "Envio") ---------- */
 .inb-compor-tit{font:700 var(--rac-fs-texto)/1.2 var(--f-ui);margin-left:var(--rac-esp-2)}
@@ -1200,8 +1199,8 @@ body.wk-no-arrasto{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .ptitle .buscabtn{min-width:44px;min-height:44px;justify-content:center;padding:6px 10px;margin-left:8px}
 .ptitle .buscabtn svg{width:19px;height:19px}
 @media(min-width:861px){.ptitle .buscabtn{display:none}}
-@media(max-width:860px){html.logado:not(.casa) .ptitle #homebtn{display:none}}
-@media(max-width:480px){html.logado:not(.casa) .ptitle{gap:6px}.ptitle .buscabtn{min-width:44px;padding:6px;margin-left:0}.ptitle .buscabtn+#voltarbtn,.ptitle .buscabtn+.atubtn,.ptitle #voltarbtn:not([hidden])+.atubtn{margin-left:0}}   /* celular do dono: o ícone de busca ocupa o lugar do Início, que a barra inferior já traz como "Casa" (Lote 3); a casa (Fernanda) não tem a barra nem o Início */
+@media(max-width:860px){html.logado.rt .ptitle #homebtn{display:none}}
+@media(max-width:480px){html.logado.rt .ptitle{gap:6px}.ptitle .buscabtn{min-width:44px;padding:6px;margin-left:0}.ptitle .buscabtn+#voltarbtn,.ptitle .buscabtn+.atubtn,.ptitle #voltarbtn:not([hidden])+.atubtn{margin-left:0}}   /* celular do dono: o ícone de busca ocupa o lugar do Início, que a barra inferior já traz como "Casa" (Lote 3); a casa (Fernanda) não tem a barra nem o Início */
 .tl,.bg{display:flex;flex-direction:column;gap:var(--rac-esp-4)}
 .tl-ctl,.tl-corpo-pagina{display:flex;flex-direction:column;gap:var(--rac-esp-4)}
 .tl-controles{display:flex;flex-direction:column;gap:var(--rac-esp-3)}
@@ -1469,60 +1468,60 @@ table td.num,table th.num{text-align:right;white-space:nowrap}
 
 /* Auditoria visual (04/12/2026), Lote 1 · alvos de toque do celular do dono: ações de linha com no mínimo 44 px (a casa não é tocada). */
 @media(max-width:860px){
-  html.logado:not(.casa) main .hb,html.logado:not(.casa) main a.rac-t-secao{min-height:var(--rac-alvo)}
-  html.logado:not(.casa) main .mkprod{padding-block:13px}
-  html.logado:not(.casa) main .hb{align-items:center}
+  html.logado.rt main .hb,html.logado.rt main a.rac-t-secao{min-height:var(--rac-alvo)}
+  html.logado.rt main .mkprod{padding-block:13px}
+  html.logado.rt main .hb{align-items:center}
 }
 /* Texto de apoio nunca abaixo de 12 px nas telas do dono (Mercado e RAC Hoje usam tamanhos próprios no index.html). */
-html.logado:not(.casa) #mercado-view small,html.logado:not(.casa) #mercado-view .vbv{font-size:12px}
-html.logado:not(.casa) .hjtag,html.logado:not(.casa) .hjat .hjtag{font-size:calc(12px + var(--fz))}
+html.logado.rt #mercado-view small,html.logado.rt #mercado-view .vbv{font-size:12px}
+html.logado.rt .hjtag,html.logado.rt .hjat .hjtag{font-size:calc(12px + var(--fz))}
 /* Auditoria visual (04/12/2026), Lote 2 · celular do dono: um só "voltar" (o do cabeçalho; o ← flutuante some) e folga no fim da página para o botão "+" e a barra não cobrirem o último conteúdo. */
 @media(max-width:860px){
-  html.logado:not(.casa) .voltarbtn{display:none!important}
-  html.logado:not(.casa) .main{padding-bottom:calc(var(--rac-barra-h) + 92px + env(safe-area-inset-bottom,0px))}
+  html.logado.rt .voltarbtn{display:none!important}
+  html.logado.rt .main{padding-bottom:calc(var(--rac-barra-h) + 92px + env(safe-area-inset-bottom,0px))}
 }
 
 /* Auditoria visual (04/12/2026), Lote 3 · hierarquia tipográfica e padrão de página (piloto RAC Hoje e Agenda; só o dono). O título do cartão passava a ter o mesmo tamanho do texto (14 px, só o peso diferia): agora 16 px; o título de seção 18 px; texto 14 px, apoio 13 px e rótulo 12 px ficam. */
-html.logado:not(.casa) .rac-card-cab>.rac-t-cartao{font-size:calc(16px + var(--fz));line-height:1.3}
-html.logado:not(.casa) .rac-t-secao{font-size:calc(18px + var(--fz))}
+html.logado.rt .rac-card-cab>.rac-t-cartao{font-size:calc(16px + var(--fz));line-height:1.3}
+html.logado.rt .rac-t-secao{font-size:calc(18px + var(--fz))}
 /* Agenda: a faixa repetia o título "Agenda" que o cabeçalho da página já mostra; o título fica só para leitor de tela e a faixa abre com a data e o resumo. Botão "Novo lembrete" sai do canto no celular (batia na data) e a frase de apresentação some no celular. */
-html.logado:not(.casa) .ag .rh-hero>div:first-child>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
-html.logado:not(.casa) .ag .rh-hero-data{margin-top:0;font-size:calc(14px + var(--fz));opacity:.92}
+html.logado.rt .ag .rh-hero>div:first-child>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
+html.logado.rt .ag .rh-hero-data{margin-top:0;font-size:calc(14px + var(--fz));opacity:.92}
 @media(max-width:760px){
-  html.logado:not(.casa) .ag .rh-hero-acoes{position:static;grid-column:1/-1;justify-content:flex-start}
-  html.logado:not(.casa) .ag .ag-hero-desc{display:none}
-  html.logado:not(.casa) .ag .rh-kpis .rac-kpi{padding:var(--rac-esp-3)}
-  html.logado:not(.casa) .ag .rh-kpis .rac-t-num{font-size:calc(24px + var(--fz))}
+  html.logado.rt .ag .rh-hero-acoes{position:static;grid-column:1/-1;justify-content:flex-start}
+  html.logado.rt .ag .ag-hero-desc{display:none}
+  html.logado.rt .ag .rh-kpis .rac-kpi{padding:var(--rac-esp-3)}
+  html.logado.rt .ag .rh-kpis .rac-t-num{font-size:calc(24px + var(--fz))}
 }
 
 /* Auditoria visual (04/12/2026), Lote 4 · telas antigas (só o dono; a Fernanda não é tocada). Título de painel 16 px (alinhado ao Lote 3). Tiras de abas (.seg) rolam na horizontal em vez de cortar o último rótulo (Central Fiscal: "Importar pedido online"). Texto longo da Central Fiscal recolhido (fx-como). Central de Compras: o título repetido fica só para leitor de tela e e-mail e "Sair" ficam numa linha; as duas ações de adicionar dividem a linha no celular. */
 @media(max-width:760px){
-  html.logado:not(.casa) .seg{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  html.logado:not(.casa) .seg::-webkit-scrollbar{display:none}
-  html.logado:not(.casa) .seg a,html.logado:not(.casa) .seg button{flex:1 0 auto;white-space:nowrap;padding-inline:var(--rac-esp-3);min-height:var(--rac-alvo);display:inline-flex;align-items:center;justify-content:center}
+  html.logado.rt .seg{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  html.logado.rt .seg::-webkit-scrollbar{display:none}
+  html.logado.rt .seg a,html.logado.rt .seg button{flex:1 0 auto;white-space:nowrap;padding-inline:var(--rac-esp-3);min-height:var(--rac-alvo);display:inline-flex;align-items:center;justify-content:center}
 }
-html.logado:not(.casa) .fx-como{margin:var(--rac-esp-3) 0}
-html.logado:not(.casa) .fx-como>summary{cursor:pointer;color:var(--rac-info);font:600 calc(13px + var(--fz))/1.4 var(--f-ui);min-height:var(--rac-alvo);display:flex;align-items:center}
-html.logado:not(.casa) .fx-como>p{margin:var(--rac-esp-2) 0 0}
-html.logado:not(.casa) #mercado .mk-tit{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:var(--rac-esp-3)}
-html.logado:not(.casa) #mercado .mk-tit h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
-html.logado:not(.casa) #mercado .mk-tit .sub{overflow-wrap:anywhere}
+html.logado.rt .fx-como{margin:var(--rac-esp-3) 0}
+html.logado.rt .fx-como>summary{cursor:pointer;color:var(--rac-info);font:600 calc(13px + var(--fz))/1.4 var(--f-ui);min-height:var(--rac-alvo);display:flex;align-items:center}
+html.logado.rt .fx-como>p{margin:var(--rac-esp-2) 0 0}
+html.logado.rt #mercado .mk-tit{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:var(--rac-esp-3)}
+html.logado.rt #mercado .mk-tit h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+html.logado.rt #mercado .mk-tit .sub{overflow-wrap:anywhere}
 @media(max-width:560px){
-  html.logado:not(.casa) #mercado .mk-acoes{display:grid;grid-template-columns:1fr 1fr;gap:var(--rac-esp-2)}
-  html.logado:not(.casa) #mercado .mk-acoes .mkadd{justify-content:center;white-space:nowrap;padding-inline:var(--rac-esp-2)}
+  html.logado.rt #mercado .mk-acoes{display:grid;grid-template-columns:1fr 1fr;gap:var(--rac-esp-2)}
+  html.logado.rt #mercado .mk-acoes .mkadd{justify-content:center;white-space:nowrap;padding-inline:var(--rac-esp-2)}
 }
 
 /* Lote 5 da auditoria visual (04/12/2026): telas densas. Só o dono (html.casa não muda). */
-html.logado:not(.casa) .hbars>.hb.cmp{grid-column:1/-1}
-html.logado:not(.casa) .kmerc span,html.logado:not(.casa) .hbl small,html.logado:not(.casa) .nlcat,html.logado:not(.casa) .proxn,html.logado:not(.casa) .pill,html.logado:not(.casa) .qrtag,html.logado:not(.casa) .ectipo,html.logado:not(.casa) .when.dia small,html.logado:not(.casa) .pcol .pv,html.logado:not(.casa) .credit{font-size:max(12px,calc(11.5px + var(--fz)))}
-html.logado:not(.casa) .lax,html.logado:not(.casa) .tgt{font-size:12px}
-@media (max-width:860px){html.logado:not(.casa) #esportes a.link,html.logado:not(.casa) #esportes .rac-card a[href]{display:inline-flex;align-items:center;min-height:var(--rac-alvo)}}
+html.logado.rt .hbars>.hb.cmp{grid-column:1/-1}
+html.logado.rt .kmerc span,html.logado.rt .hbl small,html.logado.rt .nlcat,html.logado.rt .proxn,html.logado.rt .pill,html.logado.rt .qrtag,html.logado.rt .ectipo,html.logado.rt .when.dia small,html.logado.rt .pcol .pv,html.logado.rt .credit{font-size:max(12px,calc(11.5px + var(--fz)))}
+html.logado.rt .lax,html.logado.rt .tgt{font-size:12px}
+@media (max-width:860px){html.logado.rt #esportes a.link,html.logado.rt #esportes .rac-card a[href]{display:inline-flex;align-items:center;min-height:var(--rac-alvo)}}
 
 /* Lote 6 (04/12/2026): ícone SVG nas ações da Captura (só o dono; a Fernanda mantém o emoji) */
-html.logado:not(.casa) .capico-svg{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--rac-azul-suave);color:var(--rac-dodger)}
-html.logado:not(.casa) .capico-svg svg{width:20px;height:20px}
+html.logado.rt .capico-svg{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--rac-azul-suave);color:var(--rac-dodger)}
+html.logado.rt .capico-svg svg{width:20px;height:20px}
 
 /* Lote 7: ícones SVG no lugar dos emojis (só o dono). A caixa de 40 px da categoria cabe nas caixas menores. */
-html.logado:not(.casa) .wk-cat-ico .rac-cat-ico,html.logado:not(.casa) .ag-ico .rac-cat-ico{width:100%;height:100%;border-radius:inherit}
-html.logado:not(.casa) .pnico .rac-cat-ico,html.logado:not(.casa) .agico .rac-cat-ico{width:24px;height:24px;border-radius:7px}
-html.logado:not(.casa) .pnico .rac-cat-ico svg,html.logado:not(.casa) .agico .rac-cat-ico svg{width:15px;height:15px}
+html.logado.rt .wk-cat-ico .rac-cat-ico,html.logado.rt .ag-ico .rac-cat-ico{width:100%;height:100%;border-radius:inherit}
+html.logado.rt .pnico .rac-cat-ico,html.logado.rt .agico .rac-cat-ico{width:24px;height:24px;border-radius:7px}
+html.logado.rt .pnico .rac-cat-ico svg,html.logado.rt .agico .rac-cat-ico svg{width:15px;height:15px}

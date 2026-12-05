@@ -1,5 +1,5 @@
 // Acabamento Metis 1.1 (só dono): (A) escala tipográfica um nível abaixo, (B) cartões e barras de compras preenchendo a largura com a coluna de valores alinhada,
-// (C) cabeçalho azul com degradê discreto e contraste suficiente. A casa (Fernanda) não muda. Parte estática (css/rac.css) e parte em Chromium (app completo com Supabase simulado).
+// (C) cabeçalho azul com degradê discreto e contraste suficiente. Desde a RAC Tech (05/12/2026, decisão do dono) a casa (Fernanda) tem o mesmo visual. Parte estática (css/rac.css) e parte em Chromium (app completo com Supabase simulado).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -10,23 +10,23 @@ const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 
 const ctr = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 const mistura = (fg, bg, a) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(fg.slice(i, i + 2), 16) * a + parseInt(bg.slice(i, i + 2), 16) * (1 - a)).toString(16).padStart(2, "0")).join("");
 
-test("C · degradê do azul do dono: três tons, transição suave, branco legível em todos (também o subtítulo a 88%) e a casa mantém o dela", () => {
-  const donos = css.match(/html\.logado:not\(\.casa\)\{[\s\S]*?--rac-azul-grad:(linear-gradient\([^;]*\));/);
+test("C · degradê do azul do dono: três tons, transição suave, branco legível em todos (também o subtítulo a 88%) e o degradê base (tela de entrada) continua", () => {
+  const donos = css.match(/html\.logado\.rt\{[\s\S]*?--rac-azul-grad:(linear-gradient\([^;]*\));/);
   assert.ok(donos, "o degradê do dono");
   const tons = donos[1].match(/#[0-9A-Fa-f]{6}/g); assert.equal(tons.length, 3, "três tons: variação discreta, não duas cores chapadas");
   for (const t of tons) { assert.ok(ctr("#FFFFFF", t) >= 4.5, `branco sobre ${t}: ${ctr("#FFFFFF", t).toFixed(2)}`); assert.ok(ctr(mistura("#FFFFFF", t, 0.88), t) >= 4.5, `subtítulo (88%) sobre ${t}`); }
   const [r, g, b] = tons.map((t) => [1, 3, 5].map((i) => parseInt(t.slice(i, i + 2), 16))); const dist = (p, q) => Math.max(...p.map((v, i) => Math.abs(v - q[i])));
   assert.ok(dist(r, g) < 40 && dist(g, b) < 60, "passos pequenos entre um tom e o seguinte (sem salto de cor)");
-  assert.match(css, /--rac-azul-grad:linear-gradient\(135deg,#0B5FA8 0%,#004A87 55%,#00315C 100%\)/, "o degradê da casa não mudou");
-  assert.match(css, /html\.logado:not\(\.casa\) \.rh-hero\{box-shadow:none\}/); assert.match(css, /html\.logado:not\(\.casa\) \.rh-hero::after\{background:radial-gradient\(closest-side,rgba\(255,255,255,\.07\)/);
+  assert.match(css, /--rac-azul-grad:linear-gradient\(135deg,#0B5FA8 0%,#004A87 55%,#00315C 100%\)/, "o degradê base (antes do login) não mudou");
+  assert.match(css, /html\.logado\.rt \.rh-hero\{box-shadow:none\}/); assert.match(css, /html\.logado\.rt \.rh-hero::after\{background:radial-gradient\(closest-side,rgba\(255,255,255,\.07\)/);
 });
 
-test("A · escala tipográfica do dono desceu um nível; os tokens da casa continuam os de antes", () => {
+test("A · escala tipográfica do shell desceu um nível; os tokens base (antes do login) continuam os de antes", () => {
   assert.match(css, /--rac-fs-num:22px; --rac-fs-num-g:28px; --rac-fs-pagina:24px; --rac-fs-secao:16px; --rac-fs-cartao:14px; --rac-fs-texto:14px; --rac-fs-sec:12\.5px; --rac-fs-legenda:12px;/);
-  assert.match(css, /--rac-fs-num:34px; --rac-fs-num-g:44px; --rac-fs-pagina:26px; --rac-fs-secao:19px; --rac-fs-cartao:16px;/, "a casa mantém a escala dela");
+  assert.match(css, /--rac-fs-num:34px; --rac-fs-num-g:44px; --rac-fs-pagina:26px; --rac-fs-secao:19px; --rac-fs-cartao:16px;/, "a escala base (antes do login) continua");
   assert.match(css, /--rac-fs-texto:14px/, "o texto corrido fica em 14 px (leitura no iPhone)");
   const bloco = css.slice(css.indexOf("/* Acabamento Metis 1.1"), css.indexOf("/* Fernanda (Metis 1.2)"));
-  for (const linha of bloco.split("\n").filter((l) => /^[^\/\s@}]/.test(l))) assert.ok(/^html\.logado:not\(\.casa\)/.test(linha), "regra fora do escopo do dono: " + linha.slice(0, 60));
+  for (const linha of bloco.split("\n").filter((l) => /^[^\/\s@}]/.test(l))) assert.ok(/^html\.logado\.rt/.test(linha), "regra fora do escopo do dono: " + linha.slice(0, 60));
 });
 
 for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["computador 1440", 1440, 900], ["tablet 820", 820, 1100], ["celular 390", 390, 844]]) {
@@ -50,25 +50,24 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["computador 1
   });
 }
 
-test("A · casa: a escala e o degradê da Fernanda continuam (execução real, sem as regras do dono)", { skip: pular, timeout: 90000 }, async () => {
-  const { pag, fechar } = await abrirApp({ papel: "casa", tema: "light", largura: 1280, altura: 800, hash: "#mercado" });
-  try {
-    const v = await pag.evaluate(() => { const c = getComputedStyle(document.documentElement); return { cartao: c.getPropertyValue("--rac-fs-cartao").trim(), grad: c.getPropertyValue("--rac-azul-grad").trim() }; });
-    assert.equal(v.cartao, "16px"); assert.match(v.grad, /#0B5FA8/i);
-  } finally { await fechar(); }
+test("A · casa: desde a RAC Tech (05/12/2026, decisão do dono) a Fernanda tem a mesma escala e o mesmo degradê do dono (execução real)", { skip: pular, timeout: 90000 }, async () => {
+  const ler = async (papel) => { const { pag, fechar } = await abrirApp({ papel, tema: "light", largura: 1280, altura: 800, hash: "#mercado" });
+    try { return await pag.evaluate(() => { const c = getComputedStyle(document.documentElement); return { cartao: c.getPropertyValue("--rac-fs-cartao").trim(), grad: c.getPropertyValue("--rac-azul-grad").trim(), casa: document.documentElement.classList.contains("casa") }; }); } finally { await fechar(); } };
+  const casa = await ler("casa"), dono = await ler("dono");
+  assert.equal(casa.casa, true, "entrou como casa"); assert.equal(dono.casa, false);
+  assert.equal(casa.cartao, dono.cartao); assert.equal(casa.grad, dono.grad); assert.doesNotMatch(casa.grad, /#0B5FA8/i, "não é mais o degradê antigo da casa");
 });
 
 /* ===== Metis 1.2: anatomia dos registros, datas, tabelas e paleta ===== */
-test("paleta do dono (slate): neutros e texto com contraste, degradê de fundo e do botão primário nos dois temas; a casa não ganha o fundo do dono", () => {
-  const claro = css.slice(css.indexOf("html.logado:not(.casa){\n  --rac-dodger:#2563EB"), css.indexOf("@media (prefers-color-scheme: dark){html.logado:not(.casa)"));
+test("paleta do dono (slate): neutros e texto com contraste, degradê de fundo e do botão primário nos dois temas; desde a RAC Tech a casa tem o mesmo fundo", () => {
+  const claro = css.slice(css.indexOf("html.logado.rt{\n  --rac-dodger:#2563EB"), css.indexOf("@media (prefers-color-scheme: dark){html.logado.rt"));
   const pega = (blk, k) => { const a = new RegExp("--" + k + ":var\\(--([a-z0-9-]+)\\)").exec(blk); if (a) return pega(blk, a[1]); const m = new RegExp("--" + k + ":(#[0-9A-Fa-f]{6})").exec(blk); assert.ok(m, k); return m[1]; };   // Lote 7: as variáveis antigas apontam para --rac-*
   assert.ok(ctr(pega(claro, "ink"), pega(claro, "bg")) >= 7); assert.ok(ctr(pega(claro, "muted"), pega(claro, "rac-papel-2")) >= 4.5);
-  const escuro = css.slice(css.indexOf('html.logado:not(.casa)[data-theme="dark"]{'));
+  const escuro = css.slice(css.indexOf('html.logado.rt[data-theme="dark"]{'));
   assert.ok(ctr(pega(escuro, "ink"), pega(escuro, "rac-papel")) >= 7); assert.ok(ctr(pega(escuro, "muted"), pega(escuro, "rac-papel-2")) >= 4.5);
   for (const blk of [claro, escuro]) { assert.match(blk, /--rac-fundo-grad:linear-gradient\(180deg,#[0-9A-F]{6} 0%,#[0-9A-F]{6} 100%\)/); const t = blk.match(/--rac-pri-grad:linear-gradient\([^;]*\)/)[0].match(/#[0-9A-Fa-f]{6}/g); assert.equal(t.length, 3); for (const c of t) assert.ok(ctr("#FFFFFF", c) >= 4.5, "branco sobre " + c); }
-  assert.match(css, /html\.logado:not\(\.casa\) body\{[^}]*background-image:var\(--rac-fundo-grad\)/);
-  assert.ok(!/html\.casa body\{[^}]*rac-fundo-grad/.test(css), "a casa mantém a foto de fundo");
-  assert.match(css, /html\.casa \.rac-btn--pri,html\.casa \.mkadd[^{]*\{background-image:linear-gradient\(180deg,color-mix\(in srgb,var\(--accent\) 88%,white\),var\(--accent\)\)\}/, "botão primário da Fernanda: degradê tonal no verde dela");
+  assert.match(css, /html\.logado\.rt body\{[^}]*background-image:var\(--rac-fundo-grad\)/);
+  assert.ok(!/(^|[},])\s*html\.casa /m.test(css.replace(/\/\*[\s\S]*?\*\//g, "")), "nenhuma regra visual só da casa: desde 05/12/2026 o visual é o mesmo para os dois papéis (html.logado.rt.casa só esconde o que ela não acessa)");
 });
 
 test("anatomia: regras do celular (linha de cima com ícone e data; título na largura toda), título em até 2 linhas e números em tabela", () => {

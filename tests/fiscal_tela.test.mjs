@@ -105,7 +105,7 @@ test("ligação ao site: rota, menu, seção, módulo no sw.js e acesso da Ferna
   const rf = rota("fiscal"); assert.ok(!rf.marcaPropria); assert.match(rf.abrirTexto, /renderFiscal\(\)/);
   assert.deepEqual(RT.ROTA_MODS.fiscal, ["fiscal"]);
   assert.match(html, /<section id="fiscal" hidden>/); assert.match(RT.menu, /href="#fiscal" data-k="fiscal" data-casa="1"/);
-  assert.match(html, /html\.casa #navgrp a\.it:not\(\[data-casa\]\)/, "o menu da casa mostra a Central Fiscal (item com data-casa)");
+  assert.match(html, /html\.logado\.rt\.casa #navgrp a\.it:not\(\[data-casa\]\)/, "o menu da casa mostra a Central Fiscal (item com data-casa)");
   assert.match(sw, /"\.\/js\/fiscal\.js"/);
 });
 

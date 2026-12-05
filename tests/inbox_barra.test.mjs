@@ -41,8 +41,8 @@ test("selo da barra: mostra o número (99+ acima de 99), esconde em zero e em er
 test("a casa (Fernanda) nunca consulta o Inbox nem ganha o selo; o CSS da barra continua só do dono e o selo não usa cor escrita", async () => {
   const c = ambiente({ papel: "casa" }); await c.ctx.inboxBarraAtualizar(); assert.equal(c.consultas.length, 0); const sem = ambiente({ papel: null }); await sem.ctx.inboxBarraAtualizar(); assert.equal(sem.consultas.length, 0, "papel ainda desconhecido (login/MFA) também não consulta");
   const css = lerArq("css/rac.css"), regras = css.match(/[^{}]*#barra[^{}]*\.bcnt[^{}]*\{[^}]*\}/g) || []; assert.ok(regras.length >= 1, "há regra do selo");
-  for (const r of regras) { assert.match(r.trim(), /^html\.logado:not\(\.casa\) #barra/, "só do dono: " + r.trim().slice(0, 60)); assert.ok(!/rgba?\(|#[0-9a-fA-F]{3,8}\b/.test(r.slice(r.indexOf("{"))), "sem cor escrita: " + r); }
-  assert.match(css, /html\.casa #navgrp h4\.areat,html\.casa #barra\{display:none\}/, "a casa continua sem barra");
+  for (const r of regras) { assert.match(r.trim(), /^html\.logado\.rt #barra/, "só do dono: " + r.trim().slice(0, 60)); assert.ok(!/rgba?\(|#[0-9a-fA-F]{3,8}\b/.test(r.slice(r.indexOf("{"))), "sem cor escrita: " + r); }
+  assert.match(css, /html\.logado\.rt\.casa #navgrp h4\.areat,html\.logado\.rt\.casa #barra\{display:none\}/, "a casa continua sem barra");
   const inbox = lerArq("js/inbox.js"); assert.match(inbox, /inboxBarraMostrar\(NUCLEO\.inbContadorBarra\(INBX\.pastas\)\)/, "o Inbox atualiza o selo depois de ler (sincronizar e organizar já releem)");
   const app = lerArq("js/app.js"); assert.match(app, /if\(PAPEL!=="casa"\)inboxBarraAtualizar\(\)/, "ao entrar só o dono atualiza"); assert.match(app, /voltaOlhar[\s\S]{0,600}typeof inboxBarraAtualizar==="function"\)inboxBarraAtualizar\(\)/, "ao voltar para a aba também (com guarda)");
 });

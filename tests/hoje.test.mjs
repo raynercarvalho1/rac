@@ -677,7 +677,7 @@ test("código das telas: ES5, a IA só é chamada pelo botão confirmado, nada g
   assert.match(html, /<section id="iacustos" hidden><div id="iacustos-view"/);
   assert.match(RT.menu, /href="#rachoje" data-k="rachoje" data-area="hoje"/, "item do menu sem data-casa"); assert.ok(!/href="#rachoje" data-k="rachoje" data-casa/.test(RT.menu));
   assert.match(RT.menu, /href="#iacustos" data-k="iacustos" data-area="sis"/, "item do menu sem data-casa"); assert.ok(!/href="#iacustos" data-k="iacustos" data-casa/.test(RT.menu));
-  assert.ok(/html\.casa #navgrp a\.it:not\(\[data-casa\]\)/.test(html), "o menu da Fernanda continua só com as páginas dela");
+  assert.ok(/html\.logado\.rt\.casa #navgrp a\.it:not\(\[data-casa\]\)/.test(html), "o menu da Fernanda continua só com as páginas dela");
 });
 
 /* ---------------------------------------------------------------- revisão final das telas */

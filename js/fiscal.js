@@ -105,8 +105,8 @@
   /* conflito de chave com o QR Code: some da tela (decisão do dono, 30/11/2026); fxResultadoIA já esvazia a chave em conflito, então a nota entra sem chave */
   function fxQrConflitos(r){return []}
   /* opções da decisão de gravação para foto e PDF: confiança da IA e conta que não fecha só avisa */
-  /* Auditoria visual (04/12/2026), Lote 4 · só no visual do dono (html sem a classe "casa"; é apresentação, o acesso continua pelo banco): o texto longo sobre como a leitura funciona fica recolhido; a Fernanda continua com o texto aberto, como sempre */
-  function fxComoLer(p){var el=typeof document!=="undefined"&&document.documentElement;return el&&el.classList&&!el.classList.contains("casa")?h("details",{class:"fx-como"},h("summary",{text:"Como a leitura funciona e o que é guardado"}),p):p}
+  /* Auditoria visual (04/12/2026), Lote 4; para os dois papéis desde a RAC Tech (05/12/2026): o texto longo sobre como a leitura funciona fica recolhido */
+  function fxComoLer(p){return h("details",{class:"fx-como"},h("summary",{text:"Como a leitura funciona e o que é guardado"}),p)}
   function fxOpc(r){var ia=r&&r.ia;return ia?{confianca:ia.confianca,qr_conflitos:[],tolerar_divergencia:true}:undefined}
   function fxValidacao(n,r){
     var ia=r&&r.ia,d=NUCLEO.nfDecisaoGravacao(n,r&&r.dup||null,fxOpc(r)),dc=d,v=d.veredito,s=v.soma,box=h("div",{class:"fxvalid"});

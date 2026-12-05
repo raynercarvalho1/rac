@@ -1,5 +1,5 @@
 // Lote 7 da auditoria visual (04/12/2026): (A) botão de puxar o menu lateral no canto inferior direito (só o dono, celular),
-// (B) emojis trocados por ícones SVG só para o dono (a Fernanda mantém o emoji), (C) variáveis antigas do dono apontam para os tokens --rac-*.
+// (B) emojis trocados por ícones SVG (os dois papéis desde a RAC Tech, 05/12/2026; antes a Fernanda mantinha o emoji), (C) variáveis antigas do dono apontam para os tokens --rac-*.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -23,12 +23,13 @@ test("A · dono no celular: o botão do menu lateral fica no canto inferior dire
   await fechar();
 });
 
-test("B · emojis: o dono vê o ícone SVG e a Fernanda continua com o emoji", { skip: pular, timeout: 90000 }, async () => {
-  for (const [papel, esperaSvg] of [["dono", true], ["casa", false]]) {
-    const { pag, fechar } = await abrirApp({ papel, tema: "light", largura: 440, altura: 956, hash: "#rachoje" });
-    await pag.waitForTimeout(500);
-    const r = await pag.evaluate(() => { const n = window.RACcat.emoji("🛒"), t = window.RACcat.emoji("🧩"); return { svg: !!(n.querySelector && n.querySelector("svg")), emojiMantido: t.nodeType === 3 && t.textContent === "🧩", casaTexto: n.nodeType === 3 }; });
-    assert.equal(r.svg, esperaSvg, papel); assert.ok(r.emojiMantido, "sem par, continua emoji"); assert.equal(r.casaTexto, !esperaSvg);
-    await fechar();
+test("B · emojis: o dono e a Fernanda veem o ícone SVG (RAC Tech para os dois papéis, 05/12/2026); emoji sem par continua emoji", { skip: pular, timeout: 90000 }, async () => {
+  for (const papel of ["dono", "casa"]) {
+    const { pag, fechar } = await abrirApp({ papel, tema: "light", largura: 440, altura: 956, hash: papel === "casa" ? "#mercado" : "#rachoje" });
+    try {
+      await pag.waitForTimeout(500);
+      const r = await pag.evaluate(() => { const n = window.RACcat.emoji("🛒"), t = window.RACcat.emoji("🧩"); return { svg: !!(n.querySelector && n.querySelector("svg")), emojiMantido: t.nodeType === 3 && t.textContent === "🧩" }; });
+      assert.equal(r.svg, true, papel); assert.ok(r.emojiMantido, "sem par, continua emoji");
+    } finally { await fechar(); }
   }
 });

@@ -46,7 +46,7 @@ Vale para ChatGPT, Claude Code e qualquer outro agente. Em conflito, valem a pol
 ## Qualidade visual e UX (decisão do dono, 27/11/2026)
 - Toda funcionalidade relevante só está **concluída** com três qualidades: **funcional**, **técnica** e **visual e de experiência** (hierarquia clara, composição coerente com o Design System, estados vazio/carregando/erro/sucesso desenhados, desktop, tablet e celular, tema claro e escuro equivalentes).
 - Tela nova usa o Design System (`css/rac.css`, `js/kit.js`: faixa, `rkBtn`, `rkCard`, `rkEstado`, `rkSelo`, tokens), nunca `panel()`/`ghostbtn` para código novo; sem reformulação indiscriminada das telas antigas (a consolidação é por tela, com antes × depois).
-- **Referências do dono:** visual = Metis 3.6.0, só em `html.logado:not(.casa)`; celular = iPhone 16 Pro Max (440 × 956 pt, 3x), validar primeiro nele; texto cortado ou rolagem lateral reprova o lote.
+- **Referências do dono:** visual = RAC Tech (`docs/rac-tech-identidade-visual.md`), em `html.logado.rt`, dono e Fernanda (05/12/2026); celular = iPhone 16 Pro Max (440 × 956 pt, 3x), validar primeiro nele; texto cortado ou rolagem lateral reprova o lote.
 - A validação visual é proporcional ao escopo (Política de testes): o iPhone 16 Pro Max real é a principal; no Chromium só captura e medição pertinentes; bateria ampla só se transversal. O relatório traz a seção "Qualidade visual e UX". Método: `docs/validacao-visual.md`.
 
 ## IA (RAC Intelligence)

@@ -1,8 +1,77 @@
 {
- "coletado": "2026-12-04T20:45:10.376576+00:00",
+ "coletado": "2026-12-05T02:53:28.241637+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Cardinals To Hire Kyle Burris As Assistant GM",
+   "link": "https://www.mlbtraderumors.com/2026/12/cardinals-to-hire-kyle-burris-as-assistant-gm.html",
+   "data": "2026-12-05T02:42:53+00:00",
+   "resumo": "The Cardinals have gone through some front office shuffling this offseason. Another change is on the way, with Kyle Burris expected to join the organization as an assistant general manager, first reported by Josh Jacobs of MLB.com. St. Louis lost Randy Flores, one of three…",
+   "tags": [
+    "St. Louis Cardinals",
+    "Kyle Burris"
+   ]
+  },
+  {
+   "t": "White Sox, Jair Camargo Agree To Minor League Deal",
+   "link": "https://www.mlbtraderumors.com/2026/12/white-sox-jair-camargo-agree-to-minor-league-deal.html",
+   "data": "2026-12-05T01:19:26+00:00",
+   "resumo": "Veteran catcher Jair Camargo is joining the White Sox on a minor league deal, per his MLB.com transaction tracker. Camargo spent last season in Atlanta’s organization. He appeared in one game with the Braves. Camargo slashed .240/.276/.363 with five homers and five steals in 59…",
+   "tags": [
+    "Chicago White Sox",
+    "Transactions",
+    "Jair Camargo"
+   ]
+  },
+  {
+   "t": "Orioles Sign Angel Perdomo To Minor League Deal",
+   "link": "https://www.mlbtraderumors.com/2026/12/orioles-sign-angel-perdomo-to-minor-league-deal.html",
+   "data": "2026-12-04T23:45:09+00:00",
+   "resumo": "The Orioles announced that they have agreed to terms on a minor league deal with left-hander Angel Perdomo. The southpaw will presumably be invited to big league camp in spring training, if the lockout is resolved in time for that to occur as scheduled. Perdomo, 33 in May, has…",
+   "tags": [
+    "Baltimore Orioles",
+    "Transactions",
+    "Angel Perdomo"
+   ]
+  },
+  {
+   "t": "MLB Mailbag: Angels, Webb, Duran, Mariners, Pirates, DFA Limbo",
+   "link": "https://www.mlbtraderumors.com/2026/12/mlb-mailbag-angels-webb-duran-mariners-pirates-dfa-limbo.html",
+   "data": "2026-12-04T22:47:03+00:00",
+   "resumo": "This week’s mailbag looks at the Angels’ post-lockout paths, the Cubs’ need for starting pitching and a potential fit on a Logan Webb trade, the deal sending Jarren Duran from Boston to San Diego (and the return), the Mariners’ bullpen needs, the inactivity of the Pirates (and…",
+   "tags": [
+    "Front Office Originals",
+    "Steve Adams' MLB Mailbag"
+   ]
+  },
+  {
+   "t": "Astros Announce Coaching Staff",
+   "link": "https://www.mlbtraderumors.com/2026/12/astros-announce-coaching-staff-2.html",
+   "data": "2026-12-04T21:35:04+00:00",
+   "resumo": "The Astros announced their coaching staff for the 2027 season, as relayed by Chandler Rome of The Athletic. Some of the changes have been previously announced or reported, including Brad Ausmus taking over as manager. One notable development from today’s announcement is that…",
+   "tags": [
+    "Houston Astros",
+    "Transactions",
+    "Brent Strom",
+    "Dave Clark",
+    "Jesus Feliciano",
+    "Mickey Storey"
+   ]
+  },
+  {
+   "t": "Reds Agree To Minor League Deal With Orlando Arcia",
+   "link": "https://www.mlbtraderumors.com/2026/12/reds-sign-orlando-arcia-pj-higgins-cj-van-eyk.html",
+   "data": "2026-12-04T21:15:42+00:00",
+   "resumo": "3:15pm: Arcia will make a salary of $1.3MM if he makes the big league team, per Mark Sheldon of MLB.com. He can also unlock some bonuses based on plate appearances, though specifics of those bonuses haven’t been reported. 11:48am: The Reds and veteran infielder Orlando Arcia…",
+   "tags": [
+    "Cincinnati Reds",
+    "Transactions",
+    "CJ Van Eyk",
+    "Orlando Arcia",
+    "P.J. Higgins"
+   ]
+  },
   {
    "t": "Rob Manfred Discusses Lockout, Salary Cap, Broadcast Contracts",
    "link": "https://www.mlbtraderumors.com/2026/12/rob-manfred-discusses-lockout-salary-cap-broadcast-contracts.html",
@@ -12,19 +81,6 @@
     "2026-27 Collective Bargaining",
     "Television",
     "Rob Manfred"
-   ]
-  },
-  {
-   "t": "Reds Agree To Minor League Deal With Orlando Arcia",
-   "link": "https://www.mlbtraderumors.com/2026/12/reds-sign-orlando-arcia-pj-higgins-cj-van-eyk.html",
-   "data": "2026-12-04T17:48:42+00:00",
-   "resumo": "The Reds and veteran infielder Orlando Arcia agreed to a minor league contract yesterday, per their transaction log at MLB.com. Cincinnati also signed catcher/first baseman P.J. Higgins and right-hander CJ Van Eyk to minor league contracts just prior to the lockout. Arcia…",
-   "tags": [
-    "Cincinnati Reds",
-    "Transactions",
-    "CJ Van Eyk",
-    "Orlando Arcia",
-    "P.J. Higgins"
    ]
   },
   {
@@ -115,69 +171,6 @@
     "Transactions",
     "Easton McGee",
     "Elehuris Montero"
-   ]
-  },
-  {
-   "t": "Padres Sign Luis Rengifo, TJ Friedl, Sauryn Lao To Minor League Deals",
-   "link": "https://www.mlbtraderumors.com/2026/12/padres-sign-luis-rengifo-tj-friedl-sauryn-lao-to-minor-league-deals.html",
-   "data": "2026-12-03T23:20:03+00:00",
-   "resumo": "The Padres have signed minor league deals with infielder/outfielder Luis Rengifo, outfielder TJ Friedl and right-hander Sauryn Lao, according to each player’s respective transactions tracker at MLB.com. MadFriars reported on the Rengifo and Friedl deals. Lao was first reported…",
-   "tags": [
-    "San Diego Padres",
-    "Transactions",
-    "Luis Rengifo",
-    "Sauryn Lao",
-    "TJ Friedl"
-   ]
-  },
-  {
-   "t": "Dodgers Notes: Infield, Bullpen, Whatley",
-   "link": "https://www.mlbtraderumors.com/2026/12/dodgers-notes-infield-bullpen-whatley.html",
-   "data": "2026-12-03T21:25:03+00:00",
-   "resumo": "The Dodgers made a few moves before the lockout but will still have more to accomplish once transactions are allowed again. Per a report from Fabian Ardaya and Katie Woo of The Athletic, the club is open to adding a right-handed-hitter infielder, even after acquiring Royce…",
-   "tags": [
-    "Los Angeles Dodgers",
-    "Notes",
-    "Alex Freeland",
-    "Brian Whatley",
-    "Enrique Hernandez",
-    "Hyeseong Kim"
-   ]
-  },
-  {
-   "t": "Mets To Sign Jyun-Yue Tseng To Minor League Deal",
-   "link": "https://www.mlbtraderumors.com/2026/12/mets-to-sign-jyun-yue-tseng-to-minor-league-deal.html",
-   "data": "2026-12-03T20:40:39+00:00",
-   "resumo": "December 3: Tseng will get a $100K signing bonus, leading to a $25K posting fee, reports Will Sammon of The Athletic. December 1: The Mets are finalizing a deal with Taiwanese right-hander Jyun-Yue Tseng, Francys Romero of BeisbolFR reports. It’s expected to be a minor league…",
-   "tags": [
-    "New York Mets",
-    "Transactions",
-    "Jyun-Yue Tseng"
-   ]
-  },
-  {
-   "t": "Royals, Steven Wilson Agree To Minor League Deal",
-   "link": "https://www.mlbtraderumors.com/2026/12/royals-steven-wilson-agree-to-minor-league-deal.html",
-   "data": "2026-12-03T19:28:57+00:00",
-   "resumo": "The Royals and righty Steven Wilson agreed to a minor league deal prior to the lockout’s implementation, per the team’s transaction log at MLB.com. Wilson didn’t pitch in the majors this past season due primarily to a back injury. He was traded from the White Sox to the Rays in…",
-   "tags": [
-    "Kansas City Royals",
-    "Transactions",
-    "Steven Wilson"
-   ]
-  },
-  {
-   "t": "MLBTR Podcast: The Pre-Lockout Scramble",
-   "link": "https://www.mlbtraderumors.com/2026/12/mlbtr-podcast-the-pre-lockout-scramble.html",
-   "data": "2026-12-03T16:42:35+00:00",
-   "resumo": "The latest episode of the MLB Trade Rumors Podcast is now live on Spotify, Apple Podcasts, and wherever you get your podcasts! Make sure you subscribe as well! You can also use the player at this link to listen, if you don’t use Spotify or Apple for podcasts. This week, host…",
-   "tags": [
-    "Cleveland Guardians",
-    "Colorado Rockies",
-    "Los Angeles Dodgers",
-    "MLB Trade Rumors Podcast",
-    "New York Yankees",
-    "Philadelphia Phillies"
    ]
   }
  ],

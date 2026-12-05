@@ -2901,3 +2901,14 @@ Família e da Casa.
 - PR da função v30, doc e correção do health check do workflow (tentativas por ~60 s). Sonda temporária `garmin-sonda` neutralizada.
 ### 3. O que vamos fazer
 - Conferir a rotina automática das 6h de 06/12 (`rotina_log` com `garmin_token_via: worker`). Dono: gravar `SUPABASE_ACCESS_TOKEN` no Environment `supabase-producao` para o workflow garmin-publicar voltar a funcionar.
+
+## 05/12/2026 (14) · Inbox: seleção múltipla, ações em lote, busca e atualização automática (2026-12-05.9)
+### 1. O que fizemos
+- Pedido do dono: substituir o Spark pelo RAC Inbox com as 4 contas. Lote 1 só no site (`js/inbox.js`, `nucleo.js`, `css/rac.css`): seleção múltipla (avatar ou botão Selecionar, Todas/Nenhuma), barra de ações em lote (Lida/Não lida, Arquivar, Excluir, Spam, Mover) com progresso e Parar, busca nas mensagens sincronizadas e atualização automática a cada 2 min com o Inbox aberto. Detalhe em `docs/inbox.md` ("Lote 1 do substituir o Spark").
+- Testes: `tests/inbox_lote.test.mjs` (8, novos) e os do Inbox existentes; validação visual `scripts/validacao_visual_inbox.mjs` (440 e 1440, claro e escuro) sem rolagem lateral nem texto cortado.
+- Ambiente da nuvem: liberados `mcp.supabase.com` e `api.supabase.com` (o Supabase MCP falhava por rede); conexão conferida (lista de funções: `rac-inbox` v24 em produção).
+### 2. O que estamos fazendo
+- PR, CI e publicação do site deste lote.
+### 3. O que vamos fazer
+- Conferir o código da `rac-inbox` v24 em produção; diagnosticar o excluir no iCloud pelo registro da função; propor a rotina do servidor abaixo de 10 min; busca no provedor; validação do dono no iPhone.
+

@@ -507,3 +507,8 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Memórias e Minha Casa:** já tinham a composição dos protótipos (foto grande do "Neste dia", grade de fotos, atalhos com ícone; capa da casa e cartões com ícone), por isso só seguem a identidade (tokens), sem reformulação.
 - **Validação:** `rac_tech` com teste novo das telas (celular 440, dois temas; Veículos nos dois papéis), o de Finanças com alvos de 44 px e o gasto uma vez só; `tela_central` com o teste de duplicidade.
 
+## 05/12/2026 · Inbox, Lote 1 do "substituir o Spark": lote pelo navegador e atualização enquanto aberto
+- **Decisão técnica:** as ações em lote usam o verbo existente `organizar_mensagem`, uma mensagem por vez, a partir do navegador (o servidor já trava a conta, confere o estado real e confirma cada uma). Um verbo de lote no servidor só se o volume pedir. A espera curta com repetição só vale para a recusa "em andamento" (nada feito); incerto nunca se repete.
+- **Decisão técnica:** com o Inbox aberto e à vista, o site sincroniza as contas a cada 2 min (e ao abrir/voltar). A rotina do servidor segue em 10 min (decisão de 21/11) até o lote que a revisar, agora que o dono pediu atualização mais rápida.
+- **Pendências:** excluir no iCloud (decisão de 27/11 de deixar fora do escopo foi revista pelo pedido de paridade completa); busca no provedor; rotina do servidor mais curta.
+

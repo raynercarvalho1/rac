@@ -1,0 +1,180 @@
+// RAC Inbox · Lote 1 (substituir o Spark): busca, seleção múltipla, ações em lote e atualização automática. Núcleo puro e a TELA num DOM de mentira com um servidor simulado que registra cada chamada. TUDO FICTÍCIO.
+// Prova: cada mensagem vai ao servidor pelo MESMO verbo da ação individual, uma por vez; a lista só muda depois da confirmação; "em andamento" espera e repete, incerto nunca repete; o iCloud sem MOVE não insiste; excluir confirma.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+import { createRequire } from "node:module";
+import { lerArq } from "./_rotas.mjs";
+
+createRequire(import.meta.url)("../nucleo.js");
+const N = globalThis.RACnucleo;
+
+class No {
+  constructor(tag) { this.tag = tag; this.filhos = []; this.attrs = {}; this.className = ""; this.textContent = ""; this.onclick = null; this.value = ""; }
+  setAttribute(k, v) { this.attrs[k] = String(v); } getAttribute(k) { return this.attrs[k] ?? null; } removeAttribute(k) { delete this.attrs[k]; }
+  appendChild(c) { this.filhos.push(c); return c; } get lastChild() { return this.filhos[this.filhos.length - 1]; }
+  set innerHTML(_) { this.filhos = []; this.textContent = ""; }
+  get id() { return this.attrs.id; }
+}
+const todos = (n, f = []) => { f.push(n); (n.filhos || []).forEach((c) => todos(c, f)); return f; };
+const texto = (n) => (n.textContent || "") + " " + (n.filhos || []).map(texto).join(" ");
+const comClasse = (raiz, c) => todos(raiz).filter((n) => (" " + n.className + " ").includes(" " + c + " "));
+const botao = (raiz, t) => todos(raiz).find((n) => n.tag === "button" && texto(n).replace(/\s+/g, " ").trim() === t);
+const sincBtn = (raiz) => comClasse(raiz, "inb-topo-sinc")[0];   // o ícone de sincronizar no topo da lista (conexão em ordem: é o único controle visível)
+const opcoes = (raiz) => { const b = comClasse(raiz, "inb-conexao-mais")[0]; if (b && b.attrs["aria-expanded"] !== "true") b.onclick(); };   // abre "Opções da conexão" (testar, substituir, desconectar)
+const esperar = () => new Promise((r) => setTimeout(r, 0));
+const UUID = "11111111-1111-4111-8111-111111111111", SENHA_APP = "abcd-efgh-ijkl-mnop";
+
+/* o ambiente: h() como o da base, o kit real, o núcleo real, um banco de mentira que REGISTRA toda gravação, e "precisa" que carrega módulos de verdade */
+function ambiente({ dono = true, contas = [], pastas = [], credenciais = [], mensagens = [], sincs = [], erroMsgs = false, erroLeitura = null, erroGravar = null, publicado = true, invoke = null } = {}) {
+  const raiz = new No("div"), titulo = new No("h1"), gravacoes = [], lidas = [], chamadas = [];
+  const doc = { createElement: (t) => new No(t), createTextNode: (t) => { const n = new No("#texto"); n.textContent = t; return n; }, getElementById: (id) => (id === "inbox-view" ? raiz : todos(raiz).find((n) => n.attrs && n.attrs.id === id) || null) };
+  const tabela = (t) => { const q = { _acao: "ler", select() { return q; }, order() { return q; }, limit() { return q; }, insert(l) { q._acao = "insert"; q._l = l; gravacoes.push([t, "insert", l]); return q; },
+    update(l) { gravacoes.push([t, "update", l]); return q; }, eq(c, v) { q._eq = [c, v]; return q; }, delete() { gravacoes.push([t, "delete"]); return q; }, upsert(l) { gravacoes.push([t, "upsert", l]); return q; },
+    then(ok, er) { lidas.push(t); const dados = t === "inbox_contas" ? contas : t === "inbox_credenciais" ? credenciais : t === "inbox_mensagens_ref" ? mensagens : t === "inbox_sincronizacao" ? sincs : pastas;
+      const r = erroMsgs && t === "inbox_mensagens_ref" ? { data: null, error: { code: "42703", message: 'column "recebida_em" does not exist' } } : q._acao === "insert" ? { data: erroGravar ? null : [{ id: "novo" }], error: erroGravar } : (erroLeitura && t !== "inbox_credenciais" ? { data: null, error: erroLeitura } : { data: q._eq ? dados.filter((x) => x[q._eq[0]] === q._eq[1]) : dados, error: null }); return Promise.resolve(r).then(ok, er); } }; return q; };
+  const ctx = { console, Promise, Object, Array, JSON, String, Date, Math, Number, setTimeout, NUCLEO: N, document: doc, isOwner: () => dono, $: () => titulo, confirm: () => true,
+    sbOk: (r) => { if (r.error) throw r.error; return r.data; }, SB: { from: tabela, functions: { invoke: (nome, o) => { chamadas.push([nome, JSON.parse(JSON.stringify(o))]); return Promise.resolve(invoke ? invoke(nome, o) : { data: { ok: true, credencial: "guardada" }, error: null }); } } }, racDica: { ligar() {}, em() {} },
+    precisa: (l) => Promise.all(l.map((m) => { vm.runInContext(fs.readFileSync(new URL(`../js/${m}.js`, import.meta.url), "utf8"), ctx, { filename: `js/${m}.js` }); })) };
+  ctx.window = ctx; vm.createContext(ctx);
+  ctx.h = (tag, attrs, ...filhos) => { const e = doc.createElement(tag); if (attrs) Object.keys(attrs).forEach((k) => { const v = attrs[k]; if (v === undefined || v === null || v === false) return; if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); });
+    const add = (c) => { if (c === null || c === undefined || c === false) return; if (Array.isArray(c)) { c.forEach(add); return; } e.appendChild(typeof c === "string" || typeof c === "number" ? doc.createTextNode(String(c)) : c); }; filhos.forEach(add); return e; };
+  for (const a of ["js/graficos.js", "js/kit.js", "js/inbox-servico.js", "js/inbox.js"]) vm.runInContext(lerArq(a), ctx, { filename: a });
+  vm.runInContext("INBS.publicado=" + (publicado ? "true" : "false"), ctx);
+  return { ctx, raiz, titulo, gravacoes, lidas, chamadas, abrir: async (...a) => { await ctx.renderInbox(...a); } };
+}
+const CONTA = { id: UUID, apelido: "Pessoal", endereco: "pessoa@icloud.example", estado: "nova", provedor: "icloud" };
+
+const assentar = async () => { for (let i = 0; i < 14; i++) await esperar(); };
+const P_IN = "aaaaaaaa-0000-4000-8000-0000000000a1", P_ENV = "aaaaaaaa-0000-4000-8000-0000000000a2";
+const CONTA_OK = { ...CONTA, estado: "conectada" };
+const PASTAS = () => [{ id: P_IN, conta_id: UUID, nome_externo: "INBOX", nome_exibicao: "INBOX", uso: "entrada", total: 3, nao_lidas: 1 }, { id: P_ENV, conta_id: UUID, nome_externo: "Sent Messages", nome_exibicao: "Enviados", uso: "enviados", total: 1, nao_lidas: 0 }];
+const AGORA = Date.now();
+const MSG = (n, extra = {}) => ({ id: "dddddddd-0000-4000-8000-00000000000" + n, conta_id: UUID, pasta_id: P_IN, uid: n, uidvalidity: 700, recebida_em: new Date(AGORA - n * 3600000).toISOString(), assunto: "Assunto " + n, remetente_nome: "Ana " + n, remetente_endereco: "ana" + n + "@exemplo.com", destinatarios: [{ nome: "Eu", endereco: "eu@icloud.com" }], lida: n !== 1, sinalizada: false, respondida: false, tamanho: 1000, anexo_provavel: n === 2, ...extra });
+const REAL = (extra = {}) => ({ contas: [CONTA_OK], credenciais: [{ conta_id: UUID, estado: "ativa" }], pastas: PASTAS(), mensagens: [MSG(1), MSG(2), MSG(3), MSG(4, { pasta_id: P_ENV, assunto: "Enviada" })], sincs: [{ pasta_id: P_IN, ultima_ok_em: "2026-11-14T10:20:00.000Z", erro: null, falhas_seguidas: 0 }], ...extra });
+const ok = (dados) => ({ data: { ok: true, ...dados }, error: null });
+const erroHttp = (status, cod) => ({ data: null, error: { name: "FunctionsHttpError", message: "texto cru do servidor", context: { status, json: () => Promise.resolve({ ok: false, erro: cod }) } } });
+
+const P_ARQ = "aaaaaaaa-0000-4000-8000-0000000000a3", P_LIX = "aaaaaaaa-0000-4000-8000-0000000000a4", P_SPM = "aaaaaaaa-0000-4000-8000-0000000000a5", P_PRJ = "aaaaaaaa-0000-4000-8000-0000000000a6", P_OFF = "aaaaaaaa-0000-4000-8000-0000000000a7", P_OUTRA = "aaaaaaaa-0000-4000-8000-0000000000b1";
+const UUID2 = "22222222-2222-4222-8222-222222222222";
+const PASTAS_G = () => [...PASTAS(), { id: P_ARQ, conta_id: UUID, nome_externo: "Archive", nome_exibicao: "Arquivo", uso: "arquivo", total: 0, nao_lidas: 0, ativa: true }, { id: P_LIX, conta_id: UUID, nome_externo: "Deleted Messages", nome_exibicao: "Lixeira", uso: "lixo", total: 0, nao_lidas: 0, ativa: true },
+  { id: P_SPM, conta_id: UUID, nome_externo: "Junk", nome_exibicao: "Spam", uso: "spam", total: 0, nao_lidas: 0, ativa: true }, { id: P_PRJ, conta_id: UUID, nome_externo: "Projetos", nome_exibicao: "Projetos", uso: "outra", total: 0, nao_lidas: 0, ativa: true },
+  { id: P_OFF, conta_id: UUID, nome_externo: "Pai", nome_exibicao: "Pai (não selecionável)", uso: "outra", total: 0, nao_lidas: 0, ativa: false }, { id: P_OUTRA, conta_id: UUID2, nome_externo: "Archive", nome_exibicao: "Arquivo da outra conta", uso: "arquivo", total: 0, nao_lidas: 0, ativa: true }];
+const LEIT = ok({ mensagem: { texto: "Olá, mundo", formato: "texto", truncado: false, anexos: [] } });
+
+/* ambiente com um "servidor" que guarda o cache: aoOrganizar(corpo) devolve a resposta e, se confirmar, muda o cache que a tela relê */
+function montar({ aoOrganizar, extra = {} } = {}) {
+  const dados = REAL({ pastas: PASTAS_G(), mensagens: [MSG(1), MSG(2), MSG(3)], ...extra });
+  const a = ambiente({ ...dados, invoke: (nome, o) => { const op = o.body.operacao; if (op === "ler_mensagem") return LEIT; if (op === "organizar_mensagem") return aoOrganizar(o.body, dados); return ok({}); } });
+  a.dados = dados; a.org = () => a.chamadas.filter((c) => c[1].body.operacao === "organizar_mensagem"); return a;
+}
+const abrirMsg = async (a, n = 0) => { await a.abrir(UUID); await assentar(); comClasse(a.raiz, "inb-linha")[n].onclick(); await assentar(); };
+const acaoBtn = (a, rotulo) => comClasse(comClasse(a.raiz, "inb-leitura")[0], "inb-btn-ico").find((b) => b.attrs["aria-label"] === rotulo);
+const maisMenu = async (a) => { acaoBtn(a, "Mais").onclick(); await esperar(); return comClasse(a.raiz, "inb-menu")[0]; };
+const item = (menu, t) => todos(menu).find((n) => n.tag === "button" && (n.attrs.role === "menuitem") && texto(n).replace(/\s+/g, " ").trim().startsWith(t));
+const lidaSim = (a, id) => { const m = a.dados.mensagens.find((x) => x.id === id); m.lida = true; };
+
+/* ---------- núcleo ---------- */
+const LM = (n, extra = {}) => N.inbLinhaMensagem(MSG(n, extra));
+
+test("busca: sem acento e sem caixa, todas as palavras precisam aparecer (remetente, endereço, assunto ou destinatários); termo vazio devolve tudo", () => {
+  const l = [LM(1, { remetente_nome: "João Ação", assunto: "Fatura de dezembro" }), LM(2, { assunto: "Reunião" }), LM(3)];
+  assert.equal(N.inbBuscar(l, "").length, 3);
+  assert.deepEqual(N.inbBuscar(l, "JOAO fatura").map((m) => m.uid), [1]);
+  assert.deepEqual(N.inbBuscar(l, "reuniao").map((m) => m.uid), [2]);
+  assert.deepEqual(N.inbBuscar(l, "ana3@exemplo").map((m) => m.uid), [3]);
+  assert.equal(N.inbBuscar(l, "fatura reuniao").length, 0, "todas as palavras, não qualquer uma");
+});
+
+test("plano do lote: só as mensagens que aceitam a ação; as outras são puladas com motivo; mover exige destino da mesma conta; iCloud sem MOVE pula tudo da conta", () => {
+  const ps = PASTAS_G(), l = [LM(1), LM(2), LM(3, { pasta_id: P_ARQ })];
+  let p = N.inbLotePlano(l, "arquivar", ps, {});
+  assert.deepEqual(p.aplicar.map((m) => m.uid), [1, 2]); assert.equal(p.pulados, 1); assert.match(p.motivo, /Arquivo/);
+  p = N.inbLotePlano(l, "marcar_lida", ps, {}); assert.deepEqual(p.aplicar.map((m) => m.uid), [1], "só a não lida");
+  p = N.inbLotePlano(l, "arquivar", ps, { [UUID]: true }); assert.equal(p.aplicar.length, 0); assert.match(p.motivo, /não oferece mover/);
+  const prj = ps.find((x) => x.id === P_PRJ), outra = ps.find((x) => x.id === P_OUTRA);
+  assert.equal(N.inbLotePlano(l, "mover", ps, {}, prj).aplicar.length, 3);
+  assert.equal(N.inbLotePlano(l, "mover", ps, {}, outra).aplicar.length, 0, "destino de outra conta nunca");
+  assert.equal(N.inbLotePlano(l, "expunge", ps, {}).aplicar.length, 0, "ação fora da lista nunca");
+});
+
+test("opções da barra: lida alterna conforme a seleção; mover só com uma conta; frase final diz confirmadas, incertas, falhas e puladas", () => {
+  const ps = PASTAS_G();
+  let o = N.inbLoteOpcoes([LM(1), LM(2)], ps, {}); assert.equal(o.lida, "marcar_lida"); assert.equal(o.mover.ok, true);
+  o = N.inbLoteOpcoes([LM(2), LM(3)], ps, {}); assert.equal(o.lida, "marcar_nao_lida");
+  o = N.inbLoteOpcoes([LM(2), N.inbLinhaMensagem(MSG(3, { conta_id: UUID2 }))], ps, {}); assert.equal(o.mover.ok, false); assert.match(o.mover.motivo, /uma só conta/);
+  assert.equal(N.inbLoteRepetir("acao_em_andamento"), true); assert.equal(N.inbLoteRepetir("acao_incerta"), false);
+  const f = N.inbFraseLote("arquivar", { ok: 2, incertos: 1, falhas: 1, erros: { rede: 1 }, pulados: 1 });
+  assert.equal(f.tipo, "aviso"); assert.match(f.t, /^2 mensagens arquivadas\./); assert.match(f.t, /1 ficou sem confirmação/); assert.match(f.t, /1 falhou/); assert.match(f.t, /1 selecionada não aceita/);
+  assert.equal(N.inbFraseLote("excluir", { ok: 1 }).t, "1 mensagem movida para a Lixeira.");
+  assert.equal(N.inbFraseLote("arquivar", { falhas: 2, erros: { rede: 2 } }).tipo, "erro");
+});
+
+/* ---------- tela ---------- */
+const linhas = (a) => comClasse(a.raiz, "inb-linha");
+const selAcao = (a, t) => comClasse(a.raiz, "inb-sel-acao").find((b) => texto(b).replace(/\s+/g, " ").trim() === t);
+const avatarEv = (a, n) => ({ target: { closest: (s) => (s === ".inb-avatar" ? {} : null) } });
+const tirar = (dados, corpo, destino) => { const m = dados.mensagens.find((x) => x.uid === corpo.uid && x.pasta_id === corpo.pasta_id); if (m) m.pasta_id = destino; };
+
+test("selecionar: o avatar marca sem abrir; o botão Selecionar liga o modo; Selecionar todas pega a lista à vista; Cancelar limpa", async () => {
+  const a = montar({ aoOrganizar: () => ok({}) }); await a.abrir(UUID); await assentar();
+  assert.ok(botao(a.raiz, "Selecionar"), "o botão Selecionar aparece com mensagens");
+  linhas(a)[0].onclick(avatarEv()); await esperar();
+  assert.equal(a.chamadas.filter((c) => c[1].body.operacao === "ler_mensagem").length, 0, "tocar no avatar não abre a mensagem");
+  assert.equal(comClasse(a.raiz, "inb-selbar").length, 1); assert.match(texto(comClasse(a.raiz, "inb-selbar-n")[0]), /1 selecionada/);
+  linhas(a)[1].onclick({ target: null }); await esperar(); assert.match(texto(comClasse(a.raiz, "inb-selbar-n")[0]), /2 selecionadas/, "no modo de seleção a linha inteira marca");
+  botao(a.raiz, "Todas (3)").onclick(); await esperar(); assert.match(texto(comClasse(a.raiz, "inb-selbar-n")[0]), /3 selecionadas/);
+  botao(a.raiz, "Cancelar").onclick(); await esperar(); assert.equal(comClasse(a.raiz, "inb-selbar").length, 0);
+  assert.equal(a.org().length, 0, "selecionar nunca altera nada no provedor");
+});
+
+test("arquivar em lote: UMA chamada organizar_mensagem por mensagem, em ordem; a lista só muda depois; a frase soma o que o servidor confirmou", async () => {
+  const a = montar({ aoOrganizar: (c, d) => { tirar(d, c, P_ARQ); return ok({ resultado: "aplicada", acao: "arquivar", cache: "atualizado", destino_pasta_id: P_ARQ }); } });
+  await a.abrir(UUID); await assentar(); botao(a.raiz, "Selecionar").onclick(); await esperar(); botao(a.raiz, "Todas (3)").onclick(); await esperar();
+  selAcao(a, "Arquivar").onclick(); await assentar(); await assentar();
+  assert.deepEqual(a.org().map((c) => [c[1].body.acao, c[1].body.uid]), [["arquivar", 1], ["arquivar", 2], ["arquivar", 3]]);
+  assert.equal(linhas(a).length, 0, "as três saíram da Caixa de Entrada (relida do banco)");
+  assert.match(texto(a.raiz), /3 mensagens arquivadas\./);
+  assert.equal(comClasse(a.raiz, "inb-selbar").length, 0, "seleção vazia fecha a barra");
+});
+
+test("lote resiliente: 'em andamento' espera e repete (até 3 vezes); incerto não repete e a mensagem continua selecionada; iCloud sem MOVE não insiste nas outras", async () => {
+  let tent = 0;
+  const a = montar({ aoOrganizar: (c, d) => {
+    if (c.uid === 1) { tent++; if (tent < 3) return erroHttp(409, "acao_em_andamento"); tirar(d, c, P_LIX); return ok({ resultado: "aplicada", acao: "excluir", cache: "atualizado", destino_pasta_id: P_LIX }); }
+    if (c.uid === 2) return erroHttp(409, "acao_incerta");
+    return erroHttp(422, "acao_indisponivel"); } });
+  vm.runInContext("INB_LOTE_ESPERA=0", a.ctx);
+  await a.abrir(UUID); await assentar(); botao(a.raiz, "Selecionar").onclick(); await esperar(); botao(a.raiz, "Todas (3)").onclick(); await esperar();
+  selAcao(a, "Excluir").onclick(); for (let i = 0; i < 6; i++) await assentar();
+  assert.deepEqual(a.org().map((c) => c[1].body.uid), [1, 1, 1, 2, 3], "repetiu só a recusada por andamento; a incerta foi uma vez");
+  const t = texto(a.raiz).replace(/\s+/g, " ");
+  assert.match(t, /1 mensagem movida para a Lixeira\./); assert.match(t, /1 ficou sem confirmação/); assert.match(t, /1 falhou/);
+  assert.match(texto(comClasse(a.raiz, "inb-selbar-n")[0]), /2 selecionadas/, "as que não foram confirmadas continuam selecionadas para tentar de novo");
+});
+
+test("excluir em lote pede confirmação (e cancelar não chama o servidor); o exemplo não tem seleção; a busca filtra a lista sem ir ao servidor", async () => {
+  const a = montar({ aoOrganizar: () => ok({}) }); a.ctx.confirm = () => false; a.ctx.clearTimeout = clearTimeout;
+  await a.abrir(UUID); await assentar(); botao(a.raiz, "Selecionar").onclick(); await esperar(); botao(a.raiz, "Todas (3)").onclick(); await esperar();
+  selAcao(a, "Excluir").onclick(); await assentar(); assert.equal(a.org().length, 0);
+  botao(a.raiz, "Cancelar").onclick(); await esperar();
+  const campo = todos(a.raiz).find((n) => n.attrs && n.attrs.id === "inb-busca-campo"); assert.ok(campo, "a busca é um campo de verdade");
+  const antes = a.chamadas.length; campo.value = "Assunto 2"; campo.oninput(); await new Promise((r) => setTimeout(r, 220)); await assentar();
+  assert.equal(linhas(a).length, 1); assert.equal(a.chamadas.length, antes, "buscar não chama o servidor");
+  const d = ambiente(REAL({ pastas: PASTAS_G() })); await d.abrir(UUID); await assentar(); botao(d.raiz, "Ver exemplo da interface").onclick(); await assentar();
+  assert.equal(botao(d.raiz, "Selecionar"), undefined, "o exemplo não seleciona"); linhas(d)[0].onclick(avatarEv()); await esperar();
+  assert.equal(comClasse(d.raiz, "inb-selbar").length, 0); assert.equal(d.chamadas.length, 0);
+});
+
+test("atualização automática: só com a seção do Inbox à vista; sincroniza as contas que leem, em silêncio, e não roda de novo antes de 1 minuto", async () => {
+  const a = montar({ aoOrganizar: () => ok({}) });
+  await a.abrir(UUID); await assentar();
+  assert.equal(a.chamadas.filter((c) => c[1].body.operacao === "sincronizar_pasta").length, 0, "fora da seção do Inbox (sem data-sec) nada roda");
+  a.ctx.document.documentElement = { getAttribute: (k) => (k === "data-sec" ? "inbox" : null) };
+  const sinc = () => a.chamadas.filter((c) => c[1].body.operacao === "sincronizar_pasta").length;
+  await a.ctx.inboxAutoAtualizar(false); await assentar(); assert.equal(sinc(), 1);
+  await a.ctx.inboxAutoAtualizar(false); await assentar(); assert.equal(sinc(), 1, "menos de 1 minuto depois: não repete");
+  await a.ctx.inboxAutoAtualizar(true); await assentar(); assert.equal(sinc(), 2, "o relógio de 2 minutos força");
+  a.ctx.document.hidden = true; await a.ctx.inboxAutoAtualizar(true); assert.equal(sinc(), 2, "app em segundo plano: nada");
+});

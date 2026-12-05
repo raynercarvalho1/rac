@@ -10,7 +10,8 @@
    nunca entra no estado da tela (INBX), nunca é guardada no aparelho e nunca volta do servidor. A senha principal da conta Apple não é pedida nem aceita. O formulário só aparece com o serviço publicado (INBS.publicado).
    Regras no núcleo (NUCLEO.inb*), componentes do kit (js/kit.js). */
   var INBX={contas:[],pastas:[],cred:{},erro:null,carregando:false,conta:"todas",pasta:null,filtro:"todas",painel:"lista",msg:null,demo:false,form:false,erros:{},valores:{provedor:"icloud",apelido:"",endereco:""},aviso:null,
-    credForm:null,credErros:{},credOcupado:false,msgs:[],sincs:{},sinc:null,leit:null,baixando:null,testando:null,opcoes:null,salvandoPref:false,compor:null,testandoSmtp:null,acao:null,menuMais:null,menuPasta:false,semMover:{},gerenciar:false};
+    credForm:null,credErros:{},credOcupado:false,msgs:[],sincs:{},sinc:null,leit:null,baixando:null,testando:null,opcoes:null,salvandoPref:false,compor:null,testandoSmtp:null,acao:null,menuMais:null,menuPasta:false,semMover:{},gerenciar:false,
+    sel:{},selModo:false,lote:null,moverLote:false,busca:"",autoEm:0,autoRodando:false,atualizadoEm:null};   /* Lote 1 (substituir o Spark): seleção múltipla, ações em lote, busca e atualização automática */
   var INBX_FUTURO="Disponível nas próximas etapas";
   /* ícones (traço de 1.8, herdam a cor do texto) */
   var INBX_ICO={caixa:'<path d="M3 13l2.5-7.5A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5L21 13"/><path d="M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-5a3 3 0 0 1-6 0z"/>',
@@ -18,7 +19,7 @@
     rascunhos:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',enviados:'<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',
     arquivo:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/>',spam:'<path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/>',
     lixo:'<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',outra:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-    tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.3"/>',clip:'<path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7L9.2 17.2a1.7 1.7 0 0 1-2.4-2.4L14.5 7"/>',
+    marcado:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.3"/>',clip:'<path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7L9.2 17.2a1.7 1.7 0 0 1-2.4-2.4L14.5 7"/>',
     responder:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v3"/>',todos:'<path d="M7 14L2 9l5-5"/><path d="M12 14L7 9l5-5"/><path d="M7 9h8a6 6 0 0 1 6 6v3"/>',encaminhar:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0-6 6v3"/>',
     mais:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',voltar:'<path d="M15 5l-7 7 7 7"/>',buscar:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
     nova:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',cadeado:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',atualizar:'<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>',
@@ -42,11 +43,11 @@
     return sel||ps.filter(function(p){return p.uso==="entrada"})[0]||null}
   /* a lista: o exemplo (rotulado) ou as mensagens REAIS do cache; os dois nunca se misturam */
   function inboxMensagens(){
-    if(INBX.demo)return window.INBOX_DEMO?NUCLEO.inbFiltrar(window.INBOX_DEMO,INBX.filtro):[];
+    if(INBX.demo)return window.INBOX_DEMO?NUCLEO.inbBuscar(NUCLEO.inbFiltrar(window.INBOX_DEMO,INBX.filtro),INBX.busca):[];
     var ids={},cont=inboxContaAtual(),alvo=cont?inboxPastaAtual():null,linhas=[];
     if(cont){if(!alvo)return [];ids[alvo.id]=1}else INBX.pastas.forEach(function(p){if(p.uso==="entrada")ids[p.id]=1});
     INBX.msgs.forEach(function(r){if(r.pasta_id&&ids[r.pasta_id]){var l=NUCLEO.inbLinhaMensagem(r);if(l)linhas.push(l)}});
-    return NUCLEO.inbFiltrar(linhas,INBX.filtro)}
+    return NUCLEO.inbBuscar(NUCLEO.inbFiltrar(linhas,INBX.filtro),INBX.busca)}
   function inboxLinhaPorId(id){var r=INBX.msgs.filter(function(x){return x.id===id})[0];return r?NUCLEO.inbLinhaMensagem(r):null}
   /* abrir uma mensagem real: o texto vem do serviço na hora (sob demanda); se a pessoa abrir outra enquanto esta carrega, a resposta antiga é ignorada */
   function inboxAbrirMsg(id){
@@ -59,7 +60,7 @@
     return inboxChamar("ler_mensagem",{conta_id:m.conta_id,pasta_id:m.pasta_id,uid:m.uid}).then(function(r){
       if(!INBX.leit||INBX.leit.id!==m.id)return;
       INBX.leit=r.ok?{id:m.id,estado:"ok",dados:r}:{id:m.id,estado:"erro",erro:r.erro};inboxDesenhar()})}
-  function inboxIr(conta,pasta){INBX.gerenciar=false;INBX.menuMais=null;INBX.menuPasta=false;INBX.form=false;INBX.conta=conta||"todas";INBX.pasta=pasta||null;INBX.msg=null;INBX.leit=null;INBX.opcoes=null;INBX.painel="lista";INBX.credForm=null;INBX.credErros={};inboxDesenhar()}
+  function inboxIr(conta,pasta){if(INBX.lote)return;inboxSelLimpar();INBX.busca="";INBX.gerenciar=false;INBX.menuMais=null;INBX.menuPasta=false;INBX.form=false;INBX.conta=conta||"todas";INBX.pasta=pasta||null;INBX.msg=null;INBX.leit=null;INBX.opcoes=null;INBX.painel="lista";INBX.credForm=null;INBX.credErros={};inboxDesenhar()}
   function inboxContaAtual(){return INBX.contas.filter(function(c){return c.id===INBX.conta})[0]||null}
   /* sincronizar: as contas conectadas (a atual, ou todas na caixa unificada); cada uma lista as pastas se ainda não tem e sincroniza a pasta mostrada (ou a de entrada) */
   function inboxContasSincronizaveis(todas){var cont=todas?null:inboxContaAtual(),l=cont?[cont]:INBX.contas;return l.filter(function(c){var pv=NUCLEO.inbProvedor(c.provedor);return INBX.cred[c.id]==="ativa"&&!!(pv&&pv.leitura)})}
@@ -128,7 +129,7 @@
   /* ---- I3.2: gerenciar UMA mensagem real (lida/não lida, arquivar, excluir=Lixeira, spam, mover). A tela só muda DEPOIS da confirmação do servidor: a lista e as contagens vêm do cache que a função atualizou
      (relido do banco); se falhar, nada na tela muda e a frase diz o que aconteceu. Um toque por vez (INBX.acao); excluir pede confirmação; o exemplo e contas sem conexão nunca executam. ---- */
   function inboxOrganizar(m,acao,destino){
-    if(INBX.acao||INBX.demo||!INBS.publicado||!m||INBX.cred[m.conta_id]!=="ativa")return;
+    if(INBX.acao||INBX.lote||INBX.demo||!INBS.publicado||!m||INBX.cred[m.conta_id]!=="ativa")return;
     if(!NUCLEO.inbProvedorEscreve((INBX.contas.filter(function(c){return c.id===m.conta_id})[0]||{}).provedor))return;
     if(acao==="excluir"&&!window.confirm("Mover esta mensagem para a Lixeira? Ela sai desta pasta. O RAC não faz exclusão definitiva."))return;
     var ped={conta_id:m.conta_id,pasta_id:m.pasta_id,uid:m.uid,acao:acao};if(acao==="mover"){if(!destino)return;ped.destino_pasta_id=destino.id}
@@ -241,20 +242,107 @@
     if(INBX.demo){INBX.demo=false;INBX.msg=null;INBX.painel="lista";inboxDesenhar();return}
     precisa(["inbox-demo"]).then(function(){INBX.demo=true;INBX.msg=null;INBX.painel="lista";inboxDesenhar()},function(){INBX.aviso={tipo:"erro",t:"Não consegui abrir o exemplo agora."};inboxDesenhar()})}
   /* ---- lista agrupada por data: remetente, assunto, prévia e horário ---- */
+  /* busca nas mensagens já sincronizadas desta caixa (remetente, endereço, assunto, destinatários); a lista filtra enquanto se digita, sem ir ao servidor */
+  var INB_BUSCA_T=null;
+  function inboxBusca(){
+    var inp=h("input",{type:"search",id:"inb-busca-campo",class:"inb-busca-campo",placeholder:"Buscar mensagens","aria-label":"Buscar nas mensagens sincronizadas",autocomplete:"off",enterkeyhint:"search",value:INBX.busca||""});
+    inp.oninput=function(){var v=inp.value;clearTimeout(INB_BUSCA_T);INB_BUSCA_T=setTimeout(function(){INBX.busca=String(v||"").slice(0,120);inboxDesenhar();var n=document.getElementById("inb-busca-campo");if(n&&n.focus){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}},180)};
+    var box=h("label",{class:"inb-busca"},inboxIco("buscar"),inp);
+    if(INBX.busca){var x=h("button",{type:"button",class:"inb-busca-limpar","aria-label":"Limpar a busca",text:"×"});x.onclick=function(ev){if(ev&&ev.preventDefault)ev.preventDefault();INBX.busca="";inboxDesenhar()};box.appendChild(x)}
+    return box}
   function inboxFiltros(){var f=h("div",{class:"inb-filtros",role:"group","aria-label":"Filtrar mensagens"});
     NUCLEO.INB_FILTROS.forEach(function(x){var b=h("button",{type:"button",class:"inb-pilula"+(INBX.filtro===x[0]?" inb-pilula--ativa":""),"aria-pressed":INBX.filtro===x[0]?"true":"false",text:x[1]});b.onclick=function(){INBX.filtro=x[0];inboxDesenhar()};f.appendChild(b)});return f}
   function inboxLinha(m){
-    var b=h("button",{type:"button",class:"inb-linha"+(INBX.msg===m.id?" inb-linha--ativa":"")+(m.lida?"":" inb-linha--nova"),"aria-label":(m.lida?"":"Não lida. ")+m.remetente+". "+m.assunto});
-    b.appendChild(h("span",{class:"inb-avatar","aria-hidden":"true",text:NUCLEO.inbIniciais(m.remetente)}));
+    var sel=!!INBX.sel[m.id],modo=INBX.selModo&&!INBX.demo,b=h("button",{type:"button",class:"inb-linha"+(INBX.msg===m.id&&!modo?" inb-linha--ativa":"")+(m.lida?"":" inb-linha--nova")+(sel?" inb-linha--sel":""),"aria-label":(m.lida?"":"Não lida. ")+m.remetente+". "+m.assunto,"aria-pressed":modo?(sel?"true":"false"):null});
+    /* o avatar vira a caixa de seleção (como no Spark e no Gmail): tocar nele seleciona sem abrir; no modo de seleção, tocar em qualquer parte da linha marca ou desmarca */
+    b.appendChild(sel?h("span",{class:"inb-avatar inb-avatar--sel","aria-hidden":"true",title:"Desmarcar"},inboxIco("marcado")):h("span",{class:"inb-avatar"+(modo?" inb-avatar--livre":""),"aria-hidden":"true",title:INBX.demo?null:"Selecionar",text:modo?"":NUCLEO.inbIniciais(m.remetente)}));
     b.appendChild(h("span",{class:"inb-linha-corpo"},h("span",{class:"inb-linha-topo"},h("span",{class:"inb-remetente",text:m.remetente}),h("span",{class:"inb-meta"},m.anexo?inboxIco("clip","inb-ico--anexo"):null,h("span",{class:"inb-hora",text:NUCLEO.inbHora(m.recebida)}))),
       h("span",{class:"inb-assunto",text:m.assunto}),m.previa?h("span",{class:"inb-previa",text:m.previa}):null));
-    b.onclick=function(){inboxAbrirMsg(m.id)};return b}
+    b.onclick=function(ev){var t=ev&&ev.target,noAvatar=!!(t&&t.closest&&t.closest(".inb-avatar"));
+      if(!INBX.demo&&(INBX.selModo||noAvatar)){inboxSelAlternar(m.id);return}
+      inboxAbrirMsg(m.id)};return b}
+  /* ---- seleção múltipla e ações em lote (Lote 1). Cada mensagem vai ao servidor pelo MESMO verbo da ação individual (organizar_mensagem), uma por vez e em ordem: o servidor trava a conta, confere o estado
+     real e confirma cada uma; a lista só muda depois (relida do banco no fim). Recusa por "outra operação em andamento" (nada foi feito) espera e tenta de novo até 3 vezes; resultado incerto NUNCA se repete. ---- */
+  function inboxSelLimpar(){INBX.sel={};INBX.selModo=false;INBX.moverLote=false}
+  function inboxSelAlternar(id){if(INBX.lote)return;if(INBX.sel[id])delete INBX.sel[id];else INBX.sel[id]=true;INBX.selModo=true;INBX.moverLote=false;inboxDesenhar()}
+  function inboxSelecionadas(ms){return (ms||inboxMensagens()).filter(function(m){return !!INBX.sel[m.id]})}
+  function inboxSelAcao(nome,rotulo,est,fn){
+    var b=h("button",{type:"button",class:"inb-sel-acao",title:est.ok?rotulo:rotulo+" · "+est.motivo},inboxIco(nome),h("span",{text:rotulo}));
+    if(!est.ok||INBX.lote){b.setAttribute("aria-disabled","true");if(INBX.lote)b.setAttribute("disabled","disabled");else b.onclick=function(){INBX.aviso={tipo:"aviso",t:rotulo+": "+est.motivo};inboxDesenhar()};return b}
+    b.onclick=fn;return b}
+  function inboxSelBarra(ms){
+    var sels=inboxSelecionadas(ms),n=sels.length,L=INBX.lote,bar=h("div",{class:"inb-selbar",role:"toolbar","aria-label":"Ações nas mensagens selecionadas"}),topo=h("div",{class:"inb-selbar-topo"});
+    var cancelar=h("button",{type:"button",class:"inb-link",text:"Cancelar"});cancelar.onclick=function(){if(INBX.lote)return;inboxSelLimpar();inboxDesenhar()};if(L)cancelar.setAttribute("disabled","disabled");
+    var todas=n<ms.length,tudo=h("button",{type:"button",class:"inb-link",text:todas?"Todas ("+ms.length+")":"Nenhuma","aria-label":todas?"Selecionar todas as "+ms.length+" mensagens à vista":"Desmarcar todas"});
+    tudo.onclick=function(){if(INBX.lote)return;if(todas)ms.forEach(function(m){INBX.sel[m.id]=true});else INBX.sel={};INBX.moverLote=false;inboxDesenhar()};if(L)tudo.setAttribute("disabled","disabled");
+    topo.appendChild(cancelar);topo.appendChild(h("b",{class:"inb-selbar-n",role:"status",text:n?NUCLEO.inbPlural(n,"selecionada","selecionadas"):"Toque nas mensagens para selecionar"}));topo.appendChild(tudo);bar.appendChild(topo);
+    if(L){var parar=rkBtn("sec",L.parar?"Parando…":"Parar");parar.onclick=function(){L.parar=true;inboxDesenhar()};if(L.parar)parar.setAttribute("disabled","disabled");
+      bar.appendChild(h("div",{class:"inb-selbar-prog",role:"status"},h("span",{text:L.rotulo+" "+Math.min(L.feitos+1,L.total)+" de "+L.total+"…"}),parar));return bar}
+    var o=NUCLEO.inbLoteOpcoes(sels,INBX.pastas,INBX.semMover),acoes=h("div",{class:"inb-selbar-acoes"}),vazio={ok:false,motivo:"Selecione ao menos uma mensagem."},e=function(a){return n?o[a]:vazio};
+    acoes.appendChild(inboxSelAcao(o.lida==="marcar_lida"?"lida":"naolida",o.lida==="marcar_lida"?"Lida":"Não lida",e(o.lida),function(){inboxLote(o.lida)}));
+    acoes.appendChild(inboxSelAcao("arquivo","Arquivar",e("arquivar"),function(){inboxLote("arquivar")}));
+    acoes.appendChild(inboxSelAcao("lixo","Excluir",e("excluir"),function(){inboxLote("excluir")}));
+    acoes.appendChild(inboxSelAcao(o.spamAcao==="nao_spam"?"entrada":"spam",o.spamAcao==="nao_spam"?"Não é spam":"Spam",e(o.spamAcao),function(){inboxLote(o.spamAcao)}));
+    var mv=inboxSelAcao("mover","Mover",e("mover"),function(){INBX.moverLote=!INBX.moverLote;inboxDesenhar()});if(o.mover.ok)mv.setAttribute("aria-expanded",INBX.moverLote?"true":"false");acoes.appendChild(mv);
+    bar.appendChild(acoes);
+    if(INBX.moverLote&&n&&o.mover.ok){var lista=h("div",{class:"inb-menu-pastas inb-selbar-pastas",role:"group","aria-label":"Mover para a pasta"});
+      NUCLEO.inbDestinosMover(INBX.pastas,o.mover.conta_id,null).forEach(function(p){var b=h("button",{type:"button",class:"inb-menu-item inb-menu-pasta"},inboxIco(p.uso),h("span",{class:"inb-menu-txt"},h("b",{text:p.nome_exibicao||p.nome_externo})));
+        b.onclick=function(){inboxLote("mover",p)};lista.appendChild(b)});bar.appendChild(lista)}
+    return bar}
+  var INB_LOTE_ESPERA=2500;   /* a espera antes de repetir um pedido recusado por "outra operação em andamento" */
+  function inboxEsperar(ms){return new Promise(function(ok){setTimeout(ok,ms)})}
+  function inboxLote(acao,destino){
+    if(INBX.lote||INBX.acao||INBX.demo||!INBS.publicado)return;
+    var sels=inboxSelecionadas().filter(function(m){return INBX.cred[m.conta_id]==="ativa"&&NUCLEO.inbProvedorEscreve((INBX.contas.filter(function(c){return c.id===m.conta_id})[0]||{}).provedor)});
+    var plano=NUCLEO.inbLotePlano(sels,acao,INBX.pastas,INBX.semMover,destino),pul=inboxSelecionadas().length-plano.aplicar.length;
+    if(!plano.aplicar.length){INBX.aviso={tipo:"aviso",t:plano.motivo||"Nenhuma mensagem selecionada aceita esta ação."};inboxDesenhar();return}
+    if(acao==="excluir"&&!window.confirm(NUCLEO.inbPlural(plano.aplicar.length,"mensagem vai","mensagens vão")+" para a Lixeira e saem desta pasta. O RAC não faz exclusão definitiva. Continuar?"))return;
+    var rot={marcar_lida:"Marcando como lida",marcar_nao_lida:"Marcando como não lida",arquivar:"Arquivando",excluir:"Movendo para a Lixeira",spam:"Movendo para o Spam",nao_spam:"Devolvendo à Caixa de Entrada",mover:"Movendo"}[acao];
+    var L=INBX.lote={acao:acao,rotulo:rot,total:plano.aplicar.length,feitos:0,ok:0,incertos:0,falhas:0,erros:{},parar:false,pulados:pul,semConta:{}};
+    INBX.aviso=null;INBX.moverLote=false;inboxDesenhar();
+    function uma(m,tent){
+      var ped={conta_id:m.conta_id,pasta_id:m.pasta_id,uid:m.uid,acao:acao};if(acao==="mover")ped.destino_pasta_id=destino.id;
+      return inboxChamar("organizar_mensagem",ped).then(function(r){
+        if(!r.ok&&NUCLEO.inbLoteRepetir(r.erro)&&tent<3)return inboxEsperar(INB_LOTE_ESPERA).then(function(){return uma(m,tent+1)});
+        return r})}
+    function falhou(cod){L.falhas++;L.erros[cod]=(L.erros[cod]||0)+1}
+    var fila=plano.aplicar.slice();
+    function proxima(){
+      if(!fila.length||L.parar)return Promise.resolve();
+      var m=fila.shift();
+      if(L.semConta[m.conta_id]){falhou("acao_indisponivel");L.feitos++;return proxima()}   /* o iCloud desta conta já disse que não move: não insiste nas outras */
+      return uma(m,0).then(function(r){
+        if(r.ok){L.ok++;delete INBX.sel[m.id];if(INBX.msg===m.id&&acao!=="marcar_lida"&&acao!=="marcar_nao_lida"){INBX.msg=null;INBX.leit=null;INBX.painel="lista"}}
+        else if(r.erro==="acao_incerta"||r.erro==="confirmacao_ausente")L.incertos++;
+        else{if(r.erro==="acao_indisponivel"){INBX.semMover[m.conta_id]=true;L.semConta[m.conta_id]=true}falhou(r.erro||"desconhecido")}
+        L.feitos++;inboxDesenhar();return proxima()},function(){falhou("rede");L.feitos++;return proxima()})}
+    return proxima().then(function(){return inboxLer()}).then(function(){
+      var parado=L.parar&&L.feitos<L.total;INBX.lote=null;
+      INBX.aviso=NUCLEO.inbFraseLote(acao,{ok:L.ok,incertos:L.incertos,falhas:L.falhas,erros:L.erros,pulados:L.pulados+(parado?0:0),parado:parado,destino:destino?(destino.nome_exibicao||destino.nome_externo):null});
+      if(!Object.keys(INBX.sel).length)INBX.selModo=false;
+      inboxDesenhar()})}
+  /* ---- atualização automática ENQUANTO o Inbox está aberto e à vista (Lote 1): ao abrir, ao voltar ao app e a cada 2 minutos, as contas que leem sincronizam a caixa mostrada em silêncio, pelo MESMO
+     serviço do botão Sincronizar. Sem tela de "carregando"; conta ocupada (rotina do servidor ou ação em curso) é pulada; não redesenha enquanto a pessoa digita. A rotina do servidor (a cada 10 min) continua
+     cuidando dos avisos com o app fechado. ---- */
+  var INB_AUTO_MS=120000,INB_AUTO_TIMER=null;
+  function inboxNaTela(){try{var de=document.documentElement;return !!document.getElementById("inbox-view")&&!!(de&&de.getAttribute&&de.getAttribute("data-sec")==="inbox")&&!document.hidden}catch(e){return false}}   /* só com a seção do Inbox à vista no app (data-sec, app.js) */
+  function inboxDigitando(){try{var a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!=="inb-busca-campo")}catch(e){return false}}
+  function inboxAutoAtualizar(forcar){
+    if(INBX.autoRodando||INBX.sinc||INBX.lote||INBX.acao||INBX.demo||!INBS.publicado||!isOwner()||!inboxNaTela())return Promise.resolve(false);
+    var agora=Date.now();if(!forcar&&agora-INBX.autoEm<60000)return Promise.resolve(false);
+    var alvo=inboxContasSincronizaveis(true);if(!alvo.length)return Promise.resolve(false);
+    INBX.autoRodando=true;INBX.autoEm=agora;
+    return alvo.reduce(function(p,c){return p.then(function(){return inboxSincronizarConta(c).then(null,function(){})})},Promise.resolve())
+      .then(function(){return inboxLer()}).then(function(){INBX.autoRodando=false;INBX.atualizadoEm=Date.now();if(!INBX.sinc&&!INBX.lote&&!INBX.compor&&!inboxDigitando())inboxDesenhar();return true},function(){INBX.autoRodando=false;return false})}
+  function inboxAutoLigar(){
+    if(INB_AUTO_TIMER||typeof setInterval!=="function")return;
+    INB_AUTO_TIMER=setInterval(function(){if(!document.getElementById("inbox-view")){clearInterval(INB_AUTO_TIMER);INB_AUTO_TIMER=null;return}inboxAutoAtualizar(true)},INB_AUTO_MS)}
   function inboxVazio(icone,titulo,texto,acoes){return h("div",{class:"inb-vazio"},inboxIco(icone,"inb-vazio-ico"),h("b",{text:titulo}),h("p",{text:texto}),acoes||null)}
   function inboxLista(){
     var col=h("section",{class:"inb-mensagens","aria-label":"Mensagens"}),cont=inboxContaAtual(),tit=INBX.conta==="todas"?"Caixa de entrada":(cont?cont.apelido:"Conta"),ms=inboxMensagens();
     var cab=h("div",{class:"inb-cabeca"}),topo=h("div",{class:"inb-lista-topo"}),barra=h("div",{class:"inb-barra"}),menu=h("button",{type:"button",class:"inb-topo-btn inb-so-movel","aria-label":"Caixas"},inboxIco("menu"));menu.onclick=function(){INBX.painel="caixas";inboxDesenhar()};
     topo.appendChild(barra);barra.appendChild(menu);
-    topo.appendChild(h("div",{class:"inb-lista-tit"},h("h2",{class:"inb-titulo",text:tit}),h("div",{class:"inb-sub-linha"},h("span",{class:"inb-sub",text:INBX.demo||ms.length?ms.length+(ms.length===1?" mensagem":" mensagens")+" · "+NUCLEO.inbNaoLidas(ms)+" não lidas":(cont?cont.endereco:"Todas as contas")}),cont&&!INBX.demo?inboxProvTag(cont):null)));
+    topo.appendChild(h("div",{class:"inb-lista-tit"},h("h2",{class:"inb-titulo",text:tit}),h("div",{class:"inb-sub-linha"},h("span",{class:"inb-sub",text:(INBX.demo||ms.length?ms.length+(ms.length===1?" mensagem":" mensagens")+" · "+NUCLEO.inbNaoLidas(ms)+" não lidas":(cont?cont.endereco:"Todas as contas"))+(INBX.autoRodando?" · atualizando…":INBX.atualizadoEm&&!INBX.demo?" · atualizado às "+NUCLEO.inbHora(INBX.atualizadoEm):"")}),cont&&!INBX.demo?inboxProvTag(cont):null)));
     /* Sincronizar fica SEMPRE no cabeçalho (com o serviço publicado e alguma conta cadastrada): na Caixa unificada sincroniza todas as contas que leem; numa conta, a conta aberta. Sem conta que leia (Outlook, sem conexão), o botão
        continua à vista, inativo, e o toque explica por quê. */
     if(!INBX.demo&&INBS.publicado&&INBX.contas.length){
@@ -264,10 +352,15 @@
       else{sinc.setAttribute("aria-disabled","true");sinc.onclick=function(){var pv=cont&&NUCLEO.inbProvedor(cont.provedor);INBX.aviso={tipo:"info",t:pv&&!pv.leitura?"A leitura de e-mails do "+pv.nome+" ainda não foi liberada no Inbox.":"Conecte a conta em Gerenciar contas para sincronizar."};inboxDesenhar()}}
       barra.appendChild(sinc)}
     var novaTopo=h("button",{type:"button",class:"inb-topo-btn inb-so-movel inb-topo-nova","aria-label":"Nova mensagem",title:inboxPodeEnviar()?"Nova mensagem":"Conecte uma conta para escrever"},inboxIco("nova"));novaTopo.onclick=function(){inboxCompor("novo")};if(!inboxPodeEnviar())novaTopo.setAttribute("aria-disabled","true");barra.appendChild(novaTopo);cab.appendChild(topo);
-    cab.appendChild(h("div",{class:"inb-busca","aria-disabled":"true",title:INBX_FUTURO},inboxIco("buscar"),h("span",{text:"Buscar mensagens"})));
-    cab.appendChild(inboxFiltros());col.appendChild(cab);
+    if(INBX.demo||INBX.contas.length)cab.appendChild(inboxBusca());   /* sem conta não há o que buscar */
+    var filt=inboxFiltros();
+    if(!INBX.demo&&ms.length&&!INBX.selModo){var se=h("button",{type:"button",class:"inb-pilula inb-pilula--sel",text:"Selecionar"});se.onclick=function(){INBX.selModo=true;inboxDesenhar()};filt.appendChild(se)}
+    cab.appendChild(filt);
+    if(INBX.selModo&&!INBX.demo)cab.appendChild(inboxSelBarra(ms));
+    col.appendChild(cab);
     if(ms.length){var l=h("div",{class:"inb-linhas",role:"list"});
       NUCLEO.inbAgrupar(ms).forEach(function(g){l.appendChild(h("h3",{class:"inb-data",text:g.rotulo}));g.itens.forEach(function(m){l.appendChild(inboxLinha(m))})});col.appendChild(l)}
+    else if(INBX.busca)col.appendChild(inboxVazio("buscar","Nada encontrado","Nenhuma mensagem sincronizada desta caixa tem “"+INBX.busca.slice(0,60)+"” no remetente, no endereço ou no assunto. A busca olha as mensagens que o RAC já sincronizou."));
     else if(INBX.demo)col.appendChild(inboxVazio("caixa","Nada neste filtro","Nenhuma mensagem de exemplo corresponde a este filtro."));
     else if(!INBX.contas.length)col.appendChild(inboxVazio("caixa","Nenhuma conta cadastrada","Adicione a sua conta do iCloud para começar, ou veja o exemplo da interface."));
     else if(cont&&INBX.cred[cont.id]!=="ativa"){var gc=rkBtn("pri","Gerenciar contas");gc.onclick=inboxAbrirGerenciar;col.appendChild(inboxVazio("cadeado","Esta caixa ainda não foi lida","Conecte a conta em Gerenciar contas para o RAC poder ler esta caixa. Sem conexão, o RAC não sabe quantas mensagens existem: ela não está vazia, está sem leitura.",gc))}
@@ -278,7 +371,7 @@
     return col}
   /* "● Gmail": o provedor e o estado da conta aberta, à direita do subtítulo */
   function inboxProvTag(c){var pv=NUCLEO.inbProvedor(c.provedor),ec=NUCLEO.inbEstadoConta(c,INBX.cred[c.id]||"ausente");return h("span",{class:"inb-prov-tag",title:ec.rotulo},h("i",{class:"inb-ponto inb-ponto--"+ec.tipo,"aria-hidden":"true"}),pv?pv.nome.split(" ")[0]:c.provedor)}
-  function inboxMensagensSemFiltro(){var f=INBX.filtro;INBX.filtro="todas";var l=inboxMensagens();INBX.filtro=f;return l}
+  function inboxMensagensSemFiltro(){var f=INBX.filtro,b=INBX.busca;INBX.filtro="todas";INBX.busca="";var l=inboxMensagens();INBX.filtro=f;INBX.busca=b;return l}
   /* ---- conexão da conta: a credencial no cofre (estado, conectar, substituir, desconectar) ---- */
   /* Gmail e Outlook (I4): conexão por OAuth 2.0. O navegador só recebe a URL do provedor; o código volta ao site (OAUTH_RETORNO, app.js) e vai à função, que troca pelo token e guarda só o refresh token no cofre. Nada de senha, token ou segredo aqui. */
   function inboxOAuthIniciar(c){
@@ -574,10 +667,12 @@
   function renderInbox(conta,pasta,msg,refresh){
     VOLTAR_LOCAL=inboxVoltar;
     var abrir=INB_RE_ID.test(msg||"")?msg:null;
-    if(refresh){if(conta&&!INBX.msg){INBX.conta=conta;INBX.pasta=pasta||null}return inboxCarregar().then(function(){if(abrir&&INBX.msg!==abrir&&isOwner()&&!INBX.demo)return inboxAbrirDoAviso(abrir)})}
+    inboxAutoLigar();
+    if(refresh){if(conta&&!INBX.msg){INBX.conta=conta;INBX.pasta=pasta||null}return inboxCarregar().then(function(){if(abrir&&INBX.msg!==abrir&&isOwner()&&!INBX.demo)return inboxAbrirDoAviso(abrir)}).then(function(){inboxAutoAtualizar(false)})}
     INBX.gerenciar=false;INBX.form=false;INBX.painel="lista";INBX.msg=null;INBX.leit=null;INBX.credForm=null;INBX.credErros={};   /* entrar no Inbox de novo começa sem formulário aberto */
     if(conta){INBX.conta=conta;INBX.pasta=pasta||null}
-    return inboxCarregar().then(function(){if(isOwner()&&!INBX.demo)return inboxOAuthConcluir()}).then(function(){if(abrir&&isOwner()&&!INBX.demo)return inboxAbrirDoAviso(abrir)})}
+    inboxSelLimpar();INBX.busca="";
+    return inboxCarregar().then(function(){if(isOwner()&&!INBX.demo)return inboxOAuthConcluir()}).then(function(){if(abrir&&isOwner()&&!INBX.demo)return inboxAbrirDoAviso(abrir)}).then(function(){inboxAutoAtualizar(false)})}
   /* ===== Cartão "E-mail" da tela Início (docs/inbox.md, "Início"). O Início só abre este cartão (app.js, wEmail); TUDO o que ele mostra e faz é do Inbox: lê as mesmas tabelas (inbox_contas, inbox_pastas,
      inbox_sincronizacao, credencial, cache de cabeçalhos), sincroniza pela MESMA função (inboxSincronizarConta → serviço rac-inbox) e abre o Inbox na conta. Não há autenticação, armazenamento nem regra de e-mail própria.
      "gmail" = as identidades antigas do Início (PESSOAL.emails): enquanto o Gmail não tem conexão no Inbox, aparecem como "Fora do Inbox", sem número inventado e com um link para o Gmail. ===== */

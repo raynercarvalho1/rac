@@ -2889,6 +2889,6 @@ Família e da Casa.
 ### 1. O que fizemos
 - Causa lida em `rotina_log`: de 30/11 a 05/12 a Garmin respondeu 504/500 ao pedir o token e a rotina tentava só uma vez (dados parados em 02/12). `token()` da função garmin agora tenta até 4 vezes (5xx, 429, rede); 401 não repete. Teste novo em tests/garmin_extras.test.mjs.
 ### 2. O que estamos fazendo
-- PR, CI, publicação da função e conferência da sincronização (ver o relatório do lote).
+- Função publicada (v29, PR #186). Rotina disparada à mão: a Garmin respondeu 500 nas 4 tentativas; a sincronização segue parada.
 ### 3. O que vamos fazer
-- Se a Garmin seguir respondendo 500 depois das tentativas, revisar a chave pessoal no painel da Garmin.
+- O dono confere a chave pessoal da Garmin (revogada ou regenerada?) e grava a nova em Edge Functions → Secrets (GARMIN_PERSONAL_API_KEY); depois a rotina das 6h ou o botão Atualizar agora confirmam.

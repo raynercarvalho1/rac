@@ -19,3 +19,7 @@ token() em supabase/functions/garmin/index.ts tenta até 4 vezes (pausas 0, 2, 5
 ## Prevenção
 
 Se continuar falhando depois das tentativas, o problema é da Garmin ou da chave: conferir rotina_log e o painel de chaves da Garmin antes de mexer no código.
+
+## Atualização (05/12/2026)
+
+Função garmin v29 publicada pelo conector (o workflow garmin-publicar falhou por falta do segredo SUPABASE_ACCESS_TOKEN no Environment). Rotina disparada à mão: as 4 tentativas voltaram 500 (rotina_log id 38, "após 4 tentativas"). Logo o 500 é persistente, não passageiro: as novas tentativas não resolvem sozinhas. Hipóteses a conferir pelo dono: chave pessoal da Garmin revogada ou regenerada, ou queda do serviço da Garmin. Próximo passo: gerar chave nova na Garmin e gravar em Edge Functions → Secrets (GARMIN_PERSONAL_API_KEY).

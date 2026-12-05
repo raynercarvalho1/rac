@@ -860,7 +860,10 @@ test("Inbox: o aviso de e-mail novo abre direto a leitura da mensagem (app abert
     await pag.waitForFunction(() => typeof INBX !== "undefined" && INBX.painel === "leitura" && INBX.leit && INBX.leit.estado === "ok", null, { timeout: 15000 });
     await pag.waitForFunction(() => __acks.length === 1, null, { timeout: 5000 });
     const r = await pag.evaluate(() => ({ secao: document.documentElement.getAttribute("data-sec"), msg: INBX.msg, chamadas: __chamadas, acks: __acks, hash: location.hash, texto: document.querySelector(".inb-leitura").textContent }));
-    assert.equal(r.secao, "inbox"); assert.equal(r.msg, M); assert.deepEqual(r.chamadas, [{ operacao: "ler_mensagem", conta_id: C, pasta_id: P, uid: 2 }]); assert.deepEqual(r.acks, ["rac-ack"]);
+    assert.equal(r.secao, "inbox"); assert.equal(r.msg, M); // a atualização automática do Inbox aberto (Lote 1, 05/12/2026) também sincroniza a caixa: só leitura; nada que altere (organizar, enviar) pode sair do aviso
+    const alteram = r.chamadas.filter((c) => !["ler_mensagem", "sincronizar_pasta", "listar_pastas"].includes(c.operacao));
+    assert.deepEqual(alteram, [], "abrir pelo aviso não altera nada no provedor");
+    assert.deepEqual(r.chamadas.filter((c) => c.operacao === "ler_mensagem"), [{ operacao: "ler_mensagem", conta_id: C, pasta_id: P, uid: 2 }]); assert.deepEqual(r.acks, ["rac-ack"]);
     assert.equal(r.hash, "#inbox/" + C + "/" + P, "o endereço volta ao da lista"); assert.ok(r.texto.includes("Assunto 2") && r.texto.includes("Corpo do e-mail"));
     /* a atualização automática ao voltar ao site redesenha a rota (atuPadrao → route): NÃO pode fechar a leitura recém-aberta nem refazer a abertura */
     await pag.evaluate(() => { __chamadas.length = 0; return atuPadrao(null); }); await pag.waitForTimeout(600);

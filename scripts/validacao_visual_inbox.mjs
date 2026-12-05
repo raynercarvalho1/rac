@@ -1,0 +1,39 @@
+// Validação visual · RAC Inbox, Lote 1 (seleção múltipla, barra de ações em lote e busca): abre o Inbox do dono sobre o banco e a função simulados e captura iPhone 16 Pro Max (440 × 956) e desktop (1440),
+// claro e escuro, na lista normal, no modo de seleção (3 marcadas) e com uma busca. Mede rolagem lateral, texto cortado na barra de seleção e alvos menores que 34 px. TUDO FICTÍCIO.
+// Uso: bash scripts/nuvem_testes.sh --node scripts/validacao_visual_inbox.mjs <saida>
+import fs from "node:fs";
+import { abrir, pular } from "../tests/_timeline_comum.mjs";
+
+if (pular) { console.log(pular); process.exit(0); }
+const SAIDA = process.argv[2] || "inbox-visual"; fs.mkdirSync(SAIDA, { recursive: true });
+const C1 = "11111111-1111-4111-8111-111111111111", C2 = "22222222-2222-4222-8222-222222222222";
+const P = (n) => "aaaaaaaa-0000-4000-8000-0000000000" + n;
+const pastas = [[P("a1"), C1, "INBOX", "entrada"], [P("a2"), C1, "Archive", "arquivo"], [P("a3"), C1, "Deleted Messages", "lixo"], [P("a4"), C1, "Junk", "spam"], [P("a5"), C1, "Projetos", "outra"],
+  [P("b1"), C2, "INBOX", "entrada"], [P("b2"), C2, "Arquivo", "arquivo"], [P("b3"), C2, "Lixeira", "lixo"]].map(([id, conta_id, nome, uso]) => ({ id, conta_id, nome_externo: nome, nome_exibicao: nome, uso, total: 10, nao_lidas: uso === "entrada" ? 3 : 0, ativa: true }));
+const nomes = ["Banco Exemplo", "Maria Oliveira", "Loja Fictícia", "Escola da Olivia", "Condomínio", "Newsletter Semanal", "Carlos Souza", "Companhia Aérea Exemplo", "Farmácia", "Equipe RAC"];
+const assuntos = ["Sua fatura de dezembro chegou", "Almoço no sábado?", "Pedido enviado: acompanhe a entrega", "Reunião de pais na próxima semana", "Assembleia extraordinária", "As notícias da semana em 5 minutos", "Proposta revisada em anexo", "Seu cartão de embarque", "Receita pronta para retirada", "Resumo do mês"];
+const msgs = nomes.map((n, k) => ({ id: "dddddddd-0000-4000-8000-0000000000" + String(10 + k), conta_id: k % 2 ? C2 : C1, pasta_id: k % 2 ? P("b1") : P("a1"), uid: k + 1, uidvalidity: 7, recebida_em: new Date(Date.now() - k * 5 * 3600e3).toISOString(),
+  assunto: assuntos[k], remetente_nome: n, remetente_endereco: "contato" + k + "@exemplo.com", destinatarios: [], lida: k > 2, sinalizada: false, respondida: false, tamanho: 2000, anexo_provavel: k === 6 }));
+const TAB = { inbox_contas: [{ id: C1, apelido: "iCloud", endereco: "dono@icloud.example", provedor: "icloud", estado: "conectada", criado_em: "2026-11-01" }, { id: C2, apelido: "Gmail", endereco: "dono@gmail.example", provedor: "gmail", estado: "conectada", criado_em: "2026-11-02" }],
+  inbox_pastas: pastas, inbox_credenciais: [{ conta_id: C1, estado: "ativa" }, { conta_id: C2, estado: "ativa" }], inbox_mensagens_ref: msgs, inbox_sincronizacao: [] };
+let falhas = 0;
+const medir = (pag) => pag.evaluate(() => {
+  const d = document.documentElement, r = { lateral: d.scrollWidth > d.clientWidth + 1, cortado: [], pequeno: [] };
+  document.querySelectorAll(".inb-selbar button, .inb-selbar b, .inb-sel-acao span, .inb-busca input").forEach((e) => { if (e.scrollWidth > e.clientWidth + 1) r.cortado.push(e.className + ":" + e.textContent.slice(0, 20)); });
+  document.querySelectorAll(".inb-sel-acao, .inb-selbar .inb-link, .inb-pilula").forEach((b) => { const q = b.getBoundingClientRect(); if (q.width && (q.height < 34 || q.width < 34)) r.pequeno.push(b.textContent.slice(0, 20) + " " + Math.round(q.width) + "x" + Math.round(q.height)); });
+  return r; });
+for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440, 956], ["pc", 1440, 900]]) {
+  const { pag, erros, fechar } = await abrir({ tabelas: TAB }, { hash: "#inbox", largura: w, altura: h, tema, papel: "dono" });
+  try {
+    await pag.waitForSelector(".inb-linha", { timeout: 15000 });
+    const foto = async (etapa) => { const m = await medir(pag); if (m.lateral || m.cortado.length || m.pequeno.length || erros.length) { falhas++; console.log("FALHA", tema, nome, etapa, JSON.stringify(m), erros); } await pag.screenshot({ path: `${SAIDA}/${tema}-${nome}-${etapa}.png` }); };
+    await foto("lista");
+    await pag.click(".inb-pilula--sel"); await pag.waitForSelector(".inb-selbar");
+    for (const k of [0, 1, 3]) await pag.locator(".inb-linha").nth(k).click();
+    await foto("selecao");
+    await pag.locator(".inb-selbar .inb-link").first().click(); await pag.fill("#inb-busca-campo", "fatura"); await pag.waitForTimeout(400);
+    await foto("busca");
+  } finally { await fechar(); }
+}
+console.log(falhas ? falhas + " falha(s)" : "ok: sem rolagem lateral, sem texto cortado, sem alvo pequeno, sem erro de página");
+process.exit(falhas ? 1 : 0);

@@ -31,7 +31,8 @@ O protótipo "Finanças" da prancha RAC Tech mora na aba Central, para o dono e 
 - **Mês** com ‹ › entre os meses que têm compras (o último não avança); muda o mesmo período dos botões de mês.
 - **Gastos do mês:** o total da Central (`cuResumo`, com frete e taxas), a comparação com o mesmo período do mês anterior (`cuComparar`; verde quando caiu) e o acumulado dia a dia (`NUCLEO.finAcumulado`, até hoje no mês corrente), com no máximo uns 8 pontos de toque de 44 px e a dica do site. Abaixo, Compras (com a média) e Itens.
 - **Por categoria:** as 4 maiores e o resto em "Outros" (`NUCLEO.finCategorias`), com ícone, parte em %, valor e barra.
-- Usa o kit de composição `rtp-*` dos protótipos (`css/rac-tech.css`, seções 4c e 5). Os indicadores, filtros e quadros de sempre continuam abaixo.
+- Usa o kit de composição `rtp-*` dos protótipos (`css/rac-tech.css`, seções 4c e 5). Os filtros e os quadros de sempre continuam abaixo.
+- **Sem duplicidade (05/12/2026, versão 2026-12-05.5, pedido do dono):** com o bloco à vista, nada dele se repete na página. O gasto ("Gasto em <mês>", com a diferença em reais contra o mesmo período do mês anterior e o que veio de frete e taxas), "Compras no mês" (média, comparação e compras por mercado) e "Itens comprados" (descontos e comparação) são botões que abrem as compras do mês logo abaixo do bloco; a fileira de indicadores fica só com "Total desde…" e "Por canal". Cada categoria abre os itens dela no próprio bloco e "Outros" mostra todas; o quadro "Por categoria" antigo deixa de aparecer. Em "12 meses" e "Tudo" (sem o bloco), os indicadores e o quadro de sempre continuam.
 - Sem receitas nem saldo (o protótipo mostra; o site não tem esses dados).
 
 ## Integridade financeira

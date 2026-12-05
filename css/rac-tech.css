@@ -366,6 +366,24 @@ html.logado.rt .fin-mes .rtp-icobtn:disabled{opacity:.35;cursor:default}
 html.logado.rt .fin-graf{display:flex;flex-direction:column;gap:8px}
 html.logado.rt .fin .rtp-mini .sub{font:400 12px/1.35 var(--f-ui);color:var(--rt-text-muted)}
 html.logado.rt .fin-cats .rac-cat-ico{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center}
+/* sem duplicidade (05/12/2026): o gasto, as compras e os itens são botões que abrem as compras do mês; as categorias abrem os itens */
+html.logado.rt .fin-tot,html.logado.rt .fin-mini,html.logado.rt .fin-cat{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;min-width:0;-webkit-appearance:none;appearance:none}
+html.logado.rt .fin-tot{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:none;border:0;padding:4px;margin:-4px;border-radius:var(--rt-raio-2);min-height:44px;width:calc(100% + 8px)}
+html.logado.rt .fin-totv{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+html.logado.rt .fin-tot .sub{font:400 13px/1.4 var(--f-ui);color:var(--rt-text-muted)}
+html.logado.rt .fin-mini{border:1px solid transparent;min-height:44px}
+html.logado.rt .fin-merc{overflow-wrap:anywhere}
+html.logado.rt .fin-cat{background:none;border:0;border-bottom:1px solid var(--rt-border);border-radius:0;min-height:44px}
+html.logado.rt .fin-cat:last-child{border-bottom:0}
+html.logado.rt .fin-cat.on .rtp-cat-cab b{color:var(--rt-accent)}
+html.logado.rt .fin-tot[aria-pressed="true"],html.logado.rt .fin-mini[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--rt-accent)}
+html.logado.rt .fin-tot:hover,html.logado.rt .fin-cat:hover{background:var(--rt-surface-3)}
+html.logado.rt .fin-mini:hover{border-color:var(--rt-border-strong)}
+html.logado.rt .fin-tot:focus-visible,html.logado.rt .fin-mini:focus-visible,html.logado.rt .fin-cat:focus-visible,html.logado.rt .fin-menos:focus-visible{outline:2px solid var(--rt-accent);outline-offset:2px}
+html.logado.rt .fin-menos{background:none;border:0;padding:10px 0 0;min-height:44px;font:600 13px/1.3 var(--f-ui);color:var(--rt-accent);cursor:pointer;text-align:left}
+html.logado.rt #mercado-view .cukpis--fin{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.logado.rt #mercado-view .cukpis--fin .kpi:first-child,html.logado.rt #mercado-view .cukpis--fin .kpi:last-child{grid-column:auto}
+@media(max-width:480px){html.logado.rt #mercado-view .cukpis--fin{grid-template-columns:1fr}}
 @media(max-width:480px){html.logado.rt .fin .rtp-cartao{padding:16px}html.logado.rt .fin .rtp-num{font-size:26px}html.logado.rt .fin-area{height:120px}}
 
 /* ---------- 4d. ABAS E LISTAS (protótipo "Compras" aplicado às telas reais, os dois papéis) ---------- */
@@ -381,6 +399,20 @@ html.logado.rt .listaul .listat{font:600 14px/1.35 var(--f-ui);color:var(--rt-te
 html.logado.rt .listaul .listaq{font:400 13px/1.35 var(--f-ui);color:var(--rt-text-muted)}
 html.logado.rt .listaul li.feito .listat{color:var(--rt-text-subtle)}
 html.logado.rt .listaul .listarm{min-width:44px;min-height:44px;border-radius:var(--rt-raio-1);color:var(--rt-text-muted)}
+
+/* ---------- 4e. TELAS DA ETAPA D (protótipos Saúde, Inbox e Notícias aplicados às telas reais, os dois papéis) ---------- */
+/* Notícias: as abas viram pílulas roláveis; o primeiro destaque é o cartão grande (fundo de destaque) e os demais, linhas-cartão */
+html.logado.rt .main section:not(#mercado) .seg.nltabs{border-radius:var(--rt-raio-pilula);padding:4px;gap:4px;background:var(--rt-surface-2);border:1px solid var(--rt-border);box-shadow:none}
+html.logado.rt .main section:not(#mercado) .seg.nltabs a{border-radius:var(--rt-raio-pilula);min-height:44px;display:inline-flex;align-items:center;padding:8px 14px}
+html.logado.rt .nldest .nlcard{background:var(--rt-surface-3);border:1px solid transparent;border-radius:var(--rt-raio-2);padding:14px 16px;margin-top:8px}
+html.logado.rt .nldest .nlcard:first-of-type{background:linear-gradient(160deg,var(--rt-accent-soft-2),var(--rt-surface-3) 70%);border-color:var(--rt-border);padding:20px;margin-top:12px}
+html.logado.rt .nldest .nlcard:first-of-type .nltit{font:650 calc(21px + var(--fz))/1.25 var(--f-ui);letter-spacing:-.02em}
+html.logado.rt .nldest .nlcard:first-of-type .nltit a{color:var(--rt-text)}
+/* Inbox: o cabeçalho da caixa deixa o degradê azul antigo e usa a superfície do RAC Tech */
+html.logado.rt .inb-barra{background:var(--rt-surface-2);color:var(--rt-text);border:1px solid var(--rt-border);border-bottom:0}
+html.logado.rt .inb-barra .inb-topo-btn,html.logado.rt .inb-barra .inb-topo-sinc{background:var(--rt-surface-3);color:var(--rt-accent)}
+/* Saúde: na "Atividade da semana" o valor e o dia de cada coluna ficam legíveis (12 px), como no protótipo */
+html.logado.rt .sh-ativsem .vbv,html.logado.rt .sh-ativsem .vbl,html.logado.rt .sh-ativsem .vbl *{font-size:12px}
 
 /* ---------- 5. PROTÓTIPOS RAC Tech (#componentes/rac-tech/<área>; dados de demonstração, só o dono) ---------- */
 html.logado.rt .rtp{display:flex;flex-direction:column;gap:20px;min-width:0}

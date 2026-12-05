@@ -166,7 +166,9 @@ for (const papel of ["dono", "casa"]) for (const [w, hgt] of [[440, 956], [1440,
           total: f.querySelector(".rtp-num").textContent, pontos: [...f.querySelectorAll(".rtp-ponto")].map((b) => Math.round(Math.min(r(b).width, r(b).height))), eixo: f.querySelectorAll(".rtp-eixo span").length,
           pcts: [...f.querySelectorAll(".rtp-cat-cab span:last-child")].map((s) => parseInt(s.textContent, 10)), setas: [...f.querySelectorAll(".fin-mes .rtp-icobtn")].map((b) => Math.round(r(b).height)),
           fonteMin: Math.min(...[...f.querySelectorAll("*")].filter((e) => e.offsetParent && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => parseFloat(getComputedStyle(e).fontSize))),
+          alvos: [...f.querySelectorAll(".fin-tot,.fin-mini,.fin-cat")].map((b) => Math.round(r(b).height)), gastos: (document.querySelector("#mercado").innerText.match(/Gasto em novembro 2026/g) || []).length,
           over: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }; });
+      assert.ok(m.alvos.length >= 4 && m.alvos.every((x) => x >= 44), "gasto, compras, itens e categorias tocáveis com 44 px: " + m.alvos); assert.equal(m.gastos, 1, "o gasto do mês aparece uma vez só (sem duplicidade)");
       assert.match(m.mes, /^Novembro 2026$/); assert.equal(m.prox, true, "o último mês com compras não avança"); assert.equal(m.ant, false);
       assert.match(m.total, /^R\$\s?981,49$/, "o mesmo total da Central"); assert.ok(m.pontos.length >= 2 && m.pontos.length <= 9 && m.pontos.every((x) => x >= 44), JSON.stringify(m.pontos)); assert.equal(m.eixo, 4);
       assert.ok(m.pcts.length >= 1 && Math.abs(m.pcts.reduce((a, b) => a + b, 0) - 100) <= 2, "as categorias somam 100%: " + m.pcts); assert.ok(m.setas.every((x) => x >= 44));
@@ -190,6 +192,42 @@ test("Lista de compras RAC Tech (celular 440, dono e casa): abas em pílula e ca
       assert.ok(m.raioSeg >= 20, papel + ": abas em pílula: " + m.raioSeg); assert.ok(m.abas.every((x) => x >= 44), papel + ": abas com 44 px");
       assert.equal(m.linhas.length, 2); assert.ok(m.linhas.every((x) => x >= 56), papel + ": linhas-cartão: " + m.linhas); assert.ok(m.tirar.every((x) => x >= 44), papel + ": tirar com 44 px: " + m.tirar);
       assert.equal(m.over, false); assert.deepEqual(erros, []);
+    } finally { await fechar(); }
+  }
+});
+
+/* Etapa D · Lote C (05/12/2026, pedido do dono: "aplique a todas as telas"): Saúde ganha a "Atividade da semana" (colunas do protótipo), Notícias ganha as abas em pílula e o destaque grande,
+   o Inbox deixa o degradê antigo e o Veículo tem um só botão cheio no cartão (os dois papéis: a Fernanda também vê Veículos) */
+test("Etapa D nas telas (celular 440, escuro e claro): Saúde, Notícias e Inbox do dono; Veículos dos dois papéis; alvos de 44 px, texto ≥ 12 px, sem rolagem lateral", { skip: pular, timeout: 240000 }, async () => {
+  const S = await import("./_saude_ambiente.mjs"), hoje = new Date().toISOString().slice(0, 10);
+  for (const tema of ["dark", "light"]) {
+    const { pag, erros, fechar } = await abrirApp({ papel: "dono", tema, largura: 440, altura: 956, hash: "#saude", tabelas: { registros: REGISTROS(), garmin_dia: S.gerarDias(20, hoje), garmin_ativ: S.gerarAtivs(10, hoje) } });
+    try {
+      await pag.waitForSelector(".sh-ativsem .vb", { timeout: 15000 });
+      const s = await pag.evaluate(() => { const g = document.querySelector(".sh-ativsem"), c = g.closest(".rac-card") || g.parentElement;
+        return { n: g.querySelectorAll(".vb").length, tit: c.textContent.includes("Atividade da semana"), fonte: Math.min(...[...g.querySelectorAll(".vbv,.vbl b,.vbl small")].map((e) => parseFloat(getComputedStyle(e).fontSize))),
+          valor: [...g.querySelectorAll(".vbv")].every((e) => /\d/.test(e.textContent)), over: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }; });
+      assert.equal(s.n, 7, "7 dias"); assert.ok(s.tit); assert.ok(s.fonte >= 12, "valor e dia com 12 px: " + s.fonte); assert.ok(s.valor, "valor fixo em cada coluna"); assert.equal(s.over, false);
+      await pag.hover(".sh-ativsem .vb:last-child"); await pag.waitForTimeout(250);
+      assert.match(await pag.evaluate(() => (document.querySelector(".racdica") || {}).textContent || ""), /min/, "a dica mostra os minutos");
+      await pag.evaluate(() => { location.hash = "#newsletter"; }); await pag.waitForSelector(".nltabs a", { timeout: 15000 }); await pag.waitForTimeout(800);
+      const n = await pag.evaluate(() => { const t = document.querySelector(".nltabs"), a = [...t.querySelectorAll("a")], d = document.querySelector(".nldest .nlcard");
+        return { raio: parseFloat(getComputedStyle(t).borderRadius), alvos: a.map((x) => Math.round(x.getBoundingClientRect().height)), hero: d ? parseFloat(getComputedStyle(d.querySelector(".nltit")).fontSize) : null, heroFundo: d ? getComputedStyle(d).backgroundImage : "" }; });
+      assert.ok(n.raio >= 20, "abas em pílula: " + n.raio); assert.ok(n.alvos.every((x) => x >= 44), "abas com 44 px: " + n.alvos);
+      if (n.hero != null) { assert.ok(n.hero >= 20, "o primeiro destaque é o cartão grande: " + n.hero); assert.match(n.heroFundo, /gradient/); }
+      await pag.evaluate(() => { location.hash = "#inbox"; }); await pag.waitForSelector(".inb-exemplo", { state: "attached", timeout: 15000 }); await pag.evaluate(() => document.querySelector(".inb-exemplo").click());
+      await pag.waitForSelector(".inb-barra", { state: "attached", timeout: 15000 });
+      assert.equal(await pag.evaluate(() => getComputedStyle(document.querySelector(".inb-barra")).backgroundImage), "none", "sem o degradê antigo no cabeçalho da caixa");
+      assert.deepEqual(erros, []);
+    } finally { await fechar(); }
+  }
+  for (const papel of ["dono", "casa"]) {
+    const { pag, erros, fechar } = await abrirApp({ papel, tema: "dark", largura: 440, altura: 956, hash: "#veiculos", tabelas: { registros: REGISTROS() } });
+    try {
+      await pag.waitForSelector(".famhead", { timeout: 15000 }); await pag.waitForTimeout(500);
+      const v = await pag.evaluate(() => { const c = document.querySelector(".famhead"); return { cheios: [...c.querySelectorAll("button.mkadd")].map((b) => b.textContent), over: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }; });
+      assert.deepEqual(v.cheios, ["⛽ Novo abastecimento"], papel + ": um só botão cheio no cartão do veículo"); assert.equal(v.over, false);
+      assert.deepEqual(erros, []);
     } finally { await fechar(); }
   }
 });

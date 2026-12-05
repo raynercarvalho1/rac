@@ -494,5 +494,16 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 
 - **Decisão do dono (opção 2):** não se cria tela Finanças; a composição do protótipo vai para a aba Central da Central de Compras, para os dois papéis.
 - **Decisões técnicas:** o bloco reaproveita as contas da Central (`cuFiltrar`, `cuResumo`, `cuComparar`) e regras puras novas (`finAcumulado`, `finCategorias`). Compras e Itens entram no lugar de receitas e saldo, que o site não tem. As classes `rtp-*` dos protótipos viram o kit de composição das telas reais, sem CSS duplicado. As abas internas (`.seg.famseg`) passam a ser pílulas em todas as telas.
-- **Diferença conhecida:** o indicador "Gasto em <mês>" continua na fileira de indicadores logo abaixo (abre o detalhe das compras do mês), então o total aparece duas vezes na Central.
+- **Diferença conhecida (resolvida em 05/12/2026, versão 2026-12-05.5):** o total aparecia duas vezes na Central. Pedido do dono ("remover qualquer duplicidade"): o bloco Finanças absorve gasto, compras, itens e categorias com os mesmos cliques de antes (abrir as compras do mês, abrir os itens da categoria), e a fileira de indicadores fica com o total do histórico e o canal.
+
+## 05/12/2026 · RAC Tech Lote C: sem duplicidade na Central e a prancha nas demais telas
+
+- **Pedido do dono:** remover qualquer duplicidade e aplicar a composição dos protótipos nas telas que faltavam, até a entrega total, com autorização prévia para todos os lotes.
+- **Central de Compras:** ver o bloco do Lote B acima ("Diferença conhecida", resolvida). Nenhuma função se perdeu: o detalhe do mês e o das categorias abrem dentro do bloco.
+- **Saúde:** cartão "Atividade da semana" (colunas do protótipo) com os minutos de intensidade dos últimos 7 dias, na conta do relógio (moderados + 2 × vigorosos, a mesma de `sauMinutosSemana`); reaproveita `shColunas`/`rsColunas` (valor e dia fixos, dica do site).
+- **Notícias (Newsletter):** abas em pílula e o primeiro destaque como cartão grande; os outros destaques viram linhas-cartão. Sem imagens inventadas: a foto só aparece quando a notícia tem.
+- **Inbox:** o cabeçalho da caixa deixa o degradê azul antigo (Metis) e usa a superfície do RAC Tech.
+- **Família e Veículos:** um só botão cheio por cartão; no veículo a ação principal é "Novo abastecimento" e "Adicionar registro" fica secundário (os dois papéis).
+- **Memórias e Minha Casa:** já tinham a composição dos protótipos (foto grande do "Neste dia", grade de fotos, atalhos com ícone; capa da casa e cartões com ícone), por isso só seguem a identidade (tokens), sem reformulação.
+- **Validação:** `rac_tech` com teste novo das telas (celular 440, dois temas; Veículos nos dois papéis), o de Finanças com alvos de 44 px e o gasto uma vez só; `tela_central` com o teste de duplicidade.
 

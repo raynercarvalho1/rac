@@ -178,3 +178,31 @@ test("atualização automática: só com a seção do Inbox à vista; sincroniza
   await a.ctx.inboxAutoAtualizar(true); await assentar(); assert.equal(sinc(), 2, "o relógio de 2 minutos força");
   a.ctx.document.hidden = true; await a.ctx.inboxAutoAtualizar(true); assert.equal(sinc(), 2, "app em segundo plano: nada");
 });
+
+/* ----- Lote 3 (05/12/2026): conta que perdeu a autorização avisa na lista (antes só o ponto vermelho e o cartão de Gerenciar contas) ----- */
+test("núcleo: contas sem autorização (credencial inválida ou erro_autenticacao; desconectada não) e a frase do aviso", () => {
+  const g1 = { id: "g1", apelido: "Gmail pessoal", provedor: "gmail", estado: "erro_autenticacao" }, g2 = { id: "g2", apelido: "Gmail trabalho", provedor: "gmail", estado: "conectada" },
+    ic = { id: "i", apelido: "iCloud", provedor: "icloud", estado: "conectada" }, off = { id: "o", apelido: "Velha", provedor: "gmail", estado: "desconectada" };
+  assert.deepEqual(N.inbContasSemAutorizacao([g1, g2, ic, off], { g1: "invalida", g2: "invalida", i: "ativa", o: "invalida" }).map((c) => c.id), ["g1", "g2"]);
+  assert.deepEqual(N.inbContasSemAutorizacao([g1], {}).map((c) => c.id), ["g1"], "o estado da conta basta (a credencial pode não ter sido lida)");
+  assert.deepEqual(N.inbContasSemAutorizacao(null, null), []);
+  assert.equal(N.inbFraseSemAutorizacao([g1]), "Gmail pessoal parou de sincronizar: a autorização expirou. Reconecte a conta para voltar a receber e-mails dela aqui.");
+  assert.match(N.inbFraseSemAutorizacao([g1, g2, ic]), /^Gmail pessoal, Gmail trabalho e iCloud pararam de sincronizar: .*Reconecte as contas .*delas aqui\.$/);
+  assert.equal(N.inbFraseSemAutorizacao([]), "");
+});
+test("tela: o aviso aparece no topo da lista com um Reconectar por conta; o do Gmail abre o OAuth; o do iCloud abre o formulário em Gerenciar contas; sem conta inválida, nada", async () => {
+  const G = "33333333-3333-4333-8333-333333333333", I2 = "44444444-4444-4444-8444-444444444444";
+  const contas = [CONTA_OK, { id: G, apelido: "Gmail pessoal", endereco: "g@gmail.example", estado: "erro_autenticacao", provedor: "gmail" }, { id: I2, apelido: "iCloud antigo", endereco: "x@icloud.example", estado: "erro_autenticacao", provedor: "icloud" }];
+  const a = ambiente({ contas, credenciais: [{ conta_id: UUID, estado: "ativa" }, { conta_id: G, estado: "invalida" }, { conta_id: I2, estado: "invalida" }], pastas: PASTAS(), mensagens: [MSG(1)],
+    invoke: (nome, o) => (o.body.operacao === "oauth_iniciar" ? { data: { ok: false, erro: "configuracao" }, error: null } : ok({})) });
+  await a.abrir(); await assentar();
+  const av = comClasse(a.raiz, "inb-aut"); assert.equal(av.length, 1, "um aviso só, para todas as contas");
+  assert.equal(av[0].attrs.role, "alert"); assert.match(texto(av[0]), /Gmail pessoal e iCloud antigo pararam de sincronizar: a autorização expirou/);
+  botao(av[0], "Reconectar Gmail pessoal").onclick(); await assentar();
+  assert.equal(a.chamadas.filter((c) => c[1].body.operacao === "oauth_iniciar" && c[1].body.conta_id === G).length, 1, "o Gmail vai direto ao OAuth do Google");
+  botao(comClasse(a.raiz, "inb-aut")[0], "Reconectar iCloud antigo").onclick(); await assentar();
+  assert.equal(a.ctx.INBX.gerenciar, true); assert.equal(a.ctx.INBX.credForm, I2, "o iCloud abre o formulário da senha de app da conta certa");
+  assert.equal(a.gravacoes.length, 0, "o aviso nunca grava nada sozinho");
+  const b = ambiente({ contas: [CONTA_OK], credenciais: [{ conta_id: UUID, estado: "ativa" }], pastas: PASTAS(), mensagens: [MSG(1)] }); await b.abrir(); await assentar();
+  assert.equal(comClasse(b.raiz, "inb-aut").length, 0, "tudo em ordem: sem aviso");
+});

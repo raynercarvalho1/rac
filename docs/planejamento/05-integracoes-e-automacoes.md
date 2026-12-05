@@ -238,7 +238,7 @@ Estado: **aplicado em produção e publicado em 26/11/2026** (migrations `067`, 
 |---|---|---|
 | Rotina das 6h | `rotina_log` | última execução falhou, ou sem execução há mais de 25 h |
 | Newsletter (edições) | `newsletter_edicoes` | sem edição gravada há mais de 14 h |
-| Inbox (sincronização) | `inbox_sincronizacao` | falha seguida, ou sem sincronização há mais de 30 min; desligado se a sincronização automática está desligada em todas as contas |
+| Inbox (sincronização) | `inbox_sincronizacao` e `inbox_contas.estado` (`081`) | falha seguida, conta com a autorização expirada (`erro_autenticacao`, sincronização automática ligada), ou sem sincronização há mais de 30 min; desligado se a sincronização automática está desligada em todas as contas |
 | Robô de notícias | JSON (`noticias`, `tecdados`, `rumores`: 8 h; `newsletter`: 14 h) | atraso (coleta velha) ou falha (coleta recente, mas vazia, ou todas as fontes fora do ar) |
 | Robô de vagas | `vagas.json` (30 h) | idem |
 | Radar, Central Fiscal | view | **nunca**: só registram quando há o que fazer; sem registro é "desconhecido" |

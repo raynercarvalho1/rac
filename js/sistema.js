@@ -342,7 +342,7 @@
       atuLer(sisGithub),
       Promise.all(["noticias.json","tecdados.json","rumores.json","newsletter.json","vagas.json"].map(json)),
       dono?atuLer(function(){return SB.from("inbox_sincronizacao").select("conta_id,ultima_ok_em,ultima_tentativa_em,falhas_seguidas,duracao_ms,erro").order("ultima_tentativa_em",{ascending:false}).limit(40).then(sbOk)}):nada,
-      dono?atuLer(function(){return SB.from("inbox_contas").select("id,sync_auto").limit(20).then(sbOk)}):nada,
+      dono?atuLer(function(){return SB.from("inbox_contas").select("id,sync_auto,estado").limit(20).then(sbOk)}):nada,
       dono?atuLer(function(){return SB.from("sinais").select("entidade,estado,severidade,fatos,historico,detectado_em,encerrado_em,encerramento,notificado_em").eq("tipo","monitor.processo").order("detectado_em",{ascending:false}).limit(12).then(sbOk)}):nada]).then(function(r){
       var gh=r[5].ok?r[5].v:null,js=r[6],dados={};
       dados.rotina=r[0].ok?NUCLEO.monDeRotina(r[0].v,agora):{erroLeitura:r[0].erro};

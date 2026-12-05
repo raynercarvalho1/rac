@@ -1,4 +1,4 @@
-// Validação visual · RAC Inbox, Lote 1 (seleção múltipla, barra de ações em lote e busca): abre o Inbox do dono sobre o banco e a função simulados e captura iPhone 16 Pro Max (440 × 956) e desktop (1440),
+// Validação visual · RAC Inbox, Lotes 1 e 3 (seleção múltipla, barra de ações em lote, busca e o aviso de conta sem autorização): abre o Inbox do dono sobre o banco e a função simulados e captura iPhone 16 Pro Max (440 × 956) e desktop (1440),
 // claro e escuro, na lista normal, no modo de seleção (3 marcadas) e com uma busca. Mede rolagem lateral, texto cortado na barra de seleção e alvos menores que 34 px. TUDO FICTÍCIO.
 // Uso: bash scripts/nuvem_testes.sh --node scripts/validacao_visual_inbox.mjs <saida>
 import fs from "node:fs";
@@ -33,6 +33,20 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440
     await foto("selecao");
     await pag.locator(".inb-selbar .inb-link").first().click(); await pag.fill("#inb-busca-campo", "fatura"); await pag.waitForTimeout(400);
     await foto("busca");
+  } finally { await fechar(); }
+}
+/* Lote 3: o Gmail com a autorização expirada → aviso no topo da lista com Reconectar (texto inteiro, botão ≥ 34 px, sem rolagem lateral) */
+const TAB_AUT = { ...TAB, inbox_contas: TAB.inbox_contas.map((c) => (c.id === C2 ? { ...c, apelido: "Gmail pessoal", estado: "erro_autenticacao" } : c)), inbox_credenciais: [{ conta_id: C1, estado: "ativa" }, { conta_id: C2, estado: "invalida" }] };
+for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440, 956], ["pc", 1440, 900]]) {
+  const { pag, erros, fechar } = await abrir({ tabelas: TAB_AUT }, { hash: "#inbox", largura: w, altura: h, tema, papel: "dono" });
+  try {
+    await pag.waitForSelector(".inb-aut", { timeout: 15000 });
+    const m = await pag.evaluate(() => { const d = document.documentElement, r = { lateral: d.scrollWidth > d.clientWidth + 1, cortado: [], pequeno: [] };
+      document.querySelectorAll(".inb-aut .rac-t-texto, .inb-aut button").forEach((e) => { if (e.scrollWidth > e.clientWidth + 1) r.cortado.push(e.textContent.slice(0, 30)); });
+      document.querySelectorAll(".inb-aut button").forEach((b) => { const q = b.getBoundingClientRect(); if (q.height < 34 || q.width < 34) r.pequeno.push(Math.round(q.width) + "x" + Math.round(q.height)); });
+      return r; });
+    if (m.lateral || m.cortado.length || m.pequeno.length || erros.length) { falhas++; console.log("FALHA", tema, nome, "aviso", JSON.stringify(m), erros); }
+    await pag.screenshot({ path: `${SAIDA}/${tema}-${nome}-aviso-autorizacao.png` });
   } finally { await fechar(); }
 }
 console.log(falhas ? falhas + " falha(s)" : "ok: sem rolagem lateral, sem texto cortado, sem alvo pequeno, sem erro de página");

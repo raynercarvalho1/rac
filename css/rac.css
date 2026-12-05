@@ -810,6 +810,7 @@ a.ag-dest-titulo:hover{text-decoration:underline}
 /* lista */
 .inb-mensagens{display:flex;flex-direction:column;min-width:0;overflow-y:auto}
 .inb-mensagens>*{flex-shrink:0}
+.inb-aut{margin:6px 12px 8px;padding:var(--rac-esp-3);border-left:4px solid var(--rac-erro)}.inb-aut .rac-t-texto{overflow-wrap:anywhere}.inb-aut-acoes{display:flex;flex-wrap:wrap;gap:6px}
 .inb-cabeca{position:sticky;top:0;z-index:2;background:var(--rac-papel)}
 .inb-lista-topo{display:flex;align-items:center;gap:var(--rac-esp-3);padding:var(--rac-esp-5) var(--rac-esp-5) var(--rac-esp-2)}
 .inb-lista-tit{display:flex;flex-direction:column;min-width:0;flex:1}

@@ -352,6 +352,7 @@
       else{sinc.setAttribute("aria-disabled","true");sinc.onclick=function(){var pv=cont&&NUCLEO.inbProvedor(cont.provedor);INBX.aviso={tipo:"info",t:pv&&!pv.leitura?"A leitura de e-mails do "+pv.nome+" ainda não foi liberada no Inbox.":"Conecte a conta em Gerenciar contas para sincronizar."};inboxDesenhar()}}
       barra.appendChild(sinc)}
     var novaTopo=h("button",{type:"button",class:"inb-topo-btn inb-so-movel inb-topo-nova","aria-label":"Nova mensagem",title:inboxPodeEnviar()?"Nova mensagem":"Conecte uma conta para escrever"},inboxIco("nova"));novaTopo.onclick=function(){inboxCompor("novo")};if(!inboxPodeEnviar())novaTopo.setAttribute("aria-disabled","true");barra.appendChild(novaTopo);cab.appendChild(topo);
+    if(!INBX.demo&&INBS.publicado){var semAut=NUCLEO.inbContasSemAutorizacao(INBX.contas,INBX.cred);if(semAut.length)cab.appendChild(inboxAlertaAutorizacao(semAut))}
     if(INBX.demo||INBX.contas.length)cab.appendChild(inboxBusca());   /* sem conta não há o que buscar */
     var filt=inboxFiltros();
     if(!INBX.demo&&ms.length&&!INBX.selModo){var se=h("button",{type:"button",class:"inb-pilula inb-pilula--sel",text:"Selecionar"});se.onclick=function(){INBX.selModo=true;inboxDesenhar()};filt.appendChild(se)}
@@ -369,6 +370,12 @@
       if(sy){sy.onclick=inboxSincronizar;if(INBX.sinc){sy.setAttribute("disabled","disabled");sy.setAttribute("aria-busy","true")}}
       col.appendChild(inboxVazio("caixa","Nenhuma mensagem sincronizada ainda",cont?"Toque em Sincronizar para trazer as mensagens mais recentes. O RAC guarda só o cabeçalho; o texto e os anexos são lidos na hora de abrir.":"Escolha uma conta conectada e sincronize. Nada aqui é exemplo nem simulação.",sy))}
     return col}
+  /* aviso no topo da lista: conta que perdeu a autorização sai da rotina; um botão por conta reconecta (OAuth abre o Google/Microsoft; iCloud abre o formulário da senha de app) */
+  function inboxAlertaAutorizacao(l){var ac=h("div",{class:"inb-aut-acoes"});
+    l.forEach(function(c){var pv=NUCLEO.inbProvedor(c.provedor),oauth=!!(pv&&pv.oauth),b=rkBtn("pri",(l.length>1?"Reconectar "+(c.apelido||"conta"):"Reconectar"),{"aria-label":"Reconectar "+(c.apelido||c.endereco)});
+      if(oauth&&INBX.credOcupado)b.setAttribute("disabled","disabled");
+      b.onclick=function(){if(oauth)inboxOAuthIniciar(c);else{inboxAbrirGerenciar();INBX.credForm=c.id;INBX.credErros={};inboxDesenhar()}};ac.appendChild(b)});
+    var e=rkEstado("erro",NUCLEO.inbFraseSemAutorizacao(l),ac);e.className+=" inb-aut";return e}
   /* "● Gmail": o provedor e o estado da conta aberta, à direita do subtítulo */
   function inboxProvTag(c){var pv=NUCLEO.inbProvedor(c.provedor),ec=NUCLEO.inbEstadoConta(c,INBX.cred[c.id]||"ausente");return h("span",{class:"inb-prov-tag",title:ec.rotulo},h("i",{class:"inb-ponto inb-ponto--"+ec.tipo,"aria-hidden":"true"}),pv?pv.nome.split(" ")[0]:c.provedor)}
   function inboxMensagensSemFiltro(){var f=INBX.filtro,b=INBX.busca;INBX.filtro="todas";INBX.busca="";var l=inboxMensagens();INBX.filtro=f;INBX.busca=b;return l}

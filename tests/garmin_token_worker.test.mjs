@@ -74,3 +74,16 @@ test("workflow de publicação: manual, só main, testes antes sem secrets, Wran
   assert.match(w, /add-mask::\$URL/); assert.match(w, /workers\\\.dev#https:\/\/<oculto>/, "a URL é ocultada no log");
   for (const a of w.match(/uses: [^\s]+/g)) assert.match(a, /@[0-9a-f]{40}$/, "ação fixada por SHA: " + a);
 });
+
+test("função garmin: pede o token ao Worker com o pedido assinado, mantém o caminho direto como reserva e nunca registra a chave nem o token", () => {
+  const f = ler("supabase/functions/garmin/index.ts"), t = f.slice(f.indexOf("let caminhoDoToken"), f.indexOf("async function garmin(tok"));
+  assert.match(t, /"POST \/token " \+ ts/, "a mensagem assinada é a que o Worker confere");
+  assert.match(ler("experimentos/rac-garmin-token-worker/src/index.mjs"), /"POST \/token " \+ ts/);
+  assert.match(t, /\.eq\("chave", "garmin_relay"\)/); assert.match(t, /"x-garmin-key": key/); assert.match(t, /base \+ "\/token"/, "a chave vai em cabeçalho, nunca na URL");
+  assert.ok(t.indexOf("tokenPeloWorker(key)") < t.indexOf("const pausas = [0, 2000, 5000, 9000]"), "Worker primeiro, direto depois");
+  assert.match(t, /ApiKey " \+ key/, "o caminho direto continua existindo como reserva");
+  assert.match(t, /r\.status === 401/, "chave recusada não repete");
+  assert.ok(!/console\./.test(t), "sem log"); assert.ok(!/\+ key[^\n]*(Error|erro)/.test(t.replace(/Authorization: "ApiKey " \+ key/g, "")), "a chave não entra em mensagem de erro");
+  assert.match(f, /res\["garmin_token_via"\] = caminhoDoToken/, "a rotina registra só o caminho (worker/direto)");
+  assert.ok(/passo\("garmin_token"/.test(f) && /return "ok"/.test(f), "o resultado 'ok' do passo continua igual (monitor)");
+});

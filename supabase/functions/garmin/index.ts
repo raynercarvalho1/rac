@@ -27,11 +27,37 @@ const chavePublica = () => chaveSb("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_K
 const responder = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-/* A Garmin às vezes responde 500/502/503/504 ou 429 ao pedir o token (instabilidade do lado deles; 5 dias seguidos em 30/11 a 05/12/2026 com a rotina tentando uma vez só).
-   Tenta até 4 vezes, com pausa crescente; 401 (chave recusada) e outros 4xx não repetem. O erro final diz o último status e quantas tentativas foram. */
+/* TOKEN DA GARMIN. Desde 30/11/2026 o endpoint de token responde HTTP 500 à chave do dono quando o pedido SAI DO SUPABASE (chave falsa recebe 401, então o endpoint está no ar);
+   o mesmo pedido feito a partir da Cloudflare devolve 200 (prova de 05/12/2026, docs/garmin-token-worker.md). Por isso o token vem PRIMEIRO do Worker rac-garmin-token, com pedido
+   assinado (ECDSA P-256; a privada fica em rac_segredos, chave "garmin_relay"); a chave da Garmin vai só no cabeçalho x-garmin-key, nunca em URL, log ou resposta.
+   Se o Worker não existir, não responder ou a Garmin recusar por ele, cai no pedido direto de antes (até 4 tentativas em 5xx/429; 401 e outros 4xx não repetem). */
+let caminhoDoToken = "";   // "worker" ou "direto": só para a rotina registrar por onde o token veio (nunca o token em si)
+/* URL do Worker: GARMIN_TOKEN_WORKER_URL, ou o mesmo subdomínio da conta do Worker do Inbox (RAC_INBOX_WORKER_URL) com o nome rac-garmin-token. Nunca vai a log. */
+function urlDoWorker(): string | null {
+  const dir = (Deno.env.get("GARMIN_TOKEN_WORKER_URL") ?? "").trim(); if (dir) return dir.replace(/\/$/, "");
+  const ib = (Deno.env.get("RAC_INBOX_WORKER_URL") ?? "").trim(); if (!ib) return null;
+  try { const h = new URL(ib).hostname.split("."); if (h.length < 3) return null; h[0] = "rac-garmin-token"; return "https://" + h.join("."); } catch (_) { return null; }
+}
+async function tokenPeloWorker(key: string): Promise<{ token?: string; erro: string }> {
+  const base = urlDoWorker(); if (!base) return { erro: "sem URL do Worker" };
+  try {
+    const { data } = await admin().from("rac_segredos").select("valor").eq("chave", "garmin_relay").maybeSingle();
+    if (!data?.valor?.privada) return { erro: "sem chave de assinatura do Worker" };
+    const priv = await crypto.subtle.importKey("jwk", data.valor.privada, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+    const ts = String(Math.floor(Date.now() / 1000));
+    const sig = b64u(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, priv, txt("POST /token " + ts)));
+    const r = await fetch(base + "/token", { method: "POST", headers: { "x-rac-ts": ts, "x-rac-sig": sig, "x-garmin-key": key }, signal: AbortSignal.timeout(20000) });
+    if (!r.ok) return { erro: "Worker respondeu " + r.status };
+    const o = await r.json().catch(() => null) as { ok?: boolean; status?: number; token?: string } | null;
+    if (o?.ok && typeof o.token === "string" && o.token.trim()) return { token: o.token.trim(), erro: "" };
+    return { erro: "Garmin respondeu " + (o?.status ?? "?") + " pelo Worker" };
+  } catch (e) { return { erro: "Worker indisponível (" + String((e as Error).message ?? e).slice(0, 80) + ")" }; }
+}
 async function token(): Promise<string> {
   const key = (Deno.env.get("GARMIN_PERSONAL_API_KEY") ?? "").trim();
   if (!key) throw new Error("falta o segredo GARMIN_PERSONAL_API_KEY");
+  const w = await tokenPeloWorker(key);
+  if (w.token) { caminhoDoToken = "worker"; return w.token; }
   const pausas = [0, 2000, 5000, 9000];
   let ultimo = "";
   for (let i = 0; i < pausas.length; i++) {
@@ -41,7 +67,7 @@ async function token(): Promise<string> {
         method: "POST", headers: { Accept: "*/*", Authorization: "ApiKey " + key },
       });
       if (r.status === 401) throw new Error("a Garmin recusou a chave (expirou ou foi apagada?)");
-      if (r.ok) return (await r.text()).trim();
+      if (r.ok) { caminhoDoToken = "direto"; return (await r.text()).trim(); }
       ultimo = "Garmin respondeu " + r.status + " ao pedir o token";
       if (r.status < 500 && r.status !== 429) throw new Error(ultimo);
     } catch (e) {
@@ -50,7 +76,7 @@ async function token(): Promise<string> {
       ultimo = /^Garmin respondeu/.test(m) ? m : "falha de rede ao pedir o token da Garmin (" + m + ")";
     }
   }
-  throw new Error(ultimo + " (após " + pausas.length + " tentativas)");
+  throw new Error(ultimo + " (direto, após " + pausas.length + " tentativas; Worker: " + w.erro + ")");
 }
 async function garmin(tok: string, path: string) {
   const r = await fetch(BASE + path, { headers: { Accept: "application/json", Authorization: "Bearer " + tok } });
@@ -700,6 +726,7 @@ async function rotina(req: Request) {
   };
   let tok: string | null = null;
   await passo("garmin_token", async () => { tok = await token(); return "ok"; });
+  if (tok) res["garmin_token_via"] = caminhoDoToken;
   if (tok) {
     await passo("garmin_dias", () => sincDias(adm, tok!, uid, {}, hoje, 13));
     await passo("garmin_treinos", () => sincAtiv(adm, tok!, uid, {}));

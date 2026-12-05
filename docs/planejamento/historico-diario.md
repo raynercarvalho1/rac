@@ -2963,3 +2963,20 @@ Família e da Casa.
 - 10 documentos alterados desde a geração aguardam autorização para a atualização com IA (estimativa: ~90 mil tokens sem o histórico diário; ~230 mil a mais com ele).
 ### 3. O que vamos fazer
 - Decisão do dono: excluir o histórico diário do grafo e onde guardar o grafo e o cache de forma persistente (hoje ficam no contêiner, que é temporário).
+
+## 05/12/2026 · Política pública de privacidade do RAC
+
+### 1. O que fizemos
+- Criada a página pública `privacidade.html`, com explicação do tratamento de dados do RAC e do acesso OAuth ao Gmail, armazenamento do refresh token no Vault, uso funcional dos dados, direitos do titular, revogação e contato.
+- Link para a política incluído no rodapé da navegação lateral do aplicativo.
+- Criado `docs/privacidade.md` com o escopo e as regras de manutenção.
+- Criado `tests/privacidade.test.mjs` para verificar os pontos essenciais da política e o link na página inicial.
+- Service worker atualizado para a versão `2026-12-05.12`.
+
+### 2. O que estamos fazendo
+- Alterações na branch `feat/politica-privacidade-google`; aguardando CI e integração.
+- A página ainda não está publicada em produção.
+
+### 3. O que vamos fazer
+- Integrar a alteração após CI verde e conferir a URL pública `https://raynercarvalho.com.br/privacidade.html`.
+- Preencher o link no Google Auth Platform e continuar a configuração OAuth.

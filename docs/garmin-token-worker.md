@@ -1,6 +1,6 @@
 # Worker rac-garmin-token (token da Garmin pela Cloudflare)
 
-**Estado (05/12/2026): em prova.** Só vira o caminho padrão depois de a sincronização real funcionar (ver o histórico diário).
+**Estado (05/12/2026): validado em produção.** A função `garmin` v30 pede o token ao Worker primeiro; a rotina manual (`rotina_log` id 39) terminou `ok: true` com `garmin_token_via: "worker"`, 6 dias, 200 treinos, extras e rotas gravados, e `garmin_dia` voltou a avançar até 05/12.
 
 ## Problema
 Desde 30/11/2026 o endpoint de token da Garmin Personal API respondia **HTTP 500 (corpo vazio)** à chave do dono quando o pedido saía do Supabase (Edge Function `garmin`). Provado pela sonda de 05/12/2026: a chave existe (133 caracteres, sem espaço nem aspas); uma chave falsa recebe **401** (o endpoint está no ar); a chave real recebe **500**, com ou sem User-Agent e com ou sem corpo. Logo não é formato do pedido nem queda geral da Garmin.
@@ -17,3 +17,9 @@ O 500 depende da origem do pedido. O Worker repete o MESMO pedido a partir da Cl
 
 ## Publicação
 Workflow manual `.github/workflows/garmin-token-worker-publicar.yml` (só `main`, Environment `cloudflare-production`, Wrangler do lockfile). Testes: `tests/garmin_token_worker.test.mjs`.
+
+## Função e rastreio
+- `token()` tenta o Worker (pedido assinado) e, só se ele falhar, o caminho direto (4 tentativas em 5xx/429). A rotina grava `garmin_token_via` (`worker` ou `direto`) em `rotina_log.resumo`, nunca o token.
+- Se o Worker sumir, a rotina continua pelo caminho direto (hoje devolve 500; o erro final cita as duas causas).
+- Pendência do dono: o Environment `supabase-producao` não tem `SUPABASE_ACCESS_TOKEN`, então `garmin-publicar.yml` não funciona; a função foi publicada pelo MCP do Supabase.
+- O health check do workflow tenta por até ~60 s (a publicação demora a propagar).

@@ -114,7 +114,13 @@ jobs:
           [ -n "$URL" ] || { echo "::error::não achei a URL do Worker na saída"; exit 1; }
           echo "::add-mask::$URL"
           # verificação de saúde: sem assinatura o Worker TEM de recusar (401); prova que está no ar e protegido
-          COD=$(curl -sS -m 30 -o /dev/null -w '%{http_code}' -X POST "$URL/token" || true)
+          # a publicação leva alguns segundos para propagar: tenta por até ~60 s antes de dar por falha
+          COD=""
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            COD=$(curl -sS -m 15 -o /dev/null -w '%{http_code}' -X POST "$URL/token" || true)
+            [ "$COD" = "401" ] && break
+            sleep 5
+          done
           echo "Chamada sem assinatura: HTTP $COD (esperado 401)"
           [ "$COD" = "401" ] || { echo "::error::o Worker não respondeu 401 sem assinatura"; exit 1; }
           echo "### Worker rac-garmin-token publicado" >> "$GITHUB_STEP_SUMMARY"

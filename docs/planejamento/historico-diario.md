@@ -2892,3 +2892,12 @@ Família e da Casa.
 - Função publicada (v29, PR #186). Rotina disparada à mão: a Garmin respondeu 500 nas 4 tentativas; a sincronização segue parada.
 ### 3. O que vamos fazer
 - O dono confere a chave pessoal da Garmin (revogada ou regenerada?) e grava a nova em Edge Functions → Secrets (GARMIN_PERSONAL_API_KEY); depois a rotina das 6h ou o botão Atualizar agora confirmam.
+
+## 05/12/2026 (13) · Garmin: token pela Cloudflare (Worker rac-garmin-token)
+### 1. O que fizemos
+- Causa provada: o endpoint de token da Garmin responde 500 à chave do dono só quando o pedido sai do Supabase (chave falsa recebe 401; pela Cloudflare a chave real recebe 200). Worker `rac-garmin-token` (PR #188, publicado pelo workflow com Environment aprovado pelo dono) e função `garmin` v30: token pelo Worker (pedido assinado ECDSA, chave privada em `rac_segredos`) e caminho direto como reserva.
+- Validação real: rotina manual (`rotina_log` id 39) `ok: true`, `garmin_token_via: worker`, 6 dias, 200 treinos, extras e rotas; `garmin_dia` voltou a avançar até 05/12.
+### 2. O que estamos fazendo
+- PR da função v30, doc e correção do health check do workflow (tentativas por ~60 s). Sonda temporária `garmin-sonda` neutralizada.
+### 3. O que vamos fazer
+- Conferir a rotina automática das 6h de 06/12 (`rotina_log` com `garmin_token_via: worker`). Dono: gravar `SUPABASE_ACCESS_TOKEN` no Environment `supabase-producao` para o workflow garmin-publicar voltar a funcionar.

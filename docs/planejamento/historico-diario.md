@@ -1092,9 +1092,19 @@ Família e da Casa.
 
 ## 15/11/2026 (noite) · RAC Inbox — barra inferior subindo ao rolar no iPhone (branch `claude/inbox-barra-fixa-ios`)
 
+### 1. O que fizemos
+
 - **Sintoma (dono, iPhone/PWA):** ao rolar a lista do Inbox, a barra inferior e os botões flutuantes (←, ↑, +) sobem até o meio da tela; ao rolar para cima, voltam.
-- **Causa:** **não comprovada** (não há WebKit/iPhone neste ambiente). Hipótese: o WebKit arrasta os elementos `position:fixed` com a camada da página numa lista longa recortada por `overflow:hidden` + `border-radius`. Correção defensiva (`css/rac.css`, versão `2026-11-15.9`): camada própria (`translate3d`) para `#barra`, `.voltarbtn`, `.topobtn`, `.capbtn` e `overflow:clip` na lista. Teste de texto em `tests/inbox_notificacao_abrir.test.mjs`.
-- **Próximo:** o dono confirma no iPhone; se persistir, medir (lista com poucas mensagens? outra página também?) e considerar limitar as linhas desenhadas (paginar a lista).
+- **Correção defensiva** (`css/rac.css`, versão `2026-11-15.9`): camada própria (`translate3d`) para `#barra`, `.voltarbtn`, `.topobtn`, `.capbtn` e `overflow:clip` na lista. Teste de texto em `tests/inbox_notificacao_abrir.test.mjs`.
+
+### 2. O que estamos fazendo
+
+- **Causa não comprovada:** não havia WebKit/iPhone neste ambiente. A hipótese era o WebKit arrastar elementos `position:fixed` com a camada da página numa lista longa recortada por `overflow:hidden` + `border-radius`.
+- A correção defensiva aguardava validação no iPhone.
+
+### 3. O que vamos fazer
+
+- O dono confirma no iPhone; se persistir, medir (lista com poucas mensagens? outra página também?) e considerar limitar as linhas desenhadas (paginar a lista).
 ## 15/11/2026 (noite) · RAC Inbox — notificação com assunto/remetente e abertura direta (branch `claude/inbox-push-mensagem-direta`)
 
 ### 1. O que fizemos
@@ -1124,10 +1134,19 @@ Família e da Casa.
 
 ## 15/11/2026 (noite) · RAC Inbox — toque na notificação não levava à mensagem (branch `claude/inbox-toque-confirmacao`)
 
+### 1. O que fizemos
+
 - **Sintoma (iPhone, versões .8/.9):** o toque só trazia o app para a frente, na página que estava aberta (Início).
-- **Auditoria:** a rota e a leitura direta funcionam no site de verdade (teste novo em Chromium); a falha está entre o service worker e a janela do iPhone. Causa exata **não comprovada**.
+- **Auditoria:** a rota e a leitura direta funcionavam no site de verdade (teste novo em Chromium); a falha estava entre o service worker e a janela do iPhone. Causa exata **não comprovada**.
 - **Correção (versão `2026-11-15.10`):** a página confirma o aviso (`rac-ack`); sem confirmação em 1,5 s o service worker navega a janela ao destino e, se falhar, abre janela nova; diagnóstico do toque (`__rac-diag`) vai para Sistema → erros quando houve reserva ou erro. Testes atualizados (`notificacao`, `inbox_notificacao_abrir`, `navegador`).
-- **Próximo:** novo teste no iPhone; se ainda falhar, ler o erro "toque sem confirmação da página" em Sistema.
+
+### 2. O que estamos fazendo
+
+- A correção estava implementada no código, mas aguardava novo teste real no iPhone.
+
+### 3. O que vamos fazer
+
+- Novo teste no iPhone; se ainda falhar, ler o erro "toque sem confirmação da página" em Sistema.
 
 ## 15/11/2026 (noite) · RAC Inbox — publicação protegida do Worker de produto pelo GitHub Actions (branch `claude/rac-inbox-smtp-send-xpg9gm`)
 

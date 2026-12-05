@@ -237,6 +237,7 @@
     function difTxt(a, b, fmt, pct) { var d = Math.round((a - b) * 100) / 100; return (d > 0 ? "▲ +" : d < 0 ? "▼ −" : "= ") + fmt(Math.abs(d)) + (pct && b > 0 && d !== 0 ? " (" + PCT.format(Math.abs(d) / b) + ")" : ""); }
 
     body.appendChild(ultimaCompra());   /* a última compra no topo (pedido do dono, 21/11/2026): acesso rápido, sem rolar a tela */
+    var finLugar = h("div"); body.appendChild(finLugar);   /* Finanças (RAC Tech, 05/12/2026): preenchido abaixo, só na aba Central com um mês escolhido */
     var seg = h("div", { class: "seg mkmeses", role: "group", "aria-label": "Mês" });
     meses.slice(-12).forEach(function (k) {
       var b = h("button", { type: "button", "aria-pressed": k === st.mes ? "true" : "false", text: mesCurto(k) });
@@ -256,10 +257,11 @@
     /* Central (sem filtro de categoria): o gasto é o valor pago das compras, com os ajustes dos pedidos (frete, taxas, desconto geral) que não pertencem a nenhuma área; as áreas somam só os itens */
     var central = PN.cab && PN.area === "" && !CU.cat, gastoTot = total, ajCentral = 0;
     if (central) {
-      var resC = Nn.cuResumo(Nn.cuFiltrar(pnDados().base, { de: fPer.de, ate: fPer.ate, canal: CU.canal, estab: CU.estab })); gastoTot = resC.total; ajCentral = resC.ajustes;
+      var listaC = Nn.cuFiltrar(pnDados().base, { de: fPer.de, ate: fPer.ate, canal: CU.canal, estab: CU.estab }), resC = Nn.cuResumo(listaC); gastoTot = resC.total; ajCentral = resC.ajustes;
       if (perMes) { var cmpC = Nn.cuComparar(pnDados().base, { canal: CU.canal, estab: CU.estab }, st.mes, hojeLocal());
         gNota = cmpC.anterior.compras ? difTxt(cmpC.atual.total, cmpC.anterior.total, money, true) + " vs " + rotAnt + " (" + money(cmpC.anterior.total) + ")" : i === 0 ? "primeiro mês registrado" : "sem compras em " + rotAnt;
         gCls = cmpC.anterior.compras ? (cmpC.dif > 0 ? "up" : cmpC.dif < 0 ? "down" : "") : ""; }
+      if (perMes) finLugar.appendChild(painelFinancas({ meses: meses, lista: listaC, res: resC, cmp: cmpC, rotAnt: rotAnt }));
     }
     function cmpLinha(a, b, un1, unN) { return (P.anteriorInteiro ? "Em " + nomeAnt + " (mês inteiro)" : "Até o dia " + P.diaAnterior + " de " + nomeAnt) + ": " + b + " " + (b === 1 ? un1 : unN) + " · " + difTxt(a, b, String, false); }
     /* os quadros do topo abrem o detalhe: os três do mês mostram as compras do mês; o total mostra mês a mês */
@@ -349,6 +351,54 @@
       b.onclick = function () { st.voltarY = window.scrollY; location.hash = linkProd(x.p); };
       return b;
     }));
+  }
+  /* Finanças (RAC Tech, 05/12/2026, decisão do dono: a composição do protótipo "Finanças" mora na aba Central, para o dono e para a Fernanda):
+     o mês com ‹ ›, o gasto do mês com a comparação e o acumulado dia a dia, e as categorias. As contas são as da Central (cuFiltrar/cuResumo, NUCLEO.fin*). */
+  var FIN_SETA = { esq: "m15 18-6-6 6-6", dir: "m9 18 6-6-6-6" };
+  function painelFinancas(o) {
+    var Nn = NU(), mes = st.mes, k = o.meses.indexOf(mes), nome = mesNome(mes), R = o.res;
+    function seta(d, rot) {
+      var b = h("button", { type: "button", class: "rtp-icobtn", "aria-label": rot, title: rot });
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + FIN_SETA[d < 0 ? "esq" : "dir"] + '"/></svg>';
+      var nk = o.meses[k + d]; if (!nk) b.disabled = true;
+      b.onclick = function () { if (!nk) return; st.mes = nk; CU.per = nk; st.kpiNota = null; st.pick = null; repinta(); };
+      return b;
+    }
+    var cab = h("div", { class: "rtp-cartao rtp-mes fin-mes", role: "group", "aria-label": "Mês" }, seta(-1, "Mês anterior"), h("b", { "aria-live": "polite", text: nome.charAt(0).toUpperCase() + nome.slice(1) }), seta(1, "Próximo mês"));
+    var pct = o.cmp && o.cmp.anterior.compras && o.cmp.pct != null ? o.cmp.pct : null;
+    var selo = pct == null ? null : h("span", { class: "rtp-badge " + (pct <= 0 ? "rtp-badge--ok" : "rtp-badge--erro"), title: "Comparado com " + o.rotAnt, text: (pct < 0 ? "▼ " : pct > 0 ? "▲ " : "= ") + PCT.format(Math.abs(pct)) + " vs. mês anterior" });
+    var serie = Nn.finAcumulado(o.lista, mes, hojeLocal());
+    function area() {
+      if (serie.length < 2) return h("p", { class: "sub", text: serie.length ? "O acumulado aparece a partir do segundo dia do mês." : "Este mês ainda não começou." });
+      var w = 300, hh = 100, n = serie.length, mx = Math.max.apply(null, serie.map(function (x) { return x.acum; })) * 1.1 || 1,
+        pts = serie.map(function (x, j) { return [j * (w / (n - 1)), hh - (x.acum / mx) * hh]; }),
+        linha = pts.map(function (p, j) { return (j ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" "), box = h("div", { class: "rtp-area fin-area" });
+      box.innerHTML = '<svg viewBox="0 0 ' + w + " " + hh + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rtp-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="rtp-stop-a"/><stop offset="1" class="rtp-stop-b"/></linearGradient></defs><path class="rtp-area-f" d="' + linha + " L" + w + " " + hh + " L0 " + hh + ' Z"/><path class="rtp-area-l" d="' + linha + '"/></svg>';
+      var passo = Math.max(1, Math.ceil(n / 8));   /* no máximo ~8 pontos de toque (alvos de 44 px sem se cobrirem) */
+      pts.forEach(function (p, j) {
+        if (j % passo && j !== n - 1) return;
+        var x = serie[j], b = h("button", { type: "button", class: "rtp-ponto" + (j === n - 1 ? " fim" : ""), style: "left:" + (p[0] / w * 100) + "%;top:" + (p[1] / hh * 100) + "%", "aria-label": "Até o dia " + x.dia + ": " + money(x.acum) });
+        if (window.racDica) window.racDica.ligar(b, function () { return ["Até o dia " + x.dia + " de " + nome, money(x.acum) + " acumulado"]; });
+        box.appendChild(b);
+      });
+      var eixo = [0, Math.round((n - 1) / 3), Math.round(2 * (n - 1) / 3), n - 1].map(function (j) { return h("span", { text: String(serie[j].dia) }); });
+      return h("div", { class: "fin-graf" }, box, h("div", { class: "rtp-eixo", "aria-hidden": "true" }, eixo));
+    }
+    var gasto = h("section", { class: "rtp-cartao rtp-c7", "aria-label": "Gastos do mês" },
+      h("div", { class: "rtp-cartao-cab" }, h("span", { class: "rtp-rot", text: "Gastos do mês" }), selo),
+      h("div", { class: "rtp-num", text: money(R.total) }), area(),
+      h("div", { class: "rtp-dois" },
+        h("div", { class: "rtp-mini" }, h("span", { class: "rtp-rot", text: "Compras" }), h("b", { class: "rtp-num-m", text: String(R.compras) }), h("span", { class: "sub", text: R.media != null ? "média de " + money(R.media) : "nenhuma compra" })),
+        h("div", { class: "rtp-mini" }, h("span", { class: "rtp-rot", text: "Itens" }), h("b", { class: "rtp-num-m", text: String(R.itens) }), h("span", { class: "sub", text: R.ajustes ? "inclui " + sinalMoney(R.ajustes) + " de frete e taxas" : "só produtos" }))));
+    var cats = Nn.finCategorias(R.porCategoria, 5), lista = h("div", { class: "fin-cats" });
+    cats.forEach(function (c) {
+      var ico = c.cat && window.RACcat ? RACcat.deMeta({ categoria: c.cat }) : h("span", { class: "rac-cat-ico", "data-cat": "neutro", "aria-hidden": "true", text: "…" });
+      lista.appendChild(h("div", { class: "rtp-cat" }, h("div", { class: "rtp-cat-cab" }, ico, h("b", { text: c.nome }), h("span", { text: c.pct + "% · " + money(c.total) })),
+        h("div", { class: "rtp-trilho", role: "img", "aria-label": c.nome + ": " + c.pct + "%" }, h("i", { style: "width:" + c.pct + "%" }))));
+    });
+    var porCat = h("section", { class: "rtp-cartao rtp-c5", "aria-label": "Por categoria" }, h("h3", { text: "Por categoria" }),
+      cats.length ? lista : h("p", { class: "empty", text: "Sem categorias neste mês." }));
+    return h("div", { class: "fin" }, cab, h("div", { class: "rtp-grade" }, gasto, porCat));
   }
   /* Quadro com a compra mais recente: mercado, data, total e todos os itens do mais caro para o mais barato */
   /* as 3 últimas compras em linhas curtas (a mais recente em destaque); tocar numa linha abre os itens (pedido do dono, 21/11/2026) */

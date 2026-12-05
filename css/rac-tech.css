@@ -359,6 +359,29 @@ html.logado.rt .ag-dia-card .rac-lista{margin:0}
   html.logado.rt .ag-cal-dia{min-height:48px}
 }
 
+/* ---------- 4c. FINANÇAS (aba Central da Central de Compras, os dois papéis; usa o kit de composição rtp-* dos protótipos) ---------- */
+html.logado.rt .fin{display:flex;flex-direction:column;gap:16px;margin:0 0 16px}
+html.logado.rt .fin-mes{padding:6px 8px}
+html.logado.rt .fin-mes .rtp-icobtn:disabled{opacity:.35;cursor:default}
+html.logado.rt .fin-graf{display:flex;flex-direction:column;gap:8px}
+html.logado.rt .fin .rtp-mini .sub{font:400 12px/1.35 var(--f-ui);color:var(--rt-text-muted)}
+html.logado.rt .fin-cats .rac-cat-ico{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center}
+@media(max-width:480px){html.logado.rt .fin .rtp-cartao{padding:16px}html.logado.rt .fin .rtp-num{font-size:26px}html.logado.rt .fin-area{height:120px}}
+
+/* ---------- 4d. ABAS E LISTAS (protótipo "Compras" aplicado às telas reais, os dois papéis) ---------- */
+/* abas internas das telas (.seg.famseg: Lista, Família, Carreira, Fiscal, Painel...): pílula como no protótipo */
+html.logado.rt .main section:not(#mercado) .seg.famseg{border-radius:var(--rt-raio-pilula);padding:4px;gap:4px;background:var(--rt-surface-2);border:1px solid var(--rt-border)}
+html.logado.rt .main section:not(#mercado) .seg.famseg a,html.logado.rt .main section:not(#mercado) .seg.famseg button{border-radius:var(--rt-raio-pilula);min-height:44px}
+/* itens da Lista de compras e das tarefas: uma linha-cartão por item, com alvo de 44 px */
+html.logado.rt .listaul{gap:8px}
+html.logado.rt .listaul li,html.logado.rt .listaul li:first-child{background:var(--rt-surface-3);border:1px solid transparent;border-radius:var(--rt-raio-2);padding:0 8px 0 14px;min-height:56px}
+html.logado.rt .listaul li:hover{border-color:var(--rt-border-strong)}
+html.logado.rt .listaul input{accent-color:var(--rt-accent-fill)}
+html.logado.rt .listaul .listat{font:600 14px/1.35 var(--f-ui);color:var(--rt-text)}
+html.logado.rt .listaul .listaq{font:400 13px/1.35 var(--f-ui);color:var(--rt-text-muted)}
+html.logado.rt .listaul li.feito .listat{color:var(--rt-text-subtle)}
+html.logado.rt .listaul .listarm{min-width:44px;min-height:44px;border-radius:var(--rt-raio-1);color:var(--rt-text-muted)}
+
 /* ---------- 5. PROTÓTIPOS RAC Tech (#componentes/rac-tech/<área>; dados de demonstração, só o dono) ---------- */
 html.logado.rt .rtp{display:flex;flex-direction:column;gap:20px;min-width:0}
 html.logado.rt .rtp-aviso{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:var(--rt-raio-2);background:var(--rt-accent-soft);border:1px solid var(--rt-accent-soft-2);color:var(--rt-text);font:500 13px/1.4 var(--f-ui)}

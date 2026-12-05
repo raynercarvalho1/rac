@@ -154,3 +154,42 @@ for (const [w, alt] of [[390, 844], [440, 956], [1440, 900]]) for (const tema of
     } finally { await fechar(); }
   });
 }
+
+/* Etapa D · Lote B (05/12/2026, decisão do dono: protótipo "Finanças" na aba Central, para os dois papéis; protótipo "Compras" na Lista de compras) */
+for (const papel of ["dono", "casa"]) for (const [w, hgt] of [[440, 956], [1440, 900]]) for (const tema of ["dark", "light"]) {
+  test(`Finanças RAC Tech na Central · ${papel} · ${w} · ${tema}: mês com ‹ ›, gasto do mês com o acumulado (pontos de 44 px, dica), categorias que somam 100%, sem rolagem lateral`, { skip: pular, timeout: 120000 }, async () => {
+    const { pag, erros, fechar } = await abrirApp({ papel, tema, largura: w, altura: hgt, hash: "#mercado", tabelas: { registros: REGISTROS() } });
+    try {
+      await pag.waitForSelector("#mercado .fin .rtp-area .rtp-ponto", { timeout: 15000 });
+      const m = await pag.evaluate(() => { const f = document.querySelector("#mercado .fin"), r = (e) => e.getBoundingClientRect();
+        return { mes: f.querySelector(".fin-mes b").textContent, ant: f.querySelector('.fin-mes [aria-label="Mês anterior"]').disabled, prox: f.querySelector('.fin-mes [aria-label="Próximo mês"]').disabled,
+          total: f.querySelector(".rtp-num").textContent, pontos: [...f.querySelectorAll(".rtp-ponto")].map((b) => Math.round(Math.min(r(b).width, r(b).height))), eixo: f.querySelectorAll(".rtp-eixo span").length,
+          pcts: [...f.querySelectorAll(".rtp-cat-cab span:last-child")].map((s) => parseInt(s.textContent, 10)), setas: [...f.querySelectorAll(".fin-mes .rtp-icobtn")].map((b) => Math.round(r(b).height)),
+          fonteMin: Math.min(...[...f.querySelectorAll("*")].filter((e) => e.offsetParent && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => parseFloat(getComputedStyle(e).fontSize))),
+          over: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }; });
+      assert.match(m.mes, /^Novembro 2026$/); assert.equal(m.prox, true, "o último mês com compras não avança"); assert.equal(m.ant, false);
+      assert.match(m.total, /^R\$\s?981,49$/, "o mesmo total da Central"); assert.ok(m.pontos.length >= 2 && m.pontos.length <= 9 && m.pontos.every((x) => x >= 44), JSON.stringify(m.pontos)); assert.equal(m.eixo, 4);
+      assert.ok(m.pcts.length >= 1 && Math.abs(m.pcts.reduce((a, b) => a + b, 0) - 100) <= 2, "as categorias somam 100%: " + m.pcts); assert.ok(m.setas.every((x) => x >= 44));
+      assert.ok(m.fonteMin >= 12, "texto ≥ 12 px: " + m.fonteMin); assert.equal(m.over, false, "sem rolagem lateral");
+      await pag.hover("#mercado .fin .rtp-ponto.fim"); await pag.waitForTimeout(250);
+      assert.match(await pag.evaluate(() => (document.querySelector(".racdica") || {}).textContent || ""), /acumulado/, "a dica mostra o acumulado");
+      await pag.click('#mercado .fin-mes [aria-label="Mês anterior"]'); await pag.waitForTimeout(600);
+      assert.match(await pag.evaluate(() => document.querySelector("#mercado .fin .fin-mes b").textContent), /^Outubro 2026$/, "‹ volta um mês");
+      assert.deepEqual(erros, []);
+    } finally { await fechar(); }
+  });
+}
+test("Lista de compras RAC Tech (celular 440, dono e casa): abas em pílula e cada item como linha-cartão com alvos de 44 px, sem rolagem lateral", { skip: pular, timeout: 120000 }, async () => {
+  for (const papel of ["dono", "casa"]) {
+    const { pag, erros, fechar } = await abrirApp({ papel, tema: "dark", largura: 440, altura: 956, hash: "#lista", tabelas: { registros: REGISTROS(), lista: [{ id: "l1", tipo: "compra", item: "Leite", qtd: "2", feito: false, criado: "2026-12-01T10:00:00Z" }, { id: "l2", tipo: "compra", item: "Pão", qtd: null, feito: true, criado: "2026-12-01T10:01:00Z" }] } });
+    try {
+      await pag.waitForSelector("#lista .listaul li", { timeout: 15000 });
+      const m = await pag.evaluate(() => { const r = (e) => e.getBoundingClientRect(), seg = document.querySelector("#lista .seg.famseg");
+        return { raioSeg: parseFloat(getComputedStyle(seg).borderTopLeftRadius), abas: [...seg.children].map((a) => Math.round(r(a).height)), linhas: [...document.querySelectorAll("#lista .listaul li")].map((li) => Math.round(r(li).height)),
+          tirar: [...document.querySelectorAll("#lista .listarm")].map((b) => Math.round(Math.min(r(b).width, r(b).height))), over: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }; });
+      assert.ok(m.raioSeg >= 20, papel + ": abas em pílula: " + m.raioSeg); assert.ok(m.abas.every((x) => x >= 44), papel + ": abas com 44 px");
+      assert.equal(m.linhas.length, 2); assert.ok(m.linhas.every((x) => x >= 56), papel + ": linhas-cartão: " + m.linhas); assert.ok(m.tirar.every((x) => x >= 44), papel + ": tirar com 44 px: " + m.tirar);
+      assert.equal(m.over, false); assert.deepEqual(erros, []);
+    } finally { await fechar(); }
+  }
+});

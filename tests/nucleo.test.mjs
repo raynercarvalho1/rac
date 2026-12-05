@@ -675,6 +675,18 @@ test("Agenda: série dos próximos dias (carga por dia), áreas com contagem e f
   assert.deepEqual(N.agdFiltrar([evAg(AG_HOJE, "x", { tipo: undefined })], "outros").length, 1);
 });
 
+test("Finanças (RAC Tech, 05/12/2026): gasto acumulado por dia (até hoje no mês corrente; mês futuro vazio) e categorias com a parte de cada uma e o resto em Outros", () => {
+  const L = [{ data: "2026-12-01", valor_f: 10.1 }, { data: "2026-12-01", valor_f: 5 }, { data: "2026-12-03", valor_f: 20 }, { data: "2026-11-30", valor_f: 99 }, { data: "2026-12-09", valor: 7 }, null];
+  const s = N.finAcumulado(L, "2026-12", "2026-12-05");
+  assert.equal(s.length, 5, "até o dia de hoje"); assert.deepEqual(s.map((x) => x.acum), [15.1, 15.1, 35.1, 35.1, 35.1]); assert.equal(s[0].dia, 1);
+  const nov = N.finAcumulado(L, "2026-11", "2026-12-05"); assert.equal(nov.length, 30, "mês passado: o mês inteiro"); assert.equal(nov[29].acum, 99);
+  assert.equal(N.finAcumulado(L, "2027-01", "2026-12-05").length, 0, "mês futuro: nada"); assert.deepEqual(N.finAcumulado(L, "x", "2026-12-05"), []);
+  assert.equal(N.finAcumulado([{ data: "2026-12-09", valor: 7 }], "2026-12", "").at(-1).acum, 7, "sem hoje: o mês inteiro, com valor quando não há valor_f");
+  const c = N.finCategorias([{ cat: "Mercearia", total: 50 }, { cat: "Hortifruti", total: 20 }, { cat: "Bebidas", total: 10 }, { cat: "Limpeza", total: 10 }, { cat: "Padaria", total: 6 }, { cat: "Frios", total: 4 }, { cat: "Zero", total: 0 }], 5);
+  assert.deepEqual(c.map((x) => x.nome), ["Mercearia", "Hortifruti", "Bebidas", "Limpeza", "Outros"]); assert.deepEqual(c.map((x) => x.pct), [50, 20, 10, 10, 10]); assert.equal(c[4].total, 10); assert.equal(c[4].cat, null); assert.equal(c[4].n, 2);
+  assert.equal(N.finCategorias([{ cat: "A", total: 3 }], 5).length, 1, "poucas: sem Outros"); assert.deepEqual(N.finCategorias([], 5), []);
+});
+
 test("Agenda (RAC Tech, 05/12/2026): calendário do mês de domingo a sábado, com a quantidade por dia, dias de fora marcados, hoje e selecionado; troca de mês vira o ano; itens do dia", () => {
   const ev = [evAg("2026-12-05", "a"), evAg("2026-12-05", "b"), evAg("2026-12-09", "sem retorno", { semRetorno: true }), evAg("2026-11-30", "fim de novembro"), evAg("2027-01-01", "ano novo")];
   const m = N.agdMes(ev, { ano: 2026, mes: 12 }, "2026-12-05", "2026-12-10");

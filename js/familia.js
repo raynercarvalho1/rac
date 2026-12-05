@@ -64,13 +64,13 @@
   /* "Como está agora": diagnóstico, peso, último exame comparado ao anterior, remédios em uso e o que venceu */
   /* cada linha leva ao registro de onde a informação saiu (ir), já aberto e detalhado */
   function famAgora(quem,regs,ir){
-    var p=panel("Como "+(quem==="olivia"?"a ":"o ")+FAM[quem].n+" está agora","Toque numa linha para ver o exame ou a receita completa."),ul=h("ul",{class:"wl famagora"}),hoje=hojeISO();
+    var p=panel("Como "+(quem==="olivia"?"a ":"o ")+FAM[quem].n+" está agora","Toque numa linha para ver o exame ou a receita completa."),ul=h("ul",{class:"wl famagora"}),hoje=hojeISO(),ativosReg=regs.filter(function(r){var e=famCiclo(r).estado;return e!=="resolvido"&&e!=="arquivado"});
     function item(rot,val,sub,cls,alvo){
       var li=h("li",{class:(cls||"")+(alvo?" clic":""),tabindex:alvo?"0":null,role:alvo?"button":null},h("span",{class:"grow"},h("b",{text:rot}),sub?h("span",{class:"sub",text:sub}):null),val?h("span",{class:"end",text:val}):null);
       if(alvo){li.onclick=function(){ir(alvo)};li.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();ir(alvo)}}}
       ul.appendChild(li)}
     /* o mais recente entre os laudos importados e as consultas cadastradas; a Olivia segue só com o que traz diagnóstico escrito */
-    var dg=FAM[quem].bebe?(function(){var l=regs.filter(function(r){return dadosDe(r).diagnostico}).sort(function(a,b){return b.data.localeCompare(a.data)})[0];return l?{r:l,texto:l.dados.diagnostico,vet:l.dados.vet||""}:null})():NUCLEO.famDiagnostico(regs);
+    var dg=FAM[quem].bebe?(function(){var l=ativosReg.filter(function(r){return dadosDe(r).diagnostico}).sort(function(a,b){return b.data.localeCompare(a.data)})[0];return l?{r:l,texto:l.dados.diagnostico,vet:l.dados.vet||""}:null})():NUCLEO.famDiagnostico(ativosReg);
     if(dg)item("Diagnóstico mais recente",dg.texto,dataBR(dg.r.data)+(dg.vet?" · "+dg.vet:""),"",{r:dg.r});
     var ps=regs.filter(function(r){return r.tipo==="peso"&&pesoNum(r)!=null}).sort(function(a,b){return b.data.localeCompare(a.data)});
     if(ps.length){var d=ps[1]?pesoNum(ps[0])-pesoNum(ps[1]):0;
@@ -94,9 +94,9 @@
     var ativos=famAtivos(regs);
     item("Remédios em uso",ativos.length?String(ativos.length):"nenhum",ativos.map(function(x){return x.m.nome+(x.m.continuo?" (contínuo)":" até "+dataBR(x.fim))}).join(" · "),"",{vista:"remedios"});
     /* vacina ou antipulgas cuja próxima dose passou sem nenhum registro novo do mesmo tipo */
-    regs.filter(function(r){return /^(vacina|preventivo)$/.test(r.tipo)&&r.proxima&&r.proxima<hoje&&r.proxima>=maisDias(hoje,-365)&&!regs.some(function(o){return o.tipo===r.tipo&&o.data>r.data})})
+    ativosReg.filter(function(r){return /^(vacina|preventivo)$/.test(r.tipo)&&r.proxima&&r.proxima<hoje&&r.proxima>=maisDias(hoje,-365)&&!regs.some(function(o){return o.tipo===r.tipo&&o.data>r.data})})
       .forEach(function(r){item(r.titulo,"atrasado","a próxima dose era em "+dataBR(r.proxima)+" e não há dose nova registrada","alerta",{r:r})});
-    var prox=regs.filter(function(r){return r.proxima&&r.proxima>=hoje}).sort(function(a,b){return a.proxima.localeCompare(b.proxima)});
+    var prox=ativosReg.filter(function(r){return r.proxima&&r.proxima>=hoje}).sort(function(a,b){return a.proxima.localeCompare(b.proxima)});
     prox.forEach(function(r){item(r.titulo,dataBR(r.proxima),tipoInfo(r.tipo)[1]+" · próxima data","",{r:r})});
     p.appendChild(ul);
     p.appendChild(h("p",{class:"note",text:"Resumo montado a partir dos laudos e receitas. Quem interpreta é o veterinário."}));

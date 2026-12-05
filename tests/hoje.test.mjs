@@ -398,8 +398,8 @@ test("tela do RAC Hoje: com o tempo mudado, reabrir e reler não chamam a IA; \"
   botao(tela, "Analisar o dia").onclick(); botao(tela, "Confirmar e chamar a IA").onclick(); await fluxo();
   assert.equal(chamadas.length, 1);
   s.ctx.TEMPO_HOJE = tempoAgora(14, "11:59");
-  s.ctx.renderHoje(); await fluxo(); relerBtn(tela).onclick(); await fluxo();
-  assert.equal(chamadas.length, 0 + 1, "reabrir e reler com outro tempo não chamam a IA");
+  s.ctx.renderHoje(); await fluxo(); await atualizarTopo(s);
+  assert.equal(chamadas.length, 0 + 1, "reabrir e atualizar pelo topo com outro tempo não chamam a IA");
   assert.ok(tela.textContent.includes("Mesmos dados de agora"), "a análise continua com os mesmos dados");
   const de = botao(tela, "Analisar de novo (nova cobrança)"); assert.ok(de);
   de.onclick(); assert.equal(chamadas.length, 1, "o primeiro toque só pede confirmação");
@@ -452,7 +452,9 @@ const doc = { createElement: (t) => new El(t), createTextNode: (t) => { const e 
 const varre = (e, f, acc = []) => { if (f(e)) acc.push(e); e.children.forEach((c) => varre(c, f, acc)); return acc; };
 /* elemento vivo da tela usado como sonda de "não foi redesenhado" (antes era o campo de pergunta, que saiu do Hoje em 24/11/2026): o bloco Histórico recente */
 const sonda = (tela) => varre(tela, (e) => e.tagName === "DETAILS" && /Histórico recente/.test(e.textContent))[0];
-const relerBtn = (raiz) => varre(raiz, (e) => e.tagName === "BUTTON" && e.attrs["aria-label"] === "Reler as fontes")[0];   // Lote 4: ícone ↻ pequeno, sem o texto grande
+const relerBtn = (raiz) => varre(raiz, (e) => e.tagName === "BUTTON" && e.attrs["aria-label"] === "Reler as fontes")[0];   // o ↻ da abertura saiu (decisão do dono, 05/12/2026)
+/* o botão de atualizar do topo (#atubtn → atuAtualizar em js/app.js) refaz a rota com ATU.fresco: no RAC Hoje é renderHoje com leitura fresca */
+const atualizarTopo = async (s) => { s.ctx.ATU = { fresco: true }; s.ctx.renderHoje(); await fluxo(); s.ctx.ATU = { fresco: false }; };
 const botao = (raiz, txt) => varre(raiz, (e) => e.tagName === "BUTTON" && e.textContent.includes(txt))[0];
 const fluxo = () => new Promise((r) => setTimeout(r, 25));
 function appHelpers() {
@@ -1794,11 +1796,11 @@ test("Lote 1: a tela do Hoje abre com a faixa de indicadores mesmo sem os cartõ
   assert.ok(varre(tela, (e) => /rh-faixa\b/.test(e.className || "")).length >= 1, "a faixa existe");
   assert.equal(varre(tela, (e) => /rac-kpi\b/.test(e.className || "")).length, 0, "os cartões grandes de indicador não existem mais");
 });
-test("Lote 1: redesenhar o Hoje (ex.: depois de uma análise) reaproveita os blocos do dia; reler as fontes e reabrir a tela os refazem", async () => {
+test("Lote 1: redesenhar o Hoje (ex.: depois de uma análise) reaproveita os blocos do dia; atualizar pelo topo e reabrir a tela os refazem", async () => {
   let n = 0; const s = telaSite({ resp: RESP, jsons: JSONS, extra: { wEmail: () => { n++; return new El("div"); } } });
   s.ctx.renderHoje(); await fluxo(); assert.equal(n, 1, "abrir monta o bloco uma vez");
   s.ctx.hjDesenhar(); s.ctx.hjDesenhar(); assert.equal(n, 1, "redesenhar não busca de novo");
-  const tela = s.alvos["#rachoje-view"], reler = relerBtn(tela); assert.ok(reler); reler.onclick(); await fluxo(); assert.equal(n, 2, "reler as fontes refaz os blocos");
+  const tela = s.alvos["#rachoje-view"]; assert.equal(relerBtn(tela), undefined, "a abertura não tem mais o ↻"); await atualizarTopo(s); assert.equal(n, 2, "o botão de atualizar do topo refaz os blocos");
   s.ctx.renderHoje(); await fluxo(); assert.equal(n, 3, "reabrir a tela refaz os blocos");
 });
 
@@ -1871,9 +1873,10 @@ test("Lote 4: 'O que mudou desde ontem' junta as linhas por regra e as das fonte
   const mais = botao(c, "ver mais (2)"); assert.ok(mais); mais.onclick(); assert.equal(linksDe(c).length, 7); assert.ok(linksDe(c).every((a) => /^#/.test(a.attrs.href)), "toda linha leva a algum lugar");
   s.ctx.hjMudouZerar(); assert.equal(s.ctx.hjCardMudou({ hoje: "2026-11-22", mudancas: [] }), null, "sem nada, o cartão não existe");
 });
-test("Lote 4: a abertura tem o ↻ pequeno (sem o botão grande) e o 'Custos de IA' vira link pequeno dentro do cartão da análise", async () => {
+test("Lote 4 + 05/12/2026: a abertura não tem botão de reler (só o atualizar do topo da tela) e o 'Custos de IA' vira link pequeno dentro do cartão da análise", async () => {
   const s = telaSite({ resp: RESP, jsons: JSONS }); s.ctx.renderHoje(); await fluxo(); const tela = s.alvos["#rachoje-view"];
-  const rel = relerBtn(tela); assert.ok(rel, "o ícone ↻ existe"); assert.equal(rel.textContent.trim(), "↻"); assert.ok(!/Reler as fontes/.test(rel.textContent));
+  assert.equal(relerBtn(tela), undefined, "sem o ↻ na abertura (decisão do dono, 05/12/2026)"); assert.ok(!/Reler as fontes/.test(tela.textContent), "nenhum texto manda usar o botão que saiu");
+  assert.match(ler("index.html"), /id="atubtn"[^>]*aria-label="Atualizar esta página"/, "o botão de atualizar do topo continua");
   assert.equal(botao(tela, "Custos de IA"), undefined, "não há botão grande de Custos de IA");
   const hrefs = varre(tela, (e) => e.tagName === "A" && e.attrs.href === "#iacustos"); assert.equal(hrefs.length, 1, "só o link pequeno"); assert.ok(!/só lê os seus dados; a IA é chamada somente quando você confirma/.test(tela.textContent), "a frase antiga saiu da abertura");
   const hoje = ler("js/hoje.js"), ia = hoje.slice(hoje.indexOf('rkCard("Análise da IA"'), hoje.indexOf('rkCard("Análise da IA"') + 400); assert.match(ia, /acao:rkLink\("ter","Custos de IA","#iacustos"\)/);

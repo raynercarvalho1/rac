@@ -471,5 +471,10 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
   - Revisão do dono e decisão de merge e publicação.
   - Validação no iPhone 16 Pro Max real.
   - Etapa D, migrar por famílias as demais telas do dono para a composição dos protótipos (hoje só recebem tokens, shell e componentes).
-  - Decisão de produto sobre unificar os dois botões de atualizar do RAC Hoje (global da barra de título × "Reler as fontes" do painel), que já coexistiam na `main`.
+  - ~~Decisão sobre os dois botões de atualizar do RAC Hoje~~ resolvida em 05/12/2026 (abaixo).
+
+## 05/12/2026 · RAC Tech validado pelo dono; um botão de atualizar só no RAC Hoje
+
+- **Decisões do dono:** a entrega RAC Tech (PR #174) foi validada e liberada para seguir (merge e publicação); no RAC Hoje fica **só o botão de atualizar do topo da tela** (`#atubtn`), e o ↻ "Reler as fontes" da abertura sai.
+- **Por que nada se perde:** no RAC Hoje o botão do topo refaz a rota com `ATU.fresco`, que ignora a coleta guardada e refaz os blocos do dia (o mesmo efeito do ↻), com as proteções da atualização geral (sem conexão, tarefa de IA em andamento, campo alterado). Os textos que citavam "Reler as fontes" passam a citar o botão do topo; os testes do Hoje usam o caminho do topo.
 

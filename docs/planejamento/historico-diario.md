@@ -2750,3 +2750,16 @@ Família e da Casa.
 - Depois da aprovação: CI verde, merge e publicação.
 - Etapa D: migrar as telas por famílias.
 
+## 05/12/2026 · RAC Tech validado; um botão de atualizar só no RAC Hoje
+### 1. O que fizemos
+- O dono validou a entrega RAC Tech e decidiu manter só o botão de atualizar do topo da tela no RAC Hoje.
+- O ↻ "Reler as fontes" da abertura saiu. O botão do topo já relê tudo com leitura fresca, então nenhuma função se perdeu.
+- Textos, testes e `docs/hoje.md` ajustados. Versão 2026-12-05.1.
+- Testes do RAC Hoje e relacionados: 226/226.
+- Capturas do RAC Hoje real refeitas na galeria.
+### 2. O que estamos fazendo
+- PR #174: CI, merge e publicação no GitHub Pages, com conferência do site publicado.
+### 3. O que vamos fazer
+- Validação no iPhone real pelo dono.
+- Etapa D do RAC Tech: migrar as telas por famílias, começando por Agenda e Finanças.
+

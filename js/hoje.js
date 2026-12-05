@@ -496,7 +496,7 @@
       var ontT=NUCLEO.somaDiasISO(hojeISO(),-1),l2=HJ.treino;hjMudouAdd("treino",l2&&a&&String(a.inicio).slice(0,10)===ontT?[{texto:"Treino de ontem: "+l2.titulo+(l2.sub.indexOf(" · ")>0?" · "+l2.sub.split(" · ").slice(1).join(" · "):""),href:l2.href,rota:"saude"}]:[])},function(e){logErro("hoje",e)})}
   /* Lote 1 da reestruturação visual: os blocos do dia, na ordem E-mails, Newsletter, Esportes e Sorocaba. Reaproveitam os cartões que já existiam no Início
      (cada um busca o próprio dado, sem IA); um que falha não derruba os outros, e sem o cartão carregado o bloco simplesmente não aparece */
-  function hjBlocosDia(){if(HJ.blocos)return HJ.blocos;   /* redesenhar o Hoje (análise, aviso) não busca tudo de novo: o bloco é refeito ao reabrir a tela ou em "Reler as fontes" */
+  function hjBlocosDia(){if(HJ.blocos)return HJ.blocos;   /* redesenhar o Hoje (análise, aviso) não busca tudo de novo: o bloco é refeito ao reabrir a tela ou no botão de atualizar do topo */
     var g=HJ.blocos=h("section",{class:"rh-blocos","aria-label":"E-mails, newsletter, esportes, Sorocaba e atividades recentes"});
     [function(){return typeof wEmail==="function"?wEmail():null},
      function(){return typeof wLazy==="function"?wLazy(["newsletter"],"wNewsletter"):null},
@@ -530,15 +530,14 @@
     var hist=hojeHistorico(),a=hist.filter(function(y){return y.chave===HJ.sel})[0]||hist[0]||null,pacote=hojePacote(x),def=a?NUCLEO.hojeDefasagem(a,pacote,x.hoje,Date.now()):null,
       uteis=NUCLEO.hojeFontesUteis(x.estados),qual=NUCLEO.hojeQualidadeFontes(x.estados),prev=hojePrever(x,"",false);
     /* 0. abertura: saudação, o dia numa frase, contexto e as duas ações de sempre (reler as fontes, custos de IA) */
-    var agora=new Date(),rel=h("button",{type:"button",class:"rh-icone","aria-label":"Reler as fontes",title:"Reler as fontes",text:"↻"}),ctx=h("div",{class:"rh-hero-ctx"}),tempo=hjFonteDoDia("tempo"),esp=hjFonteDoDia("esportes");
-    rel.onclick=function(){if(HJ.ocupado)return;HJ.erro=null;HJ.aviso="";hjCarregar(true)};
+    /* decisão do dono (05/12/2026): um botão de atualizar só, o do topo da tela (#atubtn); no RAC Hoje ele redesenha a tela com leitura fresca (ATU.fresco) */
+    var agora=new Date(),ctx=h("div",{class:"rh-hero-ctx"}),tempo=hjFonteDoDia("tempo"),esp=hjFonteDoDia("esportes");
     if(typeof tempo==="string")ctx.appendChild(h("span",{class:"rh-chip"},"⛅ "+tempo.replace(/^Em Sorocaba:\s*/,"Sorocaba: ").replace(/\.$/,"")));
     if(typeof esp==="string")ctx.appendChild(h("span",{class:"rh-chip"},"⚾ "+esp.replace(/\.$/,"")));
     /* RAC Tech (prancha, tela 01): data em sobrelinha, saudação grande e o dia numa frase; logo abaixo, a faixa de horizonte (ilustração própria) com o contexto do dia */
     corpo.appendChild(h("section",{class:"rh-hero","aria-label":"Visão geral do dia"},
       h("div",null,h("p",{class:"rh-hero-data",text:agora.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}),h("h2",{text:saudacao()+", Rayner."}),
-        hjResumoTopo(x,hist)),
-      h("div",{class:"rh-hero-acoes"},rel)));
+        hjResumoTopo(x,hist))));
     corpo.appendChild(h("div",{class:"rt-horizonte",role:ctx.children.length?"group":null,"aria-label":ctx.children.length?"Contexto do dia":null},ctx.children.length?ctx:null));
     var falhas=x.estados.filter(function(e){return e.estado==="falhou"});
     if(falhas.length)corpo.appendChild(h("div",{class:"rh-largo"},rkAlerta("aviso",falhas.length+(falhas.length===1?" fonte falhou":" fontes falharam"),falhas.map(function(e){return e.nome}).join(", ")+". O resto do painel continua valendo; a lista completa está em \"Fontes de informação\", mais abaixo.")));
@@ -578,7 +577,7 @@
     var pf=h("div",{class:"rac-pilha"});
     pf.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"Coleta feita"+(x.coletado?" às "+hjQuando(x.coletado).slice(-5)+" ("+hjIdade(x.coletado)+")":"")+". Só leitura; cada coleta vale por até 10 minutos. Origem: "+(hjOrigens(x.estados)||"nenhuma fonte lida")+
       ". \"Memória do site\" é dado já carregado, não relido aqui. Uma fonte que falha não derruba as outras."}));
-    pf.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"\"Reler as fontes\" lê de novo o banco e os arquivos do site. Vagas, MBA, a Newsletter já aberta e o Tempo do Início vêm da memória do site e não são buscados de novo aqui (a origem de cada fonte aparece abaixo)."}));
+    pf.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"O botão de atualizar no topo da tela lê de novo o banco e os arquivos do site. Vagas, MBA, a Newsletter já aberta e o Tempo do Início vêm da memória do site e não são buscados de novo aqui (a origem de cada fonte aparece abaixo)."}));
     pf.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"\"Leitura realizada\" quer dizer só que a leitura funcionou e trouxe registros: o dado pode ser de semanas atrás, e a data do último registro (quando a fonte tem) aparece em cada linha. \"Dados recentes\" só aparece quando a data foi conferida (Vagas, Newsletter, Notícias, Saúde e Tempo) ou o último registro é de hoje."}));
     pf.appendChild(h("ul",{class:"wl hjfontes"},x.estados.map(function(e){return hjLinhaFonte(e,x.hoje)})));
     corpo.appendChild(h("div",{class:"rh-largo"},rkRecolher("Fontes de informação",h("span",{class:"rh-fontes-resumo"},hjPontos(x.estados),h("span",{class:"rac-t-sec",text:qual.resumo})),pf)))}
@@ -676,7 +675,7 @@
     else l.push(hojeCobrancaTxt("incerta"));
     if(r.recuperavel==="nao")l.push("não recuperável");else if(r.recuperavel==="talvez")l.push("recuperável só se a resposta ainda chegar a esta página");
     if(l.length)box.appendChild(h("p",{class:"sub",text:l.join(" · ")}));
-    if(s==="sem_fontes")box.appendChild(h("p",{class:"sub",text:"Use \"↻ Reler as fontes\" ou verifique a conexão; a análise só libera quando alguma fonte com os seus dados responder."}));
+    if(s==="sem_fontes")box.appendChild(h("p",{class:"sub",text:"Use o botão de atualizar no topo da tela ou verifique a conexão; a análise só libera quando alguma fonte com os seus dados responder."}));
     box.appendChild(h("p",{class:"sub",text:"Nenhuma resposta simulada foi usada. Nada é repetido sozinho: tente de novo só se quiser."}));
     var ped=r.pedido||{};
     if(r.podeReenviar&&r.chave)box.appendChild(hjBotaoPago("Reenviar o mesmo pedido",{paga:true,texto:"Reenvia exatamente o pedido original guardado neste aparelho, com a chave original (nada é recalculado com os dados de hoje). A tentativa anterior pode já ter sido cobrada. O servidor não cobra a mesma chave duas vezes: se a primeira chamada já foi processada, ele só responderá que o pedido é repetido (e o texto da análise não poderá ser recuperado); se ela nunca chegou, esta será a única cobrança."},

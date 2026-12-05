@@ -105,6 +105,10 @@
     cw.appendChild(rsKpis([["Treinos",shV(String(ts.length))],["Dias ativos",shV(String(Object.keys(dsem).length))],["Meta",meta+(meta===1?" treino":" treinos")]]));
     cw.appendChild(rkMedidor(pct,null,"Meta da semana",shV(ts.length+" de "+meta)));
     dir.appendChild(rkCard("Esta semana",cw,{sub:"De segunda a hoje. Caminhada não conta para a meta"+(cam?" ("+cam+(cam===1?" caminhada":" caminhadas")+" esta semana)":"")+".",origem:"A meta é sua e editável em Inteligência → Ajustes."}));
+    /* Atividade da semana (composição RAC Tech, 05/12/2026): minutos de intensidade dos últimos 7 dias, na conta da Garmin (moderados + 2 × vigorosos, a mesma de NUCLEO.sauMinutosSemana) */
+    var minDia=function(d){var m=d.minModerados,v=d.minVigorosos;return m==null&&v==null?null:(+m||0)+2*(+v||0)};
+    if(NUCLEO.sauJanela(C.por,C.hoje,7,minDia).length)
+      dir.appendChild(rkCard("Atividade da semana",h("div",{class:"rac-grafico sh-ativsem"},shColunas(C,minDia,function(v){return Math.round(v)+" min"},7)),{sub:"Minutos de intensidade por dia: moderados + 2 × vigorosos, a conta do relógio."}));
     dir.appendChild(shDiario());
     return L}
   /* diário de humor (só o dono): uma linha por dia; com algumas semanas dá para cruzar com sono, treino e estresse */

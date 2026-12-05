@@ -107,7 +107,7 @@
       /* depois de salvar, redesenha só se a pessoa ainda estiver em "Hoje" (não troca a aba que ela abriu nesse meio-tempo) */
       else{var ia=nlCaixaIA(c,function(){if(/^#newsletter\/?$/.test(location.hash))renderNewsletter("")});if(ia)pr.appendChild(ia)}
       area.appendChild(pr);
-      var pd=panel("Destaques",ed.destaques.length?ed.destaques.length+" acontecimentos escolhidos por atualidade, número de fontes e os pesos das suas categorias.":null);
+      var pd=panel("Destaques",ed.destaques.length?ed.destaques.length+" acontecimentos escolhidos por atualidade, número de fontes e os pesos das suas categorias.":null);pd.classList.add("nldest");   /* RAC Tech: o primeiro destaque vira o cartão grande do protótipo "Notícias" */
       if(!ed.destaques.length)pd.appendChild(h("p",{class:"empty",text:"Nenhuma notícia nas últimas 48 horas. Confira os ajustes: alguma categoria pode estar escondida."}));
       ed.destaques.forEach(function(g){pd.appendChild(nlCartao(g))});area.appendChild(pd);
       ed.categorias.forEach(function(k,i){var cat=NUCLEO.nlCat(k.k),det=h("details",{class:"panel nlsec",style:"--cc:"+cat.cor,open:i<2?"":null},
@@ -235,7 +235,7 @@
       if(data){var pd=data.split("/"),e=r.l.filter(function(x){return x.data===pd[0]&&(!pd[1]||x.turno===pd[1])})[0];if(!e){corpo.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"Essa edição não está guardada."}),h("a",{class:"ghostbtn",href:"#newsletter/historico",text:"Ver todas"})));return}
         var c=e.conteudo,p=panel("Edição de "+nlDataLonga(c.data)+(e.turno?" · "+NUCLEO.NL_TURNOS[e.turno]:""),(c.origem==="ia"?"Com resumo da IA"+(e.modelo?" ("+e.modelo+")":"")+(e.custo!=null?" · custo "+nlUsd(e.custo):""):"Montada pelas regras")+" · coletada em "+nlQuando(c.coletado));
         p.appendChild(h("p",{class:"nlresumo",text:c.resumo_dia}));p.appendChild(h("a",{class:"ghostbtn",href:"#newsletter/historico",text:"← Todas as edições"}));corpo.appendChild(p);
-        var pd=panel("Destaques");c.destaques.forEach(function(g){pd.appendChild(nlCartao(g))});corpo.appendChild(pd);
+        var pd=panel("Destaques");pd.classList.add("nldest");c.destaques.forEach(function(g){pd.appendChild(nlCartao(g))});corpo.appendChild(pd);
         c.categorias.forEach(function(k){var cat=NUCLEO.nlCat(k.k),det=h("details",{class:"panel nlsec",style:"--cc:"+cat.cor},h("summary",null,h("span",{class:"nlsect",text:cat.n}),h("span",{class:"sub",text:k.grupos.length+" notícias"})));
           if(k.sintese)det.appendChild(h("p",{class:"nlres nlsint",text:k.sintese}));k.grupos.forEach(function(g){det.appendChild(nlCartao(g,{curto:true}))});corpo.appendChild(det)});
         return}

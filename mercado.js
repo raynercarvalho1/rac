@@ -261,16 +261,17 @@
       if (perMes) { var cmpC = Nn.cuComparar(pnDados().base, { canal: CU.canal, estab: CU.estab }, st.mes, hojeLocal());
         gNota = cmpC.anterior.compras ? difTxt(cmpC.atual.total, cmpC.anterior.total, money, true) + " vs " + rotAnt + " (" + money(cmpC.anterior.total) + ")" : i === 0 ? "primeiro mês registrado" : "sem compras em " + rotAnt;
         gCls = cmpC.anterior.compras ? (cmpC.dif > 0 ? "up" : cmpC.dif < 0 ? "down" : "") : ""; }
-      if (perMes) finLugar.appendChild(painelFinancas({ meses: meses, lista: listaC, res: resC, cmp: cmpC, rotAnt: rotAnt }));
     }
+    /* Finanças (RAC Tech) na Central com um mês escolhido: o bloco absorve os números do mês (gasto, compras, itens) e as categorias, sem repetir nada abaixo (pedido do dono, 05/12/2026) */
+    var fin = central && perMes;
     function cmpLinha(a, b, un1, unN) { return (P.anteriorInteiro ? "Em " + nomeAnt + " (mês inteiro)" : "Até o dia " + P.diaAnterior + " de " + nomeAnt) + ": " + b + " " + (b === 1 ? un1 : unN) + " · " + difTxt(a, b, String, false); }
     /* os quadros do topo abrem o detalhe: os três do mês mostram as compras do mês; o total mostra mês a mês */
     /* abre e fecha no lugar, sem redesenhar a página: redesenhar mexia na rolagem e o 2º clique caía em outro quadro */
-    var kdet = h("div"), kbtns = [];
+    var kdet = h("div"), finDet = h("div"), kbtns = [];
     function mostrarKpi() {
       kbtns.forEach(function (x) { x[0].setAttribute("aria-pressed", String(st.kpi === x[1])); });
-      kdet.innerHTML = "";
-      if (st.kpi === "mes") kdet.appendChild(comprasDoMes(notasMes, total, function () { st.kpi = null; mostrarKpi(); }));
+      kdet.innerHTML = ""; finDet.innerHTML = "";
+      if (st.kpi === "mes") (fin ? finDet : kdet).appendChild(comprasDoMes(notasMes, total, function () { st.kpi = null; mostrarKpi(); }));
       if (st.kpi === "total") kdet.appendChild(totalPorMes(meses, function () { st.kpi = null; mostrarKpi(); }));
     }
     function abrir(qual) { return function () { st.kpi = st.kpi === qual ? null : qual; st.kpiNota = null; mostrarKpi(); }; }
@@ -286,12 +287,16 @@
       if (central) { cn.presencial = { n: resC.porCanal.presencial.n, t: resC.porCanal.presencial.total }; cn.online = { n: resC.porCanal.online.n, t: resC.porCanal.online.total }; }
       else { var vis = {}; doMes.forEach(function (x) { var k = x.canal === "online" ? "online" : "presencial", q = cn[k]; if (!vis[x.nota]) { vis[x.nota] = 1; q.n++; } q.t = Math.round((q.t + x.valor_total) * 100) / 100; }); }
       kCanal = h("div", { class: "panel kpi" }, h("span", { class: "kl", text: "Por canal" }), h("b", { class: "kv", text: money(cn.presencial.t + cn.online.t) }), h("span", { class: "kn", text: "Presencial " + money(cn.presencial.t) + " (" + cn.presencial.n + ")" }), h("span", { class: "kn", text: "Online " + money(cn.online.t) + " (" + cn.online.n + ")" })); }
-    body.appendChild(h("div", { class: "kpis" + (PN.cab ? " cukpis" : "") },
-      kGasto,
-      kCompras,
-      kItens,
-      kpi("Total desde " + mesNome(meses[0]).split(" ")[0], money(sum(linhasPainel(), function (x) { return x.valor_total; })), meses.length + (meses.length === 1 ? " mês" : " meses"), "", abrir("total"), st.kpi === "total"), kCanal));
-    body.querySelectorAll(".kbtn").forEach(function (b, n) { kbtns.push([b, n === 3 ? "total" : "mes"]); });
+    var kTotal = kpi("Total desde " + mesNome(meses[0]).split(" ")[0], money(sum(linhasPainel(), function (x) { return x.valor_total; })), meses.length + (meses.length === 1 ? " mês" : " meses"), "", abrir("total"), st.kpi === "total");
+    if (fin) {
+      var semAnt = !(cmpC && cmpC.anterior.compras);
+      finLugar.appendChild(painelFinancas({ meses: meses, lista: listaC, res: resC, cmp: cmpC, rotAnt: rotAnt, doMes: doMes, abrirMes: abrir("mes"), kbtns: kbtns, det: finDet,
+        nota: semAnt ? gNota : "vs " + rotAnt + ": " + money(cmpC.anterior.total), aj: ajCentral,
+        compras: { n: notas, sub: notas ? "média de " + money(total / notas) + " por compra" : "nenhuma compra", cmp: cmpLinha(rc.compras, rp.compras, "compra", "compras"), merc: porMercado },
+        itens: { n: doMes.length, sub: desc ? money(desc) + " em descontos" : "sem descontos registrados", cmp: cmpLinha(rc.itens, rp.itens, "item", "itens") } }));
+      kbtns.push([kTotal, "total"]);
+    } else [[kGasto, "mes"], [kCompras, "mes"], [kItens, "mes"], [kTotal, "total"]].forEach(function (x) { kbtns.push(x); });
+    body.appendChild(h("div", { class: "kpis" + (PN.cab ? " cukpis" : "") + (fin ? " cukpis--fin" : "") }, fin ? null : kGasto, fin ? null : kCompras, fin ? null : kItens, kTotal, kCanal));
     body.appendChild(kdet); mostrarKpi();
     body.appendChild(seg);   /* período e filtros ficam logo abaixo dos números (lote F, 21/11/2026) */
     if (PN.cab) body.appendChild(filtrosPainel());
@@ -315,13 +320,15 @@
     /* linha 2: categorias + produtos que mais pesaram */
     var g2 = h("div", { class: "mkgrid" });
     var porCat = Object.entries(groupBy(doMes, function (x) { return x.categoria; })).map(function (e) { return [e[0], sum(e[1], function (x) { return x.valor_total; })]; }).sort(function (a, b) { return b[1] - a[1]; });
-    var pc = panel("Por categoria", "Clique numa categoria para ver os itens");
-    pc.appendChild(hbars(porCat, total, "categoria"));
-    g2.appendChild(h("div", { class: "mkcol" }, pc, st.pick && st.pick.tipo === "categoria" ? detalhe(doMes) : null));
+    if (!fin) {   /* na Central com Finanças, as categorias (com o detalhe) já estão no bloco do topo */
+      var pc = panel("Por categoria", "Clique numa categoria para ver os itens");
+      pc.appendChild(hbars(porCat, total, "categoria"));
+      g2.appendChild(h("div", { class: "mkcol" }, pc, st.pick && st.pick.tipo === "categoria" ? detalhe(doMes) : null));
+    }
     var porProd = agruparProdutos(doMes).slice(0, 10);
     var pp = panel("O que mais pesou", "Os 10 produtos com maior gasto no mês. Clique para ver o histórico de preço.");
     pp.appendChild(listaProdutos(porProd));
-    body.appendChild(g2);
+    if (!fin) body.appendChild(g2);
     body.appendChild(recolhido("O que mais pesou", pp, true));
     if (PN.cab) {   /* análises das telas de área e da Central: onde se compra e as oportunidades de economia */
       body.appendChild(recolhido("Explorar por categoria e estabelecimento", painelExplorar(Nn.cuFiltrar(pnDados().base, { de: fPer.de, ate: fPer.ate, canal: CU.canal })))); body.appendChild(recolhido("Oportunidades de economia", painelOportunidades(pnDados().base), true));
@@ -365,7 +372,7 @@
       return b;
     }
     var cab = h("div", { class: "rtp-cartao rtp-mes fin-mes", role: "group", "aria-label": "Mês" }, seta(-1, "Mês anterior"), h("b", { "aria-live": "polite", text: nome.charAt(0).toUpperCase() + nome.slice(1) }), seta(1, "Próximo mês"));
-    var pct = o.cmp && o.cmp.anterior.compras && o.cmp.pct != null ? o.cmp.pct : null;
+    var pct = o.cmp && o.cmp.anterior.compras && o.cmp.pct != null ? o.cmp.pct : null;   /* o selo diz o %, a linha de baixo diz com o quê e quanto foi (sem repetir o %) */
     var selo = pct == null ? null : h("span", { class: "rtp-badge " + (pct <= 0 ? "rtp-badge--ok" : "rtp-badge--erro"), title: "Comparado com " + o.rotAnt, text: (pct < 0 ? "▼ " : pct > 0 ? "▲ " : "= ") + PCT.format(Math.abs(pct)) + " vs. mês anterior" });
     var serie = Nn.finAcumulado(o.lista, mes, hojeLocal());
     function area() {
@@ -384,21 +391,38 @@
       var eixo = [0, Math.round((n - 1) / 3), Math.round(2 * (n - 1) / 3), n - 1].map(function (j) { return h("span", { text: String(serie[j].dia) }); });
       return h("div", { class: "fin-graf" }, box, h("div", { class: "rtp-eixo", "aria-hidden": "true" }, eixo));
     }
+    /* o gasto, as compras e os itens abrem as compras do mês logo abaixo do bloco (o que os quadros de números faziam antes) */
+    function botao(cls, rot, filhos) {
+      var b = h("button", { type: "button", class: cls, "aria-pressed": String(st.kpi === "mes"), title: rot }, filhos);
+      b.onclick = o.abrirMes; o.kbtns.push([b, "mes"]); return b;
+    }
+    var C = o.compras, I = o.itens;
     var gasto = h("section", { class: "rtp-cartao rtp-c7", "aria-label": "Gastos do mês" },
-      h("div", { class: "rtp-cartao-cab" }, h("span", { class: "rtp-rot", text: "Gastos do mês" }), selo),
-      h("div", { class: "rtp-num", text: money(R.total) }), area(),
+      botao("fin-tot", "Ver as compras de " + nome, [h("span", { class: "rtp-rot", text: "Gasto em " + nome }),
+        h("span", { class: "fin-totv" }, h("span", { class: "rtp-num", text: money(R.total) }), selo),
+        h("span", { class: "sub", text: o.nota }), o.aj ? h("span", { class: "sub", text: "inclui " + sinalMoney(o.aj) + " de frete, taxas e descontos gerais dos pedidos" }) : null]),
+      area(),
       h("div", { class: "rtp-dois" },
-        h("div", { class: "rtp-mini" }, h("span", { class: "rtp-rot", text: "Compras" }), h("b", { class: "rtp-num-m", text: String(R.compras) }), h("span", { class: "sub", text: R.media != null ? "média de " + money(R.media) : "nenhuma compra" })),
-        h("div", { class: "rtp-mini" }, h("span", { class: "rtp-rot", text: "Itens" }), h("b", { class: "rtp-num-m", text: String(R.itens) }), h("span", { class: "sub", text: R.ajustes ? "inclui " + sinalMoney(R.ajustes) + " de frete e taxas" : "só produtos" }))));
-    var cats = Nn.finCategorias(R.porCategoria, 5), lista = h("div", { class: "fin-cats" });
+        botao("rtp-mini fin-mini", "Ver as compras de " + nome, [h("span", { class: "rtp-rot", text: "Compras no mês" }), h("b", { class: "rtp-num-m", text: String(C.n) }), h("span", { class: "sub", text: C.sub }), h("span", { class: "sub", text: C.cmp }),
+          C.merc.length ? h("span", { class: "sub fin-merc", text: C.merc.map(function (x) { return semCidade(x.m).split(" ")[0] + " " + x.n; }).join(" · ") }) : null]),
+        botao("rtp-mini fin-mini", "Ver as compras de " + nome, [h("span", { class: "rtp-rot", text: "Itens comprados" }), h("b", { class: "rtp-num-m", text: String(I.n) }), h("span", { class: "sub", text: I.sub }), h("span", { class: "sub", text: I.cmp })])));
+    /* as categorias: as 4 maiores e "Outros"; tocar numa abre os itens dela; "Outros" mostra todas (o quadro "Por categoria" de antes não se repete mais abaixo) */
+    var cats = Nn.finCategorias(R.porCategoria, st.finTodas ? 999 : 5), lista = h("div", { class: "fin-cats" });
     cats.forEach(function (c) {
       var ico = c.cat && window.RACcat ? RACcat.deMeta({ categoria: c.cat }) : h("span", { class: "rac-cat-ico", "data-cat": "neutro", "aria-hidden": "true", text: "…" });
-      lista.appendChild(h("div", { class: "rtp-cat" }, h("div", { class: "rtp-cat-cab" }, ico, h("b", { text: c.nome }), h("span", { text: c.pct + "% · " + money(c.total) })),
-        h("div", { class: "rtp-trilho", role: "img", "aria-label": c.nome + ": " + c.pct + "%" }, h("i", { style: "width:" + c.pct + "%" }))));
+      var on = !!(c.cat && st.pick && st.pick.tipo === "categoria" && st.pick.valor === c.cat);
+      var b = h("button", { type: "button", class: "rtp-cat fin-cat" + (on ? " on" : ""), "aria-pressed": c.cat ? String(on) : null, "aria-expanded": c.cat ? null : "false",
+          title: c.cat ? "Ver os itens de " + c.nome : "Ver as " + c.n + " outras categorias" },
+        h("span", { class: "rtp-cat-cab" }, ico, h("b", { text: c.nome + (c.cat ? "" : " (" + c.n + ")") }), h("span", { text: c.pct + "% · " + money(c.total) })),
+        h("span", { class: "rtp-trilho", role: "img", "aria-label": c.nome + ": " + c.pct + "%" }, h("i", { style: "width:" + c.pct + "%" })));
+      b.onclick = c.cat ? function () { st.pick = on ? null : { tipo: "categoria", valor: c.cat, mes: st.mes }; repinta(); } : function () { st.finTodas = true; repinta(); };
+      lista.appendChild(b);
     });
+    var menos = null;
+    if (st.finTodas && R.porCategoria.length > 5) { menos = h("button", { type: "button", class: "rtp-link fin-menos", text: "Mostrar só as maiores" }); menos.onclick = function () { st.finTodas = false; repinta(); }; }
     var porCat = h("section", { class: "rtp-cartao rtp-c5", "aria-label": "Por categoria" }, h("h3", { text: "Por categoria" }),
-      cats.length ? lista : h("p", { class: "empty", text: "Sem categorias neste mês." }));
-    return h("div", { class: "fin" }, cab, h("div", { class: "rtp-grade" }, gasto, porCat));
+      cats.length ? lista : h("p", { class: "empty", text: "Sem categorias neste mês." }), menos);
+    return h("div", { class: "fin" }, cab, h("div", { class: "rtp-grade" }, gasto, porCat), o.det, st.pick && st.pick.tipo === "categoria" && st.pick.mes === st.mes ? detalhe(o.doMes) : null);
   }
   /* Quadro com a compra mais recente: mercado, data, total e todos os itens do mais caro para o mais barato */
   /* as 3 últimas compras em linhas curtas (a mais recente em destaque); tocar numa linha abre os itens (pedido do dono, 21/11/2026) */

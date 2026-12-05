@@ -1102,10 +1102,10 @@ test("Inbox: menu do protótipo (390, 820 e 1440 px): uma conta expandida por ve
       const estreito = viewport.width < 900, abrirMenu = async () => { if (estreito && !(await pag.locator(".inb-lateral").isVisible())) await pag.click('button[aria-label="Caixas"]'); };
       assert.equal(await pag.locator(".inb-conexao").count(), 0, rotulo + ": a tela de mensagens não tem cartão de conexão");
       assert.equal(await pag.locator(".inb-topo-sinc").first().isVisible(), true, rotulo + ": Sincronizar à vista no cabeçalho"); assert.match(await pag.locator(".inb-topo-sinc").first().innerText(), /Sincronizar/, rotulo);
-      /* Sincronizar integrado à barra azul do cabeçalho: dentro de .inb-barra, fundo azul (gradiente), botão com contraste ≥ 4,5:1 */
+      /* Sincronizar integrado à barra do cabeçalho: dentro de .inb-barra, botão com contraste ≥ 4,5:1; desde o RAC Tech Lote C (05/12/2026) a barra usa a superfície do RAC Tech, sem o degradê azul antigo */
       const barra = await pag.evaluate(() => { const b = document.querySelector(".inb-barra"), s = b.querySelector(".inb-topo-sinc"), cb = getComputedStyle(b), cs = getComputedStyle(s), lum = (c) => { const m = c.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; }, a = lum(cs.backgroundColor), c = lum(cs.color), r = (Math.max(a, c) + .05) / (Math.min(a, c) + .05), rb = b.getBoundingClientRect(), rs = s.getBoundingClientRect();
         return { grad: /gradient/.test(cb.backgroundImage), contraste: r, dentro: rs.left >= rb.left && rs.right <= rb.right && rs.top >= rb.top && rs.bottom <= rb.bottom }; });
-      assert.equal(barra.grad, true, rotulo + ": a barra do cabeçalho é azul (gradiente)"); assert.equal(barra.dentro, true, rotulo + ": Sincronizar dentro da barra"); assert.ok(barra.contraste >= 4.5, rotulo + ": contraste do botão (" + barra.contraste.toFixed(2) + ")");
+      assert.equal(barra.grad, false, rotulo + ": a barra do cabeçalho sem o degradê antigo (RAC Tech)"); assert.equal(barra.dentro, true, rotulo + ": Sincronizar dentro da barra"); assert.ok(barra.contraste >= 4.5, rotulo + ": contraste do botão (" + barra.contraste.toFixed(2) + ")");
       assert.equal(await pag.locator(".inb-fundo").count(), 0, rotulo + ": sem painel aberto não há véu");
       if (estreito) {
         /* painel lateral à esquerda, SOBRE as mensagens, com véu, fechando ao tocar fora, acima da barra inferior e da área segura */

@@ -2846,3 +2846,17 @@ Família e da Casa.
 - Composição da prancha nas telas que ainda têm só a identidade: Saúde, Inbox, Notícias e Newsletter, Memórias, Minha Casa, Família e Veículos.
 - Validação no iPhone real pelo dono, inclusive com a conta da Fernanda.
 
+## 05/12/2026 (8) · RAC Tech Lote C: sem duplicidade na Central e a prancha nas demais telas
+### 1. O que fizemos
+- **Central de Compras:** o bloco Finanças absorveu o gasto, as compras, os itens e as categorias do mês; a fileira de indicadores ficou com "Total desde…" e "Por canal" e o quadro "Por categoria" antigo saiu quando o bloco aparece. Os cliques continuam: o gasto, as compras e os itens abrem as compras do mês; cada categoria abre os itens dela.
+- **Saúde:** cartão "Atividade da semana" com os minutos de intensidade dos últimos 7 dias.
+- **Notícias:** abas em pílula e o primeiro destaque como cartão grande.
+- **Inbox:** cabeçalho da caixa sem o degradê antigo.
+- **Veículos:** um só botão cheio no cartão (Novo abastecimento).
+- **Memórias e Minha Casa:** conferidas; já seguiam a composição dos protótipos.
+- **Testes (versão 2026-12-05.5):** `rac_tech` 32/32 (teste novo das telas; Finanças com alvos de 44 px e o gasto uma vez só) e `tela_central` com o teste de duplicidade.
+### 2. O que estamos fazendo
+- Suíte completa, PR, CI, merge e publicação, com conferência do site publicado.
+### 3. O que vamos fazer
+- Validação no iPhone real pelo dono, inclusive com a conta da Fernanda.
+

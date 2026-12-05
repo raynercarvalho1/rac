@@ -89,8 +89,8 @@
   function rotasAmbientes(){return RAC_AMBIENTES.filter(function(a){return a.pronto&&a.rota&&!a.fora})}
   /* Fase 3 · as áreas do menu do dono (a ordem aqui é a ordem dos grupos). O registro de rotas continua na MESMA ordem de antes: o menu da casa (que não tem
      grupos) segue por ela; o do dono é agrupado só por CSS (order), a partir de data-area e --o (area*100 + posição no registro). Um registro só, nenhum menu paralelo. */
-  /* a página em que o app abre: o dono abre na Minha Casa (Lote 2 do novo RAC, 27/11/2026; antes abria no RAC Hoje, que segue no menu e na barra); a casa não tem o Início nem o Hoje e route() a leva ao Mercado */
-  function rotaInicial(){return isOwner()?"workspace":"inicio"}
+  /* a página em que o app abre: o dono abre no RAC Hoje (volta a pedido do dono em 05/12/2026; de 27/11 a 05/12 abria na Minha Casa, que segue no menu e pelo endereço #workspace); a casa não tem o Início nem o Hoje e route() a leva ao Mercado */
+  function rotaInicial(){return isOwner()?"rachoje":"inicio"}
   var RAC_AREAS=[["hoje","Hoje"],["vida","Vida e família"],["fin","Finanças e compras"],["carreira","Carreira e estudos"],["info","Informação"],["sis","Sistema"]];
   /* o menu lateral: os itens com grupo, na ordem do registro (o mesmo HTML que estava no index.html; data-casa marca o que a casa vê) */
   /* Metis 3.6.0 (Etapa 1): o menu do dono é agrupado pelos ambientes aprovados (Documento 13, seção 3); Meus Projetos só aparece quando tiver rota (nenhuma página sem função). A área de cada rota (data-area) segue no HTML. */

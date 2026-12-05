@@ -2869,3 +2869,10 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Validação no iPhone real pelo dono, inclusive com a conta da Fernanda (Central de Compras e Veículos).
 
+## 05/12/2026 (10) · RAC Hoje volta a ser a tela inicial do dono (2026-12-05.6)
+### 1. O que fizemos
+- A pedido do dono, `rotaInicial()` do dono voltou de `workspace` para `rachoje` (js/rotas.js). Logo, botão Início e marca do cabeçalho (index.html) passaram a apontar para `#rachoje`; Voltar das páginas sobe para o RAC Hoje; a captura rápida volta ao RAC Hoje. Minha Casa intacta (menu, ambiente, `#workspace`). Fernanda sem mudança (cai no Mercado). Versão 2026-12-05.6 (sw.js, js/app.js, index.html). Testes atualizados: rotas, workspace_casa_tela, timeline_tela, inbox_notificacao_abrir.
+### 2. O que estamos fazendo
+- PR, CI e conferência no site real (ver o relatório do lote).
+### 3. O que vamos fazer
+- Validação no iPhone real pelo dono.

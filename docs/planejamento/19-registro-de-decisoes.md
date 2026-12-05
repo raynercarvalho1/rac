@@ -230,6 +230,7 @@ Mesmo método do Lote 1 (seção 5.1): o skill interativo não entrevistou o don
 
 ### 7.4 Decisões do Lote 2
 - **D-L2-1 · A Minha Casa é a tela inicial do dono.** `rotaInicial()` passa de `rachoje` para `workspace` (id técnico mantido; título "Minha Casa"). O RAC Hoje segue no menu, na barra e pelo endereço. A Fernanda não muda (entra pelo Início/Mercado, sem Minha Casa até o Lote 8).
+- **D-L2-1b · O RAC Hoje volta a ser a tela inicial do dono (05/12/2026, pedido do dono; reverte D-L2-1).** `rotaInicial()` do dono volta a `rachoje` (site 2026-12-05.6): abertura após o login, botão Início, logo e Voltar apontam para `#rachoje`. A Minha Casa (`#workspace`) segue no menu, no ambiente Casa e pelo endereço, sem mudança. A Fernanda não muda.
 - **D-L2-2 · Sem migration.** Os widgets leem as fontes (`agenda`, `saude`) e as tabelas `compras` e `lista` com a sessão de quem vê; nenhuma tabela de cópia. A migration 070 do Lote 1 basta.
 - **D-L2-3 · Dez widgets em `js/widgets-modulos.js`** (Documento 14, "Minha Casa"). Saúde e Hoje são privados; Compras é dado da casa.
 - **D-L2-4 · Ambientes.** `RAC_AMBIENTES` e o campo `ambiente` em toda rota (testado); só a Minha Casa aparece como ambiente pronto.

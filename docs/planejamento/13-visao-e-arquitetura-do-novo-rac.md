@@ -114,7 +114,7 @@ Nenhuma rota é removida; nenhum dado é movido no Lote 0; o `PAPEL` continua co
 
 ## Estado de implementação da navegação (Lote 2, 27/11/2026)
 
-`RAC_ROTAS` ganhou o campo `ambiente` em **todas** as rotas (mapa da seção 3.1, testado em `tests/workspace_casa_tela.test.mjs`), e `js/rotas.js` traz `RAC_AMBIENTES` (os cinco nomes aprovados mais o Sistema), `ambienteDe(id)` e `rotasAmbientes()`. Só a **Minha Casa** está pronta e aparece; os demais entram com `pronto:true` e uma `rota` quando existirem. A Minha Casa (`#workspace`) é a rota inicial do dono e o primeiro atalho da barra do celular, que ganhou a Casa na frente e **manteve** Hoje, MBA, Saúde, Compras e Inbox (7 itens com o Menu, medidos em 390 px). O menu lateral segue agrupado pelas seis áreas de antes (nenhum item saiu). Pendente de validação do dono no iPhone; a barra com 4 ambientes e o botão central de Captura é do Lote 4.
+`RAC_ROTAS` ganhou o campo `ambiente` em **todas** as rotas (mapa da seção 3.1, testado em `tests/workspace_casa_tela.test.mjs`), e `js/rotas.js` traz `RAC_AMBIENTES` (os cinco nomes aprovados mais o Sistema), `ambienteDe(id)` e `rotasAmbientes()`. Só a **Minha Casa** está pronta e aparece; os demais entram com `pronto:true` e uma `rota` quando existirem. A Minha Casa (`#workspace`) foi a rota inicial do dono até 05/12/2026 (hoje é o RAC Hoje, D-L2-1b) e é um atalho da barra do celular, que ganhou a Casa na frente e **manteve** Hoje, MBA, Saúde, Compras e Inbox (7 itens com o Menu, medidos em 390 px). O menu lateral segue agrupado pelas seis áreas de antes (nenhum item saiu). Pendente de validação do dono no iPhone; a barra com 4 ambientes e o botão central de Captura é do Lote 4.
 
 ## Estado de implementação da navegação (Lote 3, 27/11/2026)
 

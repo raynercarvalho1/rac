@@ -19,4 +19,4 @@ O dono publica o app no Google Cloud (Google Auth Platform, Público, Publicar a
 
 ## Prevenção
 
-Conta com credencial inválida precisa aparecer como alerta (monitor e Inbox), não só sair da rotina em silêncio; conferir inbox_contas e inbox_credenciais ao revisar o Inbox. Feito no Lote 3 (05/12/2026): migration 081 (Monitor e vigia monitor-alerta acusam falha com o motivo) e aviso com Reconectar no topo da lista do Inbox (decisao/inbox-conta-sem-autorizacao-e-falha-visivel-no-monitor-e-no-inbox).
+Conta com credencial inválida precisa aparecer como alerta (monitor e Inbox), não só sair da rotina em silêncio; conferir inbox_contas e inbox_credenciais ao revisar o Inbox. Feito no Lote 3 (05/12/2026): o Monitor e o vigia monitor-alerta acusam a falha com o motivo (081) e aviso com Reconectar no topo da lista do Inbox (decisao/inbox-conta-sem-autorizacao-e-falha-visivel-no-monitor-e-no-inbox).

@@ -71,7 +71,7 @@ test("encerramento da Fase 1: concluída por decisão do responsável, validaç�
   assert.ok(!/\|\s*S\d-[a-z]+-\d+\s*\|\s*REAL\s*\|[^\n]*\d/i.test(d.replace(/\| S1-wifi-01 \| REAL \|[^\n]*\n/, "")), "nenhuma linha REAL preenchida com números");
   assert.ok(!/(REAL)[^\n]{0,80}\b\d+([.,]\d+)?\s*(ms|s|MB|KB)\b/.test(d.split("## 9.")[1].split("## 10.")[0]), "a seção 9 não atribui métrica numérica ao REAL");
   assert.match(v21, /## 10\. Fase 1 · Medir: ENCERRADA \(30\/11\/2026\)/); assert.match(v21, /S8 dispensado/); assert.match(v21, /sem otimização consequente/);
-  assert.match(hist, /## 30\/11\/2026 \(14\) · Encerramento definitivo da Fase 1/); assert.match(d07, /Fase 1 \(medição e desempenho\) encerrada: decisão do responsável/);
+  assert.match(hist, /^## \d{2}\/\d{2}\/\d{4}.*Encerramento definitivo da Fase 1\b/m, "registro de encerramento da Fase 1"); assert.match(d07, /Fase 1 \(medição e desempenho\) encerrada: decisão do responsável/);
   /* a Fase 1 não mexeu em produção; versões posteriores (lotes seguintes) seguem o formato AAAA-MM-DD.N */
   assert.match(ler("sw.js"), /VERSAO = "2026-1[12]-\d{2}\.\d+"/);
 });

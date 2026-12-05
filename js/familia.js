@@ -29,6 +29,28 @@
   function foraRef(it){return it.max!=null&&it.v>it.max?"alto":it.min!=null&&it.v<it.min?"baixo":""}
   function pesoNum(r){var v=parseFloat(String(r.valor||"").replace(",","."));return isFinite(v)?v:null}
   function dadosDe(r){return r.dados||{}}
+  /* Ciclo de vida: metadados em dados para não exigir migration nem quebrar registros antigos. */
+  function famCiclo(r){return dadosDe(r).cicloVida||{estado:"ativo"}}
+  function famPodeFinalizar(r,quem){return !ehVeic(quem)&&!FAM[quem].docs&&["consulta","tratamento","sintoma","exame","pedido","outro"].indexOf(r.tipo)>=0}
+  function famCicloAcao(r,quem,pronto){
+    var c=famCiclo(r),b=h("button",{type:"button",class:"ghostbtn",text:c.estado==="resolvido"?"Reabrir":c.estado==="arquivado"?"Reabrir":"Finalizar"});
+    b.onclick=function(){
+      var novo,nota="";
+      if(c.estado==="ativo"){
+        if(!window.confirm("Finalizar este registro? Ele continuará no histórico, mas será identificado como resolvido."))return;
+        nota=window.prompt("Observação da finalização (opcional):","")||"";
+        novo={estado:"resolvido",em:new Date().toISOString(),nota:nota};
+      }else{
+        if(!window.confirm("Reabrir este registro?"))return;
+        novo={estado:"ativo",reabertoEm:new Date().toISOString(),estadoAnterior:c.estado};
+      }
+      b.disabled=true;
+      var d=Object.assign({},dadosDe(r));d.cicloVida=novo;
+      SB.from("registros").update({dados:d}).eq("id",r.id).then(sbOk).then(pronto)
+        .catch(function(e){b.disabled=false;alert("Não consegui atualizar o registro: "+e.message)});
+    };
+    return b;
+  }
   /* remédios de todas as receitas, com início, fim e se está em uso hoje: a regra mora no núcleo (NUCLEO.famMeds, Fase 2 · A5) */
   function famMeds(regs){return NUCLEO.famMeds(regs,hojeISO())}
   function famAtivos(regs){var vis={};return famMeds(regs).filter(function(x){var k=norm(x.m.nome).split(/\s+/).slice(0,2).join(" ");if(!x.ativo||vis[k])return false;vis[k]=1;return true})}
@@ -42,13 +64,13 @@
   /* "Como está agora": diagnóstico, peso, último exame comparado ao anterior, remédios em uso e o que venceu */
   /* cada linha leva ao registro de onde a informação saiu (ir), já aberto e detalhado */
   function famAgora(quem,regs,ir){
-    var p=panel("Como "+(quem==="olivia"?"a ":"o ")+FAM[quem].n+" está agora","Toque numa linha para ver o exame ou a receita completa."),ul=h("ul",{class:"wl famagora"}),hoje=hojeISO();
+    var p=panel("Como "+(quem==="olivia"?"a ":"o ")+FAM[quem].n+" está agora","Toque numa linha para ver o exame ou a receita completa."),ul=h("ul",{class:"wl famagora"}),hoje=hojeISO(),ativosReg=regs.filter(function(r){var e=famCiclo(r).estado;return e!=="resolvido"&&e!=="arquivado"});
     function item(rot,val,sub,cls,alvo){
       var li=h("li",{class:(cls||"")+(alvo?" clic":""),tabindex:alvo?"0":null,role:alvo?"button":null},h("span",{class:"grow"},h("b",{text:rot}),sub?h("span",{class:"sub",text:sub}):null),val?h("span",{class:"end",text:val}):null);
       if(alvo){li.onclick=function(){ir(alvo)};li.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();ir(alvo)}}}
       ul.appendChild(li)}
     /* o mais recente entre os laudos importados e as consultas cadastradas; a Olivia segue só com o que traz diagnóstico escrito */
-    var dg=FAM[quem].bebe?(function(){var l=regs.filter(function(r){return dadosDe(r).diagnostico}).sort(function(a,b){return b.data.localeCompare(a.data)})[0];return l?{r:l,texto:l.dados.diagnostico,vet:l.dados.vet||""}:null})():NUCLEO.famDiagnostico(regs);
+    var dg=FAM[quem].bebe?(function(){var l=ativosReg.filter(function(r){return dadosDe(r).diagnostico}).sort(function(a,b){return b.data.localeCompare(a.data)})[0];return l?{r:l,texto:l.dados.diagnostico,vet:l.dados.vet||""}:null})():NUCLEO.famDiagnostico(ativosReg);
     if(dg)item("Diagnóstico mais recente",dg.texto,dataBR(dg.r.data)+(dg.vet?" · "+dg.vet:""),"",{r:dg.r});
     var ps=regs.filter(function(r){return r.tipo==="peso"&&pesoNum(r)!=null}).sort(function(a,b){return b.data.localeCompare(a.data)});
     if(ps.length){var d=ps[1]?pesoNum(ps[0])-pesoNum(ps[1]):0;
@@ -72,9 +94,9 @@
     var ativos=famAtivos(regs);
     item("Remédios em uso",ativos.length?String(ativos.length):"nenhum",ativos.map(function(x){return x.m.nome+(x.m.continuo?" (contínuo)":" até "+dataBR(x.fim))}).join(" · "),"",{vista:"remedios"});
     /* vacina ou antipulgas cuja próxima dose passou sem nenhum registro novo do mesmo tipo */
-    regs.filter(function(r){return /^(vacina|preventivo)$/.test(r.tipo)&&r.proxima&&r.proxima<hoje&&r.proxima>=maisDias(hoje,-365)&&!regs.some(function(o){return o.tipo===r.tipo&&o.data>r.data})})
+    ativosReg.filter(function(r){return /^(vacina|preventivo)$/.test(r.tipo)&&r.proxima&&r.proxima<hoje&&r.proxima>=maisDias(hoje,-365)&&!regs.some(function(o){return o.tipo===r.tipo&&o.data>r.data})})
       .forEach(function(r){item(r.titulo,"atrasado","a próxima dose era em "+dataBR(r.proxima)+" e não há dose nova registrada","alerta",{r:r})});
-    var prox=regs.filter(function(r){return r.proxima&&r.proxima>=hoje}).sort(function(a,b){return a.proxima.localeCompare(b.proxima)});
+    var prox=ativosReg.filter(function(r){return r.proxima&&r.proxima>=hoje}).sort(function(a,b){return a.proxima.localeCompare(b.proxima)});
     prox.forEach(function(r){item(r.titulo,dataBR(r.proxima),tipoInfo(r.tipo)[1]+" · próxima data","",{r:r})});
     p.appendChild(ul);
     p.appendChild(h("p",{class:"note",text:"Resumo montado a partir dos laudos e receitas. Quem interpreta é o veterinário."}));
@@ -445,10 +467,15 @@
         var ano=null;
         lista.forEach(function(r){
           var a=r.data.slice(0,4);if(a!==ano){ano=a;box.appendChild(h("h2",{class:"sec",text:a}))}
-          var ti=tipoInfo(r.tipo),card=h("article",{class:"panel famcard","data-reg":r.id});
+          var ti=tipoInfo(r.tipo),ciclo=famCiclo(r),card=h("article",{class:"panel famcard","data-reg":r.id});
+          var pills=[h("span",{class:"vp",text:ti[1]}),h("span",{class:"when",text:dataBR(r.data)+(NUCLEO.famHora(r)?" às "+NUCLEO.famHora(r):"")})];
+          if(r.proxima)pills.push(h("span",{class:"sub",text:"próxima: "+dataBR(r.proxima)}));
+          if(ciclo.estado==="resolvido")pills.push(h("span",{class:"vp",text:"✓ Resolvido"}));
+          else if(ciclo.estado==="arquivado")pills.push(h("span",{class:"vp",text:"Arquivado"}));
           card.appendChild(h("div",{class:"rac-reg-cab"},window.RACcat?RACcat.deMeta({quem:r.quem||quem,tipo:r.tipo}):null,h("div",{class:"rac-reg-corpo"},
-            h("div",{class:"vpills"},h("span",{class:"vp",text:ti[1]}),h("span",{class:"when",text:dataBR(r.data)+(NUCLEO.famHora(r)?" às "+NUCLEO.famHora(r):"")}),r.proxima?h("span",{class:"sub",text:"próxima: "+dataBR(r.proxima)}):null),
+            h("div",{class:"vpills"},pills),
             h("h3",{text:r.titulo}))));
+          if(ciclo.estado==="resolvido"&&ciclo.nota)card.appendChild(h("p",{class:"famdet",text:"Finalizado: "+ciclo.nota}));
           if(r.valor)card.appendChild(h("p",null,h("b",{text:(ti[3]||"Valor")+": "}),r.valor+(r.tipo==="peso"&&/^[\d.,]+$/.test(r.valor)?" kg":"")));
           if(r.tipo==="peso"&&r.dados){[["altura","Comprimento"],["cabeca","Perímetro cefálico"]].forEach(function(x){if(typeof r.dados[x[0]]==="number")card.appendChild(h("p",null,h("b",{text:x[1]+": "}),fmtN(r.dados[x[0]])+" cm"))})}
           if(r.detalhes)card.appendChild(h("p",{class:"famdet",text:r.detalhes}));
@@ -474,7 +501,10 @@
                 if(dr.pesoDe)return SB.from("registros").select("dados").eq("id",dr.pesoDe).single().then(sbOk).then(function(o){var d2=Object.assign({},o&&o.dados||{});delete d2.peso;delete d2.pesoRegId;return SB.from("registros").update({dados:d2}).eq("id",dr.pesoDe).then(sbOk)}).catch(function(){})})
               .then(function(){renderFamilia(quem)})
               .catch(function(e){del.disabled=false;del.textContent="Não apagou ("+e.message+")"})};
-          card.appendChild(h("div",{class:"vfoot"},ed,del));
+          var acoes=[ed];
+          if(famPodeFinalizar(r,quem))acoes.push(famCicloAcao(r,quem,function(){renderFamilia(quem)}));
+          acoes.push(del);
+          card.appendChild(h("div",{class:"vfoot"},acoes));
           box.appendChild(card)})}
       /* do Resumo para o registro: troca de vista, rola até o cartão e abre os detalhes */
       function ir(a){
@@ -849,6 +879,8 @@
       if(!data.value){st.textContent="Escolha a data.";return}
       salvar.disabled=true;st.textContent="Salvando…";
       var dados={quem:quem,tipo:tipo.value,data:data.value,titulo:titulo.value.trim(),valor:valor.value.trim()||null,proxima:lProx.hidden?null:(prox.value||null),detalhes:det.value.trim()||null};
+      /* preserva metadados de ciclo de vida ao editar um registro existente */
+      if(reg&&reg.dados)dados.dados=Object.assign({},reg.dados);
       var cv=custo.value.trim().replace(/[R$\s]/g,""),cn=cv?parseFloat(/,/.test(cv)?cv.replace(/\./g,"").replace(",","."):cv):null;
       if(cv&&!(cn>=0)){st.textContent="O valor precisa ser um número, como 80,00.";salvar.disabled=false;return}
       if(cn!=null||(reg&&reg.dados&&reg.dados.custo!=null)){var dd0=Object.assign({},reg&&reg.dados||{});

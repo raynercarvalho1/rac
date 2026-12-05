@@ -109,3 +109,23 @@ test("botões Editar: caderneta (vacinas, medidas, consultas, nascimento, parto 
   for (const t of ['h("td",null,bebeEd(r))', 'bebeEd(nasc,"Editar dados do nascimento")', 'bebeEd(nasc,"Editar estes dados")', 'bebeEd(cad,"Editar a ficha")', 'bebeEd(x.reg)', "reg:r}"]) assert.ok(b.includes(t), t);
   assert.match(f, /famEditar=abrirForm;/); assert.match(f, /edM\.onclick=function\(\)\{if\(famEditar\)famEditar\(pts\[selI\]\)\}/);
 });
+
+test("editar um registro preserva os metadados de ciclo de vida", async () => {
+  const { ctx, gravados } = montar();
+  const reg = { id: "r-ciclo", tipo: "consulta", data: "2026-12-01", titulo: "Dermatite bacteriana", valor: null,
+    dados: { cicloVida: { estado: "resolvido", em: "2026-12-05T12:00:00.000Z", nota: "Tratamento concluído" }, outro: "preservar" }, arquivos: [] };
+  const f = marcar(ctx.__f.famForm("eddie", reg, () => {}, () => {}));
+  botao(f, "Salvar").onclick(); await espera(); await espera();
+  assert.equal(gravados.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(gravados[0][1].dados.cicloVida)), reg.dados.cicloVida);
+  assert.equal(gravados[0][1].dados.outro, "preservar");
+});
+test("ciclo de vida: registros resolvidos e arquivados não entram no resumo de situação atual", () => {
+  const f = ler("js/familia.js");
+  assert.match(f, /function famCiclo\(r\)/);
+  assert.match(f, /ativosReg=regs\.filter/);
+  assert.match(f, /NUCLEO\.famDiagnostico\(ativosReg\)/);
+  assert.match(f, /ativosReg\.filter\(function\(r\)\{return r\.proxima/);
+  assert.match(f, /Finalizar/);
+  assert.match(f, /Reabrir/);
+});

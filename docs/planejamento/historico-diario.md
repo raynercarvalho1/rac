@@ -2791,3 +2791,18 @@ Família e da Casa.
 - Dono decide o caminho de Finanças (tela nova ou mapear o protótipo para uma tela existente).
 - Próximas telas só do dono na Etapa D: Saúde, Inbox, Notícias e Newsletter.
 - Validação no iPhone real pelo dono.
+
+## 05/12/2026 (4) · Agenda RAC Tech publicada
+### 1. O que fizemos
+- PR #176 com o CI verde (5 jobs) e mesclada na `main` por squash (`376e91f`); o CI da `main` depois do merge ficou verde (8 jobs, inclusive o deploy).
+- Suíte completa local antes do PR: 2.878 passaram e 0 falharam no grupo estrutura e regressão; banco 73/73.
+- GitHub Pages publicou em cerca de 40 s; conferido no site real:
+  - `sw.js` na versão 2026-12-05.2;
+  - `js/agenda.js` com o calendário, `nucleo.js` com `agdMes` e `css/rac-tech.css` com as células do calendário;
+  - o `index.html` carrega `rac-tech.css?v=2026-12-05.2`.
+### 2. O que estamos fazendo
+- Nada em andamento neste lote.
+### 3. O que vamos fazer
+- Dono decide o caminho de Finanças (tela nova ou mapear o protótipo para uma tela existente).
+- Próximas telas só do dono na Etapa D: Saúde, Inbox, Notícias e Newsletter.
+- Validação no iPhone real pelo dono.

@@ -2860,3 +2860,12 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Validação no iPhone real pelo dono, inclusive com a conta da Fernanda.
 
+## 05/12/2026 (9) · Lote C publicado
+### 1. O que fizemos
+- PR #181 com o CI verde (5 jobs, suíte completa) e mesclada por squash (`5b3ba9d`); o CI da `main` depois do merge ficou verde (8 jobs, inclusive o deploy).
+- Conferido no site real: `sw.js` 2026-12-05.5, `rac-tech.css` com a seção 4e, `mercado.js` com a Central sem duplicidade (`cukpis--fin`) e `saude-hub.js` com a "Atividade da semana".
+### 2. O que estamos fazendo
+- Nada em andamento neste lote: a composição da prancha RAC Tech está aplicada em todas as telas previstas.
+### 3. O que vamos fazer
+- Validação no iPhone real pelo dono, inclusive com a conta da Fernanda (Central de Compras e Veículos).
+

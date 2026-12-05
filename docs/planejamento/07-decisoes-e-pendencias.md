@@ -481,3 +481,12 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 
 - **Decisão técnica:** na Agenda, a faixa "Próximos 14 dias" é substituída pelo calendário do mês da prancha, com o painel do dia escolhido. As regras ficam no núcleo (`agdMes`, `agdDoDia`); trocar de mês não relê as fontes. Motivo: a prancha aprovada pelo dono traz o calendário mensal, que cobre os 14 dias e mostra o mês inteiro.
 - **Pendente (decisão do dono):** não existe tela real "Finanças". Opções: criar uma tela Finanças do dono (funcionalidade nova) ou aplicar a composição do protótipo a uma tela existente (Central de Compras ou Central Fiscal, compartilhadas com a casa).
+
+## 05/12/2026 · RAC Tech para os dois papéis (dono e Fernanda)
+
+- **Decisão do dono:** "2, aplique a todas as telas, inclusive que Fernanda vê"; perguntado, confirmou que a Fernanda também vê o visual novo. Para Finanças vale a opção 2: a composição do protótipo vai para telas existentes.
+- **Como foi feito:** o escopo `html.logado:not(.casa)` virou `html.logado.rt` em `css/rac.css` e `css/rac-tech.css`, com a mesma especificidade, e a classe `rt` vem no `<html>` do `index.html`. O dono ficou idêntico pixel a pixel (72 de 72 capturas). O shell novo (`shellMetis(true)`), os ícones SVG no lugar dos emojis e o texto recolhido da Central Fiscal passam a valer para os dois papéis.
+- **O que continua só do dono:** `html.logado.rt.casa` esconde para a Fernanda a busca e o sino do topo, os itens de menu e os títulos de área do dono e a barra inferior. O menu, as permissões e os dados dela não mudam; o avatar mostra "F".
+- **Efeito visível para ela:** sai a foto de fundo antiga e o seletor de fundo (são do visual antigo). A regra antiga de botão em degradê verde da casa foi retirada de `css/rac.css`.
+- **Supera** a regra de escopo de 04/12/2026 ("RAC Tech só em `html.logado:not(.casa)`, Fernanda intacta").
+

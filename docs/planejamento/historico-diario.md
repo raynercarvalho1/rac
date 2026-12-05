@@ -2806,3 +2806,19 @@ Família e da Casa.
 - Dono decide o caminho de Finanças (tela nova ou mapear o protótipo para uma tela existente).
 - Próximas telas só do dono na Etapa D: Saúde, Inbox, Notícias e Newsletter.
 - Validação no iPhone real pelo dono.
+
+## 05/12/2026 (5) · RAC Tech para a Fernanda também (Lote A)
+### 1. O que fizemos
+- Decisão do dono: a identidade RAC Tech vale para todas as telas, inclusive as que a Fernanda vê, e ela também vê o visual novo.
+- Escopo `html.logado:not(.casa)` → `html.logado.rt` (mesma especificidade; a classe `rt` fica no `<html>` do `index.html`). O shell novo, os ícones SVG e o texto recolhido da Central Fiscal passam a valer para os dois papéis.
+- Para a Fernanda continuam escondidos a busca e o sino do topo, os itens de menu do dono, os títulos de área e a barra inferior. O avatar mostra "F" e as ações do topo ficam à direita.
+- Comparação antes × depois: o dono ficou idêntico em 72 de 72 capturas (18 telas, computador e celular, claro e escuro); as 52 capturas das 13 telas da Fernanda mudaram, como esperado, e foram revisadas.
+- Testes que travavam o contrato antigo ("a Fernanda não muda") reescritos para o contrato novo; `tests/lote7_visual.test.mjs` ganhou `try/finally` (uma falha deixava o navegador aberto e a suíte parava).
+- Versão 2026-12-05.3.
+### 2. O que estamos fazendo
+- PR do Lote A: CI, merge e publicação, com conferência do site publicado.
+### 3. O que vamos fazer
+- Lote B: composição do protótipo Finanças na aba Central da Central de Compras e do protótipo Compras na Lista de compras.
+- Depois, as demais telas por famílias (Saúde, Inbox, Notícias e Newsletter, Memórias, Família e Veículos).
+- Validação no iPhone real pelo dono, inclusive com a conta da Fernanda.
+

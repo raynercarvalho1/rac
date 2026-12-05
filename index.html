@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="rt">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -831,7 +831,8 @@ html:not(.logado) .app{display:none}
 .gate input{width:100%}
 .whoami{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .whoami .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.casa .side .search,html.casa .side .results,html.casa .side .grp:not(#navgrp),html.casa #navgrp a.it:not([data-casa]),html.casa #bdalert,html.casa .syncst{display:none}
+/* o que o papel casa não acessa (o visual é o mesmo do dono desde 05/12/2026): busca, sinais, grupos e itens de menu do dono */
+html.logado.rt.casa .hd-busca,html.logado.rt.casa .hd-sinais,html.logado.rt.casa .side .search,html.logado.rt.casa .side .results,html.logado.rt.casa .side .grp:not(#navgrp),html.logado.rt.casa #navgrp a.it:not([data-casa]),html.logado.rt.casa #bdalert,html.logado.rt.casa .syncst{display:none}
 /* Alimentação e Delivery */
 #alimentacao .alitem{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 8px}
 #alimentacao .alitem .vfil{margin-top:6px}#alimentacao .alitem .vfil input{flex:1 1 180px;min-width:0}
@@ -1198,8 +1199,8 @@ details.kn-item summary{cursor:pointer;min-height:44px;display:flex;align-items:
 #mercado .mk-linkcompra{text-decoration:none;color:inherit;cursor:pointer;border-radius:8px}#mercado a.plr:hover,#mercado a.mk-linkcompra:hover{background:var(--hover)}#mercado .mkpc a.mk-linkcompra{display:block;padding:2px 4px;margin:0 -4px}#mercado .mkpc a.mk-inline{display:inline;padding:0;margin:0;color:var(--accent);font-weight:600}
 @media (max-width:760px){#mercado .mk-nav{grid-template-columns:repeat(3,minmax(0,1fr))}#mercado .rtd-busca{grid-template-columns:minmax(0,1fr)}#mercado .rtd-grade{grid-template-columns:minmax(0,1fr)}}
 </style>
-<link rel="stylesheet" href="css/rac.css?v=2026-12-05.2">
-<link rel="stylesheet" href="css/rac-tech.css?v=2026-12-05.2">
+<link rel="stylesheet" href="css/rac.css?v=2026-12-05.3">
+<link rel="stylesheet" href="css/rac-tech.css?v=2026-12-05.3">
 </head>
 <body>
 

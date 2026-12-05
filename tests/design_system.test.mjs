@@ -73,19 +73,19 @@ test("componentes: um por função, só tokens que existem, foco visível, alvo 
   assert.match(comps, /\.rac-medidor-trilho\{[^}]*min-height:var\(--rac-alvo\)/, "o medidor clicável também tem alvo de 44 px");
 });
 
-test("shell do dono: toda regra nova vale só para html.logado:not(.casa) (ou esconde o que é do dono para a casa); Central de Compras fica de fora", () => {
+test("shell: toda regra vale para html.logado.rt (os dois papéis desde a RAC Tech, 05/12/2026; html.logado.rt.casa só esconde o que a casa não acessa); Central de Compras fica de fora", () => {
   const regras = shell.replace(/\/\*[\s\S]*?\*\//g, "").split(/\}\s*(?=[^}]*\{)/).map((r) => r.trim().replace(/^@(media|supports)[^{]*\{\s*/, "")).filter((r) => r && !/^\}/.test(r));
   assert.ok(regras.length > 20);
-  for (const r of regras) { const sel = r.split("{")[0].trim(); if (!sel) continue; for (const s of sel.split(",")) assert.match(s.trim(), /^(html\.logado:not\(\.casa\)|html\.casa|#barra\{?$|#barra)/, "seletor fora do escopo do dono: " + s.trim()); }
-  assert.match(shell, /section:not\(#mercado\) \.panel/, "a Central de Compras não é tocada"); /* Metis Etapa 5 (29/11/2026, decisão do dono): o #mercado pode ser modernizado SÓ para o dono: toda menção a ele no shell tem de vir logo depois de "html.logado:not(.casa) " (a Fernanda, papel casa, continua com o visual de sempre) */
-  assert.ok(!/(?<!html\.logado:not\(\.casa\) )#mercado/.test(shell.replace(/\/\*[\s\S]*?\*\//g, "").replace(/section:not\(#mercado\)/g, "")), "toda regra que mira o #mercado é só do dono (html.logado:not(.casa) #mercado)");
-  assert.match(shell, /html\.casa #navgrp h4\.areat,html\.casa #barra\{display:none\}/, "a casa não vê grupos nem a barra");
+  for (const r of regras) { const sel = r.split("{")[0].trim(); if (!sel) continue; for (const s of sel.split(",")) assert.match(s.trim(), /^(html\.logado\.rt|html\.casa|#barra\{?$|#barra)/, "seletor fora do escopo do dono: " + s.trim()); }
+  assert.match(shell, /section:not\(#mercado\) \.panel/, "a Central de Compras não é tocada"); /* Metis Etapa 5 (29/11/2026, decisão do dono): o #mercado pode ser modernizado SÓ para o dono: toda menção a ele no shell tem de vir logo depois de "html.logado.rt " (desde 05/12/2026 a Fernanda, papel casa, tem o mesmo visual: decisão do dono) */
+  assert.ok(!/(?<!html\.logado\.rt )#mercado/.test(shell.replace(/\/\*[\s\S]*?\*\//g, "").replace(/section:not\(#mercado\)/g, "")), "toda regra que mira o #mercado é só do dono (html.logado.rt #mercado)");
+  assert.match(shell, /html\.logado\.rt\.casa #navgrp h4\.areat,html\.logado\.rt\.casa #barra\{display:none\}/, "a casa não vê grupos nem a barra");
   assert.match(shell, /\n#barra\{display:none\}/, "a barra inferior é escondida por padrão");
   /* a regra que esconde para a Fernanda os títulos de grupo e a barra tem de estar no nível principal da folha (Metis Etapa 5: um @media sem a chave final a deixou aninhada em max-width:860px e o menu dela mudou no desktop) */
-  { const antes = shell.slice(0, shell.indexOf("html.casa #navgrp h4.areat,html.casa #barra{display:none}")).replace(/\/\*[\s\S]*?\*\//g, ""); assert.equal(antes.split("{").length - 1 - (antes.split("}").length - 1), 0, "a regra html.casa #navgrp h4.areat não pode estar dentro de um @media"); }
-  assert.match(shell, /@media\(min-width:861px\)\{html\.logado:not\(\.casa\) \.app\{/, "a grade de duas colunas é só do computador (no celular vale a de uma coluna)");
+  { const antes = shell.slice(0, shell.indexOf("html.logado.rt.casa #navgrp h4.areat,html.logado.rt.casa #barra{display:none}")).replace(/\/\*[\s\S]*?\*\//g, ""); assert.equal(antes.split("{").length - 1 - (antes.split("}").length - 1), 0, "a regra html.logado.rt.casa #navgrp h4.areat não pode estar dentro de um @media"); }
+  assert.match(shell, /@media\(min-width:861px\)\{html\.logado\.rt \.app\{/, "a grade de duas colunas é só do computador (no celular vale a de uma coluna)");
   /* a classe "casa" é posta no <html> pelo login; a regra de sempre para a casa continua no index.html */
-  assert.match(lerArq("js/app.js"), /html\.classList\.toggle\("casa",PAPEL==="casa"\)/); assert.match(html, /html\.casa \.side \.search/);
+  assert.match(lerArq("js/app.js"), /html\.classList\.toggle\("casa",PAPEL==="casa"\)/); assert.match(html, /html\.logado\.rt\.casa \.side \.search/); assert.match(html, /<html lang="pt-BR" class="rt">/, "a identidade RAC Tech (classe rt) vale para os dois papéis");
 });
 
 test("menu por área: o registro de rotas tem a área de cada item, a ordem do registro NÃO mudou e a barra inferior sai do mesmo registro", () => {

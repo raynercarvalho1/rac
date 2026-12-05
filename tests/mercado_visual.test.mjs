@@ -1,4 +1,4 @@
-// Metis 3.6.0 · Etapa 5 · Mercado e Central de Compras no navegador (Chromium) com o Supabase SIMULADO e o fluxo de login real do app: o DONO ganha o visual do Metis e a FERNANDA (papel casa) continua exatamente como era.
+// Metis 3.6.0 · Etapa 5 · Mercado e Central de Compras no navegador (Chromium) com o Supabase SIMULADO e o fluxo de login real do app: o DONO e, desde 05/12/2026 (decisão do dono), a FERNANDA (papel casa) têm o mesmo visual RAC Tech; o menu dela continua sem os grupos do dono.
 // Protege o que a Etapa 5 já quebrou uma vez: uma regra @media sem fechamento mostrou, no menu da Fernanda, os títulos de grupo do dono. Sem Playwright o teste é pulado; roda no GitHub.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -24,15 +24,15 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["computador 1
       assert.deepEqual(erros, [], "sem erro de página");
     } finally { await fechar(); }
   });
-  test(`Mercado da FERNANDA (papel casa) · ${nome} · tema ${tema}: continua como era (título, verde, menu sem os grupos do dono), sem rolagem lateral nem erro`, { skip: pular, timeout: 120000 }, async () => {
+  test(`Mercado da FERNANDA (papel casa) · ${nome} · tema ${tema}: mesmo visual RAC Tech do dono desde 05/12/2026 (título repetido oculto, botão azul de 8 px, cabeçalho), menu sem os grupos do dono, sem rolagem lateral nem erro`, { skip: pular, timeout: 120000 }, async () => {
     const { pag, erros, fechar } = await abrir("casa", tema, w, h);
     try {
       for (const v of VISTAS) {
         await ir(pag, v);
         const m = await pag.evaluate(() => ({ casa: document.documentElement.classList.contains("casa"), h1: getComputedStyle(document.querySelector("#mercado .mk-tit h1")).display, bt: getComputedStyle(document.querySelector("#mercado .mkadd")).backgroundColor, raio: getComputedStyle(document.querySelector("#mercado .mkadd")).borderRadius,
-          grupos: [...document.querySelectorAll("#navgrp h4.areat")].filter((e) => getComputedStyle(e).display !== "none").length, cab: getComputedStyle(document.querySelector(".admin-header")).display }));
-        assert.equal(m.casa, true, v + ": é a casa"); assert.notEqual(m.h1, "none", v + ": o título do Mercado continua visível para a Fernanda"); assert.equal(m.bt, "rgb(7, 143, 112)", v + ": o botão continua verde");
-        assert.equal(m.raio, "12px", v + ": o botão continua com o raio de sempre"); assert.equal(m.grupos, 0, v + ": o menu da Fernanda não mostra os títulos de grupo do dono"); assert.equal(m.cab, "none", v + ": o cabeçalho do Metis não aparece para a Fernanda");
+          grupos: [...document.querySelectorAll("#navgrp h4.areat")].filter((e) => getComputedStyle(e).display !== "none").length, cab: getComputedStyle(document.querySelector(".admin-header")).display, over: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }));
+        assert.equal(m.casa, true, v + ": é a casa"); assert.equal(m.h1, "none", v + ": o título repetido do Mercado fica oculto (como para o dono)"); assert.equal(m.bt, "rgb(37, 99, 235)", v + ": o botão primário é o azul RAC Tech (antes verde)");
+        assert.equal(m.raio, "8px", v + ": botão com raio de 8 px"); assert.equal(m.grupos, 0, v + ": o menu da Fernanda não mostra os títulos de grupo do dono"); assert.notEqual(m.cab, "none", v + ": o cabeçalho RAC Tech aparece também para ela"); assert.equal(m.over, false, v + ": sem rolagem lateral");
       }
       assert.deepEqual(erros, [], "sem erro de página");
     } finally { await fechar(); }

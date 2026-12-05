@@ -59,9 +59,9 @@ test("o menu lateral gerado é o mesmo HTML de antes, item por item e na mesma o
   /* antes: uma regra de CSS listava as páginas da casa; agora o item traz data-casa e a regra só olha para ele */
   const naCss = [...ANTES_MENU.matchAll(/:not\(\[data-k="([a-z-]+)"\]\)/g)].map((m) => m[1]);
   assert.deepEqual(ordenado(novo.filter((a) => / data-casa="1"/.test(a)).map((a) => /data-k="([^"]+)"/.exec(a)[1])), ordenado(naCss));
-  assert.match(html, /html\.casa #navgrp a\.it:not\(\[data-casa\]\)/); assert.ok(!/html\.casa #navgrp a\.it:not\(\[data-k=/.test(html));
-  const resto = ANTES_MENU.match(/<style>\n([^\n]*)\n/)[1].replace(/html\.casa #navgrp a\.it(:not\(\[data-k="[a-z-]+"\]\))+/, "html.casa #navgrp a.it:not([data-casa])");
-  assert.ok(html.includes(resto), "o resto da regra de CSS da casa ficou igual");
+  assert.match(html, /html\.logado\.rt\.casa #navgrp a\.it:not\(\[data-casa\]\)/); assert.ok(!/html\.logado\.rt\.casa #navgrp a\.it:not\(\[data-k=/.test(html));
+  const resto = ANTES_MENU.match(/<style>\n([^\n]*)\n/)[1].replace(/html\.casa #navgrp a\.it(:not\(\[data-k="[a-z-]+"\]\))+/, "html.casa #navgrp a.it:not([data-casa])").replace(/html\.casa /g, "html.logado.rt.casa ");   /* RAC Tech para os dois papéis (05/12/2026): a regra ganhou o mesmo peso do shell (html.logado.rt.casa) e esconde também a busca e o sino do topo */
+  assert.ok(html.includes(resto.replace(/^html\.logado\.rt\.casa \.side \.search/, "html.logado.rt.casa .hd-busca,html.logado.rt.casa .hd-sinais,html.logado.rt.casa .side .search")), "o resto da regra de CSS da casa ficou igual (mais a busca e o sino do topo)");
   assert.match(html, /<nav class="grp" id="navgrp" aria-label="Seções">\n      <h4>Painel<\/h4>/, "o título do grupo continua");
   assert.ok(!/<a class="it" href="#inicio"/.test(html), "o menu não é mais HTML fixo");
   assert.ok(R.rotas.filter((r) => r.grupo).every((r) => r.grupo === "Painel"), "o grupo do registro continua um só (\"Painel\"); as áreas da Fase 3 são o campo area, aplicado por CSS só para o dono");

@@ -1,7 +1,7 @@
 # RAC Tech — identidade visual e contrato de implementação
 
 **Estado:** direção de produto aprovada pelo dono em 04/12/2026; **fundação, protótipos das 10 áreas e piloto RAC Hoje validados pelo dono e publicados em 05/12/2026 (PR #174, `dcea357`, versão 2026-12-05.1)** (seção 12).  
-**Escopo:** experiência do dono em `html.logado:not(.casa)`.  
+**Escopo:** todo o site logado, dono e Fernanda, em `html.logado.rt` (decisão do dono de 05/12/2026; antes só o dono, em `html.logado:not(.casa)`).  
 **Referência:** prancha de 10 telas RAC Tech aprovada na conversa de 04/12/2026.  
 **Regra:** este documento substitui, para a experiência do dono, as direções Metis 3.6.0 / Dodger / Outfit anteriores. Não altera a identidade da Fernanda (`html.casa`).
 
@@ -112,7 +112,7 @@ Os nomes e dados vêm dos módulos existentes. Não inventar dados de demonstra�
 
 - Manter HTML/CSS/JavaScript ES5 puro; não introduzir framework, bundler ou dependência pesada.
 - Preservar Supabase, contratos de dados, integrações, rotas, permissões, RLS, autenticação, cache offline e Service Worker.
-- Preservar `html.casa` byte/visualmente; todo CSS novo deve ficar escopado em `html.logado:not(.casa)` ou em escopo equivalente já validado.
+- Desde 05/12/2026 a Fernanda (`html.casa`) recebe a mesma identidade: todo CSS novo fica em `html.logado.rt`; o que ela não acessa é escondido em `html.logado.rt.casa`. O que ela pode ver e fazer (menu, permissões, dados) não muda.
 - Manter o sistema atual de tema `data-theme`/preferência persistida; fazer os dois temas independentes de `prefers-color-scheme` quando houver escolha explícita.
 - Não alterar comportamento funcional como efeito colateral de CSS.
 - Evitar duplicar design systems. Fazer inventário de `rac-*`, `rk*`, `panel()`, `ghostbtn` e padrões legados; criar camada de compatibilidade e migrar gradualmente.
@@ -145,7 +145,8 @@ Migrar os módulos em grupos coerentes, com testes visuais e funcionais próprio
 
 **Andamento:**
 - **Agenda (05/12/2026, versão 2026-12-05.2):** a faixa "Próximos 14 dias" virou o calendário do mês da prancha (‹ mês ›, semanas de domingo a sábado, quantidade por dia, hoje com contorno, dia escolhido preenchido) com o painel do dia escolhido ao lado. Regras puras `NUCLEO.agdMes`, `agdMesRef`, `agdMesMover`, `agdDoDia`; estilo na seção 4b de `css/rac-tech.css`; trocar de mês não relê as fontes. Leitura, régua, filtro, lista, ações rápidas e novo lembrete sem mudança.
-- **Finanças:** não existe uma tela real "Finanças" no site (a área tem Mercado, Alimentação, Central de Compras e Central Fiscal, todas compartilhadas com a casa). Criar a tela ou mapear o protótipo para uma tela existente é decisão do dono, pendente.
+- **Os dois papéis (05/12/2026, versão 2026-12-05.3, decisão do dono):** a identidade RAC Tech (tokens, shell, componentes) passa a valer também para a Fernanda em todas as telas dela; o menu, as permissões e os dados dela não mudam. A foto de fundo e o seletor de fundo antigos saem com a identidade nova.
+- **Finanças (decisão do dono, 05/12/2026):** não existe tela "Finanças"; a composição do protótipo vai para telas existentes, inclusive as que a Fernanda vê (próximo lote: aba Central da Central de Compras; o protótipo "Compras" corresponde à Lista de compras).
 
 ### Etapa E — Entrega
 Atualizar `VERSAO` e `MOD_VERSAO` conforme convenção do repositório, documentação, mapa, histórico e RAC Knowledge; rodar suíte completa; PR; CI; merge/deploy somente após critérios aprovados e validação de produção.
@@ -185,7 +186,7 @@ Implementado na PR #174, validado pelo dono, mesclado (`dcea357`) e **publicado 
 4. **RAC Hoje:** data como sobretítulo, saudação de 34 px, faixa do horizonte com chips de vidro, acessos rápidos em blocos com ícone e tom, grade de 12 colunas no computador (itens 7 + "O que mudou" 5).
 5. **Protótipos** (`.rtp-*`).
 
-**Escopo.** Todo seletor começa por `html.logado:not(.casa)` (há teste). A Fernanda (`html.casa`) não recebe nenhuma regra: o teste compara, no Chromium, o estilo calculado de todos os elementos da tela da casa com e sem `rac-tech.css` (dois temas, computador e celular) e as capturas antes × depois foram comparadas pixel a pixel.
+**Escopo.** Todo seletor começa por `html.logado.rt` (há teste). Até 05/12/2026 o escopo era `html.logado:not(.casa)` e a Fernanda não recebia nenhuma regra. Desde 05/12/2026 (decisão do dono) a classe `rt` vem no `<html>` do `index.html` e vale para os dois papéis, com a mesma especificidade de antes (o dono ficou idêntico pixel a pixel: 72 de 72 capturas). Para a Fernanda, `html.logado.rt.casa` esconde a busca e o sino do topo, os itens de menu e os títulos de área do dono e a barra inferior; o avatar mostra "F". O teste no Chromium confere o fundo igual ao do dono, a marca, o menu só com as páginas dela e a falta de rolagem lateral.
 
 **Contraste (WCAG 2.2 AA, verificado por teste nos dois temas).** Texto, texto secundário, texto sutil, acento e estados ≥ 4,5:1 sobre o fundo e as superfícies 1 a 3; borda de campo ≥ 3:1; branco sobre o azul cheio e sobre o azul de foco/hover ≥ 4,5:1; cada tom (violeta, verde, laranja, rosa, ciano, sucesso, aviso, erro) ≥ 4,5:1 sobre a própria tinta suave.
 
@@ -220,6 +221,7 @@ Capturas reais do site (Chromium, Supabase simulado com os dados de teste; compu
 | Menu e busca mobile | [computador escuro](planejamento/img/rac-tech/menu-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/menu-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/menu-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/menu-celular-claro.png) |
 | **RAC Hoje real (piloto)** | [computador escuro](planejamento/img/rac-tech/rac-hoje-real-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/rac-hoje-real-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/rac-hoje-real-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/rac-hoje-real-celular-claro.png) |
 | **Agenda real (Etapa D)** | [computador escuro](planejamento/img/rac-tech/agenda-real-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/agenda-real-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/agenda-real-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/agenda-real-celular-claro.png) |
+| **Fernanda: Central de Compras (05/12/2026)** | [computador escuro](planejamento/img/rac-tech/fernanda-central-compras-computador-escuro.png) | [computador claro](planejamento/img/rac-tech/fernanda-central-compras-computador-claro.png) | [celular escuro](planejamento/img/rac-tech/fernanda-central-compras-celular-escuro.png) | [celular claro](planejamento/img/rac-tech/fernanda-central-compras-celular-claro.png) |
 
 Tablet (820 × 1180): `rac-hoje-real-tablet-escuro.png` e `rac-hoje-real-tablet-claro.png`. Estado vazio do RAC Hoje (sem registros): `rac-hoje-real-vazio-celular-escuro.png` e `-claro.png`. Página de componentes do Design System (botões, campos, selos, listas, tabelas, gráficos e estados carregando, vazio, erro e sucesso): `design-system-<computador|celular>-<escuro|claro>.png`. Folhas de contato (as 10 áreas, computador e celular): `galeria-escuro.png` e `galeria-claro.png`.
 

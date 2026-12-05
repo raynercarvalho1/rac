@@ -1,6 +1,6 @@
-// RAC Tech · identidade visual do dono (docs/rac-tech-identidade-visual.md). Trava: (1) css/rac-tech.css só vale para html.logado:not(.casa) e só escreve cor nos tokens;
+// RAC Tech · identidade visual do site, dono e Fernanda desde 05/12/2026 (docs/rac-tech-identidade-visual.md). Trava: (1) css/rac-tech.css só vale para html.logado.rt e só escreve cor nos tokens;
 // (2) paleta dos dois temas com contraste WCAG 2.2 AA medido par a par; (3) carregamento, cache offline e versão; (4) protótipos em ES5, sem banco nem IA, com as 10 áreas;
-// (5) Chromium: o CSS novo NÃO muda nada da Fernanda (estilos computados com e sem o arquivo são idênticos) e muda o dono; RAC Hoje e protótipos sem erro e sem rolagem lateral.
+// (5) Chromium: a Fernanda (papel casa) recebe a identidade com o menu e o topo só do que ela acessa; RAC Hoje, Agenda e protótipos sem erro e sem rolagem lateral.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -11,13 +11,13 @@ const css = ler("css/rac-tech.css"), html = ler("index.html"), sw = ler("sw.js")
 const FIM_TOKENS = "/* ---------- fim dos tokens";
 const semComentario = (t) => t.replace(/\/\*[\s\S]*?\*\//g, "");
 
-test("escopo: toda regra de css/rac-tech.css começa por html.logado:not(.casa) (a Fernanda nunca casa com nada daqui)", () => {
+test("escopo: toda regra de css/rac-tech.css começa por html.logado.rt (logado; os dois papéis, decisão do dono de 05/12/2026)", () => {
   const corpo = semComentario(css).replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "");
   const seletores = [];
   const re = /([^{}]+)\{/g; let m;
   while ((m = re.exec(corpo))) { const s = m[1].trim(); if (!s || /^@(media|supports)/.test(s)) continue; seletores.push(s); }
   assert.ok(seletores.length > 150, "o arquivo tem as regras do shell, componentes, Hoje e protótipos: " + seletores.length);
-  for (const s of seletores) for (const parte of s.split(/,(?![^(]*\))/)) assert.match(parte.trim(), /^html\.logado:not\(\.casa\)/, "regra fora do escopo do dono: " + parte.trim().slice(0, 90));
+  for (const s of seletores) for (const parte of s.split(/,(?![^(]*\))/)) assert.match(parte.trim(), /^html\.logado\.rt/, "regra fora do escopo (html.logado.rt): " + parte.trim().slice(0, 90));
 });
 
 test("cores: hexadecimal e rgba só na camada de tokens; o resto usa var(--rt-*) / var(--rac-*)", () => {
@@ -33,7 +33,7 @@ test("cores: hexadecimal e rgba só na camada de tokens; o resto usa var(--rt-*)
 const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const ctr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 function bloco(inicio) { const i = css.indexOf(inicio); assert.ok(i >= 0, "bloco " + inicio); const j = css.indexOf("}", i); const t = {}; for (const m of css.slice(i, j).matchAll(/--(rt-[a-z0-9-]+):(#[0-9A-Fa-f]{6})/g)) t[m[1]] = m[2]; return t; }
-const CLARO = bloco("html.logado:not(.casa){"), ESCURO_MQ = bloco('@media (prefers-color-scheme: dark){html.logado:not(.casa):not([data-theme="light"]){'), ESCURO = bloco('html.logado:not(.casa)[data-theme="dark"]{');
+const CLARO = bloco("html.logado.rt{"), ESCURO_MQ = bloco('@media (prefers-color-scheme: dark){html.logado.rt:not([data-theme="light"]){'), ESCURO = bloco('html.logado.rt[data-theme="dark"]{');
 
 test("tokens: os dois blocos do escuro (escolhido e Auto no sistema escuro) são iguais; o claro tem os mesmos nomes", () => {
   assert.deepEqual(ESCURO_MQ, ESCURO);
@@ -77,20 +77,25 @@ test("protótipos (js/rac-tech.js): ES5, sem banco, sem IA, sem armazenamento; a
 });
 
 /* ---------- navegador ---------- */
-const ESTILOS = ["color", "background-color", "background-image", "border-top-color", "border-radius", "font-family", "font-size", "font-weight", "padding-top", "box-shadow", "display", "width"];
 for (const tema of ["light", "dark"]) for (const [tela, w, h] of [["computador 1440", 1440, 900], ["iPhone 16 Pro Max 440", 440, 956]]) {
-  test(`Fernanda (casa) · ${tela} · ${tema}: css/rac-tech.css não muda NENHUM estilo computado (com e sem o arquivo, iguais)`, { skip: pular, timeout: 120000 }, async () => {
-    const { pag, erros, fechar } = await abrirApp({ papel: "casa", tema, largura: w, altura: h, hash: "#mercado" });
+  test(`Fernanda (casa) · ${tela} · ${tema}: mesma identidade RAC Tech do dono (fundo, marca, avatar F), menu e topo só com o que ela acessa, sem rolagem lateral nem erro`, { skip: pular, timeout: 120000 }, async () => {
+    const { pag, erros, fechar } = await abrirApp({ papel: "casa", tema, largura: w, altura: h, hash: "#mercado", tabelas: { registros: REGISTROS() } });
     try {
-      await pag.waitForTimeout(1200);
-      const colher = (props) => pag.evaluate((props) => { const out = []; document.querySelectorAll("body, body *").forEach((e, i) => { if (i > 1500) return; const cs = getComputedStyle(e); out.push(e.tagName + "." + e.className + ":" + props.map((p) => cs.getPropertyValue(p)).join("|")); }); return out; }, props);
-      assert.ok(await pag.evaluate(() => document.documentElement.classList.contains("casa")), "entrou como casa");
-      const com = await colher(ESTILOS);
-      await pag.evaluate(() => { document.querySelector('link[href^="css/rac-tech.css"]').disabled = true; });
-      const sem = await colher(ESTILOS);
-      assert.equal(com.length, sem.length);
-      const dif = com.map((x, i) => (x === sem[i] ? null : [x.slice(0, 160), sem[i].slice(0, 160)])).filter(Boolean);
-      assert.deepEqual(dif.slice(0, 3), [], `${dif.length} elementos mudaram com o CSS do dono`);
+      await pag.waitForTimeout(1500);
+      const m = await pag.evaluate(() => { const vis = (e) => !!e && getComputedStyle(e).display !== "none" && e.getClientRects().length > 0;
+        const itens = [...document.querySelectorAll("#navgrp a.it")].filter((a) => getComputedStyle(a).display !== "none");
+        return { casa: document.documentElement.classList.contains("casa"), bg: getComputedStyle(document.body).backgroundColor, marca: vis(document.querySelector(".hd-marca .rt-nome")),
+          avatar: document.querySelector(".hd-perfil .rt-avatar").textContent, sino: vis(document.querySelector(".hd-sinais")), busca: vis(document.querySelector(".hd-busca")),
+          itens: itens.length, soCasa: itens.every((a) => a.hasAttribute("data-casa")), titulosArea: [...document.querySelectorAll("#navgrp h4.areat")].filter(vis).length, barra: vis(document.querySelector("#barra")),
+          fundoFoto: vis(document.querySelector(".bgpick")), over: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }; });
+      assert.ok(m.casa, "entrou como casa");
+      const dono = await abrirApp({ papel: "dono", tema, largura: w, altura: h, hash: "#mercado", tabelas: { registros: REGISTROS() } });
+      let bgDono; try { await dono.pag.waitForTimeout(1200); bgDono = await dono.pag.evaluate(() => getComputedStyle(document.body).backgroundColor); } finally { await dono.fechar(); }
+      assert.equal(m.bg, bgDono, "o mesmo fundo do dono na mesma tela");
+      assert.ok(m.marca, "marca rac. visível"); assert.equal(m.avatar, "F");
+      assert.equal(m.sino, false, "sem o sino (Sinais é só do dono)"); assert.equal(m.busca, false, "sem a busca (a casa nunca teve busca)");
+      assert.ok(m.itens >= 8 && m.soCasa, "menu só com as páginas da casa: " + m.itens); assert.equal(m.titulosArea, 0, "sem os títulos de área do dono"); assert.equal(m.barra, false, "sem a barra inferior do dono");
+      assert.equal(m.fundoFoto, false, "a foto de fundo antiga sai com a identidade nova"); assert.equal(m.over, false, "sem rolagem lateral");
       assert.deepEqual(erros, []);
     } finally { await fechar(); }
   });

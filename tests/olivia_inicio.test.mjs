@@ -157,8 +157,8 @@ test("cartão de atividade para todos os tipos, título curto e longo e descriç
 });
 test("barra inferior do iPhone: continua fixa, com camada própria e área segura, e o ajuste da janela só desiste com teclado de verdade e rola de fato em dois quadros", () => {
   const c = ler("css/rac.css"), a = ler("js/app.js");
-  assert.match(c, /html\.logado:not\(\.casa\) #barra\{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:var\(--rac-z-barra\);height:calc\(var\(--rac-barra-h\) \+ env\(safe-area-inset-bottom,0px\)\)/);
-  assert.match(c, /html\.logado:not\(\.casa\) #barra,\.voltarbtn,\.topobtn,\.capbtn\{-webkit-transform:translate3d\(0,0,0\);transform:translate3d\(0,0,0\);-webkit-backface-visibility:hidden;backface-visibility:hidden\}/);
+  assert.match(c, /html\.logado\.rt #barra\{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:var\(--rac-z-barra\);height:calc\(var\(--rac-barra-h\) \+ env\(safe-area-inset-bottom,0px\)\)/);
+  assert.match(c, /html\.logado\.rt #barra,\.voltarbtn,\.topobtn,\.capbtn\{-webkit-transform:translate3d\(0,0,0\);transform:translate3d\(0,0,0\);-webkit-backface-visibility:hidden;backface-visibility:hidden\}/);
   const aj = a.slice(a.indexOf("function iosTeclado()"), a.indexOf("processarFila();setTimeout(capturaCompartilhada"));
   assert.ok(!/INPUT\|TEXTAREA\|SELECT/.test(aj), "select e campo de data/hora não seguram o ajuste: mantêm o foco depois de fechar o seletor");
   assert.match(aj, /requestAnimationFrame\(function\(\)\{window\.scrollTo\(0,y\)\}\)/, "a volta acontece no quadro seguinte (rolagem real)"); assert.match(aj, /fim\?-1:1/, "no fim da página o primeiro passo é para cima");

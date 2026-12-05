@@ -466,9 +466,8 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 
 - **Decisão do dono:** a prancha RAC Tech (10 telas) é a referência visual da experiência do dono e substitui Metis 3.6.0, Dodger e Outfit como referência obrigatória; a Fernanda (`html.casa`) fica intacta. Especificação: `docs/rac-tech-identidade-visual.md`.
 - **Decisões técnicas (onde a prancha não define):** camada única `css/rac-tech.css` depois de `css/rac.css` (sem alterar este); cor literal só no bloco de tokens; todo seletor com `html.logado:not(.casa)`; ilustração do horizonte própria em SVG, uma por tema; sino e avatar levam a `#sinais` e `#seguranca`; título de página 28 px; raio 8 em botões e campos e alvos de 44 px; protótipos como subpágina de `#componentes`, só com dados de demonstração.
-- **Estado:** implementado e validado na branch da PR #174 (versão 2026-12-04.8), **em revisão do dono, sem merge e sem publicação**.
+- **Estado:** validado pelo dono e publicado em 05/12/2026 (PR #174, `dcea357`, versão 2026-12-05.1, conferida no site).
 - **Pendências:**
-  - Revisão do dono e decisão de merge e publicação.
   - Validação no iPhone 16 Pro Max real.
   - Etapa D, migrar por famílias as demais telas do dono para a composição dos protótipos (hoje só recebem tokens, shell e componentes).
   - ~~Decisão sobre os dois botões de atualizar do RAC Hoje~~ resolvida em 05/12/2026 (abaixo).

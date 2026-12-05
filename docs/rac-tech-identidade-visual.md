@@ -1,6 +1,6 @@
 # RAC Tech — identidade visual e contrato de implementação
 
-**Estado:** direção de produto aprovada pelo dono em 04/12/2026; **fundação, protótipos das 10 áreas e piloto RAC Hoje implementados em 04/12/2026 (versão 2026-12-04.8, branch da PR #174), em revisão: sem merge nem publicação** (seção 12).  
+**Estado:** direção de produto aprovada pelo dono em 04/12/2026; **fundação, protótipos das 10 áreas e piloto RAC Hoje validados pelo dono e publicados em 05/12/2026 (PR #174, `dcea357`, versão 2026-12-05.1)** (seção 12).  
 **Escopo:** experiência do dono em `html.logado:not(.casa)`.  
 **Referência:** prancha de 10 telas RAC Tech aprovada na conversa de 04/12/2026.  
 **Regra:** este documento substitui, para a experiência do dono, as direções Metis 3.6.0 / Dodger / Outfit anteriores. Não altera a identidade da Fernanda (`html.casa`).
@@ -170,7 +170,7 @@ Atualizar `VERSAO` e `MOD_VERSAO` conforme convenção do repositório, document
 
 ## 12. Estado de implementação (04/12/2026, versão 2026-12-04.8)
 
-Implementado na branch da PR #174 e **em revisão do dono: sem merge e sem publicação**.
+Implementado na PR #174, validado pelo dono, mesclado (`dcea357`) e **publicado em 05/12/2026** (versão 2026-12-05.1, conferida no site). Na validação, o dono decidiu que o RAC Hoje tem só o botão de atualizar do topo da tela.
 
 **Arquivos.** `css/rac-tech.css` (camada única, carregada depois de `css/rac.css`, que não foi alterado), `js/rac-tech.js` (protótipos, módulo carregado sob demanda), `icons/rac-tech-horizonte-escuro.svg` e `icons/rac-tech-horizonte-claro.svg` (ilustração vetorial própria do horizonte, uma por tema), marca `rac.` e atalhos do cabeçalho em `index.html`, piloto em `js/hoje.js`, rota `#componentes/rac-tech/<área>` em `js/rotas.js` e `js/componentes.js`, cache offline em `sw.js`. Teste: `tests/rac_tech.test.mjs`.
 

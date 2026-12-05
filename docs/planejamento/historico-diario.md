@@ -2763,3 +2763,17 @@ Família e da Casa.
 - Validação no iPhone real pelo dono.
 - Etapa D do RAC Tech: migrar as telas por famílias, começando por Agenda e Finanças.
 
+## 05/12/2026 (2) · RAC Tech publicado
+### 1. O que fizemos
+- PR #174 com o CI verde (5 jobs) e mesclada na `main` por squash (`dcea357`).
+- GitHub Pages publicou em cerca de 80 s; conferido no site real (raynercarvalho.com.br):
+  - `sw.js` na versão 2026-12-05.1;
+  - `css/rac-tech.css`, `js/rac-tech.js` e as duas ilustrações respondem 200;
+  - o `index.html` carrega `rac-tech.css?v=2026-12-05.1` e a marca `rac.`;
+  - o `hoje.js` publicado não tem mais "Reler as fontes".
+### 2. O que estamos fazendo
+- Nada em andamento neste lote.
+### 3. O que vamos fazer
+- Validação no iPhone real pelo dono.
+- Etapa D do RAC Tech: migrar as telas por famílias, começando por Agenda e Finanças.
+

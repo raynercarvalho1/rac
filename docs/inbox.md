@@ -672,7 +672,12 @@ Pedido do dono (05/12/2026): usar o RAC Inbox no lugar do Spark com as 4 contas.
 - **Busca:** campo real no topo da lista; filtra as mensagens **sincronizadas** (o cache de cabeçalhos, até 1000 mais recentes) por remetente, endereço, assunto e destinatários, sem acento e sem caixa, todas as palavras (`NUCLEO.inbBuscar`). Não vai ao servidor; a busca no provedor inteiro é de um lote seguinte.
 - **Atualização automática enquanto aberto:** com a seção do Inbox à vista (`data-sec="inbox"`) e o app em primeiro plano, as contas que leem sincronizam a caixa mostrada em silêncio ao abrir, ao voltar ao app (no mínimo 1 min entre rodadas) e a cada 2 min, pelo mesmo serviço do botão Sincronizar. Conta ocupada é pulada; não redesenha enquanto a pessoa digita ou escreve. O subtítulo mostra "atualizado às HH:MM". A rotina do servidor (pg_cron a cada 10 min) continua cuidando dos avisos com o app fechado.
 - **Validação:** `tests/inbox_lote.test.mjs` (núcleo e tela com servidor simulado) e `scripts/validacao_visual_inbox.mjs` (iPhone 16 Pro Max 440 × 956 e desktop 1440, claro e escuro: sem rolagem lateral, sem texto cortado, alvos ≥ 34 px).
-- **Próximos lotes:** excluir no iCloud (diagnóstico pelo registro da função), rotina do servidor mais curta que 10 min, busca no provedor, sinalizar (estrela) e ações em lote no servidor se o volume pedir.
+- **Validação do dono (05/12/2026):** seleção múltipla, ações em lote e EXCLUIR no iCloud funcionando com mensagens reais (publicado em `2026-12-05.9`, PR #192).
+
+## Lote 2: rotina do servidor a cada 2 minutos e paridade comprovada (05/12/2026, site `2026-12-05.10`, migration `080`)
+- **Rotina:** o job `inbox-sync` (pg_cron) passou de `*/10` para `*/2 * * * *` com `cron.alter_job` (`supabase/080_inbox_sync_2min.sql`, aplicada e conferida em `cron.job`): só o horário mudou; o comando continua o da proposta 055. A rodada termina em ≤ 100 s, abaixo dos 120 s entre rodadas; cada conta tem trava. Avisos de e-mail novo com o app fechado em até ~2 min. 720 chamadas/dia (antes 144). Voltar: o rollback está no cabeçalho da 080.
+- **Paridade:** a matriz "Paridade entre provedores" passa a "Comprovado" em pastas, estado, leitura, organizar e enviar para iCloud, Gmail e Outlook (validações do dono de 27/11 e 05/12/2026). Filtros: iCloud "feito pelo RAC", Gmail e Outlook "planejado".
+- **Próximos lotes:** busca no provedor (além do cache), sinalizar (estrela), anexos no envio e ações em lote no servidor se o volume pedir.
 
 ## Testes
 

@@ -512,3 +512,7 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Decisão técnica:** com o Inbox aberto e à vista, o site sincroniza as contas a cada 2 min (e ao abrir/voltar). A rotina do servidor segue em 10 min (decisão de 21/11) até o lote que a revisar, agora que o dono pediu atualização mais rápida.
 - **Pendências:** excluir no iCloud (decisão de 27/11 de deixar fora do escopo foi revista pelo pedido de paridade completa); busca no provedor; rotina do servidor mais curta.
 
+## 05/12/2026 · Inbox: rotina do servidor a cada 2 minutos; excluir no iCloud validado
+- **Decisão (revê a de 21/11, que mantinha 10 min):** pedido do dono por atualização mais rápida para substituir o Spark. `inbox-sync` em `*/2 * * * *` (migration 080). Motivo técnico: rodada ≤ 100 s < 120 s, trava por conta, custo dentro da cota.
+- **Fato:** o dono validou em 05/12/2026 o excluir no iCloud e as ações em lote; a decisão de 27/11 (excluir no iCloud fora do escopo) está superada.
+

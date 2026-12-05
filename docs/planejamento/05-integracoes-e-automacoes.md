@@ -59,7 +59,7 @@ Supabase limita arquivos a 50 MB.
 | `rac-newsletter` | pg_cron (`023`) → função `rac-newsletter` | `50 0-2,9-23 * * *` | de hora em hora | Edição base de cada turno (6h, 12h, 18h), resumo com IA (só REAL validado), no máximo um aviso por dia |
 | `radar-rotina` | pg_cron (`045`) → função `radar` | `20 9,21 * * *` | 6h20 e 18h20 | Coleta de ofertas, descoberta (se ligada), aviso de oportunidade |
 | `fiscal-entradas` | pg_cron (`060`) → função SQL `nf_rotina_fiscal_sql` | `10 */6 * * *` | a cada 6 h | Central Fiscal: retoma sozinha a entrada no Mercado das notas confirmadas que falharam (intervalo crescente, até 6 tentativas) e liga notas antigas a compras que já existem (proposta, não aplicada) |
-| `inbox-sync` | pg_cron (`055`, job ativo em produção) → função `rac-inbox` | `*/10 * * * *` | a cada 10 min | RAC Inbox: sincroniza as caixas conectadas e avisa as mensagens novas (só do dono); grava `inbox_sincronizacao` |
+| `inbox-sync` | pg_cron (`055`, horário trocado pela `080` em 05/12/2026) → função `rac-inbox` | `*/2 * * * *` | a cada 2 min | RAC Inbox: sincroniza as caixas conectadas e avisa as mensagens novas (só do dono); grava `inbox_sincronizacao` |
 | `monitor-alerta` | pg_cron (`069`) → função `monitor-alerta` | `*/30 * * * *` | a cada 30 min | O vigia do Monitor (M4): abre, atualiza e fecha incidentes em `sinais` e manda um push consolidado quando um processo atrasa ou falha (só o dono; silêncio das 22h às 7h; no máximo 3 por dia) |
 | Atualizar notícias | GitHub (`noticias.yml`) | `15 */3 * * *` e `40 * * * *` | a cada 3 h (+ Newsletter de hora em hora, só se preciso) | Notícias, tecnologia, rumores e Newsletter; commit na `main` |
 | Atualizar vagas | GitHub (`vagas.yml`) | `0 10 * * *` | 7h | `vagas.json`; commit na `main` |
@@ -191,7 +191,7 @@ Estado: **concluído, mesclado (PR #105, `b3a140e`) e publicado** em 26/11/2026;
 | Newsletter | pg_cron `023` → `rac-newsletter` | `50 0-2,9-23 * * *` | `newsletter_edicoes` (comprova só a edição gravada) | não | tentativa sem edição não deixa registro; vale a idade (14 h) |
 | Radar | pg_cron `045` → `radar` | `20 9,21 * * *` | `radar_coletas` | sim, quando registra | sem oferta não há registro: "sem informação", nunca falha |
 | Central Fiscal (entrada) | pg_cron `060` | `10 */6 * * *` | `notas_fiscais_entradas` (comprova só dados) | não | só registra quando há o que tratar |
-| Inbox (sincronização) | pg_cron `055` → `rac-inbox` | `*/10 * * * *` | `inbox_sincronizacao` (comprova a execução) | sim (`falhas_seguidas`, erro) | só do dono; falhas em 7 dias não registradas; uma sincronização manual recente também atualiza |
+| Inbox (sincronização) | pg_cron `055`/`080` → `rac-inbox` | `*/2 * * * *` | `inbox_sincronizacao` (comprova a execução) | sim (`falhas_seguidas`, erro) | só do dono; falhas em 7 dias não registradas; uma sincronização manual recente também atualiza |
 | Robô de notícias | GitHub `noticias.yml` | `15 */3 * * *` e `40 * * * *` | execuções da `main` + JSON | sim | cota de 60 consultas/h por IP; as 30 execuções lidas cobrem cerca de 1 dia |
 | Robô de vagas | GitHub `vagas.yml` | `0 10 * * *` | execuções da `main` + `vagas.json` | sim | o GitHub atrasa e pula rodadas |
 | Testes | GitHub `testes.yml` | `30 10 * * 1` (+ push e PR) | execuções da `main` | sim | só as execuções da `main` |

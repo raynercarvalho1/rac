@@ -2951,3 +2951,15 @@ Família e da Casa.
 - PR, CI e publicação do site `2026-12-05.11`; conferir se o vigia `monitor-alerta` (a cada 30 min) abre o incidente do Inbox em `sinais`.
 ### 3. O que vamos fazer
 - Dono: publicar o app OAuth do Google (Em produção) e reconectar as duas contas Gmail pelo botão do aviso. Depois: busca no provedor, sinalizar (estrela), anexos no envio e rascunhos.
+
+## 05/12/2026 (17) · Graphify e investigação do histórico diário
+### 1. O que fizemos
+- Graphify instalado como skill global e incluído (com suporte a SQL) no script de configuração do ambiente RAC na nuvem; grafo de código + documentos gerado fora do repositório (10.119 nós, 426 comunidades; `index.html` e `docs/inbox.md` não lidos por tamanho).
+- Investigação do "Histórico diário" como ponte do grafo: as 127 ligações vêm do próprio texto do histórico; nenhum código do site, banco ou função o lê (só testes e documentos). É registro de eventos, não fonte de verdade nem integração.
+- A investigação achou o furo do teste do histórico (82 de 190 registros sem conferência), corrigido em paralelo pelo PR #194. Complemento deste lote: o teste reprova título `## ` sem data no início; registro `erro/teste-do-historico-diario-deixava-82-de-190-registros-sem-co`.
+- Graphify: manifesto (802 arquivos) e cache dos 290 documentos recriados a partir dos lotes já extraídos, sem IA. Teste controlado numa cópia isolada do commit do grafo: sem mudança, 0 arquivos a reprocessar; código alterado atualizado sem IA (5 s, só o arquivo mudado); documento alterado: só ele marcado para a IA; regra no `.graphifyignore` removeu os 53 nós do histórico sem IA. Grafo de uso em `graphify-out/` na raiz, fora do Git (`.git/info/exclude`), com o código em dia. Procedimento em `procedimento/graphify-consultar-e-atualizar-o-grafo-do-rac-sem-reconstrui`.
+### 2. O que estamos fazendo
+- PR, CI e merge deste complemento.
+- 10 documentos alterados desde a geração aguardam autorização para a atualização com IA (estimativa: ~90 mil tokens sem o histórico diário; ~230 mil a mais com ele).
+### 3. O que vamos fazer
+- Decisão do dono: excluir o histórico diário do grafo e onde guardar o grafo e o cache de forma persistente (hoje ficam no contêiner, que é temporário).

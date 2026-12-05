@@ -89,6 +89,9 @@ test("histórico diário: cada dia tem as três partes, em ordem, e o primeiro r
   /* Aceita data simples, contador "(N)", turno "(noite, N)" e separadores ·/—. */
   const dias = [...t.matchAll(/^## (\d{2})\/(\d{2})\/(\d{4})(?:[ \t]+.*)?$/gm)];
   assert.ok(dias.length >= 1, "nenhum dia registrado");
+  /* nenhum título "## " escapa em silêncio: todo registro começa pela data */
+  const semData = (t.match(/^## .*$/gm) || []).filter((x) => !/^## \d{2}\/\d{2}\/\d{4}(?:[ \t]|$)/.test(x));
+  assert.deepEqual(semData, [], "título de registro sem data no início: " + semData.join(" | "));
   assert.equal(`${dias[0][1]}/${dias[0][2]}/${dias[0][3]}`, "13/11/2026", "o primeiro registro (13/11/2026) não pode ser apagado");
   let anterior = "";
   dias.forEach((d, i) => {

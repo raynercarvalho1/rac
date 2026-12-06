@@ -87,5 +87,26 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440
     await pag.screenshot({ path: `${SAIDA}/${tema}-${nome}-compor-rascunho.png` });
   } finally { await fechar(); }
 }
+/* Lote 11: desfazer envio (contagem e botão à vista) e o cartão Assinatura em Gerenciar contas */
+for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440, 956], ["pc", 1440, 900]]) {
+  const { pag, erros, fechar } = await abrir({ tabelas: TAB }, { hash: "#inbox", largura: w, altura: h, tema, papel: "dono" });
+  try {
+    await pag.waitForSelector(".inb-linha", { timeout: 15000 });
+    await pag.evaluate(() => { inboxCompor("novo"); const C = INBX.compor; C.para = "contato@exemplo.com"; C.texto = "Oi"; C.entrada = { para: ["contato@exemplo.com"], cc: [], cco: [], assunto: "", texto: "Oi" }; C.etapa = "aguardando"; C.falta = 4; inboxDesenhar(); });
+    await pag.waitForSelector(".inb-compor .rac-btn");
+    const medirTudo = () => pag.evaluate(() => { const d = document.documentElement, r = { lateral: d.scrollWidth > d.clientWidth + 1, cortado: [], pequeno: [] };
+      document.querySelectorAll(".inb-compor .rac-btn, .inb-gc-assinatura .rac-btn").forEach((b) => { const q = b.getBoundingClientRect(); if (b.scrollWidth > b.clientWidth + 1) r.cortado.push(b.textContent); if (q.height < 44) r.pequeno.push(b.textContent + " " + Math.round(q.height)); });
+      return r; });
+    let m = await medirTudo();
+    if (m.lateral || m.cortado.length || m.pequeno.length || erros.length) { falhas++; console.log("FALHA", tema, nome, "desfazer", JSON.stringify(m), erros); }
+    await pag.screenshot({ path: `${SAIDA}/${tema}-${nome}-desfazer.png` });
+    await pag.evaluate(() => { INBX.compor = null; INBX.painel = "lista"; INBX.gerenciar = true; inboxDesenhar(); });
+    await pag.waitForSelector(".inb-gc-assinatura");
+    await pag.locator(".inb-gc-assinatura").scrollIntoViewIfNeeded();
+    m = await medirTudo();
+    if (m.lateral || m.cortado.length || m.pequeno.length || erros.length) { falhas++; console.log("FALHA", tema, nome, "assinatura", JSON.stringify(m), erros); }
+    await pag.screenshot({ path: `${SAIDA}/${tema}-${nome}-assinatura.png` });
+  } finally { await fechar(); }
+}
 console.log(falhas ? falhas + " falha(s)" : "ok: sem rolagem lateral, sem texto cortado, sem alvo pequeno, sem erro de página");
 process.exit(falhas ? 1 : 0);

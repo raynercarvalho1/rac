@@ -11,6 +11,7 @@ import { lerArq, registro } from "./_rotas.mjs";
 
 createRequire(import.meta.url)("../nucleo.js");
 const N = globalThis.RACnucleo;
+const DESFAZER_SEG = N.INB_DESFAZER_SEG; N.INB_DESFAZER_SEG = 0;   // Lote 11: os testes antigos enviam na hora; o desfazer tem testes próprios (inbox_lote)
 
 class No {
   constructor(tag) { this.tag = tag; this.filhos = []; this.attrs = {}; this.className = ""; this.textContent = ""; this.onclick = null; this.value = ""; }

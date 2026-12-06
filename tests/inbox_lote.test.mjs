@@ -9,6 +9,7 @@ import { lerArq } from "./_rotas.mjs";
 
 createRequire(import.meta.url)("../nucleo.js");
 const N = globalThis.RACnucleo;
+const DESFAZER_SEG = N.INB_DESFAZER_SEG; N.INB_DESFAZER_SEG = 0;   // Lote 11: os testes antigos enviam na hora; o desfazer tem os testes do fim do arquivo
 
 class No {
   constructor(tag) { this.tag = tag; this.filhos = []; this.attrs = {}; this.className = ""; this.textContent = ""; this.onclick = null; this.value = ""; }
@@ -339,3 +340,50 @@ test("tela: encaminhar baixa os anexos da original e os anexa; o que passa de 3 
   const C = a.ctx.INBX.compor; assert.equal(C.anexos.length, 1); assert.equal(C.anexos[0].nome, "plano.pdf");
   assert.match(texto(a.raiz), /1 anexo da mensagem original não coube.*video\.mov/);
 });
+
+/* ---------- Lote 11: assinatura e desfazer envio ---------- */
+test("Lote 11 · núcleo: assinatura padrão, vazia = sem assinatura, limpa controles e entra antes do texto citado", () => {
+  assert.equal(DESFAZER_SEG, 5);
+  assert.equal(N.inbAssinatura(undefined), "Atenciosamente,\nRayner Carvalho");
+  assert.equal(N.inbAssinatura(""), ""); assert.equal(N.inbAssinatura("Abs\r\nRC  \n\n"), "Abs\nRC"); assert.equal(N.inbAssinatura("a\u0007b"), "ab"); assert.equal(N.inbAssinatura("x".repeat(2000)).length, 1000);
+  assert.equal(N.inbComAssinatura("", undefined), "\n\nAtenciosamente,\nRayner Carvalho");
+  assert.equal(N.inbComAssinatura("\n\nEm ontem, Ana escreveu:\n> oi", "Abs"), "\n\nAbs\n\nEm ontem, Ana escreveu:\n> oi");
+  assert.equal(N.inbComAssinatura("texto", ""), "texto");
+});
+
+test("Lote 11 · tela: a assinatura entra na mensagem nova e na resposta (antes da citação); o cartão Assinatura em Gerenciar contas grava em PESSOAL", async () => {
+  const a = ambiente({ ...REAL(), invoke: (nome, o) => (o.body.operacao === "ler_mensagem" ? LEIT : ok({})) });
+  const gravou = []; a.ctx.PESSOAL = { inboxAssinatura: "Abraço,\nR." }; a.ctx.pessoalGravar = (k, v, pronto) => { gravou.push([k, v]); a.ctx.PESSOAL[k] = v; if (pronto) pronto("ok"); };
+  await abrirMsg(a);
+  acaoBtn(a, "Responder").onclick();
+  const t = todos(a.raiz).find((n) => n.attrs.id === "inb-c-texto").value; assert.match(t, /^\n\nAbraço,\nR\.\n\nEm .* escreveu:\n> Olá, mundo/);
+  botao(a.raiz, "Cancelar").onclick();
+  botao(a.raiz, "Gerenciar contas").onclick();
+  const ta = todos(a.raiz).find((n) => n.attrs.id === "inb-assinatura"); assert.equal(ta.value, "Abraço,\nR.");
+  ta.value = "Atenciosamente,\nRayner Carvalho\n"; botao(a.raiz, "Salvar assinatura").onclick();
+  assert.deepEqual(gravou, [["inboxAssinatura", "Atenciosamente,\nRayner Carvalho"]]); assert.deepEqual(a.gravacoes, [], "nada vai às tabelas do Inbox");
+});
+
+test("Lote 11 · tela: Enviar espera os segundos de desfazer; Desfazer volta a editar sem nada sair; sem desfazer, sai UMA vez quando o tempo acaba", async () => {
+  N.INB_DESFAZER_SEG = 3;
+  try {
+    const timers = []; const a = ambiente({ ...REAL(), invoke: (nome, o) => (o.body.operacao === "enviar_mensagem" ? ok({ resultado: "enviado", message_id: "<x@y>", enviados: "atualizada" }) : ok({})) });
+    const todosT = []; a.ctx.setTimeout = (f, ms) => { todosT.push(f); if (ms === 1000) timers.push(f); return todosT.length; }; a.ctx.clearTimeout = (i) => { const f = todosT[i - 1]; const k = timers.indexOf(f); if (k >= 0) timers[k] = null; };   // só os passos de 1 s do desfazer
+    const envios = () => a.chamadas.filter((c) => c[1].body.operacao === "enviar_mensagem");
+    await a.abrir(UUID); await assentar();
+    todos(a.raiz).find((n) => n.tag === "button" && /Nova mensagem/.test(texto(n))).onclick();
+    const pre = (id, v) => { const c = todos(a.raiz).find((n) => n.attrs.id === id); c.value = v; c.oninput(); };
+    pre("inb-c-para", "bia@x.com"); pre("inb-c-texto", "Oi");
+    botao(a.raiz, "Revisar e enviar").onclick(); assert.match(texto(a.raiz), /3 segundos para desfazer/);
+    botao(a.raiz, "Enviar").onclick();
+    assert.match(texto(a.raiz), /Enviando em 3 s/); assert.ok(botao(a.raiz, "Desfazer (3 s)")); assert.equal(envios().length, 0, "nada sai antes do tempo");
+    assert.equal(todos(a.raiz).find((n) => n.tag === "button" && /Cancelar/.test(texto(n))).attrs.disabled, "disabled");
+    timers.shift()(); assert.ok(botao(a.raiz, "Desfazer (2 s)"));
+    botao(a.raiz, "Desfazer (2 s)").onclick(); timers.forEach((f) => f && f()); await assentar();
+    assert.equal(envios().length, 0, "desfeito: nada saiu"); assert.match(texto(a.raiz), /Envio desfeito/); assert.equal(todos(a.raiz).find((n) => n.attrs.id === "inb-c-texto").value, "Oi");
+    timers.length = 0; botao(a.raiz, "Revisar e enviar").onclick(); botao(a.raiz, "Enviar").onclick();
+    while (timers.length) { const f = timers.shift(); if (f) f(); } await assentar(); await assentar();
+    assert.equal(envios().length, 1, "um único envio ao fim do tempo"); assert.match(texto(a.raiz), /Enviado e confirmado/);
+  } finally { N.INB_DESFAZER_SEG = 0; }
+});
+

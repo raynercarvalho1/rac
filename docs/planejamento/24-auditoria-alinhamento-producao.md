@@ -6,14 +6,14 @@
 
 | Camada | Evidência | Resultado |
 |---|---|---|
-| Site | sw.js e js/app.js = 2026-12-06.2 | Carimbos locais iguais; domínio não lido independentemente |
+| Site | sw.js e js/app.js = 2026-12-06.2 | Carimbos locais iguais; versão servida confirmada pelo proprietário no navegador |
 | Worker | rac-inbox-worker@p9.6, run #47696620942 | Publicado e confirmado |
 | Migrations | 34 aplicadas | 071b/071c sem SQL-fonte versionado |
 | Edge Functions | 9 registros ACTIVE; 8 funções operacionais + 1 neutralizada | `garmin-sonda` permanece registrada, mas não é utilizável |
 
 ## Site
 
-sw.js declara VERSAO 2026-12-06.2; js/app.js declara MOD_VERSAO e VERSAO também em 2026-12-06.2. PR #213 consta mesclado e o histórico registra Pages publicado. A leitura direta de https://raynercarvalho.com.br/sw.js não foi concluída pela ferramenta disponível; portanto, não afirmo leitura independente do arquivo servido.
+sw.js declara VERSAO 2026-12-06.2; js/app.js declara MOD_VERSAO e VERSAO também em 2026-12-06.2. PR #213 consta mesclado e o histórico registra Pages publicado. A leitura direta de https://raynercarvalho.com.br/sw.js não foi concluída pela ferramenta disponível. Em 06/12/2026, o proprietário conferiu o arquivo no navegador e confirmou que `VERSAO` exibida é `2026-12-06.2`, igual ao `sw.js` e `js/app.js` da `main`. Esta confirmação é feita pelo proprietário; não equivale a uma captura independente automatizada do conteúdo pelo assistente.
 
 ## Cloudflare · rac-inbox-worker
 
@@ -75,10 +75,10 @@ Guia docs/inbox-worker-deploy.md (p9.6 e evidências), histórico diário, mapa,
 1. **Concluído no PR de recuperação:** restaurar os arquivos históricos 071b/071c e cobrir seus privilégios em teste.
 2. **garmin-sonda neutralizada e documentada:** na próxima auditoria, repetir as verificações descritas acima; a remoção não está autorizada nem é necessária para considerá-la indisponível. Corrigir o comentário do Radar.
 3. **Concluído em 06/12/2026:** comparar os arquivos-fonte das oito Edge Functions operacionais com a main; nenhuma diferença funcional foi encontrada. Manter a comparação como etapa de rotina antes de futuras publicações.
-4. Ler independentemente o sw.js servido pelo domínio.
+4. **Concluído em 06/12/2026:** proprietário confirmou no navegador `VERSAO = 2026-12-06.2` no `sw.js` servido pelo domínio, alinhado com a `main`.
 5. Validar Inbox HTML no iPhone 16 Pro Max, se ainda não feito nesse aparelho.
 
-**Conclusão:** Worker p9.6 publicado e confirmado; carimbos locais do site coerentes; arquivos-fonte das oito Edge Functions operacionais alinhados com a main, sem divergências funcionais identificadas. Restam a leitura independente do `sw.js` servido pelo domínio e a validação do Inbox HTML no iPhone 16 Pro Max. A auditoria global ainda não está encerrada.
+**Conclusão:** Worker p9.6 publicado e confirmado; carimbos locais do site coerentes; arquivos-fonte das oito Edge Functions operacionais alinhados com a main, sem divergências funcionais identificadas. Resta validar o Inbox HTML no iPhone 16 Pro Max. A versão do `sw.js` servido foi conferida pelo proprietário no navegador, embora não tenha sido possível obter leitura automatizada independente. A auditoria global ainda não está encerrada.
 
 
 **[Radar pausado para melhorias futuras — 06/12/2026]** A investigação confirmou execução técnica do cron, mas a descoberta retornou `pulada: desligada` (não há configuração `radar-descoberta` para a conta; padrão do código é desligado). A conta tem quatro itens monitorados, três lojas ativas e nenhuma oferta em `radar_ofertas` na consulta. O Radar fica marcado como pausado para uso operacional. **O cron 045 permanece ativo**; portanto, a pausa não é uma desativação técnica completa. Não foram alterados cron, credenciais, limites, funções ou dados. Retomar somente após melhoria e validação ponta a ponta, com decisão explícita do dono.

@@ -34,10 +34,6 @@
 "t": "- **Responsabilidade técnica:** soluções completas (não reme"
 },
 {
-"h": "89aaa5dfab114c94",
-"t": "- **Limites (não são pedidos de autorização):** a política n"
-},
-{
 "h": "8ac9c1bc3cadfee6",
 "t": "- **Padrão de preservação (não é portão de aprovação):** por"
 },
@@ -138,18 +134,6 @@
 "t": "Aplicar o **Protocolo Permanente de Trabalho e Autonomia** e"
 },
 {
-"h": "08cc977c4a6babd8",
-"t": "- Trabalhar em branch de tarefa `claude/*` e integrar na `ma"
-},
-{
-"h": "1aa8d5425e4b2071",
-"t": "- Adicionar arquivos pelos caminhos explícitos; nunca `git a"
-},
-{
-"h": "d7afc46c668cc9c4",
-"t": "- `--force-with-lease` em branch `claude/*` é permitido (nec"
-},
-{
 "h": "737cd31551a5b0eb",
 "t": "- Testes na nuvem (máquina preparada pelo ambiente \"RAC\", `d"
 },
@@ -160,10 +144,6 @@
 {
 "h": "da23928df0cf47dc",
 "t": "- **Liberado (allow):** edição de qualquer arquivo (inclusiv"
-},
-{
-"h": "9e875f4072602f5f",
-"t": "- **Negado (deny), só as guardas de higiene:** push para `ma"
 },
 {
 "h": "0445dce09413a9f2",

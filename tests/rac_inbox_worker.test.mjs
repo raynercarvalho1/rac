@@ -261,15 +261,16 @@ test("ler_mensagem (servidor falso): texto puro decodificado, HTML convertido (n
   const m = r.dados.mensagem;
   assert.deepEqual([m.formato, m.truncado, m.texto, m.assunto], ["texto", false, "Olá do plano, café \ncom acento", "Olá, relatório"], "quoted-printable em ISO-8859-1 vira texto correto; o HTML alternativo não é usado");
   assert.deepEqual(m.anexos, []);
+  assert.equal(typeof m.html, "string", "p9.6: o HTML alternativo vai junto (a função e o site o limpam e isolam)"); assert.ok(m.html.length > 0);
   ({ r } = await rodar("ler_mensagem", { pasta: "INBOX", uid: 3 }));
-  assert.deepEqual([r.dados.mensagem.formato, r.dados.mensagem.texto], ["html_convertido", "Texto do html"]); assert.ok(!/[<>]|script|alert/.test(r.dados.mensagem.texto), "o HTML nunca chega ao navegador");
+  assert.deepEqual([r.dados.mensagem.formato, r.dados.mensagem.texto], ["html_convertido", "Texto do html"]); assert.ok(!/[<>]|script|alert/.test(r.dados.mensagem.texto), "o TEXTO nunca leva HTML"); assert.match(r.dados.mensagem.html, /</, "p9.6: o HTML original vai em campo próprio");
   ({ r } = await rodar("ler_mensagem", { pasta: "INBOX", uid: 4 }, { literalPrimeiro: true }));
   assert.equal(r.dados.mensagem.texto, "Veja o PDF.");
   assert.deepEqual(r.dados.mensagem.anexos, [{ parte: "2", nome: "relatório.pdf", tipo: "application/pdf", tamanho: 24, inline: false }]);
   ({ r } = await rodar("ler_mensagem", { pasta: "INBOX", uid: 1 })); assert.equal(r.dados.mensagem.texto, "Olá, mundo");
   ({ r } = await rodar("ler_mensagem", { pasta: "INBOX", uid: 99 })); assert.deepEqual([r.ok, r.erro], [false, "mensagem_inexistente"]);
   ({ r } = await rodar("ler_mensagem", { pasta: "INBOX", uid: 2, uidvalidity_esperado: 1 })); assert.equal(r.erro, "uidvalidity_mudou");
-  ({ r, log } = await rodar("ler_mensagem", { pasta: "INBOX", uid: 4 }));
+  ({ r, log } = await rodar("ler_mensagem", { pasta: "INBOX", uid: 4 })); assert.equal(r.dados.mensagem.html, undefined, "sem parte HTML, sem campo html");
   assert.deepEqual(verbos(log), ["CAPABILITY", "LOGIN", "EXAMINE", "UID FETCH", "UID FETCH", "LOGOUT"]);
   assert.ok(log.every((l) => !/\bBODY\[/.test(l) && !/STORE|SELECT|\+FLAGS/.test(l)), "só BODY.PEEK: a flag \\Seen nunca é alterada");
 });

@@ -273,7 +273,7 @@ export const OPERACOES = {
     return { exame: { uidvalidity: e.uidvalidity, uidnext: e.uidnext }, mensagens_na_pasta: e.existentes, mensagens, mais };
   },
 
-  // p: { pasta, uid, uidvalidity_esperado? } → cabeçalhos, TEXTO do corpo (nunca HTML) e a lista de anexos
+  // p: { pasta, uid, uidvalidity_esperado? } → cabeçalhos, TEXTO do corpo, o HTML original (p9.6, se couber) e a lista de anexos
   async ler_mensagem(ctx, p) {
     if (!uidOk(p.uid)) throw new ErroImap("parametro_invalido");
     const cfg = ctx.politica.imap;
@@ -285,27 +285,36 @@ export const OPERACOES = {
     if (!f.estrutura) throw new ErroImap("mime_invalido");
     const partes = analisarEstrutura(f.estrutura, { maxPartes: cfg.maxPartes, maxProfundidade: cfg.maxProfundidade }), cls = classificarPartes(partes);
     const corpo = cls.texto || cls.html;
-    let texto = "", formato = "sem_corpo", truncado = false;
-    if (corpo) {
-      const limite = Math.min(corpo.tamanho, cfg.maxLiteralTexto) || 1;
-      const r = await executarComando(ctx, "UID", " FETCH " + p.uid + " (BODY.PEEK[" + corpo.caminho + "]<0." + limite + ">)", cfg.maxLiteralTexto);
+    let texto = "", formato = "sem_corpo", truncado = false, html = null;
+    /* lê UMA parte do corpo (BODY.PEEK: só leitura, não marca como lida) e decodifica; cortada = passou do limite */
+    const lerParte = async (parte, max) => {
+      const limite = Math.min(parte.tamanho, max) || 1;
+      const r = await executarComando(ctx, "UID", " FETCH " + p.uid + " (BODY.PEEK[" + parte.caminho + "]<0." + limite + ">)", max);
       if (r.status !== "OK") throw new ErroImap("fetch_falhou");
       const g = lerFetch(r.soltas, cfg.maxItensSexp).find((x) => x.uid === p.uid);
       const bruto = g && Object.values(g.partes)[0];
-      if (typeof bruto === "string") {
-        const cortada = corpo.tamanho > limite;
-        const bytes = decodificarTransferencia(bruto, corpo.codificacao, cortada);
-        const dec = decodificarTexto(bytes, corpo.charset, cortada) ?? decodificarTexto(bytes, "windows-1252", cortada) ?? "";
-        texto = corpo === cls.texto ? dec.replace(/\r\n/g, "\n") : htmlParaTexto(dec);
+      if (typeof bruto !== "string") return null;
+      const cortada = parte.tamanho > limite;
+      const bytes = decodificarTransferencia(bruto, parte.codificacao, cortada);
+      return { dec: decodificarTexto(bytes, parte.charset, cortada) ?? decodificarTexto(bytes, "windows-1252", cortada) ?? "", cortada };
+    };
+    if (corpo) {
+      const l = await lerParte(corpo, cfg.maxLiteralTexto);
+      if (l) {
+        texto = corpo === cls.texto ? l.dec.replace(/\r\n/g, "\n") : htmlParaTexto(l.dec);
         formato = corpo === cls.texto ? "texto" : "html_convertido";
-        truncado = cortada;
+        truncado = l.cortada;
         if (texto.length > cfg.maxTextoCaracteres) { texto = texto.slice(0, cfg.maxTextoCaracteres); truncado = true; }
+        if (corpo === cls.html && !l.cortada) html = l.dec;
       }
     }
+    /* p9.6 (Lote 12): o HTML original, só se couber INTEIRO no limite; a função e o site o limpam e o isolam antes de mostrar. Com texto e HTML, o HTML é uma segunda leitura (só leitura). */
+    if (cls.html && corpo !== cls.html && cls.html.tamanho <= cfg.maxLiteralHtml) { const l = await lerParte(cls.html, cfg.maxLiteralHtml); if (l && !l.cortada) html = l.dec; }
+    if (html !== null && (!html.trim() || html.length > cfg.maxHtmlCaracteres)) html = null;
     const resumo = resumoMensagem(f);
     return {
       exame: { uidvalidity: e.uidvalidity, uidnext: e.uidnext },
-      mensagem: { ...resumo, texto, formato, truncado,
+      mensagem: { ...resumo, texto, formato, truncado, ...(html !== null ? { html } : {}),
         anexos: cls.anexos.slice(0, 30).map((a) => ({ parte: a.caminho, nome: a.nome ? decodificarCabecalho(a.nome).slice(0, 200) : null, tipo: a.tipo + "/" + a.subtipo, tamanho: a.tamanho, inline: a.disposicao === "inline" || (a.disposicao === null && a.temCid) })) },
     };
   },

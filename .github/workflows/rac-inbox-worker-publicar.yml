@@ -20,7 +20,7 @@ on:
       versao_esperada:
         description: "Carimbo de versão do Worker em política.mjs. Se o pacote tiver outro, nada é publicado."
         required: true
-        default: "rac-inbox-worker@p9.5"
+        default: "rac-inbox-worker@p9.6"
         type: string
       exigir_secret_k1:
         description: "sim = só publica se o secret RAC_CANAL_K1 já existir no Worker (padrão). nao = para a primeira publicação de um Worker novo."
@@ -101,7 +101,8 @@ jobs:
           # o CI (job "testes") desse mesmo commit precisa ter terminado com sucesso
           RESP=$(curl -sS -m 30 -K <(printf 'header = "Authorization: Bearer %s"\n' "$GH_TOKEN") -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/commits/$COMMIT/check-runs?per_page=100") || fail "Não consegui consultar o CI do commit."
           jq -e '[.check_runs[]? | select(.name == "testes" and .status == "completed" and .conclusion == "success")] | length >= 1' <<< "$RESP" > /dev/null || fail "O CI (testes) deste commit não está aprovado. Use o commit de um merge cujo CI passou."
-          jq -e '[.check_runs[]? | select(.status == "completed" and (.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out"))] | length == 0' <<< "$RESP" > /dev/null || fail "Há verificação reprovada neste commit."
+          # os jobs DESTE workflow ("verificar" e "publicar") também aparecem no commit: uma tentativa anterior que falhou não pode barrar a próxima
+          jq -e '[.check_runs[]? | select(.name != "verificar" and .name != "publicar") | select(.status == "completed" and (.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out"))] | length == 0' <<< "$RESP" > /dev/null || fail "Há verificação reprovada neste commit."
           echo "Commit $COMMIT: na história da main e com o CI aprovado."
 
       # 2) a parte NÃO CONFIÁVEL: o commit como DADOS, numa pasta à parte (só o Worker e os testes dele)

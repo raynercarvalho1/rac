@@ -46,7 +46,7 @@ test("encaminhar: destinatário vazio (editável), 'Enc: ', conteúdo original c
   const r = N.inbMontarRascunho("encaminhar", { ...ORIG, anexos: [{ nome: "contrato.pdf" }, { nome: null }] }, "ana@icloud.com");
   assert.deepEqual([r.para, r.cc, r.assunto], [[], [], "Enc: Plano de viagem"]);
   assert.match(r.texto, /---------- Mensagem encaminhada ----------\nDe: Bia Souza <Bia@Exemplo\.com>\nData: 14 de novembro de 2026, \d\d:\d\d\nAssunto: Plano de viagem\nPara: Eu <ana@icloud\.com>, caio@exemplo\.com\nCc: DUDA@exemplo\.com, ana@icloud\.com\n\nOlá!\n\nVamos às 10h\?\nAbraço$/);
-  assert.equal(r.avisos.length, 1); assert.match(r.avisos[0], /2 anexos da mensagem original não são encaminhados nesta etapa: contrato\.pdf, \(sem nome\)/);
+  assert.equal(r.avisos.length, 1); assert.match(r.avisos[0], /2 anexos da mensagem original não são encaminhados automaticamente: contrato\.pdf, \(sem nome\)/);
   assert.deepEqual(N.inbMontarRascunho("encaminhar", ORIG, "ana@icloud.com").avisos, []);
 });
 
@@ -76,7 +76,7 @@ test("contrato do pedido: enviar_mensagem é a única que escreve; campos opcion
   const e = (x) => N.inbPedido("enviar_mensagem", { ...base, ...x }).erro;
   assert.equal(e({ modo: "responder" }), "origem_invalida"); assert.equal(e({ pasta_id: B, uid: 5 }), "origem_invalida", "e-mail novo não tem origem"); assert.equal(e({ modo: "responder", pasta_id: B }), "origem_invalida");
   assert.equal(e({ para: [] }), "destinatario_invalido"); assert.equal(e({ para: ["x"] }), "destinatario_invalido"); assert.equal(e({ cc: "a@b.com" }), "destinatario_invalido"); assert.equal(e({ modo: "bcc" }), "modo_invalido");
-  assert.equal(e({ assunto: "a\nb" }), "assunto_invalido"); assert.equal(e({ texto: "x".repeat(100001) }), "texto_grande_demais"); assert.equal(e({ envio_id: "1" }), "id_invalido"); assert.equal(e({ anexos: [] }), "campos_inesperados");
+  assert.equal(e({ assunto: "a\nb" }), "assunto_invalido"); assert.equal(e({ texto: "x".repeat(100001) }), "texto_grande_demais"); assert.equal(e({ envio_id: "1" }), "id_invalido"); assert.equal(e({ anexos: [{ nome: "" }] }), "anexo_invalido", "Lote 5: anexos é campo do envio, validado"); assert.equal(e({ arquivos: [] }), "campos_inesperados");
   assert.equal(e({ senha: "x" }), "credencial_proibida"); assert.equal(N.inbPedido("enviar_mensagem", { conta_id: A }).erro, "campo_ausente");
   assert.deepEqual(N.inbPedido("smtp_prova", { conta_id: A }), { ok: true, pedido: { operacao: "smtp_prova", conta_id: A } }); assert.equal(N.inbPedido("smtp_prova", { conta_id: A, enviar_teste: "sim" }).erro, "campo_ausente");
   assert.deepEqual(N.inbPedido("enviar", base), { ok: false, erro: "escrita_fora_do_escopo" }, "o verbo antigo continua barrado; só a operação nomeada passa");

@@ -50,5 +50,23 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440
     await pag.screenshot({ path: `${SAIDA}/${tema}-${nome}-aviso-autorizacao.png` });
   } finally { await fechar(); }
 }
+/* Lote 5: a composição com anexos (nome longo quebra, tamanho e Remover à vista, sem rolagem lateral) */
+for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440, 956], ["pc", 1440, 900]]) {
+  const { pag, erros, fechar } = await abrir({ tabelas: TAB }, { hash: "#inbox", largura: w, altura: h, tema, papel: "dono" });
+  try {
+    await pag.waitForSelector(".inb-linha", { timeout: 15000 });
+    await pag.evaluate(() => { inboxCompor("novo"); const C = INBX.compor; C.para = "contato@exemplo.com"; C.assunto = "Documentos";
+      C.anexos = [{ nome: "Contrato de prestação de serviços 2026 - versão final assinada pelas duas partes.pdf", tipo: "application/pdf", base64: "QUJD".repeat(40000) }, { nome: "foto.jpg", tipo: "image/jpeg", base64: "QUJD".repeat(9000) }];
+      inboxDesenhar(); });
+    await pag.waitForSelector(".inb-anexo-item");
+    const m = await pag.evaluate(() => { const d = document.documentElement, r = { lateral: d.scrollWidth > d.clientWidth + 1, cortado: [], pequeno: [] };
+      document.querySelectorAll(".inb-anexo-item").forEach((e) => { if (e.scrollWidth > e.clientWidth + 1) r.cortado.push(e.textContent.slice(0, 30)); });
+      document.querySelectorAll(".inb-anexo-rm, .inb-anexar").forEach((b) => { const q = b.getBoundingClientRect(); if (q.height < 44 || q.width < 44) r.pequeno.push(b.className + " " + Math.round(q.width) + "x" + Math.round(q.height)); });
+      return r; });
+    if (m.lateral || m.cortado.length || m.pequeno.length || erros.length) { falhas++; console.log("FALHA", tema, nome, "anexos", JSON.stringify(m), erros); }
+    await pag.locator(".inb-anexos-compor").scrollIntoViewIfNeeded();
+    await pag.screenshot({ path: `${SAIDA}/${tema}-${nome}-compor-anexos.png` });
+  } finally { await fechar(); }
+}
 console.log(falhas ? falhas + " falha(s)" : "ok: sem rolagem lateral, sem texto cortado, sem alvo pequeno, sem erro de página");
 process.exit(falhas ? 1 : 0);

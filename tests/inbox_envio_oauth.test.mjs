@@ -31,7 +31,8 @@ function gmailEnvio(resp = {}) {
   const chamadas = []; let falha = null;
   const r = (status, corpo) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo });
   const http = async (url, init = {}) => {
-    const metodo = init.method ?? "GET"; chamadas.push({ metodo, url, corpo: init.body ? JSON.parse(init.body) : null });
+    const metodo = init.method ?? "GET", ct = (init.headers || {})["Content-Type"] || "", multi = ct.startsWith("multipart/related");
+    chamadas.push({ metodo, url, corpo: init.body && !multi ? JSON.parse(init.body) : null, bruto: multi ? init.body : null, ct });   // Lote 5: o envio com anexos vai pelo endpoint de upload (multipart/related)
     if (falha) { const f = falha(metodo, url); if (f instanceof Error) throw f; if (f) return r(f.status, f.corpo ?? {}); }
     if ((init.headers || {}).Authorization !== "Bearer " + ACESSO) return r(401, { error: {} });
     const u = new URL(url);
@@ -80,6 +81,7 @@ function graphEnvio({ original = "AAMk-Orig=" } = {}) {
     if (metodo === "PATCH" && p === "messages/AAMk-Draft=") return r(200, { id: "AAMk-Draft=" });
     if (metodo === "POST" && p === "messages/AAMk-Draft=/send") return r(202, null, true);
     if (metodo === "DELETE" && p === "messages/AAMk-Draft=") return r(204, null, true);
+    if (metodo === "POST" && p === "messages/AAMk-Draft=/attachments") return r(201, { id: "AAMk-Anexo=" });
     return r(404, { error: { code: "ErrorItemNotFound" } });
   };
   return { chamadas, http, falha: (f) => { falha = f; }, ordem: () => chamadas.map((c) => c.metodo + " " + c.p.replace(/\?.*$/, "")) };
@@ -127,4 +129,40 @@ test("Outlook · o Message-ID vai ao $filter com aspas dobradas; createReply e s
   const cy = graphEnvio(), ok = await workerMs(cy).executar("enviar", RESP); assert.equal(ok.ok, true);
   for (const c of cy.chamadas.filter((c) => c.p.endsWith("/createReply") || c.p.endsWith("/send"))) assert.equal(c.ct, undefined, c.p + " sem corpo = sem Content-Type");
   assert.equal(cy.chamadas.find((c) => c.metodo === "PATCH").ct, "application/json");
+});
+
+/* ---------- Lote 5 (06/12/2026): anexos ---------- */
+const PDF = Buffer.from("%PDF-1.4 conteúdo de teste").toString("base64"), FOTO = Buffer.alloc(400, 9).toString("base64");
+const ANEXOS = [{ nome: "contrato.pdf", tipo: "application/pdf", base64: PDF }, { nome: "Foto ação.jpg", tipo: "image/jpeg", base64: FOTO }];
+test("montarMime com anexos: multipart/mixed com o texto e cada arquivo em base64 (linhas de 76), nome com acento em palavra codificada; sem anexos o MIME continua igual ao de antes", () => {
+  const m = montarMime({ ...PEDIDO, anexos: ANEXOS }, "=_rac_teste"), c = cabecalhos(m);
+  assert.equal(c["content-type"], 'multipart/mixed; boundary="=_rac_teste"');
+  const partes = m.split("--=_rac_teste"); assert.equal(partes.length, 5, "preâmbulo, texto, 2 anexos e o fim"); assert.ok(m.endsWith("\r\n--=_rac_teste--\r\n"));
+  assert.match(partes[1], /Content-Type: text\/plain; charset=UTF-8/);
+  assert.match(partes[2], /Content-Type: application\/pdf; name="contrato\.pdf"\r\nContent-Disposition: attachment; filename="contrato\.pdf"\r\nContent-Transfer-Encoding: base64/);
+  assert.equal(Buffer.from(partes[2].split("\r\n\r\n")[1].replace(/\r\n/g, ""), "base64").toString(), "%PDF-1.4 conteúdo de teste");
+  const nome = /filename="(=\?UTF-8\?B\?[^"]+\?=)"/.exec(partes[3])[1]; assert.equal(palavra(nome), "Foto ação.jpg");
+  assert.ok(partes[3].split("\r\n\r\n")[1].split("\r\n").every((l) => l.length <= 76));
+  assert.equal(montarMime(PEDIDO), montarMime({ ...PEDIDO, anexos: [] }), "sem anexos: idêntico");
+});
+test("Gmail · enviar com anexos usa o endpoint de UPLOAD (multipart/related: metadados com threadId + message/rfc822); sem anexos continua no raw; 4xx = recusado, rede = incerto", async () => {
+  const cx = gmailEnvio(), r = await workerGmail(cx).executar("enviar", { ...PEDIDO, anexos: ANEXOS });
+  assert.deepEqual([r.ok, r.dados], [true, { resultado: "enviado" }]);
+  const e = cx.envios()[0]; assert.match(e.url, /^https:\/\/gmail\.googleapis\.com\/upload\/gmail\/v1\/users\/me\/messages\/send\?uploadType=multipart$/); assert.match(e.ct, /^multipart\/related; boundary=rac_upload_[0-9a-f]{16}$/);
+  const b = /boundary=(.+)$/.exec(e.ct)[1]; assert.match(e.bruto, new RegExp("^--" + b + "\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n\\{\\}\\r\\n--" + b + "\\r\\nContent-Type: message/rfc822\\r\\n\\r\\nFrom: eu@example.com"));
+  assert.ok(e.bruto.includes('filename="contrato.pdf"') && e.bruto.endsWith("--" + b + "--"));
+  const sem = gmailEnvio(); await workerGmail(sem).executar("enviar", PEDIDO); assert.ok(sem.envios()[0].url.endsWith("/gmail/v1/users/me/messages/send") && sem.envios()[0].corpo.raw, "sem anexos: o caminho de sempre");
+  const rec = gmailEnvio(); rec.falha((m) => (m === "POST" ? { status: 400 } : null)); assert.equal((await workerGmail(rec).executar("enviar", { ...PEDIDO, anexos: ANEXOS })).erro, "envio_recusado");
+  const inc = gmailEnvio(); inc.falha((m) => (m === "POST" ? new Error("rede") : null)); assert.equal((await workerGmail(inc).executar("enviar", { ...PEDIDO, anexos: ANEXOS })).erro, "envio_incerto");
+  assert.equal((await workerGmail(gmailEnvio()).executar("enviar", { ...PEDIDO, anexos: [{ nome: "x", tipo: "nada", base64: "QQ==" }] })).erro, "destinatario_invalido", "anexo fora do esquema: recusado antes de qualquer chamada");
+});
+test("Outlook · anexos: sendMail leva fileAttachment (nome, tipo, base64); resposta com anexos: createReply → PATCH → POST de cada anexo → send; falha num anexo apaga o rascunho e nada sai", async () => {
+  const cx = graphEnvio({ original: null }), r = await workerMs(cx).executar("enviar", { ...PEDIDO, anexos: ANEXOS });
+  const envio = (c) => c.chamadas.find((x) => x.p === "sendMail").corpo;
+  assert.equal(r.ok, true); assert.deepEqual(envio(cx).message.attachments, ANEXOS.map((a) => ({ "@odata.type": "#microsoft.graph.fileAttachment", name: a.nome, contentType: a.tipo, contentBytes: a.base64 })));
+  const sem = graphEnvio({ original: null }); await workerMs(sem).executar("enviar", PEDIDO); assert.ok(!("attachments" in envio(sem).message), "sem anexos: a mensagem de sempre");
+  const resp = graphEnvio(); assert.equal((await workerMs(resp).executar("enviar", { ...RESP, anexos: ANEXOS })).ok, true);
+  assert.deepEqual(resp.ordem(), ["GET messages", "POST messages/AAMk-Orig=/createReply", "PATCH messages/AAMk-Draft=", "POST messages/AAMk-Draft=/attachments", "POST messages/AAMk-Draft=/attachments", "POST messages/AAMk-Draft=/send"]);
+  const f = graphEnvio(); f.falha((m, p) => (p === "messages/AAMk-Draft=/attachments" ? { status: 413 } : null));
+  assert.equal((await workerMs(f).executar("enviar", { ...RESP, anexos: ANEXOS })).erro, "envio_recusado"); assert.ok(f.ordem().includes("DELETE messages/AAMk-Draft=") && !f.ordem().includes("POST messages/AAMk-Draft=/send"));
 });

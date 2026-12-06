@@ -3,6 +3,7 @@ var RE_MOVE = /^ MOVE ([1-9]\d{0,9}) "(.*)"$/;
 var RE_SELECT = /^ "(.*)"$/;
 var RE_COPY = /^ COPY ([1-9]\d{0,9}) "(.*)"$/;
 var RE_STORE_DEL = /^ STORE ([1-9]\d{0,9}) \+FLAGS \(\\Deleted\)$/;
+var RE_STORE_SINAL = /^ STORE ([1-9]\d{0,9}) ([+-])FLAGS \(\\Flagged\)$/;
 var RE_EXPUNGE_UID = /^ EXPUNGE ([1-9]\d{0,9})$/;
 var RE_BUSCA_MID = /^ SEARCH HEADER Message-ID "(<[^<>"\\\s\u0000-\u001f\u007f-\uffff]{1,250}>)"$/;
 function comandoGestaoPermitido(verbo, args) {
@@ -97,6 +98,7 @@ const OPERACOES_GESTAO = {
     const antes = await conferirIdentidade(ctx, p);
     if (antes.flags.includes("\\seen") === p.lida) return { resultado: "ja_estava", lida: p.lida };  
     const r = await executarComando(ctx, "UID", " STORE " + p.uid + " " + (p.lida ? "+" : "-") + "FLAGS (\\Seen)", ctx.politica.imap.maxLiteralCabecalho);
+    const r = await executarComando(ctx, "UID", " STORE " + p.uid + " " + (p.sinalizada ? "+" : "-") + "FLAGS (\\Flagged)", ctx.politica.imap.maxLiteralCabecalho);
     if (r.status !== "OK") throw new ErroImap("acao_recusada");  
     const g = lerFetch(r.soltas, ctx.politica.imap.maxItensSexp).find((x) => x.uid === p.uid);
     let flags = g && g.flagsInformadas ? g.flags : null;

@@ -31,6 +31,7 @@ const PARAMS = Object.freeze({
   // I3.2: o UIDVALIDITY esperado é OBRIGATÓRIO nas que alteram ou verificam; destino é nome de pasta que a função tirou do banco; message_id_esperado/tamanho_esperado conferem a identidade
   capacidades: [], verificar_mensagem: ["pasta", "uid", "uidvalidity_esperado"],
   marcar_lida: ["pasta", "uid", "uidvalidity_esperado", "lida", "message_id_esperado?", "tamanho_esperado?"],
+  marcar_sinal: ["pasta", "uid", "uidvalidity_esperado", "sinalizada", "message_id_esperado?", "tamanho_esperado?"],
   mover_mensagem: ["pasta", "destino", "uid", "uidvalidity_esperado", "message_id_esperado?", "tamanho_esperado?"],
   smtp_prova: ["enviar_teste?", "endereco?", "message_id?", "data?"], enviar: ["de", "para", "cc?", "cco?", "assunto", "texto", "message_id", "em_resposta_a?", "referencias?", "data"],
 });
@@ -61,7 +62,7 @@ export function examinarCorpo(bytes, operacaoAssinada, politica = POLITICA) {
     const nome = r.replace("?", ""), opcional = r.endsWith("?"), v = d[nome];
     if (v === undefined) { if (opcional) continue; return { erro: "campo_ausente" }; }
     if (nome === "pasta" || nome === "destino") { if (typeof v !== "string") return { erro: "campo_invalido" }; }
-    else if (nome === "lida") { if (typeof v !== "boolean") return { erro: "campo_invalido" }; }
+    else if (nome === "lida" || nome === "sinalizada") { if (typeof v !== "boolean") return { erro: "campo_invalido" }; }
     else if (nome === "message_id_esperado") { if (typeof v !== "string" || !/^[\x21-\x7e]{1,255}$/.test(v)) return { erro: "campo_invalido" }; }
     else if (nome === "tamanho_esperado") { if (!Number.isSafeInteger(v) || v < 0 || v > 2147483647) return { erro: "campo_invalido" }; }
     else if (nome === "parte") { if (typeof v !== "string") return { erro: "campo_invalido" }; }

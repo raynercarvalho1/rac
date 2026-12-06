@@ -352,6 +352,8 @@ const RE_STORE = /^ STORE ([1-9]\d{0,9}) ([+-])FLAGS \(\\Seen\)$/, RE_MOVE = /^ 
 // servidor SEM MOVE (iCloud): cópia de UM UID, \Deleted em UM UID, UID EXPUNGE de UM UID (só com UIDPLUS) e a busca da cópia pelo Message-ID. Nunca EXPUNGE global, nunca conjunto de UIDs.
 const RE_COPY = /^ COPY ([1-9]\d{0,9}) "(.*)"$/;
 const RE_STORE_DEL = /^ STORE ([1-9]\d{0,9}) \+FLAGS \(\\Deleted\)$/;
+// estrela (p9.3, 06/12/2026): +/-FLAGS (\Flagged) de UM UID, como o \Seen
+const RE_STORE_SINAL = /^ STORE ([1-9]\d{0,9}) ([+-])FLAGS \(\\Flagged\)$/;
 const RE_EXPUNGE_UID = /^ EXPUNGE ([1-9]\d{0,9})$/;
 const RE_BUSCA_MID = /^ SEARCH HEADER Message-ID "(<[^<>"\\\s\u0000-\u001f\u007f-\uffff]{1,250}>)"$/;
 
@@ -363,6 +365,7 @@ export function comandoGestaoPermitido(verbo, args) {
     m = RE_MOVE.exec(args); if (m) return uidOk(Number(m[1])) && NOME_PASTA.test(m[2]);
     m = RE_COPY.exec(args); if (m) return uidOk(Number(m[1])) && NOME_PASTA.test(m[2]);
     m = RE_STORE_DEL.exec(args); if (m) return uidOk(Number(m[1]));
+    m = RE_STORE_SINAL.exec(args); if (m) return uidOk(Number(m[1]));
     m = RE_EXPUNGE_UID.exec(args); if (m) return uidOk(Number(m[1]));
     return RE_BUSCA_MID.test(args);
   }
@@ -476,6 +479,21 @@ export const OPERACOES_GESTAO = {
     return { resultado: "aplicada", lida: p.lida };
   },
 
+  // p: { pasta, uid, uidvalidity_esperado, sinalizada, message_id_esperado?, tamanho_esperado? } — a estrela: o mesmo fluxo do marcar_lida com a flag \Flagged
+  async marcar_sinal(ctx, p) {
+    if (!uidOk(p.uid) || !uidOk(p.uidvalidity_esperado) || typeof p.sinalizada !== "boolean") throw new ErroImap("parametro_invalido");
+    await selecionar(ctx, p.pasta, p.uidvalidity_esperado);
+    const antes = await conferirIdentidade(ctx, p);
+    if (antes.flags.includes("\\flagged") === p.sinalizada) return { resultado: "ja_estava", sinalizada: p.sinalizada };
+    const r = await executarComando(ctx, "UID", " STORE " + p.uid + " " + (p.sinalizada ? "+" : "-") + "FLAGS (\\Flagged)", ctx.politica.imap.maxLiteralCabecalho);
+    if (r.status !== "OK") throw new ErroImap("acao_recusada");
+    const g = lerFetch(r.soltas, ctx.politica.imap.maxItensSexp).find((x) => x.uid === p.uid);
+    let flags = g && g.flagsInformadas ? g.flags : null;
+    if (flags === null) { try { flags = await flagsDe(ctx, p.uid); } catch (_) { flags = null; } }
+    if (flags === null || flags.includes("\\flagged") !== p.sinalizada) throw new ErroImap("confirmacao_ausente");
+    return { resultado: "aplicada", sinalizada: p.sinalizada };
+  },
+
   // p: { pasta, destino, uid, uidvalidity_esperado, message_id_esperado?, tamanho_esperado? } — o destino é um nome que a LISTAGEM do servidor comprova, selecionável e diferente da origem
   async mover_mensagem(ctx, p) {
     if (!uidOk(p.uid) || !uidOk(p.uidvalidity_esperado) || typeof p.destino !== "string") throw new ErroImap("parametro_invalido");
@@ -509,7 +527,7 @@ export const OPERACOES_GESTAO = {
     if (!uidOk(p.uid) || !uidOk(p.uidvalidity_esperado)) throw new ErroImap("parametro_invalido");
     await examinar(ctx, p.pasta, p.uidvalidity_esperado);
     const flags = await flagsDe(ctx, p.uid);
-    return flags === null || flags.includes("\\deleted") ? { existe: false } : { existe: true, lida: flags.includes("\\seen") };   // marcada \Deleted = já saiu (cópia + exclusão lógica)
+    return flags === null || flags.includes("\\deleted") ? { existe: false } : { existe: true, lida: flags.includes("\\seen"), sinalizada: flags.includes("\\flagged") };   // marcada \Deleted = já saiu (cópia + exclusão lógica)
   },
 
   // o que o servidor anuncia ANTES e DEPOIS do login (a decisão de mover usa o de DEPOIS). Só leitura.

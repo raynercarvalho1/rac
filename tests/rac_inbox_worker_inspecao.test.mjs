@@ -18,7 +18,7 @@ test("aceita os comandos controlados do I3.2: o bundle real do gerenciamento pas
 });
 
 test("o código-fonte atual do imap.mjs satisfaz a MESMA política (evita o scanner ficar desatualizado em relação ao Worker)", () => {
-  const fonte = semComent(ler("experimentos/rac-inbox-worker/src/imap.mjs")).replace(/\bconst RE_STORE\b/, "var RE_STORE").replace(/, (RE_MOVE|RE_SELECT) =/g, ";\nvar $1 =").replace(/^const (RE_(?:COPY|STORE_DEL|EXPUNGE_UID|BUSCA_MID)) =/gm, "var $1 =");   // o esbuild separa a declaração em três "var"
+  const fonte = semComent(ler("experimentos/rac-inbox-worker/src/imap.mjs")).replace(/\bconst RE_STORE\b/, "var RE_STORE").replace(/, (RE_MOVE|RE_SELECT) =/g, ";\nvar $1 =").replace(/^const (RE_(?:COPY|STORE_DEL|STORE_SINAL|EXPUNGE_UID|BUSCA_MID)) =/gm, "var $1 =");   // o esbuild separa a declaração em três "var"
   assert.deepEqual(inspecionarVerbos(fonte), [], "se esta asserção falhar, ou o Worker mudou os comandos (revisão humana: atualize a política) ou o scanner está velho");
 });
 

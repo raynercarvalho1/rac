@@ -1,5 +1,5 @@
 {
-"coletado": "2026-12-05T20:25:05.303585+00:00",
+"coletado": "2026-12-06T02:19:03.291731+00:00",
 "noticias": [
 {
 "t": "Ciência de dados para a experiência do cliente",
@@ -16,6 +16,13 @@
 "b": "business intelligence"
 },
 {
+"t": "Empresa de papel e celulose está com vagas abertas em Suzano e Mogi; saiba como participar do processo seletivo",
+"u": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNVzN5Y0czdkdnVDlaeWpERDhNUFh0T01TX3lhT0lVbnZkU1dHcDdqb2x2b2h6c1hYZ01MN1NUWEh5LU5iOUMya0liV3piOUZVQmdlRXh3V0NEbHY5dDFpdXMtUDdkbWsxUUt4VXBjMEZHdWN6VjJDVUszbE8tRzlZSy1KWVpHQUo0RTh5dXFtUXdiOTctd0dVckhGdWFnZ0dudW50bGNXVEI2RDMwN1RndTd1TTRWWGRpOWVJU1dGQTVrU1Y1NHYzR3R6RE1Sc1FhQlhHUlp3V1RrX0Z0Z3hrd3hwUWR5dw?oc=5",
+"f": "O Diário de Mogi",
+"d": "2026-12-05T12:46:08+00:00",
+"b": "Power BI"
+},
+{
 "t": "Paraná tem a maior proporção do país de jovens no Ensino Médio na idade certa, aponta IBGE",
 "u": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPZ1ZBZTF2SXJMYU5ORnNzenl5dWFRMXJ1aElIbEZqd3p0T25OWm1zVk9SVE4wN2UtcEppaGdBSGRWNmhCRjEyTklmTzBheWdHS3NqSVk3SURKRDRhNTduamRJdFRLTkVRUDE0VExsS0JhaTBadk9Fb1llUEVlaWFSbF84NmttVG94NXlnQy14cjBYbWQ4TGNTOGVUVmwzLWdnYllXWWM3eDVCUURWR3hjZXRERmNuQQ?oc=5",
 "f": "G+ Notícias",
@@ -23,18 +30,18 @@
 "b": "Power BI"
 },
 {
+"t": "SENAI está com inscrições abertas para curso profissionalizante em desenvolvimento web",
+"u": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPMmdZRHJTOXdMLWpaakpscEg5cEt1alNTdElqaEE2QW0yWVI3NG52eHh1WHBUSWNEZW80aUZ2LTFQWFllOUhFTEp0dUY1Wi1BTnZmbWJJZ2dDWkFVQkhhb3Y2eG5yWjhWd3BQcDYtdFg4NGZWRWItb29URlBzanBjREtxYmlMQnI0UHVRaE5CdUl2akNPN3JEWHVuMWd6SThjUmhPOVUyeTd0YUdXWjI4VXFyVzNKVTZOLXpHOGYxUDNOanIzaHh2NHFQREkzNVhVMkE?oc=5",
+"f": "www.jornaldeblumenau.com.br",
+"d": "2026-12-05T08:40:45+00:00",
+"b": "metodologias ágeis"
+},
+{
 "t": "CGU institui política de governança para soluções de inteligência artificial e ciência de dados",
 "u": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNZEVuNVBZaF9uMURHMUFsWHZQcDV1REJVSkRxQkt4dnVDMVF4YzJyQXVUcUFJbEI3R2tWcmdhUm9oX0NxLXZBZ1UycTNxbXdWaW1lbENWZGt3YmhDQUFmTlNJNEtmWjBpZ0tUeXNrSWNpRXNUeUkwcjBoYU1OR0NwdHVXcWZqQTdfWnFRazl3VW5SVjFDeWM1ekFybFE5ZnBRNzNmbUNKZTh4Y29RcjNYZ1o1OUVONGQyVnloNUw4bXNoWmU1NW9ZX3BrY3ctc0FpanY5WEwxWnBYQzFLSzh3Y2tJX1pRQmc?oc=5",
 "f": "GOV.BR",
 "d": "2026-12-04T21:00:58+00:00",
 "b": "ciência de dados"
-},
-{
-"t": "Empresa de papel e celulose está com vagas abertas em Suzano e Mogi; saiba como participar do processo seletivo",
-"u": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNVzN5Y0czdkdnVDlaeWpERDhNUFh0T01TX3lhT0lVbnZkU1dHcDdqb2x2b2h6c1hYZ01MN1NUWEh5LU5iOUMya0liV3piOUZVQmdlRXh3V0NEbHY5dDFpdXMtUDdkbWsxUUt4VXBjMEZHdWN6VjJDVUszbE8tRzlZSy1KWVpHQUo0RTh5dXFtUXdiOTctd0dVckhGdWFnZ0dudW50bGNXVEI2RDMwN1RndTd1TTRWWGRpOWVJU1dGQTVrU1Y1NHYzR3R6RE1Sc1FhQlhHUlp3V1RrX0Z0Z3hrd3hwUWR5dw?oc=5",
-"f": "O Diário de Mogi",
-"d": "2026-12-04T19:00:05+00:00",
-"b": "Power BI"
 },
 {
 "t": "PagBank abre programa de trainee com foco em IA",
@@ -114,13 +121,6 @@
 "b": "engenharia de dados"
 },
 {
-"t": "A Justiça de São Paulo condenou o Google a pagar R$ 2 milhões por danos morais coletivos por manter no YouTube canais monetizados em que avatares feitos com inteligência artificial generativa se passavam por médicos. A decisão é do último dia 25. C",
-"u": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5LWEEwQ0phUDItUExVUDQybmxxS2JERDR0N05FTGc4MExnVjBWMV93UnNGMkRLRGNGM3dzVHF5UU5oSWlDRDNTbnlxYlNiOUVkVWc?oc=5",
-"f": "Instagram",
-"d": "2026-12-03T14:00:22+00:00",
-"b": "inteligência artificial generativa"
-},
-{
 "t": "O Fim dos Dashboards: A Inteligência Artificial Chega Para Substituir o Software de BI",
 "u": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPZDhzQ080eUJDYW1jLVJMa3pabHF4cGdLU0E5MEFFTDdXTzRtbEQzTGxPN0hZNGFrT2FzQzVVS2pRcktySkNrSjJGNXFiNkR4dHJsLUxrOFFmVW9GcENtdnVmYXNmQTd6eXRBZzNHNmxaVUdQVmlRQ0M0YzZldHVXcFM4R1VTX3VPUHVJZzMxYXY0Z09RVG1NOGtPUE11WEdpV09DbUFzSEsyRnYyQXUyQXZkX1JfRjZORS1JWkVKZTBsMm9PU0FQVnl1NA?oc=5",
 "f": "bra1.com.br",
@@ -135,13 +135,6 @@
 "b": "metodologias ágeis"
 },
 {
-"t": "Consigo ver a CCXP 2026 online? Saiba onde assistir ao evento",
-"u": "https://news.google.com/rss/articles/CBMickFVX3lxTE9mWmxoMS1yU0N3N0JQNllEWWhmUkpUQ3ZYeW1qaml1R19JRXdLWjZuNkVWNWlkVUZyR1FyWWZUX0pRekNiekxxNzVZdVU4Z1hKdDNsVkdIR1V1dWNFT3dUd1BtQkVYM0tuaXpNRUI4eHdHZw?oc=5",
-"f": "Quero Bolsa",
-"d": "2026-12-03T12:48:14+00:00",
-"b": "engenharia de dados"
-},
-{
 "t": "NVIDIA apresenta GeoNeMo, ferramenta de IA para acelerar análise de dados de satélite",
 "u": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPNDdNemh2dG9pYUI3LTNla19MSlo0NkdGV1ZpLVdBTF9MVElxaGFuRWFDVHQwYXlzWFVOQnQ1UkJtTDJtdC0wRkxRdk5LOFg0Um5EUVVKdnN1RFdCeXFiZVhRQjVUSGdhLVBKa1FmQ0pBd3V6amNMTzMtNkJ0ZExqZGNWMXZpeTN4MXZLd0UtSldGTHlnS0xNaGlaRGpxM3pMTXN5VHdsRi05X3hGSE1NUGxDSQ?oc=5",
 "f": "AdNews Brasil",
@@ -154,13 +147,6 @@
 "f": "Fundação Getulio Vargas",
 "d": "2026-12-03T12:00:00+00:00",
 "b": "machine learning"
-},
-{
-"t": "SENAI está com inscrições abertas para curso profissionalizante em desenvolvimento web",
-"u": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPMmdZRHJTOXdMLWpaakpscEg5cEt1alNTdElqaEE2QW0yWVI3NG52eHh1WHBUSWNEZW80aUZ2LTFQWFllOUhFTEp0dUY1Wi1BTnZmbWJJZ2dDWkFVQkhhb3Y2eG5yWjhWd3BQcDYtdFg4NGZWRWItb29URlBzanBjREtxYmlMQnI0UHVRaE5CdUl2akNPN3JEWHVuMWd6SThjUmhPOVUyeTd0YUdXWjI4VXFyVzNKVTZOLXpHOGYxUDNOanIzaHh2NHFQREkzNVhVMkE?oc=5",
-"f": "www.jornaldeblumenau.com.br",
-"d": "2026-12-03T11:45:12+00:00",
-"b": "metodologias ágeis"
 },
 {
 "t": "Analista de BI (Business Intelligence) em SC: salário 2026",
@@ -217,6 +203,13 @@
 "f": "ConvergenciaDigital",
 "d": "2026-12-02T21:18:48+00:00",
 "b": "ciência de dados"
+},
+{
+"t": "HAVI TechHub inaugura escritório em Kuala Lumpur e prevê atingir 150 colaboradores até 2027",
+"u": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPcEdOS2JIZXdnb3M3MVFpMEQ4SUc4MXFlUFlLRVFpOE4yZGVfZmMwNVVmZ0k4OEI2NGNSUlVjVENtekI0R2R4WWF3QkRrVGQ0aHdfdFptMG9aOXYzdkthendyaDFiU0VWdWtpLXhsYTlUelFpdXI3T0RsSi1JUU9vRWJMZm9xWFR6QUo1ejZhYUZOdzJBa1VRTVpsSENyZmdlZnV0N3VaTjhkMzhfYVJGQWJMUmR0bzhwbkxGUWNRY0ZwM1Z0eUlpY01POUxlZw?oc=5",
+"f": "Jornal Económico",
+"d": "2026-12-02T19:52:00+00:00",
+"b": "engenharia de dados"
 },
 {
 "t": "Instituto MultipliCidades anuncia Projeto IMPULSIONA - Hackacity na 23ª Semana Nacional de Ciência e Tecnologia",
@@ -378,6 +371,13 @@
 "f": "Vietnam.vn",
 "d": "2026-12-01T11:07:06+00:00",
 "b": "engenharia de dados"
+},
+{
+"t": "Como a inteligência artificial generativa beneficia mais empresas consolidadas do que startups",
+"u": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPaTFKU1YxLWhpNkZjRTlJX3NULWwycUQ0b1QwUlpTTG5JemNFa3pZQXRNRXZaTmFYWU9lczhCWWlXSFFacnJGMW1lV0o4UjduVjlfcm9fUXZwLWczSXNZVzlZTWtUSWJRR3QwcUw1WFV2OUR1aU8tbHFMdjhkb2RhMTI5eXlnYkE3N3dNaWVPVUkwZ0VLQ3RDWk9PVW5ZLUpQQ19lT1ItanEzaEpzN2E3RlJnLW1CU09CQjZQNVBSZEpHX2M?oc=5",
+"f": "Brasil Inovador",
+"d": "2026-12-01T04:49:33+00:00",
+"b": "inteligência artificial generativa"
 },
 {
 "t": "Saúde corporativa: por que o uso inteligente de dados será decisivo para a prevenção - por Eduardo Mangione",

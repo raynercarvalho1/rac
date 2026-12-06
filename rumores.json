@@ -1,8 +1,53 @@
 {
- "coletado": "2026-12-05T20:25:08.404221+00:00",
+ "coletado": "2026-12-06T02:19:06.910370+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Guardians Checked In With Austin Hedges",
+   "link": "https://www.mlbtraderumors.com/2026/12/guardians-checked-in-with-austin-hedges.html",
+   "data": "2026-12-06T01:26:13+00:00",
+   "resumo": "The Guardians once again have interest in bringing back catcher Austin Hedges. President of baseball operations Chris Antonetti checked in with the veteran backstop recently, per Zack Meisel of The Athletic. Cleveland has done this dance with Hedges for quite some time. He’s…",
+   "tags": [
+    "Cleveland Guardians",
+    "Austin Hedges"
+   ]
+  },
+  {
+   "t": "Twins Sign Ricky Vanasco To Minor League Deal",
+   "link": "https://www.mlbtraderumors.com/2026/12/twins-sign-ricky-vanasco-to-minor-league-deal.html",
+   "data": "2026-12-05T23:52:53+00:00",
+   "resumo": "The Twins have added right-hander Ricky Vanasco on a minor league deal, per his MLB.com transaction tracker. Vanasco spent the majority of last season in the Tigers organization. He finished out his year in the Braves system. Vanasco pitched at Triple-A Toledo for most of 2026.…",
+   "tags": [
+    "Minnesota Twins",
+    "Transactions",
+    "Ricky Vanasco"
+   ]
+  },
+  {
+   "t": "Aaron Civale To Compete For Rotation Spot With Red Sox",
+   "link": "https://www.mlbtraderumors.com/2026/12/aaron-civale-to-compete-for-rotation-spot-with-red-sox.html",
+   "data": "2026-12-05T22:33:48+00:00",
+   "resumo": "The Red Sox added veteran righty Aaron Civale on a one-year pact earlier this week. It’s a homecoming of sorts for Civale, who grew up in Connecticut and attended Northeastern University in Boston. The local ties are enough to justify the landing spot, but there was reportedly…",
+   "tags": [
+    "Boston Red Sox",
+    "Aaron Civale"
+   ]
+  },
+  {
+   "t": "Cubs Sign Four Players To Minor League Deals",
+   "link": "https://www.mlbtraderumors.com/2026/12/cubs-sign-four-players-to-minor-league-deals.html",
+   "data": "2026-12-05T21:01:29+00:00",
+   "resumo": "The Cubs have brought in a handful of players on minor league deals in recent weeks. They are right-hander Justin Lawrence, right-hander Michael Kelly, infielder Buddy Kennedy, and infielder Owen Miller. The deals are listed on the players’ transaction logs at MLB.com. They are…",
+   "tags": [
+    "Chicago Cubs",
+    "Transactions",
+    "Buddy Kennedy",
+    "Justin Lawrence",
+    "Michael Kelly",
+    "Owen Miller"
+   ]
+  },
   {
    "t": "Yankees Have Shown Interest In Casey Schmitt",
    "link": "https://www.mlbtraderumors.com/2026/12/yankees-have-shown-interest-in-casey-schmitt.html",
@@ -123,53 +168,6 @@
    "tags": [
     "Front Office Originals",
     "Steve Adams' MLB Mailbag"
-   ]
-  },
-  {
-   "t": "Astros Announce Coaching Staff",
-   "link": "https://www.mlbtraderumors.com/2026/12/astros-announce-coaching-staff-2.html",
-   "data": "2026-12-04T21:35:04+00:00",
-   "resumo": "The Astros announced their coaching staff for the 2027 season, as relayed by Chandler Rome of The Athletic. Some of the changes have been previously announced or reported, including Brad Ausmus taking over as manager. One notable development from today’s announcement is that…",
-   "tags": [
-    "Houston Astros",
-    "Transactions",
-    "Brent Strom",
-    "Dave Clark",
-    "Jesus Feliciano",
-    "Mickey Storey"
-   ]
-  },
-  {
-   "t": "Reds Agree To Minor League Deal With Orlando Arcia",
-   "link": "https://www.mlbtraderumors.com/2026/12/reds-sign-orlando-arcia-pj-higgins-cj-van-eyk.html",
-   "data": "2026-12-04T21:15:42+00:00",
-   "resumo": "3:15pm: Arcia will make a salary of $1.3MM if he makes the big league team, per Mark Sheldon of MLB.com. He can also unlock some bonuses based on plate appearances, though specifics of those bonuses haven’t been reported. 11:48am: The Reds and veteran infielder Orlando Arcia…",
-   "tags": [
-    "Cincinnati Reds",
-    "Transactions",
-    "CJ Van Eyk",
-    "Orlando Arcia",
-    "P.J. Higgins"
-   ]
-  },
-  {
-   "t": "Rob Manfred Discusses Lockout, Salary Cap, Broadcast Contracts",
-   "link": "https://www.mlbtraderumors.com/2026/12/rob-manfred-discusses-lockout-salary-cap-broadcast-contracts.html",
-   "data": "2026-12-04T19:40:29+00:00",
-   "resumo": "MLB commissioner Rob Manfred recently spoke to Chris Russo on Russo’s Mad Dog Sports Radio show on SiriusXM to discuss the current lockout, salary cap and other issues related to the shutdown. As baseball fans know by now, the league is trying to get a cap/floor system in…",
-   "tags": [
-    "2026-27 Collective Bargaining",
-    "Television",
-    "Rob Manfred"
-   ]
-  },
-  {
-   "t": "Are You A Current Or Former MLB Player?",
-   "link": "https://www.mlbtraderumors.com/2026/12/are-you-a-current-or-former-mlb-player-2.html",
-   "data": "2026-12-04T17:21:41+00:00",
-   "resumo": "During the last lockout five years ago, we connected with former Royals infielder and MLBTR fan Christian Colón to hold a live chat with our readers. Since then, roughly 40 players and executives have participated in these chats. We’ve had current players, free agents, retired…",
-   "tags": [
-    "MLBTR Player Chats"
    ]
   }
  ],

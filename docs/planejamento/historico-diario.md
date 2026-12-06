@@ -3071,3 +3071,15 @@ Família e da Casa.
 - Integrar esta mudança na `main`.
 ### 3. O que vamos fazer
 - Seguir o padrão: agir sem perguntar e informar ao final de cada ação.
+
+
+## 06/12/2026 (12) · Consolidação documental e auditoria de produção
+### 1. O que fizemos
+- Worker rac-inbox-worker@p9.6 publicado e confirmado pelo workflow #47696620942: commit 71707b528627bbaeafcf45d27fa19452c0fcbcec, deployment 73b4b2bb-3738-44c0-9965-ce73a7956d5a, version ID 8f35cc50-bd5d-4b03-b2a0-6fcae0f38992; RAC_CANAL_K1 preservado e health check aprovado. O proprietário confirmou que o HTML do iCloud abriu formatado no RAC.
+- Auditoria read-only: 34 migrations aplicadas e 9 Edge Functions ACTIVE. Divergências 071b/071c sem SQL versionado, garmin-sonda ativa sem pasta na main, fiscal-consulta no repo e não publicada, comentário de Radar desatualizado. 055 permanece aplicada em propostas por exceção histórica coberta por testes.
+- Carimbos locais do site conferidos: sw.js e js/app.js em 2026-12-06.2. Leitura independente do domínio não foi possível.
+- Criado Documento 24; guia do Worker, mapa, decisões, histórico e RAC Knowledge atualizados.
+### 2. O que estamos fazendo
+- Consolidar os documentos em PR e aguardar CI.
+### 3. O que vamos fazer
+- Recuperar SQL original de 071b/071c; decidir destino de garmin-sonda; corrigir comentário de Radar; comparar bundles das Edge Functions com a main; conferir SW servido pelo domínio e validar Inbox no iPhone 16 Pro Max.

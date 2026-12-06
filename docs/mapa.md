@@ -2,7 +2,7 @@
 
 **Leia somente os arquivos relevantes para a tarefa atual. Consulte dependências adicionais somente quando necessário.**
 Comece pela linha do módulo; abra o doc pelo título da seção que interessa, não inteiro. Os testes grandes (`ia`, `navegador`,
-`newsletter`, `hoje`) se leem por busca (`describe`/`test` com o nome), nunca inteiros. Conferido em 06/11/2026; marcadores de migration conferidos por `list_migrations` em 28/11/2026 (linha da navegação de mercado em 12/11/2026;
+`newsletter`, `hoje`) se leem por busca (`describe`/`test` com o nome), nunca inteiros. Conferido em 06/12/2026 (auditoria de alinhamento: docs/planejamento/24-auditoria-alinhamento-producao.md); marcadores de migration conferidos por `list_migrations` em 28/11/2026 (linha da navegação de mercado em 12/11/2026;
 base e linhas da Fase 2 em 13/11/2026; Agenda da DS-4.1 e auditoria da Saúde da DS-4.2A em 13/11/2026); se um caminho mudar, corrija esta tabela.
 
 Base de tudo (só quando a tarefa mexe nela): `index.html` (CSS e telas), `js/app.js` (`route()`, dependências `MOD_DEPS`,
@@ -134,3 +134,8 @@ Migrations aplicadas em produção (conferido em 27/11/2026 por `list_migrations
 | Widget `sinais.abertos` | `js/widgets-sinais.js` | `17`, `14` | `intelligence_tela.test.mjs` | — | — |
 | IA dos sinais (`sinais.explicar`, só REAL, a pedido) | `supabase/functions/rac-ia/acoes.ts`, `racIA()` em `js/sinais.js` | `rac-intelligence.md` | `intelligence_ia.test.mjs` | `072` **aplicada em 28/11/2026** (a migration autoriza a ação; ligar em `acoes_reais` é passo separado) | `rac-ia` **v25 ativa (03/12/2026)** |
 | Ativação da IA dos sinais (migration 072, reversão e conferência) | `supabase/072_ia_sinais_explicar.sql`, `supabase/propostas/072_reversao_ia_sinais_explicar.sql`, `supabase/conferencias/072_conferir_producao.sql` | `rac-intelligence.md` (seção "Ativação da IA dos sinais"), `19` (seção 11) | `intelligence_sql.test.mjs`, `intelligence_ia.test.mjs` | `072` aplicada em 28/11/2026; ligação da ação e teste pago seguem independentes | `rac-ia` v25 ativa |
+
+
+## Auditoria transversal (06/12/2026)
+- Alinhamento de código, migrations e produção: docs/planejamento/24-auditoria-alinhamento-producao.md.
+- Estado: 34 migrations aplicadas; 9 Edge Functions ACTIVE; Worker Inbox p9.6 confirmado. Divergências: SQL ausente de 071b/071c, sonda Garmin ativa sem pasta versionada e comentário de Radar desatualizado.

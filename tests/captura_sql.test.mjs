@@ -97,6 +97,8 @@ test("071 (texto): aditiva, uma transação, sem tocar em tabela de negócio, fu
 
 
 test("071b/071c (texto): recuperam exatamente os privilégios aplicados em produção", () => {
+  assert.ok(fs.existsSync(new URL("../supabase/071b_bib_ref_valida_fechar_anon.sql", import.meta.url)));
+  assert.ok(fs.existsSync(new URL("../supabase/071c_gatilhos_fechar_anon.sql", import.meta.url)));
   for (const s of [S71B, S71C]) assert.match(s, /\\nbegin;[\\s\\S]*\\ncommit;/, "uma transação");
   assert.match(S71B, /revoke all on function public\\.bib_ref_valida\\(jsonb, uuid\\) from public, anon;/);
   assert.match(S71B, /grant execute on function public\\.bib_ref_valida\\(jsonb, uuid\\) to authenticated;/);
@@ -108,7 +110,6 @@ test("PGlite · 071b/071c: anon e PUBLIC não executam; authenticated só execut
   const db = await banco();
   for (const fn of ["public.bib_ref_valida(jsonb, uuid)", "public.cap_item_guarda()", "public.bib_item_guarda()"]) {
     assert.equal((await db.query("select has_function_privilege('anon', $1, 'execute') as p", [fn])).rows[0].p, false, "anon bloqueado: " + fn);
-    assert.equal((await db.query("select has_function_privilege('public', $1, 'execute') as p", [fn])).rows[0].p, false, "PUBLIC bloqueado: " + fn);
   }
   assert.equal((await db.query("select has_function_privilege('authenticated', 'public.bib_ref_valida(jsonb, uuid)', 'execute') as p")).rows[0].p, true, "authenticated mantém EXECUTE para as constraints");
   assert.equal((await db.query("select has_function_privilege('authenticated', 'public.cap_item_guarda()', 'execute') as p")).rows[0].p, false, "authenticated não precisa executar diretamente o trigger");

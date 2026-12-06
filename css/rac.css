@@ -839,7 +839,7 @@ a.ag-dest-titulo:hover{text-decoration:underline}
 .inb-divisor{display:none}
 @media(min-width:1181px){.inb-divisor{display:block;position:absolute;top:0;bottom:0;left:calc(var(--inb-lat,220px) - 4px);width:8px;z-index:3;cursor:col-resize;touch-action:none}
   .inb-divisor::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;border-radius:2px;background:transparent;transition:background .15s}
-  .inb-divisor:hover::after,.inb-divisor:focus-visible::after,.inb-divisor--arrasta::after{background:var(--rac-foco,#2563eb)}.inb-divisor:focus-visible{outline:none}}
+  .inb-divisor:hover::after,.inb-divisor:focus-visible::after,.inb-divisor--arrasta::after{background:var(--rac-foco)}.inb-divisor:focus-visible{outline:none}}
 .inb-lateral-rod{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:auto;padding-top:var(--rac-esp-4)}
 .inb-link{min-height:36px;padding:0 var(--rac-esp-2);border:0;background:transparent;color:var(--rac-info);font:inherit;font-size:var(--rac-fs-sec);font-weight:600;cursor:pointer}
 .inb-link:hover{text-decoration:underline}

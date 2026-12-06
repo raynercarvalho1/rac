@@ -1002,6 +1002,12 @@ html.logado.rt #barra,.voltarbtn,.topobtn,.capbtn{-webkit-transform:translate3d(
 .inb-c-area{min-height:40vh;line-height:1.55;resize:vertical;font-family:var(--f-body)}
 .inb-compor-acoes{display:flex;justify-content:flex-end;gap:var(--rac-esp-3);position:sticky;bottom:0;padding:var(--rac-esp-3) 0;background:var(--rac-papel)}
 .inb-compor-acoes--col{flex-direction:column;align-items:stretch}
+/* Lote 7: Descartar/Fechar, Salvar rascunho e Revisar; no celular Revisar e enviar ocupa a linha de baixo inteira */
+.inb-compor-acoes--3{flex-wrap:wrap}
+@media (max-width:760px){.inb-compor-acoes--3 .rac-btn:last-child{flex-basis:100%}}
+.inb-compor-nota{flex-basis:100%;margin:0;padding:var(--rac-esp-2) var(--rac-esp-3);border-radius:10px;border-left:3px solid var(--rac-ok);background:var(--rac-tinta-ok);color:var(--rac-texto);font-size:.9rem;line-height:1.35;overflow-wrap:anywhere}
+.inb-compor-nota b{color:var(--rac-ok)}.inb-compor-nota--aviso{border-left-color:var(--rac-aviso);background:var(--rac-tinta-aviso)}.inb-compor-nota--aviso b{color:var(--rac-aviso)}
+.inb-compor-nota--erro{border-left-color:var(--rac-erro);background:var(--rac-tinta-erro)}.inb-compor-nota--erro b{color:var(--rac-erro)}
 .inb-compor-acoes .rac-btn{min-height:var(--rac-alvo)}
 .inb-rev{display:grid;grid-template-columns:max-content 1fr;gap:var(--rac-esp-2) var(--rac-esp-4);margin:0}.inb-rev dt{color:var(--rac-texto-2)}.inb-rev dd{margin:0;overflow-wrap:anywhere;font-weight:600}
 .inb-rev-texto{margin:0;padding:var(--rac-esp-3);max-height:40vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--rac-linha);border-radius:var(--rac-raio-1);font:400 var(--rac-fs-sec)/1.5 var(--f-body)}

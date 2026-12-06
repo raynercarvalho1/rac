@@ -85,7 +85,7 @@ export function filtrarPastas(v: unknown): PastaWorker[] | null {
 }
 // O iCloud só marca com atributo especial algumas pastas (Entrada, Enviados, Lixeira); Archive e Junk chegam como "outra" (conferido em produção em 27/11/2026) e arquivar/spam falhavam com "destino_ausente".
 // Fallback FECHADO por nome, só para o uso que a lista não trouxe e só em pasta selecionável; o atributo do servidor sempre vence. Dois nomes iguais em maiúsculas/minúsculas ou duas candidatas: vale a primeira da lista de preferência.
-const NOMES_POR_USO: Record<string, string[]> = { arquivo: ["archive", "archives", "arquivo"], spam: ["junk", "junk e-mail", "junk email", "spam"], lixo: ["deleted messages", "trash"] };
+const NOMES_POR_USO: Record<string, string[]> = { arquivo: ["archive", "archives", "arquivo"], spam: ["junk", "junk e-mail", "junk email", "spam"], lixo: ["deleted messages", "trash"], rascunhos: ["drafts", "rascunhos"] };   // rascunhos: Lote 7 (o iCloud manda "Drafts" sem atributo)
 export function completarUsos(pastas: PastaWorker[]): PastaWorker[] {
   for (const uso of Object.keys(NOMES_POR_USO)) {
     if (pastas.some((p) => p.uso === uso)) continue;

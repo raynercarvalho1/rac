@@ -165,6 +165,10 @@ export function criarRepositorio(sessao: Sessao): Banco & BancoRotina {
       const r = await sessao.exec("select id_externo from public.inbox_mensagens_ref where conta_id = $1 and dono = $2 and pasta_id = $3 and uid = $4", [conta, dono, pastaId, uid]);
       return r[0] ? String(r[0].id_externo) : null;
     },
+    async uidPorMessageId(dono, conta, pastaId, messageId) {
+      const r = await sessao.exec("select uid from public.inbox_mensagens_ref where conta_id = $1 and dono = $2 and pasta_id = $3 and message_id = $4 order by uid desc limit 1", [conta, dono, pastaId, messageId]);
+      return r[0] ? Number(r[0].uid) : null;
+    },
     async contaProvedor(dono, conta) {
       const r = await sessao.exec("select provedor, endereco from public.inbox_contas where id = $1 and dono = $2", [conta, dono]);
       return r[0] ? { provedor: String(r[0].provedor), endereco: String(r[0].endereco) } : null;

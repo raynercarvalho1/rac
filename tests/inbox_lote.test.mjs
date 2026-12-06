@@ -259,3 +259,59 @@ test("tela: Anexar arquivos lê no aparelho, lista nome e tamanho com Remover; a
   a.ctx.inboxAnexar(D, [{ name: "b.txt", type: "", size: 2, conteudo: "oi" }]); await assentar(); assert.equal(D.anexos[0].tipo, "application/octet-stream");
   comClasse(a.raiz, "inb-anexo-rm")[0].onclick(); await esperar(); assert.equal(D.anexos.length, 0, "Remover tira o anexo");
 });
+
+/* ----- Lote 7 (06/12/2026): rascunhos na própria conta ----- */
+const P_RAS = "aaaaaaaa-0000-4000-8000-0000000000a8";
+test("núcleo: salvar rascunho não exige destinatário mas exige algo escrito; a resposta é de esquema fechado; o rascunho lido vira campos (longo ou com anexo é preservado)", () => {
+  assert.deepEqual(N.inbValidarRascunhoSalvar({ para: "", assunto: " Ideia ", texto: "" }), { ok: true, entrada: { para: [], cc: [], cco: [], assunto: "Ideia", texto: "" } });
+  assert.match(N.inbValidarRascunhoSalvar({}).erros.texto, /Escreva algo/); assert.match(N.inbValidarRascunhoSalvar({ para: "x@", texto: "a" }).erros.para, /inválido/);
+  assert.equal(N.inbPedido("salvar_rascunho", { conta_id: UUID, rascunho_id: UUID, para: [], cc: [], cco: [], assunto: "", texto: "a" }).ok, true, "Para vazio é aceito no rascunho");
+  assert.equal(N.inbPedido("enviar_mensagem", { conta_id: UUID, envio_id: UUID, modo: "novo", para: [], cc: [], cco: [], assunto: "", texto: "a" }).erro, "destinatario_invalido", "no envio não");
+  assert.equal(N.inbPedido("salvar_rascunho", { conta_id: UUID, rascunho_id: UUID, para: [], cc: [], cco: [], assunto: "", texto: "a", substituir_uid: 3 }).erro, "origem_invalida");
+  assert.equal(N.inbPedido("salvar_rascunho", { conta_id: UUID, rascunho_id: UUID, para: [], cc: [], cco: [], assunto: "", texto: "a", anexos: [] }).erro, "campos_inesperados", "anexos não vão no rascunho");
+  assert.deepEqual(N.inbRespostaRascunho({ ok: true, resultado: "salvo", pasta_id: P_RAS, uid: 9, anterior: "na_lixeira" }), { ok: true, pasta_id: P_RAS, uid: 9, anterior: "na_lixeira" });
+  assert.equal(N.inbRespostaRascunho({ ok: true, resultado: "salvo", pasta_id: P_RAS, uid: null, anterior: "nenhum" }).ok, true);
+  assert.equal(N.inbRespostaRascunho({ ok: true, resultado: "salvo", pasta_id: "x", uid: 9, anterior: "nenhum" }).erro, "resposta_invalida");
+  const r = N.inbRascunhoDaLeitura({ para: [{ nome: "B", endereco: "b@example.com" }], cc: [], texto: "Oi", truncado: false, anexos: [] }, "Plano");
+  assert.deepEqual([r.para, r.assunto, r.texto, r.preservar], [["b@example.com"], "Plano", "Oi", false]);
+  assert.equal(N.inbRascunhoDaLeitura({ texto: "x", truncado: true, anexos: [] }, "").preservar, true); assert.equal(N.inbRascunhoDaLeitura({ texto: "x", anexos: [{ nome: "a" }] }, "").preservar, true);
+  assert.match(N.inbFraseRascunho({ anterior: "ficou" }, new Date(2026, 11, 6, 9, 5), true), /09:05.*continua em Rascunhos.*Os anexos não vão no rascunho/);
+});
+test("tela: Salvar rascunho grava na conta e o segundo Salvar substitui o primeiro; Fechar sem mudança não pergunta; abrir um rascunho mostra Editar rascunho e, enviado, ele vai para a Lixeira", async () => {
+  let uid = 40; const pedidos = [];
+  const dados = REAL({ pastas: [...PASTAS_G(), { id: P_RAS, conta_id: UUID, nome_externo: "Drafts", nome_exibicao: "Rascunhos", uso: "rascunhos", total: 1, nao_lidas: 0, ativa: true }], mensagens: [MSG(1), MSG(5, { pasta_id: P_RAS, assunto: "Plano da viagem" })] });
+  const a = ambiente({ ...dados, invoke: (nome, o) => { const b = o.body; pedidos.push(b);
+    if (b.operacao === "salvar_rascunho") return ok({ resultado: "salvo", pasta_id: P_RAS, uid: ++uid, anterior: b.substituir_uid ? "na_lixeira" : "nenhum" });
+    if (b.operacao === "ler_mensagem") return ok({ mensagem: { para: [{ nome: "Bia", endereco: "bia@example.com" }], cc: [], texto: "Rascunho antigo", formato: "texto", truncado: false, anexos: [] } });
+    if (b.operacao === "enviar_mensagem") return ok({ resultado: "enviado", message_id: "<x@icloud.example>", enviados: "atualizada" });
+    if (b.operacao === "organizar_mensagem") return ok({ resultado: "aplicada", acao: b.acao, cache: "atualizado", destino_pasta_id: P_LIX });
+    return ok({}); } });
+  let perguntas = 0; a.ctx.confirm = () => { perguntas++; return true; };
+  await a.abrir(UUID); await assentar();
+  a.ctx.inboxCompor("novo"); await assentar(); const C = a.ctx.INBX.compor; C.assunto = "Ideia"; C.texto = "Começo";
+  botao(a.raiz, "Salvar rascunho").onclick(); await assentar();
+  let s = pedidos.filter((p) => p.operacao === "salvar_rascunho"); assert.equal(s.length, 1); assert.deepEqual([s[0].para, s[0].assunto, s[0].substituir_uid], [[], "Ideia", undefined]);
+  assert.match(texto(a.raiz), /Rascunho salvo às \d\d:\d\d na pasta Rascunhos/); assert.deepEqual([C.rascunho.pasta_id, C.rascunho.uid], [P_RAS, 41]);
+  C.texto = "Começo e meio"; botao(a.raiz, "Salvar rascunho").onclick(); await assentar();
+  s = pedidos.filter((p) => p.operacao === "salvar_rascunho"); assert.deepEqual([s[1].substituir_pasta_id, s[1].substituir_uid], [P_RAS, 41], "o segundo Salvar substitui o primeiro");
+  assert.notEqual(s[0].rascunho_id, s[1].rascunho_id, "cada versão tem identidade própria"); assert.match(texto(a.raiz), /versão anterior foi para a Lixeira/);
+  botao(a.raiz, "Fechar").onclick(); await assentar(); assert.equal(perguntas, 0, "salvo e sem mudança: fecha sem perguntar"); assert.equal(a.ctx.INBX.compor, null);
+  /* abrir o rascunho da pasta Rascunhos */
+  a.ctx.inboxIr(UUID, P_RAS); await assentar(); comClasse(a.raiz, "inb-linha")[0].onclick(); await assentar();
+  assert.ok(acaoBtn(a, "Editar rascunho"), "na pasta Rascunhos a ação é Editar rascunho"); assert.ok(!acaoBtn(a, "Responder"), "sem Responder");
+  acaoBtn(a, "Editar rascunho").onclick(); await assentar();
+  const D = a.ctx.INBX.compor; assert.deepEqual([D.para, D.assunto, D.texto, D.rascunho.uid], ["bia@example.com", "Plano da viagem", "Rascunho antigo", 5]);
+  a.ctx.inboxRevisar(); await assentar(); a.ctx.inboxEnviar(); await assentar(); await assentar();
+  const org = pedidos.filter((p) => p.operacao === "organizar_mensagem"); assert.deepEqual(org.map((p) => [p.acao, p.pasta_id, p.uid]), [["excluir", P_RAS, 5]], "enviado: o rascunho vai para a Lixeira");
+  assert.match(texto(a.raiz), /O rascunho foi para a Lixeira\./);
+});
+test("tela: rascunho com resultado incerto ou Worker antigo mantém o texto e diz o que houve; sem mudança desde o salvar não há pergunta, com mudança há", async () => {
+  const a = ambiente({ ...REAL(), invoke: (n, o) => (o.body.operacao === "salvar_rascunho" ? ({ data: { ok: false, erro: "rascunho_incerto" }, error: null }) : ok({})) });
+  await a.abrir(UUID); await assentar(); a.ctx.inboxCompor("novo"); await assentar(); const C = a.ctx.INBX.compor; C.texto = "Texto";
+  botao(a.raiz, "Salvar rascunho").onclick(); await assentar();
+  assert.match(texto(a.raiz), /Não consegui confirmar se o rascunho foi salvo/); assert.equal(C.texto, "Texto"); assert.equal(C.salvo, null);
+  const b = ambiente({ ...REAL(), invoke: (n, o) => (o.body.operacao === "salvar_rascunho" ? erroHttp(422, "rascunhos_indisponiveis") : ok({})) });
+  await b.abrir(UUID); await assentar(); b.ctx.inboxCompor("novo"); await assentar(); b.ctx.INBX.compor.texto = "x"; botao(b.raiz, "Salvar rascunho").onclick(); await assentar();
+  assert.match(texto(b.raiz), /ainda não salva rascunhos/);
+  let perguntou = 0; b.ctx.confirm = () => { perguntou++; return false; }; botao(b.raiz, "Descartar").onclick(); assert.equal(perguntou, 1, "não salvo: pergunta antes de descartar");
+});

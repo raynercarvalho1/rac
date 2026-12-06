@@ -3050,6 +3050,8 @@ Família e da Casa.
 - Worker `p9.6` (HTML do iCloud) no PR #209, à espera da revisão e publicação do dono.
 - Testes: limpeza contra lista de ataques, tela (iframe sem `allow-scripts`), Gmail e Outlook devolvendo HTML; validação visual em navegador real (nenhum script roda, nenhum pedido externo antes de "Mostrar imagens"; 440 e 1440, claro e escuro).
 ### 2. O que estamos fazendo
-- Publicação do site `2026-12-05.18`.
+- Nada em andamento.
 ### 3. O que vamos fazer
-- Dono: revisar e publicar o Worker `p9.6` (iCloud com HTML); conferir um e-mail formatado no iPhone.
+- Dono: conferir um e-mail formatado no iPhone nas três contas.
+### Atualização (mesmo dia)
+- Site `2026-12-05.18` no ar (PR #210). Worker `p9.6` publicado pelo workflow (PR #209 mesclado; deployment `8ad61b2d`, saúde ok) depois da correção do workflow de publicação (PR #211: uma tentativa que falhou barrava as seguintes no mesmo commit).

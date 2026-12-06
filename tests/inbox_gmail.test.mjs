@@ -57,8 +57,8 @@ test("corpo: partes numeradas como no IMAP, texto preferido, HTML vira texto (se
   const payload = { mimeType: "multipart/mixed", parts: [{ mimeType: "multipart/alternative", parts: [{ mimeType: "text/plain", body: { size: 3, data: b64u("Olá, mundo") }, headers: [{ name: "Content-Type", value: "text/plain; charset=UTF-8" }] }, { mimeType: "text/html", body: { size: 9, data: b64u("<p>html</p>") } }] },
     { mimeType: "application/pdf", filename: "nota.pdf", body: { attachmentId: "AID1", size: 1234 } }, { mimeType: "image/png", filename: "", headers: [{ name: "Content-ID", value: "<x>" }], body: { attachmentId: "AID2", size: 10 } }] };
   const ps = partes(payload); assert.deepEqual(ps.map((p) => [p.caminho, p.tipo]), [["1.1", "text/plain"], ["1.2", "text/html"], ["2", "application/pdf"], ["3", "image/png"]]);
-  assert.deepEqual(corpoDaMensagem(ps), { texto: "Olá, mundo", formato: "texto", truncado: false });
-  assert.deepEqual(corpoDaMensagem(partes({ mimeType: "text/html", body: { size: 1, data: b64u("<style>x{}</style><p>Oi&nbsp;<b>você</b></p><script>mal()</script><br>fim &amp; tchau") } })), { texto: "Oi você\n\nfim & tchau", formato: "html_convertido", truncado: false });
+  assert.deepEqual(corpoDaMensagem(ps), { texto: "Olá, mundo", formato: "texto", truncado: false, html: "<p>html</p>" }, "Lote 12: o HTML original vai junto");
+  assert.deepEqual(corpoDaMensagem(partes({ mimeType: "text/html", body: { size: 1, data: b64u("<style>x{}</style><p>Oi&nbsp;<b>você</b></p><script>mal()</script><br>fim &amp; tchau") } })), { texto: "Oi você\n\nfim & tchau", formato: "html_convertido", truncado: false, html: "<style>x{}</style><p>Oi&nbsp;<b>você</b></p><script>mal()</script><br>fim &amp; tchau" });
   assert.equal(corpoDaMensagem(partes({ mimeType: "multipart/mixed", parts: [{ mimeType: "application/pdf", filename: "a.pdf", body: { attachmentId: "A", size: 1 } }] })).formato, "sem_corpo");
   assert.equal(corpoDaMensagem(partes({ mimeType: "text/plain", body: { size: 1, data: b64u("x".repeat(70000)) } })).truncado, true);
   assert.equal(htmlParaTexto("<script>alert(1)</script>ok"), "ok", "script nunca vira texto");

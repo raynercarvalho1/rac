@@ -130,5 +130,25 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440
     await pag.screenshot({ path: `${SAIDA}/${tema}-${nome}-categorias-ger.png` });
   } finally { await fechar(); }
 }
+/* Lote 12: e-mail formatado no navegador REAL: nenhum script do e-mail roda, nada é buscado fora antes de "Mostrar imagens", sem rolagem lateral na página e a moldura acompanha a altura */
+for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440, 956], ["pc", 1440, 900]]) {
+  const { pag, erros, fechar } = await abrir({ tabelas: TAB }, { hash: "#inbox", largura: w, altura: h, tema, papel: "dono" });
+  try {
+    const pedidos = []; await pag.route(/rastreio\.example/, (r) => { pedidos.push(r.request().url()); r.fulfill({ status: 200, contentType: "image/gif", body: Buffer.from("R0lGODlhAQABAAAAACw=", "base64") }); });
+    await pag.waitForSelector(".inb-linha", { timeout: 15000 });
+    await pag.evaluate(() => { const m = inboxMensagens()[0]; INBX.msg = m.id; INBX.painel = "leitura";
+      const html = '<table width="600" style="background:#f4f4f4"><tr><td style="padding:20px"><h1 style="color:#0b5">Sua fatura chegou</h1><p>Olá <b>Rayner</b>, o valor é <span style="font-size:22px">R$ 120,00</span>.</p>' +
+        '<img src="https://rastreio.example/pixel.gif" width="1" height="1"><img src="x" onerror="parent.__hack=2"><a href="javascript:parent.__hack=3">pagar</a> <a href="https://exemplo.com/pagar">Pagar agora</a><script>parent.__hack=1</script>' +
+        '<p>' + "Linha de texto longa do e-mail para medir a altura da moldura. ".repeat(30) + '</p></td></tr></table>';
+      INBX.leit = { id: m.id, estado: "ok", dados: { texto: "Sua fatura chegou", formato: "html_convertido", truncado: false, anexos: [], de: null, para: [], cc: [], recebida: null, html } }; inboxDesenhar(); });
+    await pag.waitForSelector("iframe.inb-html"); await pag.waitForTimeout(700);
+    const m = await pag.evaluate(() => { const d = document.documentElement, f = document.querySelector("iframe.inb-html"); return { lateral: d.scrollWidth > d.clientWidth + 1, hack: window.__hack || null, altura: f.getBoundingClientRect().height, sandbox: f.getAttribute("sandbox") }; });
+    if (m.lateral || m.hack || m.altura < 300 || /allow-scripts/.test(m.sandbox) || pedidos.length || erros.length) { falhas++; console.log("FALHA", tema, nome, "html", JSON.stringify(m), pedidos, erros); } else console.log("html", tema, nome, "altura", Math.round(m.altura), "sem script, sem pedido externo");
+    await pag.screenshot({ path: `${SAIDA}/${tema}-${nome}-html.png` });
+    await pag.getByRole("button", { name: "Mostrar imagens" }).click(); await pag.waitForTimeout(700);
+    const depois = await pag.evaluate(() => window.__hack || null);
+    if (!pedidos.length || depois) { falhas++; console.log("FALHA", tema, nome, "html-imagens", pedidos.length, depois); }
+  } finally { await fechar(); }
+}
 console.log(falhas ? falhas + " falha(s)" : "ok: sem rolagem lateral, sem texto cortado, sem alvo pequeno, sem erro de página");
 process.exit(falhas ? 1 : 0);

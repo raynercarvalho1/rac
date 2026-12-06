@@ -3043,3 +3043,13 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Lote 12: e-mails formatados (HTML) exibidos com segurança.
 
+## 06/12/2026 (9) · Inbox: aviso do Gmail confirmado e Lote 12 (e-mails formatados com segurança)
+### 1. O que fizemos
+- Categorias aprovadas pelo dono (site `2026-12-05.17` no ar). Aviso instantâneo do Gmail confirmado: com o secret `RAC_GMAIL_PUSH_CONTA` adicionado pelo dono, os registros da `rac-inbox-aviso` mostram "disparado" (204) e o disparo da rotina atualizado.
+- Lote 12: a leitura mostra o HTML original, limpo (`NUCLEO.inbHtmlLimpo`) e isolado (iframe com sandbox sem scripts e CSP própria), com imagens da internet bloqueadas até "Mostrar imagens". Função `rac-inbox@i4.11` publicada (v32) e conferida 15/15; site `2026-12-05.18`.
+- Worker `p9.6` (HTML do iCloud) no PR #209, à espera da revisão e publicação do dono.
+- Testes: limpeza contra lista de ataques, tela (iframe sem `allow-scripts`), Gmail e Outlook devolvendo HTML; validação visual em navegador real (nenhum script roda, nenhum pedido externo antes de "Mostrar imagens"; 440 e 1440, claro e escuro).
+### 2. O que estamos fazendo
+- Publicação do site `2026-12-05.18`.
+### 3. O que vamos fazer
+- Dono: revisar e publicar o Worker `p9.6` (iCloud com HTML); conferir um e-mail formatado no iPhone.

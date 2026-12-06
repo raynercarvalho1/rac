@@ -786,6 +786,10 @@ a.ag-dest-titulo:hover{text-decoration:underline}
 .inb-cat-ponto.inb-cat--5{background:var(--rac-cat-educacao-fg)}
 .inb-cat-ponto.inb-cat--6{background:var(--rac-cat-agenda-fg)}
 .inb-cat-ponto.inb-cat--7{background:var(--rac-cat-esportes-fg)}
+.inb-html-caixa{gap:var(--rac-esp-2)}
+.inb-html-barra{display:flex;flex-wrap:wrap;align-items:center;gap:var(--rac-esp-2) var(--rac-esp-4)}
+.inb-html-barra .inb-link{min-height:var(--rac-alvo)}
+.inb-html{display:block;width:100%;height:240px;border:1px solid var(--rac-borda);border-radius:var(--rac-raio-2);background:var(--rac-papel)}
 .inb-busca-cat{flex:none;display:grid;place-items:center;width:var(--rac-alvo);height:var(--rac-alvo);margin-right:calc(-1 * var(--rac-esp-2));border:0;border-radius:var(--rac-raio-1);background:transparent;color:var(--rac-texto-2);cursor:pointer}
 .inb-busca-cat--ativa,.inb-busca-cat[aria-expanded="true"]{color:var(--rac-info)}
 .inb-cat-escolha{display:flex;flex-wrap:wrap;gap:var(--rac-esp-2);padding:0 var(--rac-esp-5) var(--rac-esp-3)}

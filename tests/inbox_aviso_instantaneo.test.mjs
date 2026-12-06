@@ -194,3 +194,13 @@ test("a função rac-inbox-aviso: sem escape \\uXXXX no fonte, sem gravar corpo 
   assert.doesNotMatch(idx, /console\.log\([^)]*corpo/); assert.match(idx, /rac_inbox_aviso: e/);
   assert.doesNotMatch(idx + av, /api\.anthropic|insert into|delete from/i);
 });
+
+test("Lote 12 · Outlook: a leitura pede o corpo em HTML, devolve o texto convertido e o HTML original (até o limite); Gmail devolve o HTML alternativo junto do texto", async () => {
+  const pedidos = [];
+  const banco = { async pastaIdPorNome() { return "p1"; }, async idsExternos() { return new Map(); }, async maiorUid() { return 0; }, async idExterno() { return "AAMk-Msg_0001="; } };
+  const http = async (url, init) => { pedidos.push(init.headers.Prefer || ""); return resp(200, { id: "AAMk-Msg_0001=", subject: "Fatura", isRead: true, hasAttachments: false, body: { contentType: "html", content: "<p>Olá <b>Rayner</b></p>" } }); };
+  const w = criarWorkerOutlook({ acesso: "a", http, banco, dono: R, conta: C1 });
+  const r = await w.executar("ler_mensagem", { pasta: "inbox", uid: 1 });
+  assert.equal(r.ok, true); assert.match(pedidos[0], /outlook\.body-content-type="html"/);
+  assert.deepEqual([r.dados.mensagem.texto, r.dados.mensagem.formato, r.dados.mensagem.html], ["Olá Rayner", "html_convertido", "<p>Olá <b>Rayner</b></p>"]);
+});

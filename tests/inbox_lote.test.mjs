@@ -433,3 +433,35 @@ test("Lote 11 · tela: categoria pela leitura (Mais → Categorias), etiqueta na
   assert.ok(!Object.values(a.ctx.PESSOAL.inboxCategorias.m).some((l) => l.includes("compras")), "remover tira de todas as mensagens");
   assert.equal(a.org().length, 0, "categoria não vai ao provedor"); assert.deepEqual(a.gravacoes, []);
 });
+
+/* ---------- Lote 12: e-mail formatado (HTML) com segurança ---------- */
+test("Lote 12 · limpeza do HTML: tira script, moldura, objeto, formulário, meta, eventos, javascript:/vbscript:/data: (fora imagem), mesmo disfarçados; links abrem em aba nova sem acesso de volta", () => {
+  const L = N.inbHtmlLimpo;
+  const ataques = ['<p onclick="x()">oi</p>', "<script>alert(1)</script>", "<SCRIPT >alert(1)</script >", '<img src=x onerror=alert(1)>', "<iframe src=//e></iframe>", "<object data=x></object>", "<embed src=x>", '<form action="//e"><input name=a></form>',
+    '<meta http-equiv="refresh" content="0;url=//e">', '<base href="//e">', '<link rel=stylesheet href=//e>', "<svg onload=alert(1)><script>1</script></svg>", '<a href="javascript:alert(1)">a</a>', '<a href="JaVaScRiPt:alert(1)">a</a>',
+    '<a href="jav&#x09;ascript:alert(1)">a</a>', '<a href="&#106;avascript:x">a</a>', '<a href="java&Tab;script:x">a</a>', '<a href=" vbscript:x">a</a>', '<img src="data:text/html,<b>">', '<div style="width:expression(alert(1))">x</div>', '<div style="background:url(javascript:x)">x</div>',
+    "<math><mi xlink:href=javascript:x>m</mi></math>", "<template><script>x</script></template>", '<a href="//e" target="_self" rel="opener">a</a>', '<p xmlns:x="y" x:onload="z">p</p>', "<!-- <script>x</script> -->c", "<textarea><script>x</script></textarea>"];
+  for (const a of ataques) {
+    const r = L(a);
+    assert.doesNotMatch(r, /<script|<iframe|<object|<embed|<form|<input|<meta|<base|<link|<svg|<math|<template|<textarea|\son[a-z]+=|javascript:|vbscript:|jav&#|&#106;|java&tab;|data:text|expression\(|target="_self"|rel="opener"|xmlns|x:/i, a + " → " + r);
+  }
+  assert.equal(L('<a href="https://exemplo.com/x?a=1&b=2">ok</a>'), '<a target="_blank" rel="noopener noreferrer" href="https://exemplo.com/x?a=1&b=2">ok</a>');
+  assert.match(L('<table width="600" style="color:red"><tr><td><b>Fatura</b></td></tr></table><img src="data:image/png;base64,AAAA" alt="logo">'), /<table width="600" style="color:red">[\s\S]*<b>Fatura<\/b>[\s\S]*<img src="data:image\/png;base64,AAAA" alt="logo">/, "formatação comum e imagem embutida ficam");
+  assert.equal(N.inbHtmlTemImagensRemotas('<img src="https://t.example/p.gif">'), true); assert.equal(N.inbHtmlTemImagensRemotas('<td style="background:url(//t.example/b.png)">'), true); assert.equal(N.inbHtmlTemImagensRemotas('<img src="cid:abc">'), false);
+  const doc = N.inbHtmlDocumento("<p>oi</p>", false), docImg = N.inbHtmlDocumento("<p>oi</p>", true);
+  assert.match(doc, /^<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; form-action 'none'/, "a política vem primeiro e bloqueia tudo de fora");
+  assert.match(docImg, /img-src data: https: http:;/); assert.doesNotMatch(docImg, /script-src|default-src \*/);
+  assert.equal(N.inbRespostaLeitura({ ok: true, mensagem: { texto: "t", formato: "texto", anexos: [], html: "x".repeat(200001) } }).html, undefined, "HTML grande demais não passa");
+});
+
+test("Lote 12 · tela: com HTML, a mensagem aparece formatada numa moldura sandbox SEM scripts; imagens da internet só com Mostrar imagens; Ver como texto e Ver formatado", async () => {
+  const HTML = '<p>Olá <b>Rayner</b></p><img src="https://rastreio.example/p.gif"><script>alert(1)</script>';
+  const a = ambiente({ ...REAL(), invoke: (nome, o) => (o.body.operacao === "ler_mensagem" ? ok({ mensagem: { texto: "Olá Rayner", formato: "texto", truncado: false, anexos: [], html: HTML } }) : ok({})) });
+  await abrirMsg(a);
+  const fr = () => todos(a.raiz).find((n) => n.tag === "iframe");
+  assert.ok(fr(), "moldura presente"); assert.equal(fr().attrs.sandbox, "allow-same-origin allow-popups allow-popups-to-escape-sandbox"); assert.doesNotMatch(fr().attrs.sandbox, /allow-scripts/);
+  assert.match(fr().srcdoc, /img-src data:;/); assert.doesNotMatch(fr().srcdoc, /<script|alert/); assert.match(fr().srcdoc, /<b>Rayner<\/b>/);
+  botao(a.raiz, "Mostrar imagens").onclick(); assert.match(fr().srcdoc, /img-src data: https: http:;/); assert.ok(!botao(a.raiz, "Mostrar imagens"));
+  botao(a.raiz, "Ver como texto").onclick(); assert.ok(!fr()); assert.match(texto(a.raiz), /Olá Rayner/);
+  botao(a.raiz, "Ver formatado").onclick(); assert.ok(fr());
+});

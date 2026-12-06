@@ -353,6 +353,14 @@ export function criarWorkerGmail(d: DepsGmail): Worker {
       if (!r.ok) return { ok: false, erro: erroDeEnvio(r.erro) };
       return { ok: true, dados: { resultado: "enviado" } };
     }
+    /* ---- Lote 10 · aviso instantâneo: users.watch na caixa de entrada, publicando no tópico do Pub/Sub do dono (vale 7 dias; a rotina renova todo dia) ---- */
+    if (operacao === "assinar_aviso") {
+      const topico = str(pedido.topico); if (!/^projects\/[a-z][a-z0-9-]{4,61}[a-z0-9]\/topics\/[A-Za-z][A-Za-z0-9._~%+-]{2,254}$/.test(topico)) return { ok: false, erro: "aviso_nao_configurado" };
+      const r = await escrever("watch", { topicName: topico, labelIds: ["INBOX"], labelFilterBehavior: "INCLUDE" }, "aviso_recusado", "aviso_indisponivel");
+      if (!r.ok) return { ok: false, erro: r.erro === "mensagem_inexistente" ? "aviso_recusado" : r.erro };
+      const ms = Number(r.j.expiration); if (!Number.isFinite(ms) || ms <= agora()) return { ok: false, erro: "resposta_invalida" };
+      return { ok: true, dados: { expira_em: new Date(ms).toISOString(), criada: true } };
+    }
     return { ok: false, erro: "operacao_desconhecida" };   // nada mais escreve aqui
   }
   return { executar: (op, ped) => executar(op, ped) };

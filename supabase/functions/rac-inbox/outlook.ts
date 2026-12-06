@@ -234,6 +234,27 @@ export function criarWorkerOutlook(d: DepsOutlook): Worker {
       if (e.erro !== "envio_incerto") await limpar();   // recusa confirmada: não sobra rascunho; incerto: PODE ter saído, o rascunho fica
       return { ok: false, erro: erroDeEnvio(e.erro) };
     }
+    /* ---- Lote 10 · aviso instantâneo: assinatura da Graph em me/mailFolders('inbox')/messages (created). Renovar = PATCH da validade; sumiu (404) = cria outra com clientState novo.
+       Ao criar, a Graph chama a rac-inbox-aviso para o handshake (eco do validationToken) antes de responder. ---- */
+    if (operacao === "assinar_aviso") {
+      const url = str(pedido.url), seg = str(pedido.segredo), ext = str(pedido.externo_id), min = Math.min(4200, Math.max(60, Number(pedido.minutos) || 2880));
+      if (!/^https:\/\/[a-z0-9.-]+\/functions\/v1\/rac-inbox-aviso$/.test(url) || !/^[A-Za-z0-9_-]{32,128}$/.test(seg)) return { ok: false, erro: "aviso_nao_configurado" };
+      const expira = new Date(agora() + min * 60000).toISOString(), normal = (v: unknown) => { const t = Date.parse(str(v)); return Number.isFinite(t) ? new Date(t).toISOString() : expira; };
+      const graph = async (metodo: string, caminho: string, corpo: Obj): Promise<{ ok: boolean; status: number; j: Obj } | null> => {
+        try { const r = await d.http("https://graph.microsoft.com/v1.0/" + caminho, { method: metodo, headers: { Authorization: "Bearer " + d.acesso, Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(corpo) }); let j: Obj | null = null; try { j = obj(await r.json()); } catch (_) { /* vazio */ } return { ok: r.ok, status: r.status, j: j ?? {} }; } catch (_) { return null; }
+      };
+      const erroDe = (x: { status: number } | null) => (!x || x.status >= 500 || x.status === 429 ? "aviso_indisponivel" : x.status === 401 ? "autenticacao_recusada" : "aviso_recusado");
+      if (/^[A-Za-z0-9_.-]{1,200}$/.test(ext)) {
+        const p = await graph("PATCH", `subscriptions/${enc(ext)}`, { expirationDateTime: expira });
+        if (p && p.ok) return { ok: true, dados: { externo_id: ext, expira_em: normal(p.j.expirationDateTime), criada: false } };
+        if (!p || p.status !== 404) return { ok: false, erro: erroDe(p) };
+      }
+      const alvo = url + "?p=outlook";
+      const c = await graph("POST", "subscriptions", { changeType: "created", notificationUrl: alvo, lifecycleNotificationUrl: alvo, resource: "me/mailFolders('inbox')/messages", expirationDateTime: expira, clientState: seg });
+      const id = c && c.ok ? str(c.j.id) : "";
+      if (!c || !c.ok || !/^[A-Za-z0-9_.-]{1,200}$/.test(id)) return { ok: false, erro: c && c.ok ? "resposta_invalida" : erroDe(c) };
+      return { ok: true, dados: { externo_id: id, expira_em: normal(c.j.expirationDateTime), criada: true } };
+    }
     return { ok: false, erro: "operacao_desconhecida" };   // nada mais escreve aqui
   }
   return { executar: (op, ped) => executar(op, ped) };

@@ -15,7 +15,7 @@ const USUARIO = "ana@icloud.com", SENHA = "abcd-efgh-ijkl-mnop";
 const PED = (x = {}) => ({ operacao: "salvar_rascunho", conta_id: C1, rascunho_id: R1, para: ["bia@exemplo.com"], cc: [], cco: [], assunto: "Rascunho secreto", texto: "Texto secreto do rascunho", ...x });
 
 test("contrato: salvar_rascunho é esquema fechado; o Para pode ficar vazio; substituir exige pasta E uid; sem anexos", () => {
-  assert.equal(VERSAO_FUNCAO, "rac-inbox@i4.9");
+  assert.equal(VERSAO_FUNCAO, "rac-inbox@i4.10");
   assert.deepEqual([ERROS.rascunho_recusado, ERROS.rascunho_incerto, ERROS.rascunhos_indisponiveis], [422, 202, 422]);
   const ok = validarPedido(PED({ para: [], assunto: "", texto: "" })); assert.equal(ok.ok, true); assert.deepEqual(ok.pedido.para, []);
   assert.deepEqual(validarPedido(PED({ para: ["Bia@Exemplo.com"], cc: ["bia@exemplo.com"] })).pedido, { operacao: "salvar_rascunho", conta_id: C1, rascunho_id: R1, para: ["bia@exemplo.com"], cc: [], cco: [], assunto: "Rascunho secreto", texto: "Texto secreto do rascunho" }, "minúsculas e sem duplicidade, como no envio");

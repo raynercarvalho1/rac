@@ -109,7 +109,7 @@ export function criarRepositorio(sessao: Sessao): Banco & BancoRotina {
     // contas iCloud com credencial ativa, "sincronizar automaticamente" ligado e pasta de entrada conhecida; a casa (membros) nunca entra
     async contasAutomaticas() {
       const r = await sessao.exec(
-        `select distinct on (c.id) c.id as conta, c.dono, c.provedor, c.apelido, c.notificar, p.id as pasta_id, coalesce(s.falhas_seguidas, 0) as falhas, s.ultima_tentativa_em
+        `select distinct on (c.id) c.id as conta, c.dono, c.provedor, c.apelido, c.endereco, c.notificar, p.id as pasta_id, coalesce(s.falhas_seguidas, 0) as falhas, s.ultima_tentativa_em
          from public.inbox_contas c
          join public.inbox_credenciais k on k.conta_id = c.id and k.dono = c.dono and k.estado = 'ativa'
          join public.inbox_pastas p on p.conta_id = c.id and p.dono = c.dono and p.uso = 'entrada' and p.ativa
@@ -117,7 +117,7 @@ export function criarRepositorio(sessao: Sessao): Banco & BancoRotina {
          where c.provedor in ('icloud', 'gmail', 'outlook') and c.sync_auto and c.estado not in ('erro_autenticacao', 'desconectada')
            and not exists (select 1 from public.membros m where m.membro = c.dono)
          order by c.id limit 20`);
-      return r.map((x) => ({ conta: String(x.conta), dono: String(x.dono), provedor: String(x.provedor), apelido: String(x.apelido), notificar: x.notificar === true, pasta_id: String(x.pasta_id), falhas: Number(x.falhas),
+      return r.map((x) => ({ conta: String(x.conta), dono: String(x.dono), provedor: String(x.provedor), apelido: String(x.apelido), endereco: x.endereco ? String(x.endereco) : undefined, notificar: x.notificar === true, pasta_id: String(x.pasta_id), falhas: Number(x.falhas),
         ultima_tentativa_em: x.ultima_tentativa_em ? new Date(x.ultima_tentativa_em as string).toISOString() : null }));
     },
     // o que ainda não foi tratado pelo aviso: não lidas, dos últimos 24 h, com assunto e remetente (já gravados pela sincronização: nenhuma consulta extra ao provedor). As lidas e as antigas são marcadas como tratadas (nunca viram aviso tardio).
@@ -133,6 +133,24 @@ export function criarRepositorio(sessao: Sessao): Banco & BancoRotina {
     async naoLidasEntrada(dono) {
       const r = await sessao.exec("select coalesce(sum(nao_lidas), 0)::integer as n from public.inbox_pastas where dono = $1 and uso = 'entrada' and ativa", [dono]);
       return Number(r[0]?.n ?? 0);
+    },
+    /* ---- Lote 10 · aviso instantâneo (082, schema privado): o segredo do Outlook só como hash; renovar sem segredo novo mantém o anterior ---- */
+    async assinatura(dono, conta) {
+      const r = await sessao.exec("select externo_id, expira_em, renovada_em, renovar, tentativa_em, erro from inbox_cofre.assinaturas where conta_id = $1 and dono = $2", [conta, dono]);
+      const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : null);
+      return r[0] ? { externo_id: (r[0].externo_id as string | null) ?? null, expira_em: iso(r[0].expira_em), renovada_em: iso(r[0].renovada_em), renovar: r[0].renovar === true, tentativa_em: iso(r[0].tentativa_em), erro: (r[0].erro as string | null) ?? null } : null;
+    },
+    async salvarAssinatura(dono, conta, a) {
+      await sessao.exec(
+        `insert into inbox_cofre.assinaturas (conta_id, dono, provedor, endereco, externo_id, segredo_hash, expira_em, renovada_em, renovar, tentativa_em, erro) values ($1, $2, $3, $4, $5, $6, $7, now(), false, now(), null)
+         on conflict (conta_id) do update set provedor = excluded.provedor, endereco = excluded.endereco, externo_id = excluded.externo_id,
+           segredo_hash = coalesce(excluded.segredo_hash, inbox_cofre.assinaturas.segredo_hash), expira_em = excluded.expira_em, renovada_em = now(), renovar = false, tentativa_em = now(), erro = null`,
+        [conta, dono, a.provedor, a.endereco, a.externo_id, a.segredo_hash, a.expira_em]);
+    },
+    async falhaAssinatura(dono, conta, a) {
+      await sessao.exec(
+        `insert into inbox_cofre.assinaturas (conta_id, dono, provedor, endereco, tentativa_em, erro) values ($1, $2, $3, $4, now(), $5)
+         on conflict (conta_id) do update set tentativa_em = now(), erro = excluded.erro`, [conta, dono, a.provedor, a.endereco, a.erro]);
     },
     async rotinaAutorizada(segredo) {
       const r = await sessao.exec("select public.rac_rotina_ok($1::text) as ok", [segredo]);

@@ -250,19 +250,23 @@ export function criarWorkerGmail(d: DepsGmail): Worker {
     }
 
     /* ---- gerenciar UMA mensagem (os mesmos verbos que organizar.ts usa com o Worker do iCloud) ---- */
-    if (operacao === "marcar_lida" || operacao === "mover_mensagem" || operacao === "verificar_mensagem") {
+    if (operacao === "marcar_lida" || operacao === "marcar_sinal" || operacao === "mover_mensagem" || operacao === "verificar_mensagem") {
       const pid = await pastaId(nome), uid = Number(pedido.uid); if (!pid || !Number.isInteger(uid)) return { ok: false, erro: "pasta_inexistente" };
       if (pedido.uidvalidity_esperado !== undefined && pedido.uidvalidity_esperado !== UIDVALIDITY_GMAIL) return { ok: false, erro: "uidvalidity_mudou" };
       const id = await d.banco.idExterno(d.dono, d.conta, pid, uid); if (!id || !RE_ID_MSG.test(id)) return { ok: false, erro: "mensagem_inexistente" };
       if (operacao === "verificar_mensagem") {
         const r = await api(`messages/${id}?format=minimal`);
-        if (!r.ok) return r.erro === "mensagem_inexistente" ? { ok: true, dados: { existe: false, lida: true } } : r;
-        const rot = arr(r.j.labelIds).map(String); return { ok: true, dados: { existe: naPasta(rot, nome), lida: !rot.includes("UNREAD") } };
+        if (!r.ok) return r.erro === "mensagem_inexistente" ? { ok: true, dados: { existe: false, lida: true, sinalizada: false } } : r;
+        const rot = arr(r.j.labelIds).map(String); return { ok: true, dados: { existe: naPasta(rot, nome), lida: !rot.includes("UNREAD"), sinalizada: rot.includes("STARRED") } };
       }
       const esperado = str(pedido.message_id_esperado);
       if (esperado) {   // a identidade do cache tem de ser a da mensagem real: senão nada é alterado
         const r = await api(`messages/${id}?format=metadata&metadataHeaders=Message-ID`); if (!r.ok) return r;
         if (cabBruto(obj(r.j.payload), "message-id") !== esperado) return { ok: false, erro: "identidade_divergente" };
+      }
+      if (operacao === "marcar_sinal") {   // estrela = rótulo STARRED
+        const sin = pedido.sinalizada === true, r = await escrever(`messages/${id}/modify`, sin ? { addLabelIds: ["STARRED"] } : { removeLabelIds: ["STARRED"] }, "acao_recusada", "acao_incerta"); if (!r.ok) return r;
+        return { ok: true, dados: { resultado: "aplicada", ...(Array.isArray(r.j.labelIds) ? { sinalizada: r.j.labelIds.map(String).includes("STARRED") } : {}) } };
       }
       if (operacao === "marcar_lida") {
         const lida = pedido.lida === true, r = await escrever(`messages/${id}/modify`, lida ? { removeLabelIds: ["UNREAD"] } : { addLabelIds: ["UNREAD"] }, "acao_recusada", "acao_incerta"); if (!r.ok) return r;

@@ -206,3 +206,24 @@ test("tela: o aviso aparece no topo da lista com um Reconectar por conta; o do G
   const b = ambiente({ contas: [CONTA_OK], credenciais: [{ conta_id: UUID, estado: "ativa" }], pastas: PASTAS(), mensagens: [MSG(1)] }); await b.abrir(); await assentar();
   assert.equal(comClasse(b.raiz, "inb-aut").length, 0, "tudo em ordem: sem aviso");
 });
+
+/* ----- Lote 4 (06/12/2026): estrela ----- */
+const estrela = (d, c, v) => { const m = d.mensagens.find((x) => x.uid === c.uid && x.pasta_id === c.pasta_id); if (m) m.sinalizada = v; };
+test("estrela na leitura: o botão chama organizar_mensagem com 'sinalizar', a mensagem continua aberta e o botão vira 'Remover estrela'; a linha mostra a estrela", async () => {
+  const a = montar({ aoOrganizar: (c, d) => { estrela(d, c, c.acao === "sinalizar"); return ok({ resultado: "aplicada", acao: c.acao, cache: "atualizado", sinalizada: c.acao === "sinalizar" }); } });
+  await abrirMsg(a); acaoBtn(a, "Marcar com estrela").onclick(); await assentar();
+  assert.deepEqual(a.org().map((c) => c[1].body.acao), ["sinalizar"]); assert.ok(a.ctx.INBX.msg, "a mensagem continua aberta");
+  const b = acaoBtn(a, "Remover estrela"); assert.ok(b, "o botão alterna"); assert.equal(b.attrs["aria-pressed"], "true");
+  assert.equal(comClasse(a.raiz, "inb-ico--estrela").length, 1, "a linha da lista mostra a estrela"); assert.match(texto(a.raiz), /Estrela adicionada\./);
+});
+test("estrela em lote: 'Estrela' marca só as que não têm; iCloud sem a atualização (acao_indisponivel) desliga só a estrela da conta, não o mover", async () => {
+  const a = montar({ aoOrganizar: (c, d) => { estrela(d, c, true); return ok({ resultado: "aplicada", acao: "sinalizar", cache: "atualizado", sinalizada: true }); }, extra: { mensagens: [MSG(1), MSG(2, { sinalizada: true }), MSG(3)] } });
+  await a.abrir(UUID); await assentar(); botao(a.raiz, "Selecionar").onclick(); await esperar(); botao(a.raiz, "Todas (3)").onclick(); await esperar();
+  selAcao(a, "Estrela").onclick(); await assentar(); await assentar();
+  assert.deepEqual(a.org().map((c) => [c[1].body.acao, c[1].body.uid]), [["sinalizar", 1], ["sinalizar", 3]], "a que já tinha estrela é pulada"); assert.match(texto(a.raiz), /2 mensagens marcadas com estrela\./);
+  const v = montar({ aoOrganizar: () => erroHttp(422, "acao_indisponivel") });
+  await v.abrir(UUID); await assentar(); botao(v.raiz, "Selecionar").onclick(); await esperar(); botao(v.raiz, "Todas (3)").onclick(); await esperar();
+  selAcao(v, "Estrela").onclick(); await assentar(); await assentar();
+  assert.equal(v.org().length, 1, "depois da primeira recusa não insiste nas outras da conta"); assert.match(texto(v.raiz), /estrela ainda não está disponível/);
+  assert.equal(v.ctx.INBX.semSinal[UUID], true); assert.ok(!v.ctx.INBX.semMover[UUID], "mover continua oferecido");
+});

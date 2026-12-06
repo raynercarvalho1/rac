@@ -51,6 +51,7 @@ export interface Banco {
 }
 export type AplicacaoOrganizacao =
   | { tipo: "lida"; mensagemId: string; pastaId: string; lida: boolean }
+  | { tipo: "sinal"; mensagemId: string; sinalizada: boolean }   /* estrela: não muda contagem de não lidas */
   | { tipo: "mover"; mensagemId: string; pastaId: string; destinoPastaId: string; destinoUidvalidity?: number; destinoUid?: number };
 export interface Contexto {
   usuario: { id: string; mfaOk: boolean } | null;   // já autenticado pelo index.ts (JWT validado)

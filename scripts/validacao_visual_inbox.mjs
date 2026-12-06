@@ -21,6 +21,7 @@ const medir = (pag) => pag.evaluate(() => {
   const d = document.documentElement, r = { lateral: d.scrollWidth > d.clientWidth + 1, cortado: [], pequeno: [] };
   document.querySelectorAll(".inb-selbar button, .inb-selbar b, .inb-sel-acao span, .inb-busca input").forEach((e) => { if (e.scrollWidth > e.clientWidth + 1) r.cortado.push(e.className + ":" + e.textContent.slice(0, 20)); });
   document.querySelectorAll(".inb-sel-acao, .inb-selbar .inb-link, .inb-pilula").forEach((b) => { const q = b.getBoundingClientRect(); if (q.width && (q.height < 34 || q.width < 34)) r.pequeno.push(b.textContent.slice(0, 20) + " " + Math.round(q.width) + "x" + Math.round(q.height)); });
+  const s = document.querySelector(".inb-pilula--sel"); if (s) { const q = s.getBoundingClientRect(); if (q.right > d.clientWidth + 1) r.cortado.push("Selecionar fora da tela (" + Math.round(q.right) + " > " + d.clientWidth + ")"); }   /* Lote 4: o botão Selecionar à vista */
   return r; });
 for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440, 956], ["pc", 1440, 900]]) {
   const { pag, erros, fechar } = await abrir({ tabelas: TAB }, { hash: "#inbox", largura: w, altura: h, tema, papel: "dono" });

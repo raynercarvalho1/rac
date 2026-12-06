@@ -145,18 +145,23 @@ export function criarWorkerOutlook(d: DepsOutlook): Worker {
     }
 
     /* ---- gerenciar UMA mensagem (os mesmos verbos que organizar.ts usa com o Worker do iCloud) ---- */
-    if (operacao === "marcar_lida" || operacao === "mover_mensagem" || operacao === "verificar_mensagem") {
+    if (operacao === "marcar_lida" || operacao === "marcar_sinal" || operacao === "mover_mensagem" || operacao === "verificar_mensagem") {
       const pid = await pastaId(nome), uid = Number(pedido.uid); if (!pid || !Number.isInteger(uid) || !pastaValida(nome)) return { ok: false, erro: "pasta_inexistente" };
       if (pedido.uidvalidity_esperado !== undefined && pedido.uidvalidity_esperado !== UIDVALIDITY_OUTLOOK) return { ok: false, erro: "uidvalidity_mudou" };
       const id = await d.banco.idExterno(d.dono, d.conta, pid, uid); if (!id || !RE_ID.test(id)) return { ok: false, erro: "mensagem_inexistente" };
       if (operacao === "verificar_mensagem") {
-        const m = await api(`messages/${enc(id)}?$select=parentFolderId,isRead`); if (!m.ok) return m.erro === "mensagem_inexistente" ? { ok: true, dados: { existe: false, lida: true } } : m;
+        const m = await api(`messages/${enc(id)}?$select=parentFolderId,isRead,flag`); if (!m.ok) return m.erro === "mensagem_inexistente" ? { ok: true, dados: { existe: false, lida: true, sinalizada: false } } : m;
         const f = await api(`mailFolders/${enc(nome)}?$select=id`, "pasta_inexistente"); if (!f.ok) return f;
-        return { ok: true, dados: { existe: !!str(f.j.id) && str(m.j.parentFolderId) === str(f.j.id), lida: m.j.isRead !== false } };
+        return { ok: true, dados: { existe: !!str(f.j.id) && str(m.j.parentFolderId) === str(f.j.id), lida: m.j.isRead !== false, sinalizada: str(obj(m.j.flag)?.flagStatus) === "flagged" } };
       }
       const esperado = str(pedido.message_id_esperado);
-      const antes = (operacao === "marcar_lida" || esperado) ? await api(`messages/${enc(id)}?$select=isRead,internetMessageId`) : null; if (antes && !antes.ok) return antes;
+      const antes = (operacao === "marcar_lida" || operacao === "marcar_sinal" || esperado) ? await api(`messages/${enc(id)}?$select=isRead,flag,internetMessageId`) : null; if (antes && !antes.ok) return antes;
       if (antes && esperado && str(antes.j.internetMessageId) !== esperado) return { ok: false, erro: "identidade_divergente" };   // o cache não é desta mensagem: nada é alterado
+      if (operacao === "marcar_sinal") {   // estrela = flag do Outlook (flagged / notFlagged)
+        const sin = pedido.sinalizada === true; if (antes && (str(obj(antes.j.flag)?.flagStatus) === "flagged") === sin) return { ok: true, dados: { resultado: "ja_estava", sinalizada: sin } };
+        const r = await escrever("PATCH", `messages/${enc(id)}`, { flag: { flagStatus: sin ? "flagged" : "notFlagged" } }, "acao_recusada", "acao_incerta"); if (!r.ok) return r;
+        const fs = str(obj(r.j.flag)?.flagStatus); return { ok: true, dados: { resultado: "aplicada", ...(fs ? { sinalizada: fs === "flagged" } : {}) } };
+      }
       if (operacao === "marcar_lida") {
         const lida = pedido.lida === true; if (antes && antes.j.isRead === lida) return { ok: true, dados: { resultado: "ja_estava", lida } };
         const r = await escrever("PATCH", `messages/${enc(id)}`, { isRead: lida }, "acao_recusada", "acao_incerta"); if (!r.ok) return r;

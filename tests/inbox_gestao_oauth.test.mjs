@@ -84,9 +84,9 @@ function graphFalso() {
     const p = decodeURIComponent(new URL(url).pathname.replace("/v1.0/me/", "")), pf = /^mailFolders\/(.+)$/.exec(p);
     if (pf) return metodo === "GET" && Object.values(PASTAS_MS).includes(resolver(pf[1])) ? r(200, { id: resolver(pf[1]) }) : r(404, { error: { code: "ErrorItemNotFound" } });
     const m = /^messages\/(.+?)(?:\/(move))?$/.exec(p), msg = m && msgs.get(m[1]); if (!msg) return r(404, { error: { code: "ErrorItemNotFound" } });
-    const ver = () => ({ id: msg.id, isRead: msg.lida, internetMessageId: msg.mid, parentFolderId: msg.pasta });
+    const ver = () => ({ id: msg.id, isRead: msg.lida, flag: { flagStatus: msg.flag || "notFlagged" }, internetMessageId: msg.mid, parentFolderId: msg.pasta });
     if (m[2] === "move" && metodo === "POST") { msg.pasta = resolver(JSON.parse(init.body).destinationId); return r(201, ver()); }
-    if (!m[2] && metodo === "PATCH") { msg.lida = JSON.parse(init.body).isRead; return r(200, ver()); }
+    if (!m[2] && metodo === "PATCH") { const b = JSON.parse(init.body); if ("isRead" in b) msg.lida = b.isRead; if (b.flag) msg.flag = b.flag.flagStatus; return r(200, ver()); }
     return !m[2] && metodo === "GET" ? r(200, ver()) : r(405, {});
   };
   return { msgs, chamadas, http, falha: (f) => { falha = f; }, add: (n, o = {}) => { const m = { id: mid(n), mid: `<m${n}@mail.example>`, pasta: "F-inbox", lida: false, ...o }; msgs.set(m.id, m); return m; } };
@@ -136,4 +136,23 @@ test("Outlook · 403 numa AÇÃO de gerenciar é recusa da ação; 401 continua 
   const cx = graphFalso(); cx.add(1); const w = workerMs(cx);
   cx.falha((m) => (m === "POST" ? { status: 403, corpo: { error: { code: "ErrorAccessDenied" } } } : null)); assert.equal((await w.executar("mover_mensagem", { ...base, pasta: "inbox", destino: "archive" })).erro, "acao_recusada");
   cx.falha(() => ({ status: 401, corpo: {} })); assert.equal((await w.executar("mover_mensagem", { ...base, pasta: "inbox", destino: "archive" })).erro, "autenticacao_recusada");
+});
+
+/* ---------- Lote 4 (06/12/2026): estrela ---------- */
+test("Gmail · marcar_sinal liga e desliga STARRED (sem tocar em UNREAD) e confirma; verificar_mensagem informa a estrela", async () => {
+  const cx = gmailFalso(); cx.add(1); const w = workerGmail(cx);
+  const a = await w.executar("marcar_sinal", { ...base, pasta: "INBOX", sinalizada: true }); assert.deepEqual([a.ok, a.dados.resultado, a.dados.sinalizada], [true, "aplicada", true]);
+  assert.deepEqual(cx.msgs.get(hex(1)).labelIds.sort(), ["INBOX", "STARRED", "UNREAD"], "só a estrela muda");
+  assert.equal((await w.executar("verificar_mensagem", { ...base, pasta: "INBOX" })).dados.sinalizada, true);
+  const b = await w.executar("marcar_sinal", { ...base, pasta: "INBOX", sinalizada: false }); assert.equal(b.dados.sinalizada, false); assert.ok(!cx.msgs.get(hex(1)).labelIds.includes("STARRED"));
+  assert.equal((await w.executar("marcar_sinal", { ...base, uid: 99, pasta: "INBOX", sinalizada: true })).erro, "mensagem_inexistente");
+  assert.ok(cx.chamadas.every((c) => c.metodo !== "DELETE"), "nunca DELETE");
+});
+test("Outlook · marcar_sinal usa a flag (flagged/notFlagged), reconhece 'ja_estava' sem escrever e não mexe em isRead", async () => {
+  const cx = graphFalso(); cx.add(1); const w = workerMs(cx);
+  const a = await w.executar("marcar_sinal", { ...base, pasta: "inbox", sinalizada: true }); assert.deepEqual([a.ok, a.dados.resultado, a.dados.sinalizada], [true, "aplicada", true]);
+  assert.deepEqual(cx.chamadas.filter((c) => c.metodo === "PATCH").map((c) => c.corpo), [{ flag: { flagStatus: "flagged" } }]); assert.equal(cx.msgs.get(mid(1)).lida, false);
+  const n = cx.chamadas.length, b = await w.executar("marcar_sinal", { ...base, pasta: "inbox", sinalizada: true }); assert.equal(b.dados.resultado, "ja_estava"); assert.equal(cx.chamadas.filter((c, i) => i >= n && c.metodo === "PATCH").length, 0);
+  assert.equal((await w.executar("verificar_mensagem", { ...base, pasta: "inbox" })).dados.sinalizada, true);
+  assert.equal((await w.executar("marcar_sinal", { ...base, pasta: "inbox", sinalizada: false })).dados.sinalizada, false);
 });

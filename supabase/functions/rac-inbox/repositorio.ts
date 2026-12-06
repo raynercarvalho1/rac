@@ -211,6 +211,10 @@ export function criarRepositorio(sessao: Sessao): Banco & BancoRotina {
         const recontar = async (pastaId: string) => s.exec(
           `update public.inbox_pastas p set nao_lidas = least(coalesce(p.total, 2147483647), (select count(*)::integer from public.inbox_mensagens_ref r where r.pasta_id = p.id and r.conta_id = p.conta_id and r.dono = p.dono and not r.lida))
            where p.id = $1 and p.conta_id = $2 and p.dono = $3`, [pastaId, conta, dono]);
+        if (a.tipo === "sinal") {
+          await s.exec("update public.inbox_mensagens_ref set sinalizada = $4, sincronizada_em = now() where id = $1 and conta_id = $2 and dono = $3", [a.mensagemId, conta, dono, a.sinalizada]);
+          return;
+        }
         if (a.tipo === "lida") {
           await s.exec("update public.inbox_mensagens_ref set lida = $4, sincronizada_em = now() where id = $1 and conta_id = $2 and dono = $3", [a.mensagemId, conta, dono, a.lida]);
           await recontar(a.pastaId);

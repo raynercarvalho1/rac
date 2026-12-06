@@ -9,7 +9,7 @@
 | Site | sw.js e js/app.js = 2026-12-06.2 | Carimbos locais iguais; domínio não lido independentemente |
 | Worker | rac-inbox-worker@p9.6, run #47696620942 | Publicado e confirmado |
 | Migrations | 34 aplicadas | 071b/071c sem SQL-fonte versionado |
-| Edge Functions | 9 ACTIVE | Inventário diverge das pastas do repo |
+| Edge Functions | 9 registros ACTIVE; 8 funções operacionais + 1 neutralizada | `garmin-sonda` permanece registrada, mas não é utilizável |
 
 ## Site
 
@@ -58,7 +58,7 @@ Produção lista 9 funções ACTIVE:
 
 Revisões Supabase não são os carimbos funcionais do código. No repo foram confirmados rac-inbox@i4.11 e rac-arquivos@1.2; o histórico registra rac-inbox v32 e rac-arquivos v5.
 
-**[Alta] garmin-sonda:** ACTIVE v6 na produção, mas sem pasta correspondente na main. A fonte implantada encontrada é uma sonda temporária encerrada que responde 410. Decidir desativação/remoção controlada; não apagar sem conferir dependências.
+**[Neutralizada · não utilizável] garmin-sonda:** ACTIVE v6 na produção, mas sem pasta correspondente na main. A fonte implantada encontrada é uma sonda temporária encerrada que responde HTTP 410; portanto, não oferece funcionalidade e não deve ser tratada como integração disponível. A função foi mantida registrada, sem exclusão. Na próxima auditoria, confirmar que continua respondendo 410, que não surgiram chamadas/dependências (incluindo pg_cron e funções SQL) e que permanece ausente da main. Só então reavaliar a remoção controlada. Não reativar nem substituir pela função `garmin`; são funções distintas.
 
 **[Média] fiscal-consulta:** existe no repo, mas não aparece entre as funções ativas; coerente com a decisão de manter SEFAZ desligada.
 
@@ -73,7 +73,7 @@ Guia docs/inbox-worker-deploy.md (p9.6 e evidências), histórico diário, mapa,
 ## Próximos passos
 
 1. **Concluído no PR de recuperação:** restaurar os arquivos históricos 071b/071c e cobrir seus privilégios em teste.
-2. Decidir o destino de garmin-sonda e corrigir o comentário do Radar.
+2. **garmin-sonda neutralizada e documentada:** na próxima auditoria, repetir as verificações descritas acima; a remoção não está autorizada nem é necessária para considerá-la indisponível. Corrigir o comentário do Radar.
 3. Comparar bundles das Edge Functions com a main, função por função.
 4. Ler independentemente o sw.js servido pelo domínio.
 5. Validar Inbox HTML no iPhone 16 Pro Max, se ainda não feito nesse aparelho.

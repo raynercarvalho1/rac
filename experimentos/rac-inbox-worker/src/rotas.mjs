@@ -6,7 +6,7 @@ import { POLITICA } from "./politica.mjs";
 import { verificarCanal, ErroCanal, ERROS_CANAL } from "./canal.mjs";
 import { comSessao, OPERACOES, ERROS_IMAP, GESTAO, OPERACOES_GESTAO } from "./imap.mjs";
 import { ERROS_SMTP, enviarMensagem, provarSmtp } from "./smtp.mjs";
-import { ErroSaida, examinarEnvio, enderecoValido } from "./saida.mjs";
+import { ErroSaida, examinarEnvio, examinarRascunho, enderecoValido, montarMensagem } from "./saida.mjs";
 
 const json = (status, corpo) => new Response(JSON.stringify(corpo), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 const falha = (status, erro) => json(status, { ok: false, erro });
@@ -34,6 +34,8 @@ const PARAMS = Object.freeze({
   marcar_sinal: ["pasta", "uid", "uidvalidity_esperado", "sinalizada", "message_id_esperado?", "tamanho_esperado?"],
   mover_mensagem: ["pasta", "destino", "uid", "uidvalidity_esperado", "message_id_esperado?", "tamanho_esperado?"],
   smtp_prova: ["enviar_teste?", "endereco?", "message_id?", "data?"], enviar: ["de", "para", "cc?", "cco?", "assunto", "texto", "message_id", "em_resposta_a?", "referencias?", "data", "anexos?"],
+  // p9.5: o rascunho tem validação própria (saida.mjs, examinarRascunho); a pasta é a que a função tirou do banco (uso Rascunhos) e o Worker confere de novo na LISTAGEM
+  salvar_rascunho: ["pasta", "de", "para", "cc?", "cco?", "assunto", "texto", "message_id", "data"],
 });
 
 // Esquema fechado do corpo. Devolve { corpo } ou { erro } (código fixo; nunca o valor recebido).
@@ -49,6 +51,11 @@ export function examinarCorpo(bytes, operacaoAssinada, politica = POLITICA) {
   if (typeof d.usuario !== "string" || d.usuario.length > 254 || !RE_USUARIO.test(d.usuario) || typeof d.senha !== "string" || !RE_SENHA_APP.test(d.senha)) return { erro: "credencial_formato_invalido" };
   if (d.operacao === "enviar") {   // validação própria e fechada da saída (limites, endereços, Message-ID); só devolve campos conhecidos
     try { return { corpo: { operacao: "enviar", conta_id: d.conta_id, usuario: d.usuario, senha: d.senha, ...examinarEnvio(d, politica) } }; }
+    catch (e) { return { erro: e instanceof ErroSaida ? e.codigo : "corpo_invalido" }; }
+  }
+  if (d.operacao === "salvar_rascunho") {   // p9.5: mesma validação fechada do envio, com o Para podendo ficar vazio e sem anexos
+    if (typeof d.pasta !== "string") return { erro: "campo_invalido" };
+    try { return { corpo: { operacao: "salvar_rascunho", conta_id: d.conta_id, usuario: d.usuario, senha: d.senha, pasta: d.pasta, ...examinarRascunho(d, politica) } }; }
     catch (e) { return { erro: e instanceof ErroSaida ? e.codigo : "corpo_invalido" }; }
   }
   if (d.operacao === "smtp_prova") {
@@ -96,7 +103,7 @@ export async function tratar(request, deps, politica = POLITICA) {
     const tipo = request.headers.get("Content-Type") || "";
     if (!/^application\/json(\s*;|$)/i.test(tipo)) return falha(415, "tipo_de_conteudo");
     const anunciada = request.headers.get("X-RAC-Operacao");   // só escolhe o LIMITE de leitura; a operação valendo é a ASSINADA, conferida abaixo
-    const bytes = await lerCorpoLimitado(request, politica.saida.includes(anunciada) ? politica.canal.corpoMaxEnvioBytes : politica.canal.corpoMaxBytes);
+    const bytes = await lerCorpoLimitado(request, (politica.corpoGrande || politica.saida).includes(anunciada) ? politica.canal.corpoMaxEnvioBytes : politica.canal.corpoMaxBytes);
     if (bytes === undefined) return falha(413, "corpo_grande_demais");
     if (bytes === null || bytes.length === 0) return falha(400, "corpo_invalido");
 
@@ -130,6 +137,12 @@ export function executarOperacao({ abrir, abrirSmtp, politica = POLITICA, relogi
       const base = { abrir: abrirSmtp, usuario: corpo.usuario, senha: corpo.senha, relogio };
       if (corpo.operacao === "enviar") return enviarMensagem(base, corpo, politica);
       return provarSmtp(base, { enviar_teste: corpo.enviar_teste === true, endereco: corpo.endereco, message_id: corpo.message_id, instante: corpo.data }, politica);
+    }
+    if (corpo.operacao === "salvar_rascunho") {   // p9.5: a mensagem é montada ANTES da sessão (texto e cabeçalhos já validados); a sessão de gerenciamento só a grava na pasta Rascunhos
+      let mensagem;
+      try { mensagem = montarMensagem({ ...corpo, em_resposta_a: null, referencias: [], anexos: [], rascunho: true }, politica); }
+      catch (_) { return Promise.resolve({ ok: false, erro: "parametro_invalido" }); }   // recusado ANTES de abrir a sessão: nada foi gravado
+      return comSessao({ abrir, usuario: corpo.usuario, senha: corpo.senha, politica, relogio, gestao: GESTAO }, (ctx) => OPERACOES_GESTAO.salvar_rascunho(ctx, { pasta: corpo.pasta, mensagem }));
     }
     if (politica.gestao.includes(corpo.operacao)) {   // I3.2: só estas quatro; as de ESCRITA recebem o gancho com a lista fechada de comandos (seção "I3.2 · GERENCIAMENTO" do imap.mjs), as outras não
       return comSessao({ abrir, usuario: corpo.usuario, senha: corpo.senha, politica, relogio, gestao: politica.escrita.includes(corpo.operacao) ? GESTAO : null, capacidadesPosLogin: corpo.operacao === "capacidades" || corpo.operacao === "mover_mensagem" },

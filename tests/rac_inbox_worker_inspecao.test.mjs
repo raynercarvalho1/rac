@@ -18,7 +18,7 @@ test("aceita os comandos controlados do I3.2: o bundle real do gerenciamento pas
 });
 
 test("o código-fonte atual do imap.mjs satisfaz a MESMA política (evita o scanner ficar desatualizado em relação ao Worker)", () => {
-  const fonte = semComent(ler("experimentos/rac-inbox-worker/src/imap.mjs")).replace(/\bconst RE_STORE\b/, "var RE_STORE").replace(/, (RE_MOVE|RE_SELECT) =/g, ";\nvar $1 =").replace(/^const (RE_(?:COPY|STORE_DEL|STORE_SINAL|EXPUNGE_UID|BUSCA_MID)) =/gm, "var $1 =");   // o esbuild separa a declaração em três "var"
+  const fonte = semComent(ler("experimentos/rac-inbox-worker/src/imap.mjs")).replace(/\bconst RE_STORE\b/, "var RE_STORE").replace(/, (RE_MOVE|RE_SELECT) =/g, ";\nvar $1 =").replace(/^const (RE_(?:COPY|STORE_DEL|STORE_SINAL|EXPUNGE_UID|BUSCA_MID|APPEND)) =/gm, "var $1 =");   // o esbuild separa a declaração em três "var"
   assert.deepEqual(inspecionarVerbos(fonte), [], "se esta asserção falhar, ou o Worker mudou os comandos (revisão humana: atualize a política) ou o scanner está velho");
 });
 
@@ -84,4 +84,12 @@ test("27/11/2026 · sem MOVE: UID COPY, UID STORE \\Deleted e UID EXPUNGE passam
   assert.ok(inspecionarVerbos(com("var RE_EXPUNGE_UID = /^ EXPUNGE ([1-9]\\d{0,9})$/;", "var RE_EXPUNGE_UID = /^ EXPUNGE (\\S+)$/;")).length > 0, "UID EXPUNGE de conjunto");
   assert.ok(inspecionarVerbos(com("var RE_COPY = /^ COPY ([1-9]\\d{0,9})", "var RE_COPY = /^ COPY (\\S+)")).length > 0, "UID COPY de conjunto");
   assert.ok(inspecionarVerbos(com("/^ (?:STORE|MOVE|COPY|EXPUNGE) /.test(args)", "/^ (?:STORE|MOVE) /.test(args)")).length > 0, "sem marcar COPY/EXPUNGE como comando que altera, falha de transporte deixaria de ser incerta");
+});
+
+test("p9.5: o APPEND do rascunho só passa na forma exata (flags fixas, pasta conferida, portão da pasta Rascunhos); qualquer variação reprova", () => {
+  assert.ok(BUNDLE.includes("var RE_APPEND") && BUNDLE.includes('tag + " APPEND" + args'), "o fixture tem o rascunho");
+  for (const l of ['await executarComando(ctx, "APPEND", " \\"INBOX\\" {10}");', 'const c = tag + " APPEND \\"INBOX\\" {1}";', 'if (verbo === "APPEND") return true;']) assert.ok(inspecionarVerbos(injeta(l)).length > 0, "barrado: " + l);
+  assert.ok(inspecionarVerbos(com('(\\\\Seen \\\\Draft) {\' + mensagem.length', '(\\\\Seen) {\' + mensagem.length')).length > 0, "sem a flag \\Draft");
+  assert.ok(inspecionarVerbos(com('!(destino.uso === "rascunhos" || destino.nome.toLowerCase() === "drafts")', '!(true)')).length > 0, "sem o portão da pasta Rascunhos");
+  assert.ok(inspecionarVerbos(com("var RE_APPEND = /^ \"(.*)\" \\(\\\\Seen \\\\Draft\\)", "var RE_APPEND = /^ \"(.*)\" \\((.*)\\)")).length > 0, "RE_APPEND aceitando qualquer flag");
 });

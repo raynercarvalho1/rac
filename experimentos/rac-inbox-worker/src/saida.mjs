@@ -44,21 +44,8 @@ export function dataRfc(iso) {
 export function examinarEnvio(d, politica = POLITICA) {
   const c = politica.smtp, permitidos = ["operacao", "conta_id", "usuario", "senha", "de", "para", "cc", "cco", "assunto", "texto", "message_id", "em_resposta_a", "referencias", "data", "anexos"];
   if (Object.keys(d).some((k) => !permitidos.includes(k))) throw new ErroSaida("pedido_invalido");
-  if (!enderecoValido(d.de)) throw new ErroSaida("pedido_invalido");
-  const lista = (v, obrigatoria) => {
-    if (v === undefined) { if (obrigatoria) throw new ErroSaida("destinatario_invalido"); return []; }
-    if (!Array.isArray(v) || (obrigatoria && v.length === 0)) throw new ErroSaida("destinatario_invalido");
-    if (v.length > c.maxDestinatarios) throw new ErroSaida("destinatarios_demais");
-    return v.map((e) => { if (!enderecoValido(e)) throw new ErroSaida("destinatario_invalido"); return normalizarEndereco(e); });
-  };
-  const para = lista(d.para, true), cc = lista(d.cc, false), cco = lista(d.cco, false);
-  if (new Set([...para, ...cc, ...cco]).size !== para.length + cc.length + cco.length) throw new ErroSaida("destinatario_invalido");   // sem duplicidade entre as listas
-  if (para.length + cc.length + cco.length > c.maxDestinatarios) throw new ErroSaida("destinatarios_demais");
-  if (typeof d.assunto !== "string" || d.assunto.length > c.maxAssunto || !SEM_CONTROLE.test(d.assunto)) throw new ErroSaida("assunto_invalido");
-  if (typeof d.texto !== "string") throw new ErroSaida("pedido_invalido");
-  if (d.texto.length > c.maxTexto) throw new ErroSaida("texto_grande_demais");
-  if (typeof d.message_id !== "string" || !RE_MSGID.test(d.message_id)) throw new ErroSaida("message_id_invalido");
-  if (typeof d.data !== "string" || !RE_DATA.test(d.data)) throw new ErroSaida("pedido_invalido");
+  const { para, cc, cco } = destinatarios(d, c, true);
+  assuntoTextoIdData(d, c);
   let emResposta = null, refs = [];
   if (d.em_resposta_a !== undefined && d.em_resposta_a !== null) { if (typeof d.em_resposta_a !== "string" || !RE_MSGID.test(d.em_resposta_a)) throw new ErroSaida("pedido_invalido"); emResposta = d.em_resposta_a; }
   if (d.referencias !== undefined) {
@@ -68,6 +55,36 @@ export function examinarEnvio(d, politica = POLITICA) {
   if (refs.length && !emResposta) throw new ErroSaida("pedido_invalido");
   const anexos = d.anexos === undefined ? [] : examinarAnexos(d.anexos, c);
   return { de: normalizarEndereco(d.de), para, cc, cco, assunto: d.assunto, texto: d.texto, message_id: d.message_id, em_resposta_a: emResposta, referencias: refs, data: d.data, anexos };
+}
+
+/* De, Para, Cc e Cco (endereços válidos, em minúsculas, sem duplicidade entre as listas); no rascunho (p9.5) o Para pode ficar vazio */
+function destinatarios(d, c, paraObrigatorio) {
+  if (!enderecoValido(d.de)) throw new ErroSaida("pedido_invalido");
+  const lista = (v, obrigatoria) => {
+    if (v === undefined) { if (obrigatoria) throw new ErroSaida("destinatario_invalido"); return []; }
+    if (!Array.isArray(v) || (obrigatoria && v.length === 0)) throw new ErroSaida("destinatario_invalido");
+    if (v.length > c.maxDestinatarios) throw new ErroSaida("destinatarios_demais");
+    return v.map((e) => { if (!enderecoValido(e)) throw new ErroSaida("destinatario_invalido"); return normalizarEndereco(e); });
+  };
+  const para = lista(d.para, paraObrigatorio), cc = lista(d.cc, false), cco = lista(d.cco, false);
+  if (new Set([...para, ...cc, ...cco]).size !== para.length + cc.length + cco.length) throw new ErroSaida("destinatario_invalido");   // sem duplicidade entre as listas
+  if (para.length + cc.length + cco.length > c.maxDestinatarios) throw new ErroSaida("destinatarios_demais");
+  return { para, cc, cco };
+}
+function assuntoTextoIdData(d, c) {
+  if (typeof d.assunto !== "string" || d.assunto.length > c.maxAssunto || !SEM_CONTROLE.test(d.assunto)) throw new ErroSaida("assunto_invalido");
+  if (typeof d.texto !== "string") throw new ErroSaida("pedido_invalido");
+  if (d.texto.length > c.maxTexto) throw new ErroSaida("texto_grande_demais");
+  if (typeof d.message_id !== "string" || !RE_MSGID.test(d.message_id)) throw new ErroSaida("message_id_invalido");
+  if (typeof d.data !== "string" || !RE_DATA.test(d.data)) throw new ErroSaida("pedido_invalido");
+}
+/* p9.5: o pedido "salvar_rascunho" (esquema FECHADO): o mesmo do envio, com o Para podendo ficar vazio, sem resposta encadeada e sem anexos. A pasta é conferida pelo imap.mjs na LISTAGEM. */
+export function examinarRascunho(d, politica = POLITICA) {
+  const c = politica.smtp, permitidos = ["operacao", "conta_id", "usuario", "senha", "pasta", "de", "para", "cc", "cco", "assunto", "texto", "message_id", "data"];
+  if (Object.keys(d).some((k) => !permitidos.includes(k))) throw new ErroSaida("pedido_invalido");
+  const { para, cc, cco } = destinatarios(d, c, false);
+  assuntoTextoIdData(d, c);
+  return { de: normalizarEndereco(d.de), para, cc, cco, assunto: d.assunto, texto: d.texto, message_id: d.message_id, data: d.data };
 }
 
 /* anexos (p9.4): esquema FECHADO, os mesmos limites do contrato da função. Nome sem controle e sem barra, tipo MIME simples, base64 válido; a soma dos tamanhos REAIS é limitada */
@@ -91,15 +108,17 @@ export function nomeArquivo(n) {
   return '"=?UTF-8?B?' + b64(enc.encode(n)) + '?="';
 }
 
-/* Monta a mensagem (ASCII, CRLF). O Cco NÃO aparece em cabeçalho nenhum: só vira destinatário no envelope. */
+/* Monta a mensagem (ASCII, CRLF). No envio o Cco NÃO aparece em cabeçalho nenhum: só vira destinatário no envelope. No RASCUNHO (p9.5, p.rascunho) o Cco fica no cabeçalho Bcc, como em todo
+   programa de e-mail, para não se perder ao continuar o rascunho; o rascunho nunca sai por SMTP. Sem Para (rascunho), sem cabeçalho To. */
 export function montarMensagem(p, politica = POLITICA) {
   const texto = p.texto.replace(/\r\n|\r|\n/g, "\r\n");
   const h = [
     "Date: " + dataRfc(p.data),
     "From: " + p.de,
-    "To: " + p.para.join(", "),
   ];
+  if (p.para.length) h.push("To: " + p.para.join(", "));
   if (p.cc.length) h.push("Cc: " + p.cc.join(", "));
+  if (p.rascunho === true && p.cco.length) h.push("Bcc: " + p.cco.join(", "));
   h.push("Subject: " + codificarCabecalho(p.assunto), "Message-ID: " + p.message_id);
   if (p.em_resposta_a) { h.push("In-Reply-To: " + p.em_resposta_a); h.push("References: " + [...p.referencias.filter((r) => r !== p.em_resposta_a), p.em_resposta_a].join(" ")); }
   h.push("MIME-Version: 1.0");
@@ -118,7 +137,7 @@ export function montarMensagem(p, politica = POLITICA) {
     }
     msg = h.join("\r\n") + "\r\n\r\n" + partes.join("\r\n") + "\r\n--" + fr + "--\r\n";
   }
-  if (msg.length > politica.smtp.maxMensagemBytes) throw new ErroSaida("mensagem_grande_demais");
+  if (msg.length > (p.rascunho === true ? politica.imap.maxRascunhoBytes : politica.smtp.maxMensagemBytes)) throw new ErroSaida("mensagem_grande_demais");
   if (!/^[\x00-\x7f]*$/.test(msg)) throw new ErroSaida("pedido_invalido");
   return msg;
 }

@@ -165,7 +165,7 @@ test("as operações de LEITURA continuam só lendo: listar, ler e baixar nunca 
 });
 
 /* ---------- a rota: esquema fechado, assinatura e o que o navegador não consegue pedir ---------- */
-test("esquema fechado das novas operações: uidvalidity obrigatório, tipos exatos, campos extras e 'comando' livre recusados; as operações de escrita são só três (lida, estrela e mover)", () => {
+test("esquema fechado das novas operações: uidvalidity obrigatório, tipos exatos, campos extras e 'comando' livre recusados; as operações de escrita são só quatro (lida, estrela, mover e o rascunho)", () => {
   const enc = new TextEncoder(), ex = (c, op = c.operacao) => examinarCorpo(enc.encode(JSON.stringify(c)), op);
   assert.ok(ex(lida()).corpo); assert.ok(ex(mover()).corpo); assert.ok(ex(corpo("capacidades")).corpo); assert.ok(ex(corpo("verificar_mensagem", { pasta: "INBOX", uid: 1, uidvalidity_esperado: 7 })).corpo);
   assert.ok(ex(lida({ message_id_esperado: "<abc@exemplo.com>", tamanho_esperado: 0 })).corpo);
@@ -175,7 +175,7 @@ test("esquema fechado das novas operações: uidvalidity obrigatório, tipos exa
     [mover({ expunge: true }), "campos_inesperados"], [corpo("capacidades", { pasta: "INBOX" }), "campos_inesperados"], [corpo("expunge", { pasta: "INBOX" }), "operacao_divergente"], [corpo("imap_livre", { comando: "UID STORE 1 +FLAGS (\\Deleted)" }), "operacao_divergente"]]) {
     assert.equal(ex(c).erro, erro, JSON.stringify(c).replace(SENHA, "***"));
   }
-  assert.deepEqual([...POLITICA.escrita], ["marcar_lida", "marcar_sinal", "mover_mensagem"]); assert.ok(POLITICA.escrita.every((o) => POLITICA.operacoes.includes(o))); assert.ok(POLITICA.gestao.includes("capacidades") && POLITICA.gestao.includes("verificar_mensagem"));
+  assert.deepEqual([...POLITICA.escrita], ["marcar_lida", "marcar_sinal", "mover_mensagem", "salvar_rascunho"]); assert.ok(POLITICA.escrita.every((o) => POLITICA.operacoes.includes(o))); assert.ok(POLITICA.gestao.includes("capacidades") && POLITICA.gestao.includes("verificar_mensagem"));
   assert.ok(!POLITICA.operacoes.some((o) => /expunge|apagar|excluir|delete|imap_livre|comando/i.test(o)), "não existe operação de apagar nem de comando livre");
 });
 
@@ -289,4 +289,40 @@ test("estrela (marcar_sinal): SELECT, identidade conferida, UM UID STORE da flag
   assert.ok(ex(sinal()).corpo); assert.equal(ex(sinal({ sinalizada: "sim" })).erro, "campo_invalido"); assert.equal(ex(sinal({ sinalizada: undefined })).erro, "campo_ausente"); assert.equal(ex(sinal({ flags: ["\\Deleted"] })).erro, "campos_inesperados");
   for (const a of [" STORE 1 +FLAGS (\\Flagged)", " STORE 1 -FLAGS (\\Flagged)"]) assert.equal(comandoGestaoPermitido("UID", a), true, a);
   for (const a of [" STORE 1:* +FLAGS (\\Flagged)", " STORE 1 FLAGS (\\Flagged)", " STORE 1 +FLAGS (\\Flagged \\Deleted)", " STORE 1 +FLAGS.SILENT (\\Flagged)", " STORE 0 +FLAGS (\\Flagged)"]) assert.equal(comandoGestaoPermitido("UID", a), false, a);
+});
+
+/* ---------- p9.5 (06/12/2026): rascunho na pasta Rascunhos (APPEND restrito) ---------- */
+const LISTA_R = [...LISTA, '* LIST (\\HasNoChildren) "/" "Drafts"'];   // o iCloud manda "Drafts" sem atributo especial
+const caixasR = () => ({ ...caixas(), Drafts: { uidvalidity: 900, uidnext: 31, msgs: [] } });
+const rasc = (extra = {}) => corpo("salvar_rascunho", { pasta: "Drafts", de: USUARIO, para: [], cc: [], cco: ["oculta@exemplo.com"], assunto: "Ideia", texto: "Começo do rascunho", message_id: "<r1@icloud.example>", data: "2026-12-06T10:00:00Z", ...extra });
+async function rodarR(c, opcoes = {}) { const cx = caixasR(), s = servidorFalso({ pastas: LISTA_R, caixas: cx, ...opcoes }); const r = await executarOperacao({ abrir: async () => s.socket })(c); return { r, s, cx, cmds: s.log.map((l) => l.replace(/^a\d+ /, "")) }; }
+
+test("p9.5 · salvar rascunho: LIST confere a pasta Rascunhos, UM APPEND com (\\Seen \\Draft) e a mensagem montada (Bcc guardado, sem To vazio); nada mais é enviado", async () => {
+  const { r, s, cx, cmds } = await rodarR(rasc());
+  assert.deepEqual([r.ok, r.dados.resultado, r.dados.destino], [true, "salvo", { uidvalidity: 900, uid: 31 }]);
+  assert.deepEqual(verbos(cmds), ["CAPABILITY", "LOGIN", "LIST", "APPEND", "LOGOUT"]); assert.equal(cmds.filter((c) => c.startsWith("APPEND")).length, 1);
+  assert.match(cmds.find((c) => c.startsWith("APPEND")), /^APPEND "Drafts" \(\\Seen \\Draft\) \{\d+\}$/);
+  const g = s.gravados[0]; assert.equal(g.pasta, "Drafts"); assert.ok(/^[\x00-\x7f]*$/.test(g.conteudo));
+  const cab = g.conteudo.split("\r\n\r\n")[0]; assert.match(cab, /^Bcc: oculta@exemplo\.com$/m); assert.ok(!/^To:/m.test(cab), "sem Para, sem To"); assert.match(cab, /^Message-ID: <r1@icloud\.example>$/m);
+  assert.equal(Buffer.from(g.conteudo.split("\r\n\r\n")[1].replace(/\r\n/g, ""), "base64").toString("utf8"), "Começo do rascunho");
+  assert.equal(cx.Drafts.msgs.length, 1); semSenhaFora(s); semAlteracao(cmds.filter((c) => !c.startsWith("APPEND")));
+});
+test("p9.5 · rascunho: pasta que não é a de Rascunhos é recusada SEM APPEND; recusa, NO no fim, queda e OK sem APPENDUID têm o código certo", async () => {
+  for (const pasta of ["Projetos", "INBOX", "Nao Existe"]) { const { r, cmds } = await rodarR(rasc({ pasta })); assert.equal(r.erro, "pasta_invalida", pasta); assert.ok(!cmds.some((c) => c.startsWith("APPEND")), pasta); }
+  assert.equal((await rodarR(rasc(), { appendRecusa: true })).r.erro, "acao_recusada");
+  assert.equal((await rodarR(rasc(), { appendNoFim: true })).r.erro, "acao_recusada");
+  const q = await rodarR(rasc(), { appendCortar: true }); assert.equal(q.r.erro, "acao_incerta", "o conteúdo chegou e a resposta não: incerto (nunca 'não aconteceu')");
+  const sem = await rodarR(rasc(), { appendSemUid: true }); assert.deepEqual([sem.r.ok, sem.r.dados.resultado, sem.r.dados.destino], [true, "salvo", undefined]);
+});
+test("p9.5 · esquema fechado do rascunho e a lista fechada do APPEND (flags fixas, uma pasta, tamanho limitado)", () => {
+  const ex = (x) => examinarCorpo(new TextEncoder().encode(JSON.stringify(x)), "salvar_rascunho");
+  assert.ok(ex(rasc()).corpo); assert.deepEqual(ex(rasc({ para: ["Bia@Exemplo.com"] })).corpo.para, ["bia@exemplo.com"]);
+  for (const [x, erro] of [[{ anexos: [] }, "campos_inesperados"], [{ comando: "x" }, "campos_inesperados"], [{ pasta: 3 }, "campo_invalido"], [{ para: ["nao"] }, "destinatario_invalido"], [{ assunto: "a\r\nBcc: x@y.com" }, "assunto_invalido"], [{ em_resposta_a: "<a@b>" }, "campos_inesperados"]])
+    assert.equal(ex(rasc(x)).erro, erro, JSON.stringify(x));
+  assert.ok(comandoGestaoPermitido("APPEND", ' "Drafts" (\\Seen \\Draft) {120}'));
+  for (const a of [' "Drafts" (\\Seen) {120}', ' "Drafts" (\\Seen \\Draft \\Deleted) {120}', ' "Drafts" (\\Seen \\Draft) {' + (POLITICA.imap.maxRascunhoBytes + 1) + "}", ' "Drafts" (\\Seen \\Draft) {120+}', ' Drafts (\\Seen \\Draft) {120}', ' "Dra"fts" (\\Seen \\Draft) {1}'])
+    assert.ok(!comandoGestaoPermitido("APPEND", a), a);
+  assert.equal(GESTAO.muta("APPEND", ""), true, "APPEND é alteração: falha de transporte depois dele é incerta");
+  assert.ok(!comandoPermitido("APPEND", ' "Drafts" (\\Seen \\Draft) {1}'), "fora da sessão de gerenciamento, nunca");
+  assert.equal(POLITICA.versao, "rac-inbox-worker@p9.5"); assert.ok(POLITICA.corpoGrande.includes("salvar_rascunho"));
 });

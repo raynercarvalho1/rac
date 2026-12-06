@@ -1,4 +1,4 @@
--- 071 · APLICADA EM PRODUÇÃO em 28/11/2026 (conferida por leitura: 2 tabelas com RLS e trava "mfa", 5 políticas no bucket, bucket "captura" privado de 50 MB, anon sem acesso, nenhum cofre público, 2 linhas no catálogo; depois, o teste do banco real pediu fechar para anon a função bib_ref_valida e os 2 gatilhos: aplicado como 071b e 071c e já incluído neste arquivo).
+-- 071 · APLICADA EM PRODUÇÃO em 28/11/2026 (conferida por leitura: 2 tabelas com RLS e trava "mfa", 5 políticas no bucket, bucket "captura" privado de 50 MB, anon sem acesso, nenhum cofre público, 2 linhas no catálogo; depois, os complementos históricos 071b e 071c foram recuperados como arquivos próprios; os mesmos privilégios também ficam declarados aqui para instalações novas).
 -- CAPTURA UNIVERSAL E BIBLIOTECA BÁSICA (Lote 4 do novo RAC; docs/planejamento/15-arquitetura-de-integracao.md seções 3 e 4, 18 e 19).
 -- Aditiva: 2 tabelas novas, 1 bucket privado novo e funções novas; NENHUMA tabela, política ou linha existente muda. Pode rodar de novo sem erro.
 -- Requer a 022 (rac_aal_ok), a 050 (seguranca_catalogo) e a 070 (espacos e rac_pode_no_espaco).

@@ -32,7 +32,7 @@ PR #215 corrigiu o gate de publicação: checks antigos/manuais deixaram de bloq
 
 list_migrations retornou 34 entradas aplicadas no projeto hofnhbxnfebfnncwxrds.
 
-**[Alta] 071b e 071c aplicadas sem fonte na main:** produção registra 071b_bib_ref_valida_fechar_anon e 071c_gatilhos_fechar_anon, mas não existem arquivos correspondentes em supabase/ e a busca no repositório não localizou os nomes. Não reconstruir SQL por suposição. Recuperar fonte exata ou produzir reconciliação por introspecção, com revisão e testes.
+**[Resolvido no PR de recuperação] 071b e 071c:** os nomes e versões aplicadas foram confirmados no histórico Supabase (20261128111422 e 20261128111437). O commit histórico `85445510f585208355c5c48a3733c87b1adf7abe` preserva os comandos exatos integrados depois à 071: 071b revoga `PUBLIC`/`anon` em `bib_ref_valida(jsonb, uuid)` e concede EXECUTE a `authenticated`; 071c revoga `PUBLIC`/`anon` em `cap_item_guarda()` e `bib_item_guarda()`. Os arquivos foram recuperados como migrations próprias e cobertos por teste PGlite. Não reaplicar em produção: ambas já constam aplicadas. PR de recuperação registra o histórico e mantém os mesmos privilégios também na 071 para instalações novas.
 
 **[Exceção intencional] 055 aplicada em supabase/propostas/:** os testes do Inbox/Monitor explicitamente tratam esse caminho como exceção histórica. O agendamento original de 10 min foi substituído pela migration 080 (2 min). Não mover sem ajustar testes e histórico.
 
@@ -72,7 +72,7 @@ Guia docs/inbox-worker-deploy.md (p9.6 e evidências), histórico diário, mapa,
 
 ## Próximos passos
 
-1. Recuperar o SQL original de 071b e 071c.
+1. **Concluído no PR de recuperação:** restaurar os arquivos históricos 071b/071c e cobrir seus privilégios em teste.
 2. Decidir o destino de garmin-sonda e corrigir o comentário do Radar.
 3. Comparar bundles das Edge Functions com a main, função por função.
 4. Ler independentemente o sw.js servido pelo domínio.

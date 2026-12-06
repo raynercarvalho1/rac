@@ -233,7 +233,8 @@ test("núcleo: anexos validados como na função (5 arquivos, 2,5 MB reais, nome
   const b64 = (n) => Buffer.alloc(n, 1).toString("base64"), A = (x = {}) => ({ nome: "a.pdf", tipo: "application/pdf", base64: b64(10), ...x });
   assert.deepEqual(N.inbAnexosValidos([A()]), { ok: true, total: 10 }); assert.equal(N.inbBytesBase64(b64(11)), 11);
   assert.equal(N.inbAnexosValidos([A({ nome: "x/y.pdf" })]).erro, "anexo_invalido"); assert.equal(N.inbAnexosValidos([A({ tipo: "pdf" })]).erro, "anexo_invalido");
-  assert.equal(N.inbAnexosValidos(Array.from({ length: 6 }, () => A())).erro, "anexos_demais"); assert.equal(N.inbAnexosValidos([A({ base64: b64(2621441) })]).erro, "anexos_grandes_demais");
+  const ic = N.inbLimiteAnexos("icloud"); assert.equal(N.inbAnexosValidos(Array.from({ length: 6 }, () => A()), ic).erro, "anexos_demais"); assert.equal(N.inbAnexosValidos([A({ base64: b64(2621441) })], ic).erro, "anexos_grandes_demais");
+  assert.equal(N.inbAnexosValidos(Array.from({ length: 10 }, () => A()), N.inbLimiteAnexos("gmail")).ok, true); assert.equal(N.inbAnexosValidos(Array.from({ length: 11 }, () => A())).erro, "anexos_demais", "sem limite: o maior (10)");
   assert.equal(N.inbTipoAnexo("Image/JPEG"), "image/jpeg"); assert.equal(N.inbTipoAnexo(""), "application/octet-stream"); assert.equal(N.inbTipoAnexo("text/html; charset=x"), "application/octet-stream");
   const r = N.inbValidarRascunho({ modo: "novo", para: "b@example.com", assunto: "Oi", texto: "x", anexos: [A({ nome: " a.pdf " })] });
   assert.deepEqual(r.entrada.anexos, [A()]); assert.equal(N.inbValidarRascunho({ modo: "novo", para: "b@example.com", assunto: "Oi", texto: "x" }).entrada.anexos, undefined);
@@ -314,4 +315,27 @@ test("tela: rascunho com resultado incerto ou Worker antigo mantém o texto e di
   await b.abrir(UUID); await assentar(); b.ctx.inboxCompor("novo"); await assentar(); b.ctx.INBX.compor.texto = "x"; botao(b.raiz, "Salvar rascunho").onclick(); await assentar();
   assert.match(texto(b.raiz), /ainda não salva rascunhos/);
   let perguntou = 0; b.ctx.confirm = () => { perguntou++; return false; }; botao(b.raiz, "Descartar").onclick(); assert.equal(perguntou, 1, "não salvo: pergunta antes de descartar");
+});
+
+/* ----- Lote 9 (06/12/2026): anexos maiores no Gmail e no Outlook (10 MB); iCloud em 2,5 MB; encaminhar leva os anexos da original ----- */
+test("tela: o limite de anexos segue a conta (iCloud 2,5 MB e 5; Gmail 10 MB e 10) e a frase mostra o limite certo", async () => {
+  const a = montar({ aoOrganizar: () => ok({}) }); await a.abrir(UUID); await assentar();
+  a.ctx.FileReader = class { readAsDataURL(f) { setTimeout(() => { this.result = "data:x;base64," + Buffer.alloc(f.size, 1).toString("base64"); this.onload(); }, 0); } };
+  a.ctx.inboxCompor("novo"); await assentar(); const C = a.ctx.INBX.compor;
+  assert.equal(C.lim.rotulo, "2,5 MB"); assert.match(texto(a.raiz), /Até 5 arquivos e 2,5 MB no total nesta conta/);
+  a.ctx.inboxAnexar(C, [{ name: "g.bin", type: "", size: 3 * 1048576 }]); await assentar(); assert.match(texto(a.raiz), /passa do limite de 2,5 MB/); assert.equal(C.anexos.length, 0);
+  C.lim = N.inbLimiteAnexos("gmail"); C.erros = {}; a.ctx.inboxAnexar(C, [{ name: "g.bin", type: "", size: 3 * 1048576 }]); await assentar(); await assentar();
+  assert.equal(C.anexos.length, 1, "no Gmail 3 MB cabe"); assert.match(texto(a.raiz), /Até 10 arquivos e 10 MB no total nesta conta/);
+});
+test("tela: encaminhar baixa os anexos da original e os anexa; o que passa de 3 MB ou do limite da conta fica de fora, com aviso; inline não vai", async () => {
+  const dados = REAL({ pastas: PASTAS_G(), mensagens: [MSG(1)] }), baixados = [];
+  const a = ambiente({ ...dados, invoke: (n, o) => { const b = o.body;
+    if (b.operacao === "ler_mensagem") return ok({ mensagem: { texto: "Original", formato: "texto", truncado: false, anexos: [
+      { parte: "2", nome: "plano.pdf", tipo: "application/pdf", tamanho: 9, inline: false }, { parte: "3", nome: "logo.png", tipo: "image/png", tamanho: 5, inline: true }, { parte: "4", nome: "video.mov", tipo: "video/quicktime", tamanho: 4 * 1048576, inline: false }] } });
+    if (b.operacao === "baixar_anexo") { baixados.push(b.parte); return ok({ anexo: { nome: "plano.pdf", tipo: "application/pdf", tamanho_bytes: 9, base64: Buffer.from("123456789").toString("base64") } }); }
+    return ok({}); } });
+  await abrirMsg(a); acaoBtn(a, "Encaminhar").onclick(); await assentar(); await assentar();
+  assert.deepEqual(baixados, ["2"], "só o anexo que cabe; o inline e o de 4 MB não são baixados");
+  const C = a.ctx.INBX.compor; assert.equal(C.anexos.length, 1); assert.equal(C.anexos[0].nome, "plano.pdf");
+  assert.match(texto(a.raiz), /1 anexo da mensagem original não coube.*video\.mov/);
 });

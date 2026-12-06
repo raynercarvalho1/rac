@@ -17,6 +17,10 @@ const PASTAS_SISTEMA: Array<{ alias: string; exib: string; uso: string }> = [
 ];
 const ALIAS = new Set(PASTAS_SISTEMA.map((p) => p.alias));
 const RE_ID = /^[A-Za-z0-9_=+-]{1,200}$/;   // IDs da Graph (pasta, mensagem, anexo): validados antes de irem à URL
+/* Lote 9: anexos grandes (ver anexarGrande) */
+export const ANEXO_DIRETO_MAX = 3 * 1024 * 1024, PEDACO_UPLOAD = 10 * 327680;   // pedaço de 3,1 MiB (múltiplo de 320 KiB, como a Graph exige)
+const bytesDoB64 = (b: string): number => Math.floor((b.length * 3) / 4) - (b.endsWith("==") ? 2 : b.endsWith("=") ? 1 : 0);
+export const sessaoMicrosoftOk = (u: string): boolean => { try { const x = new URL(u); return x.protocol === "https:" && !x.username && !x.password && ["outlook.office.com", "outlook.office365.com", "graph.microsoft.com"].includes(x.hostname); } catch (_) { return false; } };
 const CAMPOS_RESUMO = "id,receivedDateTime,isRead,flag,from,toRecipients,subject,internetMessageId,hasAttachments";
 
 type Obj = Record<string, unknown>;
@@ -64,6 +68,19 @@ export function criarWorkerOutlook(d: DepsOutlook): Worker {
     return { ok: false, erro: r.status >= 400 && r.status < 500 && r.status !== 429 ? recusado : incerto };
   }
   const enc = encodeURIComponent;
+  /* Lote 9: arquivo maior que 3 MB entra no rascunho por SESSÃO DE UPLOAD (createUploadSession + PUT em pedaços múltiplos de 320 KiB). O endereço da sessão traz a própria autorização:
+     não leva o token de acesso e só é aceito se for HTTPS num host da Microsoft. true = o arquivo chegou inteiro. */
+  async function anexarGrande(rascunho: string, a: { nome: string; tipo: string; base64: string }): Promise<boolean> {
+    let bytes: Uint8Array; try { const b = atob(a.base64); bytes = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) bytes[i] = b.charCodeAt(i); } catch (_) { return false; }
+    const s = await escrever("POST", `messages/${enc(rascunho)}/attachments/createUploadSession`, { AttachmentItem: { attachmentType: "file", name: a.nome, size: bytes.length, contentType: a.tipo } }, "envio_recusado", "envio_recusado");
+    const url = s.ok ? str(s.j.uploadUrl) : ""; if (!sessaoMicrosoftOk(url)) return false;
+    for (let i = 0; i < bytes.length; i += PEDACO_UPLOAD) {
+      const parte = bytes.subarray(i, Math.min(i + PEDACO_UPLOAD, bytes.length));
+      let r; try { r = await d.http(url, { method: "PUT", headers: { "Content-Type": "application/octet-stream", "Content-Range": `bytes ${i}-${i + parte.length - 1}/${bytes.length}` }, body: parte }); } catch (_) { return false; }
+      if (!r.ok) return false;
+    }
+    return true;
+  }
   const pastaValida = (nome: string): boolean => ALIAS.has(nome) || RE_ID.test(nome);
   const pastaId = (nome: string) => d.banco.pastaIdPorNome(d.dono, d.conta, nome);
 
@@ -190,25 +207,27 @@ export function criarWorkerOutlook(d: DepsOutlook): Worker {
       const p = lerPedidoEnvio(pedido); if (!p) return { ok: false, erro: "destinatario_invalido" };
       const dest = (l: string[]) => l.map((a) => ({ emailAddress: { address: a } }));
       const msg = { subject: p.assunto.replace(/[\r\n]+/g, " "), body: { contentType: "Text", content: p.texto }, toRecipients: dest(p.para), ccRecipients: dest(p.cc), bccRecipients: dest(p.cco) };
-      /* anexos (Lote 5): fileAttachment em base64; o contrato limita a soma a 2,5 MB, abaixo do teto de 4 MB por pedido da Graph */
-      const arquivos = (p.anexos ?? []).map((a) => ({ "@odata.type": "#microsoft.graph.fileAttachment", name: a.nome, contentType: a.tipo, contentBytes: a.base64 }));
+      /* anexos: até 3 MB no total vão junto no sendMail (Lote 5); acima disso (Lote 9, até 10 MB) a mensagem vira rascunho e cada arquivo entra antes do send:
+         os pequenos num POST e os maiores que 3 MB por sessão de upload (a Graph recusa pedido acima de 4 MB) */
+      const lista = p.anexos ?? [], porRascunho = lista.reduce((s, a) => s + bytesDoB64(a.base64), 0) > ANEXO_DIRETO_MAX;
+      const arquivos = lista.map((a) => ({ "@odata.type": "#microsoft.graph.fileAttachment", name: a.nome, contentType: a.tipo, contentBytes: a.base64 }));
       let origem = "";
       if (p.em_resposta_a) {   // a mensagem original, pelo Message-ID; sem achar, envia como nova (não falha por causa da conversa)
         const b = await api(`messages?$filter=${enc("internetMessageId eq '" + p.em_resposta_a.replace(/'/g, "''") + "'")}&$select=id&$top=1`);
         const id = b.ok ? str(obj(arr(b.j.value)[0])?.id) : ""; if (RE_ID.test(id)) origem = id;
       }
-      if (!origem) {
+      if (!origem && !porRascunho) {
         const r = await escrever("POST", "sendMail", { message: arquivos.length ? { ...msg, attachments: arquivos } : msg, saveToSentItems: true }, "envio_recusado", "envio_incerto");
         return r.ok ? { ok: true, dados: { resultado: "enviado" } } : { ok: false, erro: erroDeEnvio(r.erro) };
       }
-      const c = await escrever("POST", `messages/${enc(origem)}/createReply`, null, "envio_recusado", "envio_recusado");   // ainda nada saiu: qualquer falha aqui é confirmada
+      /* rascunho: a resposta (createReply, mantém a conversa) ou uma mensagem nova em Rascunhos; ainda nada saiu: qualquer falha até o send é confirmada */
+      const c = origem ? await escrever("POST", `messages/${enc(origem)}/createReply`, null, "envio_recusado", "envio_recusado") : await escrever("POST", "messages", msg, "envio_recusado", "envio_recusado");
       const rascunho = c.ok ? str(c.j.id) : ""; if (!c.ok || !RE_ID.test(rascunho)) return { ok: false, erro: erroDeEnvio(c.ok ? "envio_recusado" : c.erro) };
       const limpar = async () => { await escrever("DELETE", `messages/${enc(rascunho)}`, null, "envio_recusado", "envio_recusado"); };   // só o rascunho que ESTE envio criou; melhor esforço
-      const u = await escrever("PATCH", `messages/${enc(rascunho)}`, msg, "envio_recusado", "envio_recusado");
-      if (!u.ok) { await limpar(); return { ok: false, erro: erroDeEnvio(u.erro) }; }
-      for (const arq of arquivos) {   // resposta com anexos: cada arquivo entra no rascunho antes do send (ainda nada saiu: falha = confirmada, e o rascunho é apagado)
-        const x = await escrever("POST", `messages/${enc(rascunho)}/attachments`, arq, "envio_recusado", "envio_recusado");
-        if (!x.ok) { await limpar(); return { ok: false, erro: erroDeEnvio(x.erro) }; }
+      if (origem) { const u = await escrever("PATCH", `messages/${enc(rascunho)}`, msg, "envio_recusado", "envio_recusado"); if (!u.ok) { await limpar(); return { ok: false, erro: erroDeEnvio(u.erro) }; } }
+      for (let i = 0; i < arquivos.length; i++) {   // cada arquivo entra no rascunho antes do send (falha = confirmada, e o rascunho é apagado)
+        const ok = bytesDoB64(lista[i].base64) > ANEXO_DIRETO_MAX ? await anexarGrande(rascunho, lista[i]) : (await escrever("POST", `messages/${enc(rascunho)}/attachments`, arquivos[i], "envio_recusado", "envio_recusado")).ok;
+        if (!ok) { await limpar(); return { ok: false, erro: "envio_recusado" }; }
       }
       const e = await escrever("POST", `messages/${enc(rascunho)}/send`, null, "envio_recusado", "envio_incerto");
       if (e.ok) return { ok: true, dados: { resultado: "enviado" } };

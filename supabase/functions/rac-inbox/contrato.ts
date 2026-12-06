@@ -3,7 +3,7 @@
 // Toda falha vira um CÓDIGO FECHADO de ERROS: nunca texto do banco, do Worker ou do provedor (e nunca o valor recebido).
 
 export const OPERACOES_CREDENCIAL = ["credencial_guardar", "credencial_remover", "credencial_estado"] as const;
-export const VERSAO_FUNCAO = "rac-inbox@i4.8";   // carimbo do código publicado (vem na resposta de testar_canal); mudar a cada alteração publicável
+export const VERSAO_FUNCAO = "rac-inbox@i4.9";   // carimbo do código publicado (vem na resposta de testar_canal); mudar a cada alteração publicável
 export const OPERACOES_OAUTH = ["oauth_iniciar", "oauth_concluir"] as const;   // I4: conexão OAuth do Gmail/Outlook (oauth.ts); o token vai ao Vault, nunca ao navegador
 export const OAUTH_CORPO_MAX = 6144;   // o código do provedor pode ter mais de 2 KiB (Microsoft)
 export const OPERACOES_SAIDA = ["smtp_prova", "enviar_mensagem"] as const;   // SMTP (I3): as ÚNICAS operações que escrevem no mundo; só o dono, só com a ação explícita do navegador
@@ -58,9 +58,16 @@ export interface Anexo { nome: string; tipo: string; base64: string }
 export type ModoEnvio = "novo" | "responder" | "responder_todos" | "encaminhar";
 export const MODOS_ENVIO: readonly string[] = ["novo", "responder", "responder_todos", "encaminhar"];
 export const LIMITES_ENVIO = { destinatarios: 20, assunto: 300, texto: 100000 } as const;
-/* anexos (Lote 5, 06/12/2026): até 5 arquivos e 2,5 MB no total (o que cabe num só pedido à Microsoft Graph, que recusa acima de 4 MB; em base64 vira ~3,4 MB) */
-export const LIMITES_ANEXOS = { quantidade: 5, bytes: 2621440, nome: 200 } as const;
-export const ENVIO_CORPO_MAX_CARACTERES = 4000000;   // o pedido de envio carrega o texto e os anexos em base64 (o limite das demais operações continua 2 KiB)
+/* anexos: o MAIOR limite entre os provedores (Lote 9, 06/12/2026): até 10 arquivos e 10 MB no total; o limite de cada provedor é conferido depois (LIMITES_ANEXOS_PROVEDOR) */
+export const LIMITES_ANEXOS = { quantidade: 10, bytes: 10485760, nome: 200 } as const;
+/* por provedor (decisão do dono, 06/12/2026): Gmail e Outlook 10 MB; o iCloud fica em 2,5 MB e 5 arquivos (o Worker roda no plano gratuito da Cloudflare, com pouca CPU por pedido) */
+export const LIMITES_ANEXOS_PROVEDOR: Record<string, { quantidade: number; bytes: number }> = { icloud: { quantidade: 5, bytes: 2621440 }, gmail: { quantidade: 10, bytes: 10485760 }, outlook: { quantidade: 10, bytes: 10485760 } };
+export function anexosForaDoLimite(provedor: string, anexos: Anexo[] | undefined): string | null {
+  const l = LIMITES_ANEXOS_PROVEDOR[provedor] ?? LIMITES_ANEXOS_PROVEDOR.icloud, lista = anexos ?? [];
+  if (lista.length > l.quantidade) return "anexos_demais";
+  return lista.reduce((s, a) => s + bytesDoBase64(a.base64), 0) > l.bytes ? "anexos_grandes_demais" : null;
+}
+export const ENVIO_CORPO_MAX_CARACTERES = 14500000;   // o pedido de envio carrega o texto e os anexos em base64 (10 MB viram ~13,4 milhões de caracteres); o limite das demais operações continua 2 KiB
 
 const CAMPOS: Record<string, string[]> = {
   credencial_guardar: ["conta_id", "usuario", "senha_app"], credencial_remover: ["conta_id"], credencial_estado: ["conta_id"],

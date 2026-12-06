@@ -505,7 +505,8 @@
       var d=L.dados,orig={de:d.de||(m.endereco?{nome:m.remetente,endereco:m.endereco}:null),para:d.para,cc:d.cc,assunto:m.assunto,recebida:d.recebida||m.recebida,texto:d.texto,truncado:d.truncado,anexos:d.anexos};
       r=NUCLEO.inbMontarRascunho(modo,orig,conta.endereco);origem={pasta_id:m.pasta_id,uid:m.uid}}
     INBX.compor={modo:modo,conta_id:conta.id,origem:origem,de:conta.endereco,para:r.para.join(", "),cc:r.cc.join(", "),cco:"",assunto:r.assunto,texto:r.texto,avisos:r.avisos,inicial:r.texto,mostrarCc:r.cc.length>0,
-      etapa:"editar",envioId:inboxNovoId(),erros:{},entrada:null,resultado:null,classe:null,anexos:[],lendo:0,rascunho:null,preservar:false,salvo:null,salvando:false,nota:null};
+      etapa:"editar",envioId:inboxNovoId(),erros:{},entrada:null,resultado:null,classe:null,anexos:[],lendo:0,rascunho:null,preservar:false,salvo:null,salvando:false,nota:null,lim:NUCLEO.inbLimiteAnexos(conta.provedor)};
+    if(modo==="encaminhar"&&r.anexosOriginais)inboxAnexosOriginais(INBX.compor,m,r.anexosOriginais);
     INBX.painel="leitura";INBX.aviso=null;inboxDesenhar();
     setTimeout(function(){var el=document.getElementById(modo==="novo"||modo==="encaminhar"?"inb-c-para":"inb-c-texto");if(el&&typeof el.focus==="function"){el.focus();if(el.setSelectionRange&&el.id==="inb-c-texto")el.setSelectionRange(0,0)}},30)}
   function inboxDescartarCompor(){
@@ -536,13 +537,13 @@
     if(!conta){INBX.aviso={tipo:"aviso",t:"Conecte esta conta para editar o rascunho."};inboxDesenhar();return}
     var r=NUCLEO.inbRascunhoDaLeitura(L.dados,m.assunto);
     INBX.compor={modo:"novo",conta_id:conta.id,origem:null,de:conta.endereco,para:r.para.join(", "),cc:r.cc.join(", "),cco:"",assunto:r.assunto,texto:r.texto,avisos:r.avisos,inicial:r.texto,mostrarCc:r.cc.length>0,
-      etapa:"editar",envioId:inboxNovoId(),erros:{},entrada:null,resultado:null,classe:null,anexos:[],lendo:0,rascunho:{pasta_id:m.pasta_id,uid:m.uid},preservar:r.preservar,salvo:null,salvando:false,nota:null};
+      etapa:"editar",envioId:inboxNovoId(),erros:{},entrada:null,resultado:null,classe:null,anexos:[],lendo:0,rascunho:{pasta_id:m.pasta_id,uid:m.uid},preservar:r.preservar,salvo:null,salvando:false,nota:null,lim:NUCLEO.inbLimiteAnexos(conta.provedor)};
     INBX.compor.salvo=inboxComporFoto(INBX.compor);
     INBX.painel="leitura";INBX.aviso=null;inboxDesenhar()}
   function inboxRevisar(){
     var C=INBX.compor;if(!C)return;
     if(C.lendo){C.erros={anexos:"Aguarde: ainda estou lendo um anexo."};inboxDesenhar();return}
-    var v=NUCLEO.inbValidarRascunho({modo:C.modo,para:C.para,cc:C.cc,cco:C.cco,assunto:C.assunto,texto:C.texto,origem:C.origem,anexos:C.anexos});
+    var v=NUCLEO.inbValidarRascunho({modo:C.modo,para:C.para,cc:C.cc,cco:C.cco,assunto:C.assunto,texto:C.texto,origem:C.origem,anexos:C.anexos,limite:C.lim});
     if(!v.ok){C.erros=v.erros;C.etapa="editar";inboxDesenhar();return}
     C.erros={};C.entrada=v.entrada;C.etapa="revisar";inboxDesenhar()}
   function inboxEnviar(){
@@ -602,7 +603,7 @@
     /* o resultado do salvar fica DENTRO da barra fixa de botões: no celular, onde se toca em Salvar, ele está sempre à vista */
     var nota=C.nota?h("p",{class:"inb-compor-nota inb-compor-nota--"+C.nota.tipo,role:"status","aria-live":"polite"},h("b",{text:C.nota.tipo==="ok"?"✓ ":"! "}),h("span",{text:C.nota.t})):null;
     corpo.appendChild(h("div",{class:"inb-compor-acoes inb-compor-acoes--3"},nota,des,sal,rev));return art}
-  /* anexos do envio (Lote 5): o arquivo é lido NO aparelho (FileReader) e vai em base64 só no clique em Enviar; nada é guardado no RAC. Até 5 arquivos e 2,5 MB no total. */
+  /* anexos do envio (Lote 5): o arquivo é lido NO aparelho (FileReader) e vai em base64 só no clique em Enviar; nada é guardado no RAC. O limite é o da conta (Lote 9: Gmail e Outlook 10 MB e 10 arquivos; iCloud 2,5 MB e 5). */
   function inboxAnexosCompor(C){
     var box=h("div",{class:"inb-anexos-compor",role:"group","aria-label":"Anexos"}),total=0;
     C.anexos.forEach(function(a){total+=NUCLEO.inbBytesBase64(a.base64)});
@@ -614,22 +615,36 @@
     var inp=h("input",{type:"file",multiple:"multiple",class:"inb-sr",id:"inb-c-anexo","aria-hidden":"true",tabindex:"-1"});
     inp.onchange=function(){inboxAnexar(C,inp.files);inp.value=""};
     var bt=h("button",{type:"button",class:"inb-link inb-anexar","aria-describedby":"inb-c-anexo-aj"},inboxIco("clip"),h("span",{text:C.lendo?"Lendo anexo…":"Anexar arquivos"}));
-    if(C.lendo||C.anexos.length>=NUCLEO.INB_LIM_ENVIO.anexos){bt.setAttribute("aria-disabled","true")}
-    bt.onclick=function(){if(C.lendo)return;if(C.anexos.length>=NUCLEO.INB_LIM_ENVIO.anexos){C.erros.anexos="No máximo "+NUCLEO.INB_LIM_ENVIO.anexos+" arquivos por mensagem.";inboxDesenhar();return}if(inp.click)inp.click()};
+    if(C.lendo||C.anexos.length>=C.lim.anexos){bt.setAttribute("aria-disabled","true")}
+    bt.onclick=function(){if(C.lendo)return;if(C.anexos.length>=C.lim.anexos){C.erros.anexos="No máximo "+C.lim.anexos+" arquivos por mensagem nesta conta.";inboxDesenhar();return}if(inp.click)inp.click()};
     box.appendChild(inp);box.appendChild(bt);
-    box.appendChild(h("span",{class:"rac-campo-ajuda",id:"inb-c-anexo-aj",text:C.erros.anexos?"✗ "+C.erros.anexos:"Até "+NUCLEO.INB_LIM_ENVIO.anexos+" arquivos e 2,5 MB no total"+(C.anexos.length?" · usado: "+inboxTamanho(total):"")+"."}));
+    box.appendChild(h("span",{class:"rac-campo-ajuda",id:"inb-c-anexo-aj",text:C.erros.anexos?"✗ "+C.erros.anexos:"Até "+C.lim.anexos+" arquivos e "+C.lim.rotulo+" no total nesta conta"+(C.anexos.length?" · usado: "+inboxTamanho(total):"")+"."}));
     if(C.erros.anexos)box.className+=" inb-anexos-compor--erro";
     return box}
   function inboxAnexar(C,arquivos){
     var l=[],i,total=0;for(i=0;arquivos&&i<arquivos.length;i++)l.push(arquivos[i]);if(!l.length)return;
     C.anexos.forEach(function(a){total+=NUCLEO.inbBytesBase64(a.base64)});
-    var lim=NUCLEO.INB_LIM_ENVIO;C.erros.anexos=null;
+    var lim=C.lim;C.erros.anexos=null;
     for(i=0;i<l.length;i++){
       if(C.anexos.length+C.lendo>=lim.anexos){C.erros.anexos="No máximo "+lim.anexos+" arquivos por mensagem: "+l.slice(i).map(function(f){return f.name}).join(", ")+" ficou de fora.";break}
       if(!l[i].size){C.erros.anexos="“"+l[i].name+"” está vazio.";continue}
-      if(total+l[i].size>lim.anexosBytes){C.erros.anexos="“"+l[i].name+"” passa do limite de 2,5 MB no total. Envie arquivos menores ou em outra mensagem.";continue}
+      if(total+l[i].size>lim.bytes){C.erros.anexos="“"+l[i].name+"” passa do limite de "+lim.rotulo+" no total desta conta. Envie arquivos menores ou em outra mensagem.";continue}
       total+=l[i].size;C.lendo++;inboxLerArquivo(C,l[i])}
     inboxDesenhar()}
+  /* Lote 9: encaminhar leva os anexos da original. Cada um é baixado do servidor (o mesmo Baixar da leitura) e entra na lista, removível; o que não couber no limite da conta
+     ou passar de 3 MB (o máximo que o servidor baixa por anexo) fica de fora, com aviso. Nada é guardado no RAC. */
+  function inboxAnexosOriginais(C,m,lista){
+    var fora=[],total=0,n=0,ANEXO_MAX=3*1048576;
+    lista.filter(function(a){return a&&!a.inline}).forEach(function(a){
+      var nome=a.nome||"(sem nome)",tam=typeof a.tamanho==="number"?a.tamanho:0;
+      if(tam>ANEXO_MAX||n>=C.lim.anexos||total+tam>C.lim.bytes){fora.push(nome);return}
+      n++;total+=tam;C.lendo++;
+      inboxChamar("baixar_anexo",{conta_id:m.conta_id,pasta_id:m.pasta_id,uid:m.uid,parte:a.parte}).then(function(r){
+        C.lendo--;
+        if(r.ok&&r.base64)C.anexos.push({nome:String(r.nome||nome).replace(/[\u0000-\u001f\u007f\\/]/g,"_").slice(0,200),tipo:NUCLEO.inbTipoAnexo(r.tipo),base64:r.base64});
+        else C.avisos.push("Não consegui trazer o anexo “"+nome+"” da mensagem original. Se precisar, baixe-o na mensagem e use Anexar arquivos.");
+        if(INBX.compor===C)inboxDesenhar()})});
+    if(fora.length)C.avisos.push((fora.length===1?"1 anexo da mensagem original não coube":fora.length+" anexos da mensagem original não couberam")+" no limite desta conta ("+C.lim.rotulo+", até 3 MB por arquivo encaminhado) e não vão junto: "+fora.slice(0,5).join(", ")+(fora.length>5?"…":"")+". Se precisar, baixe e envie em outra mensagem.")}
   function inboxLerArquivo(C,f){
     var r=new FileReader();
     r.onload=function(){var u=String(r.result||""),b=u.slice(u.indexOf(",")+1);C.lendo--;

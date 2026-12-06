@@ -141,7 +141,9 @@ test("erros da Gmail API viram códigos fechados: 401/403 = autenticação recus
   cx.falha(null); assert.equal((await w.executar("testar_conta", {})).ok, true); assert.equal((await w.executar("apagar_definitivo", {})).erro, "operacao_desconhecida", "verbo desconhecido continua recusado");
   const m = caixa(); const wm = criarWorkerGmail({ acesso: "token-errado", http: m.http, banco: repoFalso, dono: R, conta: R }); assert.equal((await wm.executar("listar_pastas", {})).erro, "autenticacao_recusada");
   assert.equal((await w.executar("listar_mensagens", { pasta: "../etc/passwd" })).erro, "pasta_inexistente", "o nome da pasta é validado antes de ir à URL");
-  const src = ler("supabase/functions/rac-inbox/gmail.ts").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, ""); assert.ok(!/method:\s*"(PUT|PATCH|DELETE)"|batchDelete|\/delete/i.test(src), "nenhuma chamada que apague de vez (o lote 4 só gerencia e envia; Lixeira é o fim)");
+  const src = ler("supabase/functions/rac-inbox/gmail.ts").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  assert.equal((src.match(/method:\s*"PUT"/g) || []).length, 1, "Lote 9: um único PUT, o do envio em etapas"); assert.ok(src.includes('d.http(sessao, { method: "PUT"') && src.includes("if (!sessaoGoogleOk(sessao))"), "o PUT vai só para a sessão do Google, validada");
+  assert.ok(!/method:\s*"(PATCH|DELETE)"|batchDelete|\/delete/i.test(src.replace('d.http(sessao, { method: "PUT"', "")), "nenhuma chamada que apague de vez (o lote 4 só gerencia e envia; Lixeira é o fim)");
 });
 
 /* ---------- o serviço completo ---------- */

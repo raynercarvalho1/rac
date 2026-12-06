@@ -130,7 +130,9 @@ test("erros da Graph viram códigos fechados: 401/403 = autenticação recusada 
   cx.falha(null); cx.add(1); assert.equal((await w.executar("testar_conta", {})).ok, true); assert.equal((await w.executar("apagar_definitivo", {})).erro, "operacao_desconhecida", "verbo desconhecido continua recusado");
   const m = caixa(); const wm = criarWorkerOutlook({ acesso: "token-errado", http: m.http, banco: repoFalso, dono: R, conta: R }); assert.equal((await wm.executar("listar_pastas", {})).erro, "autenticacao_recusada");
   assert.equal((await w.executar("listar_mensagens", { pasta: "../etc/passwd" })).erro, "pasta_inexistente", "o nome da pasta é validado antes de ir à URL");
-  const src = ler("supabase/functions/rac-inbox/outlook.ts").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, ""); assert.ok(!/method:\s*"PUT"|\/copy|\/permanentDelete/i.test(src), "nenhuma cópia nem exclusão permanente (o lote 4 só gerencia e envia; Itens Excluídos é o fim)");
+  const src = ler("supabase/functions/rac-inbox/outlook.ts").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  assert.equal((src.match(/method:\s*"PUT"/g) || []).length, 1, "Lote 9: um único PUT, o pedaço do anexo grande"); assert.ok(src.includes('d.http(url, { method: "PUT"') && src.includes("if (!sessaoMicrosoftOk(url)) return false;"), "o PUT vai só para a sessão de upload da Microsoft, validada");
+  assert.ok(!/\/copy|\/permanentDelete/i.test(src), "nenhuma cópia nem exclusão permanente (o lote 4 só gerencia e envia; Itens Excluídos é o fim)");
 });
 
 /* ---------- o serviço completo ---------- */

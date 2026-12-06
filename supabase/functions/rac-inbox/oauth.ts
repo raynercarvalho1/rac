@@ -9,7 +9,7 @@
 export type ProvedorOauth = "gmail" | "outlook";
 export interface ConfigOauth { clientId: string; clientSecret: string; redirectUri: string }
 export type AmbienteOauth = Partial<Record<ProvedorOauth, ConfigOauth | null>>;
-export type Http = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+export type Http = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string | Uint8Array }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown>; headers?: { get(nome: string): string | null } }>;   // corpo binário e cabeçalhos: envio grande (Lote 9)
 
 /* escopos mínimos para o que o Inbox faz: ler, sincronizar, enviar, responder, encaminhar e gerenciar (nunca apagar definitivamente) */
 export const ESCOPOS: Record<ProvedorOauth, string[]> = {

@@ -1,8 +1,11 @@
 # Radar de Preços: fontes externas (inventário de 09/11/2026)
 
 Conferido com o **próprio código do Radar** (`ssrf.ts` + `extrair.ts`: robots.txt, SSRF, limites), um pedido por endereço, com 5 s de intervalo, sem login e sem contornar nada. O inventário em código está em
-`supabase/functions/radar/fontes.ts` (a tela repete a lista de domínios barrados, com teste de igualdade). **Coleta operacional só existe depois de publicar a função `radar`** (ainda não publicada): o que está
-abaixo como "funciona" significa "a leitura de uma página real deu certo neste teste", não "já está coletando sozinho".
+`supabase/functions/radar/fontes.ts` (a tela repete a lista de domínios barrados, com teste de igualdade). **A Edge Function `radar` está publicada (ACTIVE v20, conferida em produção em 06/12/2026).** O agendamento
+`radar-rotina` também está ativo (045; 6h20 e 18h20, horário de Brasília). Isso não prova coleta recente:
+a tabela `radar_coletas` não tinha registros nos 14 dias consultados em 06/12/2026. Portanto, "funciona"
+abaixo significa que a leitura de uma página real deu certo no teste de 09/11/2026; não afirma coleta
+automática recente ou contínua.
 
 | Fonte | Classe | Método | Credencial | Status | Evidência (09/11/2026) |
 |---|---|---|---|---|---|
@@ -49,7 +52,7 @@ Não é loja: é um provedor que devolve os anúncios que o Google Shopping most
 3. O ciclo de token (autorização uma vez, access token de 6 h, refresh rotativo guardado em tabela privada só do servidor) **ainda precisa ser construído** e depende dessa credencial. `mercadolivre.ts` já converte a resposta de `/items/{id}` em observação (testado só com dados fictícios).
 Enquanto isso, ofertas do Mercado Livre continuam sendo registradas à mão.
 
-## Pendências desta frente (dependem do dono)
-1. Publicar a função `radar` (CLI, como a `rac-ia`). Sem isso, nada é coletado e o botão "Ler da página" só avisa.
-2. Aplicar `supabase/045_radar_rotina.sql` (já aplicada) (agendamento 6h20 e 18h20) **depois** de publicar.
-3. Fornecer um link real de produto da Americanas (para validar) e, se quiser, criar o aplicativo do Mercado Livre.
+## Pendências desta frente
+1. Validar uma execução real recente da rotina e confirmar registros em `radar_coletas`; em 06/12/2026 não havia registros nos 14 dias consultados.
+2. Fornecer um link real de produto da Americanas para validar a fonte.
+3. Se quiser integrar o Mercado Livre, criar o aplicativo e construir o ciclo OAuth com refresh token rotativo; a credencial e esse fluxo ainda faltam.

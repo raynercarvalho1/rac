@@ -194,3 +194,10 @@ A aba Descobrir **não cria fluxo paralelo**: usa os produtos (`radar_itens`) e 
 ## Estado de publicação conferido em 06/12/2026
 
 A Edge Function `radar` aparece como ACTIVE, versão Supabase 20, no inventário de produção. O agendamento `radar-rotina` (045) está ativo, mas a consulta de 06/12/2026 não encontrou registros em `radar_coletas` nos 14 dias anteriores; portanto, a execução automática recente não está comprovada. A migration 048 está aplicada e a descoberta está implementada; o uso real depende de configuração/credencial SerpApi e orçamento. O comentário antigo no início de `supabase/functions/radar/index.ts` foi corrigido no repositório; a alteração é apenas comentário e não exige republicação. Ver Documento 24 em planejamento.
+
+
+## Estado atual — pausado para melhorias (06/12/2026)
+
+**O Radar está pausado para uso operacional e ficará reservado para melhorias futuras.** Não considerar a descoberta automática ou o monitoramento contínuo como serviço ativo. A investigação de 06/12/2026 confirmou que a rotina agendada executou, mas a descoberta retornou `pulada: desligada`; a configuração `radar-descoberta` não está cadastrada para a conta e o código assume a rotina desligada por padrão. Há quatro itens monitorados e três lojas ativas, mas nenhuma oferta cadastrada em `radar_ofertas` na consulta realizada. A coleta tradicional, portanto, também não tinha ofertas vinculadas para processar.
+
+**Importante:** esta pausa é de produto/uso, não uma desativação técnica completa. O cron `radar-rotina` (045) continua ativo e pode executar a rotina; a descoberta SerpApi permanece desligada, sem ativação de configuração ou consumo intencional de créditos. Nenhuma credencial, limite, dado, função ou agendamento foi alterado nesta decisão. Antes de retomar: revisar arquitetura e fluxo de coleta, definir claramente fontes e ofertas monitoradas, validar execução real, orçamento e alertas, e só então reativar mediante decisão explícita do dono.

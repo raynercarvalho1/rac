@@ -53,6 +53,7 @@ O Worker guarda as versões anteriores; voltar não mexe em secrets nem no Durab
 | "Esse commit não pertence à história da main" / "CI … não está aprovado" | SHA errado, abreviado ou de commit sem CI verde. |
 | "A lista de arquivos do Worker não é a esperada" / "wrangler.jsonc … difere" | Alguém mudou a pasta do Worker; a lista fixa do workflow precisa ser atualizada num PR revisado. |
 | "O pacote não tem o carimbo de versão …" | `versao_esperada` diferente de `POLITICA.versao`. |
+| "Há verificação reprovada neste commit" | Uma verificação do CI desse commit falhou. As tentativas anteriores deste próprio workflow ("verificar"/"publicar") são ignoradas desde 06/12/2026: antes, uma tentativa errada (ex.: versão trocada) barrava as seguintes no mesmo commit. |
 | "Faltam os secrets CLOUDFLARE_…" / "token … ativo" | Secrets ausentes no Environment, ou token expirado/revogado. |
 | "Não consegui confirmar o estado do Worker" / "Não consegui listar os secrets" | A Cloudflare não respondeu "ok" (token sem permissão, inválido ou rede). **Não** significa que o secret não exista. Nada foi publicado. |
 | "O secret RAC_CANAL_K1 NÃO está no Worker" | A Cloudflare respondeu normalmente e o secret não existe (ver "Secret do canal"). Nada foi publicado. |

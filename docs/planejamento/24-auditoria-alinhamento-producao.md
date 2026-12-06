@@ -62,9 +62,9 @@ Revisões Supabase não são os carimbos funcionais do código. No repo foram co
 
 **[Média] fiscal-consulta:** existe no repo, mas não aparece entre as funções ativas; coerente com a decisão de manter SEFAZ desligada.
 
-**[Média] Radar:** supabase/functions/radar/index.ts diz “NÃO FOI PUBLICADA”, mas radar está ACTIVE v20. Comentário desatualizado. Isso não prova que todas as capacidades do Radar estejam ligadas: agendamento/descoberta dependem de migrations e configurações próprias.
+**[Resolvido documentalmente] Radar:** a auditoria de código confirmou que as diferenças entre o `index.ts` implantado e a `main` são apenas três comentários antigos (status de publicação, migration 045 e inclusão da descoberta). O código funcional e os demais arquivos comparados coincidem. O comentário foi corrigido na main; nenhuma republicação é necessária para essa correção.
 
-**Limite:** inventário confirmou nome, estado, revisão e hash reportado, mas não houve comparação byte a byte de todos os bundles implantados contra a main.
+**Auditoria de bundles concluída em 06/12/2026:** foram comparados os arquivos retornados pelo Supabase para as oito funções com pasta correspondente na main, totalizando 58 arquivos. 53 são idênticos caractere por caractere; 2 diferem apenas por CRLF/LF (`rac-newsletter/index.ts` e `rac-newsletter/rotina.ts`); 2 têm diferenças de representação equivalentes (`garmin/index.ts`: escapes Unicode literais versus caracteres Unicode); e 1 (`radar/index.ts`) tem somente três comentários desatualizados, já corrigidos na main. `garmin-sonda` continua sem pasta na main, como esperado para a sonda encerrada. `fiscal-consulta` está no repositório, mas não aparece no inventário de funções ativas. A comparação é dos arquivos-fonte retornados pela API do Supabase, não de um bundle compilado independente.
 
 ## Documentos atualizados neste lote
 
@@ -74,8 +74,8 @@ Guia docs/inbox-worker-deploy.md (p9.6 e evidências), histórico diário, mapa,
 
 1. **Concluído no PR de recuperação:** restaurar os arquivos históricos 071b/071c e cobrir seus privilégios em teste.
 2. **garmin-sonda neutralizada e documentada:** na próxima auditoria, repetir as verificações descritas acima; a remoção não está autorizada nem é necessária para considerá-la indisponível. Corrigir o comentário do Radar.
-3. Comparar bundles das Edge Functions com a main, função por função.
+3. **Concluído em 06/12/2026:** comparar os arquivos-fonte das oito Edge Functions operacionais com a main; nenhuma diferença funcional foi encontrada. Manter a comparação como etapa de rotina antes de futuras publicações.
 4. Ler independentemente o sw.js servido pelo domínio.
 5. Validar Inbox HTML no iPhone 16 Pro Max, se ainda não feito nesse aparelho.
 
-**Conclusão:** Worker p9.6 publicado e confirmado; carimbos locais do site coerentes. A cadeia de migrations e o inventário de Edge Functions ainda têm divergências; a auditoria global não está encerrada.
+**Conclusão:** Worker p9.6 publicado e confirmado; carimbos locais do site coerentes; arquivos-fonte das oito Edge Functions operacionais alinhados com a main, sem divergências funcionais identificadas. Restam a leitura independente do `sw.js` servido pelo domínio e a validação do Inbox HTML no iPhone 16 Pro Max. A auditoria global ainda não está encerrada.

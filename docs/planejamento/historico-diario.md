@@ -3022,3 +3022,13 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Dono: configurar o Pub/Sub no Google Cloud (docs/inbox.md, Lote 10) para o Gmail ter aviso instantâneo. Depois: Lotes 11 e 12.
 
+## 06/12/2026 (7) · Inbox: Lote 10 concluído e Lote 11 parte 1 (assinatura e desfazer envio)
+### 1. O que fizemos
+- Lote 10 concluído: PR #206 mesclado com CI verde; aviso instantâneo do Outlook confirmado pelo dono e no banco (disparo às 12:56 UTC). Gmail aguarda a configuração do Pub/Sub pelo dono.
+- Lote 11 parte 1: assinatura (padrão pedido pelo dono, editável em Gerenciar contas, guardada em `PESSOAL.inboxAssinatura`) e desfazer envio (5 s antes de qualquer chamada ao servidor). Arquivos: `nucleo.js`, `js/inbox.js`; versão do site `2026-12-05.16`.
+- Testes: 3 novos em `inbox_lote` (núcleo da assinatura, assinatura na composição e no Gerenciar contas, desfazer com relógio controlado); validação visual (440 e 1440, claro e escuro) sem corte nem rolagem lateral.
+### 2. O que estamos fazendo
+- Publicação do site `2026-12-05.16`.
+### 3. O que vamos fazer
+- Lote 11 parte 2 (agendar envio, adiar mensagem, categorias) e Lote 12 (e-mails formatados com segurança).
+

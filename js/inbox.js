@@ -239,7 +239,14 @@
     var corpo=h("div",{class:"inb-gc-lista"});
     if(!INBX.contas.length)corpo.appendChild(inboxVazio("caixa","Nenhuma conta cadastrada","Use Adicionar conta no menu para cadastrar o iCloud, o Gmail ou o Outlook."));
     NUCLEO.inbArvore(INBX.contas,INBX.pastas).forEach(function(g){corpo.appendChild(inboxContaGerenciar(g.conta))});
+    if(!INBX.demo)corpo.appendChild(inboxAssinaturaCartao());
     col.appendChild(corpo);return col}
+  /* Lote 11: a assinatura (uma para todas as contas), guardada na conta do dono (PESSOAL.inboxAssinatura); vazia = sem assinatura */
+  function inboxAssinaturaCartao(){
+    var atual=NUCLEO.inbAssinatura(typeof PESSOAL!=="undefined"&&PESSOAL?PESSOAL.inboxAssinatura:undefined),ta=h("textarea",{class:"rac-campo-entrada",id:"inb-assinatura",rows:4,maxlength:NUCLEO.INB_ASSINATURA_MAX,"aria-describedby":"inb-assinatura-aj"});ta.value=atual;
+    var st=h("span",{class:"rac-campo-ajuda",id:"inb-assinatura-aj",role:"status",text:"Entra no fim das mensagens novas e antes do texto citado em responder e encaminhar. Deixe em branco para não usar."}),sal=rkBtn("sec","Salvar assinatura");
+    sal.onclick=function(){var v=NUCLEO.inbAssinatura(ta.value);ta.value=v;pessoalGravar("inboxAssinatura",v,function(m){st.textContent=m});st.textContent=v?"Assinatura salva.":"Assinatura removida: as mensagens saem sem assinatura."};
+    return h("div",{class:"inb-gc-conta inb-gc-assinatura"},rkCard("Assinatura",h("div",{class:"rac-pilha"},h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"inb-assinatura",text:"Texto da assinatura"}),ta,st),h("div",{class:"inb-compor-acoes"},sal))))}
   function inboxAlternarDemo(){
     INBX.form=false;
     if(INBX.demo){INBX.demo=false;INBX.msg=null;INBX.painel="lista";inboxDesenhar();return}
@@ -504,6 +511,7 @@
       var L=INBX.leit;if(!m||!L||L.id!==m.id||L.estado!=="ok")return;
       var d=L.dados,orig={de:d.de||(m.endereco?{nome:m.remetente,endereco:m.endereco}:null),para:d.para,cc:d.cc,assunto:m.assunto,recebida:d.recebida||m.recebida,texto:d.texto,truncado:d.truncado,anexos:d.anexos};
       r=NUCLEO.inbMontarRascunho(modo,orig,conta.endereco);origem={pasta_id:m.pasta_id,uid:m.uid}}
+    r.texto=NUCLEO.inbComAssinatura(r.texto,typeof PESSOAL!=="undefined"&&PESSOAL?PESSOAL.inboxAssinatura:undefined);   /* Lote 11: a assinatura (Gerenciar contas → Assinatura) */
     INBX.compor={modo:modo,conta_id:conta.id,origem:origem,de:conta.endereco,para:r.para.join(", "),cc:r.cc.join(", "),cco:"",assunto:r.assunto,texto:r.texto,avisos:r.avisos,inicial:r.texto,mostrarCc:r.cc.length>0,
       etapa:"editar",envioId:inboxNovoId(),erros:{},entrada:null,resultado:null,classe:null,anexos:[],lendo:0,rascunho:null,preservar:false,salvo:null,salvando:false,nota:null,lim:NUCLEO.inbLimiteAnexos(conta.provedor)};
     if(modo==="encaminhar"&&r.anexosOriginais)inboxAnexosOriginais(INBX.compor,m,r.anexosOriginais);
@@ -511,7 +519,7 @@
     setTimeout(function(){var el=document.getElementById(modo==="novo"||modo==="encaminhar"?"inb-c-para":"inb-c-texto");if(el&&typeof el.focus==="function"){el.focus();if(el.setSelectionRange&&el.id==="inb-c-texto")el.setSelectionRange(0,0)}},30)}
   function inboxDescartarCompor(){
     var C=INBX.compor;if(!C)return true;
-    if(C.etapa==="enviando"||C.salvando)return false;
+    if(C.etapa==="enviando"||C.etapa==="aguardando"||C.salvando)return false;
     var mudou=C.salvo!==null?inboxComporFoto(C)!==C.salvo||(C.anexos&&C.anexos.length):(C.para.trim()||C.assunto.trim()||C.texto!==C.inicial||(C.anexos&&C.anexos.length));
     if(C.etapa!=="resultado"&&mudou&&!window.confirm(C.salvo!==null?"Sair sem salvar as últimas alterações? O rascunho salvo continua em Rascunhos.":"Descartar esta mensagem? O que foi escrito será perdido."))return false;
     INBX.compor=null;return true}
@@ -546,8 +554,16 @@
     var v=NUCLEO.inbValidarRascunho({modo:C.modo,para:C.para,cc:C.cc,cco:C.cco,assunto:C.assunto,texto:C.texto,origem:C.origem,anexos:C.anexos,limite:C.lim});
     if(!v.ok){C.erros=v.erros;C.etapa="editar";inboxDesenhar();return}
     C.erros={};C.entrada=v.entrada;C.etapa="revisar";inboxDesenhar()}
+  /* Lote 11 · desfazer envio: depois do toque em Enviar, NUCLEO.INB_DESFAZER_SEG segundos para desfazer; nada vai ao servidor antes disso (desfazer = volta a editar, nada saiu) */
   function inboxEnviar(){
-    var C=INBX.compor;if(!C||C.etapa!=="revisar"&&C.etapa!=="resultado"||!C.entrada)return;
+    var C=INBX.compor,seg=NUCLEO.INB_DESFAZER_SEG;if(!C||C.etapa!=="revisar"&&C.etapa!=="resultado"||!C.entrada)return;
+    if(!(seg>0)){inboxEnviarAgora();return}
+    C.etapa="aguardando";C.falta=seg;inboxDesenhar();
+    var passo=function(){if(C.etapa!=="aguardando")return;C.falta--;if(C.falta<=0){C.timer=null;inboxEnviarAgora(C);return}if(INBX.compor===C)inboxDesenhar();C.timer=setTimeout(passo,1000)};
+    C.timer=setTimeout(passo,1000)}
+  function inboxDesfazerEnvio(){var C=INBX.compor;if(!C||C.etapa!=="aguardando")return;if(C.timer)clearTimeout(C.timer);C.timer=null;C.etapa="editar";C.nota={tipo:"ok",t:"Envio desfeito. Nada foi enviado; a mensagem continua aqui."};inboxDesenhar()}
+  function inboxEnviarAgora(alvo){
+    var C=alvo||INBX.compor;if(!C||!C.entrada||C.etapa!=="revisar"&&C.etapa!=="resultado"&&C.etapa!=="aguardando")return;
     var ped={conta_id:C.conta_id,envio_id:C.envioId},k;for(k in C.entrada)if(Object.prototype.hasOwnProperty.call(C.entrada,k))ped[k]=C.entrada[k];
     C.etapa="enviando";C.resultado=null;C.classe=null;inboxDesenhar();
     inboxChamar("enviar_mensagem",ped).then(function(r){
@@ -556,7 +572,8 @@
         inboxChamar("organizar_mensagem",{conta_id:C.conta_id,pasta_id:C.rascunho.pasta_id,uid:C.rascunho.uid,acao:"excluir"}).then(function(x){C.rascunhoFim=x.ok?"lixeira":"ficou";if(INBX.compor===C)inboxDesenhar();return inboxLer()}).then(function(){if(INBX.compor===C||!INBX.compor)inboxDesenhar()})}
       else if(r.ok&&C.rascunho)C.rascunhoFim="ficou";
       if(INBX.compor===C)inboxDesenhar();
-      if(r.ok)inboxLer().then(function(){if(INBX.compor===C||!INBX.compor)inboxDesenhar()})})}   /* o servidor já atualizou o cache da pasta Enviados; recarrega para a lista refletir (depois de mostrar o resultado) */
+      if(r.ok)inboxLer().then(function(){if(INBX.compor===C||!INBX.compor)inboxDesenhar()})});
+    if(INBX.compor!==C)inboxDesenhar()}   /* o servidor já atualizou o cache da pasta Enviados; recarrega para a lista refletir (depois de mostrar o resultado) */
   /* "incerto": o dono confere Enviados; só um NOVO envio_id (decisão explícita) permite enviar de novo */
   function inboxEnviarDeNovo(){var C=INBX.compor;if(!C)return;C.envioId=inboxNovoId();C.etapa="revisar";C.resultado=null;C.classe=null;inboxDesenhar()}
   function inboxConferirEnviados(){
@@ -575,16 +592,18 @@
   function inboxComposicao(){
     var C=INBX.compor,art=h("article",{class:"inb-leitura inb-compor","aria-label":INBC_TITULO[C.modo]}),topo=h("div",{class:"inb-leitura-topo"}),v=h("button",{type:"button",class:"inb-voltar",text:C.etapa==="resultado"?"Mensagens":"Cancelar"});
     v.onclick=function(){if(C.etapa==="resultado"&&C.classe!=="falha"&&C.classe!=="confirmar"){INBX.compor=null;INBX.painel="lista";inboxDesenhar();return}if(inboxDescartarCompor()){INBX.painel="lista";inboxDesenhar()}};
-    if(C.etapa==="enviando")v.setAttribute("disabled","disabled");
+    if(C.etapa==="enviando"||C.etapa==="aguardando")v.setAttribute("disabled","disabled");
     topo.appendChild(v);topo.appendChild(h("b",{class:"inb-compor-tit",text:INBC_TITULO[C.modo]}));art.appendChild(topo);
     var corpo=h("div",{class:"inb-leitura-corpo inb-compor-corpo"});art.appendChild(corpo);
+    if(C.etapa==="aguardando"){var dz=rkBtn("pri","Desfazer ("+C.falta+" s)");dz.onclick=inboxDesfazerEnvio;
+      corpo.appendChild(rkCard("Enviando em "+C.falta+" s",h("div",{class:"rac-pilha"},h("p",{class:"inb-nota",role:"status","aria-live":"polite",text:"A mensagem sai em "+C.falta+" segundo"+(C.falta===1?"":"s")+". Toque em Desfazer para voltar a editar; nada foi enviado ainda."}),h("div",{class:"inb-compor-acoes"},dz))));return art}
     if(C.etapa==="enviando"){corpo.appendChild(rkEstado("carregando","Enviando… Não feche esta tela. O RAC só dirá “enviado” depois que o servidor do iCloud confirmar."));return art}
     if(C.etapa==="resultado"){inboxResultadoEnvio(C,corpo);return art}
     if(C.etapa==="revisar"){
       var e=C.entrada,linhas=h("dl",{class:"inb-rev"});
       [["De",C.de],["Para",e.para.join(", ")],e.cc.length?["Cc",e.cc.join(", ")]:null,e.cco.length?["Cco",e.cco.join(", ")+" (oculto para os demais)"]:null,["Assunto",e.assunto||"(sem assunto)"],e.anexos&&e.anexos.length?["Anexos",e.anexos.map(function(a){return a.nome+" ("+inboxTamanho(NUCLEO.inbBytesBase64(a.base64))+")"}).join(", ")]:null].forEach(function(p){if(p){linhas.appendChild(h("dt",{text:p[0]}));linhas.appendChild(h("dd",{text:p[1]}))}});
       corpo.appendChild(rkCard("Confira antes de enviar",h("div",{class:"rac-pilha"},linhas,h("pre",{class:"inb-rev-texto",text:e.texto.length>800?e.texto.slice(0,800)+"\n[… "+(e.texto.length-800)+" caracteres a mais]":e.texto||"(sem texto)"}),
-        h("p",{class:"inb-nota",text:"Esta mensagem sai para "+(NUCLEO.inbValidarRascunho({modo:C.modo,para:e.para.join(","),cc:e.cc.join(","),cco:e.cco.join(","),assunto:e.assunto||"x",texto:e.texto||"x",origem:C.origem}).total||0)+" destinatário(s) e não pode ser desfeita. Só sai quando você tocar em Enviar."}))));
+        h("p",{class:"inb-nota",text:"Esta mensagem sai para "+(NUCLEO.inbValidarRascunho({modo:C.modo,para:e.para.join(","),cc:e.cc.join(","),cco:e.cco.join(","),assunto:e.assunto||"x",texto:e.texto||"x",origem:C.origem}).total||0)+" destinatário(s). Só sai quando você tocar em Enviar e, depois disso, você ainda tem "+NUCLEO.INB_DESFAZER_SEG+" segundos para desfazer."}))));
       var env=rkBtn("pri","Enviar"),volta=rkBtn("sec","Voltar e editar");env.onclick=inboxEnviar;volta.onclick=function(){C.etapa="editar";inboxDesenhar()};
       corpo.appendChild(h("div",{class:"inb-compor-acoes"},volta,env));return art}
     /* editar */

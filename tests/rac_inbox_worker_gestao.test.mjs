@@ -324,5 +324,5 @@ test("p9.5 · esquema fechado do rascunho e a lista fechada do APPEND (flags fix
     assert.ok(!comandoGestaoPermitido("APPEND", a), a);
   assert.equal(GESTAO.muta("APPEND", ""), true, "APPEND é alteração: falha de transporte depois dele é incerta");
   assert.ok(!comandoPermitido("APPEND", ' "Drafts" (\\Seen \\Draft) {1}'), "fora da sessão de gerenciamento, nunca");
-  assert.equal(POLITICA.versao, "rac-inbox-worker@p9.5"); assert.ok(POLITICA.corpoGrande.includes("salvar_rascunho"));
+  assert.equal(POLITICA.versao, "rac-inbox-worker@p9.6"); assert.ok(POLITICA.corpoGrande.includes("salvar_rascunho"));
 });

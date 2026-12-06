@@ -15,14 +15,14 @@ export const POLITICA = Object.freeze({
   // operações de SAÍDA (SMTP): as únicas que escrevem no mundo; usam smtp, não imap
   saida: Object.freeze(["smtp_prova", "enviar"]),
   // carimbo do código publicado: aparece na resposta do ping, para provar QUAL versão está no ar (mudar a cada alteração publicável)
-  versao: "rac-inbox-worker@p9.5",
+  versao: "rac-inbox-worker@p9.6",
   // IMAP: host e porta fixos no código (TLS implícito). Nunca vêm do cliente.
   imap: Object.freeze({
     host: "imap.mail.me.com", porta: 993, timeoutMs: 25000,
     maxBytesSessao: 6291456,      // total lido do servidor numa sessão (6 MiB: cobre um anexo de até ~3 MiB codificado + estrutura)
     maxLinhas: 2000,              // linhas soltas por comando (LIST de uma caixa grande)
     maxLinhaLogica: 65536,        // linha lógica com os literais já tirados (estrutura MIME)
-    maxLiteralCabecalho: 16384, maxLiteralTexto: 131072, maxLiteralAnexo: 3145728,
+    maxLiteralCabecalho: 16384, maxLiteralTexto: 131072, maxLiteralAnexo: 3145728, maxLiteralHtml: 131072, maxHtmlCaracteres: 200000,   // p9.6: o HTML original vai à função só se couber inteiro
     maxPastas: 300, maxMensagensPorChamada: 100, maxPartes: 40, maxProfundidade: 8, maxItensSexp: 6000,
     maxTextoCaracteres: 65536,    // texto devolvido ao navegador
     maxNomePasta: 200,

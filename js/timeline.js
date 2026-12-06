@@ -89,7 +89,7 @@
     var gr=tlnGrupos(l),todosRec=gr.length&&gr.every(function(g){return TLN.recolhidos[g.rotulo]}),rc=rkBtn("ter",todosRec?"Expandir tudo":"Recolher tudo");   /* grupos recolhíveis (06/12/2026): cada cabeçalho recolhe o seu; fica só nesta visita */
     rc.onclick=function(){gr.forEach(function(g){TLN.recolhidos[g.rotulo]=!todosRec});tlnDesenhar()};alvo.insertBefore(h("div",{class:"tl-recolher"},rc),fh.nextSibling);
     gr.forEach(function(g){var rec=!!TLN.recolhidos[g.rotulo],sec=h("section",{class:"rac-card tl-grupo"+(rec?" tl-grupo--recolhido":""),"aria-label":g.rotulo}),
-        cab=h("button",{type:"button",class:"tl-grupo-tit rac-t-secao","aria-expanded":rec?"false":"true"},h("span",{text:g.rotulo+" · "+g.eventos.length}),h("span",{class:"tl-grupo-seta","aria-hidden":"true",text:rec?"▸":"▾"}));
+        cab=h("button",{type:"button",class:"tl-grupo-tit rac-t-secao","aria-expanded":rec?"false":"true"},g.rotulo+" · "+g.eventos.length);   /* a seta vem do CSS (aria-expanded), para o texto do título continuar só o rótulo e a contagem */
       cab.onclick=function(){TLN.recolhidos[g.rotulo]=!rec;tlnDesenhar()};sec.appendChild(cab);
       if(!rec){var ul=h("div",{class:"tl-lista"});g.eventos.forEach(function(e){ul.appendChild(tlLinha(e,{data:TLN.agrup!=="dia",espaco:true}))});sec.appendChild(ul)}alvo.appendChild(sec)});
     if(TLN.temMais){var mais=rkBtn("sec",TLN.carregando?"Carregando…":"Carregar mais");mais.disabled=TLN.carregando;mais.onclick=function(){tlnCarregar(false)};alvo.appendChild(h("div",{class:"tl-mais"},mais))}

@@ -14,13 +14,15 @@ export function mensagem({ uid, flags = ["\\Seen"], data = "14-Nov-2026 10:20:30
 // (aplicarAntesDeCortar: o servidor FEZ a alteração e a resposta se perdeu); semCopyuid; semFlagsNoStore (o STORE não devolve as flags: o Worker precisa reler)
 export function servidorFalso({ senha = "abcd-efgh-ijkl-mnop", pastas = [], caixas = {}, literalPrimeiro = false, aoComando = () => {}, capacidade = "IMAP4rev1 UIDPLUS MOVE NAMESPACE", capacidadeDepois = null,
   leitura = false, recusar = false, cortar = false, aplicarAntesDeCortar = false, semCopyuid = false, semFlagsNoStore = false, moveNaoRemove = false,
-  copiaRecusa = false, copiaRecusaTexto = "NO [CANNOT] cópia recusada", copiaSumida = false, cortarNaMarca = false, recusarMarca = false, cortarNaCopia = false } = {}) {   // 27/11/2026 (servidor sem MOVE): COPY recusado / OK sem criar a cópia / queda ao receber o COPY (cópia feita) / queda ou recusa no STORE \Deleted
+  copiaRecusa = false, copiaRecusaTexto = "NO [CANNOT] cópia recusada", copiaSumida = false, cortarNaMarca = false, recusarMarca = false, cortarNaCopia = false,
+  appendRecusa = false, appendNoFim = false, appendCortar = false, appendSemUid = false } = {}) {   // p9.5 (rascunho): recusa antes do conteúdo / NO depois do conteúdo / queda depois do conteúdo (gravado) / OK sem APPENDUID   // 27/11/2026 (servidor sem MOVE): COPY recusado / OK sem criar a cópia / queda ao receber o COPY (cópia feita) / queda ou recusa no STORE \Deleted
   const log = [];
   const c2s = new TransformStream(), s2c = new TransformStream();
   const escritor = s2c.writable.getWriter(), leitor = c2s.readable.getReader();
   const enc = (s) => Uint8Array.from(s, (ch) => ch.charCodeAt(0) & 0xff);
   const dec = new TextDecoder("latin1");
-  let atual = null, buf = "", logado = false;
+  let atual = null, buf = "", logado = false, gravando = null;
+  const gravados = [];   // p9.5: o que chegou por APPEND (pasta, flags e o conteúdo), para os testes conferirem
   const env = (s) => escritor.write(enc(s));
   const cx = () => atual && caixas[atual];
 
@@ -64,6 +66,13 @@ export function servidorFalso({ senha = "abcd-efgh-ijkl-mnop", pastas = [], caix
       if (!c) { await env(tag + " NO [NONEXISTENT] Mailbox does not exist\r\n"); return; }
       atual = nome;
       await env("* " + c.msgs.length + " EXISTS\r\n* OK [UIDVALIDITY " + c.uidvalidity + "] UIDs valid\r\n* OK [UIDNEXT " + c.uidnext + "] Predicted next UID\r\n" + tag + (leitura ? " OK [READ-ONLY] SELECT completed\r\n" : " OK [READ-WRITE] SELECT completed\r\n")); return;
+    }
+    if (verbo === "APPEND") {   // p9.5: literal sincronizado; o conteúdo chega depois do "+"
+      const ap = /^ "(.*)" \(([^)]*)\) \{(\d+)\}$/.exec(resto);
+      if (!ap) { await env(tag + " BAD argumentos\r\n"); return; }
+      if (appendRecusa) { await env(tag + " NO [OVERQUOTA] sem espaço\r\n"); return; }
+      gravando = { tag, pasta: ap[1], flags: ap[2].split(" "), n: Number(ap[3]) };
+      await env("+ Ready for literal data\r\n"); return;
     }
     if (verbo === "LOGOUT") { await env("* BYE bye\r\n" + tag + " OK LOGOUT completed\r\n"); return; }
     if (verbo === "LIST") { await env(pastas.join("\r\n") + (pastas.length ? "\r\n" : "") + tag + " OK LIST completed\r\n"); return; }
@@ -132,8 +141,22 @@ export function servidorFalso({ senha = "abcd-efgh-ijkl-mnop", pastas = [], caix
     for (;;) {
       const { done, value } = await leitor.read(); if (done) break;
       buf += dec.decode(value, { stream: true });
-      let i; while ((i = buf.indexOf("\r\n")) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 2); await tratar(l); }
+      for (;;) {
+        if (gravando) {   // p9.5: o conteúdo do APPEND (n bytes + CRLF)
+          if (buf.length < gravando.n + 2) break;
+          const g = gravando, conteudo = buf.slice(0, g.n); buf = buf.slice(g.n + 2); gravando = null;
+          gravados.push({ pasta: g.pasta, flags: g.flags, conteudo });
+          const c = caixas[g.pasta];
+          if (appendCortar) { if (c) c.msgs.push({ uid: c.uidnext++, flags: g.flags, cab: conteudo.split("\r\n\r\n")[0] + "\r\n", partes: {}, data: "06-Dec-2026 10:00:00 +0000", tamanho: g.n }); await escritor.close(); return; }
+          if (!c) { await env(g.tag + " NO [TRYCREATE] pasta não existe\r\n"); continue; }
+          if (appendNoFim) { await env(g.tag + " NO [CANNOT] recusado\r\n"); continue; }
+          const uid = c.uidnext++; c.msgs.push({ uid, flags: g.flags, cab: conteudo.split("\r\n\r\n")[0] + "\r\n", partes: {}, data: "06-Dec-2026 10:00:00 +0000", tamanho: g.n });
+          await env(g.tag + " OK " + (appendSemUid ? "" : "[APPENDUID " + c.uidvalidity + " " + uid + "] ") + "APPEND completed\r\n"); continue;
+        }
+        const i = buf.indexOf("\r\n"); if (i < 0) break;
+        const l = buf.slice(0, i); buf = buf.slice(i + 2); await tratar(l);
+      }
     }
   })().catch(() => {});
-  return { log, socket: { readable: s2c.readable, writable: c2s.writable, close: async () => { try { await escritor.close(); } catch (_) { /* já fechado */ } } } };
+  return { log, gravados, socket: { readable: s2c.readable, writable: c2s.writable, close: async () => { try { await escritor.close(); } catch (_) { /* já fechado */ } } } };
 }

@@ -6,8 +6,10 @@ var RE_STORE_DEL = /^ STORE ([1-9]\d{0,9}) \+FLAGS \(\\Deleted\)$/;
 var RE_STORE_SINAL = /^ STORE ([1-9]\d{0,9}) ([+-])FLAGS \(\\Flagged\)$/;
 var RE_EXPUNGE_UID = /^ EXPUNGE ([1-9]\d{0,9})$/;
 var RE_BUSCA_MID = /^ SEARCH HEADER Message-ID "(<[^<>"\\\s\u0000-\u001f\u007f-\uffff]{1,250}>)"$/;
+var RE_APPEND = /^ "(.*)" \(\\Seen \\Draft\) \{([1-9]\d{0,7})\}$/;
 function comandoGestaoPermitido(verbo, args) {
   if (verbo === "SELECT") { const m = RE_SELECT.exec(args); return !!m && NOME_PASTA.test(m[1]); }
+  if (verbo === "APPEND") { const m = RE_APPEND.exec(args); return !!m && NOME_PASTA.test(m[1]) && Number(m[2]) <= POLITICA.imap.maxRascunhoBytes; }
   if (verbo === "UID") {
     let m = RE_STORE.exec(args); if (m) return uidOk(Number(m[1]));
     m = RE_MOVE.exec(args); if (m) return uidOk(Number(m[1])) && NOME_PASTA.test(m[2]);
@@ -18,7 +20,31 @@ function comandoGestaoPermitido(verbo, args) {
   }
   return false;
 }
-const GESTAO = Object.freeze({ permitido: comandoGestaoPermitido, muta: (verbo, args) => verbo === "UID" && /^ (?:STORE|MOVE|COPY|EXPUNGE) /.test(args) });
+const GESTAO = Object.freeze({ permitido: comandoGestaoPermitido, muta: (verbo, args) => verbo === "APPEND" || verbo === "UID" && /^ (?:STORE|MOVE|COPY|EXPUNGE) /.test(args) });
+var APPENDUID = /\[APPENDUID (\d{1,10}) (\d{1,10})\]/i;
+async function gravarNaPasta(ctx, pasta, mensagem) {
+  const args = ' "' + conferirPasta(pasta) + '" (\\Seen \\Draft) {' + mensagem.length + "}";
+  if (!/^[\x00-\x7f]*$/.test(mensagem) || !ctx.gestao || !ctx.gestao.permitido("APPEND", args)) throw new ErroImap("comando_nao_permitido");
+  ctx.n += 1;
+  const tag = "a" + ctx.n, escrever2 = /* @__PURE__ */ __name((t) => Promise.race([ctx.escritor.write(ctx.codificador.encode(t)), ctx.prazo]), "escrever");
+  await escrever2(tag + " APPEND" + args + "\r\n");
+  for (; ; ) {
+    const l = await ctx.leitor.linha();
+    if (l.startsWith("+")) break;
+    if (l.startsWith(tag + " ")) throw new ErroImap("acao_recusada");
+    if (!l.startsWith("* ")) throw new ErroImap("resposta_inesperada");
+  }
+  ctx.mutacaoEnviada = true;
+  await escrever2(mensagem + "\r\n");
+  for (; ; ) {
+    const l = await ctx.leitor.linha();
+    if (l.startsWith(tag + " ")) {
+      const d = l.slice(tag.length + 1);
+      return { status: d.split(" ")[0].toUpperCase(), resto: d };
+    }
+    if (!l.startsWith("* ")) throw new ErroImap("resposta_inesperada");
+  }
+}
 async function selecionar(ctx, pasta, uidvalidityEsperado) {
   const r = await executarComando(ctx, "SELECT", ' "' + conferirPasta(pasta) + '"', 1024);
   if (r.status === "OK" && /\[READ-ONLY\]/i.test(r.resto)) throw new ErroImap("pasta_somente_leitura");
@@ -128,6 +154,18 @@ const OPERACOES_GESTAO = {
     if (cu && Number(cu[2]) === p.uid && uidOk(Number(cu[1])) && uidOk(Number(cu[3]))) saida.destino = { uidvalidity: Number(cu[1]), uid: Number(cu[3]) };
     let restou = null; try { restou = await flagsDe(ctx, p.uid); } catch (_) { restou = null; }
     if (restou !== null) throw new ErroImap("acao_incerta");
+    return saida;
+  },
+  async salvar_rascunho(ctx, p) {
+    if (typeof p.mensagem !== "string" || !p.mensagem.length) throw new ErroImap("parametro_invalido");
+    conferirPasta(p.pasta);
+    const { pastas } = await OPERACOES.listar_pastas(ctx);
+    const destino = pastas.find((x) => x.nome === p.pasta);
+    if (!destino || !destino.selecionavel || !(destino.uso === "rascunhos" || destino.nome.toLowerCase() === "drafts")) throw new ErroImap("pasta_invalida");
+    const r = await gravarNaPasta(ctx, p.pasta, p.mensagem);
+    if (r.status !== "OK") throw new ErroImap("acao_recusada");
+    const au = APPENDUID.exec(r.resto), saida = { resultado: "salvo" };
+    if (au && uidOk(Number(au[1])) && uidOk(Number(au[2]))) saida.destino = { uidvalidity: Number(au[1]), uid: Number(au[2]) };
     return saida;
   },
   async verificar_mensagem(ctx, p) {

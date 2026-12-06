@@ -339,7 +339,8 @@ export const OPERACOES = {
 //   UID STORE <uid> +FLAGS (\Seen) | -FLAGS (\Seen)   marcar como lida / não lida: UMA flag, UMA mensagem, nada mais (nunca \Deleted);
 //   UID MOVE <uid> "<destino>"                mover UMA mensagem (RFC 6851; só se o servidor anunciar MOVE DEPOIS do login).
 //   SEM MOVE no servidor (iCloud, 27/11/2026): UID COPY <uid> "<destino>" (cópia CONFIRMADA por busca do Message-ID no destino), UID STORE <uid> +FLAGS (\Deleted) na original e, só com UIDPLUS, UID EXPUNGE <uid> (UM UID).
-// NUNCA existem aqui: EXPUNGE global (sem UID), UID EXPUNGE de conjunto, CLOSE, COPY de conjunto, \Deleted fora desse fluxo, APPEND, DELETE. Sem UIDPLUS a original fica só marcada (escondida da lista e da verificação); nunca se expurga a pasta.
+//   RASCUNHO (p9.5, 06/12/2026, decisão do dono: o rascunho fica na própria conta): APPEND "<pasta Rascunhos>" (\Seen \Draft) {n} de UMA mensagem já montada, só numa pasta que a LISTAGEM comprova ser a de Rascunhos.
+// NUNCA existem aqui: EXPUNGE global (sem UID), UID EXPUNGE de conjunto, CLOSE, COPY de conjunto, \Deleted fora desse fluxo, APPEND fora da pasta Rascunhos, DELETE. Sem UIDPLUS a original fica só marcada (escondida da lista e da verificação); nunca se expurga a pasta.
 // Antes de qualquer alteração: UIDVALIDITY conferido na abertura e IDENTIDADE da mensagem conferida (UID existe; Message-ID e tamanho iguais aos do cache, quando informados).
 // Depois: a resposta ETIQUETADA do servidor é a confirmação (OK = feito; NO/BAD = recusado; nada ou resposta quebrada depois do envio = "acao_incerta", nunca "feito").
 // Nenhum comando livre do navegador chega aqui: o navegador pede uma ação; o Worker monta o comando a partir de UID/UIDVALIDITY numéricos e nomes de pasta que a LISTAGEM do servidor comprovou.
@@ -356,10 +357,13 @@ const RE_STORE_DEL = /^ STORE ([1-9]\d{0,9}) \+FLAGS \(\\Deleted\)$/;
 const RE_STORE_SINAL = /^ STORE ([1-9]\d{0,9}) ([+-])FLAGS \(\\Flagged\)$/;
 const RE_EXPUNGE_UID = /^ EXPUNGE ([1-9]\d{0,9})$/;
 const RE_BUSCA_MID = /^ SEARCH HEADER Message-ID "(<[^<>"\\\s\u0000-\u001f\u007f-\uffff]{1,250}>)"$/;
+// rascunho (p9.5): UMA mensagem, flags fixas (\Seen \Draft), tamanho declarado (literal sincronizado) dentro do limite
+const RE_APPEND = /^ "(.*)" \(\\Seen \\Draft\) \{([1-9]\d{0,7})\}$/;
 
 // comandos EXTRAS (além da lista de leitura do imap.mjs) que uma sessão de gerenciamento aceita; conferidos a cada envio, antes de escrever no socket
 export function comandoGestaoPermitido(verbo, args) {
   if (verbo === "SELECT") { const m = RE_SELECT.exec(args); return !!m && NOME_PASTA.test(m[1]); }
+  if (verbo === "APPEND") { const m = RE_APPEND.exec(args); return !!m && NOME_PASTA.test(m[1]) && Number(m[2]) <= POLITICA.imap.maxRascunhoBytes; }
   if (verbo === "UID") {
     let m = RE_STORE.exec(args); if (m) return uidOk(Number(m[1]));
     m = RE_MOVE.exec(args); if (m) return uidOk(Number(m[1])) && NOME_PASTA.test(m[2]);
@@ -372,7 +376,30 @@ export function comandoGestaoPermitido(verbo, args) {
   return false;
 }
 // o gancho entregue à sessão: `permitido` (lista fechada) e `muta` (este comando altera a caixa: a partir dele, falha de transporte é INCERTA)
-export const GESTAO = Object.freeze({ permitido: comandoGestaoPermitido, muta: (verbo, args) => verbo === "UID" && /^ (?:STORE|MOVE|COPY|EXPUNGE) /.test(args) });
+export const GESTAO = Object.freeze({ permitido: comandoGestaoPermitido, muta: (verbo, args) => verbo === "APPEND" || (verbo === "UID" && /^ (?:STORE|MOVE|COPY|EXPUNGE) /.test(args)) });
+
+// p9.5: grava UMA mensagem na pasta (literal sincronizado: o servidor pede o conteúdo com "+"). Conferido pela lista fechada ANTES de escrever no socket; a partir do envio do conteúdo, falha de transporte = INCERTO.
+const APPENDUID = /\[APPENDUID (\d{1,10}) (\d{1,10})\]/i;
+async function gravarNaPasta(ctx, pasta, mensagem) {
+  const args = ' "' + conferirPasta(pasta) + '" (\\Seen \\Draft) {' + mensagem.length + "}";
+  if (!/^[\x00-\x7f]*$/.test(mensagem) || !ctx.gestao || !ctx.gestao.permitido("APPEND", args)) throw new ErroImap("comando_nao_permitido");
+  ctx.n += 1;
+  const tag = "a" + ctx.n, escrever = (t) => Promise.race([ctx.escritor.write(ctx.codificador.encode(t)), ctx.prazo]);
+  await escrever(tag + " APPEND" + args + "\r\n");
+  for (;;) {   // o servidor aceita receber o conteúdo ("+") ou recusa já (linha etiquetada: nada foi gravado)
+    const l = await ctx.leitor.linha();
+    if (l.startsWith("+")) break;
+    if (l.startsWith(tag + " ")) throw new ErroImap("acao_recusada");
+    if (!l.startsWith("* ")) throw new ErroImap("resposta_inesperada");
+  }
+  ctx.mutacaoEnviada = true;
+  await escrever(mensagem + "\r\n");
+  for (;;) {
+    const l = await ctx.leitor.linha();
+    if (l.startsWith(tag + " ")) { const d = l.slice(tag.length + 1); return { status: d.split(" ")[0].toUpperCase(), resto: d }; }
+    if (!l.startsWith("* ")) throw new ErroImap("resposta_inesperada");
+  }
+}
 
 // SELECT (escrita) com a mesma conferência de UIDVALIDITY do EXAMINE; recusa pasta só de leitura
 async function selecionar(ctx, pasta, uidvalidityEsperado) {
@@ -519,6 +546,20 @@ export const OPERACOES_GESTAO = {
     // conferência extra (melhor esforço): a mensagem NÃO pode mais existir na origem. Falha de rede aqui não desfaz o OK etiquetado.
     let restou = null; try { restou = await flagsDe(ctx, p.uid); } catch (_) { restou = null; }
     if (restou !== null) throw new ErroImap("acao_incerta");
+    return saida;
+  },
+
+  // p9.5 · p: { pasta, mensagem } — a mensagem vem montada por saida.mjs (ASCII, limite próprio); a pasta TEM de ser a de Rascunhos na listagem do servidor (atributo \Drafts ou o nome "Drafts" do iCloud)
+  async salvar_rascunho(ctx, p) {
+    if (typeof p.mensagem !== "string" || !p.mensagem.length) throw new ErroImap("parametro_invalido");
+    conferirPasta(p.pasta);
+    const { pastas } = await OPERACOES.listar_pastas(ctx);
+    const destino = pastas.find((x) => x.nome === p.pasta);
+    if (!destino || !destino.selecionavel || !(destino.uso === "rascunhos" || destino.nome.toLowerCase() === "drafts")) throw new ErroImap("pasta_invalida");
+    const r = await gravarNaPasta(ctx, p.pasta, p.mensagem);
+    if (r.status !== "OK") throw new ErroImap("acao_recusada");   // NO/BAD etiquetado: nada foi gravado
+    const au = APPENDUID.exec(r.resto), saida = { resultado: "salvo" };
+    if (au && uidOk(Number(au[1])) && uidOk(Number(au[2]))) saida.destino = { uidvalidity: Number(au[1]), uid: Number(au[2]) };
     return saida;
   },
 

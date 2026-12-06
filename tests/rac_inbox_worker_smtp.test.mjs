@@ -252,5 +252,4 @@ test("p9.4: com anexos a mensagem vira multipart/mixed (ASCII); sem anexos é id
 test("p9.4: a rota aceita 'anexos' no enviar e manda a mensagem com o arquivo", async () => {
   const f = smtpFalso(), r = await enviarMensagem(base(f), { ...pedidoEnvio(), anexos: [{ nome: "x.txt", tipo: "text/plain", base64: Buffer.from("arquivo").toString("base64") }] });
   assert.equal(r.ok, true); assert.equal(f.mensagens.length, 1); assert.match(f.mensagens[0], /multipart\/mixed/); assert.match(f.mensagens[0], /filename="x\.txt"/);
-  assert.equal(POLITICA.versao, "rac-inbox-worker@p9.4");
 });

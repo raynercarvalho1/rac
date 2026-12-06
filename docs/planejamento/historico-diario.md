@@ -3032,3 +3032,14 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Lote 11 parte 2 (agendar envio, adiar mensagem, categorias) e Lote 12 (e-mails formatados com segurança).
 
+## 06/12/2026 (8) · Inbox: Lote 11 parte 1 publicada e categorias
+### 1. O que fizemos
+- Parte 1 publicada: PR #207 mesclado com CI verde; site `2026-12-05.16` no ar; assinatura e desfazer envio aprovados pelo dono.
+- Decisão do dono: sem agendar envio e sem adiar mensagem; só categorias.
+- Categorias guardadas no RAC (`PESSOAL.inboxCategorias`): padrão do Documento 10, criar e remover em Gerenciar contas, marcar pela leitura e em lote, etiquetas na linha, filtro pelo botão de etiqueta ao lado da busca. Arquivos: `nucleo.js`, `js/inbox.js`, `css/rac.css`; site `2026-12-05.17`.
+- Testes: 2 novos em `inbox_lote` (núcleo e tela); validação visual (440 e 1440, claro e escuro) sem corte, sem rolagem lateral e sem alvo pequeno.
+### 2. O que estamos fazendo
+- Publicação do site `2026-12-05.17`.
+### 3. O que vamos fazer
+- Lote 12: e-mails formatados (HTML) exibidos com segurança.
+

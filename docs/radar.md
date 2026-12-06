@@ -188,3 +188,8 @@ A aba Descobrir **não cria fluxo paralelo**: usa os produtos (`radar_itens`) e 
 
 ## Custos e dependências
 **Custo incorrido nesta etapa: R$ 0,00** (nenhuma chamada de IA, nenhum serviço contratado). Dependem de você: publicar a função `radar`; 044 + republicar a `rac-ia` + ligar a ação (IA, paga por uso); 045 (agendamento); credencial do Mercado Livre; um link de produto da Americanas para validar.
+
+
+## Estado de publicação conferido em 06/12/2026
+
+A Edge Function radar aparece como ACTIVE, versão Supabase 20, no inventário de produção. Um comentário antigo em supabase/functions/radar/index.ts ainda diz “NÃO FOI PUBLICADA”; está desatualizado e deve ser corrigido na próxima manutenção. Isso não prova que todas as capacidades do Radar estejam ligadas: agendamento e descoberta dependem de migrations e configurações próprias. Ver Documento 24 em planejamento.

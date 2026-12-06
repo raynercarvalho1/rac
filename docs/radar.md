@@ -80,8 +80,9 @@ O **CEP padrão** só é cadastrado/trocado na tela (8 dígitos, confirmação a
 | Equivalência por regras: GTIN, marca, modelo, variante **e medidas dos títulos** (capacidade, quantidade, voltagem, GB, polegadas, BTU) | **funciona**; só sugere, o dono confirma |
 | Sinais de anúncio suspeito (queda grande, marketplace sem vendedor, parcelado abaixo do à vista, disponibilidade incerta) | **funciona** na aba Oportunidades; nunca descarta a oferta |
 | IA (`radar.equivalencia`) | **fiação pronta na tela, desligada por padrão** (Ajustes). Sem 044, sem republicar a `rac-ia` e sem liberação REAL, o servidor responde `sem_real` e **não cobra**. **Nenhuma chamada real já foi feita** |
-| Leitura de URL ("Ler da página") e coleta | código pronto e testado; **função `radar` não publicada**. Leitura real de páginas confirmada hoje em KaBuM e Fast Shop (`docs/radar-fontes.md`); coleta automática **não está operando** |
-| Aviso por notificação | **independente da Garmin** (`radar/push.ts` + `rotina.ts`), testado com decifragem do lado do aparelho; **não ligado**: depende de publicar a função e de agendar (045). **Nenhuma notificação foi enviada** |
+| Leitura de URL ("Ler da página") | Edge Function `radar` publicada (ACTIVE v20 em 06/12/2026); leituras reais de páginas KaBuM e Fast Shop foram confirmadas no teste de 09/11/2026. |
+| Coleta automática | função publicada e agendamento `radar-rotina` ativo (045); **execução recente não comprovada**: em 06/12/2026 não havia registros em `radar_coletas` nos 14 dias consultados. |
+| Aviso por notificação | **independente da Garmin** (`radar/push.ts` + `rotina.ts`); depende da execução da rotina, das chaves VAPID e de aparelho inscrito. Não há evidência recente de notificação enviada. |
 | Agendamento | `supabase/045_radar_rotina.sql` (**aplicada**; funciona desde a 047) |
 | Mercado Livre | **depende de credencial**; mapeamento pronto e testado só com dados fictícios; ciclo OAuth ainda não existe |
 
@@ -187,9 +188,9 @@ A aba Descobrir **não cria fluxo paralelo**: usa os produtos (`radar_itens`) e 
 **Limites conhecidos (documentação oficial, 11/11/2026):** a validade do `page_token` não é documentada; o custo em créditos de `google_immersive_product` e `google_product` não é informado (assumido 1); Pix, parcelamento, prazo de entrega e condição não são campos documentados das lojas; não se sabe se o link da loja é direto ou redirecionado. Testes: `radar_descoberta_ofertas`, `radar_descoberta`, `radar_descoberta_sql` (PGlite), `radar_orcamento` (concorrência, HTTP 200, falhas após a chamada, incertas; só mocks), `radar_orcamento_sql` (PGlite) e `radar_tela`.
 
 ## Custos e dependências
-**Custo incorrido nesta etapa: R$ 0,00** (nenhuma chamada de IA, nenhum serviço contratado). Dependem de você: publicar a função `radar`; 044 + republicar a `rac-ia` + ligar a ação (IA, paga por uso); 045 (agendamento); credencial do Mercado Livre; um link de produto da Americanas para validar.
+**Custo incorrido nesta etapa: R$ 0,00** (nenhuma chamada de IA, nenhum serviço contratado). A função `radar` está publicada (v20) e o agendamento 045 está ativo. Ainda dependem de decisão/ação do dono: 044 + republicar a `rac-ia` + ligar a ação (IA, paga por uso); credencial e ciclo OAuth do Mercado Livre; um link de produto da Americanas para validar.
 
 
 ## Estado de publicação conferido em 06/12/2026
 
-A Edge Function radar aparece como ACTIVE, versão Supabase 20, no inventário de produção. Um comentário antigo em supabase/functions/radar/index.ts ainda diz “NÃO FOI PUBLICADA”; está desatualizado e deve ser corrigido na próxima manutenção. Isso não prova que todas as capacidades do Radar estejam ligadas: agendamento e descoberta dependem de migrations e configurações próprias. Ver Documento 24 em planejamento.
+A Edge Function `radar` aparece como ACTIVE, versão Supabase 20, no inventário de produção. O agendamento `radar-rotina` (045) está ativo, mas a consulta de 06/12/2026 não encontrou registros em `radar_coletas` nos 14 dias anteriores; portanto, a execução automática recente não está comprovada. A migration 048 está aplicada e a descoberta está implementada; o uso real depende de configuração/credencial SerpApi e orçamento. O comentário antigo no início de `supabase/functions/radar/index.ts` foi corrigido no repositório; a alteração é apenas comentário e não exige republicação. Ver Documento 24 em planejamento.

@@ -56,3 +56,8 @@ Enquanto isso, ofertas do Mercado Livre continuam sendo registradas à mão.
 1. Validar uma execução real recente da rotina e confirmar registros em `radar_coletas`; em 06/12/2026 não havia registros nos 14 dias consultados.
 2. Fornecer um link real de produto da Americanas para validar a fonte.
 3. Se quiser integrar o Mercado Livre, criar o aplicativo e construir o ciclo OAuth com refresh token rotativo; a credencial e esse fluxo ainda faltam.
+
+
+## Estado operacional — pausado (06/12/2026)
+
+O Radar está **pausado para uso operacional e melhorias futuras**. A rotina cron permanece tecnicamente ativa, mas a descoberta automática está desligada por configuração ausente (padrão seguro do código). A consulta de produção encontrou quatro itens monitorados, três lojas ativas e nenhuma oferta em `radar_ofertas`; não havia ofertas vinculadas para a coleta tradicional. Não tratar o Radar como monitoramento contínuo disponível. Nenhum cron, secret, dado ou função foi alterado para registrar esta pausa. A retomada exige revisão e validação ponta a ponta, orçamento/credencial e autorização do dono.

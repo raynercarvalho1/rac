@@ -66,7 +66,7 @@ const corpoDaMensagem = (m) => { const [cab, ...resto] = m.split("\r\n\r\n"); co
 
 test("a política do SMTP é fixa: smtp.mail.me.com:587, limites de destinatários e de tamanho, e nada de envio em massa", () => {
   assert.equal(POLITICA.smtp.host, "smtp.mail.me.com"); assert.equal(POLITICA.smtp.porta, 587);
-  assert.ok(POLITICA.smtp.maxDestinatarios <= 20 && POLITICA.smtp.maxMensagemBytes <= 262144);
+  assert.ok(POLITICA.smtp.maxDestinatarios <= 20 && POLITICA.smtp.maxMensagemBytes <= 4718592 && POLITICA.canal.corpoMaxEnvioBytes <= 4718592 && POLITICA.canal.corpoMaxBytes === 4096);
   assert.deepEqual(POLITICA.saida, ["smtp_prova", "enviar"]); assert.ok(POLITICA.operacoes.includes("enviar") && POLITICA.operacoes.includes("smtp_prova"));
 });
 
@@ -177,7 +177,7 @@ test("validação fechada do pedido: endereço, injeção de cabeçalho, duplici
   assert.equal(ex({ assunto: "Oi\r\nBcc: x@y.com" }), "assunto_invalido"); assert.equal(ex({ assunto: "x".repeat(301) }), "assunto_invalido");
   assert.equal(ex({ texto: "x".repeat(100001) }), "texto_grande_demais"); assert.equal(ex({ message_id: "<a b@c>" }), "message_id_invalido"); assert.equal(ex({ message_id: "sem-colchetes@c.com" }), "message_id_invalido");
   assert.equal(ex({ data: "ontem" }), "pedido_invalido"); assert.equal(ex({ de: "x" }), "pedido_invalido");
-  assert.throws(() => examinarEnvio({ ...pedidoEnvio(), operacao: "enviar", anexos: [] }), (e) => e.codigo === "pedido_invalido", "campo desconhecido (anexo) é recusado nesta etapa");
+  assert.throws(() => examinarEnvio({ ...pedidoEnvio(), operacao: "enviar", extra: [] }), (e) => e.codigo === "pedido_invalido", "campo desconhecido é recusado");
   assert.equal(codificarCabecalho("simples"), "simples"); assert.ok(/^=\?UTF-8\?B\?[A-Za-z0-9+/=]+\?=/.test(codificarCabecalho("ação")));
   const longo = codificarCabecalho("ç".repeat(200)); assert.ok(longo.split("\r\n ").every((p) => p.length <= 75), "palavras codificadas de até 75 caracteres"); assert.equal(decodificarCabecalho(longo.replace(/\r\n /g, " ")), "ç".repeat(200));
 });
@@ -209,7 +209,7 @@ test("pela rota assinada: enviar responde só dados fechados; falha e incerto vi
 test("pela rota: o limite grande vale só para as operações de saída; as de leitura continuam em 4 KiB; sem assinatura nada é lido nem enviado", async () => {
   const f = smtpFalso(); const grande = { operacao: "testar_conta", conta_id: CONTA, usuario: USUARIO, senha: SENHA, lixo: "x".repeat(5000) };
   const r = await lerJson(await tratar(await pedidoAssinado(grande), depsRota(f))); assert.deepEqual([r.status, r.json.erro], [413, "corpo_grande_demais"]);
-  const enorme = { operacao: "enviar", conta_id: CONTA, usuario: USUARIO, senha: SENHA, ...pedidoEnvio({ texto: "x".repeat(300000) }) };
+  const enorme = { operacao: "enviar", conta_id: CONTA, usuario: USUARIO, senha: SENHA, ...pedidoEnvio({ texto: "x".repeat(4800000) }) };
   assert.equal((await tratar(await pedidoAssinado(enorme), depsRota(f))).status, 413, "acima do limite da própria saída");
   const semAssin = await tratar(new Request("https://w/v1/op", { method: "POST", headers: { "Content-Type": "application/json", "X-RAC-Operacao": "enviar" }, body: JSON.stringify({ operacao: "enviar" }) }), depsRota(f)); assert.equal(semAssin.status, 401);
   assert.equal(f.estado.abertos, 0, "nada abriu conexão");
@@ -222,4 +222,35 @@ test("a prova pela rota: só envia teste se for pedido, e o teste exige endereç
   assert.equal(examinarCorpo(enc.encode(JSON.stringify({ ...base0, enviar_teste: true })), "smtp_prova").erro, "campo_invalido", "teste sem endereço não passa");
   assert.equal(examinarCorpo(enc.encode(JSON.stringify({ ...base0, endereco: USUARIO })), "smtp_prova").erro, "campos_inesperados");
   const com = await lerJson(await tratar(await pedidoAssinado({ ...base0, enviar_teste: true, endereco: USUARIO, message_id: MSGID, data: DATA }), depsRota(smtpFalso()))); assert.equal(com.json.dados.teste, "enviado");
+});
+
+/* ---------- p9.4 (06/12/2026): anexos no envio ---------- */
+test("p9.4: anexos no pedido enviar: esquema fechado e os mesmos limites do contrato da função", () => {
+  const B = (n) => Buffer.alloc(n, 7).toString("base64"), A = (x = {}) => ({ nome: "nota.pdf", tipo: "application/pdf", base64: B(10), ...x });
+  const env = (anexos) => examinarEnvio({ operacao: "enviar", conta_id: "x", usuario: USUARIO, senha: SENHA, ...pedidoEnvio(), anexos });
+  assert.deepEqual(env([A()]).anexos, [{ nome: "nota.pdf", tipo: "application/pdf", base64: B(10) }]);
+  assert.deepEqual(examinarEnvio({ operacao: "enviar", ...pedidoEnvio() }).anexos, [], "sem anexos continua valendo");
+  for (const [l, cod] of [[[A({ nome: "../x" })], "pedido_invalido"], [[A({ nome: "a\nb" })], "pedido_invalido"], [[A({ tipo: "pdf" })], "pedido_invalido"], [[A({ base64: "abc" })], "pedido_invalido"],
+    [[A({ extra: 1 })], "pedido_invalido"], [Array.from({ length: 6 }, () => A()), "pedido_invalido"], [[A({ base64: B(2621441) })], "mensagem_grande_demais"], ["x", "pedido_invalido"]])
+    assert.throws(() => env(l), (e) => e.codigo === cod, JSON.stringify(l).slice(0, 60));
+  assert.equal(env([A({ base64: B(2621440) })]).anexos.length, 1, "exatamente 2,5 MB passa");
+});
+
+test("p9.4: com anexos a mensagem vira multipart/mixed (ASCII); sem anexos é idêntica à de antes", () => {
+  const sem = montarMensagem(pedidoEnvio());
+  assert.match(sem, /Content-Type: text\/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n/); assert.ok(!/multipart/.test(sem));
+  const bytes = Buffer.from("conteúdo do anexo ".repeat(40)), m = montarMensagem(pedidoEnvio({ anexos: [{ nome: "relatório.pdf", tipo: "application/pdf", base64: bytes.toString("base64") }, { nome: "a.txt", tipo: "text/plain", base64: Buffer.from("oi").toString("base64") }] }));
+  assert.ok(/^[\x00-\x7f]*$/.test(m)); const fr = /boundary="([^"]+)"/.exec(m)[1];
+  const partes = m.split("--" + fr); assert.equal(partes.length, 5, "preâmbulo, texto, 2 anexos e o fecho"); assert.ok(partes[4].startsWith("--"));
+  assert.equal(Buffer.from(partes[1].split("\r\n\r\n")[1].replace(/\r\n/g, ""), "base64").toString("utf8"), "Oi, tudo bem?");
+  assert.match(partes[2], /Content-Disposition: attachment; filename="=\?UTF-8\?B\?/); assert.equal(Buffer.from(partes[2].split("\r\n\r\n")[1].replace(/\r\n/g, ""), "base64").toString(), bytes.toString());
+  assert.match(partes[3], /filename="a\.txt"/); assert.ok(m.split("\r\n").every((l) => l.length <= 998));
+  const grande = montarMensagem(pedidoEnvio({ anexos: [{ nome: "g.bin", tipo: "application/octet-stream", base64: Buffer.alloc(2621440, 1).toString("base64") }] }));
+  assert.ok(grande.length <= POLITICA.smtp.maxMensagemBytes, "2,5 MB de anexo cabem na mensagem");
+});
+
+test("p9.4: a rota aceita 'anexos' no enviar e manda a mensagem com o arquivo", async () => {
+  const f = smtpFalso(), r = await enviarMensagem(base(f), { ...pedidoEnvio(), anexos: [{ nome: "x.txt", tipo: "text/plain", base64: Buffer.from("arquivo").toString("base64") }] });
+  assert.equal(r.ok, true); assert.equal(f.mensagens.length, 1); assert.match(f.mensagens[0], /multipart\/mixed/); assert.match(f.mensagens[0], /filename="x\.txt"/);
+  assert.equal(POLITICA.versao, "rac-inbox-worker@p9.4");
 });

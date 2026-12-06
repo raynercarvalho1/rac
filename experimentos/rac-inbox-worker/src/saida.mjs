@@ -42,7 +42,7 @@ export function dataRfc(iso) {
 
 /* Valida o pedido "enviar" (esquema FECHADO). Devolve o pedido normalizado ou lança ErroSaida. `d` já passou pelo esquema geral (conta_id, usuario, senha). */
 export function examinarEnvio(d, politica = POLITICA) {
-  const c = politica.smtp, permitidos = ["operacao", "conta_id", "usuario", "senha", "de", "para", "cc", "cco", "assunto", "texto", "message_id", "em_resposta_a", "referencias", "data"];
+  const c = politica.smtp, permitidos = ["operacao", "conta_id", "usuario", "senha", "de", "para", "cc", "cco", "assunto", "texto", "message_id", "em_resposta_a", "referencias", "data", "anexos"];
   if (Object.keys(d).some((k) => !permitidos.includes(k))) throw new ErroSaida("pedido_invalido");
   if (!enderecoValido(d.de)) throw new ErroSaida("pedido_invalido");
   const lista = (v, obrigatoria) => {
@@ -66,7 +66,29 @@ export function examinarEnvio(d, politica = POLITICA) {
     refs = d.referencias;
   }
   if (refs.length && !emResposta) throw new ErroSaida("pedido_invalido");
-  return { de: normalizarEndereco(d.de), para, cc, cco, assunto: d.assunto, texto: d.texto, message_id: d.message_id, em_resposta_a: emResposta, referencias: refs, data: d.data };
+  const anexos = d.anexos === undefined ? [] : examinarAnexos(d.anexos, c);
+  return { de: normalizarEndereco(d.de), para, cc, cco, assunto: d.assunto, texto: d.texto, message_id: d.message_id, em_resposta_a: emResposta, referencias: refs, data: d.data, anexos };
+}
+
+/* anexos (p9.4): esquema FECHADO, os mesmos limites do contrato da função. Nome sem controle e sem barra, tipo MIME simples, base64 válido; a soma dos tamanhos REAIS é limitada */
+const RE_TIPO_ANEXO = /^[a-z0-9][a-z0-9.+-]{0,60}[/][a-z0-9][a-z0-9.+-]{0,80}$/, RE_B64 = /^[A-Za-z0-9+/]*={0,2}$/;
+export function examinarAnexos(v, c = POLITICA.smtp) {
+  if (!Array.isArray(v) || v.length > c.maxAnexos) throw new ErroSaida("pedido_invalido");
+  let total = 0;
+  return v.map((a) => {
+    if (!a || typeof a !== "object" || Array.isArray(a) || Object.keys(a).some((k) => k !== "nome" && k !== "tipo" && k !== "base64")) throw new ErroSaida("pedido_invalido");
+    const nome = typeof a.nome === "string" ? a.nome.trim() : "", tipo = typeof a.tipo === "string" ? a.tipo.toLowerCase() : "", b = typeof a.base64 === "string" ? a.base64 : "";
+    if (!nome || nome.length > c.maxNomeAnexo || !SEM_CONTROLE.test(nome) || /[\\/]/.test(nome) || !RE_TIPO_ANEXO.test(tipo)) throw new ErroSaida("pedido_invalido");
+    if (!b || b.length % 4 !== 0 || !RE_B64.test(b)) throw new ErroSaida("pedido_invalido");
+    total += Math.floor((b.length * 3) / 4) - (b.endsWith("==") ? 2 : b.endsWith("=") ? 1 : 0);
+    if (total > c.maxAnexosBytes) throw new ErroSaida("mensagem_grande_demais");
+    return { nome, tipo, base64: b };
+  });
+}
+/* nome de arquivo no cabeçalho: ASCII simples entre aspas; o resto (acentos) numa palavra codificada (RFC 2047), que Apple Mail, Gmail e Outlook entendem */
+export function nomeArquivo(n) {
+  if (/^[\x20-\x7e]*$/.test(n) && !/["\\]/.test(n)) return '"' + n + '"';
+  return '"=?UTF-8?B?' + b64(enc.encode(n)) + '?="';
 }
 
 /* Monta a mensagem (ASCII, CRLF). O Cco NÃO aparece em cabeçalho nenhum: só vira destinatário no envelope. */
@@ -80,8 +102,22 @@ export function montarMensagem(p, politica = POLITICA) {
   if (p.cc.length) h.push("Cc: " + p.cc.join(", "));
   h.push("Subject: " + codificarCabecalho(p.assunto), "Message-ID: " + p.message_id);
   if (p.em_resposta_a) { h.push("In-Reply-To: " + p.em_resposta_a); h.push("References: " + [...p.referencias.filter((r) => r !== p.em_resposta_a), p.em_resposta_a].join(" ")); }
-  h.push("MIME-Version: 1.0", "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64");
-  const msg = h.join("\r\n") + "\r\n\r\n" + base64Linhas(enc.encode(texto)) + "\r\n";
+  h.push("MIME-Version: 1.0");
+  const corpo = base64Linhas(enc.encode(texto));
+  let msg;
+  if (!p.anexos || !p.anexos.length) {   // sem anexos: exatamente a mensagem de antes
+    h.push("Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64");
+    msg = h.join("\r\n") + "\r\n\r\n" + corpo + "\r\n";
+  } else {   // com anexos (p9.4): multipart/mixed = o texto e, depois, cada arquivo em base64 com linhas de 76 colunas
+    const fr = "=_rac_" + Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, "0")).join("");
+    h.push('Content-Type: multipart/mixed; boundary="' + fr + '"');
+    const partes = ["--" + fr + "\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" + corpo];
+    for (const a of p.anexos) {
+      const n = nomeArquivo(a.nome);
+      partes.push("--" + fr + "\r\nContent-Type: " + a.tipo + "; name=" + n + "\r\nContent-Disposition: attachment; filename=" + n + "\r\nContent-Transfer-Encoding: base64\r\n\r\n" + (a.base64.match(/.{1,76}/g) || []).join("\r\n"));
+    }
+    msg = h.join("\r\n") + "\r\n\r\n" + partes.join("\r\n") + "\r\n--" + fr + "--\r\n";
+  }
   if (msg.length > politica.smtp.maxMensagemBytes) throw new ErroSaida("mensagem_grande_demais");
   if (!/^[\x00-\x7f]*$/.test(msg)) throw new ErroSaida("pedido_invalido");
   return msg;

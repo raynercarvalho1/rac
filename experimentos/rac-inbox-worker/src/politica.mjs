@@ -3,8 +3,8 @@
 // Quem chama é autenticado por ASSINATURA HMAC (canal.mjs), nunca por token do usuário; o navegador nunca fala com este Worker.
 
 export const POLITICA = Object.freeze({
-  // canal assinado: versão do protocolo, janela de tempo e retenção do registro de nonces (≥ 2 janelas: um nonce nunca volta dentro da validade)
-  canal: Object.freeze({ versao: "rac-canal-v1", caminho: "/v1/op", janelaS: 60, nonceRetencaoS: 600, corpoMaxBytes: 4096, corpoMaxEnvioBytes: 262144, chavesAceitas: Object.freeze(["k1", "k2"]) }),
+  // canal assinado (o corpo do "enviar" leva os anexos em base64: até 4,5 MiB; as demais operações seguem em 4 KiB): versão do protocolo, janela de tempo e retenção do registro de nonces (≥ 2 janelas: um nonce nunca volta dentro da validade)
+  canal: Object.freeze({ versao: "rac-canal-v1", caminho: "/v1/op", janelaS: 60, nonceRetencaoS: 600, corpoMaxBytes: 4096, corpoMaxEnvioBytes: 4718592, chavesAceitas: Object.freeze(["k1", "k2"]) }),
   // operações aceitas (lista fechada); todas só LEEM
   // "ping" prova o CANAL (assinatura + nonce) sem credencial e sem IMAP: o corpo é só { operacao }, e a resposta nunca toca na Apple
   operacoes: Object.freeze(["ping", "testar_conta", "listar_pastas", "estado_pasta", "listar_mensagens", "ler_mensagem", "baixar_anexo", "smtp_prova", "enviar", "capacidades", "verificar_mensagem", "marcar_lida", "marcar_sinal", "mover_mensagem"]),
@@ -14,7 +14,7 @@ export const POLITICA = Object.freeze({
   // operações de SAÍDA (SMTP): as únicas que escrevem no mundo; usam smtp, não imap
   saida: Object.freeze(["smtp_prova", "enviar"]),
   // carimbo do código publicado: aparece na resposta do ping, para provar QUAL versão está no ar (mudar a cada alteração publicável)
-  versao: "rac-inbox-worker@p9.3",
+  versao: "rac-inbox-worker@p9.4",
   // IMAP: host e porta fixos no código (TLS implícito). Nunca vêm do cliente.
   imap: Object.freeze({
     host: "imap.mail.me.com", porta: 993, timeoutMs: 25000,
@@ -31,7 +31,8 @@ export const POLITICA = Object.freeze({
     host: "smtp.mail.me.com", porta: 587, helo: "rac-inbox-worker", timeoutMs: 30000,
     maxBytesSessao: 262144, maxLinhasResposta: 50, maxLinhaResposta: 1024,
     maxDestinatarios: 20,           // por mensagem (To + Cc + Cco): sem envio em massa
-    maxMensagemBytes: 196608,       // mensagem MIME completa (já codificada)
+    maxMensagemBytes: 4718592,      // mensagem MIME completa (já codificada); p9.4: cabe o texto e até 2,5 MB de anexos em base64
+    maxAnexos: 5, maxAnexosBytes: 2621440, maxNomeAnexo: 200,   // anexos (p9.4, 06/12/2026): os mesmos limites do contrato da função
     maxAssunto: 300, maxTexto: 100000, maxReferencias: 10, maxEndereco: 254,
   }),
 });

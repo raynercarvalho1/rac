@@ -33,7 +33,7 @@ const PARAMS = Object.freeze({
   marcar_lida: ["pasta", "uid", "uidvalidity_esperado", "lida", "message_id_esperado?", "tamanho_esperado?"],
   marcar_sinal: ["pasta", "uid", "uidvalidity_esperado", "sinalizada", "message_id_esperado?", "tamanho_esperado?"],
   mover_mensagem: ["pasta", "destino", "uid", "uidvalidity_esperado", "message_id_esperado?", "tamanho_esperado?"],
-  smtp_prova: ["enviar_teste?", "endereco?", "message_id?", "data?"], enviar: ["de", "para", "cc?", "cco?", "assunto", "texto", "message_id", "em_resposta_a?", "referencias?", "data"],
+  smtp_prova: ["enviar_teste?", "endereco?", "message_id?", "data?"], enviar: ["de", "para", "cc?", "cco?", "assunto", "texto", "message_id", "em_resposta_a?", "referencias?", "data", "anexos?"],
 });
 
 // Esquema fechado do corpo. Devolve { corpo } ou { erro } (código fixo; nunca o valor recebido).

@@ -79,3 +79,6 @@ Guia docs/inbox-worker-deploy.md (p9.6 e evidências), histórico diário, mapa,
 5. Validar Inbox HTML no iPhone 16 Pro Max, se ainda não feito nesse aparelho.
 
 **Conclusão:** Worker p9.6 publicado e confirmado; carimbos locais do site coerentes; arquivos-fonte das oito Edge Functions operacionais alinhados com a main, sem divergências funcionais identificadas. Restam a leitura independente do `sw.js` servido pelo domínio e a validação do Inbox HTML no iPhone 16 Pro Max. A auditoria global ainda não está encerrada.
+
+
+**[Radar pausado para melhorias futuras — 06/12/2026]** A investigação confirmou execução técnica do cron, mas a descoberta retornou `pulada: desligada` (não há configuração `radar-descoberta` para a conta; padrão do código é desligado). A conta tem quatro itens monitorados, três lojas ativas e nenhuma oferta em `radar_ofertas` na consulta. O Radar fica marcado como pausado para uso operacional. **O cron 045 permanece ativo**; portanto, a pausa não é uma desativação técnica completa. Não foram alterados cron, credenciais, limites, funções ou dados. Retomar somente após melhoria e validação ponta a ponta, com decisão explícita do dono.

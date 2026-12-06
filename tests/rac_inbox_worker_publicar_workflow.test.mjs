@@ -35,7 +35,8 @@ test("só a main e só código aprovado: ref da main, commit de 40 hexadecimais 
   assert.equal([...semComent.matchAll(/\$GITHUB_REF" != "refs\/heads\/main"/g)].length, 2, "os dois jobs conferem a main");
   assert.match(verificar, /\$\{#COMMIT\}" != "40"/); assert.match(verificar, /\*\[!0-9a-f\]\*/); assert.match(verificar, /git merge-base --is-ancestor "\$COMMIT" "\$GITHUB_SHA"/);
   assert.match(verificar, /select\(\.name == "testes" and \.status == "completed" and \.conclusion == "success"\)/);
-  assert.match(verificar, /select\(\.name != "verificar" and \.name != "publicar"\)/, "uma tentativa anterior que falhou (jobs deste workflow no mesmo commit) não barra a próxima (06/12/2026)");
+  assert.ok(!/select\(\.name != "verificar" and \.name != "publicar"\)/.test(verificar), "checks de execuções anteriores não são usados como bloqueio");
+  assert.ok(!/\.conclusion == "(failure|cancelled|timed_out)"/.test(verificar), "falhas antigas ou checks não relacionados não bloqueiam o CI oficial aprovado");
   assert.match(verificar, /ref: \$\{\{ inputs\.commit \}\}\n          path: codigo/, "o commit entra como DADO numa pasta à parte");
   assert.ok(!/inputs\.commit/.test(publicar), "o job com secrets nem lê a entrada: recebe só o commit já conferido do job verificar");
   assert.ok(!/path: codigo|ref: \$\{\{ inputs/.test(publicar), "o job com secrets não baixa o commit do Worker");

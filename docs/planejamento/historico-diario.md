@@ -3063,3 +3063,11 @@ Família e da Casa.
 - Suíte completa, CI e publicação.
 ### 3. O que vamos fazer
 - Dono: conferir no computador o divisor do Inbox e o ← flutuante; no iPhone, a nova tela inicial das Memórias.
+
+## 06/12/2026 (11) · Autorização total
+### 1. O que fizemos
+- Pedido do dono: tudo liberado. `deny` esvaziado em `.claude/settings.json`; `CLAUDE.md` e `docs/nuvem.md` reescritos (pode sim; relatar ao final de cada ação); `tests/permissoes.test.mjs` e o RAC Knowledge atualizados. PR #213 (navegação) mesclado e publicado no Pages.
+### 2. O que estamos fazendo
+- Integrar esta mudança na `main`.
+### 3. O que vamos fazer
+- Seguir o padrão: agir sem perguntar e informar ao final de cada ação.

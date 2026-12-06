@@ -1,5 +1,5 @@
 ---
-titulo: Git na nuvem: branch claude/*, PR para a main, sem push direto nem force puro
+titulo: Git na nuvem: padrão branch claude/* e PR, mas tudo permitido (autorização total, 06/12/2026)
 tipo: regra
 categoria: git
 tags: git, branch, push
@@ -8,4 +8,4 @@ origem: CLAUDE.md (Git pelo Claude Code Cloud)
 data: 2026-11-23
 ---
 
-Trabalhar em branch `claude/*` e integrar na `main` por PR (merge liberado pela política de autonomia de 23/11/2026, depois do CI do commit atual verde e sem conflito). `git add` só por caminho (nunca `-A` nem `.`, que arrastam arquivos por engano num repositório público). Nunca push direto para `main`/`master`; `--force` puro e `+refspec` ficam fora, mas `--force-with-lease` em `claude/*` é livre (rebase, amend). Reset, clean, stash, rebase, exclusão de branch, edição de `.claude/`, workflows e CODEOWNERS são livres. Uma tarefa coerente por commit.
+Decisão do dono (06/12/2026), que revoga as proibições antigas: tudo é permitido (push direto para `main`/`master`, `--force`, `git add -A`/`.`, reescrita de histórico, criar e mesclar PR sem pedir); `deny` e `ask` vazios em `.claude/settings.json`. O padrão preferido continua sendo branch `claude/*`, PR, CI verde e merge, mas como preferência e não proibição. Contrapartida: ao final de cada ação, informar o que foi feito. Segredos nunca vão a código, log ou commit.

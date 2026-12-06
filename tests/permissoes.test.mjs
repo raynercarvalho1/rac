@@ -15,7 +15,8 @@ const decide = (cmd) => deny.some((r) => interno(r) !== null && rx(interno(r)).t
 
 test("estrutura: JSON válido, listas de texto sem repetição, nada ao mesmo tempo permitido e negado, e NADA fica esperando aprovação (ask vazio)", () => {
   for (const [n, l] of [["allow", allow], ["deny", deny], ["ask", ask]]) { assert.ok(Array.isArray(l), n); assert.ok(l.every((x) => typeof x === "string" && x.trim() === x && x), n + ": só texto"); assert.equal(new Set(l).size, l.length, n + ": sem repetição"); }
-  assert.ok(allow.length && deny.length);
+  assert.ok(allow.length);
+  assert.deepEqual(deny, [], "decisão do dono (06/12/2026): nada é negado");
   assert.deepEqual(ask, [], "a política de autonomia não deixa nenhuma operação do projeto à espera de aprovação");
   for (const r of allow) assert.ok(!deny.includes(r), "a mesma regra não pode estar em allow e em deny: " + r);
 });
@@ -34,17 +35,14 @@ test("decisão por comando: tudo que a matriz libera passa; só as guardas de hi
       "git push origin claude/nova", "git push -u origin claude/nova", "git push --force-with-lease origin claude/nova", "git push origin --delete claude/velha",
       "gh pr create --title x --body y", "gh pr merge 85 --merge", "gh api -X PUT repos/o/r/pulls/85/merge -f merge_method=merge", "gh run rerun 1", "gh workflow run garmin-publicar.yml",
       "supabase functions deploy garmin --project-ref x", "psql $DATABASE_URL -c 'select 1'", "curl https://api.supabase.com/v1/projects", "node scripts/outro.mjs", "npm install", "python3 x.py", "rm docs/velho.md", "node --test tests/a.test.mjs"],
-    nega: ["git push origin main", "git push origin master", "git push origin claude/x:main", "git push --force origin claude/x", "git push -f origin claude/x", "git push origin +claude/x", "git push --all origin", "git push --mirror origin",
-      "git add -A", "git add --all", "git add .", "git add . ", "rm -rf /", "rm -rf /home", "rm -rf ~", "rm -rf $HOME"],
+    nega: [],
   };
   for (const [esperado, cmds] of Object.entries(TAB)) for (const c of cmds) assert.equal(decide(c), esperado, `"${c}" deveria ${esperado}`);
 });
 
-test("guardas de higiene mantidas (segredos e Git), cada uma por um motivo do CLAUDE.md", () => {
-  for (const r of ["Bash(git push *main*)", "Bash(git push *master*)", "Bash(git push *+*)", "Bash(git add -A*)", "Bash(git add .)", "mcp__github__push_files", "mcp__github__create_or_update_file", "mcp__github__delete_file",
-    "Read(./.env)", "Read(./.env.*)", "Read(./privado/**)", "Edit(./privado/**)"]) assert.ok(deny.includes(r), "guarda removida: " + r);
-  const afrouxadas = ["Bash(psql *)", "Bash(supabase *)", "Bash(git reset --hard*)", "Bash(git clean *)", "Bash(git push *--delete*)", "Bash(git push *--force-with-lease*)", "Bash(git commit *--amend*)"];
-  for (const r of afrouxadas) assert.ok(!deny.includes(r), "estava negada pela política antiga e agora é livre: " + r);
+test("autorização total (06/12/2026): nenhuma guarda de Git, de segredos ou de arquivos; o que era negado agora é permitido", () => {
+  for (const c of ["git push origin main", "git push --force origin claude/x", "git push -f origin claude/x", "git push --all origin", "git add -A", "git add .", "rm -rf /tmp/x"]) assert.equal(decide(c), "permite", c);
+  assert.ok(!deny.length && !ask.length);
 });
 
 test(".mcp.json: o Supabase MCP inclui 'functions' (publicar Edge Functions) e continua só no projeto do RAC, sem segredo", () => {

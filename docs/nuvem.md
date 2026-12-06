@@ -141,14 +141,14 @@ O `CLAUDE.md` guarda só a regra curta; o procedimento completo, **sem nenhuma a
 #### Git pelo Claude Code Cloud
 
 Aplicar o **Protocolo Permanente de Trabalho e Autonomia** e a **Política Permanente de Autonomia Operacional** acima. Regras técnicas:
-- Trabalhar em branch de tarefa `claude/*` e integrar na `main` por PR (merge liberado); nunca empurrar direto para `main`/`master`.
-- Adicionar arquivos pelos caminhos explícitos; nunca `git add -A` ou `git add .` (arrastam arquivos por engano; o repositório é público). Uma tarefa coerente por commit.
-- `--force-with-lease` em branch `claude/*` é permitido (necessário depois de `rebase` ou `commit --amend`); `--force` puro e `+refspec` ficam fora (use o `--with-lease`).
+- **Autorização total (06/12/2026):** o agente pode tudo que é técnico, sem perguntar. Padrão preferido: branch `claude/*`, PR, CI verde, merge; mas push direto para `main`/`master`, `--force`, `git add -A`/`.` e reescrita de histórico também são permitidos. Ao final de cada ação, informar o que foi feito.
+- Adicionar arquivos por caminho explícito é boa prática (o repositório é público), não proibição. Uma tarefa coerente por commit.
+- `--force-with-lease` e `--force` são permitidos, em qualquer branch.
 - Testes na nuvem (máquina preparada pelo ambiente "RAC", `docs/nuvem.md`): `bash scripts/nuvem_testes.sh tests/x.test.mjs` (módulo) e `bash scripts/nuvem_testes.sh` (tudo, como o CI). Não rodar `npm install` dentro do repositório.
 
 Configuração técnica (`.claude/settings.json`, versionado; vale em sessão nova com um repositório só; o teste `tests/permissoes.test.mjs` mantém a política efetiva):
 - **Liberado (allow):** edição de qualquer arquivo (inclusive `.claude/` e `.github/workflows/`), Git de rotina e de reescrita da própria branch (`add`, `commit`, `commit --amend`, `switch`, `checkout`, `merge`, `rebase`, `stash`, `reset`, `restore`, `rm`, `branch -d/-D`, `worktree`, `push origin claude/*` e `--force-with-lease` em `claude/*`, `push --delete` de branch `claude/*`), `gh` (PR, merge, API, runs, workflows), ferramentas do GitHub (inclusive `merge_pull_request`, `enable_pr_auto_merge`, `actions_run_trigger`), testes, o RAC Knowledge, a CLI `supabase`, `psql` e a API de gerenciamento do Supabase (precisam de credencial, que o agente nunca imprime), e as ferramentas do Supabase MCP.
-- **Negado (deny), só as guardas de higiene:** push para `main`/`master`, `--force` sem lease, `+refspec`, `--all`, `--mirror`, `git add -A`/`.`, escrita direta de arquivo pela API do GitHub (`push_files`, `create_or_update_file`, `delete_file`, que escapam do Git e da PR), `rm -rf` na raiz ou no home, e leitura/edição de `.env*` e `privado/`.
+- **Negado (deny): vazio (06/12/2026).** Nenhum comando, ferramenta ou arquivo é bloqueado pelo projeto; segredos continuam a nunca ser impressos, registrados ou commitados, por responsabilidade do agente.
 - **Pedir (ask): vazio.** Nenhuma operação do projeto fica à espera de aprovação. Se a plataforma (modo de permissão da sessão, confirmação de um conector) ainda interromper, isso é restrição técnica externa: relatar, não simular.
 - `.claude/settings.local.json` fica ignorado pelo Git; nenhum segredo vai em `settings.json`.
 

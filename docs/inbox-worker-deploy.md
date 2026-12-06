@@ -1,6 +1,6 @@
 # Publicar o Worker `rac-inbox-worker` pelo GitHub Actions
 
-Workflow: `.github/workflows/rac-inbox-worker-publicar.yml` (manual, só na `main`). Ferramenta fixada: `experimentos/rac-inbox-worker-ferramenta/` (Wrangler `4.161.0`, lockfile próprio). Worker publicado: `experimentos/rac-inbox-worker/` (hoje `rac-inbox-worker@p9.0`: IMAP somente leitura + SMTP). Não tem relação com o Worker de prova iCloud (`rac-icloud-auth-poc`); só reaproveita os mesmos princípios de segurança de `docs/icloud-poc-deploy.md`.
+Workflow: `.github/workflows/rac-inbox-worker-publicar.yml` (manual, só na `main`). Ferramenta fixada: `experimentos/rac-inbox-worker-ferramenta/` (Wrangler `4.161.0`, lockfile próprio). Worker publicado: `experimentos/rac-inbox-worker/` (hoje `rac-inbox-worker@p9.6`: IMAP + SMTP; a leitura HTML do iCloud é entregue à função para limpeza e isolamento no Inbox). Não tem relação com o Worker de prova iCloud (`rac-icloud-auth-poc`); só reaproveita os mesmos princípios de segurança de `docs/icloud-poc-deploy.md`.
 
 ## O que o workflow faz (e o que nunca faz)
 1. Recebe só **um commit completo (40 caracteres)**. Confere que ele existe, está na **história da `main`** e tem o CI `testes` **aprovado**.
@@ -66,7 +66,7 @@ Este workflow não aplica SQL, não publica a função `rac-inbox` (Supabase) ne
 
 ## Histórico de publicação e manutenção
 
-- Em 16/11/2026, o Worker passou a `rac-inbox-worker@p9.0` (I3.2). O formulário do workflow e este guia devem usar o mesmo carimbo de versão de `experimentos/rac-inbox-worker/src/politica.mjs`.
+- Histórico: em 16/11/2026, o Worker passou a p9.0 (I3.2). Em 06/12/2026, p9.6 foi publicado e confirmado; o formulário do workflow e este guia devem usar o carimbo vigente de `experimentos/rac-inbox-worker/src/politica.mjs`.
 - O workflow consulta o check `testes` do commit selecionado. A execução manual deve ser iniciada somente depois de esse check terminar com `success`; se ainda estiver `in_progress`, aguarde e tente novamente.
 
 ## Inspeção dos comandos IMAP do pacote (corrigida em 16/11/2026, após o I3.2)

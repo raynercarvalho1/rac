@@ -767,6 +767,37 @@ a.ag-dest-titulo:hover{text-decoration:underline}
 .sh .famvals>summary{display:flex;align-items:center;min-height:var(--rac-alvo)}
 #saude-view .ghostbtn{display:inline-flex;align-items:center;min-height:var(--rac-alvo)}
 
+/* Lote 11 · categorias do Inbox (só no RAC): etiqueta pequena na linha, ponto na lateral; cores = pares do Design System (claro e escuro) */
+.inb-cats{display:flex;flex-wrap:wrap;gap:var(--rac-esp-1);margin-top:var(--rac-esp-1);min-width:0}
+.inb-cat{display:inline-flex;align-items:center;max-width:100%;padding:1px var(--rac-esp-2);border-radius:var(--rac-raio-pilula);font-size:var(--rac-fs-legenda);font-weight:600;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--rac-cat-neutro-bg);color:var(--rac-cat-neutro-fg)}
+.inb-cat--0{background:var(--rac-cat-carreira-bg);color:var(--rac-cat-carreira-fg)}
+.inb-cat--1{background:var(--rac-cat-financas-bg);color:var(--rac-cat-financas-fg)}
+.inb-cat--2{background:var(--rac-cat-saude-bg);color:var(--rac-cat-saude-fg)}
+.inb-cat--3{background:var(--rac-cat-compras-bg);color:var(--rac-cat-compras-fg)}
+.inb-cat--4{background:var(--rac-cat-familia-bg);color:var(--rac-cat-familia-fg)}
+.inb-cat--5{background:var(--rac-cat-educacao-bg);color:var(--rac-cat-educacao-fg)}
+.inb-cat--6{background:var(--rac-cat-agenda-bg);color:var(--rac-cat-agenda-fg)}
+.inb-cat--7{background:var(--rac-cat-esportes-bg);color:var(--rac-cat-esportes-fg)}
+.inb-cat-ponto.inb-cat--0{background:var(--rac-cat-carreira-fg)}
+.inb-cat-ponto.inb-cat--1{background:var(--rac-cat-financas-fg)}
+.inb-cat-ponto.inb-cat--2{background:var(--rac-cat-saude-fg)}
+.inb-cat-ponto.inb-cat--3{background:var(--rac-cat-compras-fg)}
+.inb-cat-ponto.inb-cat--4{background:var(--rac-cat-familia-fg)}
+.inb-cat-ponto.inb-cat--5{background:var(--rac-cat-educacao-fg)}
+.inb-cat-ponto.inb-cat--6{background:var(--rac-cat-agenda-fg)}
+.inb-cat-ponto.inb-cat--7{background:var(--rac-cat-esportes-fg)}
+.inb-busca-cat{flex:none;display:grid;place-items:center;width:var(--rac-alvo);height:var(--rac-alvo);margin-right:calc(-1 * var(--rac-esp-2));border:0;border-radius:var(--rac-raio-1);background:transparent;color:var(--rac-texto-2);cursor:pointer}
+.inb-busca-cat--ativa,.inb-busca-cat[aria-expanded="true"]{color:var(--rac-info)}
+.inb-cat-escolha{display:flex;flex-wrap:wrap;gap:var(--rac-esp-2);padding:0 var(--rac-esp-5) var(--rac-esp-3)}
+.inb-cat-opc{display:inline-flex;align-items:center;gap:var(--rac-esp-2);min-height:var(--rac-alvo);padding:0 var(--rac-esp-3);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-pilula);background:var(--rac-papel);color:var(--rac-texto);font:inherit;font-size:var(--rac-fs-sec);font-weight:600;cursor:pointer}
+.inb-cat-opc--ativa{border-color:var(--rac-info);background:var(--rac-azul-suave)}
+.inb-cat-n{color:var(--rac-texto-2);font-weight:500}
+.inb-cat-ponto{flex:none;width:12px;height:12px;padding:0;border-radius:50%}
+.inb-cat-item{gap:var(--rac-esp-2)}.inb-cat-marca{flex:none;width:20px;text-align:center;font-weight:700;color:var(--rac-info)}
+.inb-cat-filtro{display:flex;align-items:center;flex-wrap:wrap;gap:var(--rac-esp-2);padding:var(--rac-esp-2) var(--rac-esp-4);font-size:var(--rac-fs-sec);color:var(--rac-texto-2)}
+.inb-cat-ger{display:flex;flex-direction:column;gap:var(--rac-esp-1)}.inb-cat-ger-linha{display:flex;align-items:center;justify-content:space-between;gap:var(--rac-esp-2);min-height:var(--rac-alvo)}
+.inb-cat-rm{display:inline-grid;place-items:center;flex:none;width:var(--rac-alvo);height:var(--rac-alvo);border:0;border-radius:var(--rac-raio-1);background:transparent;color:var(--rac-erro);cursor:pointer}.inb-cat-rm:hover{background:var(--rac-papel-2)}
+.inb-cat-ger-linha .inb-cat{font-size:var(--rac-fs-sec);padding:2px var(--rac-esp-3)}
 /* ---------- RAC Inbox · I1 (docs/inbox.md; só o dono) ----------
    Desktop: uma superfície só com três áreas (lateral, lista, leitura) separadas por tom de fundo e um único fio, sem cartão dentro de cartão. Lista agrupada por data, leitura com
    cabeçalho, corpo e anexos. iPhone (até 860 px): a lista ocupa a tela com título grande; a leitura e as caixas abrem em tela própria, com barra de ações embaixo, áreas seguras e alvos de
@@ -837,7 +868,7 @@ a.ag-dest-titulo:hover{text-decoration:underline}
 .inb-selbar-topo{display:flex;align-items:center;justify-content:space-between;gap:var(--rac-esp-2);min-height:36px}
 .inb-selbar-topo .inb-link{min-height:36px;white-space:nowrap}
 .inb-selbar-n{flex:1;min-width:0;text-align:center;font-size:var(--rac-fs-sec);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.inb-selbar-acoes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--rac-esp-1)}
+.inb-selbar-acoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:var(--rac-esp-1)}
 .inb-sel-acao{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:var(--rac-alvo,44px);padding:var(--rac-esp-1) 0;border:0;border-radius:var(--rac-raio-1);background:transparent;color:var(--rac-info);font:inherit;font-size:var(--rac-fs-legenda);font-weight:600;cursor:pointer}
 .inb-sel-acao span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .inb-sel-acao:hover:not([aria-disabled="true"]){background:var(--rac-papel-2)}
@@ -967,7 +998,7 @@ a.ag-dest-titulo:hover{text-decoration:underline}
   .inb-topo-btn[aria-disabled="true"]{opacity:.6;cursor:default}
   .inb-titulo{font-size:calc(34px + var(--fz))}
   .inb-busca,.inb-filtros,.inb-conexao{margin-left:0;margin-right:0}
-  .inb-filtros{padding-left:0;padding-right:0}
+  .inb-filtros,.inb-cat-escolha,.inb-cat-filtro{padding-left:0;padding-right:0}
   .inb-pilula{padding:0 var(--rac-esp-3)}   /* Lote 4: cinco pílulas (com Estrela e Selecionar) cabem nos 440 pt do iPhone */
   .inb-linhas{background:var(--rac-papel);border-radius:var(--rac-raio-3);overflow:hidden;overflow:clip;padding-bottom:0}   /* clip: recorta o canto sem virar uma camada rolável gigante (iOS: lista longa + barra fixa) */
   .inb-linha{min-height:76px;padding:var(--rac-esp-3) var(--rac-esp-4)}

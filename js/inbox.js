@@ -14,7 +14,7 @@
     sel:{},selModo:false,lote:null,moverLote:false,busca:"",autoEm:0,autoRodando:false,atualizadoEm:null};   /* Lote 1 (substituir o Spark): seleção múltipla, ações em lote, busca e atualização automática */
   var INBX_FUTURO="Disponível nas próximas etapas";
   /* ícones (traço de 1.8, herdam a cor do texto) */
-  var INBX_ICO={fechar:'<path d="M6 6l12 12M18 6L6 18"/>',estrela:'<path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',caixa:'<path d="M3 13l2.5-7.5A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5L21 13"/><path d="M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-5a3 3 0 0 1-6 0z"/>',
+  var INBX_ICO={etiqueta:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>',fechar:'<path d="M6 6l12 12M18 6L6 18"/>',estrela:'<path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',caixa:'<path d="M3 13l2.5-7.5A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5L21 13"/><path d="M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-5a3 3 0 0 1-6 0z"/>',
     entrada:'<path d="M3 13l2.5-7.5A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5L21 13"/><path d="M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-5a3 3 0 0 1-6 0z"/>',
     rascunhos:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',enviados:'<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',
     arquivo:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/>',spam:'<path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/>',
@@ -31,7 +31,7 @@
     INBX.carregando=true;INBX.erro=null;
     var cred=Promise.resolve(SB.from("inbox_credenciais").select("conta_id,estado")).then(sbOk).then(function(l){var m={};(l||[]).forEach(function(x){m[x.conta_id]=x.estado});return m},function(){return {}});   /* sem a 052 aplicada: sem credencial, sem erro */
     /* o cache de cabeçalhos (053) e o estado da sincronização: sem a 053 aplicada a lista fica vazia, sem erro */
-    var msgs=Promise.resolve(SB.from("inbox_mensagens_ref").select("id,conta_id,pasta_id,uid,uidvalidity,recebida_em,assunto,remetente_nome,remetente_endereco,destinatarios,lida,sinalizada,respondida,tamanho,anexo_provavel").order("recebida_em",{ascending:false}).limit(1000)).then(sbOk).then(function(l){return l||[]},function(){return []});
+    var msgs=Promise.resolve(SB.from("inbox_mensagens_ref").select("id,conta_id,pasta_id,uid,uidvalidity,recebida_em,assunto,remetente_nome,remetente_endereco,destinatarios,lida,sinalizada,respondida,tamanho,anexo_provavel,message_id").order("recebida_em",{ascending:false}).limit(1000)).then(sbOk).then(function(l){return l||[]},function(){return []});
     var sincs=Promise.resolve(SB.from("inbox_sincronizacao").select("*")).then(sbOk).then(function(l){var m={};(l||[]).forEach(function(x){m[x.pasta_id]=x});return m},function(){return {}});
     return Promise.all([SB.from("inbox_contas").select("*").order("criado_em"),SB.from("inbox_pastas").select("*").order("nome_externo"),cred,msgs,sincs]).then(function(r){
       INBX.contas=sbOk(r[0])||[];INBX.pastas=sbOk(r[1])||[];INBX.cred=r[2]||{};INBX.msgs=r[3]||[];INBX.sincs=r[4]||{};INBX.carregando=false;inboxMarca();if(typeof inboxBarraMostrar==="function")inboxBarraMostrar(NUCLEO.inbContadorBarra(INBX.pastas))}).then(null,function(e){INBX.carregando=false;INBX.erro=e;INBX.contas=[];INBX.pastas=[];INBX.cred={};INBX.msgs=[];INBX.sincs={}})}
@@ -47,7 +47,20 @@
     var ids={},cont=inboxContaAtual(),alvo=cont?inboxPastaAtual():null,linhas=[];
     if(cont){if(!alvo)return [];ids[alvo.id]=1}else INBX.pastas.forEach(function(p){if(p.uso==="entrada")ids[p.id]=1});
     INBX.msgs.forEach(function(r){if(r.pasta_id&&ids[r.pasta_id]){var l=NUCLEO.inbLinhaMensagem(r);if(l)linhas.push(l)}});
-    return NUCLEO.inbBuscar(NUCLEO.inbFiltrar(linhas,INBX.filtro),INBX.busca)}
+    return NUCLEO.inbBuscar(NUCLEO.inbCatFiltrar(NUCLEO.inbFiltrar(linhas,INBX.filtro),inboxCats(),INBX.categoria),INBX.busca)}
+  /* ---- Lote 11: categorias, guardadas na conta do dono (PESSOAL.inboxCategorias); as do Gmail e do Outlook não são lidas nem alteradas ---- */
+  function inboxCats(){return typeof PESSOAL!=="undefined"&&PESSOAL?PESSOAL.inboxCategorias:undefined}
+  function inboxCatsGravar(n){if(typeof pessoalGravar==="function")pessoalGravar("inboxCategorias",n);else if(typeof PESSOAL!=="undefined"&&PESSOAL)PESSOAL.inboxCategorias=n}
+  function inboxCatChip(d){return h("span",{class:"inb-cat inb-cat--"+d.cor,text:d.nome})}
+  function inboxCatMarcar(ms,catId,ligar){var n=NUCLEO.inbCatMarcar(inboxCats(),ms.map(NUCLEO.inbCatChave),catId,ligar);inboxCatsGravar(n);inboxDesenhar()}
+  function inboxIrCategoria(id){INBX.categoria=INBX.categoria===id?null:id;INBX.gerenciar=false;INBX.painel="lista";inboxDesenhar()}
+  /* a lista de categorias com marcação (leitura e seleção): cada toque liga ou desliga; na seleção, liga em todas se alguma não tem, senão tira de todas */
+  function inboxCatOpcoes(ms,rotulo){
+    var box=h("div",{class:"inb-menu-pastas inb-cat-opcoes",role:"group","aria-label":rotulo}),cats=inboxCats();
+    NUCLEO.inbCatDefs(cats).forEach(function(d){var todas=ms.length&&ms.every(function(m){return NUCLEO.inbCatDaMensagem(cats,m).some(function(x){return x.id===d.id})});
+      var b=h("button",{type:"button",class:"inb-menu-item inb-cat-item",role:"menuitemcheckbox","aria-checked":todas?"true":"false"},h("span",{class:"inb-cat-marca","aria-hidden":"true",text:todas?"✓":""}),inboxCatChip(d));
+      b.onclick=function(){inboxCatMarcar(ms,d.id,!todas)};box.appendChild(b)});
+    return box}
   function inboxLinhaPorId(id){var r=INBX.msgs.filter(function(x){return x.id===id})[0];return r?NUCLEO.inbLinhaMensagem(r):null}
   /* abrir uma mensagem real: o texto vem do serviço na hora (sob demanda); se a pessoa abrir outra enquanto esta carrega, a resposta antiga é ignorada */
   function inboxAbrirMsg(id){
@@ -165,6 +178,9 @@
     if(INBX.menuPasta&&org.mover.ok){var lista=h("div",{class:"inb-menu-pastas",role:"group","aria-label":"Pastas desta conta"});
       NUCLEO.inbDestinosMover(INBX.pastas,m.conta_id,m.pasta_id).forEach(function(p){var b=h("button",{type:"button",class:"inb-menu-item inb-menu-pasta",role:"menuitem"},inboxIco(p.uso),h("span",{class:"inb-menu-txt"},h("b",{text:p.nome_exibicao||p.nome_externo})));
         if(ocupado){b.setAttribute("aria-disabled","true");b.setAttribute("disabled","disabled")}else b.onclick=function(){inboxOrganizar(m,"mover",p)};lista.appendChild(b)});box.appendChild(lista)}
+    if(!INBX.demo){var ct=h("button",{type:"button",class:"inb-menu-item",role:"menuitem","aria-expanded":INBX.menuCat?"true":"false"},inboxIco("etiqueta"),h("span",{class:"inb-menu-txt"},h("b",{text:"Categorias…"}),h("span",{text:"Só no RAC"})));
+      ct.onclick=function(){INBX.menuCat=!INBX.menuCat;INBX.menuPasta=false;inboxDesenhar()};box.appendChild(ct);
+      if(INBX.menuCat)box.appendChild(inboxCatOpcoes([m],"Categorias desta mensagem"))}
     if(ocupado)box.appendChild(h("p",{class:"inb-nota",role:"status",text:"Aguardando a confirmação do iCloud…"}));
     return box}
   /* ---- lateral: nova mensagem (desligada), caixas com contas e pastas, categorias ---- */
@@ -239,8 +255,18 @@
     var corpo=h("div",{class:"inb-gc-lista"});
     if(!INBX.contas.length)corpo.appendChild(inboxVazio("caixa","Nenhuma conta cadastrada","Use Adicionar conta no menu para cadastrar o iCloud, o Gmail ou o Outlook."));
     NUCLEO.inbArvore(INBX.contas,INBX.pastas).forEach(function(g){corpo.appendChild(inboxContaGerenciar(g.conta))});
-    if(!INBX.demo)corpo.appendChild(inboxAssinaturaCartao());
+    if(!INBX.demo){corpo.appendChild(inboxAssinaturaCartao());corpo.appendChild(inboxCategoriasCartao())}
     col.appendChild(corpo);return col}
+  /* Lote 11: as categorias (nomes e cores); remover tira a categoria de todas as mensagens */
+  function inboxCategoriasCartao(){
+    var cats=inboxCats(),lista=h("div",{class:"inb-cat-ger",role:"list"}),st=h("span",{class:"rac-campo-ajuda",id:"inb-cat-nova-aj",role:"status",text:"Só no RAC: as categorias não aparecem no Gmail, no Outlook nem no iCloud."});
+    NUCLEO.inbCatDefs(cats).forEach(function(d){var rm=h("button",{type:"button",class:"inb-cat-rm","aria-label":"Remover a categoria "+d.nome,title:"Remover"},inboxIco("lixo"));
+      rm.onclick=function(){if(!window.confirm("Remover a categoria \u201c"+d.nome+"\u201d? Ela sai de todas as mensagens."))return;inboxCatsGravar(NUCLEO.inbCatRemover(inboxCats(),d.id));if(INBX.categoria===d.id)INBX.categoria=null;inboxDesenhar()};
+      lista.appendChild(h("div",{class:"inb-cat-ger-linha",role:"listitem"},inboxCatChip(d),rm))});
+    var ent=h("input",{class:"rac-campo-entrada",id:"inb-cat-nova",type:"text",maxlength:NUCLEO.INB_CAT_NOME_MAX,autocomplete:"off","aria-describedby":"inb-cat-nova-aj",enterkeyhint:"done"}),add=rkBtn("sec","Adicionar categoria");
+    add.onclick=function(){var r=NUCLEO.inbCatNova(inboxCats(),ent.value);if(!r.ok){st.textContent="✗ "+r.erro;return}inboxCatsGravar(r.salvo);inboxDesenhar()};
+    ent.onkeydown=function(ev){if(ev&&ev.key==="Enter")add.onclick()};
+    return h("div",{class:"inb-gc-conta inb-gc-categorias"},rkCard("Categorias",h("div",{class:"rac-pilha"},lista,h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"inb-cat-nova",text:"Nova categoria"}),ent,st),h("div",{class:"inb-compor-acoes"},add))))}
   /* Lote 11: a assinatura (uma para todas as contas), guardada na conta do dono (PESSOAL.inboxAssinatura); vazia = sem assinatura */
   function inboxAssinaturaCartao(){
     var atual=NUCLEO.inbAssinatura(typeof PESSOAL!=="undefined"&&PESSOAL?PESSOAL.inboxAssinatura:undefined),ta=h("textarea",{class:"rac-campo-entrada",id:"inb-assinatura",rows:4,maxlength:NUCLEO.INB_ASSINATURA_MAX,"aria-describedby":"inb-assinatura-aj"});ta.value=atual;
@@ -259,21 +285,32 @@
     inp.oninput=function(){var v=inp.value;clearTimeout(INB_BUSCA_T);INB_BUSCA_T=setTimeout(function(){INBX.busca=String(v||"").slice(0,120);inboxDesenhar();var n=document.getElementById("inb-busca-campo");if(n&&n.focus){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}},180)};
     var box=h("label",{class:"inb-busca"},inboxIco("buscar"),inp);
     if(INBX.busca){var x=h("button",{type:"button",class:"inb-busca-limpar","aria-label":"Limpar a busca",text:"×"});x.onclick=function(ev){if(ev&&ev.preventDefault)ev.preventDefault();INBX.busca="";inboxDesenhar()};box.appendChild(x)}
+    if(!INBX.demo){var c=h("button",{type:"button",class:"inb-busca-cat"+(INBX.categoria?" inb-busca-cat--ativa":""),"aria-label":"Filtrar por categoria","aria-expanded":INBX.escolherCat?"true":"false",title:"Filtrar por categoria"},inboxIco("etiqueta"));   /* Lote 11 */
+      c.onclick=function(ev){if(ev&&ev.preventDefault)ev.preventDefault();INBX.escolherCat=!INBX.escolherCat;inboxDesenhar()};box.appendChild(c)}
     return box}
   function inboxFiltros(){var f=h("div",{class:"inb-filtros",role:"group","aria-label":"Filtrar mensagens"});
-    NUCLEO.INB_FILTROS.forEach(function(x){var b=h("button",{type:"button",class:"inb-pilula"+(INBX.filtro===x[0]?" inb-pilula--ativa":""),"aria-pressed":INBX.filtro===x[0]?"true":"false",text:x[1]});b.onclick=function(){INBX.filtro=x[0];inboxDesenhar()};f.appendChild(b)});return f}
+    NUCLEO.INB_FILTROS.forEach(function(x){var b=h("button",{type:"button",class:"inb-pilula"+(INBX.filtro===x[0]?" inb-pilula--ativa":""),"aria-pressed":INBX.filtro===x[0]?"true":"false",text:x[1]});b.onclick=function(){INBX.filtro=x[0];inboxDesenhar()};f.appendChild(b)});
+    return f}
+  /* a escolha da categoria para filtrar a lista (abre pela pílula Categoria); o número é das mensagens desta caixa */
+  function inboxEscolherCategoria(base){
+    var cats=inboxCats(),cont=NUCLEO.inbCatContar(base,cats),box=h("div",{class:"inb-cat-escolha",role:"group","aria-label":"Filtrar por categoria"});
+    NUCLEO.inbCatDefs(cats).forEach(function(d){var at=INBX.categoria===d.id,b=h("button",{type:"button",class:"inb-cat-opc"+(at?" inb-cat-opc--ativa":""),"aria-pressed":at?"true":"false"},h("span",{class:"inb-cat-ponto inb-cat--"+d.cor,"aria-hidden":"true"}),h("span",{text:d.nome}),cont[d.id]?h("span",{class:"inb-cat-n",text:String(cont[d.id])}):null);
+      b.onclick=function(){INBX.escolherCat=false;inboxIrCategoria(d.id)};box.appendChild(b)});
+    return box}
+  function inboxCatsLinha(m){if(INBX.demo)return null;var l=NUCLEO.inbCatDaMensagem(inboxCats(),m);if(!l.length)return null;
+    return h("span",{class:"inb-cats","aria-label":"Categorias: "+l.map(function(d){return d.nome}).join(", ")},l.slice(0,2).map(inboxCatChip),l.length>2?h("span",{class:"inb-cat inb-cat--mais",text:"+"+(l.length-2)}):null)}
   function inboxLinha(m){
     var sel=!!INBX.sel[m.id],modo=INBX.selModo&&!INBX.demo,b=h("button",{type:"button",class:"inb-linha"+(INBX.msg===m.id&&!modo?" inb-linha--ativa":"")+(m.lida?"":" inb-linha--nova")+(sel?" inb-linha--sel":""),"aria-label":(m.lida?"":"Não lida. ")+(m.sinalizada?"Com estrela. ":"")+m.remetente+". "+m.assunto,"aria-pressed":modo?(sel?"true":"false"):null});
     /* o avatar vira a caixa de seleção (como no Spark e no Gmail): tocar nele seleciona sem abrir; no modo de seleção, tocar em qualquer parte da linha marca ou desmarca */
     b.appendChild(sel?h("span",{class:"inb-avatar inb-avatar--sel","aria-hidden":"true",title:"Desmarcar"},inboxIco("marcado")):h("span",{class:"inb-avatar"+(modo?" inb-avatar--livre":""),"aria-hidden":"true",title:INBX.demo?null:"Selecionar",text:modo?"":NUCLEO.inbIniciais(m.remetente)}));
     b.appendChild(h("span",{class:"inb-linha-corpo"},h("span",{class:"inb-linha-topo"},h("span",{class:"inb-remetente",text:m.remetente}),h("span",{class:"inb-meta"},m.sinalizada?inboxIco("estrela","inb-ico--estrela"):null,m.anexo?inboxIco("clip","inb-ico--anexo"):null,h("span",{class:"inb-hora",text:NUCLEO.inbHora(m.recebida)}))),
-      h("span",{class:"inb-assunto",text:m.assunto}),m.previa?h("span",{class:"inb-previa",text:m.previa}):null));
+      h("span",{class:"inb-assunto",text:m.assunto}),m.previa?h("span",{class:"inb-previa",text:m.previa}):null,inboxCatsLinha(m)));
     b.onclick=function(ev){var t=ev&&ev.target,noAvatar=!!(t&&t.closest&&t.closest(".inb-avatar"));
       if(!INBX.demo&&(INBX.selModo||noAvatar)){inboxSelAlternar(m.id);return}
       inboxAbrirMsg(m.id)};return b}
   /* ---- seleção múltipla e ações em lote (Lote 1). Cada mensagem vai ao servidor pelo MESMO verbo da ação individual (organizar_mensagem), uma por vez e em ordem: o servidor trava a conta, confere o estado
      real e confirma cada uma; a lista só muda depois (relida do banco no fim). Recusa por "outra operação em andamento" (nada foi feito) espera e tenta de novo até 3 vezes; resultado incerto NUNCA se repete. ---- */
-  function inboxSelLimpar(){INBX.sel={};INBX.selModo=false;INBX.moverLote=false}
+  function inboxSelLimpar(){INBX.sel={};INBX.selModo=false;INBX.moverLote=false;INBX.catLote=false}
   function inboxSelAlternar(id){if(INBX.lote)return;if(INBX.sel[id])delete INBX.sel[id];else INBX.sel[id]=true;INBX.selModo=true;INBX.moverLote=false;inboxDesenhar()}
   function inboxSelecionadas(ms){return (ms||inboxMensagens()).filter(function(m){return !!INBX.sel[m.id]})}
   function inboxSelAcao(nome,rotulo,est,fn){
@@ -294,8 +331,10 @@
     acoes.appendChild(inboxSelAcao("arquivo","Arquivar",e("arquivar"),function(){inboxLote("arquivar")}));
     acoes.appendChild(inboxSelAcao("lixo","Excluir",e("excluir"),function(){inboxLote("excluir")}));
     acoes.appendChild(inboxSelAcao(o.spamAcao==="nao_spam"?"entrada":"spam",o.spamAcao==="nao_spam"?"Não é spam":"Spam",e(o.spamAcao),function(){inboxLote(o.spamAcao)}));
-    var mv=inboxSelAcao("mover","Mover",e("mover"),function(){INBX.moverLote=!INBX.moverLote;inboxDesenhar()});if(o.mover.ok)mv.setAttribute("aria-expanded",INBX.moverLote?"true":"false");acoes.appendChild(mv);
+    var mv=inboxSelAcao("mover","Mover",e("mover"),function(){INBX.moverLote=!INBX.moverLote;INBX.catLote=false;inboxDesenhar()});if(o.mover.ok)mv.setAttribute("aria-expanded",INBX.moverLote?"true":"false");acoes.appendChild(mv);
+    var ctl=inboxSelAcao("etiqueta","Categoria",n?{ok:true}:vazio,function(){INBX.catLote=!INBX.catLote;INBX.moverLote=false;inboxDesenhar()});if(n)ctl.setAttribute("aria-expanded",INBX.catLote?"true":"false");acoes.appendChild(ctl);
     bar.appendChild(acoes);
+    if(INBX.catLote&&n)bar.appendChild(inboxCatOpcoes(sels,"Categoria das mensagens selecionadas"));
     if(INBX.moverLote&&n&&o.mover.ok){var lista=h("div",{class:"inb-menu-pastas inb-selbar-pastas",role:"group","aria-label":"Mover para a pasta"});
       NUCLEO.inbDestinosMover(INBX.pastas,o.mover.conta_id,null).forEach(function(p){var b=h("button",{type:"button",class:"inb-menu-item inb-menu-pasta"},inboxIco(p.uso),h("span",{class:"inb-menu-txt"},h("b",{text:p.nome_exibicao||p.nome_externo})));
         b.onclick=function(){inboxLote("mover",p)};lista.appendChild(b)});bar.appendChild(lista)}
@@ -369,6 +408,11 @@
     var filt=inboxFiltros();
     if(!INBX.demo&&ms.length&&!INBX.selModo){var se=h("button",{type:"button",class:"inb-pilula inb-pilula--sel",text:"Selecionar"});se.onclick=function(){INBX.selModo=true;inboxDesenhar()};filt.appendChild(se)}
     cab.appendChild(filt);
+    var catAt=INBX.categoria&&!INBX.demo?NUCLEO.inbCatDefs(inboxCats()).filter(function(d){return d.id===INBX.categoria})[0]:null;
+    if(INBX.categoria&&!catAt)INBX.categoria=null;
+    if(INBX.escolherCat&&!INBX.demo){var fc=INBX.categoria;INBX.categoria=null;var base=inboxMensagens();INBX.categoria=fc;cab.appendChild(inboxEscolherCategoria(base))}
+    if(catAt){var limpa=h("button",{type:"button",class:"inb-link",text:"Mostrar todas","aria-label":"Tirar o filtro da categoria "+catAt.nome});limpa.onclick=function(){INBX.categoria=null;inboxDesenhar()};
+      cab.appendChild(h("div",{class:"inb-cat-filtro",role:"status"},h("span",{text:"Categoria:"}),inboxCatChip(catAt),limpa))}
     if(INBX.selModo&&!INBX.demo)cab.appendChild(inboxSelBarra(ms));
     col.appendChild(cab);
     if(ms.length){var l=h("div",{class:"inb-linhas",role:"list"});
@@ -756,7 +800,7 @@
   /* #inbox/<conta>/<pasta>/<mensagem>: o aviso de e-mail novo (Web Push) abre direto a leitura da mensagem. O id é o da linha de inbox_mensagens_ref (estável); assunto e remetente nunca identificam.
      Depois de abrir, o endereço volta a #inbox/<conta>/<pasta> (sem disparar a rota), para uma nova rota ou um recarregamento não reabrirem a mensagem. */
   var INB_RE_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-  var INB_CAMPOS_MSG="id,conta_id,pasta_id,uid,uidvalidity,recebida_em,assunto,remetente_nome,remetente_endereco,destinatarios,lida,sinalizada,respondida,tamanho,anexo_provavel";
+  var INB_CAMPOS_MSG="id,conta_id,pasta_id,uid,uidvalidity,recebida_em,assunto,remetente_nome,remetente_endereco,destinatarios,lida,sinalizada,respondida,tamanho,anexo_provavel,message_id";
   function inboxAvisoResultado(ok,motivo){try{if(typeof notifAbriu==="function")notifAbriu(ok,motivo)}catch(e){}}
   function inboxAbrirDoAviso(id){
     var r=INBX.msgs.filter(function(x){return x.id===id})[0],busca=r?Promise.resolve(r):Promise.resolve(SB.from("inbox_mensagens_ref").select(INB_CAMPOS_MSG).eq("id",id).limit(1)).then(sbOk).then(function(l){return l&&l[0]||null},function(){return null});

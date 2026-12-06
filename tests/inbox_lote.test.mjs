@@ -387,3 +387,49 @@ test("Lote 11 · tela: Enviar espera os segundos de desfazer; Desfazer volta a e
   } finally { N.INB_DESFAZER_SEG = 0; }
 });
 
+
+/* ---------- Lote 11: categorias (só no RAC) ---------- */
+test("Lote 11 · núcleo das categorias: padrão do Documento 10, chave por conta + Message-ID, marcar/desmarcar sem alterar o salvo, nova, remover, filtrar e contar", () => {
+  assert.deepEqual(N.inbCatDefs(undefined).map((d) => d.nome), ["Pessoal", "Trabalho", "Financeiro", "Compras", "Entregas", "Newsletters", "Notificações", "Promoções"]);
+  const a = { id: "l1", conta_id: "c1", mid: "<A@x>" }, b = { id: "l2", conta_id: "c1", mid: null }, outraConta = { id: "l3", conta_id: "c2", mid: "<A@x>" };
+  assert.equal(N.inbCatChave(a), "c1|<a@x>"); assert.equal(N.inbCatChave(b), "id:l2"); assert.notEqual(N.inbCatChave(outraConta), N.inbCatChave(a));
+  const s0 = Object.freeze({ defs: undefined, m: Object.freeze({}) });
+  const s1 = N.inbCatMarcar(s0, [N.inbCatChave(a), N.inbCatChave(b)], "trabalho", true);
+  assert.deepEqual(Object.keys(s0.m), [], "o salvo não é alterado");
+  assert.deepEqual(N.inbCatDaMensagem(s1, a).map((d) => d.id), ["trabalho"]); assert.deepEqual(N.inbCatDaMensagem(s1, { ...a, id: "outro-id", pasta_id: "arquivo" }).map((d) => d.id), ["trabalho"], "mover de pasta não perde a categoria");
+  const s2 = N.inbCatMarcar(s1, [N.inbCatChave(a)], "trabalho"); assert.deepEqual(N.inbCatDaMensagem(s2, a), []); assert.equal(Object.keys(s2.m).length, 1, "sem categoria, a chave sai");
+  assert.deepEqual(N.inbCatMarcar(s1, [N.inbCatChave(a)], "inexistente").m, s1.m);
+  const n = N.inbCatNova(s1, "  Viagem  "); assert.equal(n.ok, true); assert.equal(n.id, "u-viagem"); assert.equal(n.salvo.defs.at(-1).nome, "Viagem");
+  assert.equal(N.inbCatNova(n.salvo, "viagem").ok, false); assert.equal(N.inbCatNova(s1, "").erro, "Dê um nome à categoria."); assert.equal(N.inbCatNova(s1, "x".repeat(31)).ok, false);
+  const r = N.inbCatRemover(s1, "trabalho"); assert.ok(!r.defs.some((d) => d.id === "trabalho")); assert.deepEqual(r.m, {});
+  const linhas = [a, b, outraConta]; assert.deepEqual(N.inbCatFiltrar(linhas, s1, "trabalho").map((m) => m.id), ["l1", "l2"]); assert.equal(N.inbCatFiltrar(linhas, s1, null).length, 3);
+  assert.deepEqual(N.inbCatContar(linhas, s1), { trabalho: 2 });
+  let grande = { m: {} }; for (let i = 0; i < 3005; i++) grande.m["k" + i] = ["pessoal"]; grande = N.inbCatMarcar(grande, ["novo"], "pessoal", true);
+  assert.equal(Object.keys(grande.m).length, 3000); assert.ok(grande.m.novo && !grande.m.k0, "o limite tira as mais antigas e mantém a recém-marcada");
+});
+
+test("Lote 11 · tela: categoria pela leitura (Mais → Categorias), etiqueta na linha, filtro pela pílula Categoria, em lote e no Gerenciar contas; nada vai ao servidor nem às tabelas do Inbox", async () => {
+  const a = montar({ aoOrganizar: () => ok({}), extra: { mensagens: [MSG(1, { message_id: "<m1@x>" }), MSG(2, { message_id: "<m2@x>" }), MSG(3, { message_id: null })] } });
+  const gravou = []; a.ctx.PESSOAL = {}; a.ctx.pessoalGravar = (k, v) => { gravou.push(k); a.ctx.PESSOAL[k] = v; };
+  await abrirMsg(a);
+  const menu = await maisMenu(a); item(menu, "Categorias").onclick();
+  const trab = () => todos(a.raiz).find((n) => n.attrs.role === "menuitemcheckbox" && /Trabalho/.test(texto(n)));
+  assert.equal(trab().attrs["aria-checked"], "false"); trab().onclick(); assert.equal(trab().attrs["aria-checked"], "true");
+  assert.deepEqual(gravou, ["inboxCategorias"]); assert.deepEqual(Object.values(a.ctx.PESSOAL.inboxCategorias.m), [["trabalho"]]);
+  assert.ok(comClasse(a.raiz, "inb-cats").some((c) => /Trabalho/.test(texto(c))), "a etiqueta aparece na linha");
+  todos(a.raiz).find((n) => n.attrs["aria-label"] === "Filtrar por categoria").onclick({ preventDefault() {} }); const esc = comClasse(a.raiz, "inb-cat-escolha")[0]; assert.ok(esc);
+  todos(esc).find((n) => n.tag === "button" && /Trabalho/.test(texto(n))).onclick();
+  assert.equal(comClasse(a.raiz, "inb-linha").length, 1, "o filtro mostra só a mensagem com a categoria"); assert.match(texto(a.raiz), /Categoria:\s+Trabalho/);
+  botao(a.raiz, "Mostrar todas").onclick(); assert.equal(comClasse(a.raiz, "inb-linha").length, 3);
+  botao(a.raiz, "Selecionar").onclick(); comClasse(a.raiz, "inb-linha")[1].onclick(); comClasse(a.raiz, "inb-linha")[2].onclick();
+  todos(a.raiz).find((n) => n.tag === "button" && /^Categoria$/.test(texto(n).trim())).onclick();
+  todos(comClasse(a.raiz, "inb-selbar")[0]).find((n) => n.attrs.role === "menuitemcheckbox" && /Compras/.test(texto(n))).onclick();
+  assert.equal(Object.values(a.ctx.PESSOAL.inboxCategorias.m).filter((l) => l.includes("compras")).length, 2, "em lote: as duas selecionadas (uma sem Message-ID)");
+  botao(a.raiz, "Cancelar").onclick();
+  botao(a.raiz, "Gerenciar contas").onclick();
+  const nova = todos(a.raiz).find((n) => n.attrs.id === "inb-cat-nova"); nova.value = "Viagem"; botao(a.raiz, "Adicionar categoria").onclick();
+  assert.ok(a.ctx.PESSOAL.inboxCategorias.defs.some((d) => d.nome === "Viagem"));
+  todos(a.raiz).find((n) => n.attrs["aria-label"] === "Remover a categoria Compras").onclick();
+  assert.ok(!Object.values(a.ctx.PESSOAL.inboxCategorias.m).some((l) => l.includes("compras")), "remover tira de todas as mensagens");
+  assert.equal(a.org().length, 0, "categoria não vai ao provedor"); assert.deepEqual(a.gravacoes, []);
+});

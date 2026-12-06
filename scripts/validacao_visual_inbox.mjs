@@ -108,5 +108,27 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440
     await pag.screenshot({ path: `${SAIDA}/${tema}-${nome}-assinatura.png` });
   } finally { await fechar(); }
 }
+/* Lote 11: categorias (etiquetas na linha, escolha do filtro, cartão em Gerenciar contas) */
+for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440, 956], ["pc", 1440, 900]]) {
+  const { pag, erros, fechar } = await abrir({ tabelas: TAB }, { hash: "#inbox", largura: w, altura: h, tema, papel: "dono" });
+  try {
+    await pag.waitForSelector(".inb-linha", { timeout: 15000 });
+    await pag.evaluate(() => { const l = inboxMensagens(), m = {}; l.slice(0, 3).forEach((x, i) => { m["id:" + x.id] = i === 0 ? ["trabalho", "financeiro", "compras"] : ["notificacoes"]; });
+      PESSOAL.inboxCategorias = { m }; INBX.escolherCat = true; inboxDesenhar(); });
+    await pag.waitForSelector(".inb-cats");
+    const medirTudo = () => pag.evaluate(() => { const d = document.documentElement, r = { lateral: d.scrollWidth > d.clientWidth + 1, cortado: [], pequeno: [] };
+      document.querySelectorAll(".inb-cat-opc, .inb-busca-cat, .inb-cat-rm, .inb-gc-categorias .rac-btn").forEach((b) => { const q = b.getBoundingClientRect(); if (q.height < 44) r.pequeno.push(b.className + " " + Math.round(q.height)); });
+      document.querySelectorAll(".inb-linha").forEach((e) => { if (e.scrollWidth > e.clientWidth + 1) r.cortado.push("linha"); });
+      return r; });
+    let m = await medirTudo();
+    if (m.lateral || m.cortado.length || m.pequeno.length || erros.length) { falhas++; console.log("FALHA", tema, nome, "categorias", JSON.stringify(m), erros); }
+    await pag.screenshot({ path: `${SAIDA}/${tema}-${nome}-categorias.png` });
+    await pag.evaluate(() => { INBX.escolherCat = false; INBX.gerenciar = true; inboxDesenhar(); });
+    await pag.waitForSelector(".inb-gc-categorias"); await pag.locator(".inb-gc-categorias").scrollIntoViewIfNeeded();
+    m = await medirTudo();
+    if (m.lateral || m.cortado.length || m.pequeno.length || erros.length) { falhas++; console.log("FALHA", tema, nome, "categorias-ger", JSON.stringify(m), erros); }
+    await pag.screenshot({ path: `${SAIDA}/${tema}-${nome}-categorias-ger.png` });
+  } finally { await fechar(); }
+}
 console.log(falhas ? falhas + " falha(s)" : "ok: sem rolagem lateral, sem texto cortado, sem alvo pequeno, sem erro de página");
 process.exit(falhas ? 1 : 0);

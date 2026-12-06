@@ -1,5 +1,5 @@
 // Lote 4 do novo RAC · Captura universal e Biblioteca básica no banco (supabase/071_captura_biblioteca.sql; docs/planejamento/15, 18 e 19).
-// Postgres de verdade (PGlite) com a 002 (membros), a 022 (rac_aal_ok), a 050 (catálogo), a 070 (espaços) e a 071 rodada DUAS vezes. Tudo fictício, sem rede.
+// Postgres de verdade (PGlite) com a 002 (membros), a 022 (rac_aal_ok), a 050 (catálogo), a 070 (espaços), a 071 e os complementos 071b/071c. Tudo fictício, sem rede.
 // O que se prova, sempre com o papel "authenticated" ou "anon" e o RLS ligado (o mesmo caminho da API do Supabase):
 //   · a Captura é PRIVADA DO AUTOR, mesmo num espaço compartilhado e mesmo para o proprietário do espaço; ninguém lê, cria, edita ou apaga item alheio nem em espaço alheio;
 //   · idempotência: o mesmo id enviado duas vezes (reenvio depois de falha de rede) vira UMA linha (insert ... on conflict do nothing);
@@ -18,7 +18,7 @@ const ler = (a) => fs.readFileSync(new URL("../" + a, import.meta.url), "utf8").
 let PGlite = null;
 try { PGlite = (await import(process.env.RAC_PGLITE ? pathToFileURL(path.resolve(process.env.RAC_PGLITE)).href : "@electric-sql/pglite")).PGlite; } catch (_) { /* sem PGlite: pula, menos no CI */ }
 const pular = !PGlite;
-const S71 = ler("supabase/071_captura_biblioteca.sql"), S70 = ler("supabase/070_espacos_e_workspace.sql"), S50 = ler("supabase/050_seguranca_catalogo.sql");
+const S71 = ler("supabase/071_captura_biblioteca.sql"), S71B = ler("supabase/071b_bib_ref_valida_fechar_anon.sql"), S71C = ler("supabase/071c_gatilhos_fechar_anon.sql"), S70 = ler("supabase/070_espacos_e_workspace.sql"), S50 = ler("supabase/050_seguranca_catalogo.sql");
 const trecho = (arq, ini, fim) => { const t = ler(arq), i = t.indexOf(ini); assert.ok(i >= 0, ini); return t.slice(i, t.indexOf(fim, i) + fim.length); };
 
 const R = "11111111-1111-4111-8111-111111111111";   // o dono (Rayner)
@@ -57,6 +57,7 @@ async function banco() {
   await db.exec(`insert into public.membros (membro, dono) values ('${F}', '${R}');`);
   await db.exec(S70);
   await db.exec(S71); await db.exec(S71);   // reexecutável
+  await db.exec(S71B); await db.exec(S71C); await db.exec(S71B); await db.exec(S71C); // complementos históricos, também reexecutáveis
   return db;
 }
 const com = async (db, uid, sql, params = [], { papel = "authenticated", aal = "aal1" } = {}) => {
@@ -92,6 +93,28 @@ test("071 (texto): aditiva, uma transação, sem tocar em tabela de negócio, fu
   for (const t of ["captura_itens", "biblioteca_itens"]) assert.match(S71, new RegExp(`insert into public\\.seguranca_catalogo[\\s\\S]*'${t}'`), t + " no catálogo");
   assert.match(S71, /create policy "mfa captura" on storage\.objects as restrictive/, "a 2ª etapa vale no bucket novo");
   assert.ok(!/allowed_mime_types[^;]*(svg|html|javascript|x-msdownload)/i.test(S71), "sem SVG, HTML nem executável no cofre");
+});
+
+
+test("071b/071c (texto): recuperam exatamente os privilégios aplicados em produção", () => {
+  for (const s of [S71B, S71C]) assert.match(s, /\\nbegin;[\\s\\S]*\\ncommit;/, "uma transação");
+  assert.match(S71B, /revoke all on function public\\.bib_ref_valida\\(jsonb, uuid\\) from public, anon;/);
+  assert.match(S71B, /grant execute on function public\\.bib_ref_valida\\(jsonb, uuid\\) to authenticated;/);
+  assert.match(S71C, /revoke all on function public\\.cap_item_guarda\\(\\) from public, anon;/);
+  assert.match(S71C, /revoke all on function public\\.bib_item_guarda\\(\\) from public, anon;/);
+});
+
+test("PGlite · 071b/071c: anon e PUBLIC não executam; authenticated só executa a validação de referência", { skip: pular }, async () => {
+  const db = await banco();
+  for (const fn of ["public.bib_ref_valida(jsonb, uuid)", "public.cap_item_guarda()", "public.bib_item_guarda()"]) {
+    assert.equal((await db.query("select has_function_privilege('anon', $1, 'execute') as p", [fn])).rows[0].p, false, "anon bloqueado: " + fn);
+    assert.equal((await db.query("select has_function_privilege('public', $1, 'execute') as p", [fn])).rows[0].p, false, "PUBLIC bloqueado: " + fn);
+  }
+  assert.equal((await db.query("select has_function_privilege('authenticated', 'public.bib_ref_valida(jsonb, uuid)', 'execute') as p")).rows[0].p, true, "authenticated mantém EXECUTE para as constraints");
+  assert.equal((await db.query("select has_function_privilege('authenticated', 'public.cap_item_guarda()', 'execute') as p")).rows[0].p, false, "authenticated não precisa executar diretamente o trigger");
+  assert.equal((await db.query("select has_function_privilege('authenticated', 'public.bib_item_guarda()', 'execute') as p")).rows[0].p, false, "authenticated não precisa executar diretamente o trigger");
+  assert.equal((await db.query("select count(*)::int n from pg_trigger where not tgisinternal and tgname in ('cap_item_guarda','bib_item_guarda')")).rows[0].n, 2, "os gatilhos continuam instalados");
+  await db.close();
 });
 
 test("PGlite · a 071 roda duas vezes; as duas tabelas têm RLS, trava mfa e nada para anon; entram no catálogo com backup", { skip: pular }, async () => {

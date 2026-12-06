@@ -98,14 +98,14 @@ test("o 'exemplo da interface': isolado no módulo próprio, rotulado, com lista
   assert.ok(linhas.some((l) => / inb-linha--nova /.test(" " + l.className + " ")), "não lidas destacadas"); assert.ok(comClasse(a.raiz, "inb-ico--anexo").length >= 1, "anexo sinalizado por ícone");
   assert.ok(linhas.every((l) => /Não lida\. |^[^.]+\. /.test(l.attrs["aria-label"])), "cada linha tem rótulo de acessibilidade");
   /* filtros */
-  botao(a.raiz, "Com anexo").onclick(); assert.ok(comClasse(a.raiz, "inb-linha").length < linhas.length && comClasse(a.raiz, "inb-linha").length >= 1); assert.equal(botao(a.raiz, "Com anexo").attrs["aria-pressed"], "true");
+  botao(a.raiz, "Anexo").onclick(); assert.ok(comClasse(a.raiz, "inb-linha").length < linhas.length && comClasse(a.raiz, "inb-linha").length >= 1); assert.equal(botao(a.raiz, "Anexo").attrs["aria-pressed"], "true");
   botao(a.raiz, "Todas").onclick();
   /* leitura */
   assert.match(texto(comClasse(a.raiz, "inb-leitura")[0]), /Nenhuma mensagem selecionada/);
   comClasse(a.raiz, "inb-linha")[0].onclick(); let leitura = comClasse(a.raiz, "inb-leitura")[0], lt = texto(leitura);
   assert.match(lt, /Bem-vindo ao exemplo do RAC Inbox/); assert.match(lt, /equipe@example\.com/); assert.match(lt, /Para: você/); assert.match(lt, /\d{1,2} de [a-zç]+ de \d{4}, \d{2}:\d{2}/, "data por extenso");
   assert.equal(comClasse(a.raiz, "inb-janela")[0].attrs["data-painel"], "leitura", "no iPhone a leitura passa a ser a tela própria");
-  const acoes = comClasse(leitura, "inb-btn-ico"); assert.deepEqual(acoes.map((b) => b.attrs["aria-label"]), ["Responder", "Responder a todos", "Encaminhar", "Arquivar", "Excluir", "Mais"]);
+  const acoes = comClasse(leitura, "inb-btn-ico"); assert.deepEqual(acoes.map((b) => b.attrs["aria-label"]), ["Responder", "Responder a todos", "Encaminhar", "Marcar com estrela", "Arquivar", "Excluir", "Mais"]);
   for (const b of acoes) { assert.equal(b.attrs["aria-disabled"], "true", b.attrs["aria-label"] + " desligada"); assert.equal(b.onclick, null, b.attrs["aria-label"] + " não faz nada"); assert.match(b.attrs.title, /próximas etapas|mensagem carregada, numa conta conectada/, "diz por que está desligada"); }
   for (const b of acoes.slice(3)) assert.match(b.attrs.title, /mensagem carregada, numa conta conectada/, b.attrs["aria-label"] + " (I3.2): no exemplo, desligada e sem executar nada");
   const novaDemo = todos(a.raiz).find((n) => n.tag === "button" && /Nova mensagem/.test(texto(n))); assert.equal(novaDemo.attrs["aria-disabled"], "true", "no exemplo não há envio: nova mensagem fica desligada (clicar só explica)");
@@ -221,7 +221,7 @@ test("lista REAL: as mensagens do cache da pasta de entrada, sem prévia (o corp
   assert.equal(linhas().filter((l) => (" " + l.className + " ").includes(" inb-linha--nova ")).length, 1, "uma não lida, destacada");
   assert.match(t0, /3 mensagens · 1 não lidas/); assert.ok(!/Testar conexão/.test(t0), "a tela de mensagens não tem mais o cartão de conexão"); assert.ok(sincBtn(a.raiz), "sincronizar é o ícone do topo"); ger(a); assert.match(texto(a.raiz), /Última sincronização: (hoje|ontem|em \d{2}\/\d{2}) às \d{2}:\d{2}/); assert.ok(botao(a.raiz, "Testar conexão") && botao(a.raiz, "Sincronizar"), "Sincronizar e Testar conexão ficam em Gerenciar contas em ordem"); assert.ok(!botao(a.raiz, "Sincronizar agora") && !botao(a.raiz, "Testar envio (SMTP)"), "a prova do envio segue escondida em Opções"); assert.equal(comClasse(a.raiz, "inb-conexao--compacta").length, 0); deGer(a);
   assert.ok(linhas().every((l) => /^(Não lida\. )?Ana \d\. Assunto \d$/.test(l.attrs["aria-label"])), "rótulo de acessibilidade em cada linha");
-  botao(a.raiz, "Não lidas").onclick(); assert.equal(linhas().length, 1); botao(a.raiz, "Com anexo").onclick(); assert.equal(linhas().length, 1, "o anexo provável da mensagem 2"); assert.ok(texto(linhas()[0]).includes("Assunto 2"));
+  botao(a.raiz, "Não lidas").onclick(); assert.equal(linhas().length, 1); botao(a.raiz, "Anexo").onclick(); assert.equal(linhas().length, 1, "o anexo provável da mensagem 2"); assert.ok(texto(linhas()[0]).includes("Assunto 2"));
   botao(a.raiz, "Todas").onclick();
   comClasse(a.raiz, "inb-pasta").find((b) => texto(b).includes("Enviados")).onclick();
   assert.deepEqual(linhas().map((l) => texto(l).includes("Enviada")), [true], "a pasta Enviados mostra só as dela");

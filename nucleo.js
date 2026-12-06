@@ -4624,7 +4624,7 @@
     enviar_mensagem:{escreve:true,campos:["conta_id","envio_id","modo","pasta_id","uid","para","cc","cco","assunto","texto"],requer:["conta_id","envio_id","modo","para","assunto","texto"]},
     /* I3.2 (gerenciamento): a ÚNICA porta para alterar a caixa (lida/não lida, arquivar, excluir=Lixeira, spam, mover). Uma mensagem por vez, por pasta+UID; o destino especial é decidido pelo servidor e só "mover" leva a pasta de destino (UUID). Nada de nome de pasta nem comando. */
     organizar_mensagem:{escreve:true,campos:["conta_id","pasta_id","uid","acao","destino_pasta_id"],requer:["conta_id","pasta_id","uid","acao"]}};
-  var INB_ACOES=[["marcar_lida","Marcar como lida"],["marcar_nao_lida","Marcar como não lida"],["arquivar","Arquivar"],["excluir","Excluir"],["spam","Mover para spam"],["nao_spam","Não é spam"],["mover","Mover para pasta"]];
+  var INB_ACOES=[["marcar_lida","Marcar como lida"],["marcar_nao_lida","Marcar como não lida"],["sinalizar","Marcar com estrela"],["remover_sinal","Remover estrela"],["arquivar","Arquivar"],["excluir","Excluir"],["spam","Mover para spam"],["nao_spam","Não é spam"],["mover","Mover para pasta"]];
   function inbAcaoOk(a){for(var i=0;i<INB_ACOES.length;i++)if(INB_ACOES[i][0]===a)return true;return false}
   /* SÓ a senha específica de app da Apple (xxxx-xxxx-xxxx-xxxx, minúsculas): a senha principal da conta nunca é aceita nem pedida */
   var INB_RE_SENHA_APP=/^[a-z]{4}-[a-z]{4}-[a-z]{4}-[a-z]{4}$/;
@@ -4705,7 +4705,7 @@
     return {tipo:c.some(function(a){return a.estado==="conectada"||a.estado==="sincronizando"||a.estado==="atrasada"})?"ok":"desconectado"}}
   /* ---- apresentação da lista de mensagens (I1; a lista real chega na I2). Linha de mensagem = {id, conta_id, remetente, endereco, assunto, previa, recebida, lida, anexo}. ---- */
   var INB_CATEGORIAS=[["pessoal","Pessoal"],["trabalho","Trabalho"],["financeiro","Financeiro"],["compras","Compras"],["entregas","Entregas"],["newsletters","Newsletters"],["notificacoes","Notificações"],["promocoes","Promoções"]];
-  var INB_FILTROS=[["todas","Todas"],["nao_lidas","Não lidas"],["anexo","Com anexo"]];
+  var INB_FILTROS=[["todas","Todas"],["nao_lidas","Não lidas"],["estrela","Estrela"],["anexo","Anexo"]];
   function inbDois(n){return (n<10?"0":"")+n}
   function inbIniciais(nome){var p=String(nome==null?"":nome).replace(/[<>"@]/g," ").trim().split(/\s+/).filter(Boolean);if(!p.length)return "?";return (p[0].charAt(0)+(p.length>1?p[p.length-1].charAt(0):"")).toUpperCase()}
   /* horário como no Mail: hora se for hoje, "Ontem", dia da semana nos últimos 7 dias, senão dd/mm */
@@ -4715,7 +4715,7 @@
     if(dif===0)return inbDois(d.getHours())+":"+inbDois(d.getMinutes());if(dif===1)return "Ontem";
     if(dif>1&&dif<7)return ["dom","seg","ter","qua","qui","sex","sáb"][d.getDay()];return inbDois(d.getDate())+"/"+inbDois(d.getMonth()+1)}
   function inbOrdenar(msgs){return (msgs||[]).slice().sort(function(a,b){return new Date(b.recebida).getTime()-new Date(a.recebida).getTime()})}
-  function inbFiltrar(msgs,filtro){return (msgs||[]).filter(function(m){return filtro==="nao_lidas"?!m.lida:filtro==="anexo"?!!m.anexo:true})}
+  function inbFiltrar(msgs,filtro){return (msgs||[]).filter(function(m){return filtro==="nao_lidas"?!m.lida:filtro==="estrela"?!!m.sinalizada:filtro==="anexo"?!!m.anexo:true})}
   /* grupos de data como no Mail: Hoje, Ontem, Esta semana (até 6 dias) e Anteriores; e a data por extenso para o cabeçalho da leitura */
   var INB_MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   function inbGrupoData(quando,agora){var d=new Date(quando),n=agora?new Date(agora):new Date();if(isNaN(d.getTime()))return "Anteriores";
@@ -4743,6 +4743,7 @@
     acao_invalida:"Ação desconhecida.",destino_invalido:"Esta pasta não pode receber a mensagem. Escolha outra pasta desta conta. Nada foi alterado.",
     destino_ausente:"O iCloud não identificou a pasta especial (Arquivo, Lixeira ou Spam) desta conta. Toque em Sincronizar para atualizar as pastas. Nada foi alterado.",
     acao_indisponivel:"O iCloud desta conta não oferece mover mensagens por um caminho seguro (comando MOVE). Nada foi alterado, e o RAC não usa alternativa que apague.",
+    sinal_indisponivel:"A estrela ainda não está disponível nesta conta: falta publicar a atualização do serviço do iCloud. Nada foi alterado.",
     identidade_divergente:"A mensagem que está na caixa não é mais a mesma do cache. Toque em Sincronizar e tente de novo. Nada foi alterado.",
     acao_recusada:"O iCloud recusou a ação. Nada foi alterado.",acao_parcial:"O iCloud copiou a mensagem para o destino, mas ainda não conseguiu tirar a original da pasta de origem. Toque de novo para concluir (a cópia não se repete).",acao_nao_aplicada:"A mensagem continua onde estava; nada foi alterado na pasta de origem. Você pode tentar de novo (se o iCloud já tiver copiado, a cópia não se repete).",
     acao_incerta:"Não foi possível confirmar o resultado. A mensagem PODE ter sido alterada: toque em Sincronizar para ver o estado real antes de tentar de novo.",
@@ -4933,15 +4934,16 @@
   /* I3.2: a resposta do gerenciamento (esquema fechado) e as regras de quais ações a tela oferece */
   function inbRespostaOrganizacao(d){
     if(!d||d.ok!==true||["aplicada","ja_estava","verificada"].indexOf(d.resultado)<0||!inbAcaoOk(d.acao)||(d.cache!=="atualizado"&&d.cache!=="nao_atualizado"))return {ok:false,erro:"resposta_invalida"};
+    if(d.acao==="sinalizar"||d.acao==="remover_sinal"){if(typeof d.sinalizada!=="boolean"||d.sinalizada!==(d.acao==="sinalizar"))return {ok:false,erro:"resposta_invalida"};return {ok:true,resultado:d.resultado,acao:d.acao,cache:d.cache,sinalizada:d.sinalizada}}
     var marca=d.acao==="marcar_lida"||d.acao==="marcar_nao_lida";
     if(marca){if(typeof d.lida!=="boolean"||d.lida!==(d.acao==="marcar_lida"))return {ok:false,erro:"resposta_invalida"};return {ok:true,resultado:d.resultado,acao:d.acao,cache:d.cache,lida:d.lida}}
     if(typeof d.destino_pasta_id!=="string"||!INB_RE_UUID.test(d.destino_pasta_id))return {ok:false,erro:"resposta_invalida"};
     return {ok:true,resultado:d.resultado,acao:d.acao,cache:d.cache,destino_pasta_id:d.destino_pasta_id}}
   /* a frase de sucesso, só depois da confirmação do servidor; `nomeDestino` é o nome legível da pasta de destino (do cache de pastas) */
   function inbFraseOrganizacao(r,nomeDestino){
-    var f={marcar_lida:"Mensagem marcada como lida.",marcar_nao_lida:"Mensagem marcada como não lida.",arquivar:"Mensagem arquivada.",excluir:"Mensagem movida para a Lixeira.",spam:"Mensagem movida para o Spam.",nao_spam:"Mensagem devolvida à Caixa de Entrada.",
+    var f={marcar_lida:"Mensagem marcada como lida.",marcar_nao_lida:"Mensagem marcada como não lida.",sinalizar:"Estrela adicionada.",remover_sinal:"Estrela removida.",arquivar:"Mensagem arquivada.",excluir:"Mensagem movida para a Lixeira.",spam:"Mensagem movida para o Spam.",nao_spam:"Mensagem devolvida à Caixa de Entrada.",
       mover:"Mensagem movida"+(nomeDestino?" para “"+String(nomeDestino).slice(0,80)+"”":"")+"."}[r.acao]||"Ação concluída.";
-    if(r.resultado==="ja_estava")f=r.acao==="marcar_lida"?"A mensagem já estava marcada como lida.":r.acao==="marcar_nao_lida"?"A mensagem já estava marcada como não lida.":f;
+    if(r.resultado==="ja_estava")f=r.acao==="marcar_lida"?"A mensagem já estava marcada como lida.":r.acao==="marcar_nao_lida"?"A mensagem já estava marcada como não lida.":r.acao==="sinalizar"?"A mensagem já tinha estrela.":r.acao==="remover_sinal"?"A mensagem já estava sem estrela.":f;
     if(r.resultado==="verificada")f+=" A resposta do iCloud não chegou, mas o RAC conferiu no servidor e a alteração está feita.";
     if(r.cache==="nao_atualizado")f+=" A lista ainda não foi atualizada: toque em Sincronizar.";
     return f}
@@ -4950,10 +4952,12 @@
     var ordem={entrada:0,arquivo:1,enviados:2,rascunhos:3,outra:4,spam:5,lixo:6};
     return (pastas||[]).filter(function(p){return p&&p.conta_id===contaId&&p.id!==pastaAtualId&&p.ativa!==false}).sort(function(a,b){var x=ordem[a.uso]==null?4:ordem[a.uso],y=ordem[b.uso]==null?4:ordem[b.uso];return x-y||String(a.nome_exibicao||a.nome_externo).localeCompare(String(b.nome_exibicao||b.nome_externo))})}
   /* o que a tela oferece para UMA mensagem real: cada ação com {ok, motivo}. Só habilita o que o servidor tem como identificar (uso da pasta) e que faz sentido para a pasta atual. `semMover`: o iCloud desta conta já respondeu que não oferece MOVE. */
-  function inbAcoesDisponiveis(m,pastas,semMover){
+  function inbAcoesDisponiveis(m,pastas,semMover,semSinal){
     var out={},ps=(pastas||[]).filter(function(p){return p.conta_id===m.conta_id&&p.ativa!==false}),atual=ps.filter(function(p){return p.id===m.pasta_id})[0],uso=atual?atual.uso:null,
       tem=function(u){return ps.some(function(p){return p.uso===u})},sem="O iCloud desta conta não oferece mover mensagens com segurança.",set=function(a,ok,motivo){out[a]={ok:!!ok,motivo:ok?null:motivo}};
     set("marcar_lida",!m.lida,"Já está lida.");set("marcar_nao_lida",m.lida,"Já está não lida.");
+    var ss="A estrela ainda não está disponível nesta conta (falta publicar a atualização do serviço do iCloud).";   /* estrela (Lote 4): não muda de pasta, vale em qualquer uma */
+    set("sinalizar",!semSinal&&!m.sinalizada,semSinal?ss:"Já tem estrela.");set("remover_sinal",!semSinal&&!!m.sinalizada,semSinal?ss:"Não tem estrela.");
     set("arquivar",!semMover&&tem("arquivo")&&uso!=="arquivo",semMover?sem:uso==="arquivo"?"Já está no Arquivo.":"O iCloud não identificou a pasta de Arquivo.");
     set("excluir",!semMover&&tem("lixo")&&uso!=="lixo",semMover?sem:uso==="lixo"?"Já está na Lixeira. O RAC não faz exclusão definitiva.":"O iCloud não identificou a Lixeira.");
     set("spam",!semMover&&tem("spam")&&uso!=="spam",semMover?sem:uso==="spam"?"Já está no Spam.":"O iCloud não identificou a pasta de Spam.");
@@ -4967,25 +4971,26 @@
     var ps=inbNormalizar(termo).split(/\s+/).filter(Boolean).slice(0,8);if(!ps.length)return (msgs||[]).slice();
     return (msgs||[]).filter(function(m){var alvo=inbNormalizar([m.remetente,m.endereco,m.assunto,(m.para||[]).join(" ")].join(" "));return ps.every(function(p){return alvo.indexOf(p)>=0})})}
   /* as ações do lote, na ordem da barra de seleção */
-  var INB_LOTE_ACOES=["marcar_lida","marcar_nao_lida","arquivar","excluir","spam","nao_spam","mover"];
+  var INB_LOTE_ACOES=["marcar_lida","marcar_nao_lida","sinalizar","remover_sinal","arquivar","excluir","spam","nao_spam","mover"];
   /* o plano de UMA ação sobre as mensagens selecionadas: aplica só nas que a aceitam (NUCLEO.inbAcoesDisponiveis, mensagem por mensagem); as outras são puladas com o motivo.
      `semMover` = mapa {conta_id: true} das contas cujo iCloud já respondeu que não move. Mover exige destino da MESMA conta de cada mensagem. */
-  function inbLotePlano(msgs,acao,pastas,semMover,destino){
-    var aplicar=[],pulados=0,motivo=null;semMover=semMover||{};
+  function inbLotePlano(msgs,acao,pastas,semMover,destino,semSinal){
+    var aplicar=[],pulados=0,motivo=null;semMover=semMover||{};semSinal=semSinal||{};
     if(INB_LOTE_ACOES.indexOf(acao)<0)return {aplicar:[],pulados:(msgs||[]).length,motivo:"Ação desconhecida."};
     (msgs||[]).forEach(function(m){
       if(!m||typeof m.id!=="string"){pulados++;return}
-      var e=inbAcoesDisponiveis(m,pastas,!!semMover[m.conta_id])[acao];
+      var e=inbAcoesDisponiveis(m,pastas,!!semMover[m.conta_id],!!semSinal[m.conta_id])[acao];
       if(e&&e.ok&&acao==="mover"&&(!destino||destino.conta_id!==m.conta_id||destino.id===m.pasta_id)){e={ok:false,motivo:"A pasta de destino é de outra conta ou é a pasta atual."}}
       if(e&&e.ok)aplicar.push(m);else{pulados++;if(!motivo&&e)motivo=e.motivo}});
     return {aplicar:aplicar,pulados:pulados,motivo:motivo}}
   /* o que a barra de seleção oferece: para cada ação, quantas selecionadas a aceitam ({ok, n, motivo}); "lida" e "spam" alternam conforme a seleção (como no Mail) */
-  function inbLoteOpcoes(msgs,pastas,semMover){
-    var out={};INB_LOTE_ACOES.forEach(function(a){if(a==="mover")return;var p=inbLotePlano(msgs,a,pastas,semMover);out[a]={ok:p.aplicar.length>0,n:p.aplicar.length,motivo:p.aplicar.length?null:(p.motivo||"Nenhuma mensagem selecionada aceita esta ação.")}});
+  function inbLoteOpcoes(msgs,pastas,semMover,semSinal){
+    var out={};INB_LOTE_ACOES.forEach(function(a){if(a==="mover")return;var p=inbLotePlano(msgs,a,pastas,semMover,null,semSinal);out[a]={ok:p.aplicar.length>0,n:p.aplicar.length,motivo:p.aplicar.length?null:(p.motivo||"Nenhuma mensagem selecionada aceita esta ação.")}});
     var contas={};(msgs||[]).forEach(function(m){if(m)contas[m.conta_id]=1});var umaConta=Object.keys(contas).length===1,ref=umaConta?msgs[0]:null;
     var pm=ref?inbAcoesDisponiveis(ref,pastas,!!(semMover||{})[ref.conta_id]).mover:null;
     out.mover={ok:!!(umaConta&&pm&&pm.ok),n:umaConta?msgs.length:0,motivo:!msgs||!msgs.length?"Nenhuma mensagem selecionada.":!umaConta?"Para mover, selecione mensagens de uma só conta.":pm&&pm.ok?null:(pm&&pm.motivo)||"Sem pasta de destino.",conta_id:ref?ref.conta_id:null};
     out.lida=out.marcar_lida.ok?"marcar_lida":"marcar_nao_lida";
+    out.sinal=out.sinalizar.ok||!out.remover_sinal.ok?"sinalizar":"remover_sinal";   /* como o Gmail: se alguma selecionada não tem estrela, o botão põe; se todas têm, tira */
     out.spamAcao=out.nao_spam.ok&&!out.spam.ok?"nao_spam":"spam";
     return out}
   /* repetir só o que o servidor recusou ANTES de fazer qualquer coisa (outra operação da mesma conta em andamento); resultado incerto nunca se repete */
@@ -4993,7 +4998,7 @@
   /* a frase do fim do lote: o que o servidor confirmou, o incerto, o que falhou (com o motivo mais frequente) e o que foi pulado */
   function inbFraseLote(acao,r){
     r=r||{};var ok=r.ok||0,inc=r.incertos||0,fal=r.falhas||0,pul=r.pulados||0,um=function(n,s,p){return n+" "+(n===1?s:p)};
-    var verbo={marcar_lida:["marcada como lida","marcadas como lidas"],marcar_nao_lida:["marcada como não lida","marcadas como não lidas"],arquivar:["arquivada","arquivadas"],excluir:["movida para a Lixeira","movidas para a Lixeira"],
+    var verbo={marcar_lida:["marcada como lida","marcadas como lidas"],marcar_nao_lida:["marcada como não lida","marcadas como não lidas"],sinalizar:["marcada com estrela","marcadas com estrela"],remover_sinal:["ficou sem estrela","ficaram sem estrela"],arquivar:["arquivada","arquivadas"],excluir:["movida para a Lixeira","movidas para a Lixeira"],
       spam:["movida para o Spam","movidas para o Spam"],nao_spam:["devolvida à Caixa de Entrada","devolvidas à Caixa de Entrada"],mover:["movida","movidas"]}[acao]||["concluída","concluídas"];
     var p=[];
     if(ok)p.push(um(ok,"mensagem","mensagens")+" "+(ok===1?verbo[0]:verbo[1])+(acao==="mover"&&r.destino?" para “"+String(r.destino).slice(0,80)+"”":"")+".");

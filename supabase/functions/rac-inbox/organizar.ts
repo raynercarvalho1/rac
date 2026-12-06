@@ -56,7 +56,9 @@ export async function organizarPuro(a: EntradaOrganizar): Promise<ResultadoOrgan
   // identidade: o UID só vale na MESMA geração da pasta (UIDVALIDITY do cursor); cache de outra geração não se usa para alterar nada
   if (!est || est.uidvalidity === null || ref.uidvalidity === null || ref.uidvalidity !== est.uidvalidity) return falha("uidvalidity_mudou");
 
-  const marca = p.acao === "marcar_lida" || p.acao === "marcar_nao_lida";
+  const sinal = p.acao === "sinalizar" || p.acao === "remover_sinal";   // estrela: \Flagged no iCloud, STARRED no Gmail, flag no Outlook (Lote 4)
+  const marca = sinal || p.acao === "marcar_lida" || p.acao === "marcar_nao_lida";   // muda só um estado da mensagem; não sai da pasta
+  const campo: "lida" | "sinalizada" = sinal ? "sinalizada" : "lida";
   let destino: { id: string; nome_externo: string; uso: string } | null = null;
   if (!marca) {
     try {
@@ -75,7 +77,7 @@ export async function organizarPuro(a: EntradaOrganizar): Promise<ResultadoOrgan
   /* ---- 2. uma operação por vez por conta (o mesmo travamento da sincronização) ---- */
   try { if (!(await banco.travar(conta))) return falha("acao_em_andamento"); } catch (_) { return falha("banco_indisponivel"); }
   try {
-    const desejada = p.acao === "marcar_lida";
+    const desejada = sinal ? p.acao === "sinalizar" : p.acao === "marcar_lida";
     const identidade: Record<string, unknown> = { uid: p.uid, uidvalidity_esperado: est.uidvalidity };
     if (typeof ref.message_id === "string" && RE_MSGID_WORKER.test(ref.message_id)) identidade.message_id_esperado = ref.message_id;
     if (typeof ref.tamanho === "number" && Number.isInteger(ref.tamanho) && ref.tamanho >= 0) identidade.tamanho_esperado = ref.tamanho;
@@ -83,20 +85,22 @@ export async function organizarPuro(a: EntradaOrganizar): Promise<ResultadoOrgan
     /* ---- 3. a chamada ao Worker: UMA tentativa ---- */
     let r;
     try {
-      r = marca ? await worker.executar("marcar_lida", { conta_id: conta, pasta: origem.nome_externo, lida: desejada, ...identidade }, credencial)
+      r = sinal ? await worker.executar("marcar_sinal", { conta_id: conta, pasta: origem.nome_externo, sinalizada: desejada, ...identidade }, credencial)
+        : marca ? await worker.executar("marcar_lida", { conta_id: conta, pasta: origem.nome_externo, lida: desejada, ...identidade }, credencial)
         : await worker.executar("mover_mensagem", { conta_id: conta, pasta: origem.nome_externo, destino: destino!.nome_externo, ...identidade }, credencial);
     } catch (e) { r = { ok: false as const, erro: "canal_incerto", d: detalheDe(e) }; }   // a chamada pode ter chegado ao Worker: não se sabe
 
     let aplicada: { resultado: "aplicada" | "ja_estava" | "verificada"; destinoUid?: { uidvalidity: number; uid: number } } | null = null;
     if (r.ok) {
       const d = r.dados, res = d.resultado;
-      if (marca && (res === "aplicada" || res === "ja_estava") && d.lida === desejada) aplicada = { resultado: res };
+      if (marca && (res === "aplicada" || res === "ja_estava") && d[campo] === desejada) aplicada = { resultado: res };
       else if (!marca && res === "aplicada") {
         const du = d.destino as Record<string, unknown> | undefined;
         aplicada = { resultado: "aplicada", destinoUid: du && uidOk(du.uidvalidity) && uidOk(du.uid) ? { uidvalidity: du.uidvalidity, uid: du.uid } : undefined };
       }   // qualquer outra coisa (resposta fora do esquema) cai na verificação abaixo: nunca se diz "feito" sem confirmação
     } else {
       if (AUTENTICACAO_RECUSADA.includes(r.erro)) { await a.credencialRecusada(); return falha("credencial_invalida"); }
+      if (sinal && r.erro === "operacao_divergente") return falha("acao_indisponivel", "worker_sem_sinal");   // Worker do iCloud anterior à p9.3 (sem marcar_sinal): recusou ANTES de tocar na caixa
       if (CANAL_RECUSADO.includes(r.erro)) return falha("canal_recusado", r.erro);   // a assinatura foi recusada: o Worker não executou
       if (/^(sem_message_id|copia_[a-z]{2,12})$/.test(r.erro)) return falha("acao_recusada", r.erro);   // 27/11/2026: a causa exata da recusa vai ao registro (código fechado do Worker); o usuário vê a mesma mensagem
       if (r.erro === "acao_indisponivel") return falha("acao_indisponivel", await detalheSemMove(worker, conta, credencial));   // diagnóstico: o iCloud tem UIDPLUS? (só leitura; vai ao registro como código fechado)
@@ -113,8 +117,8 @@ export async function organizarPuro(a: EntradaOrganizar): Promise<ResultadoOrgan
       if (typeof existe !== "boolean") return falha("acao_incerta", "resposta_invalida");
       if (marca) {
         if (!existe) return falha("mensagem_inexistente");
-        if (typeof v.dados.lida !== "boolean") return falha("acao_incerta", "resposta_invalida");
-        if (v.dados.lida !== desejada) return falha("acao_nao_aplicada");   // o servidor mostra que NADA mudou: seguro tentar de novo, por decisão do dono
+        if (typeof v.dados[campo] !== "boolean") return falha("acao_incerta", "resposta_invalida");
+        if (v.dados[campo] !== desejada) return falha("acao_nao_aplicada");   // o servidor mostra que NADA mudou: seguro tentar de novo, por decisão do dono
         aplicada = { resultado: "verificada" };
       } else {
         if (existe) return falha("acao_nao_aplicada");   // a mensagem continua na origem: não foi movida
@@ -125,12 +129,12 @@ export async function organizarPuro(a: EntradaOrganizar): Promise<ResultadoOrgan
     /* ---- 5. confirmado: só agora o cache muda (origem, destino e contagens, numa transação) ---- */
     let cache: "atualizado" | "nao_atualizado" = "atualizado";
     try {
-      await banco.aplicarOrganizacao(dono, conta, marca ? { tipo: "lida", mensagemId: ref.id, pastaId: p.pasta_id, lida: desejada }
+      await banco.aplicarOrganizacao(dono, conta, sinal ? { tipo: "sinal", mensagemId: ref.id, sinalizada: desejada } : marca ? { tipo: "lida", mensagemId: ref.id, pastaId: p.pasta_id, lida: desejada }
         : { tipo: "mover", mensagemId: ref.id, pastaId: p.pasta_id, destinoPastaId: destino!.id, destinoUidvalidity: aplicada.destinoUid?.uidvalidity, destinoUid: aplicada.destinoUid?.uid });
     } catch (_) { cache = "nao_atualizado"; }   // o servidor JÁ mudou: não se diz "falhou"; o dono sincroniza para alinhar o cache
     await a.marcarAtiva();
     const corpo: Record<string, unknown> = { resultado: aplicada.resultado, acao: p.acao, cache };
-    if (marca) corpo.lida = desejada; else corpo.destino_pasta_id = destino!.id;
+    if (marca) corpo[campo] = desejada; else corpo.destino_pasta_id = destino!.id;
     return { tipo: "sucesso", corpo };
   } finally {
     try { await banco.destravar(conta); } catch (_) { /* a conexão se fecha no fim da chamada e o travamento some com ela */ }

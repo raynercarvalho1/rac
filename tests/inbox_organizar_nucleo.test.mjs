@@ -7,7 +7,7 @@ const N = globalThis.RACnucleo;
 const C = "11111111-1111-4111-8111-111111111111", P = "22222222-2222-4222-8222-222222222222", D = "33333333-3333-4333-8333-333333333333";
 
 test("pedido: só as sete ações; destino (UUID) só em 'mover'; nome de pasta, comando, credencial e campos extras são recusados antes de qualquer rede", () => {
-  assert.deepEqual(N.INB_ACOES.map((a) => a[0]), ["marcar_lida", "marcar_nao_lida", "arquivar", "excluir", "spam", "nao_spam", "mover"]);
+  assert.deepEqual(N.INB_ACOES.map((a) => a[0]), ["marcar_lida", "marcar_nao_lida", "sinalizar", "remover_sinal", "arquivar", "excluir", "spam", "nao_spam", "mover"]);
   for (const a of ["marcar_lida", "marcar_nao_lida", "arquivar", "excluir", "spam", "nao_spam"]) assert.deepEqual(N.inbPedido("organizar_mensagem", { conta_id: C, pasta_id: P, uid: 7, acao: a }), { ok: true, pedido: { operacao: "organizar_mensagem", conta_id: C, pasta_id: P, uid: 7, acao: a } });
   assert.deepEqual(N.inbPedido("organizar_mensagem", { conta_id: C, pasta_id: P, uid: 7, acao: "mover", destino_pasta_id: D }).pedido.destino_pasta_id, D);
   for (const [e, erro] of [[{ acao: "expunge" }, "acao_invalida"], [{ acao: "apagar" }, "acao_invalida"], [{ acao: "mover" }, "destino_invalido"], [{ acao: "mover", destino_pasta_id: "Archive" }, "id_invalido"], [{ acao: "arquivar", destino_pasta_id: D }, "campos_inesperados"],
@@ -49,7 +49,7 @@ test("pastas de destino: só da conta da mensagem, só selecionáveis (ativas), 
 test("ações oferecidas: dependem da pasta atual e do que o servidor identificou; sempre com o MOTIVO quando desligadas; sem MOVE nada que move é oferecido (lida/não lida continuam)", () => {
   const m = (extra = {}) => ({ conta_id: "c1", pasta_id: "p1", lida: false, ...extra });
   let a = N.inbAcoesDisponiveis(m(), pastas, false);
-  assert.deepEqual(Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v.ok])), { marcar_lida: true, marcar_nao_lida: false, arquivar: true, excluir: true, spam: true, nao_spam: false, mover: true });
+  assert.deepEqual(Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v.ok])), { marcar_lida: true, marcar_nao_lida: false, sinalizar: true, remover_sinal: false, arquivar: true, excluir: true, spam: true, nao_spam: false, mover: true });
   assert.ok(Object.values(a).every((v) => v.ok === (v.motivo === null)), "desligada sempre diz por quê");
   a = N.inbAcoesDisponiveis(m({ lida: true }), pastas, false); assert.deepEqual([a.marcar_lida.ok, a.marcar_nao_lida.ok], [false, true]);
   a = N.inbAcoesDisponiveis(m({ pasta_id: "p4" }), pastas, false); assert.deepEqual([a.spam.ok, a.nao_spam.ok, a.arquivar.ok], [false, true, true]); assert.match(a.spam.motivo, /Já está no Spam/);
@@ -58,4 +58,24 @@ test("ações oferecidas: dependem da pasta atual e do que o servidor identifico
   a = N.inbAcoesDisponiveis(m(), pastas.filter((p) => p.uso !== "arquivo" && p.uso !== "lixo"), false); assert.deepEqual([a.arquivar.ok, a.excluir.ok, a.spam.ok], [false, false, true]); assert.match(a.arquivar.motivo, /não identificou/);
   a = N.inbAcoesDisponiveis(m(), pastas, true); assert.deepEqual(["arquivar", "excluir", "spam", "nao_spam", "mover"].map((k) => a[k].ok), [false, false, false, false, false]); assert.ok(a.marcar_lida.ok, "marcar lida não depende de MOVE"); assert.match(a.excluir.motivo, /MOVE|com segurança/);
   a = N.inbAcoesDisponiveis(m(), pastas.filter((p) => p.id === "p1"), false); assert.equal(a.mover.ok, false); assert.match(a.mover.motivo, /outra pasta selecionável/);
+});
+
+/* ---------- Lote 4 (06/12/2026): estrela ---------- */
+test("estrela: oferecida em qualquer pasta (sem depender de MOVE); alterna conforme a mensagem; iCloud sem a atualização desliga só a estrela; resposta, frase, filtro e lote", () => {
+  const m = (extra = {}) => ({ id: "x", conta_id: "c1", pasta_id: "p1", lida: false, sinalizada: false, ...extra });
+  let a = N.inbAcoesDisponiveis(m(), pastas, true); assert.deepEqual([a.sinalizar.ok, a.remover_sinal.ok], [true, false], "sem MOVE a estrela continua");
+  a = N.inbAcoesDisponiveis(m({ sinalizada: true, pasta_id: "p3" }), pastas, false); assert.deepEqual([a.sinalizar.ok, a.remover_sinal.ok], [false, true]); assert.match(a.sinalizar.motivo, /Já tem estrela/);
+  a = N.inbAcoesDisponiveis(m(), pastas, false, true); assert.deepEqual([a.sinalizar.ok, a.arquivar.ok], [false, true]); assert.match(a.sinalizar.motivo, /atualização do serviço do iCloud/);
+  assert.deepEqual(N.inbRespostaOrganizacao({ ok: true, resultado: "aplicada", acao: "sinalizar", cache: "atualizado", sinalizada: true }), { ok: true, resultado: "aplicada", acao: "sinalizar", cache: "atualizado", sinalizada: true });
+  assert.equal(N.inbRespostaOrganizacao({ ok: true, resultado: "aplicada", acao: "sinalizar", cache: "atualizado", sinalizada: false }).ok, false, "estrela trocada não passa");
+  assert.equal(N.inbRespostaOrganizacao({ ok: true, resultado: "aplicada", acao: "remover_sinal", cache: "atualizado" }).ok, false);
+  assert.equal(N.inbFraseOrganizacao({ acao: "sinalizar", resultado: "aplicada", cache: "atualizado" }), "Estrela adicionada.");
+  assert.equal(N.inbFraseOrganizacao({ acao: "remover_sinal", resultado: "ja_estava", cache: "atualizado" }), "A mensagem já estava sem estrela.");
+  assert.deepEqual(N.inbFiltrar([m(), m({ id: "y", sinalizada: true })], "estrela").map((x) => x.id), ["y"]); assert.ok(N.INB_FILTROS.some((f) => f[0] === "estrela" && f[1] === "Estrela"));
+  const sel = [m({ id: "a" }), m({ id: "b", sinalizada: true })];
+  let o = N.inbLoteOpcoes(sel, pastas, {}); assert.equal(o.sinal, "sinalizar", "alguma sem estrela: o botão põe"); assert.equal(o.sinalizar.n, 1);
+  o = N.inbLoteOpcoes([m({ id: "b", sinalizada: true })], pastas, {}); assert.equal(o.sinal, "remover_sinal", "todas com estrela: o botão tira");
+  assert.deepEqual(N.inbLotePlano(sel, "sinalizar", pastas, {}, null, { c1: true }).aplicar, [], "conta sem a atualização: nada vai ao servidor");
+  assert.match(N.inbFraseLote("sinalizar", { ok: 2 }).t, /^2 mensagens marcadas com estrela\.$/); assert.match(N.inbFraseLote("remover_sinal", { ok: 1 }).t, /^1 mensagem ficou sem estrela\.$/);
+  assert.match(N.inbErroTexto("sinal_indisponivel"), /estrela ainda não está disponível/);
 });

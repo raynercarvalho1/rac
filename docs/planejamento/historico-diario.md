@@ -2972,3 +2972,13 @@ Família e da Casa.
 - PR, CI e publicação da página de privacidade.
 ### 3. O que vamos fazer
 - Dono: preencher o Branding (links da página inicial e da privacidade, contato do desenvolvedor, sem logotipo), publicar o app e reconectar as duas contas Gmail. Depois, conferir no banco que voltaram a sincronizar e que o incidente fechou como "recuperou".
+
+## 06/12/2026 (2) · Inbox Lote 4: estrela nos três provedores (2026-12-05.12, função i4.6, Worker p9.3)
+### 1. O que fizemos
+- Gmail reconectado pelo dono: as 4 contas com credencial ativa, sincronizando sem falha; a rotina do servidor das 00:20 UTC leu as 4; Monitor do Inbox de volta a "ok".
+- Lote 4: estrela por mensagem e em lote (`js/inbox.js`, `nucleo.js`, `css/rac.css`), ações `sinalizar`/`remover_sinal` na função (`contrato.ts`, `organizar.ts`, `gmail.ts`, `outlook.ts`, `repositorio.ts`, `servico.ts`) ; a parte do Worker (`marcar_sinal`, que muda a lista fechada de comandos IMAP e o inspetor de verbos) foi preparada e testada, mas vai num PR separado para revisão humana do dono, como pede o próprio inspetor.
+- Testes: suíte completa verde; novos casos em `inbox_organizar_servico`, `inbox_gestao_oauth`, `inbox_organizar_nucleo`, `inbox_lote`, `rac_inbox_worker_gestao` (este no PR do Worker). Validação visual 440 e 1440, claro e escuro, com o Selecionar à vista.
+### 2. O que estamos fazendo
+- Publicação da função `rac-inbox` (i4.6) e do site; o Worker p9.3 depende do dono disparar o workflow manual.
+### 3. O que vamos fazer
+- Dono: revisar e aprovar o PR do Worker p9.3; depois do merge, disparar `rac-inbox-worker-publicar.yml` com o commit da `main` e `rac-inbox-worker@p9.3` para a estrela funcionar no iCloud. Depois: busca no provedor, anexos no envio e rascunhos.

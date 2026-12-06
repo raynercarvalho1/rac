@@ -40,7 +40,7 @@ const nadaGravado = (banco) => assert.equal(banco.aplicados.length, 0, "o cache 
 
 /* ---------- contrato ---------- */
 test("validarPedido: esquema fechado; só as sete ações; destino só em 'mover' e só como UUID; nenhum nome de pasta nem comando vem do navegador", () => {
-  assert.equal(VERSAO_FUNCAO, "rac-inbox@i4.5"); assert.deepEqual([...ACOES_ORGANIZAR], ["marcar_lida", "marcar_nao_lida", "arquivar", "excluir", "spam", "nao_spam", "mover"]);
+  assert.equal(VERSAO_FUNCAO, "rac-inbox@i4.6"); assert.deepEqual([...ACOES_ORGANIZAR], ["marcar_lida", "marcar_nao_lida", "sinalizar", "remover_sinal", "arquivar", "excluir", "spam", "nao_spam", "mover"]);
   for (const a of ACOES_ORGANIZAR) { const v = validarPedido(a === "mover" ? PED(a, { destino_pasta_id: ARQ }) : PED(a)); assert.equal(v.ok, true, a); assert.deepEqual(Object.keys(v.pedido).sort(), (a === "mover" ? ["acao", "conta_id", "destino_pasta_id", "operacao", "pasta_id", "uid"] : ["acao", "conta_id", "operacao", "pasta_id", "uid"]), a); }
   const ruim = [[PED("apagar_tudo"), "acao_invalida"], [PED("expunge"), "acao_invalida"], [PED(undefined), "acao_invalida"], [PED("mover"), "destino_invalido"], [PED("mover", { destino_pasta_id: "Archive" }), "destino_invalido"], [PED("arquivar", { destino_pasta_id: ARQ }), "campos_inesperados"],
     [PED("excluir", { destino_pasta_id: LIX }), "campos_inesperados"], [PED("marcar_lida", { uid: 0 }), "id_invalido"], [PED("marcar_lida", { uid: "7" }), "id_invalido"], [PED("marcar_lida", { uid: 4294967296 }), "id_invalido"], [PED("marcar_lida", { pasta_id: "INBOX" }), "id_invalido"],
@@ -229,4 +229,30 @@ test("27/11/2026 · causas da recusa do iCloud: os códigos fechados do Worker (
     assert.deepEqual([r.status, r.corpo], [ERROS.acao_recusada, { ok: false, erro: "acao_recusada" }], cod); assert.equal(a.logs[a.logs.length - 1].detalhe, cod, "o detalhe do registro é a causa");
     nadaGravado(a.banco); assert.equal(chamadasDe(w, "verificar_mensagem").length, 0, cod); semSegredo(r, a.logs);
   }
+});
+
+/* ---------- Lote 4 (06/12/2026): sinalizar (estrela) ---------- */
+test("sinalizar e remover sinal: 'marcar_sinal' no Worker com a identidade do banco; o cache muda só a estrela (sem recontar não lidas); resposta fechada com 'sinalizada'", async () => {
+  for (const [acao, sinalizada] of [["sinalizar", true], ["remover_sinal", false]]) {
+    const w = workerFalso({ marcar_sinal: ok({ resultado: "aplicada", sinalizada, extra: 1 }) }), a = ctx({ worker: w });
+    const r = await atender(PED(acao), a.c);
+    assert.deepEqual([r.status, r.corpo], [200, { ok: true, resultado: "aplicada", acao, cache: "atualizado", sinalizada }]);
+    assert.deepEqual(w.chamadas, [["marcar_sinal", { conta_id: C1, pasta: "INBOX", sinalizada, uid: 7, uidvalidity_esperado: 700, message_id_esperado: "<m7@exemplo.com>", tamanho_esperado: 1007 }, { usuario: USUARIO, senha: SENHA }]]);
+    assert.deepEqual(a.banco.aplicados, [{ tipo: "sinal", mensagemId: MSG, sinalizada }]); semSegredo(r, a.logs);
+    assert.equal(chamadasDe(w, "marcar_lida").length, 0, "nunca mexe no lida");
+  }
+  const errado = workerFalso({ marcar_sinal: ok({ resultado: "aplicada", sinalizada: false }), verificar_mensagem: ok({ existe: true, lida: false, sinalizada: false }) }), b = ctx({ worker: errado });
+  const r = await atender(PED("sinalizar"), b.c);
+  assert.equal(r.corpo.erro, "acao_nao_aplicada", "o servidor diz que a estrela não ficou: verificação, sem repetir"); assert.equal(chamadasDe(errado, "marcar_sinal").length, 1); nadaGravado(b.banco);
+});
+test("sinalizar: Worker do iCloud antigo (sem marcar_sinal) recusa a operação → 'acao_indisponivel' com detalhe fechado, sem verificação e sem cache; resposta incerta é verificada pela estrela", async () => {
+  const w = workerFalso({ marcar_sinal: er("operacao_divergente") }), a = ctx({ worker: w });
+  const r = await atender(PED("sinalizar"), a.c);
+  assert.equal(r.corpo.erro, "acao_indisponivel"); assert.equal(chamadasDe(w, "verificar_mensagem").length, 0); nadaGravado(a.banco);
+  assert.ok(a.logs.some((l) => l.detalhe === "worker_sem_sinal"), "o registro diz a causa (código fechado)");
+  const inc = workerFalso({ marcar_sinal: er("acao_incerta"), verificar_mensagem: ok({ existe: true, lida: false, sinalizada: true }) }), b = ctx({ worker: inc });
+  const r2 = await atender(PED("sinalizar"), b.c);
+  assert.deepEqual([r2.corpo.resultado, r2.corpo.sinalizada], ["verificada", true]); assert.equal(chamadasDe(inc, "marcar_sinal").length, 1, "nunca repete");
+  const sem = workerFalso({ marcar_sinal: er("acao_incerta"), verificar_mensagem: ok({ existe: true, lida: false }) }), c = ctx({ worker: sem });
+  assert.equal((await atender(PED("remover_sinal"), c.c)).corpo.erro, "acao_incerta", "verificação sem a estrela: continua incerto");
 });

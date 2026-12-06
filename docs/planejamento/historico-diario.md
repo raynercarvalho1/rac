@@ -3011,3 +3011,14 @@ Família e da Casa.
 - Publicação da função i4.9 e do site `2026-12-05.15`.
 ### 3. O que vamos fazer
 - Dono: testar um envio com anexo grande (entre 3 e 10 MB) no Gmail e no Outlook e um encaminhar com anexo. Depois: Lotes 10, 11 e 12.
+
+## 06/12/2026 (6) · Inbox: Lote 9 publicado e Lote 10 (aviso instantâneo do Gmail e do Outlook)
+### 1. O que fizemos
+- Lote 9 publicado: função `rac-inbox` v28 (i4.9) conferida arquivo a arquivo; PR #205 mesclado com CI verde; site `2026-12-05.15` no ar; rotina sem falhas depois da publicação.
+- Lote 10: migration `082_inbox_aviso_instantaneo.sql` aplicada (tabelas privadas `inbox_cofre.assinaturas` e `inbox_cofre.disparo`, função `disparar_rotina`); função nova `rac-inbox-aviso` v1 (verify_jwt=false; Outlook pelo clientState, Gmail pelo token OIDC do Pub/Sub) e `rac-inbox` v29 (i4.10: a rotina cria e renova as assinaturas; `assinar_aviso` no `gmail.ts` e no `outlook.ts`). Sem mudança no site nem no Worker.
+- Testes: `inbox_aviso_instantaneo` (novo, 11 testes, inclui PGlite da 082 e OIDC assinado com chave de teste); Inbox, estrutura e segurança verdes. Função nova respondeu no ar: eco do handshake da Graph, aviso falso ignorado, Gmail sem configuração = 503.
+### 2. O que estamos fazendo
+- Conferência da primeira assinatura do Outlook criada pela rotina e do aviso real de um e-mail novo.
+### 3. O que vamos fazer
+- Dono: configurar o Pub/Sub no Google Cloud (docs/inbox.md, Lote 10) para o Gmail ter aviso instantâneo. Depois: Lotes 11 e 12.
+

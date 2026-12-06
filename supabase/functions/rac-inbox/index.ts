@@ -55,6 +55,14 @@ const oauthDoAmbiente = () => {
   return { gmail: cfg("GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"), outlook: cfg("MS_OAUTH_CLIENT_ID", "MS_OAUTH_CLIENT_SECRET") };
 };
 
+/* Lote 10: o aviso instantâneo. O endereço da função rac-inbox-aviso sai da URL do projeto; o tópico do Pub/Sub (Gmail) é opcional (sem ele, o Gmail fica com a rotina de 2 min).
+   RAC_AVISO_INSTANTANEO=0 desliga a criação e a renovação das assinaturas. */
+const avisoDoAmbiente = () => {
+  const base = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, ""), topico = Deno.env.get("RAC_GMAIL_TOPICO") ?? "";
+  if (Deno.env.get("RAC_AVISO_INSTANTANEO") === "0" || !/^https:\/\//.test(base)) return null;
+  return { url: base + "/functions/v1/rac-inbox-aviso", topicoGmail: /^projects\/[a-z][a-z0-9-]{4,61}[a-z0-9]\/topics\/[A-Za-z][A-Za-z0-9._~%+-]{2,254}$/.test(topico) ? topico : null };
+};
+
 const payloadAal = (jwt: string): string | null => {
   try { return JSON.parse(atob(jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).aal ?? null; } catch (_) { return null; }
 };
@@ -89,7 +97,8 @@ Deno.serve(async (req) => {
       if (!autorizada) { registrar({ operacao: "rotina_sync", codigo: "sem_login", status: 401 }); return erro("sem_login"); }
       const cofreR = cofrePostgres(sql), ambienteOauth = oauthDoAmbiente();
       const resumo = await rodarRotina({ banco, cofre: cofreR, worker: wr, aviso: { enviar: (dono, msg) => entregar(criarBancoPush(sessao), dono, msg) }, registrar,
-        workerDaConta: (c, bruto) => abrirWorkerOauth({ cofre: cofreR, oauth: ambienteOauth, http: httpReal, banco, dono: c.dono, conta: c.conta, prov: c.provedor as ProvedorOauth, bruto }) });
+        workerDaConta: (c, bruto) => abrirWorkerOauth({ cofre: cofreR, oauth: ambienteOauth, http: httpReal, banco, dono: c.dono, conta: c.conta, prov: c.provedor as ProvedorOauth, bruto }),
+        avisoInstantaneo: avisoDoAmbiente() });
       return new Response(JSON.stringify({ ok: true, resumo }), { status: 200, headers: h });   // só contagens
     }
     /* quem é: o JWT é conferido no Supabase; sem sessão válida nada acontece */

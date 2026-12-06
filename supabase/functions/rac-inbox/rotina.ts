@@ -9,14 +9,33 @@ import type { Entrega, Msg } from "./push.ts";
 
 /* o que o aviso precisa de uma mensagem, tudo do cache já gravado pela sincronização (nenhuma consulta nova ao provedor); o id é o da linha em inbox_mensagens_ref */
 export interface Pendente { id: string; pasta_id: string; assunto: string | null; nome: string | null; endereco: string | null }
-export interface ContaAuto { conta: string; dono: string; provedor: string; apelido: string; notificar: boolean; pasta_id: string; falhas: number; ultima_tentativa_em: string | null }
+export interface ContaAuto { conta: string; dono: string; provedor: string; apelido: string; notificar: boolean; pasta_id: string; falhas: number; ultima_tentativa_em: string | null; endereco?: string }
 export interface BancoRotina {
   contasAutomaticas(): Promise<ContaAuto[]>;
   pendentes(dono: string, conta: string): Promise<Pendente[]>;                       // mensagens não lidas ainda não tratadas pelo aviso, da mais nova para a mais antiga (as lidas e as antigas já saem marcadas)
   marcarNotificadas(dono: string, conta: string, ids: string[]): Promise<void>;
   naoLidasEntrada(dono: string): Promise<number>;
   rotinaAutorizada(segredo: string): Promise<boolean>;
+  /* Lote 10 (migration 082): a assinatura de aviso instantâneo de cada conta Gmail/Outlook; opcionais (sem elas, nada de aviso instantâneo: só a rotina de 2 min) */
+  assinatura?(dono: string, conta: string): Promise<Assinatura | null>;
+  salvarAssinatura?(dono: string, conta: string, a: { provedor: string; endereco: string; externo_id: string | null; segredo_hash: string | null; expira_em: string }): Promise<void>;
+  falhaAssinatura?(dono: string, conta: string, a: { provedor: string; endereco: string; erro: string }): Promise<void>;
 }
+export interface Assinatura { externo_id: string | null; expira_em: string | null; renovada_em: string | null; renovar: boolean; tentativa_em: string | null; erro: string | null }
+/* Lote 10: o aviso instantâneo. url = o endereço da função rac-inbox-aviso; topicoGmail = o tópico do Pub/Sub (sem ele, o Gmail fica só com a rotina de 2 min) */
+export interface AvisoInstantaneo { url: string; topicoGmail: string | null }
+export const AVISO_RENOVAR_MS = 20 * 3600_000, AVISO_FOLGA_MS = 12 * 3600_000, AVISO_ESPERA_ERRO_MS = 3600_000, AVISO_OUTLOOK_MIN = 2880;   // renova ~1 vez por dia; Outlook vale 2 dias
+/* renovar agora? (pedida pelo aviso de ciclo de vida, nunca feita, vencendo em menos de 12 h ou renovada há mais de 20 h); depois de um erro, espera 1 h */
+export function precisaRenovar(a: Assinatura | null, agora: number): boolean {
+  if (!a) return true;
+  const t = (v: string | null) => (v ? Date.parse(v) : NaN);
+  if (a.erro && agora - t(a.tentativa_em) < AVISO_ESPERA_ERRO_MS) return false;
+  if (a.renovar) return true;
+  const exp = t(a.expira_em), ren = t(a.renovada_em);
+  return !(exp - agora >= AVISO_FOLGA_MS) || !(agora - ren < AVISO_RENOVAR_MS);
+}
+const novoSegredoAviso = (): string => { const b = crypto.getRandomValues(new Uint8Array(32)); let s = ""; for (const x of b) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const hashAviso = async (s: string): Promise<string> => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))).map((x) => x.toString(16).padStart(2, "0")).join("");
 export interface Aviso { enviar(dono: string, msg: Msg): Promise<Entrega> }
 export interface Resumo { contas: number; sincronizadas: number; sem_mudanca: number; novas: number; avisos: number; falhas: number; ignoradas: number; em_andamento: number }
 /* TEMPO (tests/inbox_automatico.test.mjs confere estes números com a 055 e a documentação):
@@ -72,6 +91,7 @@ export async function rodarRotina(d: {
   /* I4: o Worker de uma conta Gmail/Outlook (token de acesso pedido agora, só nesta rodada); ausente = essas contas respondem oauth_nao_configurado */
   workerDaConta?: (c: ContaAuto, bruto: string) => Promise<ResultadoOauth>;
   registrar: (e: { operacao: string; codigo: string; status: number; detalhe?: string }) => void; agora?: () => number; orcamentoMs?: number;
+  avisoInstantaneo?: AvisoInstantaneo | null;
 }): Promise<Resumo> {
   const agora = d.agora ?? Date.now, inicio = agora(), limite = d.orcamentoMs ?? ORCAMENTO_MS, duro = inicio + PRAZO_DURO_MS;
   /* toda chamada ao Worker passa por aqui: recebe só o tempo que resta até o prazo duro; sem tempo, nem é feita */
@@ -83,6 +103,22 @@ export async function rodarRotina(d: {
   const worker = comPrazo(d.worker);
   const res: Resumo = { contas: 0, sincronizadas: 0, sem_mudanca: 0, novas: 0, avisos: 0, falhas: 0, ignoradas: 0, em_andamento: 0 };
   const reg = (codigo: string, detalhe?: string) => { try { d.registrar({ operacao: "rotina_sync", codigo, status: codigo === "ok" ? 200 : 502, ...(detalhe ? { detalhe } : {}) }); } catch (_) { /* o registro nunca derruba a rotina */ } };
+  /* Lote 10: cria ou renova a assinatura de aviso instantâneo desta conta (Gmail: users.watch no Pub/Sub; Outlook: assinatura da Graph). Nunca derruba a rodada. */
+  const manterAviso = async (c: ContaAuto, wk: Worker): Promise<void> => {
+    const ai = d.avisoInstantaneo, b = d.banco, endereco = (c.endereco ?? "").toLowerCase();
+    if (!ai || !b.assinatura || !b.salvarAssinatura || !b.falhaAssinatura || !endereco || agora() - inicio > limite) return;
+    if (c.provedor === "gmail" && !ai.topicoGmail) return;
+    try {
+      const a = await b.assinatura(c.dono, c.conta);
+      if (!precisaRenovar(a, agora())) return;
+      const segredo = novoSegredoAviso();
+      const r = await wk.executar("assinar_aviso", { conta_id: c.conta, topico: ai.topicoGmail, url: ai.url, externo_id: a?.externo_id ?? null, segredo, minutos: AVISO_OUTLOOK_MIN }, { usuario: "", senha: "" });
+      const dd = r.ok ? r.dados : null, exp = typeof dd?.expira_em === "string" && Number.isFinite(Date.parse(dd.expira_em)) ? dd.expira_em : null;
+      if (!r.ok || !exp) { const e = r.ok ? "resposta_invalida" : /^[a-z][a-z0-9_]{1,40}$/.test(r.erro) ? r.erro : "aviso_indisponivel"; await b.falhaAssinatura(c.dono, c.conta, { provedor: c.provedor, endereco, erro: e }); reg("aviso_assinatura_falhou", e); return; }
+      const criada = dd!.criada === true, ext = typeof dd!.externo_id === "string" && /^[A-Za-z0-9_.-]{1,200}$/.test(dd!.externo_id) ? dd!.externo_id : null;
+      await b.salvarAssinatura(c.dono, c.conta, { provedor: c.provedor, endereco, externo_id: c.provedor === "outlook" ? ext : null, segredo_hash: c.provedor === "outlook" && criada ? await hashAviso(segredo) : null, expira_em: exp });
+    } catch (_) { reg("aviso_assinatura_falhou"); }
+  };
   let contas: ContaAuto[] = [];
   try { contas = await d.banco.contasAutomaticas(); } catch (_) { reg("banco_indisponivel"); res.falhas++; return res; }
   res.contas = contas.length;
@@ -126,6 +162,7 @@ export async function rodarRotina(d: {
         continue;
       }
       try { await d.banco.estadoConta(c.dono, c.conta, "conectada", null); } catch (_) { /* idem */ }
+      if (c.provedor === "gmail" || c.provedor === "outlook") await manterAviso(c, wk);   // Lote 10: melhor esforço, ~1 chamada por dia por conta
       const s = (r.dados.sincronizacao ?? {}) as { tipo?: string; novas?: number };
       if (s.tipo === "sem_mudanca") res.sem_mudanca++; else res.sincronizadas++;
       res.novas += typeof s.novas === "number" ? s.novas : 0;

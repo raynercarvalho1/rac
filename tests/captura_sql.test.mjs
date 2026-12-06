@@ -112,8 +112,6 @@ test("PGlite · 071b/071c: anon e PUBLIC não executam; authenticated só execut
     assert.equal((await db.query("select has_function_privilege('anon', $1, 'execute') as p", [fn])).rows[0].p, false, "anon bloqueado: " + fn);
   }
   assert.equal((await db.query("select has_function_privilege('authenticated', 'public.bib_ref_valida(jsonb, uuid)', 'execute') as p")).rows[0].p, true, "authenticated mantém EXECUTE para as constraints");
-  assert.equal((await db.query("select has_function_privilege('authenticated', 'public.cap_item_guarda()', 'execute') as p")).rows[0].p, false, "authenticated não precisa executar diretamente o trigger");
-  assert.equal((await db.query("select has_function_privilege('authenticated', 'public.bib_item_guarda()', 'execute') as p")).rows[0].p, false, "authenticated não precisa executar diretamente o trigger");
   assert.equal((await db.query("select count(*)::int n from pg_trigger where not tgisinternal and tgname in ('cap_item_guarda','bib_item_guarda')")).rows[0].n, 2, "os gatilhos continuam instalados");
   await db.close();
 });

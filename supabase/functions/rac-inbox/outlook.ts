@@ -7,7 +7,7 @@
 //  - O token de acesso vive só na closure desta chamada; nada é registrado. Toda falha vira código fechado ("autenticacao_recusada", "http_NNN", "canal_falhou", …).
 import type { Http } from "./oauth.ts";
 import type { ResultadoWorker, Worker } from "./servico.ts";
-import { erroDeEnvio, htmlParaTexto, lerPedidoEnvio, MAX_ANEXO_BYTES, type BancoGmail, type End } from "./gmail.ts";
+import { erroDeEnvio, HTML_MAX, htmlParaTexto, lerPedidoEnvio, MAX_ANEXO_BYTES, type BancoGmail, type End } from "./gmail.ts";
 
 const API = "https://graph.microsoft.com/v1.0/me/";
 export const UIDVALIDITY_OUTLOOK = 1;
@@ -46,9 +46,9 @@ export function criarWorkerOutlook(d: DepsOutlook): Worker {
   const agora = d.agora ?? Date.now;
   /* IdType imutável: o ID da mensagem não muda ao trocar de pasta. O corpo vem como texto puro direto da Microsoft (sem HTML para o navegador). */
   const PREFER = 'IdType="ImmutableId", outlook.body-content-type="text"';
-  async function api(caminho: string, naoEncontrado = "mensagem_inexistente"): Promise<Api> {
+  async function api(caminho: string, naoEncontrado = "mensagem_inexistente", prefer = PREFER): Promise<Api> {
     let r;
-    try { r = await d.http(caminho.startsWith("https://") ? caminho : API + caminho, { headers: { Authorization: "Bearer " + d.acesso, Accept: "application/json", Prefer: PREFER } }); } catch (_) { return { ok: false, erro: "canal_falhou" }; }
+    try { r = await d.http(caminho.startsWith("https://") ? caminho : API + caminho, { headers: { Authorization: "Bearer " + d.acesso, Accept: "application/json", Prefer: prefer } }); } catch (_) { return { ok: false, erro: "canal_falhou" }; }
     let j: Obj | null = null; try { j = obj(await r.json()); } catch (_) { /* corpo inválido */ }
     if (r.ok && j) return { ok: true, j };
     const codigo = str(obj(j?.error)?.code);
@@ -152,12 +152,13 @@ export function criarWorkerOutlook(d: DepsOutlook): Worker {
         const bytes = Math.floor((b64.length * 3) / 4) - (b64.endsWith("==") ? 2 : b64.endsWith("=") ? 1 : 0); if (bytes > MAX_ANEXO_BYTES) return { ok: false, erro: "anexo_grande_demais" };
         return { ok: true, dados: { anexo: { nome: p.nome, tipo: p.tipo, tamanho_bytes: bytes, base64: b64 } } };
       }
-      const r = await api(`messages/${enc(id)}?$select=${CAMPOS_RESUMO},ccRecipients,body`); if (!r.ok) return r;
+      /* Lote 12: a leitura pede o corpo em HTML (o texto sai dele); o HTML original vai junto, até HTML_MAX, para o site mostrar formatado e isolado */
+      const r = await api(`messages/${enc(id)}?$select=${CAMPOS_RESUMO},ccRecipients,body`, "mensagem_inexistente", 'IdType="ImmutableId", outlook.body-content-type="html"'); if (!r.ok) return r;
       const corpo = obj(r.j.body), bruto = str(corpo?.content), html = str(corpo?.contentType).toLowerCase() === "html";
       const texto = html ? htmlParaTexto(bruto) : bruto.replace(/\r\n/g, "\n").trim();
       const anexos = r.j.hasAttachments === true ? await anexosDe(id) : { ok: true as const, lista: [] as Anexo[] }; if (!anexos.ok) return anexos;
       return { ok: true, dados: { mensagem: { ...resumoDe(r.j, uid, id), anexo_provavel: anexos.lista.some((x) => !x.inline), cc: arr(r.j.ccRecipients).map(fim).filter((x): x is End => !!x).slice(0, 20),
-        texto: texto.slice(0, 65536), formato: !texto ? "sem_corpo" : html ? "html_convertido" : "texto", truncado: texto.length > 65536,
+        texto: texto.slice(0, 65536), formato: !texto ? "sem_corpo" : html ? "html_convertido" : "texto", truncado: texto.length > 65536, ...(html && bruto.trim() && bruto.length <= HTML_MAX ? { html: bruto } : {}),
         anexos: anexos.lista.map((x, i) => ({ parte: String(i + 1), nome: x.nome, tipo: x.tipo, tamanho: x.tamanho, inline: x.inline })) } } };
     }
 

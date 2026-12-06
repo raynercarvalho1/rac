@@ -106,7 +106,8 @@ export function filtrarLeitura(dados: Record<string, unknown>): Record<string, u
     if (!o || typeof o.parte !== "string" || !/^[1-9]\d{0,2}(?:\.[1-9]\d{0,2}){0,5}$/.test(o.parte) || texto(o.tipo, 100) === null || inteiroOuNulo(o.tamanho) === null || (o.nome !== null && texto(o.nome, 200) === null)) return null;
     anexos.push({ parte: o.parte, nome: o.nome, tipo: o.tipo, tamanho: o.tamanho, inline: sempreBool(o.inline) });
   }
-  return { mensagem: { ...r, cc: Array.isArray(m.cc) ? m.cc.slice(0, 20).map(endereco).filter((x) => x !== null) : [], texto: m.texto, formato: m.formato, truncado: sempreBool(m.truncado), anexos } };
+  const html = typeof m.html === "string" && m.html.length > 0 && m.html.length <= 200000 ? { html: m.html } : {};   // Lote 12: o HTML original (o site o limpa e o isola antes de mostrar)
+  return { mensagem: { ...r, cc: Array.isArray(m.cc) ? m.cc.slice(0, 20).map(endereco).filter((x) => x !== null) : [], texto: m.texto, formato: m.formato, truncado: sempreBool(m.truncado), anexos, ...html } };
 }
 export function filtrarAnexo(dados: Record<string, unknown>): Record<string, unknown> | null {
   const a = dados.anexo && typeof dados.anexo === "object" ? (dados.anexo as Record<string, unknown>) : null;

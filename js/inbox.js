@@ -9,7 +9,7 @@
    CREDENCIAL: o formulário de conexão pede o login do ID Apple e a senha ESPECÍFICA DE APP, envia UMA vez pelo serviço (js/inbox-servico.js, que a guarda no Vault) e limpa o campo na hora; a senha
    nunca entra no estado da tela (INBX), nunca é guardada no aparelho e nunca volta do servidor. A senha principal da conta Apple não é pedida nem aceita. O formulário só aparece com o serviço publicado (INBS.publicado).
    Regras no núcleo (NUCLEO.inb*), componentes do kit (js/kit.js). */
-  var INBX={contas:[],pastas:[],cred:{},erro:null,carregando:false,conta:"todas",pasta:null,filtro:"todas",painel:"lista",msg:null,demo:false,form:false,erros:{},valores:{provedor:"icloud",apelido:"",endereco:""},aviso:null,
+  var INBX={verTexto:{},imagens:{},contas:[],pastas:[],cred:{},erro:null,carregando:false,conta:"todas",pasta:null,filtro:"todas",painel:"lista",msg:null,demo:false,form:false,erros:{},valores:{provedor:"icloud",apelido:"",endereco:""},aviso:null,
     credForm:null,credErros:{},credOcupado:false,msgs:[],sincs:{},sinc:null,leit:null,baixando:null,testando:null,opcoes:null,salvandoPref:false,compor:null,testandoSmtp:null,acao:null,menuMais:null,menuPasta:false,semMover:{},semSinal:{},gerenciar:false,
     sel:{},selModo:false,lote:null,moverLote:false,busca:"",autoEm:0,autoRodando:false,atualizadoEm:null};   /* Lote 1 (substituir o Spark): seleção múltipla, ações em lote, busca e atualização automática */
   var INBX_FUTURO="Disponível nas próximas etapas";
@@ -517,16 +517,28 @@
     if(INBX.demo&&m.anexos&&m.anexos.length)corpo.appendChild(h("div",{class:"inb-anexos"},h("span",{class:"inb-grupo",text:m.anexos.length+(m.anexos.length===1?" anexo":" anexos")}),
       m.anexos.map(function(n){return h("span",{class:"inb-arquivo"},h("span",{class:"inb-arquivo-tipo",text:n.tipo}),h("span",{class:"inb-arquivo-txt"},h("b",{text:n.nome}),h("span",{text:n.tam})))})));
     art.appendChild(corpo);return art}
+  /* Lote 12: o e-mail formatado numa moldura sandbox SEM scripts (NUCLEO.inbHtmlDocumento: política de conteúdo + limpeza). Imagens da internet só quando o dono pede (nesta mensagem). A altura acompanha o conteúdo. */
+  function inboxCorpoHtml(m,d){
+    var img=!!INBX.imagens[m.id],remotas=NUCLEO.inbHtmlTemImagensRemotas(d.html),barra=h("div",{class:"inb-html-barra"});
+    if(remotas&&!img){var mi=h("button",{type:"button",class:"inb-link",text:"Mostrar imagens"});mi.onclick=function(){INBX.imagens[m.id]=true;inboxDesenhar()};barra.appendChild(h("span",{class:"inb-nota",text:"Imagens da internet bloqueadas (protegem contra rastreio)."}));barra.appendChild(mi)}
+    var vt=h("button",{type:"button",class:"inb-link",text:"Ver como texto"});vt.onclick=function(){INBX.verTexto[m.id]=true;inboxDesenhar()};barra.appendChild(vt);
+    var fr=h("iframe",{class:"inb-html",title:"Conteúdo da mensagem",sandbox:"allow-same-origin allow-popups allow-popups-to-escape-sandbox",referrerpolicy:"no-referrer",loading:"lazy"});
+    fr.srcdoc=NUCLEO.inbHtmlDocumento(d.html,img);
+    fr.onload=function(){try{var doc=fr.contentDocument;if(doc&&doc.documentElement)fr.style.height=Math.min(Math.max(doc.documentElement.scrollHeight,120),20000)+"px"}catch(e){}};
+    return h("div",{class:"rac-pilha inb-html-caixa"},barra,fr)}
   /* o corpo de uma mensagem REAL: carregando, erro com "tentar de novo" ou o texto (o HTML nunca chega: vem convertido) e os anexos, que só baixam se a pessoa pedir */
   function inboxCorpoReal(m){
     var L=INBX.leit;
     if(!L||L.id!==m.id||L.estado==="carregando")return rkEstado("carregando","Lendo a mensagem…");
     if(L.estado==="erro"){var t=rkBtn("sec","Tentar de novo");t.onclick=function(){INBX.leit={id:m.id,estado:"carregando"};inboxDesenhar();inboxLerMensagem(m)};return rkEstado("erro",NUCLEO.inbErroTexto(L.erro),t)}
     var d=L.dados,saida=h("div",{class:"rac-pilha"}),texto=h("div",{class:"inb-texto"});
-    if(d.formato==="html_convertido")saida.appendChild(h("p",{class:"inb-nota",text:"Mensagem em HTML mostrada como texto simples (sem imagens nem formatação)."}));
-    if(d.formato==="sem_corpo"||!d.texto.trim())texto.appendChild(h("p",{class:"inb-nota",text:"Esta mensagem não tem texto para mostrar."}));
-    else NUCLEO.inbParagrafos(d.texto).forEach(function(p){texto.appendChild(h("p",{text:p}))});
-    saida.appendChild(texto);
+    if(d.html&&!INBX.verTexto[m.id])saida.appendChild(inboxCorpoHtml(m,d));   /* Lote 12: formatado, isolado e limpo */
+    else{
+      if(d.html){var vf=h("button",{type:"button",class:"inb-link",text:"Ver formatado"});vf.onclick=function(){delete INBX.verTexto[m.id];inboxDesenhar()};saida.appendChild(h("div",{class:"inb-html-barra"},h("span",{class:"inb-nota",text:"Mostrando como texto simples."}),vf))}
+      else if(d.formato==="html_convertido")saida.appendChild(h("p",{class:"inb-nota",text:"Mensagem em HTML mostrada como texto simples (sem imagens nem formatação)."}));
+      if(d.formato==="sem_corpo"||!d.texto.trim())texto.appendChild(h("p",{class:"inb-nota",text:"Esta mensagem não tem texto para mostrar."}));
+      else NUCLEO.inbParagrafos(d.texto).forEach(function(p){texto.appendChild(h("p",{text:p}))});
+      saida.appendChild(texto)}
     if(d.truncado)saida.appendChild(h("p",{class:"inb-nota",text:"Mensagem longa: mostrando só o começo."}));
     if(d.anexos.length){var box=h("div",{class:"inb-anexos"},h("span",{class:"inb-grupo",text:d.anexos.length+(d.anexos.length===1?" anexo":" anexos")}));
       d.anexos.forEach(function(a){var chave=m.id+"|"+a.parte,b=rkBtn("sec",INBX.baixando===chave?"Baixando…":"Baixar");

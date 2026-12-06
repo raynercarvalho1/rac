@@ -90,13 +90,15 @@ export function htmlParaTexto(h: string): string {
     .replace(/&(nbsp|amp|lt|gt|quot|apos|#39);/g, (m) => ent[m] ?? m).replace(/&#(\d{1,6});/g, (_m, n: string) => { const c = Number(n); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : ""; })
     .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
-export function corpoDaMensagem(ps: Parte[]): { texto: string; formato: "texto" | "html_convertido" | "sem_corpo"; truncado: boolean } {
+/* Lote 12: o HTML original vai junto (até HTML_MAX caracteres) para o site mostrar formatado, isolado e limpo; acima disso, só o texto */
+export const HTML_MAX = 200000;
+export function corpoDaMensagem(ps: Parte[]): { texto: string; formato: "texto" | "html_convertido" | "sem_corpo"; truncado: boolean; html?: string } {
   const lim = (t: string) => ({ texto: t.length > 65536 ? t.slice(0, 65536) : t, truncado: t.length > 65536 });
   const corpos = ps.filter((x) => !ehAnexo(x) && x.dados);
+  const h = corpos.find((x) => x.tipo === "text/html"), html = h ? decodificar(decB(h.dados!), h.charset) : "", comHtml = html && html.length <= HTML_MAX ? { html } : {};
   const p = corpos.find((x) => x.tipo === "text/plain");
-  if (p) return { ...lim(decodificar(decB(p.dados!), p.charset)), formato: "texto" };
-  const h = corpos.find((x) => x.tipo === "text/html");
-  if (h) return { ...lim(htmlParaTexto(decodificar(decB(h.dados!), h.charset))), formato: "html_convertido" };
+  if (p) return { ...lim(decodificar(decB(p.dados!), p.charset)), formato: "texto", ...comHtml };
+  if (h) return { ...lim(htmlParaTexto(html)), formato: "html_convertido", ...comHtml };
   return { texto: "", formato: "sem_corpo", truncado: false };
 }
 
@@ -295,7 +297,7 @@ export function criarWorkerGmail(d: DepsGmail): Worker {
         return { ok: true, dados: { anexo: { nome: p.nome, tipo: p.tipo, tamanho_bytes: bytes.length, base64: btoa(b) } } };
       }
       const resumo = resumoDe(r.j, uid, id), p = obj(r.j.payload), corpo = corpoDaMensagem(ps), anexos = ps.filter(ehAnexo);
-      return { ok: true, dados: { mensagem: { ...resumo, anexo_provavel: anexos.length > 0, cc: enderecos(cab(p, "cc")).slice(0, 20), texto: corpo.texto, formato: corpo.formato, truncado: corpo.truncado,
+      return { ok: true, dados: { mensagem: { ...resumo, anexo_provavel: anexos.length > 0, cc: enderecos(cab(p, "cc")).slice(0, 20), texto: corpo.texto, formato: corpo.formato, truncado: corpo.truncado, ...(corpo.html ? { html: corpo.html } : {}),
         anexos: anexos.slice(0, 30).map((x) => ({ parte: x.caminho, nome: x.nome, tipo: x.tipo, tamanho: x.tamanho, inline: x.inline })) } } };
     }
 

@@ -520,3 +520,13 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Decisão técnica:** conta em `erro_autenticacao` com a sincronização automática ligada deixa o processo do Inbox em "falhou" no Monitor (banco e site, mesmo motivo) e mostra um aviso com "Reconectar" no topo da lista do Inbox. Motivo: as contas Gmail ficaram 8 dias fora da rotina sem nenhum aviso. Conta desconectada de propósito ou com a automática desligada não acusa.
 - **Pendência do dono:** publicar o app OAuth do Google (modo Produção) e reconectar as duas contas Gmail; até lá o Monitor fica em "falhou" e o vigia avisa, de propósito.
 
+
+
+## 06/12/2026 · Auditoria de alinhamento entre repositório e produção
+
+- **Conferido:** sw.js e js/app.js declaram 2026-12-06.2; Worker rac-inbox-worker@p9.6 publicado e confirmado no run [#47696620942](https://github.com/raynercarvalho1/rac/actions/runs/47696620942), deployment 73b4b2bb-3738-44c0-9965-ce73a7956d5a, version ID 8f35cc50-bd5d-4b03-b2a0-6fcae0f38992; RAC_CANAL_K1 preservado. Dono confirmou HTML iCloud funcional.
+- **Divergência alta:** migrations 071b e 071c aparecem no histórico de produção, mas não há SQL correspondente na main. Recuperar a fonte exata; não reconstruir por suposição.
+- **Exceção intencional:** 055_inbox_agendamento está aplicada, mas o SQL permanece em supabase/propostas/ porque testes do Inbox/Monitor leem explicitamente esse caminho. O agendamento foi substituído pela 080 (2 min). Não mover sem ajustar testes e histórico.
+- **Edge Functions:** 9 ACTIVE. garmin-sonda v6 está ativa sem pasta na main (sonda encerrada/410); fiscal-consulta está no repositório e não está publicada, conforme decisão; radar está ACTIVE v20, embora o comentário da fonte diga “NÃO FOI PUBLICADA”. Corrigir o comentário na próxima manutenção e decidir desativação controlada da sonda.
+- **Limites:** inventário não prova identidade byte a byte dos bundles. O domínio não pôde ser lido diretamente para confirmar sw.js.
+- Fonte: [Documento 24 — Auditoria de alinhamento entre repositório e produção](24-auditoria-alinhamento-producao.md).

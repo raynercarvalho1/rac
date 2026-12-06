@@ -127,6 +127,8 @@
   }
   window.addEventListener("hashchange",route);
   /* tocar no nome da tela (item do menu, da barra do celular ou o título da página) volta à tela principal dela, mesmo estando já nela (ex.: lendo um e-mail no Inbox: o endereço não muda, então o roteador é chamado de novo) */
+  /* preferência só deste aparelho (ex.: largura da coluna do Inbox): sem valor lê; com texto grava; com null apaga; nunca lança erro */
+  function racPrefLocal(chave,valor){try{if(valor===undefined)return localStorage.getItem(chave);if(valor===null)localStorage.removeItem(chave);else localStorage.setItem(chave,valor)}catch(e){}return null}
   function irRaizDaTela(alvo){if(!alvo)return;if(alvo===(location.hash||"#"+rotaInicial()))route();else location.hash=alvo}
   document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("#side a.it, #barra a[data-k]");if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
     var alvo=a.getAttribute("href");if(alvo&&alvo===(location.hash||"#"+rotaInicial())){e.preventDefault();route()}});

@@ -1,9 +1,9 @@
 // Radar de Preços: a única porta do RAC para páginas de lojas e o aviso de oportunidades (docs/radar.md, docs/radar-fontes.md). Este é o único arquivo da pasta que usa Deno e o Supabase;
-// o resto é lógica pura e testada (tests/radar_servidor.test.mjs e radar_lote3.test.mjs). NÃO FOI PUBLICADA: precisa da autorização do dono (README: "Edge Function: o dono republica").
+// o resto é lógica pura e testada (tests/radar_servidor.test.mjs e radar_lote3.test.mjs). Publicada em produção: ACTIVE v20 (06/12/2026); republicação futura só quando houver mudança funcional aprovada.
 // Duas entradas:
 //   1) o site (login do dono): { tipo: "ler_url", url }  → lê a página (só domínios das lojas do dono), extrai os dados e devolve para o dono conferir. Não grava nada.
 //   2) a rotina do servidor (senha x-rac-rotina conferida no banco por rac_rotina_ok): { tipo: "rodada" } → para cada dono: coleta as ofertas liberadas e manda o aviso de oportunidades
-//      (Web Push só para os aparelhos do dono, por push.ts, sem depender da função garmin). Só vale depois de um agendamento próprio (supabase/propostas/045_radar_rotina.sql, não aplicada).
+//      (Web Push só para os aparelhos do dono, por push.ts, sem depender da função garmin). O agendamento próprio 045 está aplicado e ativo em produção (06/12/2026); execução recente precisa ser confirmada pelos registros de radar_coletas.
 // Descoberta (SerpApi): { tipo: "descobrir" | "expandir" | "uso_descoberta" | "cota_provedor" }, o dono e a casa (a conta do dono); o orçamento é reservado no banco ANTES da chamada (radar_reservar_consulta, atômico); o Secret SERPAPI_API_KEY é o único segredo novo e nunca sai da função. Membro da casa (Fernanda) é recusado.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { chavePublica, chaveServidor } from "./chaves.ts";
@@ -89,7 +89,7 @@ function bancoAvisosSupabase(adm: Adm): BancoAvisos {
   };
 }
 
-/* descoberta (048, aplicada em produção em 12/11/2026; a função ainda não foi republicada): consultas ao provedor e candidatos. Sem a migration as tabelas não existem e a função responde "migracao_pendente" em vez de falhar. */
+/* descoberta (048, aplicada em produção em 12/11/2026; incluída na função publicada v20): consultas ao provedor e candidatos. Sem a migration as tabelas não existem e a função responde "migracao_pendente" em vez de falhar. */
 const COLUNAS_CAND = ["provedor", "engine", "id_externo", "pai_externo", "titulo", "loja", "link", "link_tipo", "preco", "preco_texto", "moeda", "preco_original", "desconto_texto", "frete_situacao", "frete_valor", "frete_texto", "total", "pagamento_texto",
   "parcelamento_texto", "entrega_texto", "detalhes", "avaliacao", "avaliacoes", "tipo_oferta", "relevancia", "quantidade", "medida_valor", "medida_unidade", "composicao", "preco_por_medida", "base_medida", "grupo_chave", "chave_dedup", "catalogo",
   "varias_fontes", "product_id", "page_token", "token_observado_em", "evidencias", "sinais", "observado_em", "precos_anteriores", "produto_chave", "apresentacao_chave"] as const;

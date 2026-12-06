@@ -2,7 +2,7 @@
    dos dados ORIGINAIS de cada módulo, sem tabela de cópia. Cada evento abre o registro de origem. Aqui só se desenha e se liga ao orquestrador: período, filtros, agrupamento, cursor por provedor ("Carregar mais"),
    resultado parcial (um provedor que falha ou demora não esconde os outros) e nova tentativa por provedor. Também exporta a linha de evento (tlLinha), usada pelo widget timeline.recente. Só do dono neste lote. Só LÊ.
    Preferências (período e agrupamento) ficam só neste aparelho. */
-  var TLN={seq:0,periodo:"7d",agrup:"dia",filtros:{categorias:[],espacos:[],comAnexo:false,pendentes:false,texto:""},eventos:[],proximos:null,cursores:{},esgotados:{},falhas:{},temMais:false,carregando:false,erroTotal:null,espacos:null,raiz:null,rodadas:0,abertoProximos:true,filtrosAbertos:false};
+  var TLN={seq:0,periodo:"7d",agrup:"dia",filtros:{categorias:[],espacos:[],comAnexo:false,pendentes:false,texto:""},eventos:[],proximos:null,cursores:{},esgotados:{},falhas:{},temMais:false,carregando:false,erroTotal:null,espacos:null,raiz:null,rodadas:0,abertoProximos:true,filtrosAbertos:false,recolhidos:{}};
   var TLN_CHAVE="rac-tl-prefs:",TLN_CAT_ICO={saude:"❤️",financas:"💰",familia:"👨‍👩‍👧",casa:"🏠",comunicacao:"✉️",estudos:"🎓",carreira:"💼",descoberta:"🧭",projetos:"🗂️",sistema:"⚙️"};
   var TLN_COR={saude:"var(--c-saude)",financas:"var(--c-mercado)",familia:"var(--c-olivia)",casa:"var(--c-veic)",comunicacao:"var(--c-inicio)",estudos:"var(--c-estudos)",carreira:"var(--c-vagas)",descoberta:"var(--c-esportes)",projetos:"var(--c-embreve)",sistema:"var(--c-embreve)"};
   function tlnPrefs(g){try{var k=TLN_CHAVE+(EU&&EU.id);if(g){localStorage.setItem(k,JSON.stringify({periodo:TLN.periodo,agrup:TLN.agrup}));return}var p=JSON.parse(localStorage.getItem(k)||"{}");
@@ -86,8 +86,12 @@
       if(TLN.periodo!=="tudo"){var m=rkBtn("sec","Ver um período maior");m.onclick=function(){TLN.periodo=TLN.periodo==="hoje"?"7d":TLN.periodo==="7d"?"30d":TLN.periodo==="30d"?"90d":"tudo";tlnPrefs(true);tlnReiniciar()};acoes.appendChild(m)}
       alvo.appendChild(h("div",{class:"rac-card"},rkEstado("vazio",ativos?"Nada encontrado com esses filtros neste período.":"Nada registrado neste período.",acoes)));window.scrollTo(0,y);return}
     var fh=h("p",{class:"rac-t-legenda tl-contagem",role:"status",text:l.length+(l.length===1?" evento":" eventos")+" · "+(NUCLEO.tlPeriodo(TLN.periodo,hojeISO()).rotulo)});alvo.appendChild(fh);
-    tlnGrupos(l).forEach(function(g){var sec=h("section",{class:"rac-card tl-grupo","aria-label":g.rotulo});sec.appendChild(h("h3",{class:"tl-grupo-tit rac-t-secao",text:g.rotulo+" · "+g.eventos.length}));
-      var ul=h("div",{class:"tl-lista"});g.eventos.forEach(function(e){ul.appendChild(tlLinha(e,{data:TLN.agrup!=="dia",espaco:true}))});sec.appendChild(ul);alvo.appendChild(sec)});
+    var gr=tlnGrupos(l),todosRec=gr.length&&gr.every(function(g){return TLN.recolhidos[g.rotulo]}),rc=rkBtn("ter",todosRec?"Expandir tudo":"Recolher tudo");   /* grupos recolhíveis (06/12/2026): cada cabeçalho recolhe o seu; fica só nesta visita */
+    rc.onclick=function(){gr.forEach(function(g){TLN.recolhidos[g.rotulo]=!todosRec});tlnDesenhar()};alvo.insertBefore(h("div",{class:"tl-recolher"},rc),fh.nextSibling);
+    gr.forEach(function(g){var rec=!!TLN.recolhidos[g.rotulo],sec=h("section",{class:"rac-card tl-grupo"+(rec?" tl-grupo--recolhido":""),"aria-label":g.rotulo}),
+        cab=h("button",{type:"button",class:"tl-grupo-tit rac-t-secao","aria-expanded":rec?"false":"true"},h("span",{text:g.rotulo+" · "+g.eventos.length}),h("span",{class:"tl-grupo-seta","aria-hidden":"true",text:rec?"▸":"▾"}));
+      cab.onclick=function(){TLN.recolhidos[g.rotulo]=!rec;tlnDesenhar()};sec.appendChild(cab);
+      if(!rec){var ul=h("div",{class:"tl-lista"});g.eventos.forEach(function(e){ul.appendChild(tlLinha(e,{data:TLN.agrup!=="dia",espaco:true}))});sec.appendChild(ul)}alvo.appendChild(sec)});
     if(TLN.temMais){var mais=rkBtn("sec",TLN.carregando?"Carregando…":"Carregar mais");mais.disabled=TLN.carregando;mais.onclick=function(){tlnCarregar(false)};alvo.appendChild(h("div",{class:"tl-mais"},mais))}
     else alvo.appendChild(h("p",{class:"rac-t-legenda tl-fim-lista",text:"Fim do período. Os registros originais continuam nos módulos."}));
     window.scrollTo(0,y)}

@@ -42,14 +42,14 @@ const medir = (pag) => pag.evaluate(() => {
   return { lateral: d.scrollWidth > d.clientWidth + 1, pequenos, texto: v.innerText };
 });
 
-test("Início no iPhone (440 × 956): Neste dia, atalhos, recentes, favoritos e lixeira; sem rolagem lateral nem erro", { skip: pular }, async () => {
+test("Tela inicial = Linha do tempo no iPhone (440 × 956): atalhos (Mapa, Álbuns, Olivia), Neste dia, favoritos e lixeira; sem rolagem lateral nem erro", { skip: pular }, async () => {
   const { pag, erros, fechar } = await memorias();
   try {
     await ir(pag, "#memorias");
     const m = await medir(pag);
     assert.match(m.texto, /Nossa história, em imagens\./);
     assert.match(m.texto, /Neste dia/); assert.match(m.texto, /Há 1 ano/);
-    for (const t of ["Linha do tempo", "Mapa", "Álbuns", "Olivia", "Adicionadas recentemente", "Favoritos", "Lixeira (1)"]) assert.ok(m.texto.includes(t), t);
+    for (const t of ["Linha do tempo", "Mapa", "Álbuns", "Olivia", "Por data", "Favoritos", "Lixeira (1)"]) assert.ok(m.texto.includes(t), t);
     assert.equal(m.lateral, false, "sem rolagem lateral"); assert.deepEqual(m.pequenos, [], "alvos pequenos");
     await pag.waitForSelector('#memorias-view img[src^="data:image/svg"]', { timeout: 10000 }).catch(() => null);   /* a URL temporária chega numa chamada assíncrona depois do texto: espera a imagem em vez de checar de imediato (corrida que só aparecia no CI) */
     assert.ok(await pag.$('#memorias-view img[src^="data:image/svg"]'), "as imagens chegam pela URL temporária");

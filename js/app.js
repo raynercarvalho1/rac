@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-05.18",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-06.1",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -126,6 +126,12 @@
     var R=ROTAS[top];if(!R.marcaPropria)sideMark(top,top);parts.refresh=ROTA_REFRESH;if(R.abrir)R.abrir(parts)
   }
   window.addEventListener("hashchange",route);
+  /* tocar no nome da tela (item do menu, da barra do celular ou o título da página) volta à tela principal dela, mesmo estando já nela (ex.: lendo um e-mail no Inbox: o endereço não muda, então o roteador é chamado de novo) */
+  function irRaizDaTela(alvo){if(!alvo)return;if(alvo===(location.hash||"#"+rotaInicial()))route();else location.hash=alvo}
+  document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("#side a.it, #barra a[data-k]");if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+    var alvo=a.getAttribute("href");if(alvo&&alvo===(location.hash||"#"+rotaInicial())){e.preventDefault();route()}});
+  (function(){var t=$("#ptitle");if(!t)return;t.style.cursor="pointer";t.setAttribute("role","link");t.setAttribute("tabindex","0");t.title="Voltar à tela principal";
+    var ir=function(){var top=document.documentElement.getAttribute("data-sec");if(top)irRaizDaTela("#"+top)};t.addEventListener("click",ir);t.addEventListener("keydown",function(e){if(e.key==="Enter")ir()})})();
   /* profundidade da navegação dentro do site, guardada no próprio histórico: o Voltar só usa o histórico se for daqui */
   var PROF=-1,VOLTAR_PAI="";
   /* gancho de "voltar" da PÁGINA: uma página com telas internas (o Inbox: lista, leitura, caixas, escrever) registra aqui uma função que desfaz o passo interno e devolve true quando consumiu o toque; só quando devolve false o voltar sai da página */

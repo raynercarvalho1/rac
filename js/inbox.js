@@ -805,8 +805,20 @@
     var janela=null;
     if(st.tipo!=="erro")janela=INBX.gerenciar&&!INBX.demo?h("div",{class:"inb-janela inb-janela--gerenciar","data-painel":INBX.painel==="caixas"?"caixas":"lista"},inboxLateral(),inboxGerenciar()):h("div",{class:"inb-janela","data-painel":INBX.painel},inboxLateral(),inboxLista(),inboxLeitura());
     if(janela&&INBX.painel==="caixas"){var fundo=h("div",{class:"inb-fundo",role:"presentation","aria-hidden":"true"});fundo.onclick=function(){INBX.painel="lista";inboxDesenhar()};janela.appendChild(fundo)}   /* tocar fora do painel o fecha */
-    if(janela)pg.appendChild(janela);
+    if(janela){inboxDivisor(janela);pg.appendChild(janela)}
     pg.appendChild(inboxMatriz())}
+  /* largura da coluna de contas e pastas (só no computador, acima de 1180 px): o divisor arrasta, as setas ajustam, o duplo clique volta ao padrão; fica guardada só neste aparelho */
+  var INB_LAT={chave:"rac-inbox-lateral",min:180,max:460,padrao:220};
+  function inboxLatLer(){var n=0;try{n=parseInt(localStorage.getItem(INB_LAT.chave),10)}catch(e){}return n>=INB_LAT.min&&n<=INB_LAT.max?n:INB_LAT.padrao}
+  function inboxDivisor(janela){var larg=inboxLatLer();janela.style.setProperty("--inb-lat",larg+"px");
+    var d=h("div",{class:"inb-divisor",role:"separator","aria-orientation":"vertical",tabindex:"0","aria-label":"Ajustar a largura das contas e pastas (arraste ou use as setas; duplo clique restaura)",title:"Arraste para ajustar a largura"});
+    var por=function(v,gravar){larg=Math.max(INB_LAT.min,Math.min(INB_LAT.max,Math.round(v)));janela.style.setProperty("--inb-lat",larg+"px");if(gravar){try{if(larg===INB_LAT.padrao)localStorage.removeItem(INB_LAT.chave);else localStorage.setItem(INB_LAT.chave,String(larg))}catch(e){}}};
+    d.addEventListener("pointerdown",function(e){e.preventDefault();var x0=e.clientX,l0=larg;try{d.setPointerCapture(e.pointerId)}catch(x){}d.classList.add("inb-divisor--arrasta");
+      var mv=function(ev){por(l0+ev.clientX-x0,false)},fim=function(){d.classList.remove("inb-divisor--arrasta");d.removeEventListener("pointermove",mv);d.removeEventListener("pointerup",fim);d.removeEventListener("pointercancel",fim);por(larg,true)};
+      d.addEventListener("pointermove",mv);d.addEventListener("pointerup",fim);d.addEventListener("pointercancel",fim)});
+    d.addEventListener("keydown",function(e){if(e.key==="ArrowLeft"){e.preventDefault();por(larg-16,true)}else if(e.key==="ArrowRight"){e.preventDefault();por(larg+16,true)}});
+    d.addEventListener("dblclick",function(){por(INB_LAT.padrao,true)});
+    janela.appendChild(d)}
   function inboxCarregar(){if(!isOwner()){INBX.carregando=false;inboxDesenhar();return Promise.resolve()}   /* a casa (Fernanda) não vê o Inbox: nem consulta as tabelas */
     INBX.carregando=true;inboxDesenhar();return inboxLer().then(inboxDesenhar)}
   /* #inbox/<conta>/<pasta>/<mensagem>: o aviso de e-mail novo (Web Push) abre direto a leitura da mensagem. O id é o da linha de inbox_mensagens_ref (estável); assunto e remetente nunca identificam.

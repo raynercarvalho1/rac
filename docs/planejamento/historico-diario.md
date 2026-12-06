@@ -3053,3 +3053,11 @@ Família e da Casa.
 - Publicação do site `2026-12-05.18`.
 ### 3. O que vamos fazer
 - Dono: revisar e publicar o Worker `p9.6` (iCloud com HTML); conferir um e-mail formatado no iPhone.
+
+## 06/12/2026 (10) · Navegação: título volta à raiz, Memórias começa na Linha do tempo, Biblioteca com Documento, divisor do Inbox
+### 1. O que fizemos
+- Pedido do dono em quatro pontos, código e testes prontos (site `2026-12-06.1`, sem migration): (1) tocar no nome da tela (menu, barra do celular ou título) volta à tela principal, mesmo estando nela; (2) Timeline com grupos recolhíveis e "Recolher/Expandir tudo"; Memórias passa a abrir na Linha do tempo, com Mapa, Álbuns e Olivia no topo, e o antigo Início sai (Neste dia, Favoritos e Lixeira ficam); (3) Biblioteca: "Documento" como categoria de um arquivo guardado e troca de categoria Arquivo ↔ Documento em Editar ("Documento existente" segue como referência); (4) Inbox no computador: divisor arrastável da coluna de contas e pastas (180 a 460 px, guardado no aparelho, duplo clique restaura); botão ← flutuante no canto inferior direito, ao lado do "+", só no computador.
+### 2. O que estamos fazendo
+- Suíte completa, CI e publicação.
+### 3. O que vamos fazer
+- Dono: conferir no computador o divisor do Inbox e o ← flutuante; no iPhone, a nova tela inicial das Memórias.

@@ -4,6 +4,7 @@
 //   PERMITIDO, e só nestas formas exatas (cada uma exatamente UMA vez no pacote):
 //     - SELECT "<pasta>" na abertura controlada de pasta (verbo === "SELECT" na lista fechada + a única chamada executarComando(ctx, "SELECT", ... conferirPasta(...)));
 //     - UID STORE <um UID> +FLAGS (\Seen) | -FLAGS (\Seen): só a flag \Seen, um UID (RE_STORE e a chamada de marcar_lida);
+//     - UID STORE <um UID> +FLAGS (\Flagged) | -FLAGS (\Flagged): a estrela, um UID (RE_STORE_SINAL e a chamada de marcar_sinal; p9.3, 06/12/2026);
 //     - UID MOVE <um UID> "<pasta>" (RE_MOVE e a chamada de mover_mensagem), com o portão: o MOVE só vale se o servidor o anunciar DEPOIS do login (ctx.capDepois.includes("MOVE") → "acao_indisponivel").
 //   PROIBIDO em qualquer forma: COPY, APPEND, EXPUNGE (inclusive UID EXPUNGE), DELETE, RENAME, SUBSCRIBE, IDLE, AUTHENTICATE, CLOSE, UNSELECT; a flag \Deleted; FLAGS.SILENT; qualquer STORE/MOVE/SELECT fora das formas
 //   acima (STORE de outra flag, de vários UIDs, com \Deleted...). A única menção a EXPUNGE é o padrão que CONTA respostas "* n EXPUNGE" do MOVE (leitura de resposta; nenhum comando).
@@ -30,6 +31,8 @@ const AUTORIZADOS = [
   { nome: "leitura da flag \\deleted (nunca comando)", re: /\.includes\("\\\\deleted"\)/g, vezes: 4 },
   { nome: "portão do UID EXPUNGE (UIDPLUS anunciado depois do login)", re: /ctx\.capDepois\.includes\("UIDPLUS"\)\) \{/g, vezes: 1 },
   { nome: "comando UID STORE de marcar_lida", re: new RegExp('" STORE " \\+ ' + ID + ' \\+ " " \\+ \\(' + ID + ' \\? "\\+" : "-"\\) \\+ "FLAGS \\(\\\\\\\\Seen\\)"', "g"), vezes: 1 },
+  { nome: "RE_STORE_SINAL (um UID, só \\Flagged; estrela, p9.3)", re: /var RE_STORE_SINAL = \/\^ STORE \(\[1-9\]\\d\{0,9\}\) \(\[\+-\]\)FLAGS \\\(\\\\Flagged\\\)\$\/;/g, vezes: 1 },
+  { nome: "comando UID STORE de marcar_sinal (estrela)", re: new RegExp('" STORE " \\+ ' + ID + ' \\+ " " \\+ \\(' + ID + ' \\? "\\+" : "-"\\) \\+ "FLAGS \\(\\\\\\\\Flagged\\)"', "g"), vezes: 1 },
   { nome: "comando UID MOVE de mover_mensagem", re: new RegExp('" MOVE " \\+ ' + ID + " \\+ ' \"' \\+ " + ID + " \\+ '\"'", "g"), vezes: 1 },
   { nome: "SELECT na lista fechada de gerenciamento", re: /verbo === "SELECT"/g, vezes: 1 },
   { nome: "SELECT na abertura controlada de pasta", re: /executarComando\(ctx, "SELECT", ' "' \+ conferirPasta\(/g, vezes: 1 },
@@ -59,7 +62,7 @@ export function inspecionarVerbos(texto) {
   if (/\bEXPUNGE\b/.test(resto)) problemas.push("EXPUNGE fora da contagem de respostas e do UID EXPUNGE de UM UID (comando de expurgo)");
   if (/\bCOPY\b/.test(resto)) problemas.push("COPY fora do UID COPY restrito (um UID, pasta validada, servidor sem MOVE)");
   if (/\\+Deleted/i.test(resto)) problemas.push("a flag \\Deleted fora do fluxo cópia confirmada + marca de UM UID");
-  for (const [v, rot] of [["STORE", "STORE fora do UID STORE restrito a \\Seen"], ["MOVE", "MOVE fora do UID MOVE restrito (um UID, pasta validada, MOVE anunciado)"], ["SELECT", "SELECT fora da abertura controlada de pasta"]]) {
+  for (const [v, rot] of [["STORE", "STORE fora do UID STORE restrito a \\Seen e \\Flagged"], ["MOVE", "MOVE fora do UID MOVE restrito (um UID, pasta validada, MOVE anunciado)"], ["SELECT", "SELECT fora da abertura controlada de pasta"]]) {
     if (new RegExp("\\b" + v + "\\b").test(resto)) problemas.push(rot);
   }
   if (/[+-]?FLAGS\s*\\?\(/.test(resto)) problemas.push("comando de FLAGS fora da forma autorizada (+/-FLAGS (\\Seen) de um UID)");
@@ -72,5 +75,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!arq) { console.error("uso: node inspecionar-verbos.mjs <pacote.js>"); process.exit(2); }
   const p = inspecionarVerbos(fs.readFileSync(arq, "utf8"));
   if (p.length) { for (const x of p) console.log("::error::O pacote viola a política de comandos IMAP: " + x); process.exit(1); }
-  console.log("Política de comandos IMAP conferida: SELECT (abertura controlada), UID STORE de \\Seen, UID MOVE restrito e, só sem MOVE, UID COPY + UID STORE \\Deleted + UID EXPUNGE de UM UID (UIDPLUS); nenhum EXPUNGE global, APPEND, DELETE, RENAME, SUBSCRIBE, IDLE, AUTHENTICATE, CLOSE nem \\Deleted fora desse fluxo.");
+  console.log("Política de comandos IMAP conferida: SELECT (abertura controlada), UID STORE de \\Seen e \\Flagged, UID MOVE restrito e, só sem MOVE, UID COPY + UID STORE \\Deleted + UID EXPUNGE de UM UID (UIDPLUS); nenhum EXPUNGE global, APPEND, DELETE, RENAME, SUBSCRIBE, IDLE, AUTHENTICATE, CLOSE nem \\Deleted fora desse fluxo.");
 }

@@ -99,12 +99,12 @@ export function servidorFalso({ senha = "abcd-efgh-ijkl-mnop", pastas = [], caix
       await env((m ? "* " + (idx + 1) + " EXPUNGE\r\n" : "") + tag + " OK UID EXPUNGE completed\r\n"); return;
     }
     if (verbo === "UID" && /^ (STORE|MOVE) /.test(resto)) {   // I3.2: alterações (só chegam se o Worker as permitir)
-      const mst = /^ STORE (\d+) ([+-])FLAGS \(\\Seen\)$/.exec(resto), mmv = /^ MOVE (\d+) "(.*)"$/.exec(resto);
+      const mst = /^ STORE (\d+) ([+-])FLAGS \(\\(Seen|Flagged)\)$/.exec(resto), mmv = /^ MOVE (\d+) "(.*)"$/.exec(resto);
       const idx = cx().msgs.findIndex((x) => x.uid === Number((mst || mmv)[1]));
       const aplicar = () => {
         if (idx < 0) return "";
         const m = cx().msgs[idx];
-        if (mst) { m.flags = m.flags.filter((f) => f.toLowerCase() !== "\\seen"); if (mst[2] === "+") m.flags.push("\\Seen"); return semFlagsNoStore ? "" : "* " + (idx + 1) + " FETCH (UID " + m.uid + " FLAGS (" + m.flags.join(" ") + "))\r\n"; }
+        if (mst) { const fl = "\\" + mst[3]; m.flags = m.flags.filter((f) => f.toLowerCase() !== fl.toLowerCase()); if (mst[2] === "+") m.flags.push(fl); return semFlagsNoStore ? "" : "* " + (idx + 1) + " FETCH (UID " + m.uid + " FLAGS (" + m.flags.join(" ") + "))\r\n"; }
         const dest = caixas[mmv[2]]; if (!dest) return null;
         if (moveNaoRemove) return "";
         cx().msgs.splice(idx, 1); const novo = dest.uidnext++; dest.msgs.push({ ...m, uid: novo });

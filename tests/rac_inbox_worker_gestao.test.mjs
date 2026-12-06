@@ -19,6 +19,7 @@ const caixas = () => ({
 });
 const corpo = (op, extra = {}) => ({ operacao: op, conta_id: CONTA, usuario: USUARIO, senha: SENHA, ...extra });
 const lida = (extra = {}) => corpo("marcar_lida", { pasta: "INBOX", uid: 1, uidvalidity_esperado: 700, lida: true, ...extra });
+const sinal = (extra = {}) => corpo("marcar_sinal", { pasta: "INBOX", uid: 1, uidvalidity_esperado: 700, sinalizada: true, ...extra });
 const mover = (extra = {}) => corpo("mover_mensagem", { pasta: "INBOX", destino: "Archive", uid: 2, uidvalidity_esperado: 700, ...extra });
 async function rodar(c, opcoes = {}, ambiente = {}) {
   const cx = ambiente.caixas || caixas(), s = servidorFalso({ pastas: LISTA, caixas: cx, ...opcoes });
@@ -78,7 +79,7 @@ test("falhas: senha recusada (nenhum comando de alteração), conexão que não 
   // a resposta se perdeu e o servidor APLICOU: ainda assim o Worker não afirma nada; quem decide é a verificação (verificar_mensagem)
   const cx = caixas(), d = await rodar(lida(), { cortar: true, aplicarAntesDeCortar: true }, { caixas: cx }); assert.deepEqual([d.r.ok, d.r.erro], [false, "acao_incerta"]);
   const v = await rodar(corpo("verificar_mensagem", { pasta: "INBOX", uid: 1, uidvalidity_esperado: 700 }), {}, { caixas: cx });
-  assert.deepEqual(v.r, { ok: true, dados: { existe: true, lida: true, duracao_ms: v.r.dados.duracao_ms } }, "a verificação mostra o que ficou no servidor");
+  assert.deepEqual(v.r, { ok: true, dados: { existe: true, lida: true, sinalizada: false, duracao_ms: v.r.dados.duracao_ms } }, "a verificação mostra o que ficou no servidor");
   assert.ok(!v.cmds.some((c) => /^(SELECT|UID STORE|UID MOVE)/.test(c)), "verificar só lê (EXAMINE)");
 });
 
@@ -164,7 +165,7 @@ test("as operações de LEITURA continuam só lendo: listar, ler e baixar nunca 
 });
 
 /* ---------- a rota: esquema fechado, assinatura e o que o navegador não consegue pedir ---------- */
-test("esquema fechado das novas operações: uidvalidity obrigatório, tipos exatos, campos extras e 'comando' livre recusados; as operações de escrita são só duas", () => {
+test("esquema fechado das novas operações: uidvalidity obrigatório, tipos exatos, campos extras e 'comando' livre recusados; as operações de escrita são só três (lida, estrela e mover)", () => {
   const enc = new TextEncoder(), ex = (c, op = c.operacao) => examinarCorpo(enc.encode(JSON.stringify(c)), op);
   assert.ok(ex(lida()).corpo); assert.ok(ex(mover()).corpo); assert.ok(ex(corpo("capacidades")).corpo); assert.ok(ex(corpo("verificar_mensagem", { pasta: "INBOX", uid: 1, uidvalidity_esperado: 7 })).corpo);
   assert.ok(ex(lida({ message_id_esperado: "<abc@exemplo.com>", tamanho_esperado: 0 })).corpo);
@@ -174,7 +175,7 @@ test("esquema fechado das novas operações: uidvalidity obrigatório, tipos exa
     [mover({ expunge: true }), "campos_inesperados"], [corpo("capacidades", { pasta: "INBOX" }), "campos_inesperados"], [corpo("expunge", { pasta: "INBOX" }), "operacao_divergente"], [corpo("imap_livre", { comando: "UID STORE 1 +FLAGS (\\Deleted)" }), "operacao_divergente"]]) {
     assert.equal(ex(c).erro, erro, JSON.stringify(c).replace(SENHA, "***"));
   }
-  assert.deepEqual([...POLITICA.escrita], ["marcar_lida", "mover_mensagem"]); assert.ok(POLITICA.escrita.every((o) => POLITICA.operacoes.includes(o))); assert.ok(POLITICA.gestao.includes("capacidades") && POLITICA.gestao.includes("verificar_mensagem"));
+  assert.deepEqual([...POLITICA.escrita], ["marcar_lida", "marcar_sinal", "mover_mensagem"]); assert.ok(POLITICA.escrita.every((o) => POLITICA.operacoes.includes(o))); assert.ok(POLITICA.gestao.includes("capacidades") && POLITICA.gestao.includes("verificar_mensagem"));
   assert.ok(!POLITICA.operacoes.some((o) => /expunge|apagar|excluir|delete|imap_livre|comando/i.test(o)), "não existe operação de apagar nem de comando livre");
 });
 
@@ -271,4 +272,21 @@ test("recusa do COPY: a causa sai como código FECHADO (nunca o texto do servido
     assert.deepEqual([r.ok, r.erro], [false, esperado], texto); assert.ok(!JSON.stringify(r).includes("segredo-xyz"), "o texto do servidor nunca sai");
     assert.ok(!s.log.some((l) => /Deleted|EXPUNGE/.test(l)), "nada foi marcado nem expurgado");
   }
+});
+
+/* ---------- p9.3 (06/12/2026): a estrela ---------- */
+test("estrela (marcar_sinal): SELECT, identidade conferida, UM UID STORE da flag \\Flagged, confirmação; não mexe em \\Seen; repetir = 'ja_estava' sem escrever; esquema fechado", async () => {
+  const cx = caixas(), { r, s, cmds } = await rodar(sinal(), {}, { caixas: cx });
+  assert.deepEqual([r.ok, r.dados.resultado, r.dados.sinalizada], [true, "aplicada", true]);
+  assert.deepEqual(verbos(cmds), ["CAPABILITY", "LOGIN", "SELECT", "UID FETCH", "UID STORE", "LOGOUT"]); assert.ok(cmds.includes("UID STORE 1 +FLAGS (\\Flagged)"));
+  assert.deepEqual(cx.INBOX.msgs.find((m) => m.uid === 1).flags, ["\\Flagged"], "só a estrela; a lida não muda"); sempreNaLista(cmds); naoExiste(cmds); semSenhaFora(s);
+  const b = await rodar(sinal(), {}, { caixas: cx }); assert.equal(b.r.dados.resultado, "ja_estava"); assert.ok(!b.cmds.some((c) => c.startsWith("UID STORE")));
+  const c = await rodar(sinal({ sinalizada: false }), {}, { caixas: cx }); assert.equal(c.r.dados.sinalizada, false); assert.ok(c.cmds.includes("UID STORE 1 -FLAGS (\\Flagged)"));
+  const v = await rodar(corpo("verificar_mensagem", { pasta: "INBOX", uid: 1, uidvalidity_esperado: 700 }), {}, { caixas: cx }); assert.equal(v.r.dados.sinalizada, false);
+  assert.deepEqual([(await rodar(sinal({ uid: 99 }))).r.erro, (await rodar(sinal({ uidvalidity_esperado: 699 }))).r.erro], ["mensagem_inexistente", "uidvalidity_mudou"]);
+  const x = await rodar(sinal(), { recusar: true }); assert.deepEqual([x.r.ok, x.r.erro], [false, "acao_recusada"]);
+  const enc = new TextEncoder(), ex = (q) => examinarCorpo(enc.encode(JSON.stringify(q)), q.operacao);
+  assert.ok(ex(sinal()).corpo); assert.equal(ex(sinal({ sinalizada: "sim" })).erro, "campo_invalido"); assert.equal(ex(sinal({ sinalizada: undefined })).erro, "campo_ausente"); assert.equal(ex(sinal({ flags: ["\\Deleted"] })).erro, "campos_inesperados");
+  for (const a of [" STORE 1 +FLAGS (\\Flagged)", " STORE 1 -FLAGS (\\Flagged)"]) assert.equal(comandoGestaoPermitido("UID", a), true, a);
+  for (const a of [" STORE 1:* +FLAGS (\\Flagged)", " STORE 1 FLAGS (\\Flagged)", " STORE 1 +FLAGS (\\Flagged \\Deleted)", " STORE 1 +FLAGS.SILENT (\\Flagged)", " STORE 0 +FLAGS (\\Flagged)"]) assert.equal(comandoGestaoPermitido("UID", a), false, a);
 });

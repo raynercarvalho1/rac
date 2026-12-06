@@ -437,7 +437,7 @@ test("I3 · responder, responder a todos e encaminhar: destinatários, assunto e
   const ped = enviosDe(a).at(-1)[1].body; assert.deepEqual([ped.modo, ped.pasta_id, ped.uid, ped.para, ped.cc], ["responder_todos", P_IN, 1, ["ana1@exemplo.com", "caio@exemplo.com"], ["duda@exemplo.com"]]);
   botao(a.raiz, "Concluir").onclick(); comClasse(a.raiz, "inb-linha")[0].onclick(); await assentar();
   acao("Encaminhar").onclick(); assert.equal(campo(a.raiz, "inb-c-para").value, ""); assert.equal(campo(a.raiz, "inb-c-assunto").value, "Enc: Assunto 1"); assert.match(campo(a.raiz, "inb-c-texto").value, /Mensagem encaminhada[\s\S]*De: Ana 1 <ana1@exemplo\.com>[\s\S]*Olá!\nVamos\?/);
-  assert.match(texto(a.raiz), /1 anexo da mensagem original não é encaminhado nesta etapa: plano\.pdf/, "avisa que o anexo não vai");
+  assert.match(texto(a.raiz), /1 anexo da mensagem original não é encaminhado automaticamente: plano\.pdf/, "avisa que o anexo não vai");
   assert.ok(!a.chamadas.some((c) => /store|append|marcar|arquivar|mover/.test(JSON.stringify(c[1]))), "nenhuma escrita na caixa: nem marcar como lida, nem mover");
 });
 

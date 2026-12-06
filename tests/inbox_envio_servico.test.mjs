@@ -65,7 +65,7 @@ test("contrato: o pedido de envio é fechado; endereços em minúsculas, sem dup
   const v = (x) => validarPedido(x);
   const ok = v(PED({ para: ["Bia@Exemplo.com", "bia@exemplo.com"], cc: ["BIA@exemplo.com", "caio@exemplo.com"], cco: ["caio@exemplo.com"] }));
   assert.equal(ok.ok, true); assert.deepEqual([ok.pedido.para, ok.pedido.cc, ok.pedido.cco], [["bia@exemplo.com"], ["caio@exemplo.com"], []], "duplicidade removida (Para tem precedência sobre Cc e Cco)");
-  assert.equal(v({ ...PED(), anexos: [] }).erro, "campos_inesperados", "sem anexo e sem campo extra nesta etapa");
+  assert.equal(v({ ...PED(), anexos: [] }).ok, true, "Lote 5: anexos é campo do envio (lista vazia = sem anexos)"); assert.equal(v({ ...PED(), arquivos: [] }).erro, "campos_inesperados", "campo extra continua recusado");
   assert.equal(v(PED({ modo: "bcc" })).erro, "modo_invalido"); assert.equal(v(PED({ pasta_id: P_IN, uid: 1 })).erro, "origem_invalida", "novo e-mail não tem origem");
   assert.equal(v(RESP({ uid: 0 })).erro, "origem_invalida"); assert.equal(v(PED({ modo: "encaminhar" })).erro, "origem_invalida"); assert.equal(v(RESP()).ok, true); assert.equal(v(PED({ modo: "encaminhar", pasta_id: P_IN, uid: 7 })).ok, true);
   assert.equal(v(PED({ envio_id: "x" })).erro, "id_invalido"); assert.equal(v(PED({ para: [] })).erro, "destinatario_invalido"); assert.equal(v(PED({ para: ["x"] })).erro, "destinatario_invalido");
@@ -74,7 +74,7 @@ test("contrato: o pedido de envio é fechado; endereços em minúsculas, sem dup
   assert.equal(v(PED({ texto: undefined })).erro, "campo_ausente"); assert.equal(v({ ...PED(), envio_id: undefined }).erro, "id_invalido");
   assert.deepEqual([v({ operacao: "smtp_prova", conta_id: C1 }).pedido, v({ operacao: "smtp_prova", conta_id: C1, enviar_teste: true }).pedido.enviar_teste, v({ operacao: "smtp_prova", conta_id: C1, enviar_teste: "sim" }).ok], [{ operacao: "smtp_prova", conta_id: C1, enviar_teste: false }, true, false]);
   for (const c of ["envio_recusado", "destinatario_recusado", "smtp_autenticacao_recusada", "registro_envio_indisponivel"]) assert.ok(ERROS[c] >= 400, c); assert.equal(ERROS.envio_incerto, 202, "incerto não é erro HTTP: o navegador lê o código");
-  assert.match(VERSAO_FUNCAO, /^rac-inbox@i4\.6$/);
+  assert.match(VERSAO_FUNCAO, /^rac-inbox@i4\.7$/);
 });
 
 test("ENVIADO: só depois do 'enviado' do Worker; o Worker recebe o endereço da CONTA (não o do navegador), Message-ID derivado do envio_id e o instante do servidor; Enviados é atualizada", async () => {
@@ -169,4 +169,31 @@ test("a prova SMTP: relata etapas e causa sem marcar a credencial como inválida
   for (const ruim of [{ aprovada: true }, { aprovada: true, etapas: [{ etapa: "hackear", ok: true, ms: 1 }], total_ms: 1, teste: "nao_enviado" }, { aprovada: false, etapas: [], total_ms: 1, teste: "nao_enviado" }]) assert.equal(filtrarProva(ruim), null);
   const e = ctx({ worker: workerFalso({ prova: new Error("canal_falhou") }) }); assert.deepEqual([(await atender({ operacao: "smtp_prova", conta_id: C1 }, e.c)).corpo.erro], ["servico_indisponivel"]);
   const outro = ctx({ usuario: { id: U2, mfaOk: true } }); assert.equal((await atender({ operacao: "smtp_prova", conta_id: C1, enviar_teste: true }, outro.c)).corpo.erro, "conta_inexistente"); assert.equal(outro.worker.chamadas.length, 0);
+});
+
+/* ---------- Lote 5 (06/12/2026): anexos no envio ---------- */
+import { validarAnexos, LIMITES_ANEXOS, bytesDoBase64, ENVIO_CORPO_MAX_CARACTERES } from "../supabase/functions/rac-inbox/contrato.ts";
+const B64 = (n) => Buffer.alloc(n, 7).toString("base64");
+const ANX = (extra = {}) => ({ nome: "contrato.pdf", tipo: "application/pdf", base64: B64(30), ...extra });
+test("anexos no contrato: esquema fechado (nome sem barra nem controle, tipo MIME simples, base64 válido), até 5 e 2,5 MB REAIS no total; o pedido de envio leva os anexos", () => {
+  assert.deepEqual(LIMITES_ANEXOS, { quantidade: 5, bytes: 2621440, nome: 200 }); assert.ok(ENVIO_CORPO_MAX_CARACTERES >= 4 * Math.ceil(LIMITES_ANEXOS.bytes / 3) + 100000, "o corpo do envio comporta os anexos em base64 e o texto");
+  assert.equal(bytesDoBase64(B64(10)), 10); assert.equal(bytesDoBase64(B64(11)), 11);
+  assert.deepEqual(validarAnexos([ANX(), ANX({ nome: "  Foto ação.JPG ", tipo: "IMAGE/JPEG" })]), { ok: true, anexos: [ANX(), { nome: "Foto ação.JPG", tipo: "image/jpeg", base64: B64(30) }] });
+  for (const [l, erro] of [[{}, "anexo_invalido"], [[ANX({ nome: "../x.pdf" })], "anexo_invalido"], [[ANX({ nome: "a\\b" })], "anexo_invalido"], [[ANX({ nome: "a\nb" })], "anexo_invalido"], [[ANX({ nome: "" })], "anexo_invalido"],
+    [[ANX({ tipo: "pdf" })], "anexo_invalido"], [[ANX({ tipo: "text/html; x=1" })], "anexo_invalido"], [[ANX({ base64: "abc" })], "anexo_invalido"], [[ANX({ base64: "ab$=" })], "anexo_invalido"], [[{ ...ANX(), caminho: "/etc" }], "anexo_invalido"],
+    [Array.from({ length: 6 }, () => ANX()), "anexos_demais"], [[ANX({ base64: B64(2621441) })], "anexos_grandes_demais"], [[ANX({ base64: B64(1400000) }), ANX({ base64: B64(1400000) })], "anexos_grandes_demais"]]) assert.equal(validarAnexos(l).erro, erro, JSON.stringify(l).slice(0, 80));
+  assert.equal(validarAnexos([ANX({ base64: B64(2621440) })]).ok, true, "exatamente 2,5 MB passa");
+  const v = validarPedido(PED({ anexos: [ANX()] })); assert.equal(v.ok, true); assert.deepEqual(v.pedido.anexos, [ANX()]);
+  assert.equal(validarPedido(PED({ anexos: [] })).pedido.anexos, undefined, "lista vazia = sem anexos");
+  assert.equal(validarPedido(PED({ anexos: [ANX({ nome: "x/y" })] })).erro, "anexo_invalido"); assert.ok(ERROS.anexos_grandes_demais === 413 && ERROS.anexos_indisponiveis === 422);
+});
+test("anexos no envio: o Worker recebe os arquivos; Worker do iCloud antigo (recusa o pedido ou o tamanho) = 'anexos_indisponiveis', falha confirmada (nada saiu) e o nome do arquivo nunca vai ao registro", async () => {
+  const x = ctx(); const r = await atender(PED({ anexos: [ANX({ nome: "segredo-anexo.pdf" })] }), x.c);
+  assert.equal(r.corpo.resultado, "enviado"); assert.deepEqual(envios(x.worker)[0][1].anexos, [ANX({ nome: "segredo-anexo.pdf" })]);
+  assert.ok(!JSON.stringify(x.logs).includes("segredo-anexo"), "o nome do arquivo não vai ao registro");
+  for (const erro of ["pedido_invalido", "corpo_grande_demais"]) {
+    const y = ctx({ worker: workerFalso({ enviar: { ok: false, erro } }) }); const s = await atender(PED({ anexos: [ANX()] }), y.c);
+    assert.deepEqual([s.status, s.corpo.erro], [422, "anexos_indisponiveis"]); assert.equal(y.banco.envios.get(E1).estado, "falha", "falha confirmada: tentar de novo (sem anexo) é seguro");
+  }
+  const z = ctx({ worker: workerFalso({ enviar: { ok: false, erro: "pedido_invalido" } }) }); assert.notEqual((await atender(PED(), z.c)).corpo.erro, "anexos_indisponiveis", "sem anexos o código não muda");
 });

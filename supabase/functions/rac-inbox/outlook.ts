@@ -180,13 +180,15 @@ export function criarWorkerOutlook(d: DepsOutlook): Worker {
       const p = lerPedidoEnvio(pedido); if (!p) return { ok: false, erro: "destinatario_invalido" };
       const dest = (l: string[]) => l.map((a) => ({ emailAddress: { address: a } }));
       const msg = { subject: p.assunto.replace(/[\r\n]+/g, " "), body: { contentType: "Text", content: p.texto }, toRecipients: dest(p.para), ccRecipients: dest(p.cc), bccRecipients: dest(p.cco) };
+      /* anexos (Lote 5): fileAttachment em base64; o contrato limita a soma a 2,5 MB, abaixo do teto de 4 MB por pedido da Graph */
+      const arquivos = (p.anexos ?? []).map((a) => ({ "@odata.type": "#microsoft.graph.fileAttachment", name: a.nome, contentType: a.tipo, contentBytes: a.base64 }));
       let origem = "";
       if (p.em_resposta_a) {   // a mensagem original, pelo Message-ID; sem achar, envia como nova (não falha por causa da conversa)
         const b = await api(`messages?$filter=${enc("internetMessageId eq '" + p.em_resposta_a.replace(/'/g, "''") + "'")}&$select=id&$top=1`);
         const id = b.ok ? str(obj(arr(b.j.value)[0])?.id) : ""; if (RE_ID.test(id)) origem = id;
       }
       if (!origem) {
-        const r = await escrever("POST", "sendMail", { message: msg, saveToSentItems: true }, "envio_recusado", "envio_incerto");
+        const r = await escrever("POST", "sendMail", { message: arquivos.length ? { ...msg, attachments: arquivos } : msg, saveToSentItems: true }, "envio_recusado", "envio_incerto");
         return r.ok ? { ok: true, dados: { resultado: "enviado" } } : { ok: false, erro: erroDeEnvio(r.erro) };
       }
       const c = await escrever("POST", `messages/${enc(origem)}/createReply`, null, "envio_recusado", "envio_recusado");   // ainda nada saiu: qualquer falha aqui é confirmada
@@ -194,6 +196,10 @@ export function criarWorkerOutlook(d: DepsOutlook): Worker {
       const limpar = async () => { await escrever("DELETE", `messages/${enc(rascunho)}`, null, "envio_recusado", "envio_recusado"); };   // só o rascunho que ESTE envio criou; melhor esforço
       const u = await escrever("PATCH", `messages/${enc(rascunho)}`, msg, "envio_recusado", "envio_recusado");
       if (!u.ok) { await limpar(); return { ok: false, erro: erroDeEnvio(u.erro) }; }
+      for (const arq of arquivos) {   // resposta com anexos: cada arquivo entra no rascunho antes do send (ainda nada saiu: falha = confirmada, e o rascunho é apagado)
+        const x = await escrever("POST", `messages/${enc(rascunho)}/attachments`, arq, "envio_recusado", "envio_recusado");
+        if (!x.ok) { await limpar(); return { ok: false, erro: erroDeEnvio(x.erro) }; }
+      }
       const e = await escrever("POST", `messages/${enc(rascunho)}/send`, null, "envio_recusado", "envio_incerto");
       if (e.ok) return { ok: true, dados: { resultado: "enviado" } };
       if (e.erro !== "envio_incerto") await limpar();   // recusa confirmada: não sobra rascunho; incerto: PODE ter saído, o rascunho fica

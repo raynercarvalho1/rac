@@ -14,7 +14,7 @@
     sel:{},selModo:false,lote:null,moverLote:false,busca:"",autoEm:0,autoRodando:false,atualizadoEm:null};   /* Lote 1 (substituir o Spark): seleção múltipla, ações em lote, busca e atualização automática */
   var INBX_FUTURO="Disponível nas próximas etapas";
   /* ícones (traço de 1.8, herdam a cor do texto) */
-  var INBX_ICO={estrela:'<path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',caixa:'<path d="M3 13l2.5-7.5A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5L21 13"/><path d="M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-5a3 3 0 0 1-6 0z"/>',
+  var INBX_ICO={fechar:'<path d="M6 6l12 12M18 6L6 18"/>',estrela:'<path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',caixa:'<path d="M3 13l2.5-7.5A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5L21 13"/><path d="M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-5a3 3 0 0 1-6 0z"/>',
     entrada:'<path d="M3 13l2.5-7.5A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5L21 13"/><path d="M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-5a3 3 0 0 1-6 0z"/>',
     rascunhos:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',enviados:'<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',
     arquivo:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/>',spam:'<path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/>',
@@ -503,17 +503,18 @@
       var d=L.dados,orig={de:d.de||(m.endereco?{nome:m.remetente,endereco:m.endereco}:null),para:d.para,cc:d.cc,assunto:m.assunto,recebida:d.recebida||m.recebida,texto:d.texto,truncado:d.truncado,anexos:d.anexos};
       r=NUCLEO.inbMontarRascunho(modo,orig,conta.endereco);origem={pasta_id:m.pasta_id,uid:m.uid}}
     INBX.compor={modo:modo,conta_id:conta.id,origem:origem,de:conta.endereco,para:r.para.join(", "),cc:r.cc.join(", "),cco:"",assunto:r.assunto,texto:r.texto,avisos:r.avisos,inicial:r.texto,mostrarCc:r.cc.length>0,
-      etapa:"editar",envioId:inboxNovoId(),erros:{},entrada:null,resultado:null,classe:null};
+      etapa:"editar",envioId:inboxNovoId(),erros:{},entrada:null,resultado:null,classe:null,anexos:[],lendo:0};
     INBX.painel="leitura";INBX.aviso=null;inboxDesenhar();
     setTimeout(function(){var el=document.getElementById(modo==="novo"||modo==="encaminhar"?"inb-c-para":"inb-c-texto");if(el&&typeof el.focus==="function"){el.focus();if(el.setSelectionRange&&el.id==="inb-c-texto")el.setSelectionRange(0,0)}},30)}
   function inboxDescartarCompor(){
     var C=INBX.compor;if(!C)return true;
     if(C.etapa==="enviando")return false;
-    if(C.etapa!=="resultado"&&(C.para.trim()||C.assunto.trim()||C.texto!==C.inicial)&&!window.confirm("Descartar esta mensagem? O que foi escrito será perdido."))return false;
+    if(C.etapa!=="resultado"&&(C.para.trim()||C.assunto.trim()||C.texto!==C.inicial||(C.anexos&&C.anexos.length))&&!window.confirm("Descartar esta mensagem? O que foi escrito será perdido."))return false;
     INBX.compor=null;return true}
   function inboxRevisar(){
     var C=INBX.compor;if(!C)return;
-    var v=NUCLEO.inbValidarRascunho({modo:C.modo,para:C.para,cc:C.cc,cco:C.cco,assunto:C.assunto,texto:C.texto,origem:C.origem});
+    if(C.lendo){C.erros={anexos:"Aguarde: ainda estou lendo um anexo."};inboxDesenhar();return}
+    var v=NUCLEO.inbValidarRascunho({modo:C.modo,para:C.para,cc:C.cc,cco:C.cco,assunto:C.assunto,texto:C.texto,origem:C.origem,anexos:C.anexos});
     if(!v.ok){C.erros=v.erros;C.etapa="editar";inboxDesenhar();return}
     C.erros={};C.entrada=v.entrada;C.etapa="revisar";inboxDesenhar()}
   function inboxEnviar(){
@@ -549,7 +550,7 @@
     if(C.etapa==="resultado"){inboxResultadoEnvio(C,corpo);return art}
     if(C.etapa==="revisar"){
       var e=C.entrada,linhas=h("dl",{class:"inb-rev"});
-      [["De",C.de],["Para",e.para.join(", ")],e.cc.length?["Cc",e.cc.join(", ")]:null,e.cco.length?["Cco",e.cco.join(", ")+" (oculto para os demais)"]:null,["Assunto",e.assunto||"(sem assunto)"]].forEach(function(p){if(p){linhas.appendChild(h("dt",{text:p[0]}));linhas.appendChild(h("dd",{text:p[1]}))}});
+      [["De",C.de],["Para",e.para.join(", ")],e.cc.length?["Cc",e.cc.join(", ")]:null,e.cco.length?["Cco",e.cco.join(", ")+" (oculto para os demais)"]:null,["Assunto",e.assunto||"(sem assunto)"],e.anexos&&e.anexos.length?["Anexos",e.anexos.map(function(a){return a.nome+" ("+inboxTamanho(NUCLEO.inbBytesBase64(a.base64))+")"}).join(", ")]:null].forEach(function(p){if(p){linhas.appendChild(h("dt",{text:p[0]}));linhas.appendChild(h("dd",{text:p[1]}))}});
       corpo.appendChild(rkCard("Confira antes de enviar",h("div",{class:"rac-pilha"},linhas,h("pre",{class:"inb-rev-texto",text:e.texto.length>800?e.texto.slice(0,800)+"\n[… "+(e.texto.length-800)+" caracteres a mais]":e.texto||"(sem texto)"}),
         h("p",{class:"inb-nota",text:"Esta mensagem sai para "+(NUCLEO.inbValidarRascunho({modo:C.modo,para:e.para.join(","),cc:e.cc.join(","),cco:e.cco.join(","),assunto:e.assunto||"x",texto:e.texto||"x",origem:C.origem}).total||0)+" destinatário(s) e não pode ser desfeita. Só sai quando você tocar em Enviar."}))));
       var env=rkBtn("pri","Enviar"),volta=rkBtn("sec","Voltar e editar");env.onclick=inboxEnviar;volta.onclick=function(){C.etapa="editar";inboxDesenhar()};
@@ -562,9 +563,46 @@
     if(C.mostrarCc||C.erros.cc||C.erros.cco){corpo.appendChild(inboxCampoCompor("Cc","inb-c-cc","cc",{email:true}));corpo.appendChild(inboxCampoCompor("Cco (cópia oculta)","inb-c-cco","cco",{email:true,ajuda:"Os endereços em Cco não aparecem para os outros destinatários."}))}
     else{var cc=h("button",{type:"button",class:"inb-link",text:"Adicionar Cc/Cco"});cc.onclick=function(){C.mostrarCc=true;inboxDesenhar()};corpo.appendChild(cc)}
     corpo.appendChild(inboxCampoCompor("Assunto","inb-c-assunto","assunto"));
-    corpo.appendChild(inboxCampoCompor("Mensagem","inb-c-texto","texto",{area:true,linhas:12,ajuda:"Texto simples (sem formatação). Anexos ainda não são enviados nesta etapa."}));
+    corpo.appendChild(inboxCampoCompor("Mensagem","inb-c-texto","texto",{area:true,linhas:12,ajuda:"Texto simples (sem formatação)."}));
+    corpo.appendChild(inboxAnexosCompor(C));
     var rev=rkBtn("pri","Revisar e enviar"),des=rkBtn("ter","Descartar");rev.onclick=inboxRevisar;des.onclick=function(){if(inboxDescartarCompor()){INBX.painel="lista";inboxDesenhar()}};
     corpo.appendChild(h("div",{class:"inb-compor-acoes"},des,rev));return art}
+  /* anexos do envio (Lote 5): o arquivo é lido NO aparelho (FileReader) e vai em base64 só no clique em Enviar; nada é guardado no RAC. Até 5 arquivos e 2,5 MB no total. */
+  function inboxAnexosCompor(C){
+    var box=h("div",{class:"inb-anexos-compor",role:"group","aria-label":"Anexos"}),total=0;
+    C.anexos.forEach(function(a){total+=NUCLEO.inbBytesBase64(a.base64)});
+    if(C.anexos.length){var l=h("ul",{class:"inb-anexos-lista"});
+      C.anexos.forEach(function(a,i){var rm=h("button",{type:"button",class:"inb-anexo-rm","aria-label":"Remover "+a.nome,title:"Remover"},inboxIco("fechar"));
+        rm.onclick=function(){C.anexos.splice(i,1);C.erros.anexos=null;inboxDesenhar()};
+        l.appendChild(h("li",{class:"inb-anexo-item"},inboxIco("clip"),h("span",{class:"inb-anexo-nome",text:a.nome}),h("span",{class:"inb-anexo-tam",text:inboxTamanho(NUCLEO.inbBytesBase64(a.base64))}),rm))});
+      box.appendChild(l)}
+    var inp=h("input",{type:"file",multiple:"multiple",class:"inb-sr",id:"inb-c-anexo","aria-hidden":"true",tabindex:"-1"});
+    inp.onchange=function(){inboxAnexar(C,inp.files);inp.value=""};
+    var bt=h("button",{type:"button",class:"inb-link inb-anexar","aria-describedby":"inb-c-anexo-aj"},inboxIco("clip"),h("span",{text:C.lendo?"Lendo anexo…":"Anexar arquivos"}));
+    if(C.lendo||C.anexos.length>=NUCLEO.INB_LIM_ENVIO.anexos){bt.setAttribute("aria-disabled","true")}
+    bt.onclick=function(){if(C.lendo)return;if(C.anexos.length>=NUCLEO.INB_LIM_ENVIO.anexos){C.erros.anexos="No máximo "+NUCLEO.INB_LIM_ENVIO.anexos+" arquivos por mensagem.";inboxDesenhar();return}if(inp.click)inp.click()};
+    box.appendChild(inp);box.appendChild(bt);
+    box.appendChild(h("span",{class:"rac-campo-ajuda",id:"inb-c-anexo-aj",text:C.erros.anexos?"✗ "+C.erros.anexos:"Até "+NUCLEO.INB_LIM_ENVIO.anexos+" arquivos e 2,5 MB no total"+(C.anexos.length?" · usado: "+inboxTamanho(total):"")+"."}));
+    if(C.erros.anexos)box.className+=" inb-anexos-compor--erro";
+    return box}
+  function inboxAnexar(C,arquivos){
+    var l=[],i,total=0;for(i=0;arquivos&&i<arquivos.length;i++)l.push(arquivos[i]);if(!l.length)return;
+    C.anexos.forEach(function(a){total+=NUCLEO.inbBytesBase64(a.base64)});
+    var lim=NUCLEO.INB_LIM_ENVIO;C.erros.anexos=null;
+    for(i=0;i<l.length;i++){
+      if(C.anexos.length+C.lendo>=lim.anexos){C.erros.anexos="No máximo "+lim.anexos+" arquivos por mensagem: "+l.slice(i).map(function(f){return f.name}).join(", ")+" ficou de fora.";break}
+      if(!l[i].size){C.erros.anexos="“"+l[i].name+"” está vazio.";continue}
+      if(total+l[i].size>lim.anexosBytes){C.erros.anexos="“"+l[i].name+"” passa do limite de 2,5 MB no total. Envie arquivos menores ou em outra mensagem.";continue}
+      total+=l[i].size;C.lendo++;inboxLerArquivo(C,l[i])}
+    inboxDesenhar()}
+  function inboxLerArquivo(C,f){
+    var r=new FileReader();
+    r.onload=function(){var u=String(r.result||""),b=u.slice(u.indexOf(",")+1);C.lendo--;
+      if(b&&NUCLEO.inbBytesBase64(b)===f.size)C.anexos.push({nome:String(f.name||"arquivo").replace(/[\u0000-\u001f\u007f\\/]/g,"_").slice(0,200),tipo:NUCLEO.inbTipoAnexo(f.type),base64:b});
+      else C.erros.anexos="Não consegui ler “"+f.name+"”.";
+      if(INBX.compor===C)inboxDesenhar()};
+    r.onerror=function(){C.lendo--;C.erros.anexos="Não consegui ler “"+f.name+"”.";if(INBX.compor===C)inboxDesenhar()};
+    r.readAsDataURL(f)}
   function inboxResultadoEnvio(C,corpo){
     var r=C.resultado||{},c=C.classe,bt=function(t,tipo,fn){var b=rkBtn(tipo,t);b.onclick=fn;return b};
     if(c==="enviado"){

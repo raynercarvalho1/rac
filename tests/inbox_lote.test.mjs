@@ -227,3 +227,35 @@ test("estrela em lote: 'Estrela' marca só as que não têm; iCloud sem a atuali
   assert.equal(v.org().length, 1, "depois da primeira recusa não insiste nas outras da conta"); assert.match(texto(v.raiz), /estrela ainda não está disponível/);
   assert.equal(v.ctx.INBX.semSinal[UUID], true); assert.ok(!v.ctx.INBX.semMover[UUID], "mover continua oferecido");
 });
+
+/* ----- Lote 5 (06/12/2026): anexos no envio ----- */
+test("núcleo: anexos validados como na função (5 arquivos, 2,5 MB reais, nome sem barra, tipo simples); o rascunho leva os anexos à entrada; o pedido aceita o campo", () => {
+  const b64 = (n) => Buffer.alloc(n, 1).toString("base64"), A = (x = {}) => ({ nome: "a.pdf", tipo: "application/pdf", base64: b64(10), ...x });
+  assert.deepEqual(N.inbAnexosValidos([A()]), { ok: true, total: 10 }); assert.equal(N.inbBytesBase64(b64(11)), 11);
+  assert.equal(N.inbAnexosValidos([A({ nome: "x/y.pdf" })]).erro, "anexo_invalido"); assert.equal(N.inbAnexosValidos([A({ tipo: "pdf" })]).erro, "anexo_invalido");
+  assert.equal(N.inbAnexosValidos(Array.from({ length: 6 }, () => A())).erro, "anexos_demais"); assert.equal(N.inbAnexosValidos([A({ base64: b64(2621441) })]).erro, "anexos_grandes_demais");
+  assert.equal(N.inbTipoAnexo("Image/JPEG"), "image/jpeg"); assert.equal(N.inbTipoAnexo(""), "application/octet-stream"); assert.equal(N.inbTipoAnexo("text/html; charset=x"), "application/octet-stream");
+  const r = N.inbValidarRascunho({ modo: "novo", para: "b@example.com", assunto: "Oi", texto: "x", anexos: [A({ nome: " a.pdf " })] });
+  assert.deepEqual(r.entrada.anexos, [A()]); assert.equal(N.inbValidarRascunho({ modo: "novo", para: "b@example.com", assunto: "Oi", texto: "x" }).entrada.anexos, undefined);
+  assert.match(N.inbValidarRascunho({ modo: "novo", para: "b@example.com", assunto: "Oi", texto: "x", anexos: [A({ base64: b64(2621441) })] }).erros.anexos, /2,5 MB/);
+  assert.equal(N.inbPedido("enviar_mensagem", { conta_id: UUID, envio_id: UUID, modo: "novo", para: ["b@example.com"], cc: [], cco: [], assunto: "Oi", texto: "x", anexos: [A()] }).ok, true);
+  assert.equal(N.inbPedido("enviar_mensagem", { conta_id: UUID, envio_id: UUID, modo: "novo", para: ["b@example.com"], cc: [], cco: [], assunto: "Oi", texto: "x", anexos: [A({ nome: "" })] }).erro, "anexo_invalido");
+  assert.match(N.inbErroTexto("anexos_indisponiveis"), /ainda não envia anexos/);
+});
+test("tela: Anexar arquivos lê no aparelho, lista nome e tamanho com Remover; arquivo grande demais nem é lido; a revisão mostra os anexos e o envio leva o base64", async () => {
+  const lidos = [];
+  const a = montar({ aoOrganizar: () => ok({}) }); await a.abrir(UUID); await assentar();
+  a.ctx.FileReader = class { readAsDataURL(f) { lidos.push(f.name); setTimeout(() => { this.result = "data:" + f.type + ";base64," + Buffer.from(f.conteudo).toString("base64"); this.onload(); }, 0); } };
+  a.ctx.inboxCompor("novo"); await assentar();
+  const C = a.ctx.INBX.compor; C.para = "bia@example.com"; C.assunto = "Contrato"; C.texto = "Segue.";
+  assert.ok(botao(a.raiz, "Anexar arquivos"), "o botão aparece na composição");
+  a.ctx.inboxAnexar(C, [{ name: "contrato.pdf", type: "application/pdf", size: 6, conteudo: "%PDF-1" }, { name: "grande.mov", type: "video/quicktime", size: 3e6, conteudo: "" }]); await assentar();
+  assert.deepEqual(lidos, ["contrato.pdf"], "o arquivo acima do limite nem é lido"); assert.equal(C.anexos.length, 1); assert.match(texto(a.raiz), /grande\.mov.*passa do limite de 2,5 MB/);
+  assert.equal(comClasse(a.raiz, "inb-anexo-item").length, 1); assert.match(texto(comClasse(a.raiz, "inb-anexo-item")[0]), /contrato\.pdf\s+6 B/);
+  a.ctx.inboxRevisar(); await assentar(); assert.equal(C.etapa, "revisar"); assert.match(texto(a.raiz), /Anexos\s+contrato\.pdf \(6 B\)/);
+  a.ctx.inboxEnviar(); await assentar();
+  const env = a.chamadas.find((c) => c[1].body.operacao === "enviar_mensagem"); assert.deepEqual(env[1].body.anexos, [{ nome: "contrato.pdf", tipo: "application/pdf", base64: Buffer.from("%PDF-1").toString("base64") }]);
+  a.ctx.INBX.compor = null; a.ctx.inboxCompor("novo"); const D = a.ctx.INBX.compor; D.para = "x@example.com";
+  a.ctx.inboxAnexar(D, [{ name: "b.txt", type: "", size: 2, conteudo: "oi" }]); await assentar(); assert.equal(D.anexos[0].tipo, "application/octet-stream");
+  comClasse(a.raiz, "inb-anexo-rm")[0].onclick(); await esperar(); assert.equal(D.anexos.length, 0, "Remover tira o anexo");
+});

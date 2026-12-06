@@ -2982,3 +2982,12 @@ Família e da Casa.
 - Publicação da função `rac-inbox` (i4.6) e do site; o Worker p9.3 depende do dono disparar o workflow manual.
 ### 3. O que vamos fazer
 - Dono: revisar e aprovar o PR do Worker p9.3; depois do merge, disparar `rac-inbox-worker-publicar.yml` com o commit da `main` e `rac-inbox-worker@p9.3` para a estrela funcionar no iCloud. Depois: busca no provedor, anexos no envio e rascunhos.
+
+## 06/12/2026 (3) · Inbox: estrela no iCloud confirmada e Lote 5 (anexos no envio)
+### 1. O que fizemos
+- Lote 4 publicado e concluído: função `rac-inbox` v25 (i4.6) conferida arquivo a arquivo contra o repositório; site `2026-12-05.12` no ar; PR #200 (Worker p9.3) revisado e mesclado pelo dono, workflow de publicação do Worker com sucesso às 01:24 UTC; estrela no iCloud registrada no banco (03:40 UTC).
+- Lote 5: anexos no envio (até 5 arquivos, 2,5 MB): `js/inbox.js`, `nucleo.js`, `css/rac.css`, função (`contrato.ts`, `envio.ts`, `gmail.ts`, `outlook.ts`). Testes novos em `inbox_envio_servico`, `inbox_envio_oauth`, `inbox_lote`; suíte completa verde; validação visual da composição com anexos (440 e 1440, claro e escuro).
+### 2. O que estamos fazendo
+- Publicação da função i4.7 e do site `2026-12-05.13`; PR do Worker p9.4 (anexos no iCloud) para a revisão do dono.
+### 3. O que vamos fazer
+- Dono: revisar e mesclar o PR do Worker p9.4 e disparar a publicação; testar um envio com anexo em cada conta. Depois: busca no provedor e rascunhos.

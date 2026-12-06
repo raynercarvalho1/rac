@@ -3,7 +3,7 @@
 // Toda falha vira um CÓDIGO FECHADO de ERROS: nunca texto do banco, do Worker ou do provedor (e nunca o valor recebido).
 
 export const OPERACOES_CREDENCIAL = ["credencial_guardar", "credencial_remover", "credencial_estado"] as const;
-export const VERSAO_FUNCAO = "rac-inbox@i4.6";   // carimbo do código publicado (vem na resposta de testar_canal); mudar a cada alteração publicável
+export const VERSAO_FUNCAO = "rac-inbox@i4.7";   // carimbo do código publicado (vem na resposta de testar_canal); mudar a cada alteração publicável
 export const OPERACOES_OAUTH = ["oauth_iniciar", "oauth_concluir"] as const;   // I4: conexão OAuth do Gmail/Outlook (oauth.ts); o token vai ao Vault, nunca ao navegador
 export const OAUTH_CORPO_MAX = 6144;   // o código do provedor pode ter mais de 2 KiB (Microsoft)
 export const OPERACOES_SAIDA = ["smtp_prova", "enviar_mensagem"] as const;   // SMTP (I3): as ÚNICAS operações que escrevem no mundo; só o dono, só com a ação explícita do navegador
@@ -27,6 +27,7 @@ export const ERROS: Record<string, number> = {
   acao_invalida: 400, destino_invalido: 422, destino_ausente: 422, acao_indisponivel: 422, identidade_divergente: 409, acao_recusada: 422, acao_nao_aplicada: 422, acao_incerta: 202, acao_parcial: 409, acao_em_andamento: 409,
   pasta_somente_leitura: 422, confirmacao_ausente: 502,
   /* I4 (OAuth) */ oauth_nao_configurado: 503, oauth_estado_invalido: 409, oauth_recusado: 422, oauth_conta_divergente: 409, oauth_indisponivel: 502, provedor_invalido: 422, provedor_sem_leitura: 422, provedor_sem_operacao: 422, limite: 429,
+  /* Lote 5 (anexos no envio) */ anexo_invalido: 400, anexos_demais: 400, anexos_grandes_demais: 413, anexos_indisponiveis: 422,
   registro_envio_indisponivel: 503, origem_invalida: 400, destinatario_invalido: 400, destinatarios_demais: 400, assunto_invalido: 400, texto_grande_demais: 413, mensagem_grande_demais: 413, modo_invalido: 400,
 };
 
@@ -49,17 +50,20 @@ export type Pedido =
   | { operacao: "baixar_anexo"; conta_id: string; pasta_id: string; uid: number; parte: string }
   | { operacao: "organizar_mensagem"; conta_id: string; pasta_id: string; uid: number; acao: AcaoOrganizar; destino_pasta_id?: string }
   | { operacao: "smtp_prova"; conta_id: string; enviar_teste: boolean }
-  | { operacao: "enviar_mensagem"; conta_id: string; envio_id: string; modo: ModoEnvio; pasta_id?: string; uid?: number; para: string[]; cc: string[]; cco: string[]; assunto: string; texto: string };
+  | { operacao: "enviar_mensagem"; conta_id: string; envio_id: string; modo: ModoEnvio; pasta_id?: string; uid?: number; para: string[]; cc: string[]; cco: string[]; assunto: string; texto: string; anexos?: Anexo[] };
+export interface Anexo { nome: string; tipo: string; base64: string }
 export type ModoEnvio = "novo" | "responder" | "responder_todos" | "encaminhar";
 export const MODOS_ENVIO: readonly string[] = ["novo", "responder", "responder_todos", "encaminhar"];
 export const LIMITES_ENVIO = { destinatarios: 20, assunto: 300, texto: 100000 } as const;
-export const ENVIO_CORPO_MAX_CARACTERES = 450000;   // o pedido de envio carrega o texto (o limite das demais operações continua 2 KiB)
+/* anexos (Lote 5, 06/12/2026): até 5 arquivos e 2,5 MB no total (o que cabe num só pedido à Microsoft Graph, que recusa acima de 4 MB; em base64 vira ~3,4 MB) */
+export const LIMITES_ANEXOS = { quantidade: 5, bytes: 2621440, nome: 200 } as const;
+export const ENVIO_CORPO_MAX_CARACTERES = 4000000;   // o pedido de envio carrega o texto e os anexos em base64 (o limite das demais operações continua 2 KiB)
 
 const CAMPOS: Record<string, string[]> = {
   credencial_guardar: ["conta_id", "usuario", "senha_app"], credencial_remover: ["conta_id"], credencial_estado: ["conta_id"],
   oauth_iniciar: ["conta_id"], oauth_concluir: ["state", "code"],
   testar_canal: [], testar_conta: ["conta_id"], listar_pastas: ["conta_id"], estado_pasta: ["conta_id", "pasta_id"],
-  smtp_prova: ["conta_id", "enviar_teste"], enviar_mensagem: ["conta_id", "envio_id", "modo", "pasta_id", "uid", "para", "cc", "cco", "assunto", "texto"],
+  smtp_prova: ["conta_id", "enviar_teste"], enviar_mensagem: ["conta_id", "envio_id", "modo", "pasta_id", "uid", "para", "cc", "cco", "assunto", "texto", "anexos"],
   organizar_mensagem: ["conta_id", "pasta_id", "uid", "acao", "destino_pasta_id"],
   sincronizar_pasta: ["conta_id", "pasta_id"], ler_mensagem: ["conta_id", "pasta_id", "uid"], baixar_anexo: ["conta_id", "pasta_id", "uid", "parte"],
 };
@@ -151,6 +155,7 @@ function validarEnvio(c: Record<string, unknown>): { ok: true; pedido: Pedido } 
   if (c.texto.length > LIMITES_ENVIO.texto) return { ok: false, erro: "texto_grande_demais" };
   const pedido: Record<string, unknown> = { operacao: "enviar_mensagem", conta_id: c.conta_id, envio_id: c.envio_id, modo: c.modo, para: p2, cc: c2, cco: o2, assunto: c.assunto, texto: c.texto };
   if (resp) { pedido.pasta_id = c.pasta_id; pedido.uid = c.uid; }
+  if (c.anexos !== undefined) { const a = validarAnexos(c.anexos); if (!a.ok) return a; if (a.anexos.length) pedido.anexos = a.anexos; }
   return { ok: true, pedido: pedido as Pedido };
 }
 
@@ -164,4 +169,24 @@ function validarOrganizar(c: Record<string, unknown>): { ok: true; pedido: Pedid
   const p: Record<string, unknown> = { operacao: "organizar_mensagem", conta_id: c.conta_id, pasta_id: c.pasta_id, uid: c.uid, acao: c.acao };
   if (c.acao === "mover") p.destino_pasta_id = c.destino_pasta_id;
   return { ok: true, pedido: p as Pedido };
+}
+
+/* anexos do envio: esquema FECHADO. Nome sem caractere de controle e sem barra (só o nome do arquivo), tipo MIME simples, base64 válido; quantidade e soma dos tamanhos REAIS (decodificados) limitadas */
+const RE_TIPO_ANEXO = /^[a-z0-9][a-z0-9.+-]{0,60}[/][a-z0-9][a-z0-9.+-]{0,80}$/, RE_B64_ANEXO = /^[A-Za-z0-9+/]*={0,2}$/;
+export const bytesDoBase64 = (b: string): number => Math.floor((b.length * 3) / 4) - (b.endsWith("==") ? 2 : b.endsWith("=") ? 1 : 0);
+export function validarAnexos(v: unknown): { ok: true; anexos: Anexo[] } | { ok: false; erro: string } {
+  if (!Array.isArray(v)) return { ok: false, erro: "anexo_invalido" };
+  if (v.length > LIMITES_ANEXOS.quantidade) return { ok: false, erro: "anexos_demais" };
+  const saida: Anexo[] = []; let total = 0;
+  for (const a of v) {
+    const o = a && typeof a === "object" && !Array.isArray(a) ? (a as Record<string, unknown>) : null;
+    if (!o || Object.keys(o).some((k) => k !== "nome" && k !== "tipo" && k !== "base64")) return { ok: false, erro: "anexo_invalido" };
+    const nome = typeof o.nome === "string" ? o.nome.trim() : "", tipo = typeof o.tipo === "string" ? o.tipo.toLowerCase() : "", b = typeof o.base64 === "string" ? o.base64 : "";
+    if (!nome || nome.length > LIMITES_ANEXOS.nome || temControle(nome) || /[\\/]/.test(nome) || !RE_TIPO_ANEXO.test(tipo)) return { ok: false, erro: "anexo_invalido" };
+    if (!b || b.length % 4 !== 0 || !RE_B64_ANEXO.test(b)) return { ok: false, erro: "anexo_invalido" };
+    total += bytesDoBase64(b);
+    if (total > LIMITES_ANEXOS.bytes) return { ok: false, erro: "anexos_grandes_demais" };
+    saida.push({ nome, tipo, base64: b });
+  }
+  return { ok: true, anexos: saida };
 }

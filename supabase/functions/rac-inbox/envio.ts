@@ -98,6 +98,8 @@ export async function envioPuro(a: EntradaEnvio): Promise<ResultadoEnvio> {
 
   /* ---- a transmissão: UMA tentativa ---- */
   const ped: Record<string, unknown> = { conta_id: conta, de, para, cc, cco, assunto: p.assunto, texto: p.texto, message_id: messageId, data: isoSemMs(a.agora()) };
+  const comAnexos = !!(p.anexos && p.anexos.length);
+  if (comAnexos) ped.anexos = p.anexos;   // Lote 5: o Worker do iCloud (p9.4+) e os adaptadores do Gmail e do Outlook montam a mensagem com os arquivos
   if (emResposta) { ped.em_resposta_a = emResposta; if (referencias.length) ped.referencias = referencias; }
   let r;
   try { r = await worker.executar("enviar", ped, credencial); }
@@ -105,6 +107,7 @@ export async function envioPuro(a: EntradaEnvio): Promise<ResultadoEnvio> {
   if (!r.ok) {
     if (INCERTO_NO_WORKER.includes(r.erro)) { await terminar("incerto", "envio_incerto"); return { tipo: "falha", codigo: "envio_incerto", detalhe: r.erro }; }
     if (CANAL_RECUSADO.includes(r.erro)) return await falhou("canal_recusado", r.erro);
+    if (comAnexos && (r.erro === "pedido_invalido" || r.erro === "corpo_grande_demais")) return await falhou("anexos_indisponiveis", r.erro);   // Worker do iCloud anterior aos anexos: recusou ANTES de enviar (nada saiu)
     return await falhou(FALHA_CONFIRMADA[r.erro] ?? "smtp_indisponivel", r.erro);
   }
   if (r.dados.resultado !== "enviado") { await terminar("incerto", "envio_incerto"); return { tipo: "falha", codigo: "envio_incerto", detalhe: "resposta_invalida" }; }   // sem confirmação clara, nunca se diz "enviado"

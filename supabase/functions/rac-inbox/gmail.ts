@@ -7,7 +7,7 @@
 import type { Http } from "./oauth.ts";
 import type { ResultadoWorker, Worker } from "./servico.ts";
 
-const API = "https://gmail.googleapis.com/gmail/v1/users/me/";
+const API = "https://gmail.googleapis.com/gmail/v1/users/me/", UPLOAD = "https://gmail.googleapis.com/upload/gmail/v1/users/me/";
 export const UIDVALIDITY_GMAIL = 1;
 export const MAX_ANEXO_BYTES = 3 * 1024 * 1024;
 const PASTAS_SISTEMA: Array<{ id: string; exib: string; uso: string }> = [
@@ -99,7 +99,8 @@ export function corpoDaMensagem(ps: Parte[]): { texto: string; formato: "texto" 
 }
 
 /* ---------- montar a mensagem para ENVIAR (RFC 822): o Gmail recebe o MIME inteiro em base64url ---------- */
-export interface PedidoEnvio { de: string; para: string[]; cc: string[]; cco: string[]; assunto: string; texto: string; message_id: string; data: string; em_resposta_a?: string; referencias?: string[] }
+export interface AnexoEnvio { nome: string; tipo: string; base64: string }
+export interface PedidoEnvio { de: string; para: string[]; cc: string[]; cco: string[]; assunto: string; texto: string; message_id: string; data: string; em_resposta_a?: string; referencias?: string[]; anexos?: AnexoEnvio[] }
 const utf8 = new TextEncoder();
 const base64 = (b: Uint8Array): string => { let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
 const base64url = (t: string): string => base64(utf8.encode(t)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -119,22 +120,40 @@ export function lerPedidoEnvio(p: Record<string, unknown>): PedidoEnvio | null {
   const lista = (v: unknown): string[] | null => (Array.isArray(v) && v.length <= 60 && v.every((x) => typeof x === "string" && x.length <= 254 && RE_ENDERECO.test(x)) ? (v as string[]) : null);
   const para = lista(p.para), cc = lista(p.cc ?? []), cco = lista(p.cco ?? []), de = str(p.de), id = str(p.message_id), orig = str(p.em_resposta_a);
   if (!para || !para.length || !cc || !cco || !RE_ENDERECO.test(de) || !RE_MSGID_ENVIO.test(id) || !Number.isFinite(Date.parse(str(p.data)))) return null;
+  const anexos = arr(p.anexos).map(obj).filter((x): x is Obj => !!x).map((x) => ({ nome: str(x.nome), tipo: str(x.tipo), base64: str(x.base64) }));   // já conferidos pelo contrato (validarAnexos)
+  if (anexos.length !== arr(p.anexos).length || anexos.some((x) => !x.nome || !/^[a-z0-9.+-]+[/][a-z0-9.+-]+$/.test(x.tipo) || !/^[A-Za-z0-9+/]*={0,2}$/.test(x.base64))) return null;
   return { de, para, cc, cco, assunto: str(p.assunto), texto: str(p.texto), message_id: id, data: str(p.data),
-    ...(RE_MSGID_ENVIO.test(orig) ? { em_resposta_a: orig, referencias: arr(p.referencias).map(str).filter((x) => RE_MSGID_ENVIO.test(x)).slice(-10) } : {}) };
+    ...(RE_MSGID_ENVIO.test(orig) ? { em_resposta_a: orig, referencias: arr(p.referencias).map(str).filter((x) => RE_MSGID_ENVIO.test(x)).slice(-10) } : {}), ...(anexos.length ? { anexos } : {}) };
 }
 /* códigos de erro do envio que o envio.ts entende (falha confirmada x incerto) */
 export const erroDeEnvio = (e: string): string => (e === "autenticacao_recusada" ? "smtp_autenticacao_recusada" : e === "mensagem_inexistente" ? "envio_recusado" : e);
 
-export function montarMime(p: PedidoEnvio): string {
+/* nome de arquivo no cabeçalho: ASCII simples vai entre aspas; o resto (acentos) em palavra codificada (RFC 2047), que Gmail, Apple Mail e Outlook entendem */
+export function nomeArquivoMime(n: string): string {
+  if (/^[\x20-\x7e]*$/.test(n) && !/["\\]/.test(n)) return '"' + n + '"';
+  return '"=?UTF-8?B?' + base64(utf8.encode(n)) + '?="';
+}
+export function montarMime(p: PedidoEnvio, fronteira?: string): string {
   const dobra = (l: string[]) => l.join(",\r\n ");   // listas longas: linhas curtas (RFC 5322); desdobradas, é a mesma lista
   const l = [`From: ${p.de}`, `To: ${dobra(p.para)}`];
   if (p.cc.length) l.push(`Cc: ${dobra(p.cc)}`);
   if (p.cco.length) l.push(`Bcc: ${dobra(p.cco)}`);
   l.push(`Subject: ${assuntoMime(p.assunto)}`, `Date: ${new Date(p.data).toUTCString().replace("GMT", "+0000")}`, `Message-ID: ${p.message_id}`);
   if (p.em_resposta_a) { l.push(`In-Reply-To: ${p.em_resposta_a}`, `References: ${(p.referencias?.length ? p.referencias : [p.em_resposta_a]).join(" ")}`); }   // sem lista de referências, a cadeia começa na mensagem respondida
-  l.push("MIME-Version: 1.0", "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64");
   const corpo = (base64(utf8.encode(p.texto.replace(/\r?\n/g, "\r\n"))).match(/.{1,76}/g) ?? []).join("\r\n");
-  return l.join("\r\n") + "\r\n\r\n" + corpo;
+  if (!p.anexos || !p.anexos.length) {
+    l.push("MIME-Version: 1.0", "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64");
+    return l.join("\r\n") + "\r\n\r\n" + corpo;
+  }
+  /* com anexos (Lote 5): multipart/mixed = o texto e, depois, cada arquivo em base64 com linhas de 76 colunas */
+  const b = fronteira ?? "=_rac_" + Array.from(crypto.getRandomValues(new Uint8Array(12))).map((x) => x.toString(16).padStart(2, "0")).join("");
+  l.push("MIME-Version: 1.0", `Content-Type: multipart/mixed; boundary="${b}"`);
+  const partes = [`--${b}\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${corpo}`];
+  for (const a of p.anexos) {
+    const nome = nomeArquivoMime(a.nome);
+    partes.push(`--${b}\r\nContent-Type: ${a.tipo}; name=${nome}\r\nContent-Disposition: attachment; filename=${nome}\r\nContent-Transfer-Encoding: base64\r\n\r\n${(a.base64.match(/.{1,76}/g) ?? []).join("\r\n")}`);
+  }
+  return l.join("\r\n") + "\r\n\r\n" + partes.join("\r\n") + `\r\n--${b}--\r\n`;
 }
 
 /* ---------- resumo (esquema de sync.ts) ---------- */
@@ -168,6 +187,17 @@ export function criarWorkerGmail(d: DepsGmail): Worker {
     if (r.status === 404) return { ok: false, erro: "mensagem_inexistente" };
     if (r.status === 401) return { ok: false, erro: "autenticacao_recusada" };   // 403 numa ESCRITA é recusa daquela ação (mensagem ou pasta), não da conta: só 401 invalida a credencial
     return { ok: false, erro: r.status >= 400 && r.status < 500 && r.status !== 429 ? recusado : incerto };
+  }
+  /* envio COM anexos (Lote 5): a mensagem vai inteira pelo endpoint de upload (multipart/related: metadados + message/rfc822), que aceita mensagens grandes; mesma regra de recusado x incerto */
+  async function enviarComUpload(mime: string, threadId: string): Promise<Api> {
+    const b = "rac_upload_" + Array.from(crypto.getRandomValues(new Uint8Array(8))).map((x) => x.toString(16).padStart(2, "0")).join("");
+    const corpo = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(threadId ? { threadId } : {})}\r\n--${b}\r\nContent-Type: message/rfc822\r\n\r\n${mime}\r\n--${b}--`;
+    let r;
+    try { r = await d.http(UPLOAD + "messages/send?uploadType=multipart", { method: "POST", headers: { Authorization: "Bearer " + d.acesso, Accept: "application/json", "Content-Type": `multipart/related; boundary=${b}` }, body: corpo }); } catch (_) { return { ok: false, erro: "envio_incerto" }; }
+    let j: Obj | null = null; try { j = obj(await r.json()); } catch (_) { /* corpo vazio */ }
+    if (r.ok) return { ok: true, j: j ?? {} };
+    if (r.status === 401) return { ok: false, erro: "autenticacao_recusada" };
+    return { ok: false, erro: r.status >= 400 && r.status < 500 && r.status !== 429 ? "envio_recusado" : "envio_incerto" };
   }
   const enc = encodeURIComponent;
   /* a mensagem ainda está nesta pasta? ("ARQUIVO" = nenhum rótulo de pasta) */
@@ -290,7 +320,7 @@ export function criarWorkerGmail(d: DepsGmail): Worker {
         const b = await api(`messages?maxResults=1&q=${enc("rfc822msgid:" + p.em_resposta_a.slice(1, -1))}`);
         if (b.ok) threadId = str(obj(arr(b.j.messages)[0])?.threadId);
       }
-      const r = await escrever("messages/send", { raw: base64url(montarMime(p)), ...(threadId ? { threadId } : {}) }, "envio_recusado", "envio_incerto");
+      const r = p.anexos?.length ? await enviarComUpload(montarMime(p), threadId) : await escrever("messages/send", { raw: base64url(montarMime(p)), ...(threadId ? { threadId } : {}) }, "envio_recusado", "envio_incerto");
       if (!r.ok) return { ok: false, erro: erroDeEnvio(r.erro) };
       return { ok: true, dados: { resultado: "enviado" } };
     }

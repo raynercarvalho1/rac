@@ -863,6 +863,16 @@ a.ag-dest-titulo:hover{text-decoration:underline}
 .inb-meta{display:inline-flex;align-items:center;gap:var(--rac-esp-1);flex:none;color:var(--rac-texto-2)}
 .inb-meta .inb-ico{width:14px;height:14px}
 /* estrela (Lote 4): âmbar preenchida na lista e no botão ligado da leitura */
+/* anexos do envio (Lote 5): lista com nome que quebra, tamanho e Remover com alvo de 44 px */
+.inb-anexos-compor{display:flex;flex-direction:column;gap:var(--rac-esp-2);margin:var(--rac-esp-2) 0}
+.inb-anexos-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--rac-esp-1)}
+.inb-anexo-item{display:flex;align-items:center;gap:var(--rac-esp-2);padding:0 0 0 var(--rac-esp-3);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-2);background:var(--rac-papel-2);min-height:var(--rac-alvo,44px)}
+.inb-anexo-nome{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.inb-anexo-tam{flex:none;color:var(--rac-texto-2);font-size:var(--rac-fs-sec)}
+.inb-anexo-rm{flex:none;display:inline-grid;place-items:center;width:var(--rac-alvo,44px);height:var(--rac-alvo,44px);border:0;background:none;color:var(--rac-texto-2);cursor:pointer;border-radius:var(--rac-raio-2)}
+.inb-anexar{display:inline-flex;align-items:center;gap:var(--rac-esp-1);align-self:flex-start;min-height:var(--rac-alvo,44px)}
+.inb-anexar[aria-disabled="true"]{opacity:.6;cursor:default}
+.inb-anexos-compor--erro .rac-campo-ajuda{color:var(--rac-erro)}
 .inb-ico--estrela,.inb-btn-ico--estrela .inb-ico{color:var(--rac-aviso)}.inb-ico--estrela svg,.inb-btn-ico--estrela .inb-ico svg{fill:currentColor}
 .inb-hora{font-size:var(--rac-fs-legenda);font-variant-numeric:tabular-nums}
 .inb-assunto{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

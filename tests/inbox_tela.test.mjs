@@ -186,7 +186,7 @@ test("a Fernanda (casa) não vê nada do Inbox; a rota é só do dono e não est
 
 test("desenho: três áreas no desktop (lista agrupada, leitura com cabeçalho e anexos); tablet com gaveta; iPhone com lista em tela cheia, leitura e caixas em telas próprias, barra de ações embaixo, áreas seguras e alvo de toque; só tokens", () => {
   const css = lerArq("css/rac.css"), i = css.indexOf("RAC Inbox · I1"); assert.ok(i > 0); const bloco = css.slice(i);
-  assert.match(bloco, /\.inb-janela\{display:grid;grid-template-columns:220px minmax\(300px,34%\) minmax\(0,1fr\)/, "lateral + lista + leitura, com a leitura sempre larga");
+  assert.match(bloco, /\.inb-janela\{position:relative;display:grid;grid-template-columns:var\(--inb-lat,220px\) minmax\(300px,34%\) minmax\(0,1fr\)/, "lateral (largura ajustável, padrão 220 px) + lista + leitura, com a leitura sempre larga");
   assert.match(bloco, /@media\(max-width:1180px\) and \(min-width:861px\)\{[\s\S]*\.inb-janela\{grid-template-columns:minmax\(280px,40%\) minmax\(0,1fr\)\}[\s\S]*\[data-painel="caixas"\]>\.inb-lateral\{display:flex;position:fixed/, "tablet: a lateral vira gaveta");
   const movel = bloco.slice(bloco.indexOf("@media(max-width:860px)")); assert.ok(movel.length > 400);
   assert.match(movel, /\.inb-janela\[data-painel="leitura"\]>\.inb-leitura\{[^}]*position:fixed;inset:0/, "a leitura abre em tela própria"); assert.match(movel, /\[data-painel="caixas"\]>\.inb-lateral/, "as caixas também");

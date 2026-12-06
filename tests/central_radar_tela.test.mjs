@@ -172,6 +172,6 @@ test("botão voltar flutuante (celular): em TODAS as páginas do site (não só 
   assert.match(app, /\$\("#voltarbtn"\)\.hidden=!\(PROF>0\|\|VOLTAR_PAI\);\s*var vf=\$\("\.voltarbtn"\);if\(vf\)vf\.hidden=!\(PROF>0\|\|VOLTAR_PAI\);/, "aparece/some em cada rota pela MESMA expressão do voltar da barra de título (some no Início)");
   assert.ok(!/top!=="mercado"\)\{var vb/.test(app), "sem regra só do Mercado");
   assert.ok(!/botaoVoltar|voltarBtn|class: "voltarbtn"/.test(mk), "o Mercado não cria voltar próprio: o do site vale em todas as páginas");
-  assert.match(css, /\.voltarbtn\{position:fixed;left:max\(14px[^}]*bottom:calc\(76px/, "acima do ☰ (bottom 16 + 48 + 12)"); assert.match(css, /@media\(min-width:861px\)\{\.voltarbtn\{display:none!important\}\}/, "só no celular, onde os botões flutuantes existem");
+  assert.match(css, /\.voltarbtn\{position:fixed;left:max\(14px[^}]*bottom:calc\(76px/, "acima do ☰ (bottom 16 + 48 + 12)"); assert.match(css, /@media\(min-width:861px\)\{\.voltarbtn,\.menuflut\[hidden\]~\.voltarbtn\{left:auto;right:calc\(max\(16px,env\(safe-area-inset-right,0px\)\) \+ 68px\)/, "no computador (06/12/2026) fica no canto inferior direito, ao lado do +");
   assert.match(css, /\.menuflut\[hidden\]~\.voltarbtn\{bottom:calc\(16px/, "sem o ☰ visível, o ← ocupa o lugar dele");
 });

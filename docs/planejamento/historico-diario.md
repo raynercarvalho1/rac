@@ -2991,3 +2991,13 @@ Família e da Casa.
 - Publicação da função i4.7 e do site `2026-12-05.13`; PR do Worker p9.4 (anexos no iCloud) para a revisão do dono.
 ### 3. O que vamos fazer
 - Dono: revisar e mesclar o PR do Worker p9.4 e disparar a publicação; testar um envio com anexo em cada conta. Depois: busca no provedor e rascunhos.
+
+## 06/12/2026 (4) · Inbox: Lote 5 concluído e Lote 7 (rascunhos na própria conta)
+### 1. O que fizemos
+- Lote 5 publicado e concluído: função `rac-inbox` v26 (i4.7) conferida arquivo a arquivo; site `2026-12-05.13` no ar; PR #202 (Worker p9.4) mesclado pelo dono e publicado pelo workflow (05:47 UTC); envio com anexo confirmado no banco pelo Gmail (05:42) e pelo iCloud (05:50). Pela ordem do dono, o Lote 6 (busca no provedor) foi dispensado; sequência: 7, 9, 10, 11 e 12.
+- Lote 7 (decisão do dono: rascunho na pasta Rascunhos da própria conta): operação `salvar_rascunho` na função (`rascunho.ts`, `contrato.ts`, `servico.ts`, `gmail.ts`, `outlook.ts`, `repositorio.ts`, `sync.ts`), tela (Salvar rascunho, Editar rascunho, rascunho para a Lixeira depois do envio) em `js/inbox.js`, `nucleo.js`, `css/rac.css`; pasta "Drafts" do iCloud reconhecida como Rascunhos (código e correção no banco). Worker p9.5 (APPEND só na pasta Rascunhos) no PR #203, para a revisão do dono.
+- Testes: `inbox_rascunho_servico` (novo), `inbox_lote` e ajustes; suíte do Inbox 375/375; Worker 73/73 no PR #203; validação visual da composição (440 e 1440, claro e escuro).
+### 2. O que estamos fazendo
+- Publicação da função i4.8 e do site `2026-12-05.14`; o Worker p9.5 depende da revisão e da publicação do dono.
+### 3. O que vamos fazer
+- Dono: revisar e mesclar o PR #203 e publicar o Worker p9.5; testar salvar, editar e enviar um rascunho em cada conta. Depois: Lote 9 (anexos maiores e encaminhar com anexos), 10, 11 e 12.

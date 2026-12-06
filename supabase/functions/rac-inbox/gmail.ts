@@ -116,10 +116,10 @@ function assuntoMime(v: string): string {
 }
 /* o pedido de envio do envio.ts, conferido (endereços, Message-ID, data); null = recusado ANTES de qualquer chamada. Compartilhado com o Outlook. */
 const RE_MSGID_ENVIO = /^<[^<>\s]{1,250}>$/;
-export function lerPedidoEnvio(p: Record<string, unknown>): PedidoEnvio | null {
+export function lerPedidoEnvio(p: Record<string, unknown>, rascunho = false): PedidoEnvio | null {   // rascunho (Lote 7): o Para pode ficar vazio
   const lista = (v: unknown): string[] | null => (Array.isArray(v) && v.length <= 60 && v.every((x) => typeof x === "string" && x.length <= 254 && RE_ENDERECO.test(x)) ? (v as string[]) : null);
   const para = lista(p.para), cc = lista(p.cc ?? []), cco = lista(p.cco ?? []), de = str(p.de), id = str(p.message_id), orig = str(p.em_resposta_a);
-  if (!para || !para.length || !cc || !cco || !RE_ENDERECO.test(de) || !RE_MSGID_ENVIO.test(id) || !Number.isFinite(Date.parse(str(p.data)))) return null;
+  if (!para || (!para.length && !rascunho) || !cc || !cco || !RE_ENDERECO.test(de) || !RE_MSGID_ENVIO.test(id) || !Number.isFinite(Date.parse(str(p.data)))) return null;
   const anexos = arr(p.anexos).map(obj).filter((x): x is Obj => !!x).map((x) => ({ nome: str(x.nome), tipo: str(x.tipo), base64: str(x.base64) }));   // já conferidos pelo contrato (validarAnexos)
   if (anexos.length !== arr(p.anexos).length || anexos.some((x) => !x.nome || !/^[a-z0-9.+-]+[/][a-z0-9.+-]+$/.test(x.tipo) || !/^[A-Za-z0-9+/]*={0,2}$/.test(x.base64))) return null;
   return { de, para, cc, cco, assunto: str(p.assunto), texto: str(p.texto), message_id: id, data: str(p.data),
@@ -135,7 +135,8 @@ export function nomeArquivoMime(n: string): string {
 }
 export function montarMime(p: PedidoEnvio, fronteira?: string): string {
   const dobra = (l: string[]) => l.join(",\r\n ");   // listas longas: linhas curtas (RFC 5322); desdobradas, é a mesma lista
-  const l = [`From: ${p.de}`, `To: ${dobra(p.para)}`];
+  const l = [`From: ${p.de}`];
+  if (p.para.length) l.push(`To: ${dobra(p.para)}`);   // rascunho sem destinatário ainda: sem To
   if (p.cc.length) l.push(`Cc: ${dobra(p.cc)}`);
   if (p.cco.length) l.push(`Bcc: ${dobra(p.cco)}`);
   l.push(`Subject: ${assuntoMime(p.assunto)}`, `Date: ${new Date(p.data).toUTCString().replace("GMT", "+0000")}`, `Message-ID: ${p.message_id}`);
@@ -310,6 +311,15 @@ export function criarWorkerGmail(d: DepsGmail): Worker {
       const rot = nome === "TRASH" ? { adicionar: destino === PASTA_ARQUIVO ? [] : [destino], remover: destino === "INBOX" ? [] : ["INBOX"] } : rotulosDaAcao(nome, destino);
       const r = await escrever(`messages/${id}/modify`, { addLabelIds: rot.adicionar, removeLabelIds: rot.remover }, nome === "TRASH" ? "acao_incerta" : "acao_recusada", "acao_incerta");   // saindo da Lixeira o untrash JÁ mudou a mensagem: recusa do modify não é "nada mudou"
       return r.ok ? { ok: true, dados: { resultado: "aplicada" } } : r;
+    }
+
+    /* ---- RASCUNHO (Lote 7, o mesmo verbo do Worker do iCloud): drafts.create com o MIME inteiro; devolve o ID da MENSAGEM do rascunho (o que a sincronização da pasta DRAFT conhece) ---- */
+    if (operacao === "salvar_rascunho") {
+      const p = lerPedidoEnvio(pedido, true); if (!p) return { ok: false, erro: "rascunho_recusado" };
+      const r = await escrever("drafts", { message: { raw: base64url(montarMime(p)) } }, "rascunho_recusado", "rascunho_incerto");
+      if (!r.ok) return r.erro === "mensagem_inexistente" ? { ok: false, erro: "rascunho_recusado" } : r;
+      const ext = str(obj(r.j.message)?.id);
+      return { ok: true, dados: { resultado: "salvo", ...(RE_ID_MSG.test(ext) ? { ext } : {}) } };
     }
 
     /* ---- ENVIAR (o mesmo verbo que envio.ts usa com o Worker do iCloud): UMA tentativa; sem confirmação clara = envio_incerto, que o envio.ts nunca repete ---- */

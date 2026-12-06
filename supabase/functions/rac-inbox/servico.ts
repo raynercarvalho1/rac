@@ -4,6 +4,7 @@
 import { aalOk as _aalOk, desempacotar, empacotar, ERROS, erroDoCofre, validarPedido, VERSAO_FUNCAO } from "./contrato.ts";
 import { envioPuro } from "./envio.ts";
 import { organizarPuro } from "./organizar.ts";
+import { rascunhoPuro } from "./rascunho.ts";
 import { desempacotarOauth, empacotarOauth, hashDoEstado, identidade, novoPkce, renovarAcesso as _renovar, revogar, trocarCodigo, urlAutorizacao, type AmbienteOauth, type Http, type ProvedorOauth } from "./oauth.ts";
 import { criarWorkerGmail, type BancoGmail } from "./gmail.ts";
 import { criarWorkerOutlook } from "./outlook.ts";
@@ -48,6 +49,7 @@ export interface Banco {
   pastaDetalhe?(dono: string, conta: string, pastaId: string): Promise<{ id: string; nome_externo: string; uso: string } | null>;
   mensagemRef?(dono: string, conta: string, pastaId: string, uid: number): Promise<{ id: string; uid: number; uidvalidity: number | null; message_id: string | null; tamanho: number | null; lida: boolean } | null>;
   aplicarOrganizacao?(dono: string, conta: string, a: AplicacaoOrganizacao): Promise<void>;
+  uidPorMessageId?(dono: string, conta: string, pastaId: string, messageId: string): Promise<number | null>;   /* Lote 7: achar o rascunho recém-salvo no cache */
 }
 export type AplicacaoOrganizacao =
   | { tipo: "lida"; mensagemId: string; pastaId: string; lida: boolean }
@@ -187,8 +189,8 @@ export async function atender(corpo: unknown, ctx: Contexto): Promise<Resposta> 
         if (p.operacao === "credencial_guardar") return falha("provedor_invalido");
         const oauthProv = c.provedor === "gmail" || c.provedor === "outlook";
         if (oauthProv && LEITURA_GMAIL.includes(p.operacao)) { /* segue: adaptador do Gmail ou do Outlook */ }
-        else if (oauthProv && (p.operacao === "enviar_mensagem" || p.operacao === "organizar_mensagem") && ESCRITA_OAUTH[c.provedor as "gmail" | "outlook"]) { /* segue: mesmos verbos do Worker do iCloud (envio.ts e organizar.ts) */ }
-        else if (["enviar_mensagem", "smtp_prova", "organizar_mensagem"].includes(p.operacao)) return falha("provedor_sem_operacao");
+        else if (oauthProv && (p.operacao === "enviar_mensagem" || p.operacao === "organizar_mensagem" || p.operacao === "salvar_rascunho") && ESCRITA_OAUTH[c.provedor as "gmail" | "outlook"]) { /* segue: mesmos verbos do Worker do iCloud (envio.ts e organizar.ts) */ }
+        else if (["enviar_mensagem", "smtp_prova", "organizar_mensagem", "salvar_rascunho"].includes(p.operacao)) return falha("provedor_sem_operacao");
         else return falha("provedor_sem_leitura");
       }
     }
@@ -257,6 +259,14 @@ export async function atender(corpo: unknown, ctx: Contexto): Promise<Resposta> 
 
     if (p.operacao === "smtp_prova" || p.operacao === "enviar_mensagem") {
       const rr = await envioPuro({ p, dono, conta, credencial, worker, banco, agora: ctx.agora ?? (() => new Date()), marcarAtiva });
+      cred = null;
+      if (rr.tipo === "sucesso") return sucesso(rr.corpo);
+      return falha(rr.codigo, rr.detalhe);
+    }
+
+    if (p.operacao === "salvar_rascunho") {   // Lote 7: grava o rascunho na pasta Rascunhos da própria conta (rascunho.ts); a credencial só vive nesta chamada
+      const rr = await rascunhoPuro({ p, dono, conta, credencial, worker, banco, agora: ctx.agora ?? (() => new Date()), marcarAtiva,
+        credencialRecusada: async () => { try { await ctx.cofre.marcar(dono, conta, "invalida"); } catch (_) { /* o estado fica como está */ } try { await banco?.estadoConta(dono, conta, "erro_autenticacao", "credencial_invalida"); } catch (_) { /* idem */ } } });
       cred = null;
       if (rr.tipo === "sucesso") return sucesso(rr.corpo);
       return falha(rr.codigo, rr.detalhe);

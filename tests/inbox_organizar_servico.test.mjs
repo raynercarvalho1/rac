@@ -40,7 +40,7 @@ const nadaGravado = (banco) => assert.equal(banco.aplicados.length, 0, "o cache 
 
 /* ---------- contrato ---------- */
 test("validarPedido: esquema fechado; só as sete ações; destino só em 'mover' e só como UUID; nenhum nome de pasta nem comando vem do navegador", () => {
-  assert.equal(VERSAO_FUNCAO, "rac-inbox@i4.7"); assert.deepEqual([...ACOES_ORGANIZAR], ["marcar_lida", "marcar_nao_lida", "sinalizar", "remover_sinal", "arquivar", "excluir", "spam", "nao_spam", "mover"]);
+  assert.equal(VERSAO_FUNCAO, "rac-inbox@i4.8"); assert.deepEqual([...ACOES_ORGANIZAR], ["marcar_lida", "marcar_nao_lida", "sinalizar", "remover_sinal", "arquivar", "excluir", "spam", "nao_spam", "mover"]);
   for (const a of ACOES_ORGANIZAR) { const v = validarPedido(a === "mover" ? PED(a, { destino_pasta_id: ARQ }) : PED(a)); assert.equal(v.ok, true, a); assert.deepEqual(Object.keys(v.pedido).sort(), (a === "mover" ? ["acao", "conta_id", "destino_pasta_id", "operacao", "pasta_id", "uid"] : ["acao", "conta_id", "operacao", "pasta_id", "uid"]), a); }
   const ruim = [[PED("apagar_tudo"), "acao_invalida"], [PED("expunge"), "acao_invalida"], [PED(undefined), "acao_invalida"], [PED("mover"), "destino_invalido"], [PED("mover", { destino_pasta_id: "Archive" }), "destino_invalido"], [PED("arquivar", { destino_pasta_id: ARQ }), "campos_inesperados"],
     [PED("excluir", { destino_pasta_id: LIX }), "campos_inesperados"], [PED("marcar_lida", { uid: 0 }), "id_invalido"], [PED("marcar_lida", { uid: "7" }), "id_invalido"], [PED("marcar_lida", { uid: 4294967296 }), "id_invalido"], [PED("marcar_lida", { pasta_id: "INBOX" }), "id_invalido"],
@@ -204,7 +204,8 @@ test("iCloud real (pastas de 27/11/2026): Archive e Junk, que chegam sem atribut
     .map(([nome, uso]) => ({ nome, nome_exibicao: nome, uso, selecionavel: true }));
   const r = Object.fromEntries(filtrarPastas(brutas).map((p) => [p.nome, p.uso]));
   assert.deepEqual([r["Archive"], r["Junk"], r["Deleted Messages"], r["INBOX"]], ["arquivo", "spam", "lixo", "entrada"]);
-  assert.deepEqual(["Drafts", "Notes", "Sent Items", "Itens Exclu&AO0-dos", "Lixo Eletr&APQ-nico"].map((n) => r[n]), ["outra", "outra", "outra", "outra", "outra"], "nada além dos nomes fechados muda");
+  assert.equal(r.Drafts, "rascunhos", "Lote 7: Drafts sem atributo vira Rascunhos");
+  assert.deepEqual(["Notes", "Sent Items", "Itens Exclu&AO0-dos", "Lixo Eletr&APQ-nico"].map((n) => r[n]), ["outra", "outra", "outra", "outra"], "nada além dos nomes fechados muda");
   // o servidor já informou o uso: o nome não decide
   const p2 = filtrarPastas([{ nome: "Arquivo Morto", nome_exibicao: "x", uso: "arquivo", selecionavel: true }, { nome: "Archive", nome_exibicao: "Archive", uso: "outra", selecionavel: true }]);
   assert.deepEqual(p2.map((p) => p.uso), ["arquivo", "outra"]);

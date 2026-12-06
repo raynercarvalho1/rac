@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return erro("metodo");
   let sql: ReturnType<typeof postgres> | null = null;
   try {
-    // as operações de ENVIO carregam o texto da mensagem (limite próprio); todas as outras continuam em 2 KiB
+    // as operações de ENVIO e de RASCUNHO carregam o texto da mensagem (limite próprio); todas as outras continuam em 2 KiB
     const teto = Number(req.headers.get("content-length") ?? 0);
     if (teto > ENVIO_CORPO_MAX_BYTES) return erro("muito_grande");
     const texto = await req.text();
@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
     let corpo: unknown = null;
     try { corpo = JSON.parse(texto); } catch (_) { return erro("corpo_invalido"); }
     const opCorpo = corpo !== null && typeof corpo === "object" ? (corpo as Record<string, unknown>).operacao : null;
-    if (texto.length > CORPO_MAX_BYTES && opCorpo !== "enviar_mensagem" && !(opCorpo === "oauth_concluir" && texto.length <= OAUTH_CORPO_MAX)) return erro("muito_grande");
+    if (texto.length > CORPO_MAX_BYTES && opCorpo !== "enviar_mensagem" && opCorpo !== "salvar_rascunho" && !(opCorpo === "oauth_concluir" && texto.length <= OAUTH_CORPO_MAX)) return erro("muito_grande");
     /* ROTINA (pg_cron a cada 10 min): o gateway já conferiu o JWT (verify_jwt=true; o agendamento manda a chave anon em Authorization), mas ISSO NÃO AUTORIZA a rotina: não há usuário e a senha da rotina (Vault: rac_rotina, a mesma das outras rotinas) é conferida no banco. Só a operação "rotina_sync", sem nenhum outro campo. */
     const senhaRotina = req.headers.get("x-rac-rotina");
     if (senhaRotina) {

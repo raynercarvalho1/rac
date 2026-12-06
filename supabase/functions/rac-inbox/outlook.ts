@@ -174,6 +174,16 @@ export function criarWorkerOutlook(d: DepsOutlook): Worker {
       return r.ok ? { ok: true, dados: { resultado: "aplicada" } } : r;
     }
 
+    /* ---- RASCUNHO (Lote 7, o mesmo verbo do Worker do iCloud): POST messages cria a mensagem na pasta Rascunhos; devolve o ID imutável (o que a sincronização conhece) ---- */
+    if (operacao === "salvar_rascunho") {
+      const p = lerPedidoEnvio(pedido, true); if (!p) return { ok: false, erro: "rascunho_recusado" };
+      const dest = (l: string[]) => l.map((a) => ({ emailAddress: { address: a } }));
+      const r = await escrever("POST", "messages", { subject: p.assunto.replace(/[\r\n]+/g, " "), body: { contentType: "Text", content: p.texto }, toRecipients: dest(p.para), ccRecipients: dest(p.cc), bccRecipients: dest(p.cco) }, "rascunho_recusado", "rascunho_incerto");
+      if (!r.ok) return r.erro === "mensagem_inexistente" ? { ok: false, erro: "rascunho_recusado" } : r;
+      const ext = str(r.j.id);
+      return { ok: true, dados: { resultado: "salvo", ...(RE_ID.test(ext) ? { ext } : {}) } };
+    }
+
     /* ---- ENVIAR (o mesmo verbo que envio.ts usa com o Worker do iCloud): UMA tentativa; sem confirmação clara = envio_incerto, que o envio.ts nunca repete.
        Mensagem nova e encaminhar: sendMail (202 sem corpo = sucesso). Resposta: createReply → PATCH com o texto do dono → send (a conversa fica agrupada). A Graph não deixa definir o Message-ID. ---- */
     if (operacao === "enviar") {

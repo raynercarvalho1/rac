@@ -68,5 +68,24 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440
     await pag.screenshot({ path: `${SAIDA}/${tema}-${nome}-compor-anexos.png` });
   } finally { await fechar(); }
 }
+/* Lote 7: a composição com o rascunho salvo (três botões: no celular Revisar e enviar na linha de baixo; aviso de salvo à vista, sem rolagem lateral nem texto cortado) */
+for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440, 956], ["pc", 1440, 900]]) {
+  const { pag, erros, fechar } = await abrir({ tabelas: TAB }, { hash: "#inbox", largura: w, altura: h, tema, papel: "dono" });
+  try {
+    await pag.waitForSelector(".inb-linha", { timeout: 15000 });
+    await pag.evaluate(() => { inboxCompor("novo"); const C = INBX.compor; C.assunto = "Ideia para a viagem"; C.texto = "Começo do texto";
+      C.rascunho = { pasta_id: "x", uid: 3 }; C.salvo = inboxComporFoto(C); C.nota = { tipo: "ok", t: NUCLEO.inbFraseRascunho({ anterior: "na_lixeira" }, new Date(), false) }; inboxDesenhar(); });
+    await pag.waitForSelector(".inb-compor-acoes--3");
+    const m = await pag.evaluate(() => { const d = document.documentElement, r = { lateral: d.scrollWidth > d.clientWidth + 1, cortado: [], pequeno: [], botoes: [] };
+      document.querySelectorAll(".inb-compor-acoes--3 .rac-btn").forEach((b) => { const q = b.getBoundingClientRect(); r.botoes.push(b.textContent + " " + Math.round(q.width) + "x" + Math.round(q.height) + "@" + Math.round(q.top));
+        if (b.scrollWidth > b.clientWidth + 1) r.cortado.push(b.textContent); if (q.height < 44) r.pequeno.push(b.textContent + " " + Math.round(q.height)); if (q.right > d.clientWidth + 1) r.cortado.push(b.textContent + " fora da tela"); });
+      return r; });
+    if (m.lateral || m.cortado.length || m.pequeno.length || erros.length) { falhas++; console.log("FALHA", tema, nome, "rascunho", JSON.stringify(m), erros); } else console.log("rascunho", tema, nome, m.botoes.join(" | "));
+    const nota = await pag.evaluate(() => { const n = document.querySelector(".inb-compor-nota"); if (!n) return "sem aviso";
+      const q = n.getBoundingClientRect(); return q.top >= 0 && q.bottom <= innerHeight + 1 && n.scrollHeight <= n.clientHeight + 1 ? "" : "aviso fora da tela ou cortado"; });
+    if (nota) { falhas++; console.log("FALHA", tema, nome, "rascunho", nota); }
+    await pag.screenshot({ path: `${SAIDA}/${tema}-${nome}-compor-rascunho.png` });
+  } finally { await fechar(); }
+}
 console.log(falhas ? falhas + " falha(s)" : "ok: sem rolagem lateral, sem texto cortado, sem alvo pequeno, sem erro de página");
 process.exit(falhas ? 1 : 0);

@@ -442,7 +442,9 @@
     var topo=h("div",{class:"inb-leitura-topo"}),v=h("button",{type:"button",class:"inb-voltar"},"Mensagens");v.onclick=function(){INBX.painel="lista";INBX.msg=null;inboxDesenhar()};topo.appendChild(v);
     var acoes=h("div",{class:"inb-acoes",role:"toolbar","aria-label":"Ações da mensagem"});
     var pronta=!INBX.demo&&m&&INBX.leit&&INBX.leit.id===m.id&&INBX.leit.estado==="ok"&&INBX.cred[m.conta_id]==="ativa"&&INBS.publicado;
-    [["responder","Responder","responder"],["todos","Responder a todos","responder_todos"],["encaminhar","Encaminhar","encaminhar"]].forEach(function(a){acoes.appendChild(inboxBtnAcao(a[0],a[1],pronta?function(){inboxCompor(a[2],m)}:null))});
+    var ehRascunho=!!(m&&INBX.pastas.some(function(p){return p.id===m.pasta_id&&p.uso==="rascunhos"}));   /* Lote 7: na pasta Rascunhos a ação é continuar o rascunho */
+    if(ehRascunho){var bEd=inboxBtnAcao("nova","Editar rascunho",pronta?function(){inboxEditarRascunho(m)}:null);bEd.setAttribute("data-acao","editar_rascunho");acoes.appendChild(bEd)}
+    else [["responder","Responder","responder"],["todos","Responder a todos","responder_todos"],["encaminhar","Encaminhar","encaminhar"]].forEach(function(a){acoes.appendChild(inboxBtnAcao(a[0],a[1],pronta?function(){inboxCompor(a[2],m)}:null))});
     var org=!INBX.demo&&m&&INBX.cred[m.conta_id]==="ativa"&&INBS.publicado&&NUCLEO.inbProvedorEscreve((INBX.contas.filter(function(c){return c.id===m.conta_id})[0]||{}).provedor)?NUCLEO.inbAcoesDisponiveis(m,INBX.pastas,!!INBX.semMover[m.conta_id],!!INBX.semSinal[m.conta_id]):null;   /* I3.2: só mensagem real de conta conectada */
     var bArq=inboxBtnOrg("arquivo","Arquivar",org&&org.arquivar,function(){inboxOrganizar(m,"arquivar")}),bLix=inboxBtnOrg("lixo","Excluir",org&&org.excluir,function(){inboxOrganizar(m,"excluir")}),
       bMais=inboxBtnOrg("mais","Mais",org?{ok:true}:null,function(){INBX.menuMais=INBX.menuMais===m.id?null:m.id;INBX.menuPasta=false;inboxDesenhar()});
@@ -503,14 +505,40 @@
       var d=L.dados,orig={de:d.de||(m.endereco?{nome:m.remetente,endereco:m.endereco}:null),para:d.para,cc:d.cc,assunto:m.assunto,recebida:d.recebida||m.recebida,texto:d.texto,truncado:d.truncado,anexos:d.anexos};
       r=NUCLEO.inbMontarRascunho(modo,orig,conta.endereco);origem={pasta_id:m.pasta_id,uid:m.uid}}
     INBX.compor={modo:modo,conta_id:conta.id,origem:origem,de:conta.endereco,para:r.para.join(", "),cc:r.cc.join(", "),cco:"",assunto:r.assunto,texto:r.texto,avisos:r.avisos,inicial:r.texto,mostrarCc:r.cc.length>0,
-      etapa:"editar",envioId:inboxNovoId(),erros:{},entrada:null,resultado:null,classe:null,anexos:[],lendo:0};
+      etapa:"editar",envioId:inboxNovoId(),erros:{},entrada:null,resultado:null,classe:null,anexos:[],lendo:0,rascunho:null,preservar:false,salvo:null,salvando:false,nota:null};
     INBX.painel="leitura";INBX.aviso=null;inboxDesenhar();
     setTimeout(function(){var el=document.getElementById(modo==="novo"||modo==="encaminhar"?"inb-c-para":"inb-c-texto");if(el&&typeof el.focus==="function"){el.focus();if(el.setSelectionRange&&el.id==="inb-c-texto")el.setSelectionRange(0,0)}},30)}
   function inboxDescartarCompor(){
     var C=INBX.compor;if(!C)return true;
-    if(C.etapa==="enviando")return false;
-    if(C.etapa!=="resultado"&&(C.para.trim()||C.assunto.trim()||C.texto!==C.inicial||(C.anexos&&C.anexos.length))&&!window.confirm("Descartar esta mensagem? O que foi escrito será perdido."))return false;
+    if(C.etapa==="enviando"||C.salvando)return false;
+    var mudou=C.salvo!==null?inboxComporFoto(C)!==C.salvo||(C.anexos&&C.anexos.length):(C.para.trim()||C.assunto.trim()||C.texto!==C.inicial||(C.anexos&&C.anexos.length));
+    if(C.etapa!=="resultado"&&mudou&&!window.confirm(C.salvo!==null?"Sair sem salvar as últimas alterações? O rascunho salvo continua em Rascunhos.":"Descartar esta mensagem? O que foi escrito será perdido."))return false;
     INBX.compor=null;return true}
+  /* ---- Lote 7: rascunhos na PRÓPRIA conta (pasta Rascunhos; aparecem também no Spark, no Mail e no site do provedor). Só no clique em "Salvar rascunho"; o RAC não guarda o texto. ---- */
+  function inboxComporFoto(C){return JSON.stringify([C.para,C.cc,C.cco,C.assunto,C.texto])}
+  function inboxSalvarRascunho(){
+    var C=INBX.compor;if(!C||C.salvando||C.etapa!=="editar")return;
+    var v=NUCLEO.inbValidarRascunhoSalvar({para:C.para,cc:C.cc,cco:C.cco,assunto:C.assunto,texto:C.texto});
+    if(!v.ok){C.erros=v.erros;C.nota=null;inboxDesenhar();return}
+    var ped={conta_id:C.conta_id,rascunho_id:inboxNovoId()},k,foto=inboxComporFoto(C);for(k in v.entrada)if(Object.prototype.hasOwnProperty.call(v.entrada,k))ped[k]=v.entrada[k];
+    if(C.rascunho&&C.rascunho.uid&&!C.preservar){ped.substituir_pasta_id=C.rascunho.pasta_id;ped.substituir_uid=C.rascunho.uid}
+    C.erros={};C.nota=null;C.salvando=true;inboxDesenhar();
+    inboxChamar("salvar_rascunho",ped).then(function(r){
+      C.salvando=false;
+      if(r.ok){C.rascunho={pasta_id:r.pasta_id,uid:r.uid};C.preservar=false;C.salvo=foto;C.nota={tipo:"ok",t:NUCLEO.inbFraseRascunho(r,new Date(),!!(C.anexos&&C.anexos.length))}}
+      else C.nota={tipo:r.erro==="rascunho_incerto"?"aviso":"erro",t:r.erro==="destino_ausente"?"O provedor não identificou a pasta Rascunhos desta conta. Toque em Sincronizar para atualizar as pastas. Nada foi salvo; seu texto continua aqui.":NUCLEO.inbErroTexto(r.erro)};
+      if(INBX.compor===C)inboxDesenhar();
+      if(r.ok)inboxLer().then(function(){if(INBX.compor===C||!INBX.compor)inboxDesenhar()})})}
+  /* abrir um rascunho da pasta Rascunhos para continuar: vira uma mensagem nova com os campos do rascunho; salvar de novo substitui este rascunho */
+  function inboxEditarRascunho(m){
+    var L=INBX.leit,conta=INBX.contas.filter(function(c){return m&&c.id===m.conta_id&&INBX.cred[c.id]==="ativa"&&NUCLEO.inbProvedorEscreve(c.provedor)})[0];
+    if(!m||!L||L.id!==m.id||L.estado!=="ok")return;
+    if(!conta){INBX.aviso={tipo:"aviso",t:"Conecte esta conta para editar o rascunho."};inboxDesenhar();return}
+    var r=NUCLEO.inbRascunhoDaLeitura(L.dados,m.assunto);
+    INBX.compor={modo:"novo",conta_id:conta.id,origem:null,de:conta.endereco,para:r.para.join(", "),cc:r.cc.join(", "),cco:"",assunto:r.assunto,texto:r.texto,avisos:r.avisos,inicial:r.texto,mostrarCc:r.cc.length>0,
+      etapa:"editar",envioId:inboxNovoId(),erros:{},entrada:null,resultado:null,classe:null,anexos:[],lendo:0,rascunho:{pasta_id:m.pasta_id,uid:m.uid},preservar:r.preservar,salvo:null,salvando:false,nota:null};
+    INBX.compor.salvo=inboxComporFoto(INBX.compor);
+    INBX.painel="leitura";INBX.aviso=null;inboxDesenhar()}
   function inboxRevisar(){
     var C=INBX.compor;if(!C)return;
     if(C.lendo){C.erros={anexos:"Aguarde: ainda estou lendo um anexo."};inboxDesenhar();return}
@@ -523,6 +551,9 @@
     C.etapa="enviando";C.resultado=null;C.classe=null;inboxDesenhar();
     inboxChamar("enviar_mensagem",ped).then(function(r){
       C.resultado=r;C.classe=NUCLEO.inbClasseEnvio(r);C.etapa="resultado";
+      if(r.ok&&C.rascunho&&C.rascunho.uid&&!C.preservar){C.rascunhoFim="apagando";   /* enviado: o rascunho vai para a Lixeira (o mesmo Excluir da mensagem); falhar aqui não muda o envio */
+        inboxChamar("organizar_mensagem",{conta_id:C.conta_id,pasta_id:C.rascunho.pasta_id,uid:C.rascunho.uid,acao:"excluir"}).then(function(x){C.rascunhoFim=x.ok?"lixeira":"ficou";if(INBX.compor===C)inboxDesenhar();return inboxLer()}).then(function(){if(INBX.compor===C||!INBX.compor)inboxDesenhar()})}
+      else if(r.ok&&C.rascunho)C.rascunhoFim="ficou";
       if(INBX.compor===C)inboxDesenhar();
       if(r.ok)inboxLer().then(function(){if(INBX.compor===C||!INBX.compor)inboxDesenhar()})})}   /* o servidor já atualizou o cache da pasta Enviados; recarrega para a lista refletir (depois de mostrar o resultado) */
   /* "incerto": o dono confere Enviados; só um NOVO envio_id (decisão explícita) permite enviar de novo */
@@ -565,8 +596,12 @@
     corpo.appendChild(inboxCampoCompor("Assunto","inb-c-assunto","assunto"));
     corpo.appendChild(inboxCampoCompor("Mensagem","inb-c-texto","texto",{area:true,linhas:12,ajuda:"Texto simples (sem formatação)."}));
     corpo.appendChild(inboxAnexosCompor(C));
-    var rev=rkBtn("pri","Revisar e enviar"),des=rkBtn("ter","Descartar");rev.onclick=inboxRevisar;des.onclick=function(){if(inboxDescartarCompor()){INBX.painel="lista";inboxDesenhar()}};
-    corpo.appendChild(h("div",{class:"inb-compor-acoes"},des,rev));return art}
+    var rev=rkBtn("pri","Revisar e enviar"),des=rkBtn("ter",C.salvo!==null?"Fechar":"Descartar"),sal=rkBtn("sec",C.salvando?"Salvando…":"Salvar rascunho");
+    rev.onclick=inboxRevisar;des.onclick=function(){if(inboxDescartarCompor()){INBX.painel="lista";inboxDesenhar()}};sal.onclick=inboxSalvarRascunho;sal.setAttribute("data-acao","salvar_rascunho");
+    if(C.salvando){sal.setAttribute("aria-busy","true");sal.setAttribute("disabled","disabled");rev.setAttribute("disabled","disabled")}
+    /* o resultado do salvar fica DENTRO da barra fixa de botões: no celular, onde se toca em Salvar, ele está sempre à vista */
+    var nota=C.nota?h("p",{class:"inb-compor-nota inb-compor-nota--"+C.nota.tipo,role:"status","aria-live":"polite"},h("b",{text:C.nota.tipo==="ok"?"✓ ":"! "}),h("span",{text:C.nota.t})):null;
+    corpo.appendChild(h("div",{class:"inb-compor-acoes inb-compor-acoes--3"},nota,des,sal,rev));return art}
   /* anexos do envio (Lote 5): o arquivo é lido NO aparelho (FileReader) e vai em base64 só no clique em Enviar; nada é guardado no RAC. Até 5 arquivos e 2,5 MB no total. */
   function inboxAnexosCompor(C){
     var box=h("div",{class:"inb-anexos-compor",role:"group","aria-label":"Anexos"}),total=0;
@@ -607,7 +642,8 @@
     var r=C.resultado||{},c=C.classe,bt=function(t,tipo,fn){var b=rkBtn(tipo,t);b.onclick=fn;return b};
     if(c==="enviado"){
       corpo.appendChild(rkAlerta("ok",r.repetido?"Este envio já tinha sido concluído":"Enviado e confirmado pelo servidor",
-        (r.repetido?"O servidor reconheceu este envio e não enviou de novo. ":"O servidor de envio do iCloud aceitou a mensagem. ")+(r.enviados==="atualizada"?"A pasta Enviados foi atualizada.":"A pasta Enviados ainda não foi atualizada; use Sincronizar. ")+" A entrega na caixa de quem recebe depende do provedor dele."));
+        (r.repetido?"O servidor reconheceu este envio e não enviou de novo. ":"O servidor de envio do iCloud aceitou a mensagem. ")+(r.enviados==="atualizada"?"A pasta Enviados foi atualizada.":"A pasta Enviados ainda não foi atualizada; use Sincronizar. ")+" A entrega na caixa de quem recebe depende do provedor dele."+
+        (C.rascunhoFim==="apagando"?" Levando o rascunho para a Lixeira…":C.rascunhoFim==="lixeira"?" O rascunho foi para a Lixeira.":C.rascunhoFim==="ficou"?" O rascunho continua em Rascunhos; apague-o por lá se quiser.":"")));
       corpo.appendChild(h("div",{class:"inb-compor-acoes"},bt("Concluir","pri",function(){INBX.compor=null;INBX.painel="lista";inboxDesenhar()})));return}
     if(c==="incerto"){
       corpo.appendChild(rkAlerta("aviso","Resultado incerto",NUCLEO.inbErroTexto("envio_incerto")));

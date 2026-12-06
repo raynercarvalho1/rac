@@ -3,11 +3,12 @@
 // Toda falha vira um CÓDIGO FECHADO de ERROS: nunca texto do banco, do Worker ou do provedor (e nunca o valor recebido).
 
 export const OPERACOES_CREDENCIAL = ["credencial_guardar", "credencial_remover", "credencial_estado"] as const;
-export const VERSAO_FUNCAO = "rac-inbox@i4.7";   // carimbo do código publicado (vem na resposta de testar_canal); mudar a cada alteração publicável
+export const VERSAO_FUNCAO = "rac-inbox@i4.8";   // carimbo do código publicado (vem na resposta de testar_canal); mudar a cada alteração publicável
 export const OPERACOES_OAUTH = ["oauth_iniciar", "oauth_concluir"] as const;   // I4: conexão OAuth do Gmail/Outlook (oauth.ts); o token vai ao Vault, nunca ao navegador
 export const OAUTH_CORPO_MAX = 6144;   // o código do provedor pode ter mais de 2 KiB (Microsoft)
 export const OPERACOES_SAIDA = ["smtp_prova", "enviar_mensagem"] as const;   // SMTP (I3): as ÚNICAS operações que escrevem no mundo; só o dono, só com a ação explícita do navegador
 export const OPERACOES_GESTAO = ["organizar_mensagem"] as const;   // I3.2: alteram a CAIXA (lida/não lida, arquivar, mover, Lixeira, Spam); só o dono, só com a ação explícita do navegador, uma mensagem por vez
+export const OPERACOES_RASCUNHO = ["salvar_rascunho"] as const;   // Lote 7: grava (ou substitui) UM rascunho na pasta Rascunhos da própria conta; só o dono, só com o clique em Salvar rascunho
 export const ACOES_ORGANIZAR = ["marcar_lida", "marcar_nao_lida", "sinalizar", "remover_sinal", "arquivar", "excluir", "spam", "nao_spam", "mover"] as const;   // sinalizar/remover_sinal: estrela (Lote 4, 06/12/2026)
 export type AcaoOrganizar = typeof ACOES_ORGANIZAR[number];
 export const OPERACOES_LEITURA = ["testar_canal", "testar_conta", "listar_pastas", "estado_pasta", "sincronizar_pasta", "ler_mensagem", "baixar_anexo"] as const;   // só LEITURA no provedor (nenhuma escrita na caixa existe aqui); "sincronizar_pasta" grava só o CACHE de cabeçalhos no banco
@@ -28,6 +29,7 @@ export const ERROS: Record<string, number> = {
   pasta_somente_leitura: 422, confirmacao_ausente: 502,
   /* I4 (OAuth) */ oauth_nao_configurado: 503, oauth_estado_invalido: 409, oauth_recusado: 422, oauth_conta_divergente: 409, oauth_indisponivel: 502, provedor_invalido: 422, provedor_sem_leitura: 422, provedor_sem_operacao: 422, limite: 429,
   /* Lote 5 (anexos no envio) */ anexo_invalido: 400, anexos_demais: 400, anexos_grandes_demais: 413, anexos_indisponiveis: 422,
+  /* Lote 7 (rascunhos) */ rascunho_recusado: 422, rascunho_incerto: 202, rascunhos_indisponiveis: 422,
   registro_envio_indisponivel: 503, origem_invalida: 400, destinatario_invalido: 400, destinatarios_demais: 400, assunto_invalido: 400, texto_grande_demais: 413, mensagem_grande_demais: 413, modo_invalido: 400,
 };
 
@@ -50,6 +52,7 @@ export type Pedido =
   | { operacao: "baixar_anexo"; conta_id: string; pasta_id: string; uid: number; parte: string }
   | { operacao: "organizar_mensagem"; conta_id: string; pasta_id: string; uid: number; acao: AcaoOrganizar; destino_pasta_id?: string }
   | { operacao: "smtp_prova"; conta_id: string; enviar_teste: boolean }
+  | { operacao: "salvar_rascunho"; conta_id: string; rascunho_id: string; para: string[]; cc: string[]; cco: string[]; assunto: string; texto: string; substituir_pasta_id?: string; substituir_uid?: number }
   | { operacao: "enviar_mensagem"; conta_id: string; envio_id: string; modo: ModoEnvio; pasta_id?: string; uid?: number; para: string[]; cc: string[]; cco: string[]; assunto: string; texto: string; anexos?: Anexo[] };
 export interface Anexo { nome: string; tipo: string; base64: string }
 export type ModoEnvio = "novo" | "responder" | "responder_todos" | "encaminhar";
@@ -65,6 +68,7 @@ const CAMPOS: Record<string, string[]> = {
   testar_canal: [], testar_conta: ["conta_id"], listar_pastas: ["conta_id"], estado_pasta: ["conta_id", "pasta_id"],
   smtp_prova: ["conta_id", "enviar_teste"], enviar_mensagem: ["conta_id", "envio_id", "modo", "pasta_id", "uid", "para", "cc", "cco", "assunto", "texto", "anexos"],
   organizar_mensagem: ["conta_id", "pasta_id", "uid", "acao", "destino_pasta_id"],
+  salvar_rascunho: ["conta_id", "rascunho_id", "para", "cc", "cco", "assunto", "texto", "substituir_pasta_id", "substituir_uid"],
   sincronizar_pasta: ["conta_id", "pasta_id"], ler_mensagem: ["conta_id", "pasta_id", "uid"], baixar_anexo: ["conta_id", "pasta_id", "uid", "parte"],
 };
 
@@ -87,6 +91,7 @@ export function validarPedido(corpo: unknown): { ok: true; pedido: Pedido } | { 
     return { ok: true, pedido: { operacao: "oauth_concluir", state: c.state, code: c.code } };
   }
   if (op === "enviar_mensagem") return validarEnvio(c);
+  if (op === "salvar_rascunho") return validarRascunho(c);
   if (op === "organizar_mensagem") return validarOrganizar(c);
   for (const k of CAMPOS[op]) if (c[k] === undefined) return { ok: false, erro: "campo_ausente" };
   for (const k of CAMPOS[op]) if ((k === "conta_id" || k === "pasta_id") && (typeof c[k] !== "string" || !RE_UUID.test(c[k] as string))) return { ok: false, erro: "id_invalido" };
@@ -136,6 +141,18 @@ function validarEnvio(c: Record<string, unknown>): { ok: true; pedido: Pedido } 
   const resp = c.modo !== "novo";
   if (resp) { if (typeof c.pasta_id !== "string" || !RE_UUID.test(c.pasta_id) || !uidOk(c.uid)) return { ok: false, erro: "origem_invalida" }; }
   else if (c.pasta_id !== undefined || c.uid !== undefined) return { ok: false, erro: "origem_invalida" };
+  if (!Array.isArray(c.para) || c.para.length > LIMITES_ENVIO.destinatarios) return { ok: false, erro: c.para === undefined ? "campo_ausente" : "destinatarios_demais" };
+  const d = destinatariosETexto(c, true);
+  if (!d.ok) return d;
+  const { p2, c2, o2 } = d;
+  const pedido: Record<string, unknown> = { operacao: "enviar_mensagem", conta_id: c.conta_id, envio_id: c.envio_id, modo: c.modo, para: p2, cc: c2, cco: o2, assunto: c.assunto, texto: c.texto };
+  if (resp) { pedido.pasta_id = c.pasta_id; pedido.uid = c.uid; }
+  if (c.anexos !== undefined) { const a = validarAnexos(c.anexos); if (!a.ok) return a; if (a.anexos.length) pedido.anexos = a.anexos; }
+  return { ok: true, pedido: pedido as Pedido };
+}
+
+/* Para, Cc e Cco (minúsculas, sem duplicidade; precedência Para, Cc, Cco), assunto e texto: a MESMA regra do envio e do rascunho (no rascunho o Para pode ficar vazio) */
+function destinatariosETexto(c: Record<string, unknown>, paraObrigatorio: boolean): { ok: true; p2: string[]; c2: string[]; o2: string[] } | { ok: false; erro: string } {
   const lista = (v: unknown, obrigatoria: boolean): string[] | null => {
     if (v === undefined) return obrigatoria ? null : [];
     if (!Array.isArray(v) || v.length > LIMITES_ENVIO.destinatarios) return null;
@@ -143,19 +160,28 @@ function validarEnvio(c: Record<string, unknown>): { ok: true; pedido: Pedido } 
     for (const e of v) { if (typeof e !== "string" || e.length > 254 || !RE_END_ENVIO.test(e)) return null; r.push(e.toLowerCase()); }
     return r;
   };
-  if (!Array.isArray(c.para) || c.para.length > LIMITES_ENVIO.destinatarios) return { ok: false, erro: c.para === undefined ? "campo_ausente" : "destinatarios_demais" };
-  const para = lista(c.para, true), cc = lista(c.cc, false), cco = lista(c.cco, false);
+  const para = lista(c.para, paraObrigatorio), cc = lista(c.cc, false), cco = lista(c.cco, false);
   if (!para || !cc || !cco) return { ok: false, erro: "destinatario_invalido" };
   const vistos: Record<string, boolean> = {}, unico = (l: string[]) => l.filter((e) => (vistos[e] ? false : (vistos[e] = true)));
   const p2 = unico(para), c2 = unico(cc), o2 = unico(cco);
-  if (p2.length === 0) return { ok: false, erro: "destinatario_invalido" };
+  if (paraObrigatorio && p2.length === 0) return { ok: false, erro: "destinatario_invalido" };
   if (p2.length + c2.length + o2.length > LIMITES_ENVIO.destinatarios) return { ok: false, erro: "destinatarios_demais" };
   if (typeof c.assunto !== "string" || c.assunto.length > LIMITES_ENVIO.assunto || temControle(c.assunto)) return { ok: false, erro: "assunto_invalido" };
   if (typeof c.texto !== "string") return { ok: false, erro: "campo_ausente" };
   if (c.texto.length > LIMITES_ENVIO.texto) return { ok: false, erro: "texto_grande_demais" };
-  const pedido: Record<string, unknown> = { operacao: "enviar_mensagem", conta_id: c.conta_id, envio_id: c.envio_id, modo: c.modo, para: p2, cc: c2, cco: o2, assunto: c.assunto, texto: c.texto };
-  if (resp) { pedido.pasta_id = c.pasta_id; pedido.uid = c.uid; }
-  if (c.anexos !== undefined) { const a = validarAnexos(c.anexos); if (!a.ok) return a; if (a.anexos.length) pedido.anexos = a.anexos; }
+  return { ok: true, p2, c2, o2 };
+}
+
+/* Lote 7: o pedido de rascunho, esquema FECHADO. Sem anexos (ficam só no envio). Substituir = o rascunho anterior (pasta Rascunhos + UID do cache), que vai para a Lixeira depois que o novo foi salvo */
+function validarRascunho(c: Record<string, unknown>): { ok: true; pedido: Pedido } | { ok: false; erro: string } {
+  for (const k of ["conta_id", "rascunho_id"]) if (typeof c[k] !== "string" || !RE_UUID.test(c[k] as string)) return { ok: false, erro: "id_invalido" };
+  const temPasta = c.substituir_pasta_id !== undefined, temUid = c.substituir_uid !== undefined;
+  if (temPasta !== temUid || (temPasta && (typeof c.substituir_pasta_id !== "string" || !RE_UUID.test(c.substituir_pasta_id) || !uidOk(c.substituir_uid)))) return { ok: false, erro: "origem_invalida" };
+  if (c.para !== undefined && (!Array.isArray(c.para) || c.para.length > LIMITES_ENVIO.destinatarios)) return { ok: false, erro: "destinatarios_demais" };
+  const d = destinatariosETexto(c, false);
+  if (!d.ok) return d;
+  const pedido: Record<string, unknown> = { operacao: "salvar_rascunho", conta_id: c.conta_id, rascunho_id: c.rascunho_id, para: d.p2, cc: d.c2, cco: d.o2, assunto: c.assunto, texto: c.texto };
+  if (temPasta) { pedido.substituir_pasta_id = c.substituir_pasta_id; pedido.substituir_uid = c.substituir_uid; }
   return { ok: true, pedido: pedido as Pedido };
 }
 

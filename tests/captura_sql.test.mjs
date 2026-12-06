@@ -99,11 +99,11 @@ test("071 (texto): aditiva, uma transação, sem tocar em tabela de negócio, fu
 test("071b/071c (texto): recuperam exatamente os privilégios aplicados em produção", () => {
   assert.ok(fs.existsSync(new URL("../supabase/071b_bib_ref_valida_fechar_anon.sql", import.meta.url)));
   assert.ok(fs.existsSync(new URL("../supabase/071c_gatilhos_fechar_anon.sql", import.meta.url)));
-  for (const s of [S71B, S71C]) assert.match(s, /\\nbegin;[\\s\\S]*\\ncommit;/, "uma transação");
-  assert.match(S71B, /revoke all on function public\\.bib_ref_valida\\(jsonb, uuid\\) from public, anon;/);
-  assert.match(S71B, /grant execute on function public\\.bib_ref_valida\\(jsonb, uuid\\) to authenticated;/);
-  assert.match(S71C, /revoke all on function public\\.cap_item_guarda\\(\\) from public, anon;/);
-  assert.match(S71C, /revoke all on function public\\.bib_item_guarda\\(\\) from public, anon;/);
+  for (const s of [S71B, S71C]) assert.match(s, /\nbegin;[\s\S]*\ncommit;/, "uma transação");
+  assert.match(S71B, /revoke all on function public\.bib_ref_valida\(jsonb, uuid\) from public, anon;/);
+  assert.match(S71B, /grant execute on function public\.bib_ref_valida\(jsonb, uuid\) to authenticated;/);
+  assert.match(S71C, /revoke all on function public\.cap_item_guarda\(\) from public, anon;/);
+  assert.match(S71C, /revoke all on function public\.bib_item_guarda\(\) from public, anon;/);
 });
 
 test("PGlite · 071b/071c: anon e PUBLIC não executam; authenticated só executa a validação de referência", { skip: pular }, async () => {

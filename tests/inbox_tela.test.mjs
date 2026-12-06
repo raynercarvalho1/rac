@@ -426,7 +426,7 @@ test("I3 · nova mensagem: só envia com o toque em Enviar, depois de revisar de
 });
 
 test("I3 · responder, responder a todos e encaminhar: destinatários, assunto e citação preenchidos; origem (pasta e UID) vai no pedido; a mensagem original não é alterada", async () => {
-  const a = ambiente(REAL({ invoke: (nome, o) => o.body.operacao === "ler_mensagem" ? LEITOK({ anexos: [{ parte: "2", nome: "plano.pdf", tipo: "application/pdf", tamanho: 9, inline: false }] }) : o.body.operacao === "enviar_mensagem" ? OKENVIO : ok({}) })); await abrirMsg(a);
+  const a = ambiente(REAL({ invoke: (nome, o) => o.body.operacao === "ler_mensagem" ? LEITOK({ anexos: [{ parte: "2", nome: "plano.pdf", tipo: "application/pdf", tamanho: 9, inline: false }] }) : o.body.operacao === "enviar_mensagem" ? OKENVIO : o.body.operacao === "baixar_anexo" ? ok({ anexo: { nome: "plano.pdf", tipo: "application/pdf", tamanho_bytes: 9, base64: Buffer.from("123456789").toString("base64") } }) : ok({}) })); await abrirMsg(a);
   const acao = (r) => comClasse(a.raiz, "inb-btn-ico").find((b) => b.attrs["aria-label"] === r);
   assert.equal(acao("Responder").attrs["aria-disabled"], undefined, "com a mensagem lida e a conta conectada, responder está ativo");
   acao("Responder").onclick(); assert.equal(campo(a.raiz, "inb-c-para").value, "ana1@exemplo.com"); assert.equal(campo(a.raiz, "inb-c-assunto").value, "Re: Assunto 1"); assert.match(campo(a.raiz, "inb-c-texto").value, /escreveu:\n> Olá!\n> Vamos\?/);
@@ -437,7 +437,8 @@ test("I3 · responder, responder a todos e encaminhar: destinatários, assunto e
   const ped = enviosDe(a).at(-1)[1].body; assert.deepEqual([ped.modo, ped.pasta_id, ped.uid, ped.para, ped.cc], ["responder_todos", P_IN, 1, ["ana1@exemplo.com", "caio@exemplo.com"], ["duda@exemplo.com"]]);
   botao(a.raiz, "Concluir").onclick(); comClasse(a.raiz, "inb-linha")[0].onclick(); await assentar();
   acao("Encaminhar").onclick(); assert.equal(campo(a.raiz, "inb-c-para").value, ""); assert.equal(campo(a.raiz, "inb-c-assunto").value, "Enc: Assunto 1"); assert.match(campo(a.raiz, "inb-c-texto").value, /Mensagem encaminhada[\s\S]*De: Ana 1 <ana1@exemplo\.com>[\s\S]*Olá!\nVamos\?/);
-  assert.match(texto(a.raiz), /1 anexo da mensagem original não é encaminhado automaticamente: plano\.pdf/, "avisa que o anexo não vai");
+  await assentar(); const enc = a.chamadas.filter((c) => c[1].body.operacao === "baixar_anexo"); assert.deepEqual(enc.map((c) => c[1].body.parte), ["2"], "Lote 9: o anexo da original é baixado");
+  assert.equal(a.ctx.INBX.compor.anexos.map((x) => x.nome).join(","), "plano.pdf", "e entra na lista de anexos (removível)");
   assert.ok(!a.chamadas.some((c) => /store|append|marcar|arquivar|mover/.test(JSON.stringify(c[1]))), "nenhuma escrita na caixa: nem marcar como lida, nem mover");
 });
 

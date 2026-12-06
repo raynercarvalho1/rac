@@ -1,7 +1,7 @@
 // RAC Inbox: o serviço da função "rac-inbox" (docs/inbox.md). Puro e testado (tests/inbox_cofre_servico.test.mjs e tests/inbox_sync_servico.test.mjs): o cofre (Vault), o banco, o Worker e o registro entram como
 // dependências, então os testes usam versões de mentira e provam: a credencial nunca sai em resposta, erro ou registro; conta sem credencial nunca chega ao Worker; falha do cofre
 // interrompe a operação sem alternativa; só uma sincronização por conta ao mesmo tempo. SEM estado global: nada é guardado entre chamadas, e o segredo descriptografado vive só em variáveis locais de uma chamada.
-import { aalOk as _aalOk, desempacotar, empacotar, ERROS, erroDoCofre, validarPedido, VERSAO_FUNCAO } from "./contrato.ts";
+import { aalOk as _aalOk, anexosForaDoLimite, desempacotar, empacotar, ERROS, erroDoCofre, validarPedido, VERSAO_FUNCAO } from "./contrato.ts";
 import { envioPuro } from "./envio.ts";
 import { organizarPuro } from "./organizar.ts";
 import { rascunhoPuro } from "./rascunho.ts";
@@ -194,6 +194,9 @@ export async function atender(corpo: unknown, ctx: Contexto): Promise<Resposta> 
         else return falha("provedor_sem_leitura");
       }
     }
+
+    /* Lote 9: o limite de anexos de CADA provedor (o contrato só confere o maior) */
+    if (p.operacao === "enviar_mensagem") { const e = anexosForaDoLimite(provedorConta, p.anexos); if (e) return falha(e); }
 
     /* ---- ciclo da credencial ---- */
     if (p.operacao === "credencial_guardar") {

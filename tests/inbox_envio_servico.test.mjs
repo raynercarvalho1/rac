@@ -74,7 +74,7 @@ test("contrato: o pedido de envio é fechado; endereços em minúsculas, sem dup
   assert.equal(v(PED({ texto: undefined })).erro, "campo_ausente"); assert.equal(v({ ...PED(), envio_id: undefined }).erro, "id_invalido");
   assert.deepEqual([v({ operacao: "smtp_prova", conta_id: C1 }).pedido, v({ operacao: "smtp_prova", conta_id: C1, enviar_teste: true }).pedido.enviar_teste, v({ operacao: "smtp_prova", conta_id: C1, enviar_teste: "sim" }).ok], [{ operacao: "smtp_prova", conta_id: C1, enviar_teste: false }, true, false]);
   for (const c of ["envio_recusado", "destinatario_recusado", "smtp_autenticacao_recusada", "registro_envio_indisponivel"]) assert.ok(ERROS[c] >= 400, c); assert.equal(ERROS.envio_incerto, 202, "incerto não é erro HTTP: o navegador lê o código");
-  assert.match(VERSAO_FUNCAO, /^rac-inbox@i4\.8$/);
+  assert.match(VERSAO_FUNCAO, /^rac-inbox@i4\.9$/);
 });
 
 test("ENVIADO: só depois do 'enviado' do Worker; o Worker recebe o endereço da CONTA (não o do navegador), Message-ID derivado do envio_id e o instante do servidor; Enviados é atualizada", async () => {
@@ -175,14 +175,14 @@ test("a prova SMTP: relata etapas e causa sem marcar a credencial como inválida
 import { validarAnexos, LIMITES_ANEXOS, bytesDoBase64, ENVIO_CORPO_MAX_CARACTERES } from "../supabase/functions/rac-inbox/contrato.ts";
 const B64 = (n) => Buffer.alloc(n, 7).toString("base64");
 const ANX = (extra = {}) => ({ nome: "contrato.pdf", tipo: "application/pdf", base64: B64(30), ...extra });
-test("anexos no contrato: esquema fechado (nome sem barra nem controle, tipo MIME simples, base64 válido), até 5 e 2,5 MB REAIS no total; o pedido de envio leva os anexos", () => {
-  assert.deepEqual(LIMITES_ANEXOS, { quantidade: 5, bytes: 2621440, nome: 200 }); assert.ok(ENVIO_CORPO_MAX_CARACTERES >= 4 * Math.ceil(LIMITES_ANEXOS.bytes / 3) + 100000, "o corpo do envio comporta os anexos em base64 e o texto");
+test("anexos no contrato: esquema fechado (nome sem barra nem controle, tipo MIME simples, base64 válido), até 10 e 10 MB REAIS no total (maior limite; o do provedor vem depois); o pedido de envio leva os anexos", () => {
+  assert.deepEqual(LIMITES_ANEXOS, { quantidade: 10, bytes: 10485760, nome: 200 }); assert.ok(ENVIO_CORPO_MAX_CARACTERES >= 4 * Math.ceil(LIMITES_ANEXOS.bytes / 3) + 100000, "o corpo do envio comporta os anexos em base64 e o texto");
   assert.equal(bytesDoBase64(B64(10)), 10); assert.equal(bytesDoBase64(B64(11)), 11);
   assert.deepEqual(validarAnexos([ANX(), ANX({ nome: "  Foto ação.JPG ", tipo: "IMAGE/JPEG" })]), { ok: true, anexos: [ANX(), { nome: "Foto ação.JPG", tipo: "image/jpeg", base64: B64(30) }] });
   for (const [l, erro] of [[{}, "anexo_invalido"], [[ANX({ nome: "../x.pdf" })], "anexo_invalido"], [[ANX({ nome: "a\\b" })], "anexo_invalido"], [[ANX({ nome: "a\nb" })], "anexo_invalido"], [[ANX({ nome: "" })], "anexo_invalido"],
     [[ANX({ tipo: "pdf" })], "anexo_invalido"], [[ANX({ tipo: "text/html; x=1" })], "anexo_invalido"], [[ANX({ base64: "abc" })], "anexo_invalido"], [[ANX({ base64: "ab$=" })], "anexo_invalido"], [[{ ...ANX(), caminho: "/etc" }], "anexo_invalido"],
-    [Array.from({ length: 6 }, () => ANX()), "anexos_demais"], [[ANX({ base64: B64(2621441) })], "anexos_grandes_demais"], [[ANX({ base64: B64(1400000) }), ANX({ base64: B64(1400000) })], "anexos_grandes_demais"]]) assert.equal(validarAnexos(l).erro, erro, JSON.stringify(l).slice(0, 80));
-  assert.equal(validarAnexos([ANX({ base64: B64(2621440) })]).ok, true, "exatamente 2,5 MB passa");
+    [Array.from({ length: 11 }, () => ANX()), "anexos_demais"], [[ANX({ base64: B64(10485761) })], "anexos_grandes_demais"], [[ANX({ base64: B64(5300000) }), ANX({ base64: B64(5300000) })], "anexos_grandes_demais"]]) assert.equal(validarAnexos(l).erro, erro, JSON.stringify(l).slice(0, 80));
+  assert.equal(validarAnexos([ANX({ base64: B64(10485760) })]).ok, true, "exatamente 10 MB passa no contrato");
   const v = validarPedido(PED({ anexos: [ANX()] })); assert.equal(v.ok, true); assert.deepEqual(v.pedido.anexos, [ANX()]);
   assert.equal(validarPedido(PED({ anexos: [] })).pedido.anexos, undefined, "lista vazia = sem anexos");
   assert.equal(validarPedido(PED({ anexos: [ANX({ nome: "x/y" })] })).erro, "anexo_invalido"); assert.ok(ERROS.anexos_grandes_demais === 413 && ERROS.anexos_indisponiveis === 422);

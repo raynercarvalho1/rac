@@ -10,6 +10,8 @@ import type { ResultadoWorker, Worker } from "./servico.ts";
 const API = "https://gmail.googleapis.com/gmail/v1/users/me/", UPLOAD = "https://gmail.googleapis.com/upload/gmail/v1/users/me/";
 export const UIDVALIDITY_GMAIL = 1;
 export const MAX_ANEXO_BYTES = 3 * 1024 * 1024;
+export const LIMITE_MULTIPART = 5 * 1024 * 1024;   // acima disto o envio usa a sessão em etapas (resumable)
+export const sessaoGoogleOk = (u: string): boolean => { try { const x = new URL(u); return x.protocol === "https:" && !x.username && !x.password && (x.hostname === "gmail.googleapis.com" || x.hostname === "www.googleapis.com") && x.pathname.startsWith("/upload/"); } catch (_) { return false; } };
 const PASTAS_SISTEMA: Array<{ id: string; exib: string; uso: string }> = [
   { id: "INBOX", exib: "Caixa de entrada", uso: "entrada" }, { id: "SENT", exib: "Enviados", uso: "enviados" }, { id: "DRAFT", exib: "Rascunhos", uso: "rascunhos" },
   { id: "TRASH", exib: "Lixeira", uso: "lixeira" }, { id: "SPAM", exib: "Spam", uso: "spam" },
@@ -191,6 +193,7 @@ export function criarWorkerGmail(d: DepsGmail): Worker {
   }
   /* envio COM anexos (Lote 5): a mensagem vai inteira pelo endpoint de upload (multipart/related: metadados + message/rfc822), que aceita mensagens grandes; mesma regra de recusado x incerto */
   async function enviarComUpload(mime: string, threadId: string): Promise<Api> {
+    if (mime.length > LIMITE_MULTIPART) return await enviarEmEtapas(mime, threadId);   // Lote 9: acima de 5 MB, o envio em etapas que o Google recomenda para arquivos grandes
     const b = "rac_upload_" + Array.from(crypto.getRandomValues(new Uint8Array(8))).map((x) => x.toString(16).padStart(2, "0")).join("");
     const corpo = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(threadId ? { threadId } : {})}\r\n--${b}\r\nContent-Type: message/rfc822\r\n\r\n${mime}\r\n--${b}--`;
     let r;
@@ -199,6 +202,22 @@ export function criarWorkerGmail(d: DepsGmail): Worker {
     if (r.ok) return { ok: true, j: j ?? {} };
     if (r.status === 401) return { ok: false, erro: "autenticacao_recusada" };
     return { ok: false, erro: r.status >= 400 && r.status < 500 && r.status !== 429 ? "envio_recusado" : "envio_incerto" };
+  }
+  /* envio em etapas (Lote 9, uploadType=resumable): 1) abre a sessão (nada sai ainda: falha = recusa confirmada); 2) manda o MIME inteiro numa vez (a partir daqui, rede/5xx/429 = incerto).
+     O endereço da sessão vem do Google e só é aceito se for HTTPS num host do Google, no caminho /upload/. */
+  async function enviarEmEtapas(mime: string, threadId: string): Promise<Api> {
+    const bytes = utf8.encode(mime);
+    let r;
+    try { r = await d.http(UPLOAD + "messages/send?uploadType=resumable", { method: "POST", headers: { Authorization: "Bearer " + d.acesso, Accept: "application/json", "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "message/rfc822", "X-Upload-Content-Length": String(bytes.length) }, body: JSON.stringify(threadId ? { threadId } : {}) }); } catch (_) { return { ok: false, erro: "envio_recusado" }; }
+    if (r.status === 401) return { ok: false, erro: "autenticacao_recusada" };
+    const sessao = r.ok && r.headers ? r.headers.get("location") ?? "" : "";
+    if (!sessaoGoogleOk(sessao)) return { ok: false, erro: "envio_recusado" };   // sem sessão válida nada foi enviado
+    let e;
+    try { e = await d.http(sessao, { method: "PUT", headers: { Authorization: "Bearer " + d.acesso, Accept: "application/json", "Content-Type": "message/rfc822" }, body: bytes }); } catch (_) { return { ok: false, erro: "envio_incerto" }; }
+    let j: Obj | null = null; try { j = obj(await e.json()); } catch (_) { /* corpo vazio */ }
+    if (e.ok) return { ok: true, j: j ?? {} };
+    if (e.status === 401) return { ok: false, erro: "autenticacao_recusada" };
+    return { ok: false, erro: e.status >= 400 && e.status < 500 && e.status !== 429 ? "envio_recusado" : "envio_incerto" };
   }
   const enc = encodeURIComponent;
   /* a mensagem ainda está nesta pasta? ("ARQUIVO" = nenhum rótulo de pasta) */

@@ -42,11 +42,11 @@ test("responder a todos: remetente + Para + Cc originais, sem o próprio endere�
   const semRemetente = N.inbMontarRascunho("responder_todos", { ...ORIG, de: null }, "ana@icloud.com"); assert.deepEqual(semRemetente.para, ["caio@exemplo.com"]);
 });
 
-test("encaminhar: destinatário vazio (editável), 'Enc: ', conteúdo original completo com cabeçalho, e aviso honesto de que os anexos NÃO vão", () => {
+test("encaminhar: destinatário vazio (editável), 'Enc: ', conteúdo original completo com cabeçalho, e os anexos da original seguem para a tela anexar (Lote 9)", () => {
   const r = N.inbMontarRascunho("encaminhar", { ...ORIG, anexos: [{ nome: "contrato.pdf" }, { nome: null }] }, "ana@icloud.com");
   assert.deepEqual([r.para, r.cc, r.assunto], [[], [], "Enc: Plano de viagem"]);
   assert.match(r.texto, /---------- Mensagem encaminhada ----------\nDe: Bia Souza <Bia@Exemplo\.com>\nData: 14 de novembro de 2026, \d\d:\d\d\nAssunto: Plano de viagem\nPara: Eu <ana@icloud\.com>, caio@exemplo\.com\nCc: DUDA@exemplo\.com, ana@icloud\.com\n\nOlá!\n\nVamos às 10h\?\nAbraço$/);
-  assert.equal(r.avisos.length, 1); assert.match(r.avisos[0], /2 anexos da mensagem original não são encaminhados automaticamente: contrato\.pdf, \(sem nome\)/);
+  assert.deepEqual(r.avisos, []); assert.deepEqual(r.anexosOriginais, [{ nome: "contrato.pdf" }, { nome: null }], "a tela baixa e anexa (inboxAnexosOriginais)");
   assert.deepEqual(N.inbMontarRascunho("encaminhar", ORIG, "ana@icloud.com").avisos, []);
 });
 

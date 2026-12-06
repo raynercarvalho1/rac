@@ -3001,3 +3001,13 @@ Família e da Casa.
 - Publicação da função i4.8 e do site `2026-12-05.14`; o Worker p9.5 depende da revisão e da publicação do dono.
 ### 3. O que vamos fazer
 - Dono: revisar e mesclar o PR #203 e publicar o Worker p9.5; testar salvar, editar e enviar um rascunho em cada conta. Depois: Lote 9 (anexos maiores e encaminhar com anexos), 10, 11 e 12.
+
+## 06/12/2026 (5) · Inbox: Lote 7 concluído e Lote 9 (anexos maiores e encaminhar com anexos)
+### 1. O que fizemos
+- Lote 7 concluído: função `rac-inbox` v27 (i4.8) conferida arquivo a arquivo; site `2026-12-05.14`; PR #203 (Worker p9.5) mesclado e publicado pelo dono (11:08 UTC); rascunho salvo confirmado no registro da função nas 4 contas (iCloud às 11:16).
+- Lote 9: limites de anexos por conta (decisão do dono: Gmail e Outlook 10 MB e 10 arquivos; iCloud 2,5 MB e 5, sem custo novo), envio em etapas no Gmail (acima de 5 MB), rascunho + sessão de upload no Outlook (acima de 3 MB) e encaminhar levando os anexos da original. Arquivos: `contrato.ts`, `servico.ts`, `gmail.ts`, `outlook.ts`, `oauth.ts`, `nucleo.js`, `js/inbox.js`. Sem mudança no Worker.
+- Testes: `inbox_anexos_grandes` (novo), `inbox_lote`, `inbox_tela`, `inbox_envio_nucleo`, `inbox_gmail`, `inbox_outlook`; Inbox 383/383.
+### 2. O que estamos fazendo
+- Publicação da função i4.9 e do site `2026-12-05.15`.
+### 3. O que vamos fazer
+- Dono: testar um envio com anexo grande (entre 3 e 10 MB) no Gmail e no Outlook e um encaminhar com anexo. Depois: Lotes 10, 11 e 12.

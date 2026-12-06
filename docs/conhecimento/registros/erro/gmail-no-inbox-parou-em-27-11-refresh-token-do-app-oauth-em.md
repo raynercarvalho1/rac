@@ -15,7 +15,7 @@ As duas contas Gmail estão com inbox_credenciais.estado = invalida e inbox_cont
 
 ## Solução
 
-O dono publica o app no Google Cloud (Google Auth Platform, Público, Publicar app: Em produção, aceitando a tela de app não verificado para uso pessoal) e reconecta as duas contas Gmail em Inbox, Gerenciar contas. Sem publicar, reconectar dá só mais 7 dias.
+O dono publica o app no Google Cloud (Google Auth Platform, Público, Publicar app: Em produção, aceitando a tela de app não verificado para uso pessoal) e reconecta as duas contas Gmail em Inbox, Gerenciar contas. Sem publicar, reconectar dá só mais 7 dias. O botão Publicar app só fica ativo com o Branding completo: página inicial https://raynercarvalho.com.br/, Política de Privacidade https://raynercarvalho.com.br/privacidade.html (página do repositório) e contato do desenvolvedor; sem enviar logotipo (logotipo obriga verificação).
 
 ## Prevenção
 

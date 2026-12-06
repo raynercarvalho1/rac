@@ -2963,3 +2963,12 @@ Família e da Casa.
 - 10 documentos alterados desde a geração aguardam autorização para a atualização com IA (estimativa: ~90 mil tokens sem o histórico diário; ~230 mil a mais com ele).
 ### 3. O que vamos fazer
 - Decisão do dono: excluir o histórico diário do grafo e onde guardar o grafo e o cache de forma persistente (hoje ficam no contêiner, que é temporário).
+
+## 06/12/2026 (1) · Inbox: publicação do Lote 3 confirmada e página de privacidade para publicar o app OAuth do Google
+### 1. O que fizemos
+- Lote 3 publicado: PR #195 com CI verde, merge na `main` e `sw.js` do site em `2026-12-05.11` conferido, com `js/inbox.js` e `nucleo.js` novos no ar. O vigia `monitor-alerta` abriu o incidente urgente do Inbox às 23:00 UTC de 05/12 ("2 contas pararam de sincronizar") e enviou o push.
+- O dono tentou publicar o app OAuth do Google e o botão "Publicar app" estava inativo: o Branding exige página inicial e Política de Privacidade. Criada a página pública `privacidade.html` (estática, sem script, claro e escuro, 440 e 1440 sem rolagem lateral) e o passo a passo em `docs/inbox.md`.
+### 2. O que estamos fazendo
+- PR, CI e publicação da página de privacidade.
+### 3. O que vamos fazer
+- Dono: preencher o Branding (links da página inicial e da privacidade, contato do desenvolvedor, sem logotipo), publicar o app e reconectar as duas contas Gmail. Depois, conferir no banco que voltaram a sincronizar e que o incidente fechou como "recuperou".

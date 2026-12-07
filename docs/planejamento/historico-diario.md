@@ -3141,6 +3141,6 @@ Família e da Casa.
 ### 1. O que fizemos
 - A linha de comparação do Resumo virou botão para a tela nova `#mercado/comparames`: compras deste mês e do mesmo período do mês anterior em duas colunas, com os totais do Resumo; cada compra abre a nota ou o pedido. Teste em `tests/central_resumo.test.mjs`; Chromium 440 px, dono e casa, claro e escuro, sem corte nem rolagem lateral. Versão 2026-12-07.4.
 ### 2. O que estamos fazendo
-- PR, CI e merge.
+- Nada pendente: PR #233 mesclado, site em 2026-12-07.4 e validado pelo dono no iPhone real ("apresentou certo").
 ### 3. O que vamos fazer
-- Validação do dono no iPhone real.
+- Nada pendente da Central de Compras; próximas melhorias quando o dono pedir.

@@ -566,6 +566,8 @@ Consulta independente em produção para as 19 notas com formato imagem:
 
 Isso confirma consistência matemática dos registros e do rateio lançado. **Não confirma a leitura visual de descrição, quantidade, preço ou desconto pela IA**; os dados podem fechar matematicamente e ainda assim conter uma leitura errada.
 
+Antes de pedir os arquivos, a auditoria conferiu os sete objetos no Storage: todos existem no bucket privado `familia`, e tamanho/MIME em `storage.objects` coincidem com `notas_fiscais_docs`. Isso confirma presença e metadados, não permite inspecionar o conteúdo visual.
+
 **Bloqueio para a etapa visual:** os originais estão no bucket Supabase familia, privado e protegido por autenticação/MFA. Esta sessão consegue consultar metadados e registros, mas não possui ação de Storage para baixar os bytes dos objetos. A comparação visual ainda não foi feita; é necessário anexar aqui os sete arquivos originais exportados da Central Fiscal. Nenhuma tentativa de substituir esse passo por inferência a partir dos números será considerada validação.
 
 **Produção:** nenhuma alteração de dados, schema, RPC ou Edge Function foi aplicada. As correções acima são de front-end/testes/documentação e devem passar pelo CI antes de qualquer publicação. A execução #734 verde pertence ao commit documental anterior; não valida estas novas alterações.

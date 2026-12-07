@@ -291,9 +291,10 @@ Auditoria de leitura no banco de produção, sem alteração de dados.
 
 ### Funções privilegiadas
 
-- 57 funções `SECURITY DEFINER` no schema `public`.
+- 57 funções `SECURITY DEFINER` no schema `public`; todas têm `search_path` configurado.
 - Nenhuma executável pelo papel `anon`.
 - 24 executáveis por `authenticated`; as demais não são diretamente executáveis por esse papel.
+- A única função com SQL dinâmico é o gatilho `rls_auto_enable()`: usa `search_path = pg_catalog` e formata identificadores com `%I`.
 - As funções executáveis por usuários autenticados foram examinadas por finalidade e verificações de identidade/permissão. As rotinas de escrita privilegiada fiscal, IA e processamento permanecem sem execução direta por `authenticated`.
 
 ### Testes de identidade no banco real

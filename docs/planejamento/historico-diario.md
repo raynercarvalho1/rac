@@ -3133,6 +3133,14 @@ Família e da Casa.
 ### 1. O que fizemos
 - Pedido do dono: o quadro do total do Resumo inteiro virou link para a origem do número (Análise detalhada no mês, com "Compras de <mês>" aberta); o "mês anterior fechou em" também. Teste novo em `tests/central_resumo.test.mjs`; Chromium 440 px, dono e casa, claro e escuro. Versão 2026-12-07.3 (PR #232).
 ### 2. O que estamos fazendo
-- CI do PR #232 e merge.
+- Nada pendente deste item: PR #232 mesclado e site em 2026-12-07.3, validado pelo dono no iPhone ("Deu certo").
+### 3. O que vamos fazer
+- Comparação lado a lado com o mês anterior (abaixo).
+
+## 07/12/2026 (4) · Central de Compras: comparar com o mês anterior, lado a lado
+### 1. O que fizemos
+- A linha de comparação do Resumo virou botão para a tela nova `#mercado/comparames`: compras deste mês e do mesmo período do mês anterior em duas colunas, com os totais do Resumo; cada compra abre a nota ou o pedido. Teste em `tests/central_resumo.test.mjs`; Chromium 440 px, dono e casa, claro e escuro, sem corte nem rolagem lateral. Versão 2026-12-07.4.
+### 2. O que estamos fazendo
+- PR, CI e merge.
 ### 3. O que vamos fazer
 - Validação do dono no iPhone real.

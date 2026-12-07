@@ -123,7 +123,10 @@ test("a correção de um produto não classifica outro sem evidência (só chave
 test("a tela do Mercado usa o núcleo, não chama IA e não deixa categoria ambígua passar sem escolha", () => {
   const mk = ler("mercado.js");
   assert.ok(!/CATS_PALAVRAS|categoriaPalpite/.test(mk), "o palpite antigo (padrão Mercearia) saiu");
-  assert.ok(!/racIA\(|anthropic/i.test(mk), "classificação sem IA paga");
+  /* a única IA da tela é o "Explicar o mês" opcional do Resumo (compras.explicar, 07/12/2026); a classificação continua sem IA paga */
+  const chamadas = mk.match(/racIA\([^)]*/g) || [];
+  assert.ok(chamadas.every((c) => /"compras\.explicar"/.test(c)) && !/anthropic/i.test(mk), "classificação sem IA paga");
+  assert.ok(!/mkClassificar[\s\S]{0,400}racIA\(/.test(mk), "a classificação não chama a IA");
   assert.match(mk, /x\.categoria = catOf\(x\.categoria\)/, "as linhas lidas do banco saem com a categoria unificada");
   assert.match(mk, /update\(\{ categoria: cat\.value \}\)\.eq\("id", x\.id\)/, "a correção manual em Produtos continua simples e grava produtos.categoria");
   assert.ok(!/produtos"\)\.update\(\{ categoria: [^}]*mkClassificar/.test(mk), "classificação automática nunca sobrescreve produto existente");

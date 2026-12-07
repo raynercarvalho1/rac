@@ -257,7 +257,7 @@ function telaDe(papel) {   // a mesma sequência de operações na tela, para o 
   const grav = []; globalThis.pessoalGravar = (k, v, cb) => { grav.push([k, JSON.parse(JSON.stringify(v))]); globalThis.PESSOAL[k] = v; cb && cb(""); };
   try {
     ambiente({ dono: papel === "dono", pessoal: {} }); const vistas = {};
-    T.drawApp("central"); vistas.central = texto(RAIZ); vistas.nav = achar(RAIZ, (e) => e.tag === "nav" && e.attrs["aria-label"] === "Análises e gestão de categorias").length;
+    T.drawApp("central"); vistas.central = texto(RAIZ); vistas.nav = achar(RAIZ, (e) => e.tag === "details" && /mk-mais/.test(e.className)).length;
     const b = new El("div"); T.viewCentral(b); vistas.porArea = /Por área de consumo/.test(texto(b)) && /Total da Central no período/.test(texto(b));
     for (const a of ["mercado", "automotivo", "farmacia", "bebe", "nao-classificados"]) { Object.assign(T.CU, { per: "2026-11" }); vistas[a] = texto(painelArea(a)); }
     Object.assign(T.PN, { area: "mercado", cab: false, rota: "painel" }); T.st.mes = "2026-11"; T.st.kpi = "mes"; T.st.pick = null; const p = new El("div"); T.viewPainel(p); vistas.painel = texto(p); vistas.linhasPainel = T.linhasPainel().length;
@@ -323,16 +323,16 @@ test("código: áreas e gestão são de dono e casa; sem tabela nova; só a pol�
   assert.match(ler("index.html"), /#mercado \.mk-areas\{/);
 });
 
-test("navegação: a caixa grande tem Central e as áreas; Preços, Consumo, Comparar, Não classificados e Gestão ficam na faixa de baixo (dono e casa); o Painel do Mercado é a área Mercado", () => {
+test("navegação (07/12/2026): 4 abas fixas; áreas com dados, Não classificados, Consumo, Comparar e Gestão ficam em ⋯ Mais (dono e casa); o Painel do Mercado é a área Mercado", () => {
   for (const dono of [true, false]) {
     ambiente({ dono }); T.drawApp("area", "farmacia");
-    const nav = (rot) => achar(RAIZ, (e) => e.tag === "nav" && e.attrs["aria-label"] === rot)[0], links = (n) => achar(n, (e) => e.tag === "a").map(texto);
-    const grande = nav("Central de Compras"), baixo = nav("Análises e gestão de categorias");
-    assert.deepEqual(links(grande), ["Central", "Mercado", "Automotivo", "Farmácia", "Bebê/Infantil"], "Central aparece uma vez só");
-    assert.deepEqual(links(baixo).map((t) => t.replace(/\(\d+\)/, "(n)")), ["Preços", "Consumo", "Comparar", "Não classificados (n)", "⚙ Gestão de categorias"]);
-    assert.deepEqual(achar(grande, (e) => e.attrs["aria-current"] === "page").map(texto), ["Farmácia"], "a área ativa fica marcada");
-    assert.ok(!/Central \(todas\)/.test(texto(RAIZ)));
-    T.st.mes = "2026-11"; T.st.kpi = "mes"; T.st.pick = null; T.drawApp("painel"); assert.deepEqual(achar(nav("Central de Compras"), (e) => e.attrs["aria-current"] === "page").map(texto), ["Mercado"], "o endereço antigo do Painel do Mercado abre a área Mercado");
+    const grande = achar(RAIZ, (e) => e.tag === "nav" && e.attrs["aria-label"] === "Central de Compras")[0], mais = achar(grande, (e) => e.tag === "details")[0];
+    assert.deepEqual(grande.children.filter((e) => e.tag === "a").map(texto), ["Resumo", "Categorias", "Produtos", "Notas"]);
+    const lm = achar(mais, (e) => e.tag === "a").map(texto).map((t) => t.replace(/\(\d+\)/, "(n)"));
+    for (const x of ["Análise detalhada", "Área: Mercado", "Área: Automotivo", "Área: Farmácia", "Área: Bebê/Infantil", "Não classificados (n)", "Consumo", "Comparar períodos", "⚙ Gestão de categorias"]) assert.ok(lm.includes(x), x);
+    assert.deepEqual(achar(mais, (e) => e.tag === "a" && e.attrs["aria-current"] === "page").map(texto), ["Área: Farmácia"], "a área ativa fica marcada no Mais");
+    assert.equal(achar(mais, (e) => e.tag === "summary")[0].attrs["aria-current"], "page");
+    T.st.mes = "2026-11"; T.st.kpi = "mes"; T.st.pick = null; T.drawApp("painel"); assert.deepEqual(achar(RAIZ, (e) => e.tag === "details" && /mk-mais/.test(e.className)).flatMap((m) => achar(m, (e) => e.tag === "a" && e.attrs["aria-current"] === "page").map(texto)), ["Área: Mercado"], "o endereço antigo do Painel do Mercado abre a área Mercado");
   }
 });
 

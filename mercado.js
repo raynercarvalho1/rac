@@ -281,7 +281,9 @@
     function mostrarKpi() {
       kbtns.forEach(function (x) { x[0].setAttribute("aria-pressed", String(st.kpi === x[1])); });
       kdet.innerHTML = ""; finDet.innerHTML = "";
-      if (st.kpi === "mes") (fin ? finDet : kdet).appendChild(comprasDoMes(notasMes, total, function () { st.kpi = null; mostrarKpi(); }));
+      if (st.kpi === "mes") { var cdm = (fin ? finDet : kdet).appendChild(comprasDoMes(notasMes, total, function () { st.kpi = null; mostrarKpi(); }));
+        /* chegou pelo total do Resumo: rola até a lista das compras que formam o número */
+        if (st.kpiRolar) { st.kpiRolar = false; setTimeout(function () { if (cdm && cdm.scrollIntoView) cdm.scrollIntoView({ block: "start", behavior: "smooth" }); }, 60); } }
       if (st.kpi === "total") kdet.appendChild(totalPorMes(meses, function () { st.kpi = null; mostrarKpi(); }));
     }
     function abrir(qual) { return function () { st.kpi = st.kpi === qual ? null : qual; st.kpiNota = null; mostrarKpi(); }; }
@@ -2457,6 +2459,13 @@
     caixa.appendChild(h("div", { class: "vfil" }, sim, nao));
     return caixa;
   }
+  /* abre a Análise detalhada (ou o painel da área escolhida) naquele mês, com a lista "Compras do mês" aberta: a origem do total */
+  function resLinkMes() { var a = ehProprietario() ? st.areaR || "" : ""; return a ? "#mercado/area/" + a : "#mercado/central"; }
+  function resAbrirMes(mes) {
+    var a = ehProprietario() ? st.areaR || "" : "", alvo = resLinkMes();
+    Object.assign(CU, { per: mes, canal: "", estab: "", cat: "" }); st.mes = mes; st.kpi = "mes"; st.kpiNota = null; st.pick = null; st.kpiRolar = true; PN.areaAnt = a;
+    if (location.hash !== alvo) location.hash = alvo; else drawApp(a ? "area" : "central", a || undefined);
+  }
   function viewResumo(body) {
     if (onl === null) { aguardarOnline(body, "resumo"); return; }
     var redes = function () { drawApp("resumo"); }, chips = resChips(redes), B = resBase(), N = B.N, hoje = hojeLocal();
@@ -2465,10 +2474,15 @@
     if (!B.meses.length) { body.appendChild(h("div", { class: "panel" }, h("p", { class: "empty" }, "Ainda não há compras" + (st.areaR ? " nesta área" : "") + ". ", h("a", { class: "link", href: "#fiscal", text: "Adicione uma nota" })))); return; }
     var K = N.cuComparar(B.base, {}, B.mes, hoje), P = K.periodo, mAnt = MESES[+P.mesAnterior.slice(5) - 1];
     var cmp = K.anterior.total > 0 ? h("p", { class: "sub" }, varTag(K.pct), " " + (K.dif > 0 ? "+" : "") + money(K.dif) + " contra " + money(K.anterior.total) + (P.parcial ? " de 1 a " + P.diaAnterior + " de " + mAnt : " em " + mAnt)) : h("p", { class: "sub", text: "Sem compras em " + mAnt + " para comparar." });
-    var top = h("div", { class: "panel mk-res" }, resMesNav(B, redes),
+    /* o quadro do total inteiro é um botão: abre as compras que formam o número (07/12/2026, pedido do dono) */
+    var alvo = h("a", { class: "mk-res-alvo", href: resLinkMes(), "aria-label": "Ver as " + K.atual.compras + " compras de " + mesNome(B.mes) + " que somam " + money(K.atual.total) },
       h("span", { class: "kl", text: P.parcial ? "Gasto até hoje (dia " + P.dia + ")" : "Gasto no mês" }), h("b", { class: "mk-res-total", text: money(K.atual.total) }), cmp,
-      h("p", { class: "sub", text: K.atual.compras + (K.atual.compras === 1 ? " compra · " : " compras · ") + K.atual.itens + (K.atual.itens === 1 ? " item" : " itens") + (K.atual.media != null ? " · média de " + money(K.atual.media) + " por compra" : "") }));
-    if (P.parcial) { var fech = N.cuResumo(N.cuFiltrar(B.base, N.cuPeriodo(P.mesAnterior, hoje))).total; if (fech > 0) top.appendChild(h("p", { class: "sub", text: mAnt.charAt(0).toUpperCase() + mAnt.slice(1) + " fechou em " + money(fech) + "." })); }
+      h("p", { class: "sub", text: K.atual.compras + (K.atual.compras === 1 ? " compra · " : " compras · ") + K.atual.itens + (K.atual.itens === 1 ? " item" : " itens") + (K.atual.media != null ? " · média de " + money(K.atual.media) + " por compra" : "") }),
+      h("span", { class: "mk-res-ver", text: "Ver as compras do mês ›" }));
+    alvo.onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); resAbrirMes(B.mes); };
+    var top = h("div", { class: "panel mk-res" }, resMesNav(B, redes), alvo);
+    if (P.parcial) { var fech = N.cuResumo(N.cuFiltrar(B.base, N.cuPeriodo(P.mesAnterior, hoje))).total;
+      if (fech > 0) { var af = top.appendChild(h("a", { class: "mk-res-ant", href: resLinkMes(), text: mAnt.charAt(0).toUpperCase() + mAnt.slice(1) + " fechou em " + money(fech) + " ›" })); af.onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); resAbrirMes(P.mesAnterior); }; } }
     body.appendChild(top);
     /* o que saiu do normal: no máximo 3, o resto em "ver todos" */
     var Ds = N.ccrDestaques(B.linhas, B.mes, hoje), pd = panel("Destaques do mês", "Calculados sobre as suas compras. Toque para ver de onde vem cada número.");

@@ -106,6 +106,20 @@ test("Resumo: total do mês até o mesmo dia × o anterior, mês anterior fechad
   const ant = achar(RAIZ, (e) => e.tag === "button" && e.attrs["aria-label"] === "Mês anterior")[0]; ant.onclick(); assert.match(texto(RAIZ), /Outubro 2026/); assert.match(texto(RAIZ), /Gasto no mês/);
 });
 
+test("Resumo: o quadro do total inteiro abre as compras do mês na Análise detalhada (e o mês anterior fechado também)", () => {
+  ambiente(); T.drawApp("resumo");
+  const alvo = achar(RAIZ, (e) => /mk-res-alvo/.test(e.attrs.class || e.className || ""))[0];
+  assert.ok(alvo && alvo.tag === "a", "o quadro é um link"); assert.equal(alvo.attrs.href, "#mercado/central");
+  assert.match(texto(alvo), /R\$ 122,50/); assert.match(texto(alvo), /Ver as compras do mês/);
+  assert.match(alvo.attrs["aria-label"], /compras de novembro 2026 que somam R\$\s122,50/i);
+  alvo.onclick({ preventDefault() {} });
+  assert.equal(globalThis.location.hash, "#mercado/central"); assert.equal(T.CU.per, "2026-11"); assert.equal(T.st.kpi, "mes"); assert.equal(T.st.kpiRolar, true);
+  T.drawApp("central"); const t = texto(RAIZ);
+  assert.match(t, /Compras de novembro/i, "a lista das compras do mês já vem aberta"); assert.match(t, /R\$ 122,50/, "mesmo total do Resumo");
+  T.drawApp("resumo"); const ant = achar(RAIZ, (e) => /mk-res-ant/.test(e.attrs.class || e.className || ""))[0];
+  ant.onclick({ preventDefault() {} }); assert.equal(T.CU.per, "2026-10"); assert.equal(T.st.kpi, "mes");
+});
+
 test("Resumo sem compras e Categorias ordenadas por 'Mais subiu'", () => {
   ambiente(); T.usar([], { id: "u1", email: "x@x" }); T.drawApp("resumo"); assert.match(texto(RAIZ), /Ainda não há compras/);
   ambiente(); T.st.catOrd = "subiu"; T.drawApp("porcategoria");

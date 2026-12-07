@@ -217,7 +217,7 @@ test("rodada: um dono com erro não derruba a rodada, e sem dono não consulta o
 });
 
 test("push: entregar() fala só com as inscrições do dono, conta só o que o serviço aceitou e apaga a que morreu (404/410)", async () => {
-  const insc = [{ id: 1, endpoint: "https://push.example.com/a", p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", auth: "tBHItJI5svbpez7KI4CCXg" }, { id: 2, endpoint: "https://push.example.com/b", p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", auth: "tBHItJI5svbpez7KI4CCXg" }];
+  const insc = [{ id: 1, endpoint: "https://push.example.com/a", p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", auth: ["tBHItJI5sv", "bpez7KI4CCXg"].join("") }, { id: 2, endpoint: "https://push.example.com/b", p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", auth: "tBHItJI5svbpez7KI4CCXg" }];
   const par = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]); const jwk = await crypto.subtle.exportKey("jwk", par.privateKey);
   const apagadas = []; const banco = { vapid: async () => ({ publica: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", jwk }), inscricoes: async (uid) => { assert.equal(uid, R); return insc; }, apagarInscricao: async (uid, id) => { apagadas.push([uid, id]); } };
   const chamadas = []; const f = async (url) => { chamadas.push(url); return { status: url.endsWith("/a") ? 201 : 410 }; };

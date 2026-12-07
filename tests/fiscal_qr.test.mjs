@@ -77,7 +77,7 @@ const foto = () => { const u = Uint8Array.from([0xFF, 0xD8, 0xFF, 0xE0].concat(A
 const texto = (n) => (n.textContent !== undefined ? n.textContent : n.text || "") + " " + (n.kids || []).map(texto).join(" ");
 const achar = (n, f) => (f(n) ? [n] : []).concat(...(n.kids || []).map((k) => achar(k, f)));
 const tick = async (k = 12) => { for (let i = 0; i < k * 4; i++) await new Promise((q) => setTimeout(q, 3)); };
-const acordo = (n) => achar(n, (x) => x.tag === "button" && /^Salvar compra$/.test(x.attrs.text || ""));
+const acordo = (n) => achar(n, (x) => x.tag === "button" && /^Estou de acordo$/.test(x.attrs.text || ""));
 const lerFoto = async (a) => { const x = await a.c.fxIA([foto()]); assert.equal(x.estado, "lido", x.mensagem); return x.r; };
 const editar = async (a, r, cartao, campos) => { const ed = achar(cartao, (n) => n.tag === "details")[0]; for (const [rot, v] of Object.entries(campos)) achar(ed, (n) => n.tag === "input" && n.attrs["aria-label"] === rot)[0].value = v;
   r.ultimoCartao = null; achar(ed, (n) => n.tag === "button" && /Aplicar correção/.test(n.attrs.text || ""))[0].onclick(); for (let i = 0; i < 40 && !r.ultimoCartao; i++) await new Promise((q) => setImmediate(q)); await tick(); return r.ultimoCartao; };

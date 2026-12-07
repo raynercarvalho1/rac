@@ -20,7 +20,7 @@ test("Gitleaks: percorre todas as refs e os arquivos atuais com versão fixada",
   const config = ler(".gitleaks.toml");
   assert.match(config, /useDefault = true/);
   assert.match(config, /id = "sumologic-access-token"/);
-  assert.match(config, /aprovados\\.json/);
+  assert.match(config, /aprovados\.json/);
   assert.match(config, /\{40\}\|\[a-f0-9\]\{64\}/);
   assert.match(ler(".github/workflows/vagas.yml"), /gitleaks:allow.*chave publishable do Supabase/);
 });

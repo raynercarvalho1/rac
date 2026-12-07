@@ -447,3 +447,7 @@ Evitar uma tabela de auditoria genérica adicional no primeiro desenho. A própr
 Implementar incrementalmente: primeiro adicionar leitura/persistência opcional de GTIN/código fornecedor sem mudar critérios de aceitação da nota; depois criar aliases e apresentações; por último melhorar sugestões e telas de revisão. Cada fase deve ter testes que comprovem que XML sem GTIN, foto/PDF com baixa identificação, produto ambíguo e falha na sugestão continuam permitindo a entrada da nota. Nenhuma etapa está autorizada a rejeitar uma nota por falta de metadados comerciais.
 
 **Status:** arquitetura lógica proposta para revisão; nenhuma migration, alteração de schema, lógica de importação ou dado de produção foi executado.
+
+### Atualização do CI — 07/12/2026
+
+A execução 729 (commit `7d55963`) foi cancelada automaticamente quando novos commits chegaram à mesma PR, conforme a regra de concorrência do workflow. A execução 730 (commit `52324d8`) também foi substituída pela execução mais recente. A execução 731, ID `47794272338`, referente ao HEAD atual `858cbd6`, foi criada e estava pendente na última consulta. A PR permanece aberta; aguardar o resultado da execução 731 antes de qualquer merge.

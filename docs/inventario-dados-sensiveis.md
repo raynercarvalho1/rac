@@ -28,6 +28,14 @@
 | Supabase Storage `captura` | Arquivos temporários/da Captura | Bucket privado; RLS | Confirmar política de retenção e inclusão no pacote de recuperação |
 | Cloudflare R2 `rac-arquivos` | Originais e derivados de fotos/vídeos de Memórias | Bucket privado; URLs temporárias; acesso mediado pela função `rac-arquivos` | **Não incluído no backup do RAC.** Cópia dos originais permanece responsabilidade do proprietário até existir rotina de backup do R2 |
 
+
+
+### Volume observado em 07/12/2026
+
+- Cloudflare R2 / Memórias: 57 objetos ativos, aproximadamente 700.347.017 bytes (cerca de 668 MiB), sem objetos marcados como excluídos na tabela de metadados.
+- Supabase Storage / backups: 6 objetos, aproximadamente 11.564.007 bytes (cerca de 11 MiB).
+- O volume atual do R2 é pequeno o suficiente para estudar uma cópia incremental independente, mas o destino e os limites/custos do plano precisam ser confirmados antes da implementação.
+
 ## 3. Retenção conhecida
 
 | Dado | Retenção documentada | Situação |

@@ -26,7 +26,7 @@
 | Supabase Storage `familia` | Anexos e originais fiscais/familiares | Bucket privado; RLS; MFA condicional | Pacote de backup com fotos/PDFs para os fluxos já suportados |
 | Supabase Storage `backups` | Backups semanais do RAC | Bucket privado; acesso restrito | 8 cópias semanais como limite documentado; 6 objetos encontrados em 07/12/2026 |
 | Supabase Storage `captura` | Arquivos temporários/da Captura | Bucket privado; RLS | Confirmar política de retenção e inclusão no pacote de recuperação |
-| Cloudflare R2 `rac-arquivos` | Originais e derivados de fotos/vídeos de Memórias | Bucket privado; URLs temporárias; acesso mediado pela função `rac-arquivos` | **Não incluído no backup do RAC.** Cópia dos originais permanece responsabilidade do proprietário até existir rotina de backup do R2 |
+| Cloudflare R2 `rac-arquivos` | Originais e derivados de fotos/vídeos de Memórias | Bucket privado; URLs temporárias; acesso mediado pela função `rac-arquivos` | **Não incluído no backup do RAC.** Limitação já documentada e aceita no planejamento de Memórias: o proprietário mantém os originais na biblioteca do iPhone/iCloud até existir rotina independente de cópia do R2. Não é uma falha recém-introduzida; permanece como risco residual |
 
 
 
@@ -65,7 +65,7 @@
 ## 5. Ações recomendadas
 
 1. **Alta — MFA:** cadastrar TOTP nas contas que acessam dados sensíveis; manter método autenticador reserva.
-2. **Alta — R2:** definir e implementar cópia independente dos objetos, com teste de restauração e verificação de hash.
+2. **R2 — risco residual aceito:** manter os originais na biblioteca do iPhone/iCloud, conforme decisão já registrada em `docs/planejamento/23-rac-memorias.md`. Se essa cópia deixar de existir ou se desejar recuperação independente do iCloud, avaliar uma segunda cópia fora da conta Cloudflare e testar restauração/hash antes de ativá-la.
 3. **Média — retenção:** definir prazos para logs, eventos operacionais, metadados do Inbox e documentos fiscais.
 4. **Média — restauração:** executar simulado de restauração em ambiente isolado, incluindo Storage.
 5. **Média — exclusão:** documentar o que a exclusão de conta remove em cada serviço, inclusive Vault, Storage e R2.

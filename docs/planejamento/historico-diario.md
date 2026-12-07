@@ -3093,3 +3093,14 @@ Família e da Casa.
 - Nenhuma atividade técnica foi iniciada nesta atualização; registro documental.
 ### 3. O que vamos fazer
 - Retomar o roadmap geral do RAC pela próxima frente ainda não concluída, respeitando as prioridades e dependências registradas nos documentos 06, 07 e 18.
+
+
+## 06/12/2026 (14) · Aceite final do Inbox e encerramento do RAC Tech
+### 1. O que fizemos
+- O proprietário declarou o RAC Inbox totalmente pronto e de acordo com o que deseja. A frente foi marcada como concluída; pendências históricas de evolução deixam de ser ativas.
+- O proprietário também declarou o RAC Tech concluído. O ciclo de redesign e aplicação da identidade visual foi encerrado.
+- A PR #226 foi integrada à main (merge squash `a238359f29b4856a40416b9877444d9135445d30`), registrando a validação de leitura, exclusão e restauração em Memórias no iPhone.
+### 2. O que estamos fazendo
+- Abrindo a etapa de exploração do RAC Financeiro Inteligente, sem implementação aprovada ainda.
+### 3. O que vamos fazer
+- Mapear o problema financeiro que o RAC deve resolver, os dados já existentes, as lacunas, os cálculos úteis, os riscos de privacidade e uma proposta mínima de produto. Apresentar opções e recomendar um escopo antes de desenvolver.

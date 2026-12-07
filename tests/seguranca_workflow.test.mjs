@@ -10,8 +10,8 @@ test("Gitleaks: percorre todas as refs e os arquivos atuais com versão fixada",
   assert.match(yml, /fetch-depth:\s*0/, "o clone precisa incluir o histórico");
   assert.match(yml, /uses:\s*actions\/checkout@v6/);
   assert.match(yml, /ghcr\.io\/gitleaks\/gitleaks:v8\.30\.1@sha256:/);
-  assert.match(yml, /git --log-opts=--all --redact --exit-code 1/);
-  assert.match(yml, /dir --redact --exit-code 1/);
+  assert.match(yml, /git --verbose --log-opts=--all --redact --exit-code 1/);
+  assert.match(yml, /dir --verbose --redact --exit-code 1/);
   assert.match(yml, /pull_request:/);
   assert.match(yml, /push:[\s\S]*branches:\s*\[main\]/);
   assert.match(yml, /schedule:/);

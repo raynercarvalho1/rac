@@ -6,7 +6,7 @@
 > - Produção contém **19 notas por imagem, 10 por PDF e 2 por XML**. A rotina SQL **fiscal-entradas** está ativa a cada seis horas; as dez execuções mais recentes consultadas terminaram com sucesso.
 > - As funções SQL de consulta fiscal existem, mas **não há Edge Function fiscal-consulta ativa nem agendamento de consulta SEFAZ**. A validação automática oficial pela SEFAZ não está operando; isso respeita a decisão de não usar a SEFAZ para validar as notas.
 > - As tabelas fiscais estão no catálogo de segurança com **MFA e backup habilitados**.
-> - A auditoria da Central Fiscal foi concluída por decisão do proprietário: os dados já lançados e aceitos no RAC são considerados corretos para fins desta auditoria. A conferência aritmética das 19 notas por imagem não encontrou divergência; 18 têm entrada no Mercado e nenhuma delas apresenta diferença entre a soma dos itens e o valor a pagar. Não exigir nem solicitar novamente os arquivos originais para revalidar notas já aceitas. Uma auditoria futura parte dos registros existentes e só reabre uma nota diante de divergência concreta nos próprios dados do sistema.
+> - A auditoria de consistência da Central Fiscal foi concluída: 31 notas (19 imagens, 10 PDFs e 2 XML), todas com itens e documento registrado; nenhuma divergência aritmética nas somas dos itens e totais após considerar descontos, frete e outras despesas. Há 28 entradas no Mercado; três notas não têm entrada registrada (uma imagem em contingência e dois XML autorizados). Por decisão do proprietário, os lançamentos já aceitos no RAC são considerados corretos para fins desta auditoria. Não exigir nem solicitar novamente os arquivos originais para revalidar notas já aceitas. Auditorias futuras partem dos registros existentes e só reabrem uma nota diante de divergência concreta nos próprios dados do sistema.
 > - A auditoria encontrou que notas_fiscais_tentativas.modelo_ia ficou nulo porque o front-end lia resposta.modelo, enquanto o contrato retorna resposta.consumo.modelo. Isso ocorreu nas 21 tentativas de foto e 10 de PDF: todas têm ia_uso_id e a tabela ia_uso confirma Anthropic / claude-sonnet-5-5. A PR #229 corrige o campo para novas tentativas e alinha os botões ao texto “Estou de acordo”; registros históricos não serão reescritos. O CI da PR ainda precisa concluir.
 
 
@@ -515,3 +515,21 @@ Pedido do dono: toda a Central Fiscal igual para a Fernanda. Estado atual: migra
 - **IA (`rac-ia`):** `fiscal.nota` aceita o papel `casa`. Só vale para ela depois de o dono rodar `supabase/058_ligar_ia_fiscal_casa.sql` (acrescenta `fiscal.nota` em `acoes_casa` e `acoes_reais_casa`, com a casa em REAL). Até lá, a função responde `sem_permissao` para a Fernanda e nada é cobrado. A leitura dela usa o mesmo orçamento de IA da casa; o dono pode desligar de novo para a casa com o comando de desligar, comentado no fim da 058.
 - **Gravação:** a nota é sempre da casa (`user_id = dono_da_casa()`, arquivo em `<dono>/notas-fiscais/...`), gravada pela mesma função; quem conferiu fica registrado pelo próprio `auth.uid()` de quem clicou.
 - **Testes:** `tests/banco_casa_radar_fiscal.test.mjs` (PGlite: a Fernanda grava nota de foto, lê tentativas e histórico, atualiza a situação; quem é de fora não; MFA exigido; 057 idempotente e sem ativar a 039/040) e as telas em `tests/fiscal_foto_gravar.test.mjs` / `tests/fiscal_ia.test.mjs`.
+
+
+## Auditoria consolidada de consistência fiscal — 07/12/2026
+
+Consulta somente leitura em produção, abrangendo todas as 31 notas registradas:
+
+| Origem | Notas | Sem itens | Sem documento | Divergência de soma dos produtos | Divergência do total da nota | Sem entrada no Mercado |
+|---|---:|---:|---:|---:|---:|---:|
+| Imagem | 19 | 0 | 0 | 0 | 0 | 1 |
+| PDF | 10 | 0 | 0 | 0 | 0 | 0 |
+| XML | 2 | 0 | 0 | 0 | 0 | 2 |
+| **Total** | **31** | **0** | **0** | **0** | **0** | **3** |
+
+Critério aritmético aplicado: soma dos valores brutos dos itens contra `valor_produtos`, quando esse cabeçalho está preenchido; total esperado calculado como soma bruta dos itens menos o desconto do cabeçalho (ou, quando ausente, os descontos das linhas), acrescido de frete e outras despesas, comparado a `valor_total`, com tolerância de R$ 0,02. O campo de impostos é informativo e não foi somado novamente. Nas 10 notas por imagem em que `valor_produtos` não está preenchido no cabeçalho, a validação do total foi feita pela composição das linhas e do valor total gravado.
+
+As três notas sem entrada no Mercado são: uma nota por imagem em contingência e duas notas XML autorizadas. A ausência de entrada foi registrada como estado do fluxo, não classificada automaticamente como erro: a contingência pode aguardar regularização e as duas notas XML permanecem apenas na Central Fiscal. Não houve alteração de dados.
+
+**Conclusão:** 31/31 notas têm itens e documento registrado; a consistência aritmética interna foi confirmada em 31/31. A qualidade semântica da leitura já aceita é considerada concluída por decisão do proprietário. Não solicitar arquivos originais em auditorias futuras para repetir essa validação.

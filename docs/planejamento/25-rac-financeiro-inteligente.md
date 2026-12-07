@@ -584,3 +584,69 @@ Regra operacional permanente:
 - A ausência do original não transforma um registro aceito em pendência.
 
 A decisão não altera o funcionamento da Central Fiscal, não modifica dados históricos e não autoriza mudança em produção.
+
+
+## 16. Auditoria de custo líquido, pagamentos e categorias — 07/12/2026
+
+Consulta somente leitura aos dados atuais de produção, após a auditoria anterior.
+
+### 16.1 Custo líquido dos itens — regra confirmada
+
+População consultada: 745 itens vinculados a 69 notas, divididos por origem:
+- Excel: 461 itens em 35 notas.
+- Foto/Central Fiscal: 284 itens em 34 notas.
+
+Em **todos os 745 itens**, dentro da tolerância de R$ 0,02, foi confirmada a identidade:
+
+`valor_total + desconto = quantidade × valor_unitario`
+
+Resultados agregados:
+- Excel: soma de quantidade × valor unitário = R$ 6.248,52; soma de `valor_total` = R$ 6.198,70; descontos = R$ 49,81.
+- Foto: soma de quantidade × valor unitário = R$ 6.251,05; soma de `valor_total` = R$ 5.606,62; descontos = R$ 644,44.
+
+A relação foi satisfeita em 461/461 itens de Excel e 284/284 itens de foto. A diferença entre o bruto e o valor líquido é explicada pelo desconto registrado.
+
+**Regra confirmada para o MVP:** usar `itens.valor_total` como custo líquido da linha para as duas origens atualmente presentes na base. Não subtrair `itens.desconto` novamente. Manter desconto como atributo explicativo/analítico, não como abatimento adicional. Essa conclusão vale para a população consultada e deve ser revalidada se novos importadores ou origens forem introduzidos.
+
+A regra é coerente com a RPC fiscal: ela calcula o valor líquido e rateia o ajuste para fechar com o total pago. No Excel, a igualdade observada na base confirma o valor líquido persistido, embora o importador continue merecendo teste de regressão para novas planilhas.
+
+### 16.2 Produtos — duplicidade textual exata
+
+Consulta sobre os 280 produtos cadastrados, normalizando caixa, espaços e pontuação, agrupando também por unidade:
+- 0 grupos com nomes normalizados idênticos e mesma unidade.
+- 0 produtos em grupos de duplicidade textual exata.
+
+Isso **não prova ausência de duplicidade semântica**. Produtos com nomes diferentes podem representar o mesmo item; nomes parecidos podem representar marcas, variantes ou apresentações diferentes. A próxima análise deve gerar candidatos por similaridade e evidências, sem fundir cadastros automaticamente.
+
+### 16.3 Formas de pagamento
+
+As 69 notas apresentam 12 grafias/descrições não vazias, além de 10 notas sem forma informada. Entre as variações há, por exemplo, “Cartão de Crédito”, “Cartão Crédito”, “Cartao Credito”, “Cartão de Crédito/Débito (TEF)” e “TEF”.
+
+A dimensão analítica deve separar:
+- valor original informado na nota;
+- meio de pagamento normalizado (ex.: cartão, TEF, dinheiro, PIX, desconhecido);
+- modalidade, quando comprovada (crédito/débito);
+- bandeira ou cartão lógico somente quando houver evidência suficiente.
+
+Não inferir bandeira, titular ou cartão físico a partir de textos genéricos. A decisão de agrupar inicialmente os Mastercard da casa como um meio lógico permanece uma regra configurável futura, não uma informação que os registros atuais provem em todas as notas.
+
+### 16.4 Categorias e visão de compras
+
+A definição atual da view `compras` escolhe a categoria nesta ordem:
+1. `itens.categoria_item`;
+2. `produtos.categoria`;
+3. `itens.categoria`.
+
+Como a auditoria anterior encontrou `categoria_item` ausente em 742/745 itens, na prática a categoria do produto pode prevalecer sobre a categoria registrada na linha. Para análises históricas, preservar os campos de origem e registrar qual campo forneceu a categoria efetiva; não assumir que a categoria atual do cadastro representa necessariamente a classificação original da compra.
+
+A view `alimentacao_gastos` usa `compras.valor_total` como valor e expõe `compras.desconto` separadamente. Como `valor_total` já é líquido na população atual, o valor não deve ser reduzido novamente pelo campo de desconto.
+
+### 16.5 Limites e próximos passos
+
+- A auditoria é uma fotografia da base de produção em 07/12/2026.
+- Não foram alterados registros, cadastros, views, tabelas ou funções.
+- A ausência de duplicidade textual exata não elimina duplicidades semânticas.
+- Ainda falta aprofundar a cobertura temporal por produto/unidade/estabelecimento, identificar candidatos semânticos a duplicidade e formalizar o agrupamento de pagamentos.
+- Antes de publicar indicadores, validar cada consulta analítica contra a soma dos registros de origem e mostrar cobertura, período e quantidade de observações.
+
+**Estado:** regra de custo líquido confirmada para os 745 itens existentes; auditoria de pagamentos e categorias aprofundada; nenhuma implementação funcional ou alteração de produção autorizada.

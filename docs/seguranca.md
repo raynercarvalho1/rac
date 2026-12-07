@@ -271,6 +271,10 @@ Não há Edge Function nova nem alterada. Desfazer o 022: `drop policy "mfa" on 
 ## RAC Memórias · migration 075 aplicada
 A migration 075 (aplicada em 02/12/2026) acrescenta título, descrição e data própria da memória em `mem_midias`. A correção da data passa a gravar `memoria_em`, preservando `arquivos.capturado_em` como metadado original. Os objetos do R2 continuam fora do backup do site; a migration não altera bucket, chaves, URLs ou permissões de objetos.
 
+## Inventário de dados sensíveis
+
+O mapa de domínios, estruturas, armazenamento, retenção conhecida e lacunas está em `docs/inventario-dados-sensiveis.md`. Ele não define expurgo automático; prazos precisam de decisão explícita do proprietário.
+
 ## Auditoria técnica complementar · 07/12/2026
 
 Auditoria de leitura no banco de produção, sem alteração de dados.

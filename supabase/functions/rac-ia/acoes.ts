@@ -722,6 +722,60 @@ const sinaisExplicar: Acao = {
   },
 };
 
+/* ---------- Central de Compras: explicar o mês (Haiku 5.5; dono e casa; só REAL, sem demonstração; 07/12/2026) ---------- */
+/* O site (NUCLEO.ccrPacoteIA) manda só os números que as REGRAS já calcularam: total do mês × anterior, categorias e destaques, em <fato id="f01" …>.
+   A IA não calcula: todo número do texto precisa estar nos fatos, cada ponto cita ids enviados e nada é gravado (a resposta só aparece na tela). */
+const COMPRAS_REGRAS =
+  "Você recebe os números das compras da casa num mês, já calculados pelo RAC: total, comparação com o mês anterior no mesmo período, categorias e destaques. Cada <fato> traz um id. " +
+  "Escreva SEMPRE em português do Brasil, em tom próximo e objetivo, falando com a pessoa (\"você\").\n" +
+  "Regras: use apenas o que está em <dados>; não faça contas novas (somas, médias, porcentagens, diferenças, projeções); todo número do texto tem de estar nos fatos, escrito exatamente como lá. " +
+  "Não invente produtos, lojas, preços nem causas; quando sugerir um motivo, escreva \"talvez\". Não escreva links. Não dê conselho financeiro genérico.\n" +
+  "resumo: 2 a 3 frases sobre o mês. pontos: de 1 a 4 observações úteis, cada uma com os ids dos fatos que a sustentam e 1 frase. sugestao: 1 frase com uma ação prática para as próximas compras, baseada nos fatos, ou texto vazio.";
+const comprasExplicar: Acao = {
+  id: "compras.explicar",
+  modulo: "compras",
+  modelo: "claude-haiku-5-5",
+  papeis: ["dono", "casa"],
+  real: true, // só REAL (sem demonstração); a pedido, com confirmação na tela; nunca automática
+  maxTokens: 1200,
+  esforco: "low",
+  imagensMax: 0,
+  textoMax: 4500,
+  contexto: { data: "texto" },
+  sistema: REGRAS_GERAIS + "\n\n" + COMPRAS_REGRAS,
+  esquema: {
+    type: "object",
+    properties: {
+      resumo: { type: "string" },
+      pontos: { type: "array", items: { type: "object", properties: { ids: { type: "array", items: { type: "string" } }, texto: { type: "string" } }, required: ["ids", "texto"], additionalProperties: false } },
+      sugestao: { type: "string" },
+    },
+    required: ["resumo", "pontos", "sugestao"],
+    additionalProperties: false,
+  },
+  validar(r, ctx, entrada) {
+    if (typeof ctx.data !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(ctx.data)) return { ok: false, motivo: "data do contexto inválida" };
+    const o = objeto(r); if (!o) return { ok: false, motivo: "resposta não é um objeto" };
+    const fatos = fatosDaEntrada(entrada); if (!fatos.size) return { ok: false, motivo: "a entrada não tem fatos" };
+    const permitidos = new Set(numerosDe(entrada?.texto ?? "")); for (let i = 0; i <= 10; i++) permitidos.add(i);
+    const limpo = (v: unknown, max: number) => semLinks(txt(v, max));
+    const resumo = limpo(o.resumo, 600); if (resumo.length < 30) return { ok: false, motivo: "resumo curto demais" };
+    const pontos: { ids: string[]; texto: string }[] = [];
+    for (const x of Array.isArray(o.pontos) ? o.pontos : []) {
+      const it = objeto(x); if (!it) continue; const ids = (Array.isArray(it.ids) ? it.ids : []).map((i) => txt(i, 8)), texto = limpo(it.texto, 300);
+      if (!ids.length) continue;
+      if (ids.some((i) => !fatos.has(i))) return { ok: false, motivo: "cita um fato que não foi enviado" };
+      if (texto.length >= 10) pontos.push({ ids: [...new Set(ids)], texto });
+      if (pontos.length >= 4) break;
+    }
+    if (!pontos.length) return { ok: false, motivo: "nenhum ponto com fatos" };
+    const sugestao = limpo(o.sugestao, 240);
+    const fora = [resumo, ...pontos.map((p) => p.texto), sugestao].flatMap((t) => numerosDe(t)).filter((n) => !permitidos.has(n));
+    if (fora.length) return { ok: false, motivo: "número fora dos fatos: " + fora.slice(0, 3).join(", ") };
+    return { ok: true, avisos: [], resultado: { resumo, pontos, sugestao } };
+  },
+};
+
 /* ---------- Central Fiscal: nota em foto ou PDF (Sonnet 5.5; dono e casa (057); só REAL, sem demonstração) ---------- */
 /* Lote 1.4 (docs/fiscal.md). A IA só LÊ: o RAC valida a conta (nfValidarSoma/nfVeredito), a situação e a duplicidade, e a confiança mínima de 0,90 vale
    para a gravação como validada. Sem demonstração: em DEMO a função responde sem_real (como o RAC Hoje). */
@@ -929,7 +983,7 @@ const radarEquivalencia: Acao = {
 export const ACOES: Record<string, Acao> = {
   [abastecimento.id]: abastecimento, [mercadoNota.id]: mercadoNota, [newsletterResumo.id]: newsletterResumo,
   [esportesAnalise.id]: esportesAnalise, [esportesGiro.id]: esportesGiro, [alimentacaoPedido.id]: alimentacaoPedido,
-  [hojeAnalise.id]: hojeAnalise, [saudeResumo.id]: saudeResumo, [sinaisExplicar.id]: sinaisExplicar, [fiscalNota.id]: fiscalNota, [radarEquivalencia.id]: radarEquivalencia,
+  [hojeAnalise.id]: hojeAnalise, [saudeResumo.id]: saudeResumo, [sinaisExplicar.id]: sinaisExplicar, [comprasExplicar.id]: comprasExplicar, [fiscalNota.id]: fiscalNota, [radarEquivalencia.id]: radarEquivalencia,
 };
 
 /* monta o pedido ao provedor: instruções fixas no "system"; imagens e texto do usuário como dados, entre <dados> */

@@ -3114,3 +3114,16 @@ Família e da Casa.
 - PR, CI e publicação do Lote 1; validação do dono no iPhone real.
 ### 3. O que vamos fazer
 - Lote 2: "Explicar o mês com IA" (rac-ia, só com os números calculados) e sugestões de junção de produtos com nomes parecidos (ex.: "1l" × "1 litro").
+
+
+## 07/12/2026 (2) · Central de Compras: Explicar o mês com IA e possíveis repetidos (Lote 2)
+### 1. O que fizemos
+- Ação `compras.explicar` na `rac-ia` (Haiku 5.5, dono e casa, só REAL, valida números e fatos) e botão opcional no Resumo, com confirmação; pacote só com números calculados (`NUCLEO.ccrPacoteIA`).
+- Migration `083_ia_compras_explicar.sql` aplicada em produção em 07/12/2026 (restrição conferida por SELECT); reversão em `supabase/propostas/`.
+- "Possíveis repetidos" em Organizar produtos (`ccrNomeChave`/`ccrSugerirJuntar`), só pré-seleciona para o "Juntar selecionados".
+- Conferido antes de publicar: a `rac-ia` v27 de produção era idêntica ao repositório nos 9 arquivos. Categoria Pet associada à área Pet (configuração, sem mexer em notas).
+- Lotes 1 e 2 no mesmo PR (#231); versão 2026-12-07.2; testes de versão atualizados.
+### 2. O que estamos fazendo
+- CI do PR, publicação da `rac-ia` (v28), ligação da ação e merge (site).
+### 3. O que vamos fazer
+- Validação do dono no iPhone real (Resumo, Voltar, Mais, Explicar o mês, Possíveis repetidos).

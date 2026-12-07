@@ -1932,6 +1932,7 @@
     var info = h("p", { class: "sub", role: "status" }); p.appendChild(info);
     var list = h("div", { class: "mkplist" }); p.appendChild(list);
     if (ehDono()) body.appendChild(painelJuncoes());   /* pedido online × nota com nomes diferentes (dono e casa) */
+    var sugBox = h("div"); body.appendChild(sugBox);   /* possíveis repetidos (NUCLEO.ccrSugerirJuntar): só pré-seleciona; quem junta é o botão de sempre */
     body.appendChild(p);
     var prods = [], sel = {};
     var cats = listaCats(rows);
@@ -1983,6 +1984,21 @@
       });
       linhasOnline(nq);
       atualizarBotao();
+      desenharSugestoes();
+    }
+    function desenharSugestoes() {
+      sugBox.innerHTML = "";
+      var ign = st.sugIgn || (st.sugIgn = {}), sug = NU().ccrSugerirJuntar(prods).filter(function (g) { return !ign[g.chave]; });
+      if (!sug.length) return;
+      var ps = panel("Possíveis repetidos (" + sug.length + ")", "Nomes que parecem o mesmo produto (unidade escrita de outro jeito, número no fim, acentos). Confira e junte: o histórico de preços fica num lugar só.");
+      sug.slice(0, st.sugTodas ? sug.length : 5).forEach(function (g) {
+        var marcar = h("button", { type: "button", class: "ghostbtn pri", text: "Selecionar para juntar" }), nao = h("button", { type: "button", class: "ghostbtn", text: "Não são iguais" });
+        marcar.onclick = function () { sel = {}; g.ids.forEach(function (id) { sel[id] = 1; }); q.value = ""; draw(); info.textContent = "Selecionei " + g.ids.length + " produtos. Confira na lista e toque em “Juntar " + g.ids.length + " selecionados”."; if (juntar.scrollIntoView) juntar.scrollIntoView({ block: "center", behavior: "smooth" }); };
+        nao.onclick = function () { ign[g.chave] = 1; desenharSugestoes(); };
+        ps.appendChild(h("div", { class: "mk-dest" }, h("b", { text: g.nomes.join(" · ") }), h("div", { class: "vfil" }, marcar, nao)));
+      });
+      if (sug.length > 5) { var vt = h("button", { type: "button", class: "ghostbtn", text: st.sugTodas ? "Mostrar só 5" : "Ver as " + sug.length }); vt.onclick = function () { st.sugTodas = !st.sugTodas; desenharSugestoes(); }; ps.appendChild(h("div", { class: "vfil" }, vt)); }
+      sugBox.appendChild(ps);
     }
     /* produtos que só existem em pedidos online não estão na tabela produtos: entram na mesma lista, com nome e categoria editáveis (junção e PESSOAL, sem tocar no pedido) */
     function linhasOnline(nq) {
@@ -2390,15 +2406,56 @@
       return b;
     }));
   }
-  function resDestaque(d, mes, P) {
-    var un = d.unidade ? cmUn(d.unidade) : "", tit, det, href = d.tipo === "categoria" ? linkCat(d.categoria) : linkProd(d.produto), dm = function (iso) { return iso.slice(8, 10) + "/" + iso.slice(5, 7); };
+  function resDestTexto(d, P) {
+    var un = d.unidade ? cmUn(d.unidade) : "", tit, det, dm = function (iso) { return iso.slice(8, 10) + "/" + iso.slice(5, 7); };
     if (d.tipo === "categoria") { tit = d.categoria + " subiu " + PCT.format(d.pct); det = money(d.atual) + " contra " + money(d.anterior) + " no mesmo período de " + MESES[+P.mesAnterior.slice(5) - 1] + "." + (d.produtos.length ? " Puxado por " + d.produtos.join(" e ") + "." : ""); }
     else if (d.tipo === "acima_media") { tit = d.produto + ": pago " + PCT.format(d.pct) + " acima da sua média"; det = money(d.preco) + un + " em " + dm(d.data) + " (" + semCidade(d.estab) + "); média de " + money(d.media) + un + " nas " + d.n + " compras anteriores."; }
     else if (d.tipo === "mais_barato") { tit = d.produto + ": " + PCT.format(d.pct) + " mais barato em " + semCidade(d.outro.estab); det = money(d.outro.preco) + un + " lá em " + dm(d.outro.data) + " × " + money(d.preco) + un + " em " + semCidade(d.estab) + " em " + dm(d.data) + "."; }
     else { tit = "Pode estar acabando: " + d.produto; det = "Você compra a cada ~" + d.intervalo + " dias; a última compra foi há " + d.dias + " dias (" + dm(d.ultima) + ")."; }
-    var a = h("a", { class: "mk-dest mk-dest-" + d.tipo, href: href }, h("b", { text: tit }), h("span", { class: "sub", text: det }));
+    return [tit, det];
+  }
+  function resDestaque(d, mes, P) {
+    var td = resDestTexto(d, P), a = h("a", { class: "mk-dest mk-dest-" + d.tipo, href: d.tipo === "categoria" ? linkCat(d.categoria) : linkProd(d.produto) }, h("b", { text: td[0] }), h("span", { class: "sub", text: td[1] }));
     if (d.tipo === "categoria") a.onclick = function () { CU.per = mes; };
     return a;
+  }
+  /* "Explicar o mês com IA" (opcional, a pedido, com confirmação): só os números já calculados vão (NUCLEO.ccrPacoteIA); a resposta fica só na tela, nada é gravado */
+  function resIA(B, K, P, C, Ds, redes) {
+    var chave = (st.areaR || "") + "|" + B.mes, S = st.resIA && st.resIA.chave === chave ? st.resIA : (st.resIA = { chave: chave }), caixa = h("div", { class: "panel mk-ia" });
+    var mAnt = MESES[+P.mesAnterior.slice(5) - 1], fech = P.parcial ? NU().cuResumo(NU().cuFiltrar(B.base, NU().cuPeriodo(P.mesAnterior, hojeLocal()))).total : 0;
+    var pac = NU().ccrPacoteIA({ mes: mesNome(B.mes), parcial: P.parcial, dia: P.dia, total: K.atual.total, compras: K.atual.compras, anterior: K.anterior.total, mesAnterior: mAnt, pct: K.pct, fechado: fech,
+      categorias: C, destaques: Ds.slice(0, 6).map(function (d) { var t = resDestTexto(d, P); return t[0] + ". " + t[1]; }) });
+    if (S.res) {
+      caixa.appendChild(h("h2", { text: "✨ Leitura do mês pela IA" }));
+      caixa.appendChild(h("p", { text: S.res.resumo }));
+      if (S.res.pontos.length) caixa.appendChild(h("ul", { class: "mk-ia-pontos" }, S.res.pontos.map(function (x) { return h("li", { text: x.texto }); })));
+      if (S.res.sugestao) caixa.appendChild(h("p", { class: "sub", text: "Sugestão: " + S.res.sugestao }));
+      caixa.appendChild(h("p", { class: "sub", text: "Interpretação da IA sobre os números acima (não é fato novo e não altera nada). Custo estimado: " + (S.res.custo != null ? "US$ " + Number(S.res.custo).toFixed(4) : "veja Custos de IA") + "." }));
+      return caixa;
+    }
+    if (S.estado === "carregando") { caixa.appendChild(h("p", { class: "sub", role: "status", text: "Pedindo a leitura do mês à IA…" })); return caixa; }
+    if (S.estado) caixa.appendChild(h("p", { class: "sub", role: "status", text: S.estado }));
+    if (!S.confirma) {
+      var b = h("button", { type: "button", class: "ghostbtn", text: "✨ Explicar o mês com IA (opcional)" }); b.onclick = function () { S.confirma = true; S.estado = ""; redes(); };
+      caixa.appendChild(h("div", { class: "vfil" }, b)); caixa.appendChild(h("p", { class: "sub", text: "Os números e destaques acima já funcionam sem IA." }));
+      return caixa;
+    }
+    var sim = h("button", { type: "button", class: "ghostbtn pri", text: "Enviar " + pac.n + " números" }), nao = h("button", { type: "button", class: "ghostbtn", text: "Cancelar" });
+    nao.onclick = function () { S.confirma = false; redes(); };
+    sim.onclick = function () {
+      S.estado = "carregando"; S.confirma = false; redes(); var ch;
+      try { ch = Promise.resolve(racIA("compras", "compras.explicar", { texto: pac.texto, imagens: [] }, { data: hojeLocal() }, iaNovaChave())); }
+      catch (e) { S.estado = "Falhou antes de enviar; nada saiu do navegador e nada foi cobrado."; redes(); return; }
+      ch.then(function (x) {
+        var r = x && x.resultado;
+        if (x && x.ok && x.modo === "REAL" && r && !r._demo && r.resumo && Array.isArray(r.pontos)) { S.res = { resumo: r.resumo, pontos: r.pontos, sugestao: r.sugestao || "", custo: x.consumo && x.consumo.estimado_rac_usd }; S.estado = ""; }
+        else S.estado = ((x && x.erro && x.erro.mensagem) || (x && x.mensagem) || "A IA não respondeu.") + " Os números continuam valendo; nada foi alterado.";
+        redes();
+      }, function (e) { S.estado = "Não consegui falar com a IA (" + String(e && e.message || e).slice(0, 100) + "). Se a chamada saiu, ela fica nos Custos de IA e não será repetida sozinha."; redes(); });
+    };
+    caixa.appendChild(h("p", { class: "sub", text: "Vai uma chamada paga e pequena (modelo econômico, dentro do limite mensal). Seguem só os totais, as categorias e os destaques deste mês. A resposta só aparece nesta tela." }));
+    caixa.appendChild(h("div", { class: "vfil" }, sim, nao));
+    return caixa;
   }
   function viewResumo(body) {
     if (onl === null) { aguardarOnline(body, "resumo"); return; }
@@ -2419,7 +2476,9 @@
     Ds.slice(0, st.resTodos ? Ds.length : 3).forEach(function (d) { pd.appendChild(resDestaque(d, B.mes, P)); });
     if (Ds.length > 3) { var vt = h("button", { type: "button", class: "ghostbtn", text: st.resTodos ? "Mostrar só os 3 principais" : "Ver todos os " + Ds.length + " destaques" }); vt.onclick = function () { st.resTodos = !st.resTodos; redes(); }; pd.appendChild(h("div", { class: "vfil" }, vt)); }
     body.appendChild(pd);
-    var C = N.ccrCategorias(B.linhas, B.mes, hoje).lista, pc = panel("Por categoria", P.parcial ? "Este mês × o mesmo período de " + mAnt + " (até o dia " + P.diaAnterior + "). Toque para ver os produtos." : "Este mês × " + mAnt + ". Toque para ver os produtos.");
+    var C = N.ccrCategorias(B.linhas, B.mes, hoje).lista;
+    body.appendChild(resIA(B, K, P, C, Ds, redes));
+    var pc = panel("Por categoria", P.parcial ? "Este mês × o mesmo período de " + mAnt + " (até o dia " + P.diaAnterior + "). Toque para ver os produtos." : "Este mês × " + mAnt + ". Toque para ver os produtos.");
     if (!C.length) pc.appendChild(h("p", { class: "empty", text: "Nenhum item no período." })); else pc.appendChild(resCatBarras(C.slice(0, 6), B.mes));
     if (C.length > 6) pc.appendChild(h("a", { class: "link", href: "#mercado/porcategoria", text: "Ver as " + C.length + " categorias ›" }));
     body.appendChild(pc);

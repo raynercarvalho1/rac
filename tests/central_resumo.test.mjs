@@ -111,3 +111,10 @@ test("Resumo sem compras e Categorias ordenadas por 'Mais subiu'", () => {
   ambiente(); T.st.catOrd = "subiu"; T.drawApp("porcategoria");
   const b = achar(RAIZ, (e) => /mk-catcmp/.test(e.className))[0]; assert.equal(texto(b.children[0]).split(" antes")[0], "Mercearia", "Mercearia +50 primeiro");
 });
+
+test("possíveis repetidos: unidade escrita de outro jeito, número solto no fim e ordem das palavras; só sugestão", () => {
+  for (const [a, b] of [["Coca Cola 1l", "coca-cola 1 litro"], ["COCA COLA 1LT", "Coca Cola 1 L"], ["Pão Francês 1", "Pão Francês 3"], ["Arroz 5 kg", "arroz 5kgs"], ["Leite Integral 1L", "1 litro leite integral"]]) assert.equal(N.ccrNomeChave(a), N.ccrNomeChave(b), a + " × " + b);
+  for (const [a, b] of [["Coca Cola 1l", "Coca Cola 2l"], ["Ovos 12", "Ovos 30"], ["Arroz 5 kg", "Arroz 1 kg"]]) assert.notEqual(N.ccrNomeChave(a), N.ccrNomeChave(b), a + " ≠ " + b);
+  const s = N.ccrSugerirJuntar([{ id: 1, nome: "Coca Cola 1l" }, { id: 2, nome: "coca-cola 1 litro" }, { id: 3, nome: "Feijão" }, { id: 4, nome: "Coca Cola 2l" }]);
+  assert.deepEqual(s.map((g) => g.ids), [[1, 2]]);
+});

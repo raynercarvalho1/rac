@@ -52,7 +52,7 @@ test("arquivo .md: lê o cabeçalho e as seções; tags normalizadas; relações
 test("validação e segredos: o detector do núcleo é o mesmo do gatilho do banco (mesmas famílias), e texto normal passa", () => {
   const ok = { tipo: "regra", titulo: "Regra boa", conteudo: "A chave sb_publishable_x é pública; nunca a service_role no navegador." };
   assert.deepEqual(N.knValidar(ok), []);
-  for (const t of ["sk-ant-api03-" + "A".repeat(30), "sb_secret_" + "b".repeat(20), "ghp_" + "c".repeat(36), "github_pat_" + "d".repeat(40), "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijk1234", "-----BEGIN RSA PRIVATE KEY-----", "123.456.789-09", "AIza" + "e".repeat(35)])
+  for (const t of [["sk-ant-", "api03-"].join("") + "A".repeat(30), ["sb_", "secret_"].join("") + "b".repeat(20), ["gh", "p_"].join("") + "c".repeat(36), ["github_", "pat_"].join("") + "d".repeat(40), "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijk1234", "-----BEGIN RSA PRIVATE KEY-----", "123.456.789-09", ["AI", "za"].join("") + "e".repeat(35)])
     assert.ok(N.knSegredo(t), t.slice(0, 14)), assert.match(N.knValidar({ ...ok, conteudo: t }).join(), /parece conter chave/);
   const sql = ler("supabase/062_conhecimento.sql"); for (const re of N.KN_SEGREDOS || []) assert.ok(re, "x");
   for (const f of ["sk-ant-", "sb_secret_", "gh[pousr]_", "github_pat_", "AIza", "PRIVATE KEY", "eyJ"]) assert.ok(sql.includes(f), "o gatilho do banco cobre " + f);

@@ -530,3 +530,10 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Edge Functions:** 9 ACTIVE. garmin-sonda v6 está ativa sem pasta na main (sonda encerrada/410); fiscal-consulta está no repositório e não está publicada, conforme decisão; radar está ACTIVE v20, embora o comentário da fonte diga “NÃO FOI PUBLICADA”. Corrigir o comentário na próxima manutenção e decidir desativação controlada da sonda.
 - **Limites:** inventário não prova identidade byte a byte dos bundles. O domínio não pôde ser lido diretamente para confirmar sw.js.
 - Fonte: [Documento 24 — Auditoria de alinhamento entre repositório e produção](24-auditoria-alinhamento-producao.md).
+
+
+## 06/12/2026 · Aceite final do RAC Inbox e encerramento do RAC Tech
+
+- **RAC Inbox — CONCLUÍDO:** o proprietário declarou que está totalmente pronto e atende ao que deseja. Encerrar a frente; não tratar itens antigos (OAuth, busca no provedor, rotina ou paridade) como pendências ativas. Só reabrir mediante novo pedido explícito.
+- **RAC Tech — CONCLUÍDO:** o proprietário declarou a entrega visual integral como concluída. Encerrar a frente de redesign; não iniciar nova rodada ampla de reformulação. Correções pontuais futuras dependem de necessidade concreta ou pedido.
+- **Próxima frente de exploração:** RAC Financeiro Inteligente. Ainda não é implementação aprovada: primeiro explorar necessidades, dados disponíveis, limites e proposta de valor; depois definir escopo com o proprietário.

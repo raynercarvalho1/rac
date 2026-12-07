@@ -192,3 +192,12 @@ Tela nova só com o Design System: faixa `rh-hero`, chips `rac-chip` (período, 
 **Achados corrigidos nesta rodada:** (1) a primeira captura com o Leaflet real mostrou "O mapa não carregou": `circle.getBounds()` exige o mapa já com vista; o enquadramento dos círculos de casa e trabalho passou a usar caixa própria (teste com Leaflet falso não pegava isso, só o real; por isso a rodada de capturas usa o real); (2) a lista ao lado do mapa a 1000 px deixava o mapa com 304 px: o painel só fica ao lado a partir de 1280 px e abaixo disso empilha, com o mapa antes da lista; (3) no celular, período, camadas e área ocupavam a primeira tela inteira: os chips viraram uma linha rolável (só dentro da própria linha, a página não rola), os rótulos ficam só para leitores de tela e o mapa aparece já na primeira tela.
 **Decisões visuais:** casa e trabalho como **área tracejada** (círculo de 550 m), estabelecimento laranja, lugar salvo azul, posição a confirmar verde, percurso na cor da modalidade da Saúde; posição aproximada com preenchimento mais claro.
 **Limites:** o contraste sobre o degradê da faixa foi conferido visualmente; os tiles reais do OpenStreetMap não entram nas capturas (sem rede); a validação no iPhone real (toque nos marcadores, rolagem sobre o mapa, teclado do endereço) é do dono.
+
+
+## 13. Encerramento do RAC Tech (06/12/2026)
+
+**Estado: CONCLUÍDO por aceite do proprietário.** Em 06/12/2026, o proprietário confirmou que a entrega RAC Tech está pronta. Os lotes de identidade visual e composição de telas registrados no Documento 07 ficam encerrados como frente de redesign.
+
+- Não iniciar outra reformulação visual ampla sem novo pedido.
+- Correções pontuais de defeitos ou acessibilidade continuam possíveis quando houver evidência concreta, sem reabrir o projeto RAC Tech.
+- O histórico de decisões, validações e telas abrangidas permanece nas seções anteriores e no Documento 07.

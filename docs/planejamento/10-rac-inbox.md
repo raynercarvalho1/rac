@@ -443,3 +443,13 @@ Evidência usada: P6 real (UIDVALIDITY 1752612613, UIDNEXT 4; segunda rodada `se
 **Decisões permanentes registradas:** (1) a única porta de escrita na caixa é a operação `organizar_mensagem`; (2) nunca expurgo global, nunca `\Deleted`, nunca exclusão definitiva: excluir = Lixeira; (3) mover só com `MOVE` anunciado pelo servidor depois do login; sem ele a ação é indisponível e nenhum fallback destrutivo é usado; (4) resposta incerta nunca é repetida: o estado é verificado no servidor antes de decidir; (5) a tela só reflete o que o servidor confirmou.
 
 **Pendências reais:** publicar Worker (`p9.0`) e função (`i3.2`) (autorização do dono); validar no iPhone; descobrir pela validação real se o iCloud anuncia MOVE (se não, arquivar/excluir/spam/mover ficam indisponíveis e a decisão sobre um caminho alternativo é do dono); ações em lote e botão por linha ficam para depois.
+
+
+## 18. Encerramento do RAC Inbox por aceite do proprietário (06/12/2026)
+
+**Estado: CONCLUÍDO conforme o objetivo do proprietário.** Em 06/12/2026, o proprietário declarou que o RAC Inbox está totalmente pronto e atende ao que deseja. A partir deste aceite, o Inbox deixa de constar como frente ativa ou pendência de produto no planejamento.
+
+- O escopo entregue e as decisões técnicas anteriores permanecem documentados nas seções históricas e em [docs/inbox.md](../inbox.md).
+- Não abrir novas fases, paridade adicional, busca no provedor ou ajustes de sincronização por iniciativa própria. Melhorias futuras só entram mediante novo pedido do proprietário.
+- Pendências antigas registradas em fases anteriores são consideradas superadas pelo aceite final, salvo se o proprietário reabrir expressamente algum ponto.
+- Este encerramento é um aceite funcional do produto pelo proprietário; não representa uma nova auditoria independente de cada provedor nem afirma alterações técnicas nesta data.

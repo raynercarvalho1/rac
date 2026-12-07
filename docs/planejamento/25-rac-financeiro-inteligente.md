@@ -186,3 +186,78 @@ Regra analítica específica:
 - A variação temporal do preço por kg é um sinal válido para histórico e tendências; não deve ser classificada como anomalia de cadastro.
 - Só sinalizar anomalia de preço quando critérios estatísticos/temporais definidos indicarem variação atípica, nunca apenas porque o preço mudou.
 - Não interpretar o peso variável da compra como conteúdo de embalagem ou apresentação comercial.
+
+
+## Investigação do fluxo de importação e associação — 07/12/2026
+
+### 1. Caminho da NF-e até o Mercado
+
+Arquivos e responsabilidades confirmados:
+- `nucleo.js`: leitura XML, normalização, conversão de unidades, correspondência de produto e montagem das decisões enviadas ao banco.
+- `js/fiscal.js`: prepara as decisões antes do botão "Estou de acordo", consulta mercados/produtos/itens recentes e apresenta ao usuário o vínculo proposto.
+- `supabase/059_central_fiscal_entrada_unica.sql`: RPC transacional que grava a nota e lança a compra no Mercado; valida se o produto escolhido pertence à casa e cria produto quando não há decisão válida.
+- `docs/fiscal.md`: especificação do fluxo e das regras atuais.
+
+### 2. Correspondência atual de produtos
+
+A regra implementada em `NUCLEO.mkCasarProduto` é:
+1. Apelido previamente associado à descrição normalizada.
+2. Nome canônico igual após normalização (`mkChave`).
+3. Similaridade Jaccard simétrica ≥ 70%, exigindo mesma unidade e sem empate dentro de 5 pontos.
+4. Sem candidato seguro, cria produto novo.
+
+A similaridade considera marca, tamanho e embalagem. Diferença de tamanho ou embalagem limita a pontuação a 50%; troca de marca/sabor/variante limita a 69%; empate ambíguo não escolhe candidato. A tela carrega até 1.000 produtos e 1.000 itens recentes para montar os apelidos. O banco, se não receber decisão válida, usa descrição anterior idêntica ou cria produto.
+
+Limitações e riscos:
+- A camada de apelidos é construída com descrições dos últimos 1.000 itens, sem chave própria por estabelecimento e sem vigência temporal.
+- O mapa atual usa a descrição normalizada como chave e conserva o primeiro produto encontrado na leitura; não representa explicitamente contexto de loja, marca, apresentação ou validade do vínculo.
+- A similaridade é por texto e unidade; não há identidade comercial independente da descrição.
+- A correção manual existente no Mercado permite trocar `itens.produto_id`, renomear produtos e juntar produtos; juntar é uma ação manual que migra os itens para o produto escolhido e exclui os produtos secundários.
+- A regra conservadora reduz falsos positivos, mas abre espaço para produtos duplicados quando abreviações não são expandidas ou quando os nomes mudam bastante.
+
+### 3. Dados identificadores disponíveis na NF-e
+
+O leitor XML em `nucleo.js` extrai `cProd` e `xProd`, além de quantidade, unidade, valor unitário, total e desconto. Não encontramos leitura/persistência de `cEAN` ou `cEANTrib` (GTIN) no fluxo auditado. O campo `codigo` atualmente guardado é o código interno do item do emitente (`cProd`), não deve ser tratado como GTIN universal.
+
+Consequência: existe identificador de catálogo do fornecedor em parte das notas, mas não há hoje uma chave universal confiável para resolver identidade comercial. O modelo futuro pode guardar separadamente código do fornecedor e GTIN, sem confundi-los.
+
+### 4. Unidades e itens vendidos por peso/volume
+
+A NF-e reconhece unidades e converte:
+- g → kg e quantidade dividida por 1.000;
+- ml → L e quantidade dividida por 1.000;
+- kg e L permanecem na unidade-base;
+- outras unidades seguem como unidade (un).
+
+A tabela de histórico do Mercado já separa o mesmo nome por unidade (kg, L, un), e a média atual é ponderada pela quantidade. Isso é adequado como base para itens pesáveis e volumétricos: 0,450 kg comprado é quantidade efetiva, não tamanho de embalagem.
+
+Regra aprovada para a inteligência:
+- Para todo item efetivamente vendido por massa ou volume, comparar preço por kg ou litro, preservando quantidade real de cada compra.
+- Variação temporal do preço por kg/L é um fato econômico válido, não erro de cadastro.
+- Não inferir apresentação comercial a partir da quantidade comprada.
+- Para produtos embalados em unidades, a apresentação (ex.: 12 × 500 ml) é atributo separado e só permite conversão quando conteúdo estiver comprovado.
+- Itens vendidos por unidade sem conteúdo conhecido não podem ser convertidos para kg/L.
+
+### 5. Achado crítico: preço unitário bruto versus custo líquido
+
+O cálculo atual de `mkcProduto` pondera `valor_unitario × quantidade` e não desconta `itens.desconto` no preço unitário médio. Já a importação fiscal grava desconto separado e pode ratear ajustes de cabeçalho/frete/despesas em `valor_total`; portanto, o valor unitário bruto e o custo líquido efetivo podem divergir.
+
+Para o RAC Financeiro Inteligente, não reutilizar cegamente `valor_unitario` como preço efetivo. Camada analítica derivada deve calcular, por linha:
+`custo_liquido_total = valor_total` (desde que confirmado que o campo já representa o total líquido rateado) e
+`preco_liquido_por_unidade_base = custo_liquido_total / quantidade_base`.
+Quando a origem tiver `valor_total` bruto e desconto separado sem rateio, calcular `(valor_total - desconto) / quantidade_base`. A regra deve ser específica por origem e validada contra as RPCs/importadores para não descontar duas vezes nem ignorar frete/desconto de cabeçalho. Preservar sempre preço unitário original, desconto e total originais.
+
+### 6. Direção arquitetural recomendada
+
+Não substituir a correspondência atual por fuzzy mais agressivo. Evoluir para uma resolução em camadas, com evidências:
+1. Identidade do produto comercial (marca/variante quando relevante).
+2. Apresentação/conteúdo nominal, separado da quantidade efetivamente comprada.
+3. Identificador do fornecedor por estabelecimento (`cProd` + emitente/CNPJ e contexto temporal).
+4. GTIN quando realmente fornecido e validado.
+5. Alias de descrição por estabelecimento, associado a identidade/apresentação validada e com histórico/vigência.
+6. Similaridade textual apenas como geradora de candidatos, nunca como confirmação automática em casos ambíguos.
+7. Revisão humana para divergência de marca, variante, conteúdo ou unidade.
+
+### 7. Escopo ainda não implementado
+
+Esta investigação foi somente leitura. Nenhuma migration, alteração de schema, dado de produção ou lógica do site foi modificada. Próxima etapa: fechar o desenho de entidades e regras de resolução, validar os cálculos líquidos por origem (NF-e, importação manual/Excel e demais entradas), e só então apresentar o plano de implementação/migrations.

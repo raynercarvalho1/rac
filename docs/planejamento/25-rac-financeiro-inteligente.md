@@ -532,9 +532,7 @@ Esses agregados mostram que, na amostra atual, a soma líquida das linhas nem se
 
 O caminho predominante informado pelo proprietário está implementado como **foto → leitura multimodal por IA → normalização/validação → revisão humana → Storage privado → gravação fiscal → entrada no Mercado**. Não é um OCR local tradicional. Os campos da linha são extraídos como bruto + desconto separado; o custo final líquido é formado depois, na RPC 059, pelo desconto da linha e pelo rateio para fechar com o total a pagar.
 
-**Limite da auditoria:** a semântica está confirmada no código e na função de produção, mas não foi feita ainda uma re-leitura cega de fotos reais lado a lado com os cupons originais. Portanto, não afirmamos taxa de acerto da IA nem correção individual de cada valor histórico.
-
-**Status da etapa anterior:** auditoria de arquitetura e semântica somente leitura; nenhuma alteração de produção. A etapa visual ficou pendente e é tratada na seção 15.6.
+**Conclusão da auditoria:** por decisão expressa do proprietário, os lançamentos já aceitos no RAC são considerados corretos. A amostra está encerrada para fins operacionais; não será exigida re-leitura dos originais nem será solicitado o reenvio dos arquivos em auditorias futuras. A auditoria técnica continua baseada nos registros, cálculos, vínculos, tentativas e logs já armazenados. Uma nota só será reaberta diante de divergência concreta nos próprios dados do sistema.
 
 
 ### 15.6 Correções de implementação identificadas na auditoria estática — 07/12/2026
@@ -568,7 +566,21 @@ Isso confirma consistência matemática dos registros e do rateio lançado. **N�
 
 Antes de pedir os arquivos, a auditoria conferiu os sete objetos no Storage: todos existem no bucket privado `familia`, e tamanho/MIME em `storage.objects` coincidem com `notas_fiscais_docs`. Isso confirma presença e metadados, não permite inspecionar o conteúdo visual.
 
-**Bloqueio para a etapa visual:** os originais estão no bucket Supabase familia, privado e protegido por autenticação/MFA. Esta sessão consegue consultar metadados e registros, mas não possui ação de Storage para baixar os bytes dos objetos. A comparação visual ainda não foi feita; é necessário anexar aqui os sete arquivos originais exportados da Central Fiscal. Nenhuma tentativa de substituir esse passo por inferência a partir dos números será considerada validação.
+**Decisão de encerramento:** a ausência de inspeção visual dos bytes originais não mantém a auditoria em aberto. O proprietário considera corretos os registros aceitos no RAC. Não solicitar anexos ou reenvio dos sete arquivos para repetir a auditoria. Em revisões futuras, usar primeiro os dados persistidos e só investigar um registro específico se houver divergência concreta no sistema.
 
 **Produção:** nenhuma alteração de dados, schema, RPC ou Edge Function foi aplicada. As correções acima são de front-end/testes/documentação e devem passar pelo CI antes de qualquer publicação. A execução #734 verde pertence ao commit documental anterior; não valida estas novas alterações.
 
+
+
+### 15.7 Encerramento da auditoria e regra para revisões futuras — 07/12/2026
+
+O proprietário determinou que os documentos originais não serão uma exigência recorrente para validar notas que já foram aceitas e permanecem registradas no RAC. Para esta amostra, os lançamentos são considerados corretos e a auditoria está concluída. A conferência aritmética dos 31 registros, seus itens e documentos foi registrada em `docs/fiscal.md`.
+
+Regra operacional permanente:
+- Não solicitar novamente fotos, PDFs ou XML originais apenas para repetir a validação de notas já aceitas.
+- Começar auditorias futuras pelos dados já armazenados no RAC: cabeçalhos, itens, descontos, totais, vínculos com Mercado, tentativas da IA, Storage/metadados e logs.
+- Não reabrir registros aceitos sem divergência concreta, falha reproduzível ou evidência técnica nova nos próprios dados do sistema.
+- Se surgir divergência, investigar somente os registros afetados; não reiniciar a auditoria inteira nem pedir novamente toda a documentação.
+- A ausência do original não transforma um registro aceito em pendência.
+
+A decisão não altera o funcionamento da Central Fiscal, não modifica dados históricos e não autoriza mudança em produção.

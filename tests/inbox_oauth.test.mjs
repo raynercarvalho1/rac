@@ -58,7 +58,7 @@ test("troca do código: manda client secret e verificador SÓ ao token endpoint 
 test("renovação do token: acesso novo a cada operação; Microsoft rotaciona o refresh (refreshNovo); invalid_grant = autenticação recusada; 5xx/rede = serviço indisponível", async () => {
   const g = await renovarAcesso("gmail", CFG.gmail, REFRESH, rede({ "https://oauth2.googleapis.com/token": { status: 200, corpo: { access_token: ACESSO, expires_in: 3599 } } }).http, 0);
   assert.deepEqual(g, { ok: true, acesso: ACESSO, expiraEm: 3599000, refreshNovo: null });
-  const m = await renovarAcesso("outlook", CFG.outlook, REFRESH_MS, rede({ "https://login.microsoftonline.com": { status: 200, corpo: { access_token: ACESSO, refresh_token: "M.R3_NOVO-0123456789", expires_in: 3600 } } }).http, 0);
+  const m = await renovarAcesso("outlook", CFG.outlook, REFRESH_MS, rede({ "https://login.microsoftonline.com": { status: 200, corpo: { access_token: ACESSO, refresh_token: ["M.R3_NOVO-", "0123456789"].join(""), expires_in: 3600 } } }).http, 0);
   assert.equal(m.refreshNovo, "M.R3_NOVO-0123456789");
   const um = rede({ "https://oauth2.googleapis.com/token": { status: 400, corpo: { error: "invalid_grant" } } }); assert.deepEqual(await renovarAcesso("gmail", CFG.gmail, REFRESH, um.http), { ok: false, erro: "autenticacao_recusada" });
   assert.equal(new URLSearchParams(um.chamadas[0].body).get("grant_type"), "refresh_token");

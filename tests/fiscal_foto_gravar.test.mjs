@@ -27,7 +27,7 @@ const resposta = (o = {}) => ({
     { descricao: "BOLACHA EXEMPLO", codigo: null, qtd: 3, unidade: "UN", unitario: 4, total: 12, desconto: 0, incerto: false },
     { descricao: "GASOLINA COMUM", codigo: null, qtd: 3.221, unidade: "L", unitario: 5.899, total: 19, desconto: 2.13, incerto: false }],
   confianca: 0.96, incertos: [], ...o });
-const REAL = (res, id = "9a9a9a9a-0000-4000-8000-000000000001") => ({ ok: true, versao: 1, modo: "REAL", estado: "concluido", resultado: res, avisos: [], id, modelo: "claude-sonnet-5-5", consumo: { mes: { alerta: 0, percentual: 3 } } });
+const REAL = (res, id = "9a9a9a9a-0000-4000-8000-000000000001") => ({ ok: true, versao: 1, modo: "REAL", estado: "concluido", resultado: res, avisos: [], id, consumo: { modelo: "claude-sonnet-5-5", mes: { alerta: 0, percentual: 3 } } });
 
 // ---------- o ambiente da tela: Supabase, Storage e IA de mentira (com uma "memória" para a leitura de volta) ----------
 function ambiente(o = {}) {
@@ -90,7 +90,7 @@ const texto = (n) => (n.textContent !== undefined ? n.textContent : n.text || ""
 const achar = (n, f) => (f(n) ? [n] : []).concat(...(n.kids || []).map((k) => achar(k, f)));
 const tick = async (k = 12) => { for (let i = 0; i < k * 4; i++) await new Promise((q) => setTimeout(q, 3)); };     // por tempo (e não só por voltas do laço): o SHA-256 do navegador de verdade roda em outra thread e sob carga demora mais
 const ENT = N.nfEntradaPayload({ mercado: {}, itens: [] });
-const acordo = (n) => achar(n, (x) => x.tag === "button" && /^Salvar compra$/.test(x.attrs.text || ""));
+const acordo = (n) => achar(n, (x) => x.tag === "button" && /^Estou de acordo$/.test(x.attrs.text || ""));
 const lerFoto = async (a, fs = [foto()]) => { const x = await a.c.fxIA(fs); assert.equal(x.estado, "lido", x.mensagem); return x.r; };
 const N9 = "6a6a6a6a-0000-4000-8000-000000000009";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -170,6 +170,7 @@ test("nfAtualizarSituacao: transições do banco, protocolo para autorizar, evid
 // ================= a tela: gravar foto e PDF =================
 test("salvar FOTO: original no cofre privado no caminho exato, uma chamada à função, confirmação só depois da leitura de volta; nada de despesa nem de conferência", async () => {
   const a = ambiente(), r = await lerFoto(a); assert.deepEqual([a.ch.rpc.length, a.ch.up.length], [0, 0], "a leitura não grava nem envia");
+  assert.equal(r.ia.modelo, "claude-sonnet-5-5", "o modelo vem de consumo.modelo, como no contrato real; não existe modelo no nível superior");
   const x = await a.c.fxSalvarDoc(r);
   assert.equal(x.estado, "validada", x.mensagem); assert.equal(x.gravada, true); assert.match(x.mensagem, /Nota gravada como validada.*Falta a sua conferência.*Conferido no banco: a nota e 1 documento foram lidos de volta/);
   assert.equal(a.ch.up.length, 1); assert.match(a.ch.up[0].p, new RegExp(`^${DONO}/notas-fiscais/${r.idNota}/[0-9a-f]{64}\\.jpg$`)); assert.deepEqual(J(a.ch.up[0].opt), { upsert: false, contentType: "image/jpeg" });

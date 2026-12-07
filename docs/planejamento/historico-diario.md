@@ -3122,8 +3122,9 @@ Família e da Casa.
 - Migration `083_ia_compras_explicar.sql` aplicada em produção em 07/12/2026 (restrição conferida por SELECT); reversão em `supabase/propostas/`.
 - "Possíveis repetidos" em Organizar produtos (`ccrNomeChave`/`ccrSugerirJuntar`), só pré-seleciona para o "Juntar selecionados".
 - Conferido antes de publicar: a `rac-ia` v27 de produção era idêntica ao repositório nos 9 arquivos. Categoria Pet associada à área Pet (configuração, sem mexer em notas).
-- Lotes 1 e 2 no mesmo PR (#231); versão 2026-12-07.2; testes de versão atualizados.
+- Lotes 1 e 2 no mesmo PR (#231); versão 2026-12-07.2; testes de versão atualizados (inclusive a sequência de migrations até a 083).
+- `rac-ia` v28 publicada pelo MCP e conferida: os 9 arquivos de produção idênticos ao repositório. Ação ligada em `ia_config` (`acoes_reais`, `acoes_casa`, `acoes_reais_casa`), conferido por SELECT.
 ### 2. O que estamos fazendo
-- CI do PR, publicação da `rac-ia` (v28), ligação da ação e merge (site).
+- CI do PR e merge (publicação do site).
 ### 3. O que vamos fazer
 - Validação do dono no iPhone real (Resumo, Voltar, Mais, Explicar o mês, Possíveis repetidos).

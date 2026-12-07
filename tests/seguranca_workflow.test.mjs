@@ -1,21 +1,21 @@
-// Evita regressões no endurecimento do repositório: varredura de segredos e não indexação do painel.
+// Evita regressões no endurecimento do repositório: varredura integral de segredos e não indexação do painel.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const ler = (p) => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
-test("Gitleaks: varre o histórico completo com action compatível com Node 24", () => {
+test("Gitleaks: percorre todas as refs e os arquivos atuais com versão fixada", () => {
   const yml = ler(".github/workflows/segredos.yml");
   assert.match(yml, /fetch-depth:\s*0/, "o clone precisa incluir o histórico");
   assert.match(yml, /uses:\s*actions\/checkout@v6/);
-  assert.match(yml, /uses:\s*gitleaks\/gitleaks-action@v3/);
+  assert.match(yml, /ghcr\.io\/gitleaks\/gitleaks:v8\.30\.1@sha256:/);
+  assert.match(yml, /git --log-opts=--all --redact --exit-code 1/);
+  assert.match(yml, /dir --redact --exit-code 1/);
   assert.match(yml, /pull_request:/);
   assert.match(yml, /push:[\s\S]*branches:\s*\[main\]/);
   assert.match(yml, /schedule:/);
   assert.match(yml, /workflow_dispatch:/);
-  assert.match(yml, /GITLEAKS_ENABLE_COMMENTS:\s*["']false["']/);
-  assert.match(yml, /GITLEAKS_ENABLE_UPLOAD_ARTIFACT:\s*["']false["']/);
 });
 
 test("painel pessoal: o shell não deve ser indexado por buscadores", () => {

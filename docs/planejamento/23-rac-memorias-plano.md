@@ -95,7 +95,7 @@
 - [ ] Commit, push, PR, CI verde, merge.
 - [ ] Produção na ordem: conferir os Secrets `R2_*` (lista de nomes); aplicar a 074 (Supabase MCP, mesmo texto do arquivo) e conferir por leitura; publicar `rac-arquivos` (`verify_jwt=true`); conferir o CORS do bucket (pedido `OPTIONS` de teste); site no ar com a versão nova.
 - [x] Validação real confirmada pelo dono em 04/12/2026 no iPhone: fotos, vídeos 4K, retomada de upload, Neste dia e localidades.
-- [ ] Verificação adicional de leitura, exclusão e restauração não foi incluída na confirmação de 04/12/2026.
+- [x] Validação adicional confirmada pelo dono em 06/12/2026 no iPhone: leitura, exclusão e restauração de arquivos testadas e funcionando. A validação real da entrega 1 de Memórias está concluída.
 
 
 ### Atualização de metadados das Memórias (migration 075, aplicada)

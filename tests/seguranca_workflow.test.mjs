@@ -23,7 +23,7 @@ test("Gitleaks: percorre todas as refs e os arquivos atuais com versão fixada",
   assert.match(config, /useDefault = true/);
   assert.match(config, /id = "sumologic-access-token"/);
   assert.match(config, /aprovados\.json/);
-  assert.match(config, /\{40\}\|\[a-f0-9\]\{64\}/);
+  assert.match(config, /\[a-f0-9\]\{40\}\|\[a-f0-9\]\{64\}/);
   assert.match(ler(".github/workflows/vagas.yml"), /gitleaks:allow.*chave publishable do Supabase/);
   const ignore = ler(".gitleaksignore").split("\\n").filter((line) => line && !line.startsWith("#"));
   assert.equal(ignore.length, 17, "somente fingerprints históricos revisados, sem ignorar diretórios inteiros");

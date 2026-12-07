@@ -3083,3 +3083,13 @@ Família e da Casa.
 - Consolidar os documentos em PR e aguardar CI.
 ### 3. O que vamos fazer
 - Recuperar SQL original de 071b/071c; decidir destino de garmin-sonda; corrigir comentário de Radar; comparar bundles das Edge Functions com a main; conferir SW servido pelo domínio e validar Inbox no iPhone 16 Pro Max.
+
+
+## 06/12/2026 (13) · Memórias: validação real concluída no iPhone
+### 1. O que fizemos
+- O dono confirmou que já testou no iPhone a leitura, a exclusão e a restauração de arquivos em Memórias; tudo funcionou.
+- A validação real complementar foi marcada como concluída em `docs/planejamento/23-rac-memorias-plano.md`. Com isso, não resta essa pendência de validação manual da entrega 1.
+### 2. O que estamos fazendo
+- Nenhuma atividade técnica foi iniciada nesta atualização; registro documental.
+### 3. O que vamos fazer
+- Retomar o roadmap geral do RAC pela próxima frente ainda não concluída, respeitando as prioridades e dependências registradas nos documentos 06, 07 e 18.

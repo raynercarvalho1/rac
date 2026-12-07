@@ -170,6 +170,7 @@ test("nfAtualizarSituacao: transições do banco, protocolo para autorizar, evid
 // ================= a tela: gravar foto e PDF =================
 test("salvar FOTO: original no cofre privado no caminho exato, uma chamada à função, confirmação só depois da leitura de volta; nada de despesa nem de conferência", async () => {
   const a = ambiente(), r = await lerFoto(a); assert.deepEqual([a.ch.rpc.length, a.ch.up.length], [0, 0], "a leitura não grava nem envia");
+  assert.equal(r.ia.modelo, "claude-sonnet-5-5", "o modelo vem de consumo.modelo, como no contrato real; não existe modelo no nível superior");
   const x = await a.c.fxSalvarDoc(r);
   assert.equal(x.estado, "validada", x.mensagem); assert.equal(x.gravada, true); assert.match(x.mensagem, /Nota gravada como validada.*Falta a sua conferência.*Conferido no banco: a nota e 1 documento foram lidos de volta/);
   assert.equal(a.ch.up.length, 1); assert.match(a.ch.up[0].p, new RegExp(`^${DONO}/notas-fiscais/${r.idNota}/[0-9a-f]{64}\\.jpg$`)); assert.deepEqual(J(a.ch.up[0].opt), { upsert: false, contentType: "image/jpeg" });

@@ -326,7 +326,7 @@ O parser XML central extrai:
 
 A gravação fiscal (034) mantém o total do item (`vProd`) e o desconto do item (`vDesc`) em colunas separadas em `notas_fiscais_itens`. O validador da trilha de foto/PDF (037/039) também trata o total da linha como bruto e o desconto como componente separado, comparando descontos de linha com o desconto declarado no cabeçalho quando ambos existem.
 
-**Atenção à entrada no Mercado (059):**
+**Atenção à entrada no Mercado (059; caminho usado também pela confirmação de foto/PDF):**
 - A RPC calcula a base inicial de cada linha como `max(total - desconto, 0)`.
 - Usa `valor_a_pagar` quando disponível; caso contrário usa `valor_total` fiscal.
 - Rateia proporcionalmente o fator entre as linhas para fazer a soma lançada no Mercado fechar com o total escolhido; o último item absorve arredondamento de centavos.
@@ -362,16 +362,12 @@ A view `alimentacao_gastos` soma o valor de `compras.valor_total` e apresenta `c
 
 ### 11.6 Evidência agregada consultada em produção
 
-A consulta agregada de `notas_fiscais`/ `notas_fiscais_itens` retornou:
-- imagem: soma de `total` = R$ 4.039,90; descontos = R$ 583,83;
-- PDF: soma de `total` = R$ 1.218,39; descontos = R$ 0,00;
-- XML: soma de `total` = R$ 163,00; descontos = R$ 8,15.
+Consulta refeita em nível de nota, sem multiplicar o cabeçalho pelo número de itens (produção, 07/12/2026):
+- imagem: 19 notas, 198 linhas; soma dos totais brutos dos itens = R$ 4.039,90; descontos por item = R$ 583,83; soma líquida das linhas = R$ 3.456,07; total do cabeçalho/valor a pagar = R$ 3.453,48.
+- PDF: 10 notas, 16 linhas; bruto dos itens = R$ 1.218,39; descontos por item = R$ 0,00; soma líquida = R$ 1.218,39; total do cabeçalho/valor a pagar = R$ 1.165,97.
+- XML: 2 notas, 3 linhas; bruto dos itens = R$ 163,00; descontos por item = R$ 8,15; soma líquida = R$ 154,85; total do cabeçalho/valor a pagar = R$ 154,85.
 
-A consulta agregada de `notas`/`itens` retornou:
-- Excel: soma de `valor_total` = R$ 6.198,70; descontos = R$ 49,81; 22 linhas com `valor_total` abaixo de quantidade × valor unitário por mais de R$ 0,02.
-- Foto: soma de `valor_total` = R$ 5.606,62; descontos = R$ 644,44; 48 linhas com `valor_total` abaixo de quantidade × valor unitário por mais de R$ 0,02.
-
-Esses agregados não bastam para definir fórmula por linha. Em particular, a presença de descontos e linhas abaixo do bruto não prova se o valor total já contém desconto; o caminho 059 explica por que pode conter valor final rateado.
+A consulta anterior havia confundido quantidade de linhas com quantidade de notas e, na junção, multiplicava os totais do cabeçalho por cada item. Os valores de itens e descontos estavam somados corretamente, mas os totais de cabeçalho precisam ser lidos pela agregação independente acima. Os totais por origem são uma fotografia da base atual, não prova de que todas as notas históricas passaram pelo mesmo caminho de gravação.
 
 ### 11.7 Fórmulas e classificação analítica propostas
 
@@ -386,7 +382,7 @@ Para qualquer origem, preservar os campos originais, registrar origem, fórmula/
 
 ## 12. CI da PR #228
 
-O workflow `.github/workflows/testes.yml` declara evento `pull_request` e não tem filtro de caminhos que exclua Markdown. Para o commit `7d55963ee55ac18cd03a00e7a805692a5e9519f6`, foi criado o run **Testes #729** (ID `47793729301`), encontrado em estado `in_progress` na consulta de 07/12/2026. Ainda não foi observado resultado final; não declarar CI verde até consultar novamente.
+O workflow `.github/workflows/testes.yml` declara evento `pull_request` e não tem filtro de caminhos que exclua Markdown. Após o último commit de correção de prioridade, o HEAD da PR é `f2e07249a9b637059949be23f894c1a2b050543c`; a execução associada é **Testes #733** (ID `47794551379`), ainda `in_progress` na consulta de 07/12/2026. Não declarar CI verde até observar a conclusão.
 
 ## 13. Arquitetura lógica proposta — 07/12/2026 (ainda não implementada)
 
@@ -477,3 +473,65 @@ A consulta agregada mostrou registros classificados como `imagem`, `PDF` e `XML`
 5. Só depois comparar os caminhos e formalizar fórmulas por origem. Enquanto isso, nenhuma fórmula inferida da RPC 059 deve ser aplicada indiscriminadamente a notas de foto ou PDF.
 
 **Correção de prioridade:** o mapeamento de formulário manual/Excel deixa de ser a pendência principal imediata. A prioridade é provar o caminho foto → itens/valores/descontos → total da nota, seguido do caminho PDF online. A arquitetura deve refletir os fluxos realmente usados, não um fluxo fiscal teórico.
+
+
+## 15. Auditoria do fluxo predominante de foto de cupom — 07/12/2026
+
+### 15.1 O caminho real no site
+
+O caminho de foto não é o leitor XML `fxLerArquivo`. Esse leitor inicial é legado e aceita apenas XML. O caminho usado para foto/PDF é separado:
+
+1. `js/fiscal.js` — `fxIA(files)`: recebe os arquivos escolhidos, verifica o conteúdo/mime pelo cabeçalho (`fxCabecalho` + `NUCLEO.nfArquivoIA`), agrupa os arquivos (`nfLoteIA`) e impede PDF com conteúdo ativo.
+2. **Foto:** `fxPreparar` chama `iaFoto` para preparar as imagens e `fxQrFotos` para tentar ler o QR localmente. A foto vai como imagem multimodal à IA; não há Tesseract/OCR local nesse caminho. O QR é uma leitura auxiliar no aparelho, não é enviado à IA.
+3. **PDF:** `fxPdfParaImagens` usa PDF.js para extrair texto e desenhar as páginas como JPEG (até o limite definido); o texto é mascarado para CPF e enviado junto das imagens. O QR também é tentado localmente.
+4. `racIA("fiscal","fiscal.nota",...)` chama a Edge Function `supabase/functions/rac-ia/acoes.ts`, ação `fiscal.nota`, modelo Claude Sonnet 5.5. A resposta estruturada é validada na Edge Function; a tela não fala diretamente com o provedor.
+5. `NUCLEO.nfLerIA` converte o JSON para a estrutura comum; `NUCLEO.nfNormalizar` normaliza unidades, números, cabeçalho, pagamentos e itens; `nfQrConferir` só complementa/confronta a chave quando o QR local é legível. A chave não é requisito para a entrada revisada de foto/PDF.
+6. A tela mostra itens, valores, confiança, incertezas e validação. `fxEditor` permite correção; ao aplicar, chama `nfCorrigir` → `nfNormalizar` e atualiza a validação.
+7. No clique em **Estou de acordo**, `fxSalvarDoc` recalcula hashes SHA-256, monta o payload por `nfParaGravarDoc`, verifica duplicidade antes de upload, envia os originais ao Storage privado `familia` e chama `nota_fiscal_confirmar` com formato `doc`. A mesma tentativa usa identificador de idempotência.
+8. No banco, `nota_fiscal_confirmar` chama `nota_fiscal_salvar_doc` (037/039) para gravar nota, itens fiscais, documentos e tentativa. Depois registra a confirmação em `notas_fiscais_entradas` e chama `nf_entrada_processar` → `nf_mercado_lancar` para criar a compra e os itens do Mercado. A falha do lançamento no Mercado não desfaz a nota fiscal; a entrada fica marcada para recuperação.
+
+Arquivos principais: `js/fiscal.js`, `nucleo.js`, `supabase/functions/rac-ia/acoes.ts`, `supabase/037_notas_fiscais_foto_pdf.sql`, `supabase/039_nota_foto_sem_chave.sql`, `supabase/059_central_fiscal_entrada_unica.sql` e `supabase/060_central_fiscal_rotinas.sql`.
+
+### 15.2 Semântica dos valores extraídos da foto/PDF
+
+O contrato da IA em `acoes.ts` é explícito:
+- `total` do item é o valor impresso da linha **antes** do desconto.
+- `desconto` do item é o desconto da linha quando identificado; zero quando não houver.
+- `total_produtos` é o total de produtos impresso no cabeçalho; `descontos` é o desconto total; frete e outras despesas são campos separados.
+- `total` do cabeçalho é o valor total da nota; `valor_pago` é o valor efetivamente pago quando aparece.
+- A IA deve manter todas as casas decimais impressas e marcar campos/itens incertos; não deve completar texto ilegível.
+
+A Edge Function valida tipos, faixas, formato e estrutura dos dados, remove CPF detectado e limita os itens. O núcleo não transforma o total da linha em líquido nessa etapa: mantém `item.total` e `item.desconto` separados. A validação do banco (037/039) refaz a conta:
+- soma dos totais brutos dos itens contra `valor_produtos`;
+- soma dos descontos das linhas contra `valor_descontos`, quando os dois estão presentes;
+- total da nota = soma bruta dos itens − desconto do cabeçalho + frete + outras despesas + componentes fiscais aplicáveis.
+Diferenças acima da tolerância são divergência; não são corrigidas silenciosamente na nota fiscal original.
+
+**A transformação ocorre na entrada do Mercado (059), não na extração da foto:** o banco calcula cada linha líquida inicial como `max(total_da_linha − desconto_da_linha, 0)`; escolhe `valor_a_pagar` quando preenchido, senão `valor_total`; e aplica um fator proporcional a todas as linhas para que a soma lançada feche exatamente com esse total. O último item absorve o arredondamento. Frete, despesas e descontos de cabeçalho, assim como diferenças entre soma líquida das linhas e total a pagar, acabam incorporados proporcionalmente nos valores das linhas do Mercado.
+
+Na tabela `notas_fiscais_itens`, os valores brutos e descontos permanecem separados. Na tabela `itens` do Mercado, `valor_total` é o valor final alocado/rateado; `desconto` guarda o desconto original mais eventual redução adicional do rateio. Portanto, para notas que passaram por essa RPC, usar `itens.valor_total` como custo total final e **não subtrair `itens.desconto` novamente**. O `valor_unitario` do Mercado é derivado do unitário impresso e não necessariamente reflete o rateio líquido final.
+
+### 15.3 Evidência de produção e limites
+
+Consulta agregada independente em produção, por `notas_fiscais.formato_origem`, em 07/12/2026:
+- imagem: 19 notas / 198 linhas; R$ 4.039,90 de total bruto das linhas; R$ 583,83 de descontos; R$ 3.456,07 de soma líquida das linhas; R$ 3.453,48 de total do cabeçalho/valor a pagar.
+- PDF: 10 notas / 16 linhas; R$ 1.218,39 bruto; R$ 0,00 de desconto; R$ 1.218,39 líquido das linhas; R$ 1.165,97 de total do cabeçalho/valor a pagar.
+- XML: 2 notas / 3 linhas; R$ 163,00 bruto; R$ 8,15 de descontos; R$ 154,85 líquido das linhas; R$ 154,85 de total do cabeçalho/valor a pagar.
+
+Esses agregados mostram que, na amostra atual, a soma líquida das linhas nem sempre coincide com o total do cabeçalho — especialmente em PDF — e justificam o rateio aplicado na entrada do Mercado. Eles não provam que a IA leu corretamente cada documento nem que cada nota histórica foi processada pela mesma versão da RPC.
+
+### 15.4 Pontos de atenção encontrados
+
+- A origem fiscal distingue `imagem` e `pdf`, mas a RPC 059 grava `notas.fonte = 'foto'` para qualquer origem diferente de `xml`. Assim, o cabeçalho da compra no Mercado não distingue foto de PDF; a distinção permanece na Central Fiscal.
+- O campo `codigo` é opcional e a IA só o devolve se aparecer no documento. Não é tratado como GTIN validado; o fluxo de foto não depende de código de barras.
+- A confirmação única exige ao menos 60% de confiança para foto/PDF na função atual `nota_fiscal_confirmar` (060). A tela também bloqueia abaixo desse piso; divergência de conta, dados essenciais ausentes, nota cancelada/rejeitada, duplicidade e conflito de QR são impedimentos próprios.
+- A instrução de sistema da IA ainda diz que confiança abaixo de 0,9 deve ser sinalizada; isso é uma orientação de leitura, não o limite final de confirmação. A regra efetiva do banco para confirmação única é 0,60.
+- O leitor XML antigo `fxLerArquivo` não deve ser usado como descrição do fluxo de foto. O comentário de topo de `js/fiscal.js` resume XML e foto/PDF, mas não aponta claramente para `fxIA`, `fxPreparar`, `fxSalvarDoc` e as RPCs.
+
+### 15.5 Conclusão
+
+O caminho predominante informado pelo proprietário está implementado como **foto → leitura multimodal por IA → normalização/validação → revisão humana → Storage privado → gravação fiscal → entrada no Mercado**. Não é um OCR local tradicional. Os campos da linha são extraídos como bruto + desconto separado; o custo final líquido é formado depois, na RPC 059, pelo desconto da linha e pelo rateio para fechar com o total a pagar.
+
+**Limite da auditoria:** a semântica está confirmada no código e na função de produção, mas não foi feita ainda uma re-leitura cega de fotos reais lado a lado com os cupons originais. Portanto, não afirmamos taxa de acerto da IA nem correção individual de cada valor histórico.
+
+**Status:** auditoria somente leitura; nenhuma alteração de schema, lógica, importador ou dado de produção. A documentação foi atualizada com o caminho real e suas referências.

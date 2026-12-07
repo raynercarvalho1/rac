@@ -1,13 +1,13 @@
 // RAC Inbox · sincronização automática e aviso de e-mail novo (docs/inbox.md, "Automático"). Lógica PURA e testada (tests/inbox_automatico.test.mjs): o cofre, o Worker, o banco, o Web Push e o relógio entram como
 // dependências, então os testes provam com versões de mentira: nada depende de navegador aberto, só uma sincronização por conta ao mesmo tempo, falha de uma conta não derruba as outras, recuperação na rodada seguinte,
-// credencial recusada vira estado (e a conta sai da rotina), a primeira leitura nunca avisa, nada é avisado duas vezes, o aviso não leva conteúdo do e-mail e a credencial nunca sai.
+// credencial recusada vira estado (e a conta sai da rotina), a primeira leitura nunca avisa, nada é avisado duas vezes, a prévia do aviso nunca é guardada e a credencial nunca sai.
 // A rotina é chamada pelo pg_cron (supabase/propostas/055_inbox_agendamento.sql) a cada 10 min com a senha da rotina; o Worker continua SÓ LEITURA (EXAMINE/FETCH BODY.PEEK): nada muda na caixa original.
 import { desempacotar } from "./contrato.ts";
 import { AUTENTICACAO_RECUSADA, CANAL_RECUSADO, REPASSA, detalheDe, type Banco, type Cofre, type ResultadoOauth, type Worker } from "./servico.ts";
 import { sincronizarPasta } from "./sync.ts";
 import type { Entrega, Msg } from "./push.ts";
 
-/* o que o aviso precisa de uma mensagem, tudo do cache já gravado pela sincronização (nenhuma consulta nova ao provedor); o id é o da linha em inbox_mensagens_ref */
+/* o que o aviso precisa de uma mensagem, do cache já gravado pela sincronização (só a prévia é lida no provedor, ver lerPrevias); o id é o da linha em inbox_mensagens_ref */
 export interface Pendente { id: string; pasta_id: string; assunto: string | null; nome: string | null; endereco: string | null; uid?: number | null }   // uid: para ler a prévia (ler_mensagem)
 export interface ContaAuto { conta: string; dono: string; provedor: string; apelido: string; notificar: boolean; pasta_id: string; falhas: number; ultima_tentativa_em: string | null; endereco?: string }
 export interface BancoRotina {

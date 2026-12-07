@@ -1,7 +1,7 @@
 /* Dia a Dia RAC — módulo carregado quando a seção abre. Central Fiscal (docs/fiscal.md): leitura de XML de NF-e/NFC-e, conferência na tela e, quando a pessoa
    clica em "Salvar nota", a gravação segura (Lote B): o XML original vai para o cofre privado "familia" em <dono>/notas-fiscais/<nota>/<sha256>.xml e a função do banco
    nota_fiscal_salvar grava nota, itens, pagamentos e a referência do original numa transação só (migration 034). A leitura é no próprio aparelho; nada sai dele antes do Salvar.
-   Nenhuma nota gera despesa. Foto e PDF (Lote 1.4; dono e casa desde 16/11/2026): lidos pela IA (racIA, ação fiscal.nota) e validados pelas mesmas regras; Lote 1.6: gravados pela função nota_fiscal_salvar_doc (migration 037) com o original no cofre privado. Toda regra fica no núcleo (NUCLEO.nf*) e no banco.
+   Nenhuma nota gera despesa. Foto e PDF (Lote 1.4; dono e casa desde 16/11/2026): lidos pela IA (racIA, ação fiscal.nota) e validados pelas mesmas regras; confirmação única (059/060): gravados pela função nota_fiscal_salvar_doc (migration 037) com o original no cofre privado. Toda regra fica no núcleo (NUCLEO.nf*) e no banco.
    Lote 1.3: a tela mostra a validação (conta, situação fiscal, diferença) e só grava o que o núcleo permite (NUCLEO.nfDecisaoGravacao); a duplicidade é conferida antes de enviar qualquer arquivo.
    Confirmação única (16/11/2026, migration 059): um só botão de confirmação humana, "Estou de acordo". Ele grava a nota na Central Fiscal e lança a compra no Mercado numa chamada (nota_fiscal_confirmar);
    a situação fiscal não impede a entrada (só cancelada e rejeitada); sem o clique nada é gravado; falha técnica no Mercado tem só o "Tentar de novo" (retoma o que já foi confirmado). Não existe fluxo de recusa. */
@@ -161,12 +161,12 @@
     (n.avisos||[]).forEach(function(a){d.appendChild(h("div",{class:"fxaviso",text:a}))});
     d.appendChild(fxValidacao(n,r));
     if(r.ia)d.appendChild(fxBlocoIA(r,c));
-    d.appendChild(h("p",{class:"sub",text:"Não gera despesa. Nada é gravado antes do seu clique em “Salvar compra”; Não cria despesa. "+(r.ia?"O arquivo original vai ao cofre privado da casa quando você salva.":"CPF e nome do consumidor do XML não são lidos nem mostrados; o arquivo original, que os contém, é guardado inteiro no cofre privado da casa.")}));
+    d.appendChild(h("p",{class:"sub",text:"Não gera despesa. Nada é gravado antes do seu clique em “Estou de acordo”. "+(r.ia?"O arquivo original vai ao cofre privado da casa quando você salva.":"CPF e nome do consumidor do XML não são lidos nem mostrados; o arquivo original, que os contém, é guardado inteiro no cofre privado da casa.")}));
     c.appendChild(d);
     return c}
   /* ---------- Lote 1.4: nota em foto ou PDF lida pela IA (dono e casa; ação fiscal.nota da rac-ia; docs/fiscal.md) ----------
      O arquivo é conferido pelo CONTEÚDO (bytes), o PDF só é desenhado (nunca executado), o texto do PDF perde o CPF antes de sair do aparelho e a IA só devolve JSON:
-     quem valida é o núcleo (conta, situação fiscal, confiança mínima de 0,90, duplicidade). A leitura em si não grava nada; a gravação (Lote 1.6) só acontece no clique em salvar e nunca lança despesa. */
+     quem valida é o núcleo (conta, situação fiscal, piso de 60% para a confirmação (migration 060), duplicidade). A leitura em si não grava nada; a gravação (confirmação única (059/060)) só acontece no clique em salvar e nunca lança despesa. */
   var FX_PDF="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",FX_PDF_W="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   var FX_IA={cache:{},lendo:false};
   /* ---------- QR Code da NFC-e, lido NO APARELHO (nada sai daqui): fotos e páginas de PDF. Se o leitor não carregar, ou não houver QR, ou ele estiver ilegível, o fluxo segue só com a IA. ---------- */
@@ -214,7 +214,7 @@
     var cq=chs.length>1?{estado:"conflito",lido:ia.lido,chave_qr:null,chave_ia:null,avisos:[],conflitos:["há mais de um QR Code com chaves de acesso diferentes ("+chs.join(" e ")+"): confira qual é a nota e deixe a chave correta no formulário “Corrigir os dados lidos”."]}:NUCLEO.nfQrConferir(ia.lido,vq[0]||ach[0]||null);
     ia.lido=cq.lido;if(cq.estado==="conflito"&&ia.lido)ia.lido.chave=null;var nota=NUCLEO.nfNormalizar(ia.lido);
     var r={nome:lista.map(function(f){return f.name||"arquivo"}).join(", ").slice(0,160),nota:nota,lido:ia.lido,arquivo:null,fotos:lista,tipoDoc:lote.tipo,
-      ia:{confianca:ia.confianca,incertos:ia.incertos,itens_incertos:ia.itens_incertos,avisos:ia.avisos.concat(resp.avisos||[]),formato:ia.formato,idChamada:resp.id||null,modelo:resp.modelo||null,consumo:resp.consumo||null},
+      ia:{confianca:ia.confianca,incertos:ia.incertos,itens_incertos:ia.itens_incertos,avisos:ia.avisos.concat(resp.avisos||[]),formato:ia.formato,idChamada:resp.id||null,modelo:resp.consumo&&resp.consumo.modelo||null,consumo:resp.consumo||null},
       qr:{estado:cq.estado,leitor:(qrAch&&qrAch.leitor)||"indisponivel",chave_qr:cq.chave_qr,chave_ia:cq.chave_ia,chaves:chs.length>1?chs:[cq.chave_qr,cq.chave_ia].filter(Boolean),avisos:cq.avisos,conflitos:cq.conflitos,decidida:false,consulta:NUCLEO.nfConsultaSefaz(vq[0]||null)}};
     FX_IA.cache[id]=r;return {estado:"lido",r:r}}
   /* a conferência de duplicidade da leitura (só leitura no banco; sem arquivo, sem SHA) */
@@ -270,7 +270,7 @@
         var e=h("input",{type:"text","aria-label":x[1]+" do item "+(k+1)});e.value=x[2]==null?"":String(x[2]);o[x[0]]=e;linha.appendChild(h("label",{class:"fxcampo"},x[1]+": ",e))});
       o.unidade=i.unidade;o.codigo=i.codigo;itIn.push(o);d.appendChild(linha)});
     var btn=h("button",{type:"button",class:"ghostbtn pri",text:"Aplicar correção e revalidar"}),st=h("p",{class:"sub",role:"status"});
-    d.appendChild(h("p",{class:"sub",text:"Corrija o que estiver errado e aplique: a conta, a situação fiscal, o QR Code e a duplicidade são conferidos de novo e o cartão é atualizado. Campo que a nota não traz pode ficar vazio. Não há outra confirmação além do botão “Salvar compra”."}));
+    d.appendChild(h("p",{class:"sub",text:"Corrija o que estiver errado e aplique: a conta, a situação fiscal, o QR Code e a duplicidade são conferidos de novo e o cartão é atualizado. Campo que a nota não traz pode ficar vazio. Não há outra confirmação além do botão “Estou de acordo”."}));
     d.appendChild(h("div",{class:"vfil"},btn));d.appendChild(st);
     btn.onclick=function(){
       var val=function(k){return inp[k].value};
@@ -281,7 +281,7 @@
       r.lido=NUCLEO.nfCorrigir(r.lido,corr);r.nota=NUCLEO.nfNormalizar(r.lido);if(r.qr)r.qr.decidida=true;r.idem=null;if(!(r.gravado&&r.gravado.gravada))r.gravado=null;     /* correção = gravação nova: identificador de idempotência novo */
       fxDuplicarIA(r).then(function(){var novo=fxCartao(r,false);r.ultimoCartao=novo;if(c&&c.parentNode&&c.parentNode.replaceChild)c.parentNode.replaceChild(novo,c)})};
     return d}
-  /* ---------- Lote 1.6: gravar nota de FOTO ou PDF (função do banco nota_fiscal_salvar_doc, migration 037) ----------
+  /* ---------- confirmação única (059/060): gravar nota de FOTO ou PDF (função do banco nota_fiscal_salvar_doc, migration 037) ----------
      Ordem: confere o arquivo pelo conteúdo, calcula o SHA-256, monta o payload (NUCLEO.nfParaGravarDoc), confere duplicidade ANTES de enviar qualquer coisa, envia o original ao cofre
      privado "familia" (<dono>/notas-fiscais/<nota>/<sha256>.<ext>) e só então chama a função, que refaz a conta, aplica a confiança mínima e decide (validada, pendente fiscal, bloqueada, duplicada).
      A tela só afirma "gravada" depois que o banco respondeu que criou a nota e a nota foi lida de volta. Foto e PDF nunca são conferidos aqui; nada gera despesa.
@@ -408,7 +408,7 @@
   /* o único botão de confirmação humana. Só existe quando há condição real para registrar: dados essenciais, conta que fecha, nota não cancelada/rejeitada, sem conflito de chave e sem duplicidade. A confiança da IA só informa. */
   function fxBlocoConfirmar(r){
     var n=r.nota,ia=r.ia,box=h("div",{class:"fxsalvar"}),st=h("p",{class:"sub",role:"status"}),av=h("div"),pv=h("div"),
-      btn=h("button",{type:"button",class:"ghostbtn pri",text:"Salvar compra"}),bw=h("div",{class:"vfil"},btn),
+      btn=h("button",{type:"button",class:"ghostbtn pri",text:"Estou de acordo"}),bw=h("div",{class:"vfil"},btn),
       opc=fxOpc(r),dec0=NUCLEO.nfDecisaoGravacao(n,r.dup||null,opc);
     if(r.confirmado)return fxResultadoBloco(r.confirmado);
     if(!dec0.pode&&dec0.bloqueios_dup.length<dec0.bloqueios.length)return h("div",{class:"fxsalvar"},h("div",{class:"fxaviso fxbloq",role:"status",text:"Não dá para salvar: "+dec0.bloqueios.join(" ")+" Leia de novo com outra foto"+(ia?" ou use “Corrigir os dados lidos”":"")+". Nada foi gravado."}));
@@ -452,9 +452,9 @@
       box.appendChild(h("div",{class:"vfil"},fxBotaoTentar(n.id,n,st,function(){if(FX.recarregar)FX.recarregar()})));box.appendChild(st);return box}
     if(n.situacao==="cancelada"||n.situacao==="rejeitada"){box.appendChild(h("p",{class:"sub",text:"Nota "+(NUCLEO.NF_SITUACOES[n.situacao]||n.situacao).toLowerCase()+": não vale como compra e não entra no Mercado."}));return box}
     /* nota gravada antes da confirmação única: cada nota pede o seu "Estou de acordo" */
-    var btn=h("button",{type:"button",class:"ghostbtn pri",text:"Salvar compra"}),pv=h("div"),dec=null;
+    var btn=h("button",{type:"button",class:"ghostbtn pri",text:"Estou de acordo"}),pv=h("div"),dec=null;
     btn.disabled=true;
-    box.appendChild(h("p",{class:"sub",text:"Esta nota foi gravada antes da entrada automática e ainda não está no Mercado. Confira e toque em “Salvar compra” para lançá-la (não cria despesa)."}));
+    box.appendChild(h("p",{class:"sub",text:"Esta nota foi gravada antes da entrada automática e ainda não está no Mercado. Confira e toque em “Estou de acordo” para lançá-la (não cria despesa)."}));
     box.appendChild(pv);box.appendChild(h("div",{class:"vfil"},btn));box.appendChild(st);
     fxLer("notas_fiscais_itens","ordem,descricao,unidade","nota_id",n.id,{col:"ordem",asc:true,lim:1000}).then(function(its){
       return fxPrepararEntrada({emitente:{nome:n.emitente_nome,cnpj:n.emitente_cnpj},itens:its.map(function(i){return {descricao:i.descricao,unidade:i.unidade}})})}).then(function(x){

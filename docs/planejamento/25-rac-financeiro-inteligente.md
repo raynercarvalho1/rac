@@ -610,13 +610,19 @@ A relação foi satisfeita em 461/461 itens de Excel e 284/284 itens de foto. A 
 
 A regra é coerente com a RPC fiscal: ela calcula o valor líquido e rateia o ajuste para fechar com o total pago. No Excel, a igualdade observada na base confirma o valor líquido persistido, embora o importador continue merecendo teste de regressão para novas planilhas.
 
-### 16.2 Produtos — duplicidade textual exata
+### 16.2 Cadastro canônico, renomeação e união de produtos
 
-Consulta sobre os 280 produtos cadastrados, normalizando caixa, espaços e pontuação, agrupando também por unidade:
-- 0 grupos com nomes normalizados idênticos e mesma unidade.
-- 0 produtos em grupos de duplicidade textual exata.
+O proprietário esclareceu o fluxo real de manutenção do catálogo: o nome impresso pelo estabelecimento pode variar entre compras para o mesmo produto (por exemplo, “Pão Francês 1” e “Pão Francês 3”). O RAC oferece uma tela para renomear produtos e unir dois cadastros em um único produto canônico, além de permitir a edição manual da categoria.
 
-Isso **não prova ausência de duplicidade semântica**. Produtos com nomes diferentes podem representar o mesmo item; nomes parecidos podem representar marcas, variantes ou apresentações diferentes. A próxima análise deve gerar candidatos por similaridade e evidências, sem fundir cadastros automaticamente.
+Portanto, nomes diferentes na linha da nota não devem ser tratados automaticamente como produtos diferentes. Para análise consolidada:
+- `itens.descricao` preserva a descrição lançada na compra/nota e deve continuar disponível como evidência da origem;
+- `itens.produto_id` liga a ocorrência ao cadastro de produto mantido pelo usuário;
+- `produtos.nome` é o nome canônico atual para exibição e agrupamento;
+- `produtos.categoria` é a classificação canônica atual escolhida pelo usuário.
+
+A consulta de duplicidade textual dos 280 produtos encontrou 0 grupos com nomes normalizados idênticos e mesma unidade. Esse resultado não mede a qualidade da consolidação manual já feita nem prova ausência de produtos ainda não unidos.
+
+A similaridade entre nomes pode ser usada apenas para sugerir possíveis uniões ao usuário. Não fazer fusão automática, não desfazer uniões existentes e não substituir a descrição original da nota pelo nome canônico. A consolidação deve respeitar o vínculo `produto_id` e o histórico de compras já associado ao produto.
 
 ### 16.3 Formas de pagamento
 
@@ -630,14 +636,18 @@ A dimensão analítica deve separar:
 
 Não inferir bandeira, titular ou cartão físico a partir de textos genéricos. A decisão de agrupar inicialmente os Mastercard da casa como um meio lógico permanece uma regra configurável futura, não uma informação que os registros atuais provem em todas as notas.
 
-### 16.4 Categorias e visão de compras
+### 16.4 Categorias editáveis e visão de compras
 
-A definição atual da view `compras` escolhe a categoria nesta ordem:
-1. `itens.categoria_item`;
-2. `produtos.categoria`;
-3. `itens.categoria`.
+O proprietário esclareceu que a categoria do produto é deliberadamente editável: após o lançamento da nota, ele confere o produto e altera sua categoria quando necessário. A categoria inicial pode ser automática/provisória; a categoria atual do cadastro representa a classificação que o usuário escolheu para organizar aquele produto.
 
-Como a auditoria anterior encontrou `categoria_item` ausente em 742/745 itens, na prática a categoria do produto pode prevalecer sobre a categoria registrada na linha. Para análises históricas, preservar os campos de origem e registrar qual campo forneceu a categoria efetiva; não assumir que a categoria atual do cadastro representa necessariamente a classificação original da compra.
+Regra funcional para o Financeiro Inteligente:
+- usar `produtos.categoria` como categoria canônica atual nas análises por categoria;
+- não classificar divergência entre `itens.categoria` e `produtos.categoria` como erro por si só;
+- não tratar a mudança manual de categoria como corrupção do histórico: a reorganização das compras antigas daquele produto é comportamento esperado;
+- preservar `itens.categoria` e `itens.categoria_item` como campos de origem/registro, sem sobrescrevê-los durante agregações;
+- exibir a categoria atual escolhida pelo usuário e deixar claro que os relatórios históricos refletem o catálogo atual.
+
+A definição atual da view `compras` prioriza `itens.categoria_item`, depois `produtos.categoria`, depois `itens.categoria`. Como `categoria_item` está preenchida em apenas 3 dos 745 itens consultados, a categoria do produto prevalece na maioria dos casos. Antes de usar a view sem adaptação, verificar se essas três exceções devem respeitar a categoria editável do produto; o requisito de negócio informado é que `produtos.categoria` seja a classificação canônica.
 
 A view `alimentacao_gastos` usa `compras.valor_total` como valor e expõe `compras.desconto` separadamente. Como `valor_total` já é líquido na população atual, o valor não deve ser reduzido novamente pelo campo de desconto.
 
@@ -650,3 +660,10 @@ A view `alimentacao_gastos` usa `compras.valor_total` como valor e expõe `compr
 - Antes de publicar indicadores, validar cada consulta analítica contra a soma dos registros de origem e mostrar cobertura, período e quantidade de observações.
 
 **Estado:** regra de custo líquido confirmada para os 745 itens existentes; auditoria de pagamentos e categorias aprofundada; nenhuma implementação funcional ou alteração de produção autorizada.
+
+
+### 16.6 Esclarecimento do proprietário sobre o catálogo — 07/12/2026
+
+O proprietário confirmou que tanto a categoria quanto o nome do produto são editáveis no RAC. Estabelecimentos podem imprimir descrições diferentes para o mesmo item em compras distintas (ex.: “Pão Francês 1” e “Pão Francês 3”). A tela de produtos permite renomear e unir cadastros, mantendo um produto canônico escolhido pelo usuário. A categoria também pode ser corrigida manualmente após o lançamento da nota.
+
+Esse é o comportamento desejado do catálogo, não uma inconsistência a ser eliminada. O Financeiro Inteligente deve usar o produto canônico e sua categoria atual para consolidar e classificar gastos, mas manter a descrição original de cada linha em `itens.descricao` para rastreabilidade. Sugestões automáticas de união podem existir futuramente, mas qualquer união deve depender de confirmação humana.

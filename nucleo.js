@@ -4479,7 +4479,9 @@
     function add(data,t,sub,tipo,href,extra){if(data)ev.push(Object.assign({data:String(data).slice(0,10),t:t,sub:sub||"",tipo:tipo,href:href||""},extra||{}))}
     regs.forEach(function(r){var F=FAM[r.quem];if(!F)return;var k=r.quem+"|"+r.tipo,tipo=F.veic?"veiculo":F.docs?"docs":"familia",href=F.veic?"#veiculos/"+r.quem:F.docs?"#documentos":"#"+r.quem,d=r.dados||{};
       /* vale só o registro mais novo de cada tipo: um mais novo sem "próxima" (ex.: revisão feita) substitui o aviso do anterior */
-      var ex={reg:r,ico:ICO[r.quem],pre:F.n};
+      var ex={reg:r,ico:ICO[r.quem],pre:F.n},cv=d.cicloVida&&d.cicloVida.estado,fechado=cv==="resolvido"||cv==="arquivado";
+      /* registro finalizado ou arquivado (botão Finalizar da tela da família) não gera mais aviso de próxima data, fim de vigência nem garantia; segue valendo como o mais novo do tipo */
+      if(fechado){visto[k+"p"]=1;visto[k+"v"]=1;visto[k+"g"]=1;return}
       if(!visto[k+"p"]){visto[k+"p"]=1;if(r.proxima&&r.proxima>=maisDiasLocal(hoje,-60))add(r.proxima,r.titulo,F.n+" · "+e.tipoInfo(r.tipo)[1]+(r.proxima<hoje?" · estava previsto para "+dataBRDe(r.proxima):""),tipo,href,ex)}
       if(d.vigenciaFim&&!visto[k+"v"]){visto[k+"v"]=1;add(d.vigenciaFim,"Fim do "+r.titulo,F.n+" · renovar antes",tipo,href,ex)}
       if(d.garantiaAte&&!visto[k+"g"]&&d.garantiaAte>=hoje){visto[k+"g"]=1;add(d.garantiaAte,"Fim da garantia de "+r.titulo,F.n,tipo,href,ex)}});

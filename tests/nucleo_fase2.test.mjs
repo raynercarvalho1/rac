@@ -116,6 +116,16 @@ test("Agenda: NUCLEO.agendaItens, casos conhecidos (só o registro mais novo val
   assert.deepEqual(N.agendaItens({ ...base, dono: true, regs: [], hoje: "2026-07-01", ultimoBackup: "2026-06-30" }), [], "fora de novembro a março não há IPVA");
 });
 
+test("Agenda: registro finalizado ou arquivado na tela da família não gera mais aviso de próxima data (Eddie, 07/12/2026)", () => {
+  const base = { hoje: HOJE, dono: true, fam: { eddie: { n: "Eddie" } }, ico: { eddie: "🐶" }, tipoInfo: (t) => [t, "Consulta"], ultimoBackup: HOJE, backup: { lido: true, ultimo: HOJE } };
+  const reg = (estado, id) => ({ id, quem: "eddie", tipo: "consulta", data: "2026-11-01", titulo: "Dermatite", proxima: "2026-11-09", dados: estado ? { cicloVida: { estado } } : {} });
+  const tem = (regs) => N.agendaItens({ ...base, regs }).some((e) => e.t === "Dermatite");
+  assert.equal(tem([reg(null, "a")]), true, "ativo continua avisando");
+  assert.equal(tem([reg("resolvido", "a")]), false, "resolvido some");
+  assert.equal(tem([reg("arquivado", "a")]), false, "arquivado some");
+  assert.equal(tem([reg("ativo", "a")]), true, "reaberto volta");
+});
+
 /* ---------- as telas usam o núcleo; o núcleo não toca em tela, banco nem relógio ---------- */
 test("as telas chamam o núcleo (sem cópia da regra) e as funções novas do núcleo são puras", () => {
   assert.match(ler("js/saude-hub.js"), /var ins=NUCLEO\.saudeInsights\(C\.dias,C\.ativs,C\.hoje,isOwner\(\)\);/); assert.ok(!/function saudeInsights\(/.test(ler("js/saude.js")) && !/function saudeInsights\(/.test(ler("js/saude-hub.js")));   /* DS-4.3: a tela é o hub */

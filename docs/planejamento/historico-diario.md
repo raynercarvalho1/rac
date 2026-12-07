@@ -3128,3 +3128,11 @@ Família e da Casa.
 - CI do PR e merge (publicação do site).
 ### 3. O que vamos fazer
 - Validação do dono no iPhone real (Resumo, Voltar, Mais, Explicar o mês, Possíveis repetidos).
+
+## 07/12/2026 (3) · Central de Compras: total do Resumo leva às compras do mês
+### 1. O que fizemos
+- Pedido do dono: o quadro do total do Resumo inteiro virou link para a origem do número (Análise detalhada no mês, com "Compras de <mês>" aberta); o "mês anterior fechou em" também. Teste novo em `tests/central_resumo.test.mjs`; Chromium 440 px, dono e casa, claro e escuro. Versão 2026-12-07.3 (PR #232).
+### 2. O que estamos fazendo
+- CI do PR #232 e merge.
+### 3. O que vamos fazer
+- Validação do dono no iPhone real.

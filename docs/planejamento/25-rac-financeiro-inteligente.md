@@ -261,3 +261,22 @@ Não substituir a correspondência atual por fuzzy mais agressivo. Evoluir para 
 ### 7. Escopo ainda não implementado
 
 Esta investigação foi somente leitura. Nenhuma migration, alteração de schema, dado de produção ou lógica do site foi modificada. Próxima etapa: fechar o desenho de entidades e regras de resolução, validar os cálculos líquidos por origem (NF-e, importação manual/Excel e demais entradas), e só então apresentar o plano de implementação/migrations.
+
+
+### 8. Outras origens de compra e tratamento dos valores
+
+A auditoria também verificou a importação de planilha do Mercado (`mercado.js`):
+- Produto é localizado por nome literal (`prods[x.item]`); se não existir, cria um produto com o mesmo texto da planilha. Não usa a correspondência aproximada da NF-e.
+- A planilha pode fornecer quantidade, unidade, valor unitário e valor total. Unidade diferente de kg/L vira `un`.
+- O desconto é extraído de `observacao` (`descontoDe(x.obs)`) e gravado separadamente; o valor unitário importado não é recalculado automaticamente pelo desconto.
+- A importação cria nota e itens diretamente pelo cliente, em sequência, sem uma transação única envolvendo todas as notas/itens; a rotina pula notas já identificadas pela combinação de mercado, número e data.
+
+Implicações:
+- A origem Excel pode conter valor unitário bruto, total da linha e desconto separado. Não presumir que `valor_total` já seja líquido sem validar a semântica da planilha e do campo de observação.
+- O fluxo fiscal rateia ajuste total nos itens e grava desconto separado; é outra regra de origem e deve ser tratada separadamente.
+- A camada analítica deve guardar `origem`, fórmula aplicada, valor original e componentes usados no cálculo. Não sobrescrever os dados importados.
+- A fórmula líquida precisa evitar dupla contagem de desconto: usar total líquido já rateado quando comprovado; caso contrário subtrair o desconto de item uma única vez. Desconto geral e frete exigem política explícita de rateio.
+
+### 9. Situação do documento de exploração
+
+A investigação do fluxo de NF-e, do núcleo de correspondência, do histórico de preços e da importação Excel foi registrada nesta seção. A PR #228 continua aberta; a última consulta de Actions para o commit de documentação não retornou workflow run. Não há implementação nem migration nesta etapa.

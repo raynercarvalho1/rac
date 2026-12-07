@@ -387,3 +387,63 @@ Para qualquer origem, preservar os campos originais, registrar origem, fórmula/
 ## 12. CI da PR #228
 
 O workflow `.github/workflows/testes.yml` declara evento `pull_request` e não tem filtro de caminhos que exclua Markdown. Para o commit `7d55963ee55ac18cd03a00e7a805692a5e9519f6`, foi criado o run **Testes #729** (ID `47793729301`), encontrado em estado `in_progress` na consulta de 07/12/2026. Ainda não foi observado resultado final; não declarar CI verde até consultar novamente.
+
+## 13. Arquitetura lógica proposta — 07/12/2026 (ainda não implementada)
+
+A proposta separa três conceitos sem tornar nenhum deles requisito para registrar uma compra:
+
+### 13.1 Produto canônico
+
+Manter `produtos` como identidade usada pelo Mercado e pelos históricos existentes, evitando uma migração disruptiva de todos os consumidores atuais. A identidade representa o produto comercial; marca/variante devem fazer parte da identidade quando alterarem materialmente o produto (ex.: queijo de marcas diferentes), mas não precisam virar campos obrigatórios no primeiro passo.
+
+A associação de cada linha a `produto_id` continua opcional no banco e a entrada da nota não depende de uma resolução perfeita. Produto novo/provisório continua permitido.
+
+### 13.2 Apresentações
+
+Criar, em fase futura, `produto_apresentacoes` vinculada a `produtos`, para descrever conteúdo nominal e embalagem, por exemplo:
+- quantidade de conteúdo por unidade de embalagem;
+- unidade-base do conteúdo (g/kg/ml/L/un);
+- quantidade de unidades internas (ex.: 12);
+- conteúdo total calculável (ex.: 12 × 500 ml = 6 L);
+- tipo/descrição da embalagem;
+- fonte da informação, confiança e estado de validação.
+
+Apresentação é opcional. Itens pesáveis vendidos diretamente em kg/L podem não ter apresentação fixa. A quantidade efetiva comprada fica exclusivamente na linha da compra e nunca preenche automaticamente conteúdo nominal.
+
+### 13.3 Aliases e identificadores comerciais
+
+Criar, em fase futura, `produto_aliases` como camada de resolução, vinculada a produto e, quando conhecido, apresentação. Campos conceituais:
+- casa/usuário;
+- mercado e/ou CNPJ do emitente;
+- tipo de origem (NF-e/NFC-e XML, foto/PDF, Excel, manual ou outro);
+- descrição original e chave textual normalizada;
+- código do fornecedor (`cProd`) separado do GTIN;
+- GTIN (`cEAN`/`cEANTrib`) opcional e validado;
+- produto e apresentação sugeridos/confirmados;
+- estado (candidato, confirmado, rejeitado/inativo), confiança, evidência;
+- vigência (início/fim), autor e data da validação.
+
+Regras de unicidade propostas:
+- Código do fornecedor só é único dentro do contexto do emitente/CNPJ e da origem/catálogo aplicável; nunca global.
+- GTIN válido pode ser uma evidência forte, mas não deve ser obrigatório e não deve substituir a validação de marca/variante/apresentação quando o código estiver ausente, inválido ou divergente.
+- Validar GTIN-8, GTIN-12, GTIN-13 e GTIN-14 pelo dígito verificador; remover pontuação/espaços antes da validação; valores zerados, placeholders e inválidos não identificam produto.
+- Para aliases ativos, impedir duas associações confirmadas conflitantes para a mesma chave contextual. Histórico antigo deve ser encerrado por vigência/estado, nunca apagado.
+- Descrição textual é chave contextual por mercado/emitente e período, não identificador global. Se houver conflito, registrar candidato ambíguo e pedir revisão apenas quando o usuário estiver otimizando o cadastro; não durante a entrada da nota.
+
+### 13.4 Decisões e histórico
+
+Evitar uma tabela de auditoria genérica adicional no primeiro desenho. A própria linha de alias pode guardar estado, evidência, confiança, validação e vigência. Uma tabela de eventos só será justificada se surgir necessidade concreta de trilha de várias decisões por alias, revisão concorrente ou auditoria detalhada. Registros originais de notas e itens permanecem imutáveis.
+
+### 13.5 Fluxo de resolução sem bloqueio
+
+1. A leitura/importação monta os itens e tenta sugerir produto com evidências disponíveis.
+2. Se houver correspondência inequívoca, pode sugerir/reutilizar conforme as regras atuais e validações já existentes.
+3. Se faltar identificador, a descrição variar ou houver empate, a nota continua gravável; o produto pode ser criado provisoriamente ou o vínculo permanecer pendente conforme compatibilidade com o fluxo atual.
+4. Depois da gravação, a área de otimização pode agrupar candidatos, sugerir alias/apresentação e solicitar confirmação humana.
+5. Só uma decisão confirmada atualiza o mapa de aliases; correções futuras não reescrevem silenciosamente valores nem a descrição original da compra.
+
+### 13.6 Escopo recomendado de implementação futura
+
+Implementar incrementalmente: primeiro adicionar leitura/persistência opcional de GTIN/código fornecedor sem mudar critérios de aceitação da nota; depois criar aliases e apresentações; por último melhorar sugestões e telas de revisão. Cada fase deve ter testes que comprovem que XML sem GTIN, foto/PDF com baixa identificação, produto ambíguo e falha na sugestão continuam permitindo a entrada da nota. Nenhuma etapa está autorizada a rejeitar uma nota por falta de metadados comerciais.
+
+**Status:** arquitetura lógica proposta para revisão; nenhuma migration, alteração de schema, lógica de importação ou dado de produção foi executado.

@@ -111,7 +111,7 @@ test("ligação ao site: rota, menu, seção, módulo no sw.js e acesso da Ferna
 
 test("nenhuma ação da tela fiscal gera despesa e o texto diz quando algo é gravado", () => {
   const js = ler("js/fiscal.js");
-  assert.match(js, /Não gera despesa\./); assert.match(js, /Nada é gravado antes do seu clique/); assert.match(js, /sem criar despesa/); assert.match(js, /Não cria despesa/);
+  assert.match(js, /Não gera despesa\./); assert.match(js, /Nada é gravado antes do seu clique/); assert.match(js, /sem criar despesa/); assert.match(js, /nunca lança despesa/);
   assert.ok(!/gera_despesa/.test(js.replace(/\/\*[\s\S]*?\*\//g, "")), "a tela não mexe em despesa");
 });
 

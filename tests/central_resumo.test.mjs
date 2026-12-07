@@ -120,6 +120,20 @@ test("Resumo: o quadro do total inteiro abre as compras do mês na Análise deta
   ant.onclick({ preventDefault() {} }); assert.equal(T.CU.per, "2026-10"); assert.equal(T.st.kpi, "mes");
 });
 
+test("Resumo: a comparação com o mês anterior abre as duas listas lado a lado, com os totais do Resumo, e cada compra abre a nota", () => {
+  ambiente(); T.drawApp("resumo");
+  const cmp = achar(RAIZ, (e) => /mk-res-cmp/.test(e.attrs.class || e.className || ""))[0];
+  assert.ok(cmp && cmp.tag === "a"); assert.equal(cmp.attrs.href, "#mercado/comparames"); assert.match(texto(cmp), /contra R\$ 20,00 de 1 a 10 de outubro/); assert.match(texto(cmp), /Comparar lado a lado/);
+  const alvo = achar(RAIZ, (e) => /mk-res-alvo/.test(e.attrs.class || e.className || ""))[0]; assert.ok(!achar(alvo, (e) => e === cmp).length, "sem link dentro de link");
+  T.HIST.length = 0; T.drawApp("resumo"); T.drawApp("comparames"); const t = texto(RAIZ);
+  assert.match(t, /Comparar com o mês anterior/); assert.match(t, /1 a 10 de novembro/); assert.match(t, /1 a 10 de outubro/);
+  const cols = achar(RAIZ, (e) => /mk-cmp2-col/.test(e.attrs.class || e.className || ""));
+  assert.equal(cols.length, 2); assert.match(texto(cols[0]), /R\$ 122,50/); assert.match(texto(cols[1]), /R\$ 20,00/);
+  assert.ok(achar(RAIZ, (e) => /mk-voltar/.test(e.attrs.class || e.className || "")).length, "tem ‹ Voltar");
+  const lin = achar(cols[0], (e) => e.tag === "button")[0]; assert.ok(lin); lin.onclick();
+  assert.equal(globalThis.location.hash, "#mercado/notas", "a compra abre a nota");
+});
+
 test("Resumo sem compras e Categorias ordenadas por 'Mais subiu'", () => {
   ambiente(); T.usar([], { id: "u1", email: "x@x" }); T.drawApp("resumo"); assert.match(texto(RAIZ), /Ainda não há compras/);
   ambiente(); T.st.catOrd = "subiu"; T.drawApp("porcategoria");

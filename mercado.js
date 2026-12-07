@@ -126,9 +126,9 @@
   }
 
   /* ---------- casca: abas internas e sair ---------- */
-  var VIEWS = [["central", "Central"], ["painel", "Painel do Mercado"], ["precos", "Preços"], ["consumo", "Consumo"], ["comparar", "Comparar"], ["alertas", "Alertas"], ["radar", "Radar"], ["notas", "Notas"], ["produtos", "Produtos"], ["importar", "Adicionar nota"], ["categoria", "Categoria"], ["produto", "Produto"], ["estabelecimento", "Estabelecimento"], ["area", "Área de consumo"], ["categorias", "Gestão de categorias"], ["resumo", "Resumo"], ["porcategoria", "Categorias"]];   /* rotas válidas; os rótulos da navegação ficam em ABAS e menuMais */
+  var VIEWS = [["central", "Central"], ["painel", "Painel do Mercado"], ["precos", "Preços"], ["consumo", "Consumo"], ["comparar", "Comparar"], ["alertas", "Alertas"], ["radar", "Radar"], ["notas", "Notas"], ["produtos", "Produtos"], ["importar", "Adicionar nota"], ["categoria", "Categoria"], ["produto", "Produto"], ["estabelecimento", "Estabelecimento"], ["area", "Área de consumo"], ["categorias", "Gestão de categorias"], ["resumo", "Resumo"], ["porcategoria", "Categorias"], ["comparames", "Comparar com o mês anterior"]];   /* rotas válidas; os rótulos da navegação ficam em ABAS e menuMais */
   /* navegação (07/12/2026, pedido do dono): 4 abas fixas + "⋯ Mais"; toda outra tela tem "‹ Voltar" (volta à tela anterior da Central, ou ao Resumo) */
-  var ABAS = [["resumo", "Resumo", { resumo: 1 }], ["porcategoria", "Categorias", { porcategoria: 1, categoria: 1 }], ["precos", "Produtos", { precos: 1, produto: 1 }], ["notas", "Notas", { notas: 1 }]];
+  var ABAS = [["resumo", "Resumo", { resumo: 1, comparames: 1 }], ["porcategoria", "Categorias", { porcategoria: 1, categoria: 1 }], ["precos", "Produtos", { precos: 1, produto: 1 }], ["notas", "Notas", { notas: 1 }]];
   var HIST = [];
   function voltar() { HIST.pop(); var ant = HIST.pop() || "#mercado/resumo"; if (location.hash === ant) { var p = ant.split("/"); drawApp(p[1], p.slice(2).join("/") || undefined); } else location.hash = ant; }
   function menuMais(v, arg) {
@@ -173,7 +173,7 @@
       body.appendChild(h("div", { class: "panel" }, h("p", { class: "empty" }, "Ainda não há compras na sua conta. ", h("a", { class: "link", href: "#mercado/importar", text: "Importe o seu Excel" }), " para começar.")));
       return;
     }
-    ({ resumo: viewResumo, porcategoria: viewPorCategoria, central: viewCentral, painel: viewPainel, precos: viewPrecos, consumo: viewConsumo, comparar: viewComparar, alertas: viewAlertas, radar: viewRadar, notas: viewNotas, produtos: viewProdutos, importar: viewImportar,
+    ({ resumo: viewResumo, porcategoria: viewPorCategoria, comparames: viewCompararMes, central: viewCentral, painel: viewPainel, precos: viewPrecos, consumo: viewConsumo, comparar: viewComparar, alertas: viewAlertas, radar: viewRadar, notas: viewNotas, produtos: viewProdutos, importar: viewImportar,
       area: function (b) { viewPainel(b); }, categorias: viewCategorias,
       categoria: function (b) { viewCategoria(b, arg); }, produto: function (b) { viewProduto(b, arg); }, estabelecimento: function (b) { viewEstabelecimento(b, arg); } })[v](body);
     window.scrollTo(0, y);
@@ -2476,11 +2476,13 @@
     var cmp = K.anterior.total > 0 ? h("p", { class: "sub" }, varTag(K.pct), " " + (K.dif > 0 ? "+" : "") + money(K.dif) + " contra " + money(K.anterior.total) + (P.parcial ? " de 1 a " + P.diaAnterior + " de " + mAnt : " em " + mAnt)) : h("p", { class: "sub", text: "Sem compras em " + mAnt + " para comparar." });
     /* o quadro do total inteiro é um botão: abre as compras que formam o número (07/12/2026, pedido do dono) */
     var alvo = h("a", { class: "mk-res-alvo", href: resLinkMes(), "aria-label": "Ver as " + K.atual.compras + " compras de " + mesNome(B.mes) + " que somam " + money(K.atual.total) },
-      h("span", { class: "kl", text: P.parcial ? "Gasto até hoje (dia " + P.dia + ")" : "Gasto no mês" }), h("b", { class: "mk-res-total", text: money(K.atual.total) }), cmp,
+      h("span", { class: "kl", text: P.parcial ? "Gasto até hoje (dia " + P.dia + ")" : "Gasto no mês" }), h("b", { class: "mk-res-total", text: money(K.atual.total) }),
       h("p", { class: "sub", text: K.atual.compras + (K.atual.compras === 1 ? " compra · " : " compras · ") + K.atual.itens + (K.atual.itens === 1 ? " item" : " itens") + (K.atual.media != null ? " · média de " + money(K.atual.media) + " por compra" : "") }),
       h("span", { class: "mk-res-ver", text: "Ver as compras do mês ›" }));
     alvo.onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); resAbrirMes(B.mes); };
-    var top = h("div", { class: "panel mk-res" }, resMesNav(B, redes), alvo);
+    /* a comparação com o mês anterior também é um botão: abre as duas listas de compras lado a lado (mesmo período) */
+    var cmpA = h("a", { class: "mk-res-cmp", href: "#mercado/comparames", "aria-label": "Comparar as compras de " + mesNome(B.mes) + " com as de " + mAnt + ", lado a lado" }, cmp, h("span", { class: "mk-res-ver", text: "Comparar lado a lado ›" }));
+    var top = h("div", { class: "panel mk-res" }, resMesNav(B, redes), alvo, cmpA);
     if (P.parcial) { var fech = N.cuResumo(N.cuFiltrar(B.base, N.cuPeriodo(P.mesAnterior, hoje))).total;
       if (fech > 0) { var af = top.appendChild(h("a", { class: "mk-res-ant", href: resLinkMes(), text: mAnt.charAt(0).toUpperCase() + mAnt.slice(1) + " fechou em " + money(fech) + " ›" })); af.onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); resAbrirMes(P.mesAnterior); }; } }
     body.appendChild(top);
@@ -2501,6 +2503,38 @@
       E.forEach(function (e) { var ae = pe.appendChild(h("a", { class: "mk-dest", href: linkEst(e.nome) }, h("b", { text: semCidade(e.nome) + " · " + money(e.total) }), h("span", { class: "sub", text: e.n + (e.n === 1 ? " compra" : " compras") + " · " + PCT.format(K.atual.total ? e.total / K.atual.total : 0) + " do mês" }))); ae.onclick = function () { CU.per = B.mes; }; });
       body.appendChild(pe); }
     body.appendChild(h("a", { class: "panel mk-dest", href: "#mercado/central" }, h("b", { text: "Análise detalhada ›" }), h("span", { class: "sub", text: "Gráficos do mês, canal, mês a mês, comparar períodos livres e a conferência dos totais." })));
+  }
+  /* abre a compra de uma lista: nota do Mercado na tela Notas; pedido online ou delivery na Análise detalhada */
+  function resAbrirCompra(c) { if (c.fonte === "nota") abrirNota(c.nota_abre || c.chave); else abrirCompraCentral(c.id, c.data); }
+  /* este mês × o mesmo período do mês anterior, lado a lado (07/12/2026, pedido do dono): os totais são os do Resumo (NUCLEO.cuComparar) e cada linha abre a compra */
+  function viewCompararMes(body) {
+    if (onl === null) { aguardarOnline(body, "comparames"); return; }
+    var redes = function () { drawApp("comparames"); }, chips = resChips(redes), B = resBase(), N = B.N, hoje = hojeLocal();
+    if (chips) body.appendChild(chips);
+    if (!B.meses.length) { body.appendChild(h("div", { class: "panel" }, h("p", { class: "empty", text: "Ainda não há compras para comparar." }))); return; }
+    var K = N.cuComparar(B.base, {}, B.mes, hoje), P = K.periodo, mAnt = MESES[+P.mesAnterior.slice(5) - 1], mAtu = MESES[+B.mes.slice(5) - 1];
+    var cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
+    var rotA = P.parcial ? "1 a " + P.dia + " de " + mAtu : cap(mAtu) + " inteiro", rotB = P.parcial ? "1 a " + P.diaAnterior + " de " + mAnt : cap(mAnt) + " inteiro";
+    var top = h("div", { class: "panel mk-res" }, resMesNav(B, redes),
+      h("h2", { text: "Comparar com o mês anterior" }),
+      h("p", { class: "sub", text: P.parcial ? "Mesmo período nos dois meses (até o dia " + P.dia + "), para a comparação ser justa." : "Os dois meses inteiros." }),
+      h("p", { class: "mk-cmp2-dif" }, varTag(K.pct), " " + (K.dif > 0 ? "+" : "") + money(K.dif) + " (" + money(K.atual.total) + " × " + money(K.anterior.total) + ")"));
+    body.appendChild(top);
+    var lado = function (rot, R, per) {
+      var lista = N.cuFiltrar(B.base, per).sort(function (a, b) { return a.data < b.data ? 1 : a.data > b.data ? -1 : (a.id < b.id ? 1 : -1); });
+      var col = h("div", { class: "mk-cmp2-col" }, h("span", { class: "kl", text: rot }), h("b", { class: "mk-cmp2-tot", text: money(R.total) }),
+        h("span", { class: "sub", text: R.compras + (R.compras === 1 ? " compra" : " compras") + (R.media != null ? " · média " + money(R.media) : "") }));
+      if (!lista.length) col.appendChild(h("p", { class: "empty", text: "Nenhuma compra." }));
+      lista.forEach(function (c) {
+        var b = h("button", { type: "button", class: "mk-cmp2-lin", "aria-label": "Abrir a compra de " + dataBR(c.data) + " em " + semCidade(c.estabelecimento) + ", " + money(c.valor_f) },
+          h("span", { class: "sub", text: dataBR(c.data).slice(0, 5) + (c.canal === "online" ? " · online" : "") }), h("b", { text: semCidade(c.estabelecimento) }), h("span", { class: "mk-cmp2-v", text: money(c.valor_f) }));
+        b.onclick = function () { resAbrirCompra(c); };
+        col.appendChild(b);
+      });
+      return col;
+    };
+    body.appendChild(h("div", { class: "panel mk-cmp2" }, lado(rotA, K.atual, P.atual), lado(rotB, K.anterior, P.anterior)));
+    body.appendChild(h("p", { class: "sub", text: "Toque numa compra para ver os itens. Os totais são os mesmos do Resumo." }));
   }
   function viewPorCategoria(body) {
     if (onl === null) { aguardarOnline(body, "porcategoria"); return; }
@@ -2631,7 +2665,7 @@
     /* Compras online chama depois de gravar, anexar, marcar ou apagar um pedido: a Central lê os pedidos de novo na próxima vez que abrir */
     esquecerOnline: function () { onl = null; ped = []; cuMemo = null; lidoEm.online = 0; },
     /* só para os testes automáticos (tests/): leitura da resposta da nota pela foto */
-    _teste: { drawApp: drawApp, viewCentral: viewCentral, viewResumo: viewResumo, viewPorCategoria: viewPorCategoria, HIST: HIST, voltar: voltar, viewCategorias: viewCategorias, areaCfg: areaCfg, linhasPainel: linhasPainel, rowsT: rowsT, PN: PN, CU: CU, CM: CM, reler: reler, lidoEm: lidoEm, ligarAtualizar: ligarAtualizar, usarOnline: function (l) { onl = l; ped = l && l.pedidos || []; onlAviso = ""; cuMemo = null; lidoEm.assOnline = assOnlineDe(l); }, centralDados: centralDados, viewNotas: viewNotas, trocarSb: function (x) { sb = x; }, salvarClasse: salvarClasse, formClasse: formClasse, mig: function (v) { mig046 = v; }, st: st, hoje: function (v) { hojeFixo = v; }, viewPainel: viewPainel, viewAlertas: viewAlertas, viewComparar: viewComparar, viewPrecos: viewPrecos, usar: function (r, u) { rows = r; lidoEm.assNotas = assinaturaNotas(r); if (u) user = u; }, viewConsumo: viewConsumo, salvar: function (f) { var a = salvarArquivo; if (f) salvarArquivo = f; return a; }, listaCats: listaCats } };
+    _teste: { drawApp: drawApp, viewCentral: viewCentral, viewResumo: viewResumo, viewPorCategoria: viewPorCategoria, viewCompararMes: viewCompararMes, HIST: HIST, voltar: voltar, viewCategorias: viewCategorias, areaCfg: areaCfg, linhasPainel: linhasPainel, rowsT: rowsT, PN: PN, CU: CU, CM: CM, reler: reler, lidoEm: lidoEm, ligarAtualizar: ligarAtualizar, usarOnline: function (l) { onl = l; ped = l && l.pedidos || []; onlAviso = ""; cuMemo = null; lidoEm.assOnline = assOnlineDe(l); }, centralDados: centralDados, viewNotas: viewNotas, trocarSb: function (x) { sb = x; }, salvarClasse: salvarClasse, formClasse: formClasse, mig: function (v) { mig046 = v; }, st: st, hoje: function (v) { hojeFixo = v; }, viewPainel: viewPainel, viewAlertas: viewAlertas, viewComparar: viewComparar, viewPrecos: viewPrecos, usar: function (r, u) { rows = r; lidoEm.assNotas = assinaturaNotas(r); if (u) user = u; }, viewConsumo: viewConsumo, salvar: function (f) { var a = salvarArquivo; if (f) salvarArquivo = f; return a; }, listaCats: listaCats } };
   /* apelidos de compatibilidade (Fase 2 · A1): RACmercado.url e .chave leem a camada de dados (js/dados.js) */
   ["url", "chave"].forEach(function (k) { Object.defineProperty(window.RACmercado, k, { enumerable: true, get: function () { return window.RACdados ? window.RACdados[k] : undefined; } }); });
 })();

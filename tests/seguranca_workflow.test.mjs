@@ -22,7 +22,7 @@ test("Gitleaks: percorre todas as refs e os arquivos atuais com versão fixada",
   const config = ler(".gitleaks.toml");
   assert.match(config, /useDefault = true/);
   assert.match(config, /id = "sumologic-access-token"/);
-  assert.ok(config.includes(String.raw`aprovados\\.json`), "o caminho do manifesto está escapado no TOML");
+  assert.ok(config.includes(String.raw`aprovados\.json`), "o caminho do manifesto está escapado no TOML");
   assert.match(config, /\[a-f0-9\]\{40\}\|\[a-f0-9\]\{64\}/);
   assert.match(ler(".github/workflows/vagas.yml"), /gitleaks:allow.*chave publishable do Supabase/);
   const ignore = ler(".gitleaksignore").split("\n").filter((line) => line && !line.startsWith("#"));

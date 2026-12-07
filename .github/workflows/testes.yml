@@ -6,7 +6,7 @@ name: Testes
 
 on:
   push:
-    branches: [main]
+    branches: [main, "security/**"]
     paths-ignore: ["noticias.json", "tecdados.json", "vagas.json", "rumores.json", "newsletter.json"]
   # PR para a main (ex.: branches claude/* do Claude Code na nuvem): testa antes do merge. O push só dispara na main, então o PR não roda duas vezes.
   pull_request:

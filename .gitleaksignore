@@ -1,0 +1,28 @@
+# Exceções históricas específicas, revisadas em 07/12/2026.
+# São fixtures sintéticas de testes ou a chave publishable do Supabase (pública por definição).
+# Cada entrada é um fingerprint exato de commit/arquivo/regra/linha; não ignora novas ocorrências.
+
+# Fixtures de assinatura push do Monitor (testes sem rede).
+f64b47ab7413e59ee7bb62b203cd89b68d040252:tests/monitor_alerta.test.mjs:generic-api-key:220
+ca54d4a87f34d72b5fcdb37f4fd330b84ff65f03:tests/monitor_alerta.test.mjs:generic-api-key:220
+
+# Fixtures sintéticas para testar o bloqueio de segredos no RAC Knowledge.
+ebdb2bd4b68642cfd9552f7c7d19ba42524ba17f:tests/conhecimento_sql.test.mjs:jwt:138
+ebdb2bd4b68642cfd9552f7c7d19ba42524ba17f:tests/conhecimento_sql.test.mjs:generic-api-key:138
+ed2378f904ed1c87b27b6a669b9c6b276facec97:tests/conhecimento_nucleo.test.mjs:jwt:55
+ed2378f904ed1c87b27b6a669b9c6b276facec97:tests/conhecimento_nucleo.test.mjs:generic-api-key:55
+18d571630dcf5f6b3ec5b482ddb75566544110d8:tests/conhecimento_nucleo.test.mjs:generic-api-key:55
+9526e03ac4bbbe7f8cf7beab47e5be4e49e64a70:tests/conhecimento_sql.test.mjs:jwt:138
+9526e03ac4bbbe7f8cf7beab47e5be4e49e64a70:tests/conhecimento_sql.test.mjs:generic-api-key:138
+9526e03ac4bbbe7f8cf7beab47e5be4e49e64a70:tests/conhecimento_nucleo.test.mjs:jwt:55
+9526e03ac4bbbe7f8cf7beab47e5be4e49e64a70:tests/conhecimento_nucleo.test.mjs:generic-api-key:55
+
+# Credenciais explicitamente fictícias nos testes OAuth/iCloud e de sanitização de logs.
+abe61c9fffa3b172a635af054a4875079ce6d558:tests/inbox_oauth.test.mjs:generic-api-key:61
+ab7df86be758d7adbe3fffc9b1ca63dbb13a8a6f:tests/icloud_auth_probe_contrato.test.mjs:generic-api-key:175
+a72383b248d6e99b21b6d933d4c9738027777004:tests/icloud_probe.test.mjs:generic-api-key:69
+218a0cdccba8b425a57b05dfe44fb8ed5b82a091:tests/radar_diag.test.mjs:jwt:15
+
+# A mesma chave publishable pública do Supabase foi usada no código legado e no workflow de ping.
+cbaf066427c27a572aeec37907199a91f881e5ee:.github/workflows/vagas.yml:curl-auth-header:31
+cbaf066427c27a572aeec37907199a91f881e5ee:mercado.js:generic-api-key:7

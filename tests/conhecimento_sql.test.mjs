@@ -135,7 +135,7 @@ test("PGlite · validações: tipo, estado, título curto, texto enorme e relaç
 
 test("PGlite · segredo: chave da Anthropic, do Supabase, do GitHub, JWT, chave privada e CPF são recusados em qualquer campo; texto normal passa", { skip: pular }, async () => {
   const db = await banco();
-  const ruins = ["sk-ant-api03-" + "A".repeat(30), "sb_secret_" + "b".repeat(20), "ghp_" + "c".repeat(36), "github_pat_" + "d".repeat(40), "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijk1234", "-----BEGIN PRIVATE KEY-----", "123.456.789-09", "AIza" + "e".repeat(35)];
+  const ruins = [["sk-ant-", "api03-"].join("") + "A".repeat(30), ["sb_", "secret_"].join("") + "b".repeat(20), ["gh", "p_"].join("") + "c".repeat(36), ["github_", "pat_"].join("") + "d".repeat(40), "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijk1234", "-----BEGIN PRIVATE KEY-----", "123.456.789-09", ["AI", "za"].join("") + "e".repeat(35)]; // gitleaks:allow — fixture sintética usada somente em teste de segurança
   for (const r of ruins) {
     assert.equal(await codigo(como(db, R, "insert into public.conhecimento (tipo, titulo, conteudo) values ('erro', 'Com segredo', $1)", [r])), "23514", "conteúdo: " + r.slice(0, 12));
     assert.equal(await codigo(como(db, R, "insert into public.conhecimento (tipo, titulo, causa) values ('erro', 'Com segredo', $1)", [r])), "23514", "causa: " + r.slice(0, 12));

@@ -270,3 +270,50 @@ Não há Edge Function nova nem alterada. Desfazer o 022: `drop policy "mfa" on 
 
 ## RAC Memórias · migration 075 aplicada
 A migration 075 (aplicada em 02/12/2026) acrescenta título, descrição e data própria da memória em `mem_midias`. A correção da data passa a gravar `memoria_em`, preservando `arquivos.capturado_em` como metadado original. Os objetos do R2 continuam fora do backup do site; a migration não altera bucket, chaves, URLs ou permissões de objetos.
+
+## Inventário de dados sensíveis
+
+O mapa de domínios, estruturas, armazenamento, retenção conhecida e lacunas está em `docs/inventario-dados-sensiveis.md`. Ele não define expurgo automático; prazos precisam de decisão explícita do proprietário.
+
+## Auditoria técnica complementar · 07/12/2026
+
+Auditoria de leitura no banco de produção, sem alteração de dados.
+
+### Inventário e políticas
+
+- 85 tabelas nos schemas `public` e `storage` examinadas: **nenhuma sem RLS**.
+- Catálogo `public.seguranca_catalogo`: 75 entradas; nenhuma tabela pública fora do catálogo.
+- Nenhuma tabela marcada com `trava_mfa` sem política restritiva `mfa`.
+- Buckets `familia`, `backups` e `captura`: todos privados.
+- `storage.objects`: RLS habilitado e 12 políticas verificadas; as políticas de acesso são destinadas a `authenticated`, com travas restritivas de MFA nos cofres.
+- Cofre `backups`: 6 objetos no momento da auditoria; backup mais recente em 06/12/2026. O limite documentado é de 8 cópias semanais.
+- Duas tabelas internas sem políticas próprias (`rac_segredos` e `seguranca_catalogo`) não concedem privilégios diretos de leitura ou escrita a `anon` ou `authenticated`.
+
+### Funções privilegiadas
+
+- 57 funções `SECURITY DEFINER` no schema `public`; todas têm `search_path` configurado.
+- Nenhuma executável pelo papel `anon`.
+- 24 executáveis por `authenticated`; as demais não são diretamente executáveis por esse papel.
+- A única função com SQL dinâmico é o gatilho `rls_auto_enable()`: usa `search_path = pg_catalog` e formata identificadores com `%I`.
+- As funções executáveis por usuários autenticados foram examinadas por finalidade e verificações de identidade/permissão. As rotinas de escrita privilegiada fiscal, IA e processamento permanecem sem execução direta por `authenticated`.
+
+### Testes de identidade no banco real
+
+Foram feitas consultas somente de leitura com o papel `authenticated`, usando:
+- identidade do proprietário da casa;
+- identidade de membro da casa;
+- identidade externa sem vínculo com a casa.
+
+O proprietário e o membro receberam os dados compartilhados conforme as regras existentes. A identidade externa recebeu zero linhas nos conjuntos pessoais examinados, incluindo notas, itens, produtos, dados pessoais, dados da criança, registros, notas e documentos fiscais, tentativas fiscais, credenciais do Inbox e Storage.
+
+A função `seguranca_estado()`, executada com a identidade do proprietário, retornou listas vazias para: tabelas sem RLS, tabelas legíveis por anon, tabelas sem trava MFA, cofres públicos, funções SECURITY DEFINER abertas a anon, tabelas fora do catálogo e entradas do catálogo sem tabela correspondente. A mesma consulta informou zero fatores TOTP verificados na conta do proprietário: a trava MFA está corretamente configurada, mas só exige AAL2 depois que o usuário cadastra um fator.
+
+### Melhorias de cobertura em andamento
+
+- O teste de acesso anônimo ao Storage foi ampliado para verificar os três buckets (`familia`, `backups` e `captura`), não apenas o cofre da família.
+- O workflow de segredos usa Gitleaks CLI v8.30.1, fixado por digest, com clone completo, `git --log-opts=--all` para percorrer todas as referências e varredura dos arquivos atuais. A primeira execução da Action oficial examinou apenas os 11 commits da PR; por isso não foi tratada como auditoria integral e foi substituída pela execução direta. A primeira tentativa de varredura do histórico foi bloqueada pelo Git no container (`dubious ownership`). Após corrigir o acesso seguro ao checkout, a varredura real do histórico percorreu 1.205 commits e aproximadamente 35,13 MB; a varredura dos arquivos atuais percorreu aproximadamente 13,30 MB. **As duas terminaram com zero achados.** Na triagem anterior, as ocorrências foram classificadas como fixtures sintéticas de testes sem rede e a chave `sb_publishable_` do Supabase, confirmada como idêntica à chave pública do site. Não foi identificado segredo real. As 17 fingerprints históricas únicas estão registradas em `.gitleaksignore`, cada uma vinculada a commit, arquivo, regra e linha; não há exclusões por diretório. Os falsos positivos atuais foram tratados com comentários de linha, allowlist restrita de regra/caminho/formato e divisão de fixtures. Resultado final: histórico e arquivos atuais sem achados.
+- O shell principal do painel recebeu `noindex, nofollow`. Isso reduz indexação por mecanismos de busca, mas **não é controle de acesso**.
+
+### Limites desta auditoria
+
+A validação acima comprova os cenários de leitura consultados e o estado das políticas no momento da execução. Não substitui teste de escrita cruzada com duas contas autenticadas reais, teste de restauração de backup em ambiente isolado nem varredura Gitleaks concluída. Esses itens permanecem no plano de trabalho. A restauração não foi executada em produção para evitar risco aos dados.

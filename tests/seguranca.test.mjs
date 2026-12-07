@@ -24,11 +24,13 @@ test("sem login não grava nada", { skip: pular }, async () => {
   assert.ok(r.status >= 400, "inserção sem login foi recusada (" + r.status + ")");
 });
 
-test("sem login não lista os anexos", { skip: pular }, async () => {
-  const r = await fetch(`${URL_SB}/storage/v1/object/list/familia`, { method: "POST", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ prefix: "", limit: 5 }) });
-  const corpo = await r.json().catch(() => null);
-  assert.ok(r.status >= 400 || (Array.isArray(corpo) && corpo.length === 0), "cofre de anexos fechado (" + r.status + ")");
-});
+for (const bucket of ["familia", "backups", "captura"]) {
+  test(`sem login não lista anexos no bucket ${bucket}`, { skip: pular }, async () => {
+    const r = await fetch(`${URL_SB}/storage/v1/object/list/${bucket}`, { method: "POST", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ prefix: "", limit: 5 }) });
+    const corpo = await r.json().catch(() => null);
+    assert.ok(r.status >= 400 || (Array.isArray(corpo) && corpo.length === 0), `${bucket}: cofre de anexos fechado (${r.status})`);
+  });
+}
 
 test("função garmin recusa quem não fez login", { skip: pular }, async () => {
   const r = await fetch(`${URL_SB}/functions/v1/garmin`, { method: "POST", headers: { ...H, "Content-Type": "application/json" }, body: '{"tipo":"dias"}' });

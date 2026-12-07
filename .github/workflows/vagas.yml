@@ -28,7 +28,9 @@ jobs:
       - name: Manter o banco do controle de mercado acordado
         continue-on-error: true
         run: |
-          curl -fsS -X POST "https://hofnhbxnfebfnncwxrds.supabase.co/rest/v1/rpc/ping"             -H "apikey: sb_publishable_kpEqdxunDeIbStJrgxrngg_tNPv6VTL"             -H "Content-Type: application/json" -d '{}' && echo " (banco respondeu)"
+          curl -fsS -X POST "https://hofnhbxnfebfnncwxrds.supabase.co/rest/v1/rpc/ping" \\
+            -H "Content-Type: application/json" -d '{}' \\
+            -H "apikey: sb_publishable_kpEqdxunDeIbStJrgxrngg_tNPv6VTL" # gitleaks:allow — chave publishable do Supabase, pública por definição
 
       - name: Buscar vagas no portal
         run: python scripts/atualizar_vagas.py

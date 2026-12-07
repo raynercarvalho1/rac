@@ -28,7 +28,7 @@ test("o Grupo 1 é repartido em partes paralelas e a união das partes é exatam
 });
 
 test("o workflow mantém o que protege a main: PR e push, concurrency, Grupo 2 sem ignorados, job final 'testes' e nenhum filtro de teste", () => {
-  assert.match(WF, /\n  push:\n    branches: \[main\]/); assert.match(WF, /\n  pull_request:\n    branches: \[main\]/); assert.match(WF, /cron: "30 10 \* \* 1"/);
+  assert.match(WF, /\n  push:\n    branches: \[main, "security\/\*\*"\]/); assert.match(WF, /\n  pull_request:\n    branches: \[main\]/); assert.match(WF, /cron: "30 10 \* \* 1"/);
   assert.match(WF, /cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}/);
   assert.match(WF, /\n  testes:\n    name: testes\n    needs: \[grupo1, grupo2\]\n    if: \$\{\{ always\(\) \}\}/, "o job final mantém o nome testes e roda mesmo se um grupo falhar");
   assert.match(WF, /\[ "\$G1" != "success" \] \|\| \[ "\$G2" != "success" \]/);

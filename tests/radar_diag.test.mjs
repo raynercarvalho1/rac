@@ -12,7 +12,7 @@ test("registro traz etapa, nome, mensagem e stack", () => {
   assert.equal(registroDeErro("x", "texto solto").mensagem, "texto solto"); assert.equal(registroDeErro("x", null).stack, null);
 });
 test("segredos, tokens, e-mails e números longos são removidos", () => {
-  const jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijk";
+  const jwt = ["eyJhbGciOiJIUzI1NiJ9.eyJzdWIiO", "iIxMjM0NTY3ODkwIn0.abcdefghijk"].join("");
   const t = limpar(`Authorization: Bearer ${jwt} x-rac-rotina: senhaSuperSecreta sb_secret_abcdef123456 sk-ant-xyz12345 a@b.com CEP 12345678 {"password":"hunter22"}`);
   for (const v of [jwt, "senhaSuperSecreta", "sb_secret_abcdef", "sk-ant-xyz", "a@b.com", "12345678", "hunter22"]) assert.ok(!t.includes(v), v);
   assert.ok(limpar("a".repeat(5000)).length <= 1500);

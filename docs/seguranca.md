@@ -282,6 +282,7 @@ Auditoria de leitura no banco de produção, sem alteração de dados.
 - Nenhuma tabela marcada com `trava_mfa` sem política restritiva `mfa`.
 - Buckets `familia`, `backups` e `captura`: todos privados.
 - `storage.objects`: RLS habilitado e 12 políticas verificadas; as políticas de acesso são destinadas a `authenticated`, com travas restritivas de MFA nos cofres.
+- Cofre `backups`: 6 objetos no momento da auditoria; backup mais recente em 06/12/2026. O limite documentado é de 8 cópias semanais.
 - Duas tabelas internas sem políticas próprias (`rac_segredos` e `seguranca_catalogo`) não concedem privilégios diretos de leitura ou escrita a `anon` ou `authenticated`.
 
 ### Funções privilegiadas
@@ -300,7 +301,7 @@ Foram feitas consultas somente de leitura com o papel `authenticated`, usando:
 
 O proprietário e o membro receberam os dados compartilhados conforme as regras existentes. A identidade externa recebeu zero linhas nos conjuntos pessoais examinados, incluindo notas, itens, produtos, dados pessoais, dados da criança, registros, notas e documentos fiscais, tentativas fiscais, credenciais do Inbox e Storage.
 
-A função `seguranca_estado()`, executada com a identidade do proprietário, retornou listas vazias para: tabelas sem RLS, tabelas legíveis por anon, tabelas sem trava MFA, cofres públicos, funções SECURITY DEFINER abertas a anon, tabelas fora do catálogo e entradas do catálogo sem tabela correspondente.
+A função `seguranca_estado()`, executada com a identidade do proprietário, retornou listas vazias para: tabelas sem RLS, tabelas legíveis por anon, tabelas sem trava MFA, cofres públicos, funções SECURITY DEFINER abertas a anon, tabelas fora do catálogo e entradas do catálogo sem tabela correspondente. A mesma consulta informou zero fatores TOTP verificados na conta do proprietário: a trava MFA está corretamente configurada, mas só exige AAL2 depois que o usuário cadastra um fator.
 
 ### Melhorias de cobertura em andamento
 
@@ -310,4 +311,4 @@ A função `seguranca_estado()`, executada com a identidade do proprietário, re
 
 ### Limites desta auditoria
 
-A validação acima comprova os cenários de leitura consultados e o estado das políticas no momento da execução. Não substitui teste de escrita cruzada com duas contas autenticadas reais, revisão linha a linha de todas as funções privilegiadas, teste de restauração de backup nem varredura Gitleaks concluída. Esses itens permanecem no plano de trabalho.
+A validação acima comprova os cenários de leitura consultados e o estado das políticas no momento da execução. Não substitui teste de escrita cruzada com duas contas autenticadas reais, teste de restauração de backup em ambiente isolado nem varredura Gitleaks concluída. Esses itens permanecem no plano de trabalho. A restauração não foi executada em produção para evitar risco aos dados.

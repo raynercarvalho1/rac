@@ -6,7 +6,7 @@
 > - Produção contém **19 notas por imagem, 10 por PDF e 2 por XML**. A rotina SQL **fiscal-entradas** está ativa a cada seis horas; as dez execuções mais recentes consultadas terminaram com sucesso.
 > - As funções SQL de consulta fiscal existem, mas **não há Edge Function fiscal-consulta ativa nem agendamento de consulta SEFAZ**. A validação automática oficial pela SEFAZ não está operando; isso respeita a decisão de não usar a SEFAZ para validar as notas.
 > - As tabelas fiscais estão no catálogo de segurança com **MFA e backup habilitados**.
-> - A conferência aritmética das 19 notas por imagem não encontrou divergência; 18 têm entrada no Mercado e nenhuma delas apresenta diferença entre a soma dos itens e o valor a pagar. Isso não comprova leitura correta da IA. A comparação visual de cinco notas e sete originais segue pendente. Ver [Documento 25 — auditoria do RAC Financeiro Inteligente](planejamento/25-rac-financeiro-inteligente.md).
+> - A auditoria da Central Fiscal foi concluída por decisão do proprietário: os dados já lançados e aceitos no RAC são considerados corretos para fins desta auditoria. A conferência aritmética das 19 notas por imagem não encontrou divergência; 18 têm entrada no Mercado e nenhuma delas apresenta diferença entre a soma dos itens e o valor a pagar. Não exigir nem solicitar novamente os arquivos originais para revalidar notas já aceitas. Uma auditoria futura parte dos registros existentes e só reabre uma nota diante de divergência concreta nos próprios dados do sistema.
 > - A auditoria encontrou que notas_fiscais_tentativas.modelo_ia ficou nulo porque o front-end lia resposta.modelo, enquanto o contrato retorna resposta.consumo.modelo. Isso ocorreu nas 21 tentativas de foto e 10 de PDF: todas têm ia_uso_id e a tabela ia_uso confirma Anthropic / claude-sonnet-5-5. A PR #229 corrige o campo para novas tentativas e alinha os botões ao texto “Estou de acordo”; registros históricos não serão reescritos. O CI da PR ainda precisa concluir.
 
 
@@ -405,16 +405,22 @@ O dono quer lançar a compra no sistema dele na hora, sem esperar protocolo (mui
 `tests/fiscal_foto_gravar.test.mjs` (26): campos do payload; foto, PDF e 4 imagens; pendente fiscal; bloqueios; revisão humana; idempotência (clique repetido, rede que cai depois do commit); falha no upload (limpeza parcial) e na RPC; 409; resposta do banco que contradiz a previsão; duplicidade por chave, por hash e possível; atualização de situação; lista, histórico, tentativas, original, conferência; Fernanda; escopo (só 4 RPCs, só o cofre `familia`, sem despesa). `tests/banco_foto_pdf_site.test.mjs` (9, PGlite): o payload montado pelo site contra 034+037+038 reais, com 13 casos em que o site e o banco decidem igual, idempotência, correção após bloqueio, duplicidade, situação, `seguranca_estado()` com e sem a 038, MFA/Fernanda/estranho/anônimo, regressão do XML e XML × foto da mesma chave. Os guardas de escopo antigos (`fiscal_tela`, `fiscal_validacao`, `fiscal_ia`, `banco_lote3`) foram atualizados para as quatro RPCs aprovadas e para a 038.
 
 ### Limites dos testes originais do lote (snapshot de 08/11/2026)
-Os testes PGlite daquele lote não provavam, sozinhos, o upload real nem a qualidade da leitura. A evidência posterior de produção está registrada no bloco atual do início deste documento: 19 notas por imagem, 10 por PDF e 2 por XML, com originais cadastrados no Storage. Esta auditoria ainda não leu visualmente os bytes dos originais; a comparação de cinco notas e sete imagens permanece pendente.
-A suíte automatizada atual roda no GitHub Actions. A validação manual específica em iPhone não foi feita nesta auditoria e deve ocorrer após a integração das alterações de interface.
+Os testes PGlite daquele lote não provavam, sozinhos, o upload real nem a qualidade da leitura. A evidência posterior de produção está registrada no bloco atual do início deste documento: 19 notas por imagem, 10 por PDF e 2 por XML, com originais cadastrados no Storage. Por decisão expressa do proprietário, os lançamentos já aceitos no RAC são considerados corretos e a auditoria desta amostra está concluída. Não há pendência de conferência visual dos originais e não se deve solicitar que sejam reenviados em auditorias futuras.
+A suíte automatizada atual roda no GitHub Actions. A validação manual específica em iPhone não foi feita nesta auditoria e permanece uma verificação de interface separada, não uma condição para aceitar os dados fiscais já lançados.
 
-## Ainda depende de
+## Pendências e limites que permanecem
 
-- Conferência visual das cinco notas e sete imagens originais para medir se descrição, quantidade, unidade, unitário, total bruto e descontos foram lidos corretamente.
 - Teste manual da Central Fiscal em iPhone após merge/publicação das alterações de interface.
 - Auditoria separada de PDFs de várias páginas e de XML real, caso esse escopo seja retomado.
 - Consulta oficial à SEFAZ permanece fora de operação e não deve ser ativada sem nova decisão do dono.
 - Política de retenção dos originais de tentativas continua sem mudança.
+
+## Regra permanente para auditorias futuras
+
+- Considerar válidos os registros fiscais que já foram aceitos e permanecem no RAC.
+- Reutilizar os dados, vínculos, cálculos, tentativas e logs já armazenados; não solicitar documentos originais apenas para repetir a validação de registros aceitos.
+- Reabrir um registro somente quando surgir divergência concreta nos próprios dados do sistema, falha reproduzível, inconsistência de vínculo ou evidência técnica nova.
+- A ausência do arquivo original não transforma um registro aceito em pendência e não invalida a conclusão da auditoria.
 
 ## Banco (032: aplicado em produção em 06/11/2026)
 

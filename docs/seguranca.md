@@ -311,7 +311,7 @@ A função `seguranca_estado()`, executada com a identidade do proprietário, re
 ### Melhorias de cobertura em andamento
 
 - O teste de acesso anônimo ao Storage foi ampliado para verificar os três buckets (`familia`, `backups` e `captura`), não apenas o cofre da família.
-- Foi adicionado workflow Gitleaks para varrer arquivos e histórico Git. A execução e eventual triagem dos achados ainda precisam ser confirmadas pelo GitHub Actions.
+- O workflow de segredos usa Gitleaks CLI v8.30.1, fixado por digest, com clone completo, `git --log-opts=--all` para percorrer todas as referências e varredura dos arquivos atuais. A primeira execução da Action oficial examinou apenas os 11 commits da PR; por isso não foi tratada como auditoria integral e foi substituída pela execução direta. A varredura integral ainda aguarda resultado.
 - O shell principal do painel recebeu `noindex, nofollow`. Isso reduz indexação por mecanismos de busca, mas **não é controle de acesso**.
 
 ### Limites desta auditoria

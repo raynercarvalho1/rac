@@ -45,7 +45,7 @@ function agendamentosReais() {
 }
 /* agendamentos que NÃO entram no catálogo, cada um com o motivo: o vigia (monitor-alerta, 069) é o próprio Monitor e não tem como se avisar da própria falha (precisaria de um
    serviço externo, fora do escopo); a Edge Function e os incidentes dele são vistos em Sistema → Monitor → Ocorrências recentes */
-const FORA_DO_CATALOGO = { "monitor-alerta": "o vigia do próprio Monitor (M4, 069)" };
+const FORA_DO_CATALOGO = { "monitor-alerta": "o vigia do próprio Monitor (M4, 069)", "segredos.yml": "varredura independente de segurança, sem métricas operacionais no Monitor" };
 /* o que diverge entre o catálogo do monitor e os agendamentos reais (lista vazia = tudo igual) */
 function divergencias(catalogo, real) {
   const d = [], igual = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
@@ -73,7 +73,7 @@ test("divergência: todo processo agendado (pg_cron e GitHub) aparece no monitor
   assert.ok(Object.keys(real.jobs).length >= 3 && Object.keys(real.workflows).length >= 3, "achou os agendamentos");
   assert.deepEqual(divergencias(N.MON_PROCESSOS, real), []);
   assert.deepEqual(Object.keys(real.jobs).sort(), ["fiscal-entradas", "inbox-sync", "monitor-alerta", "rac-newsletter", "rac-rotina", "radar-rotina"]);
-  assert.deepEqual(Object.keys(real.workflows).sort(), ["noticias.yml", "testes.yml", "vagas.yml"]);
+  assert.deepEqual(Object.keys(real.workflows).sort(), ["noticias.yml", "segredos.yml", "testes.yml", "vagas.yml"]);
 });
 
 test("o teste de divergência pega horário trocado, agendamento esquecido, processo inventado e arquivo velho", () => {

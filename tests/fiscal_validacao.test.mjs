@@ -160,7 +160,7 @@ test("interface: cada situação mostra a conta, a diferença em reais e a situa
 test("interface: o botão 'Estou de acordo' existe só quando a nota pode ser confirmada; sem botão de recusa; cancelada, rejeitada, divergente e sem quantidade mostram o motivo", async () => {
   const { c } = ambiente(); const bloco = async (k) => { const b = c.fxBlocoConfirmar(await lerNota(c, CASOS[k])); await new Promise((r) => setTimeout(r, 30)); return b; };
   const botoes = (n) => achar(n, (x) => x.tag === "button"), caixas = (n) => achar(n, (x) => x.tag === "input");
-  for (const k of ["autorizada", "pendente", "contingencia"]) { const b = await bloco(k); assert.equal(botoes(b).length, 1, k); assert.equal(botoes(b)[0].attrs.text, "Estou de acordo"); assert.equal(caixas(b).length, 0, "sem caixa 'Conferi'"); assert.equal(botoes(b)[0].disabled, false, k + ": habilitado depois de conferir a duplicidade"); }
+  for (const k of ["autorizada", "pendente", "contingencia"]) { const b = await bloco(k); assert.equal(botoes(b).length, 1, k); assert.equal(botoes(b)[0].attrs.text, "Salvar compra"); assert.equal(caixas(b).length, 0, "sem caixa 'Conferi'"); assert.equal(botoes(b)[0].disabled, false, k + ": habilitado depois de conferir a duplicidade"); }
   assert.doesNotMatch(texto(await bloco("pendente")), /pendente/i, "nada de 'pendente' na tela (decisão do dono, 21/11/2026)"); assert.doesNotMatch(texto(await bloco("autorizada")), /não impede a entrada/);
   for (const k of ["divergente", "baixa", "cancelada", "rejeitada"]) { const b = await bloco(k); assert.equal(botoes(b).length, 0, k + ": sem botão (e não existe botão de recusa)"); assert.match(texto(b), /Não dá para salvar.*Leia de novo com outra foto.*Nada foi gravado/, k); }
 });

@@ -280,3 +280,20 @@ Implicações:
 ### 9. Situação do documento de exploração
 
 A investigação do fluxo de NF-e, do núcleo de correspondência, do histórico de preços e da importação Excel foi registrada nesta seção. A PR #228 continua aberta; a última consulta de Actions para o commit de documentação não retornou workflow run. Não há implementação nem migration nesta etapa.
+
+### 10. Regra de produto: identificadores são auxiliares, nunca bloqueios — 07/12/2026
+
+O proprietário reforçou uma restrição funcional importante, baseada em problemas anteriores de entrada de notas: o aprofundamento do cadastro e da identificação de produtos não pode dificultar nem impedir a importação/entrada de uma nota.
+
+Princípio obrigatório para qualquer evolução:
+- **A gravação da nota deve funcionar mesmo sem GTIN, cProd, alias, apresentação ou correspondência segura.**
+- Identificadores e metadados servem para melhorar sugestões, reduzir duplicidades e enriquecer análises; são recursos auxiliares, não requisitos para concluir a entrada.
+- Se não houver correspondência confiável, o fluxo atual deve continuar permitindo registrar a nota e criar um produto novo/provisório conforme o comportamento existente. A revisão e o aperfeiçoamento do vínculo podem ocorrer depois.
+- Ambiguidade de produto deve gerar indicação/revisão quando útil, nunca bloquear a transação nem obrigar o usuário a resolver o cadastro naquele momento.
+- Não tornar GTIN obrigatório, não exigir preenchimento manual de código e não rejeitar uma nota por ausência ou inconsistência desses dados.
+- Toda alteração futura no fluxo de importação deve preservar a experiência de entrada e incluir testes de regressão para cenários sem identificadores, com descrições variáveis e com correspondência ambígua.
+- A implementação deve ser incremental e compatível com os fluxos existentes; não substituir a lógica atual por uma validação cadastral mais rígida.
+
+Sobre GTIN: a hipótese do proprietário é que sua utilidade prática seja maior em produtos de NF-e do que em cupons fiscais de supermercado, nos quais pode frequentemente estar ausente ou não ser lido. Isso deve ser confirmado por amostragem das fontes reais antes de orientar o desenho. Independentemente do resultado, a ausência de GTIN nunca será impeditiva.
+
+**Decisão de arquitetura:** separar a confirmação da compra da resolução perfeita da identidade comercial. Primeiro registrar fielmente a operação; depois, quando houver evidência suficiente, enriquecer ou sugerir a associação do produto sem alterar silenciosamente o histórico.

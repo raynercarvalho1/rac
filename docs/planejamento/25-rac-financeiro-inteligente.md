@@ -119,3 +119,14 @@ Consulta de produção sobre os 745 itens:
 ### Conclusão desta etapa
 
 A qualidade estrutural dos itens é melhor do que a auditoria superficial sugeria: todos os itens têm produto associado e campos numéricos essenciais. O principal risco não é ausência de dados, mas **identidade semântica do produto e equivalência de apresentação/embalagem**. A próxima auditoria deve avaliar a consistência dos cadastros canônicos, categorias e histórico por mercado, sem modificar dados de produção.
+
+
+## 9. Auditoria de categorias — 06/12/2026
+
+- Os 745 itens possuem o campo principal `categoria` preenchido, distribuído em 13 valores distintos.
+- O campo `categoria_item` está ausente em 742 dos 745 itens; há somente 2 valores distintos preenchidos.
+- O campo `subcategoria` está ausente em 744 dos 745 itens; há somente 1 valor distinto preenchido.
+- Para o MVP, a categoria principal existente é a base de agrupamento mais completa. Não depender de `categoria_item` ou `subcategoria` sem antes avaliar sua semântica e estratégia de preenchimento.
+- Não preencher lacunas automaticamente por inferência sem revisão; preservar categoria original e manter qualquer classificação enriquecida em camada derivada, com origem e confiança.
+
+**Conclusão atual da auditoria:** campos essenciais de preço e vínculo estão preenchidos; os principais pontos de atenção são identidade/apresentação do produto e granularidade de categorização. O histórico já suporta análises iniciais de preço por produto canônico e unidade, mas não todas as comparações entre embalagens ou categorias profundas.

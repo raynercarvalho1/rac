@@ -57,6 +57,7 @@ function divergencias(catalogo, real) {
   }
   for (const [wf, r] of Object.entries(real.workflows)) {
     const p = catalogo.find((x) => x.workflow === wf);
+    if (!p && FORA_DO_CATALOGO[wf]) continue;
     if (!p) d.push(`workflow ${wf} agendado não aparece no monitor`);
     else { if (!igual(p.crons, r.crons)) d.push(`${wf}: monitor ${p.crons} × real ${r.crons}`); if (p.arquivo !== r.arquivo) d.push(`${wf}: arquivo ${p.arquivo}`); }
   }

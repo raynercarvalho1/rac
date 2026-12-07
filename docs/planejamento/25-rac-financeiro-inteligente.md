@@ -297,3 +297,93 @@ Princípio obrigatório para qualquer evolução:
 Sobre GTIN: a hipótese do proprietário é que sua utilidade prática seja maior em produtos de NF-e do que em cupons fiscais de supermercado, nos quais pode frequentemente estar ausente ou não ser lido. Isso deve ser confirmado por amostragem das fontes reais antes de orientar o desenho. Independentemente do resultado, a ausência de GTIN nunca será impeditiva.
 
 **Decisão de arquitetura:** separar a confirmação da compra da resolução perfeita da identidade comercial. Primeiro registrar fielmente a operação; depois, quando houver evidência suficiente, enriquecer ou sugerir a associação do produto sem alterar silenciosamente o histórico.
+
+## 11. Auditoria de valores por origem e views analíticas — 07/12/2026
+
+### 11.1 Estrutura efetiva em produção
+
+A leitura do schema de produção confirmou:
+- `notas_fiscais_itens`: `descricao`, `codigo`, `qtd`, `unidade`, `unidade_original`, `unitario`, `total`, `desconto`. Não há colunas próprias de GTIN/EAN, marca ou apresentação.
+- `notas_fiscais`: guarda totais da nota, emitente/CNPJ, chave, formato de origem e situação; não guarda GTIN.
+- `itens`: guarda `quantidade`, `unidade`, `valor_unitario`, `valor_total`, `desconto`, `descricao` e `produto_id`; não guarda origem técnica por linha nem fórmula aplicada.
+- `produtos`: identidade atual simples (`nome`, `categoria`, `unidade`, `subcategoria`), sem marca, GTIN ou conteúdo de apresentação.
+
+O campo `notas_fiscais_itens.codigo` recebe `cProd` no parser XML atual. É código interno do item no catálogo do emitente, não GTIN universal. O parser central auditado lê `cProd`, `xProd`, `qCom`, `vUnCom`, `vProd` e `vDesc`; não lê `cEAN` nem `cEANTrib`. Também não há persistência desses campos no schema. Portanto, não há GTIN disponível no fluxo atual. Não foi medida a taxa de preenchimento de GTIN em XML externo, e a amostra de produção ainda é pequena para inferir cobertura geral.
+
+Consulta de produção por `notas_fiscais.formato_origem`:
+- imagem: 198 notas e 198 linhas fiscais;
+- PDF: 16 notas e 16 linhas fiscais;
+- XML: 3 notas e 3 linhas fiscais.
+
+Esses totais são a fotografia atual da base fiscal consultada; não representam a cobertura geral de GTIN, e o fato de haver uma linha por nota nesta consulta não deve ser generalizado para outras bases.
+
+### 11.2 NF-e/NFC-e XML — origem fiscal
+
+O parser XML central extrai:
+- Item: `cProd`, `xProd`, `qCom`, `vUnCom`, `vProd`, `vDesc`.
+- Cabeçalho: `vProd`, `vDesc`, `vFrete`, `vOutro`, `vTotTrib`, `vNF`, além de componentes fiscais lidos pelo normalizador (seguro, ST, FCP ST, IPI, II, IPI devolvido e ICMS desonerado).
+- O parser não extrai `cEAN`/`cEANTrib`; `uCom` também não aparece na estrutura simplificada do parser XML legado, embora o fluxo fiscal principal normalize unidade a partir do XML.
+
+A gravação fiscal (034) mantém o total do item (`vProd`) e o desconto do item (`vDesc`) em colunas separadas em `notas_fiscais_itens`. O validador da trilha de foto/PDF (037/039) também trata o total da linha como bruto e o desconto como componente separado, comparando descontos de linha com o desconto declarado no cabeçalho quando ambos existem.
+
+**Atenção à entrada no Mercado (059):**
+- A RPC calcula a base inicial de cada linha como `max(total - desconto, 0)`.
+- Usa `valor_a_pagar` quando disponível; caso contrário usa `valor_total` fiscal.
+- Rateia proporcionalmente o fator entre as linhas para fazer a soma lançada no Mercado fechar com o total escolhido; o último item absorve arredondamento de centavos.
+- Grava o valor rateado em `itens.valor_total`.
+- Grava em `itens.desconto` o desconto original mais eventual redução adicional causada pelo rateio. Quando o rateio aumenta o item (por exemplo, frete/despesa rateada), esse aumento fica embutido em `valor_total`, não como desconto negativo.
+
+**Regra segura para a camada analítica desse caminho:** depois da entrada via 059, `itens.valor_total` é o custo final alocado da linha e deve ser usado diretamente como custo líquido total. Não subtrair `itens.desconto` novamente. `valor_unitario` é derivado do bruto fiscal e não necessariamente representa o custo unitário líquido rateado. Para preço líquido por kg/L, dividir o `valor_total` alocado pela quantidade já convertida para kg/L. Preservar o desconto separado apenas como informação de origem/auditoria, não como nova dedução.
+
+A RPC 059 não bloqueia a criação do produto por falta de decisão/identificador: se não houver decisão válida, tenta reutilizar descrição exata e, caso não encontre, cria produto. Essa tolerância deve ser preservada.
+
+### 11.3 Importação Excel
+
+O importador `mercado.js`:
+- Lê coluna obrigatória `Valor Total`, coluna opcional de valor unitário, quantidade e unidade.
+- Extrai um desconto numérico da observação por `descontoDe(obs)`.
+- Grava `valor_unitario` com o valor da planilha, `valor_total` com a coluna Valor Total e `desconto` separadamente.
+- Não recalcula `valor_total` nem `valor_unitario` ao extrair o desconto.
+- O total da nota é a soma dos `vt` importados.
+
+**Conclusão:** a semântica líquida/bruta da coluna `Valor Total` depende do arquivo/relatório que originou a planilha. O código não permite concluir que o valor já seja líquido ou bruto. Não subtrair automaticamente o desconto do Excel sem conhecer o contrato da planilha. Na camada analítica, classificar como custo líquido confirmado apenas quando a origem do arquivo ou uma regra validada esclarecer a semântica; caso contrário, manter como valor informado com confiança limitada e não misturar em comparação de preço líquido.
+
+### 11.4 Entrada manual e outras origens
+
+O schema e a view `compras` não guardam um discriminador por linha para diferenciar com segurança inserção manual de outros caminhos, além de `notas.fonte` no cabeçalho (`excel`, `qr`, `foto`, `manual`). A view `compras` apenas projeta os campos de `itens` e `notas`; não calcula custo líquido nem ajusta desconto.
+
+A semântica de cada formulário/manual e de eventuais gravações diretas precisa ser mapeada individualmente antes de definir a fórmula. Não presumir que todo `valor_total` seja líquido, nem que todo desconto precise ser subtraído. Os pedidos online usam `pedidos`/`pedido_itens`, têm subtotal, taxas, descontos e total pago próprios; devem permanecer em trilha analítica separada até que a composição por item e o rateio de taxas/descontos sejam comprovados.
+
+### 11.5 View `compras` e impacto no histórico atual
+
+A definição em produção da view `compras` retorna diretamente `itens.valor_unitario`, `itens.valor_total` e `itens.desconto`; não normaliza custo líquido. A rotina atual de histórico de preços (`mkcProduto`) calcula médias ponderadas com `valor_unitario × quantidade` e não desconta explicitamente `itens.desconto`. O histórico atual, portanto, não é uma base confiável de preço líquido uniforme entre origens sem classificar primeiro a semântica da linha.
+
+A view `alimentacao_gastos` soma o valor de `compras.valor_total` e apresenta `compras.desconto` separadamente como metadado; pedidos online entram com `total_pago`, taxas, gorjeta e descontos em colunas próprias. Essa visão serve a gasto total registrado, mas não define custo líquido unitário por produto.
+
+### 11.6 Evidência agregada consultada em produção
+
+A consulta agregada de `notas_fiscais`/ `notas_fiscais_itens` retornou:
+- imagem: soma de `total` = R$ 4.039,90; descontos = R$ 583,83;
+- PDF: soma de `total` = R$ 1.218,39; descontos = R$ 0,00;
+- XML: soma de `total` = R$ 163,00; descontos = R$ 8,15.
+
+A consulta agregada de `notas`/`itens` retornou:
+- Excel: soma de `valor_total` = R$ 6.198,70; descontos = R$ 49,81; 22 linhas com `valor_total` abaixo de quantidade × valor unitário por mais de R$ 0,02.
+- Foto: soma de `valor_total` = R$ 5.606,62; descontos = R$ 644,44; 48 linhas com `valor_total` abaixo de quantidade × valor unitário por mais de R$ 0,02.
+
+Esses agregados não bastam para definir fórmula por linha. Em particular, a presença de descontos e linhas abaixo do bruto não prova se o valor total já contém desconto; o caminho 059 explica por que pode conter valor final rateado.
+
+### 11.7 Fórmulas e classificação analítica propostas
+
+Não criar uma fórmula universal. A camada derivada deve usar origem e proveniência:
+1. **Entrada fiscal via RPC 059 no Mercado:** custo líquido total = `itens.valor_total`; custo líquido por unidade-base = `valor_total / quantidade_base`. Não deduzir `itens.desconto` outra vez.
+2. **NF-e ainda na Central Fiscal, antes da entrada no Mercado:** valor bruto da linha = `notas_fiscais_itens.total`; desconto da linha = `notas_fiscais_itens.desconto`. Custo líquido preliminar = total − desconto; rateio de frete/despesas/impostos só conforme política explicitamente definida e consistente com total a pagar.
+3. **Excel:** custo líquido não confirmado até conhecer a semântica da coluna `Valor Total` e da observação de desconto; não deduzir automaticamente.
+4. **Manual/outros:** mapear o formulário e o significado dos campos antes de calcular; se não for possível provar, marcar como não comparável em preço líquido.
+5. **Pedidos online:** manter separado; não misturar preço unitário de supermercado sem itemização e rateio confiáveis.
+
+Para qualquer origem, preservar os campos originais, registrar origem, fórmula/versão, componentes e confiança em camada derivada. Para kg/L, usar quantidade efetiva convertida para unidade-base. Para unidade/embalagem, comparar por conteúdo nominal apenas quando confirmado.
+
+## 12. CI da PR #228
+
+O workflow `.github/workflows/testes.yml` declara evento `pull_request` e não tem filtro de caminhos que exclua Markdown. Para o commit `7d55963ee55ac18cd03a00e7a805692a5e9519f6`, foi criado o run **Testes #729** (ID `47793729301`), encontrado em estado `in_progress` na consulta de 07/12/2026. Ainda não foi observado resultado final; não declarar CI verde até consultar novamente.

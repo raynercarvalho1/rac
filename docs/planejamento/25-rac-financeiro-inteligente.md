@@ -451,3 +451,29 @@ Implementar incrementalmente: primeiro adicionar leitura/persistência opcional 
 ### Atualização do CI — 07/12/2026
 
 A execução 729 (commit `7d55963`) foi cancelada automaticamente quando novos commits chegaram à mesma PR, conforme a regra de concorrência do workflow. A execução 730 (commit `52324d8`) também foi substituída pela execução mais recente. A execução 731, ID `47794272338`, referente ao HEAD atual `858cbd6`, foi criada e estava pendente na última consulta. A PR permanece aberta; aguardar o resultado da execução 731 antes de qualquer merge.
+
+## 14. Esclarecimento do proprietário sobre a origem real das notas — 07/12/2026
+
+O proprietário esclareceu a operação predominante:
+- A maioria das notas é de compras físicas em supermercados.
+- Essas notas são enviadas como **fotografias** do cupom/nota do mercado.
+- Nelas, o processo considera os valores dos itens e o total da nota, incluindo descontos.
+- Compras pela internet são minoria e normalmente entram por **PDF**.
+- O proprietário acredita que somente documentos de compras online podem conter/usar código de barras, mas não tem certeza; ele apenas envia o PDF. Isso ainda precisa ser verificado no parser e nos arquivos reais.
+- Portanto, não se deve descrever o fluxo predominante como importação de XML de NF-e nem presumir que GTIN/código de barras esteja presente nas compras físicas.
+
+### Correção da interpretação anterior
+
+A auditoria anterior examinou a estrutura da Central Fiscal e da RPC 059, mas generalizou conclusões do caminho fiscal estruturado para a operação predominante baseada em fotos. Essa generalização não está justificada.
+
+A consulta agregada mostrou registros classificados como `imagem`, `PDF` e `XML` em `notas_fiscais`, e origens `foto` e `excel` em `notas`; contudo, isso não prova por si só que todos os cupons físicos seguem exatamente a mesma fórmula ou que o PDF online contém GTIN. A operação descrita pelo proprietário passa a ser a referência para a investigação.
+
+### Diretriz revisada para a próxima auditoria
+
+1. Priorizar o caminho de foto de cupom físico: OCR/extração, confirmação dos itens, cálculo dos descontos, total conferido e gravação na nota/itens.
+2. Confirmar no código e em amostras reais se o valor de cada item já é líquido, se desconto é por linha ou global, e como o total final é reconciliado. Não aplicar dedução extra sem evidência.
+3. Auditar separadamente o caminho PDF de compras online, sem assumir que o PDF seja XML estruturado ou contenha GTIN.
+4. Tratar GTIN como informação opcional que pode eventualmente aparecer em alguns documentos; não é pressuposto nem requisito da operação predominante.
+5. Só depois comparar os caminhos e formalizar fórmulas por origem. Enquanto isso, nenhuma fórmula inferida da RPC 059 deve ser aplicada indiscriminadamente a notas de foto ou PDF.
+
+**Correção de prioridade:** o mapeamento de formulário manual/Excel deixa de ser a pendência principal imediata. A prioridade é provar o caminho foto → itens/valores/descontos → total da nota, seguido do caminho PDF online. A arquitetura deve refletir os fluxos realmente usados, não um fluxo fiscal teórico.

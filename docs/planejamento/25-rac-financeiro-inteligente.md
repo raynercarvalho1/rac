@@ -279,7 +279,7 @@ Implicações:
 
 ### 9. Situação do documento de exploração
 
-A investigação do fluxo de NF-e, do núcleo de correspondência, do histórico de preços e da importação Excel foi registrada nesta seção. A PR #228 continua aberta; a última consulta de Actions para o commit de documentação não retornou workflow run. Não há implementação nem migration nesta etapa.
+A investigação do fluxo de NF-e, do núcleo de correspondência, do histórico de preços e da importação Excel foi registrada nesta seção. A PR #229 continua aberta; a última consulta de Actions para o commit de documentação não retornou workflow run. Não há implementação nem migration nesta etapa.
 
 ### 10. Regra de produto: identificadores são auxiliares, nunca bloqueios — 07/12/2026
 
@@ -380,7 +380,7 @@ Não criar uma fórmula universal. A camada derivada deve usar origem e proveni�
 
 Para qualquer origem, preservar os campos originais, registrar origem, fórmula/versão, componentes e confiança em camada derivada. Para kg/L, usar quantidade efetiva convertida para unidade-base. Para unidade/embalagem, comparar por conteúdo nominal apenas quando confirmado.
 
-## 12. CI da PR #228
+## 12. CI da PR #229
 
 O workflow `.github/workflows/testes.yml` declara evento `pull_request` e não tem filtro de caminhos que exclua Markdown. Após o último commit de correção de prioridade, o HEAD da PR é `f2e07249a9b637059949be23f894c1a2b050543c`; a execução associada é **Testes #733** (ID `47794551379`), ainda `in_progress` na consulta de 07/12/2026. Não declarar CI verde até observar a conclusão.
 

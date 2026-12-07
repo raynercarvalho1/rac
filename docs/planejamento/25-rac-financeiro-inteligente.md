@@ -534,4 +534,30 @@ O caminho predominante informado pelo proprietário está implementado como **fo
 
 **Limite da auditoria:** a semântica está confirmada no código e na função de produção, mas não foi feita ainda uma re-leitura cega de fotos reais lado a lado com os cupons originais. Portanto, não afirmamos taxa de acerto da IA nem correção individual de cada valor histórico.
 
-**Status:** auditoria somente leitura; nenhuma alteração de schema, lógica, importador ou dado de produção. A documentação foi atualizada com o caminho real e suas referências.
+**Status da etapa anterior:** auditoria de arquitetura e semântica somente leitura; nenhuma alteração de produção. A etapa visual ficou pendente e é tratada na seção 15.6.
+
+
+### 15.6 Correções de implementação identificadas na auditoria estática — 07/12/2026
+
+A comparação entre o contrato da Edge Function rac-ia em produção (v27) e o consumidor em js/fiscal.js encontrou um defeito de rastreabilidade: o contrato retorna o modelo em resposta.consumo.modelo, mas a tela lia resposta.modelo, campo que não existe no tipo Resposta. Por isso, notas_fiscais_tentativas.modelo_ia ficou nulo, embora ia_uso_id apontasse para uma execução real. A conferência independente em ia_uso confirmou Anthropic / claude-sonnet-5-5 nos cinco registros da amostra. O código passa a ler o campo correto; **registros históricos não serão reescritos**.
+
+Também foram alinhados os textos da confirmação humana: o botão que efetivamente chama nota_fiscal_confirmar e o botão de notas antigas sem confirmação passam a exibir **“Estou de acordo”**, conforme a decisão registrada. Antes, a tela dizia “Salvar compra”, apesar de a documentação e o fluxo de banco tratarem esse clique como consentimento explícito. Comentários antigos que citavam piso de 90% foram atualizados para refletir o piso de 60% da confirmação única (060). A validação antiga 037/039 permanece intacta; a confirmação única envia a marca de revisão humana e a RPC 060 aplica o piso efetivo de 60%.
+
+#### Amostra real preparada para conferência visual
+
+Foram selecionadas cinco notas do fluxo atual, todas com tentativa de IA concluída e entrada no Mercado concluída. A seleção cobre descontos por item, desconto apenas no cabeçalho, ausência de desconto e confiança mínima:
+
+| Emissão | Estabelecimento | Itens | Originais | Desconto registrado | Confiança |
+|---|---|---:|---:|---:|---:|
+| 16/11/2026 | Confiança Sorocaba II | 21 | 3 imagens | R$ 2,59 no cabeçalho; R$ 0,00 nos itens | 80% |
+| 18/11/2026 | JAD Zogheib | 20 | 1 imagem | R$ 1,68 em item | 80% |
+| 27/11/2026 | Supermercados Confiança | 14 | 1 imagem | R$ 0,00 | 80% |
+| 30/11/2026 | Supermercados Confiança | 24 | 1 imagem | R$ 4,08 em itens | 80% |
+| 05/12/2026 | JAD Zogheib | 26 | 1 imagem | R$ 1,68 em item | 60% |
+
+Total: **5 notas e 7 imagens originais**. A amostra foi escolhida por variedade de estrutura e descontos, não por já parecer correta. O confronto precisa conferir descrição, quantidade/unidade, unitário, total bruto, desconto, total do cabeçalho e resultado lançado no Mercado, sem subtrair o desconto duas vezes de itens.valor_total.
+
+**Bloqueio para a etapa visual:** os originais estão no bucket Supabase familia, privado e protegido por autenticação/MFA. Esta sessão consegue consultar metadados e registros, mas não possui ação de Storage para baixar os bytes dos objetos. A comparação visual ainda não foi feita; é necessário anexar aqui os sete arquivos originais exportados da Central Fiscal. Nenhuma tentativa de substituir esse passo por inferência a partir dos números será considerada validação.
+
+**Produção:** nenhuma alteração de dados, schema, RPC ou Edge Function foi aplicada. As correções acima são de front-end/testes/documentação e devem passar pelo CI antes de qualquer publicação. A execução #734 verde pertence ao commit documental anterior; não valida estas novas alterações.
+

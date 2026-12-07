@@ -126,44 +126,54 @@
   }
 
   /* ---------- casca: abas internas e sair ---------- */
-  var VIEWS = [["central", "Central"], ["painel", "Painel do Mercado"], ["precos", "Preços"], ["consumo", "Consumo"], ["comparar", "Comparar"], ["alertas", "Alertas"], ["radar", "Radar"], ["notas", "Notas"], ["produtos", "Produtos"], ["importar", "Adicionar nota"], ["categoria", "Categoria"], ["produto", "Produto"], ["estabelecimento", "Estabelecimento"], ["area", "Área de consumo"], ["categorias", "Gestão de categorias"]];
+  var VIEWS = [["central", "Central"], ["painel", "Painel do Mercado"], ["precos", "Preços"], ["consumo", "Consumo"], ["comparar", "Comparar"], ["alertas", "Alertas"], ["radar", "Radar"], ["notas", "Notas"], ["produtos", "Produtos"], ["importar", "Adicionar nota"], ["categoria", "Categoria"], ["produto", "Produto"], ["estabelecimento", "Estabelecimento"], ["area", "Área de consumo"], ["categorias", "Gestão de categorias"], ["resumo", "Resumo"], ["porcategoria", "Categorias"]];   /* rotas válidas; os rótulos da navegação ficam em ABAS e menuMais */
+  /* navegação (07/12/2026, pedido do dono): 4 abas fixas + "⋯ Mais"; toda outra tela tem "‹ Voltar" (volta à tela anterior da Central, ou ao Resumo) */
+  var ABAS = [["resumo", "Resumo", { resumo: 1 }], ["porcategoria", "Categorias", { porcategoria: 1, categoria: 1 }], ["precos", "Produtos", { precos: 1, produto: 1 }], ["notas", "Notas", { notas: 1 }]];
+  var HIST = [];
+  function voltar() { HIST.pop(); var ant = HIST.pop() || "#mercado/resumo"; if (location.hash === ant) { var p = ant.split("/"); drawApp(p[1], p.slice(2).join("/") || undefined); } else location.hash = ant; }
+  function menuMais(v, arg) {
+    var N = NU(), itens = [["central", "Análise detalhada"]], d = h("details", { class: "mk-mais" }), lista = h("div", { class: "mk-mais-lista" });
+    if (ehProprietario()) {
+      var cfg = areaCfg(), R = N.arResumo(centralDados().compras, cfg, {}), qtd = {}; R.areas.forEach(function (a) { qtd[a.id] = a.itens; });
+      cfg.areas.forEach(function (a) { if (qtd[a.id]) itens.push(["area/" + a.id, "Área: " + a.nome]); });
+      if (R.semArea.itens) itens.push(["area/nao-classificados", "Não classificados (" + R.semArea.itens + ")"]);
+    }
+    itens.push(["consumo", "Consumo"], ["comparar", "Comparar períodos"], ["produtos", "Organizar produtos (renomear e juntar)"]);
+    if (ehDono()) { var n = alContar(); itens.push(["alertas", "Alertas" + (n ? " (" + n + ")" : "")], ["radar", "Radar de preços"]); }
+    if (ehProprietario()) itens.push(["categorias", "⚙ Gestão de categorias"]);
+    var atual = v + (v === "area" ? "/" + arg : ""), ativo = itens.some(function (x) { return x[0] === atual; }) || v === "estabelecimento" || v === "importar" || v === "painel";
+    d.appendChild(h("summary", { "aria-current": ativo ? "page" : null }, "⋯ Mais"));
+    itens.forEach(function (x) { lista.appendChild(h("a", { href: "#mercado/" + x[0], "aria-current": x[0] === atual ? "page" : null, text: x[1] })); });
+    d.appendChild(lista); return d;
+  }
   function drawApp(sub, arg) {
     if (sub === "painel" && ehProprietario()) { sub = "area"; arg = "mercado"; }   /* o Painel do Mercado é a área Mercado (docs/central-areas.md, Lote A) */
     /* categoria, produto e estabelecimento são da casa também desde 12/11/2026 (pedido do dono); o Radar, desde 16/11/2026 */
-    var v = VIEWS.some(function (x) { return x[0] === sub && (x[0] !== "radar" || ehDono()) && ((x[0] !== "area" && x[0] !== "categorias") || ehProprietario()); }) ? sub : (rows.length || (onl && onl.length) ? "central" : "importar");
+    var v = VIEWS.some(function (x) { return x[0] === sub && (x[0] !== "radar" || ehDono()) && ((x[0] !== "area" && x[0] !== "categorias") || ehProprietario()); }) ? sub : (rows.length || (onl && onl.length) ? "resumo" : "importar");
+    var aqui = "#mercado/" + v + (arg ? "/" + arg : "");
+    if (HIST[HIST.length - 1] !== aqui) { HIST.push(aqui); if (HIST.length > 30) HIST.shift(); }
     /* redesenhar não pode pular a rolagem: senão o 2º clique cai em outro quadro */
     var y = window.scrollY, r = root(); r.innerHTML = "";
-    /* cabeçalho em 3 faixas: 1) título e ações gerais; 2) navegação principal em largura total (os 5 itens sempre visíveis, sem rolagem);
-       3) navegação secundária com as demais áreas. Os destinos, os links e o estado ativo (aria-current) são os de sempre; "Adicionar nota" segue fora das abas. */
-    var PRINCIPAIS = { central: 1 };   /* a caixa grande: Central e as áreas de consumo; Painel do Mercado, Preços, Consumo e Comparar ficam na faixa de baixo (navAreas) */
-    var nav1 = h("nav", { class: "mk-nav", "aria-label": "Central de Compras" }), nav2 = h("nav", { class: "mk-nav2", "aria-label": "Outras áreas da Central de Compras" });
-    var nSec = 0;
-    VIEWS.forEach(function (x) {
-      if (x[0] === "importar" || x[0] === "categoria" || x[0] === "produto" || x[0] === "estabelecimento" || x[0] === "area" || x[0] === "categorias" || x[0] === "painel" || x[0] === "precos" || x[0] === "consumo" || x[0] === "comparar" || ((x[0] === "alertas" || x[0] === "radar") && !ehDono())) return;
-      var n = x[0] === "alertas" ? alContar() : 0;
-      if (!PRINCIPAIS[x[0]]) nSec++;
-      (PRINCIPAIS[x[0]] ? nav1 : nav2).appendChild(h("a", { href: "#mercado/" + x[0], "aria-current": x[0] === v ? "page" : null, text: x[1] + (n ? " (" + n + ")" : "") }));
-    });
+    var nav1 = h("nav", { class: "mk-nav", "aria-label": "Central de Compras" });
+    ABAS.forEach(function (x) { nav1.appendChild(h("a", { href: "#mercado/" + x[0], "aria-current": x[2][v] ? "page" : null, text: x[1] })); });
+    nav1.appendChild(menuMais(v, arg));
     var add = h("a", { class: "mkadd", href: "#fiscal" }, h("span", { "aria-hidden": "true", text: "+" }), " Adicionar nota"),   /* a leitura de nota que funciona é a da Central Fiscal (XML, PDF ou foto; "Estou de acordo" lança no Mercado) */
       addPed = h("a", { class: "mkadd", href: "#alimentacao/novo" }, h("span", { "aria-hidden": "true", text: "+" }), " Adicionar pedido");
     var out = h("button", { type: "button", class: "ghostbtn", text: "Sair" });
     out.onclick = function () { sb.auth.signOut().then(function () { location.reload(); }); };
     var cab = h("div", { class: "mk-cab" }, h("div", { class: "mk-tit" }, h("div", null, h("h1", { text: "Central de Compras" }), h("span", { class: "sub", text: user.email })), out), h("div", { class: "mk-acoes" }, add, addPed));
-    /* caixa grande: Central (tudo) + cada área de consumo (dono e casa); faixa de baixo: Painel do Mercado, Preços, Consumo, Comparar, Não classificados e Gestão de categorias */
-    if (ehProprietario()) areasNoNav1(nav1, v, arg);
     r.appendChild(cab); r.appendChild(nav1);
-    if (ehProprietario()) r.appendChild(navAreas(v, arg));
-    if (nSec) r.appendChild(nav2);
+    if (!ABAS.some(function (x) { return x[0] === v; })) { var vb = h("button", { type: "button", class: "ghostbtn mk-voltar", text: "‹ Voltar" }); vb.onclick = voltar; r.appendChild(vb); }
     var body = h("div", { class: "stack" }); r.appendChild(body);
     PN.rota = v; PN.arg = arg;
     if (v === "area" || v === "central") { var na = v === "area" ? String(arg || "") : ""; PN.area = na; PN.cab = true; if (PN.areaAnt !== na) { PN.areaAnt = na; CU.estab = ""; CU.cat = ""; st.pick = null; st.kpi = null; st.kpiNota = null; } }
     else if (v === "painel") { PN.area = "mercado"; PN.cab = false; }
     /* sem notas do Mercado, as páginas de mercado ainda abrem quando há pedidos online (elas usam as compras unificadas da Central) */
-    if (!rows.length && v !== "importar" && v !== "radar" && v !== "central" && !(onl && onl.length && (v === "categoria" || v === "produto" || v === "estabelecimento" || v === "area" || v === "categorias"))) {
+    if (!rows.length && v !== "importar" && v !== "radar" && v !== "central" && v !== "resumo" && !(onl && onl.length && (v === "resumo" || v === "porcategoria" || v === "categoria" || v === "produto" || v === "estabelecimento" || v === "area" || v === "categorias"))) {
       body.appendChild(h("div", { class: "panel" }, h("p", { class: "empty" }, "Ainda não há compras na sua conta. ", h("a", { class: "link", href: "#mercado/importar", text: "Importe o seu Excel" }), " para começar.")));
       return;
     }
-    ({ central: viewCentral, painel: viewPainel, precos: viewPrecos, consumo: viewConsumo, comparar: viewComparar, alertas: viewAlertas, radar: viewRadar, notas: viewNotas, produtos: viewProdutos, importar: viewImportar,
+    ({ resumo: viewResumo, porcategoria: viewPorCategoria, central: viewCentral, painel: viewPainel, precos: viewPrecos, consumo: viewConsumo, comparar: viewComparar, alertas: viewAlertas, radar: viewRadar, notas: viewNotas, produtos: viewProdutos, importar: viewImportar,
       area: function (b) { viewPainel(b); }, categorias: viewCategorias,
       categoria: function (b) { viewCategoria(b, arg); }, produto: function (b) { viewProduto(b, arg); }, estabelecimento: function (b) { viewEstabelecimento(b, arg); } })[v](body);
     window.scrollTo(0, y);
@@ -643,7 +653,8 @@
     if (st.pmes && meses.indexOf(st.pmes) < 0) st.pmes = "";
     var top = h("div", { class: "panel" },
       h("h2", { text: "Preços ao longo do tempo" }),
-      h("p", { class: "sub", text: "Preço por unidade (ou por kg) em cada compra. Clique num produto para ver o gráfico e onde saiu mais barato." }));
+      h("p", { class: "sub", text: "Preço por unidade (ou por kg) em cada compra. Clique num produto para ver o gráfico e onde saiu mais barato." }),
+      h("div", { class: "vfil" }, h("a", { class: "ghostbtn", href: "#mercado/produtos", text: "Organizar produtos (renomear e juntar) ›" })));
     var tools = h("div", { class: "vfil" });
     var q = h("input", { type: "search", placeholder: "Buscar produto", "aria-label": "Buscar produto", value: st.q, autocomplete: "off" });
     var sort = h("select", { "aria-label": "Ordenar" },
@@ -1461,7 +1472,8 @@
     var g = Object.values(groupBy(rows, function (x) { return x.nota; })).map(function (l) {
       return { data: l[0].data, mercado: l[0].mercado, numero: l[0].numero, pag: l[0].forma_pagamento, itens: l, total: sum(l, function (x) { return x.valor_total; }) };
     }).sort(function (a, b) { return b.data.localeCompare(a.data); });
-    var p = panel("Notas", g.length + " compras registradas");
+    var p = panel("Notas", g.length + " compras registradas no Mercado. Os pedidos online ficam em Compras online.");
+    p.appendChild(h("div", { class: "vfil" }, h("a", { class: "mkadd", href: "#fiscal" }, h("span", { "aria-hidden": "true", text: "+" }), " Adicionar nota"), h("a", { class: "ghostbtn", href: "#compras", text: "Compras online ›" })));
     g.forEach(function (n) {
       /* chegou por um item (página do produto, da categoria ou do estabelecimento): a nota abre pelo topo, com o item em destaque logo abaixo do cabeçalho e marcado na lista */
       var aberta = st.notaAberta === n.data + "|" + n.mercado + "|" + (n.numero || ""), alvo = aberta && st.notaItem ? n.itens.filter(function (x) { return x.id === st.notaItem; })[0] || null : null, alvoBox = null, topo = null;
@@ -1617,7 +1629,7 @@
   function viewCategoria(body, arg) {
     if (onl === null) { aguardarOnline(body, "categoria", arg); return; }
     var N = NU(), nome = arg2nome(arg), B = cmBase(), lin = N.cmLinhas(B.lista), c = N.cmCategoria(lin, nome, CM.ord), R = N.cuResumo(B.lista), redes = function () { drawApp("categoria", arg); };
-    body.appendChild(trilha([{ txt: "Central", href: "#mercado/central" }, { txt: "Categorias" }, { txt: c.categoria }]));
+    body.appendChild(trilha([{ txt: "Resumo", href: "#mercado/resumo" }, { txt: "Categorias", href: "#mercado/porcategoria" }, { txt: c.categoria }]));
     body.appendChild(cmFiltros(B.all, redes));
     var totItens = R.total - R.ajustes;
     var p = panel(c.categoria, c.produtos.length ? c.produtos.length + (c.produtos.length === 1 ? " produto" : " produtos") + " · " + c.compras + (c.compras === 1 ? " compra" : " compras") + " · " + money(c.total) + " gastos " + cmRotPer(B.per) + ". Abra um produto para ver o histórico de preços pagos" + (ehDono() ? " e as ofertas encontradas" : "") + "."
@@ -1679,7 +1691,7 @@
   function viewEstabelecimento(body, arg) {
     if (onl === null) { aguardarOnline(body, "estabelecimento", arg); return; }
     var N = NU(), nome = arg2nome(arg), B = cmBase(), E = N.cmEstabelecimento(B.lista, nome, CM.ordE), redes = function () { drawApp("estabelecimento", arg); };
-    body.appendChild(trilha([{ txt: "Central", href: "#mercado/central" }, { txt: "Estabelecimentos" }, { txt: nome }]));
+    body.appendChild(trilha([{ txt: "Resumo", href: "#mercado/resumo" }, { txt: "Estabelecimentos" }, { txt: nome }]));
     body.appendChild(cmFiltros(B.all, redes));
     var p = panel(nome, E.compras ? E.compras + (E.compras === 1 ? " compra" : " compras") + " · " + money(E.total) + " " + cmRotPer(B.per) + (E.canais.online && E.canais.presencial ? " (presenciais e online)" : E.canais.online ? " (online)" : " (presenciais)") + "." : "Nenhuma compra neste estabelecimento " + cmRotPer(B.per) + ".");
     if (E.emissores.length) p.appendChild(h("p", { class: "sub", text: "Emissor fiscal das notas: " + E.emissores.join("; ") + "." }));
@@ -1747,7 +1759,7 @@
     var N = NU(), nome = arg2nome(arg), rp = N.cmLinhas(centralDados().compras).filter(function (x) { return x.produto === nome; }), d = rp.length ? N.mkcProduto(rp) : null;
     if (!d) { body.appendChild(h("div", { class: "panel" }, h("p", { class: "empty" }, "Produto não encontrado nas suas compras. ", h("a", { class: "link", href: "#mercado/central", text: "Voltar à Central" })))); return; }
     var b0 = d.unidades[0], un = cmUn;
-    body.appendChild(trilha([{ txt: "Central", href: "#mercado/central" }, { txt: d.categoria || "Outros", href: linkCat(d.categoria || "Outros") }, { txt: d.nome }]));
+    body.appendChild(trilha([{ txt: "Resumo", href: "#mercado/resumo" }, { txt: d.categoria || "Outros", href: linkCat(d.categoria || "Outros") }, { txt: d.nome }]));
     /* 1) cabeçalho e o que foi PAGO */
     var nOn = rp.filter(function (x) { return x.fonte === "online"; }), chOn = nOn.length ? nOn[nOn.length - 1].chave_online : null;
     var cab = panel(d.nome, d.categoria + " · " + d.compras + (d.compras === 1 ? " compra" : " compras") + " · " + money(d.total) + " gastos no total · " + (d.mercados.length === 1 ? "comprado em " + d.mercados[0] : "comprado em " + d.mercados.length + " lugares") + ".");
@@ -2339,6 +2351,99 @@
       return b;
     }));
   }
+  /* ---------- Resumo e Categorias (07/12/2026, docs/central-compras.md "Resumo e destaques") ----------
+     O Resumo responde de cara: quanto foi o mês (× o anterior até o mesmo dia), em que categorias e o que saiu do normal (NUCLEO.ccrDestaques, cada um leva à prova).
+     Só leitura; as contas são do núcleo sobre as mesmas compras da Análise detalhada (notas + pedidos online, sem duplicar). */
+  function resBase() {
+    var N = NU(), D = centralDados(), cfg = areaCfg(), a = ehProprietario() ? st.areaR || "" : "";
+    if (a && !cfg.ids[a]) a = st.areaR = "";
+    var base = a ? N.arCompras(D.compras, a, cfg) : D.compras, meses = {};
+    base.forEach(function (c) { if (c.mes) meses[c.mes] = 1; });
+    var ms = Object.keys(meses).sort(), hj = hojeLocal().slice(0, 7);
+    if (!st.resMes || ms.indexOf(st.resMes) < 0) st.resMes = ms.indexOf(hj) >= 0 ? hj : ms[ms.length - 1];
+    return { N: N, base: base, linhas: N.cmLinhas(base), meses: ms, mes: st.resMes };
+  }
+  function resChips(redes) {
+    if (!ehProprietario()) return null;
+    var cfg = areaCfg(), R = NU().arResumo(centralDados().compras, cfg, {}), com = R.areas.filter(function (a) { return a.itens; });
+    if (com.length < 2) return null;
+    var seg = h("div", { class: "seg mkareasel", role: "group", "aria-label": "Área de consumo" });
+    [{ id: "", nome: "Tudo" }].concat(com).forEach(function (a) { var b = h("button", { type: "button", "aria-pressed": String((st.areaR || "") === a.id), text: a.nome }); b.onclick = function () { st.areaR = a.id; redes(); }; seg.appendChild(b); });
+    return seg;
+  }
+  function resMesNav(B, redes) {
+    var i = B.meses.indexOf(B.mes), ant = h("button", { type: "button", class: "ghostbtn", "aria-label": "Mês anterior", text: "‹" }), prox = h("button", { type: "button", class: "ghostbtn", "aria-label": "Próximo mês", text: "›" });
+    ant.disabled = i <= 0; prox.disabled = i >= B.meses.length - 1;
+    ant.onclick = function () { st.resMes = B.meses[i - 1]; redes(); }; prox.onclick = function () { st.resMes = B.meses[i + 1]; redes(); };
+    var t = mesNome(B.mes); return h("div", { class: "mk-mesnav" }, ant, h("b", { text: t.charAt(0).toUpperCase() + t.slice(1) }), prox);
+  }
+  /* uma linha por categoria: barra do mês e, mais clara, a do mês anterior (até o mesmo dia); toque abre a categoria naquele mês */
+  function resCatBarras(lista, mes) {
+    var max = Math.max.apply(null, lista.map(function (x) { return Math.max(x.atual, x.anterior); }).concat([1]));
+    return h("div", { class: "hbars mk-catcmp" }, lista.map(function (x) {
+      var b = h("button", { type: "button", class: "hb", title: x.categoria + ": " + money(x.atual) + " (antes " + money(x.anterior) + ")" },
+        h("span", { class: "hbl" }, x.categoria, h("small", { text: "antes " + money(x.anterior) })),
+        h("span", { class: "hbt" }, h("span", { class: "hbf", style: "width:" + (x.atual / max * 100).toFixed(1) + "%" }), h("span", { class: "hbf hbf-ant", style: "width:" + (x.anterior / max * 100).toFixed(1) + "%" })),
+        h("span", { class: "hbv" }, money(x.atual), " ", varTag(x.pct)));
+      b.onclick = function () { CU.per = mes; location.hash = linkCat(x.categoria); };
+      if (window.racDica) window.racDica.ligar(b, function () { return [x.categoria, money(x.atual) + " agora · " + money(x.anterior) + " antes" + (x.pct != null ? " · " + (x.dif > 0 ? "+" : "") + PCT.format(x.pct) : "")]; });
+      return b;
+    }));
+  }
+  function resDestaque(d, mes, P) {
+    var un = d.unidade ? cmUn(d.unidade) : "", tit, det, href = d.tipo === "categoria" ? linkCat(d.categoria) : linkProd(d.produto), dm = function (iso) { return iso.slice(8, 10) + "/" + iso.slice(5, 7); };
+    if (d.tipo === "categoria") { tit = d.categoria + " subiu " + PCT.format(d.pct); det = money(d.atual) + " contra " + money(d.anterior) + " no mesmo período de " + MESES[+P.mesAnterior.slice(5) - 1] + "." + (d.produtos.length ? " Puxado por " + d.produtos.join(" e ") + "." : ""); }
+    else if (d.tipo === "acima_media") { tit = d.produto + ": pago " + PCT.format(d.pct) + " acima da sua média"; det = money(d.preco) + un + " em " + dm(d.data) + " (" + semCidade(d.estab) + "); média de " + money(d.media) + un + " nas " + d.n + " compras anteriores."; }
+    else if (d.tipo === "mais_barato") { tit = d.produto + ": " + PCT.format(d.pct) + " mais barato em " + semCidade(d.outro.estab); det = money(d.outro.preco) + un + " lá em " + dm(d.outro.data) + " × " + money(d.preco) + un + " em " + semCidade(d.estab) + " em " + dm(d.data) + "."; }
+    else { tit = "Pode estar acabando: " + d.produto; det = "Você compra a cada ~" + d.intervalo + " dias; a última compra foi há " + d.dias + " dias (" + dm(d.ultima) + ")."; }
+    var a = h("a", { class: "mk-dest mk-dest-" + d.tipo, href: href }, h("b", { text: tit }), h("span", { class: "sub", text: det }));
+    if (d.tipo === "categoria") a.onclick = function () { CU.per = mes; };
+    return a;
+  }
+  function viewResumo(body) {
+    if (onl === null) { aguardarOnline(body, "resumo"); return; }
+    var redes = function () { drawApp("resumo"); }, chips = resChips(redes), B = resBase(), N = B.N, hoje = hojeLocal();
+    if (onlAviso) body.appendChild(h("div", { class: "panel" }, h("p", { class: "sub", role: "status", text: onlAviso })));
+    if (chips) body.appendChild(chips);
+    if (!B.meses.length) { body.appendChild(h("div", { class: "panel" }, h("p", { class: "empty" }, "Ainda não há compras" + (st.areaR ? " nesta área" : "") + ". ", h("a", { class: "link", href: "#fiscal", text: "Adicione uma nota" })))); return; }
+    var K = N.cuComparar(B.base, {}, B.mes, hoje), P = K.periodo, mAnt = MESES[+P.mesAnterior.slice(5) - 1];
+    var cmp = K.anterior.total > 0 ? h("p", { class: "sub" }, varTag(K.pct), " " + (K.dif > 0 ? "+" : "") + money(K.dif) + " contra " + money(K.anterior.total) + (P.parcial ? " de 1 a " + P.diaAnterior + " de " + mAnt : " em " + mAnt)) : h("p", { class: "sub", text: "Sem compras em " + mAnt + " para comparar." });
+    var top = h("div", { class: "panel mk-res" }, resMesNav(B, redes),
+      h("span", { class: "kl", text: P.parcial ? "Gasto até hoje (dia " + P.dia + ")" : "Gasto no mês" }), h("b", { class: "mk-res-total", text: money(K.atual.total) }), cmp,
+      h("p", { class: "sub", text: K.atual.compras + (K.atual.compras === 1 ? " compra · " : " compras · ") + K.atual.itens + (K.atual.itens === 1 ? " item" : " itens") + (K.atual.media != null ? " · média de " + money(K.atual.media) + " por compra" : "") }));
+    if (P.parcial) { var fech = N.cuResumo(N.cuFiltrar(B.base, N.cuPeriodo(P.mesAnterior, hoje))).total; if (fech > 0) top.appendChild(h("p", { class: "sub", text: mAnt.charAt(0).toUpperCase() + mAnt.slice(1) + " fechou em " + money(fech) + "." })); }
+    body.appendChild(top);
+    /* o que saiu do normal: no máximo 3, o resto em "ver todos" */
+    var Ds = N.ccrDestaques(B.linhas, B.mes, hoje), pd = panel("Destaques do mês", "Calculados sobre as suas compras. Toque para ver de onde vem cada número.");
+    if (!Ds.length) pd.appendChild(h("p", { class: "empty", text: "Nada fora do normal em " + MESES[+B.mes.slice(5) - 1] + "." }));
+    Ds.slice(0, st.resTodos ? Ds.length : 3).forEach(function (d) { pd.appendChild(resDestaque(d, B.mes, P)); });
+    if (Ds.length > 3) { var vt = h("button", { type: "button", class: "ghostbtn", text: st.resTodos ? "Mostrar só os 3 principais" : "Ver todos os " + Ds.length + " destaques" }); vt.onclick = function () { st.resTodos = !st.resTodos; redes(); }; pd.appendChild(h("div", { class: "vfil" }, vt)); }
+    body.appendChild(pd);
+    var C = N.ccrCategorias(B.linhas, B.mes, hoje).lista, pc = panel("Por categoria", P.parcial ? "Este mês × o mesmo período de " + mAnt + " (até o dia " + P.diaAnterior + "). Toque para ver os produtos." : "Este mês × " + mAnt + ". Toque para ver os produtos.");
+    if (!C.length) pc.appendChild(h("p", { class: "empty", text: "Nenhum item no período." })); else pc.appendChild(resCatBarras(C.slice(0, 6), B.mes));
+    if (C.length > 6) pc.appendChild(h("a", { class: "link", href: "#mercado/porcategoria", text: "Ver as " + C.length + " categorias ›" }));
+    body.appendChild(pc);
+    var E = K.atual.porEstab.slice(0, 5);
+    if (E.length) { var pe = panel("Por mercado", "Onde foi o gasto do mês. Toque para ver as compras e os preços de cada lugar.");
+      E.forEach(function (e) { var ae = pe.appendChild(h("a", { class: "mk-dest", href: linkEst(e.nome) }, h("b", { text: semCidade(e.nome) + " · " + money(e.total) }), h("span", { class: "sub", text: e.n + (e.n === 1 ? " compra" : " compras") + " · " + PCT.format(K.atual.total ? e.total / K.atual.total : 0) + " do mês" }))); ae.onclick = function () { CU.per = B.mes; }; });
+      body.appendChild(pe); }
+    body.appendChild(h("a", { class: "panel mk-dest", href: "#mercado/central" }, h("b", { text: "Análise detalhada ›" }), h("span", { class: "sub", text: "Gráficos do mês, canal, mês a mês, comparar períodos livres e a conferência dos totais." })));
+  }
+  function viewPorCategoria(body) {
+    if (onl === null) { aguardarOnline(body, "porcategoria"); return; }
+    var redes = function () { drawApp("porcategoria"); }, chips = resChips(redes), B = resBase(), hoje = hojeLocal();
+    if (chips) body.appendChild(chips);
+    if (!B.meses.length) { body.appendChild(h("div", { class: "panel" }, h("p", { class: "empty", text: "Ainda não há compras." }))); return; }
+    var R = B.N.ccrCategorias(B.linhas, B.mes, hoje), P = R.periodo, mAnt = MESES[+P.mesAnterior.slice(5) - 1], l = R.lista.slice();
+    if (st.catOrd === "subiu") l.sort(function (a, b) { return b.dif - a.dif || b.atual - a.atual; });
+    var seg = h("div", { class: "seg", role: "group", "aria-label": "Ordenar" });
+    [["", "Maior gasto"], ["subiu", "Mais subiu"]].forEach(function (x) { var b = h("button", { type: "button", "aria-pressed": String((st.catOrd || "") === x[0]), text: x[1] }); b.onclick = function () { st.catOrd = x[0]; redes(); }; seg.appendChild(b); });
+    var p = panel("Categorias", (P.parcial ? "Este mês × o mesmo período de " + mAnt + " (até o dia " + P.diaAnterior + ")." : "Este mês × " + mAnt + ".") + " Toque numa categoria para ver os produtos, os preços e os últimos 12 meses.");
+    body.appendChild(h("div", { class: "panel mk-res" }, resMesNav(B, redes), seg));
+    if (!l.length) p.appendChild(h("p", { class: "empty", text: "Nenhum item no período." })); else p.appendChild(resCatBarras(l, B.mes));
+    p.appendChild(h("p", { class: "sub" }, "A categoria de cada produto muda na página dele (e vale para todo o histórico). ", ehProprietario() ? h("a", { class: "link", href: "#mercado/categorias", text: "Áreas de consumo ›" }) : null));
+    body.appendChild(p);
+  }
   /* Central = o motor único sem filtro de área (docs/central-areas.md, Lote A): mesmo painel do Mercado + "Por área" + conferência dos totais */
   function viewCentral(body) { PN.area = ""; PN.cab = true; PN.rota = "central"; PN.arg = ""; viewPainel(body); }
   /* blocos que só a Central tem: pedidos online com a mesma data e valor de uma nota (duplicidade possível) e o que não entra na soma (conferência dos totais) */
@@ -2352,19 +2457,6 @@
     tot.appendChild(h("p", { class: "sub", text: "Cada fonte mantém o seu cálculo: o Mercado soma os itens das notas; o online usa o total pago do pedido (com desconto, frete e taxas). Nada é somado duas vezes." }));
     fo.forEach(function (k) { tot.appendChild(h("p", { class: "sub", text: "Fora da soma: " + D.fora[k].n + " " + (rot[k] || k) + " (" + money(D.fora[k].valor) + ")." })); });
     body.appendChild(tot);
-  }
-  /* caixa grande: depois de "Central" (consolidada, tudo), um botão por área de consumo */
-  function areasNoNav1(nav1, v, arg) {
-    var cfg = areaCfg(), R = NU().arResumo(centralDados().compras, cfg, {}), itens = {}; R.areas.forEach(function (a) { itens[a.id] = a.itens; });
-    cfg.areas.forEach(function (a) { if (a.ocultaVazia && !itens[a.id] && !(v === "area" && arg === a.id)) return; nav1.appendChild(h("a", { href: "#mercado/area/" + a.id, "aria-current": v === "area" && arg === a.id ? "page" : null, text: a.nome })); });
-  }
-  /* faixa de baixo (quebra de linha, sem rolagem lateral): Preços · Consumo · Comparar · Não classificados (se houver) · Gestão de categorias */
-  function navAreas(v, arg) {
-    var N = NU(), cfg = areaCfg(), R = N.arResumo(centralDados().compras, cfg, {}), nav = h("nav", { class: "mk-nav2 mk-areas", "aria-label": "Análises e gestão de categorias" });
-    [["precos", "Preços"], ["consumo", "Consumo"], ["comparar", "Comparar"]].forEach(function (x) { nav.appendChild(h("a", { href: "#mercado/" + x[0], "aria-current": x[0] === v ? "page" : null, text: x[1] })); });
-    if (R.semArea.itens) nav.appendChild(h("a", { href: "#mercado/area/nao-classificados", "aria-current": v === "area" && arg === "nao-classificados" ? "page" : null, text: "Não classificados (" + R.semArea.itens + ")" }));
-    nav.appendChild(h("a", { href: "#mercado/categorias", "aria-current": v === "categorias" ? "page" : null, text: "⚙ Gestão de categorias" }));
-    return nav;
   }
   /* Central: quanto cada área pesa no total. Σ áreas + não classificados + ajustes = total da Central (nada contado duas vezes) */
   function painelAreas(all, f) {
@@ -2466,7 +2558,7 @@
     /* Compras online chama depois de gravar, anexar, marcar ou apagar um pedido: a Central lê os pedidos de novo na próxima vez que abrir */
     esquecerOnline: function () { onl = null; ped = []; cuMemo = null; lidoEm.online = 0; },
     /* só para os testes automáticos (tests/): leitura da resposta da nota pela foto */
-    _teste: { drawApp: drawApp, viewCentral: viewCentral, viewCategorias: viewCategorias, areaCfg: areaCfg, linhasPainel: linhasPainel, rowsT: rowsT, PN: PN, navAreas: navAreas, CU: CU, CM: CM, reler: reler, lidoEm: lidoEm, ligarAtualizar: ligarAtualizar, usarOnline: function (l) { onl = l; ped = l && l.pedidos || []; onlAviso = ""; cuMemo = null; lidoEm.assOnline = assOnlineDe(l); }, centralDados: centralDados, viewNotas: viewNotas, trocarSb: function (x) { sb = x; }, salvarClasse: salvarClasse, formClasse: formClasse, mig: function (v) { mig046 = v; }, st: st, hoje: function (v) { hojeFixo = v; }, viewPainel: viewPainel, viewAlertas: viewAlertas, viewComparar: viewComparar, viewPrecos: viewPrecos, usar: function (r, u) { rows = r; lidoEm.assNotas = assinaturaNotas(r); if (u) user = u; }, viewConsumo: viewConsumo, salvar: function (f) { var a = salvarArquivo; if (f) salvarArquivo = f; return a; }, listaCats: listaCats } };
+    _teste: { drawApp: drawApp, viewCentral: viewCentral, viewResumo: viewResumo, viewPorCategoria: viewPorCategoria, HIST: HIST, voltar: voltar, viewCategorias: viewCategorias, areaCfg: areaCfg, linhasPainel: linhasPainel, rowsT: rowsT, PN: PN, CU: CU, CM: CM, reler: reler, lidoEm: lidoEm, ligarAtualizar: ligarAtualizar, usarOnline: function (l) { onl = l; ped = l && l.pedidos || []; onlAviso = ""; cuMemo = null; lidoEm.assOnline = assOnlineDe(l); }, centralDados: centralDados, viewNotas: viewNotas, trocarSb: function (x) { sb = x; }, salvarClasse: salvarClasse, formClasse: formClasse, mig: function (v) { mig046 = v; }, st: st, hoje: function (v) { hojeFixo = v; }, viewPainel: viewPainel, viewAlertas: viewAlertas, viewComparar: viewComparar, viewPrecos: viewPrecos, usar: function (r, u) { rows = r; lidoEm.assNotas = assinaturaNotas(r); if (u) user = u; }, viewConsumo: viewConsumo, salvar: function (f) { var a = salvarArquivo; if (f) salvarArquivo = f; return a; }, listaCats: listaCats } };
   /* apelidos de compatibilidade (Fase 2 · A1): RACmercado.url e .chave leem a camada de dados (js/dados.js) */
   ["url", "chave"].forEach(function (k) { Object.defineProperty(window.RACmercado, k, { enumerable: true, get: function () { return window.RACdados ? window.RACdados[k] : undefined; } }); });
 })();

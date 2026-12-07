@@ -158,7 +158,7 @@ for (const [w, alt] of [[390, 844], [440, 956], [1440, 900]]) for (const tema of
 /* Etapa D · Lote B (05/12/2026, decisão do dono: protótipo "Finanças" na aba Central, para os dois papéis; protótipo "Compras" na Lista de compras) */
 for (const papel of ["dono", "casa"]) for (const [w, hgt] of [[440, 956], [1440, 900]]) for (const tema of ["dark", "light"]) {
   test(`Finanças RAC Tech na Central · ${papel} · ${w} · ${tema}: mês com ‹ ›, gasto do mês com o acumulado (pontos de 44 px, dica), categorias que somam 100%, sem rolagem lateral`, { skip: pular, timeout: 120000 }, async () => {
-    const { pag, erros, fechar } = await abrirApp({ papel, tema, largura: w, altura: hgt, hash: "#mercado", tabelas: { registros: REGISTROS() } });
+    const { pag, erros, fechar } = await abrirApp({ papel, tema, largura: w, altura: hgt, hash: "#mercado/central", tabelas: { registros: REGISTROS() } });
     try {
       await pag.waitForSelector("#mercado .fin .rtp-area .rtp-ponto", { timeout: 15000 });
       const m = await pag.evaluate(() => { const f = document.querySelector("#mercado .fin"), r = (e) => e.getBoundingClientRect();

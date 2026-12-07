@@ -60,8 +60,8 @@ test("cuDeDelivery: valor = total pago; itens por categoria (Delivery × Restaur
 test("a área Delivery é de fábrica; Delivery e Restaurante vão para ela; ela só aparece na navegação quando tem dados", () => {
   const c = N.arConfig(null); assert.equal(N.arAreaDe(c, "Delivery"), "delivery"); assert.equal(N.arAreaDe(c, "Restaurante"), "delivery"); assert.equal(N.arAreaDe(c, "Mercearia"), "mercado");
   assert.ok(c.areas.find((a) => a.id === "delivery").ocultaVazia);
-  const chips = () => achar(RAIZ, (e) => e.tag === "nav" && e.attrs["aria-label"] === "Central de Compras").flatMap((x) => achar(x, (e) => e.tag === "a").map(texto));
-  ambiente(); T.drawApp("central"); assert.deepEqual(chips(), ["Central", "Mercado", "Automotivo", "Farmácia", "Bebê/Infantil", "Delivery"]);
+  const chips = () => achar(RAIZ, (e) => e.tag === "nav" && e.attrs["aria-label"] === "Central de Compras").flatMap((x) => achar(x, (e) => e.tag === "a").map(texto)).filter((t) => t.startsWith("Área: ")).map((t) => t.slice(6));
+  ambiente(); T.drawApp("central"); assert.deepEqual(chips(), ["Mercado", "Delivery"], "no Mais só entram as áreas com compras");
   ambiente({ pedidos: [] }); T.drawApp("central"); assert.ok(!chips().includes("Delivery"), "sem pedidos a área não aparece (nunca vazia)");
 });
 test("a Central soma os pedidos de delivery uma vez; as áreas somam só itens; a conta fecha", () => {

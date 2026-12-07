@@ -3104,3 +3104,13 @@ Família e da Casa.
 - Abrindo a etapa de exploração do RAC Financeiro Inteligente, sem implementação aprovada ainda.
 ### 3. O que vamos fazer
 - Mapear o problema financeiro que o RAC deve resolver, os dados já existentes, as lacunas, os cálculos úteis, os riscos de privacidade e uma proposta mínima de produto. Apresentar opções e recomendar um escopo antes de desenvolver.
+
+
+## 07/12/2026 · Central de Compras: Resumo, 4 abas e destaques (Lote 1)
+### 1. O que fizemos
+- Grill Me com o dono sobre a proposta "Central de Compras Inteligente": diagnóstico de que as análises já existiam e o problema era organização; decisão de reorganizar (4 abas + ⋯ Mais + ‹ Voltar), Resumo com mês × mês até o mesmo dia, categorias × mês anterior e destaques calculados.
+- Implementado em `mercado.js` (Resumo, Categorias, navegação), `nucleo.js` (`ccrCategorias`, `ccrDestaques`), CSS em `index.html`; testes novos em `tests/central_resumo.test.mjs` e testes de navegação antigos atualizados. Versão 2026-12-07.1.
+### 2. O que estamos fazendo
+- PR, CI e publicação do Lote 1; validação do dono no iPhone real.
+### 3. O que vamos fazer
+- Lote 2: "Explicar o mês com IA" (rac-ia, só com os números calculados) e sugestões de junção de produtos com nomes parecidos (ex.: "1l" × "1 litro").

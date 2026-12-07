@@ -4,6 +4,7 @@ tipo: decisao
 categoria: central-de-compras
 tags: central, ux, destaques
 estado: ativo
+origem: PR #231
 data: 2026-12-07
 relacionados: decisao/financas-rac-tech-mora-na-aba-central-da-central-de-compras, decisao/painel-de-area-e-central-usam-um-motor-unico-o-painel-do-mer
 ---

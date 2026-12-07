@@ -175,3 +175,14 @@ Separar explicitamente:
 ### Próxima auditoria
 
 Investigar duplicidades de produto canônico (produtos diferentes que representam o mesmo item), campos disponíveis para GTIN/código de barras e como a importação atual cria/associa produtos. Mapear também casos de descrições reutilizadas com identidades diferentes. Não alterar dados de produção nem consolidar cadastros nesta fase.
+
+
+### Esclarecimento sobre itens pesáveis — 07/12/2026
+
+O exemplo do Pão Francês não representa erro de cadastro nem divergência de embalagem. O peso que aparece na descrição (ex.: 0,361 kg ou 0,448 kg) é a quantidade efetivamente comprada naquela ocasião. O preço por kg pode variar legitimamente entre datas e estabelecimentos.
+
+Regra analítica específica:
+- Para itens vendidos por peso, manter a quantidade real comprada em cada linha e calcular o preço líquido por kg.
+- A variação temporal do preço por kg é um sinal válido para histórico e tendências; não deve ser classificada como anomalia de cadastro.
+- Só sinalizar anomalia de preço quando critérios estatísticos/temporais definidos indicarem variação atípica, nunca apenas porque o preço mudou.
+- Não interpretar o peso variável da compra como conteúdo de embalagem ou apresentação comercial.

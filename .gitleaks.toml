@@ -1,0 +1,13 @@
+title = "RAC Gitleaks"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "sumologic-access-token"
+
+  [[rules.allowlists]]
+  description = "O manifesto aprovado guarda apenas hashes SHA-1/SHA-256 de arquivos, nunca tokens."
+  condition = "AND"
+  paths = ['''^experimentos/icloud-auth-probe-ferramenta/aprovados\.json$''']
+  regexTarget = "secret"
+  regexes = ['''^(?:[a-f0-9]{40}|[a-f0-9]{64})$''']

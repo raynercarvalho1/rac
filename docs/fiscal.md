@@ -275,7 +275,7 @@ Junta `nfVeredito` e `nfDuplicidade` e devolve `modo`: `validada`, `pendente_fis
 
 A ação fiscal está ativa em produção: Edge Function rac-ia ACTIVE v27, ação fiscal.nota liberada para dono e casa, modelo Anthropic / claude-sonnet-5-5. As migrations 057, 058, 059 e 060 constam no histórico do Supabase. A utilização real é confirmada pelos registros de ia_uso vinculados às notas fiscais.
 
-A leitura multimodal está em uso: há 19 notas por imagem e 10 por PDF no banco. O fluxo não é OCR local. A qualidade de leitura, porém, ainda precisa ser medida contra os originais; a auditoria visual de cinco notas e sete imagens está documentada no Documento 25.
+A leitura multimodal está em uso: há 19 notas por imagem e 10 por PDF no banco. O fluxo não é OCR local. A qualidade dos lançamentos já aceitos é considerada concluída por decisão do proprietário; a auditoria futura deve partir dos registros existentes e não solicitar os originais novamente sem divergência concreta no sistema.
 
 A consulta oficial da SEFAZ é uma capacidade separada e **não está ativa** nesta produção: não há Edge Function fiscal-consulta ativa nem job de cron para consultar a SEFAZ. Não confundir a rotina SQL fiscal-entradas (retomada de lançamentos no Mercado) com consulta fiscal oficial.
 

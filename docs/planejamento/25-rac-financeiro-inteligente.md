@@ -90,3 +90,32 @@ Levantamento preliminar em produção realizado em 06/12/2026:
 ## 7. Próxima atividade
 
 Concluir a auditoria de qualidade: categorias ausentes/inconsistentes, identidade e unidade dos produtos, histórico de preços, meios de pagamento e cobertura temporal. Em seguida, propor indicadores com fórmulas e critérios de confiança. Nenhuma migration, alteração de schema ou mudança de interface está aprovada nesta fase.
+
+
+## 8. Auditoria aprofundada de produtos e preços — 06/12/2026
+
+Consulta de produção sobre os 745 itens:
+- 745/745 possuem `produto_id` vinculado.
+- 745/745 possuem quantidade positiva, unidade, valor unitário e valor total preenchidos.
+- Unidades registradas: 435 itens em `un`, 309 em `kg` e 1 em `l`.
+- Os 745 itens estão associados a 280 produtos cadastrados.
+- Em 341 itens, a descrição original difere textualmente do nome canônico do produto. A amostra mostra abreviações e variações de caixa/texto; isso não prova vínculo errado, mas exige revisão de identidade e embalagem antes de comparar preços.
+- Foram encontradas 70 linhas em que `quantidade × valor_unitario` difere do `valor_total` bruto. A diferença é explicada pelo campo `desconto`: em todos os 745 registros, `valor_total = quantidade × valor_unitario − desconto` dentro da tolerância de R$ 0,02. Não tratar essas diferenças como erro de dados.
+- Soma dos descontos registrados nos itens: R$ 694,25.
+- Exemplo de risco de comparação: o cadastro canônico “Água Mineral Cristal Selec 12un” aparece com descrições de 12 e 24 unidades. O preço unitário por unidade pode ser comparável, mas o preço por embalagem não é. É necessário validar conteúdo/volume da embalagem.
+- Há produtos com muitas descrições diferentes vinculadas ao mesmo cadastro, como Queijo Mussarela Fatiado (11 descrições em 23 ocorrências) e Pão Francês (6 descrições em 22 ocorrências). A normalização por produto ajuda, mas não substitui a validação de marca, tamanho, conteúdo e apresentação.
+- A base já permite começar séries históricas de preço unitário para produtos recorrentes, mas comparações entre estabelecimentos e embalagens devem ter confiança explícita.
+
+### Regra analítica proposta para preço
+
+1. Preservar descrição e valores originais da linha da nota.
+2. Usar o produto canônico como primeiro agrupamento, sujeito à validação de identidade.
+3. Calcular custo líquido unitário a partir do valor líquido: `(quantidade × valor_unitario − desconto) / quantidade`, quando quantidade for válida.
+4. Para itens pesáveis, comparar preço por kg (ou unidade-base compatível); para líquidos, converter para litro apenas quando o volume da embalagem estiver identificado com segurança.
+5. Para produtos vendidos por unidade/embalagem, não comparar embalagens com conteúdos diferentes como se fossem idênticas. Se o conteúdo não for conhecido, marcar como não comparável.
+6. Não declarar “mais barato” entre mercados sem controlar produto, apresentação, unidade-base, período e desconto.
+7. Exigir número mínimo de observações e mostrar a cobertura da amostra antes de gerar tendência.
+
+### Conclusão desta etapa
+
+A qualidade estrutural dos itens é melhor do que a auditoria superficial sugeria: todos os itens têm produto associado e campos numéricos essenciais. O principal risco não é ausência de dados, mas **identidade semântica do produto e equivalência de apresentação/embalagem**. A próxima auditoria deve avaliar a consistência dos cadastros canônicos, categorias e histórico por mercado, sem modificar dados de produção.

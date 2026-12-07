@@ -130,3 +130,48 @@ A qualidade estrutural dos itens é melhor do que a auditoria superficial sugeri
 - Não preencher lacunas automaticamente por inferência sem revisão; preservar categoria original e manter qualquer classificação enriquecida em camada derivada, com origem e confiança.
 
 **Conclusão atual da auditoria:** campos essenciais de preço e vínculo estão preenchidos; os principais pontos de atenção são identidade/apresentação do produto e granularidade de categorização. O histórico já suporta análises iniciais de preço por produto canônico e unidade, mas não todas as comparações entre embalagens ou categorias profundas.
+
+
+## 10. Auditoria de descrições e apresentações — 06/12/2026
+
+A consulta por estabelecimento e produto canônico confirma o problema relatado pelo proprietário: o mesmo produto aparece em várias descrições do mesmo mercado.
+
+Exemplos observados:
+- Confiança — Água Mineral Cristal Selec: 23 ocorrências e 5 descrições, incluindo `AGUA MIN.CRISTAL SELEC`, `AGUA MIN.CRISTAL SELEC 12`, `Água Mineral Cristal Selec 12un`, `Água Mineral Cristal Selec 24un` e `Água Mineral Crystal 500ml 12un`.
+- Confiança — Guardanapo Uni 50 folhas: 19 ocorrências e 3 descrições equivalentes em abreviação/caixa.
+- Confiança — Tomate Italiano: 18 ocorrências e 3 descrições, todas em kg.
+- Reinaldo Chicarolli — Pão Francês: 14 ocorrências e 6 descrições; algumas descrições incluem o peso variável da compra (ex.: 0,361kg, 0,448kg, 0,468kg, 0,472kg).
+- Confiança — Queijo Mussarela Fatiado: 12 ocorrências e 5 descrições, mas os textos indicam marcas/apresentações diferentes (Polenghi, Aurora, Piloto e peça/fatiado). Não assumir equivalência automática apenas pelo nome canônico atual.
+- Reinaldo Chicarolli — Queijo Mussarela Fatiada: 11 ocorrências e 6 descrições; parte dos pesos na descrição representa peso efetivamente comprado, não tamanho fixo da embalagem.
+
+A primeira consulta por descrição normalizada que estivesse associada a múltiplos produtos canônicos no mesmo estabelecimento não retornou ocorrências. Isso não elimina o problema: os exemplos acima mostram várias descrições agrupadas sob um mesmo produto canônico. Também é necessário investigar produtos canônicos duplicados com nomes diferentes, não apenas descrições repetidas.
+
+### Modelo conceitual recomendado
+
+Separar explicitamente:
+1. **Produto (identidade):** o item comercial em si, com marca/variante quando relevante.
+2. **Apresentação:** conteúdo líquido, peso/volume, quantidade por pacote, unidades por fardo/kit e tipo de embalagem. Apresentações diferentes não devem ser fundidas como equivalentes.
+3. **Descrição de origem:** texto exato do cupom/pedido, ligado ao estabelecimento e à identidade/apresentação reconhecida. Uma descrição pode mudar ao longo do tempo.
+4. **Observação de compra:** quantidade comprada, unidade de medida, preço, desconto, data e estabelecimento. Peso variável comprado (ex.: 0,448 kg de pão) não é conteúdo nominal da embalagem.
+
+### Regras para resolução de identidade
+
+- Criar normalização textual apenas para gerar candidatos, nunca para decidir sozinha que dois itens são iguais.
+- Considerar estabelecimento, marca, variante, conteúdo da embalagem, unidade-base, código de barras/GTIN quando disponível e histórico de associações.
+- Manter aliases por estabelecimento para descrições recorrentes; permitir várias descrições apontarem para a mesma identidade quando validadas.
+- Permitir uma descrição apontar para identidades diferentes ao longo do tempo se o estabelecimento reutilizar códigos/textos para produtos distintos; nesse caso, usar contexto e vigência.
+- Identificar candidatos automaticamente e exigir revisão para casos ambíguos. Registrar origem, confiança, responsável e histórico da decisão.
+- Não fundir automaticamente queijo de marcas diferentes, versões diferentes ou itens com conteúdo divergente.
+
+### Regras de comparação de preço
+
+- Itens pesáveis vendidos em kg: comparar preço líquido por kg; a quantidade da linha é o peso efetivamente comprado.
+- Produtos por unidade com conteúdo nominal conhecido: comparar custo por unidade-base (R$/kg, R$/L, R$/unidade de conteúdo) e manter preço por embalagem como métrica secundária.
+- Pacotes/fardos: decompor quantidade de unidades por pacote e conteúdo por unidade. Ex.: pacote de 12 x 500 ml equivale a 6 L; pacote de 24 x 500 ml equivale a 12 L. Comparar preço por litro, não preço do pacote.
+- Quando o conteúdo nominal ou a quantidade por pacote não estiver confirmada, marcar a comparação como inconclusiva, sem estimar silenciosamente.
+- Quantidade da compra (ex.: 2 pacotes) não deve ser confundida com quantidade dentro de cada pacote (ex.: 12 unidades).
+- Descontos devem ser distribuídos corretamente ao calcular o custo líquido. Em linhas com desconto total, usar o total líquido da linha e dividir pela quantidade/base apropriada.
+
+### Próxima auditoria
+
+Investigar duplicidades de produto canônico (produtos diferentes que representam o mesmo item), campos disponíveis para GTIN/código de barras e como a importação atual cria/associa produtos. Mapear também casos de descrições reutilizadas com identidades diferentes. Não alterar dados de produção nem consolidar cadastros nesta fase.

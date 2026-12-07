@@ -8,6 +8,8 @@ const ler = (p) => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8");
 test("Gitleaks: percorre todas as refs e os arquivos atuais com versão fixada", () => {
   const yml = ler(".github/workflows/segredos.yml");
   assert.match(yml, /fetch-depth:\s*0/, "o clone precisa incluir o histórico");
+  assert.match(yml, /GIT_CONFIG_KEY_0: safe\.directory/);
+  assert.match(yml, /GIT_CONFIG_VALUE_0: \/github\/workspace/);
   assert.match(yml, /uses:\s*actions\/checkout@v6/);
   assert.match(yml, /ghcr\.io\/gitleaks\/gitleaks:v8\.30\.1@sha256:/);
   assert.match(yml, /git --verbose --log-opts=--all --redact --exit-code 1/);

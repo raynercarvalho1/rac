@@ -284,3 +284,15 @@ test("Painel: quadros de combustível, consumo e despesas dos veículos, com fon
   assert.equal((f.match(/pnFonte\(/g) || []).length, 3, "todo quadro diz a fonte e o período");
   assert.match(f, /abConsumo\(ab\.filter\(function\(r\)\{return r\.quem===q\}\),D\.ini,hoje\)/, "consumo por veículo e no período");
 });
+
+
+test("edição do abastecimento preserva anexos, permite remover e não reenvia arquivos já enviados", () => {
+  const f = famJs.slice(famJs.indexOf("function abForm("), famJs.indexOf("/* registro antigo sem a marcação"));
+  assert.match(f, /arquivosAtuais=\(reg&&reg\.arquivos\|\|\[\]\)\.slice\(\)/, "carrega os anexos existentes sem colocá-los no input");
+  assert.match(f, /arquivosRemover\.push\(a\.path\)/, "permite marcar um anexo individual para remoção");
+  assert.match(f, /text:removido\?"Desfazer":"Remover"/, "permite desfazer a remoção antes de salvar");
+  assert.match(f, /update\(\{arquivos:final\}\)/, "grava a lista final de anexos antes da limpeza do Storage");
+  assert.match(f, /storage\.from\("familia"\)\.remove\(rem\)/, "remove do Storage apenas os anexos excluídos");
+  assert.match(f, /fMais\.value=""/, "limpa o seletor após o upload confirmado para impedir reenvio ao salvar novamente");
+  assert.match(f, /if\(!fs\.length&&!rem\.length\)return Promise\.resolve\(row\)/, "salvar sem novos arquivos nem remoções não altera anexos");
+});

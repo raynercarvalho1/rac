@@ -3150,7 +3150,8 @@ Família e da Casa.
 - Decisão do dono: título = remetente; texto = assunto inteiro + prévia (até 180 caracteres); sem a conta. Revê a decisão de 15/11 ("nunca o corpo"); a prévia é lida na hora de avisar e nunca entra no banco nem no registro.
 - `rotina.ts` (formato novo, `lerPrevias` com `ler_mensagem`, pasta e uidvalidity da própria mensagem, 8 s por leitura, falha = sem prévia), `repositorio.ts` (`pendentes` com `uid`), `index.ts` (`previas: true`); carimbo `rac-inbox@i4.12`. Sem mudança no site, no banco nem no Worker.
 - Testes: 544 dos módulos do Inbox passam (1 pulado, como antes), com prévia nos adaptadores reais do Gmail e do Outlook e conferência de que nada da prévia vai ao banco nem ao registro.
+- PR #237 com CI verde (6 jobs). Função `rac-inbox` publicada pelo MCP como v33 (ACTIVE, `rac-inbox@i4.12`) e conferida arquivo por arquivo: 15/15 iguais ao repositório.
 ### 2. O que estamos fazendo
-- PR, CI, merge e publicação da `rac-inbox` (v33) pelo MCP, com conferência dos arquivos publicados.
+- Merge do PR #237.
 ### 3. O que vamos fazer
-- Validação do dono no iPhone real com o próximo e-mail novo.
+- Validação do dono no iPhone real com o próximo e-mail novo (título = remetente; assunto e prévia no texto).

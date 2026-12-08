@@ -1612,3 +1612,15 @@ html.logado.rt .capico-svg svg{width:20px;height:20px}
 html.logado.rt .wk-cat-ico .rac-cat-ico,html.logado.rt .ag-ico .rac-cat-ico{width:100%;height:100%;border-radius:inherit}
 html.logado.rt .pnico .rac-cat-ico,html.logado.rt .agico .rac-cat-ico{width:24px;height:24px;border-radius:7px}
 html.logado.rt .pnico .rac-cat-ico svg,html.logado.rt .agico .rac-cat-ico svg{width:15px;height:15px}
+
+/* RAC Mobile · Lote 1 (base iOS, 08/12/2026; docs/rac-mobile.md)
+   1) O Safari do iPhone amplia a tela ao tocar num campo com fonte menor que 16px (o corpo do celular é 15px e os campos herdam): no toque, todo campo tem pelo menos 16px.
+   2) touch-action:manipulation tira o zoom do toque duplo (ex.: tocar rápido em + e − da lista); a pinça continua liberada (decisão do dono).
+   3) Modo teclado: com campo de texto em foco (classe "teclado" no html, js/app.js), a barra inferior e os botões flutuantes somem; eles eram os elementos que o teclado deslocava. */
+html{touch-action:manipulation}
+@media (max-width:860px),(pointer:coarse){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]),select,textarea{font-size:max(16px,1em)!important}
+}
+@media (max-width:860px){
+  html.teclado #barra,html.teclado .voltarbtn,html.teclado .topobtn,html.teclado .capbtn,html.teclado .menuflut{display:none!important}
+}

@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-08.1",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-08.2",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -658,9 +658,13 @@
        (que mantém o foco depois de escolher) ou um campo de data/hora estava em foco. Agora: dois quadros (rAF), sentido seguro no fim da página, e só adia se há TECLADO de verdade (campo de texto em foco). */
     var iosAjusteT=null,iosTexto=/^(text|search|email|url|tel|password|number)?$/i;
     function iosTeclado(){var ae=document.activeElement;return !!ae&&(ae.tagName==="TEXTAREA"||(ae.tagName==="INPUT"&&iosTexto.test(ae.getAttribute("type")||"")))}
-    function iosAjuste(){clearTimeout(iosAjusteT);iosAjusteT=setTimeout(function(){if(iosTeclado())return;
+    function iosAjuste(){iosModoTeclado();clearTimeout(iosAjusteT);iosAjusteT=setTimeout(function(){if(iosTeclado())return;
       var y=window.scrollY||document.documentElement.scrollTop||0,fim=y+innerHeight>=document.documentElement.scrollHeight-1,d=fim?-1:1;
       window.scrollTo(0,y+d);requestAnimationFrame(function(){window.scrollTo(0,y)})},350)}
+    /* RAC Mobile (Lote 1): "modo teclado". Com campo de texto em foco, html.teclado esconde a barra e os botões flutuantes no celular (css/rac.css); ao sair do campo, voltam */
+    function iosModoTeclado(){var ae=document.activeElement,t=iosTeclado()||!!(ae&&ae.isContentEditable);document.documentElement.classList.toggle("teclado",t)}
+    document.addEventListener("focusin",iosModoTeclado);addEventListener("hashchange",iosModoTeclado);   /* campo que sai da tela em foco (redesenho) não dispara focusout: o teclado fecha no resize do visualViewport (iosAjuste) e na troca de página */
+    document.addEventListener("focusout",function(){setTimeout(iosModoTeclado,0)});
     document.addEventListener("focusout",iosAjuste);document.addEventListener("change",iosAjuste,true);addEventListener("pageshow",iosAjuste);
     if(window.visualViewport)window.visualViewport.addEventListener("resize",iosAjuste);
     processarFila();setTimeout(capturaCompartilhada,400);if(isOwner())setTimeout(function(){precisa(["captura"]).then(function(){capAquecer()},function(){})},3000);

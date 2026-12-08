@@ -130,7 +130,7 @@ test("sw.js: rede respondendo ERRO (503/429/404) devolve a cópia guardada do ar
 });
 
 test("versões: VERSAO (sw.js) = MOD_VERSAO (app.js) = ?v= do index.html = 2026-12-08.1", () => {
-  assert.match(ler("sw.js"), /const VERSAO = "2026-12-07\.7"/); assert.match(ler("js/app.js"), /MOD_VERSAO="2026-12-07\.7"/); assert.ok(ler("index.html").includes("2026-12-08.1"));
+  assert.match(ler("sw.js"), /const VERSAO = "2026-12-08\.1"/); assert.match(ler("js/app.js"), /MOD_VERSAO="2026-12-08\.1"/); assert.ok(ler("index.html").includes("2026-12-08.1"));
 });
 
 /* ---------- aviso de e-mail: título = assunto, corpo = remetente, toque abre a MENSAGEM ---------- */

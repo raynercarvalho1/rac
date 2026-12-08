@@ -66,7 +66,7 @@ test("app aberto: traz a janela para a frente, avisa a página e guarda o destin
   await s.tocar({ url: "./#agenda" });
   assert.equal(j.focos, 1);
   assert.deepEqual(JSON.parse(JSON.stringify(j.recebidas)), [{ tipo: "rac-abrir", url: SITE + "#agenda" }]);
-  assert.deepEqual(j.navegou, [SITE + "#agenda"], "página de antes desta versão (sem o aviso) também troca, pelo navigate");
+  assert.deepEqual(j.navegou, [], "a página confirmou o aviso; navigate fica reservado para falta de confirmação");
   assert.deepEqual(s.abertas, []);
   assert.ok(log.indexOf("foco") < log.indexOf("mensagem"), "o foco vem primeiro (o toque libera por pouco tempo)");
   const g = await s.guardado();

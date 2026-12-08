@@ -5,7 +5,7 @@
    - Bibliotecas de CDN (mapa, gráficos de PDF, Supabase): guardadas na primeira vez, porque o endereço já tem a versão.
    - Notificações push: mostra o aviso e, ao tocar, abre a página certa.
    A cada publicação, VERSAO muda: os caches velhos do site são apagados na ativação. */
-const VERSAO = "2026-12-08.3";
+const VERSAO = "2026-12-08.4";
 const APP = "rac-app-" + VERSAO, DADOS = "rac-dados", LIBS = "rac-libs-2";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./css/rac.css", "./nucleo.js", "./js/dados.js", "./mercado.js", "./js/rotas.js", "./js/categorias.js", "./js/conhecimento.js", "./js/app.js", "./js/graficos.js", "./js/fontes.js", "./js/fonte-familia.js", "./js/fonte-mba.js", "./js/fonte-newsletter.js", "./js/fonte-agenda.js", "./js/fonte-saude.js", "./js/esportes.js", "./js/radar.js", "./js/esportes-central.js", "./js/familia.js", "./js/mba.js", "./js/saude.js", "./js/saude-hub.js", "./js/conexoes.js", "./js/sistema.js", "./js/agenda.js", "./js/inbox.js", "./js/inbox-servico.js", "./js/inbox-demo.js", "./js/lista.js", "./js/carreira.js", "./js/bebe.js", "./js/oms.js", "./js/resumo.js", "./js/rede.js", "./js/newsletter.js", "./js/seguranca.js", "./js/painel.js", "./js/alimentacao.js", "./js/compras.js", "./js/fiscal.js", "./js/hoje.js", "./js/iacustos.js", "./js/componentes.js", "./js/rac-tech.js", "./css/rac-tech.css", "./icons/rac-tech-horizonte-escuro.svg", "./icons/rac-tech-horizonte-claro.svg", "./js/kit.js", "./js/widgets.js", "./js/widgets-base.js", "./js/widgets-modulos.js", "./js/prov.js", "./js/prov-registros.js", "./js/prov-saude.js", "./js/prov-fiscal.js", "./js/prov-compras.js", "./js/prov-inbox.js", "./js/prov-newsletter.js", "./js/prov-lembretes.js", "./js/prov-agenda.js", "./js/prov-conteudo.js", "./js/timeline.js", "./js/captura.js", "./js/sinais.js", "./js/widgets-sinais.js", "./js/biblioteca.js", "./js/prov-biblioteca.js", "./js/prov-captura.js", "./js/prov-lugares.js", "./js/mapa.js", "./js/arquivos.js", "./js/memorias.js", "./js/busca.js", "./js/workspace.js", "./icons/icon-192.png", "./icons/icon-512.png"];
 /* "rac-libs-2": o cache antigo ("rac-libs") guardou respostas opacas (sem CORS) das bibliotecas; com SRI o navegador pede com CORS e uma resposta opaca não serve. O activate apaga o nome antigo. */
@@ -108,14 +108,12 @@ self.addEventListener("notificationclick", e => {
     const foco = Promise.resolve().then(() => c.focus()).catch(falha("focus"));
     const ack = esperarAck(1500);   // registrado ANTES de avisar: a resposta não se perde
     const avisar = guardar.then(() => c.postMessage({ tipo: "rac-abrir", url: alvo })).catch(falha("postMessage"));
-    /* navigate só para trocar o "#…" do mesmo endereço: nunca recarrega a página (o que apagaria um texto não salvo) */
-    const mesma = c.url.split("#")[0] === alvo.split("#")[0];
-    const ir = mesma && c.url !== alvo && typeof c.navigate === "function" ? Promise.resolve().then(() => c.navigate(alvo)).catch(falha("navigate")) : null;
-    return Promise.all([foco, avisar, ir]).then(() => ack).then(ok => {
+    /* Não navega em paralelo com o aviso à página: clients.navigate pode recarregar o documento e competir com o hashchange que abre a mensagem. Primeiro a página aplica o destino e confirma; só sem confirmação usamos navigate como reserva. */
+    return Promise.all([foco, avisar]).then(() => ack).then(ok => {
       diag.ack = ok; if (ok) return gravarDiag();
       /* a página não confirmou: reserva — navega a janela até o destino (recarrega, mas leva ao lugar certo); sem navigate ou se falhar, abre uma janela nova */
       diag.caminho = "janela+reserva";
-      const nav = typeof c.navigate === "function" && !(mesma && c.url === alvo) ? Promise.resolve().then(() => c.navigate(alvo)).then(r => r || Promise.reject(new Error("sem janela"))).catch(falha("navigate2")) : Promise.resolve(false);
+      const nav = typeof c.navigate === "function" ? Promise.resolve().then(() => c.navigate(alvo)).then(r => r || Promise.reject(new Error("sem janela"))).catch(falha("navigate2")) : Promise.resolve(false);
       return nav.then(feito => feito ? null : (diag.caminho = "janela+openWindow", self.clients.openWindow(alvo).catch(falha("openWindow2")))).then(gravarDiag);
     });
   }));

@@ -51,7 +51,7 @@ test("RAC FECHADO: o toque no aviso do Inbox abre uma janela já em #inbox e gua
 test("RAC EM SEGUNDO PLANO e ABERTO: reutiliza a janela (foco + aviso à página + navegação só de hash); nunca abre outra", async () => {
   const log = [], bg = janela({ url: SITE + "#agenda", visivel: false, log }), a = sw({ janelas: [bg] }); a.log = log;
   const n = await a.push(AVISO_INBOX); await a.tocar(n.data);
-  assert.deepEqual([...a.abertas], []); assert.deepEqual(JSON.parse(JSON.stringify(bg.recebidas)), [{ tipo: "rac-abrir", url: SITE + "#inbox" }]); assert.ok(log.includes("foco")); assert.deepEqual([...bg.navegou], [SITE + "#inbox"], "mesmo documento: só troca o #");
+  assert.deepEqual([...a.abertas], []); assert.deepEqual(JSON.parse(JSON.stringify(bg.recebidas)), [{ tipo: "rac-abrir", url: SITE + "#inbox" }]); assert.ok(log.includes("foco")); assert.deepEqual([...bg.navegou], [], "a página confirma o aviso; navigate não pode competir com o hashchange");
   assert.ok((await guardado(a.caches)).url.endsWith("#inbox"));
   const log2 = [], aberta = janela({ url: SITE + "#inbox", focused: true, log: log2 }), b = sw({ janelas: [aberta] }); await b.tocar((await b.push(AVISO_INBOX)).data);
   assert.deepEqual([...aberta.navegou], [], "já está no Inbox: não navega de novo"); assert.equal(aberta.recebidas.length, 1); assert.deepEqual([...b.abertas], []);
@@ -129,8 +129,8 @@ test("sw.js: rede respondendo ERRO (503/429/404) devolve a cópia guardada do ar
   const redir = sw({ fetchFn: async () => ({ ok: false, status: 0, type: "opaqueredirect" }) }); assert.equal((await redir.pedir(SITE, "navigate")).type, "opaqueredirect", "redirecionamento passa como veio");
 });
 
-test("versões: VERSAO (sw.js) = MOD_VERSAO (app.js) = ?v= do index.html = 2026-12-08.3", () => {
-  assert.match(ler("sw.js"), /const VERSAO = "2026-12-08\.3"/); assert.match(ler("js/app.js"), /MOD_VERSAO="2026-12-08\.3"/); assert.ok(ler("index.html").includes("2026-12-08.3"));
+test("versões: VERSAO (sw.js) = MOD_VERSAO (app.js) = ?v= do index.html = 2026-12-08.4", () => {
+  assert.match(ler("sw.js"), /const VERSAO = "2026-12-08\.4"/); assert.match(ler("js/app.js"), /MOD_VERSAO="2026-12-08\.4"/); assert.ok(ler("index.html").includes("2026-12-08.4"));
 });
 
 /* ---------- aviso de e-mail: título = assunto, corpo = remetente, toque abre a MENSAGEM ---------- */
@@ -166,12 +166,12 @@ test("página: o aviso recebido leva ao hash da mensagem (notifIr) e o roteador 
 });
 
 
-test("iPhone: a barra inferior e os botões flutuantes têm camada própria; a lista do Inbox recorta sem virar camada rolável; versão 2026-12-08.3", () => {
+test("iPhone: a barra inferior e os botões flutuantes têm camada própria; a lista do Inbox recorta sem virar camada rolável; versão 2026-12-08.4", () => {
   const css = ler("css/rac.css");
   assert.match(css, /html\.logado\.rt #barra,\.voltarbtn,\.topobtn,\.capbtn\{-webkit-transform:translate3d\(0,0,0\);transform:translate3d\(0,0,0\)/);
   assert.match(css, /\.inb-linhas\{[^}]*overflow:hidden;overflow:clip/);
   assert.match(css, /html\.logado\.rt #barra\{display:flex;position:fixed;left:0;right:0;bottom:0/, "a barra continua fixa embaixo");
-  for (const f of ["sw.js", "js/app.js", "index.html"]) assert.ok(ler(f).includes("2026-12-08.3"), f);
+  for (const f of ["sw.js", "js/app.js", "index.html"]) assert.ok(ler(f).includes("2026-12-08.4"), f);
 });
 
 /* ---------- confirmação da página (rac-ack) e reserva do service worker ---------- */

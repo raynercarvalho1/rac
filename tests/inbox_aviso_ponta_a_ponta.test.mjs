@@ -108,7 +108,7 @@ test("PONTA A PONTA: e-mail novo no iCloud → sincronização da rotina → tí
   const fechado = swReal(); await fechado.tocar(n.data); assert.deepEqual([...fechado.abertas], [alvo], "app fechado: abre a janela no endereço da mensagem");
   const aberto = swReal({ janelas: [janela(SITE + "#inbox")] }); await aberto.tocar(n.data); /* janela já no Inbox: navega só o hash */
   const susp = janela(SITE + "#inicio"); susp.visibilityState = "hidden"; susp.focused = false; const suspenso = swReal({ janelas: [susp] }); await suspenso.tocar(n.data);
-  assert.deepEqual(JSON.parse(JSON.stringify(susp.recebidas)), [{ tipo: "rac-abrir", url: alvo }]); assert.deepEqual([...susp.navegou], [alvo]); assert.deepEqual([...suspenso.abertas], []);
+  assert.deepEqual(JSON.parse(JSON.stringify(susp.recebidas)), [{ tipo: "rac-abrir", url: alvo }]); assert.deepEqual([...susp.navegou], [], "a página confirmou; o Service Worker não navega em paralelo"); assert.deepEqual([...suspenso.abertas], []);
   const inbox = ler("js/inbox.js"); assert.match(inbox, /select\(INB_CAMPOS_MSG\)\.eq\("id",id\)/, "a tela procura a mensagem pelo id da linha");
   // 6) rodada seguinte: nada repete
   const r3 = await rodada(); assert.deepEqual([r3.avisos, enviados.length], [0, 1]);

@@ -113,7 +113,7 @@ self.addEventListener("notificationclick", e => {
       diag.ack = ok; if (ok) return gravarDiag();
       /* a página não confirmou: reserva — navega a janela até o destino (recarrega, mas leva ao lugar certo); sem navigate ou se falhar, abre uma janela nova */
       diag.caminho = "janela+reserva";
-      const nav = typeof c.navigate === "function" && !(mesma && c.url === alvo) ? Promise.resolve().then(() => c.navigate(alvo)).then(r => r || Promise.reject(new Error("sem janela"))).catch(falha("navigate2")) : Promise.resolve(false);
+      const nav = typeof c.navigate === "function" ? Promise.resolve().then(() => c.navigate(alvo)).then(r => r || Promise.reject(new Error("sem janela"))).catch(falha("navigate2")) : Promise.resolve(false);
       return nav.then(feito => feito ? null : (diag.caminho = "janela+openWindow", self.clients.openWindow(alvo).catch(falha("openWindow2")))).then(gravarDiag);
     });
   }));

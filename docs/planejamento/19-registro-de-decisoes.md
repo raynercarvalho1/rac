@@ -81,6 +81,7 @@ Nada é apagado: decisões novas que substituírem estas citam a antiga. As deci
 ### N-24 · Navegação mobile: barra com ambientes e botão central de Captura [Lote 0, a validar]
 - **Contexto:** a barra atual (Hoje, MBA, Saúde, Compras, Inbox) é escolha do dono.
 - **Decisão:** **recomendação**, validada em protótipo no Lote 2 e aprovada pelo dono antes de trocar a barra.
+- **Atualização 08/12/2026 (dono, RAC Mobile D-MOB-1):** barras por papel aprovadas: dono **Hoje · Inbox · ＋ Captura · Compras · Mais**; Fernanda **Compras · Lista · Família · Memórias · Mais**; o "Mais" lista todos os módulos por área. Implementação no Lote 3 do RAC Mobile (`docs/rac-mobile.md`).
 
 ## 3. Resultados do Brainstorm e do Grill Me (resumo)
 

@@ -537,3 +537,9 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **RAC Inbox — CONCLUÍDO:** o proprietário declarou que está totalmente pronto e atende ao que deseja. Encerrar a frente; não tratar itens antigos (OAuth, busca no provedor, rotina ou paridade) como pendências ativas. Só reabrir mediante novo pedido explícito.
 - **RAC Tech — CONCLUÍDO:** o proprietário declarou a entrega visual integral como concluída. Encerrar a frente de redesign; não iniciar nova rodada ampla de reformulação. Correções pontuais futuras dependem de necessidade concreta ou pedido.
 - **Próxima frente de exploração:** RAC Financeiro Inteligente. Ainda não é implementação aprovada: primeiro explorar necessidades, dados disponíveis, limites e proposta de valor; depois definir escopo com o proprietário.
+
+## 08/12/2026 · RAC Mobile: PWA instalada + camada mobile (sem Capacitor por agora)
+
+- **Decisão do dono (D-MOB-1):** a experiência de app no iPhone será feita na PWA instalada (ícone na Tela de Início, como os dois já usam), com uma camada mobile no mesmo código do site, em ES5 e sem build. Capacitor e Swift ficam fora; reabrir só pelos gatilhos de `docs/rac-mobile.md` (widget, compartilhar da Galeria, segundo plano, bloqueio por Face ID).
+- **Também decidido:** zoom de pinça continua liberado; barras inferiores por papel (dono: Hoje · Inbox · ＋ · Compras · Mais; Fernanda: Compras · Lista · Família · Memórias · Mais), o que fecha a N-24.
+- **Lotes:** 1 base iOS (feito em 08/12/2026), 2 navegação e histórico, 3 barras e "Mais", 4 formulários e fotos, 5 consolidação visual por tela. Detalhe: `docs/rac-mobile.md`.

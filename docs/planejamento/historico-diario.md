@@ -3165,3 +3165,13 @@ Família e da Casa.
 - Commit e push na branch `claude/peaceful-knuth-hcu56q`; validação do dono no iPhone.
 ### 3. O que vamos fazer
 - Conferir no iPhone se o ← não cobre conteúdo e se "Para hoje" bate com a Agenda.
+
+## 08/12/2026 (2) · RAC Mobile: auditoria, decisão e Lote 1 (base iOS)
+### 1. O que fizemos
+- Auditoria somente leitura da experiência no iPhone e comparação site × PWA × Capacitor × Swift. Decisão do dono: PWA instalada + camada mobile no mesmo código (D-MOB-1, `docs/rac-mobile.md`); pinça liberada; barras por papel.
+- Lote 1 (versão 2026-12-08.2): campos com no mínimo 16px no celular (causa confirmada do zoom: campos herdavam 15px, busca e login 14px), `touch-action:manipulation` contra o zoom de toque duplo e "modo teclado" que esconde a barra e os botões flutuantes enquanto se digita (`css/rac.css`, `js/app.js`).
+- Teste novo `tests/mobile_base.test.mjs` (reprova sem a correção: login e busca a 14px; passa com ela; sem rolagem lateral nas rotas do dono e da casa).
+### 2. O que estamos fazendo
+- PR, CI, merge e publicação do Lote 1; validação do dono no iPhone (tocar em campos de busca, login, lista e formulários; o teclado não deve mais deslocar a barra).
+### 3. O que vamos fazer
+- Lote 2 (navegação e histórico) e Lote 3 (barras por papel e "Mais").

@@ -1992,3 +1992,19 @@ test("Lote 5: as fontes entregam o ícone (rota ou escudo) e o CSS reserva o esp
   assert.match(mba, /href:"#mba",rota:"mba"/); assert.match(hoje, /rota:"mercado"/); assert.match(hoje, /rota:"saude"/);
   assert.match(ler("css/rac.css"), /\.rac-linha-ico\{[^}]*flex:none/);
 });
+
+test("Para hoje (08/12/2026): só conta o que tem prazo hoje e aparece na Agenda; sugestão de treino e alerta de orçamento não contam", () => {
+  const H = "2026-12-08";
+  const itens = N.hojeItens({ agenda: { ok: true, v: [{ tipo: "lembrete", t: "Ligar", data: "2026-12-10", prazo: "real" }] } }, H,
+    { saude: { prontidao: 80, atraso: 0, alertas: [], semTreino: 3 }, financas: { orcamento: { projecaoPct: 130 } } });
+  assert.ok(itens.some((i) => i.dias === 0), "há itens com data de hoje que não são da Agenda (treino, orçamento)");
+  assert.equal(N.hojePrazoHoje(itens).length, 0, "nada com prazo hoje na Agenda: o bloco mostra 0");
+  const com = N.hojeItens({ agenda: { ok: true, v: [{ tipo: "lembrete", t: "Dentista", data: H, prazo: "real" }] } }, H, {});
+  assert.equal(N.hojePrazoHoje(com).length, 1);
+});
+
+test("Voltar flutuante (08/12/2026): volta no celular do dono, pequeno e acima da barra", () => {
+  const css = fs.readFileSync(new URL("../css/rac.css", import.meta.url), "utf8");
+  assert.ok(!/html\.logado\.rt \.voltarbtn\{display:none!important\}/.test(css), "não some mais no celular");
+  assert.match(css, /html\.logado\.rt \.voltarbtn\{width:40px;height:40px;[^}]*bottom:calc\(var\(--rac-barra-h\) \+ 14px/);
+});

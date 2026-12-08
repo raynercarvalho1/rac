@@ -403,7 +403,7 @@
   function hjPrazoTxt(it){return it.dias==null?"":it.dias<0?"atrasado há "+(-it.dias)+(it.dias===-1?" dia":" dias"):it.dias===0?"hoje":it.dias===1?"amanhã":"em "+it.dias+" dias"}
   function hjFonteDoDia(k){var c=HOJE.coleta&&HOJE.coleta.fontes&&HOJE.coleta.fontes[k];return c&&c.ok&&c.v?c.v:null}
   /* uma frase só sobre o dia, só com contagens que existem nos itens */
-  function hjResumoDia(x){var it=x.itens||[],alta=it.filter(function(i){return i.nivel==="alta"}).length,atr=it.filter(function(i){return i.dias!=null&&i.dias<0}).length,hoje=it.filter(function(i){return i.dias===0}).length,p=[];
+  function hjResumoDia(x){var it=x.itens||[],alta=it.filter(function(i){return i.nivel==="alta"}).length,atr=it.filter(function(i){return i.dias!=null&&i.dias<0}).length,hoje=NUCLEO.hojePrazoHoje(it).length,p=[];
     if(!it.length)return "Nada pedindo atenção nas fontes lidas.";
     if(alta)p.push(alta+(alta===1?" prioridade alta":" prioridades altas"));if(atr)p.push(atr+(atr===1?" item atrasado":" itens atrasados"));if(hoje)p.push(hoje+(hoje===1?" para hoje":" para hoje"));
     p.push(it.length+(it.length===1?" item no total":" itens no total"));return p.join(" · ")+"."}
@@ -424,7 +424,7 @@
   function hjIrAosItens(){var c=document.getElementById("rh-itens");if(!c)return;var b=/\brecolhido\b/.test(c.className)?c.querySelector(".rac-recolher-btn"):null;if(b)b.click();
     if(c.scrollIntoView)c.scrollIntoView({behavior:"smooth",block:"start"});var t=c.querySelector("a,button");if(t&&t.focus)try{t.focus({preventScroll:true})}catch(e){}}
   function hjFaixa(x){var f=x.financas,s=x.saude,it=x.itens||[],sec=h("section",{class:"rh-faixa","aria-label":"Indicadores do dia"}),
-      aten=it.filter(function(i){return i.nivel==="alta"||(i.dias!=null&&i.dias<0)}).length,pHoje=it.filter(function(i){return i.dias===0}).length;
+      aten=it.filter(function(i){return i.nivel==="alta"||(i.dias!=null&&i.dias<0)}).length,pHoje=NUCLEO.hojePrazoHoje(it).length;
     function item(rotulo,valor,extra,href,alerta,ico,acao){var el=h(href?"a":"div",href?{class:"rh-faixa-it",href:href}:{class:"rh-faixa-it"});if(alerta)el.className+=" rh-faixa-it--alerta";
       if(acao&&href){el.onclick=function(e){e.preventDefault();acao()}}
       if(ico)el.appendChild(ico);el.appendChild(h("span",{class:"rac-t-rotulo",text:rotulo}));el.appendChild(h("b",{class:"rh-faixa-v",text:String(valor)}));if(extra)el.appendChild(extra);sec.appendChild(el)}

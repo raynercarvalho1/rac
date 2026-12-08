@@ -598,7 +598,7 @@
   function abForm(quem,regs,reg,pronto,fechar){
     var A=reg?NUCLEO.abLer(reg):null,novo=!reg,id=reg?reg.id:abNovoId(),origem=novo?"manual":A.origem||"manual",alertas=reg&&dadosDe(reg).alertas||[],salvando=false,gravado=null;
     var p=panel(novo?"⛽ Novo abastecimento":"Editar abastecimento",novo?"Preencha a conferência olhando o painel e a bomba. As fotos são opcionais e ficam guardadas como comprovante. Nada é gravado antes do Salvar.":"Corrija o que precisar. A data em que foi lançado não muda, e os valores anteriores ficam guardados no registro."),f=h("div",{class:"wform"});
-    var fPainel=h("input",{type:"file",accept:"image/*","aria-label":"Foto do painel"}),fBomba=h("input",{type:"file",accept:"image/*","aria-label":"Foto da bomba"}),fMais=h("input",{type:"file",multiple:"",accept:"image/*,application/pdf","aria-label":"Comprovante ou mais fotos"});
+    var fPainel=h("input",{type:"file",accept:"image/*","aria-label":"Foto do painel"}),fBomba=h("input",{type:"file",accept:"image/*","aria-label":"Foto da bomba"}),fMais=h("input",{type:"file",multiple:"",accept:"image/*,application/pdf","aria-label":"Comprovante ou mais fotos"}),arquivosAtuais=(reg&&reg.arquivos||[]).slice(),arquivosRemover=[];
     var lido=h("p",{class:"sub",role:"status"});
     if(novo){f.appendChild(h("div",{class:"two abfotos"},h("label",null,"📷 Foto do painel (hodômetro)",fPainel),h("label",null,"⛽ Foto da bomba (litros e total)",fBomba)));
       /* em DEMONSTRAÇÃO a resposta é simulada: nenhum valor dela aparece nem entra na conferência (o.demo e NUCLEO.iaAbastTexto) */
@@ -638,6 +638,20 @@
       h("label",null,novo?"Comprovante ou mais fotos (opcional; as fotos do painel e da bomba já vão junto)":"Mais fotos ou o comprovante (opcional)",fMais),
       aviso,falta,h("div",{class:"vfil"},salvar,canc),st);
     f.appendChild(conf);p.appendChild(f);
+    /* Os anexos existentes são metadados já gravados: nunca voltam para o input de upload. A remoção só é efetivada ao salvar. */
+    var anexosBox=h("div",{class:"wform ab-anexos"});
+    function desenharAnexos(){
+      anexosBox.innerHTML="";
+      if(!arquivosAtuais.length){anexosBox.appendChild(h("p",{class:"sub",text:"Nenhum anexo neste abastecimento."}));return}
+      anexosBox.appendChild(h("p",{class:"sub",text:"Anexos atuais"}));
+      arquivosAtuais.forEach(function(a){
+        var removido=arquivosRemover.indexOf(a.path)>=0,b=h("button",{type:"button",class:"ghostbtn",text:removido?"Desfazer":"Remover"});
+        b.setAttribute("aria-label",(removido?"Manter ":"Remover ")+(a.nome||"anexo"));
+        b.onclick=function(){var i=arquivosRemover.indexOf(a.path);if(i>=0)arquivosRemover.splice(i,1);else arquivosRemover.push(a.path);desenharAnexos()};
+        anexosBox.appendChild(h("div",{class:"vfil"},h("span",{class:"sub",text:(a.nome||"Arquivo")+(removido?" · será removido ao salvar":"")}),b));
+      });
+    }
+    if(reg){conf.insertBefore(anexosBox,aviso);desenharAnexos()}
     function ultKm(q){if(q!==quem)return null;var k=veicKm(regs.filter(function(r){return r.id!==id}));return k?k.km:null}
     function coletar(){var K=parseInt(String(km.value).replace(/\D/g,""),10),c={quem:veic.value,data:data.value,hora:hora.value||null,km:K>0?K:null,
         litros:abNumBR(lit.value),preco:abNumBR(pre.value),total:abNumBR(tot.value),combustivel:comb.value,tanque:tanque,pagamento:pag.value.trim()||null,origem:origem};
@@ -660,8 +674,18 @@
       lido.textContent="✓ Lido"+(org==="ia"?" pela IA":" do Claude")+". Confira cada campo e marque o tanque."+(falta.length?" Não deu para ler "+falta.join(", ")+": preencha olhando a foto.":"")+(r.veiculo?"":" Confira o veículo.");
       conferir();conf.scrollIntoView({behavior:"smooth",block:"start"})}
     function fotos(){return (novo?[fPainel.files[0],fBomba.files[0]]:[]).concat([].slice.call(fMais.files||[])).filter(Boolean)}
-    function anexar(q,row){var fs=fotos();if(!fs.length)return Promise.resolve();
-      return enviarArquivos(q,row.id,fs,function(t){st.textContent=t}).then(function(n){return SB.from("registros").update({arquivos:(row.arquivos||[]).concat(n)}).eq("id",row.id).then(sbOk)})}
+    function anexar(q,row){
+      var fs=fotos(),rem=arquivosRemover.slice(),manter=arquivosAtuais.filter(function(a){return rem.indexOf(a.path)<0});
+      if(!fs.length&&!rem.length)return Promise.resolve(row);
+      return (fs.length?enviarArquivos(q,row.id,fs,function(t){st.textContent=t}):Promise.resolve([])).then(function(n){
+        var final=manter.concat(n);
+        return SB.from("registros").update({arquivos:final}).eq("id",row.id).then(sbOk).then(function(){
+          arquivosAtuais=final;arquivosRemover=[];fMais.value="";row.arquivos=final;desenharAnexos();
+          if(!rem.length)return row;
+          return SB.storage.from("familia").remove(rem).then(function(r){if(r&&r.error)st.textContent="Anexos retirados do registro; não consegui limpar o arquivo do armazenamento: "+r.error.message;return row});
+        }).catch(function(e){if(n.length)return SB.storage.from("familia").remove(n.map(function(a){return a.path})).catch(function(){}).then(function(){throw e});throw e})
+      })
+    }
     /* insert com o id desta tela: se o banco disser que o id já existe, é a mesma gravação repetida (não grava de novo) */
     function inserir(row){return SB.from("registros").insert(row).select("id,arquivos").single().then(function(r){if(r&&r.error&&r.error.code==="23505")return {id:row.id,arquivos:[],repetido:true};return sbOk(r)})}
     function gravarAbast(c){st.textContent="Conferindo se já foi lançado…";

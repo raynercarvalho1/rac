@@ -653,7 +653,7 @@
         anexosBox.appendChild(h("p",{class:"sub",text:"Fotos e comprovantes já salvos"}));
         arquivosAtuais.forEach(function(a){
           var removido=arquivosRemover.indexOf(a.path)>=0,linha=h("div",{class:"vfil ab-anexo-item"}),u=urls[a.path];
-          if(u&&/^image\\//.test(a.tipo||""))linha.appendChild(h("a",{href:u,target:"_blank",rel:"noopener",class:"ab-anexo-link"},h("img",{src:u,alt:a.nome||"Foto do abastecimento",loading:"lazy"})));
+          if(u&&/^image\//.test(a.tipo||""))linha.appendChild(h("a",{href:u,target:"_blank",rel:"noopener",class:"ab-anexo-link"},h("img",{src:u,alt:a.nome||"Foto do abastecimento",loading:"lazy"})));
           else if(u)linha.appendChild(h("a",{href:u,target:"_blank",rel:"noopener",class:"ghostbtn",text:"Abrir "+(a.nome||"comprovante")}));
           else linha.appendChild(h("span",{class:"sub",text:(a.nome||"Arquivo")+" · prévia indisponível"}));
           var b=h("button",{type:"button",class:"ghostbtn",text:removido?"Desfazer":"Remover"});

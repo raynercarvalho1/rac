@@ -71,7 +71,7 @@ function swReal({ janelas = [], responde = true } = {}) {
 }
 const janela = (url, log = []) => { const j = { url, focused: true, visibilityState: "visible", recebidas: [], navegou: [] }; j.focus = () => Promise.resolve(j); j.postMessage = (m) => j.recebidas.push(m); j.navigate = (u) => { j.navegou.push(u); return Promise.resolve(j); }; return j; };
 
-test("PONTA A PONTA: e-mail novo no iCloud → sincronização da rotina → título = assunto, corpo = remetente, destino = id da linha → push cifrado → sw.js mostra e o toque leva ao endereço da MESMA mensagem (fechado, aberto e suspenso)", { skip: pular, timeout: 30000 }, async () => {
+test("PONTA A PONTA: e-mail novo no iCloud → sincronização da rotina → título = remetente, corpo = assunto, destino = id da linha → push cifrado → sw.js mostra e o toque leva ao endereço da MESMA mensagem (fechado, aberto e suspenso)", { skip: pular, timeout: 30000 }, async () => {
   const db = await banco(), repo = criarRepositorio(sessaoDe(db)), bp = criarBancoPush(sessaoDe(db)), ap = await aparelho();
   const par = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]), vapid = { publica: b64u(new Uint8Array(await crypto.subtle.exportKey("raw", par.publicKey))), jwk: await crypto.subtle.exportKey("jwk", par.privateKey) };
   await db.query("insert into public.rac_segredos (chave, valor) values ('vapid', $1::text::jsonb)", [JSON.stringify(vapid)]);
@@ -97,7 +97,7 @@ test("PONTA A PONTA: e-mail novo no iCloud → sincronização da rotina → tí
   assert.ok(linha.notificada_em, "tratada SÓ depois de o push ser aceito (201)");
   // 3) o que o aparelho recebe (decifrado)
   const payload = JSON.parse(await decifrar(enviados[0].init.body, ap));
-  assert.deepEqual(payload, { titulo: "Nota fiscal da compra — R$ 1.234,50 <ok>", corpo: "João Silva — exemplo@email.com", url: "./#inbox/" + C + "/" + P + "/" + linha.id, tag: "inbox-msg-" + linha.id, badge: payload.badge, renotificar: true });
+  assert.deepEqual(payload, { titulo: "João Silva", corpo: "Nota fiscal da compra — R$ 1.234,50 <ok>", url: "./#inbox/" + C + "/" + P + "/" + linha.id, tag: "inbox-msg-" + linha.id, badge: payload.badge, renotificar: true });
   assert.ok(Number.isInteger(payload.badge)); assert.ok(!JSON.stringify(payload).includes("Antigo"), "nada de outra mensagem");
   // 4) o sw.js mostra título/corpo/destino/tag sem alterar
   const j0 = swReal(), n = await j0.push(payload);
@@ -128,7 +128,7 @@ test("PONTA A PONTA: três e-mails no mesmo ciclo = três notificações, cada u
   await rodada();
   for (const u of [2, 3, 4]) caixa.push(msg(u, "Assunto " + u, "Nome " + u, "n" + u + "@exemplo.com"));
   await rodada(); const cargas = []; for (const e of env) cargas.push(JSON.parse(await decifrar(e.body, ap)));
-  assert.equal(cargas.length, 3); for (const c of cargas) { const k = c.titulo.split(" ")[1]; assert.equal(c.corpo, "Nome " + k + " — n" + k + "@exemplo.com", "assunto e remetente da MESMA mensagem"); const id = c.url.split("/").pop(); const l = (await db.query("select uid from public.inbox_mensagens_ref where id = $1", [id])).rows[0]; assert.equal(String(l.uid), k, "o destino aponta para a linha dessa mensagem"); }
+  assert.equal(cargas.length, 3); for (const c of cargas) { const k = c.titulo.split(" ")[1]; assert.equal(c.corpo, "Assunto " + k, "assunto e remetente da MESMA mensagem"); const id = c.url.split("/").pop(); const l = (await db.query("select uid from public.inbox_mensagens_ref where id = $1", [id])).rows[0]; assert.equal(String(l.uid), k, "o destino aponta para a linha dessa mensagem"); }
   assert.equal(new Set(cargas.map((c) => c.url)).size, 3); env.length = 0;
   for (const u of [5, 6, 7, 8, 9, 10]) caixa.push(msg(u, "Assunto " + u, "Nome " + u, "n" + u + "@exemplo.com"));
   await rodada(); const c2 = []; for (const e of env) c2.push(JSON.parse(await decifrar(e.body, ap)));

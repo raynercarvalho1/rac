@@ -8,7 +8,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { rodarRotina, esperaMin, montarAviso, montarResumo, planejarAvisos, tituloDoAviso, corpoDoAviso, destinoDaMensagem, codigoDoErro } from "../supabase/functions/rac-inbox/rotina.ts";
+import { rodarRotina, esperaMin, montarAviso, montarResumo, planejarAvisos, tituloDoAviso, corpoDoAviso, previaDoTexto, destinoDaMensagem, codigoDoErro, PREVIA_MAX } from "../supabase/functions/rac-inbox/rotina.ts";
 import { entregar, cifrar, cabecalhoVapid, endpointValido } from "../supabase/functions/rac-inbox/push.ts";
 import { empacotar } from "../supabase/functions/rac-inbox/contrato.ts";
 import { criarRepositorio, criarBancoPush } from "../supabase/functions/rac-inbox/repositorio.ts";
@@ -36,7 +36,7 @@ function mundo({ contas = [{ conta: C1, dono: U1, apelido: "Pessoal", notificar:
     async travar(c) { if (travadas.has(c)) return false; travadas.add(c); log.push("travar"); return true; }, async destravar(c) { travadas.delete(c); log.push("destravar"); },
     async aplicarSync(d, c, id, a) {
       aplicados.push(a);
-      for (const m of a.mensagens) if (!a.silenciosa) pend.push({ id: "m" + m.uid, pasta_id: id, assunto: m.assunto, nome: m.de?.nome ?? null, endereco: m.de?.endereco ?? null }); else tratadas.add("m" + m.uid);
+      for (const m of a.mensagens) if (!a.silenciosa) pend.push({ id: "m" + m.uid, pasta_id: id, uid: m.uid, assunto: m.assunto, nome: m.de?.nome ?? null, endereco: m.de?.endereco ?? null }); else tratadas.add("m" + m.uid);
       cursores.set(id, { uidvalidity: a.uidvalidity, uidnext: a.cursor, reconciliada_em: a.reconciliada ? iso(AGORA) : cursores.get(id)?.reconciliada_em ?? null });
       return { novas: a.mensagens.length, atualizadas: 0, removidas: 0 };
     },
@@ -73,8 +73,8 @@ test("e-mail novo: lê SÓ depois do cursor (nunca as últimas 50), não apaga n
   const a = m.aplicados[0]; assert.deepEqual([a.tipo, a.cursor, a.purgar, a.semRemocao, a.silenciosa, a.reconciliada, a.origem, a.total, a.mensagens.map((x) => x.uid)], ["novas_mensagens", 13, false, true, false, false, "agenda", 12, [12, 11, 10]]);
   assert.deepEqual([r.sincronizadas, r.novas, r.avisos, r.falhas], [1, 3, 3, 0]);
   assert.equal(m.avisos.length, 3, "uma notificação por mensagem"); const av = m.avisos.map((x) => x.m);
-  assert.deepEqual(av.map((x) => x.titulo), ["ASSUNTO-CONFIDENCIAL 10", "ASSUNTO-CONFIDENCIAL 11", "ASSUNTO-CONFIDENCIAL 12"], "do mais antigo ao mais novo (o mais novo fica por cima); cada título é o assunto da própria mensagem");
-  for (const x of av) assert.equal(x.corpo, "Ana Segredo — ana@exemplo.com");
+  assert.deepEqual(av.map((x) => x.corpo), ["ASSUNTO-CONFIDENCIAL 10", "ASSUNTO-CONFIDENCIAL 11", "ASSUNTO-CONFIDENCIAL 12"], "do mais antigo ao mais novo (o mais novo fica por cima); cada texto é o assunto da própria mensagem (sem prévia: rotina de teste sem previas)");
+  for (const x of av) assert.equal(x.titulo, "Ana Segredo", "título = remetente");
   assert.deepEqual(av.map((x) => x.url), ["10", "11", "12"].map((u) => "./#inbox/" + C1 + "/" + P1 + "/m" + u), "o destino é a conta, a pasta e o ID da mensagem (nunca assunto/remetente)");
   assert.deepEqual(av.map((x) => x.tag), ["inbox-msg-m10", "inbox-msg-m11", "inbox-msg-m12"], "tag por mensagem: uma não substitui a outra");
   assert.ok(av.every((x) => x.badge === 4 && x.renotificar === true));
@@ -201,7 +201,7 @@ test("Web Push com o app fechado: o aviso chega cifrado a cada aparelho do dono,
   const fetchFalso = async (url, init) => { enviados.push({ url, init }); return { status: 201 }; };
   const e = await entregar(banco, U1, montarAviso(C1, PEND(), 7), fetchFalso);
   assert.deepEqual(e, { aparelhos: 2, enviados: 2, removidas: 0, semChaves: false }); assert.deepEqual(enviados.map((x) => x.url), [a1.insc.endpoint, a2.insc.endpoint]);
-  const claro = JSON.parse(await decifrar(enviados[0].init.body, a1)); assert.deepEqual(claro, { titulo: "Nota fiscal da compra", corpo: "João Silva — joao@exemplo.com", url: "./#inbox/" + C1 + "/" + P1 + "/m1", tag: "inbox-msg-m1", badge: 7, renotificar: true });
+  const claro = JSON.parse(await decifrar(enviados[0].init.body, a1)); assert.deepEqual(claro, { titulo: "João Silva", corpo: "Nota fiscal da compra", url: "./#inbox/" + C1 + "/" + P1 + "/m1", tag: "inbox-msg-m1", badge: 7, renotificar: true });
   await assert.rejects(decifrar(enviados[0].init.body, a2), "outro aparelho não decifra");
   const [t, k] = /vapid t=([^,]+), k=(.+)/.exec(enviados[0].init.headers.Authorization).slice(1), [cab, pay, ass] = t.split("."); assert.equal(k, vapid.publica);
   assert.ok(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, par.publicKey, Buffer.from(ass, "base64url"), tt(cab + "." + pay)), "assinatura VAPID válida"); assert.equal(JSON.parse(Buffer.from(pay, "base64url")).aud, "https://push.exemplo.net");
@@ -368,7 +368,7 @@ test("index.ts: a rotina só entra com a senha da rotina conferida no banco e s�
   assert.ok(t.indexOf("rotinaAutorizada") < t.indexOf("rodarRotina("), "autoriza antes de rodar"); assert.ok(t.indexOf('"x-rac-rotina"') < t.indexOf("auth.getUser"), "a rota da rotina vem antes do JWT e não o dispensa para as demais");
   assert.ok(!/service_role|SERVICE_ROLE/.test(t)); assert.match(t, /resumo }\), \{ status: 200/);
   for (const f of ["rotina.ts", "push.ts"]) { const s = semComent(ler("supabase/functions/rac-inbox/" + f)); assert.ok(!/Deno|service_role|console\./.test(s), f + " é puro"); assert.ok(!/senha|SENHA/.test(s.replace(/credencial|senha: string/g, "")) || f === "rotina.ts", f); }
-  const contrato = ler("supabase/functions/rac-inbox/contrato.ts"); assert.match(contrato, /VERSAO_FUNCAO = "rac-inbox@i4\.11"/);
+  const contrato = ler("supabase/functions/rac-inbox/contrato.ts"); assert.match(contrato, /VERSAO_FUNCAO = "rac-inbox@i4\.12"/);
   assert.ok(!/rotina_sync/.test(contrato.replace(/\/\/.*$/gm, "")), "a rotina não é uma operação do navegador: validarPedido a recusa");
 });
 
@@ -479,22 +479,24 @@ test("prazo duro: sem pelo menos 5 s restantes a chamada ao Worker nem é feita;
   assert.deepEqual([m.falhas.length, m.marcas.length, m.estados.length, m.aplicados.length, m.travadas.size], [0, 0, 0, 0, 0]);
 });
 
-/* ---------- conteúdo da notificação (assunto e remetente; nunca o corpo) ---------- */
-test("conteúdo: título = assunto; corpo = nome — endereço; assunto vazio = (Sem assunto); sem nome = endereço; nome igual ao endereço não repete; só nome ou nada tem texto de reserva", () => {
-  assert.deepEqual([tituloDoAviso("Nota fiscal da compra"), corpoDoAviso("João Silva", "exemplo@email.com")], ["Nota fiscal da compra", "João Silva — exemplo@email.com"]);
-  for (const v of [null, "", "   ", "\n\t "]) assert.equal(tituloDoAviso(v), "(Sem assunto)");
-  assert.equal(corpoDoAviso(null, "a@b.co"), "a@b.co"); assert.equal(corpoDoAviso("", "a@b.co"), "a@b.co"); assert.equal(corpoDoAviso("A@B.CO", "a@b.co"), "a@b.co", "nome igual ao endereço: sem repetir");
-  assert.equal(corpoDoAviso("Só Nome", null), "Só Nome"); assert.equal(corpoDoAviso(null, null), "Remetente desconhecido");
-  const p = montarAviso(C1, PEND(1, { assunto: null, nome: null }), 2); assert.deepEqual([p.titulo, p.corpo], ["(Sem assunto)", "joao@exemplo.com"]);
+/* ---------- conteúdo da notificação (07/12/2026: título = remetente; texto = assunto + prévia lida na hora, nunca guardada) ---------- */
+test("conteúdo: título = nome do remetente (sem nome = endereço; nada = reserva); texto = assunto (vazio = (Sem assunto)) e a prévia na linha de baixo", () => {
+  assert.deepEqual([tituloDoAviso("João Silva", "exemplo@email.com"), corpoDoAviso("Nota fiscal da compra")], ["João Silva", "Nota fiscal da compra"]);
+  assert.equal(tituloDoAviso(null, "a@b.co"), "a@b.co"); assert.equal(tituloDoAviso("  ", "a@b.co"), "a@b.co"); assert.equal(tituloDoAviso(null, null), "Remetente desconhecido");
+  for (const v of [null, "", "   ", "\n\t "]) assert.equal(corpoDoAviso(v), "(Sem assunto)");
+  assert.equal(corpoDoAviso("Cobrança", "Verificar dados\n\n  pessoais"), "Cobrança\nVerificar dados pessoais", "uma quebra só: a nossa; a do texto vira espaço");
+  for (const v of [null, undefined, "", "  \n "]) assert.equal(corpoDoAviso("A", v), "A", "prévia vazia: só o assunto");
+  const p = montarAviso(C1, PEND(1, { assunto: null, nome: null }), 2, "Olá"); assert.deepEqual([p.titulo, p.corpo], ["joao@exemplo.com", "(Sem assunto)\nOlá"]);
+  const pv = previaDoTexto("y".repeat(10000)); assert.equal([...pv].length, PREVIA_MAX); assert.ok(pv.endsWith("…"));
 });
 
 test("conteúdo: caracteres especiais e textos longos não quebram a notificação (controles e direção removidos, corte por caractere, emoji inteiro, JSON válido e pequeno)", async () => {
   const sujo = "Olá\u0000\u0007\n\r\t mundo \u202Eevil\u202C \u200B<b>\"aspas\"</b> 'x' & \\ \u2028fim";
-  const t = tituloDoAviso(sujo); assert.ok(!/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/.test(t), "sem controle nem direção"); assert.equal(t, 'Olá mundo evil <b>"aspas"</b> \'x\' & \\ fim', "texto preservado como TEXTO (a notificação não interpreta HTML)");
-  const longo = "x".repeat(500), tl = tituloDoAviso(longo); assert.equal([...tl].length, 100); assert.ok(tl.endsWith("…"));
-  const emojis = "😀".repeat(150), te = tituloDoAviso(emojis); assert.equal([...te].length, 100); assert.ok(!/[\ud800-\udbff]$/.test(te) && ![...te].some((c) => c.length === 1 && /[\ud800-\udfff]/.test(c)), "não corta um emoji ao meio");
-  const c = corpoDoAviso("N".repeat(300), "e".repeat(300) + "@x.co"); assert.ok([...c].length <= 140);
-  const msg = montarAviso(C1, PEND(1, { assunto: longo + sujo, nome: "N".repeat(400), endereco: "e".repeat(400) + "@x.co" }), 9);
+  const t = tituloDoAviso(sujo, null); assert.ok(!/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/.test(t), "sem controle nem direção"); assert.equal(t, 'Olá mundo evil <b>"aspas"</b> \'x\' & \\ fim', "texto preservado como TEXTO (a notificação não interpreta HTML)");
+  const longo = "x".repeat(500), tl = tituloDoAviso(longo, null); assert.equal([...tl].length, 100); assert.ok(tl.endsWith("…"));
+  const emojis = "😀".repeat(150), te = tituloDoAviso(emojis, null); assert.equal([...te].length, 100); assert.ok(!/[\ud800-\udbff]$/.test(te) && ![...te].some((c) => c.length === 1 && /[\ud800-\udfff]/.test(c)), "não corta um emoji ao meio");
+  const c = corpoDoAviso("N".repeat(300), "e".repeat(300) + sujo); assert.ok([...c].length <= 281); assert.equal(c.split("\n").length, 2); assert.ok(!/[\u0000-\u0009\u000b-\u001f\u202e]/.test(c), "só a nossa quebra; sem controle nem direção na prévia");
+  const msg = montarAviso(C1, PEND(1, { assunto: longo + sujo, nome: "N".repeat(400), endereco: "e".repeat(400) + "@x.co" }), 9, "z".repeat(5000) + sujo);
   const json = JSON.stringify(msg); assert.deepEqual(JSON.parse(json), msg); assert.ok(new TextEncoder().encode(json).length < 1500, "bem abaixo do limite do Web Push (≈4 KB)");
   const a = await aparelho(1), { vapid } = await vapidNovo(), env = [];
   await entregar({ async vapid() { return vapid; }, async inscricoes() { return [a.insc]; }, async apagarInscricao() {} }, U1, msg, async (u, i) => { env.push(i); return { status: 201 }; });
@@ -503,7 +505,7 @@ test("conteúdo: caracteres especiais e textos longos não quebram a notificaç�
 
 test("várias mensagens no mesmo ciclo: até 4 = uma notificação cada; acima disso, as 3 mais novas individuais + UM resumo; cada aviso com o assunto e o remetente da própria mensagem; nenhuma mistura; destinos distintos", () => {
   const lista = (n) => Array.from({ length: n }, (_, i) => PEND(n - i, { assunto: "S" + (n - i), nome: "N" + (n - i), endereco: "e" + (n - i) + "@x.co" }));   // da mais nova para a mais antiga
-  for (const n of [1, 2, 3, 4]) { const pl = planejarAvisos(C1, lista(n), 5); assert.equal(pl.length, n); for (const { msg, ids } of pl) { const k = ids[0].slice(1); assert.deepEqual([msg.titulo, msg.corpo], ["S" + k, "N" + k + " — e" + k + "@x.co"], "assunto e remetente da MESMA mensagem"); assert.equal(msg.url, destinoDaMensagem(C1, { id: ids[0], pasta_id: P1 })); assert.equal(ids.length, 1); } assert.equal(new Set(pl.map((x) => x.msg.url)).size, n, "destinos distintos"); assert.equal(new Set(pl.map((x) => x.msg.tag)).size, n); }
+  for (const n of [1, 2, 3, 4]) { const pl = planejarAvisos(C1, lista(n), 5); assert.equal(pl.length, n); for (const { msg, ids } of pl) { const k = ids[0].slice(1); assert.deepEqual([msg.titulo, msg.corpo], ["N" + k, "S" + k], "assunto e remetente da MESMA mensagem"); assert.equal(msg.url, destinoDaMensagem(C1, { id: ids[0], pasta_id: P1 })); assert.equal(ids.length, 1); } assert.equal(new Set(pl.map((x) => x.msg.url)).size, n, "destinos distintos"); assert.equal(new Set(pl.map((x) => x.msg.tag)).size, n); }
   const pl = planejarAvisos(C1, lista(7), 7); assert.equal(pl.length, 4);
   const res = pl.find((x) => x.msg.tag === "inbox-" + C1); assert.deepEqual([res.msg.titulo, res.msg.corpo, res.msg.url, res.ids.length], ["RAC Inbox", "Mais 4 novas mensagens", "./#inbox", 4]); assert.deepEqual([...res.ids].sort(), ["m1", "m2", "m3", "m4"]);
   const ind = pl.filter((x) => x !== res); assert.deepEqual(ind.map((x) => x.ids[0]).sort(), ["m5", "m6", "m7"], "as 3 mais novas individuais"); assert.equal(pl.at(-1).ids[0], "m7", "o mais novo é o último enviado (fica por cima)");
@@ -513,7 +515,7 @@ test("várias mensagens no mesmo ciclo: até 4 = uma notificação cada; acima d
 test("rotina com várias mensagens: 6 novas = 3 individuais + resumo, todas tratadas (nada repete); push que falha mantém SÓ as mensagens daquele aviso pendentes e as outras seguem; a rodada seguinte reenvia só o que faltou", async () => {
   const m = mundo(), w = worker((op) => (op === "estado_pasta" ? estado(16, 15) : janela(16, faixa(10, 15))));
   const { r } = await rodar(m, w);
-  assert.equal(m.avisos.length, 4); assert.equal(r.avisos, 4); assert.deepEqual(m.avisos.map((x) => x.m.titulo).slice(-1), ["ASSUNTO-CONFIDENCIAL 15"]); assert.ok(m.avisos.some((x) => x.m.corpo === "Mais 3 novas mensagens"));
+  assert.equal(m.avisos.length, 4); assert.equal(r.avisos, 4); assert.deepEqual(m.avisos.map((x) => x.m.corpo).slice(-1), ["ASSUNTO-CONFIDENCIAL 15"]); assert.ok(m.avisos.some((x) => x.m.corpo === "Mais 3 novas mensagens"));
   assert.deepEqual(await m.banco.pendentes(), [], "todas tratadas");
   const w2 = worker(estado(16, 15)); await rodar(m, w2); assert.equal(m.avisos.length, 4, "sem repetição na rodada seguinte");
   // falha só do aviso da mensagem 12
@@ -521,6 +523,26 @@ test("rotina com várias mensagens: 6 novas = 3 individuais + resumo, todas trat
   m2.aviso.enviar = async (d, msg) => { if (msg.tag === "inbox-msg-m12") return { aparelhos: 1, enviados: 0, removidas: 0, semChaves: false }; m2.avisos.push({ d, msg }); return { aparelhos: 1, enviados: 1, removidas: 0, semChaves: false }; };
   const { r: r2 } = await rodar(m2, w3); assert.equal(r2.avisos, 2); assert.deepEqual((await m2.banco.pendentes()).map((x) => x.id), ["m12"], "só a mensagem cujo aviso falhou continua pendente");
   m2.aviso.enviar = async (d, msg) => { m2.avisos.push({ d, msg }); return { aparelhos: 1, enviados: 1, removidas: 0, semChaves: false }; };
-  const { r: r3 } = await rodar(m2, worker(estado(13, 12))); assert.deepEqual([r3.avisos, m2.avisos.at(-1).msg.titulo, (await m2.banco.pendentes()).length], [1, "ASSUNTO-CONFIDENCIAL 12", 0]);
+  const { r: r3 } = await rodar(m2, worker(estado(13, 12))); assert.deepEqual([r3.avisos, m2.avisos.at(-1).msg.corpo, (await m2.banco.pendentes()).length], [1, "ASSUNTO-CONFIDENCIAL 12", 0]);
+});
+
+test("prévia (07/12/2026): com previas, cada aviso individual lê o começo do texto DA MESMA mensagem (ler_mensagem, pasta e geração certas, credencial só nessa chamada); o resumo não lê; nada da prévia vai ao registro", async () => {
+  const m = mundo(), w = worker((op, ped) => (op === "estado_pasta" ? estado(16, 15) : op === "ler_mensagem" ? { ok: true, dados: { mensagem: { texto: "PREVIA-SECRETA " + ped.uid + "\n\nmais texto" } } } : janela(16, faixa(10, 15))));
+  const { r, logs } = await rodar(m, w, { previas: true });
+  const lidas = w.chamadas.filter((c) => c[0] === "ler_mensagem");
+  assert.deepEqual(lidas.map((c) => c[1]), [15, 14, 13].map((u) => ({ conta_id: C1, pasta: "INBOX", uid: u, uidvalidity_esperado: 700 })), "só as 3 individuais; o resumo não lê");
+  assert.ok(lidas.every((c) => c[2].senha === SENHA));
+  assert.equal(r.avisos, 4); for (const { m: a } of m.avisos.filter((x) => x.m.tag.startsWith("inbox-msg-"))) { const u = a.tag.slice(-2); assert.equal(a.corpo, "ASSUNTO-CONFIDENCIAL " + u + "\nPREVIA-SECRETA " + u + " mais texto", "prévia da MESMA mensagem"); }
+  assert.ok(!JSON.stringify(logs).includes("PREVIA") && !JSON.stringify(m.aplicados).includes("PREVIA"), "a prévia nunca vai ao registro nem ao banco");
+});
+
+test("prévia: falha, demora ou resposta estranha do provedor = aviso sem prévia (nunca deixa de avisar); sem previas, nem tenta ler", async () => {
+  for (const resp of [{ ok: false, erro: "mensagem_inexistente" }, { ok: true, dados: {} }, { ok: true, dados: { mensagem: { texto: 42 } } }, "lança"]) {
+    const m = mundo(), w = worker((op) => { if (op === "ler_mensagem") { if (resp === "lança") throw new Error("PREVIA-SECRETA"); return resp; } return op === "estado_pasta" ? estado(11, 10) : janela(11, faixa(10, 10)); });
+    const { r, logs } = await rodar(m, w, { previas: true }); assert.equal(r.avisos, 1); assert.equal(m.avisos[0].m.corpo, "ASSUNTO-CONFIDENCIAL 10"); assert.equal(r.falhas, 0); assert.ok(!JSON.stringify(logs).includes("PREVIA"));
+  }
+  const m = mundo(), w = worker((op) => (op === "estado_pasta" ? estado(11, 10) : janela(11, faixa(10, 10)))); await rodar(m, w);
+  assert.ok(!w.chamadas.some((c) => c[0] === "ler_mensagem"), "sem previas: nenhuma leitura");
+  const fonte = ler("supabase/functions/rac-inbox/index.ts"); assert.match(fonte, /rodarRotina\(\{[\s\S]*previas: true \}\)/, "produção liga a prévia");
 });
 

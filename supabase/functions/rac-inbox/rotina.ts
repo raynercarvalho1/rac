@@ -1,14 +1,14 @@
 // RAC Inbox · sincronização automática e aviso de e-mail novo (docs/inbox.md, "Automático"). Lógica PURA e testada (tests/inbox_automatico.test.mjs): o cofre, o Worker, o banco, o Web Push e o relógio entram como
 // dependências, então os testes provam com versões de mentira: nada depende de navegador aberto, só uma sincronização por conta ao mesmo tempo, falha de uma conta não derruba as outras, recuperação na rodada seguinte,
-// credencial recusada vira estado (e a conta sai da rotina), a primeira leitura nunca avisa, nada é avisado duas vezes, o aviso não leva conteúdo do e-mail e a credencial nunca sai.
+// credencial recusada vira estado (e a conta sai da rotina), a primeira leitura nunca avisa, nada é avisado duas vezes, a prévia do aviso nunca é guardada e a credencial nunca sai.
 // A rotina é chamada pelo pg_cron (supabase/propostas/055_inbox_agendamento.sql) a cada 10 min com a senha da rotina; o Worker continua SÓ LEITURA (EXAMINE/FETCH BODY.PEEK): nada muda na caixa original.
 import { desempacotar } from "./contrato.ts";
 import { AUTENTICACAO_RECUSADA, CANAL_RECUSADO, REPASSA, detalheDe, type Banco, type Cofre, type ResultadoOauth, type Worker } from "./servico.ts";
 import { sincronizarPasta } from "./sync.ts";
 import type { Entrega, Msg } from "./push.ts";
 
-/* o que o aviso precisa de uma mensagem, tudo do cache já gravado pela sincronização (nenhuma consulta nova ao provedor); o id é o da linha em inbox_mensagens_ref */
-export interface Pendente { id: string; pasta_id: string; assunto: string | null; nome: string | null; endereco: string | null }
+/* o que o aviso precisa de uma mensagem, do cache já gravado pela sincronização (só a prévia é lida no provedor, ver lerPrevias); o id é o da linha em inbox_mensagens_ref */
+export interface Pendente { id: string; pasta_id: string; assunto: string | null; nome: string | null; endereco: string | null; uid?: number | null }   // uid: para ler a prévia (ler_mensagem)
 export interface ContaAuto { conta: string; dono: string; provedor: string; apelido: string; notificar: boolean; pasta_id: string; falhas: number; ultima_tentativa_em: string | null; endereco?: string }
 export interface BancoRotina {
   contasAutomaticas(): Promise<ContaAuto[]>;
@@ -56,32 +56,43 @@ export function codigoDoErro(erro: string): string {
   return "servico_indisponivel";
 }
 
-/* ---- o aviso (decisão do dono, 15/11/2026: assunto e remetente na notificação; NUNCA o corpo) ----
+/* ---- o aviso (decisões do dono: 15/11/2026 assunto e remetente; 07/12/2026 layout do Spark ou melhor, com PRÉVIA do texto) ----
+   Título = remetente (uma linha na tela bloqueada, cabe inteiro). Texto = assunto inteiro na 1ª linha + prévia (começo do texto) embaixo. Sem a conta.
+   A prévia é lida no provedor SÓ na hora de avisar (ler_mensagem, a mesma leitura da abertura: Gmail/Outlook só leem, IMAP usa BODY.PEEK e não marca como lida),
+   vai só na notificação e é descartada: nunca entra no banco nem no registro. Sem tempo ou com falha, o aviso sai sem prévia (nunca atrasa nem deixa de sair).
    Uma notificação por mensagem, até MAX_INDIVIDUAIS; passando disso, as 3 mais novas vão individuais e UMA notificação-resumo cobre as demais.
    Cada notificação individual leva o assunto e o remetente DA MESMA mensagem (montados de uma só linha do cache) e abre essa mensagem: o destino é o id estável da linha. */
-export const MAX_INDIVIDUAIS = 4, INDIVIDUAIS_NO_LOTE = 3, TITULO_MAX = 100, CORPO_MAX = 140;
+export const MAX_INDIVIDUAIS = 4, INDIVIDUAIS_NO_LOTE = 3, TITULO_MAX = 100, ASSUNTO_MAX = 100, PREVIA_MAX = 180, CORPO_MAX = ASSUNTO_MAX + 1 + PREVIA_MAX, PREVIA_MS = 8_000;
 /* sem controles, sem caracteres de direção (a tela de bloqueio não pode ser enganada por texto invertido), espaços normalizados */
 /* controles e caracteres invisíveis (inclui U+2028, U+2029 e U+FEFF) saem do texto do aviso; a classe é montada por código (faixas em decimal), sem escape no fonte */
 const INVISIVEIS = new RegExp("[" + [[0, 31], [127, 159], [8203, 8207], [8232, 8238], [8288, 8303], [65279, 65279]].map((f) => String.fromCharCode(f[0]) + "-" + String.fromCharCode(f[1])).join("") + "]+", "g");
 const limpa = (s: string | null | undefined): string => (s ?? "").replace(INVISIVEIS, " ").replace(/\s+/g, " ").trim();
 const cortar = (s: string, max: number): string => { const l = [...s]; return l.length > max ? l.slice(0, max - 1).join("").trimEnd() + "…" : s; };   // por caractere (não parte um emoji ao meio)
-export const tituloDoAviso = (assunto: string | null): string => cortar(limpa(assunto), TITULO_MAX) || "(Sem assunto)";
-export function corpoDoAviso(nome: string | null, endereco: string | null): string {
+/* título: o nome do remetente; sem nome (ou nome igual ao endereço), o endereço */
+export function tituloDoAviso(nome: string | null, endereco: string | null): string {
   const n = limpa(nome), e = limpa(endereco);
-  const c = n && e && n.toLowerCase() !== e.toLowerCase() ? n + " — " + e : e || n || "Remetente desconhecido";
-  return cortar(c, CORPO_MAX);
+  return cortar(n || e || "Remetente desconhecido", TITULO_MAX);
 }
+/* texto: assunto (ou "(Sem assunto)") e, se houver, a prévia na linha de baixo (a única quebra de linha é a nossa; a do texto vira espaço) */
+export function corpoDoAviso(assunto: string | null, previa?: string | null): string {
+  const a = cortar(limpa(assunto), ASSUNTO_MAX) || "(Sem assunto)", p = previaDoTexto(previa);
+  return p ? a + "\n" + p : a;
+}
+/* prévia: começo do texto da mensagem, limpo e cortado; texto vazio = sem prévia */
+export const previaDoTexto = (texto: string | null | undefined): string => cortar(limpa(typeof texto === "string" ? texto.slice(0, 4000) : ""), PREVIA_MAX);
 export const destinoDaMensagem = (conta: string, p: { id: string; pasta_id: string }): string => "./#inbox/" + conta + "/" + p.pasta_id + "/" + p.id;
-export function montarAviso(conta: string, p: Pendente, naoLidas: number): Msg {
-  return { titulo: tituloDoAviso(p.assunto), corpo: corpoDoAviso(p.nome, p.endereco), url: destinoDaMensagem(conta, p), tag: "inbox-msg-" + p.id, badge: Math.max(0, naoLidas), renotificar: true };
+export function montarAviso(conta: string, p: Pendente, naoLidas: number, previa?: string | null): Msg {
+  return { titulo: tituloDoAviso(p.nome, p.endereco), corpo: corpoDoAviso(p.assunto, previa), url: destinoDaMensagem(conta, p), tag: "inbox-msg-" + p.id, badge: Math.max(0, naoLidas), renotificar: true };
 }
 export function montarResumo(conta: string, novas: number, naoLidas: number): Msg {
   return { titulo: "RAC Inbox", corpo: novas === 1 ? "Mais 1 nova mensagem" : "Mais " + novas + " novas mensagens", url: "./#inbox", tag: "inbox-" + conta, badge: Math.max(0, naoLidas), renotificar: true };
 }
+/* as mensagens que ganham notificação própria (as demais vão no resumo) */
+export const individuais = (lista: Pendente[]): Pendente[] => (lista.length <= MAX_INDIVIDUAIS ? lista : lista.slice(0, INDIVIDUAIS_NO_LOTE));
 /* o que enviar: [aviso, ids que ele cobre]; do mais antigo ao mais novo, para o mais novo ficar por cima na tela de bloqueio */
-export function planejarAvisos(conta: string, lista: Pendente[], naoLidas: number): Array<{ msg: Msg; ids: string[] }> {
-  const ind = lista.length <= MAX_INDIVIDUAIS ? lista : lista.slice(0, INDIVIDUAIS_NO_LOTE), resto = lista.slice(ind.length);
-  const envios = ind.map((p) => ({ msg: montarAviso(conta, p, naoLidas), ids: [p.id] }));
+export function planejarAvisos(conta: string, lista: Pendente[], naoLidas: number, previas?: Map<string, string>): Array<{ msg: Msg; ids: string[] }> {
+  const ind = individuais(lista), resto = lista.slice(ind.length);
+  const envios = ind.map((p) => ({ msg: montarAviso(conta, p, naoLidas, previas?.get(p.id)), ids: [p.id] }));
   if (resto.length) envios.push({ msg: montarResumo(conta, resto.length, naoLidas), ids: resto.map((p) => p.id) });
   return envios.reverse();
 }
@@ -92,14 +103,37 @@ export async function rodarRotina(d: {
   workerDaConta?: (c: ContaAuto, bruto: string) => Promise<ResultadoOauth>;
   registrar: (e: { operacao: string; codigo: string; status: number; detalhe?: string }) => void; agora?: () => number; orcamentoMs?: number;
   avisoInstantaneo?: AvisoInstantaneo | null;
+  previas?: boolean;   // 07/12/2026: lê a prévia do texto das notificações individuais (produção liga em index.ts)
 }): Promise<Resumo> {
   const agora = d.agora ?? Date.now, inicio = agora(), limite = d.orcamentoMs ?? ORCAMENTO_MS, duro = inicio + PRAZO_DURO_MS;
   /* toda chamada ao Worker passa por aqui: recebe só o tempo que resta até o prazo duro; sem tempo, nem é feita */
-  const comPrazo = (w: Worker): Worker => ({ async executar(op, ped, cred) {
+  const comPrazo = (w: Worker): Worker => ({ async executar(op, ped, cred, o) {
     const resta = duro - agora();
     if (resta < CHAMADA_MIN_MS) return { ok: false, erro: "prazo_esgotado" };
-    return await w.executar(op, ped, cred, { timeoutMs: Math.min(CHAMADA_MAX_MS, resta) });
+    return await w.executar(op, ped, cred, { timeoutMs: Math.min(CHAMADA_MAX_MS, resta, o?.timeoutMs ?? CHAMADA_MAX_MS) });
   } });
+  /* prévias das notificações individuais: uma leitura por mensagem, no máximo PREVIA_MS cada, só dentro do orçamento; falha ou demora = sem prévia (o texto nunca vai ao registro) */
+  const lerPrevias = async (c: ContaAuto, wk: Worker, cred: { usuario: string; senha: string }, lista: Pendente[]): Promise<Map<string, string>> => {
+    const mapa = new Map<string, string>(), nomes = new Map<string, { pasta: string; uidvalidity?: number } | null>();
+    if (!d.previas) return mapa;
+    for (const p of individuais(lista)) {
+      if (agora() - inicio > limite || typeof p.uid !== "number") continue;
+      try {
+        if (!nomes.has(p.pasta_id)) {   // o nome da pasta no provedor e a "geração" dela (uidvalidity): a prévia nunca vem de outra mensagem
+          const pa = await d.banco.pasta(c.dono, c.conta, p.pasta_id), est = pa ? await d.banco.estadoSync(c.dono, c.conta, p.pasta_id) : null;
+          nomes.set(p.pasta_id, pa ? { pasta: pa.nome_externo, ...(typeof est?.uidvalidity === "number" ? { uidvalidity: est.uidvalidity } : {}) } : null);
+        }
+        const alvo = nomes.get(p.pasta_id); if (!alvo) continue;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const espera = new Promise<null>((ok) => { timer = setTimeout(() => ok(null), PREVIA_MS); });
+        const r = await Promise.race([wk.executar("ler_mensagem", { conta_id: c.conta, pasta: alvo.pasta, uid: p.uid, ...(alvo.uidvalidity !== undefined ? { uidvalidity_esperado: alvo.uidvalidity } : {}) }, cred, { timeoutMs: PREVIA_MS }), espera]).finally(() => clearTimeout(timer));
+        const m = r && r.ok ? (r.dados?.mensagem as { texto?: unknown } | undefined) : undefined;
+        const t = previaDoTexto(typeof m?.texto === "string" ? m.texto : "");
+        if (t) mapa.set(p.id, t);
+      } catch (_) { /* sem prévia: o aviso sai só com o assunto */ }
+    }
+    return mapa;
+  };
   const worker = comPrazo(d.worker);
   const res: Resumo = { contas: 0, sincronizadas: 0, sem_mudanca: 0, novas: 0, avisos: 0, falhas: 0, ignoradas: 0, em_andamento: 0 };
   const reg = (codigo: string, detalhe?: string) => { try { d.registrar({ operacao: "rotina_sync", codigo, status: codigo === "ok" ? 200 : 502, ...(detalhe ? { detalhe } : {}) }); } catch (_) { /* o registro nunca derruba a rotina */ } };
@@ -148,6 +182,7 @@ export async function rodarRotina(d: {
       let r;
       try { r = await sincronizarPasta({ dono: c.dono, conta: c.conta, pastaId: c.pasta_id, worker: wk, banco: d.banco, credencial: cred, modo: "agenda", agora, prazo: inicio + limite }); }
       catch (e) { cred = null; res.falhas++; reg("servico_indisponivel", detalheDe(e)); try { await d.banco.falhaSync(c.dono, c.conta, c.pasta_id, "servico_indisponivel"); } catch (_) { /* a próxima rodada tenta de novo */ } continue; }
+      const credPrevia = d.previas ? cred : null;   // a credencial só sobrevive à sincronização se for ler a prévia (e morre ao fim desta conta)
       cred = null;
       if (!r.ok && r.erro === "prazo_esgotado") { res.ignoradas++; reg("prazo_esgotado"); continue; }   // o tempo da rodada acabou no meio: não é falha da conta; nada foi gravado e a próxima rodada refaz
       if (!r.ok) {
@@ -171,7 +206,8 @@ export async function rodarRotina(d: {
       if (lista.length === 0) continue;
       if (!c.notificar || !d.aviso) { await d.banco.marcarNotificadas(c.dono, c.conta, lista.map((p) => p.id)); continue; }   // preferência desligada: trata sem avisar (ao ligar, não vem enxurrada)
       const naoLidas = await d.banco.naoLidasEntrada(c.dono);
-      for (const { msg, ids } of planejarAvisos(c.conta, lista, naoLidas)) {
+      const previas = credPrevia ? await lerPrevias(c, wk, credPrevia, lista) : undefined;
+      for (const { msg, ids } of planejarAvisos(c.conta, lista, naoLidas, previas)) {
         let ent: Entrega;
         try { ent = await d.aviso.enviar(c.dono, msg); } catch (_) { reg("aviso_falhou"); continue; }   // não marca ESTAS mensagens: a próxima rodada tenta de novo (dentro de 24 h); as demais seguem
         if (ent.aparelhos === 0 || ent.enviados > 0) { await d.banco.marcarNotificadas(c.dono, c.conta, ids); if (ent.enviados > 0) res.avisos++; }

@@ -37,7 +37,7 @@ const hex = (n) => n.toString(16).padStart(16, "0");
 function gmail() {
   const msgs = new Map(), envios = []; let falhaEnvio = null;
   const add = (n, rot = ["INBOX", "UNREAD"]) => msgs.set(hex(n), { id: hex(n), n, rot, data: 1760000000000 + n * 60000 });
-  const meta = (m) => ({ id: m.id, labelIds: m.rot, internalDate: String(m.data), sizeEstimate: 900, payload: { mimeType: "text/plain", headers: [["From", `"Ana ${m.n}" <ana${m.n}@example.com>`], ["To", "eu@gmail.example"], ["Subject", "Assunto " + m.n], ["Message-ID", `<m${m.n}@mail.example>`]].map(([name, value]) => ({ name, value })) } });
+  const meta = (m) => ({ id: m.id, labelIds: m.rot, internalDate: String(m.data), sizeEstimate: 900, payload: { mimeType: "text/plain", headers: [["From", `"Ana ${m.n}" <ana${m.n}@example.com>`], ["To", "eu@gmail.example"], ["Subject", "Assunto " + m.n], ["Message-ID", `<m${m.n}@mail.example>`]].map(([name, value]) => ({ name, value })), body: { size: 20, data: Buffer.from("Teste de corpo " + m.n).toString("base64url") } } });
   const http = async (url, init = {}) => {
     const u = new URL(url), p = u.pathname.replace("/gmail/v1/users/me/", ""), metodo = init.method ?? "GET";
     if ((init.headers || {}).Authorization !== "Bearer " + ACESSO) return r(401, { error: {} });
@@ -57,7 +57,7 @@ function outlook() {
   const msgs = new Map(), envios = []; let falhaEnvio = null;
   const IDS = { inbox: "F-inbox", sentitems: "F-sent", drafts: "F-draft", deleteditems: "F-del", junkemail: "F-junk", archive: "F-arch" }, USO = { entrada: "F-inbox", arquivo: "F-arch", lixo: "F-del" };
   const add = (n) => msgs.set("AAMk-M" + n + "=", { id: "AAMk-M" + n + "=", n, pasta: "F-inbox", lida: false, data: 1760000000000 + n * 60000 });
-  const res = (m) => ({ id: m.id, receivedDateTime: new Date(m.data).toISOString(), isRead: m.lida, flag: { flagStatus: "notFlagged" }, from: { emailAddress: { name: "Ana " + m.n, address: `ana${m.n}@example.com` } }, toRecipients: [], subject: "Assunto " + m.n, internetMessageId: `<m${m.n}@mail.example>`, hasAttachments: false, parentFolderId: m.pasta });
+  const res = (m) => ({ id: m.id, receivedDateTime: new Date(m.data).toISOString(), isRead: m.lida, flag: { flagStatus: "notFlagged" }, from: { emailAddress: { name: "Ana " + m.n, address: `ana${m.n}@example.com` } }, toRecipients: [], subject: "Assunto " + m.n, body: { contentType: "text", content: "Teste de corpo " + m.n }, internetMessageId: `<m${m.n}@mail.example>`, hasAttachments: false, parentFolderId: m.pasta });
   const http = async (url, init = {}) => {
     const u = new URL(url), p = decodeURIComponent(u.pathname.replace("/v1.0/me/", "")), metodo = init.method ?? "GET";
     if ((init.headers || {}).Authorization !== "Bearer " + ACESSO) return r(401, { error: { code: "InvalidAuthenticationToken" } });
@@ -88,7 +88,7 @@ async function montar(db, fabrica, { token = null, falharGuardar = false } = {})
   if (token) atual = token; n = 0;
   const sem = { async executar() { throw new Error("o Worker do iCloud não pode ser chamado por conta OAuth"); } };
   const aviso = { async enviar(dono, m) { avisos.push({ dono, m }); return { aparelhos: 1, enviados: 1, removidas: 0, semChaves: false }; } };
-  const rodada = () => rodarRotina({ banco, cofre, worker: sem, aviso, registrar: (e) => logs.push(e), workerDaConta: (c, bruto) => abrirWorkerOauth({ cofre, oauth: { gmail: CFG, outlook: CFG }, http, banco, dono: c.dono, conta: c.conta, prov: c.provedor, bruto }) });
+  const rodada = (extra = {}) => rodarRotina({ banco, cofre, worker: sem, aviso, registrar: (e) => logs.push(e), ...extra, workerDaConta: (c, bruto) => abrirWorkerOauth({ cofre, oauth: { gmail: CFG, outlook: CFG }, http, banco, dono: c.dono, conta: c.conta, prov: c.provedor, bruto }) });
   return { repo, cx, conta, eventos, avisos, logs, seg, rodada, lp, entrada: lp.corpo.pastas.find((p) => p.uso === "entrada").id };
 }
 const naCaixa = async (db, pasta) => Number((await db.query("select count(*)::int as n from public.inbox_mensagens_ref where pasta_id = $1", [pasta])).rows[0].n);
@@ -100,8 +100,10 @@ for (const fabrica of [gmail, outlook]) {
     const r1 = await m.rodada(); assert.deepEqual([r1.contas, r1.sincronizadas, r1.falhas, r1.avisos], [1, 1, 0, 0], "primeira leitura: grava e NÃO avisa"); assert.equal(await naCaixa(db, m.entrada), 2);
     m.cx.cadastrar([3]); const r2 = await m.rodada(); assert.deepEqual([r2.sincronizadas, r2.novas, r2.avisos], [1, 1, 1]); assert.equal(m.avisos.length, 1); assert.ok(!JSON.stringify(m.avisos[0].m).includes("Teste de corpo"), "só cabeçalho no aviso");
     const r3 = await m.rodada(); assert.deepEqual([r3.sem_mudanca, r3.avisos, r3.falhas], [1, 0, 0]); assert.equal(m.avisos.length, 1, "nada avisado duas vezes");
+    m.cx.cadastrar([4]); const r4 = await m.rodada({ previas: true }); assert.equal(r4.avisos, 1); const pv = m.avisos[1].m.corpo.split("\n");   // 07/12/2026: a prévia vem do adaptador real (ler_mensagem), só na notificação
+    assert.equal(pv.length, 2, "assunto + prévia: " + m.avisos[1].m.corpo); assert.match(pv[1], /Teste de corpo/); assert.ok(!/Teste de corpo/.test(JSON.stringify((await db.query("select * from public.inbox_mensagens_ref")).rows)), "a prévia nunca vai ao banco");
     assert.ok(m.eventos.some((e) => e[0] === "conta" && e[1] === "conectada")); const tudo = JSON.stringify([r1, r2, r3, m.logs]); for (const x of [ACESSO, REFRESH, "SEGREDO-FICTICIO"]) assert.ok(!tudo.includes(x), "vazou: " + x);
-    assert.equal(m.seg.get(R + "|" + m.conta), empacotarOauth("refresh-novo-ficticio-3"), "o refresh token novo (a cada renovação) é regravado, quando o provedor devolve um");
+    assert.equal(m.seg.get(R + "|" + m.conta), empacotarOauth("refresh-novo-ficticio-4"), "o refresh token novo (a cada renovação; 4 rodadas com a da prévia) é regravado, quando o provedor devolve um");
   });
   test(`${nome} · refresh recusado tira a conta da rotina (credencial inválida, erro de autenticação) e ela não é tentada de novo; falha ao regravar o refresh novo não derruba a rodada`, { skip: pular }, async () => {
     const db = await banco(), ruim = await montar(db, fabrica, { token: { status: 400, corpo: { error: "invalid_grant" } } });

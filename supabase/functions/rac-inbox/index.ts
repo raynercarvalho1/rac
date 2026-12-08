@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
       const cofreR = cofrePostgres(sql), ambienteOauth = oauthDoAmbiente();
       const resumo = await rodarRotina({ banco, cofre: cofreR, worker: wr, aviso: { enviar: (dono, msg) => entregar(criarBancoPush(sessao), dono, msg) }, registrar,
         workerDaConta: (c, bruto) => abrirWorkerOauth({ cofre: cofreR, oauth: ambienteOauth, http: httpReal, banco, dono: c.dono, conta: c.conta, prov: c.provedor as ProvedorOauth, bruto }),
-        avisoInstantaneo: avisoDoAmbiente() });
+        avisoInstantaneo: avisoDoAmbiente(), previas: true });
       return new Response(JSON.stringify({ ok: true, resumo }), { status: 200, headers: h });   // só contagens
     }
     /* quem é: o JWT é conferido no Supabase; sem sessão válida nada acontece */

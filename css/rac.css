@@ -1563,7 +1563,8 @@ html.logado.rt #mercado-view small,html.logado.rt #mercado-view .vbv{font-size:1
 html.logado.rt .hjtag,html.logado.rt .hjat .hjtag{font-size:calc(12px + var(--fz))}
 /* Auditoria visual (04/12/2026), Lote 2 · celular do dono: um só "voltar" (o do cabeçalho; o ← flutuante some) e folga no fim da página para o botão "+" e a barra não cobrirem o último conteúdo. */
 @media(max-width:860px){
-  html.logado.rt .voltarbtn{display:none!important}
+  /* 08/12/2026 (pedido do dono): o voltar volta como botão pequeno no canto inferior esquerdo, acima da barra, para usar com a página rolada; o do cabeçalho continua */
+  html.logado.rt .voltarbtn{width:40px;height:40px;font-size:20px;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(var(--rac-barra-h) + 14px + env(safe-area-inset-bottom,0px))}
   html.logado.rt .main{padding-bottom:calc(var(--rac-barra-h) + 92px + env(safe-area-inset-bottom,0px))}
 }
 

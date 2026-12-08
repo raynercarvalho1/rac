@@ -3155,3 +3155,13 @@ Família e da Casa.
 - Merge do PR #237.
 ### 3. O que vamos fazer
 - Validação do dono no iPhone real com o próximo e-mail novo (título = remetente; assunto e prévia no texto).
+
+## 08/12/2026 · Hoje: "Para hoje" corrigido e voltar flutuante no celular
+### 1. O que fizemos
+- Bug: o bloco "Para hoje" do RAC Hoje dizia 1 enquanto a Agenda mostrava 0 para hoje. Causa: contava toda sugestão ou alerta criado pelo Hoje com data de hoje (treino, orçamento). Agora `NUCLEO.hojePrazoHoje` conta só prazo real de hoje vindo da Agenda ou do MBA (faixa e resumo do dia).
+- Pedido do dono: o ← flutuante voltou no celular (40 px, canto inferior esquerdo, acima da barra); o voltar do cabeçalho continua. Reverte o trecho da auditoria de 04/12 que o escondia.
+- Versão 2026-12-08.1. Testes novos em `tests/hoje.test.mjs` passam; sem SQL, função ou IA.
+### 2. O que estamos fazendo
+- Commit e push na branch `claude/peaceful-knuth-hcu56q`; validação do dono no iPhone.
+### 3. O que vamos fazer
+- Conferir no iPhone se o ← não cobre conteúdo e se "Para hoje" bate com a Agenda.

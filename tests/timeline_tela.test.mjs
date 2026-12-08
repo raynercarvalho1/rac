@@ -155,6 +155,6 @@ test("compatibilidade: a barra do celular (5 atalhos desde 04/12/2026), o menu l
   const { pag, fechar } = await abrir({}, { largura: 390, altura: 844, hash: "#workspace" });
   try {
     const r = await pag.evaluate(() => ({ barra: [...document.querySelectorAll("#barra a")].map((a) => a.getAttribute("data-k")), menu: [...document.querySelectorAll("#navgrp a.it")].map((a) => a.getAttribute("data-k")), amb: ambienteDe("timeline"), inicial: rotaInicial(), v: MOD_VERSAO }));
-    assert.deepEqual(r.barra, ["rachoje", "inbox", "saude", "mercado", "esportes"], "a barra tem os 5 atalhos fixos (04/12/2026)"); assert.ok(r.menu.includes("timeline") && r.menu.includes("workspace") && r.menu.includes("rachoje")); assert.equal(r.amb, "casa"); assert.equal(r.v, "2026-12-07.7");
+    assert.deepEqual(r.barra, ["rachoje", "inbox", "saude", "mercado", "esportes"], "a barra tem os 5 atalhos fixos (04/12/2026)"); assert.ok(r.menu.includes("timeline") && r.menu.includes("workspace") && r.menu.includes("rachoje")); assert.equal(r.amb, "casa"); assert.equal(r.v, "2026-12-08.1");
   } finally { await fechar(); }
 });

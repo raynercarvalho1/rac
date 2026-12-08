@@ -49,6 +49,7 @@
   function capBadge(){var b=$(".capbtn");if(!b||!isOwner())return;var n=CAPX.pend+NUCLEO.cpFilaItens(filaLer()).length,c=b.querySelector(".capcnt"),rot=CAP_ROTULO+(n?" ("+capTextoPend(n)+")":"");
     b.setAttribute("aria-label",rot);b.title=n?rot:(CAP_TITULO||rot);
     var l=document.querySelector(".cap-pend");if(l){l.hidden=!n;l.textContent=n?"📥 "+capTextoPend(n)+" · Abrir a Caixa":""}
+    var bb=document.getElementById("barracap"),bc=bb&&bb.querySelector(".bcnt");if(bc){bc.hidden=!n;bc.textContent=n>99?"99+":String(n||"")}   /* RAC Mobile · Lote 3: o + da barra mostra o mesmo número */
     if(!n){if(c)c.remove();return}if(!c){c=h("span",{class:"capcnt","aria-hidden":"true"});b.appendChild(c)}c.textContent=n>99?"99+":String(n)}
   function capAquecer(){capEspaco().then(function(){return capContar()},function(){capBadge()})}
   function capAbrirArquivo(bucket,path,nome){var w=window.open("","_blank");   /* abre a janela no toque (o iPhone bloqueia depois) e só depois pede a URL temporária */

@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-08.2",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-08.3",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -119,10 +119,11 @@
     marcarProfundidade();VOLTAR_PAI=parts.length>1&&parts[1]?"#"+parts[0]:(top===rotaInicial()?"":PAPEL==="casa"?"":"#"+rotaInicial());
     $("#voltarbtn").hidden=!(PROF>0||VOLTAR_PAI);
     var vf=$(".voltarbtn");if(vf)vf.hidden=!(PROF>0||VOLTAR_PAI);   /* o ← flutuante (celular) segue a MESMA regra do voltar da barra de título: em todas as páginas, menos onde não há para onde voltar (Início) */
+    CAMADAS=[];CAMADA_LOCAL=null;GUARDA=null;GUARDA_CAMPOS=[];   /* camadas da página anterior ficam para trás no histórico (entradas mortas, puladas pelo popstate) */
     setSide(false);
-    window.scrollTo(0,0);
+    if(VOLTA_Y!=null)rolarPara(VOLTA_Y);else window.scrollTo(0,0);VOLTA_Y=null;ROTA_HASH=location.hash;
     /* a página: o registro (js/rotas.js) diz como desenhar; sem marcaPropria, o item do menu é o da própria página */
-    VOLTAR_LOCAL=null;   /* cada página registra o seu ao abrir (o Inbox em renderInbox) */
+    VOLTAR_LOCAL=null;VOLTAR_LOCAL_TEM=null;   /* cada página registra o seu ao abrir (o Inbox em renderInbox); sem isso, um redesenho do Inbox por trás (atualização automática) criaria camada em outra página */
     var R=ROTAS[top];if(!R.marcaPropria)sideMark(top,top);parts.refresh=ROTA_REFRESH;if(R.abrir)R.abrir(parts)
   }
   window.addEventListener("hashchange",route);
@@ -141,9 +142,49 @@
   var PROF=-1,VOLTAR_PAI="";
   /* gancho de "voltar" da PÁGINA: uma página com telas internas (o Inbox: lista, leitura, caixas, escrever) registra aqui uma função que desfaz o passo interno e devolve true quando consumiu o toque; só quando devolve false o voltar sai da página */
   var VOLTAR_LOCAL=null;
-  function marcarProfundidade(){var st=history.state;if(st&&typeof st.racD==="number")PROF=st.racD;else{PROF=PROF+1;try{history.replaceState({racD:PROF},"")}catch(e){}}}
+  function marcarProfundidade(){var st=history.state;if(st&&typeof st.racD==="number"){PROF=st.racD;if(st.racS){HIST_POS=st.racS;return}}else PROF=PROF+1;
+    var s=histMarca();try{history.replaceState({racD:PROF,racS:s},"")}catch(e){}HIST_POS=s}
   $("#atubtn").addEventListener("click",function(){atuAtualizar()});
-  function voltarPagina(){if(typeof VOLTAR_LOCAL==="function"&&VOLTAR_LOCAL())return;if(PROF>0)history.back();else if(VOLTAR_PAI)location.hash=VOLTAR_PAI}
+  function voltarPagina(){if(CAMADAS.length){history.back();return}if(typeof VOLTAR_LOCAL==="function"&&VOLTAR_LOCAL())return;if(PROF>0)history.back();else if(VOLTAR_PAI)location.hash=VOLTAR_PAI}
+  /* RAC Mobile · Lote 2 (docs/rac-mobile.md): CAMADAS NO HISTÓRICO. No iPhone (app da Tela de Início) o gesto da borda da tela é history.back(); sem entrada própria, ele saía da página com a folha
+     aberta e perdia o que foi digitado. Agora folha (Captura), menu lateral, passo interno de página (Inbox) e formulário com texto ganham uma entrada no histórico: o gesto e o ← desfazem a etapa.
+     camadaAbrir(fechar) devolve o id (0 fora do celular/tela de toque); camadaFechar(id) quando a camada fecha sozinha (botão, salvar); fechar() devolvendo false mantém a camada (ex.: "Sair sem salvar?" → Não).
+     Entrada "morta" (camada que fechou com navegação junto) é pulada no mesmo sentido. A rolagem de cada entrada fica em HIST_Y e volta ao voltar de página. */
+  var CAMADAS=[],CAMADA_SEQ=0,CAMADA_IGN=0,HIST_POS=0,HIST_N=0,HIST_Y={},VOLTA_Y=null,ROTA_HASH=null,CAMADA_LOCAL=null,VOLTAR_LOCAL_TEM=null;
+  function racToque(){return !!(window.matchMedia&&window.matchMedia("(max-width:860px),(pointer:coarse)").matches)}
+  function histMarca(){HIST_N=(HIST_N+1)%1000;return Date.now()+HIST_N/1000}
+  function histEmpilhar(extra){var st={racD:PROF,racS:histMarca()};for(var k in extra)st[k]=extra[k];HIST_Y[st.racS]=HIST_Y[HIST_POS]!=null?HIST_Y[HIST_POS]:(window.scrollY||0);try{history.pushState(st,"")}catch(e){return}HIST_POS=st.racS}
+  function camadaAbrir(fechar){if(!racToque())return 0;var id=++CAMADA_SEQ;CAMADAS.push({id:id,fechar:fechar});histEmpilhar({racC:id});return id}
+  function camadaAberta(id){for(var i=0;i<CAMADAS.length;i++)if(CAMADAS[i].id===id)return true;return false}
+  function camadaFechar(id){var i=-1;CAMADAS.forEach(function(c,k){if(c.id===id)i=k});if(i<0)return;CAMADAS.splice(i,1);
+    var h0=location.hash;setTimeout(function(){var st=history.state;if(location.hash===h0&&st&&st.racC===id){CAMADA_IGN++;history.back()}},0)}
+  addEventListener("popstate",function(){var st=history.state||{},s=st.racS||0;if(!s)return;   /* entrada nova (hash trocado, link): o navegador também dispara popstate, mas não é voltar; quem solta as camadas é o route() */
+    var volta=s<HIST_POS;HIST_POS=s;
+    if(CAMADA_IGN){CAMADA_IGN--;return}
+    VOLTA_Y=location.hash!==ROTA_HASH&&HIST_Y[s]!=null?HIST_Y[s]:null;
+    var alvo=st.racC||0;
+    while(CAMADAS.length&&CAMADAS[CAMADAS.length-1].id>alvo){var c=CAMADAS.pop(),ok=true;try{ok=c.fechar()!==false}catch(e){logErro("camada",e)}
+      if(!ok){CAMADAS.push(c);histEmpilhar({racC:c.id});return}}
+    if(alvo&&!camadaAberta(alvo)){if(volta)history.back();else history.forward()}});
+  addEventListener("scroll",function(){if(HIST_POS&&!document.documentElement.classList.contains("travado"))HIST_Y[HIST_POS]=window.scrollY||0},{passive:true});   /* menu aberto trava a página (rolagem 0): não conta */
+  /* volta a rolagem salva da página e insiste enquanto ela se redesenha (dados que chegam depois); desiste se a pessoa rolar */
+  function rolarPara(y){var parar=false,ev=["wheel","touchstart","keydown","mousedown"],p=function(){parar=true;ev.forEach(function(e){removeEventListener(e,p,true)})},f=function(){if(!parar&&Math.abs((window.scrollY||0)-y)>2)window.scrollTo(0,y)};
+    ev.forEach(function(e){addEventListener(e,p,true)});f();requestAnimationFrame(f);[120,400,900,1600].forEach(function(t){setTimeout(f,t)});setTimeout(p,1800)}
+  /* passo interno da página (o Inbox: leitura, escrever, caixas): a página chama racPassoLocal() depois de desenhar; havendo passo (VOLTAR_LOCAL_TEM), fica uma camada cujo fechar é o VOLTAR_LOCAL */
+  function racPassoLocal(){var tem=typeof VOLTAR_LOCAL==="function"&&typeof VOLTAR_LOCAL_TEM==="function"&&!!VOLTAR_LOCAL_TEM();
+    if(tem&&!camadaAberta(CAMADA_LOCAL))CAMADA_LOCAL=camadaAbrir(function(){CAMADA_LOCAL=null;if(typeof VOLTAR_LOCAL==="function")VOLTAR_LOCAL();setTimeout(racPassoLocal,0)});
+    else if(!tem&&CAMADA_LOCAL){var id=CAMADA_LOCAL;CAMADA_LOCAL=null;camadaFechar(id)}}
+  /* formulário com texto digitado: a primeira digitação num campo que tem botão de salvar por perto abre uma camada-guarda; voltar com o campo ainda preenchido pergunta antes de descartar */
+  var GUARDA=null,GUARDA_CAMPOS=[];
+  function guardaSujo(){return GUARDA_CAMPOS.some(function(e){return e.isConnected&&e.value!==e.defaultValue})}
+  function guardaSalvavel(el){for(var p=el.parentElement,n=0;p&&n<6;p=p.parentElement,n++){var bs=p.querySelectorAll("button");for(var i=0;i<bs.length;i++)if(/^\s*(salvar|registrar|gravar|enviar)/i.test(bs[i].textContent||""))return true}return false}
+  function guardaFechar(){if(guardaSujo()&&!confirm("Sair sem salvar? O que você digitou nesta tela será perdido."))return false;
+    GUARDA=null;GUARDA_CAMPOS=[];setTimeout(function(){history.back()},0);return true}   /* sem nada a perder, a guarda é transparente: o voltar segue */
+  document.addEventListener("input",function(e){var el=e.target;
+    if(!el||!(el.tagName==="TEXTAREA"||(el.tagName==="INPUT"&&/^(text|email|url|tel|number)?$/i.test(el.getAttribute("type")||""))))return;
+    if(!el.closest||!el.closest("main")||el.closest("#inbox-view,.hd-busca,#capfundo"))return;
+    if(GUARDA_CAMPOS.indexOf(el)<0)GUARDA_CAMPOS.push(el);
+    if(!camadaAberta(GUARDA)&&guardaSalvavel(el))GUARDA=camadaAbrir(guardaFechar)},true);
   $("#voltarbtn").addEventListener("click",voltarPagina);
 
   /* Barra lateral: no celular ela desliza por cima do conteúdo */
@@ -153,10 +194,13 @@
     /* no celular, trava a página de fundo enquanto o menu está aberto (no iPhone, só overflow:hidden não basta) */
     if(open&&innerWidth<=860&&travaY==null){travaY=scrollY;document.body.style.top=-travaY+"px";document.documentElement.classList.add("travado")}
     if(!open&&travaY!=null){document.documentElement.classList.remove("travado");document.body.style.top="";scrollTo(0,travaY);travaY=null}
-    app.classList.toggle("open",open);$("#openside").setAttribute("aria-expanded",open?"true":"false")}
+    app.classList.toggle("open",open);$("#openside").setAttribute("aria-expanded",open?"true":"false");
+    if(open&&innerWidth<=860&&!camadaAberta(SIDE_CAMADA))SIDE_CAMADA=camadaAbrir(function(){setSide(false)});else if(!open&&SIDE_CAMADA){var id=SIDE_CAMADA;SIDE_CAMADA=null;camadaFechar(id)}}
+  var SIDE_CAMADA=null;
   addEventListener("resize",function(){if(travaY!=null&&innerWidth>860)setSide(false)});
   $("#openside").addEventListener("click",function(){if(innerWidth>860)ladoMini(!document.documentElement.classList.contains("lado-mini"));else setSide(true)});
   var barraMenu=$("#barramenu");if(barraMenu)barraMenu.addEventListener("click",function(){setSide(true)});
+  var barraCap=$("#barracap");if(barraCap)barraCap.addEventListener("click",function(){capClicar()});   /* RAC Mobile · Lote 3: o + da barra do dono (no celular o + flutuante sai) */
   $("#closeside").addEventListener("click",function(){setSide(false)});
   $("#scrimbg").addEventListener("click",function(){setSide(false)});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&app.classList.contains("open"))setSide(false)});
@@ -1425,7 +1469,7 @@
     var fundo=h("div",{class:"capfundo",id:"capfundo"}),folha=h("div",{class:"capfolha panel",role:"dialog","aria-label":"Captura rápida"});
     fundo.onclick=function(e){if(e.target===fundo)fecharCaptura()};
     var corpo=h("div");folha.appendChild(h("div",{class:"caph"},h("b",{text:isOwner()?"Capturar":ops?"Adicionar aqui":"Anotar rápido"}),h("button",{type:"button",class:"ghostbtn",text:"Fechar",onclick:null})));
-    folha.querySelector(".caph button").onclick=fecharCaptura;folha.appendChild(corpo);fundo.appendChild(folha);document.body.appendChild(fundo);
+    folha.querySelector(".caph button").onclick=fecharCaptura;folha.appendChild(corpo);fundo.appendChild(folha);document.body.appendChild(fundo);CAP_CAMADA=camadaAbrir(function(){fecharCaptura()});
     function menu(){corpo.innerHTML="";
       /* o dono: o campo de Captura universal vem primeiro (js/captura.js); os atalhos de antes ficam logo abaixo, intactos */
       if(isOwner()){var uni=h("div",{class:"cap-uni"});corpo.appendChild(uni);
@@ -1468,7 +1512,8 @@
       [a,b].forEach(function(el){el.addEventListener("keydown",function(e){if(e.key==="Enter"&&el.tagName==="INPUT"){e.preventDefault();ok.click()}})})}
     if(inicial)form(inicial);else menu()}
   var FAM_NOMES={eddie:"Eddie",olivia:"Olivia",civic:"Civic",moto:"Moto",c3:"C3"};
-  function fecharCaptura(){var f=document.getElementById("capfundo");if(f)f.remove()}
+  var CAP_CAMADA=null;
+  function fecharCaptura(){var f=document.getElementById("capfundo");if(f)f.remove();if(CAP_CAMADA){var id=CAP_CAMADA;CAP_CAMADA=null;camadaFechar(id)}}
   document.addEventListener("keydown",function(e){if(e.key==="Escape")fecharCaptura()});
   /* compartilhado de outro app para o RAC (PWA instalado): link vira "Guardar link"; texto vira itens da lista */
   function capturaCompartilhada(){

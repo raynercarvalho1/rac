@@ -3186,3 +3186,12 @@ Família e da Casa.
 - Suíte completa, PR, CI, merge e publicação; validação do dono e da Fernanda no iPhone.
 ### 3. O que vamos fazer
 - Lote 4 (formulários e fotos: rascunho antes da câmera) e Lote 5 (visual por tela), conforme o uso real.
+
+## 08/12/2026 (4) · RAC Mobile: Lotes 1 a 3 publicados
+### 1. O que fizemos
+- PR #241 (Lote 1) e PR #242 (Lotes 2 e 3) com CI verde (6 checks cada) e mesclados; GitHub Pages publicou e o site serve a versão 2026-12-08.3 (conferido em `sw.js`, `js/rotas.js` e `js/app.js` no domínio).
+- Suíte completa na nuvem antes do PR #242: Grupo 1 com 3021 aprovados e 0 falhas; Grupo 2 com 73/73.
+### 2. O que estamos fazendo
+- Validação no iPhone real (dono e Fernanda, pelo ícone da Tela de Início): campos sem zoom, teclado sem deslocar a barra, voltar pela borda fechando folha e menu, Inbox passo a passo, "Sair sem salvar?", barras novas.
+### 3. O que vamos fazer
+- Lote 4 (rascunho antes da câmera em Abastecimento, Nota fiscal, Memórias e Captura) e Lote 5 (visual por tela), conforme o retorno da validação.

@@ -643,13 +643,26 @@
     function desenharAnexos(){
       anexosBox.innerHTML="";
       if(!arquivosAtuais.length){anexosBox.appendChild(h("p",{class:"sub",text:"Nenhum anexo neste abastecimento."}));return}
-      anexosBox.appendChild(h("p",{class:"sub",text:"Anexos atuais"}));
-      arquivosAtuais.forEach(function(a){
-        var removido=arquivosRemover.indexOf(a.path)>=0,b=h("button",{type:"button",class:"ghostbtn",text:removido?"Desfazer":"Remover"});
-        b.setAttribute("aria-label",(removido?"Manter ":"Remover ")+(a.nome||"anexo"));
-        b.onclick=function(){var i=arquivosRemover.indexOf(a.path);if(i>=0)arquivosRemover.splice(i,1);else arquivosRemover.push(a.path);desenharAnexos()};
-        anexosBox.appendChild(h("div",{class:"vfil"},h("span",{class:"sub",text:(a.nome||"Arquivo")+(removido?" · será removido ao salvar":"")}),b));
-      });
+      anexosBox.appendChild(h("p",{class:"sub",text:"Fotos e comprovantes já salvos"}));
+      var caminhos=arquivosAtuais.map(function(a){return a.path}).filter(Boolean);
+      if(!caminhos.length)return;
+      SB.storage.from("familia").createSignedUrls(caminhos,3600).then(function(resp){
+        if(resp&&resp.error)throw resp.error;
+        var urls={};(resp.data||[]).forEach(function(x){if(x.signedUrl)urls[x.path]=x.signedUrl});
+        anexosBox.innerHTML="";
+        anexosBox.appendChild(h("p",{class:"sub",text:"Fotos e comprovantes já salvos"}));
+        arquivosAtuais.forEach(function(a){
+          var removido=arquivosRemover.indexOf(a.path)>=0,linha=h("div",{class:"vfil ab-anexo-item"}),u=urls[a.path];
+          if(u&&/^image\//.test(a.tipo||""))linha.appendChild(h("a",{href:u,target:"_blank",rel:"noopener",class:"ab-anexo-link"},h("img",{src:u,alt:a.nome||"Foto do abastecimento",loading:"lazy"})));
+          else if(u)linha.appendChild(h("a",{href:u,target:"_blank",rel:"noopener",class:"ghostbtn",text:"Abrir "+(a.nome||"comprovante")}));
+          else linha.appendChild(h("span",{class:"sub",text:(a.nome||"Arquivo")+" · prévia indisponível"}));
+          var b=h("button",{type:"button",class:"ghostbtn",text:removido?"Desfazer":"Remover"});
+          b.setAttribute("aria-label",(removido?"Manter ":"Remover ")+(a.nome||"anexo"));
+          b.onclick=function(){var i=arquivosRemover.indexOf(a.path);if(i>=0)arquivosRemover.splice(i,1);else arquivosRemover.push(a.path);desenharAnexos()};
+          linha.appendChild(h("span",{class:"sub",text:(a.nome||"Arquivo")+(removido?" · será removido ao salvar":"")}));
+          linha.appendChild(b);anexosBox.appendChild(linha);
+        });
+      }).catch(function(e){anexosBox.appendChild(h("p",{class:"sub",role:"status",text:"Não consegui carregar as fotos: "+(e.message||e)}))});
     }
     if(reg){conf.insertBefore(anexosBox,aviso);desenharAnexos()}
     function ultKm(q){if(q!==quem)return null;var k=veicKm(regs.filter(function(r){return r.id!==id}));return k?k.km:null}
@@ -759,7 +772,12 @@
       var ed=h("button",{type:"button",class:"ghostbtn",text:"Editar"});ed.onclick=function(){editar(r)};
       var acoes=h("div",{class:"vfil abacoes"},ed);
       if(!A.tanque){var mt=h("button",{type:"button",class:"ghostbtn",text:"Informar tanque"});mt.onclick=function(){abMarcarTanque(r,li,pronto)};acoes.appendChild(mt)}
-      li.appendChild(acoes);ul.appendChild(li)});
+      li.appendChild(acoes);
+       li.style.cursor="pointer";li.setAttribute("tabindex","0");li.setAttribute("aria-label","Abrir abastecimento de "+dataBR(r.data));
+       li.onclick=function(e){if(e&&e.target&&e.target.closest&&e.target.closest("button,a"))return;editar(r)};
+       li.onkeydown=function(e){if((e.key==="Enter"||e.key===" ")&&e.target===li){e.preventDefault();editar(r)}};
+       ed.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();editar(r)};
+       ul.appendChild(li)});
     return p}
 
 

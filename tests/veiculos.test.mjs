@@ -296,3 +296,14 @@ test("edição do abastecimento preserva anexos, permite remover e não reenvia 
   assert.match(f, /fMais\.value=""/, "limpa o seletor após o upload confirmado para impedir reenvio ao salvar novamente");
   assert.match(f, /if\(!fs\.length&&!rem\.length\)return Promise\.resolve\(row\)/, "salvar sem novos arquivos nem remoções não altera anexos");
 });
+
+
+test("abastecimentos: a linha inteira abre a edição e a edição carrega prévias das fotos existentes", () => {
+  const h = famJs.slice(famJs.indexOf("function abHistorico("), famJs.indexOf("/* ===== Olivia"));
+  const e = famJs.slice(famJs.indexOf("function abForm("), famJs.indexOf("/* registro antigo sem a marcação"));
+  assert.match(h, /li\.onclick=function\(e\).*editar\(r\)/, "a linha do abastecimento é clicável");
+  assert.match(h, /li\.onkeydown=function\(e\)/, "a linha também abre por teclado");
+  assert.match(e, /createSignedUrls\(caminhos,3600\)/, "a edição recupera URLs temporárias dos anexos existentes");
+  assert.match(e, /class:"ab-anexo-link".*h\("img"/, "a edição mostra a foto do painel e da bomba");
+  assert.match(e, /arquivosAtuais=\(reg&&reg\.arquivos\|\|\[\]\)\.slice\(\)/, "as fotos existentes permanecem na lista de anexos");
+});

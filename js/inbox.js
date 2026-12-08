@@ -792,7 +792,7 @@
       NUCLEO.INB_PROVEDORES.forEach(function(p){var v=p.rec[r[0]],tipo=v==="comprovado"?"ok":v==="indisponivel"?"erro":v==="nao_comprovado"?"aviso":"neutro";tr.appendChild(h("td",null,rkSelo(tipo,NUCLEO.INB_RECURSO_ROTULOS[v])))});tb.appendChild(tr)});tab.appendChild(tb);
     return rkRecolher("Paridade entre provedores","Evidência de cada recurso",h("div",{class:"rac-pilha"},h("div",{class:"rac-tabela-rolo"},tab),h("p",{class:"rac-t-legenda",text:NUCLEO.inbProvedor("icloud").nota})))}
   function inboxDesenhar(){
-    var root=document.getElementById("inbox-view");if(!root)return;root.innerHTML="";
+    var root=document.getElementById("inbox-view");if(!root)return;root.innerHTML="";if(typeof racPassoLocal==="function")setTimeout(racPassoLocal,0);   /* RAC Mobile · Lote 2: passo interno no histórico (o gesto de voltar desfaz o passo) */
     if(!isOwner()){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"O Inbox é só da conta do dono."})));return}
     $("#ptitle").textContent="Inbox";
     var st=NUCLEO.inbTelaEstado({carregando:INBX.carregando,erro:INBX.erro,contas:INBX.contas}),pg=h("div",{class:"inb"});root.appendChild(pg);
@@ -853,9 +853,11 @@
     if(inboxMenuEhTela()){INBX.painel="caixas";inboxDesenhar();return true}   /* lista → menu do Inbox (caixas), como no Mail do iPhone */
     return false}
   /* no celular e no tablet o menu (caixas) é uma tela/gaveta própria; no desktop largo ele já está sempre à vista (não há para onde "voltar" dentro do Inbox) */
+  /* há passo interno para desfazer? (as mesmas regras de inboxVoltar, sem executar) */
+  function inboxTemPasso(){if(INBX.compor||INBX.form||INBX.gerenciar||INBX.credForm||INBX.opcoes)return true;if(INBX.painel==="caixas")return false;if(INBX.painel!=="lista")return true;return inboxMenuEhTela()}
   function inboxMenuEhTela(){return !!(window.matchMedia&&window.matchMedia("(max-width:1180px)").matches)}
   function renderInbox(conta,pasta,msg,refresh){
-    VOLTAR_LOCAL=inboxVoltar;
+    VOLTAR_LOCAL=inboxVoltar;VOLTAR_LOCAL_TEM=inboxTemPasso;
     var abrir=INB_RE_ID.test(msg||"")?msg:null;
     inboxAutoLigar();
     if(refresh){if(conta&&!INBX.msg){INBX.conta=conta;INBX.pasta=pasta||null}return inboxCarregar().then(function(){if(abrir&&INBX.msg!==abrir&&isOwner()&&!INBX.demo)return inboxAbrirDoAviso(abrir)}).then(function(){inboxAutoAtualizar(false)})}

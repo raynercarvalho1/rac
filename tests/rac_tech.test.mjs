@@ -94,7 +94,7 @@ for (const tema of ["light", "dark"]) for (const [tela, w, h] of [["computador 1
       assert.equal(m.bg, bgDono, "o mesmo fundo do dono na mesma tela");
       assert.ok(m.marca, "marca rac. visível"); assert.equal(m.avatar, "F");
       assert.equal(m.sino, false, "sem o sino (Sinais é só do dono)"); assert.equal(m.busca, false, "sem a busca (a casa nunca teve busca)");
-      assert.ok(m.itens >= 8 && m.soCasa, "menu só com as páginas da casa: " + m.itens); assert.equal(m.titulosArea, 0, "sem os títulos de área do dono"); assert.equal(m.barra, false, "sem a barra inferior do dono");
+      assert.ok(m.itens >= 8 && m.soCasa, "menu só com as páginas da casa: " + m.itens); assert.equal(m.titulosArea, 0, "sem os títulos de área do dono"); assert.equal(m.barra, w <= 860, "RAC Mobile Lote 3 (08/12/2026): no celular a Fernanda tem a barra dela (Compras, Lista, Olivia, Memórias, Mais)");
       assert.equal(m.fundoFoto, false, "a foto de fundo antiga sai com a identidade nova"); assert.equal(m.over, false, "sem rolagem lateral");
       assert.deepEqual(erros, []);
     } finally { await fechar(); }

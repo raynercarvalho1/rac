@@ -584,7 +584,9 @@ html.logado.rt #navgrp h4.areat:first-of-type{padding-top:2px}
 html.logado.rt .side{scroll-padding:48px 0 24px}
 /* barras fixas da página ficam abaixo do cabeçalho de 56 px */
 html.logado.rt .wk-editbar{top:calc(var(--rac-topo-h) + var(--rac-esp-2))}
-html.logado.rt.casa #navgrp h4.areat,html.logado.rt.casa #barra{display:none}
+html.logado.rt.casa #navgrp h4.areat{display:none}
+/* RAC Mobile · Lote 3: a barra é de todos os papéis; cada papel vê só os seus atalhos (data-p, js/rotas.js) */
+html.logado.rt.casa #barra [data-p="dono"],html.logado.rt:not(.casa) #barra [data-p="casa"]{display:none!important}
 #barra{display:none}
 /* celular: barra inferior de atalhos (do registro de rotas) e botões flutuantes acima dela */
 @media(max-width:860px){
@@ -599,11 +601,16 @@ html.logado.rt.casa #navgrp h4.areat,html.logado.rt.casa #barra{display:none}
   html.logado.rt #barra .bcnt[hidden]{display:none}
   html.logado.rt #barra a:focus-visible,html.logado.rt #barra button:focus-visible{outline:2px solid var(--rac-foco);outline-offset:-2px}
   html.logado.rt .app{padding-bottom:calc(var(--rac-barra-h) + 36px + env(safe-area-inset-bottom,0px))}
-  /* Lote 7: o botão de puxar o menu lateral fica no canto inferior direito, logo acima do + de Capturar, sempre visível */
-  html.logado.rt .menuflut,html.logado.rt .menuflut[hidden]{display:grid!important;left:auto;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(var(--rac-barra-h) + 14px + 56px + 12px + env(safe-area-inset-bottom,0px));width:44px;height:44px;box-shadow:var(--rac-sombra-2)}
+  /* RAC Mobile · Lote 3: o menu abre pelo "Mais" da barra (o ☰ flutuante do Lote 7 sai no celular); o + do dono mora na barra */
+  html.logado.rt .menuflut,html.logado.rt .menuflut[hidden]{display:none!important}
+  html.logado.rt:not(.casa) .capbtn{display:none!important}
+  html.logado.rt #barra .bcap{position:relative}
+  html.logado.rt #barra .bcap .ico{width:40px;height:30px;background:var(--rac-info-fill);color:var(--rac-sobre-fill)}
+  html.logado.rt #barra .bcap .bcnt{background:var(--rac-erro-fill);color:var(--rac-sobre-fill)}
   html.logado.rt .capbtn{bottom:calc(var(--rac-barra-h) + 14px + env(safe-area-inset-bottom,0px))}
   html.logado.rt .voltarbtn{bottom:calc(var(--rac-barra-h) + 14px + env(safe-area-inset-bottom,0px))}
   html.logado.rt .topobtn{bottom:calc(var(--rac-barra-h) + 82px + env(safe-area-inset-bottom,0px))}
+  html.logado.rt:not(.casa) .topobtn{bottom:calc(var(--rac-barra-h) + 14px + env(safe-area-inset-bottom,0px))}
   html.logado.rt .side{top:var(--rac-topo-h);left:0;bottom:0;width:min(280px,86vw);transform:translateX(-100%);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:41}
   html.logado.rt .app.open .side{transform:none;box-shadow:var(--rac-sombra-3)}
   html.logado.rt .sidetop{display:flex;justify-content:flex-end;padding:0}

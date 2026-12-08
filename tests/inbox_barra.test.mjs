@@ -6,11 +6,12 @@ import vm from "node:vm";
 import { registro, lerArq } from "./_rotas.mjs";
 
 globalThis.window = globalThis; await import("../nucleo.js"); const N = globalThis.RACnucleo;
+const h0 = () => barraHtml();
 const barraHtml = () => { const ctx = { console, Object, Array, JSON, String, document: { getElementById: () => null } }; ctx.window = ctx; vm.createContext(ctx); vm.runInContext(lerArq("js/rotas.js"), ctx, { filename: "js/rotas.js" }); return ctx.rotasBarraHtml(); };
 
-test("barra: Hoje, Inbox, Saúde, Compras e Esportes (5 atalhos, sem o botão Menu), nessa ordem; o Inbox leva o selo de não lidas (escondido até haver número); o menu lateral e o registro NÃO mudam de ordem", () => {
+test("barra (RAC Mobile Lote 3, 08/12/2026): dono Hoje, Inbox, +, Compras e Mais; casa Compras, Lista, Olivia, Memórias e Mais; o Inbox leva o selo de não lidas (escondido até haver número); o menu lateral e o registro NÃO mudam de ordem", () => {
   const h = barraHtml(), links = [...h.matchAll(/<a href="#([a-z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(links, ["rachoje", "inbox", "saude", "mercado", "esportes"]);   /* 04/12/2026 (auditoria visual, Lote 2): 5 itens por decisão do dono; Casa e MBA saem da barra e seguem no menu lateral */   /* 27/11/2026 (Lote 2 do novo RAC): a Minha Casa abre a barra; os cinco de antes seguem na mesma ordem */   /* 22/11/2026 (reestruturação visual, Lote 1): o MBA entrou na barra e a Agenda saiu */ assert.ok(!h.includes('id="barramenu"'), "sem o botão Menu na barra");
+  assert.deepEqual(links, ["rachoje", "inbox", "mercado", "mercado", "lista", "olivia", "memorias"]);   /* 08/12/2026 (RAC Mobile Lote 3, decisão do dono): barra por papel (data-p), + e Mais são botões */   /* 04/12/2026 (auditoria visual, Lote 2): 5 itens por decisão do dono; Casa e MBA saem da barra e seguem no menu lateral */   /* 27/11/2026 (Lote 2 do novo RAC): a Minha Casa abre a barra; os cinco de antes seguem na mesma ordem */   /* 22/11/2026 (reestruturação visual, Lote 1): o MBA entrou na barra e a Agenda saiu */ assert.equal((h.match(/id="barramenu"/g) || []).length, 1, "um Mais só, dos dois papéis"); assert.equal((h.match(/id="barracap"/g) || []).length, 1, "o + só do dono"); assert.match(h, /id="barracap"[^>]*data-p="dono"/);
   assert.match(h, /<a href="#inbox"[^>]*>[\s\S]*?<span class="t">Inbox<\/span>[\s\S]*?<span class="bcnt" id="cntbarrainbox" hidden><\/span><\/a>/, "selo dentro do atalho do Inbox, escondido");
   assert.equal((h.match(/id="cntbarrainbox"/g) || []).length, 1);
   const ids = registro().rotas.map((r) => r.id); assert.ok(ids.indexOf("inbox") < ids.indexOf("saude"), "a ordem do registro (e do menu lateral) segue a de antes");
@@ -42,7 +43,7 @@ test("a casa (Fernanda) nunca consulta o Inbox nem ganha o selo; o CSS da barra 
   const c = ambiente({ papel: "casa" }); await c.ctx.inboxBarraAtualizar(); assert.equal(c.consultas.length, 0); const sem = ambiente({ papel: null }); await sem.ctx.inboxBarraAtualizar(); assert.equal(sem.consultas.length, 0, "papel ainda desconhecido (login/MFA) também não consulta");
   const css = lerArq("css/rac.css"), regras = css.match(/[^{}]*#barra[^{}]*\.bcnt[^{}]*\{[^}]*\}/g) || []; assert.ok(regras.length >= 1, "há regra do selo");
   for (const r of regras) { assert.match(r.trim(), /^html\.logado\.rt #barra/, "só do dono: " + r.trim().slice(0, 60)); assert.ok(!/rgba?\(|#[0-9a-fA-F]{3,8}\b/.test(r.slice(r.indexOf("{"))), "sem cor escrita: " + r); }
-  assert.match(css, /html\.logado\.rt\.casa #navgrp h4\.areat,html\.logado\.rt\.casa #barra\{display:none\}/, "a casa continua sem barra");
+  assert.match(css, /html\.logado\.rt\.casa #barra \[data-p="dono"\]/, "a casa não vê os atalhos do dono (nem o Inbox)"); assert.match(h0(), /<a href="#inbox" data-k="inbox" data-p="dono"/, "o Inbox é atalho só do dono");
   const inbox = lerArq("js/inbox.js"); assert.match(inbox, /inboxBarraMostrar\(NUCLEO\.inbContadorBarra\(INBX\.pastas\)\)/, "o Inbox atualiza o selo depois de ler (sincronizar e organizar já releem)");
   const app = lerArq("js/app.js"); assert.match(app, /if\(PAPEL!=="casa"\)inboxBarraAtualizar\(\)/, "ao entrar só o dono atualiza"); assert.match(app, /voltaOlhar[\s\S]{0,600}typeof inboxBarraAtualizar==="function"\)inboxBarraAtualizar\(\)/, "ao voltar para a aba também (com guarda)");
 });

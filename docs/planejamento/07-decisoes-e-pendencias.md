@@ -542,4 +542,5 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 
 - **Decisão do dono (D-MOB-1):** a experiência de app no iPhone será feita na PWA instalada (ícone na Tela de Início, como os dois já usam), com uma camada mobile no mesmo código do site, em ES5 e sem build. Capacitor e Swift ficam fora; reabrir só pelos gatilhos de `docs/rac-mobile.md` (widget, compartilhar da Galeria, segundo plano, bloqueio por Face ID).
 - **Também decidido:** zoom de pinça continua liberado; barras inferiores por papel (dono: Hoje · Inbox · ＋ · Compras · Mais; Fernanda: Compras · Lista · Família · Memórias · Mais), o que fecha a N-24.
-- **Lotes:** 1 base iOS (feito em 08/12/2026), 2 navegação e histórico, 3 barras e "Mais", 4 formulários e fotos, 5 consolidação visual por tela. Detalhe: `docs/rac-mobile.md`.
+- **Lotes:** 1 base iOS, 2 navegação e histórico e 3 barras e "Mais" (implementados em 08/12/2026); 4 formulários e fotos e 5 consolidação visual por tela a seguir. Detalhe: `docs/rac-mobile.md`.
+- **Ajuste técnico (08/12/2026):** "Família" da barra da Fernanda virou "Olivia" porque não existe página que junte Olivia e Eddie; o Eddie fica no Mais. Pode trocar a pedido da Fernanda.

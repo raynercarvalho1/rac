@@ -13,12 +13,12 @@ test("C · camada de tokens do dono: as variáveis antigas apontam para os token
   for (const b of blocos) for (const v of ["--surface:var(--rac-papel)", "--line:var(--rac-borda)", "--muted:var(--rac-neutro)", "--accent:var(--rac-dodger"]) assert.ok(b.includes(v), v);
 });
 
-test("A · dono no celular: o botão do menu lateral fica no canto inferior direito, acima do + de Capturar, e abre o menu", { skip: pular, timeout: 90000 }, async () => {
+test("A · dono no celular (RAC Mobile Lote 3, 08/12/2026): o menu abre pelo Mais da barra; o ☰ e o + flutuantes saem (o + está na barra)", { skip: pular, timeout: 90000 }, async () => {
   const { pag, fechar } = await abrirApp({ papel: "dono", tema: "light", largura: 440, altura: 956, hash: "#rachoje" });
   await pag.waitForTimeout(600);
-  const m = await pag.evaluate(() => { const b = document.querySelector(".menuflut"), c = document.querySelector(".capbtn"), r = b.getBoundingClientRect(), k = c.getBoundingClientRect(); return { v: r.width > 0, dir: r.right > innerWidth - 40, acima: r.bottom <= k.top, alvo: Math.min(r.width, r.height) }; });
-  assert.ok(m.v && m.dir && m.acima, JSON.stringify(m)); assert.ok(m.alvo >= 44);
-  await pag.click(".menuflut"); await pag.waitForTimeout(400);
+  const m = await pag.evaluate(() => { const b = document.getElementById("barramenu"), r = b.getBoundingClientRect(), f = document.querySelector(".menuflut"); return { v: r.width > 0, dir: r.right > innerWidth - 100, alvo: Math.min(r.width, r.height), flut: f ? getComputedStyle(f).display : "none", cap: getComputedStyle(document.querySelector(".capbtn")).display }; });
+  assert.ok(m.v && m.dir, JSON.stringify(m)); assert.ok(m.alvo >= 44); assert.equal(m.flut, "none"); assert.equal(m.cap, "none");
+  await pag.click("#barramenu"); await pag.waitForTimeout(400);
   assert.ok(await pag.evaluate(() => document.querySelector(".app").classList.contains("open")), "o menu abre");
   await fechar();
 });

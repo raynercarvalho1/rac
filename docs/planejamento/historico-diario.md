@@ -3175,3 +3175,14 @@ Família e da Casa.
 - PR, CI, merge e publicação do Lote 1; validação do dono no iPhone (tocar em campos de busca, login, lista e formulários; o teclado não deve mais deslocar a barra).
 ### 3. O que vamos fazer
 - Lote 2 (navegação e histórico) e Lote 3 (barras por papel e "Mais").
+
+## 08/12/2026 (3) · RAC Mobile: Lotes 2 (voltar desfaz a etapa) e 3 (barras por papel)
+### 1. O que fizemos
+- Lote 1 enviado no PR #241 (versão 2026-12-08.2).
+- Lote 2 (versão 2026-12-08.3): camadas no histórico em `js/app.js`. O gesto de voltar e o ← fecham a folha da Captura e o menu, desfazem o passo do Inbox e perguntam "Sair sem salvar?" quando há texto num formulário; a rolagem volta ao voltar de página. Só no celular ou em tela de toque.
+- Lote 3: barras por papel (`RAC_BARRA` em `js/rotas.js`): dono Hoje · Inbox · ＋ · Compras · Mais; Fernanda Compras · Lista · Olivia · Memórias · Mais. O Mais abre o menu com todos os módulos; o ☰ flutuante sai do celular. "Família" virou "Olivia" (não há página que junte Olivia e Eddie).
+- Teste novo `tests/mobile_navegacao.test.mjs` (7 casos); testes antigos da barra atualizados para a decisão nova (`design_system`, `inbox_barra`, `lote7_visual`, `timeline_tela`). Visual medido a 440 px nos dois papéis e temas: 5 itens de 83 × 57 px, nenhum texto cortado, sem rolagem lateral.
+### 2. O que estamos fazendo
+- Suíte completa, PR, CI, merge e publicação; validação do dono e da Fernanda no iPhone.
+### 3. O que vamos fazer
+- Lote 4 (formulários e fotos: rascunho antes da câmera) e Lote 5 (visual por tela), conforme o uso real.

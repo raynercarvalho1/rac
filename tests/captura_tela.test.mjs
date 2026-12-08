@@ -57,7 +57,7 @@ async function ambiente(cfg = {}, opc = {}) {
 }
 const bd = (pag) => pag.evaluate(() => JSON.parse(JSON.stringify({ t: window.__bd.t, st: window.__bd.st, escritas: window.__bd.escritas, objetos: window.__bd.objetos, assinadas: window.__bd.assinadas })));
 const fila = (pag) => pag.evaluate(() => JSON.parse(localStorage.getItem("rac-fila") || "[]"));
-const abrirFolha = async (pag) => { await pag.click(".capbtn"); await pag.waitForSelector("#capfundo .cap-txt", { timeout: 10000 }); };
+const abrirFolha = async (pag) => { await pag.evaluate(() => { const b = document.querySelector(".capbtn"); (getComputedStyle(b).display === "none" ? document.getElementById("barracap") : b).click(); });   /* RAC Mobile Lote 3: no celular o + do dono está na barra */ await pag.waitForSelector("#capfundo .cap-txt", { timeout: 10000 }); };
 const idb = (pag) => pag.evaluate(() => capIdbOp("readonly", (s) => s.getAllKeys()));
 const esperar = (pag, fn, arg) => pag.waitForFunction(fn, arg, { timeout: 15000 });
 
@@ -282,7 +282,7 @@ test("qualidade visual: Caixa, Biblioteca e a folha de captura em celular, table
       await pag.evaluate(() => { location.hash = "#biblioteca"; }); await pag.waitForSelector("#biblioteca-view .bb-item"); relatorio.push([nome, tema, "biblioteca", await medir(pag, "#biblioteca-view")]);
       if (tema === "dark" && nome === "celular") await pag.screenshot({ path: raiz + `docs/planejamento/img/lote4-biblioteca-${nome}-${tema}.png` });
       await pag.click('#biblioteca-view button:has-text("＋ Guardar")'); await pag.waitForSelector(".bb-form"); relatorio.push([nome, tema, "biblioteca-form", await medir(pag, "#biblioteca-view")]);
-      await pag.click(".capbtn"); await pag.waitForSelector("#capfundo .cap-txt"); relatorio.push([nome, tema, "folha", await medir(pag, "#capfundo")]);
+      await abrirFolha(pag); relatorio.push([nome, tema, "folha", await medir(pag, "#capfundo")]);
       if (tema === "light" && nome === "celular") await pag.screenshot({ path: raiz + `docs/planejamento/img/lote4-captura-${nome}-${tema}.png` });
       await pag.fill("#capfundo .cap-txt", "teste de confirmação com um texto razoavelmente comprido para quebrar linha na folha do celular"); await pag.click('#capfundo .cap-comp button:text-is("Guardar")'); await pag.waitForSelector("#capfundo .rac-estado--ok"); relatorio.push([nome, tema, "folha-confirmada", await medir(pag, "#capfundo")]);
       assert.deepEqual(erros, [], nome + " " + tema);

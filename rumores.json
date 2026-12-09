@@ -1,8 +1,77 @@
 {
- "coletado": "2026-12-09T03:47:21.949936+00:00",
+ "coletado": "2026-12-09T20:48:31.930917+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Minor League Rule 5 Draft Results",
+   "link": "https://www.mlbtraderumors.com/2026/12/minor-league-rule-5-draft-results.html",
+   "data": "2026-12-09T20:08:43+00:00",
+   "resumo": "With the ongoing lockout and transactions freeze, the major league portion of the Rule 5 draft has been postponed. The minor league portion occurred as scheduled today. The major and minor league portions would normally take place at the Winter Meetings. Those meetings were…",
+   "tags": [
+    "Arizona Diamondbacks",
+    "Athletics",
+    "Atlanta Braves",
+    "Baltimore Orioles",
+    "Boston Red Sox",
+    "Chicago Cubs"
+   ]
+  },
+  {
+   "t": "Blue Jays Sign Thomas Pannone, Jacob Amaya To Minor League Deals",
+   "link": "https://www.mlbtraderumors.com/2026/12/blue-jays-sign-thomas-pannone-jacob-amaya-to-minor-league-deals.html",
+   "data": "2026-12-09T18:52:04+00:00",
+   "resumo": "The Blue Jays have signed left-hander Thomas Pannone and infielder Jacob Amaya to minor league deals, according to each player’s transactions tracker at MLB.com. Pannone is represented by EVOLV Sports Management and Amaya by Munger English Sports Management. Pannone, 33 in…",
+   "tags": [
+    "Toronto Blue Jays",
+    "Transactions",
+    "Jacob Amaya",
+    "Thomas Pannone"
+   ]
+  },
+  {
+   "t": "Clay Dalrymple Passes Away",
+   "link": "https://www.mlbtraderumors.com/2026/12/clay-dalrymple-passes-away.html",
+   "data": "2026-12-09T16:55:16+00:00",
+   "resumo": "Longtime big leaguer Clay Dalrymple passed away last week, according to multiple sources. He was 89 years old. Dalrymple was born in Chico, California in 1936. As a ballplayer, he bounced around with unaffiliated teams for a while, including some in Venezuela and Cuba. The…",
+   "tags": [
+    "Baltimore Orioles",
+    "Obituaries",
+    "Philadelphia Phillies"
+   ]
+  },
+  {
+   "t": "MLBTR Podcast: Lockout Primer",
+   "link": "https://www.mlbtraderumors.com/2026/12/mlbtr-podcast-lockout-primer.html",
+   "data": "2026-12-09T15:01:05+00:00",
+   "resumo": "The latest episode of the MLB Trade Rumors Podcast is now live on Spotify, Apple Podcasts, and wherever you get your podcasts! Make sure you subscribe as well! You can also use the player at this link to listen, if you don’t use Spotify or Apple for podcasts. This week, host…",
+   "tags": [
+    "2026-27 Collective Bargaining",
+    "MLB Trade Rumors Podcast"
+   ]
+  },
+  {
+   "t": "The Opener: Rule 5 Draft, Today’s Player Chat, Wheeler",
+   "link": "https://www.mlbtraderumors.com/2026/12/the-opener-rule-5-draft-todays-player-chat-wheeler.html",
+   "data": "2026-12-09T14:46:52+00:00",
+   "resumo": "Negotiations between the league and the MLBPA are set to resume tomorrow. The sides remain far apart, but at least they’re talking. 1. Minor League Rule 5 Draft The MLB edition of the Rule 5 Draft was postponed indefinitely last week. It was an expected outcome, with the…",
+   "tags": [
+    "The Opener"
+   ]
+  },
+  {
+   "t": "Read The Transcript Of Our Chat With Former MLB Catcher Terry Kennedy",
+   "link": "https://www.mlbtraderumors.com/2026/12/live-chat-with-former-mlb-catcher-terry-kennedy.html",
+   "data": "2026-12-09T03:59:48+00:00",
+   "resumo": "Terry Kennedy was a major league catcher. He came from a baseball family, as his father Bob Kennedy played from 1939 to 1957 and then worked as a manager, general manager and other positions for several decades. The younger Kennedy played in 14 seasons, suiting up for the…",
+   "tags": [
+    "Baltimore Orioles",
+    "MLBTR Player Chats",
+    "San Diego Padres",
+    "San Francisco Giants",
+    "St. Louis Cardinals"
+   ]
+  },
   {
    "t": "Orix Buffaloes Re-Sign Andrés Machado, Anderson Espinoza",
    "link": "https://www.mlbtraderumors.com/2026/12/orix-buffaloes-resign-andres-machado-anderson-espinoza.html",
@@ -55,19 +124,6 @@
    ]
   },
   {
-   "t": "Read The Transcript Of Our Chat With Former MLB Catcher Terry Kennedy",
-   "link": "https://www.mlbtraderumors.com/2026/12/live-chat-with-former-mlb-catcher-terry-kennedy.html",
-   "data": "2026-12-08T19:05:48+00:00",
-   "resumo": "Terry Kennedy was a major league catcher. He came from a baseball family, as his father Bob Kennedy played from 1939 to 1957 and then worked as a manager, general manager and other positions for several decades. The younger Kennedy played in 14 seasons, suiting up for the…",
-   "tags": [
-    "Baltimore Orioles",
-    "MLBTR Player Chats",
-    "San Diego Padres",
-    "San Francisco Giants",
-    "St. Louis Cardinals"
-   ]
-  },
-  {
    "t": "NPB’s Yakult Swallows Sign Jared Shuster",
    "link": "https://www.mlbtraderumors.com/2026/12/jared-shuster-signs-japan-yakult-swallows.html",
    "data": "2026-12-08T16:57:15+00:00",
@@ -106,66 +162,23 @@
     "Transactions",
     "Lewis Thorpe"
    ]
-  },
-  {
-   "t": "The Blue Jays Still Have A Major Need",
-   "link": "https://www.mlbtraderumors.com/2026/12/the-blue-jays-still-have-a-major-need.html",
-   "data": "2026-12-08T03:03:45+00:00",
-   "resumo": "The Blue Jays were one of the most active teams in free agency before the lockout. The club made significant additions to the pitching staff and the infield. The lone remaining need, and perhaps the biggest one of the offseason, is a right-handed bat to counter lefty pitching.…",
-   "tags": [
-    "MLBTR Originals",
-    "Toronto Blue Jays",
-    "Adolis Garcia",
-    "Austin Slater",
-    "George Springer",
-    "Jorge Soler"
-   ]
-  },
-  {
-   "t": "Braves, Tyler Zuber Agree To Minor League Deal",
-   "link": "https://www.mlbtraderumors.com/2026/12/braves-tyler-zuber-agree-to-minor-league-deal.html",
-   "data": "2026-12-08T01:14:00+00:00",
-   "resumo": "Right-hander Tyler Zuber has agreed to a two-year minor league contract with the Braves, MLBTR has learned. The reliever was outrighted by the Marlins at the end of October and elected free agency. Zuber is represented by Full Circle Sports Management. The multi-year pact makes…",
-   "tags": [
-    "Atlanta Braves",
-    "Transactions",
-    "Tyler Zuber"
-   ]
-  },
-  {
-   "t": "Lockout Spotlight: San Diego Padres",
-   "link": "https://www.mlbtraderumors.com/2026/12/lockout-spotlight-san-diego-padres.html",
-   "data": "2026-12-07T23:41:16+00:00",
-   "resumo": "During the lockout, MLB Trade Rumors is going to provide readers with an in-depth look at each team, highlighting what they did before the transactions freeze and what remains to be done after. If you want to support MLBTR during the lockout, the full benefits or subscribing…",
-   "tags": [
-    "2026-27 Lockout Spotlight",
-    "MLBTR Originals",
-    "San Diego Padres"
-   ]
-  },
-  {
-   "t": "Reid Detmers Will Be The Center Of Attention Post-Lockout",
-   "link": "https://www.mlbtraderumors.com/2026/12/reid-detmers-will-be-the-center-of-attention-post-lockout.html",
-   "data": "2026-12-07T22:45:06+00:00",
-   "resumo": "John Mozeliak didn’t have a lot of time to plan for the trade deadline this summer. The long-time executive might have been overqualified for an interim GM job after almost 20 years steering the Cardinals. Still, by the time he replaced Perry Minasian in the Angels’ front…",
-   "tags": [
-    "Front Office Originals",
-    "Los Angeles Angels",
-    "Reid Detmers"
-   ]
-  },
-  {
-   "t": "Trade Rumors Front Office Subscriber Chat Transcript",
-   "link": "https://www.mlbtraderumors.com/2026/12/trade-rumors-front-office-subscriber-chat-today-3pm-ct-31.html",
-   "data": "2026-12-07T21:00:47+00:00",
-   "resumo": "Steve Adams Good afternoon! We’ll get going at 3:00pm CT, but feel free to submit questions ahead of time, as always. Hello! Let’s begin walterj23 Would it be such a terrible thing for Jed Hoyer to pursue someone for the bullpen like Raisel Iglesias? What would it cost to sign…",
-   "tags": [
-    "Front Office Originals",
-    "MLBTR Chats"
-   ]
   }
  ],
  "dodgers": [
+  {
+   "t": "Minor League Rule 5 Draft Results",
+   "link": "https://www.mlbtraderumors.com/2026/12/minor-league-rule-5-draft-results.html",
+   "data": "2026-12-09T20:08:43+00:00",
+   "resumo": "With the ongoing lockout and transactions freeze, the major league portion of the Rule 5 draft has been postponed. The minor league portion occurred as scheduled today. The major and minor league portions would normally take place at the Winter Meetings. Those meetings were…",
+   "tags": [
+    "Arizona Diamondbacks",
+    "Athletics",
+    "Atlanta Braves",
+    "Baltimore Orioles",
+    "Boston Red Sox",
+    "Chicago Cubs"
+   ]
+  },
   {
    "t": "Dodgers Notes: Infield, Bullpen, Whatley",
    "link": "https://www.mlbtraderumors.com/2026/12/dodgers-notes-infield-bullpen-whatley.html",
@@ -336,20 +349,6 @@
     "Chicago Cubs",
     "Cincinnati Reds",
     "Colorado Rockies",
-    "Los Angeles Dodgers"
-   ]
-  },
-  {
-   "t": "Players Avoiding Arbitration Prior To The 2026 Non-Tender Deadline",
-   "link": "https://www.mlbtraderumors.com/2026/11/players-avoiding-arbitration-prior-to-the-2026-non-tender-deadline.html",
-   "data": "2026-11-20T22:17:02+00:00",
-   "resumo": "The deadline for teams to tender contracts to arbitration-eligible players is this afternoon at 4pm CT. Throughout the day, we’ll see a handful of arb-eligible players agree to terms with their clubs to avoid a hearing. These so-called “pre-tender deals” usually, although not…",
-   "tags": [
-    "Baltimore Orioles",
-    "Boston Red Sox",
-    "Cleveland Guardians",
-    "Houston Astros",
-    "Los Angeles Angels",
     "Los Angeles Dodgers"
    ]
   }

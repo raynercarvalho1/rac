@@ -132,8 +132,8 @@ test("a ferramenta em linha de comando: 'antes --completo' (o formato de antes d
 });
 
 test("integração: protocolo no CLAUDE.md, documentação própria, mapa, backup, rota só do dono, arquivos no service worker e a ferramenta sem rede nem banco", () => {
-  const c = ler("CLAUDE.md"); assert.match(c, /## RAC Knowledge .*protocolo obrigatório/); assert.match(c, /\*\*ANTES de implementar\*\*[\s\S]{0,300}conhecimento\.mjs antes/); assert.match(c, /\*\*DEPOIS de implementar\*\*[\s\S]{0,700}conhecimento\.mjs novo[\s\S]{0,200}indice/);
-  assert.match(c, /Os agentes não têm acesso ao banco/); assert.match(c, /Nunca\*\* registrar senha, chave, token, CPF/);
+  const c = ler("CLAUDE.md"); assert.match(c, /## Contexto sob demanda: RAC Knowledge/); assert.match(c, /\*\*ANTES de implementar\*\*[\s\S]{0,300}conhecimento\.mjs antes/); assert.match(c, /\*\*DEPOIS de implementar\*\*[\s\S]{0,700}conhecimento\.mjs novo[\s\S]{0,200}indice/);
+  assert.match(c, /Os agentes leem o conhecimento por arquivos, não pelo banco/); assert.match(c, /Nunca\*\* registrar senha, chave, token, CPF/);
   for (const t of ["Arquitetura", "Modelo de dados", "Segurança", "Usando pelo celular", "Importar do repositório", "protocolo obrigatório", "Aplicar em produção"]) assert.match(ler("docs/conhecimento.md"), new RegExp("## .*" + t.replace(/[()]/g, ".")), t);
   assert.match(ler("docs/mapa.md"), /RAC Knowledge \(`#conhecimento`/); assert.match(ler("docs/mapa.md"), /062_conhecimento\.sql/);
   const dep = N.SEG_TABELAS.filter((d) => d.dep === "062"); assert.deepEqual(dep.map((d) => d.t), ["conhecimento", "conhecimento_historico"]); assert.ok(dep.every((d) => d.so === "exportar"), "só exporta");
@@ -141,13 +141,11 @@ test("integração: protocolo no CLAUDE.md, documentação própria, mapa, backu
   const fonte = ler("scripts/conhecimento.mjs").replace(/^\/\/.*$/gm, ""); assert.ok(!/fetch\(|https?:\/\/|child_process|supabase|process\.env/.test(fonte), "a ferramenta só lê e escreve arquivos");
 });
 
-test("reforço do protocolo: lembrete no topo do CLAUDE.md, checklist de conclusão, relatório com a linha do conhecimento e permissão fechada ao script (sem escrever fora da pasta)", () => {
-  const c = ler("CLAUDE.md"), topo = c.split("\n").slice(0, 14).join("\n");
-  assert.match(topo, /ANTES DE QUALQUER TRABALHO/); assert.match(topo, /conhecimento\.mjs antes/); assert.match(topo, /conhecimento\.mjs verificar/); assert.match(topo, /RAC Knowledge: registrado/);
+test("protocolo sob demanda: consultar antes de implementar, checklist de conclusão no commit do lote e a trava no próprio script (sem escrever fora da pasta)", () => {
+  const c = ler("CLAUDE.md");
+  assert.match(c, /conhecimento\.mjs antes/); assert.match(c, /conhecimento\.mjs novo/); assert.match(c, /`verificar`/);
   const dep = c.slice(c.indexOf("**DEPOIS de implementar**"), c.indexOf("Não registrar detalhe trivial"));
   for (const t of ["decisão nova", "erro relevante", "procedimento que mudou", "estado do projeto", "indice", "verificar", "commit do lote"]) assert.ok(dep.includes(t), "checklist de conclusão cita: " + t);
-  const allow = JSON.parse(ler(".claude/settings.json")).permissions.allow.filter((r) => r.includes("conhecimento.mjs"));
-  assert.deepEqual(allow.map((r) => r.replace(/^Bash\(node scripts\/conhecimento\.mjs |\)$/g, "")).sort(), ["antes *", "buscar *", "indice", "listar *", "mapa *", "novo *", "verificar", "ver *"].sort(), "só os subcomandos combinados; nada de curinga no script");
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rac-kn-")), dir = path.join(tmp, "registros"), arq = path.join(tmp, "indice.json");
   try { for (const nome of ["../fora", "a/b/c", "..", "x..y", "ABC", "ab"]) assert.ok(!criar({ tipo: "regra", titulo: "Titulo valido", nome }, dir, arq).ok, "nome recusado: " + nome); assert.ok(!fs.existsSync(path.join(tmp, "fora.md")) && !fs.existsSync(dir), "nada escrito"); assert.ok(criar({ tipo: "regra", titulo: "Titulo valido", nome: "nome-bom" }, dir, arq).ok); }
   finally { fs.rmSync(tmp, { recursive: true, force: true }); }

@@ -414,3 +414,21 @@ Auditoria antes de implementar (fatos): `garmin_rotas` 1000 linhas (até 150 pon
 ## 13. Encerramento dos antigos Lotes 7 e 8 (01/12/2026)
 
 Decisão expressa do proprietário: os Lotes 7 (Meus Projetos e Descobrir) e 8 (Consolidação da experiência familiar) estão **encerrados definitivamente, sem implementação**, e foram retirados do roadmap vigente por não serem necessários. Não são pendências, dependências ou próximos passos. A arquitetura executável vigente termina no Lote 6 (Mapa). Preservar o modelo atual de dados, permissões, `PAPEL` legado e a experiência da Fernanda; não iniciar migração estrutural, novas telas, tabelas ou rotas desses escopos. A proposta só pode ser reaberta por nova decisão explícita do proprietário. Este registro substitui as referências anteriores a Lotes 7/8 como etapas futuras; o histórico da proposta permanece para rastreabilidade.
+
+## 14. Modernização do harness do agente (09/12/2026)
+
+Decisão do proprietário, a partir da auditoria do harness segundo o artigo da Anthropic "Unhobbling agent harnesses" (instruções que limitam um modelo capaz: rituais de verificação, revisão redundante, processo fixo, ferramentas estreitas ou sobrepostas, delegação obrigatória, ênfase exagerada).
+
+| Achado | Decisão | Motivo |
+|---|---|---|
+| Autonomia repetida em três lugares do `CLAUDE.md`, com trechos datados ("qualquer 'nunca' antigo está revogado") | uma seção só, sem datas | uma fonte; menos contexto; sem leitura de qual texto vale |
+| "Antes de qualquer trabalho", relatório com "RAC Knowledge: registrado", cadência feito/em andamento/bloqueado/próximo | retirados; o protocolo do RAC Knowledge fica em "Contexto sob demanda" e o fim do lote num critério objetivo ("Um lote está concluído quando") | ritual de verificação e de relatório que não muda o resultado |
+| Brainstorm e Grill Me obrigatórios, com linha no relatório | viram "Antes de codificar": reaproveitar, a opção mais simples, os casos que quebram no RAC | o pensamento útil fica; a cerimônia sai |
+| `superpowers` (hook de início "use skill antes de qualquer resposta"; `brainstorming` com portão de aprovação; skills repetidas) | desligado no projeto (`enabledPlugins`) | contradiz a autonomia e repete ferramentas que ficam (mattpocock e nativas) |
+| `rac-otimizado` global mandando usar `superpowers:brainstorming` e `grilling` e delegar toda busca ampla | versionada e enxuta, sem hook de início | sem portão; delegação só quando ajuda |
+| ≈ 130 permissões granulares ao lado de `Bash`, `Edit`, `Write` | 7 permissões amplas, `deny` e `ask` vazios | as granulares eram redundantes e enganavam quem lia |
+| `.mcp.json` com Supabase limitado, que não carregava na nuvem | retirado; vale o conector completo do claude.ai | uma ferramenta completa em vez de duas sobrepostas |
+| Hooks do `impeccable` | mantidos | medidos: 8 a 48 ms, silenciosos sem achado novo, ao parar só os arquivos de interface tocados; não é auditoria completa a cada edição |
+| Skills `rac-publicar`, `rac-sql-novo`, `rac-acao-ia` citadas e inexistentes | menções trocadas pelos registros `procedimento/*` | referência quebrada leva a decisão errada |
+
+Mantido sem mudança: segurança do repositório público, regras de IA do produto, política de testes proporcional ao risco, CI verde antes do merge, conferência por leitura do que vai a produção, histórico diário e RAC Knowledge.

@@ -1,7 +1,8 @@
 # Desenvolvimento pelo Claude Code na nuvem
 
-Como o RAC é desenvolvido pelo celular, numa máquina do Claude Code na nuvem, sem o computador. As regras de Git e a política de autonomia
-estão no `CLAUDE.md` (seções "Política permanente de autonomia operacional" e "Git pelo Claude Code Cloud"); aqui fica o ambiente e a proteção da `main`.
+Como o RAC é desenvolvido pelo celular, numa máquina do Claude Code na nuvem, sem o computador. A política de autonomia
+mora só no `CLAUDE.md` ("Política permanente de autonomia operacional"); aqui ficam o ambiente, as ferramentas do agente (skills,
+plugins, hooks, permissões, Supabase), o procedimento de produção e a proteção da `main`.
 
 ## Ambiente "RAC" (configurado em 12/11/2026)
 - **Rede:** limitada; além dos registros de pacotes (npm, PyPI…), só o Supabase do RAC (para os testes que leem o banco real, só leitura).
@@ -29,9 +30,11 @@ estão no `CLAUDE.md` (seções "Política permanente de autonomia operacional" 
 - Os scripts não fazem commit, push, SQL nem deploy; só instalam o que o teste precisa e rodam os testes.
 
 ## Proteção da `main` no GitHub (ruleset)
-**Estado em 12/11/2026: nenhum ruleset ativo.** A sessão do Claude não tem ferramenta para criar ruleset (só o dono, nas
-configurações do repositório). Hoje a `main` é protegida só pelas travas do `.claude/settings.json` (o Claude não consegue
-dar push na `main`, force push nem apagar branch) e pela regra de trabalhar por Pull Request.
+**Estado:** em 12/11/2026 não havia ruleset; em 13/11/2026 o dono criou o da `main` (Fase 1 abaixo; D-11 em
+`docs/planejamento/07-decisoes-e-pendencias.md`). As regras exatas não foram reconferidas em 09/12/2026 (a sessão não conseguiu
+ler as regras do repositório). A sessão do Claude não tem ferramenta para criar ruleset (só o dono, nas configurações do repositório). Desde
+06/12/2026 o `.claude/settings.json` não bloqueia nada (push na `main`, force push e exclusão de branch são liberados ao agente
+pela política de autonomia): a proteção da `main` contra force push e exclusão depende só do ruleset, que é decisão do dono.
 
 ### Quem grava direto na `main` hoje
 | Quem | Como | Identidade no GitHub |
@@ -40,7 +43,7 @@ dar push na `main`, force push nem apagar branch) e pela regra de trabalhar por 
 | Robô de Vagas (`vagas.yml`) | `git push` com o `GITHUB_TOKEN` do `actions/checkout` | `github-actions[bot]` (app GitHub Actions) |
 | Merge de Pull Request | botão de merge (pelo dono, ou pelo Claude a pedido dele) | conta do dono |
 | Fluxo antigo do computador | `git pull --rebase` + `git push` | conta do dono |
-| Claude Code na nuvem | push só em `claude/*`; usa a **conta do dono** no GitHub | conta do dono |
+| Claude Code na nuvem | por padrão push em `claude/*` e merge por PR; push direto na `main` também liberado (política de autonomia); usa a **conta do dono** no GitHub | conta do dono |
 
 ### Fase 1, segura agora: bloquear force push e exclusão da `main`
 Os robôs só fazem push normal (avanço rápido): esta fase não os afeta, nem o merge de PR, nem o fluxo antigo.
@@ -81,18 +84,31 @@ Regras recomendadas na Fase 2, além das da Fase 1: "Require a pull request befo
 e, se desejado, "Require status checks to pass" com o check `testes`. Atenção: um PR que mexa só nos JSON dos robôs não roda o
 `testes` (paths-ignore) e ficaria travado com essa exigência.
 
-## Brainstorm e Grill Me (regra do dono, 02/12/2026)
-**Regra:** toda implementação passa por Brainstorm e Grill Me antes de codificar, numa só rodada consolidada. Objetivo: a melhor solução com menos retrabalho, comandos e tokens. Não é cerimônia nem portão de aprovação.
+## Skills, plugins e hooks do agente (revisão de 09/12/2026)
+**Princípio:** ferramentas gerais primeiro (shell, `git`, `gh`, conector Supabase, `scripts/conhecimento.mjs`); skill, plugin ou
+subagente entra quando ajuda a tarefa. Nenhum cria etapa obrigatória, portão de aprovação ou linha fixa no relatório. Base: o artigo
+da Anthropic "Unhobbling agent harnesses" e a auditoria do harness de 09/12/2026 (`docs/planejamento/19-registro-de-decisoes.md`).
 
-**Quando e quanto:** depois do `conhecimento.mjs antes` e da leitura do código pertinente; antes da primeira edição. Correção pequena (CSS, texto, bug local): 3 a 5 linhas mentais, sem registro. Funcionalidade ou módulo novo: tabela curta de alternativas e perguntas no relatório. Estrutural, banco ou segurança: registro em `docs/planejamento/19-registro-de-decisoes.md` (padrão das seções "Brainstorm, Grill Me e decisões" dos lotes).
+| Peça | Onde mora | Situação no RAC | Por quê |
+|---|---|---|---|
+| `superpowers@synced` | plugin sincronizado da conta do dono | **desligado neste projeto** (`enabledPlugins` em `.claude/settings.json`) | o hook de início injetava "use uma skill antes de qualquer resposta"; o `brainstorming` tem portão de aprovação de design; as demais skills repetem as do mattpocock e as nativas (`code-review`, `simplify`, `skill-creator`) |
+| `mattpocock-skills@synced` | conta | mantido, sob demanda | `tdd`, `diagnosing-bugs`, `code-review`, `research`; `grilling` (entrevista em rodadas) só se o dono pedir |
+| `caveman@synced` | conta | mantido, só quando pedido | estilo de resposta curto |
+| `octopus@synced` | conta | mantido, sob demanda | revisão de PR pelo Octopus; sem hooks |
+| `impeccable` (motor em `~/.impeccable`) | global, instalado pelo script do ambiente | mantido, **com os hooks** | hooks determinísticos e baratos, medidos em 09/12/2026: início 15 ms e sem saída; depois de editar arquivo de interface, 8 a 10 ms e nenhum texto quando não há achado novo; ao parar, só os arquivos de interface tocados na sessão, no máximo 5 achados. Não é auditoria completa a cada edição. Silenciar numa sessão: `impeccable hooks off --local`; ignorar uma regra: `impeccable hooks ignore-rule <regra> --shared` |
+| `rac-otimizado` | global (`~/.claude/skills/`), fonte versionada em `scripts/agente-rac-otimizado.md` | mantida, enxuta | estratégia e economia de contexto, sem mapear para skills com portão; as regras do projeto prevalecem; sem hook de início |
+| `graphify` | global | sob demanda (`/graphify`) | grafo do código para perguntas amplas de arquitetura |
 
-**Brainstorm (achar a melhor forma):** alternativas viáveis; o que já existe e serve (`kit.js`, `nucleo.js`, provedores, widgets, tabelas); a opção mais simples que atende; impactos e dependências; o que NÃO fazer para evitar duplicação.
-
-**Grill Me (derrubar a própria solução):** o que está ambíguo? o que dá errado com dado vazio, erro, Fernanda (`DA_CASA`), tema escuro, celular 440 × 956? o que gera retrabalho depois? há um jeito melhor ou menor? o teste prova o risco real?
-
-**Como responder:** o agente responde pelo código, banco (leitura) e documentos, com a resposta recomendada, e segue. O skill `grilling`, que entrevista o usuário em rodadas, **não se usa por padrão** (ver `19-registro-de-decisoes.md` §5.1); só se o dono pedir. Pergunta ao dono só para produto, preferência pessoal ou informação que apenas ele tem, de forma objetiva e única. Não repetir análise já feita, não reler documento inteiro, não criar etapa intermediária.
-
-**Relatório:** uma linha "Brainstorm/Grill Me: escolhi X porque Y; descartei Z; risco coberto por W" (omitida só em ajuste trivial, dizendo isso).
+- **Instalação:** `bash scripts/agente_preparar.sh` (idempotente) copia a `rac-otimizado` versionada para `~/.claude/skills/` e retira
+  o aviso antigo dela do `SessionStart` em `~/.claude/settings.json`, preservando os outros hooks. O script do ambiente chama esse arquivo
+  (linha abaixo); os arquivos globais vivem só na máquina da sessão e são recriados a cada máquina nova.
+  ```bash
+  if [ -f rac/scripts/agente_preparar.sh ]; then bash rac/scripts/agente_preparar.sh || echo "RAC: a preparação do agente falhou; rode bash scripts/agente_preparar.sh"; fi
+  ```
+- **Hooks da plataforma** (`stop-hook-git-check.sh`, `launcher-settings.json`): são da nuvem do Claude Code, fora do controle do projeto.
+- **Brainstorm e Grill Me:** a rodada obrigatória de 02/12/2026 (com linha fixa no relatório) foi substituída em 09/12/2026 pela seção
+  "Antes de codificar" do `CLAUDE.md`: os mesmos casos de risco (dado vazio, erro, Fernanda, tema escuro, celular 440 × 956, rolagem
+  lateral) viram critério de qualidade, sem etapa nem relatório próprio. Skills interativas só se o dono pedir.
 
 ## Política de testes (01/12/2026, decisão do dono)
 **Princípio:** a intensidade da validação é proporcional ao risco e ao escopo. O iPhone 16 Pro Max real é a validação visual principal; o Chromium da nuvem complementa com o que for pertinente, não reproduz toda combinação de tela, resolução e cenário. O CI completo do PR continua sendo a proteção antes do merge.
@@ -107,12 +123,6 @@ e, se desejado, "Require status checks to pass" com o check `testes`. Atenção:
 - `bash scripts/nuvem_testes.sh --sugerir [base]` só **sugere** (não roda): lê o Git, ignora alteração só de versão e diz "suíte completa" ou lista os testes que citam os arquivos alterados. É ponto de partida: em `css/rac.css` a lista é grande e a escolha do componente é do agente.
 - Proibido: excluir teste útil, marcar como pulado, ou reduzir cobertura de segurança e regressão para ganhar velocidade. Bateria Chromium completa ou capturas em várias resoluções exigem justificativa técnica escrita no relatório.
 
-### Texto anterior do CLAUDE.md (substituído em 01/12/2026; preservado aqui)
-- A validação visual é parte do lote: capturas (computador, tablet, celular, claro e escuro, modo normal e de edição), medição (rolagem lateral, sobreposição, alvos de 44 px, contraste) e correção do que aparecer; o relatório traz uma seção "Qualidade visual e UX". Referência e método: `docs/planejamento/20-auditoria-visual-e-ux.md`, exemplo de teste: `tests/workspace_visual.test.mjs`.
-- Durante o trabalho, rode só o teste do módulo (`node --test tests/x.test.mjs`); a suíte inteira só na preparação da publicação. Sempre: `node --test tests/*.test.mjs` passando e `VERSAO` (sw.js) e `MOD_VERSAO` (js/app.js) trocadas juntas (AAAA-MM-DD.N). Na nuvem: `bash scripts/nuvem_testes.sh tests/x.test.mjs` (módulo) e `bash scripts/nuvem_testes.sh` (tudo, como o CI); não rodar `npm install` dentro do repositório.
-- Durante o trabalho, rode só o teste do módulo (`node --test tests/x.test.mjs`); a suíte inteira só na preparação da publicação.
-- Sempre: `node --test tests/*.test.mjs` passando, e `VERSAO` (sw.js) e `MOD_VERSAO` (js/app.js) trocadas juntas.
-
 ### Pipeline do GitHub Actions (`.github/workflows/testes.yml`)
 - **Antes (medido):** um job único `testes`, em série: instalação ≈ 55 s, Grupo 1 ≈ 414 s, Grupo 2 ≈ 32 s; 8 min 33 s a 12 min 1 s por execução (mediana 9 min 25 s).
 - **Estrutura atual:** Grupo 1 em 3 partes paralelas (os mesmos arquivos, repartidos pela posição; `tests/ci_particao.test.mjs` prova que a união é exata), Grupo 2 em paralelo com só o PGlite (sem Chromium) e o job final **`testes`**, que só passa se tudo passou (nome mantido). Cada parte registra o seu tempo, o tempo de instalação e o resultado do cache no resumo da execução.
@@ -125,36 +135,34 @@ e, se desejado, "Require status checks to pass" com o check `testes`. Atenção:
 - Só vale o que foi medido; os números ficam também no RAC Knowledge (`decisao/politica-de-testes-proporcional-ao-risco-e-ci-em-partes-para`) e no `historico-diario.md`.
 
 ## Operação de produção pelo agente: publicação, Git e Supabase (detalhe movido do CLAUDE.md em 28/11/2026, Doctor RAC)
-O `CLAUDE.md` guarda só a regra curta; o procedimento completo, **sem nenhuma alteração de conteúdo**, está abaixo. Em conflito, vale a Política Permanente de Autonomia Operacional do `CLAUDE.md`.
+O `CLAUDE.md` guarda só a regra curta; o procedimento completo está abaixo. Em conflito, vale a Política Permanente de Autonomia Operacional do `CLAUDE.md`.
 
-### Publicação (skill `rac-publicar`)
+### Publicação
 - O Claude **prepara, valida e publica** de ponta a ponta (política de autonomia, 23/11/2026): SQL → função → site, conferindo cada resultado antes de afirmar que está publicado. Nada disso pede autorização.
 - Testes proporcionais ao risco (política de 01/12/2026, seção "Política de testes", abaixo): durante o trabalho rode os testes do módulo; a suíte completa roda no CI do PR (portão do merge) e localmente só em alteração transversal.
 - Sempre: CI completo do PR verde, e `VERSAO` (sw.js) e `MOD_VERSAO` (js/app.js) trocadas juntas.
-- SQL novo (skill `rac-sql-novo`): arquivo numerado em `supabase/` (pode rodar de novo sem erro), com RLS ligado, `revoke all ... from anon`
-  e a tabela incluída em `tests/seguranca.test.mjs`. O agente aplica em produção (Supabase MCP, `apply_migration`) e confere o resultado; depois troca o cabeçalho do arquivo para "aplicada" com a data. Tabela nova precisa dar `select, insert, update` à `service_role` quando a rotina diária da função grava nela (como `garmin_ativ` e `garmin_rotas`).
+- SQL novo: arquivo numerado em `supabase/` (pode rodar de novo sem erro), com RLS ligado, `revoke all ... from anon`
+  e a tabela incluída em `tests/seguranca.test.mjs`. O agente aplica em produção (conector Supabase, `apply_migration`) e confere o resultado; depois troca o cabeçalho do arquivo para "aplicada" com a data. Tabela nova precisa dar `select, insert, update` à `service_role` quando a rotina diária da função grava nela (como `garmin_ativ` e `garmin_rotas`).
 - Tabela pessoal nova: entra no backup (`NUCLEO.SEG_TABELAS`, com pk/fk) e ganha a trava restritiva "mfa" do 022 (há teste).
   Restauração nunca grava sem prévia e confirmação, e nunca sobrescreve sem o dono marcar (docs/seguranca.md).
-- Edge Function: o agente publica (Supabase MCP `deploy_edge_function`, ou o workflow manual `garmin-publicar.yml` quando o token do Supabase estiver no Environment) e confere a versão ativa antes do site ir ao ar.
+- Edge Function: o agente publica (conector Supabase, `deploy_edge_function`, ou o workflow manual `garmin-publicar.yml` quando o token do Supabase estiver no Environment) e confere a versão ativa antes do site ir ao ar.
 - Pelo computador do dono (fluxo antigo): commit na `main` como `github-actions[bot]`, e o dono roda `git pull --rebase` e `git push` (os robôs também publicam). Pela nuvem, vale a seção abaixo.
 
 #### Git pelo Claude Code Cloud
+- Vale a política de autonomia do `CLAUDE.md`: padrão preferido branch `claude/*` → PR → CI verde → merge; push direto na `main`, `--force`/`--force-with-lease`, `git add -A` e reescrita de histórico também são permitidos. Adicionar arquivos por caminho é boa prática (repositório público). Uma tarefa coerente por commit.
+- Testes na nuvem: `bash scripts/nuvem_testes.sh tests/x.test.mjs` (módulo) e `bash scripts/nuvem_testes.sh` (tudo, como o CI). Não rodar `npm install` dentro do repositório.
 
-Aplicar o **Protocolo Permanente de Trabalho e Autonomia** e a **Política Permanente de Autonomia Operacional** acima. Regras técnicas:
-- **Autorização total (06/12/2026):** o agente pode tudo que é técnico, sem perguntar. Padrão preferido: branch `claude/*`, PR, CI verde, merge; mas push direto para `main`/`master`, `--force`, `git add -A`/`.` e reescrita de histórico também são permitidos. Ao final de cada ação, informar o que foi feito.
-- Adicionar arquivos por caminho explícito é boa prática (o repositório é público), não proibição. Uma tarefa coerente por commit.
-- `--force-with-lease` e `--force` são permitidos, em qualquer branch.
-- Testes na nuvem (máquina preparada pelo ambiente "RAC", `docs/nuvem.md`): `bash scripts/nuvem_testes.sh tests/x.test.mjs` (módulo) e `bash scripts/nuvem_testes.sh` (tudo, como o CI). Não rodar `npm install` dentro do repositório.
-
-Configuração técnica (`.claude/settings.json`, versionado; vale em sessão nova com um repositório só; o teste `tests/permissoes.test.mjs` mantém a política efetiva):
-- **Liberado (allow):** edição de qualquer arquivo (inclusive `.claude/` e `.github/workflows/`), Git de rotina e de reescrita da própria branch (`add`, `commit`, `commit --amend`, `switch`, `checkout`, `merge`, `rebase`, `stash`, `reset`, `restore`, `rm`, `branch -d/-D`, `worktree`, `push origin claude/*` e `--force-with-lease` em `claude/*`, `push --delete` de branch `claude/*`), `gh` (PR, merge, API, runs, workflows), ferramentas do GitHub (inclusive `merge_pull_request`, `enable_pr_auto_merge`, `actions_run_trigger`), testes, o RAC Knowledge, a CLI `supabase`, `psql` e a API de gerenciamento do Supabase (precisam de credencial, que o agente nunca imprime), e as ferramentas do Supabase MCP.
-- **Negado (deny): vazio (06/12/2026).** Nenhum comando, ferramenta ou arquivo é bloqueado pelo projeto; segredos continuam a nunca ser impressos, registrados ou commitados, por responsabilidade do agente.
+#### Permissões do projeto (`.claude/settings.json`, versionado; `tests/permissoes.test.mjs` mantém a política efetiva)
+- **Liberado (allow):** `Bash`, `Edit`, `Write`, `WebFetch`, `WebSearch` e os conectores `mcp__Supabase` e `mcp__github`, por inteiro. As antigas listas comando a comando (≈ 130 entradas, até 09/12/2026) foram retiradas: repetiam o que `Bash` já libera.
+- **Negado (deny): vazio.** Nenhum comando, ferramenta ou arquivo é bloqueado pelo projeto; segredos continuam a nunca ser impressos, registrados ou commitados, por responsabilidade do agente.
 - **Pedir (ask): vazio.** Nenhuma operação do projeto fica à espera de aprovação. Se a plataforma (modo de permissão da sessão, confirmação de um conector) ainda interromper, isso é restrição técnica externa: relatar, não simular.
+- **Plugins:** `enabledPlugins` desliga o `superpowers@synced` só neste projeto (seção "Skills, plugins e hooks do agente").
 - `.claude/settings.local.json` fica ignorado pelo Git; nenhum segredo vai em `settings.json`.
 
-### Supabase MCP (acesso ao banco do RAC pelo Claude Code)
-- Servidor remoto oficial, só do projeto `hofnhbxnfebfnncwxrds` (`.mcp.json`, sem segredo; `features=docs,database,debugging,development,branching,functions`: com `functions` para publicar Edge Functions, sem `storage` e sem ferramentas de conta). Autenticação **OAuth no navegador**, feita pelo dono (`/mcp` → supabase → Authenticate, ou conectar o Supabase em claude.ai → Connectors e abrir sessão nova). Nunca pedir nem guardar senha do banco, `service_role`, PAT ou token; nada disso vai para arquivo, commit ou chat.
-- Os servidores MCP são lidos no início da sessão; sem a autenticação feita, as ferramentas `mcp__supabase__*` não aparecem. Não simular resultado. `psql`, a CLI `supabase` e a API de gerenciamento também estão liberados quando houver credencial; o agente nunca imprime nem guarda a credencial.
+### Supabase (conector completo do claude.ai)
+- Servidor remoto oficial, só do projeto `hofnhbxnfebfnncwxrds` usado pelo RAC: o **conector Supabase do claude.ai** (ferramentas `mcp__Supabase__*`), conectado pelo dono em claude.ai → Connectors com **OAuth no navegador**. É o conector completo: banco, migrations, logs, advisors, Edge Functions e seus secrets, branches e ferramentas de conta (criar, pausar e restaurar projeto). Conferido em 09/12/2026 por leitura (`get_project`: `ACTIVE_HEALTHY`, Postgres 17). Nunca pedir nem guardar senha do banco, `service_role`, PAT ou token; nada disso vai para arquivo, commit ou chat.
+- O antigo `.mcp.json` (servidor do projeto com `features` limitadas, que exigia autenticar à parte e não carregava na nuvem) foi retirado em 09/12/2026: duplicava o conector. Sem o conector na sessão, as ferramentas `mcp__Supabase__*` não aparecem: não simular resultado. `psql`, a CLI `supabase` e a API de gerenciamento também estão liberados quando houver credencial; o agente nunca imprime nem guarda a credencial.
+- Ferramentas de conta (`pause_project`, `restore_project`, `create_project`, `delete_branch`, `merge_branch`) agem fora do banco do RAC: use só quando a tarefa for exatamente essa.
 - Leitura (`list_tables`, `list_migrations`, `list_extensions`, `get_advisors`, `get_logs`, `execute_sql` com `select`) confere o estado real antes de qualquer lote com banco. **Escrita (`apply_migration`, `execute_sql` que altera, `deploy_edge_function`, branches) é liberada ao agente** (política de 23/11/2026): aplicar, conferir por leitura o resultado e registrar. Se o conector pedir uma confirmação na tela do dono e ela expirar, é restrição da plataforma: relatar, tentar o caminho alternativo (por exemplo, o dono ou outro agente rodar o SQL) e **nunca declarar aplicado sem conferir por leitura**.
 - Antes de alterar produção: ler a migration inteira; conferir o impacto (tabelas, políticas, funções, dados); a sequência (`list_migrations` × arquivos de `supabase/`); rodar a conferência só leitura de `supabase/conferencias/`; preferir testar a mudança estrutural em PGlite (`tests/*_sql.test.mjs`) antes de produção. Depois de aplicar: rodar a conferência, trocar o cabeçalho da migration para aplicada (com a data) e registrar no histórico diário.
 - `apply_migration` grava no histórico do Supabase com número próprio: o arquivo `supabase/NNN_*.sql` do repositório continua sendo a fonte; usar o mesmo texto, sem editar na hora.

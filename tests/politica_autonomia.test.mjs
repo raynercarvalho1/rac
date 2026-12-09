@@ -11,9 +11,10 @@ const regra = (n) => ler("docs/conhecimento/registros/regra/" + n + ".md");
 
 test("CLAUDE.md: a política está no topo das autorizações, com a regra principal, a matriz livre, a proibição de interromper e o relatório obrigatório", () => {
   assert.match(claude, /## POLÍTICA PERMANENTE DE AUTONOMIA OPERACIONAL/);
-  assert.ok(claude.indexOf("POLÍTICA PERMANENTE DE AUTONOMIA OPERACIONAL") < claude.indexOf("PROTOCOLO PERMANENTE DE TRABALHO E AUTONOMIA"), "antes do protocolo");
+  assert.ok(claude.indexOf("POLÍTICA PERMANENTE DE AUTONOMIA OPERACIONAL") < claude.indexOf("# B · PROTOCOLO DE TRABALHO"), "antes do protocolo");
+  assert.equal(claude.split("POLÍTICA PERMANENTE DE AUTONOMIA OPERACIONAL").length, 2, "a política mora num lugar só (09/12/2026)");
   for (const t of [/Recebeu a tarefa, resolva/, /não pede autorização a cada etapa/, /criar e aplicar migrations e executar SQL em produção/, /criar, alterar e publicar Edge Functions \(inclusive a `garmin`\)/,
-    /Proibido interromper/, /Relatório obrigatório ao final/, /Nunca afirmar que algo foi publicado, integrado ou concluído sem verificar/, /impossibilidade real/, /sem simular a execução/, /Segredos\*\* nunca vão a código público/])
+    /Proibido interromper/, /Relatório ao final/, /Nunca afirmar que algo foi publicado, integrado ou concluído sem verificar/, /impossibilidade real/, /sem simular a execução/, /Segredos\*\* nunca vão a código público/])
     assert.match(claude, t, String(t));
 });
 
@@ -38,11 +39,18 @@ test("decisões: a política consta em 07-decisoes e as autorizações antigas f
   assert.match(ler("docs/nuvem.md"), /política de autonomia/);
 });
 
-test("configuração efetiva: .claude/settings.json sem ask, com Bash liberado, e a CLI do Supabase e o merge deixaram de ser negados ou pedidos", () => {
+test("configuração efetiva: .claude/settings.json sem ask nem deny, com Bash e os conectores Supabase e GitHub liberados por inteiro (09/12/2026)", () => {
   const P = JSON.parse(ler(".claude/settings.json")).permissions;
-  assert.deepEqual(P.ask, []); assert.ok(P.allow.includes("Bash"));
-  for (const r of ["Bash(supabase *)", "Bash(psql *)", "Bash(git reset *)", "Bash(git rebase *)", "Bash(gh pr merge *)", "Bash(gh api *)"]) assert.ok(P.allow.includes(r), r);
-  assert.match(ler(".mcp.json"), /features=[^"]*functions/);
+  assert.deepEqual(P.ask, []); assert.deepEqual(P.deny, []);
+  for (const r of ["Bash", "Edit", "Write", "mcp__Supabase", "mcp__github"]) assert.ok(P.allow.includes(r), r);
+  assert.match(claude, /conector completo do claude\.ai/); assert.match(ler("docs/nuvem.md"), /### Supabase \(conector completo do claude\.ai\)/);
+});
+
+test("sem rituais obrigatórios no CLAUDE.md (09/12/2026): nem linha fixa no relatório, nem rodada de Brainstorm e Grill Me, nem skill obrigatória", () => {
+  for (const r of [/ANTES DE QUALQUER TRABALHO/, /RAC Knowledge: registrado/, /Brainstorm \+ Grill Me/, /\*\*feito\*\*, \*\*em andamento\*\*/, /testes antes e depois/, /MUST|IMPORTANT|EXTREMELY/])
+    assert.ok(!r.test(claude), "ritual ou ênfase de volta ao CLAUDE.md: " + r);
+  assert.match(claude, /## Antes de codificar/); assert.match(claude, /\*\*Um lote está concluído quando:\*\*/);
+  assert.match(claude, /skills interativas de brainstorming ou grilling só se o dono pedir/); assert.match(claude, /nenhuma skill cria etapa de aprovação/);
 });
 
 test("nenhum documento de governança manda o agente esperar o dono para commit, push, PR, merge, SQL ou publicação", () => {

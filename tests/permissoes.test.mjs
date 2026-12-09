@@ -1,51 +1,49 @@
-// Política Permanente de Autonomia Operacional (23/11/2026) tornada efetiva em .claude/settings.json (escopo do projeto, versionado).
-// Não é o Claude Code rodando: simula a ordem de decisão das regras (negar → pedir → permitir) com uma tabela de comandos reais, para a autonomia não
-// ser desfeita sem ninguém ver. Regra do dono: tudo que é operação técnica do projeto é LIVRE; ficam só as guardas de higiene do Git e de segredos.
+// Política Permanente de Autonomia Operacional tornada efetiva em .claude/settings.json (escopo do projeto, versionado).
+// Desde 09/12/2026 (harness modernizado): poucas permissões amplas no lugar de ≈ 130 granulares, deny e ask vazios, o plugin superpowers desligado
+// no projeto e sem .mcp.json (vale o conector Supabase completo do claude.ai). Simula a ordem de decisão (negar → pedir → permitir) com comandos reais.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-const S = JSON.parse(fs.readFileSync(new URL("../.claude/settings.json", import.meta.url), "utf8")), P = S.permissions;
+const raiz = new URL("../", import.meta.url);
+const S = JSON.parse(fs.readFileSync(new URL(".claude/settings.json", raiz), "utf8")), P = S.permissions;
 const { allow, deny, ask } = P;
 const interno = (r) => { const m = /^Bash\((.*)\)$/.exec(r); return m ? m[1] : null; };
 const rx = (g) => new RegExp("^" + g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
 const casa = (lista, cmd) => lista.some((r) => r === "Bash" || (interno(r) !== null && rx(interno(r)).test(cmd)));
-/* negar vence pedir, que vence permitir */
 const decide = (cmd) => deny.some((r) => interno(r) !== null && rx(interno(r)).test(cmd)) ? "nega" : ask.some((r) => interno(r) !== null && rx(interno(r)).test(cmd)) ? "pede" : casa(allow, cmd) ? "permite" : "pede";
 
-test("estrutura: JSON válido, listas de texto sem repetição, nada ao mesmo tempo permitido e negado, e NADA fica esperando aprovação (ask vazio)", () => {
+test("estrutura: JSON válido, listas de texto sem repetição, deny e ask vazios (nada é negado nem fica esperando aprovação)", () => {
   for (const [n, l] of [["allow", allow], ["deny", deny], ["ask", ask]]) { assert.ok(Array.isArray(l), n); assert.ok(l.every((x) => typeof x === "string" && x.trim() === x && x), n + ": só texto"); assert.equal(new Set(l).size, l.length, n + ": sem repetição"); }
-  assert.ok(allow.length);
   assert.deepEqual(deny, [], "decisão do dono (06/12/2026): nada é negado");
   assert.deepEqual(ask, [], "a política de autonomia não deixa nenhuma operação do projeto à espera de aprovação");
-  for (const r of allow) assert.ok(!deny.includes(r), "a mesma regra não pode estar em allow e em deny: " + r);
+  assert.deepEqual(Object.keys(S).sort(), ["enabledPlugins", "permissions"], "só permissões e plugins; nenhum segredo, variável ou hook no settings do projeto");
 });
 
-test("autonomia efetiva: Bash, edição de qualquer arquivo (inclusive .claude e workflows), Supabase e GitHub liberados", () => {
-  assert.ok(allow.includes("Bash"), "qualquer operação técnica necessária é livre");
-  assert.ok(allow.includes("Edit") && allow.includes("Write"));
-  for (const r of ["mcp__supabase", "mcp__Supabase", "mcp__github__merge_pull_request", "mcp__github__enable_pr_auto_merge", "mcp__github__actions_run_trigger", "mcp__github__create_pull_request", "mcp__github__update_pull_request", "mcp__github__create_branch"]) assert.ok(allow.includes(r), "deveria permitir " + r);
-  for (const g of ["Edit(./.claude/**)", "Write(./.claude/**)", "Edit(./.github/workflows/**)", "Write(./.github/workflows/**)", "Edit(./.github/CODEOWNERS)", "Write(./.github/CODEOWNERS)"]) assert.ok(!deny.includes(g) && !ask.includes(g), "não pode travar: " + g);
+test("autonomia efetiva com permissões amplas: shell, edição, web, Supabase e GitHub por inteiro; nada de lista granular redundante", () => {
+  assert.deepEqual([...allow].sort(), ["Bash", "Edit", "WebFetch", "WebSearch", "Write", "mcp__Supabase", "mcp__github"].sort());
+  assert.ok(!allow.some((r) => /^Bash\(/.test(r) || /^mcp__\w+__/.test(r)), "uma regra ampla já cobre os comandos e as ferramentas: sem entradas granulares");
 });
 
-test("decisão por comando: tudo que a matriz libera passa; só as guardas de higiene são negadas", () => {
-  const TAB = {
-    permite: ["git status", "git diff --check", "git log --oneline -5", "git add js/saude.js docs/saude.md", 'git commit -m "feat: x"', "git commit --amend --no-edit", "git switch -c claude/nova", "git checkout -b claude/y", "git merge origin/main",
-      "git rebase origin/main", "git stash", "git stash pop", "git reset --soft HEAD~1", "git reset --hard origin/claude/x", "git clean -fd", "git restore js/a.js", "git rm js/a.js", "git branch -D claude/velha",
-      "git push origin claude/nova", "git push -u origin claude/nova", "git push --force-with-lease origin claude/nova", "git push origin --delete claude/velha",
-      "gh pr create --title x --body y", "gh pr merge 85 --merge", "gh api -X PUT repos/o/r/pulls/85/merge -f merge_method=merge", "gh run rerun 1", "gh workflow run garmin-publicar.yml",
-      "supabase functions deploy garmin --project-ref x", "psql $DATABASE_URL -c 'select 1'", "curl https://api.supabase.com/v1/projects", "node scripts/outro.mjs", "npm install", "python3 x.py", "rm docs/velho.md", "node --test tests/a.test.mjs"],
-    nega: [],
-  };
-  for (const [esperado, cmds] of Object.entries(TAB)) for (const c of cmds) assert.equal(decide(c), esperado, `"${c}" deveria ${esperado}`);
+test("decisão por comando: Git, gh, Supabase, testes e o RAC Knowledge passam; o que antes era negado também passa", () => {
+  const cmds = ["git status", "git add js/saude.js docs/saude.md", 'git commit -m "feat: x"', "git commit --amend --no-edit", "git rebase origin/main", "git reset --hard origin/claude/x", "git clean -fd", "git branch -D claude/velha",
+    "git push -u origin claude/nova", "git push --force-with-lease origin claude/nova", "git push origin --delete claude/velha", "git push origin main", "git push --force origin claude/x", "git push --all origin", "git add -A", "git add .",
+    "gh pr create --title x --body y", "gh pr merge 85 --merge", "gh api -X PUT repos/o/r/pulls/85/merge -f merge_method=merge", "gh workflow run garmin-publicar.yml",
+    "supabase functions deploy garmin --project-ref x", "psql $DATABASE_URL -c 'select 1'", "curl https://api.supabase.com/v1/projects", "npm install", "python3 x.py", "rm -rf /tmp/x", "node --test tests/a.test.mjs",
+    'node scripts/conhecimento.mjs antes "x"', "node scripts/conhecimento.mjs indice", "bash scripts/nuvem_testes.sh --sugerir", "bash scripts/agente_preparar.sh"];
+  for (const c of cmds) assert.equal(decide(c), "permite", c);
 });
 
-test("autorização total (06/12/2026): nenhuma guarda de Git, de segredos ou de arquivos; o que era negado agora é permitido", () => {
-  for (const c of ["git push origin main", "git push --force origin claude/x", "git push -f origin claude/x", "git push --all origin", "git add -A", "git add .", "rm -rf /tmp/x"]) assert.equal(decide(c), "permite", c);
-  assert.ok(!deny.length && !ask.length);
+test("plugins e MCP: superpowers desligado só neste projeto; sem .mcp.json duplicando o conector Supabase do claude.ai", () => {
+  assert.deepEqual(S.enabledPlugins, { "superpowers@synced": false }, "o superpowers injetava 'use skill antes de qualquer resposta' e tem portão de aprovação no brainstorming");
+  assert.ok(!fs.existsSync(new URL(".mcp.json", raiz)), "o servidor do projeto era limitado e duplicava o conector completo");
 });
 
-test(".mcp.json: o Supabase MCP inclui 'functions' (publicar Edge Functions) e continua só no projeto do RAC, sem segredo", () => {
-  const m = JSON.parse(fs.readFileSync(new URL("../.mcp.json", import.meta.url), "utf8")), u = m.mcpServers.supabase.url;
-  assert.match(u, /project_ref=hofnhbxnfebfnncwxrds/); assert.match(u, /features=[^&]*\bfunctions\b/); assert.ok(!/token|key|secret|password/i.test(u));
+test("skill global versionada: rac-otimizado enxuta, sem portão de aprovação nem delegação obrigatória, e o instalador é idempotente e local", () => {
+  const sk = fs.readFileSync(new URL("scripts/agente-rac-otimizado.md", raiz), "utf8"), sh = fs.readFileSync(new URL("scripts/agente_preparar.sh", raiz), "utf8");
+  assert.match(sk, /^---\nname: rac-otimizado\ndescription: .+\n---\n/); assert.match(sk, /regras do projeto[^\n]*> esta skill/i);
+  assert.ok(!/superpowers:brainstorming|Delegue buscas amplas|MUST|IMPORTANT|EXTREMELY/.test(sk), "sem mapear para skill com portão, sem delegação obrigatória, sem ênfase exagerada");
+  assert.ok(sk.split("\n").length <= 40, "enxuta");
+  assert.match(sh, /set -euo pipefail/); assert.match(sh, /# rac-otimizado/); assert.match(sh, /\$HOME\/\.claude\/skills\/rac-otimizado/);
+  assert.ok(!/git push|curl|wget|psql|supabase |npx |npm i/.test(sh), "só copia a skill e limpa o próprio hook antigo");
 });

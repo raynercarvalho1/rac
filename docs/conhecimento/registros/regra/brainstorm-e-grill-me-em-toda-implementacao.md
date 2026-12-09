@@ -3,7 +3,7 @@ titulo: Brainstorm e Grill Me em toda implementação
 tipo: regra
 categoria: processo
 tags: brainstorm, grill-me, protocolo, concepcao, eficiencia
-estado: ativo
+estado: substituido
 origem: sessão 02/12/2026 (decisão do dono)
 data: 2026-12-02
 relacionados: regra/autorizacoes-do-dono, regra/politica-de-testes-proporcional-ao-risco, regra/documentar-ao-concluir-o-lote

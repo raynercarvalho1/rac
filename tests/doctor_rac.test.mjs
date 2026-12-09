@@ -23,18 +23,19 @@ const claude = ler("CLAUDE.md"), fix = (n) => JSON.parse(ler("tests/fixtures/doc
 const rodar = (...args) => execFileSync("node", [path.join(RAIZ, "scripts/conhecimento.mjs"), ...args], { cwd: RAIZ, encoding: "utf8" });
 const norm = (l) => l.replace(/\s+/g, " ").trim();
 
-test("CLAUDE.md: Brainstorm e Grill Me obrigatórios antes de implementar, com a explicação em docs/nuvem.md", () => {
-  assert.match(claude, /Brainstorm \+ Grill Me/); assert.match(claude, /única rodada consolidada/); assert.match(claude, /Complementa \(não substitui\)/);
-  assert.ok(claude.indexOf("Brainstorm + Grill Me") > claude.indexOf("# B · PROTOCOLO DE TRABALHO") && claude.indexOf("Brainstorm + Grill Me") < claude.indexOf("# C · REFERÊNCIAS"), "a regra está no protocolo B");
-  assert.match(ler("docs/nuvem.md"), /## Brainstorm e Grill Me/);
+test("CLAUDE.md: 'Antes de codificar' guarda o útil do antigo Brainstorm e Grill Me (reaproveitar, opção mais simples, casos que quebram), sem rodada obrigatória; a troca está explicada em docs/nuvem.md", () => {
+  const i = claude.indexOf("## Antes de codificar"), sec = claude.slice(i, claude.indexOf("\n## ", i + 5));
+  assert.ok(i > claude.indexOf("# B · PROTOCOLO DE TRABALHO") && i < claude.indexOf("# C · REFERÊNCIAS"), "no protocolo B");
+  for (const t of ["Reaproveite o que existe", "opção mais simples", "dado vazio e erro", "`DA_CASA`", "tema escuro", "440 × 956", "rolagem lateral", "19-registro-de-decisoes.md"]) assert.ok(sec.includes(t), "Antes de codificar cita: " + t);
+  const n = ler("docs/nuvem.md"); assert.match(n, /## Skills, plugins e hooks do agente/); assert.match(n, /\*\*Brainstorm e Grill Me:\*\* a rodada obrigatória de 02\/12\/2026/);
 });
 
 test("CLAUDE.md: estrutura A · B · C, enxuto (teto) e com o aviso de que não precisa ser relido a cada tarefa", () => {
   const a = claude.indexOf("# A · REGRAS PERMANENTES"), b = claude.indexOf("# B · PROTOCOLO DE TRABALHO"), c = claude.indexOf("# C · REFERÊNCIAS");
   assert.ok(a > 0 && b > a && c > b, "A, B e C, nessa ordem");
   assert.ok(claude.indexOf("POLÍTICA PERMANENTE DE AUTONOMIA OPERACIONAL") > a && claude.indexOf("POLÍTICA PERMANENTE DE AUTONOMIA OPERACIONAL") < b, "a política está nas regras permanentes");
-  assert.ok(claude.indexOf("## Consulta contextual") > b && claude.indexOf("## RAC Knowledge") > b && claude.indexOf("## Planejamento e histórico diário") > b, "o protocolo está em B");
-  assert.ok(Buffer.byteLength(claude) <= 20000, "teto de 20 KB (02/12/2026, regra Brainstorm e Grill Me; antes: 23,6 KB); detalhe novo vai para o documento especializado, não para cá: " + Buffer.byteLength(claude));
+  assert.ok(claude.indexOf("## Contexto sob demanda: RAC Knowledge") > b && claude.indexOf("## Testes e critério de conclusão") > b && claude.indexOf("## Planejamento e histórico diário") > b, "o protocolo está em B");
+  assert.ok(Buffer.byteLength(claude) <= 20000, "teto de 20 KB (09/12/2026 o harness modernizado deixou ≈ 16 KB; antes: 23,6 KB); detalhe novo vai para o documento especializado, não para cá: " + Buffer.byteLength(claude));
   assert.ok(claude.split("\n").length <= 100, "teto de 100 linhas (antes: 138)");
   assert.match(claude, /não precisa ser relido a cada tarefa/); assert.match(claude, /primeira sessão relevante/); assert.match(claude, /auditoria do próprio arquivo/); assert.match(claude, /mudança arquitetural transversal/);
   for (const f of ["docs/mapa.md", "docs/planejamento/", "docs/conhecimento.md", "docs/nuvem.md", "docs/rac-intelligence.md", "docs/seguranca.md", "docs/design-system.md", "historico-diario.md"]) assert.ok(claude.includes(f), "a seção C aponta para " + f);
@@ -54,10 +55,10 @@ test("preservação: as linhas literais do CLAUDE.md anterior continuam literais
 
 test("preservação: as regras que o CLAUDE.md reformulou (protocolo de trabalho, consulta ao conhecimento, código) continuam presentes, cada uma com a sua frase-chave", () => {
   const regras = [/Dono do produto|\*\*dono\*\* define objetivos, prioridades e decisões pessoais, financeiras, de conta, privacidade e produto/, /\*\*Claude Code\*\* é o desenvolvedor principal/, /\*\*ChatGPT\*\* é arquiteto e revisor/, /não transfere ao dono o que um agente pode executar/,
-    /lotes completos e coerentes, em batch, sem aprovação técnica intermediária/, /nunca contornar bloqueios/, /não parar por formalidade, por custo, por exclusão de dados ou por risco rotineiro/, /falta de acesso ou credencial que só o dono pode conceder/,
-    /\*\*feito\*\*, \*\*em andamento\*\*, \*\*bloqueado\*\* e \*\*próximo\*\*/, /O que fizemos · O que estamos fazendo · O que faremos/, /Nunca declarar concluído o que só foi planejado/, /nunca ocultar falhas, limites do ambiente ou validações que não foram possíveis/,
-    /fonte permanente entre chats e sessões/, /registrar decisões permanentes em `docs\/planejamento\/07-decisoes-e-pendencias\.md`/, /Não criar documentos paralelos de continuidade nem duplicar informação/, /sem pedir ao dono para reconstruir o histórico/,
-    /repetir erro registrado ou desfazer decisão aprovada é falha/, /Se um registro contradiz o que o dono pediu, parar e consultar o dono/, /\*\*Nunca\*\* registrar senha, chave, token, CPF/, /Os agentes não têm acesso ao banco/,
+    /lotes completos e coerentes, em batch, sem aprovação técnica intermediária/, /nunca contornar bloqueios/, /[Nn]ão parar por formalidade, por custo, por exclusão de dados ou por risco rotineiro/, /falta de acesso ou credencial que só o dono pode conceder/,
+    /O que fizemos · O que estamos fazendo · O que faremos/, /Nunca declarar concluído o que só foi planejado/, /nunca ocultar falhas, limites do ambiente ou validações que não foram possíveis/,
+    /fonte permanente entre chats e sessões/, /Decisões permanentes vão para `docs\/planejamento\/07-decisoes-e-pendencias\.md`/, /não criar documentos paralelos de continuidade nem duplicar informação/, /sem pedir ao dono para reconstruir o histórico/,
+    /Repetir erro registrado ou desfazer decisão aprovada é falha/, /Se um registro contradiz o que o dono pediu, parar e consultar o dono/, /\*\*Nunca\*\* registrar senha, chave, token, CPF/, /Os agentes leem o conhecimento por arquivos, não pelo banco/,
     /Tudo é global: antes de criar função ou variável de topo/, /Funções puras e testáveis vão em `nucleo\.js`/, /JavaScript ES5 puro, sem framework, sem build e sem dependências novas/, /racDica\.ligar/, /string crua/, /Widgets de Minha Casa: só leitura/, /provedores\*\* \(`js\/prov\.js`\)/,
     /RLS ligado, `revoke all \.\.\. from anon`/, /trava "mfa" da 022/, /A IA nunca grava/, /Preços só em `ia_precos`/, /Toda IA passa pela função `rac-ia`/, /SQL → função → site/, /`VERSAO` \(sw\.js\) e `MOD_VERSAO` \(js\/app\.js\) trocadas juntas/,
     /git add -A/, /--force-with-lease/, /Pedir \(ask\): vazio/, /nunca declarar aplicado sem conferir/, /nunca pedir nem guardar senha do banco/, /Planejado nunca é registrado como concluído/];

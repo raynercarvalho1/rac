@@ -57,7 +57,7 @@ on conflict (dono) do update set cep_padrao = excluded.cep_padrao, atualizado_em
 `auth.uid()` só funciona na sessão do site; no SQL Editor use o seu id de usuário no lugar. O Lote 2 terá um campo na tela para isso.
 
 ## IA (preparada, sem uso)
-Nada de IA, custo ou coleta neste lote. Quando entrar (Lote 7, pela `rac-ia`, ação nova com a skill `rac-acao-ia`): ajudar a achar produtos equivalentes, ler títulos e variantes e analisar oportunidades.
+Nada de IA, custo ou coleta neste lote. Quando entrar (Lote 7, pela `rac-ia`, ação nova pelo procedimento `procedimento/acao-nova-de-ia` do RAC Knowledge): ajudar a achar produtos equivalentes, ler títulos e variantes e analisar oportunidades.
 Limites já no banco e no núcleo: a IA **nunca inventa preço nem histórico** (preço só com `fonte` + `evidencia` verificável); a IA só propõe equivalência (`provavel`, origem `ia`);
 `confirmada` exige evidência e a confirmação do dono (`confirmada_em`), e a origem `ia` nunca pode ser `confirmada` (`NUCLEO.rdEquivalencia`).
 

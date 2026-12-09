@@ -3195,3 +3195,14 @@ Família e da Casa.
 - Validação no iPhone real (dono e Fernanda, pelo ícone da Tela de Início): campos sem zoom, teclado sem deslocar a barra, voltar pela borda fechando folha e menu, Inbox passo a passo, "Sair sem salvar?", barras novas.
 ### 3. O que vamos fazer
 - Lote 4 (rascunho antes da câmera em Abastecimento, Nota fiscal, Memórias e Captura) e Lote 5 (visual por tela), conforme o retorno da validação.
+
+## 09/12/2026 · Harness do agente modernizado
+### 1. O que fizemos
+- Auditoria somente leitura do harness (instruções, skills, plugins, hooks, permissões, MCP, testes) segundo o artigo da Anthropic "Unhobbling agent harnesses"; decisão do dono: autonomia total, conector Supabase completo, menos processo e menos contexto.
+- `CLAUDE.md` reescrito (98 → 85 linhas, 19,7 → 16,4 KB): autonomia numa seção só; saem "Antes de qualquer trabalho", a linha obrigatória "RAC Knowledge: registrado", a cadência de relatório por atualização e a rodada obrigatória de Brainstorm e Grill Me (vira "Antes de codificar"); fim do lote por critério objetivo.
+- `.claude/settings.json`: 7 permissões amplas no lugar de ≈ 130 granulares, `deny` e `ask` vazios, `superpowers` desligado no projeto; `.mcp.json` retirado (vale o conector Supabase do claude.ai, conferido por leitura: projeto `ACTIVE_HEALTHY`). Skill `rac-otimizado` versionada e enxuta (`scripts/agente-rac-otimizado.md`, instalada por `scripts/agente_preparar.sh`, sem hook de início). Hooks do `impeccable` mantidos depois de medidos.
+- Documentos corrigidos (`docs/nuvem.md`, `docs/conhecimento.md`, `docs/mapa.md`, menções às skills inexistentes); registros do RAC Knowledge atualizados e um novo (`decisao/harness-do-agente-modernizado`); testes do harness atualizados para as novas regras. Produção não foi alterada (só a leitura `get_project`).
+### 2. O que estamos fazendo
+- PR da branch `claude/rac-harness-modernization` para a `main`, com o CI completo.
+### 3. O que vamos fazer
+- Depois do merge: trocar no script do ambiente "RAC" o bloco da `rac-otimizado` pela chamada a `scripts/agente_preparar.sh` (pede a aprovação do dono na tela) e conferir numa sessão nova que o `superpowers` não carrega no RAC.

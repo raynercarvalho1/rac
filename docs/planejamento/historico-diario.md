@@ -3202,7 +3202,9 @@ Família e da Casa.
 - `CLAUDE.md` reescrito (98 → 85 linhas, 19,7 → 16,4 KB): autonomia numa seção só; saem "Antes de qualquer trabalho", a linha obrigatória "RAC Knowledge: registrado", a cadência de relatório por atualização e a rodada obrigatória de Brainstorm e Grill Me (vira "Antes de codificar"); fim do lote por critério objetivo.
 - `.claude/settings.json`: 7 permissões amplas no lugar de ≈ 130 granulares, `deny` e `ask` vazios, `superpowers` desligado no projeto; `.mcp.json` retirado (vale o conector Supabase do claude.ai, conferido por leitura: projeto `ACTIVE_HEALTHY`). Skill `rac-otimizado` versionada e enxuta (`scripts/agente-rac-otimizado.md`, instalada por `scripts/agente_preparar.sh`, sem hook de início). Hooks do `impeccable` mantidos depois de medidos.
 - Documentos corrigidos (`docs/nuvem.md`, `docs/conhecimento.md`, `docs/mapa.md`, menções às skills inexistentes); registros do RAC Knowledge atualizados e um novo (`decisao/harness-do-agente-modernizado`); testes do harness atualizados para as novas regras. Produção não foi alterada (só a leitura `get_project`).
+- Script do ambiente "RAC" trocado (aprovado pelo dono na tela): o bloco embutido da `rac-otimizado` e o hook de início deram lugar à chamada a `scripts/agente_preparar.sh`, rodado e conferido nesta sessão; vale a partir da próxima máquina nova.
+- PR #245 aberto; testes do harness 61/61 e suíte completa na nuvem (Grupo 1: 3022 aprovados, 0 falhas; Grupo 2: 73/73).
 ### 2. O que estamos fazendo
 - PR da branch `claude/rac-harness-modernization` para a `main`, com o CI completo.
 ### 3. O que vamos fazer
-- Depois do merge: trocar no script do ambiente "RAC" o bloco da `rac-otimizado` pela chamada a `scripts/agente_preparar.sh` (pede a aprovação do dono na tela) e conferir numa sessão nova que o `superpowers` não carrega no RAC.
+- Depois do merge, numa sessão nova: conferir que a `rac-otimizado` foi instalada pelo script do ambiente e que o `superpowers` não carrega no RAC.

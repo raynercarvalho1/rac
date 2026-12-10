@@ -2013,7 +2013,7 @@
   var CO_LOJAS={amazon:"Amazon",mercadolivre:"Mercado Livre",shopee:"Shopee",magalu:"Magazine Luiza",outra:"Outra loja"};
   var CO_CATEGORIAS=["Pet","Saúde e farmácia","Casa","Eletrônicos","Higiene e beleza","Bebê","Alimentação","Livros e papelaria","Veículos","Vestuário","Presentes","Outros"];
   var CO_CAT_PALAVRAS=[["Pet",/bravecto|nexgard|simparic|credeli|ra[cç][aã]o|petisco|antipulga|vermifug|coleira|areia (?:sanit|higi)|\bpet\b(?!\s*\d+\s*(?:ml|l|litros?)\b)|\bcaes\b|\bcaes\b|gatos?\b/],["Bebê",/fralda|pampers|huggies|\bnan\b|aptamil|mamadeira|chupeta|len[cç]o umedecido|bebe\b/],
-    ["Saúde e farmácia",/vitamina|suplemento|medicament|dipirona|paracetamol|ibuprofeno|termometro|curativo|whey|creatina/],["Higiene e beleza",/shampoo|condicionador|sabonete|desodorante|creme dental|escova de dente|perfume|protetor solar|hidratante/],
+    ["Saúde e farmácia",/vitamina|suplemento|medicament|dipirona|paracetamol|ibuprofeno|termometro|curativo|whey|creatina/],["Higiene e beleza",/higienizador|higienizante|shampoo|condicionador|sabonete|desodorante|creme dental|escova de dente|perfume|protetor solar|hidratante/],
     ["Eletrônicos",/fone|cabo usb|carregador|celular|smartphone|notebook|tablet|kindle|echo|alexa|mouse|teclado|monitor|ssd|hd externo|pilha|bateria|smartwatch|hdmi/],
     ["Livros e papelaria",/livro|caderno|caneta|papel a4|agenda|lapis|marca texto/],["Veículos",/oleo de motor|lubrificante|pneu|palheta|automotiv|capacete|moto\b/],
     ["Casa",/panela|toalha|lencol|travesseiro|organizador|lampada|ferramenta|cozinha|limpeza|detergente|vassoura|aspirador|cafeteira|filtro de agua|limpador|desinfetante|amaciante/],
@@ -2064,7 +2064,53 @@
     if(o.subtotal!=null&&o.total_pago!=null){var conta=Math.round((o.subtotal-(o.desconto||0)+(o.frete||0)+(o.taxas||0))*100)/100;
       if(Math.abs(conta-o.total_pago)>0.009)o.avisos.push("A soma dos itens menos o desconto ("+conta.toFixed(2).replace(".",",")+") não bate com o total pago ("+o.total_pago.toFixed(2).replace(".",",")+"): confira se algum item não foi lido.")}
     return o}
+  /* Amazon · tela "Resumo do pedido" (sem NF): pedido, compra, vendedor, item e total pago. O comprovante é guardado como imagem original;
+     não cria chave, número de NF, emitente fiscal ou CNPJ. O OCR pode variar nas quebras de linha, por isso a descrição é montada até "Vendido por". */
+  function coLerAmazonResumo(t){
+    var n=norm(t);
+    if(!/resumo do pedido/.test(n)||!/n[ºo°]?\s*do pedido/i.test(t)||!/total geral/.test(n))return null;
+    var o={loja:"amazon",tipo:"resumo",numero:null,data:null,vendedor:null,pagamento:null,subtotal:null,desconto:null,frete:null,taxas:null,total_pago:null,chave_nfe:null,numero_nf:null,emitente:null,cnpj:null,recorrencia:null,itens:[],avisos:[]};
+    var ped=/(?:n[ºo°]?\s*do pedido|pedido\s*n[ºo°])\s*:?\s*(\d{3}-\d{7}-\d{7})/i.exec(t);
+    o.numero=ped?ped[1]:null;
+    var dt=/pedido realizado\s*:?[ \t]*([^\n]{6,50})/i.exec(t);
+    o.data=coData(dt?dt[1]:t);
+    var sub=coLinhaValor(t,/subtotal\s+do(?:\(s\)|s)\s+item(?:\(ns\)|ns)\s*:?\s*R\$\s*([\d.,]+)/i);
+    if(sub==null)sub=coLinhaValor(t,/subtotal(?: dos itens| do pedido)?\s*:?\s*R\$\s*([\d.,]+)/i);
+    o.subtotal=sub;
+    o.frete=coLinhaValor(t,/frete(?: e manuseio)?\s*:?\s*R\$\s*([\d.,]+)/i);
+    if(o.frete==null&&/frete(?: e manuseio)?\s*:?[ \t]*(?:gr[aá]tis|gratuito)/i.test(t))o.frete=0;
+    o.total_pago=coLinhaValor(t,/total geral\s*:?\s*R\$\s*([\d.,]+)/i);
+    if(o.total_pago==null)o.total_pago=coLinhaValor(t,/total(?: do pedido)?\s*:?\s*R\$\s*([\d.,]+)/i);
+    o.pagamento=coPagamento(t);
+    var linhas=t.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean),ent=-1,vend=-1;
+    for(var i=0;i<linhas.length;i++){if(ent<0&&/entregue no dia/i.test(linhas[i]))ent=i;if(vend<0&&/vendido por\s*:/i.test(linhas[i]))vend=i}
+    var nome="";
+    if(ent>=0&&vend>ent){
+      nome=linhas.slice(ent+1,vend).filter(function(x){return !/^(?:seu pedido foi entregue|entregue a um funcion[aá]rio|devolver produtos?)/i.test(x)}).join(" ").trim();
+    }
+    var vm=/vendido por\s*:\s*([^\n|]{2,100})/i.exec(t);
+    o.vendedor=vm?vm[1].replace(/\s+(?:e entregue|fornecido|enviado).*$/i,"").trim():null;
+    var valorItem=null;
+    if(vend>=0){for(var j=vend+1;j<linhas.length;j++){var pv=/R\$\s*([\d.,]+)/i.exec(linhas[j]);if(pv){valorItem=coNum(pv[1]);break}if(/^(?:brasil|cookies|condi[cç][oõ]es de uso)/i.test(linhas[j]))break}}
+    if(nome){
+      if(valorItem==null&&sub!=null)valorItem=sub;
+      o.itens.push({descricao:nome.slice(0,200),qtd:1,total:valorItem,unitario:valorItem,categoria:coCategoria(nome)});
+    }
+    if(!o.itens.length&&sub!=null){
+      var prod=/(?:produto|item)\s*:?\s*([^\n]{3,200})/i.exec(t);
+      if(prod)o.itens.push({descricao:prod[1].trim(),qtd:1,total:sub,unitario:sub,categoria:coCategoria(prod[1])});
+    }
+    if(o.subtotal==null&&o.itens.length&&o.itens[0].total!=null)o.subtotal=o.itens[0].total;
+    if(o.frete==null)o.frete=0;
+    if(o.taxas==null)o.taxas=0;
+    if(o.subtotal!=null&&o.total_pago!=null){
+      var calc=Math.round((o.subtotal-(o.desconto||0)+o.frete+o.taxas)*100)/100;
+      if(Math.abs(calc-o.total_pago)>0.009)o.avisos.push("A soma dos itens menos o desconto ("+calc.toFixed(2).replace(".",",")+") não bate com o total pago ("+o.total_pago.toFixed(2).replace(".",",")+"): confira o comprovante.");
+    }
+    return o;
+  }
   function coLerTexto(texto,hoje){var t=String(texto||"").replace(/ /g," ").replace(/[ \t]+/g," "),n=norm(t),o={itens:[],avisos:[]};
+    var amazon=coLerAmazonResumo(t);if(amazon)return amazon;
     var ml=coLerML(t,hoje);if(ml)return ml;
     o.loja=/amazon/.test(n)?"amazon":/mercado ?livre|mercadolivre/.test(n)?"mercadolivre":/shopee/.test(n)?"shopee":/magalu|magazine luiza/.test(n)?"magalu":"outra";
     var num=/\b(\d{3}-\d{7}-\d{7})\b/.exec(t)||/(?:pedido|compra|order)\s*(?:n[ºo°.]*|#|numero|id)?\s*:?\s*#?(\d{8,20})\b/i.exec(t);o.numero=num?num[1]:null;

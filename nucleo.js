@@ -2096,10 +2096,6 @@
       if(valorItem==null&&sub!=null)valorItem=sub;
       o.itens.push({descricao:nome.slice(0,200),qtd:1,total:valorItem,unitario:valorItem,categoria:coCategoria(nome)});
     }
-    if(!o.itens.length&&sub!=null){
-      var prod=/(?:produto|item)\s*:?\s*([^\n]{3,200})/i.exec(t);
-      if(prod)o.itens.push({descricao:prod[1].trim(),qtd:1,total:sub,unitario:sub,categoria:coCategoria(prod[1])});
-    }
     if(o.subtotal==null&&o.itens.length&&o.itens[0].total!=null)o.subtotal=o.itens[0].total;
     if(o.frete==null)o.frete=0;
     if(o.taxas==null)o.taxas=0;

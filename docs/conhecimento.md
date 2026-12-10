@@ -18,8 +18,9 @@ data, relações com outros registros e histórico de versões. Campos extras po
   execução (`docs/seguranca.md`), sem tipo, tags, relações nem versões; `pessoal` é chave-valor e não pesquisável por registro. Nada existente foi alterado.
 - **GitHub** continua a fonte oficial do código, das migrations, dos testes e da documentação técnica. Os registros que os agentes escrevem moram em
   `docs/conhecimento/registros/<tipo>/<nome>.md` (Markdown com cabeçalho), com o índice `docs/conhecimento/indice.json` (gerado; o site importa dele).
-- **Ponte** entre os dois: o agente **não tem acesso ao banco** (sem credencial; `psql`, CLI do Supabase e API de gerenciamento são negados em `.claude/settings.json`) e **isso não
-  mudou**. Por isso o caminho do agente é por Git: lê e escreve arquivos, e o dono importa para o banco com um toque. Nenhuma Edge Function nova, nenhuma chave no navegador.
+- **Ponte** entre os dois: o agente lê e grava o conhecimento **por arquivos (Git), não pelo banco**, e o dono importa para o banco com um toque. Nenhuma Edge Function
+  nova, nenhuma chave no navegador. (Desde 23/11/2026 o agente tem o conector Supabase para o trabalho de banco do RAC; o RAC Knowledge continua por arquivos, que é o que
+  todo agente, inclusive o ChatGPT, consegue ler e revisar no PR.)
 
 ```
 Agente (Claude Code)  ──lê/escreve .md──▶  repositório (PR, revisão)  ──publicado com o site──▶  site (#conhecimento)
@@ -106,9 +107,9 @@ Conteúdo.
 ## Prevenção     (erro)
 ```
 
-O `.claude/settings.json` libera, sem pedir a cada vez, só estes subcomandos: `antes`, `buscar`, `listar`, `ver`, `novo`, `indice` e `verificar` (decisão do dono em 20/11/2026; `tests/permissoes.test.mjs` cobre). O script só lê e escreve arquivos em `docs/conhecimento/` (o nome do arquivo novo não aceita barra nem `..`). Qualquer outro comando ou argumento continua pedindo aprovação.
+O script roda sem pedir aprovação, como qualquer comando (o `.claude/settings.json` libera `Bash` por inteiro desde 09/12/2026; antes havia uma permissão por subcomando). A trava está no próprio script: ele só lê e escreve arquivos em `docs/conhecimento/` e o nome do arquivo novo não aceita barra nem `..` (`tests/conhecimento_nucleo.test.mjs` cobre).
 
-**Lembrete e conferência.** O `CLAUDE.md` começa com "Antes de qualquer trabalho": consultar (`antes`) é a primeira ação e registrar + `verificar` a última, e o relatório final diz "RAC Knowledge: registrado …" ou "nada novo, porque …". O que o CI fiscaliza é a forma (registros válidos, índice em dia, lembrete e permissão presentes); decidir **o que** vale registrar é do agente e é conferido na revisão do PR, não por automação.
+**Conferência.** O `CLAUDE.md` traz o protocolo em "Contexto sob demanda": consultar (`antes`) antes de implementar numa área; registrar o que é novo e rodar `indice` e `verificar` no commit do lote (desde 09/12/2026 sem linha fixa no relatório). O que o CI fiscaliza é a forma (registros válidos, índice em dia, protocolo presente no `CLAUDE.md`); decidir **o que** vale registrar é do agente e é conferido na revisão do PR, não por automação.
 
 ## Aplicar em produção (já feito em 20/11/2026; o roteiro serve para outro ambiente)
 

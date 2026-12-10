@@ -57,7 +57,7 @@ O texto original de cada questão foi preservado. Nenhuma questão foi apagada: 
 | D-07 | A explicação dos sinais pela IA pode ser automática (uma vez por dia, com teto)? | **Regra vigente já decidida**: IA só a pedido; chamada automática só com autorização expressa do dono (`CLAUDE.md`). Só volta a ser questão se o dono quiser uma exceção na F6 |
 | D-08 | Garmin: autorizar a investigação só de leitura dos dados extras? Ativar trajetos (L2/L3)? Qual retenção e quais zonas de privacidade? | **Em aberto**, para as etapas G4 e G5 (a `garmin` é intocável sem autorização) |
 | D-09 | Guardar no servidor o texto das análises pagas (proposta P2 do RAC Hoje)? | **Em aberto**, para a F6 |
-| D-10 | Versionar as skills `rac-publicar`, `rac-sql-novo` e `rac-acao-ia` no repositório (público, sem segredos), para valerem na nuvem? | **Em aberto** |
+| D-10 | Versionar as skills `rac-publicar`, `rac-sql-novo` e `rac-acao-ia` no repositório (público, sem segredos), para valerem na nuvem? | **Resolvida em 09/12/2026**: não versionar como skills; os procedimentos já vivem nos registros `procedimento/*` do RAC Knowledge e em `docs/nuvem.md`, e as menções às skills saíram dos documentos |
 | D-11 | Ativar a Fase 1 da proteção da `main` (bloquear force push e exclusão)? | **Resolvida** em 13/11/2026: a ruleset da `main` está ativa; fica pendente só a comprovação dos robôs (ver "Decisões tomadas") |
 | D-12 | O RAC Hoje substitui o Início do dono? | **Em aberto**, para a F5 |
 | D-13 | Que informações do condomínio podem ser guardadas? | **Em aberto**, antes da parte de condomínio da F4 |
@@ -110,7 +110,7 @@ do [roadmap](06-roadmap.md), depois da conferência do dono. I-01 a I-03 são da
 | I-07 | `docs/compras.md` mantém títulos "só no código local; nada publicado" para lotes que já estão na `main` | `docs/compras.md` linhas 212, 280, 306; `coResumo` em `nucleo.js` | Acrescentar "publicado em …" |
 | I-08 | O `README.md` diz que o site com o RAC Hoje "ainda não foi publicado" e que nenhum arquivo está com `-- status: pendente`; o RAC Hoje está no ar e a `040` continua com essa marca (não aplicada; não é pendência de desenvolvimento) | `README.md` linhas 78 e 110; `supabase/040_nota_fiscal_entrada_mercado.sql` | Atualizar as duas frases |
 | I-09 | `docs/mapa.md` cita as propostas `044` e `045` em `supabase/propostas/`; a `045` foi aplicada e movida para `supabase/` | `supabase/045_radar_rotina.sql`; commit `2885eb7` | Corrigir a linha do Radar |
-| I-10 | `CLAUDE.md` e `docs/mapa.md` mandam usar as skills `rac-publicar`, `rac-sql-novo` e `rac-acao-ia`, que não existem na nuvem (só no computador do dono) | `.claude/` contém só `settings.json` | D-10 |
+| I-10 | `CLAUDE.md` e `docs/mapa.md` mandam usar as skills `rac-publicar`, `rac-sql-novo` e `rac-acao-ia`, que não existem na nuvem (só no computador do dono) | `.claude/` contém só `settings.json` | **Corrigida em 09/12/2026** (D-10) |
 
 ## Pendências técnicas
 
@@ -544,3 +544,11 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Também decidido:** zoom de pinça continua liberado; barras inferiores por papel (dono: Hoje · Inbox · ＋ · Compras · Mais; Fernanda: Compras · Lista · Família · Memórias · Mais), o que fecha a N-24.
 - **Lotes:** 1 base iOS, 2 navegação e histórico e 3 barras e "Mais" (implementados em 08/12/2026); 4 formulários e fotos e 5 consolidação visual por tela a seguir. Detalhe: `docs/rac-mobile.md`.
 - **Ajuste técnico (08/12/2026):** "Família" da barra da Fernanda virou "Olivia" porque não existe página que junte Olivia e Eddie; o Eddie fica no Mais. Pode trocar a pedido da Fernanda.
+
+## 09/12/2026 · Harness do agente modernizado (decisão do proprietário)
+
+- **Decisão:** autonomia total para desenvolvimento e configuração, sem as travas antigas de permissão que limitavam o agente sem proteger nada; conector completo do Supabase; menos processo e menos contexto. Base: o artigo da Anthropic "Unhobbling agent harnesses" e a auditoria de 09/12/2026.
+- **O que mudou:** `CLAUDE.md` reescrito (a autonomia num lugar só; sem "Antes de qualquer trabalho" com linha obrigatória no relatório, sem cadência de relatório por atualização, sem a rodada obrigatória de Brainstorm e Grill Me, que virou a seção "Antes de codificar"); `.claude/settings.json` com 7 permissões amplas no lugar de ≈ 130 granulares e o plugin `superpowers` desligado no projeto; `.mcp.json` retirado (o conector Supabase do claude.ai é o completo); skill global `rac-otimizado` versionada e enxuta (`scripts/agente-rac-otimizado.md`, instalada por `scripts/agente_preparar.sh`); hooks do `impeccable` mantidos (medidos: baratos e silenciosos sem achado novo).
+- **Substitui:** a decisão de 02/12/2026 "Brainstorm e Grill Me obrigatórios" (o conteúdo útil continua em "Antes de codificar") e a liberação do script do RAC Knowledge subcomando a subcomando (20/11/2026).
+- **Mantido:** segurança do repositório público, RLS, regras de IA do produto, política de testes, CI verde antes do merge, conferência por leitura do que vai a produção, RAC Knowledge sob demanda, histórico diário.
+- **Fontes:** `CLAUDE.md`, `docs/nuvem.md` ("Skills, plugins e hooks do agente", "Permissões do projeto", "Supabase"), `docs/planejamento/19-registro-de-decisoes.md` §14, RAC Knowledge `decisao/harness-do-agente-modernizado`.

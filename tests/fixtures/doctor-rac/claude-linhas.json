@@ -1,73 +1,9 @@
 {
-"descricao": "Linhas (>=60 caracteres) do CLAUDE.md anterior ao Doctor RAC (28/11/2026) que seguem LITERAIS no CLAUDE.md ou nos documentos para onde o detalhe foi movido; hash sha1 (16) da linha com espaços normalizados",
+"descricao": "Linhas (>=60 caracteres) do CLAUDE.md anterior ao Doctor RAC (28/11/2026) que seguem LITERAIS no CLAUDE.md ou nos documentos para onde o detalhe foi movido; hash sha1 (16) da linha com espaços normalizados. Refeito em 09/12/2026 (harness modernizado): saíram as linhas reescritas de propósito (autonomia num lugar só, sem rituais, conector Supabase completo) e entraram as do CLAUDE.md novo",
 "linhas": [
-{
-"h": "03fe5fa207802592",
-"t": "Última ação antes do commit: registrar o conhecimento do lot"
-},
-{
-"h": "bf2668a09d375724",
-"t": "## POLÍTICA PERMANENTE DE AUTONOMIA OPERACIONAL (23/11/2026,"
-},
-{
-"h": "00ce0021bab7bc3b",
-"t": "Vale para o Claude Code, o ChatGPT e qualquer outro agente d"
-},
-{
-"h": "d6d21f0431d76806",
-"t": "- **Liberado, sem autorização individual nem confirmação pré"
-},
-{
-"h": "f3bf5d2bb6be6a3a",
-"t": "- **Proibido interromper** para perguntar \"posso fazer commi"
-},
-{
-"h": "5fde4c21b34ddc8e",
-"t": "- **Execução de ponta a ponta:** entender e achar a causa → "
-},
-{
-"h": "ae4fe04605ce1a30",
-"t": "- **Relatório obrigatório ao final** (a autorização prévia n"
-},
-{
-"h": "5113704c0fd85283",
-"t": "- **Responsabilidade técnica:** soluções completas (não reme"
-},
-{
-"h": "8ac9c1bc3cadfee6",
-"t": "- **Padrão de preservação (não é portão de aprovação):** por"
-},
-{
-"h": "f7f2dc22a08e4c5b",
-"t": "## PROTOCOLO PERMANENTE DE TRABALHO E AUTONOMIA (todos os ch"
-},
-{
-"h": "b7bd19e48e20549d",
-"t": "## RAC Knowledge (memória técnica do projeto, `docs/conhecim"
-},
-{
-"h": "0811df371fdeeeef",
-"t": "Os agentes não têm acesso ao banco: o conhecimento chega por"
-},
 {
 "h": "a6fad77729fb530b",
 "t": "- Não registrar detalhe trivial. **Nunca** registrar senha, "
-},
-{
-"h": "8ddce7a30a73f940",
-"t": "- Planejamento oficial (visão, arquitetura, roadmap, decisõe"
-},
-{
-"h": "598647541f5e3c1e",
-"t": "- Ao fim de cada dia de trabalho, registrar em `docs/planeja"
-},
-{
-"h": "be0c134d674a1e4a",
-"t": "o que fizemos (concluído, testes, commits, PRs, publicações "
-},
-{
-"h": "64800dcf3a2c853c",
-"t": "dependências) e o que vamos fazer (próximos passos, priorida"
 },
 {
 "h": "911ffbf520ccdb2c",
@@ -76,10 +12,6 @@
 {
 "h": "ab061134ae5c808a",
 "t": "- Tela nova usa o Design System (`css/rac.css`, `js/kit.js`:"
-},
-{
-"h": "2fe977797c110089",
-"t": "- A validação visual é parte do lote: capturas (computador, "
 },
 {
 "h": "0fdc8c52f065bb74",
@@ -98,22 +30,6 @@
 "t": "- O Claude **prepara, valida e publica** de ponta a ponta (p"
 },
 {
-"h": "c035d79ed70572e6",
-"t": "- Durante o trabalho, rode só o teste do módulo (`node --tes"
-},
-{
-"h": "83ffde06bd0e12e4",
-"t": "- Sempre: `node --test tests/*.test.mjs` passando, e `VERSAO"
-},
-{
-"h": "a6388963452ebb80",
-"t": "- SQL novo (skill `rac-sql-novo`): arquivo numerado em `supa"
-},
-{
-"h": "7956c54960675117",
-"t": "e a tabela incluída em `tests/seguranca.test.mjs`. O agente "
-},
-{
 "h": "7c5fe4bc79cdd242",
 "t": "- Tabela pessoal nova: entra no backup (`NUCLEO.SEG_TABELAS`"
 },
@@ -122,28 +38,8 @@
 "t": "Restauração nunca grava sem prévia e confirmação, e nunca so"
 },
 {
-"h": "9cfd4b5c0d6ce7c2",
-"t": "- Edge Function: o agente publica (Supabase MCP `deploy_edge"
-},
-{
 "h": "3185a439b65fca04",
 "t": "- Pelo computador do dono (fluxo antigo): commit na `main` c"
-},
-{
-"h": "4c7de1189698e4cf",
-"t": "Aplicar o **Protocolo Permanente de Trabalho e Autonomia** e"
-},
-{
-"h": "737cd31551a5b0eb",
-"t": "- Testes na nuvem (máquina preparada pelo ambiente \"RAC\", `d"
-},
-{
-"h": "24bb242be30ddb63",
-"t": "Configuração técnica (`.claude/settings.json`, versionado; v"
-},
-{
-"h": "da23928df0cf47dc",
-"t": "- **Liberado (allow):** edição de qualquer arquivo (inclusiv"
 },
 {
 "h": "0445dce09413a9f2",
@@ -160,10 +56,6 @@
 {
 "h": "bd5240e74c9ac4dc",
 "t": "- Toda IA passa pela função `rac-ia` e, no site, só por `rac"
-},
-{
-"h": "8bc4c836ae5fb52d",
-"t": "- Ação nova (skill `rac-acao-ia`) = entrada em `acoes.ts` (m"
 },
 {
 "h": "f7ba7f15a0b30432",
@@ -222,14 +114,6 @@
 "t": "- Preços só em `ia_precos` (com fonte e data), nunca no códi"
 },
 {
-"h": "c0c0a877ec66660f",
-"t": "- Servidor remoto oficial, só do projeto `hofnhbxnfebfnncwxr"
-},
-{
-"h": "3aa46bf9932777b0",
-"t": "- Os servidores MCP são lidos no início da sessão; sem a aut"
-},
-{
 "h": "f2d2f36a0d3d1b9c",
 "t": "- Leitura (`list_tables`, `list_migrations`, `list_extension"
 },
@@ -260,6 +144,190 @@
 {
 "h": "bc25d2854c297e29",
 "t": "- Credenciais de nuvem (Cloudflare e similares) só em Enviro"
+},
+{
+"h": "2c2c17fe2b5ff6e9",
+"t": "# Regras do projeto Dia a Dia RAC (constituição operacional)"
+},
+{
+"h": "86a0f939c7daa21a",
+"t": "Fonte oficial de cada coisa (cada informação mora num lugar "
+},
+{
+"h": "fe773280016194da",
+"t": "Este arquivo já chega ao contexto da sessão: **não precisa s"
+},
+{
+"h": "11f71c47062d0ac2",
+"t": "## POLÍTICA PERMANENTE DE AUTONOMIA OPERACIONAL (regra do pr"
+},
+{
+"h": "1750f8587d7aacb7",
+"t": "Vale para o Claude Code, o ChatGPT e qualquer outro agente d"
+},
+{
+"h": "a191b02359b83d14",
+"t": "- **Liberado, sem autorização individual nem confirmação pré"
+},
+{
+"h": "2d7e8b5d121b4844",
+"t": "- **Proibido interromper** para perguntar \"posso fazer commi"
+},
+{
+"h": "1889eb8355590151",
+"t": "- **Produção, na ordem SQL → função → site:** antes de alter"
+},
+{
+"h": "fc2765a0cc08610d",
+"t": "- **Limites que continuam valendo:** **Segredos** nunca vão "
+},
+{
+"h": "2278f72ab615ca42",
+"t": "- **Configuração efetiva:** `.claude/settings.json` libera t"
+},
+{
+"h": "115a4651b893b981",
+"t": "- **Relatório ao final** (a autorização prévia não é exigida"
+},
+{
+"h": "dddc3a56bae229f8",
+"t": "- O **dono** define objetivos, prioridades e decisões pessoa"
+},
+{
+"h": "2cb6a2de345b19a2",
+"t": "- Trabalho em lotes completos e coerentes, em batch, sem apr"
+},
+{
+"h": "33657aee4a053ba6",
+"t": "- Siga o estilo dos arquivos vizinhos: `h(tag, attrs, ...fil"
+},
+{
+"h": "d2217be8017698d2",
+"t": "- Tudo é global: antes de criar função ou variável de topo, "
+},
+{
+"h": "4fceaadaaad473a6",
+"t": "- Funções puras e testáveis vão em `nucleo.js` (`window.RACn"
+},
+{
+"h": "f84636992bf95824",
+"t": "- Widgets de Minha Casa: só leitura, com estado vazio e erro"
+},
+{
+"h": "e2629dcec64e3ae2",
+"t": "- Banco: arquivo numerado em `supabase/` (pode rodar de novo"
+},
+{
+"h": "be04efe0b94abba8",
+"t": "- **Referências do dono:** visual = RAC Tech (`docs/rac-tech"
+},
+{
+"h": "19912fa9a7361fc3",
+"t": "- A validação visual é proporcional ao escopo (Política de t"
+},
+{
+"h": "6fdfe7772cebbdac",
+"t": "- Toda IA passa pela função `rac-ia` e, no site, só por `rac"
+},
+{
+"h": "a3587d756cc27fc1",
+"t": "- **A IA nunca grava:** o resultado vai para a conferência e"
+},
+{
+"h": "102fe56f1a840d43",
+"t": "- As exceções de produto decididas pelo dono (resumo automát"
+},
+{
+"h": "c1b8961c5fc73fda",
+"t": "## Contexto sob demanda: RAC Knowledge (`docs/conhecimento.m"
+},
+{
+"h": "f38f241b51dc7ec9",
+"t": "Os agentes leem o conhecimento por arquivos, não pelo banco:"
+},
+{
+"h": "f4d3469bdeac3184",
+"t": "- **ANTES de implementar** numa área (código, banco, testes,"
+},
+{
+"h": "7b68695ae0f396fb",
+"t": "- Leia só os documentos e **seções** pertinentes; documento "
+},
+{
+"h": "0898f235dc8019ef",
+"t": "- **DEPOIS de implementar**, registre só o que é novo e reut"
+},
+{
+"h": "7ae3c390f618bcb8",
+"t": "Reaproveite o que existe e serve (`kit.js`, `nucleo.js`, pro"
+},
+{
+"h": "e5cc17b3de0f116e",
+"t": "- **Política de testes, proporcional ao risco:** CSS/ícone/e"
+},
+{
+"h": "5f1791fa6cb045fd",
+"t": "- **Um lote está concluído quando:** os testes pertinentes p"
+},
+{
+"h": "b6afdf5dd844168c",
+"t": "- Planejamento oficial (visão, arquitetura, roadmap, decisõe"
+},
+{
+"h": "e75dab6a0fb4c5f2",
+"t": "- Cada dia de trabalho ganha uma entrada datada em `docs/pla"
+},
+{
+"h": "3dc34e0f238b1af1",
+"t": "## Publicação, Git, Supabase e ferramentas (resumo; detalhe "
+},
+{
+"h": "9601a3f50e523f0a",
+"t": "- Git na nuvem: padrão branch `claude/*` → PR → CI verde → m"
+},
+{
+"h": "9def4385aa44e7d8",
+"t": "- Supabase: conector completo do claude.ai (projeto `hofnhbx"
+},
+{
+"h": "3f9e07c08d8b4f45",
+"t": "- Ferramentas: prefira as gerais (shell, `git`, `gh`, conect"
+},
+{
+"h": "efd17a35f4ba965f",
+"t": "| Onde está o módulo (JS, doc, teste, SQL, função) | `docs/m"
+},
+{
+"h": "c1bcc4b304dec1ff",
+"t": "| Arquitetura, roadmap técnico, decisões dos lotes | `docs/p"
+},
+{
+"h": "6d6da91979993b4a",
+"t": "| Regras, decisões, erros, procedimentos e estado recuperáve"
+},
+{
+"h": "5d190c8203cf89fb",
+"t": "| Cronologia do desenvolvimento | `docs/planejamento/histori"
+},
+{
+"h": "1969766f9a526113",
+"t": "| Publicação, Git, Supabase, ambiente, skills, hooks e permi"
+},
+{
+"h": "6d41628bc1bce6d2",
+"t": "| IA: ações, modelos, limites, exceções do dono | `docs/rac-"
+},
+{
+"h": "66bc71afe648f8cb",
+"t": "| Segurança, RLS, MFA, catálogo da auditoria, backup | `docs"
+},
+{
+"h": "a3d9b66859eeb9c2",
+"t": "| Design System e qualidade visual | `docs/design-system.md`"
+},
+{
+"h": "ed0ef5fed4f4c041",
+"t": "| Um módulo específico | o `docs/<módulo>.md` da linha do ma"
 }
 ]
 }

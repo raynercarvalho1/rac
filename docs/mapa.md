@@ -63,7 +63,7 @@ decisões, frentes e o histórico diário): `docs/planejamento/` (comece por `01
 | Monitor M3 e M4: tabela `sinais`, view `monitor_processos` e o vigia (bloco "Ocorrências recentes" em `#monitor`, só dono) | `supabase/functions/monitor-alerta/` (`index.ts`, `regras.ts`, `servico.ts`, `push.ts`), `js/sistema.js` (`sisMonOcorrencia`) | `docs/planejamento/05-integracoes-e-automacoes.md` (seção 4.5), `docs/planejamento/04-rac-intelligence.md` | `monitor_sinais_sql.test.mjs`, `monitor_alerta.test.mjs`, `monitor.test.mjs` | `067`, `068`, `069` | `monitor-alerta` (pg_cron `*/30`) |
 
 Banco inteiro: `tests/banco.test.mjs` (lê o banco real; `SEM_REDE=1` pula). Navegador: `tests/navegador.test.mjs` (só no GitHub).
-Procedimentos: skills `rac-publicar`, `rac-sql-novo` e `rac-acao-ia` (em `.claude/skills/`, só nesta máquina).
+Procedimentos: registros `procedimento/*` do RAC Knowledge (`node scripts/conhecimento.mjs antes "a tarefa"`) e a seção de operação de produção de `docs/nuvem.md`.
 
 ## Andamento da Fase 3 (Design System · RAC Modern Workspace) — 13/11/2026
 Legenda: ✅ concluído (verde) · 🟡 em andamento (amarelo) · ⚪ planejado ou pendente (cinza). Os estados Git/publicação são diferentes entre si e vêm na última coluna.

@@ -3,7 +3,7 @@ titulo: Script do RAC Knowledge liberado em settings
 tipo: decisao
 categoria: seguranca
 tags: permissoes, knowledge, agentes
-estado: ativo
+estado: substituido
 origem: CLAUDE.md; .claude/settings.json; tests/permissoes.test.mjs
 data: 2026-11-20
 relacionados: procedimento/usar-o-rac-knowledge-como-agente

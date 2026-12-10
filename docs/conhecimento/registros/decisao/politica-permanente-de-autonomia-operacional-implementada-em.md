@@ -3,7 +3,7 @@ titulo: Política permanente de autonomia operacional implementada em CLAUDE.md,
 tipo: decisao
 categoria: governanca
 tags: autonomia, permissoes, claude-md
-estado: ativo
+estado: substituido
 origem: Pedido do dono, 23/11/2026
 data: 2026-11-23
 ---

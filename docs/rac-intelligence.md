@@ -404,7 +404,7 @@ O `CLAUDE.md` guarda só as regras essenciais (tudo passa por `racIA()` e pela f
 ### IA (RAC Intelligence, docs/rac-intelligence.md)
 - **Autonomia:** usar IA e APIs pagas para desenvolver, testar e entregar uma tarefa **não pede autorização** (política de 23/11/2026). O que segue define o **comportamento do produto** (quem chama, limites de uso e interruptores do dono no site), não portão de aprovação do agente.
 - Toda IA passa pela função `rac-ia` e, no site, só por `racIA()`. Nenhum outro arquivo chama a Anthropic (há teste).
-- Ação nova (skill `rac-acao-ia`) = entrada em `acoes.ts` (modelo, papéis, limites, JSON obrigatório, validação) + demonstração
+- Ação nova (procedimento `procedimento/acao-nova-de-ia` do RAC Knowledge) = entrada em `acoes.ts` (modelo, papéis, limites, JSON obrigatório, validação) + demonstração
   em `demo.ts` (exceto ação só REAL, como `hoje.analise`) + testes.
 - A IA nunca grava: o resultado vai para a conferência existente e só o clique em Salvar grava. Resposta DEMO nunca chega ao que salva.
 - Única exceção (decisão do dono em 31/10/2026): o resumo da Newsletter (`newsletter.resumo`, sempre Haiku) é feito

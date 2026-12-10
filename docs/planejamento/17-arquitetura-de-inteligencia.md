@@ -70,7 +70,7 @@ Todas as regras do `CLAUDE.md` e de `docs/rac-intelligence.md` permanecem: **só
 | Curadoria do Descobrir | `descobrir.resumir` | automática só se o dono ligar (como a Newsletter, teto diário) | títulos e trechos públicos | resumo por tema |
 | Análise do Hoje | `hoje.analise` (existe) | a pedido / 2 por dia se ligado | pacote de fatos | análise validada |
 
-- **Cada ação nova** segue a skill `rac-acao-ia`: entrada em `acoes.ts` (modelo, papéis, limites, JSON obrigatório, validação), demonstração em `demo.ts` (exceto ação só real) e testes.
+- **Cada ação nova** segue o procedimento `procedimento/acao-nova-de-ia` do RAC Knowledge: entrada em `acoes.ts` (modelo, papéis, limites, JSON obrigatório, validação), demonstração em `demo.ts` (exceto ação só real) e testes.
 - **Privacidade:** a IA recebe **somente fatos que o usuário que pediu pode ver**, do espaço ativo, **agregados** sempre que possível; nunca conteúdo de e-mail, exames, fotos ou arquivos da Biblioteca sem escolha explícita naquele clique (P-5).
 - **Orçamento:** continua o teto mensal e os limites de `ia_config`; **sem alterar teto, câmbio ou margem** neste planejamento. Ações automáticas são exceção por decisão do dono, e cada uma registra no `docs/rac-intelligence.md`.
 - **Falha da IA** nunca afeta tela: o nível 1 e 2 já mostram o essencial; a interpretação aparece como complemento ("IA indisponível agora").

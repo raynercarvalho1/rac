@@ -44,7 +44,7 @@ test("o workflow mantém o que protege a main: PR e push, concurrency, Grupo 2 s
 
 test("a política de testes está no CLAUDE.md, em docs/nuvem.md e em docs/validacao-visual.md, e o CI completo do PR continua exigido", () => {
   const CL = ler("CLAUDE.md"), NV = ler("docs/nuvem.md"), VV = ler("docs/validacao-visual.md");
-  assert.match(CL, /Política de testes \(01\/12\/2026\)/); assert.match(CL, /CI completo do PR verde antes do merge/); assert.match(CL, /iPhone 16 Pro Max real/);
+  assert.match(CL, /\*\*Política de testes, proporcional ao risco:\*\*/); assert.match(CL, /CI completo do PR verde antes do merge/); assert.match(CL, /iPhone 16 Pro Max real/);
   assert.match(NV, /## Política de testes \(01\/12\/2026/); assert.match(NV, /--sugerir/); assert.match(NV, /Nunca|Proibido: excluir teste útil/);
   assert.match(VV, /Proporcional ao escopo/);
 });

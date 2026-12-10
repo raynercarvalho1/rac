@@ -2028,7 +2028,7 @@
     m=/\b(\d{2})\/(\d{2})\/(\d{4})\b/.exec(s);if(m)return m[3]+"-"+m[2]+"-"+m[1];m=/\b(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?m[1]+"-"+m[2]+"-"+m[3]:null}
   /* forma de pagamento: só bandeira + 4 últimos dígitos (o resto de qualquer número longo é descartado) */
   function coPagamento(t){var s=String(t||""),b=/\b(mastercard|master card|visa|elo|american express|amex|hipercard|diners)\b/i.exec(s);
-    var d=/(?:final|terminad[oa] em|termina em|[uú]ltimos? (?:4 )?d[ií]gitos:?|\*{2,}|•{2,}|x{4})\s*(\d{4})\b/i.exec(s)||(b?/\b(?:mastercard|master card|visa|elo|american express|amex|hipercard|diners)\s*[-–:]\s*(\d{4})\b/i.exec(s):null);
+    var d=/(?:final|terminad[oa] em|terminando em|termina em|[uú]ltimos? (?:4 )?d[ií]gitos:?|\*{2,}|•{2,}|x{4})\s*(\d{4})\b/i.exec(s)||(b?/\b(?:mastercard|master card|visa|elo|american express|amex|hipercard|diners)\s*[-–:]\s*(\d{4})\b/i.exec(s):null);
     if(b){var nome={"master card":"Mastercard",amex:"American Express"}[b[1].toLowerCase()]||b[1].charAt(0).toUpperCase()+b[1].slice(1).toLowerCase();return nome+(d?" final "+d[1]:"")}
     if(/\bpix\b/i.test(s))return "Pix";if(/boleto/i.test(s))return "Boleto";if(/vale[- ]presente|saldo amazon|gift card/i.test(s))return "Vale-presente";return null}
   /* recorrência informada no documento (Programe e Poupe, entrega automática, assinatura): só informação, nunca uma compra futura */

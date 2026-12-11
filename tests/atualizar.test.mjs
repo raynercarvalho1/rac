@@ -142,9 +142,9 @@ test("versão nova publicada com a página aberta (faxina 11/12/2026): lê a VER
   assert.equal(N.atuVersaoSw(ler("sw.js")), /const VERSAO = "([^"]+)"/.exec(ler("sw.js"))[1], "lê a versão do sw.js real");
   assert.equal(N.atuVersaoSw("<html>erro 404</html>"), null); assert.equal(N.atuVersaoSw(null), null);
   const V = N.atuVersaoNova;
-  assert.deepEqual(V({ atual: "2026-12-08.4", servidor: "2026-12-08.4" }), { recarregar: false, motivo: "igual" });
-  assert.equal(V({ atual: "2026-12-08.4", servidor: null }).recarregar, false, "sem resposta do servidor: segue");
-  assert.deepEqual(V({ atual: "2026-12-08.4", servidor: "2026-12-11.1" }), { recarregar: true, motivo: "nova" });
+  assert.deepEqual(V({ atual: "2026-12-11.1", servidor: "2026-12-11.1" }), { recarregar: false, motivo: "igual" });
+  assert.equal(V({ atual: "2026-12-11.1", servidor: null }).recarregar, false, "sem resposta do servidor: segue");
+  assert.deepEqual(V({ atual: "2026-12-11.1", servidor: "2026-12-11.1" }), { recarregar: true, motivo: "nova" });
   assert.equal(V({ atual: "a", servidor: "b", sujo: true }).motivo, "sujo", "formulário não salvo não se perde");
   assert.equal(V({ atual: "a", servidor: "b", foco: true }).motivo, "foco");
   assert.equal(V({ atual: "a", servidor: "b", aberto: true }).motivo, "aberto");

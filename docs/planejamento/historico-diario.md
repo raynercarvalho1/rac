@@ -3257,3 +3257,15 @@ Família e da Casa.
 - Dono: validar no iPhone o resumo da manhã e a prévia da noite, o toque abrindo o conteúdo e o atalho "RAC anota".
 - Decisões do dono pendentes (Documento 26, seção 3): fonte de entradas e saldo da Central Financeira; orçamento de US$ 2/mês para a IA dos Sinais; resumos da Fernanda.
 - Entrega 2: sugestões "possivelmente acabando" na Lista com confirmação e Retrospectiva semanal no RAC Hoje.
+
+## 11/12/2026 (4) · Assistente pessoal e familiar: Entrega 2 (possivelmente acabando na Lista e Sua semana no RAC Hoje)
+### 1. O que fizemos
+- Auditoria antes de implementar (Documento 26, seção 5): a previsão de compras, o "+ Lista", o "Ainda tem" (adiamento só do dono) e os provedores da Timeline já existiam e foram reaproveitados; lacunas: título e componente antigos, nenhum estado sem histórico nem de erro, sugestão que não sumia com a Lista em tempo real, Memórias sem provedor e nenhuma retrospectiva visual.
+- Parte A implementada e testada: "Possivelmente acabando" no Design System (`NUCLEO.acabandoSugestoes` sobre `previsaoCompras`, motivos sem histórico/insuficiente/nada, "Não é estoque"), "+ Lista" só por clique, "Ainda tem" só do dono pela regra de antes (`NUCLEO.acabandoAdiar`), sugestão some quando a outra pessoa adiciona o item.
+- Parte B implementada e testada: cartão "Sua semana" no RAC Hoje pelos provedores (`provJanela`, `provProximos`; regras em `NUCLEO.retroSemana`), sem IA, sem tabela de cópia e sem valores somados; provedor novo `memorias` (momentos e fotos adicionadas por dia); estados carregando, vazio, parcial e erro.
+- Testes: `tests/assistente_semana.test.mjs` (12 casos: previsão, adiamento, item já na Lista, histórico insuficiente, vários provedores, fonte fora do ar, vazio, dono × Fernanda, links ao original, sem IA e sem escrita) e `tests/assistente_visual.test.mjs` (12 cenários no Chromium: 1280 e 440 × 956, claro e escuro, dono e Fernanda na Lista; sem rolagem lateral nem texto cortado) passando; os afetados (`estrutura`, `nucleo`, `hoje`, `hoje_foco`, `design_system`, `timeline_prov`, `inbox_notificacao_abrir`, `captura_tela`) passando no Node 24. Site 2026-12-11.4.
+### 2. O que estamos fazendo
+- PR da Entrega 2 aberto para o CI completo; merge e publicação pelo Pages só depois do CI verde (registrados na entrada seguinte). Sem banco novo, sem função nova, sem IA e sem custo.
+### 3. O que vamos fazer
+- Dono: validar no iPhone a Lista ("Possivelmente acabando", "+ Lista", "Ainda tem") e o cartão "Sua semana" no RAC Hoje.
+- Entrega 3: IA dos Sinais dentro do orçamento aprovado (US$ 5/mês, cache de 7 dias, no máximo 1 análise automática por semana).

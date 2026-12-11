@@ -39,7 +39,7 @@
       .catch(function(e){box.innerHTML="";box.appendChild(h("p",{class:"empty",text:/lista|relation|schema cache/i.test(e.message)?"Falta rodar o supabase/009_lista.sql no Supabase para ligar a lista.":"Não consegui carregar ("+e.message+")."}));logErro("lista",e)});
     /* tempo real: o que a outra pessoa marcar ou adicionar aparece aqui na hora */
     if(!COMPRAS.canal&&SB.channel){COMPRAS.canal=SB.channel("lista-casa").on("postgres_changes",{event:"*",schema:"public",table:"lista"},function(){
-      if(location.hash.indexOf("#lista")===0)listaCarregar().then(desenharLista)}).subscribe()}
+      if(location.hash.indexOf("#lista")===0)listaCarregar().then(function(){desenharLista();if(COMPRAS.tipo==="compra")listaPrevisao()})}).subscribe()}
     setTimeout(function(){if(innerWidth>860)inp.focus()},50)}
   /* ===== O que deve estar acabando (pelas notas do Mercado) e o padrão de compras ===== */
   function listaHistorico(){
@@ -48,24 +48,33 @@
     function pag(f,acc){return Promise.resolve().then(function(){return SB.from("compras").select("data,produto,quantidade,valor_total").gte("data",ini).order("data").range(f,f+999)}).then(sbOk)
       .then(function(l){acc=acc.concat(l);return l.length===1000?pag(f+1000,acc):acc})}
     return pag(0,[]).then(function(l){COMPRAS.hist=l.map(function(x){return {data:x.data,produto:x.produto,quantidade:+x.quantidade||1,valor:+x.valor_total||0}});return COMPRAS.hist})}
+  /* "Possivelmente acabando" (Entrega 2 do assistente, Doc 26): a regra é a de sempre (NUCLEO.previsaoCompras, pelo intervalo entre as compras das notas do Mercado), agora por
+     NUCLEO.acabandoSugestoes, que tira o que já está aberto na Lista e explica a falta de sugestão. Nada é comprado nem adicionado sozinho: "+ Lista" só põe o item na Lista;
+     "Ainda tem" adia a sugestão (NUCLEO.acabandoAdiar) e grava em pessoal.acabandoAdiado, chave só do dono (a Fernanda vê e adiciona, mas não adia: a permissão é a de antes). */
   function listaPrevisao(){
     var box=$("#listaprev");if(!box)return;
+    if(!box.firstChild)box.appendChild(rkEstado("carregando","Conferindo o que costuma acabar…"));
     listaHistorico().then(function(hist){
-      box.innerHTML="";if(!hist.length)return;
-      var abertos=COMPRAS.itens.filter(function(i){return i.tipo==="compra"&&!i.feito}),adiados=PESSOAL.acabandoAdiado||{};
-      var l=NUCLEO.previsaoCompras(hist,hojeISO(),adiados).filter(function(x){return x.status!=="ok"&&!abertos.some(function(i){return NUCLEO.itemBate(i.item,x.produto)||NUCLEO.chaveProduto(i.item)===x.chave})});
-      var p=panel("Deve estar acabando","Pelo intervalo entre as suas compras de cada produto (só entra o que você já comprou 3 vezes ou mais).");
-      if(!l.length)p.appendChild(h("p",{class:"sub",text:"Nada parece estar acabando agora."}));
-      var ul=h("ul",{class:"wl acab"}),MAX=8;l.forEach(function(x,i){
-        var por=h("button",{type:"button",text:"+ Lista"}),tem=isOwner()?h("button",{type:"button",class:"ghostbtn",text:"Ainda tem"}):null;
-        por.onclick=function(){listaAdicionar([x.produto],"compra");listaPrevisao()};
-        if(tem)tem.onclick=function(){var a=Object.assign({},PESSOAL.acabandoAdiado||{});a[x.chave]=maisDias(hojeISO(),Math.max(3,Math.round(x.intervalo/2)));
-          Object.keys(a).forEach(function(k){if(a[k]<hojeISO())delete a[k]});pessoalGravar("acabandoAdiado",a);listaPrevisao()};
-        ul.appendChild(h("li",{class:x.status==="acabando"?"alerta":null,hidden:i>=MAX?"":null},h("span",{class:"grow"},h("b",{text:x.produto}),
-          h("span",{class:"sub",text:"você compra a cada ~"+x.intervalo+" dias · a última foi há "+x.dias+(x.dias===1?" dia":" dias")+" ("+dataBR(x.ultima)+")"})),h("span",{class:"vfil"},por,tem)))});
-      if(l.length)p.appendChild(ul);
-      if(l.length>MAX){var mais=h("button",{type:"button",class:"ghostbtn",text:"Ver todos ("+l.length+")"});mais.onclick=function(){[].forEach.call(ul.children,function(li){li.hidden=false});mais.remove()};p.appendChild(mais)}
-      box.appendChild(p);
+      box.innerHTML="";
+      var abertos=COMPRAS.itens.filter(function(i){return i.tipo==="compra"&&!i.feito}),hoje=hojeISO(),
+        r=NUCLEO.acabandoSugestoes(hist,hoje,PESSOAL.acabandoAdiado||{},abertos),l=r.itens,corpo=h("div",{class:"rac-pilha"}),MAX=8;
+      if(r.motivo==="sem_historico")corpo.appendChild(rkEstado("vazio","Ainda não há notas do Mercado para estimar o que está acabando. As sugestões aparecem depois das primeiras compras lançadas."));
+      else if(r.motivo==="insuficiente")corpo.appendChild(rkEstado("vazio","Histórico ainda curto: a estimativa precisa de pelo menos 3 compras do mesmo produto."));
+      else if(r.motivo==="nada")corpo.appendChild(rkEstado("vazio","Nada parece estar acabando agora."+(r.naLista?" "+r.naLista+(r.naLista===1?" sugestão já está":" sugestões já estão")+" na Lista.":"")));
+      var ul=h("ul",{class:"rac-lista acab-lista"});
+      l.forEach(function(x,i){
+        var por=rkBtn("sec","+ Lista",{"aria-label":"Adicionar "+x.produto+" à Lista"}),tem=isOwner()?rkBtn("ter","Ainda tem",{"aria-label":"Ainda tem "+x.produto+": esconder a sugestão por uns dias"}):null;
+        por.onclick=function(){por.disabled=true;listaAdicionar([x.produto],"compra");listaPrevisao()};
+        if(tem)tem.onclick=function(){tem.disabled=true;pessoalGravar("acabandoAdiado",NUCLEO.acabandoAdiar(PESSOAL.acabandoAdiado,x.chave,x.intervalo,hojeISO()));listaPrevisao()};
+        ul.appendChild(h("li",{hidden:i>=MAX?"":null},h("div",{class:"rac-linha-item acab-item"},h("span",{class:"rac-marca rac-marca--"+(x.status==="acabando"?"alta":"media"),"aria-hidden":"true"}),
+          h("span",{class:"rac-linha-corpo"},h("b",{class:"rac-t-cartao",text:x.produto}),
+            h("span",{class:"rac-t-sec",text:"costuma comprar a cada ~"+x.intervalo+" dias · a última foi há "+x.dias+(x.dias===1?" dia":" dias")+" ("+dataBR(x.ultima)+")"})),
+          h("span",{class:"acab-acoes"},por,tem))))});
+      if(l.length)corpo.appendChild(ul);
+      if(l.length>MAX){var mais=rkBtn("ter","Ver todos ("+l.length+")");mais.onclick=function(){[].forEach.call(ul.children,function(li){li.hidden=false});mais.remove()};corpo.appendChild(mais)}
+      if(l.length&&r.naLista)corpo.appendChild(h("p",{class:"rac-t-legenda",style:"margin:0",text:r.naLista+(r.naLista===1?" outra sugestão já está":" outras sugestões já estão")+" na Lista."}));
+      box.appendChild(rkCard("Possivelmente acabando",corpo,{sub:"Estimativa pelo intervalo entre as suas compras de cada produto nas notas do Mercado. Não é estoque: confira em casa antes de comprar.",classe:"acab-card"}));
+      if(!hist.length)return;
       /* mais e menos comprados no último ano */
       var pd=NUCLEO.padraoCompras(hist),d=h("details",{class:"panel famvals"},h("summary",{text:"Mais e menos comprados (último ano)"}));
       function tab(lista,cols,fn){var t=h("table",{class:"famtab"});t.appendChild(h("thead",null,h("tr",null,cols.map(function(c){return h("th",{text:c})}))));
@@ -74,7 +83,7 @@
       d.appendChild(tab(pd.mais,["Produto","Compras","Gasto","Última"],function(x){return [x.produto,x.vezes+"×",brl(x.gasto),dataBR(x.ultima)]}));
       if(pd.menos.length){d.appendChild(h("h3",{class:"mbag",text:"Comprados uma vez só"}));d.appendChild(tab(pd.menos,["Produto","Gasto","Quando"],function(x){return [x.produto,brl(x.gasto),dataBR(x.ultima)]}))}
       d.appendChild(h("p",{class:"sub",text:pd.total+" produtos diferentes no último ano."}));box.appendChild(d)
-    }).catch(function(e){logErro("lista (previsão)",e)})}
+    }).catch(function(e){box.innerHTML="";box.appendChild(rkCard("Possivelmente acabando",rkEstado("erro","Não consegui ler as notas do Mercado agora. A Lista continua funcionando."),{classe:"acab-card"}));logErro("lista (previsão)",e)})}
   /* ===== Atalhos do iPhone: a Siri e a nota compartilhada mandam itens direto para esta lista ===== */
   function listaAtalhos(){
     var d=h("details",{class:"panel famvals"},h("summary",{text:"📱 Siri e a nota do iPhone"}));

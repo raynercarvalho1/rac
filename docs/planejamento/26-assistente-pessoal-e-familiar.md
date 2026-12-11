@@ -19,8 +19,8 @@
 
 ## 2. Ordem das entregas (reorganizada pela auditoria)
 
-1. **Entrega 1 (esta):** resumos da manhã e da noite + captura por voz pelo atalho + repescagem Garmin em 4 horários com aviso de atraso no resumo + guia de Atalhos. Motivo: tudo usa a mesma função (`garmin`: rotina, push e atalho) e a mesma migration, então sai num lote só; é a base das integrações das outras frentes (vencimentos, sinais, retrospectiva entram no resumo).
-2. **Entrega 2:** Rotinas da casa (sugestões "possivelmente acabando" na Lista com confirmação) e Retrospectiva semanal no RAC Hoje. Motivo: dados prontos, sem decisão pendente.
+1. **Entrega 1:** resumos da manhã e da noite + captura por voz pelo atalho + repescagem Garmin em 4 horários com aviso de atraso no resumo + guia de Atalhos. Motivo: tudo usa a mesma função (`garmin`: rotina, push e atalho) e a mesma migration, então sai num lote só; é a base das integrações das outras frentes (vencimentos, sinais, retrospectiva entram no resumo).
+2. **Entrega 2 (seção 5):** Rotinas da casa (sugestões "possivelmente acabando" na Lista com confirmação) e Retrospectiva semanal no RAC Hoje. Motivo: dados prontos, sem decisão pendente.
 3. **Entrega 3:** IA dos Sinais (tendências determinísticas primeiro; explicação por IA depois do orçamento aprovado).
 4. **Entrega 4:** Central Financeira, conforme a decisão do dono sobre a fonte de entradas e saldo.
 5. **Entrega 5:** Captura por e-mail encaminhado e arquivos pelo Atalhos; push e resumos da Fernanda.
@@ -47,4 +47,27 @@ A Central Financeira saiu do 2º lugar porque depende de uma decisão de produto
 
 **Ordem de produção:** função `garmin` publicada **antes** da 086 (jobs); a 085 (funções) pode ir antes (a função antiga trataria `{tipo:"resumo"}` como a rotina inteira).
 
-**Estado (11/12/2026):** implementado, testado, integrado (PR #254) e publicado: função `garmin` v35, migrations 085 e 086 aplicadas e conferidas, site 2026-12-11.3 pelo Pages. Falta a validação do dono no iPhone (resumos, toque, preferência e atalho "RAC anota"). Detalhes em `historico-diario.md` (11/12/2026 (3)).
+**Estado (11/12/2026):** implementado, testado, integrado (PR #254) e publicado: função `garmin` v35, migrations 085 e 086 aplicadas e conferidas, site 2026-12-11.3 pelo Pages. Validação do dono encerrada (declarada por ele ao pedir a Entrega 2). Detalhes em `historico-diario.md` (11/12/2026 (3)).
+
+## 5. Entrega 2 · Rotinas da casa e retrospectiva semanal (11/12/2026)
+
+**Auditoria (o que já existia e foi reaproveitado):** a previsão "acabando" (`NUCLEO.previsaoCompras`: 3 compras ou mais do produto, mediana do intervalo esticada pela última quantidade, some quando passa muito do normal), o botão "+ Lista", o "Ainda tem" (adiamento em `pessoal.acabandoAdiado`, chave só do dono: não está em `PESSOAL_CASA`), o filtro do que já está aberto na Lista (`itemBate`/`chaveProduto`); os provedores da Timeline (`js/prov.js`: sessão de quem vê, tempo-limite, falha isolada, corte do privado para quem não é o dono) para Família e casa, Saúde, Mercado, Pedidos online, Lembretes e Agenda. O RAC Hoje é só da conta do dono (`renderHoje`). **Lacunas encontradas:** título "Deve estar acabando" em `panel()` antigo; nada aparecia sem histórico; erro só no log; a sugestão não sumia quando a outra pessoa adicionava o item (tempo real redesenhava só a Lista); as Memórias **não tinham provedor**; não havia retrospectiva visual.
+
+**Parte A — Possivelmente acabando (Lista, `#lista`):**
+- Mesma regra (nenhum segundo motor): `NUCLEO.acabandoSugestoes` chama `previsaoCompras`, tira o que está aberto na Lista e devolve o motivo quando não há sugestão (`sem_historico`, `insuficiente` = nenhum produto com 3 compras, `nada`) e quantas sugestões já estão na Lista.
+- Cartão do Design System (`rkCard`, `rkBtn`, `rkEstado`), título "Possivelmente acabando", aviso "Não é estoque: confira em casa antes de comprar"; carregando, vazio (com o motivo) e erro visíveis.
+- "+ Lista" só por clique (nada é adicionado nem comprado sozinho). "Ainda tem" usa a regra de antes (`NUCLEO.acabandoAdiar`: metade do intervalo, mínimo 3 dias, limpa datas vencidas) e **continua só do dono**; a Fernanda vê as sugestões e adiciona à Lista (permissões e escopo de privacidade inalterados).
+- Tempo real: o que a outra pessoa adiciona tira a sugestão na hora.
+
+**Parte B — Sua semana (RAC Hoje, dono):**
+- Cartão "Sua semana" depois de "Gastos do mês": últimos 7 dias pelos provedores (`provJanela`) e próximos 7 dias da Agenda e dos Lembretes (`provProximos`); regras puras em `NUCLEO.retroSemana` (agrupar, contar, estado). **Sem IA, sem tabela de cópia, sem índice, sem armazenamento novo.**
+- Destaques por contagem (treinos, idas ao mercado, pedidos online, momentos e dias com fotos novas nas Memórias, registros da família e da casa, pendências em aberto, lembretes cumpridos, compromissos próximos); seções Memórias, Treinos, Compras, Família e casa, Pendências e Próximos 7 dias, até 4 itens cada com "e mais N na Timeline". Cada item mostra a origem e abre o registro original (treino, momento, Mercado, página do integrante, Agenda).
+- **Sem valores inventados:** nenhum total, saldo ou fluxo; o único valor exibido é o do próprio registro (nota do Mercado, pedido).
+- **Provedor novo `memorias`** (`js/prov-memorias.js`): momentos pela data (link `#memorias/momento/<id>`) e fotos e vídeos **adicionados** por dia de Brasília (fora da lixeira e só os que são das Memórias; link `#memorias/linha`); espaço casa, compartilhável, só lê, nenhuma URL de imagem. Por ora só a retrospectiva o usa (a Timeline segue com os provedores de antes).
+- Estados: carregando, vazio, parcial (com o nome da fonte que falhou; o resto aparece), erro (todas falharam); um erro do cartão não derruba o RAC Hoje.
+- **Privacidade:** o RAC Hoje é só do dono; mesmo assim a montagem passa pelo corte do orquestrador: para quem não é o dono, relógio, Agenda e Lembretes nem são consultados (teste com a Fernanda).
+
+**Onde:** `js/lista.js` (`listaPrevisao`), `js/hoje.js` (`hjCardRetro`, `hjRetroPintar`), `js/prov-memorias.js`, `nucleo.js` (`acabandoSugestoes`, `acabandoAdiar`, `retroSemana`), `css/rac.css` (`.rh-retro-*`, `.acab-*`), `js/app.js` (`MOD_DEPS`: `lista` → `kit`, `prov-memorias`), testes `tests/assistente_semana.test.mjs` e `tests/assistente_visual.test.mjs`.
+
+**Estado (11/12/2026):** implementado e testado (unitários, provedores sobre banco simulado e Chromium em 1280 e 440 × 956, claro e escuro, dono e Fernanda na Lista). Sem banco novo, sem função nova, sem IA e sem custo. Integração, publicação e conferência no ambiente real: ver `historico-diario.md` (11/12/2026 (4)). **Falta a validação física do dono no iPhone** (Chromium não substitui).
+

@@ -52,7 +52,7 @@ O texto original de cada questão foi preservado. Nenhuma questão foi apagada: 
 | D-02 | O que a Fernanda vê e faz nas frentes novas (medicamentos, contas, encomendas, condomínio, integrantes)? | **Em aberto**, antes da Família e Casa (F4) |
 | D-03 | O que fazer com a Central Fiscal e a proposta `040`? | **Resolvida em 13/11/2026 e SUPERADA em 16/11/2026**: a Central Fiscal evolui (confirmação única); a `040` foi substituída pela `059` (proposta, não aplicada; depende do dono) |
 | D-04 | Propostas `041` (categorias oficiais do Mercado) e `044` (IA do Radar)? | **Em aberto**, só na etapa própria da Central de Compras |
-| D-05 | Para onde a notificação das 6h deve levar? | **Em aberto**; não impede a correção do clique na notificação (F1) |
+| D-05 | Para onde a notificação das 6h deve levar? | **Decidido em 11/12/2026** (pedido do dono "abrir diretamente o conteúdo relacionado"): o resumo da manhã abre o que gerou o aviso (Resumo no domingo, Agenda, Lista, Caixa de entrada; sem nada disso, RAC Hoje). Documento 26 |
 | D-06 | Como enviar push dos sinais e alertas do monitor? | **Decidida em 26/11/2026**: opção (b), função nova e isolada `monitor-alerta` (pg_cron a cada 30 min), push só ao dono, sem Telegram, sem mexer na `garmin` |
 | D-07 | A explicação dos sinais pela IA pode ser automática (uma vez por dia, com teto)? | **Regra vigente já decidida**: IA só a pedido; chamada automática só com autorização expressa do dono (`CLAUDE.md`). Só volta a ser questão se o dono quiser uma exceção na F6 |
 | D-08 | Garmin: autorizar a investigação só de leitura dos dados extras? Ativar trajetos (L2/L3)? Qual retenção e quais zonas de privacidade? | **Em aberto**, para as etapas G4 e G5 (a `garmin` é intocável sem autorização) |
@@ -71,7 +71,7 @@ O texto original de cada questão foi preservado. Nenhuma questão foi apagada: 
 | ID | Questão | Opções | Recomendação do Claude (não é decisão) |
 |---|---|---|---|
 | D-02 | O que a Fernanda vê e faz nas frentes novas? | Para cada parte (medicamentos, contas, encomendas, condomínio, cadastro de integrantes): não vê · vê · vê e lança | Nenhuma: depende só do dono. Até ele decidir, nada muda para ela |
-| D-05 | Para onde a notificação das 6h deve levar? | Agenda (como hoje) · RAC Hoje · o item que gerou o aviso | Nenhuma sobre o destino. Fato técnico: trocar o destino exige mexer na `garmin`; a correção do clique (F1) funciona com o destino de hoje |
+| D-05 | Para onde a notificação das 6h deve levar? | Agenda (como hoje) · RAC Hoje · o item que gerou o aviso | **O item que gerou o aviso** (11/12/2026, Documento 26). Fato técnico: trocar o destino exige mexer na `garmin`; a correção do clique (F1) funciona com o destino de hoje |
 | D-10 | Versionar as skills no repositório? | Sim, depois de revisar o conteúdo · Não, ficam só no computador do dono | Versionar, para valerem também na nuvem |
 | D-13 | Que informações do condomínio podem ser guardadas? | Lista definida pelo dono | Só informação não secreta; nunca códigos de acesso, senhas ou credenciais |
 | D-15 | A atualização ao voltar ao site vale também para a casa? | Só o dono (como está na branch) · dono e casa | Nenhuma: depende só do dono. Fato técnico: estender é trocar uma condição em `NUCLEO.atuVoltar` (e o teste) |

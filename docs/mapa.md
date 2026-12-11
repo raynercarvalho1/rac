@@ -140,3 +140,11 @@ Migrations aplicadas em produção (conferido em 27/11/2026 por `list_migrations
 ## Auditoria transversal (06/12/2026)
 - Alinhamento de código, migrations e produção: docs/planejamento/24-auditoria-alinhamento-producao.md.
 - Estado: 34 migrations aplicadas; 9 Edge Functions ACTIVE; Worker Inbox p9.6 confirmado. Divergências: SQL ausente de 071b/071c, sonda Garmin ativa sem pasta versionada e comentário de Radar desatualizado.
+
+## Assistente pessoal e familiar (11/12/2026; plano e estado das oito frentes: `docs/planejamento/26-assistente-pessoal-e-familiar.md`)
+| Tema | JavaScript | Documento | Teste | SQL | Edge Function |
+|---|---|---|---|---|---|
+| Resumos da manhã e da noite (push na hora escolhida; preferência em Sistema → Notificações) | `js/sistema.js` (`resumosPrefs`), `nucleo.js` (`rsm*`) | `26`, `19` (seção 16) | `resumos.test.mjs` | `085` (`cap_pendentes`), `086` (job `rac-resumos`) | `garmin` (`resumos.ts`, rotina `resumo`) |
+| Captura por voz ("RAC anota") e guia de Atalhos do iPhone | `js/lista.js` (`listaAtalhos`, Atalho 3) | `docs/atalhos-iphone.md` | `resumos.test.mjs` | `085` (`cap_atalho_criar`) | `garmin` (atalho `tipo: captura`) |
+| Repescagem Garmin em 4 horários | — | `26` | `garmin_repescagem.test.mjs`, `resumos.test.mjs` | `086` (substitui o horário da `084`) | `garmin` |
+

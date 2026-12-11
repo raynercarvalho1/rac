@@ -215,7 +215,7 @@ test("integração na rotina (index.ts): só o dono já identificado, só pushPa
   /* ordem dos passos e o que já existia */
   const ordem = ["garmin_token", "garmin_dias", "garmin_treinos", '"chuva"', '"resumo_semana"', 'passo("acabando"', 'passo("alertas"', 'passo("alertas_preco"', 'passo("backup"', 'from("rotina_log").insert'].map((s) => g.indexOf(s));
   assert.ok(ordem.every((i) => i > 0) && ordem.every((v, i) => i === 0 || v > ordem[i - 1]), "o passo novo fica entre os avisos da agenda e o backup");
-  for (const s of ["async function pushPara(", "async function enviarPush(", "async function chavesVapid(", "titulo: domingo ? \"Dia a Dia RAC — resumo da semana\" : \"Dia a Dia RAC — hoje\"", "tag: \"rotina\"", "corpo: \"Notificações funcionando neste aparelho ✓\"", "sincDias(adm, tok!, uid, {}, hoje, 13)", "sincAtiv(adm, tok!, uid, {})", "backupSemanal(adm, uid, hoje)"]) assert.ok(g.includes(s), s);
+  for (const s of ["async function pushPara(", "async function enviarPush(", "async function chavesVapid(", "corpo: \"Notificações funcionando neste aparelho ✓\"", "sincDias(adm, tok!, uid, {}, hoje, 13)", "sincAtiv(adm, tok!, uid, {})", "backupSemanal(adm, uid, hoje)"]) assert.ok(g.includes(s), s);
   assert.ok(!/mercado-alertas|mkal|PREFIXO_DIA/.test(g), "a lógica dos alertas fica no arquivo próprio");
   assert.ok(!/anthropic/i.test(g)); assert.ok(!/notas_fiscais|compras_reembolsos|compras_importacoes/.test(g));
   assert.ok(!/cron\.|schedule\(|jobname/.test(g), "a função não mexe no agendamento (a rotina continua a do banco, uma vez por dia)");
@@ -254,7 +254,7 @@ test("Service Worker e notificações existentes: nada mudou; a notificação do
   const alvo = new URL(URL_ALERTAS, "https://raynercarvalho.com.br/sw.js").href; assert.equal(alvo, "https://raynercarvalho.com.br/#mercado/alertas");
   assert.ok(!/mercado-alertas|alertas_preco/.test(sw), "o sw.js não precisa mudar");
   const rm = rota("mercado"); assert.ok(rm && !rm.marcaPropria, "a rota #mercado existe no registro e marca o próprio item do menu"); assert.match(rm.abrirTexto, /if\(window\.RACmercado\)window\.RACmercado\.render\(p\[1\]\|\|"",p\[2\]\|\|""\)/, "#mercado/alertas chama a aba (e #mercado/categoria/X e #mercado/produto/X levam o segundo trecho da rota)");
-  assert.match(ler("mercado.js"), /\["alertas", "Alertas"\]/); assert.ok(ler("supabase/functions/garmin/index.ts").includes('url: domingo && semana.length ? "./#resumo" : compra && !linhas.length ? "./#lista" : "./#agenda"'), "destinos antigos intactos");
+  assert.match(ler("mercado.js"), /\["alertas", "Alertas"\]/); assert.ok(ler("supabase/functions/garmin/resumos.ts").includes('const url = domingo ? "./#resumo" : deHoje.length || atrasados.length ? "./#agenda" : d.acabando?.length ? "./#lista"'), "destinos antigos preservados no resumo da manhã (D-05, 11/12/2026)");
 });
 
 test("cliente: o dono liga ou desliga o resumo nos ajustes; nenhuma tabela nova nem migration", () => {

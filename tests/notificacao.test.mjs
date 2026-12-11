@@ -135,9 +135,9 @@ test("aviso sem endereço continua indo para a Agenda (o padrão do push não mu
   assert.deepEqual(s.abertas, [SITE + "#agenda"]);
 });
 
-test("o servidor manda os mesmos destinos de antes (D-05 em aberto: nada mudou na função garmin)", () => {
-  const g = ler("supabase/functions/garmin/index.ts");
-  assert.match(g, /url: domingo && semana\.length \? "\.\/#resumo" : compra && !linhas\.length \? "\.\/#lista" : "\.\/#agenda"/);
+test("o servidor leva ao conteúdo que gerou o aviso (D-05 decidido em 11/12/2026: o resumo da manhã saiu da rotina das 6h)", () => {
+  const g = ler("supabase/functions/garmin/index.ts"), r = ler("supabase/functions/garmin/resumos.ts");
+  assert.match(r, /const url = domingo \? "\.\/#resumo" : deHoje\.length \|\| atrasados\.length \? "\.\/#agenda" : d\.acabando\?\.length \? "\.\/#lista"/);
   assert.match(g, /url: "\.\/#sistema", tag: "teste"/, "o \"Mandar um teste\" abre o Sistema");
 });
 

@@ -69,5 +69,5 @@ A Central Financeira saiu do 2º lugar porque depende de uma decisão de produto
 
 **Onde:** `js/lista.js` (`listaPrevisao`), `js/hoje.js` (`hjCardRetro`, `hjRetroPintar`), `js/prov-memorias.js`, `nucleo.js` (`acabandoSugestoes`, `acabandoAdiar`, `retroSemana`), `css/rac.css` (`.rh-retro-*`, `.acab-*`), `js/app.js` (`MOD_DEPS`: `lista` → `kit`, `prov-memorias`), testes `tests/assistente_semana.test.mjs` e `tests/assistente_visual.test.mjs`.
 
-**Estado (11/12/2026):** implementado e testado (unitários, provedores sobre banco simulado e Chromium em 1280 e 440 × 956, claro e escuro, dono e Fernanda na Lista). Sem banco novo, sem função nova, sem IA e sem custo. Integração, publicação e conferência no ambiente real: ver `historico-diario.md` (11/12/2026 (4)). **Falta a validação física do dono no iPhone** (Chromium não substitui).
+**Estado (11/12/2026):** implementado e testado (unitários, provedores sobre banco simulado e Chromium em 1280 e 440 × 956, claro e escuro, dono e Fernanda na Lista). Sem banco novo, sem função nova, sem IA e sem custo. Integrado (PR #256, CI completo verde, merge `8c3896c`) e publicado pelo Pages (deploy da `main` com sucesso; versão servida não lida desta sessão). Detalhes em `historico-diario.md` (11/12/2026 (4)). **Falta a validação física do dono no iPhone** (Chromium não substitui).
 

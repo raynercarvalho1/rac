@@ -1,6 +1,6 @@
--- status: pendente
+-- Aplicado em produção em 15/11/2026 (conferido por list_migrations em 11/12/2026)
 -- RAC Inbox · sincronização automática e notificações (docs/inbox.md, "Automático"): colunas de preferência, de controle da rotina e de deduplicação do aviso.
--- PREPARADA, NÃO APLICADA em produção (o dono roda no SQL Editor, com autorização própria). Pode rodar de novo sem estragar nada.
+-- PREPARADA, aplicada em produção (ver linha 1) (o dono roda no SQL Editor, com autorização própria). Pode rodar de novo sem estragar nada.
 -- Ordem: 051 → 053 → este arquivo. O AGENDAMENTO (pg_cron a cada 10 min) NÃO está aqui: fica em supabase/propostas/055_inbox_agendamento.sql e só entra depois que a função rac-inbox v3 estiver publicada.
 --
 -- O QUE ENTRA (só metadados; nenhum conteúdo de e-mail, nenhuma credencial):

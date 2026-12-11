@@ -65,7 +65,7 @@ Painel, no backup e é da casa (a Fernanda vê e lança). IA só em DEMO. Tudo e
 
 ## Central Fiscal
 
-Página `#fiscal` (`js/fiscal.js`): lê XML, PDF ou foto, mostra a conferência (inclusive o produto do Mercado de cada item) e, ao clicar em **"Estou de acordo"** (a única confirmação humana), guarda o original no cofre privado, grava a nota e lança a compra no Mercado numa chamada (migration 059, proposta); a situação fiscal pendente não impede a entrada. Gravação segura da nota: migration 034. Nota conferida fica congelada; o original registrado não se substitui nem se apaga; nada gera despesa; nenhum CPF vai
+Página `#fiscal` (`js/fiscal.js`): lê XML, PDF ou foto, mostra a conferência (inclusive o produto do Mercado de cada item) e, ao clicar em **"Estou de acordo"** (a única confirmação humana), guarda o original no cofre privado, grava a nota e lança a compra no Mercado numa chamada (migration 059, aplicada em 16/11/2026); a situação fiscal pendente não impede a entrada. Gravação segura da nota: migration 034. Nota conferida fica congelada; o original registrado não se substitui nem se apaga; nada gera despesa; nenhum CPF vai
 para campo do banco. É da casa (Rayner e Fernanda). Foto e PDF (só o dono): lidos pela IA, validados pelas mesmas regras e gravados com o original no cofre privado, o histórico de tentativas e a situação fiscal (Lote 1.6; migrations 037 e 038). Tudo em [docs/fiscal.md](docs/fiscal.md).
 
 ## Central de Compras
@@ -82,7 +82,7 @@ backup; é da casa. Sem IA paga e sem senha de loja. Tudo em [docs/compras.md](d
 
 `js/hoje.js` (página `#rachoje`, só do dono): o coletor do dia (`hojeColetar`), as regras (`NUCLEO.hoje*`) e a análise com a IA real (ação
 `hoje.analise`, Sonnet 5.5, só do dono, só REAL). O monitor de custos (`NUCLEO.iaMonitor`, view `ia_custos`) separa o custo conhecido
-do estimado e tem a página Custos de IA (`#iacustos`, `js/iacustos.js`, só leitura). SQL 028 e 029 aplicados e `rac-ia` v8 publicada em 02/11/2026; o site com o RAC Hoje ainda não foi publicado. Tudo em [docs/hoje.md](docs/hoje.md).
+do estimado e tem a página Custos de IA (`#iacustos`, `js/iacustos.js`, só leitura). SQL 028 e 029 aplicados e `rac-ia` v8 publicada em 02/11/2026; o RAC Hoje está no ar desde novembro de 2026. Tudo em [docs/hoje.md](docs/hoje.md).
 
 ## Botão de atualizar (↻)
 
@@ -127,7 +127,7 @@ três páginas e falha se outra página com dados em memória ficar de fora):
 ## Banco (pasta `supabase/`)
 
 `schema.sql` e depois `002` a `029`, em ordem (e o `022` de novo depois do `025`), no SQL Editor. Cada arquivo pode rodar de novo sem estragar nada.
-Um arquivo que começa com `-- status: pendente` ainda não foi rodado (hoje nenhum: a `035_compras_anexar_foto.sql` foi aplicada em 07/11/2026, e o 028 e o 029 em 02/11/2026; a ordem das migrations 030 a 034 está em `docs/compras.md` e `docs/fiscal.md`).
+Um arquivo que começa com `-- status: pendente` ainda não foi rodado (hoje só a `040_nota_fiscal_entrada_mercado.sql`, que foi substituída pela 059 e nunca será aplicada; as demais, até a 083, estão aplicadas e conferidas por `list_migrations` em 11/12/2026). Propostas guardadas para lotes futuros ficam em `supabase/propostas/`.
 Radar de Preços: `043_radar_precos.sql` foi **aplicada em 09/11/2026** (ordem e conferências em [docs/radar.md](docs/radar.md)).
 
 ## Testes (`tests/`)

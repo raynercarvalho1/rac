@@ -189,7 +189,7 @@ try { PGlite = (await import(process.env.RAC_PGLITE ? pathToFileURL(path.resolve
 const pular = !PGlite, S63 = ler("supabase/063_inbox_oauth.sql");
 test("no CI o PGlite está instalado: os testes de banco da 063 não podem ser pulados", () => { if (process.env.CI) assert.ok(PGlite, "sem PGlite no CI"); });
 test("063 (texto): pendente, uma transação, schema privado, nada para o site, sem coluna de token de acesso, funções definer com search_path fixo e revogadas", () => {
-  assert.equal(S63.split("\n")[0], "-- status: pendente"); assert.match(S63, /\nbegin;[\s\S]*\ncommit;/);
+  assert.match(S63.split("\n")[0], /^-- Aplicado em produção em 20\/11\/2026/); assert.match(S63, /\nbegin;[\s\S]*\ncommit;/);
   const s = S63.replace(/--.*$/gm, ""); assert.ok(!/\bgrant\b/i.test(s), "nenhum grant"); assert.match(s, /revoke all on inbox_cofre\.oauth_estados from public, anon, authenticated, service_role;/);
   for (const f of ["oauth_abrir(uuid, uuid, text, text)", "oauth_consumir(uuid, text)", "guardar(uuid, uuid, text)"]) assert.ok(s.includes(`revoke all on function inbox_cofre.${f} from public, anon, authenticated, service_role;`), f);
   for (const b of s.split(/create or replace function /).slice(1)) assert.match(b.slice(0, 300), /security definer set search_path = ''/);

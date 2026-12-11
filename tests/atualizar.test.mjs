@@ -137,3 +137,20 @@ test("Etapa B: o Painel não tem mais o próprio botão, a Saúde mantém o do G
   for (const f of fs.readdirSync(new URL("../js/", import.meta.url))) if (f !== "app.js") assert.ok(!/atuRegistrar\(/.test(ler("js/" + f)), f + ": usa atuModulo (busca, confere, troca)");
   assert.equal(/var MOD_VERSAO="([^"]+)"/.exec(ler("js/app.js"))[1], /const VERSAO = "([^"]+)"/.exec(ler("sw.js"))[1]);
 });
+
+test("versão nova publicada com a página aberta (faxina 11/12/2026): lê a VERSAO do sw.js e só recarrega se nada se perde", () => {
+  assert.equal(N.atuVersaoSw(ler("sw.js")), /const VERSAO = "([^"]+)"/.exec(ler("sw.js"))[1], "lê a versão do sw.js real");
+  assert.equal(N.atuVersaoSw("<html>erro 404</html>"), null); assert.equal(N.atuVersaoSw(null), null);
+  const V = N.atuVersaoNova;
+  assert.deepEqual(V({ atual: "2026-12-08.4", servidor: "2026-12-08.4" }), { recarregar: false, motivo: "igual" });
+  assert.equal(V({ atual: "2026-12-08.4", servidor: null }).recarregar, false, "sem resposta do servidor: segue");
+  assert.deepEqual(V({ atual: "2026-12-08.4", servidor: "2026-12-11.1" }), { recarregar: true, motivo: "nova" });
+  assert.equal(V({ atual: "a", servidor: "b", sujo: true }).motivo, "sujo", "formulário não salvo não se perde");
+  assert.equal(V({ atual: "a", servidor: "b", foco: true }).motivo, "foco");
+  assert.equal(V({ atual: "a", servidor: "b", aberto: true }).motivo, "aberto");
+  const a = ler("js/app.js");
+  assert.match(a, /MODULOS\[n\]=versaoChecar\(false\)\.then/, "confere antes de baixar uma seção nova");
+  assert.match(a, /Date\.now\(\)-VER\.ult<600000/, "no máximo a cada 10 min");
+  assert.match(a, /if\(Date\.now\(\)-saiu>=300000\)versaoChecar\(true\)/, "e ao voltar ao site depois de 5 min");
+  assert.match(a, /fetch\("sw\.js\?ver="\+Date\.now\(\),\{cache:"no-store"\}\)/);
+});

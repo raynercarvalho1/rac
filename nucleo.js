@@ -1512,6 +1512,13 @@
     var i=u.indexOf("#"),base=i<0?u:u.slice(0,i),fim=i<0?"":u.slice(i);return base+(base.indexOf("?")<0?"?":"&")+"atualizar=1"+fim}
   /* hora local "14:32" de um instante (ms) */
   function atuHora(ms){var d=new Date(ms);if(!isFinite(d.getTime()))return "";return (d.getHours()<10?"0":"")+d.getHours()+":"+(d.getMinutes()<10?"0":"")+d.getMinutes()}
+  /* Versão nova do site com a página aberta (faxina 11/12/2026): uma aba aberta antes da publicação tem o nucleo.js antigo na memória e, ao abrir uma seção pela
+     primeira vez, baixava o módulo NOVO ("NUCLEO.inbComAssinatura is not a function"). atuVersaoSw lê a VERSAO do texto do sw.js; atuVersaoNova decide recarregar:
+     só se a do servidor for outra, sem formulário não salvo, sem campo com foco e sem a captura aberta. */
+  function atuVersaoSw(txt){var m=/const\s+VERSAO\s*=\s*"([0-9]{4}-[0-9]{2}-[0-9]{2}\.[0-9]+)"/.exec(String(txt||""));return m?m[1]:null}
+  function atuVersaoNova(o){o=o||{};if(!o.servidor||!o.atual||o.servidor===o.atual)return {recarregar:false,motivo:"igual"};
+    if(o.sujo)return {recarregar:false,motivo:"sujo"};if(o.foco)return {recarregar:false,motivo:"foco"};if(o.aberto)return {recarregar:false,motivo:"aberto"};
+    return {recarregar:true,motivo:"nova"}}
   /* Etapa B: as leituras novas de um módulo podem ocupar o lugar das de antes? novo e antes: {fonte:{ok, erro}}. Troca só se toda fonte
      veio boa; a que já falhava antes não impede (não há dado bom a perder); a que estava boa e sumiu impede. Nunca troca pela metade. */
   function atuConferir(novo,antes){novo=novo||{};antes=antes||{};var falhas=[];
@@ -5936,7 +5943,7 @@
     alCatMercado:alCatMercado,alModo:alModo,alPedidoDespesas:alPedidoDespesas,alMercadoDespesas:alMercadoDespesas,alSomar:alSomar,alTamanho:alTamanho,alProdutoInfo:alProdutoInfo,
     alChaveProduto:alChaveProduto,alCompararProdutos:alCompararProdutos,alNoHistorico:alNoHistorico,alPrecoBase:alPrecoBase,alNumeroPedido:alNumeroPedido,alDuplicata:alDuplicata,alVersao:alVersao,
     alIntegridade:alIntegridade,alIntegridadeLista:alIntegridadeLista,alDuplicataMercado:alDuplicataMercado,
-    atuFormSujo:atuFormSujo,atuPode:atuPode,atuRelerPessoal:atuRelerPessoal,atuUrlFresca:atuUrlFresca,atuHora:atuHora,atuConferir:atuConferir,atuEstado:atuEstado,
+    atuFormSujo:atuFormSujo,atuPode:atuPode,atuRelerPessoal:atuRelerPessoal,atuUrlFresca:atuUrlFresca,atuHora:atuHora,atuVersaoSw:atuVersaoSw,atuVersaoNova:atuVersaoNova,atuConferir:atuConferir,atuEstado:atuEstado,
     ATU_VOLTAR_MS:ATU_VOLTAR_MS,atuVoltar:atuVoltar,NOTIF_VALIDADE_MS:NOTIF_VALIDADE_MS,notifHash:notifHash,notifFresco:notifFresco,
     MON_PROCESSOS:MON_PROCESSOS,MON_JANELA_MS:MON_JANELA_MS,monCron:monCron,monCronProxima:monCronProxima,monCronAnterior:monCronAnterior,monDeRotina:monDeRotina,monDeNewsletter:monDeNewsletter,
     monDeRadar:monDeRadar,monDeFiscal:monDeFiscal,monDeInbox:monDeInbox,monDeGithub:monDeGithub,MON_RODANDO_MAX:MON_RODANDO_MAX,MON_CAT:MON_CAT,monPainel:monPainel,monFiltro:monFiltro,monRobos:monRobos,monAvaliar:monAvaliar,monResumo:monResumo,

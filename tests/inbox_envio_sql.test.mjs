@@ -20,7 +20,7 @@ const E1 = "eeeeeeee-0000-4000-8000-000000000001", MID = "<eeeeeeee-0000-4000-80
 test("no CI o PGlite está instalado: os testes de banco da 056 não podem ser pulados", () => { if (process.env.CI) assert.ok(PGlite, "sem PGlite no CI"); });
 
 test("056 (texto): pendente, uma transação, reexecutável, nada destrutivo, só metadados (nenhuma coluna de conteúdo ou segredo) e o site só LÊ", () => {
-  assert.equal(S56.split("\n")[0], "-- status: pendente"); assert.match(S56, /NÃO APLICADA/); assert.match(S56, /\nbegin;[\s\S]*\ncommit;/);
+  assert.match(S56.split("\n")[0], /^-- Aplicado em produção em 15\/11\/2026/); assert.doesNotMatch(S56, /NÃO APLICADA/); assert.match(S56, /\nbegin;[\s\S]*\ncommit;/);
   const s = semComent(S56);
   assert.ok(!/\bdrop\s+(table|column)|\btruncate\b|\bdelete\s+from|service_role|disable row level/i.test(s), "nada destrutivo");
   assert.match(s, /create table if not exists public\.inbox_envios/); assert.match(s, /enable row level security/); assert.match(s, /foreach t in array array\['inbox_envios'\] loop/);

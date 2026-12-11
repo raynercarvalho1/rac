@@ -1,5 +1,5 @@
--- status: pendente
--- RAC Inbox · I3: controle de ENVIO de e-mail (docs/inbox.md, "Envio"). PREPARADA, NÃO APLICADA em produção (o dono roda no SQL Editor, com autorização própria). Pode rodar de novo sem estragar nada.
+-- Aplicado em produção em 15/11/2026 (conferido por list_migrations em 11/12/2026)
+-- RAC Inbox · I3: controle de ENVIO de e-mail (docs/inbox.md, "Envio"). PREPARADA, aplicada em produção (ver linha 1) (o dono roda no SQL Editor, com autorização própria). Pode rodar de novo sem estragar nada.
 -- Ordem: 051 → 052 → 053 → este arquivo. A função rac-inbox (i3.1) exige esta tabela para enviar; sem ela, o envio responde "registro_envio_indisponivel" e NADA é enviado.
 --
 -- POR QUE EXISTE: evitar e-mail duplicado. Cada envio nasce com um identificador (envio_id) gerado pelo navegador; o Message-ID da mensagem é derivado dele. Repetir o mesmo envio_id (toque duplo,

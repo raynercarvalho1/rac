@@ -1,5 +1,5 @@
--- status: pendente
--- PROPOSTA 059 · NÃO APLICADA EM PRODUÇÃO (Central Fiscal: confirmação única, 16/11/2026). O dono roda no SQL Editor do Supabase ANTES de o site novo ir ao ar. Pode rodar de novo sem erro.
+-- Aplicado em produção em 16/11/2026 (conferido por list_migrations em 11/12/2026)
+-- PROPOSTA 059 · APLICADA EM PRODUÇÃO (ver linha 1) (Central Fiscal: confirmação única, 16/11/2026). O dono roda no SQL Editor do Supabase ANTES de o site novo ir ao ar. Pode rodar de novo sem erro.
 -- Por que existe: hoje gravar a nota e dar entrada no Mercado são duas etapas, e a 040 (nunca aplicada) tinha defeitos (docs/fiscal.md, "Redesenho"). Esta migration SUBSTITUI a 040: não aplique a 040.
 -- Decisões do dono (16/11/2026): "Estou de acordo" é a única confirmação humana; ao confirmar, a nota é gravada na Central Fiscal e a compra é lançada no Mercado; a situação fiscal NÃO impede a
 --   entrada (autorizada, pendente e contingência entram; cancelada e rejeitada não); nunca cria despesa (gera_despesa = false); a mesma nota nunca gera duas compras; falha no Mercado não perde a nota.

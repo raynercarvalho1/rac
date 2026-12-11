@@ -263,7 +263,7 @@ const L = (n) => ({ uid: n, recebida: "2026-11-15T11:00:00.000Z", assunto: "s" +
 const apl = (o) => ({ uidvalidity: 700, cursor: 3, tipo: "novas_mensagens", total: 2, duracao_ms: 10, mensagens: [L(1), L(2)], purgar: false, removerDe: 1, removerAte: 2, ...o });
 
 test("054 (texto): pendente, uma transação, só ALTERA (nada destrutivo fora do preenchimento único), sem coluna de conteúdo, sem service_role; o agendamento NÃO está em supabase/ (proposta separada)", () => {
-  assert.equal(S54.split("\n")[0], "-- status: pendente"); assert.match(S54, /NÃO APLICADA/); assert.match(S54, /\nbegin;[\s\S]*\ncommit;/);
+  assert.match(S54.split("\n")[0], /^-- Aplicado em produção em 15\/11\/2026/); assert.doesNotMatch(S54, /NÃO APLICADA/); assert.match(S54, /\nbegin;[\s\S]*\ncommit;/);
   const s = semComent(S54);
   assert.ok(!/\bdrop\b|\btruncate\b|\bdelete\b|\bgrant\b|service_role|disable row level|create table|cron\.|net\./i.test(s), "sem apagar, sem privilégio, sem agendamento");
   assert.deepEqual([...s.matchAll(/add column (?:if not exists )?(\w+)/g)].map((m) => m[1]).sort(), ["notificada_em", "notificar", "origem", "reconciliada_em", "sync_auto"]);

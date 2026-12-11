@@ -1,5 +1,5 @@
--- status: pendente
--- RAC Inbox · I1 (docs/inbox.md): fundação de dados. PREPARADA, NÃO APLICADA em produção (o dono roda no SQL Editor, com autorização própria).
+-- Aplicado em produção em 15/11/2026 (conferido por list_migrations em 11/12/2026)
+-- RAC Inbox · I1 (docs/inbox.md): fundação de dados. PREPARADA, aplicada em produção (ver linha 1) (o dono roda no SQL Editor, com autorização própria).
 -- Ordem: 002 (membros) → 022 (rac_aal_ok) → este arquivo. Pode rodar de novo sem estragar nada. Opcional: se a 050 (catálogo da auditoria) já
 -- estiver aplicada, as quatro tabelas entram no catálogo no fim deste arquivo; se não estiver, o arquivo avisa e segue (aplique a 050 depois e
 -- rode este de novo, ou inclua as linhas à mão: docs/seguranca.md, "Catálogo da auditoria").

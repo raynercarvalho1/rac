@@ -1,5 +1,5 @@
--- status: pendente
--- RAC Inbox · conexão OAuth 2.0 do Gmail e do Outlook (docs/inbox.md, "Gmail e Outlook"). PREPARADA, NÃO APLICADA em produção (o dono roda, com autorização própria).
+-- Aplicado em produção em 20/11/2026 (conferido por list_migrations em 11/12/2026)
+-- RAC Inbox · conexão OAuth 2.0 do Gmail e do Outlook (docs/inbox.md, "Gmail e Outlook"). PREPARADA, aplicada em produção (ver linha 1) (o dono roda, com autorização própria).
 -- Pode rodar de novo sem estragar nada. Ordem: 051 → 052 → este arquivo.
 --
 -- O QUE FAZ

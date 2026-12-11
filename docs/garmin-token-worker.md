@@ -23,3 +23,7 @@ Workflow manual `.github/workflows/garmin-token-worker-publicar.yml` (só `main`
 - Se o Worker sumir, a rotina continua pelo caminho direto (hoje devolve 500; o erro final cita as duas causas).
 - Pendência do dono: o Environment `supabase-producao` não tem `SUPABASE_ACCESS_TOKEN`, então `garmin-publicar.yml` não funciona; a função foi publicada pelo MCP do Supabase.
 - O health check do workflow tenta por até ~60 s (a publicação demora a propagar).
+
+## Repescagem à tarde (11/12/2026)
+
+Mesmo com o Worker, a Garmin respondeu 500/504 pelos dois caminhos de 06 a 08/12/2026 e a rotina das 6h perdeu esses dias. A migration `supabase/084_garmin_repescagem.sql` cria o job `garmin-repescagem` (13h15 e 18h15 de Brasília), que chama a função `garmin` com `{"tipo":"garmin_repescagem"}` e a senha da rotina. A função (`repescagemGarmin` em `index.ts`) só age se `garmin_dia` não tiver nada gravado hoje; então roda só token, dias, treinos, extras e rotas, sem push, chuva, agenda nem backup, e não escreve no `rotina_log` (a 068 tira da função a leitura do resumo). Falha vai para `erros` com origem "rotina: … (repescagem)". Teste: `tests/garmin_repescagem.test.mjs`.

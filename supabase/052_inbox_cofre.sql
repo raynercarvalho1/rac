@@ -1,6 +1,6 @@
--- status: pendente
+-- Aplicado em produção em 15/11/2026 (conferido por list_migrations em 11/12/2026)
 -- RAC Inbox · I1 (custódia de credenciais, docs/inbox.md): a credencial da conta de e-mail fica CRIPTOGRAFADA no Supabase Vault, ligada à conta e ao dono.
--- PREPARADA, NÃO APLICADA em produção (o dono roda no SQL Editor, com autorização própria). Pode rodar de novo sem estragar nada.
+-- PREPARADA, aplicada em produção (ver linha 1) (o dono roda no SQL Editor, com autorização própria). Pode rodar de novo sem estragar nada.
 -- Ordem: 002 (membros) → 022 (rac_aal_ok) → 051 (inbox_contas) → este arquivo. Exige a extensão supabase_vault (já instalada, v0.3.1: Documento 10, seção 12.8).
 -- Autorização do dono (14/11/2026): credenciais de provedores podem ser guardadas de forma persistente no Vault (substitui a regra anterior "nunca persistir").
 --

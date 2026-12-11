@@ -1,4 +1,4 @@
-// RAC Inbox · I2 · migration 053 (PREPARADA, NÃO APLICADA em produção) e o repositório SQL da sincronização (supabase/functions/rac-inbox/repositorio.ts), num Postgres de verdade dentro do Node (PGlite):
+// RAC Inbox · I2 · migration 053 (aplicada em produção em 15/11/2026) e o repositório SQL da sincronização (supabase/functions/rac-inbox/repositorio.ts), num Postgres de verdade dentro do Node (PGlite):
 // o MESMO texto SQL que a função usa roda aqui com a conexão do DONO das tabelas (como em produção, fora do RLS), e o RLS é provado com os papéis authenticated/anon.
 // Tudo fictício. Limitação: o PGlite prova o PostgreSQL; NÃO prova o Supabase real, o driver postgres.js da função (Deno) nem o travamento entre conexões (o PGlite tem uma só): isso é validação do dono/real.
 import { test } from "node:test";
@@ -19,8 +19,8 @@ const R = "11111111-1111-4111-8111-111111111111", F = "22222222-2222-4222-8222-2
 test("no CI o PGlite está instalado: os testes de banco da 053 não podem ser pulados", () => { if (process.env.CI) assert.ok(PGlite, "sem PGlite no CI (testes.yml instala o @electric-sql/pglite)"); });
 
 test("053 (texto): pendente, uma transação, só ALTERA o que já existe (nada destrutivo), sem coluna de corpo, HTML, prévia ou anexo, sem service_role", () => {
-  assert.equal(S53.split("\n")[0], "-- status: pendente", "o banco real ainda não tem: tests/banco.test.mjs a trata como pendente (todo)");
-  assert.match(S53, /NÃO APLICADA/); assert.match(S53, /\nbegin;[\s\S]*\ncommit;/);
+  assert.match(S53.split("\n")[0], /^-- Aplicado em produção em 15\/11\/2026/, "aplicada: tests/banco.test.mjs confere que o banco real tem o que ela cria");
+  assert.doesNotMatch(S53, /NÃO APLICADA/); assert.match(S53, /\nbegin;[\s\S]*\ncommit;/);
   const s = semComent(S53);
   assert.ok(!/\bdrop\b|\btruncate\b|\bdelete\b|\bupdate\b|\binsert\b|\bgrant\b|service_role|disable row level|create table/i.test(s), "só altera: sem apagar, sem mudar privilégio, sem tabela nova");
   assert.deepEqual([...s.matchAll(/add column if not exists (\w+)/g)].map((m) => m[1]), ["recebida_em", "assunto", "remetente_nome", "remetente_endereco", "destinatarios", "lida", "sinalizada", "respondida", "tamanho", "anexo_provavel", "message_id", "sincronizada_em", "nome_exibicao"]);

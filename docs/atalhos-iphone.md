@@ -1,0 +1,31 @@
+# Atalhos do iPhone para o RAC
+
+Guia do app **Atalhos** (Shortcuts) do iOS. Criado em 11/12/2026 (Assistente, Entrega 1). Os atalhos que conversam com o RAC usam a **chave dos atalhos**, criada em Lista → "📱 Siri e a nota do iPhone" (aparece uma vez; quem cria é o dono da chave).
+
+## O que o iOS permite (e o que não permite)
+- **Não há "Compartilhar com o RAC" na folha de compartilhamento:** o Safari e a PWA instalada não suportam Web Share Target no iOS. O `share_target` do manifest funciona só no Android/Chrome. No iPhone, o caminho é um atalho (abaixo).
+- **Abrir uma tela do RAC por atalho abre no Safari**, não no app instalado na Tela de Início: o iOS não deixa o Atalhos abrir uma PWA num endereço. O app instalado abre sempre na tela inicial (RAC Hoje para o dono).
+- **Não existem widgets nativos** do RAC na Tela de Início (só apps nativos têm). O atalho pode ir para a Tela de Início como ícone.
+- Os `shortcuts` do manifest (toque longo no ícone) são ignorados pelo iOS.
+
+## Atalhos com a Siri (gravam no RAC)
+Em todos: ação **"Obter Conteúdo do URL"** com o Endereço da tela de chave, método **POST**, cabeçalhos `apikey` e `x-rac-atalho`, corpo **JSON** com `tipo`, `texto` e `formato = texto`; depois **"Mostrar Resultado"**, que mostra a confirmação do RAC.
+
+| Atalho | Como falar | `tipo` | O que acontece |
+|---|---|---|---|
+| Lista RAC | "E aí Siri, Lista RAC" → "leite, pão e café" | `lista_add` | Itens entram na Lista de compras (sem repetir o que já está aberto) |
+| Nota para o RAC | automação ao fechar o Notas | `lista_notas` | O que for novo na nota "Lista de compras" entra na Lista |
+| **RAC anota** | "E aí Siri, RAC anota" → "precisamos comprar leite" | `captura` | O texto ditado entra na **Caixa de entrada** como pendente, para organizar depois; resposta "Anotado na Caixa de entrada do RAC." O mesmo texto repetido em 2 minutos não duplica |
+| O que está acabando | sem texto | `acabando` | Responde a lista do que deve estar acabando |
+
+Montagem do **RAC anota**: Novo atalho → "Ditar Texto" (Português do Brasil) → "Obter Conteúdo do URL" com `tipo = captura` e `texto = Texto Ditado` → "Mostrar Resultado". A captura vai para a Caixa de **quem criou a chave**; se a Fernanda usar a chave do dono, a anotação cai na Caixa do dono.
+
+## Atalhos que só abrem o RAC
+- **Abrir Hoje:** ação "Abrir URLs" com `https://raynercarvalho.com.br/#rachoje` (abre no Safari).
+- **Abrir Captura:** "Abrir URLs" com `https://raynercarvalho.com.br/#captura`.
+- O **app instalado** não pode ser aberto por atalho (o "Abrir App" só lista apps nativos); o caminho mais rápido é o ícone na Tela de Início.
+
+## Segurança
+- A chave é longa e aleatória; o RAC guarda só o hash (`pessoal.atalho`). Perdeu o iPhone: crie uma chave nova (a antiga para na hora).
+- O atalho nunca recebe dados de volta além da frase de confirmação.
+- Validação de cada atalho é no iPhone real; nada aqui foi provado só no Chromium.

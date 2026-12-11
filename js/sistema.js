@@ -222,7 +222,7 @@
   /* ---------- página Sistema ---------- */
   /* ===== Notificações push neste aparelho: a inscrição fica em push_inscricoes e a rotina das 6h manda os avisos ===== */
   function pushPainel(){
-    var p=panel("Notificações neste aparelho","O aviso das 6h (chuva em Sorocaba e o que vence na agenda) e, no domingo, o resumo da semana. No iPhone, funciona com o site instalado na tela de início (Compartilhar → Adicionar à Tela de Início).");
+    var p=panel("Notificações neste aparelho","O resumo da manhã (seu dia: agenda, atrasados, chuva, mercado, treino e pendências do RAC; no domingo, a semana) e a prévia de amanhã, à noite. Só sai quando há algo útil. No iPhone, funciona com o site instalado na tela de início (Compartilhar → Adicionar à Tela de Início).");
     var st=h("p",{class:"sub",role:"status",text:"Conferindo…"}),at=h("button",{type:"button",text:"Ativar neste aparelho",hidden:""}),te=h("button",{type:"button",class:"ghostbtn",text:"Mandar um teste",hidden:""}),de=h("button",{type:"button",class:"ghostbtn",text:"Desativar",hidden:""});
     p.appendChild(h("div",{class:"vfil"},at,te,de));p.appendChild(st);
     var pode="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
@@ -245,7 +245,17 @@
           st.textContent=/push_inscricoes|relation|schema cache/i.test(e.message)?"Falta rodar o supabase/011_push.sql no Supabase.":"Não consegui ativar: "+e.message})};
     te.onclick=function(){te.disabled=true;st.textContent="Mandando…";chamar({tipo:"push_teste"}).then(function(d){st.textContent="Teste enviado para "+d.resultado+". Deve chegar em alguns segundos."},function(e){st.textContent="Não consegui mandar: "+e.message}).then(function(){te.disabled=false})};
     de.onclick=function(){reg().then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(!s)return;return SB.from("push_inscricoes").delete().eq("endpoint",s.endpoint).then(function(){return s.unsubscribe()})}).then(estado,function(e){st.textContent="Não consegui desativar: "+e.message})};
-    estado();return p}
+    estado();p.appendChild(resumosPrefs());return p}
+  /* Resumos da manhã e da noite: liga, desliga e escolhe a hora (Brasília); guardado em PESSOAL.resumos e lido pela rotina "resumo" da função garmin */
+  function resumosPrefs(){
+    var cfg=NUCLEO.rsmConfig(PESSOAL.resumos),env=PESSOAL.resumosEnviados||{},st=h("p",{class:"sub",role:"status"}),box=h("div",{class:"stack rsm-prefs"});
+    function salvar(){pessoalGravar("resumos",cfg,function(m){st.textContent=m});st.textContent="✓ Guardado. Vale a partir da próxima hora."}
+    [["manha","Resumo da manhã","seu dia"],["noite","Prévia de amanhã","à noite"]].forEach(function(x){var k=x[0],c=cfg[k];
+      var cb=h("input",{type:"checkbox","aria-label":x[1]});cb.checked=c.ativo;
+      var sel=h("select",{"aria-label":"Hora do "+x[1].toLowerCase()},NUCLEO.rsmHoras(k).map(function(hr){var o=h("option",{value:String(hr),text:hr+"h"});if(hr===c.hora)o.selected=true;return o}));
+      sel.disabled=!c.ativo;cb.onchange=function(){c.ativo=cb.checked;sel.disabled=!c.ativo;salvar()};sel.onchange=function(){c.hora=+sel.value;salvar()};
+      box.appendChild(h("div",{class:"vfil"},h("label",{class:"nlchk"},cb," "+x[1]+" ("+x[2]+")"),sel,h("span",{class:"sub",text:"último: "+NUCLEO.rsmUltimo(env,k,hojeISO())})))});
+    return h("div",null,h("h3",{class:"mbag",text:"Resumos diários"}),box,st)}
   /* ===== Saúde do RAC: um quadro só com o estado do próprio sistema (cada linha carrega por conta própria) ===== */
   function sisHa(iso){if(!iso)return "nunca";var m=Math.round((Date.now()-new Date(iso).getTime())/6e4);return m<60?"há "+Math.max(1,m)+" min":m<2880?"há "+Math.round(m/60)+" h":"há "+Math.round(m/1440)+" dias"}
   function sisKb(n){return n>=1048576?fmtN(Math.round(n/104857.6)/10)+" MB":fmtN(Math.round(n/1024))+" KB"}
@@ -275,8 +285,8 @@
     var l4=linha("Notificações");
     Promise.all([sisContar("push_inscricoes"),sisQ(function(){return SB.from("rotina_log").select("resumo").order("quando",{ascending:false}).limit(1)}).then(sbOk).catch(function(){return []}),
       ("serviceWorker" in navigator&&"PushManager" in window?Promise.race([navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}),new Promise(function(ok){setTimeout(function(){ok(undefined)},3000)})]):Promise.resolve(undefined))]).then(function(r){
-      var al=((r[1][0]||{}).resumo||{}).alertas||{},push=al.push||"",tg=al.telegram||"",ruim=/^0 de|erro/i.test(push);
-      l4(r[0]===0||ruim?"aviso":"ok",(r[0]==null?"":r[0]+(r[0]===1?" aparelho inscrito":" aparelhos inscritos"))+(r[2]?" · este aparelho recebe":r[2]===null?" · este aparelho não está inscrito":"")+(push?" · último envio: "+push:"")+(tg&&!/sem Telegram/.test(tg)?" · Telegram: "+tg:""))});
+      var al=((r[1][0]||{}).resumo||{}).alertas||{},push=al.push||"",tg=al.telegram||"",rm=(PESSOAL.resumosEnviados||{}).manha||{},ruim=/^0 de|erro/i.test(rm.push||"");
+      l4(r[0]===0||ruim?"aviso":"ok",(r[0]==null?"":r[0]+(r[0]===1?" aparelho inscrito":" aparelhos inscritos"))+(r[2]?" · este aparelho recebe":r[2]===null?" · este aparelho não está inscrito":"")+" · resumo da manhã: "+NUCLEO.rsmUltimo(PESSOAL.resumosEnviados,"manha",hojeISO())+" · prévia de amanhã: "+NUCLEO.rsmUltimo(PESSOAL.resumosEnviados,"noite",hojeISO())+(tg&&!/sem Telegram/.test(tg)?" · Telegram: "+tg:""))});
     /* 5. backup e teste de restauração */
     var l5=linha("Backup e restauração"),tr=PESSOAL.testeRestauracao;
     Promise.resolve().then(function(){return SB.storage.from("backups").list(EU.id,{sortBy:{column:"name",order:"desc"}})}).then(function(r){

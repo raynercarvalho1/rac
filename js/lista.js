@@ -79,7 +79,7 @@
   function listaAtalhos(){
     var d=h("details",{class:"panel famvals"},h("summary",{text:"📱 Siri e a nota do iPhone"}));
     var URL=((window.RACdados||{}).url||"")+"/functions/v1/garmin",PUB=(window.RACdados||{}).chave||"";
-    d.appendChild(h("p",{class:"sub",text:"Dois atalhos no app Atalhos do iPhone: um para falar com a Siri (\"E aí Siri, Lista RAC\" → \"leite, pão e café\") e outro que lê a nota compartilhada \"Lista de compras\" toda vez que o Notas é fechado e traz para cá só o que for novo. A chave abaixo é o que libera os atalhos; ela vale para a casa toda (pode instalar no iPhone da Fernanda também)."}));
+    d.appendChild(h("p",{class:"sub",text:"Atalhos no app Atalhos do iPhone: um para falar com a Siri (\"E aí Siri, Lista RAC\" → \"leite, pão e café\"), outro que lê a nota compartilhada \"Lista de compras\" toda vez que o Notas é fechado e traz para cá só o que for novo, e o \"RAC anota\", que manda qualquer coisa ditada para a Caixa de entrada. Guia completo: docs/atalhos-iphone.md. A chave abaixo é o que libera os atalhos; ela vale para a casa toda (pode instalar no iPhone da Fernanda também)."}));
     var st=h("p",{class:"sub",role:"status"}),gerar=h("button",{type:"button",text:PESSOAL.atalho?"Criar uma chave nova":"Criar a chave dos atalhos"}),out=h("div",{class:"stack"});
     if(PESSOAL.atalho)st.textContent="Chave criada em "+dataBR(String(PESSOAL.atalho.criado).slice(0,10))+". Por segurança ela só aparece na hora de criar; se perdeu, crie uma nova (a antiga para de funcionar).";
     function campo(rot,val){var b=h("button",{type:"button",class:"ghostbtn",text:"Copiar"});b.onclick=function(){try{navigator.clipboard.writeText(val).then(function(){b.textContent="✓ Copiado"})}catch(e){}};
@@ -97,7 +97,10 @@
         "Adicione \"Mostrar Resultado\" (Show Result). Pronto: \"E aí Siri, Lista RAC\" e fale os itens."]],
       ["Atalho 2 · \"Nota para o RAC\" (a nota compartilhada)",["Novo atalho com o nome Nota para o RAC.","Adicione \"Encontrar Notas\" (Find Notes): filtro Nome é Lista de compras, limite 1.",
         "Adicione \"Obter Detalhes das Notas\" (Get Details of Notes) → Corpo (Body).","Adicione \"Obter Conteúdo do URL\" igual ao do atalho 1, mas com tipo = lista_notas e texto = Corpo.",
-        "Na aba Automação, toque em +, escolha App → Notas → \"Está Fechado\" → \"Executar Imediatamente\", e como ação \"Executar Atalho\" → Nota para o RAC. Toda vez que vocês fecharem o Notas, o que for novo na nota entra aqui (título, seções como Farmácia: e o que já foi marcado ficam de fora)."]]];
+        "Na aba Automação, toque em +, escolha App → Notas → \"Está Fechado\" → \"Executar Imediatamente\", e como ação \"Executar Atalho\" → Nota para o RAC. Toda vez que vocês fecharem o Notas, o que for novo na nota entra aqui (título, seções como Farmácia: e o que já foi marcado ficam de fora)."]],
+      ["Atalho 3 · \"RAC anota\" (captura por voz)",["Novo atalho com o nome RAC anota (é o nome que a Siri escuta).","Adicione \"Ditar Texto\" (Dictate Text), idioma Português (Brasil).",
+        "Adicione \"Obter Conteúdo do URL\" igual ao do atalho 1, mas com tipo = captura e texto = Texto Ditado.",
+        "Adicione \"Mostrar Resultado\". Pronto: \"E aí Siri, RAC anota\" → \"precisamos comprar leite\". O texto entra na Caixa de entrada de quem criou a chave (Captura → Caixa de entrada), para você organizar depois; a resposta confirma. O mesmo texto repetido em 2 minutos não duplica."]]];
     passos.forEach(function(p){d.appendChild(h("h3",{class:"mbag",text:p[0]}));d.appendChild(h("ol",{class:"how"},p[1].map(function(t){return h("li",{text:t})})))});
     d.appendChild(h("p",{class:"sub",text:"Quando a nota fiscal da compra for lançada no Mercado, o que estiver nesta lista e aparecer na nota é riscado sozinho."}));
     return d}

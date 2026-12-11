@@ -444,3 +444,11 @@ Mantido sem mudança: segurança do repositório público, regras de IA do produ
 | IA | A recuperação nunca dispara leitura por IA; a pessoa toca em "Ler" | Regra do produto: nada de repetição paga automática |
 
 Detalhe em `docs/rac-mobile.md` (Lote 4); motor em `js/rascunho.js`, regras puras em `nucleo.js` (`rasc*`).
+
+## 16. Assistente pessoal · Entrega 1: resumos e captura por voz na função `garmin` (11/12/2026)
+- **Os resumos moram na função `garmin`, rotina `resumo`, e não numa função nova:** ela já tem o push (VAPID), a agenda do servidor, o "acabando", a chuva e a semana; uma função nova repetiria tudo (segundo sistema de notificações, proibido pelo pedido). As regras ficam puras em `resumos.ts`, testadas por import.
+- **Um job de hora em hora (`rac-resumos`, minuto 20) e a hora escolhida na preferência:** hora configurável sem mexer no cron; minuto 20 para a rotina das 6h ter gravado a Garmin. Tolerância de 2 h recupera uma hora perdida; marca diária em `pessoal.resumosEnviados` impede repetição.
+- **O push da manhã saiu da rotina das 6h:** um só aviso de manhã; a rotina continua com Garmin, alertas de preço e backup.
+- **Captura pelo atalho por função SQL estreita** (`cap_atalho_criar`, SECURITY DEFINER, só `service_role`) em vez de dar ao `service_role` acesso a `captura_itens` e `espacos`: a função só grava texto pendente no espaço pessoal de quem tem a chave.
+- **Fernanda fica para depois:** não tem a tela de Sistema; ativar push e o conteúdo dela são decisão do dono (Documento 26, seção 3).
+

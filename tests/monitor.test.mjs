@@ -45,7 +45,7 @@ function agendamentosReais() {
 }
 /* agendamentos que NÃO entram no catálogo, cada um com o motivo: o vigia (monitor-alerta, 069) é o próprio Monitor e não tem como se avisar da própria falha (precisaria de um
    serviço externo, fora do escopo); a Edge Function e os incidentes dele são vistos em Sistema → Monitor → Ocorrências recentes */
-const FORA_DO_CATALOGO = { "monitor-alerta": "o vigia do próprio Monitor (M4, 069)", "garmin-repescagem": "complemento da rotina das 6h (084): só age quando a Garmin falhou de manhã; a falha aparece em erros e a volta em garmin_dia", "segredos.yml": "varredura independente de segurança, sem métricas operacionais no Monitor" };
+const FORA_DO_CATALOGO = { "monitor-alerta": "o vigia do próprio Monitor (M4, 069)", "garmin-repescagem": "complemento da rotina das 6h (084): só age quando a Garmin falhou de manhã; a falha aparece em erros e a volta em garmin_dia", "rac-resumos": "resumos da manhã e da noite (085): roda de hora em hora e quase sempre não faz nada; o último envio de cada um aparece em Sistema → Notificações (pessoal.resumosEnviados) e as falhas em erros", "segredos.yml": "varredura independente de segurança, sem métricas operacionais no Monitor" };
 /* o que diverge entre o catálogo do monitor e os agendamentos reais (lista vazia = tudo igual) */
 function divergencias(catalogo, real) {
   const d = [], igual = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
@@ -73,7 +73,7 @@ test("divergência: todo processo agendado (pg_cron e GitHub) aparece no monitor
   const real = agendamentosReais();
   assert.ok(Object.keys(real.jobs).length >= 3 && Object.keys(real.workflows).length >= 3, "achou os agendamentos");
   assert.deepEqual(divergencias(N.MON_PROCESSOS, real), []);
-  assert.deepEqual(Object.keys(real.jobs).sort(), ["fiscal-entradas", "garmin-repescagem", "inbox-sync", "monitor-alerta", "rac-newsletter", "rac-rotina", "radar-rotina"]);
+  assert.deepEqual(Object.keys(real.jobs).sort(), ["fiscal-entradas", "garmin-repescagem", "inbox-sync", "monitor-alerta", "rac-newsletter", "rac-resumos", "rac-rotina", "radar-rotina"]);
   assert.deepEqual(Object.keys(real.workflows).sort(), ["noticias.yml", "segredos.yml", "testes.yml", "vagas.yml"]);
 });
 

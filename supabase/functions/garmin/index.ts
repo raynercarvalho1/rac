@@ -3,6 +3,7 @@
 // O site chama com { tipo: "dias" } e { tipo: "ativ" } até a resposta trazer mais: false.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { resumoAlertasPreco } from "./alertas_preco.ts";
+import { diaDeMercado, fraseChuva, montarManha, montarNoite, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type ResumoTipo } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
 import { CAMINHOS, INDISPONIVEIS, JANELA_DIAS, formato, lerBodyBatteryIntervalo, lerEstresseIntervalo, lerFcDia, lerPeso, lerSonoIntervalo, lerSpo2Dia } from "./extras.ts";
 
@@ -500,19 +501,12 @@ async function pushPara(adm: Sb, uid: string, msg: { titulo: string; corpo: stri
 const admin = () => createClient(Deno.env.get("SUPABASE_URL")!, chaveServidor(), { auth: { persistSession: false } });
 
 /* ---------- chuva em Sorocaba hoje (Open-Meteo, previsão por hora, das 6h em diante) ---------- */
-async function chuvaHoje(hoje: string) {
-  const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=-23.50&longitude=-47.46&hourly=precipitation_probability,precipitation&timezone=America%2FSao_Paulo&forecast_days=1");
+async function chuvaDia(dia: string, rotulo: string) {
+  const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=-23.50&longitude=-47.46&hourly=precipitation_probability,precipitation&timezone=America%2FSao_Paulo&forecast_days=2");
   if (!r.ok) throw new Error("Open-Meteo respondeu " + r.status);
-  const h = (await r.json()).hourly as { time: string[]; precipitation_probability: number[]; precipitation: number[] };
-  let ini = -1, fim = -1, max = 0, mm = 0;
-  for (let i = 0; i < h.time.length; i++) {
-    const hr = +h.time[i].slice(11, 13); if (h.time[i].slice(0, 10) !== hoje || hr < 6) continue;
-    const p = h.precipitation_probability[i] ?? 0, m = h.precipitation[i] ?? 0;
-    if (p >= 60 || (p >= 40 && m >= 1)) { if (ini < 0) ini = hr; fim = hr; }
-    max = Math.max(max, p); mm += m;
-  }
-  return ini < 0 ? null : `☔ Chuva em Sorocaba hoje, das ${ini}h às ${fim + 1}h (até ${max}%${mm >= 1 ? ", ~" + Math.round(mm) + " mm" : ""}).`;
+  return fraseChuva((await r.json()).hourly as { time: string[]; precipitation_probability: number[]; precipitation: number[] }, dia, rotulo);
 }
+const chuvaHoje = (hoje: string) => chuvaDia(hoje, "hoje");
 
 /* ---------- resumo da semana (vai no domingo) ---------- */
 const hm = (seg: number) => `${Math.floor(seg / 3600)}h${String(Math.round(seg % 3600 / 60)).padStart(2, "0")}`;
@@ -632,6 +626,14 @@ async function atalho(req: Request) {
     return resp(n.length ? `Novo na lista do site: ${n.join(", ")}.` : "Nada novo na nota.");
   }
   if (corpo.tipo === "acabando") return resp((await acabando(adm, uid, hoje)).join("\n"));
+  /* captura por voz ("E aí Siri, RAC anota"): o texto vai para a Caixa de entrada de quem criou a chave, como item pendente (085, cap_atalho_criar) */
+  if (corpo.tipo === "captura") {
+    const { data: r, error } = await adm.rpc("cap_atalho_criar", { p_user: uid, p_texto: String(corpo.texto ?? "").slice(0, 2000) });
+    if (error) throw error;
+    const x = (r ?? {}) as { ok?: boolean; erro?: string; repetido?: boolean };
+    if (!x.ok) return resp(x.erro === "vazio" ? "Não ouvi nada para anotar." : "A Caixa de entrada desta conta ainda não existe: abra o RAC uma vez e tente de novo.", 400);
+    return resp(x.repetido ? "Já estava anotado na Caixa de entrada." : "Anotado na Caixa de entrada do RAC.");
+  }
   return resp("Pedido desconhecido.", 400);
 }
 
@@ -719,6 +721,7 @@ async function rotina(req: Request) {
   const hoje = iso(new Date(Date.now() - 3 * 3600e3)), res: Record<string, unknown> = {};
   const corpoRotina = await req.json().catch(() => ({})) as { tipo?: string };
   if (corpoRotina?.tipo === "garmin_repescagem") return await repescagemGarmin(adm, uid, hoje);
+  if (corpoRotina?.tipo === "resumo") return await resumosAgendados(adm, uid);
   let tudoOk = true;
   const passo = async (nome: string, f: () => Promise<unknown>) => {
     try { res[nome] = await f(); } catch (e) {
@@ -741,10 +744,8 @@ async function rotina(req: Request) {
   if (domingo) await passo("resumo_semana", async () => { semana = await resumoSemana(adm, uid, hoje); return semana.length; });
   let faltando: string[] = [];
   await passo("acabando", async () => {
-    const { notas } = await historicoCompras(adm, uid, hoje), sem = [0, 0, 0, 0, 0, 0, 0];
-    for (const n of notas) if (n.data >= somaDias(hoje, -120)) sem[new Date(n.data + "T12:00:00Z").getUTCDay()]++;
-    const dia = sem.indexOf(Math.max(...sem));
-    if (!Math.max(...sem) || new Date(hoje + "T12:00:00Z").getUTCDay() !== dia) return "não é dia de mercado";
+    const { notas } = await historicoCompras(adm, uid, hoje);
+    if (!diaDeMercado(notas.map((n) => n.data), hoje)) return "não é dia de mercado";
     faltando = (await acabando(adm, uid, hoje)).slice(0, 8);
     return faltando.length;
   });
@@ -754,16 +755,69 @@ async function rotina(req: Request) {
     const compra = faltando.length ? "🛒 Dia de mercado. Deve estar acabando: " + faltando.join(", ") + "." : null;
     const partes = [chuva, compra, semana.length ? "Sua semana\n" + semana.join("\n") : null, linhas.length ? "Próximos dias\n" + linhas.join("\n") : null].filter(Boolean) as string[];
     if (!partes.length) return { itens: 0 };
-    /* push: o essencial em poucas linhas; ao tocar, abre a Agenda (ou o Resumo, no domingo) */
-    const corpoPush = [chuva, compra, semana.length ? "Sua semana: " + semana.join(" · ") : null, linhas.length ? linhas.length + (linhas.length > 1 ? " itens" : " item") + " na agenda: " + ev[0].t : null].filter(Boolean).join("\n");
-    return { itens: ev.length, telegram: await telegram("Dia a Dia RAC\n\n" + partes.join("\n\n")),
-      push: await pushPara(adm, uid, { titulo: domingo ? "Dia a Dia RAC — resumo da semana" : "Dia a Dia RAC — hoje", corpo: corpoPush, url: domingo && semana.length ? "./#resumo" : compra && !linhas.length ? "./#lista" : "./#agenda", tag: "rotina" }) };
+    /* o push da manhã saiu daqui em 11/12/2026: é o resumo da manhã (tipo "resumo", job rac-resumos), na hora escolhida em Sistema → Notificações */
+    return { itens: ev.length, telegram: await telegram("Dia a Dia RAC\n\n" + partes.join("\n\n")), push: "no resumo da manhã" };
   });
   /* resumo diário dos alertas de preço do Mercado: só para o dono (uid acima), em passo próprio; não mexe em nada do relógio (alertas_preco.ts) */
   await passo("alertas_preco", () => resumoAlertasPreco(adm, uid, hoje, (msg) => pushPara(adm, uid, msg)));
   if (domingo) await passo("backup", () => backupSemanal(adm, uid, hoje));
   await adm.from("rotina_log").insert({ user_id: uid, ok: tudoOk, resumo: res });
   return responder({ ok: tudoOk, ...res });
+}
+
+/* ---------- resumos da manhã e da noite (Assistente, Entrega 1, 11/12/2026) ----------
+   O job rac-resumos chama de hora em hora com {tipo:"resumo"}. Preferência do dono em pessoal.resumos ({manha:{ativo,hora}, noite:{ativo,hora}},
+   padrão 6h e 21h, editada em Sistema → Notificações); a marca do que já saiu hoje em pessoal.resumosEnviados (no máximo um de cada por dia).
+   Só leitura das fontes que a rotina já lia (registros, pessoal, notas/itens, garmin_*, lista) + Caixa de entrada (cap_pendentes, 085) e sinais.
+   Nada a dizer = nada enviado. Uma fonte que falha não derruba o resumo: vai para erros e o resto segue. */
+async function resumosAgendados(adm: Sb, uid: string) {
+  const agora = new Date(), { dia: hoje } = agoraBrasilia(agora), amanha = somaDias(hoje, 1);
+  const { data: pref } = await adm.from("pessoal").select("chave,valor").eq("user_id", uid).in("chave", ["resumos", "resumosEnviados"]);
+  const P: Record<string, unknown> = {}; for (const x of pref ?? []) P[(x as any).chave] = (x as any).valor;
+  const devidos = resumosDevidos(resumoConfig(P.resumos), P.resumosEnviados, agora);
+  if (!devidos.length) return responder({ ok: true, resumo: "nada na hora" });
+  const falhas: string[] = [];
+  const tentar = async <T>(nome: string, f: () => Promise<T>, padrao: T): Promise<T> => {
+    try { return await f(); } catch (e) {
+      falhas.push(nome); await adm.from("erros").insert({ user_id: uid, origem: "resumo: " + nome, mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); return padrao;
+    }
+  };
+  const agenda = await tentar("agenda", () => agendaServidor(adm, uid, hoje), [] as { data: string; t: string }[]);
+  const notas = await tentar("compras", async () => (await historicoCompras(adm, uid, hoje)).notas.map((n) => n.data), [] as string[]);
+  const capturas = await tentar("caixa", async () => { const { data, error } = await adm.rpc("cap_pendentes", { p_user: uid }); if (error) throw error; return Number(data) || 0; }, 0);
+  const sinais = await tentar("sinais", async () => {
+    const { data, error } = await adm.from("sinais").select("entidade,severidade").eq("dono", uid).eq("estado", "aberto").in("severidade", ["atencao", "urgente"]).limit(5);
+    if (error) throw error; return (data ?? []).map((s: any) => "Monitor: " + s.entidade);
+  }, [] as string[]);
+  const garminDesde = await tentar("garmin", async () => {
+    const { data } = await adm.from("garmin_dia").select("atualizado").eq("user_id", uid).order("atualizado", { ascending: false }).limit(1);
+    const ult = (data ?? [])[0]?.atualizado as string | undefined;
+    return ult && Date.now() - Date.parse(ult) > 30 * 3600e3 ? ult : null;   /* mais de 30 h sem gravar = atrasada */
+  }, null as string | null);
+  const diasSemTreino = await tentar("treino", async () => {
+    const { data } = await adm.from("garmin_ativ").select("tipo,inicio").eq("user_id", uid).gte("inicio", somaDias(hoje, -30)).order("inicio", { ascending: false }).limit(30);
+    const t = (data ?? []).find((a: any) => !/^(walking|casual_walking|speed_walking)$/.test(String(a.tipo ?? "")));   /* caminhada não conta (decisão de 23/11/2026) */
+    return t ? diasEntre(String((t as any).inicio).slice(0, 10), hoje) : null;
+  }, null as number | null);
+  const enviados = { ...((P.resumosEnviados ?? {}) as Record<string, unknown>) }, res: Record<string, unknown> = {};
+  for (const tipo of devidos as ResumoTipo[]) {
+    const diaAlvo = tipo === "manha" ? hoje : amanha;
+    const chuva = await tentar("chuva", () => chuvaDia(diaAlvo, tipo === "manha" ? "hoje" : "amanhã"), null as string | null);
+    const acabandoL = diaDeMercado(notas, diaAlvo) ? await tentar("acabando", async () => (await acabando(adm, uid, hoje)).slice(0, 8), [] as string[]) : [];
+    const domingo = new Date(hoje + "T12:00:00Z").getUTCDay() === 0;
+    const semana = tipo === "manha" && domingo ? await tentar("semana", () => resumoSemana(adm, uid, hoje), [] as string[]) : [];
+    const d: DadosResumo = { dia: hoje, chuva, agenda, acabando: acabandoL, semana, diasSemTreino, garminDesde, capturas, sinais };
+    const aviso = tipo === "manha" ? montarManha(d) : montarNoite(d);
+    const push = aviso ? await pushPara(adm, uid, { titulo: aviso.titulo, corpo: aviso.corpo, url: aviso.url, tag: aviso.tag }) : null;
+    const st = push ?? "nada a dizer";
+    res[tipo] = { linhas: aviso?.linhas ?? 0, push: st };
+    /* marca o dia mesmo sem aviso (nada a dizer); com push recusado por todos os aparelhos (sem inscrição), também, para não insistir de hora em hora */
+    enviados[tipo] = { dia: hoje, quando: agora.toISOString(), linhas: aviso?.linhas ?? 0, push: st };
+  }
+  if (falhas.length) res.falhas = falhas;
+  const { error } = await adm.from("pessoal").upsert({ user_id: uid, chave: "resumosEnviados", valor: enviados, atualizado: agora.toISOString() }, { onConflict: "user_id,chave" });
+  if (error) throw error;
+  return responder({ ok: true, resumo: res });
 }
 
 /* Repescagem da Garmin (faxina 11/12/2026): a Garmin às vezes responde 500/504 ao token por horas (06 a 08/12/2026, pelos dois caminhos) e a rotina

@@ -3217,8 +3217,11 @@ Família e da Casa.
 - Marcas `-- status: pendente` retiradas das 051, 052, 053, 054, 056, 059, 060 e 063 (todas aplicadas, conferidas por `list_migrations`); testes ajustados; só a 040 (substituída) mantém a marca. README atualizado (I-08 resolvida).
 - `tests/intelligence_tela.test.mjs` falhava também na `main` (3 casos) por depender do mês: de novembro a janeiro o lembrete automático de IPVA vira um sinal a mais; e o caso vazio não simulava a pasta de backups. O teste agora tira os veículos do IPVA e simula um backup de hoje (9/9).
 - Avisos de segurança do Supabase revisados: as 24 funções SECURITY DEFINER são usadas pelo site, pelo RLS ou pela API de espaços (nada revogado; decisão registrada); `pg_net` em public e as duas tabelas sem política ficam como estão.
-### 2. O que estamos fazendo
-- PR, CI, merge e publicação do site; publicação da função `garmin` e aplicação da 084 depois da função (a 084 chama a repescagem, que a função antiga não conhece).
-### 3. O que vamos fazer
 - PRs #17 (POC do iCloud, superada pelo Inbox em produção) e #184 (documento paralelo de planejamento, contra a regra de fonte única) fechados com comentário; branches mantidas.
+- Publicação (conferida): PR #247 com CI verde (6 jobs), merge d48ab8e; site servindo `VERSAO` 2026-12-11.1 (sw.js, app.js com `versaoChecar`, nucleo.js com `atuVersaoSw`). O workflow `garmin-publicar` falhou por falta do `SUPABASE_ACCESS_TOKEN` no Environment `supabase-producao`; a função `garmin` foi publicada pelo MCP (v33, ativa, conferida arquivo por arquivo). Depois, 084 aplicada: `garmin-repescagem` em `cron.job` (15 16,21 * * *, ativo); chamada de teste respondeu 200 "nada a fazer: a Garmin já sincronizou hoje".
+### 2. O que estamos fazendo
+- Nada em andamento deste lote.
+### 3. O que vamos fazer
+- Conferir na primeira falha real da Garmin se a repescagem recupera o dia (erros com "(repescagem)" e `garmin_dia.atualizado`).
+- Dono: gravar o `SUPABASE_ACCESS_TOKEN` no Environment `supabase-producao` (sem ele o workflow `garmin-publicar` não publica).
 - Dono: ligar a proteção contra senha vazada (Authentication → senhas); decidir o #197 (política de privacidade: a página já está no ar, o PR traz doc, teste e link no app) e o #246 (compra Amazon sem NF, aberto em 10/12, aguarda revisão).

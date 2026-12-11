@@ -3,7 +3,7 @@ titulo: Garmin: sincronização restabelecida pelo Worker (função v30)
 tipo: estado
 categoria: garmin
 tags: garmin, estado
-estado: ativo
+estado: substituido
 origem: Garmin 05/12/2026
 data: 2026-12-05
 ---

@@ -47,4 +47,4 @@ A Central Financeira saiu do 2º lugar porque depende de uma decisão de produto
 
 **Ordem de produção:** função `garmin` publicada **antes** da 086 (jobs); a 085 (funções) pode ir antes (a função antiga trataria `{tipo:"resumo"}` como a rotina inteira).
 
-**Estado:** ver `historico-diario.md` (11/12/2026 (3)).
+**Estado (11/12/2026):** implementado, testado, integrado (PR #254) e publicado: função `garmin` v35, migrations 085 e 086 aplicadas e conferidas, site 2026-12-11.3 pelo Pages. Falta a validação do dono no iPhone (resumos, toque, preferência e atalho "RAC anota"). Detalhes em `historico-diario.md` (11/12/2026 (3)).

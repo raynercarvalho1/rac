@@ -5930,7 +5930,7 @@
     var midias=(d&&d.midias||[]).filter(function(m){var mo=M[m.momento_id];return casa(memTextoMomento(mo)+" "+(m.titulo||"")+" "+(m.descricao||"")+" "+(m.legenda||"")+" "+(m.albuns||[]).join(" "))&&periodo(memData(m,mo))&&(!pes||memPessoas(m,mo).some(function(p){return norm(p)===pes}))&&(!f.favoritos||m.favorito===true)});
     return {momentos:momentos,midias:midias}}
   /* ---- RAC Mobile · Lote 4: rascunho de formulário (js/rascunho.js). Puro: decide a chave, se há algo a guardar, se o rascunho ainda vale e o texto do aviso. ----
-     Um rascunho mora SÓ neste aparelho (texto em localStorage, fotos em IndexedDB), por pessoa: nunca vai ao banco nem a outro aparelho. */
+     Um rascunho mora SÓ neste aparelho (texto e fotos guardados no navegador), por pessoa: nunca vai ao banco nem a outro aparelho. */
   var RASC_PREFIXO="rac-rasc:",RASC_VALIDADE_MS=7*864e5,RASC_MAX_ARQ=40*1024*1024,RASC_REABRIR_MS=30*60e3;
   function rascChave(usuario,chave){usuario=String(usuario||"").replace(/[^\w-]/g,"");chave=String(chave||"").replace(/[^\w:.-]/g,"");return usuario&&chave?RASC_PREFIXO+usuario+":"+chave:null}
   /* sujo = algum campo diferente do valor com que o formulário abriu, ou algum arquivo escolhido */

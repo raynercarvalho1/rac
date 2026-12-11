@@ -24,13 +24,15 @@
     var ant=RASC_ATIVOS[chave];if(ant){ant.salvar(true);ant.desligar()}
     var k=NUCLEO.rascChave(rascUsuario(),chave),campos=o.campos||{},arqs=o.arquivos||{},inicial={},rec={},pend=null,ativo=!!k,restaurando=false;
     Object.keys(campos).forEach(function(n){if(campos[n])inicial[n]=rascValor(campos[n])});var ini0=JSON.parse(JSON.stringify(inicial));
+    /* o extra (tanque, pessoas, id da tentativa) só suja o rascunho se mudou desde que a tela abriu ou foi limpa: depois do Salvar, o estado que ficou na tela não volta como rascunho */
+    function extraJ(){try{return o.extra?JSON.stringify(o.extra()):""}catch(e){return ""}}var baseX=extraJ();
     function valores(){var v={};Object.keys(campos).forEach(function(n){if(campos[n])v[n]=rascValor(campos[n])});return v}
     function arquivosDe(n){var inp=arqs[n],l=inp&&inp.files&&inp.files.length?[].slice.call(inp.files):[];return l.length?l:(rec[n]||[])}
     function nArq(){return Object.keys(arqs).reduce(function(s,n){return s+arquivosDe(n).length},0)}
     function salvar(forcar){if(!ativo||restaurando)return false;   /* no meio da restauração, guardar agora apagaria o que ainda vai voltar */
       if(forcar!==true&&o.raiz&&o.raiz.isConnected===false)return false;   /* o formulário já saiu da tela (salvo, cancelado ou fechado): nada a guardar; só o redesenho força */
       clearTimeout(pend);pend=null;var v=valores(),x=o.extra?o.extra():null;
-      if(!NUCLEO.rascSujo(inicial,v,nArq())&&!(x&&x.sujo)){rascLs(k,null);return false}
+      if(!NUCLEO.rascSujo(inicial,v,nArq())&&!(x&&x.sujo&&JSON.stringify(x)!==baseX)){rascLs(k,null);return false}
       RASC_VIVOS[k]=1;return rascLs(k,{t:Date.now(),v:v,x:x,a:Object.keys(arqs).filter(function(n){return arquivosDe(n).length})})}
     function adiar(){if(!ativo)return;clearTimeout(pend);pend=setTimeout(salvar,400)}
     /* foto escolhida: vai já para o IndexedDB (até o limite somado; vídeo grande fica de fora e o aviso pede para escolher de novo) */
@@ -42,9 +44,9 @@
     function limpar(){clearTimeout(pend);pend=null;rascLs(k,null);delete RASC_VIVOS[k];delete RASC_AVISO[k];var m=rascLs(RASC_MARCA);if(m&&m.c===chave)rascLs(RASC_MARCA,null);
       if(aviso&&aviso.parentNode)aviso.parentNode.removeChild(aviso);aviso=null;rec={};
       Object.keys(arqs).forEach(function(n){if(arqs[n])try{arqs[n].value=""}catch(e){}rascIdbOp("readwrite",function(s){return s["delete"](k+"|"+n)}).catch(function(){})});
-      inicial=valores();return true}
+      inicial=valores();baseX=extraJ();return true}
     function marcar(){salvar();rascLs(RASC_MARCA,{u:rascUsuario(),c:chave,t:Date.now(),h:location.hash})}
-    var aviso=null,ctl={chave:chave,salvar:salvar,limpar:limpar,desligar:desligar,arquivos:arquivosDe,marcar:marcar,sujo:function(){return NUCLEO.rascSujo(inicial,valores(),nArq())}};
+    var aviso=null,ctl={chave:chave,salvar:salvar,limpar:limpar,desligar:desligar,arquivos:arquivosDe,marcar:marcar,sujo:function(){var x=o.extra?o.extra():null;return NUCLEO.rascSujo(inicial,valores(),nArq())||!!(x&&x.sujo&&JSON.stringify(x)!==baseX)}};
     if(!k){ctl.restaurado=Promise.resolve(null);return ctl}
     RASC_ATIVOS[chave]=ctl;
     Object.keys(campos).forEach(function(n){var el=campos[n];if(!el)return;el.addEventListener("input",adiar);el.addEventListener("change",adiar)});

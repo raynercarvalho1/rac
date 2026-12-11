@@ -763,7 +763,7 @@
   /* ao sair, apaga deste aparelho as cópias que já estão salvas na conta */
   $("#sair").addEventListener("click",function(){
     Object.keys(localStorage).forEach(function(k){if(k.indexOf("rac-p-")===0){var cp=copiaLer(k.slice(6));if(cp&&cp.ok)localStorage.removeItem(k)}});
-    hojeLimparLocal();rascLimparTudo();
+    rascLimparTudo();hojeLimparLocal();
     SB.auth.signOut().then(function(){location.reload()})});
 
   /* Vagas de Análise de Dados e BI (vagas.json, coletado do portal Mentora Dados).

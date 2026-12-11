@@ -39,7 +39,7 @@ test("estrutura: o módulo é carregado pelos formulários, está no service wor
   for (const m of ["familia", "fiscal", "memorias", "captura"]) assert.match(app, new RegExp('(^|[,{"])' + m + '"?:\\[[^\\]]*"rascunho"'), m + " depende de rascunho");
   assert.ok(sw.includes('"./js/rascunho.js"'));
   assert.doesNotMatch(r, /\bSB\.|from\(|rpc\(|fetch\(/, "o rascunho nunca sai do aparelho");
-  assert.match(app, /rascLimparTudo\(\);\s*SB\.auth\.signOut/, "sair da conta apaga os rascunhos");
+  assert.match(app, /rascLimparTudo\(\);hojeLimparLocal\(\);\s*SB\.auth\.signOut/, "sair da conta apaga os rascunhos");
   for (const [f, k] of [["familia", "abast:novo:"], ["fiscal", "fiscal:notas"], ["memorias", "memorias:adicionar"], ["captura", '"captura"']])
     assert.ok(fs.readFileSync(new URL(`../js/${f}.js`, import.meta.url), "utf8").includes(k), f);
 });

@@ -254,7 +254,7 @@
       var cb=h("input",{type:"checkbox","aria-label":x[1]});cb.checked=c.ativo;
       var sel=h("select",{"aria-label":"Hora do "+x[1].toLowerCase()},NUCLEO.rsmHoras(k).map(function(hr){var o=h("option",{value:String(hr),text:hr+"h"});if(hr===c.hora)o.selected=true;return o}));
       sel.disabled=!c.ativo;cb.onchange=function(){c.ativo=cb.checked;sel.disabled=!c.ativo;salvar()};sel.onchange=function(){c.hora=+sel.value;salvar()};
-      box.appendChild(h("div",{class:"vfil"},h("label",{class:"nlchk"},cb," "+x[1]+" ("+x[2]+")"),sel,h("span",{class:"sub",text:"último: "+NUCLEO.rsmUltimo(env,k,hojeISO())})))});
+      box.appendChild(h("div",{class:"rsm-linha"},h("label",{class:"rsm-rot"},cb,h("span",{text:x[1]+" ("+x[2]+")"})),sel,h("span",{class:"sub rsm-ult",text:"Último: "+NUCLEO.rsmUltimo(env,k,hojeISO())})))});
     return h("div",null,h("h3",{class:"mbag",text:"Resumos diários"}),box,st)}
   /* ===== Saúde do RAC: um quadro só com o estado do próprio sistema (cada linha carrega por conta própria) ===== */
   function sisHa(iso){if(!iso)return "nunca";var m=Math.round((Date.now()-new Date(iso).getTime())/6e4);return m<60?"há "+Math.max(1,m)+" min":m<2880?"há "+Math.round(m/60)+" h":"há "+Math.round(m/1440)+" dias"}
@@ -658,7 +658,7 @@
     root.appendChild(pb);
     root.appendChild(pushPainel());
     /* rotina automática */
-    var pr=panel("Rotina automática","Todo dia às 6h o servidor atualiza a Garmin, vê se vai chover, confere a agenda e manda os avisos (notificação e Telegram); aos domingos manda o resumo da semana e guarda um backup.");
+    var pr=panel("Rotina automática","Todo dia às 6h o servidor atualiza a Garmin, avisa os alertas de preço do Mercado e, aos domingos, guarda um backup. Se a Garmin falhar, tenta de novo às 8h15, 10h15, 13h15 e 18h15. A notificação da manhã e a prévia da noite saem na hora escolhida em Resumos diários, acima.");
     var lr=h("ul",{class:"wl"},h("li",null,h("span",{class:"sub",text:"Carregando…"})));pr.appendChild(lr);root.appendChild(pr);
     Promise.resolve().then(function(){return SB.from("rotina_log").select("quando,ok,resumo").order("quando",{ascending:false}).limit(10)}).catch(function(e){return {error:e}}).then(function(r){lr.innerHTML="";
       if(r.error){lr.appendChild(h("li",null,h("span",{class:"qrwarn",text:/rotina_log|relation|schema cache/i.test(r.error.message)?"A rotina ainda não está ligada: falta rodar o supabase/008_sistema.sql.":"Não consegui ler ("+r.error.message+")."})));return}

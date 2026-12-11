@@ -1652,3 +1652,13 @@ html{touch-action:manipulation}
   html.logado.rt .main .wh a.more{padding:12px 8px;margin:-12px 0}
 }
 .rasc-aviso{margin:0 0 var(--rac-esp-3)}
+
+/* Resumos diários (Sistema → Notificações; Assistente, Entrega 1, 11/12/2026): rótulo inteiro numa linha, hora ao lado, último envio embaixo */
+.rsm-prefs{gap:12px}
+.rsm-linha{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 0;border-top:1px solid var(--rac-borda)}
+.rsm-linha:first-child{border-top:0}
+.rsm-rot{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:0;font-weight:600;cursor:pointer}
+.rsm-rot input{width:22px;height:22px;flex:none;margin:0}
+.rsm-linha select{width:auto;min-width:96px;flex:none}
+.rsm-ult{flex:1 1 100%;margin:0}
+

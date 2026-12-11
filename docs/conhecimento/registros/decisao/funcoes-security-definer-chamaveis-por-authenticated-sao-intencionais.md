@@ -18,4 +18,4 @@ Revisão uma a uma (site, regras de RLS e outras funções): 12 são chamadas pe
 
 ## Relacionados
 
-Também ficam como estão: pg_net no schema public (a extensão não pode ser movida de schema) e rac_segredos e seguranca_catalogo sem política (de propósito: ninguém de fora lê). Pendente só do dono: ligar a proteção contra senha vazada em Authentication.
+Também ficam como estão: pg_net no schema public (a extensão não pode ser movida de schema) e rac_segredos e seguranca_catalogo sem política (de propósito: ninguém de fora lê). A proteção contra senha vazada (Leaked password protection) só existe no plano Pro do Supabase; o projeto está no plano Free, então o aviso do linter fica aceito (decisão do dono, 11/12/2026). Compensa: MFA (TOTP) exigido pela trava "mfa" da 022 nas tabelas pessoais.

@@ -60,6 +60,6 @@ jobs:
           V: ${{ inputs.versao_cli }}
         run: |
           test -n "$SUPABASE_ACCESS_TOKEN" || { echo "falta o segredo SUPABASE_ACCESS_TOKEN no Environment supabase-producao"; exit 1; }
-          npx --yes "supabase@${V}" functions deploy garmin --project-ref hofnhbxnfebfnncwxrds --no-verify-jwt
+          npx --yes "supabase@${V}" functions deploy garmin --project-ref hofnhbxnfebfnncwxrds --no-verify-jwt --yes
       - name: Resumo
         run: echo "função garmin publicada a partir do commit ${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"

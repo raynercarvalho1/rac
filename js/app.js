@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-08.4",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-11.1",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -48,9 +48,24 @@
       delete MODULOS[n];var on=!(typeof navigator!=="undefined"&&navigator.onLine===false),e=new Error("não consegui carregar a seção "+n+(on?" (o arquivo não chegou, mesmo com a conexão ativa; tentativas: "+MOD_TENTATIVAS+")":" (sem internet)"));
       e.codigo="modulo_indisponivel";e.modulo=n;e.online=on;e.tentativas=MOD_TENTATIVAS;erro(e)};
     document.head.appendChild(s)}
+  /* Versão nova publicada com a página aberta (faxina 11/12/2026): antes de baixar uma seção nova (no máximo a cada 10 min) e ao voltar ao site,
+     lê a VERSAO do sw.js; se mudou e nada se perde (NUCLEO.atuVersaoNova), recarrega a página no mesmo endereço. Sem rede ou lento (2,5 s): segue como está. */
+  var VER={ult:Date.now(),indo:false};
+  function versaoChecar(forcar){
+    if(VER.indo||(!forcar&&Date.now()-VER.ult<600000)||(typeof navigator!=="undefined"&&navigator.onLine===false))return Promise.resolve(false);
+    VER.ult=Date.now();
+    var prazo=new Promise(function(ok){setTimeout(function(){ok(null)},2500)});
+    return Promise.race([fetch("sw.js?ver="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():null}).catch(function(){return null}),prazo]).then(function(txt){
+      var sec=document.documentElement.getAttribute("data-sec")||"inicio";
+      var d=NUCLEO.atuVersaoNova({atual:MOD_VERSAO,servidor:NUCLEO.atuVersaoSw(txt),foco:voltaFoco(),aberto:!!$("#capfundo"),
+        sujo:NUCLEO.atuFormSujo(atuCampos(document.getElementById(sec)).concat(atuCampos($("#capfundo"))))});
+      if(!d.recarregar)return false;
+      VER.indo=true;location.reload();return true}).catch(function(){return false})}
   function modulo(n){
     if(MODULOS[n])return MODULOS[n];
-    MODULOS[n]=Promise.all((MOD_DEPS[n]||[]).map(modulo)).then(function(){return new Promise(function(ok,erro){moduloScript(n,0,ok,erro)})});
+    MODULOS[n]=versaoChecar(false).then(function(rec){
+      if(rec)return new Promise(function(){});   /* a página vai recarregar: não mistura o módulo novo com o núcleo antigo */
+      return Promise.all((MOD_DEPS[n]||[]).map(modulo))}).then(function(){return new Promise(function(ok,erro){moduloScript(n,0,ok,erro)})});
     return MODULOS[n]}
   function precisa(l){return Promise.all(l.map(modulo))}
   /* cartão da tela inicial que depende de um módulo: aparece "carregando" e é trocado quando o módulo chega */
@@ -1567,6 +1582,7 @@
     if(ev&&ev.type==="pageshow"&&!ev.persisted)return;
     if(typeof inboxBarraAtualizar==="function")inboxBarraAtualizar();   /* o selo do Inbox na barra (só o dono) */
     var saiu=VOLTA.saiu;VOLTA.saiu=0;var pend=notifPendente(true);notifDiag();if(!saiu)return;
+    if(Date.now()-saiu>=300000)versaoChecar(true);   /* 5 min fora: confere se saiu versão nova (recarrega só se nada se perde) */
     /* espera o destino guardado da notificação: se o toque levou a outra página, a atualização automática da página antiga não roda */
     pend.then(function(foi){if(foi||Date.now()-NOTIF_ULT<15000)return;
       var sec=document.documentElement.getAttribute("data-sec")||"inicio";

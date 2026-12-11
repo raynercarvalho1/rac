@@ -138,7 +138,7 @@ const nCompras = (db) => contar(db, "notas");
 
 test("060: proposta idempotente, só soma (não altera a 059), funções de rotina só para o service_role, definer com search_path vazio, sem despesa, sem CPF", () => {
   const s = ler(P60), sem = s.replace(/^--.*$/gm, "");
-  assert.match(s.split("\n")[0], /^-- status: pendente/); assert.match(s.slice(0, 400), /PROPOSTA 060 · NÃO APLICADA EM PRODUÇÃO/); assert.match(sem, /begin;[\s\S]*commit;/);
+  assert.match(s.split("\n")[0], /^-- Aplicado em produção em 20\/11\/2026/); assert.match(s.slice(0, 500), /PROPOSTA 060 · APLICADA EM PRODUÇÃO/); assert.match(sem, /begin;[\s\S]*commit;/);
   for (const f of ["nf_entradas_retomar(integer)", "nf_entradas_reconciliar()", "nf_rotina_fiscal_sql()", "nf_validacao_pendentes(integer)", "nf_validacao_registrar(uuid, jsonb)"]) {
     assert.ok(sem.includes(`revoke all on function public.${f} from public, anon, authenticated;`), f + " sem acesso de quem entra"); assert.ok(sem.includes(`grant execute on function public.${f} to service_role;`), f + " só service_role");
   }

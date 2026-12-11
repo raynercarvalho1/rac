@@ -717,6 +717,8 @@ async function rotina(req: Request) {
   const uid = (pes ?? []).map((x: any) => x.user_id).find((u: string) => !naoDono.has(u));
   if (!uid) return responder({ erro: "dono não encontrado" }, 404);
   const hoje = iso(new Date(Date.now() - 3 * 3600e3)), res: Record<string, unknown> = {};
+  const corpoRotina = await req.json().catch(() => ({})) as { tipo?: string };
+  if (corpoRotina?.tipo === "garmin_repescagem") return await repescagemGarmin(adm, uid, hoje);
   let tudoOk = true;
   const passo = async (nome: string, f: () => Promise<unknown>) => {
     try { res[nome] = await f(); } catch (e) {
@@ -762,6 +764,34 @@ async function rotina(req: Request) {
   if (domingo) await passo("backup", () => backupSemanal(adm, uid, hoje));
   await adm.from("rotina_log").insert({ user_id: uid, ok: tudoOk, resumo: res });
   return responder({ ok: tudoOk, ...res });
+}
+
+/* Repescagem da Garmin (faxina 11/12/2026): a Garmin às vezes responde 500/504 ao token por horas (06 a 08/12/2026, pelos dois caminhos) e a rotina
+   das 6h perdia o dia. O pg_cron "garmin-repescagem" chama de novo à tarde: se a Garmin ainda não gravou nada hoje (garmin_dia.atualizado), roda SÓ os
+   passos da Garmin (sem chuva, agenda, push nem backup, que já rodaram). Não escreve no rotina_log (o Monitor continua vendo a rotina das 6h como ela foi,
+   e a 068 deixa a função sem leitura do resumo); falha vai para erros com "(repescagem)". Se já sincronizou hoje, não faz nada. */
+async function repescagemGarmin(adm: any, uid: string, hoje: string) {
+  const inicioDia = new Date(hoje + "T03:00:00Z").toISOString();   /* meia-noite em America/Sao_Paulo */
+  const { data: feito } = await adm.from("garmin_dia").select("data").eq("user_id", uid).gte("atualizado", inicioDia).limit(1);
+  if ((feito ?? []).length) return responder({ ok: true, repescagem: "nada a fazer: a Garmin já sincronizou hoje" });
+  const res: Record<string, unknown> = {};
+  let falhou = false;
+  const passo = async (nome: string, f: () => Promise<unknown>) => {
+    try { res[nome] = await f(); } catch (e) {
+      falhou = true; res[nome] = { erro: (e as Error).message ?? String(e) };
+      await adm.from("erros").insert({ user_id: uid, origem: "rotina: " + nome + " (repescagem)", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
+    }
+  };
+  let tok: string | null = null;
+  await passo("garmin_token", async () => { tok = await token(); return "ok"; });
+  if (tok) {
+    res["garmin_token_via"] = caminhoDoToken;
+    await passo("garmin_dias", () => sincDias(adm, tok!, uid, {}, hoje, 13));
+    await passo("garmin_treinos", () => sincAtiv(adm, tok!, uid, {}));
+    await passo("garmin_extras", () => sincExtras(adm, tok!, uid, {}, hoje));
+    await passo("garmin_rotas", () => sincRotas(adm, tok!, uid, { max: 4 }));
+  }
+  return responder({ ok: !falhou, repescagem: true, ...res });
 }
 
 Deno.serve(async (req) => {

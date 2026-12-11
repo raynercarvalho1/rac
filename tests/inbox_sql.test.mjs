@@ -1,4 +1,4 @@
-// RAC Inbox · I1 · migration 051 (PREPARADA, NÃO APLICADA em produção): texto do SQL e, num Postgres de verdade dentro do Node (PGlite), RLS, isolamento entre usuários,
+// RAC Inbox · I1 · migration 051 (aplicada em produção em 15/11/2026): texto do SQL e, num Postgres de verdade dentro do Node (PGlite), RLS, isolamento entre usuários,
 // trava MFA, privilégios mínimos, integridade por chave composta, restrições e a garantia de que o banco NÃO tem onde guardar credencial nem conteúdo de e-mail.
 // Tudo fictício. Sem rede, sem tocar no Supabase. O PGlite só existe no teste (RAC_PGLITE=<caminho>; no GitHub vem do testes.yml).
 // Limitação: o PGlite prova o PostgreSQL (RLS, privilégios, checks, gatilhos); não prova o Supabase real (papéis e JWT reais) nem a aplicação em produção, que é do dono.
@@ -22,8 +22,8 @@ const TABELAS = ["inbox_contas", "inbox_pastas", "inbox_sincronizacao", "inbox_m
 test("no CI o PGlite está instalado: os testes de banco da 051 não podem ser pulados", () => { if (process.env.CI) assert.ok(PGlite, "sem PGlite no CI (testes.yml instala o @electric-sql/pglite)"); });
 
 test("051 (texto): pendente (não aplicada), uma transação, só cria, RLS + mfa + sem anon, sem service_role, sem nenhuma coluna de credencial ou de conteúdo de e-mail", () => {
-  assert.equal(S51.split("\n")[0], "-- status: pendente", "o banco real ainda não tem: tests/banco.test.mjs a trata como pendente (todo)");
-  assert.match(S51, /NÃO APLICADA/); assert.match(S51, /\nbegin;[\s\S]*\ncommit;/);
+  assert.match(S51.split("\n")[0], /^-- Aplicado em produção em 15\/11\/2026/, "aplicada: tests/banco.test.mjs confere que o banco real tem o que ela cria");
+  assert.doesNotMatch(S51, /NÃO APLICADA/); assert.match(S51, /\nbegin;[\s\S]*\ncommit;/);
   const s = semComent(S51);
   for (const t of TABELAS) assert.match(s, new RegExp(`create table if not exists public\\.${t} \\(`));
   assert.equal((s.match(/create table /g) || []).length, 4);

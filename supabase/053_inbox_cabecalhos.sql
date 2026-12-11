@@ -1,6 +1,6 @@
--- status: pendente
+-- Aplicado em produção em 15/11/2026 (conferido por list_migrations em 11/12/2026)
 -- RAC Inbox · I2 (sincronização, docs/inbox.md): cache de CABEÇALHOS das mensagens, escrito só pela Edge Function "rac-inbox" (conexão direta como dono das tabelas).
--- PREPARADA, NÃO APLICADA em produção (o dono roda no SQL Editor, com autorização própria). Pode rodar de novo sem estragar nada.
+-- PREPARADA, aplicada em produção (ver linha 1) (o dono roda no SQL Editor, com autorização própria). Pode rodar de novo sem estragar nada.
 -- Ordem: 051 (inbox_pastas, inbox_mensagens_ref) → este arquivo.
 -- Autorização do dono (15/11/2026): a I2 persiste os metadados e referências necessários (remetente, destinatários, assunto, data e estado de leitura).
 --

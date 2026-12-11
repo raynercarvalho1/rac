@@ -58,7 +58,7 @@ function montar({ dono = true, papel = "dono" } = {}) {
     sbOk: (r) => { if (r.error) throw new Error(r.error.message); return r.data; },
     $: (s) => (s === "#atust" ? atust : s === "#capfundo" ? ctx.captura : null), captura: null,
     PAPEL: papel, isOwner: () => dono, SEM_TABELA: false, pendentes: () => [], SIS: { conflitos: {} }, pessoalCarregar: () => Promise.resolve(),
-    novoId: (() => { let i = 0; return () => "id" + ++i; })(), logErro() {}, redesenhos: 0, route() {}, Event: class { constructor(t) { this.type = t; } },
+    novoId: (() => { let i = 0; return () => "id" + ++i; })(), logErro() {}, redesenhos: 0, route() {}, versoes: 0, versaoChecar() { ctx.versoes++; return Promise.resolve(false); }, Event: class { constructor(t) { this.type = t; } },
   };
   ctx.window = ctx;
   ctx.addEventListener = (t, f) => ((ouvJan[t] = ouvJan[t] || []).push(f));

@@ -22,7 +22,7 @@ const SEGREDO_A = '{"u":"a@icloud.example","s":"aaaa-bbbb-cccc-dddd"}', SEGREDO_
 test("no CI o PGlite está instalado: os testes de banco da 052 não podem ser pulados", () => { if (process.env.CI) assert.ok(PGlite, "sem PGlite no CI (testes.yml instala o @electric-sql/pglite)"); });
 
 test("052 (texto): pendente, uma transação, schema PRIVADO, nenhuma função em public, nenhum grant para o site além da leitura de colunas não sensíveis, nada escreve o segredo em log ou erro", () => {
-  assert.equal(S52.split("\n")[0], "-- status: pendente"); assert.match(S52, /NÃO APLICADA/); assert.match(S52, /\nbegin;[\s\S]*\ncommit;/);
+  assert.match(S52.split("\n")[0], /^-- Aplicado em produção em 15\/11\/2026/); assert.doesNotMatch(S52, /NÃO APLICADA/); assert.match(S52, /\nbegin;[\s\S]*\ncommit;/);
   const s = semComent(S52);
   assert.match(s, /create schema if not exists inbox_cofre;/); assert.match(s, /revoke all on schema inbox_cofre from public, anon, authenticated, service_role;/);
   assert.ok(!/create (or replace )?function public\./i.test(s), "nenhuma função em public: nada vira RPC da Data API");

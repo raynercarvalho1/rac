@@ -3208,3 +3208,17 @@ Família e da Casa.
 - PR da branch `claude/rac-harness-modernization` para a `main`, com o CI completo.
 ### 3. O que vamos fazer
 - Depois do merge, numa sessão nova: conferir que a `rac-otimizado` foi instalada pelo script do ambiente e que o `superpowers` não carrega no RAC.
+
+## 11/12/2026 · Faxina: versão nova com a aba aberta, repescagem da Garmin, migrations e avisos de segurança
+### 1. O que fizemos
+- Levantamento do site (só leitura) a pedido do dono; ele pediu para começar pela faxina.
+- Erro "NUCLEO.inbComAssinatura is not a function" (erros, 06/12): aba aberta antes da publicação baixava o módulo novo sobre o núcleo antigo. Agora `versaoChecar` (js/app.js) confere a VERSAO do sw.js antes de baixar uma seção nova (no máximo a cada 10 min) e ao voltar ao site depois de 5 min, e recarrega só se nada se perde (`NUCLEO.atuVersaoSw`, `NUCLEO.atuVersaoNova`). Versão 2026-12-11.1.
+- Garmin: a Garmin respondeu 500/504 ao token de 06 a 08/12 pelos dois caminhos (voltou em 09/12). Repescagem à tarde: `repescagemGarmin` na função `garmin` e a migration `084_garmin_repescagem.sql` (job 13h15 e 18h15), só se a Garmin ainda não gravou nada no dia, sem push nem rotina_log. Teste `tests/garmin_repescagem.test.mjs`.
+- Marcas `-- status: pendente` retiradas das 051, 052, 053, 054, 056, 059, 060 e 063 (todas aplicadas, conferidas por `list_migrations`); testes ajustados; só a 040 (substituída) mantém a marca. README atualizado (I-08 resolvida).
+- `tests/intelligence_tela.test.mjs` falhava também na `main` (3 casos) por depender do mês: de novembro a janeiro o lembrete automático de IPVA vira um sinal a mais; e o caso vazio não simulava a pasta de backups. O teste agora tira os veículos do IPVA e simula um backup de hoje (9/9).
+- Avisos de segurança do Supabase revisados: as 24 funções SECURITY DEFINER são usadas pelo site, pelo RLS ou pela API de espaços (nada revogado; decisão registrada); `pg_net` em public e as duas tabelas sem política ficam como estão.
+### 2. O que estamos fazendo
+- PR, CI, merge e publicação do site; publicação da função `garmin` e aplicação da 084 depois da função (a 084 chama a repescagem, que a função antiga não conhece).
+### 3. O que vamos fazer
+- PRs #17 (POC do iCloud, superada pelo Inbox em produção) e #184 (documento paralelo de planejamento, contra a regra de fonte única) fechados com comentário; branches mantidas.
+- Dono: ligar a proteção contra senha vazada (Authentication → senhas); decidir o #197 (política de privacidade: a página já está no ar, o PR traz doc, teste e link no app) e o #246 (compra Amazon sem NF, aberto em 10/12, aguarda revisão).

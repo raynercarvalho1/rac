@@ -1,5 +1,5 @@
--- status: pendente
--- PROPOSTA 060 · NÃO APLICADA EM PRODUÇÃO (Central Fiscal: correção definitiva, 20/11/2026). O dono roda no SQL Editor ANTES do site novo. Pode rodar de novo sem erro. NÃO altera a 059 (já aplicada): só soma.
+-- Aplicado em produção em 20/11/2026 (conferido por list_migrations em 11/12/2026)
+-- PROPOSTA 060 · APLICADA EM PRODUÇÃO (ver linha 1) (Central Fiscal: correção definitiva, 20/11/2026). O dono roda no SQL Editor ANTES do site novo. Pode rodar de novo sem erro. NÃO altera a 059 (já aplicada): só soma.
 -- Por que existe (docs/fiscal.md, "Correção definitiva"):
 --   1) Notas confirmadas ("Estou de acordo") que ficaram "Falta concluir no Mercado" não tinham nova tentativa AUTOMÁTICA (só o botão): agora há tentativas com intervalo crescente (1 h, 6 h, 24 h, 72 h, 168 h; até 6),
 --      sempre pelas decisões já guardadas, sem nova leitura nem nova confirmação, sem duplicar compra (o lock e o vínculo da 059 continuam). Depois da 6ª falha continua o botão "Tentar de novo".

@@ -41,6 +41,8 @@ async function ambiente(t = {}, opc = {}) {
   try {
     await a.pag.evaluate(instalarBanco, { espacos: ESPACOS, usuario: USR, t: { captura_itens: [antigo(1, "comprar leite, pão e café")], compras: [], garmin_dia: [], garmin_ativ: [], sinais: [], pessoal: [], ...t } });
     await a.pag.evaluate(() => { localStorage.removeItem("rac-fila"); });
+    /* sem o lembrete automático de IPVA (de novembro a janeiro ele vira um sinal a mais e mudava a ordem e o limite; corrigido em 11/12/2026): o assunto aqui são os sinais */
+    await a.pag.evaluate(async () => { await precisa(["fonte-familia"]); Object.keys(FAM).forEach((k) => { if (FAM[k].veic && !/antigo/i.test(FAM[k].n)) FAM[k].n += " (antigo)"; }); });
   } catch (e) { await a.fechar(); throw e; }
   return a;
 }
@@ -159,7 +161,7 @@ test("widget Sinais abertos: lista no máximo N sinais com o motivo em uma linha
     const r = await pag.evaluate(async () => { await precisa(["widgets-sinais"]); const w = WIDGETS["sinais.abertos"], no = await w.renderizar({ config: { limite: 2 } }); return { html: no.innerText, links: [...no.querySelectorAll("a")].map((a) => a.getAttribute("href")) }; });
     assert.match(r.html, /Pagar o IPVA[\s\S]*venceu há 1 dia/); assert.ok(r.links.includes("#sinais"), "leva à página completa"); assert.equal((r.html.match(/Urgente|Atenção|Informativo/g) || []).length, 2, "respeita o limite de 2");
     assert.ok((await escritas(pag)).every((x) => x.startsWith("pessoal.")));
-    const vazio = await pag.evaluate(async () => { window.PESSOAL.lembretes = []; window.PESSOAL.ultimoBackup = new Date().toISOString().slice(0, 10); window.__bd.t.captura_itens = []; sgxEsquecer(); return await WIDGETS["sinais.abertos"].renderizar({ config: { limite: 3 } }); });
+    const vazio = await pag.evaluate(async () => { const st = window.SB.storage.from; window.SB.storage.from = (b) => Object.assign(st(b), { list: () => Promise.resolve({ data: [{ name: new Date().toISOString().slice(0, 10) + ".json" }], error: null }) }); window.PESSOAL.lembretes = []; window.PESSOAL.ultimoBackup = new Date().toISOString().slice(0, 10); window.__bd.t.captura_itens = []; sgxEsquecer(); return await WIDGETS["sinais.abertos"].renderizar({ config: { limite: 3 } }); });
     assert.equal(vazio.vazio, true); assert.match(vazio.texto, /Nada precisa da sua atenção agora/);
     const dd = await pag.evaluate(() => { const d = WIDGETS["sinais.abertos"]; return { cat: d.categoria, dom: d.dominio, v: d.versao, max: d.config[0].max }; }); assert.deepEqual(dd, { cat: "Inteligência", dom: "sinais", v: 1, max: 7 });
     assert.deepEqual(erros, []);

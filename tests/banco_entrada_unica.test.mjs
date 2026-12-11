@@ -24,7 +24,7 @@ const trecho = (arq, ini, fim) => { const t = ler(arq), i = t.indexOf(ini); asse
 // ---------- análise estática da 059 ----------
 test("059: proposta idempotente que SUBSTITUI a 040; definer com search_path vazio; sem anon; sem despesa; não toca em 034/037/039 nem em notas_fiscais", () => {
   const s = ler(P59), sem = s.replace(/^--.*$/gm, "");
-  assert.match(s.split("\n")[0], /^-- status: pendente/); assert.match(s.slice(0, 400), /PROPOSTA 059 · NÃO APLICADA EM PRODUÇÃO/);
+  assert.match(s.split("\n")[0], /^-- Aplicado em produção em 16\/11\/2026/); assert.match(s.slice(0, 500), /PROPOSTA 059 · APLICADA EM PRODUÇÃO/);
   assert.match(sem, /begin;[\s\S]*commit;/);
   assert.ok(!/create or replace function public\.nota_fiscal_salvar(_doc)?\(|create or replace function public\.nota_fiscal_atualizar_situacao|alter table public\.notas_fiscais(_itens|_docs)?\b/.test(sem), "as funções e tabelas fiscais existentes não são recriadas nem alteradas");
   assert.ok(!/insert into public\.(registros|pedidos|compras_online)|financeiro/i.test(sem), "nada de Financeiro nem despesa");

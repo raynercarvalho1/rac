@@ -343,7 +343,7 @@
   /* ===== Tela do RAC Hoje (#rachoje). Abrir a tela só LÊ (coletor, regras do núcleo, cache deste aparelho e o histórico em ia_custos):
      a IA só é chamada pelos botões "Analisar" e "Perguntar", depois de uma confirmação explícita, e nunca no lugar de um erro
      aparece uma análise simulada. Só do dono. ===== */
-  var HJ={x:null,corpo:null,sel:null,ocupado:false,erro:null,aviso:"",cfg:undefined,exibida:null,slotHist:null,slotPend:null,slotAviso:null,tmr:null,blocos:null,foco:null,treino:undefined,extras:{},slotMudou:null,auto:false,autoVerificando:false,autoMotivo:"",vis:false};
+  var HJ={x:null,corpo:null,sel:null,ocupado:false,erro:null,aviso:"",cfg:undefined,exibida:null,slotHist:null,slotPend:null,slotAviso:null,tmr:null,blocos:null,foco:null,retro:null,treino:undefined,extras:{},slotMudou:null,auto:false,autoVerificando:false,autoMotivo:"",vis:false};
   /* "Dados recentes" só com data conferida (ou registro de hoje); "Leitura realizada" é só leitura concluída, o dado pode ser antigo */
   var HJ_ESTADOS={ok:"Dados recentes",lida:"Leitura realizada",parcial:"Leitura parcial",vazia:"Sem dados",falhou:"Falhou",desatualizada:"Desatualizada",ausente:"Não lida"};
   var HJ_PRIO={alta:"Alta",media:"Média","média":"Média",baixa:"Baixa"};
@@ -529,6 +529,32 @@
       var ver=h("button",{type:"button",class:"rh-link",text:"ver análise completa"});ver.onclick=function(){var el=document.getElementById&&document.getElementById("rh-analise");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"start"})};box.appendChild(ver);return box}
     if(HJ.ocupado&&HJ.auto)box.appendChild(h("span",{class:"rh-selo-ia",text:"Analisando o dia com a IA… (até 2 minutos)"}));
     box.appendChild(h("p",{text:hjResumoDia(x)}));return box}
+  /* Retrospectiva semanal (Entrega 2 do assistente, Doc 26): os últimos 7 dias lidos pelos PROVEDORES da Timeline (js/prov.js, com a sessão de quem vê; o orquestrador corta o privado),
+     sem tabela de cópia, sem índice e sem IA. As regras (agrupar, contar, estado parcial) são NUCLEO.retroSemana; cada linha abre o registro original.
+     Lido uma vez por abertura da tela, como os blocos do dia (o botão de atualizar do topo relê). Uma fonte que falha deixa o cartão parcial; as outras seguem. */
+  var HJ_RETRO_MODS=["kit","prov-registros","prov-saude","prov-compras","prov-lembretes","prov-agenda","prov-memorias"],HJ_RETRO_DOM=["registros","saude","compras","mercado","lembretes","agenda","memorias"];
+  function hjRetroLista(itens){return rkLista(itens.map(function(i){return {titulo:i.titulo,sub:[i.origem,i.resumo].filter(Boolean).join(" · "),meta:i.dia,href:i.link,marca:i.pendente?"media":null,cat:i.cat}}),true)}
+  function hjRetroPintar(corpo,R){corpo.innerHTML="";
+    if(R.estado==="erro"){corpo.appendChild(rkEstado("erro","Nenhuma fonte da semana respondeu ("+R.falhas.join(", ")+"). O resto do RAC Hoje continua valendo; tente de novo pelo botão de atualizar."));return}
+    if(R.estado==="parcial")corpo.appendChild(rkAlerta("aviso","Leitura parcial",R.falhas.join(", ")+(R.falhas.length===1?" não respondeu":" não responderam")+". O que veio das outras fontes está abaixo."));
+    if(!R.total){corpo.appendChild(rkEstado("vazio","Nada registrado nos últimos 7 dias. Treinos, compras, memórias, registros da família e pendências aparecem aqui quando forem lançados."));return}
+    if(R.destaques.length)corpo.appendChild(h("ul",{class:"rh-retro-dest","aria-label":"Destaques da semana"},R.destaques.map(function(d){
+      return h("li",null,h("a",{class:"rh-retro-chip",href:d.href},h("b",{class:"rac-t-num",text:String(d.n)}),h("span",{text:d.texto.replace(/^\d+\s/,"")})))})));
+    var g=h("div",{class:"rh-retro-grade"});
+    R.secoes.forEach(function(s){var b=h("section",{class:"rh-retro-sec","aria-label":s.rotulo},h("span",{class:"rac-t-rotulo",text:s.rotulo+" · "+s.n}),hjRetroLista(s.itens));
+      if(s.mais)b.appendChild(h("a",{class:"rac-t-legenda rh-retro-mais",href:"#timeline",text:"e mais "+s.mais+" na Timeline"}));g.appendChild(b)});
+    if(R.proximos.n){var b=h("section",{class:"rh-retro-sec","aria-label":"Próximos 7 dias"},h("span",{class:"rac-t-rotulo",text:"Próximos 7 dias · "+R.proximos.n}),hjRetroLista(R.proximos.itens));
+      if(R.proximos.mais)b.appendChild(h("a",{class:"rac-t-legenda rh-retro-mais",href:"#agenda",text:"e mais "+R.proximos.mais+" na Agenda"}));g.appendChild(b)}
+    corpo.appendChild(g)}
+  function hjCardRetro(){if(HJ.retro)return HJ.retro;
+    var hoje=hojeISO(),de=NUCLEO.somaDiasISO(hoje,-6),corpo=h("div",{class:"rac-pilha rh-retro"},rkEstado("carregando","Lendo a sua semana…"));
+    var c=hjRecolhivel(rkCard("Sua semana",corpo,{sub:"De "+dataBR(de).slice(0,5)+" a "+dataBR(hoje).slice(0,5)+": só o que está registrado no RAC, sem IA. Toque num item para abrir o original.",acao:rkLink("ter","Abrir a Timeline","#timeline")}),"Sua semana");
+    c.className+=" rh-largo";c.id="rh-semana";HJ.retro=c;
+    precisa(HJ_RETRO_MODS).then(function(){return Promise.all([provJanela({de:de,ate:hoje,limite:200,provedores:HJ_RETRO_DOM}),
+        provProximos({ate:NUCLEO.somaDiasISO(hoje,7),limite:30,provedores:["agenda","lembretes"]}).catch(function(e){logErro("hoje (semana)",e);return {eventos:[],falhas:[{rotulo:"Agenda"}]}})])}).then(function(r){
+      hjRetroPintar(corpo,NUCLEO.retroSemana({hoje:hoje,de:de,eventos:r[0].eventos,proximos:r[1].eventos,falhas:r[0].falhas.concat(r[1].falhas||[]),provedores:r[0].provedores}))
+    }).catch(function(e){corpo.innerHTML="";corpo.appendChild(rkEstado("erro","Não consegui montar a retrospectiva agora. O resto do RAC Hoje continua valendo."));logErro("hoje (semana)",e)});
+    return c}
   function hjDesenhar(){
     var x=HJ.x,corpo=HJ.corpo;if(!x||!corpo)return;corpo.innerHTML="";
     var hist=hojeHistorico(),a=hist.filter(function(y){return y.chave===HJ.sel})[0]||hist[0]||null,pacote=hojePacote(x),def=a?NUCLEO.hojeDefasagem(a,pacote,x.hoje,Date.now()):null,
@@ -553,6 +579,7 @@
     corpo.appendChild(hjBlocosFoco());
     var cs=hjCardSaude(x);if(cs){cs.className+=" rh-largo rh-saude";corpo.appendChild(cs)}
     var cg=hjCardGastos(x);if(cg){cg.className+=" rh-largo";corpo.appendChild(cg)}
+    try{corpo.appendChild(hjCardRetro())}catch(e){logErro("hoje (semana)",e)}
     corpo.appendChild(hjBlocosDia());
     /* 3. análise da IA e pergunta (a lógica, o cache e a cobrança são os de antes) */
     var pa=h("div",{class:"rac-pilha"});HJ.slotAviso=h("div");pa.appendChild(hjAutoControle());pa.appendChild(HJ.slotAviso);
@@ -759,7 +786,7 @@
       var sim=h("button",{type:"button",class:"ghostbtn pri",text:"Confirmar e ligar"}),nao=h("button",{type:"button",class:"ghostbtn",text:"Cancelar"});
       sim.onclick=function(){pessoalGravar("hojeIaAuto",true);hjDesenhar();hjAutoTentar()};nao.onclick=function(){hjDesenhar()};caixa.appendChild(h("div",{class:"vfil"},sim,nao))};
     caixa.appendChild(b);return caixa}
-  function hjCarregar(forcar){var corpo=HJ.corpo;corpo.innerHTML="";if(forcar){HJ.blocos=null;HJ.foco=null;HJ.treino=undefined;HJ.extras={}}corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("carregando","Lendo as fontes do dia…")));
+  function hjCarregar(forcar){var corpo=HJ.corpo;corpo.innerHTML="";if(forcar){HJ.blocos=null;HJ.foco=null;HJ.retro=null;HJ.treino=undefined;HJ.extras={}}corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("carregando","Lendo as fontes do dia…")));
     return hjConfig().then(function(){return hojeMontar(forcar)}).then(function(x){HJ.x=x;hjDesenhar();hjAutoTentar()})
       .catch(function(e){corpo.innerHTML="";corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("erro","Não consegui carregar agora.",h("div",{class:"rac-linha-flex"},rkBtn("sec","tentar de novo",{onclick:null}),e?h("span",{class:"rac-t-mono",text:"Detalhe técnico: "+(e.message||e)}):null))));
         var b=corpo.querySelector("button");if(b)b.onclick=function(){hjCarregar(forcar)};logErro("hoje",e)})}
@@ -772,7 +799,7 @@
     /* outra aba deste aparelho mudou o que o RAC Hoje guarda (análise, chamada sem resultado): repinta só o histórico, as chamadas sem resultado e o aviso, sem chamar nada.
        O listener é um só (hojeOuvir, também usado pela sessão em outra aba). */
     hojeOuvir();
-    HJ.corpo=h("div",{class:"rh"});HJ.blocos=null;HJ.foco=null;HJ.treino=undefined;HJ.extras={};root.appendChild(HJ.corpo);hjCarregar(false)}
+    HJ.corpo=h("div",{class:"rh"});HJ.blocos=null;HJ.foco=null;HJ.retro=null;HJ.treino=undefined;HJ.extras={};root.appendChild(HJ.corpo);hjCarregar(false)}
   /* a vigilância da sessão começa quando o módulo carrega (antes de a tela abrir), para a memória do RAC Hoje não sobreviver a um logout em outra aba */
   hojeOuvir();
   /* voltar ao app (a 2ª janela do dia costuma começar com o app já aberto): só tenta a automática; não redesenha nada */

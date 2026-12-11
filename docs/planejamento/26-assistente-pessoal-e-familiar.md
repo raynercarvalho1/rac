@@ -43,8 +43,8 @@ A Central Financeira saiu do 2º lugar porque depende de uma decisão de produto
 - **Captura por voz:** atalho "RAC anota" (Ditar Texto → função `garmin` com `tipo: captura`) grava na Caixa de entrada de quem criou a chave (`cap_atalho_criar`, só `service_role`, sem duplicar o mesmo texto em 2 min) e responde "Anotado na Caixa de entrada do RAC."
 - **Garmin:** repescagem em 4 horários (8h15, 10h15, 13h15, 18h15), cada um só age se o dia não sincronizou; atraso aparece no resumo da manhã.
 
-**Onde:** `supabase/functions/garmin/resumos.ts` (regras puras), `supabase/functions/garmin/index.ts` (rotina `resumo`, atalho `captura`), `supabase/085_assistente_resumos_captura.sql`, `js/sistema.js` (`resumosPrefs`), `js/lista.js` (Atalho 3), `nucleo.js` (`rsm*`), `docs/atalhos-iphone.md`, teste `tests/resumos.test.mjs`.
+**Onde:** `supabase/functions/garmin/resumos.ts` (regras puras), `supabase/functions/garmin/index.ts` (rotina `resumo`, atalho `captura`), `supabase/086_assistente_agendamentos.sql` (jobs), `supabase/085_assistente_resumos_captura.sql`, `js/sistema.js` (`resumosPrefs`), `js/lista.js` (Atalho 3), `nucleo.js` (`rsm*`), `docs/atalhos-iphone.md`, teste `tests/resumos.test.mjs`.
 
-**Ordem de produção:** função `garmin` publicada **antes** da 085 (a função antiga trataria `{tipo:"resumo"}` como a rotina inteira).
+**Ordem de produção:** função `garmin` publicada **antes** da 086 (jobs); a 085 (funções) pode ir antes (a função antiga trataria `{tipo:"resumo"}` como a rotina inteira).
 
 **Estado:** ver `historico-diario.md` (11/12/2026 (3)).

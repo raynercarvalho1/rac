@@ -144,7 +144,7 @@ Migrations aplicadas em produção (conferido em 27/11/2026 por `list_migrations
 ## Assistente pessoal e familiar (11/12/2026; plano e estado das oito frentes: `docs/planejamento/26-assistente-pessoal-e-familiar.md`)
 | Tema | JavaScript | Documento | Teste | SQL | Edge Function |
 |---|---|---|---|---|---|
-| Resumos da manhã e da noite (push na hora escolhida; preferência em Sistema → Notificações) | `js/sistema.js` (`resumosPrefs`), `nucleo.js` (`rsm*`) | `26`, `19` (seção 16) | `resumos.test.mjs` | `085` (job `rac-resumos`, `cap_pendentes`) | `garmin` (`resumos.ts`, rotina `resumo`) |
+| Resumos da manhã e da noite (push na hora escolhida; preferência em Sistema → Notificações) | `js/sistema.js` (`resumosPrefs`), `nucleo.js` (`rsm*`) | `26`, `19` (seção 16) | `resumos.test.mjs` | `085` (`cap_pendentes`), `086` (job `rac-resumos`) | `garmin` (`resumos.ts`, rotina `resumo`) |
 | Captura por voz ("RAC anota") e guia de Atalhos do iPhone | `js/lista.js` (`listaAtalhos`, Atalho 3) | `docs/atalhos-iphone.md` | `resumos.test.mjs` | `085` (`cap_atalho_criar`) | `garmin` (atalho `tipo: captura`) |
-| Repescagem Garmin em 4 horários | — | `26` | `garmin_repescagem.test.mjs`, `resumos.test.mjs` | `085` (substitui o horário da `084`) | `garmin` |
+| Repescagem Garmin em 4 horários | — | `26` | `garmin_repescagem.test.mjs`, `resumos.test.mjs` | `086` (substitui o horário da `084`) | `garmin` |
 

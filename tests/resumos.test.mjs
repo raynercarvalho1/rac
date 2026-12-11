@@ -8,7 +8,7 @@ import { RESUMO_PADRAO, agoraBrasilia, diaDeMercado, fraseChuva, montarManha, mo
 createRequire(import.meta.url)("../nucleo.js");
 const N = globalThis.RACnucleo;
 const ler = (a) => fs.readFileSync(new URL("../" + a, import.meta.url), "utf8");
-const F = ler("supabase/functions/garmin/index.ts"), M = ler("supabase/085_assistente_resumos_captura.sql"), S = ler("js/sistema.js"), L = ler("js/lista.js");
+const F = ler("supabase/functions/garmin/index.ts"), M = ler("supabase/085_assistente_resumos_captura.sql") + ler("supabase/086_assistente_agendamentos.sql"), S = ler("js/sistema.js"), L = ler("js/lista.js");
 const utc = (s) => new Date(s);   // horário UTC; Brasília = UTC-3
 
 test("configuração: padrão 6h e 21h, horas fora da faixa voltam ao padrão, ativo só booleano", () => {
@@ -96,7 +96,7 @@ test("captura por voz: atalho grava pela função estreita, com resposta de conf
   assert.match(L, /Atalho 3 · \\"RAC anota\\"/); assert.match(L, /tipo = captura/);
 });
 
-test("migration 085: funções só do service_role, sem duplicar em 2 min, jobs reexecutáveis e sem chave no arquivo", () => {
+test("migrations 085 e 086: funções só do service_role, sem duplicar em 2 min, jobs reexecutáveis e sem chave no arquivo", () => {
   for (const f of ["cap_pendentes(uuid)", "cap_atalho_criar(uuid, text)"]) {
     assert.ok(M.includes(`revoke all on function public.${f} from public, anon, authenticated;`), f);
     assert.ok(M.includes(`grant execute on function public.${f} to service_role;`), f);

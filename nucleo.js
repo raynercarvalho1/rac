@@ -5943,7 +5943,7 @@
   function rascAviso(reg,nArq,faltam,agora){var d=new Date(reg.t),hoje=new Date(agora),dd=function(n){return (n<10?"0":"")+n},
       quando=(d.toDateString()===hoje.toDateString()?"hoje":dd(d.getDate())+"/"+dd(d.getMonth()+1))+" às "+dd(d.getHours())+":"+dd(d.getMinutes());
     return "Recuperei o que você tinha preenchido ("+quando+")"+(nArq?", com "+nArq+(nArq===1?" foto ou arquivo":" fotos ou arquivos"):"")+". Nada foi salvo ainda: confira e toque em salvar."+(faltam?" "+faltam+(faltam===1?" arquivo não pôde ser guardado neste aparelho: escolha-o de novo.":" arquivos não puderam ser guardados neste aparelho: escolha-os de novo."):"")}
-  /* Resumos da manhã e da noite (Assistente, Entrega 1): mesmas regras de supabase/functions/garmin/resumos.ts (resumoConfig), para a tela de Sistema */
+  /* Resumos da manhã e da noite (Assistente, Entrega 1): mesmas regras do resumos.ts da função garmin (resumoConfig), para a tela de Sistema */
   var RSM_PADRAO={manha:{ativo:true,hora:6},noite:{ativo:true,hora:21}},RSM_FAIXA={manha:[5,11],noite:[17,23]};
   function rsmConfig(v){var o=v&&typeof v==="object"?v:{},out={};["manha","noite"].forEach(function(k){var x=o[k]&&typeof o[k]==="object"?o[k]:{},f=RSM_FAIXA[k],hr=Math.round(Number(x.hora));
     out[k]={ativo:typeof x.ativo==="boolean"?x.ativo:RSM_PADRAO[k].ativo,hora:isFinite(hr)&&hr>=f[0]&&hr<=f[1]?hr:RSM_PADRAO[k].hora}});return out}

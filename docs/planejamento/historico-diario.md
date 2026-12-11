@@ -3248,10 +3248,10 @@ Família e da Casa.
 ## 11/12/2026 (3) · Assistente pessoal e familiar: avaliação das oito frentes e Entrega 1 (resumos, captura por voz, Garmin)
 ### 1. O que fizemos
 - Avaliação das oito frentes com o estado real (Documento 26): o que existe, o que falta, riscos e a ordem das entregas, reorganizada (Central Financeira depois, por depender de decisão do dono sobre entradas e saldo).
-- Entrega 1 implementada e testada: resumo da manhã e prévia de amanhã na função `garmin` (rotina `resumo`, regras puras em `resumos.ts`), preferência em Sistema → Notificações, captura por voz "RAC anota" (atalho `tipo: captura` → Caixa de entrada), repescagem Garmin em 4 horários e aviso de Garmin atrasada no resumo; migration 085; D-05 decidido; versão do site 2026-12-11.3.
+- Entrega 1 implementada e testada: resumo da manhã e prévia de amanhã na função `garmin` (rotina `resumo`, regras puras em `resumos.ts`), preferência em Sistema → Notificações, captura por voz "RAC anota" (atalho `tipo: captura` → Caixa de entrada), repescagem Garmin em 4 horários e aviso de Garmin atrasada no resumo; migrations 085 (funções) e 086 (jobs); D-05 decidido; versão do site 2026-12-11.3.
 - Testes: `tests/resumos.test.mjs` (novo, 9 casos) e os afetados (`monitor`, `notificacao`, `mercado_alertas_push`, `estrutura`, `nucleo`, `garmin_repescagem`, `planejamento`) passando no Node 24.
 ### 2. O que estamos fazendo
-- PR, CI, merge, publicação da função `garmin` (workflow) e só depois a migration 085, com conferência por leitura.
+- PR, CI, merge, publicação da função `garmin` (workflow) com a 085 (funções) antes e a 086 (jobs) só depois da função, com conferência por leitura.
 ### 3. O que vamos fazer
 - Dono: validar no iPhone o resumo da manhã e a prévia da noite, o toque abrindo o conteúdo e o atalho "RAC anota".
 - Decisões do dono pendentes (Documento 26, seção 3): fonte de entradas e saldo da Central Financeira; orçamento de US$ 2/mês para a IA dos Sinais; resumos da Fernanda.

@@ -3241,6 +3241,6 @@ Família e da Casa.
 - Testes novos: `tests/mobile_rascunho.test.mjs` (5 casos, com a página recarregada no meio) e o último caso de `tests/memorias_tela.test.mjs`. Desktop 1920 × 1080 conferido por captura, sem rolagem lateral.
 - Versão do site 2026-12-11.2 (`sw.js`, `js/app.js`, `index.html`). Documentos atualizados: `docs/rac-mobile.md`, `docs/mapa.md`, `19-registro-de-decisoes.md` (seção 15) e RAC Knowledge (estado, decisão e dois erros).
 ### 2. O que estamos fazendo
-- PR da branch `claude/cool-cori-9bfd73` para a `main`, com o CI completo, merge e conferência da versão servida.
+- PR #251 com CI completo verde (Grupo 1 em 3 partes, Grupo 2 PGlite, Gitleaks), mesclado na `main` (commit `36f5f93`); o workflow "pages build and deployment" desse commit terminou com sucesso. A leitura direta do site publicado não foi possível desta sessão (domínio bloqueado pela rede da nuvem): a versão servida fica para a conferência no aparelho.
 ### 3. O que vamos fazer
 - Validação do dono e da Fernanda no iPhone 16 Pro Max (Safari e app instalado), pelo roteiro de `docs/rac-mobile.md`, seção "Validação".

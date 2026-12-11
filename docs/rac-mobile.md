@@ -47,7 +47,7 @@ Fonte oficial da frente RAC Mobile (decisão do dono em 08/12/2026). Uso real: o
 
 ## Validação
 
-**Pendente no iPhone 16 Pro Max (Safari e app instalado), dono e Fernanda, depois da versão 2026-12-11.2:**
+**Validado pelo dono no iPhone 16 Pro Max em 11/12/2026, versão 2026-12-11.2: tudo correu bem.** Roteiro usado (reaproveitável nos próximos lotes):
 1. Abastecimento: foto do painel, abrir a câmera da bomba e, se o iPhone recarregar, conferir que tudo volta. Para forçar: abra vários apps pesados com a câmera do RAC aberta.
 2. Central Fiscal: fotografar uma nota, sair do app e voltar.
 3. Memórias: escrever o título, marcar "Olivia aparece" e escolher fotos.

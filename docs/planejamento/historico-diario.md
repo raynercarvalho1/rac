@@ -3243,4 +3243,4 @@ Família e da Casa.
 ### 2. O que estamos fazendo
 - PR #251 com CI completo verde (Grupo 1 em 3 partes, Grupo 2 PGlite, Gitleaks), mesclado na `main` (commit `36f5f93`); o workflow "pages build and deployment" desse commit terminou com sucesso. A leitura direta do site publicado não foi possível desta sessão (domínio bloqueado pela rede da nuvem): a versão servida fica para a conferência no aparelho.
 ### 3. O que vamos fazer
-- Validação do dono e da Fernanda no iPhone 16 Pro Max (Safari e app instalado), pelo roteiro de `docs/rac-mobile.md`, seção "Validação".
+- Validação no iPhone 16 Pro Max feita pelo dono em 11/12/2026 com a versão 2026-12-11.2, pelo roteiro de `docs/rac-mobile.md` (seção "Validação"): tudo correu bem. RAC Mobile (Lotes 1 a 5) encerrado.

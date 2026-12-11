@@ -69,7 +69,8 @@
     function mostrar(no){st.innerHTML="";if(no)st.appendChild(no)}
     function enviar(arquivos){var t=txt.value;if(enviando)return;if(!t.trim()&&!arquivos.length){txt.focus();return}
       enviando=true;if(!tentativa)tentativa=novoId();ocupado(true);mostrar(rkEstado("carregando","Guardando…"));
-      capCriar({id:tentativa,texto:t,tipo:tipo.value,arquivos:arquivos,origem:opc.origem||"app"}).then(function(r){txt.value="";tipo.value="";tentativa=null;enviando=false;
+      if(rasc)rasc.salvar();
+      capCriar({id:tentativa,texto:t,tipo:tipo.value,arquivos:arquivos,origem:opc.origem||"app"}).then(function(r){txt.value="";tipo.value="";tentativa=null;enviando=false;if(rasc)rasc.limpar();
         var s=r.item.sugestao||{},trecho=NUCLEO.cpTitulo(r.item.conteudo,r.item.anexos,60)||"item",ir=h("a",{class:"rac-btn rac-btn--pri",href:"#caixa/"+r.id},"Abrir este item");ir.onclick=function(){if(opc.fechar)opc.fechar()};
         mostrar(rkEstado("ok",(r.enfileirado?"⏳ Sem internet: “"+trecho+"” ficou guardado neste aparelho e sobe sozinho para a Caixa de entrada. ":"“"+trecho+"” foi guardado na Caixa de entrada. ")+"Ainda não está em nenhum módulo: aguarda você confirmar o destino"+(s.rotulo?" (sugestão: "+s.rotulo+(s.motivo?" · "+s.motivo:"")+")":"")+".",ir));
         ocupado(false);txt.focus();if(st.scrollIntoView)st.scrollIntoView({block:"nearest"})},
@@ -81,7 +82,10 @@
     txt.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();bOk.click()}});
     txt.addEventListener("paste",function(e){var f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0];if(f){e.preventDefault();enviar([f])}});
     var pend=h("a",{class:"rac-btn rac-btn--ter cap-pend",href:"#caixa",hidden:""});pend.onclick=function(){if(opc.fechar)opc.fechar()};
-    host.appendChild(h("div",{class:"cap-comp"},pend,txt,h("div",{class:"cap-linha"},tipo,bFoto,bArq,bOk),cam,arq,st));capBadge();
+    var comp=h("div",{class:"cap-comp"},pend,txt,h("div",{class:"cap-linha"},tipo,bFoto,bArq,bOk),cam,arq,st);host.appendChild(comp);capBadge();
+    /* RAC Mobile · Lote 4: o texto (e o id da tentativa) ficam neste aparelho antes de a câmera ou o seletor abrirem; se o iPhone recarregar o app, a folha reabre com eles (js/app.js, capReabrir) */
+    var rasc=typeof RACrascunho!=="undefined"?RACrascunho.ligar("captura",{raiz:comp,campos:{txt:txt,tipo:tipo},abre:[bFoto,bArq],
+      extra:function(){return tentativa?{tentativa:tentativa}:null},aplicar:function(x){if(x&&x.tentativa)tentativa=x.tentativa},aviso:comp}):null;
     setTimeout(function(){if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))txt.focus()},60)}
 
   /* ===================== a Caixa de entrada (#caixa) ===================== */

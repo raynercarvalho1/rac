@@ -432,3 +432,15 @@ Decisão do proprietário, a partir da auditoria do harness segundo o artigo da 
 | Skills `rac-publicar`, `rac-sql-novo`, `rac-acao-ia` citadas e inexistentes | menções trocadas pelos registros `procedimento/*` | referência quebrada leva a decisão errada |
 
 Mantido sem mudança: segurança do repositório público, regras de IA do produto, política de testes proporcional ao risco, CI verde antes do merge, conferência por leitura do que vai a produção, histórico diário e RAC Knowledge.
+
+## 15. RAC Mobile · Lote 4: rascunho de formulário neste aparelho (11/12/2026)
+
+| Questão | Decisão | Motivo |
+|---|---|---|
+| Onde guardar o rascunho de um formulário com fotos (Abastecimento, Central Fiscal, Memórias, Captura) | **Só neste aparelho:** texto em localStorage (`rac-rasc:<pessoa>:<formulário>`) e fotos em IndexedDB (`rac-rascunho`), por pessoa; vence em 7 dias; apagado ao sair da conta | A perda acontece neste aparelho, quando o iPhone recarrega o app com a câmera aberta. Uma tabela de rascunhos exigiria RLS, trava mfa, backup e limpeza, e levaria dado não confirmado ao banco |
+| Quando guardar | No toque que vai abrir a câmera ou a galeria (`pointerdown`/`click`), a cada digitação (400 ms) e quando o app sai da frente | O recarregamento pode vir antes de qualquer outro evento |
+| Quando apagar | Só com o Salvar confirmado pelo banco, Cancelar ou Descartar da pessoa (Central Fiscal: quando toda nota lida foi decidida) | "Não limpar o formulário antes da confirmação de salvamento" |
+| Duplicidade | O id do lançamento vai no rascunho; o repetido atualiza o mesmo registro e completa as fotos | Repetir nunca cria registro nem anexo em dobro |
+| IA | A recuperação nunca dispara leitura por IA; a pessoa toca em "Ler" | Regra do produto: nada de repetição paga automática |
+
+Detalhe em `docs/rac-mobile.md` (Lote 4); motor em `js/rascunho.js`, regras puras em `nucleo.js` (`rasc*`).

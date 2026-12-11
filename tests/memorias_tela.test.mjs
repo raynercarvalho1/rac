@@ -117,3 +117,21 @@ test("Fernanda (casa) abre as Memórias; tema escuro e desktop sem rolagem later
     } finally { await fechar(); }
   }
 });
+
+test("RAC Mobile · Lote 4: Adicionar guarda título e descrição antes da galeria; tocar em 'quem aparece' ou trocar de aba não apaga o texto (o recarregamento está em mobile_rascunho)", { skip: pular, timeout: 90000 }, async () => {
+  const { pag, erros, fechar } = await memorias();
+  try {
+    await ir(pag, "#memorias/adicionar");
+    await pag.fill("#mm-a-tit", "Primeiro banho de mar"); await pag.fill("#mm-a-desc", "Ela riu das ondas");
+    await pag.click(".mm-chip:has-text('Olivia aparece')"); await pag.waitForTimeout(300);
+    assert.equal(await pag.inputValue("#mm-a-tit"), "Primeiro banho de mar", "o chip redesenha a tela, mas o título continua");
+    assert.equal(await pag.inputValue("#mm-a-desc"), "Ela riu das ondas");
+    assert.equal(await pag.getAttribute(".mm-chip:has-text('Olivia aparece')", "aria-pressed"), "true");
+    assert.equal(await pag.locator(".rasc-aviso").count(), 0, "texto desta mesma abertura volta sem aviso");
+    await pag.dispatchEvent("text=Escolher fotos e vídeos", "pointerdown");   // a galeria vai abrir
+    assert.ok(await pag.evaluate(() => Object.keys(localStorage).some((k) => /memorias:adicionar$/.test(k))), "guardado antes da galeria");
+    await ir(pag, "#memorias/albuns"); await ir(pag, "#memorias/adicionar"); await pag.waitForSelector("#mm-a-tit"); await pag.waitForTimeout(200);
+    assert.equal(await pag.inputValue("#mm-a-tit"), "Primeiro banho de mar", "sair da aba e voltar também não perde o texto");
+    assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});

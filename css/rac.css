@@ -1631,3 +1631,24 @@ html{touch-action:manipulation}
 @media (max-width:860px){
   html.teclado #barra,html.teclado .voltarbtn,html.teclado .topobtn,html.teclado .capbtn,html.teclado .menuflut{display:none!important}
 }
+/* RAC Mobile · Lote 5 (consolidação visual por tela, 11/12/2026; docs/rac-mobile.md). Ajustes pontuais medidos a 440 × 956 (claro e escuro, dono e Fernanda), sem mudar a identidade:
+   1) Fim da página: o último conteúdo ficava colado no ← e no ↑ flutuantes (folga de ~8 px); agora sobra a altura deles inteira acima da barra (uso com uma mão: o último botão não fica embaixo do polegar no ←).
+   2) Alvos de toque: links de uma linha dentro das linhas de registro (notícias, compras do Hoje: 21 px de altura numa linha de 66 px) e o "Ver as N categorias ›" (17 px) ganham área de toque de 44 px
+      SEM mudar o desenho (preenchimento com margem negativa); caixa de seleção e opção de 13 px passam a 22 px no toque.
+   3) Abas de atalho que não cabem (Central Fiscal: Notas fiscais · Pedidos online · Importar pedido online · Pedido de delivery) quebram em linhas em vez de cortar o último rótulo.
+   4) Aviso de rascunho recuperado (Lote 4, js/rascunho.js): separado do formulário que vem logo abaixo.
+   5) Listas de cartão (ul.wl): no celular o título e a linha de apoio quebram em vez de terminar em "…" (manchetes da Newsletter e compras no Hoje eram cortadas a 440 px); o computador segue em uma linha. */
+@media (max-width:860px){
+  html.logado.rt .app{padding-bottom:calc(var(--rac-barra-h) + 76px + env(safe-area-inset-bottom,0px))}
+  html.logado.rt.casa .app{padding-bottom:calc(var(--rac-barra-h) + 88px + env(safe-area-inset-bottom,0px))}
+  .seg-quebra{flex-wrap:wrap;overflow:visible;border-radius:var(--rac-raio-3)}
+  .two.abfotos{grid-template-columns:1fr}
+  .wl .grow b,.wl .grow a,.wl .grow .sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+  .seg-quebra>a,.seg-quebra>button{flex:1 1 auto;text-align:center}
+}
+@media (pointer:coarse){
+  html.logado.rt .main li.rac-reg .grow>a,html.logado.rt .main a.link{padding-top:12px;padding-bottom:12px;margin-top:-12px;margin-bottom:-12px}
+  html.logado.rt .main input[type=checkbox],html.logado.rt .main input[type=radio]{width:22px;height:22px;flex:none}
+  html.logado.rt .main .wh a.more{padding:12px 8px;margin:-12px 0}
+}
+.rasc-aviso{margin:0 0 var(--rac-esp-3)}

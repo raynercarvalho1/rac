@@ -28,12 +28,12 @@ test("Compras, Alimentação, Custos de IA e Painel não carregam mais o Resumo;
   assert.deepEqual([...fecho(D, "compras")], ["graficos"]); assert.deepEqual([...fecho(D, "iacustos")], ["graficos"]);
   /* a Alimentação envia as fotos pela Família (enviarArquivos): a dependência real fica declarada; Saúde e MBA não carregam mais
      (a Família traz a sua fonte leve, js/fonte-familia.js, com a configuração dos integrantes: Fase 2 · A4) */
-  assert.deepEqual([...fecho(D, "alimentacao")].sort(), ["familia", "fonte-familia", "fontes", "graficos"]);
+  assert.deepEqual([...fecho(D, "alimentacao")].sort(), ["familia", "fonte-familia", "fontes", "graficos", "kit", "rascunho"]);   /* a Família traz o rascunho de formulário (RAC Mobile · Lote 4), que usa o kit */
   assert.ok(usosDeOutros("js/alimentacao.js").enviarArquivos === "js/familia.js");
   /* o Painel usa de verdade Saúde, MBA, Família e a Agenda do Sistema: agora declarado, sem o Resumo */
-  assert.deepEqual([...fecho(D, "painel")].filter((m) => !/^fonte/.test(m)).sort(), ["familia", "graficos", "mba", "saude", "sistema"]);
+  assert.deepEqual([...fecho(D, "painel")].filter((m) => !/^fonte/.test(m)).sort(), ["familia", "graficos", "kit", "mba", "rascunho", "saude", "sistema"]);
   /* o Resumo continua com o que usa */
-  assert.deepEqual([...fecho(D, "resumo")].filter((m) => !/^fonte/.test(m)).sort(), ["familia", "graficos", "mba", "saude"]);
+  assert.deepEqual([...fecho(D, "resumo")].filter((m) => !/^fonte/.test(m)).sort(), ["familia", "graficos", "kit", "mba", "rascunho", "saude"]);
   for (const m of ["compras", "alimentacao", "iacustos", "painel", "resumo"]) assert.ok(![...fecho(D, m)].some((x) => x === "resumo"), m);
   /* nada além disto mudou no MOD_DEPS da A2 */
   for (const m of Object.keys(ANTES)) if (!["compras", "alimentacao", "iacustos", "painel", "resumo", "hoje", "sistema"].includes(m)) assert.deepEqual(D[m], ANTES[m], m);

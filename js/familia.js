@@ -451,6 +451,8 @@
       add.onclick=function(){abrirForm(null)};
       if(akm)akm.onclick=function(){formBox.innerHTML="";formBox.appendChild(veicKmForm(quem,regs,function(){renderFamilia(quem)},function(){formBox.innerHTML=""}));formBox.scrollIntoView({behavior:"smooth",block:"start"})};
       if(abf)abf.onclick=function(){abrirAb(null)};
+      /* RAC Mobile · Lote 4: abastecimento começado e não salvo (o iPhone pode ter recarregado o app com a câmera aberta) reabre com o que foi preenchido */
+      if(abf&&typeof RACrascunho!=="undefined"&&RACrascunho.existe("abast:novo:"+quem))setTimeout(function(){if(formBox.isConnected&&!formBox.firstChild)abrirAb(null)},0);
       /* abastecimento novo ou editado: depois de salvar, abre o veículo em que ficou */
       function abrirAb(reg){formBox.innerHTML="";formBox.appendChild(abForm(quem,regs,reg,function(q){try{localStorage.setItem("rac-veic",q)}catch(e){}if(q===quem)renderFamilia(quem);else if(location.hash!=="#veiculos/"+q)location.hash="#veiculos/"+q;else renderVeiculos(q)},function(){formBox.innerHTML=""}));formBox.scrollIntoView({behavior:"smooth",block:"start"})}
       imp.onclick=function(){formBox.innerHTML="";formBox.appendChild(famImportar(quem,regs,function(){renderFamilia(quem)},function(){formBox.innerHTML=""}));formBox.scrollIntoView({behavior:"smooth",block:"start"})};
@@ -604,7 +606,7 @@
       /* em DEMONSTRAÇÃO a resposta é simulada: nenhum valor dela aparece nem entra na conferência (o.demo e NUCLEO.iaAbastTexto) */
       if(typeof iaLigada==="function"&&iaLigada())f.appendChild(iaBotao({modulo:"abastecimento",acao:"abastecimento.interpretar",texto:"ou escreva: 4,581 litros a 6,39, 18.181 km",
         demo:"DEMONSTRAÇÃO: a leitura das fotos com IA ainda não está ligada. Nada foi lido das fotos e nenhum campo foi preenchido. Preencha a conferência abaixo olhando as fotos.",
-        arquivos:function(){return [fPainel.files[0],fBomba.files[0]].filter(Boolean)},
+        arquivos:function(){return fotosAb()},
         contexto:function(){var k=ultKm(veic.value),c={veiculo_sugerido:veic.value==="moto"?"moto":"carro"};if(k!=null)c.ultima_km=k;return c},
         /* só chega aqui resposta REAL validada (DEMO nunca vira texto: NUCLEO.iaAbastTexto) */
         real:function(r){var t=NUCLEO.iaAbastTexto(r);if(!t)return;preencher(lerAbast(t),"ia")}}));
@@ -626,7 +628,9 @@
     var pag=h("input",{type:"text",list:"abpag-"+id,placeholder:"Ex.: Crédito Mastercard",value:A&&A.pagamento||""}),posto=h("input",{type:"text",placeholder:"Ex.: Posto Shell",value:A&&A.posto||""});
     var obs=h("textarea",{rows:"2",placeholder:"Opcional"});obs.value=reg&&reg.detalhes||"";
     var aviso=h("p",{class:"qrwarn",hidden:""}),falta=h("p",{class:"sub abfalta"}),st=h("p",{class:"sub",role:"status"});
-    var salvar=h("button",{type:"button",text:novo?"Salvar abastecimento":"Salvar alterações"}),canc=h("button",{type:"button",class:"ghostbtn",text:"Cancelar"});canc.onclick=fechar;
+    var salvar=h("button",{type:"button",text:novo?"Salvar abastecimento":"Salvar alterações"}),canc=h("button",{type:"button",class:"ghostbtn",text:"Cancelar"});
+    /* Cancelar descarta o rascunho (RAC Mobile · Lote 4); com algo preenchido, pergunta antes */
+    canc.onclick=function(){if(rasc&&rasc.sujo()&&!confirm("Descartar o que foi preenchido neste abastecimento?"))return;if(rasc)rasc.limpar();fechar()};
     var conf=h("div",{class:"wform abconf"},h("h3",{class:"mbag",text:"Conferência"}),
       h("div",{class:"two"},h("label",null,"Veículo",veic),h("label",null,"Data",data)),
       h("div",{class:"two"},h("label",null,"Quilometragem do painel (ODO)",km),h("label",null,"Hora (opcional)",hora)),
@@ -686,7 +690,10 @@
       var falta=[["a quilometragem",r.km],["os litros",r.litros],["o preço por litro",r.preco],["o total",r.total]].filter(function(x){return x[1]==null}).map(function(x){return x[0]});
       lido.textContent="✓ Lido"+(org==="ia"?" pela IA":" do Claude")+". Confira cada campo e marque o tanque."+(falta.length?" Não deu para ler "+falta.join(", ")+": preencha olhando a foto.":"")+(r.veiculo?"":" Confira o veículo.");
       conferir();conf.scrollIntoView({behavior:"smooth",block:"start"})}
-    function fotos(){return (novo?[fPainel.files[0],fBomba.files[0]]:[]).concat([].slice.call(fMais.files||[])).filter(Boolean)}
+    /* as fotos vêm do input ou, se o iPhone recarregou o app com a câmera aberta, do rascunho guardado neste aparelho */
+    function arqDe(inp,n){return rasc?rasc.arquivos(n):[].slice.call(inp.files||[])}
+    function fotosAb(){return [arqDe(fPainel,"painel")[0],arqDe(fBomba,"bomba")[0]].filter(Boolean)}
+    function fotos(){return (novo?fotosAb():[]).concat(arqDe(fMais,"mais")).filter(Boolean)}
     function anexar(q,row){
       var fs=fotos(),rem=arquivosRemover.slice(),manter=arquivosAtuais.filter(function(a){return rem.indexOf(a.path)<0});
       if(!fs.length&&!rem.length)return Promise.resolve(row);
@@ -700,10 +707,15 @@
       })
     }
     /* insert com o id desta tela: se o banco disser que o id já existe, é a mesma gravação repetida (não grava de novo) */
-    function inserir(row){return SB.from("registros").insert(row).select("id,arquivos").single().then(function(r){if(r&&r.error&&r.error.code==="23505")return {id:row.id,arquivos:[],repetido:true};return sbOk(r)})}
+    /* repetido (a resposta anterior se perdeu ou o app recarregou depois de gravar): atualiza o mesmo registro com a conferência de agora e devolve os anexos que ele já tem,
+       para as fotos subirem só se ainda não subiram (RAC Mobile · Lote 4: nunca dois registros nem anexos em dobro) */
+    function inserir(row){return SB.from("registros").insert(row).select("id,arquivos").single().then(function(r){
+      if(r&&r.error&&r.error.code==="23505"){var u={};Object.keys(row).forEach(function(k){if(k!=="id")u[k]=row[k]});
+        return SB.from("registros").update(u).eq("id",row.id).select("id,arquivos").single().then(sbOk).then(function(x){return {id:row.id,arquivos:x&&x.arquivos||[],repetido:true}})}
+      return sbOk(r)})}
     function gravarAbast(c){st.textContent="Conferindo se já foi lançado…";
       return SB.from("registros").select("id,quem,tipo,data,valor,dados").eq("quem",c.quem).eq("tipo","abastecimento").eq("data",c.data).then(sbOk).then(function(l){
-        var dup=NUCLEO.abDuplicado(c,l,novo?null:id);if(dup)throw {dup:dup};
+        var dup=NUCLEO.abDuplicado(c,l,id);if(dup)throw {dup:dup};   /* o id é o desta tela (fica no rascunho): o próprio registro de uma tentativa anterior não conta como duplicado */
         st.textContent="Salvando…";var d=NUCLEO.abDados(c,reg,new Date().toISOString());if(alertas.length)d.alertas=alertas;
         var row={quem:c.quem,tipo:"abastecimento",data:c.data,titulo:abTitulo(c.combustivel,posto.value.trim()),valor:posto.value.trim()||null,detalhes:obs.value.trim()||null,dados:d};
         if(novo){row.id=id;return inserir(row)}
@@ -717,11 +729,19 @@
         if(navigator.onLine===false){st.textContent="Sem internet: nada foi salvo. Os dados continuam aqui; toque em Salvar quando a conexão voltar.";return}}
       salvando=true;salvar.disabled=true;
       var seg=gravado?Promise.resolve(gravado):gravarAbast(c);
-      seg.then(function(row){gravado=row;return row.repetido?null:anexar(c.quem,row)})
-        .then(function(){st.textContent="✓ Salvo.";pronto(c.quem)})
+      seg.then(function(row){gravado=row;return row.repetido&&(row.arquivos||[]).length?null:anexar(c.quem,row)})
+        .then(function(){st.textContent="✓ Salvo.";if(rasc)rasc.limpar();pronto(c.quem)})
         .catch(function(e){salvando=false;salvar.disabled=false;
           if(e&&e.dup){st.textContent="Este abastecimento já está lançado ("+dataBR(e.dup.data)+(e.dup.km!=null?", "+fmtKm(e.dup.km):"")+(e.dup.total!=null?", "+brl(e.dup.total):"")+"). Nada foi salvo de novo.";return}
           st.textContent=gravado?"O abastecimento foi salvo, mas as fotos não foram ("+(e&&e.message||e)+"). Toque em Salvar para tentar enviar as fotos de novo.":"Não consegui salvar: "+(e&&e.message||e)+". Nada foi gravado; toque em Salvar de novo."})};
+    /* RAC Mobile · Lote 4: rascunho neste aparelho (js/rascunho.js). Guarda antes de a câmera ou a galeria abrirem; o id do lançamento novo vai junto, para a repetição nunca duplicar */
+    var rasc=typeof RACrascunho!=="undefined"?RACrascunho.ligar(novo?"abast:novo:"+quem:"abast:"+id,{raiz:f,
+      campos:{veic:veic,data:data,hora:hora,km:km,lit:lit,pre:pre,tot:tot,comb:comb,pag:pag,posto:posto,obs:obs},
+      arquivos:novo?{painel:fPainel,bomba:fBomba,mais:fMais}:{mais:fMais},
+      extra:function(){return {id:id,tanque:tanque,origem:origem,alertas:alertas,sujo:tanque!==(A?A.tanque:null)}},
+      aplicar:function(x){if(x){if(novo&&x.id)id=x.id;if(x.tanque!==undefined)tanque=x.tanque;if(x.origem)origem=x.origem;if(x.alertas)alertas=x.alertas;desenhaTanque()}conferir()},
+      descartado:function(){tanque=A?A.tanque:null;origem=novo?"manual":A.origem||"manual";alertas=reg&&dadosDe(reg).alertas||[];lido.textContent="";desenhaTanque();conferir()},
+      aviso:f}):null;
     conferir();return p}
 
   /* registro antigo sem a marcação de tanque: a pessoa escolhe e confirma, um por um (nada é marcado sozinho) */

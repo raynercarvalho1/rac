@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-11.1",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-11.2",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -36,7 +36,7 @@
      o Sistema nem o MBA; a tela da Família, a do Sistema (Agenda) e a da Newsletter usam a mesma fonte do seu domínio. A página Agenda é o módulo próprio "agenda" (DS-4.1): ele declara o Sistema
      (régua da Próxima melhor ação e ações rápidas), o kit e os gráficos. */
   var MOD_DEPS={"esportes-central":["esportes"],conexoes:["mba"],sistema:["familia","mba","saude","fonte-agenda"],saude:["fonte-saude"],"saude-hub":["saude","kit","graficos"],"fonte-saude":["fontes"],agenda:["sistema","kit","graficos"],inbox:["kit","inbox-servico"],carreira:["sistema"],bebe:["familia","oms"],resumo:["graficos","saude","mba","familia"],seguranca:["sistema"],painel:["graficos","sistema","saude","mba","familia"],alimentacao:["graficos","familia"],compras:["graficos"],hoje:["fonte-agenda","fonte-newsletter","fonte-mba","fonte-familia","fonte-saude","kit","graficos"],iacustos:["graficos"],componentes:["kit","graficos"],
-    workspace:["kit","fontes","widgets","widgets-base","widgets-modulos","widgets-sinais"],"widgets-base":["widgets","kit"],"widgets-sinais":["widgets","kit","sinais"],sinais:["kit","fontes","fonte-agenda","captura"],"widgets-modulos":["widgets","kit","graficos","fontes","fonte-agenda","fonte-saude","timeline","mapa"],prov:["fontes"],"prov-registros":["prov","fonte-familia"],"prov-saude":["prov","fonte-saude"],"prov-fiscal":["prov"],"prov-compras":["prov"],"prov-inbox":["prov"],"prov-newsletter":["prov"],"prov-lembretes":["prov"],"prov-agenda":["prov","fonte-agenda"],"prov-conteudo":["prov","sistema"],"prov-biblioteca":["prov"],"prov-captura":["prov"],"prov-lugares":["prov","fonte-saude","saude"],mapa:["kit","saude","prov-lugares"],arquivos:["kit"],memorias:["kit","fonte-familia","mapa","arquivos"],captura:["kit"],biblioteca:["kit","captura"],timeline:["kit","prov-registros","prov-saude","prov-fiscal","prov-compras","prov-inbox","prov-newsletter","prov-lembretes","prov-agenda"],busca:["timeline","prov-conteudo","prov-biblioteca","prov-captura","prov-lugares","familia"],widgets:["kit"],familia:["fonte-familia"],newsletter:["fonte-newsletter"],"fonte-familia":["fontes"],"fonte-mba":["fontes"],"fonte-newsletter":["fontes"],"fonte-agenda":["fontes","fonte-familia","fonte-mba"]};
+    workspace:["kit","fontes","widgets","widgets-base","widgets-modulos","widgets-sinais"],"widgets-base":["widgets","kit"],"widgets-sinais":["widgets","kit","sinais"],sinais:["kit","fontes","fonte-agenda","captura"],"widgets-modulos":["widgets","kit","graficos","fontes","fonte-agenda","fonte-saude","timeline","mapa"],prov:["fontes"],"prov-registros":["prov","fonte-familia"],"prov-saude":["prov","fonte-saude"],"prov-fiscal":["prov"],"prov-compras":["prov"],"prov-inbox":["prov"],"prov-newsletter":["prov"],"prov-lembretes":["prov"],"prov-agenda":["prov","fonte-agenda"],"prov-conteudo":["prov","sistema"],"prov-biblioteca":["prov"],"prov-captura":["prov"],"prov-lugares":["prov","fonte-saude","saude"],mapa:["kit","saude","prov-lugares"],arquivos:["kit"],memorias:["kit","fonte-familia","mapa","arquivos","rascunho"],captura:["kit","rascunho"],rascunho:["kit"],fiscal:["rascunho"],biblioteca:["kit","captura"],timeline:["kit","prov-registros","prov-saude","prov-fiscal","prov-compras","prov-inbox","prov-newsletter","prov-lembretes","prov-agenda"],busca:["timeline","prov-conteudo","prov-biblioteca","prov-captura","prov-lugares","familia"],widgets:["kit"],familia:["fonte-familia","rascunho"],newsletter:["fonte-newsletter"],"fonte-familia":["fontes"],"fonte-mba":["fontes"],"fonte-newsletter":["fontes"],"fonte-agenda":["fontes","fonte-familia","fonte-mba"]};
   /* Um <script> que não chega NÃO é sempre "sem internet": a hospedagem pode responder erro, a rede pode estar acordando (app aberto por uma notificação com o aparelho parado). Por isso:
      tenta de novo até 2 vezes (com "&t=", que o service worker ignora ao procurar a cópia guardada) e o erro sai identificável: codigo, modulo, tentativas e se o aparelho se diz online. */
   var MOD_TENTATIVAS=3;
@@ -726,7 +726,7 @@
     document.addEventListener("focusout",function(){setTimeout(iosModoTeclado,0)});
     document.addEventListener("focusout",iosAjuste);document.addEventListener("change",iosAjuste,true);addEventListener("pageshow",iosAjuste);
     if(window.visualViewport)window.visualViewport.addEventListener("resize",iosAjuste);
-    processarFila();setTimeout(capturaCompartilhada,400);if(isOwner())setTimeout(function(){precisa(["captura"]).then(function(){capAquecer()},function(){})},3000);
+    processarFila();setTimeout(capturaCompartilhada,400);capReabrir();if(isOwner())setTimeout(function(){precisa(["captura"]).then(function(){capAquecer()},function(){})},3000);
     if(isOwner()){items=SEM_TABELA?lsRead():(PESSOAL.aniversarios||[]);render();montarSideX()}
     else $("#bdalert").hidden=true;
     route();notifPendente(true);notifDiag()}
@@ -758,10 +758,12 @@
       b.disabled=false;if(res.error)throw res.error;
       m.textContent="";entrar()
     }).catch(function(err){b.disabled=false;m.textContent=passkeyMsg(err)})});
+  /* ao sair, os rascunhos de formulário deste aparelho (RAC Mobile · Lote 4, js/rascunho.js) também vão embora: texto e fotos */
+  function rascLimparTudo(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("rac-rasc")===0)localStorage.removeItem(k)})}catch(e){}try{indexedDB.deleteDatabase("rac-rascunho")}catch(e){}}
   /* ao sair, apaga deste aparelho as cópias que já estão salvas na conta */
   $("#sair").addEventListener("click",function(){
     Object.keys(localStorage).forEach(function(k){if(k.indexOf("rac-p-")===0){var cp=copiaLer(k.slice(6));if(cp&&cp.ok)localStorage.removeItem(k)}});
-    hojeLimparLocal();
+    rascLimparTudo();hojeLimparLocal();
     SB.auth.signOut().then(function(){location.reload()})});
 
   /* Vagas de Análise de Dados e BI (vagas.json, coletado do portal Mentora Dados).
@@ -1479,6 +1481,9 @@
     if(dono)o.push(["lembrete","📌","Lembrete com data"],["ideia","💡","Ideia ou projeto"],["link","🔗","Guardar um link"]);
     o.push(["peso","⚖️","Peso (Eddie ou Olivia)"],["gasto","💸","Gasto (família ou veículo)"],["km","🚗","Quilometragem do veículo"]);
     return o}
+  /* RAC Mobile · Lote 4: o iPhone recarregou o app com a câmera ou o seletor da Captura abertos (marca de até 30 min, js/rascunho.js): a folha reabre com o texto guardado */
+  function capReabrir(){var m=null;try{m=localStorage.getItem("rac-rasc-reabrir")}catch(e){}if(!m||!isOwner())return;
+    precisa(["rascunho"]).then(function(){if(RACrascunho.reabrir(false)!=="captura")return;RACrascunho.reabrir(true);setTimeout(function(){if(!document.getElementById("capfundo"))abrirCaptura()},500)},function(){})}
   function abrirCaptura(inicial,pre,ops){
     fecharCaptura();pre=pre||{};
     var fundo=h("div",{class:"capfundo",id:"capfundo"}),folha=h("div",{class:"capfolha panel",role:"dialog","aria-label":"Captura rápida"});

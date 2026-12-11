@@ -13,7 +13,13 @@ for (const papel of ["dono", "casa"]) for (const tema of ["light", "dark"]) for 
   test(`registros · ${papel} · ${nome} · tema ${tema}: cartão individual com ícone de categoria na Lista de compras e na Olivia`, { skip: pular, timeout: 90000 }, async () => {
     const { pag, erros, fechar } = await abrirApp({ papel, tema, largura: w, altura: h, tabelas: { registros: REGISTROS() } });
     try {
-      for (const [rota, cat] of [["lista", "compras"], ["olivia", "familia"]]) {
+      /* a Lista não tem mais lista padrão (ul.wl): "Possivelmente acabando" passou ao Design System (Entrega 2 do assistente, 11/12/2026), registro em ul.rac-lista com o ícone no item */
+      await pag.evaluate(() => { location.hash = "#lista"; }); await pag.waitForFunction(() => document.querySelector("#listaprev ul.rac-lista > li"), null, { timeout: 15000 }); await pag.waitForTimeout(600);
+      const l = await pag.evaluate(() => { const li = [...document.querySelectorAll("#listaprev ul.rac-lista > li.rac-reg")].filter((e) => e.offsetParent)[0]; if (!li) return null; const it = li.querySelector(".rac-linha-item"), ico = it && it.querySelector(":scope > .rac-cat-ico"), card = li.closest(".rac-card");
+        return { cat: ico && ico.getAttribute("data-cat"), primeiro: !!ico && it.firstElementChild === ico, svg: !!(ico && ico.querySelector("svg")), aria: ico && ico.getAttribute("aria-hidden"), bg: getComputedStyle(it).backgroundColor, painel: getComputedStyle(card).backgroundColor, borda: getComputedStyle(it).borderTopWidth, over: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }; });
+      assert.ok(l, "lista: registro do Design System em #listaprev"); assert.deepEqual([l.cat, l.primeiro, l.svg, l.aria], ["compras", true, true, "true"], "lista: ícone de compras em SVG antes do título");
+      assert.notEqual(l.bg, l.painel, "lista: o registro tem fundo próprio, diferente do cartão"); assert.equal(l.borda, "1px", "lista: borda de 1 px"); assert.equal(l.over, false, "lista: sem rolagem lateral");
+      for (const [rota, cat] of [["olivia", "familia"]]) {
         await pag.evaluate((r) => { location.hash = "#" + r; }, rota); await pag.waitForFunction(() => document.querySelector("main ul.wl > li, main ul.rac-lista > li"), null, { timeout: 15000 }); await pag.waitForTimeout(600);
         const m = await pag.evaluate(() => {
           const li = [...document.querySelectorAll("main ul.wl > li.rac-reg:not(.alerta)")].filter((e) => e.offsetParent)[0] || [...document.querySelectorAll("main ul.wl > li.rac-reg")].filter((e) => e.offsetParent)[0]; if (!li) return null; const alerta = li.classList.contains("alerta");

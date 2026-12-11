@@ -3219,9 +3219,8 @@ Família e da Casa.
 - Avisos de segurança do Supabase revisados: as 24 funções SECURITY DEFINER são usadas pelo site, pelo RLS ou pela API de espaços (nada revogado; decisão registrada); `pg_net` em public e as duas tabelas sem política ficam como estão.
 - PRs #17 (POC do iCloud, superada pelo Inbox em produção) e #184 (documento paralelo de planejamento, contra a regra de fonte única) fechados com comentário; branches mantidas.
 - Publicação (conferida): PR #247 com CI verde (6 jobs), merge d48ab8e; site servindo `VERSAO` 2026-12-11.1 (sw.js, app.js com `versaoChecar`, nucleo.js com `atuVersaoSw`). O workflow `garmin-publicar` falhou por falta do `SUPABASE_ACCESS_TOKEN` no Environment `supabase-producao`; a função `garmin` foi publicada pelo MCP (v33, ativa, conferida arquivo por arquivo). Depois, 084 aplicada: `garmin-repescagem` em `cron.job` (15 16,21 * * *, ativo); chamada de teste respondeu 200 "nada a fazer: a Garmin já sincronizou hoje".
+- Decisões do dono (11/12): PRs #197 (política de privacidade) e #246 (compra Amazon sem NF) fechados sem tratar, branches mantidas; proteção contra senha vazada não disponível no plano Free do Supabase, aviso aceito (MFA obrigatório compensa); `SUPABASE_ACCESS_TOKEN` gravado pelo dono no Environment `supabase-producao`.
 ### 2. O que estamos fazendo
 - Nada em andamento deste lote.
 ### 3. O que vamos fazer
 - Conferir na primeira falha real da Garmin se a repescagem recupera o dia (erros com "(repescagem)" e `garmin_dia.atualizado`).
-- Dono: gravar o `SUPABASE_ACCESS_TOKEN` no Environment `supabase-producao` (sem ele o workflow `garmin-publicar` não publica).
-- Dono: ligar a proteção contra senha vazada (Authentication → senhas); decidir o #197 (política de privacidade: a página já está no ar, o PR traz doc, teste e link no app) e o #246 (compra Amazon sem NF, aberto em 10/12, aguarda revisão).

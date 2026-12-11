@@ -21,7 +21,7 @@ Workflow manual `.github/workflows/garmin-token-worker-publicar.yml` (só `main`
 ## Função e rastreio
 - `token()` tenta o Worker (pedido assinado) e, só se ele falhar, o caminho direto (4 tentativas em 5xx/429). A rotina grava `garmin_token_via` (`worker` ou `direto`) em `rotina_log.resumo`, nunca o token.
 - Se o Worker sumir, a rotina continua pelo caminho direto (hoje devolve 500; o erro final cita as duas causas).
-- Pendência do dono: o Environment `supabase-producao` não tem `SUPABASE_ACCESS_TOKEN`, então `garmin-publicar.yml` não funciona; a função foi publicada pelo MCP do Supabase.
+- O dono gravou `SUPABASE_ACCESS_TOKEN` no Environment `supabase-producao` em 11/12/2026. A CLI 3.6.0 pede confirmação antes de publicar e, sem terminal, não publica; por isso o comando do `garmin-publicar.yml` passou a levar `--yes`.
 - O health check do workflow tenta por até ~60 s (a publicação demora a propagar).
 
 ## Repescagem à tarde (11/12/2026)

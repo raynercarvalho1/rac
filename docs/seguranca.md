@@ -155,7 +155,7 @@ A Fernanda faz o mesmo no iPhone dela, com a conta dela.
 | **Corrigido** | restauração que sobrescrevia linhas e anexos sem prévia; restauração que reativava a chave dos atalhos; backup sem `lista`/`bebe` e com a chave do Google Maps |
 | **Novo** | a senha sozinha não bastava mesmo para quem quisesse 2ª etapa → trava `aal2` no banco (022) |
 | Atenção | `pessoal.atalho` guarda só o SHA-256 da chave (a chave nunca é guardada) — fora do backup; `erros` aceita insert do próprio dono (registro de falhas, sem risco a terceiros) |
-| Recomendado ao dono (painel) | Authentication → Policies/Providers: senha mínima de 8+ caracteres; "Leaked password protection" (só no Pro); conferir em Authentication → Multi-Factor que o TOTP está "Enabled" |
+| Recomendado ao dono (painel) | Authentication → Policies/Providers: senha mínima de 8+ caracteres; "Leaked password protection" (só no Pro; o projeto está no Free, aviso do linter aceito pelo dono em 11/12/2026, compensado pelo MFA obrigatório); conferir em Authentication → Multi-Factor que o TOTP está "Enabled" |
 
 A conferência viva fica em `seguranca_estado()` (022): tabelas sem RLS, tabelas que `anon` lê, tabelas pessoais sem a trava,
 cofres públicos e funções privilegiadas abertas a `anon`. Só nomes, nenhum dado.

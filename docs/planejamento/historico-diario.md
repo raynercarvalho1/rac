@@ -3224,3 +3224,23 @@ Família e da Casa.
 - Nada em andamento deste lote.
 ### 3. O que vamos fazer
 - Conferir na primeira falha real da Garmin se a repescagem recupera o dia (erros com "(repescagem)" e `garmin_dia.atualizado`).
+
+## 11/12/2026 (2) · RAC Mobile: Lotes 4 (formulários e fotos) e 5 (consolidação visual)
+### 1. O que fizemos
+- Lote 4: motor de rascunho `js/rascunho.js` (regras puras `NUCLEO.rasc*`) ligado ao Abastecimento, à Central Fiscal, às Memórias e à Captura. O texto e as fotos ficam neste aparelho antes de a câmera ou a galeria abrirem. Ao recarregar, o formulário volta preenchido, com aviso e "Descartar". A Captura reabre a folha sozinha. O rascunho sai só com o Salvar confirmado, com Cancelar ou com Descartar, e também ao sair da conta.
+- Dois defeitos corrigidos no caminho:
+  - Memórias: o chip "quem aparece" apagava o título e a descrição digitados.
+  - Abastecimento: a repetição depois de gravar dizia "já lançado" e as fotos não subiam. Agora atualiza o mesmo registro e sobe as fotos uma vez só.
+- Lote 5: auditoria medida a 440 × 956 com toque emulado (claro e escuro, dono e Fernanda, 10 telas prioritárias). Ajustes pontuais no `css/rac.css` (bloco "RAC Mobile · Lote 5"):
+  - folga no fim da página para o ← e o ↑;
+  - alvos de 44 px nos links de lista, no "Ver as N categorias" e no "abrir";
+  - caixas de seleção de 22 px no toque;
+  - títulos de lista sem "…" no celular;
+  - abas da Central Fiscal quebrando em linhas;
+  - fotos do Abastecimento numa coluna.
+- Testes novos: `tests/mobile_rascunho.test.mjs` (5 casos, com a página recarregada no meio) e o último caso de `tests/memorias_tela.test.mjs`. Desktop 1920 × 1080 conferido por captura, sem rolagem lateral.
+- Versão do site 2026-12-11.2 (`sw.js`, `js/app.js`, `index.html`). Documentos atualizados: `docs/rac-mobile.md`, `docs/mapa.md`, `19-registro-de-decisoes.md` (seção 15) e RAC Knowledge (estado, decisão e dois erros).
+### 2. O que estamos fazendo
+- PR da branch `claude/cool-cori-9bfd73` para a `main`, com o CI completo, merge e conferência da versão servida.
+### 3. O que vamos fazer
+- Validação do dono e da Fernanda no iPhone 16 Pro Max (Safari e app instalado), pelo roteiro de `docs/rac-mobile.md`, seção "Validação".

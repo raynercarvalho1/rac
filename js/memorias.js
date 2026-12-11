@@ -341,7 +341,8 @@
       var extra={espaco_id:MMS.esp,pessoas:pes.slice(),momento_id:MMS.addMomento||null,titulo:tit.value.trim().slice(0,160),descricao:desc.value.slice(0,4000),memoria_em:dataMem.value?dataMem.value+"T12:00:00":null};
       fs.forEach(function(f){MMS.envios.push({nome:f.name||"arquivo",fase:"fila",fracao:0,f:f,extra:extra})});desenharEnvios();
       if(MMS.enviando)return;MMS.enviando=true;   /* um só laço de envio: arquivos escolhidos no meio entram na mesma fila */
-      var proximo=function(){var e=MMS.envios.filter(function(x){return x.fase==="fila"})[0];if(!e){MMS.enviando=false;var ok=MMS.envios.filter(function(x){return x.fase==="pronto"}).length,meta=MMS.envios.filter(function(x){return x.metadadosErro}).length;MMS.msg={tipo:ok===MMS.envios.length&&!meta?"ok":"aviso",titulo:meta?ok+" arquivos enviados; "+meta+" com falha ao salvar metadados":ok+" de "+MMS.envios.length+" adicionados"};MMS.envios=[];MMS.d=null;MMS.carregando=false;mmCarregar();if(MMS.sub==="adicionar")mmIr(MMS.addMomento?"momento/"+MMS.addMomento:"");return}
+      var proximo=function(){var e=MMS.envios.filter(function(x){return x.fase==="fila"})[0];if(!e){MMS.enviando=false;var ok=MMS.envios.filter(function(x){return x.fase==="pronto"}).length,meta=MMS.envios.filter(function(x){return x.metadadosErro}).length;if(ok===MMS.envios.length&&MMS.rasc)MMS.rasc.limpar();MMS.addPessoas.length=0;   /* tudo enviado: o rascunho do título e da descrição sai (RAC Mobile · Lote 4) */
+        MMS.msg={tipo:ok===MMS.envios.length&&!meta?"ok":"aviso",titulo:meta?ok+" arquivos enviados; "+meta+" com falha ao salvar metadados":ok+" de "+MMS.envios.length+" adicionados"};MMS.envios=[];MMS.d=null;MMS.carregando=false;mmCarregar();if(MMS.sub==="adicionar")mmIr(MMS.addMomento?"momento/"+MMS.addMomento:"");return}
         RACarquivos.enviar(e.f,e.extra,function(p){e.fase=p.fase;e.fracao=p.fracao;if(MMS.sub==="adicionar")desenharEnvios()}).then(function(r){e.f=null;if(r.ok){e.fase="pronto";e.existente=r.existente}else{e.fase="erro";e.erro=r.erro}
           desenharEnvios();return r.ok?mmAplicarEscolhas(r.id,e.extra).then(null,function(){e.metadadosErro=true;desenharEnvios()}):null}).then(proximo,proximo)};
       proximo()};
@@ -351,4 +352,12 @@
       h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-data",text:"Data da memória (opcional)"}),dataMem),
       h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-desc",text:"Descrição"}),desc),
       h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-mom",text:"Momento (opcional)"}),mom),h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Quem aparece"}),chips),escolha,inp)));
-    c.appendChild(lista);var pend=mmPendentes();if(pend)c.appendChild(pend);return c}
+    c.appendChild(lista);var pend=mmPendentes();if(pend)c.appendChild(pend);
+    /* RAC Mobile · Lote 4: título, data, descrição, momento e quem aparece ficam neste aparelho antes de a galeria abrir e a cada digitação.
+       A tela se redesenha ao tocar em "quem aparece": o rascunho devolve o que já estava escrito (antes, o texto sumia) */
+    if(typeof RACrascunho!=="undefined")MMS.rasc=RACrascunho.ligar("memorias:adicionar",{raiz:c,campos:{tit:tit,data:dataMem,desc:desc,mom:mom},abre:[escolha],
+      extra:function(){return pes.length?{pessoas:pes.slice(),sujo:true}:null},
+      aplicar:function(x){if(mom.value==="novo"||(mom.value&&!d.momentos.some(function(m){return m.id===mom.value})))mom.value=MMS.addMomento||"";else MMS.addMomento=mom.value;
+        if(x&&x.pessoas&&!pes.length){x.pessoas.forEach(function(p){if(MM_PESSOAS.indexOf(p)>=0)pes.push(p)});if(pes.length)setTimeout(mmDesenhar,0)}},
+      aviso:c});
+    return c}

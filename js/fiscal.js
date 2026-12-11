@@ -406,6 +406,8 @@
       return fxExistentes(r.nota,sha).then(function(ex){r.dup=NUCLEO.nfDuplicidade(r.nota,ex.dados,{sha256:sha});r.dupAvisos=ex.avisos;return r})}).then(null,function(){
       r.dup=null;r.dupAvisos=["Não consegui conferir duplicidade agora; ela será conferida de novo ao confirmar."];return r})}
   /* o único botão de confirmação humana. Só existe quando há condição real para registrar: dados essenciais, conta que fecha, nota não cancelada/rejeitada, sem conflito de chave e sem duplicidade. A confiança da IA só informa. */
+  /* o rascunho das notas escolhidas (RAC Mobile · Lote 4) sai quando toda nota lida já foi decidida no banco (gravada, já existia ou duplicada) */
+  function fxRascAvaliar(){var l=(FX.lote||[]).filter(function(r){return r.nota});if(FX.rasc&&l.length&&l.every(function(r){return r.confirmado||r.decidido}))FX.rasc.limpar()}
   function fxBlocoConfirmar(r){
     var n=r.nota,ia=r.ia,box=h("div",{class:"fxsalvar"}),st=h("p",{class:"sub",role:"status"}),av=h("div"),pv=h("div"),
       btn=h("button",{type:"button",class:"ghostbtn pri",text:"Estou de acordo"}),bw=h("div",{class:"vfil"},btn),
@@ -431,8 +433,8 @@
       (ia?fxSalvarDoc(r,entrada):fxSalvar(r,true,entrada)).then(function(x){
         var c=x.confirmar||null;
         if(x.estado==="erro"||x.estado==="invalido"||x.estado==="ocupado"){st.className="qrwarn";st.textContent="⚠ "+x.mensagem;btn.disabled=false;return}
-        if(!c||!c.gravada){st.className="qrwarn";st.textContent="ℹ "+x.mensagem;btn.hidden=true;return}
-        r.confirmado={texto:x.mensagem,conf:c,notaId:c.id,nota:{id:c.id,situacao:n.situacao}};
+        if(!c||!c.gravada){st.className="qrwarn";st.textContent="ℹ "+x.mensagem;btn.hidden=true;r.decidido=true;fxRascAvaliar();return}
+        r.confirmado={texto:x.mensagem,conf:c,notaId:c.id,nota:{id:c.id,situacao:n.situacao}};fxRascAvaliar();
         if(FX.recarregar)FX.recarregar();
         var novo=fxResultadoBloco(r.confirmado);bw.hidden=true;btn.hidden=true;st.textContent="";
         if(box.parentNode&&box.parentNode.replaceChild)box.parentNode.replaceChild(novo,box);else box.appendChild(novo)})};
@@ -632,13 +634,14 @@
       cam=casa?h("input",{type:"file",accept:"image/*",capture:"environment","aria-label":"Fotografar a nota"}):null,
       sep=h("input",{type:"checkbox","aria-label":"Cada foto é uma nota separada"}),lerb=h("button",{type:"button",class:"ghostbtn pri",text:"Ler as notas escolhidas"}),
       st=h("p",{class:"sub",role:"status"}),corpo=h("div",{class:"stack"}),ocupado=false;
-    function arquivos(){var a=[];[sel,cam].forEach(function(i){if(i&&i.files)Array.prototype.forEach.call(i.files,function(f){a.push(f)})});return a}
+    var rasc=null;
+    function arquivos(){var a=[];[[sel,"sel"],[cam,"cam"]].forEach(function(x){var i=x[0];if(!i)return;var l=rasc?rasc.arquivos(x[1]):[].slice.call(i.files||[]);l.forEach(function(f){a.push(f)})});return a}
     function ler(){
       if(ocupado)return;var fs=arquivos();if(!fs.length){st.textContent="Escolha ao menos uma nota.";return}
       ocupado=true;lerb.disabled=true;
       fxFila(fs,sep.checked,corpo,st).then(function(){ocupado=false;lerb.disabled=false},function(e){ocupado=false;lerb.disabled=false;corpo.innerHTML="";corpo.appendChild(h("div",{class:"panel"},failed(ler,e)));logErro("fiscal",e)})}
     /* só XML: lê na hora (é no próprio aparelho e não custa nada); com foto ou PDF espera o botão, porque a IA usa o orçamento da casa */
-    sel.onchange=function(){var fs=arquivos();if(!fs.length)return;
+    sel.onchange=function(){FX.lote=[];var fs=arquivos();if(!fs.length)return;
       if(fs.every(function(f){return fxExtTipo(f)==="xml"}))ler();
       else st.textContent=fs.length+(fs.length===1?" arquivo escolhido":" arquivos escolhidos")+". Toque em “Ler as notas escolhidas”: foto e PDF são lidos pela IA e usam o orçamento de IA da casa."};
     lerb.onclick=ler;
@@ -648,7 +651,13 @@
     topo.appendChild(h("div",{class:"vfil"},lerb));topo.appendChild(st);
     topo.appendChild(fxComoLer(h("p",{class:"sub",text:(casa?"O XML é lido neste aparelho. Foto e PDF são lidos pela IA (Claude Sonnet) com o orçamento de IA da casa, um documento por vez: nada é enviado antes do clique em ler. Um PDF vale uma nota; JPEG, PNG ou WebP, até 4 fotos por nota. O texto do PDF perde o CPF antes de sair do aparelho; numa foto não dá para apagar o CPF da imagem, então evite enquadrá-lo. ":"Fotos e PDF ainda não são lidos. ")+"O XML original, inclusive com CPF, fica no cofre privado como está; nenhum CPF vai para campo do banco. Se a leitura errar, tire outra foto e leia de novo; se continuar errando, faça a entrada manual dos itens no Mercado."})));
     /* a Central Fiscal é a ENTRADA de tudo (lote C, 21/11/2026): notas fiscais aqui; pedidos de lojas online e pedido de delivery pelos atalhos */
-    var entradas=h("div",{class:"seg famseg",role:"group","aria-label":"Entradas"},h("a",{href:"#fiscal","aria-pressed":"true",text:"Notas fiscais"}),h("a",{href:"#compras/lista","aria-pressed":"false",text:"Pedidos online"}),h("a",{href:"#compras/importar","aria-pressed":"false",text:"Importar pedido online"}),h("a",{href:"#alimentacao/novo","aria-pressed":"false",text:"Pedido de delivery"}));
+    var entradas=h("div",{class:"seg famseg seg-quebra",role:"group","aria-label":"Entradas"},h("a",{href:"#fiscal","aria-pressed":"true",text:"Notas fiscais"}),h("a",{href:"#compras/lista","aria-pressed":"false",text:"Pedidos online"}),h("a",{href:"#compras/importar","aria-pressed":"false",text:"Importar pedido online"}),h("a",{href:"#alimentacao/novo","aria-pressed":"false",text:"Pedido de delivery"}));
     topo.appendChild(entradas);
+    /* RAC Mobile · Lote 4: as notas escolhidas ficam guardadas neste aparelho até cada uma lida receber o "Estou de acordo" (ou a pessoa descartar);
+       se o iPhone recarregar o app com a câmera aberta, elas voltam e basta tocar em "Ler" (a leitura por IA nunca recomeça sozinha) */
+    if(typeof RACrascunho!=="undefined"){var arqs={sel:sel};if(cam)arqs.cam=cam;
+      rasc=RACrascunho.ligar("fiscal:notas",{raiz:topo,campos:{sep:sep},arquivos:arqs,aviso:topo,
+        aplicar:function(x,info){if(info&&info.arquivos)st.textContent=info.arquivos+(info.arquivos===1?" arquivo recuperado":" arquivos recuperados")+". Toque em “Ler as notas escolhidas”."}});
+      FX.rasc=rasc}
     root.appendChild(topo);root.appendChild(fxCardChave());root.appendChild(corpo);
     if(casa)root.appendChild(fxListaPainel())}

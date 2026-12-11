@@ -1,4 +1,4 @@
--- status: aplicar
+-- APLICADA em produção em 11/12/2026 (Supabase MCP; conferido em cron.job: 15 16,21 * * *, ativo)
 -- 084 · Garmin: repescagem à tarde (faxina de 11/12/2026). Pode rodar de novo: troca o job pelo mesmo.
 -- Por quê: de 06 a 08/12/2026 a Garmin respondeu 500/504 ao pedir o token pelos dois caminhos (Worker e direto) na rotina das 6h, e o dia ficava
 -- sem sincronizar até a manhã seguinte. O job "garmin-repescagem" chama a função garmin às 13h15 e às 18h15 (America/Sao_Paulo; 16h15 e 21h15 UTC)

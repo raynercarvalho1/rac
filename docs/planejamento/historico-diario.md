@@ -3307,3 +3307,12 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Dono: montar o "RAC guarda" pelo passo a passo do site e validar com uma foto e um PDF; Fernanda: ativar os avisos em Segurança.
 
+## 12/12/2026 (3) · Caixa de entrada: miniatura dos anexos
+### 1. O que fizemos
+- O dono montou o atalho "RAC guarda" no iPhone e confirmou: os arquivos subiram e foram salvos (validação real da Entrega 5 para o atalho). O passo a passo do site entrou no PR #260 (versão 2026-12-12.2).
+- Pedido do dono: ver uma prévia do arquivo na Caixa de entrada antes de decidir. Cada cartão com anexo ganhou uma miniatura de 64 px: foto aparece como imagem (endereço temporário de 1 h do armazenamento privado, pedido uma vez e guardado; arquivo ainda na fila usa a cópia do aparelho); PDF e outros mostram um quadrado com a extensão; tocar abre o arquivo inteiro. Formato que o navegador não mostra (HEIC fora do Safari) cai no quadrado. `js/captura.js` (`cxMiniatura`), `css/rac.css` (`.cx-mini`). Teste novo em `tests/captura_tela.test.mjs` (Chromium, 440 × 956). Versão 2026-12-12.3.
+### 2. O que estamos fazendo
+- PR, CI e publicação.
+### 3. O que vamos fazer
+- Dono: conferir no iPhone a miniatura de uma foto e de um PDF na Caixa de entrada.
+

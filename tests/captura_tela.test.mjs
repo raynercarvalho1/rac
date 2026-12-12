@@ -338,3 +338,28 @@ test("Capturar sem duplicar: toque duplo cria UM item; se o banco recusa, o erro
     assert.deepEqual(erros.filter((e) => !/o banco recusou/.test(e)), []);
   } finally { await fechar(); }
 });
+
+test("miniatura na Caixa (Entrega 5): foto mostra a imagem por endereço temporário de 1 h, pedido UMA vez; PDF mostra o quadrado com a extensão; tocar abre o arquivo; nada de rolagem lateral no celular", { skip: pular, timeout: 120000 }, async () => {
+  const mk = (id, extra) => ({ id, espaco_id: ESP, criado_por: USR, tipo: "arquivo", conteudo: "", anexos: [], estado: "pendente", sugestao: null, destino: null, origem: "atalho", criado_em: new Date().toISOString(), classificado_em: null, ...extra });
+  const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+  const itens = [mk("m1", { tipo: "foto", anexos: [{ path: ESP + "/" + USR + "/m1/IMG_1234.heic", nome: "IMG_1234.heic", tipo: "image/heic", tamanho: 9 }] }),
+    mk("m2", { anexos: [{ path: ESP + "/" + USR + "/m2/nota.pdf", nome: "nota.pdf", tipo: "application/pdf", tamanho: 9 }] }), mk("m3", { tipo: "texto", conteudo: "só texto" })];
+  const { pag, erros, fechar } = await ambiente({ t: { captura_itens: itens } }, { largura: 440, altura: 956 });
+  try {
+    await pag.evaluate((png) => { const sb = SB.storage.from; SB.storage.from = (b) => { const o = sb(b), c = o.createSignedUrl; o.createSignedUrl = (p, s) => { c(p, s); return Promise.resolve({ data: { signedUrl: png }, error: null }); }; return o; }; window.__abertas = []; window.open = () => { const w = { location: {}, close() {} }; window.__abertas.push(w); return w; }; }, PNG);
+    await pag.evaluate(() => { location.hash = "#caixa"; }); await pag.waitForSelector('#caixa-view .cx-item[data-id="m1"] .cx-mini img');
+    assert.equal(await pag.textContent('#caixa-view .cx-item[data-id="m2"] .cx-mini'), "PDF");
+    assert.equal(await pag.locator('#caixa-view .cx-item[data-id="m3"] .cx-mini').count(), 0, "item sem anexo não ganha miniatura");
+    const pedidas = () => pag.evaluate(() => window.__bd.assinadas.filter((x) => x.b === "captura" && x.s === 3600).length);
+    assert.equal(await pedidas(), 1, "só a foto pede o endereço da miniatura");
+    await pag.evaluate(() => cxDesenhar()); await pag.waitForSelector('#caixa-view .cx-item[data-id="m1"] .cx-mini img');
+    assert.equal(await pedidas(), 1, "redesenhar não pede de novo (guardado por 1 h)");
+    const m = await pag.evaluate(() => { const r = document.querySelector('.cx-item[data-id="m1"] .cx-mini').getBoundingClientRect(); return { w: r.width, h: r.height, lat: document.documentElement.scrollWidth - innerWidth }; });
+    assert.ok(m.w >= 44 && m.h >= 44, "alvo de toque"); assert.ok(m.lat <= 1, "sem rolagem lateral");
+    if (process.env.RAC_MINI) for (const t of ["light", "dark"]) { await pag.evaluate((x) => document.documentElement.setAttribute("data-theme", x), t); await pag.waitForTimeout(200); await pag.screenshot({ path: process.env.RAC_MINI + "/mini-" + t + ".png" }); }
+    await pag.click('#caixa-view .cx-item[data-id="m2"] .cx-mini');
+    await pag.waitForFunction(() => window.__abertas.length && window.__abertas[0].location.href);
+    assert.match(await pag.evaluate(() => window.__abertas[0].location.href), /^data:image\/png/, "o PDF abre pelo endereço temporário");
+    assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});

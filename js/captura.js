@@ -5,7 +5,7 @@
    2) a CAIXA DE ENTRADA (#caixa): a pessoa vê o que está pendente, a sugestão de destino (classificação determinística, sem IA: NUCLEO.cpClassificar), edita e CONFIRMA. Só a confirmação encaminha: o registro nasce
       no módulo de destino (Lista, Lembretes, Biblioteca) usando a gravação que ele já tem, e o item guarda o destino ("classificado"); Desfazer remove o que foi criado e devolve o item a "pendente".
    Erros de sincronização ficam visíveis (a fila retém o item com o motivo) e dá para tentar de novo. Nada é enviado a IA. Só do dono neste lote (a Fernanda segue com a folha de antes). */
-  var CAPX={espacos:null,itens:[],carregando:false,erro:null,filtro:"pendente",aberto:null,pend:0,confirmaTudo:false,msg:null,raiz:null,seq:0,edit:{}};
+  var CAPX={espacos:null,itens:[],carregando:false,erro:null,filtro:"pendente",aberto:null,pend:0,confirmaTudo:false,msg:null,raiz:null,seq:0,edit:{},mini:{}};
   var CAPX_MEM={},CAPX_DB=null,CAPX_LS_ESP="rac-cap-espacos:";
   function capLs(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
   /* ---------- espaço: o ativo da Minha Casa (se a pessoa pode editar nele), senão o pessoal; a lista fica guardada no aparelho para capturar sem internet ---------- */
@@ -144,6 +144,7 @@
       aberto=CAPX.aberto===it.id,anexo=(it.anexos||[])[0];
     var cab=h("div",{class:"cx-cab"},RACcat.deMeta({tipo:it.tipo}),
       h("div",{class:"cx-corpo-item"},h("b",{class:"rac-t-cartao",text:cxTitulo(it)}),h("span",{class:"rac-t-legenda",text:NUCLEO.CP_TIPO_ROTULO[it.tipo]+" · "+cxQuando(it.criado_em)+(anexo?" · "+anexo.nome:"")+(it._local?" · ⏳ sincronizando":"")})));
+    if(anexo&&anexo.path)cab.appendChild(cxMiniatura(anexo));
     var c=h("div",{class:"rac-card cx-item","data-id":it.id},cab),ac=h("div",{class:"cx-acoes"});
     if(it.conteudo&&it.conteudo.length>cxTitulo(it).length+3)c.appendChild(h("p",{class:"rac-t-sec cx-texto",text:it.conteudo.length>400?it.conteudo.slice(0,400)+"…":it.conteudo}));
     if(it.estado==="pendente"){var s=sug.sugestao;c.appendChild(h("p",{class:"rac-t-legenda cx-sug"},"Sugestão: ",h("b",{text:s.rotulo}),"  ·  "+s.motivo));
@@ -156,6 +157,22 @@
     else{var volta=rkBtn("sec","Voltar para pendentes");volta.onclick=function(){cxMudar(it,"pendente").then(cxDesenhar,function(){})};ac.appendChild(volta);
       var exc=rkBtn("ter","Excluir de vez");exc.onclick=function(){cxExcluir(it)};ac.appendChild(exc);c.appendChild(ac)}
     return c}
+  /* miniatura do anexo no cartão (para saber se é o arquivo certo antes de organizar ou descartar): foto vira imagem pequena; os outros,
+     um quadrado com a extensão. Tocar abre o arquivo inteiro. A imagem vem do próprio aparelho (ainda na fila) ou de um endereço temporário
+     do armazenamento privado (1 h, guardado em CAPX.mini para não pedir de novo a cada redesenho). Formato que o navegador não mostra cai no quadrado. */
+  function cxMiniatura(a){var img=/^image\//.test(a.tipo||""),ext=(String(a.nome||"").split(".").pop()||"arq").slice(0,4).toUpperCase(),
+      b=h("button",{type:"button",class:"cx-mini","aria-label":"Ver "+(a.nome||"o arquivo"),title:"Ver "+(a.nome||"o arquivo")}),
+      quadro=function(){b.innerHTML="";b.appendChild(h("span",{class:"cx-mini-ext",text:ext}))};
+    quadro();b.onclick=function(){var w=window.open("","_blank");   /* a janela abre no toque (o iPhone bloqueia depois) e recebe o endereço em seguida */
+      capArqGet(a.path).then(function(loc){if(loc&&loc.blob)return URL.createObjectURL(loc.blob);var m=CAPX.mini[a.path];if(m&&m.ate>Date.now()&&/^http/.test(m.url))return m.url;
+        return Promise.resolve(SB.storage.from("captura").createSignedUrl(a.path,120)).then(function(r){if(r.error||!r.data||!r.data.signedUrl)throw new Error(r.error&&r.error.message||"sem acesso ao arquivo");return r.data.signedUrl})})
+      .then(function(u){if(w)w.location.href=u;else location.href=u},function(e){if(w)w.close();logErro("captura",e)})};
+    if(!img)return b;
+    function mostrar(url){var im=h("img",{src:url,alt:"",loading:"lazy",decoding:"async"});im.onerror=quadro;b.innerHTML="";b.appendChild(im)}
+    var m=CAPX.mini[a.path];if(m&&m.ate>Date.now()){mostrar(m.url);return b}
+    capArqGet(a.path).then(function(loc){if(loc&&loc.blob){var u=URL.createObjectURL(loc.blob);CAPX.mini[a.path]={url:u,ate:Date.now()+36e5};mostrar(u);return}
+      return Promise.resolve(SB.storage.from("captura").createSignedUrl(a.path,3600)).then(function(r){if(r&&!r.error&&r.data&&r.data.signedUrl){CAPX.mini[a.path]={url:r.data.signedUrl,ate:Date.now()+33e5};mostrar(r.data.signedUrl)}})}).catch(function(){});
+    return b}
   /* o painel de conferência: o destino (a sugestão e as outras possibilidades) e os campos do destino, editáveis, antes de confirmar */
   function cxPainel(it,sug){var edit=CAPX.edit[it.id]||(CAPX.edit[it.id]={}),cands=[sug.sugestao].concat(sug.alternativas);
     var box=h("div",{class:"cx-painel"}),opcoes=h("div",{class:"cx-chips",role:"group","aria-label":"Destino"}),campos=h("div",{class:"cx-campos"}),conf=rkBtn("pri","Confirmar e enviar"),msg=h("div",{class:"cap-st","aria-live":"polite"});

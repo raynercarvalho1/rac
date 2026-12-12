@@ -3328,3 +3328,18 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Próxima entrega sugerida: tela de Finanças.
 
+## 12/12/2026 (5) · Finanças: tela das contas da casa
+### 1. O que fizemos
+- PR #262 mesclado com o CI verde (migration 089 e a entrada (4) do histórico).
+- Nova rota `#financas` (só do dono), versão 2026-12-12.4. Mostra o mês com ‹ ›, os indicadores (contas do mês, pago, em aberto e um atalho para as compras na Central), a lista com Paguei e Desfazer e o cadastro (encerrar ou apagar).
+- Regras puras `NUCLEO.ct*`, com os dados na chave `contas` da `pessoal` (sem migration).
+- Os vencimentos entram na Agenda (`ctAgenda`), e por ela no RAC Hoje e nos Sinais. No resumo da manhã entram pela mesma regra no servidor (`garmin/contas.ts`, na `agendaServidor`).
+- Testes em `tests/financas.test.mjs`: núcleo; paridade entre o núcleo e o servidor; ligações; Chromium como dono (Paguei com erro no campo, cadastro, encerrar); iPhone 440 × 956 no tema escuro (sem rolagem lateral, nada cortado, botões de 44 px); a casa sem acesso.
+- Capturas conferidas a 440 px (claro e escuro) e a 1280 px.
+
+### 2. O que estamos fazendo
+- PR, CI, merge, publicação da função `garmin` pelo workflow e conferência do site servido.
+
+### 3. O que vamos fazer
+- Validação do dono no iPhone. Depois, se ele quiser: anexar a fatura e o comprovante, consumo com alerta e um gráfico das contas pagas por mês.
+

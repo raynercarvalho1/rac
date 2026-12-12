@@ -1681,3 +1681,23 @@ html{touch-action:manipulation}
 .rsm-linha select{width:auto;min-width:96px;flex:none}
 .rsm-ult{flex:1 1 100%;margin:0}
 
+
+/* Finanças (12/12/2026; js/financas.js): mês com ‹ ›, quatro indicadores (dois por linha no celular), contas do mês com valor, selo e ação; pagamento e cadastro em linha */
+.fnc-mes{display:flex;align-items:center;flex-wrap:wrap;gap:var(--rac-esp-2)}
+.fnc-mes .rac-t-secao{margin:0;min-width:0;flex:0 1 auto}
+.fnc-mes .rac-btn--ter{margin-left:auto}
+.fnc-kpis{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+.fnc-linha{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ico corpo valor" ". acao acao";gap:var(--rac-esp-2) var(--rac-esp-3);align-items:center;padding:var(--rac-esp-3) var(--rac-esp-4)}
+.fnc-ico{grid-area:ico;font-size:20px;line-height:1;align-self:start;padding-top:2px}
+.fnc-corpo{grid-area:corpo;display:flex;flex-direction:column;gap:2px;min-width:0}
+.fnc-corpo>*{overflow-wrap:anywhere}
+.fnc-valor{grid-area:valor;align-self:start;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--rac-texto)}
+.fnc-acao{grid-area:acao;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:var(--rac-esp-2)}
+@media (min-width:900px){.fnc-linha{grid-template-columns:auto minmax(0,1fr) auto minmax(120px,auto);grid-template-areas:"ico corpo acao valor";align-items:center}.fnc-valor{text-align:right;align-self:center}.fnc-acao{justify-content:flex-end}}
+.fnc-pagar-li{list-style:none}
+.fnc-pagar,.fnc-par{display:grid;gap:var(--rac-esp-3);grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));padding:var(--rac-esp-3) 0}
+.fnc-par{padding:0}
+.fnc-acoes{display:flex;flex-wrap:wrap;gap:var(--rac-esp-2);align-items:center;grid-column:1/-1}
+.fnc-check{display:flex;align-items:center;gap:var(--rac-esp-3);min-height:var(--rac-alvo);cursor:pointer}
+.fnc-check input{width:22px;height:22px;flex:none;margin:0}
+.fnc-cad li[data-encerrada] .rac-linha-corpo{opacity:.65}

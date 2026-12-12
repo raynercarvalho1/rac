@@ -464,3 +464,11 @@ Detalhe em `docs/rac-mobile.md` (Lote 4); motor em `js/rascunho.js`, regras pura
 - **Arquivos do atalho pela função `garmin` com a chave do atalho, gravados pelo `service_role` no bucket privado e registrados por função estreita (`cap_atalho_arquivo`):** o iOS não oferece Web Share Target ao site; reusar a chave e a função existentes evita novo segredo e nova função. A regra do caminho (`<espaço>/<autor>/<id>/`) é a mesma do site, conferida no banco.
 - **E-mail para a Caixa como referência, sem copiar o corpo:** regra de não duplicar dados; o caminho de volta abre a mensagem no Inbox. O encaminhamento automático por regra fica para um lote do Inbox (risco no `rac-inbox`).
 
+## 19. Finanças · Contas da casa (12/12/2026)
+- **Pedido do dono:** "pode seguir com a tela de Finanças" (12/12/2026), depois da recomendação "contas recorrentes e alertas de vencimento". Supera a decisão de 05/12/2026 "não se cria tela Finanças" (a composição do protótipo continua na Central de Compras).
+- **Só despesas registradas, sem saldo nem entradas:** respeita a decisão do dono de 11/12/2026 (Doc 26, seção 3: Central Financeira com salário, cartões e bancos adiada).
+- **Dados na chave `contas` da `pessoal`, não em tabelas novas:** é pouco dado e só do dono; a `pessoal` já tem RLS, trava "mfa", backup, cópia no aparelho e conflito entre aparelhos, como os boletos do MBA. As tabelas `contas`/`contas_lancamentos` do Doc 08 ficam para quando houver anexos (fatura e comprovante) ou consumo.
+- **Avisos pela Agenda, não por um motor novo:** `NUCLEO.ctAgenda` entra em `agendaItens`, que já alimenta RAC Hoje e Sinais; no servidor, a mesma regra em `garmin/contas.ts` entra na `agendaServidor` do resumo da manhã. O teste compara as duas regras.
+- **Compras do mês como atalho, sem número próprio:** a view `compras` não desconta descontos nem traz os pedidos; um segundo número diferente do da Central confundiria.
+- **Só do dono:** contas são informação financeira pessoal (escopo da Fernanda, Doc 26, seção 3).
+

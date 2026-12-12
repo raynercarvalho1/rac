@@ -3298,3 +3298,12 @@ Família e da Casa.
 - Dono: validar no iPhone o atalho "RAC guarda" e o botão "Guardar na Caixa de entrada" do Inbox. Fernanda: ativar os avisos em Segurança no iPhone dela.
 - Pendente: encaminhamento automático de e-mail para a Caixa (lote próprio do Inbox). Entrega 4 (Central Financeira) segue adiada por decisão do dono.
 
+## 12/12/2026 (2) · Assistente, Entrega 5: o atalho "RAC guarda" na tela do site
+### 1. O que fizemos
+- Entrega 5 publicada: PR #259 mesclado (`352e372`), migration 088 aplicada antes do merge, função `garmin` versão 36 publicada pelo workflow e conferida (código novo presente), deploy do Pages concluído.
+- O dono não achou o "RAC guarda": o passo a passo só estava em `docs/atalhos-iphone.md`. Agora está também no site, em Lista → "📱 Siri e a nota do iPhone" (Atalho 4), junto dos outros atalhos. O guia pedia um "Tipo MIME" que o app Atalhos não oferece; passou a usar Nome + Extensão do Arquivo (a função já deduz o formato pela extensão). Versão 2026-12-12.2.
+### 2. O que estamos fazendo
+- PR, CI, merge e publicação desta correção.
+### 3. O que vamos fazer
+- Dono: montar o "RAC guarda" pelo passo a passo do site e validar com uma foto e um PDF; Fernanda: ativar os avisos em Segurança.
+

@@ -3270,3 +3270,16 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Dono: validar no iPhone a Lista ("Possivelmente acabando", "+ Lista", "Ainda tem") e o cartão "Sua semana" no RAC Hoje.
 - Entrega 3: IA dos Sinais dentro do orçamento aprovado (US$ 5/mês, cache de 7 dias, no máximo 1 análise automática por semana).
+
+## 11/12/2026 (5) · Assistente pessoal e familiar: Entrega 3 (IA dos Sinais: teto de US$ 5/mês, tendências, cache e automática semanal)
+### 1. O que fizemos
+- Auditoria antes de implementar (Documento 26, seção 6): sinais por regras, pacote mínimo, `sinais.explicar` só REAL, medição em `ia_uso`/`ia_custos`, reserva e teto global em `ia_reservar` e o padrão da automática do RAC Hoje já existiam e foram reaproveitados; faltavam teto por módulo, tendências de vários meses, cache e automática nos Sinais.
+- Migration `087_ia_limite_sinais.sql` **aplicada em produção** (Supabase MCP) e conferida por leitura: `ia_config.limites_modulo_usd = {"sinais":5}`, `ia_reservar` chama `ia_comprometido_modulo_usd` depois do teto global e antes de gravar, execução só do `service_role`, gasto dos Sinais no mês = 0. Sem nova versão da `rac-ia`.
+- Tendências determinísticas (desligadas por padrão): mercado acima da média dos 3 meses anteriores, sono caindo (30 × 60 dias) e menos treinos (28 × 56 dias), com a hipótese "sono × treino". "Recorrentes" ficou para a Central Financeira (adiada).
+- Tela `#sinais`: cache de 7 dias por pacote de fatos, "Explicar de novo (nova cobrança)", análise automática semanal opcional (Ajustes, com confirmação) e gasto do mês contra US$ 5; mensagem própria na recusa por orçamento.
+- Testes: `tests/assistente_sinais_ia.test.mjs` (14: regras, cache, travas, gasto e 5 cenários no Chromium, incluindo 440 × 956 e 1280, claro e escuro) e `tests/ia_limite_modulo_sql.test.mjs` (8, PGlite); `banco_lote3` (última migration 087) e `intelligence_tela` (12 tipos) atualizados. Versão 2026-12-11.5.
+### 2. O que estamos fazendo
+- PR, CI completo, merge e conferência da publicação desta entrega (estado registrado no relatório do lote e na próxima entrada).
+### 3. O que vamos fazer
+- Dono: validar no iPhone a página `#sinais` (tendências ligadas em Ajustes, cartão da IA, interruptor da automática).
+- Entrega 5: Fernanda nos resumos (escopo aprovado) e captura universal. Entrega 4 (Central Financeira) segue adiada por decisão do dono.

@@ -452,3 +452,9 @@ Detalhe em `docs/rac-mobile.md` (Lote 4); motor em `js/rascunho.js`, regras pura
 - **Captura pelo atalho por função SQL estreita** (`cap_atalho_criar`, SECURITY DEFINER, só `service_role`) em vez de dar ao `service_role` acesso a `captura_itens` e `espacos`: a função só grava texto pendente no espaço pessoal de quem tem a chave.
 - **Fernanda fica para depois:** não tem a tela de Sistema; ativar push e o conteúdo dela são decisão do dono (Documento 26, seção 3).
 
+## 17. Assistente pessoal · Entrega 3: IA dos Sinais com teto por módulo (11/12/2026)
+- **O teto de US$ 5/mês dos Sinais mora no banco (`ia_reservar`, migration 087), não no site nem só na `rac-ia`:** é o mesmo lugar que já trava o teto global, sob a mesma trava por dono (advisory lock), então duas chamadas ao mesmo tempo não passam juntas. Coluna nova `ia_config.limites_modulo_usd` (jsonb, por módulo; ausente = só o teto global; valor que não é número recusa). A `rac-ia` não precisou de nova versão: o `p_modulo` já vem da definição da ação.
+- **Tendências de vários meses como regras puras** (`sgRegraTendMercado`, `sgRegraTendSaude`), desligadas por padrão como saúde e finanças; a IA só redige sobre os números (o pacote continua sem título nem texto). "Recorrentes" fica para depois: depende de identificar contas e assinaturas, que é a Central Financeira (adiada).
+- **Cache de 7 dias no aparelho** (localStorage por usuário, chave = hash do pacote de fatos): o mesmo pacote não é pago de novo; "Explicar de novo" é escolha explícita e cobra.
+- **Automática semanal no site, com a página aberta** (sem cron): desligada por padrão (`sinais-prefs.iaAuto`), marca local gravada antes de chamar, servidor sem chamada dos Sinais nos últimos 7 dias (qualquer origem) e, sem conseguir contar, não chama; nunca repete depois de erro. Mesmo padrão já aprovado no RAC Hoje.
+

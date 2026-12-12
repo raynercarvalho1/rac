@@ -5757,13 +5757,18 @@
     "saude.sono_curto":{area:"saude",rotulo:"Sono curto repetido",peso:15,padrao:false,sensivel:true,fonte:"saude",fonteRotulo:"Saúde (relógio)",versao:1,regra:"Menos de 6 horas de sono em pelo menos 3 das últimas 5 noites (com pelo menos 4 noites registradas)."},
     "saude.fc_elevada":{area:"saude",rotulo:"Batimentos em repouso acima do normal",peso:15,padrao:false,sensivel:true,fonte:"saude",fonteRotulo:"Saúde (relógio)",versao:1,regra:"Batimentos em repouso pelo menos 5 bpm acima da mediana dos 30 dias anteriores em cada um dos últimos 3 dias (mediana com pelo menos 14 dias)."},
     "saude.carga_alta":{area:"saude",rotulo:"Carga de treino subiu rápido",peso:15,padrao:false,sensivel:true,fonte:"saude",fonteRotulo:"Saúde (treinos)",versao:1,regra:"Carga de treino dos últimos 7 dias maior que 1,5 vez a média das 4 semanas anteriores (com pelo menos 3 semanas com treino)."},
-    "saude.relogio_parado":{area:"saude",rotulo:"Relógio sem sincronizar",peso:10,padrao:false,sensivel:true,fonte:"saude",fonteRotulo:"Saúde (relógio)",versao:1,regra:"O último dia com dados do relógio tem 2 dias ou mais."}};
+    "saude.relogio_parado":{area:"saude",rotulo:"Relógio sem sincronizar",peso:10,padrao:false,sensivel:true,fonte:"saude",fonteRotulo:"Saúde (relógio)",versao:1,regra:"O último dia com dados do relógio tem 2 dias ou mais."},
+    /* Entrega 3 do assistente (Doc 26): tendências de VÁRIOS MESES, também por regra determinística; a IA só redige a explicação sobre estes números */
+    "financas.tendencia_mercado":{area:"financas",rotulo:"Mercado acima da média dos meses anteriores",peso:22,padrao:false,sensivel:false,fonte:"compras",fonteRotulo:"Central de Compras",versao:1,regra:"Gasto do último mês fechado mais de 20% e mais de R$ 150 acima da média dos 3 meses fechados anteriores (cada um com pelo menos R$ 100)."},
+    "saude.sono_tendencia":{area:"saude",rotulo:"Sono caindo nas últimas semanas",peso:12,padrao:false,sensivel:true,fonte:"saude",fonteRotulo:"Saúde (relógio)",versao:1,regra:"Média de sono dos últimos 30 dias pelo menos 30 minutos abaixo da média dos 60 dias anteriores (com pelo menos 20 e 40 noites registradas)."},
+    "saude.treino_tendencia":{area:"saude",rotulo:"Menos treinos que o habitual",peso:12,padrao:false,sensivel:true,fonte:"saude",fonteRotulo:"Saúde (treinos)",versao:1,regra:"Treinos dos últimos 28 dias pelo menos 40% abaixo da média por 28 dias dos 56 dias anteriores (que tiveram pelo menos 6 treinos)."}};
   var SG_AREA_ROTULO={agenda:"Agenda",casa:"Casa",captura:"Caixa",sistema:"Sistema",financas:"Finanças",saude:"Saúde"};
   /* relações CONHECIDAS entre sinais (hipóteses): só pares que a regra enumera; nunca inferidas por IA nem por texto livre */
   var SG_RELACOES=[
     {id:"sono-carga",a:"saude.sono_curto",b:"saude.carga_alta",texto:"O sono curto coincide com uma semana de carga de treino alta. Pode haver relação; os números sozinhos não provam.",regra:"janelas sobrepostas de 5 noites e 7 dias"},
     {id:"fc-sono",a:"saude.fc_elevada",b:"saude.sono_curto",texto:"Os batimentos em repouso estão altos nos mesmos dias em que o sono tem sido curto. Pode haver relação; os números sozinhos não provam.",regra:"janelas sobrepostas de 3 dias e 5 noites"},
-    {id:"fc-carga",a:"saude.fc_elevada",b:"saude.carga_alta",texto:"Os batimentos em repouso estão altos logo depois de uma semana de carga de treino alta. Pode haver relação; os números sozinhos não provam.",regra:"janelas sobrepostas de 3 dias e 7 dias"}];
+    {id:"fc-carga",a:"saude.fc_elevada",b:"saude.carga_alta",texto:"Os batimentos em repouso estão altos logo depois de uma semana de carga de treino alta. Pode haver relação; os números sozinhos não provam.",regra:"janelas sobrepostas de 3 dias e 7 dias"},
+    {id:"sono-treino",a:"saude.sono_tendencia",b:"saude.treino_tendencia",texto:"O sono caiu no mesmo período em que os treinos diminuíram. Pode haver relação; os números sozinhos não provam.",regra:"janelas sobrepostas de 30 e 28 dias"}];
   function sgDif(a,b){return Math.round((Date.parse(b+"T12:00:00Z")-Date.parse(a+"T12:00:00Z"))/864e5)}
   function sgNum(v,d){var f=Math.pow(10,d||0),r=Math.round(v*f)/f;return r.toLocaleString("pt-BR",{maximumFractionDigits:d||0})}
   function sgReais(v){return "R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -5831,6 +5836,37 @@
       if(md>0&&sem[0].carga>1.5*md){var r=sem[0].carga/md,e=sgNovo({tipo:"saude.carga_alta",entidade:"carga",hoje:hoje,severidade:r>=2?"atencao":"info",marco:r>=2?"2x":"1.5x",titulo:"Carga de treino "+sgNum(r,1)+"× a média das semanas anteriores",
         resumo:"Carga dos últimos 7 dias: "+sgNum(sem[0].carga,0)+"; média das 4 semanas anteriores: "+sgNum(md,0)+".",periodo:"últimos 7 dias × 4 semanas anteriores",fatos:[{r:"Carga dos últimos 7 dias",v:sgNum(sem[0].carga,0)},{r:"Média das 4 semanas anteriores",v:sgNum(md,0)},{r:"Treinos na semana",v:sem[0].n}],link:"#saude"});if(e)out.push(e)}}
     return out}
+  /* ---------- tendências de vários meses (Entrega 3 do assistente) ----------
+     Os meses fechados vêm do dia de hoje (Brasília, como o resto): o último mês fechado é o anterior ao mês corrente. Cada regra pede um mínimo de dados; sem ele, não há sinal (nada de tendência com pouca base). */
+  var SG_MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  function sgMesAnterior(m){var a=+m.slice(0,4),n=+m.slice(5,7)-1;if(n<1){n=12;a--}return a+"-"+("0"+n).slice(-2)}
+  function sgMesesFechados(hoje,n){var out=[],m=sgMesAnterior(String(hoje).slice(0,7));while(out.length<n){out.push(m);m=sgMesAnterior(m)}return out}
+  /* primeiro dia que as tendências precisam ler (para o coletor): o início do mais antigo dos 4 meses fechados */
+  function sgTendDesde(hoje){return sgMesesFechados(hoje,4)[3]+"-01"}
+  function sgMesRotulo(m){return SG_MESES[+m.slice(5,7)-1]+" de "+m.slice(0,4)}
+  function sgRegraTendMercado(linhas,hoje){var ms=sgMesesFechados(hoje,4),tot={},notas={};ms.forEach(function(m){tot[m]=0;notas[m]={}});
+    (linhas||[]).forEach(function(x){var d=String(x&&x.data||"").slice(0,10),m=d.slice(0,7),v=Number(x&&x.valor_total);if(!(m in tot)||isNaN(v))return;tot[m]+=v;notas[m][d+"|"+(x.mercado||"")+"|"+(x.numero||"")]=1});
+    var base=ms.slice(1).map(function(m){return Math.round(tot[m]*100)/100});if(base.some(function(v){return v<100}))return [];
+    var atual=Math.round(tot[ms[0]]*100)/100,media=Math.round(sauMedia(base)*100)/100,delta=Math.round((atual-media)*100)/100,pct=Math.round(delta/media*100);
+    if(!(pct>20&&delta>150))return [];
+    var s=sgNovo({tipo:"financas.tendencia_mercado",entidade:ms[0],hoje:hoje,severidade:pct>=40?"atencao":"info",marco:pct>=60?"60+":pct>=40?"40-59":"20-39",
+      titulo:"Mercado em "+SG_MESES[+ms[0].slice(5,7)-1]+" "+pct+"% acima da média dos 3 meses anteriores",
+      resumo:sgReais(atual)+" em "+sgMesRotulo(ms[0])+" contra a média de "+sgReais(media)+" de "+SG_MESES[+ms[3].slice(5,7)-1]+" a "+SG_MESES[+ms[1].slice(5,7)-1]+".",periodo:sgMesRotulo(ms[0])+" × 3 meses anteriores",
+      fatos:[{r:"Gasto no último mês fechado",v:sgReais(atual)},{r:"Média dos 3 meses anteriores",v:sgReais(media)},{r:"Diferença",v:sgReais(delta)},{r:"Variação",v:pct+"%"},{r:"Notas no mês",v:Object.keys(notas[ms[0]]).length}],link:"#mercado"});
+    return s?[s]:[]}
+  function sgRegraTendSaude(dias,ativs,hoje){var out=[];
+    var sono=wmSaudeSerie(dias||[],"sono",hoje,90),rec=sono.slice(60).map(function(x){return x.valor}).filter(function(v){return v!=null}),ant=sono.slice(0,60).map(function(x){return x.valor}).filter(function(v){return v!=null});
+    if(rec.length>=20&&ant.length>=40){var mr=sauMedia(rec),ma=sauMedia(ant),queda=ma-mr;
+      if(queda>=0.5){var a=sgNovo({tipo:"saude.sono_tendencia",entidade:"sono-30d",hoje:hoje,severidade:queda>=1?"atencao":"info",marco:queda>=1?"1h+":"30min+",titulo:"Sono "+sgNum(queda*60,0)+" min mais curto que nos 2 meses anteriores",
+        resumo:"Média de "+sgNum(mr,1)+" h nos últimos 30 dias contra "+sgNum(ma,1)+" h nos 60 dias anteriores.",periodo:"últimos 30 dias × 60 dias anteriores",
+        fatos:[{r:"Média dos últimos 30 dias",v:sgNum(mr,1)+" h"},{r:"Média dos 60 dias anteriores",v:sgNum(ma,1)+" h"},{r:"Queda",v:sgNum(queda*60,0)+" min"},{r:"Noites registradas",v:rec.length+" e "+ant.length}],link:"#saude"});if(a)out.push(a)}}
+    var ini=somaDiasISO(hoje,-27),iniAnt=somaDiasISO(hoje,-83),nr=0,na=0;
+    (ativs||[]).filter(sauContaTreino).forEach(function(x){var d=sauDataAtiv(x);if(!d||d>hoje)return;if(d>=ini)nr++;else if(d>=iniAnt)na++});
+    if(na>=6){var med=na/2,q=Math.round((1-nr/med)*100);
+      if(q>=40){var b=sgNovo({tipo:"saude.treino_tendencia",entidade:"treinos-28d",hoje:hoje,severidade:q>=60?"atencao":"info",marco:q>=60?"60+":"40-59",titulo:nr+(nr===1?" treino":" treinos")+" em 28 dias, "+q+"% abaixo do habitual",
+        resumo:"Média de "+sgNum(med,1)+" treinos a cada 28 dias nos 56 dias anteriores.",periodo:"últimos 28 dias × 56 dias anteriores",
+        fatos:[{r:"Treinos nos últimos 28 dias",v:nr},{r:"Média por 28 dias antes",v:sgNum(med,1)},{r:"Queda",v:q+"%"}],link:"#saude"});if(b)out.push(b)}}
+    return out}
   /* Monitor: linhas da tabela sinais (já existente, só do dono) com estado "aberto" */
   function sgRegraMonitor(linhas,hoje){var out=[];
     (linhas||[]).forEach(function(l){if(!l||l.estado==="fechado"||!l.entidade)return;var f=l.fatos&&typeof l.fatos==="object"?l.fatos:{},
@@ -5842,6 +5878,7 @@
   /* a sugestão que a pessoa PODE guardar na Caixa (um clique explícito; vira item pendente, nunca é encaminhada): só onde a Caixa ajuda e nunca com dado de saúde */
   function sgSugestaoCaixa(s){if(!s||s.sensivel)return null;
     if(s.tipo==="financas.gasto_anormal")return {texto:"Revisar os gastos de compras do mês: estão acima do mesmo trecho do mês passado",tipo:"tarefa"};
+    if(s.tipo==="financas.tendencia_mercado")return {texto:"Revisar as compras de mercado: o último mês ficou acima da média dos 3 anteriores",tipo:"tarefa"};
     if(s.tipo==="casa.documento_vence")return {texto:"Renovar ou resolver: "+s.titulo,tipo:"tarefa"};
     return null}
   /* quantos aparecem de uma vez: no máximo 7 e 3 por área (o resto fica em "ver todos"); a ordem de importância decide quem entra */
@@ -5855,7 +5892,7 @@
       var em=/^\d{4}-\d{2}-\d{2}$/.test(String(e.em||""))?e.em:"",ate=/^\d{4}-\d{2}-\d{2}$/.test(String(e.ate||""))?e.ate:"";if(e.e==="adiado"&&!ate)return;
       est[id]={e:e.e,marco:String(e.marco||"").slice(0,40),em:em,ate:e.e==="adiado"?ate:""}});
     var ids=Object.keys(est);if(ids.length>SG_MAX_ESTADOS){ids.sort(function(a,b){return est[a].em<est[b].em?1:est[a].em>est[b].em?-1:0}).slice(SG_MAX_ESTADOS).forEach(function(k){delete est[k]})}
-    return {v:SG_VERSAO,tipos:tipos,sevMin:SG_SEV.indexOf(o.sevMin)>=0?o.sevMin:"info",max:Math.max(1,Math.min(15,parseInt(o.max,10)||SG_MAX_VISIVEL)),estados:est}}
+    return {v:SG_VERSAO,tipos:tipos,sevMin:SG_SEV.indexOf(o.sevMin)>=0?o.sevMin:"info",max:Math.max(1,Math.min(15,parseInt(o.max,10)||SG_MAX_VISIVEL)),iaAuto:o.iaAuto===true,estados:est}}
   function sgTipoLigado(prefs,tipo){var t=SG_TIPOS[tipo];if(!t)return false;var p=prefs&&prefs.tipos&&prefs.tipos[tipo];return p?p.ligado:!!t.padrao}
   function sgTipoAlterar(prefs,tipo,ligado){var p=sgPrefs(prefs);if(!SG_TIPOS[tipo])return p;p.tipos[tipo]={ligado:!!ligado};return p}
   /* aplica as preferências: tipo desligado, severidade abaixo do mínimo, dispensado (até o marco mudar) e adiado (até a data ou o marco mudar) saem; devolve também o que foi escondido, com o motivo (nada some em silêncio) */
@@ -5882,6 +5919,27 @@
       linhas.push('<fato id="'+id+'" tipo="'+s.tipo+'" area="'+s.area+'" severidade="'+s.severidade+'">'+SG_TIPOS[s.tipo].rotulo+". "+f.join("; ")+"</fato>")});
     var txt=linhas.join("\n");if(txt.length>SG_IA_MAX_TEXTO)txt=txt.slice(0,SG_IA_MAX_TEXTO);
     return {texto:txt,mapa:mapa,n:l.length,data:hoje}}
+  /* ---------- IA dos Sinais: cache de 7 dias, análise automática semanal e o gasto do mês (Entrega 3; decisão do dono no Doc 26, seção 3, item 2) ----------
+     O teto rígido de US$ 5/mês é do BANCO (ia_reservar, migration 087): estas contas só evitam chamada desnecessária e mostram o andamento. Cache = o mesmo pacote de fatos (mesmo texto) dentro de
+     7 dias não chama de novo. Automática = desligada por padrão; no máximo 1 por semana (marca local gravada ANTES e contagem do servidor dos últimos 7 dias, qualquer origem); nunca repete depois de erro. */
+  var SG_IA_TETO_USD=5,SG_IA_CACHE_DIAS=7,SG_IA_CACHE_MAX=5,SG_IA_AUTO_DIAS=7;
+  function sgIaChave(texto){return nlHash(String(texto||""))+"-"+String(texto||"").length}
+  function sgIaCacheLimpo(cache,agoraMs){return (Array.isArray(cache)?cache:[]).filter(function(c){return c&&typeof c.chave==="string"&&typeof c.em==="number"&&c.r&&typeof c.r==="object"&&agoraMs-c.em>=0&&agoraMs-c.em<SG_IA_CACHE_DIAS*864e5}).slice(0,SG_IA_CACHE_MAX)}
+  function sgIaCacheLer(cache,chave,agoraMs){return sgIaCacheLimpo(cache,agoraMs).filter(function(c){return c.chave===chave})[0]||null}
+  function sgIaCacheGuardar(cache,chave,r,agoraMs){return [{chave:chave,em:agoraMs,r:r}].concat(sgIaCacheLimpo(cache,agoraMs).filter(function(c){return c.chave!==chave})).slice(0,SG_IA_CACHE_MAX)}
+  /* todas as travas precisam passar; a primeira que falha dá o motivo. Sem contagem do servidor, não chama (na dúvida, não gasta). */
+  function sgIaAutoPode(o){o=o||{};function nao(m){return {ok:false,motivo:m}}
+    if(o.ligado!==true)return nao("desligado");
+    if(!(o.sinais>0))return nao("sem_sinais");
+    if(o.emCache)return nao("em_cache");
+    if(typeof o.marca==="number"&&o.agoraMs-o.marca>=0&&o.agoraMs-o.marca<SG_IA_AUTO_DIAS*864e5)return nao("semana_ja_rodou");
+    if(o.ocupado)return nao("em_voo");
+    if(typeof o.chamadas7d!=="number"||isNaN(o.chamadas7d))return nao("contagem_indisponivel");
+    if(o.chamadas7d>=1)return nao("limite_semanal");
+    if(typeof o.gastoMes==="number"&&o.gastoMes>=SG_IA_TETO_USD)return nao("teto_mes");
+    return {ok:true,motivo:""}}
+  /* gasto do mês das ações sinais.* pelas linhas de ia_custos (estimativa, a mesma régua do banco sem o fator de correção): concluída = estimado; aberta ou incerta = reserva cheia; reconciliada = o valor conhecido */
+  function sgIaGastoMes(linhas){var t=0;(linhas||[]).forEach(function(l){if(!l)return;var v=l.estado==="concluido"?(l.estimado_usd!=null?l.estimado_usd:l.reservado_usd):l.estado==="reservado"||l.estado==="enviando"||l.estado==="incerto"?l.reservado_usd:l.estado==="reconciliado"?l.conhecido_usd:0;v=Number(v);if(isFinite(v)&&v>0)t+=v});return Math.round(t*1e4)/1e4}
 
   /* ===== Registros e ícones por categoria (padrão global, docs/design-system.md "Registros e ícones por categoria") =====
      UMA tabela de categorias e UM mapa dos metadados REAIS dos registros (quem, categoria, área, tipo, domínio, origem, rota) para a categoria; nunca se adivinha pelo título.
@@ -6026,5 +6084,5 @@
     AM_CAMPOS_SAIDA:AM_CAMPOS_SAIDA,amLerHistorico:amLerHistorico,amIndicadores:amIndicadores,amSelecionarArquivos:amSelecionarArquivos,amImportar:amImportar,amReconstruirCSV:amReconstruirCSV,amAuditarSanitizado:amAuditarSanitizado,
     CO_REEMB_ESTADOS:CO_REEMB_ESTADOS,coReembChave:coReembChave,coReembVincular:coReembVincular,coReembCreditos:coReembCreditos,
     NF_MODELOS:NF_MODELOS,NF_FORMATOS:NF_FORMATOS,NF_SITUACOES:NF_SITUACOES,NF_TRANSICOES:NF_TRANSICOES,NF_MODULOS:NF_MODULOS,nfDvChave:nfDvChave,nfCnpjValido:nfCnpjValido,nfValidarChave:nfValidarChave,nfSituacao:nfSituacao,nfUnidade:nfUnidade,nfQtdBase:nfQtdBase,
-    nfDec:nfDec,nfNormalizar:nfNormalizar,nfLerXML:nfLerXML,nfTemDadoPessoal:nfTemDadoPessoal,nfCpfDvOk:nfCpfDvOk,nfCpfsValidos:nfCpfsValidos,nfTemCpf:nfTemCpf,nfCaminhoDoc:nfCaminhoDoc,nfRetentar:nfRetentar,nfParaGravarDoc:nfParaGravarDoc,nfResultadoDoc:nfResultadoDoc,nfAtualizarSituacao:nfAtualizarSituacao,nfParaGravar:nfParaGravar,NF_MIMES_XML:NF_MIMES_XML,nfVincular:nfVincular,nfValidarSoma:nfValidarSoma,nfVeredito:nfVeredito,nfDuplicidade:nfDuplicidade,nfDecisaoGravacao:nfDecisaoGravacao,nfTipoReal:nfTipoReal,nfArquivoIA:nfArquivoIA,nfLoteIA:nfLoteIA,nfPdfAtivo:nfPdfAtivo,nfMascararCpf:nfMascararCpf,nfLerIA:nfLerIA,nfCorrigir:nfCorrigir,nfConfiancaIA:nfConfiancaIA,NF_CONF_MIN:NF_CONF_MIN,NF_ENTRADA_MAX:NF_ENTRADA_MAX,NF_CONF_ALERTA:NF_CONF_ALERTA,nfQrChave:nfQrChave,nfQrConferir:nfQrConferir,nfConsultaSefaz:nfConsultaSefaz,nfChaveColada:nfChaveColada,nfConsultaChave:nfConsultaChave,nfCamposInfo:nfCamposInfo,NF_IA_MAX_PAG:NF_IA_MAX_PAG,SG_VERSAO:SG_VERSAO,SG_SEV:SG_SEV,SG_SEV_ROTULO:SG_SEV_ROTULO,SG_NATUREZAS:SG_NATUREZAS,SG_NATUREZA_ROTULO:SG_NATUREZA_ROTULO,SG_MAX_VISIVEL:SG_MAX_VISIVEL,SG_MAX_POR_AREA:SG_MAX_POR_AREA,SG_MAX_ESTADOS:SG_MAX_ESTADOS,SG_ADIAR_MAX:SG_ADIAR_MAX,SG_TIPOS:SG_TIPOS,SG_AREA_ROTULO:SG_AREA_ROTULO,SG_RELACOES:SG_RELACOES,sgDif:sgDif,sgNovo:sgNovo,sgPorQue:sgPorQue,sgPontos:sgPontos,sgOrdenar:sgOrdenar,sgRegraAgenda:sgRegraAgenda,sgRegraDocumentos:sgRegraDocumentos,sgRegraCaptura:sgRegraCaptura,sgRegraGasto:sgRegraGasto,sgRegraSaude:sgRegraSaude,sgRegraMonitor:sgRegraMonitor,sgRelacoes:sgRelacoes,sgSugestaoCaixa:sgSugestaoCaixa,sgLimitar:sgLimitar,sgPrefs:sgPrefs,sgTipoLigado:sgTipoLigado,sgTipoAlterar:sgTipoAlterar,sgAplicar:sgAplicar,sgDispensar:sgDispensar,sgAdiar:sgAdiar,sgRestaurar:sgRestaurar,sgLimpar:sgLimpar,sgSevMinAlterar:sgSevMinAlterar,sgPacoteIA:sgPacoteIA};
+    nfDec:nfDec,nfNormalizar:nfNormalizar,nfLerXML:nfLerXML,nfTemDadoPessoal:nfTemDadoPessoal,nfCpfDvOk:nfCpfDvOk,nfCpfsValidos:nfCpfsValidos,nfTemCpf:nfTemCpf,nfCaminhoDoc:nfCaminhoDoc,nfRetentar:nfRetentar,nfParaGravarDoc:nfParaGravarDoc,nfResultadoDoc:nfResultadoDoc,nfAtualizarSituacao:nfAtualizarSituacao,nfParaGravar:nfParaGravar,NF_MIMES_XML:NF_MIMES_XML,nfVincular:nfVincular,nfValidarSoma:nfValidarSoma,nfVeredito:nfVeredito,nfDuplicidade:nfDuplicidade,nfDecisaoGravacao:nfDecisaoGravacao,nfTipoReal:nfTipoReal,nfArquivoIA:nfArquivoIA,nfLoteIA:nfLoteIA,nfPdfAtivo:nfPdfAtivo,nfMascararCpf:nfMascararCpf,nfLerIA:nfLerIA,nfCorrigir:nfCorrigir,nfConfiancaIA:nfConfiancaIA,NF_CONF_MIN:NF_CONF_MIN,NF_ENTRADA_MAX:NF_ENTRADA_MAX,NF_CONF_ALERTA:NF_CONF_ALERTA,nfQrChave:nfQrChave,nfQrConferir:nfQrConferir,nfConsultaSefaz:nfConsultaSefaz,nfChaveColada:nfChaveColada,nfConsultaChave:nfConsultaChave,nfCamposInfo:nfCamposInfo,NF_IA_MAX_PAG:NF_IA_MAX_PAG,SG_VERSAO:SG_VERSAO,SG_SEV:SG_SEV,SG_SEV_ROTULO:SG_SEV_ROTULO,SG_NATUREZAS:SG_NATUREZAS,SG_NATUREZA_ROTULO:SG_NATUREZA_ROTULO,SG_MAX_VISIVEL:SG_MAX_VISIVEL,SG_MAX_POR_AREA:SG_MAX_POR_AREA,SG_MAX_ESTADOS:SG_MAX_ESTADOS,SG_ADIAR_MAX:SG_ADIAR_MAX,SG_TIPOS:SG_TIPOS,SG_AREA_ROTULO:SG_AREA_ROTULO,SG_RELACOES:SG_RELACOES,sgDif:sgDif,sgNovo:sgNovo,sgPorQue:sgPorQue,sgPontos:sgPontos,sgOrdenar:sgOrdenar,sgRegraAgenda:sgRegraAgenda,sgRegraDocumentos:sgRegraDocumentos,sgRegraCaptura:sgRegraCaptura,sgRegraGasto:sgRegraGasto,sgRegraSaude:sgRegraSaude,sgRegraMonitor:sgRegraMonitor,sgRelacoes:sgRelacoes,sgSugestaoCaixa:sgSugestaoCaixa,sgLimitar:sgLimitar,sgPrefs:sgPrefs,sgTipoLigado:sgTipoLigado,sgTipoAlterar:sgTipoAlterar,sgAplicar:sgAplicar,sgDispensar:sgDispensar,sgAdiar:sgAdiar,sgRestaurar:sgRestaurar,sgLimpar:sgLimpar,sgSevMinAlterar:sgSevMinAlterar,sgPacoteIA:sgPacoteIA,sgMesesFechados:sgMesesFechados,sgTendDesde:sgTendDesde,sgRegraTendMercado:sgRegraTendMercado,sgRegraTendSaude:sgRegraTendSaude,SG_IA_TETO_USD:SG_IA_TETO_USD,SG_IA_CACHE_DIAS:SG_IA_CACHE_DIAS,sgIaChave:sgIaChave,sgIaCacheLer:sgIaCacheLer,sgIaCacheGuardar:sgIaCacheGuardar,sgIaAutoPode:sgIaAutoPode,sgIaGastoMes:sgIaGastoMes};
 })(typeof window!=="undefined"?window:globalThis);

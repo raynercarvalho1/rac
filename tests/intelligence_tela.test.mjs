@@ -112,7 +112,7 @@ test("falha isolada: se a Caixa não responde, os sinais da Agenda aparecem e um
     await abrirSinais(pag); assert.match(await pag.textContent("#sinais-view .rac-alerta--aviso"), /Parte das fontes não respondeu[\s\S]*Caixa de entrada \(sem conexão\)/);
     const t = await titulos(pag); assert.ok(t.includes("Pagar o IPVA")); assert.ok(!t.some((x) => /na Caixa/.test(x)));
     await pag.evaluate(() => { window.PESSOAL.lembretes = []; window.PESSOAL.ultimoBackup = new Date().toISOString().slice(0, 10); sgxEsquecer(); }); await pag.click("#sinais-view button:has-text('Atualizar')"); await pag.waitForFunction(() => !document.querySelector("#sinais-view .rac-esqueleto"));
-    assert.match(await pag.textContent("#sinais-view .rac-estado"), /Nada precisa da sua atenção agora\. 4 de 9 tipos de sinal estão ligados; saúde e finanças começam desligados/);
+    assert.match(await pag.textContent("#sinais-view .rac-estado"), /Nada precisa da sua atenção agora\. 4 de 12 tipos de sinal estão ligados; saúde e finanças começam desligados/);
     assert.deepEqual(erros.filter((e) => !/Failed to fetch/.test(e)), []);
   } finally { await fechar(); }
 });

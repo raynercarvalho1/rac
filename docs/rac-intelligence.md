@@ -418,6 +418,10 @@ O `CLAUDE.md` guarda só as regras essenciais (tudo passa por `racIA()` e pela f
   das 14h, horário de Brasília, com o app aberto), pelo mesmo caminho do botão (`hjAnalisar`). A marca da janela é gravada antes de chamar, o
   servidor conta as chamadas do dia (`ia_custos`, funcionalidade `hoje`) e, com 2 ou sem conseguir contar, não chama; sem repetir depois de
   erro. As perguntas saíram da tela do Hoje por decisão do dono (24/11/2026: ele só lê a análise); o motor (`hojeAnalisar` com pergunta) segue no código, sem botão (docs/hoje.md).
+- IA dos Sinais (`sinais.explicar`, só REAL, só dono). **Terceira exceção (decisão do dono em 11/12/2026, Documento 26, seção 3, item 2):** limite rígido de **US$ 5/mês** para as ações `sinais.*`, conferido no banco
+  (`ia_reservar`, migration 087, `ia_config.limites_modulo_usd`; reserva antes de chamar e recusa ao atingir); cache de 7 dias por pacote de fatos (o mesmo pacote não é pago de novo) e, com o interruptor
+  "Análise automática" **ligado pelo dono** em Ajustes dos Sinais (`sinais-prefs.iaAuto`, desligado por padrão), **no máximo 1 análise automática por semana**, só com a página `#sinais` aberta. A marca da semana é
+  gravada antes de chamar, o servidor conta as chamadas dos últimos 7 dias (`ia_custos`, funcionalidade `sinais`, qualquer origem) e, com 1 ou sem conseguir contar, não chama; sem repetir depois de erro.
 - Nada de repetição paga automática, de troca de modelo na recusa nem de liberar reserva incerta por prazo.
 - Preços só em `ia_precos` (com fonte e data), nunca no código.
 

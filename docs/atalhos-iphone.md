@@ -20,6 +20,16 @@ Em todos: ação **"Obter Conteúdo do URL"** com o Endereço da tela de chave, 
 
 Montagem do **RAC anota**: Novo atalho → "Ditar Texto" (Português do Brasil) → "Obter Conteúdo do URL" com `tipo = captura` e `texto = Texto Ditado` → "Mostrar Resultado". A captura vai para a Caixa de **quem criou a chave**; se a Fernanda usar a chave do dono, a anotação cai na Caixa do dono.
 
+## RAC guarda: foto ou arquivo pela folha de compartilhar
+O iOS não deixa um site receber arquivos da folha de compartilhar; o atalho faz a ponte. Em qualquer app (Fotos, Arquivos, Mail, Safari), **Compartilhar → RAC guarda** manda a foto ou o arquivo para a **Caixa de entrada** como item pendente, guardado no armazenamento privado da Captura (só quem criou a chave vê).
+
+Montagem: Novo atalho → nos detalhes, ligar **"Mostrar na Folha de Compartilhamento"** (tipos: Imagens, Arquivos, PDFs, Mídia) → **"Codificar em Base64"** com a *Entrada do Atalho* (quebra de linha: Nenhuma) → **"Obter Conteúdo do URL"** com o Endereço da tela de chave, método **POST**, cabeçalhos `apikey` e `x-rac-atalho`, corpo **JSON** com `tipo = captura`, `formato = texto` e o campo `arquivo` do tipo **Dicionário** com `nome` = *Entrada do Atalho → Nome*, `tipo` = *Entrada do Atalho → Tipo MIME* (pode ficar vazio: o RAC deduz pela extensão) e `base64` = *Texto Codificado*; opcionalmente `texto` com uma observação → **"Mostrar Resultado"** ("Guardado na Caixa de entrada do RAC: nome-do-arquivo").
+
+Aceitos: fotos (JPG, PNG, HEIC, WebP, GIF), PDF, texto, CSV, Word, Excel, MP4 e MOV, até **10 MB** por arquivo, um por vez. Foto vira item "foto"; o resto, "arquivo". Nome com caminho, acento ou caractere estranho é limpo antes de gravar. Para organizar, abra a Caixa de entrada no RAC.
+
+## E-mail para a Caixa de entrada
+No Inbox do RAC, ao ler uma mensagem, **"Guardar na Caixa de entrada"** cria uma referência (assunto, remetente, data e o atalho de volta para a mensagem). O corpo do e-mail não é copiado: a fonte continua sendo a caixa de e-mail. Uma regra de encaminhamento automático (e-mail → Caixa sem abrir o RAC) fica para um lote próprio do Inbox.
+
 ## Atalhos que só abrem o RAC
 - **Abrir Hoje:** ação "Abrir URLs" com `https://raynercarvalho.com.br/#rachoje` (abre no Safari).
 - **Abrir Captura:** "Abrir URLs" com `https://raynercarvalho.com.br/#captura`.

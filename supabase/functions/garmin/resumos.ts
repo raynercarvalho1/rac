@@ -36,7 +36,8 @@ export function resumosDevidos(cfg: ResumoCfg, enviados: unknown, agora: Date): 
   });
 }
 
-export type Evento = { data: string; t: string };
+/* casa = evento da família e da casa (registros: Olivia, Eddie, veículos, documentos), que a Fernanda também vê; href = a tela do site que mostra o evento */
+export type Evento = { data: string; t: string; casa?: boolean; href?: string };
 export type DadosResumo = {
   dia: string;                 /* hoje (AAAA-MM-DD, Brasília) */
   chuva?: string | null;       /* frase pronta da previsão (hoje na manhã, amanhã na noite) */
@@ -114,3 +115,25 @@ export function fraseChuva(h: { time: string[]; precipitation_probability: numbe
   }
   return ini < 0 ? null : `☔ Chuva em Sorocaba ${rotulo}, das ${ini}h às ${fim + 1}h (até ${max}%${mm >= 1 ? ", ~" + Math.round(mm) + " mm" : ""}).`;
 }
+
+/* ---------- resumos da casa (Fernanda, papel casa; Entrega 5, 12/12/2026; escopo decidido pelo dono no Documento 26, seção 3, item 3) ----------
+   Só família e itens compartilhados: eventos da casa (Olivia, Eddie, veículos, documentos), chuva e "possivelmente acabando" da Lista no dia de mercado.
+   Nunca vão: MBA, lembretes e candidaturas do dono, backup, Garmin, treino, Monitor, Caixa do dono, semana do dono nem nada financeiro pessoal.
+   O toque abre uma tela que ela tem (Olivia, Eddie, Veículos, Documentos, Lista ou Central de Compras): a Agenda e o RAC Hoje são só do dono. */
+export const CASA_ROTAS = ["./#olivia", "./#eddie", "./#veiculos", "./#documentos", "./#lista", "./#mercado"];
+export function dadosDaCasa(d: DadosResumo): DadosResumo {
+  return { dia: d.dia, chuva: d.chuva ?? null, agenda: d.agenda.filter((e) => e.casa === true), acabando: d.acabando ?? [] };
+}
+export function montarCasa(tipo: ResumoTipo, d: DadosResumo): Aviso | null {
+  const c = dadosDaCasa(d), a = tipo === "manha" ? montarManha(c) : montarNoite(c);
+  if (!a) return null;
+  const amanha = somaDias(c.dia, 1), alvo = tipo === "manha" ? c.agenda.filter((e) => e.data <= c.dia) : c.agenda.filter((e) => e.data <= amanha);
+  const href = alvo.map((e) => e.href).find((h) => !!h && CASA_ROTAS.indexOf(h) >= 0);
+  const url = href ?? (c.acabando?.length ? "./#lista" : "./#mercado");
+  return { ...a, titulo: tipo === "manha" ? "Bom dia · a casa hoje" : a.titulo, url, tag: tipo === "manha" ? "resumo-casa-manha" : "resumo-casa-noite" };
+}
+/* de quem é cada registro → a tela da casa que o mostra */
+export function rotaDoRegistro(quem: string): string | undefined {
+  return quem === "olivia" ? "./#olivia" : quem === "eddie" ? "./#eddie" : quem === "docs" ? "./#documentos" : /^(civic|moto|c3)$/.test(quem) ? "./#veiculos" : undefined;
+}
+

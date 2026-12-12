@@ -292,7 +292,7 @@ test("13b · a rota de área e a Gestão abrem para a casa; módulos só do dono
   const app2 = ler("js/app.js"); assert.match(app2, /function pessoalDaCasa/); assert.match(app2, /function isOwner\(\)\{return PAPEL==="dono"\}/);
 });
 test("13c · a configuração é a MESMA para dono e casa, em qualquer aparelho (mesma linha do dono; sem divergência)", async () => {
-  assert.match(app, /var PESSOAL_CASA=\["radar-config","radar-pagos","radar-vinculos","mercado-equivalencias","mercado-alertas","mercado-canais","mercado-areas"\]/);
+  assert.match(app, /var PESSOAL_CASA=\["radar-config","radar-pagos","radar-vinculos","mercado-equivalencias","mercado-alertas","mercado-canais","mercado-areas","resumos-casa"\]/);   // a 088 (Entrega 5) acrescenta só a preferência dos resumos da casa
   // 1) a Fernanda grava; o dono, em outro aparelho, lê a mesma coisa
   const casa = montar({ papel: "casa", linhas: [] }); await casa.ctx.pessoalCarregar();
   let cfg = N.arAssociar(N.arAreaCriar(N.arConfig(null), "Pet shop").cfg, "Pet", "pet-shop").cfg;

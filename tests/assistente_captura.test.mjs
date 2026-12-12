@@ -102,7 +102,8 @@ test("site: a Fernanda liga os resumos dela em Segurança; o dono guarda e-mail 
   assert.match(sis, /resumosPrefs\(opc\.casa\?"resumos-casa":"resumos"\)/);
   assert.match(inb, /isOwner\(\)\)corpo\.appendChild\(inboxGuardarCaixa\(m\)\)/);
   assert.match(inb, /capCriar\(\{texto:NUCLEO\.inbTextoCaptura\(m\),tipo:"referencia",origem:"app"\}\)/);
-  const g = ler("docs/atalhos-iphone.md"); assert.match(g, /RAC guarda/); assert.match(g, /Codificar em Base64/);
+  const g = ler("docs/atalhos-iphone.md"); assert.match(g, /RAC guarda/); assert.match(g, /Codificar em Base64/); assert.doesNotMatch(g, /Tipo MIME/, "o Atalhos não oferece o tipo MIME");
+  const lis = ler("js/lista.js"); assert.match(lis, /Atalho 4 · \\"RAC guarda\\"/, "o passo a passo está no site (Lista → Siri e a nota do iPhone)"); assert.match(lis, /Mostrar na Folha de Compartilhamento/); assert.match(lis, /Extensão do Arquivo/);
 });
 
 test("texto da referência do e-mail: assunto, remetente, data e caminho de volta; nunca o corpo", () => {

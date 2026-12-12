@@ -3358,6 +3358,7 @@ Família e da Casa.
   - Chromium como dono e como casa (cadastrar com erro no campo, Descartei);
   - iPhone 440 × 956 no tema escuro com o formulário aberto.
 - Rotas, segurança e banco atualizados (43 rotas, a casa com Remédios, a última migration é a 090).
+- Pedido do dono no mesmo dia: renomear o item vendo a nota. Notas › Editar ganhou "Nome do produto" (renomeia o produto ligado, vale para todas as compras dele; a descrição da nota fiscal não muda) e a nota mostra o nome do produto com o texto original embaixo (`NUCLEO.mkNomeEdicao`, `docs/mercado-classificacao.md`).
 
 ### 2. O que estamos fazendo
 - A 090 foi aplicada em produção e conferida por leitura (RLS, políticas casa e mfa, nada para anon, service_role só lê, catálogo). Falta: PR, CI, merge, publicação da função `garmin` e conferência do site servido.

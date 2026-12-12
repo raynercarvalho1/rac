@@ -3293,6 +3293,10 @@
     return Math.round(p*100)}
   /* produto do Mercado para um item da nota: apelido (descrição já ligada antes) → nome igual depois de normalizar → parecido (≥ 70, sem empate dentro de 5 pontos, mesma unidade) → produto novo.
      Empate entre dois candidatos bons (duas marcas, duas embalagens) é ambíguo: não escolhe, cria produto novo. Devolve {tipo, produto_id, nome, pontos, ambigua, candidatos, categoria, revisar}. */
+  /* renomear o produto de um item vendo a nota (Notas › Editar): espaços aparados, 1 a 120 letras; sem produto ligado, o nome não muda */
+  function mkNomeEdicao(valor,atual,temProduto){var n=String(valor==null?"":valor).replace(/\s+/g," ").trim(),a=String(atual==null?"":atual).replace(/\s+/g," ").trim();
+    if(!n)return {ok:false,erro:"Escreva o nome do produto."};if(n.length>120)return {ok:false,erro:"Nome longo demais (até 120 letras)."};
+    if(n===a||!temProduto)return {ok:true,mudou:false,nome:a};return {ok:true,mudou:true,nome:n}}
   function mkCasarProduto(desc,un,produtos,apelidos){
     produtos=produtos||[];apelidos=apelidos||{};
     var ch=mkChave(desc),pid=ch?apelidos[ch]:null,i,r={tipo:"nova",produto_id:null,nome:mkNome(desc),pontos:0,ambigua:false,candidatos:[],categoria:null,revisar:false};
@@ -6175,7 +6179,7 @@
     alCatMercado:alCatMercado,alModo:alModo,alPedidoDespesas:alPedidoDespesas,alMercadoDespesas:alMercadoDespesas,alSomar:alSomar,alTamanho:alTamanho,alProdutoInfo:alProdutoInfo,
     alChaveProduto:alChaveProduto,alCompararProdutos:alCompararProdutos,alNoHistorico:alNoHistorico,alPrecoBase:alPrecoBase,alNumeroPedido:alNumeroPedido,alDuplicata:alDuplicata,alVersao:alVersao,
     alIntegridade:alIntegridade,alIntegridadeLista:alIntegridadeLista,alDuplicataMercado:alDuplicataMercado,
-    atuFormSujo:atuFormSujo,atuPode:atuPode,atuRelerPessoal:atuRelerPessoal,atuUrlFresca:atuUrlFresca,atuHora:atuHora,CT_TIPOS:CT_TIPOS,ctTipo:ctTipo,ctValor:ctValor,ctNorm:ctNorm,ctVenc:ctVenc,ctMesSoma:ctMesSoma,ctMes:ctMes,ctAgenda:ctAgenda,ctPagar:ctPagar,ctDesfazer:ctDesfazer,ctGuardar:ctGuardar,ctTemPagamento:ctTemPagamento,ctApagar:ctApagar,MED_QUEM:MED_QUEM,MED_APRES:MED_APRES,MED_SITUACOES:MED_SITUACOES,MED_AVISO_DIAS:MED_AVISO_DIAS,medRotulo:medRotulo,medValidade:medValidade,medAtivo:medAtivo,medLista:medLista,medContagem:medContagem,medAgenda:medAgenda,medRegistro:medRegistro,atuVersaoSw:atuVersaoSw,atuVersaoNova:atuVersaoNova,atuConferir:atuConferir,atuEstado:atuEstado,
+    atuFormSujo:atuFormSujo,atuPode:atuPode,atuRelerPessoal:atuRelerPessoal,atuUrlFresca:atuUrlFresca,atuHora:atuHora,CT_TIPOS:CT_TIPOS,ctTipo:ctTipo,ctValor:ctValor,ctNorm:ctNorm,ctVenc:ctVenc,ctMesSoma:ctMesSoma,ctMes:ctMes,ctAgenda:ctAgenda,ctPagar:ctPagar,ctDesfazer:ctDesfazer,ctGuardar:ctGuardar,ctTemPagamento:ctTemPagamento,ctApagar:ctApagar,mkNomeEdicao:mkNomeEdicao,MED_QUEM:MED_QUEM,MED_APRES:MED_APRES,MED_SITUACOES:MED_SITUACOES,MED_AVISO_DIAS:MED_AVISO_DIAS,medRotulo:medRotulo,medValidade:medValidade,medAtivo:medAtivo,medLista:medLista,medContagem:medContagem,medAgenda:medAgenda,medRegistro:medRegistro,atuVersaoSw:atuVersaoSw,atuVersaoNova:atuVersaoNova,atuConferir:atuConferir,atuEstado:atuEstado,
     ATU_VOLTAR_MS:ATU_VOLTAR_MS,atuVoltar:atuVoltar,NOTIF_VALIDADE_MS:NOTIF_VALIDADE_MS,notifHash:notifHash,notifFresco:notifFresco,
     MON_PROCESSOS:MON_PROCESSOS,MON_JANELA_MS:MON_JANELA_MS,monCron:monCron,monCronProxima:monCronProxima,monCronAnterior:monCronAnterior,monDeRotina:monDeRotina,monDeNewsletter:monDeNewsletter,
     monDeRadar:monDeRadar,monDeFiscal:monDeFiscal,monDeInbox:monDeInbox,monDeGithub:monDeGithub,MON_RODANDO_MAX:MON_RODANDO_MAX,MON_CAT:MON_CAT,monPainel:monPainel,monFiltro:monFiltro,monRobos:monRobos,monAvaliar:monAvaliar,monResumo:monResumo,

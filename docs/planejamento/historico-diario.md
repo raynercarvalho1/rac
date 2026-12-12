@@ -3360,7 +3360,7 @@ Família e da Casa.
 - Rotas, segurança e banco atualizados (43 rotas, a casa com Remédios, a última migration é a 090).
 
 ### 2. O que estamos fazendo
-- Aplicar a 090 em produção e conferir; depois o PR, o CI, o merge, a publicação da função `garmin` e a conferência do site servido.
+- A 090 foi aplicada em produção e conferida por leitura (RLS, políticas casa e mfa, nada para anon, service_role só lê, catálogo). Falta: PR, CI, merge, publicação da função `garmin` e conferência do site servido.
 
 ### 3. O que vamos fazer
 - Validação do dono e da Fernanda no iPhone. Se pedirem depois: dose e horários, receitas e um atalho a partir das páginas da Olivia e do Eddie.

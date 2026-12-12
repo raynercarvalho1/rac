@@ -1,5 +1,5 @@
 -- 090 · Remédios em casa (12/12/2026; docs/remedios.md): o estoque de remédios da casa (cada caixa ou frasco), com validade, foto e situação.
--- Pode rodar de novo sem erro. Depende da 002 (dono_da_casa), da 022 (rac_aal_ok) e da 050 (seguranca_catalogo).
+-- APLICADA em produção em 12/12/2026 (conferida por leitura: RLS, políticas casa e mfa, grants, catálogo). Pode rodar de novo sem erro. Depende da 002 (dono_da_casa), da 022 (rac_aal_ok) e da 050 (seguranca_catalogo).
 -- Acesso (decisão do dono, 12/12/2026, questão D-02 = "vê e cadastra"): dono e casa (Fernanda) leem e gravam, como a Lista (009): user_id = dono_da_casa().
 -- Fotos: no cofre privado "familia", pasta <dono>/medicamentos/<id>/ (a política "familia da casa" já cobre o dono e a casa). Nada para anon; trava "mfa".
 -- O resumo da manhã (função garmin, service_role) só LÊ a validade: select concedido ao service_role, nada de escrita.

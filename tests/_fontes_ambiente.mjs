@@ -18,7 +18,7 @@ export const js = (x) => JSON.parse(JSON.stringify(x === undefined ? null : x));
 function banco(d) {
   const lidas = { registros: 0, backups: 0 };
   const resp = (r) => (r && r.rejeita ? Promise.reject(new Error(r.rejeita)) : Promise.resolve(r));
-  return { lidas, SB: { from: (t) => ({ select: () => ({ order: () => { lidas[t] = (lidas[t] || 0) + 1; return resp(d.registros || { data: [], error: null }); } }) }),
+  return { lidas, SB: { from: (t) => ({ select: () => ({ order: () => { lidas[t] = (lidas[t] || 0) + 1; return resp(t === "medicamentos" ? d.medicamentos || { data: [], error: null } : d.registros || { data: [], error: null }); } }) }),
     storage: { from: () => ({ list: () => { lidas.backups++; return resp(d.backup || { data: [{ name: d.hoje + ".zip" }], error: null }); } }) } } };
 }
 function base(d) {

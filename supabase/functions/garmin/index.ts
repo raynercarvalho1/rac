@@ -7,6 +7,7 @@ import { diaDeMercado, fraseChuva, montarManha, montarNoite, montarCasa, rotaDoR
 import { simplificarRota } from "./rotas.ts";
 import { arquivoAtalho, CAP_ARQ_MSG } from "./captura.ts";
 import { contasAgenda, contaTexto } from "./contas.ts";
+import { remedioTexto } from "./remedios.ts";
 import { CAMINHOS, INDISPONIVEIS, JANELA_DIAS, formato, lerBodyBatteryIntervalo, lerEstresseIntervalo, lerFcDia, lerPeso, lerSonoIntervalo, lerSpo2Dia } from "./extras.ts";
 
 const BASE = "https://personal.connectapi.garmin.com";
@@ -670,6 +671,9 @@ async function agendaServidor(adm: Sb, uid: string, hoje: string) {
     const d = (r.dados ?? {}) as Record<string, string>;
     if (d.vigenciaFim && !visto[k + "|v"]) { visto[k + "|v"] = true; ev.push({ data: d.vigenciaFim, t: `${quem}: fim da vigência de ${r.titulo}`, casa: true, href }); }
   }
+  /* Remédios em casa (090): validade dos que ainda estão em casa; são da casa (a Fernanda vê e cadastra), então entram também no resumo dela */
+  const { data: meds } = await adm.from("medicamentos").select("nome,quem,validade").eq("user_id", uid).in("situacao", ["guardado", "em_uso"]).not("validade", "is", null);
+  for (const m of meds ?? []) ev.push({ data: String(m.validade).slice(0, 10), t: remedioTexto(m), casa: true, href: "./#remedios" });
   const { data: pes } = await adm.from("pessoal").select("chave,valor").eq("user_id", uid);
   const P: Record<string, any> = {}; for (const x of pes ?? []) P[x.chave] = x.valor;
   const feito = P.mbaFeito ?? {};
@@ -678,7 +682,7 @@ async function agendaServidor(adm: Sb, uid: string, hoje: string) {
   for (const a of P.mba?.aulas ?? []) ev.push({ data: a.data, t: `MBA: aula ${a.t} às ${a.hora}` });
   for (const l of P.lembretes ?? []) if (!l.feito) ev.push({ data: l.data, t: l.t });
   /* Finanças: contas da casa não pagas (a regra do núcleo, em contas.ts); só do dono, nunca no resumo da casa */
-  for (const c of contasAgenda(P.contas, hoje)) ev.push({ data: c.data, t: contaTexto(c), href: "#financas" });
+  for (const c of contasAgenda(P.contas, hoje)) ev.push({ data: c.data, t: contaTexto(c), href: "./#financas" });
   for (const c of P.candidaturas ?? []) { const d = c.datas?.candidatei; if (c.coluna === "candidatei" && d && !c.followup) ev.push({ data: c.followupEm ?? somaDias(d, 5), t: `Follow-up da candidatura: ${c.t}${c.e ? " (" + c.e + ")" : ""}` }); }
   const ano = +hoje.slice(0, 4);
   for (const b of P.aniversarios ?? []) {

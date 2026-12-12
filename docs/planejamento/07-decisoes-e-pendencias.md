@@ -49,7 +49,7 @@ O texto original de cada questão foi preservado. Nenhuma questão foi apagada: 
 | ID | Questão (texto original) | Situação em 13/11/2026 |
 |---|---|---|
 | D-01 | Qual tema é o padrão? | **Decidida pelo dono em 13/11/2026**: tema claro como padrão; escuro existente funcional; fundo e azul Dodger preservados (direção RAC Modern Workspace) |
-| D-02 | O que a Fernanda vê e faz nas frentes novas (medicamentos, contas, encomendas, condomínio, integrantes)? | **Em aberto**, antes da Família e Casa (F4) |
+| D-02 | O que a Fernanda vê e faz nas frentes novas (medicamentos, contas, encomendas, condomínio, integrantes)? | **Parcialmente decidida em 12/12/2026**: medicamentos = **vê e cadastra** (resposta do dono "3"; tela `#remedios`, tabela `medicamentos` da casa, migration 090); contas = não vê (Finanças só do dono). Encomendas, condomínio e integrantes seguem em aberto |
 | D-03 | O que fazer com a Central Fiscal e a proposta `040`? | **Resolvida em 13/11/2026 e SUPERADA em 16/11/2026**: a Central Fiscal evolui (confirmação única); a `040` foi substituída pela `059` (proposta, não aplicada; depende do dono) |
 | D-04 | Propostas `041` (categorias oficiais do Mercado) e `044` (IA do Radar)? | **Em aberto**, só na etapa própria da Central de Compras |
 | D-05 | Para onde a notificação das 6h deve levar? | **Decidido em 11/12/2026** (pedido do dono "abrir diretamente o conteúdo relacionado"): o resumo da manhã abre o que gerou o aviso (Resumo no domingo, Agenda, Lista, Caixa de entrada; sem nada disso, RAC Hoje). Documento 26 |

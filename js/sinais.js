@@ -17,7 +17,7 @@
   function sgxLer(prefs){var hoje=hojeISO(),lig=function(t){return NUCLEO.sgTipoLigado(prefs,t)},tarefas=[],falhas=[];
     function fonte(k,rotulo,tipos,fn){if(!tipos.some(lig))return;
       tarefas.push(sgxTempo(Promise.resolve().then(fn),SGX_TEMPO).then(function(v){return {k:k,v:v}},function(e){falhas.push({k:k,rotulo:rotulo,erro:sgxMsgErro(e)});try{logErro("sinais "+k,e)}catch(x){}return {k:k,v:null}}))}
-    fonte("agenda","Agenda",["agenda.vencendo","casa.documento_vence"],function(){return precisa(["fonte-agenda"]).then(function(){return fonteOuErro("agenda")}).then(function(c){return c.v||[]})});
+    fonte("agenda","Agenda",["agenda.vencendo","casa.documento_vence","casa.remedio_vence"],function(){return precisa(["fonte-agenda"]).then(function(){return fonteOuErro("agenda")}).then(function(c){return c.v||[]})});
     fonte("captura","Caixa de entrada",["captura.pendente"],function(){return Promise.resolve(SB.from("captura_itens").select("id,tipo,conteudo,anexos,criado_em").eq("estado","pendente").order("criado_em",{ascending:true}).limit(300)).then(sbOk)});
     /* com a tendência ligada, a leitura vai até o início do mais antigo dos 4 meses fechados (Entrega 3); só o gasto do mês, até o início do mês passado */
     fonte("compras","Central de Compras",["financas.gasto_anormal","financas.tendencia_mercado"],function(){var de=lig("financas.tendencia_mercado")?NUCLEO.sgTendDesde(hoje):NUCLEO.wsPeriodo("mes",hoje).antDe;
@@ -31,6 +31,7 @@
     function r(k,fn,tipos){if(d[k]==null||!tipos.some(function(t){return N.sgTipoLigado(prefs,t)}))return;try{todos=todos.concat(fn())}catch(e){try{logErro("sinais regra "+k,e)}catch(x){}}}
     r("agenda",function(){return N.sgRegraAgenda(d.agenda,hoje)},["agenda.vencendo"]);
     r("agenda",function(){return N.sgRegraDocumentos(d.agenda,hoje)},["casa.documento_vence"]);
+    r("agenda",function(){return N.sgRegraRemedios(d.agenda,hoje)},["casa.remedio_vence"]);
     r("captura",function(){return N.sgRegraCaptura(d.captura,hoje)},["captura.pendente"]);
     r("compras",function(){return N.sgRegraGasto(d.compras,hoje)},["financas.gasto_anormal"]);
     r("compras",function(){return N.sgRegraTendMercado(d.compras,hoje)},["financas.tendencia_mercado"]);

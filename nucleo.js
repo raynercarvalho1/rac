@@ -939,7 +939,7 @@
     "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js":"sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw"};
   var SEG_TABELAS=[{t:"mercados",pk:["id"],nat:[["nome"]]},{t:"produtos",pk:["id"],nat:[["nome"]]},
     {t:"notas",pk:["id"],nat:[["chave_nfce"],["mercado_id","numero","data"]],fk:{mercado_id:"mercados"}},{t:"itens",pk:["id"],fk:{nota_id:"notas",produto_id:"produtos"},opc:{produto_id:1}},
-    {t:"orcamentos",pk:["categoria"]},{t:"registros",pk:["id"]},{t:"lista",pk:["id"]},{t:"bebe",pk:["id"],nat:[["chave"]]},
+    {t:"orcamentos",pk:["categoria"]},{t:"registros",pk:["id"]},{t:"lista",pk:["id"]},{t:"medicamentos",pk:["id"],dep:"090"},{t:"bebe",pk:["id"],nat:[["chave"]]},
     {t:"pessoal",pk:["chave"]},{t:"garmin_dia",pk:["data"]},{t:"garmin_ativ",pk:["id"]},{t:"garmin_rotas",pk:["id"],dep:"065"},
     {t:"pedidos",pk:["id"]},{t:"pedido_itens",pk:["id"],fk:{pedido_id:"pedidos",produto_id:"produtos"},opc:{produto_id:1}},
     {t:"compras_importacoes",pk:["id"],nat:[["sha256"]]},{t:"compras_online",pk:["id"],fk:{importacao_id:"compras_importacoes"},opc:{importacao_id:1}},{t:"compras_online_itens",pk:["id"],fk:{compra_id:"compras_online"}},{t:"compras_online_docs",pk:["id"],nat:[["sha256"]],fk:{compra_id:"compras_online"}},{t:"compras_reembolsos",pk:["id"],fk:{compra_id:"compras_online"}},{t:"compras_reembolsos_estornos",pk:["id"],nat:[["reembolso_id"]],fk:{reembolso_id:"compras_reembolsos",compra_id:"compras_online"}},
@@ -1581,6 +1581,38 @@
   /* apagar só serve para conta sem nenhum pagamento (cadastro por engano); com histórico, a tela oferece encerrar (ativa:false), que preserva os meses pagos */
   function ctTemPagamento(raw,id){var d=ctNorm(raw);return Object.keys(d.pag).some(function(k){return k.indexOf(id+"|")===0})}
   function ctApagar(raw,id){var d=ctNorm(raw);if(ctTemPagamento(d,id))return d;d.contas=d.contas.filter(function(c){return c.id!==id});return d}
+  /* Remédios em casa (12/12/2026; docs/remedios.md): o estoque da casa (tabela medicamentos, 090), com validade, foto e situação.
+     Dono e casa (Fernanda) veem e cadastram (decisão do dono, questão D-02). Regra de validade: vencido · vence em até 30 dias · ok · sem validade. */
+  var MED_QUEM=[["casa","Casa (todos)"],["rayner","Rayner"],["fernanda","Fernanda"],["olivia","Olivia"],["eddie","Eddie"]];
+  var MED_APRES=[["comprimido","Comprimido"],["capsula","Cápsula"],["gotas","Gotas"],["xarope","Xarope"],["spray","Spray"],["pomada","Pomada ou creme"],["injetavel","Injetável"],["sache","Sachê"],["outro","Outro"]];
+  var MED_SITUACOES=[["guardado","Guardado"],["em_uso","Em uso"],["acabou","Acabou"],["descartado","Descartado"]];
+  var MED_AVISO_DIAS=30;
+  function medRotulo(lista,k){for(var i=0;i<lista.length;i++)if(lista[i][0]===k)return lista[i][1];return ""}
+  function medDias(a,b){return Math.round((Date.parse(b+"T12:00:00Z")-Date.parse(a+"T12:00:00Z"))/864e5)}
+  /* validade de um item: {estado:"vencido"|"vence"|"ok"|"sem", dias (até a validade; negativo = vencido há tantos dias)} */
+  function medValidade(m,hoje){var v=m&&String(m.validade||"").slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return {estado:"sem",dias:null};
+    var d=medDias(hoje,v);return {estado:d<0?"vencido":d<=MED_AVISO_DIAS?"vence":"ok",dias:d}}
+  /* ativo = ainda está em casa (guardado ou em uso); acabou e descartado saem dos avisos e da lista principal */
+  function medAtivo(m){return !!m&&(m.situacao==="guardado"||m.situacao==="em_uso"||!m.situacao)}
+  /* a lista da tela: f = {quem, vencendo (só vencidos e a vencer), arquivados (acabou e descartado)}; ordem: vencidos, a vencer, ok, sem validade; depois nome */
+  var MED_ORDEM={vencido:0,vence:1,ok:2,sem:3};
+  function medLista(itens,f,hoje){f=f||{};
+    return (itens||[]).filter(function(m){if(!m)return false;if(f.arquivados?medAtivo(m):!medAtivo(m))return false;if(f.quem&&m.quem!==f.quem)return false;
+      if(f.vencendo){var e=medValidade(m,hoje).estado;if(e!=="vencido"&&e!=="vence")return false}return true})
+      .map(function(m){return {m:m,val:medValidade(m,hoje)}})
+      .sort(function(a,b){return MED_ORDEM[a.val.estado]-MED_ORDEM[b.val.estado]||(a.val.dias==null?0:a.val.dias)-(b.val.dias==null?0:b.val.dias)||String(a.m.nome).localeCompare(String(b.m.nome),"pt-BR")})}
+  function medContagem(itens,hoje){var c={total:0,vencidos:0,vencem:0,porQuem:{}};
+    (itens||[]).forEach(function(m){if(!medAtivo(m))return;c.total++;var e=medValidade(m,hoje).estado;if(e==="vencido")c.vencidos++;else if(e==="vence")c.vencem++;c.porQuem[m.quem]=(c.porQuem[m.quem]||0)+1});return c}
+  /* para a Agenda (e por ela RAC Hoje e Sinais): cada remédio em casa com validade nos próximos 30 dias ou vencido há até 30 dias; id estável por item */
+  function medAgenda(itens,hoje){var out=[];
+    (itens||[]).forEach(function(m){if(!medAtivo(m))return;var v=medValidade(m,hoje);if(v.estado!=="vencido"&&v.estado!=="vence")return;if(v.dias<-MED_AVISO_DIAS)return;
+      var q=medRotulo(MED_QUEM,m.quem);out.push({id:"med|"+m.id,data:String(m.validade).slice(0,10),t:m.nome,sub:"validade do remédio"+(q&&m.quem!=="casa"?" · "+q:""),quem:m.quem})});
+    return out.sort(function(a,b){return a.data.localeCompare(b.data)})}
+  /* o que a tela grava: campos limpos (texto aparado, vazio = null), situação coerente com a data do descarte */
+  function medRegistro(o,agoraIso){o=o||{};function t(v,n){v=v==null?"":String(v).replace(/\s+/g," ").trim();return v?v.slice(0,n):null}
+    var sit=medRotulo(MED_SITUACOES,o.situacao)?o.situacao:"guardado",val=/^\d{4}-\d{2}-\d{2}$/.test(String(o.validade||""))?o.validade:null,ab=/^\d{4}-\d{2}-\d{2}$/.test(String(o.aberto_em||""))?o.aberto_em:null;
+    return {nome:t(o.nome,120),quem:medRotulo(MED_QUEM,o.quem)?o.quem:"casa",apresentacao:medRotulo(MED_APRES,o.apresentacao)?o.apresentacao:null,concentracao:t(o.concentracao,60),
+      validade:val,quantidade:t(o.quantidade,40),local:t(o.local,80),observacao:t(o.observacao,500),situacao:sit,aberto_em:ab,descartado_em:sit==="descartado"?(o.descartado_em||agoraIso||new Date().toISOString()):null}}
   function atuVersaoNova(o){o=o||{};if(!o.servidor||!o.atual||o.servidor===o.atual)return {recarregar:false,motivo:"igual"};
     if(o.sujo)return {recarregar:false,motivo:"sujo"};if(o.foco)return {recarregar:false,motivo:"foco"};if(o.aberto)return {recarregar:false,motivo:"aberto"};
     return {recarregar:true,motivo:"nova"}}
@@ -4575,6 +4607,8 @@
       if(e.fin)e.fin.ps.forEach(function(q){if(!q.paga)add(q.venc,q.n,"boleto do MBA · "+reaisDe(q.v),"mba","#mba",{pre:"Boleto"})});
       /* Finanças: contas da casa ainda não pagas (NUCLEO.ctAgenda; só o dono) */
       (e.contas||[]).forEach(function(c){add(c.data,c.t,c.sub,"financas","#financas",{id:c.id,pre:"Conta",ico:"💳"})});
+      /* Remédios em casa: validade nos próximos 30 dias ou vencida (NUCLEO.medAgenda; dono e casa) */
+      (e.remedios||[]).forEach(function(m){add(m.data,m.t,m.sub,"remedio","#remedios",{id:m.id,pre:"Validade",ico:"💊"})});
       (e.aniversarios||[]).forEach(function(x){if(x.dias<=7||(x.fav&&x.dias<=30))add(maisDiasLocal(hoje,x.dias),x.nome,"aniversário"+(x.fav?" · marcado":""), "niver","#aniversarios",{pre:"Aniversário de"})});
       (e.lembretes||[]).forEach(function(l){if(!l.feito)add(l.data,l.t,"lembrete","lembrete","",{lembrete:l})});
       /* carreira: 5 dias depois de se candidatar sem resposta, hora do follow-up. É um prazo CALCULADO (priFollowup): vale até 10 dias depois de vencer;
@@ -5814,6 +5848,7 @@
   var SG_TIPOS={
     "agenda.vencendo":{area:"agenda",rotulo:"Prazo chegando",peso:30,padrao:true,sensivel:false,fonte:"agenda",fonteRotulo:"Agenda",versao:1,regra:"Item da Agenda, ainda sem retorno, que vence em até 3 dias ou venceu nos últimos 30 dias."},
     "casa.documento_vence":{area:"casa",rotulo:"Documento ou veículo a renovar",peso:40,padrao:true,sensivel:false,fonte:"agenda",fonteRotulo:"Agenda (documentos e veículos)",versao:1,regra:"Documento, garantia ou item de veículo que vence em até 30 dias ou venceu nos últimos 30 dias."},
+    "casa.remedio_vence":{area:"casa",rotulo:"Remédio vencendo",peso:35,padrao:true,sensivel:false,fonte:"agenda",fonteRotulo:"Remédios em casa",versao:1,regra:"Remédio guardado ou em uso cuja validade vence em até 30 dias ou venceu nos últimos 30 dias."},
     "captura.pendente":{area:"captura",rotulo:"Caixa de entrada parada",peso:20,padrao:true,sensivel:false,fonte:"captura",fonteRotulo:"Caixa de entrada",versao:1,regra:"Itens capturados há mais de 3 dias que continuam pendentes na Caixa."},
     "monitor.processo":{area:"sistema",rotulo:"Robô ou rotina com problema",peso:50,padrao:true,sensivel:false,fonte:"monitor",fonteRotulo:"Monitor de integrações",versao:1,regra:"O vigia do servidor abriu um incidente porque o processo passou do limite de tempo ou falhou."},
     "financas.gasto_anormal":{area:"financas",rotulo:"Gasto acima do habitual",peso:25,padrao:false,sensivel:false,fonte:"compras",fonteRotulo:"Central de Compras",versao:1,regra:"Gasto do mês, a partir do dia 8, mais de 25% e mais de R$ 200 acima do mesmo trecho do mês passado (que teve pelo menos R$ 200)."},
@@ -5851,12 +5886,18 @@
   /* ---------- regras (cada uma só LÊ o que recebeu) ---------- */
   /* Agenda: itens {data,t,sub,tipo,href,semRetorno,lembrete,id}; docs e veículos têm a regra própria de 30 dias */
   function sgRegraAgenda(itens,hoje){var out=[];
-    (itens||[]).forEach(function(e){if(!e||!e.data||e.semRetorno||e.tipo==="docs"||e.tipo==="veiculo")return;var d=sgDif(hoje,String(e.data).slice(0,10));
+    (itens||[]).forEach(function(e){if(!e||!e.data||e.semRetorno||e.tipo==="docs"||e.tipo==="veiculo"||e.tipo==="remedio")return;var d=sgDif(hoje,String(e.data).slice(0,10));
       if(d>3||d<-30)return;
       /* prazo CALCULADO pelo RAC (follow-up de candidatura, aviso de backup) nunca é "urgente" e, sem id próprio, não leva a data no id: o item "vence hoje" todo dia, e um id com a data faria o sinal dispensado voltar amanhã */
       var calc=e.prazo==="calculado",ent=calc&&!e.id?(e.tipo||"")+"|"+norm(e.t).replace(/[^a-z0-9]+/g," ").trim():priId(e),
         s=sgNovo({tipo:"agenda.vencendo",entidade:ent,hoje:hoje,severidade:d<0?(calc?"atencao":"urgente"):d<=1?"atencao":"info",titulo:e.t,resumo:priQuando(d)+(e.sub?" · "+e.sub:""),periodo:"hoje a 3 dias à frente",
         fatos:[{r:"Data",v:dataBRDe(String(e.data).slice(0,10))},{r:"Prazo",v:priQuando(d)}],link:e.href});
+      if(s){s.dias=d;out.push(s)}});return out}
+  /* Remédios em casa: os itens tipo "remedio" da Agenda (NUCLEO.medAgenda); vencido = urgente, até 7 dias = atenção */
+  function sgRegraRemedios(itens,hoje){var out=[];
+    (itens||[]).forEach(function(e){if(!e||!e.data||e.tipo!=="remedio")return;var d=sgDif(hoje,String(e.data).slice(0,10));if(d>30||d<-30)return;
+      var s=sgNovo({tipo:"casa.remedio_vence",entidade:priId(e),hoje:hoje,severidade:d<0?"urgente":d<=7?"atencao":"info",titulo:e.t,resumo:priQuando(d)+(e.sub?" · "+e.sub:""),periodo:"30 dias à frente e 30 dias atrás",
+        fatos:[{r:"Validade",v:dataBRDe(String(e.data).slice(0,10))},{r:"Prazo",v:priQuando(d)}],link:e.href||"#remedios"});
       if(s){s.dias=d;out.push(s)}});return out}
   function sgRegraDocumentos(itens,hoje){var out=[];
     (itens||[]).forEach(function(e){if(!e||!e.data||e.semRetorno||(e.tipo!=="docs"&&e.tipo!=="veiculo"))return;var d=sgDif(hoje,String(e.data).slice(0,10));
@@ -5942,7 +5983,7 @@
   function sgSugestaoCaixa(s){if(!s||s.sensivel)return null;
     if(s.tipo==="financas.gasto_anormal")return {texto:"Revisar os gastos de compras do mês: estão acima do mesmo trecho do mês passado",tipo:"tarefa"};
     if(s.tipo==="financas.tendencia_mercado")return {texto:"Revisar as compras de mercado: o último mês ficou acima da média dos 3 anteriores",tipo:"tarefa"};
-    if(s.tipo==="casa.documento_vence")return {texto:"Renovar ou resolver: "+s.titulo,tipo:"tarefa"};
+    if(s.tipo==="casa.documento_vence")return {texto:"Renovar ou resolver: "+s.titulo,tipo:"tarefa"};if(s.tipo==="casa.remedio_vence")return {texto:"Repor ou descartar: "+s.titulo,tipo:"tarefa"};
     return null}
   /* quantos aparecem de uma vez: no máximo 7 e 3 por área (o resto fica em "ver todos"); a ordem de importância decide quem entra */
   function sgLimitar(sinais,max,porArea){var lim=max>0?max:SG_MAX_VISIVEL,pa=porArea>0?porArea:SG_MAX_POR_AREA,n={},mostrar=[],resto=[];
@@ -6010,7 +6051,7 @@
   var CAT_LISTA=[["saude","Saúde"],["esportes","Esportes"],["animais","Animais"],["educacao","Educação"],["financas","Finanças"],["compras","Compras"],["veiculos","Veículos"],["agenda","Agenda"],["documentos","Documentos"],["carreira","Carreira"],["familia","Família"],["sistema","Sistema"]];
   var CAT_ROTULO={};CAT_LISTA.forEach(function(c){CAT_ROTULO[c[0]]=c[1]});
   /* metadado real → categoria (chaves já normalizadas: minúsculas, sem acento). Uma chave só aponta para uma categoria. */
-  var CAT_ALIAS={saude:"saude",treino:"saude",exame:"saude",vacina:"saude",consulta:"saude",peso:"saude",medicamento:"saude",garmin:"saude",farmacia:"saude",
+  var CAT_ALIAS={saude:"saude",treino:"saude",exame:"saude",vacina:"saude",consulta:"saude",peso:"saude",medicamento:"saude",remedio:"saude",remedios:"saude",garmin:"saude",farmacia:"saude",
     esportes:"esportes",esporte:"esportes",beisebol:"esportes",basquete:"esportes",futebol:"esportes",jogo:"esportes",
     animais:"animais",pet:"animais",eddie:"animais",
     educacao:"educacao",mba:"educacao",estudos:"educacao",estudo:"educacao",aula:"educacao",
@@ -6134,7 +6175,7 @@
     alCatMercado:alCatMercado,alModo:alModo,alPedidoDespesas:alPedidoDespesas,alMercadoDespesas:alMercadoDespesas,alSomar:alSomar,alTamanho:alTamanho,alProdutoInfo:alProdutoInfo,
     alChaveProduto:alChaveProduto,alCompararProdutos:alCompararProdutos,alNoHistorico:alNoHistorico,alPrecoBase:alPrecoBase,alNumeroPedido:alNumeroPedido,alDuplicata:alDuplicata,alVersao:alVersao,
     alIntegridade:alIntegridade,alIntegridadeLista:alIntegridadeLista,alDuplicataMercado:alDuplicataMercado,
-    atuFormSujo:atuFormSujo,atuPode:atuPode,atuRelerPessoal:atuRelerPessoal,atuUrlFresca:atuUrlFresca,atuHora:atuHora,CT_TIPOS:CT_TIPOS,ctTipo:ctTipo,ctValor:ctValor,ctNorm:ctNorm,ctVenc:ctVenc,ctMesSoma:ctMesSoma,ctMes:ctMes,ctAgenda:ctAgenda,ctPagar:ctPagar,ctDesfazer:ctDesfazer,ctGuardar:ctGuardar,ctTemPagamento:ctTemPagamento,ctApagar:ctApagar,atuVersaoSw:atuVersaoSw,atuVersaoNova:atuVersaoNova,atuConferir:atuConferir,atuEstado:atuEstado,
+    atuFormSujo:atuFormSujo,atuPode:atuPode,atuRelerPessoal:atuRelerPessoal,atuUrlFresca:atuUrlFresca,atuHora:atuHora,CT_TIPOS:CT_TIPOS,ctTipo:ctTipo,ctValor:ctValor,ctNorm:ctNorm,ctVenc:ctVenc,ctMesSoma:ctMesSoma,ctMes:ctMes,ctAgenda:ctAgenda,ctPagar:ctPagar,ctDesfazer:ctDesfazer,ctGuardar:ctGuardar,ctTemPagamento:ctTemPagamento,ctApagar:ctApagar,MED_QUEM:MED_QUEM,MED_APRES:MED_APRES,MED_SITUACOES:MED_SITUACOES,MED_AVISO_DIAS:MED_AVISO_DIAS,medRotulo:medRotulo,medValidade:medValidade,medAtivo:medAtivo,medLista:medLista,medContagem:medContagem,medAgenda:medAgenda,medRegistro:medRegistro,atuVersaoSw:atuVersaoSw,atuVersaoNova:atuVersaoNova,atuConferir:atuConferir,atuEstado:atuEstado,
     ATU_VOLTAR_MS:ATU_VOLTAR_MS,atuVoltar:atuVoltar,NOTIF_VALIDADE_MS:NOTIF_VALIDADE_MS,notifHash:notifHash,notifFresco:notifFresco,
     MON_PROCESSOS:MON_PROCESSOS,MON_JANELA_MS:MON_JANELA_MS,monCron:monCron,monCronProxima:monCronProxima,monCronAnterior:monCronAnterior,monDeRotina:monDeRotina,monDeNewsletter:monDeNewsletter,
     monDeRadar:monDeRadar,monDeFiscal:monDeFiscal,monDeInbox:monDeInbox,monDeGithub:monDeGithub,MON_RODANDO_MAX:MON_RODANDO_MAX,MON_CAT:MON_CAT,monPainel:monPainel,monFiltro:monFiltro,monRobos:monRobos,monAvaliar:monAvaliar,monResumo:monResumo,
@@ -6147,5 +6188,5 @@
     AM_CAMPOS_SAIDA:AM_CAMPOS_SAIDA,amLerHistorico:amLerHistorico,amIndicadores:amIndicadores,amSelecionarArquivos:amSelecionarArquivos,amImportar:amImportar,amReconstruirCSV:amReconstruirCSV,amAuditarSanitizado:amAuditarSanitizado,
     CO_REEMB_ESTADOS:CO_REEMB_ESTADOS,coReembChave:coReembChave,coReembVincular:coReembVincular,coReembCreditos:coReembCreditos,
     NF_MODELOS:NF_MODELOS,NF_FORMATOS:NF_FORMATOS,NF_SITUACOES:NF_SITUACOES,NF_TRANSICOES:NF_TRANSICOES,NF_MODULOS:NF_MODULOS,nfDvChave:nfDvChave,nfCnpjValido:nfCnpjValido,nfValidarChave:nfValidarChave,nfSituacao:nfSituacao,nfUnidade:nfUnidade,nfQtdBase:nfQtdBase,
-    nfDec:nfDec,nfNormalizar:nfNormalizar,nfLerXML:nfLerXML,nfTemDadoPessoal:nfTemDadoPessoal,nfCpfDvOk:nfCpfDvOk,nfCpfsValidos:nfCpfsValidos,nfTemCpf:nfTemCpf,nfCaminhoDoc:nfCaminhoDoc,nfRetentar:nfRetentar,nfParaGravarDoc:nfParaGravarDoc,nfResultadoDoc:nfResultadoDoc,nfAtualizarSituacao:nfAtualizarSituacao,nfParaGravar:nfParaGravar,NF_MIMES_XML:NF_MIMES_XML,nfVincular:nfVincular,nfValidarSoma:nfValidarSoma,nfVeredito:nfVeredito,nfDuplicidade:nfDuplicidade,nfDecisaoGravacao:nfDecisaoGravacao,nfTipoReal:nfTipoReal,nfArquivoIA:nfArquivoIA,nfLoteIA:nfLoteIA,nfPdfAtivo:nfPdfAtivo,nfMascararCpf:nfMascararCpf,nfLerIA:nfLerIA,nfCorrigir:nfCorrigir,nfConfiancaIA:nfConfiancaIA,NF_CONF_MIN:NF_CONF_MIN,NF_ENTRADA_MAX:NF_ENTRADA_MAX,NF_CONF_ALERTA:NF_CONF_ALERTA,nfQrChave:nfQrChave,nfQrConferir:nfQrConferir,nfConsultaSefaz:nfConsultaSefaz,nfChaveColada:nfChaveColada,nfConsultaChave:nfConsultaChave,nfCamposInfo:nfCamposInfo,NF_IA_MAX_PAG:NF_IA_MAX_PAG,SG_VERSAO:SG_VERSAO,SG_SEV:SG_SEV,SG_SEV_ROTULO:SG_SEV_ROTULO,SG_NATUREZAS:SG_NATUREZAS,SG_NATUREZA_ROTULO:SG_NATUREZA_ROTULO,SG_MAX_VISIVEL:SG_MAX_VISIVEL,SG_MAX_POR_AREA:SG_MAX_POR_AREA,SG_MAX_ESTADOS:SG_MAX_ESTADOS,SG_ADIAR_MAX:SG_ADIAR_MAX,SG_TIPOS:SG_TIPOS,SG_AREA_ROTULO:SG_AREA_ROTULO,SG_RELACOES:SG_RELACOES,sgDif:sgDif,sgNovo:sgNovo,sgPorQue:sgPorQue,sgPontos:sgPontos,sgOrdenar:sgOrdenar,sgRegraAgenda:sgRegraAgenda,sgRegraDocumentos:sgRegraDocumentos,sgRegraCaptura:sgRegraCaptura,sgRegraGasto:sgRegraGasto,sgRegraSaude:sgRegraSaude,sgRegraMonitor:sgRegraMonitor,sgRelacoes:sgRelacoes,sgSugestaoCaixa:sgSugestaoCaixa,sgLimitar:sgLimitar,sgPrefs:sgPrefs,sgTipoLigado:sgTipoLigado,sgTipoAlterar:sgTipoAlterar,sgAplicar:sgAplicar,sgDispensar:sgDispensar,sgAdiar:sgAdiar,sgRestaurar:sgRestaurar,sgLimpar:sgLimpar,sgSevMinAlterar:sgSevMinAlterar,sgPacoteIA:sgPacoteIA,sgMesesFechados:sgMesesFechados,sgTendDesde:sgTendDesde,sgRegraTendMercado:sgRegraTendMercado,sgRegraTendSaude:sgRegraTendSaude,SG_IA_TETO_USD:SG_IA_TETO_USD,SG_IA_CACHE_DIAS:SG_IA_CACHE_DIAS,sgIaChave:sgIaChave,sgIaCacheLer:sgIaCacheLer,sgIaCacheGuardar:sgIaCacheGuardar,sgIaAutoPode:sgIaAutoPode,sgIaGastoMes:sgIaGastoMes};
+    nfDec:nfDec,nfNormalizar:nfNormalizar,nfLerXML:nfLerXML,nfTemDadoPessoal:nfTemDadoPessoal,nfCpfDvOk:nfCpfDvOk,nfCpfsValidos:nfCpfsValidos,nfTemCpf:nfTemCpf,nfCaminhoDoc:nfCaminhoDoc,nfRetentar:nfRetentar,nfParaGravarDoc:nfParaGravarDoc,nfResultadoDoc:nfResultadoDoc,nfAtualizarSituacao:nfAtualizarSituacao,nfParaGravar:nfParaGravar,NF_MIMES_XML:NF_MIMES_XML,nfVincular:nfVincular,nfValidarSoma:nfValidarSoma,nfVeredito:nfVeredito,nfDuplicidade:nfDuplicidade,nfDecisaoGravacao:nfDecisaoGravacao,nfTipoReal:nfTipoReal,nfArquivoIA:nfArquivoIA,nfLoteIA:nfLoteIA,nfPdfAtivo:nfPdfAtivo,nfMascararCpf:nfMascararCpf,nfLerIA:nfLerIA,nfCorrigir:nfCorrigir,nfConfiancaIA:nfConfiancaIA,NF_CONF_MIN:NF_CONF_MIN,NF_ENTRADA_MAX:NF_ENTRADA_MAX,NF_CONF_ALERTA:NF_CONF_ALERTA,nfQrChave:nfQrChave,nfQrConferir:nfQrConferir,nfConsultaSefaz:nfConsultaSefaz,nfChaveColada:nfChaveColada,nfConsultaChave:nfConsultaChave,nfCamposInfo:nfCamposInfo,NF_IA_MAX_PAG:NF_IA_MAX_PAG,SG_VERSAO:SG_VERSAO,SG_SEV:SG_SEV,SG_SEV_ROTULO:SG_SEV_ROTULO,SG_NATUREZAS:SG_NATUREZAS,SG_NATUREZA_ROTULO:SG_NATUREZA_ROTULO,SG_MAX_VISIVEL:SG_MAX_VISIVEL,SG_MAX_POR_AREA:SG_MAX_POR_AREA,SG_MAX_ESTADOS:SG_MAX_ESTADOS,SG_ADIAR_MAX:SG_ADIAR_MAX,SG_TIPOS:SG_TIPOS,SG_AREA_ROTULO:SG_AREA_ROTULO,SG_RELACOES:SG_RELACOES,sgDif:sgDif,sgNovo:sgNovo,sgPorQue:sgPorQue,sgPontos:sgPontos,sgOrdenar:sgOrdenar,sgRegraAgenda:sgRegraAgenda,sgRegraDocumentos:sgRegraDocumentos,sgRegraRemedios:sgRegraRemedios,sgRegraCaptura:sgRegraCaptura,sgRegraGasto:sgRegraGasto,sgRegraSaude:sgRegraSaude,sgRegraMonitor:sgRegraMonitor,sgRelacoes:sgRelacoes,sgSugestaoCaixa:sgSugestaoCaixa,sgLimitar:sgLimitar,sgPrefs:sgPrefs,sgTipoLigado:sgTipoLigado,sgTipoAlterar:sgTipoAlterar,sgAplicar:sgAplicar,sgDispensar:sgDispensar,sgAdiar:sgAdiar,sgRestaurar:sgRestaurar,sgLimpar:sgLimpar,sgSevMinAlterar:sgSevMinAlterar,sgPacoteIA:sgPacoteIA,sgMesesFechados:sgMesesFechados,sgTendDesde:sgTendDesde,sgRegraTendMercado:sgRegraTendMercado,sgRegraTendSaude:sgRegraTendSaude,SG_IA_TETO_USD:SG_IA_TETO_USD,SG_IA_CACHE_DIAS:SG_IA_CACHE_DIAS,sgIaChave:sgIaChave,sgIaCacheLer:sgIaCacheLer,sgIaCacheGuardar:sgIaCacheGuardar,sgIaAutoPode:sgIaAutoPode,sgIaGastoMes:sgIaGastoMes};
 })(typeof window!=="undefined"?window:globalThis);

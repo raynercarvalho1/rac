@@ -92,7 +92,7 @@ test("entrada inválida e erro do banco não gravam nem mascaram: estabeleciment
 });
 test("tela: cada item mostra categoria › subcategoria e um botão Editar; o formulário diz que o estabelecimento não define a categoria; mobile-first; sem exclusão de nota", () => {
   const m = ler("mercado.js"), css = ler("index.html");
-  assert.match(m, /x\.categoria \+ \(x\.subcategoria \? " › " \+ x\.subcategoria : ""\)/); assert.match(m, /Editar a classificação de/); assert.match(m, /o estabelecimento não muda a categoria/);
+  assert.match(m, /x\.categoria \+ \(x\.subcategoria \? " › " \+ x\.subcategoria : ""\)/); assert.match(m, /Editar o nome e a classificação de/); assert.match(m, /o estabelecimento não muda a categoria/);
   assert.match(m, /"Todas as compras deste produto"/); assert.match(m, /Só este item/); assert.match(m, /mig046 === false/, "funciona antes da migration");
   assert.match(css, /\.mkclasse input,#mercado-view \.mkclasse select\{width:100%;box-sizing:border-box;font-size:16px\}/);
   const salvar = m.slice(m.indexOf("function salvarClasse"), m.indexOf("function formClasse")); assert.ok(!/\.delete\(|insert\(/.test(salvar), "reclassificar nunca apaga nem recria");
@@ -141,7 +141,27 @@ test("a tela de Notas desenha o botão Editar em cada item e, ao tocar, abre o f
   const achar = (e, f, out = []) => { if (e.tag && f(e)) out.push(e); (e.children || []).forEach((c) => achar(c, f, out)); return out; };
   const texto = (e) => (e.text != null ? e.text : (e.children || []).map(texto).join(" "));
   const corpo = new El("div"); T.viewNotas(corpo);
-  const botoes = achar(corpo, (e) => e.tag === "button" && e.attrs["aria-label"] && /^Editar a classificação/.test(e.attrs["aria-label"]));
+  const botoes = achar(corpo, (e) => e.tag === "button" && e.attrs["aria-label"] && /^Editar o nome e a classificação/.test(e.attrs["aria-label"]));
   assert.equal(botoes.length, 2, "um Editar por item"); assert.match(texto(corpo), /Mercearia/);
-  botoes[0].onclick(); assert.ok(achar(corpo, (e) => e.tag === "select" && e.attrs["aria-label"] === "Categoria").length === 1, "o formulário abriu no item"); assert.match(texto(corpo), /Salvar classificação/);
+  botoes[0].onclick(); assert.ok(achar(corpo, (e) => e.tag === "select" && e.attrs["aria-label"] === "Categoria").length === 1, "o formulário abriu no item"); assert.match(texto(corpo), /Nome do produto/);
+});
+
+/* renomear vendo a nota (12/12/2026, pedido do dono): o Editar da nota troca o nome do PRODUTO; a nota fiscal continua com a descrição original */
+test("Notas › Editar renomeia o produto do item (só o nome, sem fixar categoria) e a nota mostra o nome novo com o texto da nota fiscal embaixo", async () => {
+  assert.deepEqual(N.mkNomeEdicao("  Biscoito   Passatempo ", "BISC.PASSATEMPO 150g", true), { ok: true, mudou: true, nome: "Biscoito Passatempo" });
+  assert.equal(N.mkNomeEdicao("", "x", true).ok, false); assert.equal(N.mkNomeEdicao("x".repeat(121), "x", true).ok, false);
+  assert.equal(N.mkNomeEdicao("Outro", "X", false).mudou, false, "sem produto ligado, não renomeia");
+  const lin = [L("a", "Confiança", "Biscoito Passatempo", "Mercearia", 3.75, { descricao: "BISC.PASSATEMPO 150g" })]; const sb = await preparar(lin); T.mig(true);
+  const achar = (e, f, out = []) => { if (e.tag && f(e)) out.push(e); (e.children || []).forEach((c) => achar(c, f, out)); return out; };
+  const texto = (e) => (e.text != null ? e.text : (e.children || []).map(texto).join(" "));
+  const corpo = new El("div"); T.viewNotas(corpo);
+  assert.match(texto(corpo), /Biscoito Passatempo/); assert.match(texto(corpo), /Na nota: BISC\.PASSATEMPO 150g/);
+  achar(corpo, (e) => e.tag === "button" && /^Editar o nome/.test(e.attrs["aria-label"] || ""))[0].onclick();
+  const nome = achar(corpo, (e) => e.tag === "input" && e.attrs["aria-label"] === "Nome do produto")[0];
+  assert.equal(nome.attrs.value || nome.value, "Biscoito Passatempo");
+  nome.value = "Biscoito Passatempo morango";
+  const doc = globalThis.document, qs = doc.querySelector, gi = doc.getElementById; doc.querySelector = () => new El("div"); doc.getElementById = () => new El("div");   /* o redesenho depois de salvar precisa de uma página */
+  try { achar(corpo, (e) => e.tag === "button" && texto(e) === "Salvar")[0].onclick(); await new Promise((r) => setTimeout(r, 20)); } finally { doc.querySelector = qs; doc.getElementById = gi; }
+  assert.deepEqual(upd(sb, "produtos"), [{ campos: { nome: "Biscoito Passatempo morango" }, alvo: ["id", "p-a"] }]);
+  assert.deepEqual(upd(sb, "itens"), [], "renomear não grava categoria no item nem toca na descrição da nota");
 });

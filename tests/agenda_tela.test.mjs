@@ -46,7 +46,7 @@ function telaAgenda({ registros = REG, lembretes = [], candidaturas = [], aulas 
     racDica: { ligar: (alvo, f) => { alvo.dica = f; return alvo; } }, vbFim() {}, vbRotulo: (c, b) => el("span", { class: "vbl" }, el("b", { text: c }), el("small", { text: b })),
     saudacao: () => "Bom dia", recolhidos: () => ({}),
     pessoalGravar: (k, v) => { ctx.PESSOAL[k] = v; gravados.push(k); },
-    SB: { from: (t) => (t === "registros" ? { select: () => ({ order: () => Promise.resolve(registros) }) } : t === "garmin_dia" ? { select: () => ({ gte: () => ({ order: () => ok([]) }) }) } : { select: () => ({ gte: () => ok([]) }) }),
+    SB: { from: (t) => (t === "registros" ? { select: () => ({ order: () => Promise.resolve(registros) }) } : t === "medicamentos" ? { select: () => ({ order: () => ok([]) }) } : t === "garmin_dia" ? { select: () => ({ gte: () => ({ order: () => ok([]) }) }) } : { select: () => ({ gte: () => ok([]) }) }),
       storage: { from: () => ({ list: () => ok([{ name: HOJE + ".zip" }]) }) } } };
   vm.createContext(ctx);
   for (const f of ["js/fontes.js", "js/fonte-agenda.js"]) vm.runInContext(ler(f), ctx, { filename: f });

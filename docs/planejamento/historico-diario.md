@@ -3343,3 +3343,25 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Validação do dono no iPhone. Depois, se ele quiser: anexar a fatura e o comprovante, consumo com alerta e um gráfico das contas pagas por mês.
 
+## 12/12/2026 (6) · Remédios em casa
+### 1. O que fizemos
+- Confirmado em produção o lote de Finanças (PR #263 mesclado com o CI verde): função `garmin` na versão 37 com `contasAgenda`, e o site servindo a versão 2026-12-12.4 com `js/financas.js`.
+- Decisão do dono (D-02, medicamentos): a Fernanda **vê e cadastra** remédios (resposta "3").
+- Nova rota `#remedios` (dono e casa), versão 2026-12-12.5. Tem os indicadores (em casa, vencidos, vencem em 30 dias), filtros por pessoa e Vencendo, a lista com selo de validade e a foto da caixa. O cadastro e a edição mostram o erro no campo e têm Acabou, Descartei, Voltou para casa e Apagar.
+- Migration `090_medicamentos.sql`: tabela da casa (`dono_da_casa()`), RLS "casa" com a trava "mfa", nada para anon, o servidor só lê, catálogo da auditoria e backup (`SEG_TABELAS`).
+- Avisos de validade (30 dias):
+  - na Agenda e no RAC Hoje (`medAgenda`);
+  - nos Sinais (tipo novo `casa.remedio_vence`);
+  - no resumo da manhã do dono e da Fernanda (`garmin/remedios.ts`, com a marca casa, abrindo `./#remedios`).
+- Testes em `tests/remedios.test.mjs`:
+  - núcleo, SQL, servidor e ligações;
+  - Chromium como dono e como casa (cadastrar com erro no campo, Descartei);
+  - iPhone 440 × 956 no tema escuro com o formulário aberto.
+- Rotas, segurança e banco atualizados (43 rotas, a casa com Remédios, a última migration é a 090).
+- Pedido do dono no mesmo dia: renomear o item vendo a nota. Notas › Editar ganhou "Nome do produto" (renomeia o produto ligado, vale para todas as compras dele; a descrição da nota fiscal não muda) e a nota mostra o nome do produto com o texto original embaixo (`NUCLEO.mkNomeEdicao`, `docs/mercado-classificacao.md`).
+
+### 2. O que estamos fazendo
+- A 090 foi aplicada em produção e conferida por leitura (RLS, políticas casa e mfa, nada para anon, service_role só lê, catálogo). Falta: PR, CI, merge, publicação da função `garmin` e conferência do site servido.
+
+### 3. O que vamos fazer
+- Validação do dono e da Fernanda no iPhone. Se pedirem depois: dose e horários, receitas e um atalho a partir das páginas da Olivia e do Eddie.

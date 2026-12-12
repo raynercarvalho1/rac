@@ -1460,14 +1460,27 @@
       h("option", { value: "item", text: "Só este item" + (mig046 === false ? " (precisa da migration 046)" : "") }),
       temProd ? h("option", { value: "produto", text: "Todas as compras deste produto" }) : null);
     escopoSel.value = mig046 === false && temProd ? "produto" : "item";
-    var msg = h("p", { class: "sub mkmsg", role: "status" }), salvar = h("button", { type: "button", class: "ghostbtn pri", text: "Salvar classificação" }), canc = h("button", { type: "button", class: "ghostbtn", text: "Cancelar" });
+    /* nome do produto (12/12/2026, pedido do dono: renomear já vendo a nota): troca o nome do PRODUTO ligado ao item, o mesmo de "Organizar produtos";
+       o texto da nota fiscal (descricao) não muda e continua visível. A classificação só grava se mudou (renomear não fixa categoria no item). */
+    var nomeAtual = item.produto || item.descricao, nomeI = h("input", { type: "text", maxlength: "120", "aria-label": "Nome do produto", value: nomeAtual, autocomplete: "off" });
+    if (!item.produto_id) nomeI.disabled = true;
+    var msg = h("p", { class: "sub mkmsg", role: "status" }), salvar = h("button", { type: "button", class: "ghostbtn pri", text: "Salvar" }), canc = h("button", { type: "button", class: "ghostbtn", text: "Cancelar" });
     salvar.onclick = function () {
+      var r = NU().mkNomeEdicao(nomeI.value, nomeAtual, !!item.produto_id), cat = selC.value === "__outra" ? outra.value : selC.value;
+      if (!r.ok) { msg.textContent = r.erro; if (nomeI.focus) nomeI.focus(); return; }
+      var mudouClasse = cat !== atual || String(subI.value || "").trim() !== String(item.subcategoria || "") || escopoSel.value === "produto";
+      if (!r.mudou && !mudouClasse) { depois(false); return; }
       salvar.disabled = true; msg.textContent = "Salvando…";
-      salvarClasse(item, escopoSel.value, selC.value === "__outra" ? outra.value : selC.value, subI.value).then(function () { depois(true); }, function (e) { salvar.disabled = false; msg.textContent = e.message; });
+      var pNome = r.mudou ? Promise.resolve(sb.from("produtos").update({ nome: r.nome }).eq("id", item.produto_id)).then(ok) : Promise.resolve();
+      pNome.then(function () { return mudouClasse ? salvarClasse(item, escopoSel.value, cat, subI.value) : null; }).then(function () { depois(true); }, function (e) {
+        salvar.disabled = false;
+        msg.textContent = /duplicate|unique/i.test(e && e.message || "") ? "Já existe um produto chamado “" + r.nome + "”. Para juntar os dois, use Organizar produtos (renomear e juntar)." : (e && e.message || "Não consegui salvar.");
+      });
     };
     canc.onclick = function () { depois(false); };
     return h("div", { class: "mkclasse" }, h("b", { text: item.descricao }),
       h("p", { class: "sub", text: "Comprado em " + semCidade(item.mercado) + " · o estabelecimento não muda a categoria." }),
+      h("label", null, "Nome do produto", nomeI), h("p", { class: "sub", text: item.produto_id ? "Vale para todas as compras deste produto. Na nota fiscal continua “" + item.descricao + "”." : "Este item não tem produto ligado; o nome não pode ser trocado aqui." }),
       h("label", null, "Categoria", selC), outra, h("label", null, "Subcategoria", subI), dl, h("label", null, "Aplicar a", escopoSel), h("div", { class: "vfil" }, salvar, canc), msg);
   }
   function viewNotas(body) {
@@ -1490,9 +1503,9 @@
         topo,
         h("div", { class: "mkitens" }, n.itens.map(function (x) {
           var cx = h("div");
-          var edit = h("button", { type: "button", class: "ghostbtn", "aria-label": "Editar a classificação de " + x.descricao, text: "Editar" });
+          var nomeIt = x.produto || x.descricao, edit = h("button", { type: "button", class: "ghostbtn", "aria-label": "Editar o nome e a classificação de " + nomeIt, text: "Editar" });
           edit.onclick = function () { cx.innerHTML = ""; cx.appendChild(formClasse(x, function (mudou) { if (mudou) { st.notaAberta = n.data + "|" + n.mercado + "|" + (n.numero || ""); drawApp("notas"); } else cx.innerHTML = ""; })); };
-          var box = h("div", { class: "mkitem" + (x === alvo ? " mkalvo" : "") }, h("div", { class: "mkitlinha" }, h("span", { class: "grow" }, h("b", { text: x.descricao }), h("span", { class: "sub", text: fmtQtd(x.quantidade, x.unidade) + " × " + money(x.valor_unitario) })),
+          var box = h("div", { class: "mkitem" + (x === alvo ? " mkalvo" : "") }, h("div", { class: "mkitlinha" }, h("span", { class: "grow" }, h("b", { text: nomeIt }), nomeIt !== x.descricao ? h("span", { class: "sub mknf", text: "Na nota: " + x.descricao }) : null, h("span", { class: "sub", text: fmtQtd(x.quantidade, x.unidade) + " × " + money(x.valor_unitario) })),
             h("span", { class: "end" }, h("b", { text: money(x.valor_total) }), h("span", { class: "vp", text: x.categoria + (x.subcategoria ? " › " + x.subcategoria : "") }))), h("div", { class: "vfil" }, edit), cx);
           if (x === alvo) alvoBox = box;
           return box;

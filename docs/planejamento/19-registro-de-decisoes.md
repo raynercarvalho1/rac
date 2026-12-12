@@ -472,3 +472,10 @@ Detalhe em `docs/rac-mobile.md` (Lote 4); motor em `js/rascunho.js`, regras pura
 - **Compras do mês como atalho, sem número próprio:** a view `compras` não desconta descontos nem traz os pedidos; um segundo número diferente do da Central confundiria.
 - **Só do dono:** contas são informação financeira pessoal (escopo da Fernanda, Doc 26, seção 3).
 
+## 20. Remédios em casa (12/12/2026)
+- **Pedido do dono:** escolheu "Remédios em casa" como próxima entrega e respondeu "3" à pergunta sobre a Fernanda: ela **vê e cadastra** (D-02, medicamentos).
+- **Tabela nova `medicamentos` (090), não a chave da `pessoal`:** o dado é da casa (dono e Fernanda gravam) e tem foto; a `pessoal` é do dono. Segue o padrão da Lista (009): `user_id = dono_da_casa()` por padrão, política "casa", trava "mfa", nada para anon, no backup e no catálogo da auditoria.
+- **Fotos no cofre `familia` já existente** (pasta `<dono>/medicamentos/<id>/`), pelo mesmo envio da Família (`enviarArquivos`): a política do cofre já cobre dono e casa; nada de cofre novo.
+- **O servidor só lê:** `service_role` tem só `select`, para o resumo da manhã; nenhuma escrita automática.
+- **Avisos pela Agenda:** `NUCLEO.medAgenda` entra em `agendaItens` (RAC Hoje e Agenda do dono) e um sinal próprio `casa.remedio_vence` (`sgRegraRemedios`, 30 dias antes; urgente se vencido) substitui a regra genérica da Agenda para esse tipo. No servidor, o aviso vai com a marca `casa` e entra também no resumo da manhã da Fernanda, abrindo `./#remedios`.
+- **Sem IA, sem dose e sem lembrete de horário:** é estoque e validade; posologia e receitas ficam para outra entrega, se o dono quiser.

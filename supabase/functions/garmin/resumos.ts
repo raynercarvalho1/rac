@@ -120,7 +120,7 @@ export function fraseChuva(h: { time: string[]; precipitation_probability: numbe
    Só família e itens compartilhados: eventos da casa (Olivia, Eddie, veículos, documentos), chuva e "possivelmente acabando" da Lista no dia de mercado.
    Nunca vão: MBA, lembretes e candidaturas do dono, backup, Garmin, treino, Monitor, Caixa do dono, semana do dono nem nada financeiro pessoal.
    O toque abre uma tela que ela tem (Olivia, Eddie, Veículos, Documentos, Lista ou Central de Compras): a Agenda e o RAC Hoje são só do dono. */
-export const CASA_ROTAS = ["./#olivia", "./#eddie", "./#veiculos", "./#documentos", "./#lista", "./#mercado"];
+export const CASA_ROTAS = ["./#olivia", "./#eddie", "./#veiculos", "./#documentos", "./#lista", "./#mercado", "./#remedios"];
 export function dadosDaCasa(d: DadosResumo): DadosResumo {
   return { dia: d.dia, chuva: d.chuva ?? null, agenda: d.agenda.filter((e) => e.casa === true), acabando: d.acabando ?? [] };
 }

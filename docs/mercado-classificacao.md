@@ -40,3 +40,10 @@ Testes: `tests/mercado_classificacao.test.mjs` (Farmácia, higiene, supermercado
 
 ## Áreas de consumo (20/11/2026)
 Cada categoria pertence a uma área (Mercado, Automotivo, Farmácia, Bebê/Infantil ou criada pelo dono) e o painel de cada área soma só os itens dela; categorias sem área ficam "não classificadas" para o dono associar. Modelo, regras de contabilização e gestão: `docs/central-areas.md`. A classificação do produto (acima) não mudou.
+
+## Renomear vendo a nota (12/12/2026)
+- Pedido do dono: "renomear um item já quando ele foi lançado, vendo a nota, vendo a compra".
+- Em **Notas › Editar**, o formulário ganhou o campo **Nome do produto**: troca o nome do **produto** ligado ao item (o mesmo de "Organizar produtos"), então vale para todas as compras dele. A descrição da nota fiscal (`itens.descricao`) não muda.
+- A nota passa a mostrar o nome do produto, com "Na nota: <descrição original>" embaixo quando os dois diferem.
+- A categoria só é gravada se mudou: renomear não fixa categoria no item. Nome repetido avisa para juntar em Organizar produtos. Regra pura `NUCLEO.mkNomeEdicao`; teste em `tests/mercado_reclassificar.test.mjs`.
+

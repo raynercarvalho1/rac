@@ -23,7 +23,7 @@
 2. **Entrega 2 (seção 5):** Rotinas da casa (sugestões "possivelmente acabando" na Lista com confirmação) e Retrospectiva semanal no RAC Hoje. Motivo: dados prontos, sem decisão pendente.
 3. **Entrega 3 (seção 6):** IA dos Sinais (tendências determinísticas; explicação por IA dentro do orçamento aprovado de US$ 5/mês).
 4. **Entrega 4:** Central Financeira, conforme a decisão do dono sobre a fonte de entradas e saldo.
-5. **Entrega 5:** Captura por e-mail encaminhado e arquivos pelo Atalhos; push e resumos da Fernanda.
+5. **Entrega 5 (seção 7):** e-mail para a Caixa de entrada e arquivos pelo Atalhos; push e resumos da Fernanda. Saiu antes da 4, que segue adiada pelo dono.
 
 A Central Financeira saiu do 2º lugar porque depende de uma decisão de produto (seção 3); começar antes significaria inventar saldo.
 
@@ -92,5 +92,22 @@ A Central Financeira saiu do 2º lugar porque depende de uma decisão de produto
 
 **Onde:** `supabase/087_ia_limite_sinais.sql`, `nucleo.js` (`sgRegraTendMercado`, `sgRegraTendSaude`, `sgMesesFechados`, `sgTendDesde`, `sgIaChave`, `sgIaCacheLer`, `sgIaCacheGuardar`, `sgIaAutoPode`, `sgIaGastoMes`; `sgPrefs.iaAuto`), `js/sinais.js` (coletor, `sgxIA`, `sgxIaAuto`, `sgxIaAjuste`), `css/rac.css` (`.sg-ia-rodape`). Testes: `tests/assistente_sinais_ia.test.mjs` (núcleo e Chromium), `tests/ia_limite_modulo_sql.test.mjs` (PGlite).
 
-**Estado (11/12/2026):** migration 087 aplicada e conferida em produção; site implementado e testado (unitários, PGlite e Chromium em 440 × 956 e 1280, claro e escuro). Validação no iPhone: pendente, com o dono.
+**Estado (11/12/2026):** migration 087 aplicada e conferida em produção; site implementado e testado (unitários, PGlite e Chromium em 440 × 956 e 1280, claro e escuro). Validação no iPhone: **feita pelo dono em 12/12/2026** ("Validado"). PR #258, merge `ca2a0a2`, versão 2026-12-11.5.
 
+## 7. Entrega 5 · Fernanda nos avisos, arquivos pelo Atalhos e e-mail para a Caixa (12/12/2026)
+
+**Auditoria (o que já existia e foi reaproveitado):** a inscrição de push (`push_inscricoes`, RLS por `auth.uid()`: a Fernanda já podia se inscrever; produção tinha 0 inscrições dela e 2 do dono), o painel "Notificações neste aparelho" (`pushPainel`, js/sistema.js, que ela não abre: Sistema não é rota da casa), os resumos da manhã e da noite (`resumos.ts`, Entrega 1), a política "casa compartilha" da 064 (a casa lê e grava só chaves listadas da linha do dono), os registros compartilhados com a casa (Olivia, Eddie, veículos, documentos), a Lista e as compras da casa, a Captura (`captura_itens`, bucket privado `captura`, 071) e a captura por voz (`cap_atalho_criar`, 085). Lacunas: nada separava o que é da casa no resumo, a Fernanda não tinha onde ligar os avisos, o atalho só mandava texto e o Inbox não guardava nada na Caixa.
+
+**Resumos da Fernanda (escopo aprovado pelo dono, seção 3, item 3):**
+- Ela liga os avisos em **Segurança → Notificações neste aparelho** (rota que já é dela), com "Resumo da manhã (a casa hoje)" e "Prévia de amanhã", hora a escolher. A preferência fica na linha do dono, na chave nova **`resumos-casa`** (migration 088 inclui a chave na política "casa compartilha"; nenhuma outra chave pessoal fica visível). A marca do que já saiu (`resumosEnviados-casa`) só a função grava.
+- Conteúdo só da casa: registros da família (Olivia, Eddie, Civic/Moto/C3, documentos) marcados `casa` na agenda do servidor, a chuva e, no dia de mercado, o que pode estar acabando na Lista. **Fora:** MBA, lembretes e candidaturas do dono, aniversários, Caixa de entrada, Sinais, treino, Garmin e qualquer valor financeiro. Sem nada da casa, nada é enviado.
+- O toque abre uma tela que ela tem (`#olivia`, `#eddie`, `#veiculos`, `#documentos`, `#lista` ou `#mercado`). O "Mandar um teste" dela abre `#seguranca`.
+- Um aviso por membro da casa em `membros`; o resumo do dono não mudou.
+
+**Arquivos pelo Atalhos ("RAC guarda"):** o iOS não deixa um site receber a folha de compartilhar; o atalho codifica a foto ou o arquivo em Base64 e manda para a função `garmin` (mesma chave `x-rac-atalho`, `tipo = captura` com `arquivo`). A função confere tipo (fotos, PDF, texto, CSV, Word, Excel, MP4, MOV), tamanho (10 MB) e nome seguro (`captura.ts`), grava no bucket privado `captura` em `<espaço pessoal>/<autor>/<id>/` e cria o item pendente pela função estreita `cap_atalho_arquivo` (088, só `service_role`, caminho só dentro da própria pasta, mesmo id não duplica). Falhou ao criar o item: o arquivo enviado é apagado. Guia em `docs/atalhos-iphone.md`.
+
+**E-mail para a Caixa:** na leitura do Inbox (só dono), "Guardar na Caixa de entrada" cria uma referência na Captura com assunto, remetente, data e o caminho de volta `#inbox/<conta>/<pasta>/<mensagem>` (`NUCLEO.inbTextoCaptura`). O corpo não é copiado (sem cópia de dados: a fonte continua sendo a caixa de e-mail). **Encaminhamento automático** (regra de e-mail → Caixa sem abrir o RAC): não entrou; mexe no `rac-inbox` e fica para um lote próprio do Inbox.
+
+**Onde:** `supabase/088_assistente_casa_e_arquivos.sql`; `supabase/functions/garmin/resumos.ts` (`dadosDaCasa`, `montarCasa`, `rotaDoRegistro`, `CASA_ROTAS`), `captura.ts` (`arquivoAtalho`, `nomeSeguro`), `index.ts` (`agendaServidor` com `casa`, laço da casa em `resumosAgendados`, ramo do arquivo em `atalho`, `push_teste`); `js/app.js` (`PESSOAL_CASA`), `js/sistema.js` (`pushPainel({casa})`, `resumosPrefs(chave)`), `js/seguranca.js`, `js/inbox.js` (`inboxGuardarCaixa`), `nucleo.js` (`inbTextoCaptura`). Testes: `tests/assistente_captura.test.mjs` (regras, ligações, PGlite da 088 e Chromium da Segurança da Fernanda).
+
+**Estado (12/12/2026):** migration 088 aplicada e conferida em produção (política com `resumos-casa`; funções só do `service_role`); implementado e testado (unitários, PGlite e Chromium em 440 × 956 e 1280, claro e escuro). Publicação (088 → função `garmin` → site) registrada no relatório do lote e no histórico. Validação no iPhone: pendente, com o dono (atalho "RAC guarda", botão do Inbox) e com a Fernanda (ativar os avisos em Segurança).

@@ -512,11 +512,21 @@
     corpo.appendChild(h("h2",{class:"inb-leitura-assunto",text:m.assunto}));
     corpo.appendChild(h("div",{class:"inb-de"},h("span",{class:"inb-avatar inb-avatar--g","aria-hidden":"true",text:NUCLEO.inbIniciais(m.remetente)}),h("span",{class:"inb-de-txt"},h("b",{text:m.remetente}),h("span",{class:"inb-de-end",text:m.endereco}),
       h("span",{class:"inb-de-para",text:"Para: "+(m.para||["você"]).join(", ")})),h("span",{class:"inb-de-data",text:NUCLEO.inbDataCompleta(m.recebida)})));
+    if(!INBX.demo&&isOwner())corpo.appendChild(inboxGuardarCaixa(m));
     if(!INBX.demo)corpo.appendChild(inboxCorpoReal(m));
     else corpo.appendChild(h("div",{class:"inb-texto"},m.corpo.map(function(p){return h("p",{text:p})})));
     if(INBX.demo&&m.anexos&&m.anexos.length)corpo.appendChild(h("div",{class:"inb-anexos"},h("span",{class:"inb-grupo",text:m.anexos.length+(m.anexos.length===1?" anexo":" anexos")}),
       m.anexos.map(function(n){return h("span",{class:"inb-arquivo"},h("span",{class:"inb-arquivo-tipo",text:n.tipo}),h("span",{class:"inb-arquivo-txt"},h("b",{text:n.nome}),h("span",{text:n.tam})))})));
     art.appendChild(corpo);return art}
+  /* Entrega 5 do assistente: guarda a mensagem na Caixa de entrada da Captura como referência (assunto, remetente e o caminho
+     de volta para a pasta). O corpo do e-mail NÃO é copiado: a fonte continua sendo a caixa de e-mail. */
+  function inboxGuardarCaixa(m){
+    var st=(INBX.guardar||{})[m.id],b=h("button",{type:"button",class:"inb-link","data-acao":"guardar_caixa",text:st==="ok"?"✓ Guardado na Caixa de entrada":st==="indo"?"Guardando…":"Guardar na Caixa de entrada"});
+    if(st==="ok"||st==="indo")b.disabled=true;
+    b.onclick=function(){INBX.guardar=INBX.guardar||{};INBX.guardar[m.id]="indo";inboxDesenhar();
+      Promise.resolve().then(function(){return capCriar({texto:NUCLEO.inbTextoCaptura(m),tipo:"referencia",origem:"app"})}).then(function(){INBX.guardar[m.id]="ok";inboxDesenhar()},
+        function(e){logErro("inbox",e);INBX.guardar[m.id]="erro";inboxDesenhar()})};
+    return h("div",{class:"inb-html-barra inb-guardar"},b,st==="erro"?h("span",{class:"inb-nota",role:"alert",text:"Não consegui guardar. Tente de novo."}):null)}
   /* Lote 12: o e-mail formatado numa moldura sandbox SEM scripts (NUCLEO.inbHtmlDocumento: política de conteúdo + limpeza). Imagens da internet só quando o dono pede (nesta mensagem). A altura acompanha o conteúdo. */
   function inboxCorpoHtml(m,d){
     var img=!!INBX.imagens[m.id],remotas=NUCLEO.inbHtmlTemImagensRemotas(d.html),barra=h("div",{class:"inb-html-barra"});

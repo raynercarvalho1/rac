@@ -505,7 +505,7 @@ test("Face ID: entrar com passkey no login, cadastrar, listar e remover na Centr
     const tela = await pag.evaluate(() => { const p = [...document.querySelectorAll("#seguranca-view .panel")].find((x) => x.querySelector("h2").textContent === "Entrar com Face ID");
       return { paineis: [...document.querySelectorAll("#seguranca-view h2")].map((x) => x.textContent), itens: [...p.querySelectorAll("li b")].map((b) => b.textContent),
         largura: document.documentElement.scrollWidth }; });
-    assert.deepEqual(tela.paineis, ["Proteção da conta", "Entrar com Face ID", "Verificação em duas etapas", "Se perder o acesso"]);
+    assert.deepEqual(tela.paineis, ["Proteção da conta", "Entrar com Face ID", "Verificação em duas etapas", "Notificações neste aparelho", "Se perder o acesso"]);   // Entrega 5: a casa liga os avisos aqui
     assert.deepEqual(tela.itens, ["iPhone · 30/10/2026"]); assert.ok(tela.largura <= 375);
     await pag.evaluate(() => [...document.querySelectorAll("#seguranca-view button")].find((b) => b.textContent === "Cadastrar o Face ID deste aparelho").click());
     await pag.waitForFunction(() => __pk.chamadas.some((c) => c.startsWith("update")), null, { timeout: 5000 });

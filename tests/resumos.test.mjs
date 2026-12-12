@@ -112,9 +112,10 @@ test("migrations 085 e 086: funções só do service_role, sem duplicar em 2 min
 });
 
 test("Sistema → Notificações: liga, desliga e escolhe a hora; Saúde do RAC mostra o último envio", () => {
-  assert.match(S, /function resumosPrefs\(\)/);
-  assert.match(S, /pessoalGravar\("resumos",cfg/);
-  assert.match(S, /NUCLEO\.rsmUltimo\(PESSOAL\.resumosEnviados,"manha",hojeISO\(\)\)/);
+  assert.match(S, /function resumosPrefs\(chave\)\{chave=chave\|\|"resumos";/, "o dono usa 'resumos'; a casa, 'resumos-casa' (Entrega 5)");
+  assert.match(S, /pessoalGravar\(chave,cfg/);
+  assert.match(S, /env=casa\?null:PESSOAL\.resumosEnviados\|\|\{\}/);
+  assert.match(S, /NUCLEO\.rsmUltimo\(env,k,hojeISO\(\)\)/);
   assert.equal(N.rsmUltimo({ manha: { dia: "2026-12-11", push: "1 de 1 aparelhos" } }, "manha", "2026-12-11"), "hoje: enviado (1 de 1 aparelhos)");
   assert.equal(N.rsmUltimo({ noite: { dia: "2026-12-10", push: "nada a dizer" } }, "noite", "2026-12-11"), "10/12: nada a dizer, não enviado");
   assert.equal(N.rsmUltimo(null, "noite", "2026-12-11"), "ainda não saiu");

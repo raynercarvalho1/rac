@@ -180,7 +180,7 @@ test("a Fernanda (casa) não vê nada do Inbox; a rota é só do dono e não est
   const R = registro(), r = R.rotas.find((x) => x.id === "inbox");
   assert.ok(r && r.grupo === "Painel" && !r.casa && JSON.stringify(r.mods) === '["inbox"]' && r.area === "hoje"); assert.ok(!R.DA_CASA.includes("inbox"));
   assert.match(lerArq("index.html"), /<section id="inbox" hidden><div id="inbox-view" class="stack"><\/div><\/section>/);
-  assert.match(lerArq("js/app.js"), /inbox:\["kit","inbox-servico"\]/, "o módulo declara o kit e o cliente do serviço");
+  assert.match(lerArq("js/app.js"), /inbox:\["kit","inbox-servico","captura"\]/, "o módulo declara o kit, o cliente do serviço e a Captura (Guardar na Caixa de entrada, Entrega 5)");
   for (const arq of ["js/inbox.js", "js/inbox-servico.js", "js/inbox-demo.js"]) assert.ok(lerArq("sw.js").includes(`"./${arq}"`), arq + " no cache offline");
 });
 

@@ -138,7 +138,7 @@ test("aviso sem endereço continua indo para a Agenda (o padrão do push não mu
 test("o servidor leva ao conteúdo que gerou o aviso (D-05 decidido em 11/12/2026: o resumo da manhã saiu da rotina das 6h)", () => {
   const g = ler("supabase/functions/garmin/index.ts"), r = ler("supabase/functions/garmin/resumos.ts");
   assert.match(r, /const url = domingo \? "\.\/#resumo" : deHoje\.length \|\| atrasados\.length \? "\.\/#agenda" : d\.acabando\?\.length \? "\.\/#lista"/);
-  assert.match(g, /url: "\.\/#sistema", tag: "teste"/, "o \"Mandar um teste\" abre o Sistema");
+  assert.match(g, /url: mb\?\.length \? "\.\/#seguranca" : "\.\/#sistema", tag: "teste"/, "o \"Mandar um teste\" abre o Sistema (dono) ou a Segurança (casa, Entrega 5)");
 });
 
 /* ----- a página: o bloco "Notificação tocada" de js/app.js num ambiente falso ----- */

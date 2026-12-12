@@ -28,14 +28,14 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-11.5",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-12.1",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
      As fontes (Fase 2 · A4, js/fontes.js e js/fonte-*.js) são módulos leves, sem tela: o RAC Hoje lê Agenda, Newsletter, MBA e Família por elas, sem carregar
      o Sistema nem o MBA; a tela da Família, a do Sistema (Agenda) e a da Newsletter usam a mesma fonte do seu domínio. A página Agenda é o módulo próprio "agenda" (DS-4.1): ele declara o Sistema
      (régua da Próxima melhor ação e ações rápidas), o kit e os gráficos. */
-  var MOD_DEPS={"esportes-central":["esportes"],conexoes:["mba"],sistema:["familia","mba","saude","fonte-agenda"],saude:["fonte-saude"],"saude-hub":["saude","kit","graficos"],"fonte-saude":["fontes"],agenda:["sistema","kit","graficos"],inbox:["kit","inbox-servico"],carreira:["sistema"],bebe:["familia","oms"],resumo:["graficos","saude","mba","familia"],seguranca:["sistema"],painel:["graficos","sistema","saude","mba","familia"],alimentacao:["graficos","familia"],lista:["kit"],compras:["graficos"],hoje:["fonte-agenda","fonte-newsletter","fonte-mba","fonte-familia","fonte-saude","kit","graficos","prov"],iacustos:["graficos"],componentes:["kit","graficos"],
+  var MOD_DEPS={"esportes-central":["esportes"],conexoes:["mba"],sistema:["familia","mba","saude","fonte-agenda"],saude:["fonte-saude"],"saude-hub":["saude","kit","graficos"],"fonte-saude":["fontes"],agenda:["sistema","kit","graficos"],inbox:["kit","inbox-servico","captura"],carreira:["sistema"],bebe:["familia","oms"],resumo:["graficos","saude","mba","familia"],seguranca:["sistema"],painel:["graficos","sistema","saude","mba","familia"],alimentacao:["graficos","familia"],lista:["kit"],compras:["graficos"],hoje:["fonte-agenda","fonte-newsletter","fonte-mba","fonte-familia","fonte-saude","kit","graficos","prov"],iacustos:["graficos"],componentes:["kit","graficos"],
     workspace:["kit","fontes","widgets","widgets-base","widgets-modulos","widgets-sinais"],"widgets-base":["widgets","kit"],"widgets-sinais":["widgets","kit","sinais"],sinais:["kit","fontes","fonte-agenda","captura"],"widgets-modulos":["widgets","kit","graficos","fontes","fonte-agenda","fonte-saude","timeline","mapa"],prov:["fontes"],"prov-registros":["prov","fonte-familia"],"prov-saude":["prov","fonte-saude"],"prov-fiscal":["prov"],"prov-compras":["prov"],"prov-inbox":["prov"],"prov-newsletter":["prov"],"prov-lembretes":["prov"],"prov-agenda":["prov","fonte-agenda"],"prov-conteudo":["prov","sistema"],"prov-biblioteca":["prov"],"prov-captura":["prov"],"prov-memorias":["prov"],"prov-lugares":["prov","fonte-saude","saude"],mapa:["kit","saude","prov-lugares"],arquivos:["kit"],memorias:["kit","fonte-familia","mapa","arquivos","rascunho"],captura:["kit","rascunho"],rascunho:["kit"],fiscal:["rascunho"],biblioteca:["kit","captura"],timeline:["kit","prov-registros","prov-saude","prov-fiscal","prov-compras","prov-inbox","prov-newsletter","prov-lembretes","prov-agenda"],busca:["timeline","prov-conteudo","prov-biblioteca","prov-captura","prov-lugares","familia"],widgets:["kit"],familia:["fonte-familia","rascunho"],newsletter:["fonte-newsletter"],"fonte-familia":["fontes"],"fonte-mba":["fontes"],"fonte-newsletter":["fontes"],"fonte-agenda":["fontes","fonte-familia","fonte-mba"]};
   /* Um <script> que não chega NÃO é sempre "sem internet": a hospedagem pode responder erro, a rede pode estar acordando (app aberto por uma notificação com o aparelho parado). Por isso:
      tenta de novo até 2 vezes (com "&t=", que o service worker ignora ao procurar a cópia guardada) e o erro sai identificável: codigo, modulo, tentativas e se o aparelho se diz online. */
@@ -551,7 +551,7 @@
   /* Finanças e compras é igual para o dono e para a casa (Fernanda), desde 16/11/2026 (pedido do dono; docs/seguranca.md, "Casa e Finanças e compras") */
   function isDonoOuCasa(){return PAPEL==="dono"||PAPEL==="casa"}
   /* as únicas chaves de "pessoal" que a casa lê e grava, SEMPRE na linha do dono (política "casa compartilha" da 057): Mercado e Radar */
-  var PESSOAL_CASA=["radar-config","radar-pagos","radar-vinculos","mercado-equivalencias","mercado-alertas","mercado-canais","mercado-areas"];
+  var PESSOAL_CASA=["radar-config","radar-pagos","radar-vinculos","mercado-equivalencias","mercado-alertas","mercado-canais","mercado-areas","resumos-casa"];
   function pessoalDaCasa(chave){return PESSOAL_CASA.indexOf(chave)>=0}
   function podePessoal(chave){return isOwner()||(PAPEL==="casa"&&pessoalDaCasa(chave))}
   function pessoalDono(){return isOwner()?EU.id:DONO}
@@ -580,7 +580,7 @@
      - a conta mudou depois da base da alteração daqui e os valores são diferentes: vira conflito, e você escolhe na página Sistema. */
   function pessoalCarregar(){
     var q=SB.from("pessoal").select("chave,valor,atualizado");
-    if(!isOwner())q=q.eq("user_id",DONO).in("chave",PESSOAL_CASA);   /* a casa lê só as 7 chaves do dono; o banco também só devolve essas */
+    if(!isOwner())q=q.eq("user_id",DONO).in("chave",PESSOAL_CASA);   /* a casa lê só as chaves da casa na linha do dono (064 + resumos-casa da 088); o banco também só devolve essas */
     return q.then(function(r){
       if(r.error)throw new Error(r.error.message);
       var locais={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("rac-p-")===0&&podePessoal(k.slice(6)))locais[k.slice(6)]=copiaLer(k.slice(6))}

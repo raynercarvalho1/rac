@@ -3,8 +3,9 @@
 // O site chama com { tipo: "dias" } e { tipo: "ativ" } até a resposta trazer mais: false.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { resumoAlertasPreco } from "./alertas_preco.ts";
-import { diaDeMercado, fraseChuva, montarManha, montarNoite, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type ResumoTipo } from "./resumos.ts";
+import { diaDeMercado, fraseChuva, montarManha, montarNoite, montarCasa, rotaDoRegistro, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
+import { arquivoAtalho, CAP_ARQ_MSG } from "./captura.ts";
 import { CAMINHOS, INDISPONIVEIS, JANELA_DIAS, formato, lerBodyBatteryIntervalo, lerEstresseIntervalo, lerFcDia, lerPeso, lerSonoIntervalo, lerSpo2Dia } from "./extras.ts";
 
 const BASE = "https://personal.connectapi.garmin.com";
@@ -627,6 +628,20 @@ async function atalho(req: Request) {
   }
   if (corpo.tipo === "acabando") return resp((await acabando(adm, uid, hoje)).join("\n"));
   /* captura por voz ("E aí Siri, RAC anota"): o texto vai para a Caixa de entrada de quem criou a chave, como item pendente (085, cap_atalho_criar) */
+  /* arquivo ou foto pela folha de compartilhar ("RAC guarda", Entrega 5): grava no bucket privado "captura" na pasta do espaço pessoal e cria o item (088, cap_atalho_arquivo) */
+  if (corpo.tipo === "captura" && corpo.arquivo) {
+    const a = arquivoAtalho(corpo.arquivo);
+    if (!a.ok) return resp(CAP_ARQ_MSG[a.erro], a.erro === "grande" ? 413 : 400);
+    const { data: esp } = await adm.rpc("cap_atalho_espaco", { p_user: uid });
+    if (!esp) return resp("A Caixa de entrada desta conta ainda não existe: abra o RAC uma vez e tente de novo.", 400);
+    const id = crypto.randomUUID(), path = `${esp}/${uid}/${id}/${a.nome}`;
+    const up = await adm.storage.from("captura").upload(path, a.bytes, { contentType: a.tipo, upsert: false });
+    if (up.error) throw up.error;
+    const { data: r, error } = await adm.rpc("cap_atalho_arquivo", { p_user: uid, p_id: id, p_texto: String(corpo.texto ?? "").slice(0, 2000), p_anexo: { path, nome: a.nome, tipo: a.tipo, tamanho: a.bytes.length } });
+    const x = (r ?? {}) as { ok?: boolean; erro?: string };
+    if (error || !x.ok) { await adm.storage.from("captura").remove([path]); if (error) throw error; return resp("Não consegui guardar o arquivo (" + (x.erro ?? "erro") + ").", 400); }
+    return resp("Guardado na Caixa de entrada do RAC: " + a.nome);
+  }
   if (corpo.tipo === "captura") {
     const { data: r, error } = await adm.rpc("cap_atalho_criar", { p_user: uid, p_texto: String(corpo.texto ?? "").slice(0, 2000) });
     if (error) throw error;
@@ -642,15 +657,17 @@ const NOMES: Record<string, string> = { eddie: "Eddie", olivia: "Olivia", civic:
 const dBR = (s: string) => s.slice(8, 10) + "/" + s.slice(5, 7);
 /* o que vence (ou passou) perto de hoje, nas mesmas fontes da página Agenda */
 async function agendaServidor(adm: Sb, uid: string, hoje: string) {
-  const ev: { data: string; t: string }[] = [];
+  const ev: Evento[] = [];
   const { data: regs } = await adm.from("registros").select("quem,tipo,data,titulo,proxima,dados").eq("user_id", uid).order("data", { ascending: false });
   const visto: Record<string, boolean> = {};
   for (const r of regs ?? []) {
     const k = r.quem + "|" + r.tipo, quem = NOMES[r.quem] ?? r.quem;
     /* vale só o registro mais novo de cada tipo (um mais novo sem "próxima" substitui o aviso do anterior) */
-    if (!visto[k + "|p"]) { visto[k + "|p"] = true; if (r.proxima) ev.push({ data: r.proxima, t: `${quem}: ${r.titulo}` }); }
+    /* registros são da família e da casa (a Fernanda também vê): marcados casa, com a tela que os mostra (resumo da casa, Entrega 5) */
+    const href = rotaDoRegistro(String(r.quem));
+    if (!visto[k + "|p"]) { visto[k + "|p"] = true; if (r.proxima) ev.push({ data: r.proxima, t: `${quem}: ${r.titulo}`, casa: true, href }); }
     const d = (r.dados ?? {}) as Record<string, string>;
-    if (d.vigenciaFim && !visto[k + "|v"]) { visto[k + "|v"] = true; ev.push({ data: d.vigenciaFim, t: `${quem}: fim da vigência de ${r.titulo}` }); }
+    if (d.vigenciaFim && !visto[k + "|v"]) { visto[k + "|v"] = true; ev.push({ data: d.vigenciaFim, t: `${quem}: fim da vigência de ${r.titulo}`, casa: true, href }); }
   }
   const { data: pes } = await adm.from("pessoal").select("chave,valor").eq("user_id", uid);
   const P: Record<string, any> = {}; for (const x of pes ?? []) P[x.chave] = x.valor;
@@ -775,26 +792,33 @@ async function resumosAgendados(adm: Sb, uid: string) {
   const { data: pref } = await adm.from("pessoal").select("chave,valor").eq("user_id", uid).in("chave", ["resumos", "resumosEnviados"]);
   const P: Record<string, unknown> = {}; for (const x of pref ?? []) P[(x as any).chave] = (x as any).valor;
   const devidos = resumosDevidos(resumoConfig(P.resumos), P.resumosEnviados, agora);
-  if (!devidos.length) return responder({ ok: true, resumo: "nada na hora" });
+  /* os resumos da casa (Fernanda): preferência e marca na linha do dono ('resumos-casa', 'resumosEnviados-casa'; a 088 deixa ela gravar só a preferência) */
+  const { data: prefCasa } = await adm.from("pessoal").select("chave,valor").eq("user_id", uid).in("chave", ["resumos-casa", "resumosEnviados-casa"]);
+  const PC: Record<string, unknown> = {}; for (const x of prefCasa ?? []) PC[(x as any).chave] = (x as any).valor;
+  const { data: membrosCasa } = await adm.from("membros").select("membro");
+  const casa = (membrosCasa ?? []).map((m: any) => String(m.membro)).filter((m) => m && m !== uid);
+  const devidosCasa = casa.length ? resumosDevidos(resumoConfig(PC["resumos-casa"]), PC["resumosEnviados-casa"], agora) : [];
+  if (!devidos.length && !devidosCasa.length) return responder({ ok: true, resumo: "nada na hora" });
   const falhas: string[] = [];
   const tentar = async <T>(nome: string, f: () => Promise<T>, padrao: T): Promise<T> => {
     try { return await f(); } catch (e) {
       falhas.push(nome); await adm.from("erros").insert({ user_id: uid, origem: "resumo: " + nome, mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); return padrao;
     }
   };
-  const agenda = await tentar("agenda", () => agendaServidor(adm, uid, hoje), [] as { data: string; t: string }[]);
+  const agenda = await tentar("agenda", () => agendaServidor(adm, uid, hoje), [] as Evento[]);
   const notas = await tentar("compras", async () => (await historicoCompras(adm, uid, hoje)).notas.map((n) => n.data), [] as string[]);
-  const capturas = await tentar("caixa", async () => { const { data, error } = await adm.rpc("cap_pendentes", { p_user: uid }); if (error) throw error; return Number(data) || 0; }, 0);
-  const sinais = await tentar("sinais", async () => {
+  const soCasa = !devidos.length;
+  const capturas = soCasa ? 0 : await tentar("caixa", async () => { const { data, error } = await adm.rpc("cap_pendentes", { p_user: uid }); if (error) throw error; return Number(data) || 0; }, 0);
+  const sinais = soCasa ? [] : await tentar("sinais", async () => {
     const { data, error } = await adm.from("sinais").select("entidade,severidade").eq("dono", uid).eq("estado", "aberto").in("severidade", ["atencao", "urgente"]).limit(5);
     if (error) throw error; return (data ?? []).map((s: any) => "Monitor: " + s.entidade);
   }, [] as string[]);
-  const garminDesde = await tentar("garmin", async () => {
+  const garminDesde = soCasa ? null : await tentar("garmin", async () => {
     const { data } = await adm.from("garmin_dia").select("atualizado").eq("user_id", uid).order("atualizado", { ascending: false }).limit(1);
     const ult = (data ?? [])[0]?.atualizado as string | undefined;
     return ult && Date.now() - Date.parse(ult) > 30 * 3600e3 ? ult : null;   /* mais de 30 h sem gravar = atrasada */
   }, null as string | null);
-  const diasSemTreino = await tentar("treino", async () => {
+  const diasSemTreino = soCasa ? null : await tentar("treino", async () => {
     const { data } = await adm.from("garmin_ativ").select("tipo,inicio").eq("user_id", uid).gte("inicio", somaDias(hoje, -30)).order("inicio", { ascending: false }).limit(30);
     const t = (data ?? []).find((a: any) => !/^(walking|casual_walking|speed_walking)$/.test(String(a.tipo ?? "")));   /* caminhada não conta (decisão de 23/11/2026) */
     return t ? diasEntre(String((t as any).inicio).slice(0, 10), hoje) : null;
@@ -814,9 +838,28 @@ async function resumosAgendados(adm: Sb, uid: string) {
     /* marca o dia mesmo sem aviso (nada a dizer); com push recusado por todos os aparelhos (sem inscrição), também, para não insistir de hora em hora */
     enviados[tipo] = { dia: hoje, quando: agora.toISOString(), linhas: aviso?.linhas ?? 0, push: st };
   }
+  /* a casa: só família e compras (montarCasa filtra), para os aparelhos de cada membro; a marca é do dia, mesmo sem aviso */
+  const enviadosCasa = { ...((PC["resumosEnviados-casa"] ?? {}) as Record<string, unknown>) }, resCasa: Record<string, unknown> = {};
+  for (const tipo of devidosCasa as ResumoTipo[]) {
+    const diaAlvo = tipo === "manha" ? hoje : amanha;
+    const chuva = await tentar("chuva", () => chuvaDia(diaAlvo, tipo === "manha" ? "hoje" : "amanhã"), null as string | null);
+    const acabandoL = diaDeMercado(notas, diaAlvo) ? await tentar("acabando", async () => (await acabando(adm, uid, hoje)).slice(0, 8), [] as string[]) : [];
+    const aviso = montarCasa(tipo, { dia: hoje, chuva, agenda, acabando: acabandoL });
+    const st: string[] = [];
+    if (aviso) for (const m of casa) st.push(await pushPara(adm, m, { titulo: aviso.titulo, corpo: aviso.corpo, url: aviso.url, tag: aviso.tag }));
+    resCasa[tipo] = { linhas: aviso?.linhas ?? 0, push: aviso ? st.join(" · ") : "nada a dizer" };
+    enviadosCasa[tipo] = { dia: hoje, quando: agora.toISOString(), linhas: aviso?.linhas ?? 0, push: aviso ? st.join(" · ") : "nada a dizer" };
+  }
+  if (devidosCasa.length) res.casa = resCasa;
   if (falhas.length) res.falhas = falhas;
-  const { error } = await adm.from("pessoal").upsert({ user_id: uid, chave: "resumosEnviados", valor: enviados, atualizado: agora.toISOString() }, { onConflict: "user_id,chave" });
-  if (error) throw error;
+  if (devidos.length) {
+    const { error } = await adm.from("pessoal").upsert({ user_id: uid, chave: "resumosEnviados", valor: enviados, atualizado: agora.toISOString() }, { onConflict: "user_id,chave" });
+    if (error) throw error;
+  }
+  if (devidosCasa.length) {
+    const { error } = await adm.from("pessoal").upsert({ user_id: uid, chave: "resumosEnviados-casa", valor: enviadosCasa, atualizado: agora.toISOString() }, { onConflict: "user_id,chave" });
+    if (error) throw error;
+  }
   return responder({ ok: true, resumo: res });
 }
 
@@ -868,7 +911,11 @@ async function atender(req: Request): Promise<Response> {
     const corpo = await req.json().catch(() => ({}));
     /* notificações: a chave pública para o aparelho se inscrever, e um teste para os aparelhos de quem chamou */
     if (corpo.tipo === "push_chave") return responder({ ok: true, publica: (await chavesVapid(admin())).publica });
-    if (corpo.tipo === "push_teste") return responder({ ok: true, resultado: await pushPara(admin(), u.user.id, { titulo: "Dia a Dia RAC", corpo: "Notificações funcionando neste aparelho ✓", url: "./#sistema", tag: "teste" }) });
+    if (corpo.tipo === "push_teste") {
+      /* quem é da casa (Fernanda) não tem a tela de Sistema: o toque do teste abre a Segurança, onde ela ativou */
+      const { data: mb } = await admin().from("membros").select("membro").eq("membro", u.user.id).limit(1);
+      return responder({ ok: true, resultado: await pushPara(admin(), u.user.id, { titulo: "Dia a Dia RAC", corpo: "Notificações funcionando neste aparelho ✓", url: mb?.length ? "./#seguranca" : "./#sistema", tag: "teste" }) });
+    }
     const tok = await token();
     const hoje = iso(new Date(Date.now() - 3 * 3600e3)); // horário de Brasília
 

@@ -3283,3 +3283,18 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Dono: validar no iPhone a página `#sinais` (tendências ligadas em Ajustes, cartão da IA, interruptor da automática).
 - Entrega 5: Fernanda nos resumos (escopo aprovado) e captura universal. Entrega 4 (Central Financeira) segue adiada por decisão do dono.
+
+## 12/12/2026 · Assistente pessoal e familiar: Entrega 5 (Fernanda nos avisos, arquivos pelo Atalhos e e-mail para a Caixa)
+### 1. O que fizemos
+- Entrega 3 (IA dos Sinais, PR #258, versão 2026-12-11.5): **validada no iPhone pelo dono** ("Validado. Seguimos").
+- Auditoria da Entrega 5 (Documento 26, seção 7): push, painel de notificações, resumos, política "casa compartilha", registros da casa, Captura e captura por voz reaproveitados.
+- Migration `088_assistente_casa_e_arquivos.sql` **aplicada em produção** (Supabase MCP) e conferida por leitura: chave `resumos-casa` na política da casa; funções `cap_atalho_espaco` e `cap_atalho_arquivo` só do `service_role`.
+- Função `garmin`: resumo da casa para quem está em `membros` (só família, Eddie, veículos, documentos, chuva e lista; nada financeiro nem pessoal do dono), toque em rota da casa; arquivo e foto pelo atalho "RAC guarda" (Base64, 10 MB, tipos do bucket, nome seguro) gravados no bucket privado `captura`.
+- Site: a Fernanda liga os avisos e os resumos da casa em Segurança; o dono guarda e-mail na Caixa de entrada pelo Inbox (referência, sem o corpo). Guia "RAC guarda" em `docs/atalhos-iphone.md`.
+- Testes: `tests/assistente_captura.test.mjs` (14: regras, ligações, PGlite da 088 e Chromium da Segurança da Fernanda em 440 × 956); `banco_lote3` (última migration 088). Versão 2026-12-12.1.
+### 2. O que estamos fazendo
+- PR, CI completo, merge, publicar a função `garmin` e conferir o site (estado no relatório do lote).
+### 3. O que vamos fazer
+- Dono: validar no iPhone o atalho "RAC guarda" e o botão "Guardar na Caixa de entrada" do Inbox. Fernanda: ativar os avisos em Segurança no iPhone dela.
+- Pendente: encaminhamento automático de e-mail para a Caixa (lote próprio do Inbox). Entrega 4 (Central Financeira) segue adiada por decisão do dono.
+

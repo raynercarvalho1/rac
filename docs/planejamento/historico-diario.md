@@ -3316,3 +3316,15 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Dono: conferir no iPhone a miniatura de uma foto e de um PDF na Caixa de entrada.
 
+## 12/12/2026 (4) · RAC Mobile: Lotes 1 a 3 concluídos; Lote 4 já estava na main; migration 089
+**O que fizemos**
+- O dono deu os Lotes 1 a 3 do RAC Mobile como concluídos ("deram certo, não vimos falhas"); a validação no iPhone já estava registrada (PR #253).
+- Uma implementação paralela do Lote 4 (rascunho antes da câmera) e do "Enviar ao RAC" pelos Atalhos foi descartada sem push: a main já tinha os dois (`js/rascunho.js`, PR #251; atalhos "RAC anota" e "RAC guarda", 085 e 088).
+- Essa implementação tinha aplicado em produção a migration `085_captura_atalho_servico` (grants de tabela ao service_role). A 089 desfaz os grants, aplicada e conferida por leitura; `cap_atalho_arquivo` segue executável pelo service_role.
+
+**O que estamos fazendo**
+- Nada pendente deste assunto.
+
+**O que faremos**
+- Próxima entrega sugerida: tela de Finanças.
+

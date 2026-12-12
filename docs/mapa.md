@@ -130,10 +130,10 @@ Migrations aplicadas em produção (conferido em 27/11/2026 por `list_migrations
 ## Novo RAC, Lote 5 (28/11/2026): RAC Intelligence, sinais e IA opcional (site `2026-11-28.2`)
 | Tema | Onde | Documento | Teste | SQL | Função |
 |---|---|---|---|---|---|
-| Sinais (regras puras, prioridade, preferências, hipóteses, pacote para a IA) | `nucleo.js` (`sg*`, `SG_*`) | `17` (seção 8), `19` (seção 10) | `intelligence_nucleo.test.mjs` | nenhuma (usa a `067` só para ler o Monitor) | — |
+| Sinais (regras puras, prioridade, preferências, hipóteses, pacote para a IA; tendências de vários meses na Entrega 3) | `nucleo.js` (`sg*`, `SG_*`, `sgRegraTend*`) | `17` (seção 8), `19` (seções 10 e 17), `26` (seção 6) | `intelligence_nucleo.test.mjs`, `assistente_sinais_ia.test.mjs` | nenhuma (usa a `067` só para ler o Monitor) | — |
 | Página `#sinais` (só do dono) e coletor | `js/sinais.js` (`renderSinais`, `sgx*`), `js/rotas.js`, `css/rac.css` | `17`, `20` (seção 13) | `intelligence_tela.test.mjs` | — | — |
 | Widget `sinais.abertos` | `js/widgets-sinais.js` | `17`, `14` | `intelligence_tela.test.mjs` | — | — |
-| IA dos sinais (`sinais.explicar`, só REAL, a pedido) | `supabase/functions/rac-ia/acoes.ts`, `racIA()` em `js/sinais.js` | `rac-intelligence.md` | `intelligence_ia.test.mjs` | `072` **aplicada em 28/11/2026** (a migration autoriza a ação; ligar em `acoes_reais` é passo separado) | `rac-ia` **v25 ativa (03/12/2026)** |
+| IA dos sinais (`sinais.explicar`, só REAL, a pedido; Entrega 3: teto de US$ 5/mês no banco, cache de 7 dias e automática semanal opcional) | `supabase/functions/rac-ia/acoes.ts`, `racIA()` em `js/sinais.js` (`sgxIA`, `sgxIaAuto`), `NUCLEO.sgIa*` | `rac-intelligence.md`, Documento 26 (seção 6) | `intelligence_ia.test.mjs`, `assistente_sinais_ia.test.mjs`, `ia_limite_modulo_sql.test.mjs` | `072` **aplicada em 28/11/2026** (a migration autoriza a ação; ligar em `acoes_reais` é passo separado); `087` (teto por módulo) **aplicada em 11/12/2026** | `rac-ia` **v25 ativa (03/12/2026)** |
 | Ativação da IA dos sinais (migration 072, reversão e conferência) | `supabase/072_ia_sinais_explicar.sql`, `supabase/propostas/072_reversao_ia_sinais_explicar.sql`, `supabase/conferencias/072_conferir_producao.sql` | `rac-intelligence.md` (seção "Ativação da IA dos sinais"), `19` (seção 11) | `intelligence_sql.test.mjs`, `intelligence_ia.test.mjs` | `072` aplicada em 28/11/2026; ligação da ação e teste pago seguem independentes | `rac-ia` v25 ativa |
 
 

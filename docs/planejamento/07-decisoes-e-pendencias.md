@@ -552,3 +552,9 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Substitui:** a decisão de 02/12/2026 "Brainstorm e Grill Me obrigatórios" (o conteúdo útil continua em "Antes de codificar") e a liberação do script do RAC Knowledge subcomando a subcomando (20/11/2026).
 - **Mantido:** segurança do repositório público, RLS, regras de IA do produto, política de testes, CI verde antes do merge, conferência por leitura do que vai a produção, RAC Knowledge sob demanda, histórico diário.
 - **Fontes:** `CLAUDE.md`, `docs/nuvem.md` ("Skills, plugins e hooks do agente", "Permissões do projeto", "Supabase"), `docs/planejamento/19-registro-de-decisoes.md` §14, RAC Knowledge `decisao/harness-do-agente-modernizado`.
+
+## 12/12/2026 · Finanças: tela das contas da casa (decisão do dono)
+- **Decisão do dono:** "pode seguir com a tela de Finanças". Nasce a rota `#financas`, só do dono, com as contas da casa (mês, vencimento, Paguei, cadastro) e os vencimentos na Agenda, no RAC Hoje, nos Sinais e no resumo da manhã.
+- **Supera** a pendência de 05/12/2026 ("não existe tela real Finanças"); o bloco Finanças da Central de Compras continua onde está.
+- **Mantido:** sem saldo e sem entradas (decisão de 11/12/2026, Doc 26, seção 3); a Fernanda não vê. Detalhe: `docs/financas.md` e `19-registro-de-decisoes.md`, seção 19.
+

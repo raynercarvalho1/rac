@@ -6,6 +6,7 @@ import { resumoAlertasPreco } from "./alertas_preco.ts";
 import { diaDeMercado, fraseChuva, montarManha, montarNoite, montarCasa, rotaDoRegistro, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
 import { arquivoAtalho, CAP_ARQ_MSG } from "./captura.ts";
+import { contasAgenda, contaTexto } from "./contas.ts";
 import { CAMINHOS, INDISPONIVEIS, JANELA_DIAS, formato, lerBodyBatteryIntervalo, lerEstresseIntervalo, lerFcDia, lerPeso, lerSonoIntervalo, lerSpo2Dia } from "./extras.ts";
 
 const BASE = "https://personal.connectapi.garmin.com";
@@ -676,6 +677,8 @@ async function agendaServidor(adm: Sb, uid: string, hoje: string) {
   for (const q of P.mba?.financeiro?.parcelas ?? []) if (!feito["pg:" + q.k]) ev.push({ data: q.venc, t: `MBA: boleto ${q.n} (R$ ${Number(q.v).toFixed(2).replace(".", ",")})` });
   for (const a of P.mba?.aulas ?? []) ev.push({ data: a.data, t: `MBA: aula ${a.t} às ${a.hora}` });
   for (const l of P.lembretes ?? []) if (!l.feito) ev.push({ data: l.data, t: l.t });
+  /* Finanças: contas da casa não pagas (a regra do núcleo, em contas.ts); só do dono, nunca no resumo da casa */
+  for (const c of contasAgenda(P.contas, hoje)) ev.push({ data: c.data, t: contaTexto(c), href: "#financas" });
   for (const c of P.candidaturas ?? []) { const d = c.datas?.candidatei; if (c.coluna === "candidatei" && d && !c.followup) ev.push({ data: c.followupEm ?? somaDias(d, 5), t: `Follow-up da candidatura: ${c.t}${c.e ? " (" + c.e + ")" : ""}` }); }
   const ano = +hoje.slice(0, 4);
   for (const b of P.aniversarios ?? []) {

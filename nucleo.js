@@ -1529,6 +1529,58 @@
      primeira vez, baixava o módulo NOVO ("NUCLEO.inbComAssinatura is not a function"). atuVersaoSw lê a VERSAO do texto do sw.js; atuVersaoNova decide recarregar:
      só se a do servidor for outra, sem formulário não salvo, sem campo com foco e sem a captura aberta. */
   function atuVersaoSw(txt){var m=/const\s+VERSAO\s*=\s*"([0-9]{4}-[0-9]{2}-[0-9]{2}\.[0-9]+)"/.exec(String(txt||""));return m?m[1]:null}
+  /* Finanças · Contas da casa (12/12/2026; docs/financas.md). Dado em PESSOAL.contas = {contas:[{id,nome,tipo,dia,valor,auto,ativa,desde}], pag:{"<id>|<AAAA-MM>":{v,em}}}.
+     Só despesas registradas pelo dono: a fatura prevista do mês sai do valor estimado da conta e nunca é gravada; sem saldo nem entradas (decisão do dono, Doc 26, seção 3).
+     A mesma regra de vencimento roda no servidor (supabase/functions/garmin/contas.ts, resumo da manhã); tests/financas.test.mjs compara as duas. */
+  var CT_TIPOS=[["energia","Energia","⚡"],["agua","Água","💧"],["gas","Gás","🔥"],["internet","Internet","📶"],["telefone","Celular e telefone","📱"],["condominio","Condomínio","🏢"],
+    ["moradia","Aluguel ou financiamento","🏠"],["seguro","Seguro","🛡️"],["assinatura","Assinatura","🔁"],["escola","Escola","🎒"],["imposto","Imposto ou taxa","🏛️"],["outro","Outra conta","📄"]];
+  function ctTipo(k){for(var i=0;i<CT_TIPOS.length;i++)if(CT_TIPOS[i][0]===k)return {k:k,n:CT_TIPOS[i][1],ico:CT_TIPOS[i][2]};return {k:"outro",n:"Outra conta",ico:"📄"}}
+  function ctMesOk(m){return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(m||""))}
+  /* valor em reais: número ou texto ("1.234,56", "89,9", "150.5"); vazio ou inválido = null */
+  function ctValor(v){if(v===""||v==null)return null;
+    if(typeof v!=="number"&&!/\d/.test(String(v)))return null;
+    var n=typeof v==="number"?v:Number(String(v).replace(/[^\d,.-]/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."));
+    return isFinite(n)&&n>=0&&n<1e7?Math.round(n*100)/100:null}
+  function ctNorm(raw){var o=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:{},ids={},contas=[],pag={};
+    (Array.isArray(o.contas)?o.contas:[]).forEach(function(c){if(!c||typeof c!=="object")return;var id=String(c.id||"").slice(0,40),nome=String(c.nome||"").replace(/\s+/g," ").trim().slice(0,80);
+      if(!id||id.indexOf("|")>=0||!nome||ids[id])return;ids[id]=1;var dia=Math.round(+c.dia);
+      contas.push({id:id,nome:nome,tipo:ctTipo(c.tipo).k,dia:dia>=1&&dia<=31?dia:10,valor:ctValor(c.valor),auto:!!c.auto,ativa:c.ativa!==false,desde:ctMesOk(c.desde)?c.desde:"2000-01"})});
+    var P=o.pag&&typeof o.pag==="object"&&!Array.isArray(o.pag)?o.pag:{};
+    Object.keys(P).forEach(function(k){var m=/^(.+)\|(\d{4}-\d{2})$/.exec(k),p=P[k];if(!m||!ids[m[1]]||!ctMesOk(m[2])||!p||typeof p!=="object")return;var v=ctValor(p.v);
+      pag[k]={v:v==null?0:v,em:/^\d{4}-\d{2}-\d{2}$/.test(String(p.em||""))?p.em:m[2]+"-01"}});
+    return {contas:contas,pag:pag}}
+  function ctUltimoDia(mes){return new Date(Date.UTC(+mes.slice(0,4),+mes.slice(5,7),0)).getUTCDate()}
+  /* dia 31 em mês de 30 dias (ou fevereiro) vence no último dia do mês */
+  function ctVenc(dia,mes){return mes+"-"+("0"+Math.min(dia,ctUltimoDia(mes))).slice(-2)}
+  function ctMesSoma(mes,n){var a=+mes.slice(0,4),m=+mes.slice(5,7)-1+n;a+=Math.floor(m/12);m=((m%12)+12)%12;return a+"-"+("0"+(m+1)).slice(-2)}
+  function ctDias(a,b){return Math.round((Date.parse(b+"T12:00:00Z")-Date.parse(a+"T12:00:00Z"))/864e5)}
+  /* o mês: cada conta ativa (ou já paga naquele mês), com a situação paga, atrasada, hoje, perto (até 3 dias), aberta ou debito (débito automático ainda não
+     confirmado, que nunca vira "atrasada"); totais: previsto (pago + estimado), pago, aberto (estimado das não pagas), atrasadas e semValor (sem valor estimado) */
+  var CT_ORDEM={atrasada:0,hoje:1,perto:2,aberta:3,debito:4,paga:5};
+  function ctMes(raw,mes,hoje){var d=ctNorm(raw),itens=[],t={previsto:0,pago:0,aberto:0,atrasadas:0,semValor:0,pagas:0,n:0};
+    d.contas.forEach(function(c){var k=c.id+"|"+mes,p=d.pag[k]||null;if(!p&&(!c.ativa||c.desde>mes))return;
+      var venc=ctVenc(c.dia,mes),dias=ctDias(hoje,venc),sit=p?"paga":c.auto?"debito":dias<0?"atrasada":dias===0?"hoje":dias<=3?"perto":"aberta",valor=p?p.v:c.valor;
+      itens.push({conta:c,mes:mes,chave:k,venc:venc,dias:dias,situacao:sit,pago:p,valor:valor,estimado:!p&&valor!=null});
+      t.n++;if(p){t.pagas++;t.pago+=p.v}else{if(valor==null)t.semValor++;else t.aberto+=valor;if(sit==="atrasada")t.atrasadas++}
+      if(valor!=null)t.previsto+=valor});
+    itens.sort(function(a,b){return CT_ORDEM[a.situacao]-CT_ORDEM[b.situacao]||a.venc.localeCompare(b.venc)||a.conta.nome.localeCompare(b.conta.nome)});
+    ["previsto","pago","aberto"].forEach(function(x){t[x]=Math.round(t[x]*100)/100});
+    return {mes:mes,itens:itens,total:t}}
+  /* para a Agenda (e por ela o RAC Hoje e os Sinais): as contas não pagas, sem débito automático, do mês passado, deste e do próximo; id estável por conta e mês */
+  function ctAgenda(raw,hoje){var mes=String(hoje).slice(0,7),out=[];
+    [ctMesSoma(mes,-1),mes,ctMesSoma(mes,1)].forEach(function(m){ctMes(raw,m,hoje).itens.forEach(function(i){if(i.situacao==="paga"||i.situacao==="debito")return;
+      out.push({id:"conta|"+i.chave,data:i.venc,t:i.conta.nome,sub:"conta da casa"+(i.valor!=null?" · "+(i.estimado?"cerca de ":"")+hojeReais(i.valor):""),valor:i.valor,estimado:i.estimado})})});
+    return out}
+  /* gravações (devolvem o dado novo, já normalizado; quem grava é a tela, com pessoalGravar("contas", ...)) */
+  function ctPagar(raw,chave,v,em){var d=ctNorm(raw),m=/^(.+)\|(\d{4}-\d{2})$/.exec(String(chave||""));
+    if(!m||!d.contas.some(function(c){return c.id===m[1]})||!ctMesOk(m[2]))return d;
+    d.pag[chave]={v:ctValor(v)||0,em:/^\d{4}-\d{2}-\d{2}$/.test(String(em||""))?em:m[2]+"-01"};return d}
+  function ctDesfazer(raw,chave){var d=ctNorm(raw);delete d.pag[chave];return d}
+  function ctGuardar(raw,c){var d=ctNorm(raw),n=ctNorm({contas:[c]}).contas[0];if(!n)return d;var i=-1;
+    d.contas.forEach(function(x,j){if(x.id===n.id)i=j});if(i>=0)d.contas[i]=n;else d.contas.push(n);return d}
+  /* apagar só serve para conta sem nenhum pagamento (cadastro por engano); com histórico, a tela oferece encerrar (ativa:false), que preserva os meses pagos */
+  function ctTemPagamento(raw,id){var d=ctNorm(raw);return Object.keys(d.pag).some(function(k){return k.indexOf(id+"|")===0})}
+  function ctApagar(raw,id){var d=ctNorm(raw);if(ctTemPagamento(d,id))return d;d.contas=d.contas.filter(function(c){return c.id!==id});return d}
   function atuVersaoNova(o){o=o||{};if(!o.servidor||!o.atual||o.servidor===o.atual)return {recarregar:false,motivo:"igual"};
     if(o.sujo)return {recarregar:false,motivo:"sujo"};if(o.foco)return {recarregar:false,motivo:"foco"};if(o.aberto)return {recarregar:false,motivo:"aberto"};
     return {recarregar:true,motivo:"nova"}}
@@ -4521,6 +4573,8 @@
       (e.aulas||[]).forEach(function(a){if(a.data>=hoje)add(a.data,a.t,"aula às "+a.hora+(a.prof?" · "+a.prof:""),"mba","#mba",{pre:"Aula"})});
       (e.avals||[]).forEach(function(a){if(!a.feita)add(a.ate,a.t+(a.disc?" ("+a.disc+")":""),"responder a avaliação do MBA","mba",a.link||"#mba",{ext:!!a.link,pre:"Responder"})});
       if(e.fin)e.fin.ps.forEach(function(q){if(!q.paga)add(q.venc,q.n,"boleto do MBA · "+reaisDe(q.v),"mba","#mba",{pre:"Boleto"})});
+      /* Finanças: contas da casa ainda não pagas (NUCLEO.ctAgenda; só o dono) */
+      (e.contas||[]).forEach(function(c){add(c.data,c.t,c.sub,"financas","#financas",{id:c.id,pre:"Conta",ico:"💳"})});
       (e.aniversarios||[]).forEach(function(x){if(x.dias<=7||(x.fav&&x.dias<=30))add(maisDiasLocal(hoje,x.dias),x.nome,"aniversário"+(x.fav?" · marcado":""), "niver","#aniversarios",{pre:"Aniversário de"})});
       (e.lembretes||[]).forEach(function(l){if(!l.feito)add(l.data,l.t,"lembrete","lembrete","",{lembrete:l})});
       /* carreira: 5 dias depois de se candidatar sem resposta, hora do follow-up. É um prazo CALCULADO (priFollowup): vale até 10 dias depois de vencer;
@@ -6080,7 +6134,7 @@
     alCatMercado:alCatMercado,alModo:alModo,alPedidoDespesas:alPedidoDespesas,alMercadoDespesas:alMercadoDespesas,alSomar:alSomar,alTamanho:alTamanho,alProdutoInfo:alProdutoInfo,
     alChaveProduto:alChaveProduto,alCompararProdutos:alCompararProdutos,alNoHistorico:alNoHistorico,alPrecoBase:alPrecoBase,alNumeroPedido:alNumeroPedido,alDuplicata:alDuplicata,alVersao:alVersao,
     alIntegridade:alIntegridade,alIntegridadeLista:alIntegridadeLista,alDuplicataMercado:alDuplicataMercado,
-    atuFormSujo:atuFormSujo,atuPode:atuPode,atuRelerPessoal:atuRelerPessoal,atuUrlFresca:atuUrlFresca,atuHora:atuHora,atuVersaoSw:atuVersaoSw,atuVersaoNova:atuVersaoNova,atuConferir:atuConferir,atuEstado:atuEstado,
+    atuFormSujo:atuFormSujo,atuPode:atuPode,atuRelerPessoal:atuRelerPessoal,atuUrlFresca:atuUrlFresca,atuHora:atuHora,CT_TIPOS:CT_TIPOS,ctTipo:ctTipo,ctValor:ctValor,ctNorm:ctNorm,ctVenc:ctVenc,ctMesSoma:ctMesSoma,ctMes:ctMes,ctAgenda:ctAgenda,ctPagar:ctPagar,ctDesfazer:ctDesfazer,ctGuardar:ctGuardar,ctTemPagamento:ctTemPagamento,ctApagar:ctApagar,atuVersaoSw:atuVersaoSw,atuVersaoNova:atuVersaoNova,atuConferir:atuConferir,atuEstado:atuEstado,
     ATU_VOLTAR_MS:ATU_VOLTAR_MS,atuVoltar:atuVoltar,NOTIF_VALIDADE_MS:NOTIF_VALIDADE_MS,notifHash:notifHash,notifFresco:notifFresco,
     MON_PROCESSOS:MON_PROCESSOS,MON_JANELA_MS:MON_JANELA_MS,monCron:monCron,monCronProxima:monCronProxima,monCronAnterior:monCronAnterior,monDeRotina:monDeRotina,monDeNewsletter:monDeNewsletter,
     monDeRadar:monDeRadar,monDeFiscal:monDeFiscal,monDeInbox:monDeInbox,monDeGithub:monDeGithub,MON_RODANDO_MAX:MON_RODANDO_MAX,MON_CAT:MON_CAT,monPainel:monPainel,monFiltro:monFiltro,monRobos:monRobos,monAvaliar:monAvaliar,monResumo:monResumo,

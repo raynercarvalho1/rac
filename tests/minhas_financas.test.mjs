@@ -244,7 +244,8 @@ const espiar = (pag) => pag.evaluate(() => { window.__grav = []; const f = SB.fr
 const ABAS = ["visao", "contas", "cartoes", "movimentacoes", "planejamento", "compromissos", "relatorios", "instituicoes"];
 
 test("tela (dono): indicadores iguais ao núcleo, sem número inventado, as 8 áreas, integração honesta e lançamento com erro no campo", { skip: pular, timeout: 180000 }, async () => {
-  const { pag, erros, fechar } = await abrir();
+  /* guarda o cliente falso do Supabase para trocar a resposta da função no meio do teste */
+  const { pag, erros, fechar } = await abrir({ antesDeAbrir: (p) => p.addInitScript(() => { const c0 = window.supabase.createClient; window.supabase.createClient = (...a) => (window.__cli = c0(...a)); }) });
   try {
     await pag.waitForSelector("#minhas-financas-view .mfi-kpis");
     const kpi = Object.fromEntries(await pag.$$eval("#minhas-financas-view .mfi-kpis .rac-kpi", (l) => l.map((k) => [k.querySelector(".rac-t-rotulo").textContent, k.querySelector(".rac-t-num").textContent])));
@@ -275,6 +276,18 @@ test("tela (dono): indicadores iguais ao núcleo, sem número inventado, as 8 á
     assert.ok(await pag.locator("text=Serviço de integração indisponível").count() > 0, "sem servidor, diz que está indisponível: nada é simulado");
     assert.equal(await pag.locator("button:has-text('Conectar instituição')").isDisabled(), true);
     assert.ok(await pag.locator(".mfi-inst", { hasText: "Brasilcard Digital" }).locator("text=Extrato: não").count() === 1);
+    /* com o servidor configurado: "Verificar integração" chama a operação verificar e mostra o aceite ou a recusa do provedor (só o código volta) */
+    await pag.evaluate(() => { window.__ops = []; window.__cli.functions.invoke = (n, o) => { window.__ops.push(o.body.operacao); const op = o.body.operacao;
+      return Promise.resolve({ data: op === "estado" ? { ok: true, configurado: true, provedor: "pluggy" } : window.__recusa ? { ok: false, erro: "provedor_auth" } : { ok: true, provedor: "pluggy" }, error: null }); }; });
+    await pag.click("button:has-text('Tentar de novo')");
+    await pag.waitForSelector("text=Integração configurada");
+    assert.equal(await pag.locator("button:has-text('Conectar instituição')").isDisabled(), false);
+    await pag.click("button:has-text('Verificar integração')");
+    await pag.waitForSelector("text=O provedor aceitou as credenciais do servidor.");
+    await pag.evaluate(() => { window.__recusa = true; });
+    await pag.click("button:has-text('Verificar integração')");
+    await pag.waitForSelector("text=O provedor recusou as credenciais do servidor.");
+    assert.deepEqual(await pag.evaluate(() => window.__ops), ["estado", "verificar", "verificar"]);
     await pag.click('.mfi-abas a[href="#minhas-financas/movimentacoes"]');
     await pag.waitForSelector(".mfi-tx");
     assert.equal(await pag.locator(".mfi-tx", { hasText: "PIX para poupança" }).locator("text=Transferência entre contas").count(), 1);

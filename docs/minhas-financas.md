@@ -61,15 +61,15 @@ Escolha: **Meu Pluggy**. É o único caminho gratuito e permitido para uso pesso
 
 | Instituição | Via | Contas | Saldos | Extrato | Cartões | Faturas | Limites |
 |---|---|---|---|---|---|---|---|
-| Santander | Open Finance (Pluggy) | Sim | Sim | Sim | Sim | Confirmar ¹ | Confirmar ² |
-| Neon | Open Finance (Pluggy) | Sim | Sim | Sim | Sim | Confirmar ¹ | Confirmar ² |
-| Nubank | Open Finance (Pluggy) | Sim | Sim | Sim | Sim | Confirmar ¹ | Confirmar ² |
+| Santander | Open Finance (Pluggy) | Sim | Sim | Sim | Sim | Sim ¹ | Sim ² |
+| Neon | Open Finance (Pluggy) | Sim | Sim | Sim | Sim | Sim ¹ | Sim ² |
+| Nubank | Open Finance (Pluggy) | Sim | Sim | Sim | Sim | Sim ¹ | Sim ² |
 | **Brasilcard Digital** | **importação de arquivo e cadastro manual** | Não | Não | Não | Não | Não | Não |
-| PicPay | Open Finance (Pluggy) | Sim | Sim | Sim | Sim | Confirmar ¹ | Confirmar ² |
-| Mercado Pago | Open Finance (Pluggy) ³ | Sim | Sim | Sim | Sim | Confirmar ¹ | Confirmar ² |
+| PicPay | Open Finance (Pluggy) | Sim | Sim | Sim | Sim | Sim ¹ | Sim ² |
+| Mercado Pago | Open Finance (Pluggy) ³ | Sim | Sim | Sim | Sim | Sim ¹ | Sim ² |
 
-1. **Faturas:** a Pluggy diz que vêm em todas as conexões de Open Finance regulado, mas a fatura **aberta só aparece depois de fechada ou vencida**. Também não está confirmado que `/bills` funciona nos itens do Meu Pluggy. Enquanto isso, o RAC **calcula** a fatura do ciclo atual e a do ciclo que acabou de fechar a partir das compras e dos dias de fechamento e vencimento, e marca como "calculada".
-2. **Limites:** vêm em `creditData.creditLimit` e `availableCreditLimit`. Não há tabela por banco da qualidade de cada campo, e o fechamento (`balanceCloseDate`) vem sempre vazio no Open Finance, por isso o dono informa o dia de fechamento no cartão.
+1. **Faturas:** a Pluggy diz que vêm em todas as conexões de Open Finance regulado, mas a fatura **aberta só aparece depois de fechada ou vencida**. **Confirmado na conexão real de 13/12/2026:** `/bills` funciona nos itens do Meu Pluggy nas cinco instituições (de 7 a 12 faturas fechadas por cartão, com mínimo, e as compras ligadas à fatura), mas sem a data de fechamento (`closeDate` vazio). Por isso o RAC **calcula** a fatura do ciclo atual e a do ciclo que acabou de fechar a partir das compras e dos dias de fechamento e vencimento, e marca como "calculada".
+2. **Limites:** vêm em `creditData.creditLimit` e `availableCreditLimit`. Não há tabela por banco da qualidade de cada campo, e o fechamento (`balanceCloseDate`) vem sempre vazio no Open Finance, por isso o dono informa o dia de fechamento no cartão (botão "Informar fechamento" no cartão sincronizado; a sincronização só troca esse dia se a instituição mandar um). Limite total, usado e disponível vieram nos cinco cartões em 13/12/2026.
 3. **Mercado Pago:** o conector direto não traz cartão; o cartão vem pelo conector de Open Finance.
 
 **Brasilcard Digital:** no Diretório oficial do Open Finance Brasil, a BRASIL CARD INSTITUIÇÃO DE PAGAMENTOS aparece **só com APIs de pagamento** (payments-consents, payments-pix, recorrentes, enrollments) e **nenhuma API de dados** (nem accounts, nem credit-cards-accounts). Nenhum agregador pesquisado tem conector. Conclusão: **não existe integração legítima de dados.** A alternativa implementada:
@@ -154,7 +154,7 @@ Publicada com `verify_jwt = true`. As operações chegam por POST:
 7. **Relatórios** (este mês, mês passado, 3, 6 ou 12 meses): receitas × despesas, resultado, comprometimento da renda, despesas e receitas por categoria, comparação com o mês anterior, evolução do saldo em contas (base do patrimônio, 12 meses), evolução das faturas, despesas por instituição, cartão e conta, fixas × variáveis e parcelas a vencer. A projeção e os recorrentes estão em Planejamento. Cada relatório avisa quando os dados estão incompletos: conexão atrasada, conta manual, mês sem saldo registrado ou fatura calculada.
 8. **Instituições:** matriz de cobertura, conexões (estado, consentimento, última sincronização, histórico), conectar, renovar, desconectar e preferências.
 
-**Transferências entre contas próprias:** saída e entrada de mesmo valor em contas diferentes com até 2 dias de diferença viram par e não contam como receita nem despesa. Pagamento de fatura e estorno também ficam fora (`NUCLEO.mfClassificar`).
+**Transferências entre contas próprias:** saída e entrada de mesmo valor em contas diferentes com até 2 dias de diferença viram par e não contam como receita nem despesa. Pagamento de fatura e estorno também ficam fora (`NUCLEO.mfClassificar`). Sem par entre as contas do RAC, vale o que a instituição informou pelo Open Finance: a categoria "Same person transfer" (conta minha em banco não conectado, investimento) é transferência, e "Credit card payment" é pagamento de fatura. A natureza escolhida pelo dono na tela vence sempre.
 
 ## 6. Análise automática (sem IA)
 
@@ -194,8 +194,9 @@ Cada aviso traz o número que o justifica. Sem dados suficientes, não aparece. 
 
 ## 9. Limitações e pendências reais
 
-- **Nenhuma conexão bancária real foi validada.** Depende de o dono criar a conta na Pluggy e configurar os Secrets (seção 4). Até lá, a tela mostra "Integração não configurada".
-- Faturas e limites pela Pluggy ficam "a confirmar" até o primeiro teste real (matriz, notas 1 e 2).
+- **Conexão real validada em 13/12/2026** nas cinco instituições pelo Meu Pluggy: Santander, Neon, Nubank, PicPay e Mercado Pago. Cada uma trouxe 1 conta com saldo, 1 cartão com limite e as faturas fechadas, e a primeira sincronização terminou sem erro. Os dados de 12 meses chegaram sem valor inválido, e as compras de cartão vieram ligadas às faturas.
+- O dia de fechamento não vem pelo Open Finance: o dono o informa em cada cartão. Sem ele, a fatura do ciclo atual só aparece quando a instituição a fecha.
+- Lançamentos idênticos (mesmo dia, valor e descrição) com ids diferentes na instituição são mantidos como lançamentos distintos: podem ser repetições reais. Se algum for duplicado da instituição, o dono o apaga ou o marca na tela.
 - Brasilcard: só manual ou por importação.
 - O Meu Pluggy atualiza a cada 24 h (não é tempo real) e permite até 5 conexões.
 - Renovação anual da autorização e troca do client secret a cada 180 dias.

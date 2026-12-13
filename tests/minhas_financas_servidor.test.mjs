@@ -16,6 +16,9 @@ test("adaptador: centavos sem ponto flutuante, data de Brasília, categoria, sin
   assert.equal(dataLocal("2026-04-12T00:00:00.000Z"), "2026-04-12", "meia-noite UTC é data pura");
   assert.equal(dataLocal("2026-04-12T02:30:00.000Z"), "2026-04-11", "02:30 UTC ainda é dia 11 em Brasília");
   assert.equal(categoria("Groceries", "saida"), "mercado"); assert.equal(categoria("Salary", "entrada"), "salario"); assert.equal(categoria("Salary", "saida"), "outros"); assert.equal(categoria(null, "saida"), "outros");
+  /* categorias vistas na primeira conexão real (13/12/2026) */
+  assert.equal(categoria("Gambling", "saida"), "lazer"); assert.equal(categoria("Credit card fees", "saida"), "impostos"); assert.equal(categoria("Late payment and overdraft costs", "saida"), "impostos");
+  assert.equal(categoria("Same person transfer", "saida"), "transferencias"); assert.equal(categoria("Transfer - PIX", "entrada"), "transferencias");
   const conta = normTransacao({ id: "t1", amount: -50.25, type: "DEBIT", date: "2026-12-05T00:00:00.000Z", description: " PIX  enviado ", status: "POSTED" }, false);
   assert.equal(conta.sentido, "saida"); assert.equal(conta.valor, 5025); assert.equal(conta.descricao, "PIX enviado"); assert.equal(conta.situacao, "efetivada");
   const compra = normTransacao({ id: "t2", amount: 120, type: "DEBIT", date: "2026-12-06T00:00:00.000Z", description: "LOJA 2/6", status: "PENDING", creditCardMetadata: { installmentNumber: 2, totalInstallments: 6, billId: "b1", purchaseDate: "2026-11-06T00:00:00.000Z" } }, true);

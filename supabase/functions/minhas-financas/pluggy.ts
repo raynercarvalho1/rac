@@ -37,8 +37,8 @@ const CATEGORIAS: Array<[string, RegExp]> = [
   ["moradia", /housing|rent|utilities|electricity|water|gas\b|internet|telecommunication|mobile|condominium/],
   ["transporte", /transport|taxi|ride|fuel|gas station|parking|toll|public transportation|vehicle|automotive|airport/],
   ["saude", /health|pharmac|hospital|dentist|doctor|clinic|wellness/], ["educacao", /education|school|university|course|books/],
-  ["assinaturas", /subscription|streaming|digital services/], ["lazer", /leisure|entertainment|travel|lodging|accommodation|tickets|gaming|sports|culture/],
-  ["compras", /shopping|online shopping|clothing|electronics|department store|houseware|gifts/], ["impostos", /tax|bank fees|interest|fine|iof/],
+  ["assinaturas", /subscription|streaming|digital services/], ["lazer", /leisure|entertainment|travel|lodging|accommodation|tickets|gaming|gambling|lottery|sports|culture/],
+  ["compras", /shopping|online shopping|clothing|electronics|department store|houseware|gifts/], ["impostos", /tax|fees|interest|fine|iof|overdraft|late payment/],
   ["transferencias", /transfer|pix|ted|doc\b|same ownership/], ["salario", /salary|wage|payroll/], ["rendimentos", /investment|income from|yield|dividend|interest income/],
   ["reembolsos", /refund|reimbursement|cashback/], ["servicos", /service/],
 ];

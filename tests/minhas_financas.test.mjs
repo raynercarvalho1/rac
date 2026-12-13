@@ -42,6 +42,17 @@ test("transferência entre minhas contas e pagamento de fatura não são receita
   const r = N.mfResumoMes({ transacoes: l, nat }, "2026-12", "2026-12-31");
   assert.equal(r.receitas, 500000 + 5000 + 9900, "salário + devolução + entrada sem par"); assert.equal(r.despesas, 5000 + 13000 - 3000 + 9900, "padaria + loja − estorno + saída sem par");
   assert.equal(N.mfResumoMes({ transacoes: l, nat }, "2026-12", "2026-12-04").receitas, 5000, "lançamento de data futura não conta ainda");
+  /* sem par no RAC, vale o que a instituição informou: "Same person transfer" é transferência; "Credit card payment" é pagamento de fatura (conta saindo, cartão entrando) */
+  const prov = [tx({ id: "p1", conta_id: "c1", sentido: "saida", valor: "300.00", data: "2026-12-01", descricao: "PIX enviado", provedor_categoria: "Same person transfer" }),
+    tx({ id: "p2", conta_id: "c1", sentido: "entrada", valor: "40.00", data: "2026-12-01", descricao: "PIX recebido", provedor_categoria: "Same person transfer" }),
+    tx({ id: "p3", conta_id: "c1", sentido: "saida", valor: "900.00", data: "2026-12-02", descricao: "Débito automático", provedor_categoria: "Credit card payment" }),
+    tx({ id: "p4", cartao_id: "k1", sentido: "entrada", valor: "900.00", data: "2026-12-02", descricao: "Crédito", provedor_categoria: "Credit card payment" }),
+    tx({ id: "p5", conta_id: "c1", sentido: "saida", valor: "20.00", data: "2026-12-03", descricao: "PIX loja", provedor_categoria: "Transfer - PIX" }),
+    tx({ id: "p6", conta_id: "c1", sentido: "saida", valor: "10.00", data: "2026-12-04", descricao: "x", provedor_categoria: "Same person transfer", natureza: "normal" })];
+  const np = N.mfClassificar(prov, []);
+  assert.deepEqual(["p1", "p2", "p3", "p4", "p5", "p6"].map((k) => np[k].natureza), ["transferencia", "transferencia", "pagamento_fatura", "pagamento_fatura", "normal", "normal"], "a minha escolha (p6) manda");
+  assert.equal(np.p1.par, null);
+  const rp = N.mfResumoMes({ transacoes: prov, nat: np }, "2026-12", "2026-12-31"); assert.equal(rp.receitas, 0); assert.equal(rp.despesas, 2000 + 1000, "só o PIX para a loja e o p6");
   /* desempenho: 6.000 lançamentos classificados rápido (o iPhone abre a tela sem travar) */
   const muitos = []; for (let i = 0; i < 6000; i++) muitos.push(tx({ id: "m" + i, conta_id: "c" + (i % 3), sentido: i % 2 ? "saida" : "entrada", valor: String(10 + (i % 97)) + ".00", data: "2026-" + String(1 + (i % 12)).padStart(2, "0") + "-" + String(1 + (i % 28)).padStart(2, "0"), descricao: "d" + i }));
   const t0 = Date.now(); N.mfClassificar(muitos, []); assert.ok(Date.now() - t0 < 1500, "classificar 6.000 lançamentos levou " + (Date.now() - t0) + " ms");
@@ -177,7 +188,7 @@ test("instituições: matriz honesta (Brasilcard sem Open Finance de dados, via 
   assert.deepEqual(Object.keys(m).sort(), ["brasilcard", "mercadopago", "neon", "nubank", "picpay", "santander"]);
   assert.ok(["contas", "saldos", "extrato", "cartoes", "faturas", "limites"].every((k) => m.brasilcard[k] === "nao")); assert.match(m.brasilcard.via, /OFX ou CSV/);
   for (const i of N.MF_INSTITUICOES) for (const k of ["contas", "saldos", "extrato", "cartoes", "faturas", "limites"]) assert.ok(["sim", "nao", "confirmar"].includes(i[k]), i.chave + " " + k);
-  assert.ok(N.MF_INSTITUICOES.filter((i) => i.chave !== "brasilcard").every((i) => i.faturas === "confirmar"), "faturas só se confirmam com uma conexão real");
+  assert.ok(N.MF_INSTITUICOES.filter((i) => i.chave !== "brasilcard").every((i) => i.faturas === "sim" && i.limites === "sim" && /conexão real de 13\/12\/2026/.test(i.nota)), "faturas e limites confirmados na conexão real de 13/12/2026, com a data na nota");
 });
 
 /* ---------------- ligações, independência e não-vazamento ---------------- */
@@ -302,6 +313,24 @@ test("tela (dono): indicadores iguais ao núcleo, sem número inventado, as 8 á
     const ins = (await pag.evaluate(() => window.__grav)).find((x) => x.op === "insert");
     assert.equal(ins.t, "mf_transacoes"); assert.deepEqual([ins.r.descricao, ins.r.valor, ins.r.conta_id, ins.r.origem, ins.r.sentido], ["Padaria", "59.90", "c2", "manual", "saida"]);
     assert.ok(!("dono" in ins.r), "o dono vem do banco (auth.uid()), nunca da tela");
+    assert.deepEqual(erros, [], "console limpo");
+  } finally { await fechar(); }
+});
+
+test("tela (dono): cartão sincronizado sem fechamento avisa e aceita o dia informado por mim (só o dia é gravado)", { skip: pular, timeout: 120000 }, async () => {
+  const b = BASE();
+  b.mf_cartoes = b.mf_cartoes.concat([{ id: "k9", origem: "sincronizada", conexao_id: "x1", externo_id: "ext-k9", instituicao: "Nubank", nome: "Nubank", limite_total: "1000.00", limite_utilizado: "100.00", limite_disponivel: "900.00", dia_fechamento: null, dia_vencimento: 26 }]);
+  const { pag, erros, fechar } = await abrir({ tabelas: b, hash: "#minhas-financas/cartoes/k9" });
+  try {
+    await pag.waitForSelector("text=Falta o dia de fechamento");
+    assert.equal(await pag.locator("button:has-text('Editar')").count(), 0, "cartão sincronizado não se edita por inteiro");
+    await espiar(pag);
+    await pag.click("button:has-text('Informar fechamento')");
+    await pag.fill("#mfi-fe-dia", "40"); await pag.click(".mfi-form .rac-btn--pri");
+    assert.equal(await pag.getAttribute("#mfi-fe-dia", "aria-invalid"), "true");
+    await pag.fill("#mfi-fe-dia", "19"); await pag.click(".mfi-form .rac-btn--pri");
+    await pag.waitForSelector(".rac-alerta--ok");
+    assert.deepEqual((await pag.evaluate(() => window.__grav)).filter((x) => x.op === "update"), [{ t: "mf_cartoes", op: "update", r: { dia_fechamento: 19 } }]);
     assert.deepEqual(erros, [], "console limpo");
   } finally { await fechar(); }
 });

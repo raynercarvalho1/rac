@@ -3399,6 +3399,7 @@ Família e da Casa.
 - **Site conferido no ar:** `sw.js` com `VERSAO = "2026-12-13.1"`, `js/minhas-financas.js` servido inteiro, a rota presente em `rotas.js` e a função `minhas-financas` versão 1 ativa.
 
 - **Credenciais da Pluggy testadas** depois que o dono configurou os Secrets: `POST /auth` respondeu 200 e o conector MeuPluggy (id 200) está visível. O teste usou a função `mf-diagnostico`, de uso único, protegida por um código aleatório e com resposta só de códigos; depois dele, ela foi desativada (responde 410). Nenhuma instituição conectada ainda.
+- **Versão 2026-12-13.2:** o botão "Verificar integração", que o `docs/minhas-financas.md` já citava e não existia, entrou em Instituições. Ele chama a operação `verificar` e mostra o aceite ou a recusa do provedor. Tem teste no Chromium para o aceite e para a recusa.
 
 ### 2. O que estamos fazendo
 - Nada em andamento do lado do código. Falta só o que depende do dono, na parte 3.

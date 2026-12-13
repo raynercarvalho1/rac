@@ -130,7 +130,7 @@ Publicada com `verify_jwt = true`. As operações chegam por POST:
 **Ativar a integração (uma vez, só o dono):**
 1. Criar conta em dashboard.pluggy.ai (o teste gratuito habilita o Meu Pluggy para uso pessoal).
 2. Em Supabase → Edge Functions → Secrets, criar `PLUGGY_CLIENT_ID` e `PLUGGY_CLIENT_SECRET` com o client id e o client secret da Pluggy. **Nunca no chat, no repositório ou no site.** O client secret vale 180 dias e depois precisa ser trocado no mesmo lugar.
-3. Em Minhas Finanças → Instituições, "Verificar integração" deve responder que o provedor aceitou.
+3. Em Minhas Finanças → Instituições, o botão "Verificar integração" (no aviso "Integração configurada") chama a operação `verificar` da função, que só autentica na Pluggy, sem trazer dado, e mostra "O provedor aceitou as credenciais do servidor." ou o código da recusa. Use-o de novo depois de trocar o client secret.
 
 **Conectar uma instituição:**
 1. Em meu.pluggy.ai, conectar o banco (Santander, Neon, Nubank, PicPay ou Mercado Pago) pelo Open Finance, autorizando no app do banco.

@@ -343,8 +343,12 @@
     if(pf.length)corpo.appendChild(rkCard("Parcelas de cartão a vencer",rsBarras(Object.keys(pm).sort().slice(0,12).map(function(m){return {nome:mfiMes(m),v:pm[m],txt:mfiR(pm[m])}}))))}
 
   /* ---------- Instituições ---------- */
+  /* testa as credenciais no provedor (sem trazer dado): útil depois de trocar o client secret, que vence em 180 dias */
+  function mfiVerificarBtn(){var b=rkBtn("ter","Verificar integração");b.onclick=function(){b.disabled=true;b.setAttribute("aria-busy","true");b.textContent="Verificando…";
+    mfiChamar("verificar").then(function(){MFI.msg={tipo:"ok",titulo:"Integração verificada",texto:"O provedor aceitou as credenciais do servidor. Já dá para conectar uma instituição."};mfiDesenhar()},
+      function(e){mfiLog(e);MFI.msg={tipo:"aviso",titulo:"A verificação falhou",texto:NUCLEO.MF_ERROS[e.erro]||"O provedor não respondeu."};mfiDesenhar()})};return b}
   function mfiInstituicoes(corpo,d){var fn=MFI.fn,cfg=mfiCfg();
-    var st=fn==null?rkEstado("carregando","Verificando a integração bancária…"):fn.ok&&fn.configurado?rkAlerta("ok","Integração configurada","Open Finance pela "+(fn.provedor==="pluggy"?"Pluggy":fn.provedor)+". As credenciais ficam só no servidor.",null):
+    var st=fn==null?rkEstado("carregando","Verificando a integração bancária…"):fn.ok&&fn.configurado?rkAlerta("ok","Integração configurada","Open Finance pela "+(fn.provedor==="pluggy"?"Pluggy":fn.provedor)+". As credenciais ficam só no servidor.",mfiVerificarBtn()):
       fn.ok?rkAlerta("aviso","Integração não configurada","Faltam as credenciais do provedor nos Secrets do servidor. Nenhuma instituição está conectada; nada é simulado. Enquanto isso, use contas manuais e importação de OFX ou CSV.",null):
       rkAlerta("erro","Serviço de integração indisponível",NUCLEO.MF_ERROS[fn.erro]||"A função do servidor não respondeu.",(function(){var b=rkBtn("ter","Tentar de novo");b.onclick=function(){MFI.fn=null;mfiDesenhar();mfiEstadoFn()};return b})());
     corpo.appendChild(st);

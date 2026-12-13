@@ -3394,8 +3394,12 @@ Família e da Casa.
   - ajustes em rotas, segurança, catálogo e banco.
 - Capturas a 440 px conferidas nos dois temas. Correção feita: o valor das entradas usava a cor de fundo e ficava quase invisível no escuro.
 
+- **PR #265** com o CI completo verde no último commit. A única falha no caminho foi um teste do RAC Knowledge: um registro novo tirava um procedimento da lista de relacionados. Foi corrigida antes do merge.
+- **PR #265 mesclado por squash** (`36d7eb4`). Na `main`, "Testes", "Varredura de segredos" e "pages build and deployment" ficaram verdes.
+- **Site conferido no ar:** `sw.js` com `VERSAO = "2026-12-13.1"`, `js/minhas-financas.js` servido inteiro, a rota presente em `rotas.js` e a função `minhas-financas` versão 1 ativa.
+
 ### 2. O que estamos fazendo
-- Commit na branch `claude/upbeat-goodall-np17d4`, PR, CI completo, merge e conferência do site servido.
+- Nada em andamento do lado do código. Falta só o que depende do dono, na parte 3.
 
 ### 3. O que vamos fazer
 - O dono:

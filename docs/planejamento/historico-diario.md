@@ -3398,12 +3398,13 @@ Família e da Casa.
 - **PR #265 mesclado por squash** (`36d7eb4`). Na `main`, "Testes", "Varredura de segredos" e "pages build and deployment" ficaram verdes.
 - **Site conferido no ar:** `sw.js` com `VERSAO = "2026-12-13.1"`, `js/minhas-financas.js` servido inteiro, a rota presente em `rotas.js` e a função `minhas-financas` versão 1 ativa.
 
+- **Credenciais da Pluggy testadas** depois que o dono configurou os Secrets: `POST /auth` respondeu 200 e o conector MeuPluggy (id 200) está visível. O teste usou a função `mf-diagnostico`, de uso único, protegida por um código aleatório e com resposta só de códigos; depois dele, ela foi desativada (responde 410). Nenhuma instituição conectada ainda.
+
 ### 2. O que estamos fazendo
 - Nada em andamento do lado do código. Falta só o que depende do dono, na parte 3.
 
 ### 3. O que vamos fazer
 - O dono:
-  - cria a conta na Pluggy e configura os Secrets `PLUGGY_CLIENT_ID` e `PLUGGY_CLIENT_SECRET` (Supabase → Edge Functions → Secrets);
   - conecta as instituições pelo Meu Pluggy;
   - valida no iPhone.
 - Com a primeira conexão real, confirmar faturas e limites pela Pluggy (hoje "a confirmar" na matriz).

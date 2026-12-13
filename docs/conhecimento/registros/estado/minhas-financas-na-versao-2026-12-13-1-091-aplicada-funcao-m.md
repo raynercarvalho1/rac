@@ -1,0 +1,12 @@
+---
+titulo: Minhas Finanças na versão 2026-12-13.1: 091 aplicada, função minhas-financas v1, sem conexão real
+tipo: estado
+categoria: financas
+tags: minhas-financas, versao, estado
+estado: ativo
+origem: 13/12/2026, pedido do dono (migration 091)
+data: 2026-12-13
+relacionados: estado/remedios-em-casa-na-versao-2026-12-12-5
+---
+
+Supera estado/remedios-em-casa-na-versao-2026-12-12-5. Versão 2026-12-13.1: rota #minhas-financas (só o dono). Migration 091 APLICADA e conferida (15 tabelas, RLS, 0 grants a anon e service_role; Fernanda 0 linhas no banco real). Função minhas-financas v1 ATIVA (verify_jwt). Secrets PLUGGY_CLIENT_ID e PLUGGY_CLIENT_SECRET NÃO configurados: nenhuma conexão real feita nem validada; faturas e limites pela Pluggy a confirmar. Mf_* vão só no backup baixado (so: exportar), sem restauração automática. Falta validação do dono no iPhone.

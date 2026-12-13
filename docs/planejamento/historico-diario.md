@@ -3365,3 +3365,42 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Validação do dono e da Fernanda no iPhone. Se pedirem depois: dose e horários, receitas e um atalho a partir das páginas da Olivia e do Eddie.
+
+## 13/12/2026 · Minhas Finanças
+### 1. O que fizemos
+- Pedido do dono: implementação completa de **Minhas Finanças** (`#minhas-financas`), só dele e independente das outras áreas. A decisão de 11/12/2026 que adiava a Central Financeira fica superada (`19-registro-de-decisoes.md`, seção 21).
+- Pesquisa de provedores nas fontes oficiais:
+  - escolhido **Pluggy pelo Meu Pluggy** (gratuito para uso pessoal, até 5 conexões);
+  - Belvo descartada (exclui uso pessoal, R$ 1.500/mês, sem Neon);
+  - **Brasilcard sem Open Finance de dados** (só APIs de pagamento no Diretório): fica por importação OFX/CSV e cadastro manual.
+  - Matriz em `docs/minhas-financas.md`.
+- **Migration 091 aplicada em produção** e conferida por leitura:
+  - 15 tabelas `mf_*` com RLS, 15 "so o dono" e 15 "mfa";
+  - 0 grants a anon e service_role; catálogo com 15 linhas.
+  - Fernanda testada no banco real (transação desfeita): 0 linhas e gravação negada; anon e service_role negados.
+- **Função `minhas-financas` publicada** (versão 1, `verify_jwt`):
+  - adaptador Pluggy atrás da interface `Provedor`;
+  - sincronização idempotente, uma por vez e com intervalo mínimo.
+  - Conferida de fora: sem token 401, só com a chave pública 401 `sem_login`, GET 405.
+  - Os Secrets da Pluggy **não** estão configurados, portanto nenhuma conexão real existe nem foi validada.
+- Site (versão 2026-12-13.1):
+  - `js/minhas-financas.js` com 8 abas (Visão geral, Contas, Cartões, Movimentações, Planejamento, Compromissos com calendário, Relatórios, Instituições), formulários, importação OFX/CSV e todos os estados;
+  - regras puras `NUCLEO.mf*` (centavos inteiros);
+  - estilos `.mfi-*` só com tokens.
+- Testes:
+  - `minhas_financas.test.mjs` (núcleo, independência, não-vazamento, Chromium como dono e como Fernanda, 440 × 956 claro e escuro, 1280 × 800);
+  - `minhas_financas_servidor.test.mjs` (serviço da função);
+  - `minhas_financas_banco.test.mjs` (PGlite);
+  - ajustes em rotas, segurança, catálogo e banco.
+- Capturas a 440 px conferidas nos dois temas. Correção feita: o valor das entradas usava a cor de fundo e ficava quase invisível no escuro.
+
+### 2. O que estamos fazendo
+- Commit na branch `claude/upbeat-goodall-np17d4`, PR, CI completo, merge e conferência do site servido.
+
+### 3. O que vamos fazer
+- O dono:
+  - cria a conta na Pluggy e configura os Secrets `PLUGGY_CLIENT_ID` e `PLUGGY_CLIENT_SECRET` (Supabase → Edge Functions → Secrets);
+  - conecta as instituições pelo Meu Pluggy;
+  - valida no iPhone.
+- Com a primeira conexão real, confirmar faturas e limites pela Pluggy (hoje "a confirmar" na matriz).
+- Restauração do backup para as tabelas `mf_*` (hoje só vão no backup baixado).

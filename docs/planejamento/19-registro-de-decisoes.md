@@ -479,3 +479,24 @@ Detalhe em `docs/rac-mobile.md` (Lote 4); motor em `js/rascunho.js`, regras pura
 - **O servidor só lê:** `service_role` tem só `select`, para o resumo da manhã; nenhuma escrita automática.
 - **Avisos pela Agenda:** `NUCLEO.medAgenda` entra em `agendaItens` (RAC Hoje e Agenda do dono) e um sinal próprio `casa.remedio_vence` (`sgRegraRemedios`, 30 dias antes; urgente se vencido) substitui a regra genérica da Agenda para esse tipo. No servidor, o aviso vai com a marca `casa` e entra também no resumo da manhã da Fernanda, abrindo `./#remedios`.
 - **Sem IA, sem dose e sem lembrete de horário:** é estoque e validade; posologia e receitas ficam para outra entrega, se o dono quiser.
+
+## 21. Minhas Finanças (13/12/2026)
+- **Pedido do dono:** "IMPLEMENTAÇÃO COMPLETA — MINHAS FINANÇAS" (13/12/2026), um centro financeiro pessoal com dados bancários reais, exclusivo dele e independente das outras áreas. **Supera** a decisão de 11/12/2026 (Doc 26, seção 3: "Central Financeira adiada, sem salário, cartões nem dados bancários").
+- **Módulo novo em vez de evoluir `#financas`:**
+  - o dono pediu independência total e que a estrutura antiga não seja a base;
+  - `#financas` (contas da casa na `pessoal`) continua igual, com os dados preservados e sem migração automática.
+- **Tabelas próprias `mf_*` (091), não a `pessoal`:** volume de extrato, deduplicação por id externo, histórico e integridade entre contas, cartões, faturas e transações pedem tabelas. Valores em `numeric(14,2)`; chave composta `(id, dono)` para isolar por construção.
+- **Sem `service_role` nestas tabelas, nem para o servidor ler:**
+  - assim nenhuma rotina automática (resumo, Monitor, backup semanal, IA) lê os dados por engano;
+  - a função `minhas-financas` usa o JWT do dono;
+  - consequência aceita: a sincronização automática é puxada pelo site (ao abrir, conforme a preferência), não por rotina no servidor; webhooks da Pluggy ficam fora.
+- **Membro da casa excluído na política** (como a `pessoal`, 003), não só pelo menu. Minhas Finanças não entra na área compartilhada "Finanças e compras" (decisão de 16/11/2026).
+- **Pluggy pelo Meu Pluggy:**
+  - único caminho gratuito e permitido para uso pessoal (até 5 conexões); a Belvo exclui uso pessoal e não cobre o Neon;
+  - a conexão é feita no site do Meu Pluggy e o dono cola o id do item, então não entra biblioteca nova (o widget exige build);
+  - adaptador atrás da interface `Provedor` (`contrato.ts`): trocar de provedor não mexe em tela, banco nem serviço.
+- **Brasilcard por importação (OFX/CSV) e cadastro manual:** no Diretório do Open Finance ela só tem APIs de pagamento e nenhum agregador tem conector. Sem scraping e sem senha.
+- **Fatura calculada pelo ciclo quando a instituição não entrega** (cartão manual, ou a fatura aberta que o Open Finance só mostra depois de fechada): o ciclo atual e o que acabou de fechar, marcados "calculada".
+- **Análise determinística, sem IA** nesta entrega: custo zero e nada sai do aparelho. A IA fica para uma decisão do dono, por `racIA()`.
+- **Sem provedor, widget, Busca, Timeline, RAC Hoje, Sinais ou resumo:** qualquer um desses levaria dado financeiro a uma superfície que a casa ou o servidor vê. Há teste estático de não-vazamento.
+

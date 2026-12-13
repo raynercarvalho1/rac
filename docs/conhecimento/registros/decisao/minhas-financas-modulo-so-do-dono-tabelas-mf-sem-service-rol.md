@@ -4,7 +4,7 @@ tipo: decisao
 categoria: financas
 tags: minhas-financas, open-finance, pluggy, privacidade, rls
 estado: ativo
-origem: 13/12/2026, pedido do dono (migration 091)
+origem: 13/12/2026, pedido do dono (091)
 data: 2026-12-13
 relacionados: decisao/financas-contas-da-casa-na-chave-contas-da-pessoal-avisos-pe
 ---

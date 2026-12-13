@@ -6185,13 +6185,13 @@
   var MF_TIPOS_CONTA=[["corrente","Conta corrente"],["poupanca","Poupança"],["pagamento","Conta de pagamento"],["investimento","Investimento"],["dinheiro","Dinheiro em espécie"],["outra","Outra"]];
   /* cobertura conferida em 13/12/2026 nas fontes oficiais (docs/minhas-financas.md, "Matriz de compatibilidade"): sim | nao | confirmar (o provedor anuncia, falta validar com conexão real) */
   var MF_INSTITUICOES=[
-    {chave:"santander",nome:"Santander",via:"Open Finance (Pluggy)",contas:"sim",saldos:"sim",extrato:"sim",cartoes:"sim",faturas:"confirmar",limites:"confirmar"},
-    {chave:"neon",nome:"Neon",via:"Open Finance (Pluggy)",contas:"sim",saldos:"sim",extrato:"sim",cartoes:"sim",faturas:"confirmar",limites:"confirmar"},
-    {chave:"nubank",nome:"Nubank",via:"Open Finance (Pluggy)",contas:"sim",saldos:"sim",extrato:"sim",cartoes:"sim",faturas:"confirmar",limites:"confirmar"},
+    {chave:"santander",nome:"Santander",via:"Open Finance (Pluggy)",contas:"sim",saldos:"sim",extrato:"sim",cartoes:"sim",faturas:"sim",limites:"sim",nota:"Confirmado na conexão real de 13/12/2026. O dia de fechamento não vem pelo Open Finance: informe-o no cartão."},
+    {chave:"neon",nome:"Neon",via:"Open Finance (Pluggy)",contas:"sim",saldos:"sim",extrato:"sim",cartoes:"sim",faturas:"sim",limites:"sim",nota:"Confirmado na conexão real de 13/12/2026. O dia de fechamento não vem pelo Open Finance: informe-o no cartão."},
+    {chave:"nubank",nome:"Nubank",via:"Open Finance (Pluggy)",contas:"sim",saldos:"sim",extrato:"sim",cartoes:"sim",faturas:"sim",limites:"sim",nota:"Confirmado na conexão real de 13/12/2026. O dia de fechamento não vem pelo Open Finance: informe-o no cartão."},
     {chave:"brasilcard",nome:"Brasilcard Digital",via:"Importação de arquivo (OFX ou CSV) e cadastro manual",contas:"nao",saldos:"nao",extrato:"nao",cartoes:"nao",faturas:"nao",limites:"nao",
       nota:"Participa do Open Finance só com APIs de pagamento: não compartilha dados de conta nem de cartão. Nenhum agregador tem conector."},
-    {chave:"picpay",nome:"PicPay",via:"Open Finance (Pluggy)",contas:"sim",saldos:"sim",extrato:"sim",cartoes:"sim",faturas:"confirmar",limites:"confirmar"},
-    {chave:"mercadopago",nome:"Mercado Pago",via:"Open Finance (Pluggy)",contas:"sim",saldos:"sim",extrato:"sim",cartoes:"sim",faturas:"confirmar",limites:"confirmar"}];
+    {chave:"picpay",nome:"PicPay",via:"Open Finance (Pluggy)",contas:"sim",saldos:"sim",extrato:"sim",cartoes:"sim",faturas:"sim",limites:"sim",nota:"Confirmado na conexão real de 13/12/2026. O dia de fechamento não vem pelo Open Finance: informe-o no cartão."},
+    {chave:"mercadopago",nome:"Mercado Pago",via:"Open Finance (Pluggy)",contas:"sim",saldos:"sim",extrato:"sim",cartoes:"sim",faturas:"sim",limites:"sim",nota:"Confirmado na conexão real de 13/12/2026. O dia de fechamento não vem pelo Open Finance: informe-o no cartão."}];
   var MF_ERROS={sem_login:"Sua sessão expirou. Entre de novo.",so_dono:"Minhas Finanças é só do dono.",nao_configurado:"A integração bancária ainda não foi configurada no servidor.",
     provedor_auth:"O provedor recusou as credenciais do servidor.",provedor_indisponivel:"O provedor de Open Finance não respondeu. Tente mais tarde.",limite_provedor:"O provedor pediu para esperar (limite de chamadas). Tente em alguns minutos.",
     item_inexistente:"O provedor não reconhece esta conexão (apagada ou de outro cadastro).",consentimento_expirado:"A autorização expirou. Renove a conexão no Meu Pluggy.",login_erro:"A instituição recusou o acesso. Renove a autorização.",
@@ -6236,16 +6236,19 @@
   function mfClassificar(txs,faturas){var out={},vivas=(txs||[]).filter(function(t){return !t.apagada_em});
     vivas.forEach(function(t){if(t.natureza)out[t.id]={natureza:t.natureza,par:t.transferencia_par||null,manual:true}});
     vivas.forEach(function(t){if(out[t.id])return;var d=mfNorm(t.descricao);
-      if(t.cartao_id&&t.sentido==="entrada"){out[t.id]={natureza:MF_RE_PAG_FATURA.test(d)||/pagamento/.test(d)?"pagamento_fatura":"estorno",par:null};return}
+      if(t.cartao_id&&t.sentido==="entrada"){out[t.id]={natureza:MF_RE_PAG_FATURA.test(d)||/pagamento/.test(d)||MF_RE_PROV_FATURA.test(String(t.provedor_categoria||"").toLowerCase())?"pagamento_fatura":"estorno",par:null};return}
       if(t.conta_id&&t.sentido==="saida"){var v=mfCent(t.valor),bate=(faturas||[]).some(function(f){return mfCent(f.valor_total)===v&&f.vencimento&&Math.abs(mfDias(f.vencimento,t.data))<=10});
-        if(MF_RE_PAG_FATURA.test(d)||(bate&&/cart|fatura|card|nubank|credito/.test(d)))out[t.id]={natureza:"pagamento_fatura",par:null}}});
+        if(MF_RE_PAG_FATURA.test(d)||MF_RE_PROV_FATURA.test(String(t.provedor_categoria||"").toLowerCase())||(bate&&/cart|fatura|card|nubank|credito/.test(d)))out[t.id]={natureza:"pagamento_fatura",par:null}}});
     var cand=vivas.filter(function(t){return t.conta_id&&!out[t.id]}).sort(function(a,b){return a.data<b.data?-1:a.data>b.data?1:(a.id<b.id?-1:1)}),usado={},
       cv=cand.map(function(t){return mfCent(t.valor)}),cd=cand.map(function(t){return Math.round(Date.UTC(+t.data.slice(0,4),+t.data.slice(5,7)-1,+t.data.slice(8,10))/864e5)});
     /* lista ordenada por data: só olha a janela de ±2 dias (rápido com milhares de lançamentos); vale a primeira entrada da janela */
     cand.forEach(function(a,i){if(usado[a.id]||a.sentido!=="saida")return;var k=i;while(k>0&&cd[i]-cd[k-1]<=2)k--;
       for(var j=k;j<cand.length&&cd[j]-cd[i]<=2;j++){var b=cand[j];if(usado[b.id]||b.sentido!=="entrada"||b.conta_id===a.conta_id||cv[j]!==cv[i])continue;
         usado[a.id]=usado[b.id]=1;out[a.id]={natureza:"transferencia",par:b.id};out[b.id]={natureza:"transferencia",par:a.id};break}});
-    vivas.forEach(function(t){if(!out[t.id])out[t.id]={natureza:"normal",par:null}});return out}
+    /* sem par entre as contas do RAC: vale o que a instituição informou pelo Open Finance (conta minha em banco não conectado, investimento) */
+    vivas.forEach(function(t){if(out[t.id])return;var pc=String(t.provedor_categoria||"").toLowerCase();
+      out[t.id]={natureza:MF_RE_PROV_PROPRIA.test(pc)?"transferencia":MF_RE_PROV_FATURA.test(pc)&&((t.conta_id&&t.sentido==="saida")||(t.cartao_id&&t.sentido==="entrada"))?"pagamento_fatura":"normal",par:null}});return out}
+  var MF_RE_PROV_PROPRIA=/same person transfer/,MF_RE_PROV_FATURA=/credit card payment/;
   /* efeito no resultado do mês: + receita, − despesa, 0 para transferência e pagamento de fatura; estorno abate despesa */
   function mfEfeito(t,nat){var v=mfCent(t.valor)||0;if(nat==="transferencia"||nat==="pagamento_fatura")return {receita:0,despesa:0};
     if(nat==="estorno")return {receita:0,despesa:-v};return t.sentido==="entrada"?{receita:v,despesa:0}:{receita:0,despesa:v}}

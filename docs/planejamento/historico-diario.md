@@ -3401,12 +3401,19 @@ Família e da Casa.
 - **Credenciais da Pluggy testadas** depois que o dono configurou os Secrets: `POST /auth` respondeu 200 e o conector MeuPluggy (id 200) está visível. O teste usou a função `mf-diagnostico`, de uso único, protegida por um código aleatório e com resposta só de códigos; depois dele, ela foi desativada (responde 410). Nenhuma instituição conectada ainda.
 - **Versão 2026-12-13.2:** o botão "Verificar integração", que o `docs/minhas-financas.md` já citava e não existia, entrou em Instituições. Ele chama a operação `verificar` e mostra o aceite ou a recusa do provedor. Tem teste no Chromium para o aceite e para a recusa.
 
+- **Primeira conexão real** (o dono conectou as cinco instituições pelo Meu Pluggy). Conferido no banco: 5 conexões ativas, cada uma com 1 conta com saldo, 1 cartão com limite e de 7 a 12 faturas fechadas. São 1.318 lançamentos de 12 meses, sem valor inválido, e as compras de cartão vieram ligadas às faturas.
+- **Ajustes da primeira conexão** (versão 2026-12-13.3; função `minhas-financas` versão 4):
+  - "Informar fechamento" no cartão sincronizado: o Open Finance não traz o dia, e sem ele a fatura do ciclo atual não aparecia;
+  - natureza pelo Open Finance quando não há par: "Same person transfer" é transferência e "Credit card payment" é pagamento de fatura;
+  - "Gambling" passa a lazer e as tarifas e encargos a impostos, com 79 lançamentos antigos recategorizados (só os que o dono não mudou à mão);
+  - matriz com faturas e limites confirmados.
+- **Versões 2 e 3 da função:** apareceram publicadas fora desta sessão, sem mudança no repositório, e foram elas que registraram as conexões. A versão 4 publicada agora é o código do repositório.
+
 ### 2. O que estamos fazendo
 - Nada em andamento do lado do código. Falta só o que depende do dono, na parte 3.
 
 ### 3. O que vamos fazer
 - O dono:
-  - conecta as instituições pelo Meu Pluggy;
+  - informa o dia de fechamento de cada cartão em Minhas Finanças → Cartões;
   - valida no iPhone.
-- Com a primeira conexão real, confirmar faturas e limites pela Pluggy (hoje "a confirmar" na matriz).
 - Restauração do backup para as tabelas `mf_*` (hoje só vão no backup baixado).

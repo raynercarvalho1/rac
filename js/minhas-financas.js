@@ -205,6 +205,7 @@
     if(!sinc){var ed=rkBtn("sec","Editar");ed.onclick=function(){mfiAbrir({tipo:"cartao",c:c})};acoes.push(ed);
       var im=rkBtn("sec","Importar fatura");im.onclick=function(){mfiAbrir({tipo:"importar",alvo:"k:"+c.id,cartao:true})};acoes.push(im);
       var nf=rkBtn("sec","+ Fatura");nf.onclick=function(){mfiAbrir({tipo:"fatura",cartao:c})};acoes.push(nf)}
+    if(sinc){var fc=rkBtn("sec",c.dia_fechamento?"Alterar fechamento":"Informar fechamento");fc.onclick=function(){mfiAbrir({tipo:"fechamento",c:c})};acoes.push(fc)}
     var cp=rkBtn("sec","+ Compra");cp.onclick=function(){mfiAbrir({tipo:"tx",t:{},onde:"k:"+c.id})};acoes.push(cp);
     if(!sinc){var ar=rkBtn("ter",c.arquivado_em?"Desarquivar":"Arquivar");ar.onclick=function(){mfiGravar(SB.from("mf_cartoes").update({arquivado_em:c.arquivado_em?null:mfiAgora()}).eq("id",c.id).then(sbOk),c.arquivado_em?"Cartão de volta.":"Cartão arquivado.",ar)};acoes.push(ar);
       var ap=rkBtn("perigo","Apagar");ap.onclick=function(){if(!confirm("Apagar o cartão "+c.nome+" com faturas e compras? Para guardar o histórico, prefira Arquivar."))return;
@@ -214,7 +215,7 @@
     corpo.appendChild(rkCard(c.nome,h("div",{class:"stack"},l.pct!=null?rkMedidor(l.pct,null,"Limite usado",mfiR(l.utilizado)+" de "+mfiR(l.total)):null,
       mfiDl([["Limite total",l.total!=null?mfiR(l.total):"não informado"],["Disponível",l.disponivel!=null?mfiR(l.disponivel):"não informado"],["Usado",l.utilizado!=null?mfiR(l.utilizado)+(l.pct!=null?" ("+l.pct+"%)":""):"não informado"],
         ["Fechamento",c.dia_fechamento?"dia "+c.dia_fechamento:"não informado"],["Vencimento",c.dia_vencimento?"dia "+c.dia_vencimento:"não informado"],["Titular",c.tipo_titular==="adicional"?"adicional"+(princ?" de "+princ.nome:""):(c.titular||"titular")]]),
-      sinc&&!c.dia_fechamento?h("p",{class:"rac-t-sec",text:"Pelo Open Finance a instituição não informa o dia de fechamento: a fatura do ciclo atual só aparece quando ela a entrega."}):null,
+      sinc&&!c.dia_fechamento?rkAlerta("aviso","Falta o dia de fechamento","A instituição não informa o fechamento pelo Open Finance. Informe o dia para o RAC calcular a fatura do ciclo atual; até lá ela só aparece quando a instituição a entrega.",null):null,
       adic.length?h("p",{class:"rac-t-sec",text:"Adicionais: "+adic.map(function(x){return x.nome+(x.numero_final?" final "+x.numero_final:"")}).join(", ")}):null,h("div",{class:"mfi-acoes"},acoes)),
       {sub:[c.instituicao,c.bandeira,c.numero_final?"final "+c.numero_final:null,sinc?"Open Finance":"manual"].filter(Boolean).join(" · ")}));
     corpo.appendChild(rkCard("Faturas",fs.length?h("div",{class:"stack"},fs.slice(0,8).map(function(f,i){return mfiFaturaBloco(f,c,d,i===0)})):
@@ -358,7 +359,7 @@
       var M={sim:["ok","sim"],nao:["erro","não"],confirmar:["aviso","a confirmar"]},R={contas:"Contas",saldos:"Saldos",extrato:"Extrato",cartoes:"Cartões",faturas:"Faturas",limites:"Limites"};
       return h("div",{class:"mfi-inst"},h("div",{class:"mfi-lim-cab"},h("b",{class:"rac-t-cartao",text:i.nome}),cx?rkSelo("ok","conectada"):rkSelo("neutro","não conectada")),h("span",{class:"rac-t-sec",text:"Via: "+i.via}),
         h("div",{class:"mfi-selos"},Object.keys(R).map(function(k){var m=M[i[k]]||M.confirmar;return rkSelo(m[0],R[k]+": "+m[1])})),i.nota?h("span",{class:"rac-t-sec",text:i.nota}):null)})),
-      {origem:"Conferido em 13/12/2026 nas fontes oficiais (docs/minhas-financas.md). \"A confirmar\": o provedor anuncia, mas só uma conexão real comprova."}));
+      {origem:"Conferido em 13/12/2026 nas fontes oficiais e na conexão real das cinco instituições (docs/minhas-financas.md)."}));
     var lim=mfiInp("mfi-cfg-lim","number",cfg.alerta_limite_pct,{modo:"numeric"}),dias=mfiInp("mfi-cfg-dias","number",cfg.dias_desatualizado,{modo:"numeric"}),
       hs=mfiSel("mfi-cfg-hs",[["0","Só quando eu pedir"],["6","A cada 6 horas"],["12","A cada 12 horas"],["24","Uma vez por dia"]],String(cfg.sync_auto_horas)),sv=rkBtn("sec","Salvar preferências");
     sv.onclick=function(){var a=parseInt(lim.value,10),b=parseInt(dias.value,10);if(!(a>=1&&a<=100)||!(b>=1&&b<=30)){MFI.msg={tipo:"aviso",titulo:"Valores fora do intervalo",texto:"Alerta de limite entre 1 e 100%; dias entre 1 e 30."};mfiDesenhar();return}
@@ -394,7 +395,7 @@
   function mfiCancelar(){var c=rkBtn("ter","Cancelar");c.onclick=mfiFechar;return c}
 
   function mfiForm(f,d){var F={conta:mfiFormConta,cartao:mfiFormCartao,tx:mfiFormTx,importar:mfiFormImportar,pagamento:mfiFormPagamento,fatura:mfiFormFatura,orcamento:mfiFormOrcamento,
-    meta:mfiFormMeta,compromisso:mfiFormCompromisso,conectar:mfiFormConectar,renovar:mfiFormRenovar,desconectar:mfiFormDesconectar}[f.tipo];return F?F(f,d):h("div")}
+    meta:mfiFormMeta,compromisso:mfiFormCompromisso,conectar:mfiFormConectar,renovar:mfiFormRenovar,desconectar:mfiFormDesconectar,fechamento:mfiFormFechamento}[f.tipo];return F?F(f,d):h("div")}
 
   function mfiFormConta(f){var c=f.c||{},novo=!c.id,P="mfi-ct-";
     var nome=mfiInp(P+"nome","text",c.nome,{max:"80",ph:"Ex.: Conta salário"}),inst=mfiInp(P+"inst","text",c.instituicao,{max:"80",ph:"Ex.: Brasilcard"}),tipo=mfiSel(P+"tipo",NUCLEO.MF_TIPOS_CONTA,c.tipo||"corrente"),
@@ -406,6 +407,12 @@
       mfiGravar(p.then(function(x){if(mudouSaldo&&r.saldo!=null)return SB.from("mf_saldos").upsert({conta_id:x.id,data:hojeISO(),saldo:r.saldo},{onConflict:"conta_id,data"}).then(sbOk)}),novo?"Conta cadastrada: "+r.nome+".":"Conta atualizada.",sv)};
     return mfiFormCard(novo?"Nova conta":"Editar "+c.nome,[cp.nome,cp.instituicao,h("div",{class:"mfi-par"},mfiCampo("Tipo",tipo),cp.saldo),h("div",{class:"mfi-par"},mfiCampo("Últimos dígitos (opcional)",fin),pat)],[sv,mfiCancelar()],
       "Conta manual: para instituições sem Open Finance ou dinheiro em espécie. Nunca informe senha ou número completo.")}
+  /* cartão sincronizado: o Open Finance não informa o dia de fechamento; informado aqui, a sincronização o mantém (ela só o troca se a instituição mandar) */
+  function mfiFormFechamento(f){var c=f.c,fe=mfiInp("mfi-fe-dia","number",c.dia_fechamento,{modo:"numeric"}),sv=rkBtn("pri","Salvar");
+    var cp={dia_fechamento:mfiCampo("Dia do fechamento",fe,"Veja no app do banco o dia em que a fatura fecha (a melhor data de compra costuma ser o dia seguinte).")};
+    sv.onclick=function(){var n=fe.value===""?null:Number(fe.value),er={};if(n!=null&&!(n===Math.floor(n)&&n>=1&&n<=31))er.dia_fechamento="Informe um dia de 1 a 31.";if(!mfiErros(cp,er))return;
+      mfiGravar(SB.from("mf_cartoes").update({dia_fechamento:n}).eq("id",c.id).then(sbOk),n?"Fechamento no dia "+n+": a fatura do ciclo atual passa a aparecer.":"Fechamento apagado.",sv)};
+    return mfiFormCard("Fechamento de "+c.nome,[cp.dia_fechamento],[sv,mfiCancelar()],"Só o dia de fechamento: o resto vem da instituição.")}
   function mfiFormCartao(f){var c=f.c||{},novo=!c.id,P="mfi-cc-";
     var nome=mfiInp(P+"nome","text",c.nome,{max:"80",ph:"Ex.: Brasilcard"}),inst=mfiInp(P+"inst","text",c.instituicao,{max:"80"}),band=mfiInp(P+"band","text",c.bandeira,{max:"30",ph:"Ex.: Visa"}),
       fin=mfiInp(P+"fin","text",c.numero_final,{modo:"numeric",max:"4",ph:"1234"}),lim=mfiInp(P+"lim","text",mfiValorBR(c.limite_total),{modo:"decimal",ph:"0,00"}),uso=mfiInp(P+"uso","text",mfiValorBR(c.limite_utilizado),{modo:"decimal",ph:"0,00"}),

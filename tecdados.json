@@ -1,6 +1,13 @@
 {
-"coletado": "2026-12-12T14:44:31.359946+00:00",
+"coletado": "2026-12-13T05:56:31.787358+00:00",
 "noticias": [
+{
+"t": "Especialização em IA, dados e segurança deve influenciar contratações de TI em 2027, segundo levantamento",
+"u": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPUHNveFoxT2l4RXNYRUNVc3lsbXMzcVNiWE5YMnNlSGUzbzF4TG1DMFZJZ05RaFhNd21vdEdUaS0wZGJiQWJENXlnbm5HbnQ5cXhDcjltVWpsN1RlS0xCR292dUVVdzNFNlc0SWhHdXYyc3hyZWthMjhkYWhTTzRzbWR0Y00?oc=5",
+"f": "www.guairanews.com",
+"d": "2026-12-13T03:15:18+00:00",
+"b": "metodologias ágeis"
+},
 {
 "t": "Quando 80 racks de servidores de IA consomem tanta eletricidade quanto 620 racks tradicionais, o que as empresas precisam da infraestrutura em nuvem?",
 "u": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPV2lVUkdrQ2hONVZ2SkZYRTktUUlManYxNGlkM2taWDVpd0RHd3BnNkFJd2xzRHQtYmhlVkdRakVFazZjV3FzaExKamtBOWFsR2xtS3Vuei1IRnJvRUphSnA1YkRodV9CQ3FUS0h1WGJuRTRjU19LX2RibXFXTXYtVlpuTTFtMllIVGNYTGpCTnNWZXRJaUVyTmNEZGkzVlJTVlptLU5xWFdsamVjT0RvWncxNkJBT05IcWNV?oc=5",
@@ -17,14 +24,28 @@
 },
 {
 "t": "Quem valida a resposta da IA quando ninguém aprendeu a errar?",
-"u": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBsVVRlYjltMk10bS1ZYjNCYW5pdUtRMkMzRTl5LUdiYXc3QTVpMXJJQVVJQlByT3dwZ0tpTTNUMnpuVG9haVpYY3QzdzBVNFhhMEhOaWRUSTNkWEFNYXg5WkJXbWZIWldmM2lUVzQ1Z1FoNm1ETjlueTVRanNBZw?oc=5",
+"u": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5aMUd6aWg1YVZHMmUxNVBGVVMtUHU3VkthRFVhdDJzNURpUWZHRUJVbjJYdkFsbFVzd3lzbG5HYnotenU2elhtRGxpa0ZfUlBCZ1I5X2FHVFNCUHJLMUptM2RDeWFsbTNEX0V5NFl3bTAwTzhSMWtUUg?oc=5",
 "f": "Portal ABC do ABC",
 "d": "2026-12-11T18:38:48+00:00",
 "b": "metodologias ágeis"
 },
 {
+"t": "Copa do Mundo Feminina 2027: grupo do Brasil é fácil? Veja análise dos adversários",
+"u": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQdDlmam1TdmY4RmRGbWpKYmJkMVRZMFZwSmNTN0xsWGRqX1ZDRWx1T2xiZTNhRzNjcUVwVWQ2blYyZEtrOWZ2bkFHM3JjQThCTGpOWHc2dTkxcEtDcmpEc0xiNFJiYkdqeFM3Y2VRaEktWDh6RUlDb2Ytc0haLUJxUXVfVQ?oc=5",
+"f": "Quero Bolsa",
+"d": "2026-12-11T18:22:25+00:00",
+"b": "análise de dados"
+},
+{
+"t": "Total Express nomeia Filipe da Silva como CIO",
+"u": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNUWkyc1FVQVdKVkZTVjI0eFdWR09Xbk5qNm1KUFY1dUs1MmtMNnNOTDFUcHNfclBjVkhJYS1sT2prQzAwMlota1hIS2cwQjJaYmNjTXBJNXBESFV6S24xSWloUzRTQVR4bFg4UHkwQWU3dzktLWQtQkdlZEwyM3hmR0g2c0NlbjlPMzNoVWZlNE5nRm13OWRqeERSS3lSOUFPMWdNazNwQTlwTkg1WEE?oc=5",
+"f": "Tecnologística",
+"d": "2026-12-11T15:36:55+00:00",
+"b": "business intelligence"
+},
+{
 "t": "Pottencial Seguradora destaca relevância da IA para transformar mercado de seguros",
-"u": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNNllJY3VPRURnOGJYd3VOd1JET245UzA3UnZtcVVKX2NfOU91TEJWRzVMSXo2UjFORFQxUFVPRlVXZ180VjJSQXRVVmdOb1BKY2NCZ3RuNlNfRWhjT29WVGJ3UEY4UFI1bXBSR3o1bUo3QnI3OXVsT1hUYUExNE5iaU5RQnpOODlISVJQUGFHQU45ZHhIN3FXZnN4UkJBN2dST01qTVVsTlJ2VXF2SFczUg?oc=5",
+"u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNWGNOYUZ3d0xMTm5WRGgtSFFUM3FUeG5HSEV4bUpsSmZmek0tNkctNU5WZ01DNl9QWTk4WC15czNnaXIzbkdrazhFN3hqS3JBWXhVOVRGODR4cV9PUWtXNDZOX0FxM1BZUEVVMGV2VW5kcmo5aHJJVmNTUDY1QktLZjc3OE5PNlB4VFQ1R0t0UlhhX1JDdlZxWUdUZnRrSFd5VG9mSmt3eEl1SUVE?oc=5",
 "f": "CQCS",
 "d": "2026-12-11T14:12:21+00:00",
 "b": "machine learning"
@@ -72,13 +93,6 @@
 "b": "Power BI"
 },
 {
-"t": "Power BI: quanto custa levar relatórios para toda a empresa em 2027",
-"u": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQSGxLelJ3bHBsbmNwUG5MN3lBMnZZdlNyUnBJQjRJTFJXY2dXRGI0elZVTnJGdUxlRFlFb1cwbnRCeUFGTThubXV0ZWNkd2JYdmNSMzk1SFNzWEpBM09uT3J5V21UVUdRUVRtem9Wa1VYd2k4c3p3aFFEdjNmUklpVWVBalpodWRzSUVsOHp4Nm5uUk1lY3MzOVprRi12OHJUZ1d6bFNkbDJQTXNNV05Ed1A2V0V5dXlQ?oc=5",
-"f": "Portal ERP",
-"d": "2026-12-11T00:51:15+00:00",
-"b": "Power BI"
-},
-{
 "t": "Vivo começa sua jornada em redes autônomas com ações corretivas",
 "u": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNVE84MkFGQ2FXWlJJSFZfZnc5REFYR0otdlVJV2kyLVA2RUJaUnlHbkJYMXNubjBnRmNoRlJxdmZjMk1sOFJsUklkdXVXRTFnSGNpQV9hVUtSRVR6SmRkQXRyNm5KSjlqTDRQTnZRVHZZQ3B6MktKYURCWi16bi05QQ?oc=5",
 "f": "Mobile Time",
@@ -91,6 +105,13 @@
 "f": "Portal TJMG",
 "d": "2026-12-10T21:40:08+00:00",
 "b": "business intelligence"
+},
+{
+"t": "Graduação em dois ciclos da UFMT abre opção de diploma em IA",
+"u": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNSjl2ZlB6SF84Y3NnRWwyVlluUjc4Q2Qzc3A2cHlva0stNlowbjE3MFFiUXZyWUJTRDd4SkZQdTd6dTJiSHhJd3plTlo4aE5sUWJyT1gtRzBmNkg3OWZKY2xZNFB4UWpncHlxY0FPRzM5MF9QM2JWV3lwakN4M3VvUUJGTk93M243SkJaYWRBX1pxc2NLS3FuU1NJOTRVV09Mb2dxLVY5RkV1VHZleF9OV0t6TDlfS1dWT1dWdHZIc3JzZw?oc=5",
+"f": "Jornal de Brasília",
+"d": "2026-12-10T19:05:25+00:00",
+"b": "ciência de dados"
 },
 {
 "t": "Inteligência artificial generativa desafia agências de turismo a transformar processos",
@@ -114,11 +135,18 @@
 "b": "machine learning"
 },
 {
-"t": "Agência de Comunicação - Carlos Alberto Pinto assume área comercial da PowerOfData",
-"u": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQZ3dZT2JRM1RSXzlHSlYwY1BpMFRkRzB2YUNNT1NrVEw3OVVxYnRBaDJzR2RpdmE2LVVxTmJGb013SG9xZ1FobFJmeXpvdjNuX3EyLUxTS3FaSHdjalFGczRHaWJVTjBrTVNtcm04WF9jUnFwNmlRNUNzWmdwTlM0Nk5IN1o5SW8zY2JscEZfQkh5aDlJUV9OenEzVk5xWjlhcFBoUl8wYnEzaVh5dHdkd1JMUV9rc0tmUmFTd1dvNWRaUnpxd2c?oc=5",
-"f": "Estadão Blue Studio",
-"d": "2026-12-10T16:32:52+00:00",
+"t": "Carlos Alberto Pinto assume área comercial da PowerOfData",
+"u": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOTlE1SVhLTDdPb3hhVUV0dUkwbzJPNlBsdDlaX2NQQjAyZzhLdkczMGdFLXhEVnU1elU3NWJyNVpxVktibmdld0JJUzNrblNLeWN5WTFLNl81cENIMi1JZ2hjN0V6MWpTSHFqOFNxQzNyREQ0OGpkSTc2UjV3RHdEY3VnT1VXU1llenpSYk1DNkQyU3pGTFVwRjk3bHZfNEREbGpCaktuVVJiQXE5SUdvYVpLTVN6c1JhX2dqUjM3YmdMOXJQSVc0aVBYRXcxTy1KT1dZ0gHTAUFVX3lxTE5OUTVJWEtMN09veGFVRXR1STBvMk82UGx0OVpfY1BCMDJnOEt2RzMwZ0UteERWdTV6VTc1YnI1WnFWS2JuZ2V3QklTM2tuU0t5Y3lZMUs2XzVwQ0gyLUlnaGM3RXoxalNIcWo4U3FDM3JERDQ4amRJNzZSNXdEd0RjdWdPVVdTWWV6elJiTUM2RDJTekZMVXBGOTdsdl80RERsakJqS25VUmJBcTlJR29hWktNU3pzUmFfZ2pSMzdiZ0w5clBJVzRpUFhFdzFPLUpPV1k?oc=5",
+"f": "O GLOBO",
+"d": "2026-12-10T16:06:44+00:00",
 "b": "engenharia de dados"
+},
+{
+"t": "Vagas e formação em tecnologia: Avanade, CSU Digital, Foursys e Marlabs abrem inscrições - IT Forum",
+"u": "https://news.google.com/rss/articles/CBMikAFBVV95cUxONEsydXE5alk5NXU0UzNxX0xyTWQtbmpuWmdRdW1TUUFqUWpOY3hxZmpIZF9wM3ZjbHJweFNmckJjbWJJNGdqbm9KczhNWlc1SWdQZE5KSVlxdWFCWjZWdm1IQ0RYZHhVaHdwWlEzbUc4N09mV01wNjBhb1JXRnNNTEpPYnJRa0s2U2dmUUoxNHjSAZABQVVfeXFMTjRLMnVxOWpZOTV1NFMzcV9Mck1kLW5qblpnUXVtU1FBalFqTmN4cWZqSGRfcDN2Y2xycHhTZnJCY21iSTRnam5vSnM4TVpXNUlnUGROSklZcXVhQlo2VnZtSENEWGR4VWh3cFpRM21HODdPZldNcDYwYW9SV0ZzTUxKT2JyUWtLNlNnZlFKMTR4?oc=5",
+"f": "IT Forum",
+"d": "2026-12-10T15:01:48+00:00",
+"b": "ciência de dados"
 },
 {
 "t": "Com 32 lojas no Rio Grande do Sul, o Grupo Imec decidiu, nos últimos dois anos, dar mais peso ao trade marketing e ao retail media. A rede, que nasceu em Lajeado, no Vale do Taquari, e hoje opera as bandeiras Imec Supermercados e Desco Atacado, en",
@@ -149,13 +177,6 @@
 "b": "ciência de dados"
 },
 {
-"t": "Estudantes de Ciência de Dados e Inteligência Artificial são finalistas da Hack Brasil 2026 - Portal PUC-Campinas",
-"u": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPTXJ0Rk5MRDl6MWtib0lqZEZtT0xJQ1pHcWNkdGU3RmI3VVNlZEdvM2lzZnEyY3kxTEhjQzF3ZThBTVZ5YXdsUmZwTDhzRXRIb3FRZWVnWHpFbVVQQTczSWFyc3dXQXY4TGpHWV81Ylk5bjlBWEswaF9CbEswamR2YzN3QmFxcGctTEJtdVRzeFNZamxrT1hxTmEtOWMteGo2cjlrblllN3J5eDlnYjRDMEwzUk83WlZ3X2xBTzJfUWRadw?oc=5",
-"f": "Portal PUC-Campinas",
-"d": "2026-12-10T12:43:04+00:00",
-"b": "ciência de dados"
-},
-{
 "t": "Gemini Agent: Google amplia agentes de IA e apresenta os Gemini Minis para automatizar tarefas",
 "u": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1vTjQ3Z3pwVFlhVlphSE1lWkh4eWl2OGtTNlpOSWViUDdabzNoTWxKaDJURE9vMWduUnNpcWZMeGhJOUROQkM4eU9nMGhtdGdpOC1lQWNldV9jZnVtZklmamNra3paWko5OGpmREhlU0FYMmFUMmxJaTB3?oc=5",
 "f": "Quero Bolsa",
@@ -175,13 +196,6 @@
 "f": "Let's Money",
 "d": "2026-12-10T10:59:22+00:00",
 "b": "machine learning"
-},
-{
-"t": "Inteligência artificial revoluciona a análise de dados no campo",
-"u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOTzlQVDQxREtSWGs3YUhiVEwyUGVUSkY1S3FELWVXYWt1dElLTi1lRm5xb2pzeDBwY3gxS2xtUG5TWkh6U1lGSVF1dU4ySjgtY1Jsbmh4QkRZd2tnUnBuUGlsZUJQTXFkMnBqSkgyMHhSSW5LLTJwSVVXeDhaN051WHd3QzVLUnllWWc3cWljVndQU2ZrclhMbzk4WXFUNElGZWZjRTFuOWdhaTJV?oc=5",
-"f": "bra1.com.br",
-"d": "2026-12-10T10:30:54+00:00",
-"b": "análise de dados"
 },
 {
 "t": "FGV Direito Rio lança obra sobre proteção de dados e IA",
@@ -254,6 +268,13 @@
 "b": "análise de dados"
 },
 {
+"t": "UniSenai MT lança dois novos cursos de graduação em Cuiabá para 2027",
+"u": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPUTdka2l4R3JJV2JTSGVGMW5hUERaRDhyY1R6SWxhb3VRWHl6aVl1M1FPSzVoR2x3QVdDSHNGMDNyMzAtX3Z4SVBMaTBmcTNORlplRGsyT3pQdGRxakl3THhKLUZ3X2NNS2ZSNmZYOUhtTEZqZGxrbExocGRtT0NUN0kzNEthT0tCVGVuNXNhT0RscWg0M0lDLTV3?oc=5",
+"f": "PNBONLINE",
+"d": "2026-12-09T19:00:00+00:00",
+"b": "ciência de dados"
+},
+{
 "t": "Jean Pierre Lessa e Santos Ferreira aborda a aplicação da IA no varejo",
 "u": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPWmd4QWpJRlptSWFLV1VDTkRvU2VWRUVhdmIyQ24tVm9uUU81dll4SFFvM21IRWtrTS1aeXlhcjVEa1dQZmRzQTB6QTZpZUJPTWNpNWZ4X25XNlJUOVQ5UGZHZFd1c1pJdS04OUk2b09Nc3JmUndodzE0cmFWalM2dThQRTVmcExNWk9weGZCYUZUVVZ3a2NmWFpUX0ZXUDUtWHVvV1ZVNHotTXVaSTl2OHdOWlF5dw?oc=5",
 "f": "Band",
@@ -261,25 +282,11 @@
 "b": "machine learning"
 },
 {
-"t": "Black Friday em Goiás: pedidos em marketplaces sobem 4%, mas valor por compra cai 10%",
-"u": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNeV9TZ3VHLVBra0plUXJMVFU5Mk1CZi1jWUpiY0tvaThuTGtnNXc2ckRBeXZncGJrY0dXUThpY0g0U1dXVXBmd0NBOGZWaHBfV2M5OWMtMmxXS3dCRDhiUGlDMWdYQnJJXzFhdUQyU0NaaHhhb1poQWFQWnM5WWR0UEoxZjJjd2g0TWVGQ3gxdmpXUU9UYjJqNDZBY0U0ekZSSW9veWxXczQ?oc=5",
-"f": "STG News",
-"d": "2026-12-09T11:04:41+00:00",
-"b": "metodologias ágeis"
-},
-{
 "t": "Procura por faculdade gratuita de ciência cresce 53% no interior de SP",
 "u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQV21xUm50VGZfSTJQTnBFdC1ZT3c0UkNKMFlpWlYwRlN6TkN1UnR4d2FtUFBkMFNpbjJCZjBubk5YS09ianFrd3hIalU5eHVKS05BU1cwcG52WjgwQXpkUklJZU92Z1JvenBvek9ZYXFNR2EtaUtULWladXl5M0FmZTRnOXVKaG1GZHBjOHVzZHBCemJFckFnSzcxV0lHYWxJWUpFU1RzTVZZbjFn?oc=5",
 "f": "CNN Brasil",
 "d": "2026-12-09T01:30:54+00:00",
 "b": "ciência de dados"
-},
-{
-"t": "Acreditação hospitalar como estratégia institucional",
-"u": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1lX0RIZnYyRXkzU2FUNzZwQzdiVlJyYTRqUExDdU5WZG9aSmxFZU1FUklxZjNPb2dyd1o1VHBzUTFON3NVQktCaURmYmNTeWN6anFKVDdDNXpFQVgtQld6S3A1OFNidEE?oc=5",
-"f": "Medicina S/A",
-"d": "2026-12-08T23:41:08+00:00",
-"b": "business intelligence"
 },
 {
 "t": "Seminário sobre Integração de Informação Geoespacial com IA acontece no MundoGEO Connect 2027",
@@ -294,13 +301,6 @@
 "f": "Clube do Remo",
 "d": "2026-12-08T20:43:30+00:00",
 "b": "análise de dados"
-},
-{
-"t": "UniSenai MT lança dois novos cursos de graduação para 2027",
-"u": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOTGJVMGNLMFViVjE1WGRoelhnckZuNzlaWC05ZWJDU0JVTUxmckg5cmp0akppMDFRbnpzbTJlX09UYjZPd2ZoZmxzYXpnelhVVDV6NTNZcFZqRzgtVUZseE9SYlJOUThvNjlhV240ajRsVW1jUDdOOWRESjNZbDZMOWFQcGd2bnFXSlR5X3hwNGxDTElrcnh0NDBPNWk1NEZkWVdWWnRaTDFaVUdBSUgyc1NhOGhsM1RhUmc?oc=5",
-"f": "MT Econômico",
-"d": "2026-12-08T19:57:45+00:00",
-"b": "engenharia de dados"
 },
 {
 "t": "O Power BI está morto",
@@ -338,13 +338,6 @@
 "b": "inteligência artificial generativa"
 },
 {
-"t": "Curso gratuito da Ufes ensina a usar ciência de dados para organizar e divulgar acervos culturais",
-"u": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPSjYyelhHeVlhWG51ckVzT3RFaWtKSnoyRFRXbjhNYnU1bER2RUM2YkJ3S3ZEWWUzcW5jM0ZGaV9vcGtnbVlJNE93NWZ0Uml3Y3VLaFJhazJnRF9pTU93elMwSGJiaDBDTDltbG03bm1QR09jdGQxNVY2UG9neXdseF80eDZFWll5dXRNcFl0LWxjNnEwcHItSVJtVjRTU2lDOWIyUHUtWEFfdWFnZmRhcklsdFk?oc=5",
-"f": "Universidade Federal do Espírito Santo",
-"d": "2026-12-08T13:55:00+00:00",
-"b": "ciência de dados"
-},
-{
 "t": "USP recebe inscrições para 6 cursos gratuitos, totalmente online e com certificado",
 "u": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNbXdxdWk1LXRwWEhWRk90cmltMno0cDl6TkVGakNDQlVQa19XX29fdHdYTzZsVGNrSXJ2bzEtRXJuMDduVVpmbVpXQllXSlItdXRZQ3djVGl4eXJWS0g0UFVhSVY1bE1pMWhMT1Q1ZUdrUGRJWV9GSUVmUVE3aTdTS1JiWnF2enNGQnFRRW1XN2p0OTBxMU40cmNsUlgyMXpSR2lNMmFCTEJsVFJ3d0ZkeF94YzV4eTBfalVrR0gxeWw?oc=5",
 "f": "Hora Brasil",
@@ -354,7 +347,7 @@
 {
 "t": "3ª Assembleia Geral Ordinária da Renouv aprova os Grupos de trabalho para 2027 e as sedes dos Seminários Nacionais",
 "u": "https://news.google.com/rss/articles/CBMigwJBVV95cUxPRlNRMjJBd1ZWeUtaSDBDb0JsdkQwQmdFQi0wa2FKb0Z4d3pjM2FFZTFIMEZjdGNldC16dGtmNE9OdkpZZGtGU0NTcHRvVEtRaXcxX3pvZ0ZwSHFvZTlsU1NYUzNsUnpEMFA1RjRJaVh6RTRUMWItazhONWtlQ29hU3BZdWE5RWlpZ3pCNUFmYjhTQnlycEt1V2dSb1BkZzlfWml5elJLakpITjMtWmlNcS1yMjdOX2c2UkdBUTgzU3MtYkh0TUljQ3Vva0t4c25XaUs5U3FSNjFRV01MUTVubDRhMEplenFxcmxpREhRMEh1cHFKT3B0NHZOekxqVmpxbHJF?oc=5",
-"f": "www.gov.br",
+"f": "GOV.BR",
 "d": "2026-12-08T11:38:00+00:00",
 "b": "Power BI"
 },
@@ -373,17 +366,17 @@
 "b": "metodologias ágeis"
 },
 {
+"t": "Seminário de Física \"Uncovering the Minimal Ingredients of a Physical System Using Interpretable Machine Learning\"",
+"u": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOM3d3VFZIb2JwN2d1WmFralNGMlJpaFY3WU1YQi1oYXlqaXhwb0IzdE9oTnhyYzlzSUV1Q2pvREdBTWJrUUZteDZ6QTNnM3pVVW5zaC1JLVpBa3cxS24xcjdJc3hhU2lrRDhRUi0ta2RQb1VXM0N6bVpEZTA3UTh1bzc5X1o0Y3JKVEJMbmNxc25sVjBlWjVuYzRsZ0cwdUJIMUhNbEFYZDVVLVdsbVhpdDFzWjNEVWJQTWl2YzZXQ2NSem1BWGNZ?oc=5",
+"f": "Faculdade de Ciências da Universidade de Lisboa",
+"d": "2026-12-08T01:15:09+00:00",
+"b": "machine learning"
+},
+{
 "t": "Aluno do Insper volta do programa de verão da Universidade de Illinois ainda mais fascinado por ciência de dados",
 "u": "https://news.google.com/rss/articles/CBMimAJBVV95cUxOdzBhRXN5cWZ5bDk4Rm1IeEM5NC02YkRobjRnWTNNV2pNVHhfYmcxSThNRnl4Xzl0S0hVTWk5WkpMbnFnbVdIYl9jSC1pVVB6RlBkNnFGb25UdWJOSjE1R3NjN3dfX1lmVUJDcnVobDhXdkJ0RHA4cTl6ejJmYXJUZmRGeVY0MVUyUzFtYTlod2VOMzFLWHAySjVxOWs5cDVYa09BMnc0VXA2ZUx5cC1rSlNhNFM0c1RzOFVaNEpnWUpTbTB6cnFRNlhGb05iUjVZNXlxZ0QyS0FIYnlxZERDYVZrUnRVa0tYVTY3Y1F4cGxXYjhfTXJPbmhweHpIazJ6RUZHdi1KdmtVRGtIM2VwTVJtcjY2VWhs?oc=5",
 "f": "Insper",
 "d": "2026-12-07T20:06:00+00:00",
-"b": "ciência de dados"
-},
-{
-"t": "CGU institui política de governança para soluções de inteligência artificial e ciência de dados",
-"u": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNUVd1SVoyX0hOUHpmeFhUVEg3ci1iRFNuWnc4dnRDbG8tMWdmaVlxekw0OFE1cVBucGQ3SWtGaU5YUTVnXzd1Uk0yR1pTcGtVcGlSNFhXLTc2WGFjRG1QUW8wakNINlZWT0hYT1RCU1NhTG9VNFlfa0x5WnNXcWtRVDNUV19HVDNnSVVqd3FueTNYZTZuTHdjbFAtYTYwcmg0b2l2Mk42UTlISHJXZk5LNXlVSHZBMHhxc0phY0M2SEhMTjA?oc=5",
-"f": "plantaonews.com.br",
-"d": "2026-12-07T19:07:00+00:00",
 "b": "ciência de dados"
 },
 {
@@ -415,11 +408,11 @@
 "b": "ciência de dados"
 },
 {
-"t": "Falta de profissionais de IA atrasa mais da metade das empresas, diz estudo",
-"u": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNRHJodUJjVDNIWkFLWm9BZFd3S3dTQ2QwbE12dHo4MEpmNENXMWgxR3VEdkZFNkp1ck1pVUtrOWt1RE0wa3lwakRfVlhCRWhhek1Ca1JiMXQ0NnpPUWIzVlRTUUFHSTdpOHF2UXNTRC1uSFktTzZYaTl2c3ZMOXpxVnMzQi1VRjdiUlhmWGhlMkZZN1Y1VTBTM2NQaGhrbl9wckpfb0thb1lLQTRTcVppdTF6Y3RJbldiM2ZnZHlNbWRKOGtxWVk5SDREV3RSUQ?oc=5",
-"f": "CNN Brasil",
-"d": "2026-12-05T19:03:15+00:00",
-"b": "machine learning"
+"t": "Mapa do Trabalho Industrial 2027-2030",
+"u": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOT1FfZEVOMDk5TmlBZTFSQllGTkREbmxjZFdEYWhqWUJZVDFnVUpwMERoUHN2cGxBSktRNTE0VGdxMkRjOHpCMVZELXhpUjd0V2l5RzQ0UGRUT2t5RGNadnVJeFJNVjJTeEJ5Q0ltZUN4ZGRVN0tSX09WTnNCdjFFUW1nNFFCVkhVVkJ5dXAwVlVhNlRJOFJtTjFrUDdJNmlHWDFjUG5JNFNSTkRjV2NzckVrX1BSemtaSjBwY2xLSVVBaXBo?oc=5",
+"f": "Portal da Indústria",
+"d": "2026-12-07T08:00:00+00:00",
+"b": "Power BI"
 }
 ]
 }

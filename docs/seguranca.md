@@ -217,6 +217,34 @@ aviso de preço por push (a rotina trata só o dono) e a função `garmin` (não
 (mesmo orçamento de IA da casa). **Dados compartilhados:** ela edita os mesmos produtos, lojas, vínculos, junções e ajustes de alertas do dono, não uma cópia.
 **Ordem de publicação:** SQL (057) → função `radar` → função `rac-ia` → site; por último a 058 (liga a IA fiscal para a casa; o mesmo arquivo traz o comando de desligar).
 
+### Minhas Finanças: só o dono, inclusive diante da casa (091, 13/12/2026, aplicada)
+
+**Minhas Finanças (`#minhas-financas`) não faz parte da área compartilhada "Finanças e compras".** Decisão do dono: é exclusivamente dele, e a Fernanda não vê nada. Detalhe em `docs/minhas-financas.md`, seções 1, 3.4 e 7.
+
+- **Banco (15 tabelas `mf_*`):**
+  - política "so o dono": `dono = auth.uid()` e quem está logado fora de `membros`;
+  - trava "mfa" restritiva;
+  - `revoke all` de `public`, `anon`, `authenticated` e **`service_role`**, com grants só a `authenticated`;
+  - `mf_alteracoes` só leitura e apagar (grava apenas o gatilho `mf_registrar_alteracao`, SECURITY DEFINER e sem execução para ninguém);
+  - filhas referenciam a pai por `(id, dono)`;
+  - as 15 tabelas estão no catálogo da auditoria (050) com trava e backup.
+- **Sem `service_role`:** nenhuma rotina do servidor (resumo da manhã, Monitor, backup semanal, IA) lê estes dados. O backup semanal do servidor usa uma lista fixa sem `mf_*`, então nada falha. Os dados vão só no backup baixado pelo dono (Sistema → Exportar tudo) como `so:"exportar"`: a restauração automática **não** os recoloca, o que fica como pendência registrada.
+- **Função `minhas-financas`:**
+  - `verify_jwt` ligado; JWT conferido e 2ª etapa;
+  - membro da casa recebe 403 antes de ler;
+  - grava **com o JWT do dono**, portanto sob a mesma RLS, e não usa chave de serviço;
+  - credenciais do provedor só nos Secrets (`PLUGGY_CLIENT_ID`, `PLUGGY_CLIENT_SECRET`);
+  - resposta e log só com códigos e contagens.
+- **Site:**
+  - rota sem `casa:true` e guarda `isOwner()`;
+  - nenhum provedor, widget, Busca, Timeline, RAC Hoje, Sinais, resumo ou Inbox lê `mf_*` (teste estático);
+  - nada em `localStorage`; erro registrado só com o código.
+- **Conferido no banco real em 13/12/2026** (transação desfeita no fim):
+  - dono: lê, grava e o histórico registra;
+  - Fernanda: 0 linhas; insert negado (42501), mesmo informando o id do dono; update e delete afetam 0 linhas;
+  - `anon` e `service_role`: negados (42501).
+- **Conferido na função publicada:** sem token 401; com a chave pública e sem usuário, 401 `sem_login`; GET 405.
+
 ### Central Fiscal: rotinas, consulta oficial e retomada (20/11/2026; migration 060 proposta, não aplicada; 061 reservada em `supabase/propostas/`; função `fiscal-consulta` não publicada e DESLIGADA por padrão)
 - Tabela nova `notas_fiscais_consultas` (log das consultas oficiais): RLS ligado, sem `anon`, só `SELECT` para quem entrou (política da casa + trava restritiva "mfa"), no catálogo da auditoria e no backup (`SEG_TABELAS`, `dep: "060"`); **ninguém escreve direto**, só as funções `security definer` (`search_path` vazio). O `service_role` não herda privilégio de tabela: acessa só pelas funções, que só ele executa (`nf_validacao_pendentes`, `nf_validacao_registrar`, `nf_entradas_retomar`, `nf_entradas_reconciliar`, `nf_rotina_fiscal_sql`).
 - **Situação fiscal só muda com evidência oficial** (origem `sefaz_ws`, mesma chave, cStat e protocolo válidos, evidência registrada); resultado sem evidência vira `invalida` e nada muda. Sem CPF no log (constraint `nf_tem_cpf`). Cancelamento posterior preserva compra e histórico.

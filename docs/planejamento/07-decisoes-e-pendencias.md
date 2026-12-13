@@ -558,3 +558,13 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Supera** a pendência de 05/12/2026 ("não existe tela real Finanças"); o bloco Finanças da Central de Compras continua onde está.
 - **Mantido:** sem saldo e sem entradas (decisão de 11/12/2026, Doc 26, seção 3); a Fernanda não vê. Detalhe: `docs/financas.md` e `19-registro-de-decisoes.md`, seção 19.
 
+## 13/12/2026 · Minhas Finanças (decisão do dono)
+- **Decisão do dono:** criar o módulo **Minhas Finanças** (`#minhas-financas`), exclusivo dele, independente da Central de Compras, da Central Fiscal, de Minha Casa e de `#financas`, com Open Finance real.
+- **Supera** a decisão de 11/12/2026 (Doc 26, seção 3) que adiava a Central Financeira e a integração bancária.
+- **Mantido:** `#financas` e os dados antigos não mudam.
+- **Pendências do dono:**
+  - criar a conta na Pluggy e configurar os Secrets `PLUGGY_CLIENT_ID` e `PLUGGY_CLIENT_SECRET`;
+  - conectar as instituições pelo Meu Pluggy;
+  - validar no iPhone.
+- Detalhe: `docs/minhas-financas.md` e `19-registro-de-decisoes.md`, seção 21.
+

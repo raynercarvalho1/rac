@@ -1,4 +1,4 @@
--- 092 · RAC Intelligence: liga a leitura real das fotos do abastecimento (abastecimento.interpretar) para o dono e para a casa. NÃO aplicada ainda; reexecutável.
+-- 092 · RAC Intelligence: liga a leitura real das fotos do abastecimento (abastecimento.interpretar) para o dono e para a casa. Aplicada em 14/12/2026 (apply_migration, conferida por leitura de ia_config); reexecutável.
 -- Decisão do dono (14/12/2026, docs/veiculos.md): sem modo demonstração no abastecimento; a leitura por IA é opcional, real, e a Fernanda (casa) também usa.
 --   1) o banco já aceita a ação em acoes_reais desde a 016 (a restrição da 083 continua igual: nada muda na estrutura);
 --   2) acrescenta 'abastecimento.interpretar' em acoes_reais, acoes_casa e acoes_reais_casa, só se ainda não estiver (rodar de novo não duplica);

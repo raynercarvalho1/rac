@@ -3432,8 +3432,20 @@ Família e da Casa.
 - **Testes:** `veiculos`, `ia`, `estrutura`, `navegador` (fluxo novo inteiro a 375 px, inclusive a IA real da Fernanda só preenchendo), `mobile_rascunho` e `rac_tech` passando; suíte completa registrada no PR.
 - **Validação visual** no Chromium a 440 × 956, dono e Fernanda, claro e escuro: sem rolagem lateral, sem texto cortado, alvos de 44 px, texto ≥ 12 px, sem erro no console.
 
+- **PR #270** com o CI completo verde no último commit (`ea52130`). As falhas no caminho eram testes que guardavam o estado antigo e foram atualizados antes do merge:
+  - a última migration (091);
+  - a versão `2026-12-13.3`;
+  - o C3 na frota;
+  - as ações de Veículos;
+  - um registro do RAC Knowledge que tirava um procedimento do topo da busca.
+- **Suíte completa local verde:** grupo 1 com 3.213 testes e 0 falhas; grupo 2 com 73 de 73.
+- **PR #270 mesclado por squash** (`85f4b4d`). Na `main`, "pages build and deployment" ficou verde.
+- **Site conferido no ar:** `sw.js` com `VERSAO = "2026-12-14.1"` e `js/familia.js` servido com `veicTopo`, `abInformarKm` e `veicIaReal`.
+- **`rac-ia` versão 31**, publicada pelo workflow `rac-ia-publicar.yml` (CLI 3.6.0, testes antes). Conferida: ativa, `verify_jwt` desligado e os 9 arquivos iguais aos da `main`.
+- **092 aplicada** (`apply_migration`, `092_ia_abastecimento_real` na lista de produção). Conferida em `ia_config`: modo REAL, limite R$ 50 e a ação uma vez em cada lista (`acoes_reais`, `acoes_casa` e `acoes_reais_casa`).
+
 ### 2. O que estamos fazendo
-- PR, CI, merge, publicação do site, publicação da `rac-ia` pelo workflow e aplicação da 092, nessa ordem; o estado conferido entra como nova linha deste dia.
+- Nada em andamento do lado do código.
 
 ### 3. O que vamos fazer
 - O dono testa no iPhone e com foto real (o custo de cada leitura aparece em `ia_uso`).

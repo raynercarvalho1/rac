@@ -98,8 +98,9 @@ Quem é da casa (papel `casa`) só usa as ações listadas em `ia_config.acoes_c
 - O site **não tem mais modo demonstrativo nem o caminho de colar a resposta do Claude** no abastecimento: o botão
   **✨ Ler as fotos com IA** só aparece quando `ia_config` libera a leitura real para quem está usando (`NUCLEO.iaAcaoReal`, a mesma
   regra de `decidirModo`). A leitura só preenche os campos vazios e mostra as diferenças; só o Salvar grava (`docs/veiculos.md`).
-- Ordem de publicação: site → `rac-ia` (workflow `rac-ia-publicar.yml`) → 092. Antes da 092 o botão fica escondido; o estado aplicado
-  é registrado no histórico diário e no RAC Knowledge depois de conferido.
+- **Publicado e conferido em 14/12/2026:** site `2026-12-14.1`; `rac-ia` versão 31 pelo workflow (9 arquivos iguais à `main`,
+  `verify_jwt` desligado); 092 aplicada (`ia_config`: a ação em `acoes_reais`, `acoes_casa` e `acoes_reais_casa`, modo REAL, limite R$ 50).
+  Falta a primeira leitura real com foto, pelo dono (o custo aparece em `ia_uso`).
 
 ## Liberação por ação e por papel (016)
 

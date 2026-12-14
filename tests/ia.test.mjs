@@ -977,7 +977,8 @@ const trecho = (t, ini, fim) => { const i = t.indexOf(ini); assert.ok(i >= 0, "n
 test("site: a interface de IA está ligada e os textos seguem o modo que veio do servidor", () => {
   assert.match(appJs, /var IA_LIGADA=true;/);
   assert.ok(!/IA_SO_DEMO/.test(appJs + sisJs), "sem marca de modo no site: quem decide é o servidor");
-  assert.match(famJs, /if\(typeof iaLigada==="function"&&iaLigada\(\)\)f\.appendChild\(iaBotao\(\{modulo:"abastecimento",acao:"abastecimento\.interpretar"/);
+  /* abastecimento (14/12/2026): o botão só aparece quando o servidor faz a leitura real para quem está usando (ia_config, NUCLEO.iaAcaoReal) */
+  assert.match(famJs, /racIA\("abastecimento","abastecimento\.interpretar",\{texto:"",imagens:imgs\},ctx\)/);
   assert.ok(!/mercado\.nota/.test(merJs), "a leitura de nota pela foto do Mercado (IA, demonstração) saiu do site no lote G; a leitura de notas é a da Central Fiscal");
   assert.match(sisJs, /if\(typeof iaLigada==="function"&&iaLigada\(\)\)try\{root\.appendChild\(sisIA\(\)\)\}/);
   /* os textos distinguem DEMONSTRAÇÃO (simulada, sem custo, não salva) e REAL (usa o orçamento, conferir antes de salvar) */
@@ -1024,13 +1025,13 @@ test("site: resposta DEMO vai só para a prévia (sem salvar); só REAL sem _dem
   assert.match(b.slice(demo, real), /previa\.appendChild\(iaPrevia\(r\)\);return\}/);
   const previa = trecho(appJs, "function iaPrevia(", "\n  /* botão");
   assert.ok(!/button|onclick|real\(/.test(previa), "a prévia não tem botão nem caminho para salvar");
-  /* e as conversões recusam _demo (segunda proteção) */
-  assert.match(famJs, /real:function\(r\)\{var t=NUCLEO\.iaAbastTexto\(r\);if\(!t\)return;/);
+  /* e as conversões recusam _demo (segunda proteção); no abastecimento, só REAL chega ao formulário */
+  assert.match(famJs, /r&&r\.ok&&r\.modo==="REAL"&&r\.resultado\?NUCLEO\.iaAbastTexto\(r\.resultado\):""/);
 });
 
-test("site: os jeitos manuais continuam lá (pedido ao Claude, colar a resposta, conferir e salvar)", () => {
-  const claude = trecho(famJs, "function abClaude(", "\n  /* ====="), form = trecho(famJs, "function abForm(", "\n  /* registro antigo");
-  for (const x of ["PEDIDO_ABAST", "Colar a resposta", "function ler()"]) assert.ok(claude.includes(x), "abClaude perdeu " + x);
-  for (const x of ["abClaude(", "Salvar abastecimento", "salvar.onclick", "SB.from(\"registros\").insert(row)"]) assert.ok(form.includes(x), "abForm perdeu " + x);
+test("site: o jeito manual continua lá (preencher, conferir e salvar sem IA); o colar do Claude saiu (decisão do dono, 14/12/2026)", () => {
+  const form = trecho(famJs, "function abForm(", "\n  /* \"Informar km\"");
+  assert.ok(!famJs.includes("function abClaude(") && !famJs.includes("PEDIDO_ABAST"), "sem o caminho de colar a resposta do Claude");
+  for (const x of ["Salvar abastecimento", "salvar.onclick", "SB.from(\"registros\").insert(row)", "preencha os campos à mão"]) assert.ok(form.includes(x), "abForm perdeu " + x);
   for (const x of ["var PEDIDO =", "function tentarResp()", "function lerEConferir()", "function salvarNota("]) assert.ok(!merJs.includes(x), "o fluxo antigo de nota do Mercado saiu (lote G): " + x);
 });

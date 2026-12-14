@@ -7,7 +7,7 @@ import type { Resposta } from "./contrato.ts";
 
 const FIXTURES: Record<string, (ctx: Record<string, unknown>, entrada?: Entrada) => Record<string, unknown>> = {
   "abastecimento.interpretar": (ctx) => ({
-    veiculo: ctx.veiculo_sugerido === "carro" ? "carro" : "moto", data: null, km: 0, litros: 1, preco_litro: 1, total: 1,
+    veiculo: ctx.veiculo_sugerido === "carro" ? "carro" : "moto", data: null, hora: null, km: 0, litros: 1, preco_litro: 1, total: 1,
     combustivel: "gasolina", posto: "POSTO DEMONSTRAÇÃO", alertas: [],
   }),
   "mercado.nota": () => ({

@@ -1,0 +1,27 @@
+# Radar de Preços · Entrega 1: teste técnico das lojas (scripts/radar_sondar_sites.mjs; docs/radar-fontes.md, "Teste técnico das lojas").
+# Só leitura pública: obedece ao robots.txt, identifica-se, 1 pedido a cada 5 s, sem login, sem CAPTCHA e sem contornar bloqueio.
+# Sem nenhum secret e sem gravar nada no repositório; o resultado vai para o resumo do job. Roda à mão e quando o script muda num PR.
+name: Radar · teste das lojas
+
+on:
+  workflow_dispatch: {}
+  pull_request:
+    branches: [main]
+    paths: ["scripts/radar_sondar_sites.mjs", ".github/workflows/radar-sondar-sites.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  sondar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Sondar as 7 lojas
+        run: node scripts/radar_sondar_sites.mjs

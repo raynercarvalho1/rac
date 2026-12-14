@@ -61,3 +61,10 @@ Enquanto isso, ofertas do Mercado Livre continuam sendo registradas à mão.
 ## Estado operacional — pausado (06/12/2026)
 
 O Radar está **pausado para uso operacional e melhorias futuras**. A rotina cron permanece tecnicamente ativa, mas a descoberta automática está desligada por configuração ausente (padrão seguro do código). A consulta de produção encontrou quatro itens monitorados, três lojas ativas e nenhuma oferta em `radar_ofertas`; não havia ofertas vinculadas para a coleta tradicional. Não tratar o Radar como monitoramento contínuo disponível. Nenhum cron, secret, dado ou função foi alterado para registrar esta pausa. A retomada exige revisão e validação ponta a ponta, orçamento/credencial e autorização do dono.
+
+## Teste técnico das lojas (Entrega 1, 14/12/2026)
+
+Decisão do dono: cada rede só vira fonte depois deste teste; a que não puder ser lida de forma pública e permitida fica **sem fonte** (só o histórico), sem nenhum contorno.
+- **Como:** `scripts/radar_sondar_sites.mjs`, rodado pelo workflow `radar-sondar-sites.yml` no GitHub Actions (a nuvem do agente não alcança essas lojas). Lê o `robots.txt` e obedece; identifica-se (`RAC-Radar/1.0`); um pedido a cada 5 s; uma tentativa por endereço; para na loja em 401/403/429, desafio anti-robô ou login; sem secret, sem cookie, sem gravar nada. Em loja VTEX, tenta só a API pública de catálogo (`/api/catalog_system/pub/products/search`) se o `robots.txt` permitir.
+- **Lojas:** Confiança, Chicarolli, Pão de Açúcar, Sam's Club, Carrefour (Mercado), Atacadão e Assaí.
+- **Resultado:** registrado abaixo depois da execução no GitHub.

@@ -3454,3 +3454,25 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Próximos passos de Veículos seguem em `docs/veiculos.md` (Manutenção).
+
+## 14/12/2026 · Radar de Preços, Entrega 1
+
+### 1. O que fizemos
+- **Auditoria técnica do Radar** (só leitura) e **decisões do dono** numa sessão de perguntas (Grill Me): evoluir o Radar existente em 3 entregas; registro em `19-registro-de-decisoes.md` (seção 23) e em `docs/radar.md` ("Entrega 1").
+- **Lote implementado na branch `claude/sleepy-wozniak-31x472`:**
+  - núcleo: `rdiResumo`, `rdiIdentificar`, `rdiPrioridade`, `rdiAcabando`, `rdiEfetiva`, `rdiAlvoSugerido`, `rdiPagouMais`, `rdiPlano`, `rdiLista`, `rdiHoje`, `rdiValidar`; calibrado com as 299 compras reais (13 alta, 43 normal, 243 baixa; 28% "a conferir", então sem IA);
+  - módulo `#radar` (`js/radar-precos.js`, dono e casa) com Hoje · Produtos · Alertas · Ajustes e a ficha do produto; `RACmercado.linhasCentral()` como única leitura da Central; nada grava compra;
+  - migration `093_radar_entrega1.sql` (colunas de prioridade, preço-alvo e identificação; `radar_origens`, `radar_relacoes`), no backup e no catálogo;
+  - teste técnico das 7 lojas: `scripts/radar_sondar_sites.mjs` + workflow `radar-sondar-sites.yml` (robots.txt, sem login, sem contorno);
+  - versão do site `2026-12-14.3`.
+- **093 aplicada em produção** (`apply_migration`, `20261214233404 093_radar_entrega1`) e conferida por leitura: 14 colunas, RLS, "casa" + "mfa" restritiva, sem anon, `service_role` só lê `radar_origens`, catálogo; os 4 produtos antigos preservados.
+- **Erro achado pelo teste antes da produção:** a regra "valor e unidade da medida juntos" deixava passar valor sem unidade (CHECK com nulo passa); corrigida e registrada no RAC Knowledge (`erro/check-com-nulo-passa`).
+- **Testes:** `radar_entrega1` (núcleo, 093 no PGlite, rota, desacoplamento, tela a 440 × 956 de dono e Fernanda nos dois temas, sondagem); testes que guardavam o estado antigo atualizados (versão, menu com 39 rotas, páginas da Fernanda com o Radar).
+- **Validação visual** no Chromium a 440 × 956, claro e escuro: sem rolagem lateral nem erro no console; corrigidas as abas que quebravam em duas linhas, a aba atual sem destaque no tema RAC Tech e o valor em destaque com cor de alerta.
+
+### 2. O que estamos fazendo
+- PR, CI, merge e publicação do site; rodar o teste técnico das lojas no GitHub e registrar o resultado em `docs/radar-fontes.md`.
+
+### 3. O que vamos fazer
+- Entrega 2: coleta nas lojas aprovadas, comparação por medida e embalagem, push (Urgente e preço-alvo) e religar o cron.
+- Entrega 3: SerpApi, prova de conceito do Mercado Livre (depois que o dono criar o aplicativo) e a lista da semana por mercado.

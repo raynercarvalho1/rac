@@ -22,7 +22,7 @@
     campo("preco_litro",/"?pre[cç]o[_ ]?(?:por[_ ])?litro"?\s*[:=]\s*"?(?:R\$\s*)?([\d.,]+)/i);campo("total",/"?total"?\s*[:=]\s*"?(?:R\$\s*)?([\d.,]+)/i);campo("data",/(\d{4}-\d{2}-\d{2})/);
     function n(v){if(typeof v==="number")return v;v=String(v==null?"":v).replace(/[^\d,.-]/g,"");if(!v)return null;if(/,/.test(v))v=v.replace(/\./g,"").replace(",",".");var x=parseFloat(v);return isFinite(x)?x:null}
     var ve=String(j.veiculo||"");
-    var r={veiculo:/moto/i.test(ve)?"moto":/c3/i.test(ve)?"c3":/carro|civic/i.test(ve)?"civic":"",
+    var r={veiculo:/moto/i.test(ve)?"moto":/carro|civic/i.test(ve)?"civic":"",hora:/^\d{2}:\d{2}$/.test(j.hora||"")?j.hora:"",
       data:/^\d{4}-\d{2}-\d{2}$/.test(j.data||"")?j.data:"",km:j.km==null?null:parseInt(String(j.km).replace(/\D/g,""),10)||null,
       litros:n(j.litros),preco:n(j.preco_litro!=null?j.preco_litro:j.precoLitro),total:n(j.total),
       alertas:(Array.isArray(j.alertas)?j.alertas:[]).map(function(a){return String(a||"").trim()}).filter(Boolean),combustivel:String(j.combustivel||(/gasolina|etanol|[aá]lcool|diesel/i.exec(t)||[""])[0]).toLowerCase().replace(/[aá]lcool/,"etanol"),posto:String(j.posto||"").trim()};
@@ -698,7 +698,7 @@
   /* RAC Intelligence → o mesmo texto que a pessoa colaria no fluxo manual: assim a conferência e o salvar continuam os
      de sempre. Resultado de demonstração (_demo) nunca vira texto (segunda proteção; a primeira é o botão não chamar). */
   function iaAbastTexto(r){if(!r||typeof r!=="object"||r._demo)return "";
-    return JSON.stringify({veiculo:r.veiculo||null,data:r.data||null,km:r.km==null?null:r.km,litros:r.litros==null?null:r.litros,preco_litro:r.preco_litro==null?null:r.preco_litro,
+    return JSON.stringify({veiculo:r.veiculo||null,data:r.data||null,hora:r.hora||null,km:r.km==null?null:r.km,litros:r.litros==null?null:r.litros,preco_litro:r.preco_litro==null?null:r.preco_litro,
       total:r.total==null?null:r.total,combustivel:r.combustivel||null,posto:r.posto||"",alertas:Array.isArray(r.alertas)?r.alertas:[]})}
   function iaNotaTexto(r){if(!r||typeof r!=="object"||r._demo||!Array.isArray(r.itens)||!r.itens.length)return "";
     return JSON.stringify({mercado:r.mercado||"",cnpj:r.cnpj||"",data:r.data||"",numero:r.numero||"",serie:r.serie||"",chave:r.chave||"",pagamento:r.pagamento||"",
@@ -1284,38 +1284,44 @@
   /* faixa possível de consumo (km/l): fora disso o trecho tem km ou litros errados */
   var AB_KML={min:3,max:70};
   function abNum(v){return typeof v==="number"&&isFinite(v)&&v>0?v:null}
-  /* um registro → os campos do abastecimento (os registros antigos não têm tanque: fica null, "não informado") */
-  function abLer(r){var d=r&&r.dados||{},km=abNum(d.km);
-    return {id:r.id,quem:r.quem,data:r.data,hora:/^\d{2}:\d{2}$/.test(d.hora||"")?d.hora:null,km:km!=null&&Math.round(km)===km?km:null,litros:abNum(d.litros),preco:abNum(d.precoLitro),
-      total:abNum(d.custo),tanque:d.tanque==="cheio"||d.tanque==="parcial"?d.tanque:null,combustivel:d.combustivel||null,posto:r.valor||null,pagamento:d.pagamento||null,origem:d.origem||null}}
+  /* um registro → os campos do abastecimento (os registros antigos não têm tanque: fica null, "não informado").
+     preco = o preço por litro anotado (bomba, até 3 casas); precoEf = o anotado ou, sem ele, total ÷ litros (conta, não estimativa; nunca é gravado) */
+  function abLer(r){var d=r&&r.dados||{},km=abNum(d.km),litros=abNum(d.litros),preco=abNum(d.precoLitro),total=abNum(d.custo);
+    return {id:r.id,quem:r.quem,data:r.data,hora:/^\d{2}:\d{2}$/.test(d.hora||"")?d.hora:null,km:km!=null&&Math.round(km)===km?km:null,litros:litros,preco:preco,
+      precoEf:preco!=null?preco:abPrecoCalc(litros,total),
+      total:total,tanque:d.tanque==="cheio"||d.tanque==="parcial"?d.tanque:null,combustivel:d.combustivel||null,posto:r.valor||null,pagamento:d.pagamento||null,origem:d.origem||null}}
+  /* preço por litro pela conta da bomba: total ÷ litros, com 3 casas; sem os dois, null */
+  function abPrecoCalc(litros,total){return abNum(litros)!=null&&abNum(total)!=null?Math.round(total/litros*1000)/1000:null}
   function abOrdem(a,b){return a.data<b.data?-1:a.data>b.data?1:(a.hora||"")<(b.hora||"")?-1:(a.hora||"")>(b.hora||"")?1:(a.km||0)-(b.km||0)}
   function abDoTipo(regs){return (regs||[]).filter(function(r){return r&&r.tipo==="abastecimento"&&r.data}).map(abLer).sort(abOrdem)}
-  /* um trecho de tanque cheio (L[i]) a tanque cheio (L[j]): os litros são os colocados depois do primeiro, com os parciais do meio e o segundo cheio */
+  /* um trecho de tanque cheio (L[i]) a tanque cheio (L[j]), os dois com a km: os litros são os colocados depois do primeiro, com tudo o que
+     entrou no meio (parcial, cheio sem km ou sem marcação: a conta do tanque cheio só precisa dos litros) e o segundo cheio */
   function abTrecho(L,i,j){var A=L[i],B=L[j],meio=L.slice(i+1,j+1),t={de:A,ate:B,n:meio.length,km:null,litros:null,custo:null,kml:null,ok:false,motivo:null};
     if(A.km==null||B.km==null){t.motivo="falta a quilometragem";return t}
     if(B.km<=A.km){t.motivo="a quilometragem não aumentou";return t}
     var ant=A.km;for(var k=0;k<meio.length;k++){var x=meio[k];
       if(x.km!=null){if(x.km<ant||x.km>B.km){t.motivo="quilometragem fora de ordem";return t}ant=x.km}
-      if(x.litros==null){t.motivo="faltam os litros de um abastecimento";return t}
-      if(k<meio.length-1&&x.tanque==null){t.motivo="um abastecimento no meio está sem a marcação de tanque";return t}}
+      if(x.litros==null){t.motivo="faltam os litros de um abastecimento";return t}}
     t.km=B.km-A.km;t.litros=Math.round(meio.reduce(function(s,x){return s+x.litros},0)*1000)/1000;t.kml=t.km/t.litros;
     if(t.kml<AB_KML.min||t.kml>AB_KML.max){t.motivo="consumo impossível ("+(Math.round(t.kml*10)/10)+" km/l): confira km e litros";t.kml=null;return t}
     t.custo=meio.every(function(x){return x.total!=null})?Math.round(meio.reduce(function(s,x){return s+x.total},0)*100)/100:null;
     t.ok=true;return t}
   /* consumo pelo método do tanque cheio, separado por veículo. ini/fim (opcionais): só os trechos inteiros dentro do período.
+     Ponta de trecho (âncora) = tanque cheio COM a km; o cheio sem km não corta o trecho, entra no meio como os parciais (ancoras = quantas pontas há).
      kml = soma dos km ÷ soma dos litros (média ponderada); kmlSimples = média dos km/l de cada trecho; custoKm = R$ ÷ km dos trechos com o total de todos */
-  function abConsumo(regs,ini,fim){var L=abDoTipo(regs),por={},trechos=[],cheios=0;
+  function abConsumo(regs,ini,fim){var L=abDoTipo(regs),por={},trechos=[],cheios=0,ancoras=0,ultAncora={};
     L.forEach(function(x){(por[x.quem]=por[x.quem]||[]).push(x)});
-    Object.keys(por).forEach(function(q){var V=por[q],a=-1;for(var i=0;i<V.length;i++){if(V[i].tanque!=="cheio")continue;cheios++;if(a>=0)trechos.push(abTrecho(V,a,i));a=i}});
+    Object.keys(por).forEach(function(q){var V=por[q],a=-1;for(var i=0;i<V.length;i++){if(V[i].tanque!=="cheio")continue;cheios++;if(V[i].km==null)continue;ancoras++;if(a>=0)trechos.push(abTrecho(V,a,i));a=i}
+      if(a>=0)ultAncora[q]=V[a].id});
     trechos=trechos.filter(function(t){return (!ini||t.de.data>=ini)&&(!fim||t.ate.data<=fim)});
     var ok=trechos.filter(function(t){return t.ok}),km=ok.reduce(function(s,t){return s+t.km},0),l=ok.reduce(function(s,t){return s+t.litros},0),
       cc=ok.filter(function(t){return t.custo!=null}),ckm=cc.reduce(function(s,t){return s+t.km},0),cr=cc.reduce(function(s,t){return s+t.custo},0);
-    return {trechos:trechos,validos:ok.length,descartados:trechos.length-ok.length,cheios:cheios,km:km,litros:Math.round(l*1000)/1000,
+    return {trechos:trechos,validos:ok.length,descartados:trechos.length-ok.length,cheios:cheios,ancoras:ancoras,ultAncora:ultAncora,km:km,litros:Math.round(l*1000)/1000,
       kml:l?km/l:null,kmlSimples:ok.length?ok.reduce(function(s,t){return s+t.kml},0)/ok.length:null,custoKm:ckm?cr/ckm:null,custoKmBase:{km:ckm,custo:Math.round(cr*100)/100,trechos:cc.length}}}
-  /* preço por litro: ponderado = total pago ÷ litros (só registros com os dois); simples = média dos preços anotados */
-  function abPrecos(regs){var L=abDoTipo(regs),c=L.filter(function(x){return x.litros!=null&&x.total!=null}),p=L.filter(function(x){return x.preco!=null}),
+  /* preço por litro: ponderado = total pago ÷ litros (só registros com os dois); simples = média do preço de cada abastecimento (o anotado ou total ÷ litros) */
+  function abPrecos(regs){var L=abDoTipo(regs),c=L.filter(function(x){return x.litros!=null&&x.total!=null}),p=L.filter(function(x){return x.precoEf!=null}),
       t=c.reduce(function(s,x){return s+x.total},0),l=c.reduce(function(s,x){return s+x.litros},0);
-    return {ponderado:l?t/l:null,simples:p.length?p.reduce(function(s,x){return s+x.preco},0)/p.length:null,n:c.length,litros:Math.round(l*1000)/1000,total:Math.round(t*100)/100}}
+    return {ponderado:l?t/l:null,simples:p.length?p.reduce(function(s,x){return s+x.precoEf},0)/p.length:null,n:c.length,litros:Math.round(l*1000)/1000,total:Math.round(t*100)/100}}
   /* por mês: gasto (total pago), litros, quantidade e preço ponderado do mês */
   function abPorMes(regs,meses){var o={};meses.forEach(function(m){o[m]={gasto:0,litros:0,n:0,preco:null,_t:0,_l:0}});
     abDoTipo(regs).forEach(function(x){var b=o[x.data.slice(0,7)];if(!b)return;b.n++;if(x.total!=null)b.gasto+=x.total;if(x.litros!=null)b.litros+=x.litros;if(x.total!=null&&x.litros!=null){b._t+=x.total;b._l+=x.litros}});
@@ -1324,14 +1330,20 @@
   function abResumo(regs,ini,fim){var L=(regs||[]).filter(function(r){return r&&r.tipo==="abastecimento"&&r.data&&(!ini||r.data>=ini)&&(!fim||r.data<=fim)}),A=abDoTipo(L);
     return {n:A.length,gasto:Math.round(A.reduce(function(s,x){return s+(x.total||0)},0)*100)/100,litros:Math.round(A.reduce(function(s,x){return s+(x.litros||0)},0)*1000)/1000,
       precos:abPrecos(L),consumo:abConsumo(regs,ini,fim)}}
-  /* o mesmo abastecimento já lançado: mesmo veículo e data e (mesma km, ou mesmo total e litros). ignorar = o próprio registro, na edição */
+  /* o mesmo abastecimento já lançado: mesmo veículo e data e (mesma km, ou mesmo total e litros). ignorar = o próprio registro, na edição.
+     forte = a km também é a mesma (é o mesmo, não grava); sem isso (forte false) pode ser outro abastecimento igual no mesmo dia: a tela pergunta */
   function abDuplicado(c,regs,ignorar){var perto=function(a,b){return a!=null&&b!=null&&Math.abs(a-b)<0.005};
-    return abDoTipo(regs).filter(function(x){return x.id!==ignorar&&x.quem===c.quem&&x.data===c.data&&((c.km!=null&&x.km===c.km)||(perto(x.total,c.total)&&perto(x.litros,c.litros)))})[0]||null}
-  /* conferência antes de salvar: erros impedem; avisos só alertam. ctx: {hoje, ultimaKm, exigirTanque, exigir}
-     exigir: campos obrigatórios (km, litros, preco, total); vazio ou zero conta como não preenchido. Nada é calculado aqui: o que falta, falta. */
+    var l=abDoTipo(regs).filter(function(x){return x.id!==ignorar&&x.quem===c.quem&&x.data===c.data}),
+      f=l.filter(function(x){return c.km!=null&&x.km===c.km})[0];if(f){f.forte=true;return f}
+    f=l.filter(function(x){return perto(x.total,c.total)&&perto(x.litros,c.litros)})[0];if(f){f.forte=false;return f}
+    return null}
+  /* conferência antes de salvar: erros impedem; avisos só alertam. ctx: {hoje, ultimaKm, exigirTanque, exigirComb, exigir}
+     exigir: campos obrigatórios (km, litros, preco, total); vazio ou zero conta como não preenchido. Lançamento novo (decisão do dono, 14/12/2026):
+     veículo, data, combustível, litros e total; km, tanque, preço, hora, posto e fotos são opcionais. A km nunca é preenchida no lugar de ninguém. */
   var AB_TOL_RS=0.1,AB_CAMPOS={km:"a quilometragem do painel",litros:"os litros",preco:"o preço por litro",total:"o total pago"};
   function abConferir(c,ctx){ctx=ctx||{};var e=[],a=[];
     if(!c.quem)e.push("Escolha o veículo.");
+    if(ctx.exigirComb&&!c.combustivel)e.push("Escolha o combustível.");
     if(!/^\d{4}-\d{2}-\d{2}$/.test(c.data||""))e.push("Escolha a data.");else if(ctx.hoje&&c.data>ctx.hoje)e.push("A data está no futuro.");
     var falta=(ctx.exigir||[]).filter(function(k){return !(typeof c[k]==="number"&&c[k]>0)}).map(function(k){return AB_CAMPOS[k]});
     if(falta.length)e.push("Preencha "+(falta.length>1?falta.slice(0,-1).join(", ")+" e "+falta[falta.length-1]:falta[0])+" (maior que zero).");
@@ -1341,7 +1353,7 @@
     if(c.total!=null&&!(c.total>=0.5&&c.total<=5000))e.push("O total parece errado ("+c.total+").");
     if(c.km!=null&&!(c.km>0&&c.km<2e6&&Math.round(c.km)===c.km))e.push("A quilometragem precisa ser um número inteiro, como 18181.");
     if(ctx.exigirTanque&&c.tanque!=="cheio"&&c.tanque!=="parcial")e.push("Marque se o tanque ficou cheio ou parcial.");
-    if(c.km==null&&(ctx.exigir||[]).indexOf("km")<0)a.push("Sem a quilometragem do painel, este abastecimento não entra no cálculo de consumo.");
+    if(c.km==null&&(ctx.exigir||[]).indexOf("km")<0)a.push("Sem a quilometragem, este abastecimento entra nos gastos, mas não no cálculo de consumo. Dá para informar depois, em Editar.");
     /* divergência relevante (mais de R$ 0,10 e de 1% do total) impede: a bomba arredonda centavos, não reais */
     if(c.litros!=null&&c.preco!=null&&c.total!=null&&Math.abs(c.litros*c.preco-c.total)>Math.max(AB_TOL_RS,c.total*0.01))e.push("Litros × preço dá "+(Math.round(c.litros*c.preco*100)/100).toFixed(2).replace(".",",")+", diferente do total ("+c.total.toFixed(2).replace(".",",")+"). Confira na foto da bomba.");
     if(c.km!=null&&ctx.ultimaKm!=null&&c.km<ctx.ultimaKm)a.push("A quilometragem é menor que a última anotada ("+ctx.ultimaKm+"). Confira se não leu o parcial (Trip).");
@@ -1359,6 +1371,25 @@
     return d}
   /* as despesas dos veículos em categorias separadas: combustível não se mistura com manutenção */
   function pnVeicCat(tipo){return tipo==="abastecimento"?"Combustível":/^(revisao|oleo|manutencao|bateria|pneu)$/.test(tipo)?"Manutenção":tipo==="seguro"?"Seguro":tipo==="documento"?"Impostos e licenciamento":"Outros"}
+  /* o cartão do topo de um veículo (regs = registros de UM veículo; hoje = AAAA-MM-DD): gasto do mês até hoje × mês passado inteiro, o último
+     abastecimento, o consumo (só com trecho válido) e os 12 meses para o gráfico. Gasto sai do total pago (com ou sem km). */
+  /* a km anotada mais perto ANTES (até a data, inclusive) e DEPOIS da data de um lançamento, do mesmo veículo e em qualquer registro
+     (abastecimento, quilometragem, revisão…), sem o próprio (ignorar): a conferência compara com a data certa, inclusive ao informar a km depois */
+  function abKmVizinhos(regs,quem,data,ignorar){var ant=null,dep=null;
+    (regs||[]).forEach(function(r){if(!r||r.id===ignorar||r.quem!==quem||!r.data)return;var k=abNum((r.dados||{}).km);if(k==null)return;
+      if(r.data<=data){if(!ant||k>ant.km)ant={km:k,data:r.data}}else if(!dep||k<dep.km)dep={km:k,data:r.data}});
+    return {ant:ant,dep:dep}}
+  function abMesAnt(m){var y=+m.slice(0,4),mo=+m.slice(5,7)-1;if(mo===0){y--;mo=12}return y+"-"+("0"+mo).slice(-2)}
+  function abTopo(regs,hoje){var mes=hoje.slice(0,7),ant=abMesAnt(mes),fimAnt=ant+"-"+("0"+new Date(Date.UTC(+ant.slice(0,4),+ant.slice(5,7),0)).getUTCDate()).slice(-2);
+    var m=abResumo(regs,mes+"-01",hoje),a=abResumo(regs,ant+"-01",fimAnt),L=abDoTipo(regs),meses=[mes];
+    for(var k=0;k<11;k++)meses.unshift(abMesAnt(meses[0]));
+    var pm=abPorMes(regs,meses);
+    return {mes:mes,gastoMes:m.gasto,litrosMes:m.litros,nMes:m.n,gastoAnt:a.gasto,nAnt:a.n,delta:a.gasto>0?Math.round((m.gasto-a.gasto)/a.gasto*100):null,
+      ultimo:L.length?L[L.length-1]:null,consumo:abConsumo(regs),n:L.length,meses:meses.map(function(x){return {m:x,gasto:pm[x].gasto,litros:pm[x].litros,n:pm[x].n}})}}
+  /* a leitura por IA desta ação roda de verdade para quem está usando? Mesma regra do servidor (rac-ia, decidirModo), lida de ia_config:
+     casa em REAL, ação liberada em acoes_reais e, para a casa, também em acoes_casa e acoes_reais_casa. Sem configuração: não. */
+  function iaAcaoReal(cfg,acao,dono){if(!cfg||cfg.modo!=="REAL")return false;var t=function(l){return Array.isArray(l)&&l.indexOf(acao)>=0};
+    return t(cfg.acoes_reais)&&(!!dono||(t(cfg.acoes_casa)&&t(cfg.acoes_reais_casa)))}
   /* ===== Alimentação e Delivery (docs/alimentacao.md): contas dos pedidos, categorias, nomes de produtos e duplicidade.
      Dinheiro em centavos inteiros por dentro (0,1 + 0,2 não vira 0,30000000000000004); a saída volta em reais. ===== */
   var AL_TOL=2,AL_MAX=10000000; /* tolerância de 2 centavos; acima de R$ 100.000 o valor parece errado */
@@ -6082,7 +6113,7 @@
   function catAlias(v){var n=norm(v).replace(/^\s+|\s+$/g,"");if(!n)return "";if(CAT_ALIAS.hasOwnProperty(n))return CAT_ALIAS[n];
     var d=n.indexOf(".");if(d>0){var p=n.slice(0,d);if(CAT_ALIAS.hasOwnProperty(p))return CAT_ALIAS[p]}return ""}
   /* meta = {quem, categoria, area, tipo, dominio, origem, rota}: a ordem manda (o dono do registro primeiro, depois a categoria própria, o tipo, o domínio e, por último, a rota onde a lista está).
-     "quem" só decide para quem tem identidade própria (Eddie = animais; Civic, Moto e C3 = veículos; Documentos); Olivia segue pelo tipo do registro. Sem nada identificável: "neutro". */
+     "quem" só decide para quem tem identidade própria (Eddie = animais; Civic e Moto = veículos; Documentos); Olivia segue pelo tipo do registro. Sem nada identificável: "neutro". */
   function catDe(meta){meta=meta||{};
     var q=norm(meta.quem);if(q==="eddie")return "animais";if(q==="civic"||q==="moto"||q==="c3")return "veiculos";if(q==="docs")return "documentos";
     var campos=[meta.categoria,meta.area,meta.tipo,meta.dominio,meta.origem,meta.rota];
@@ -6475,7 +6506,7 @@
     SEG_TABELAS:SEG_TABELAS,SEG_CHAVES_FORA:SEG_CHAVES_FORA,segDef:segDef,segTabelaAusente:segTabelaAusente,segChave:segChave,segCanon:segCanon,segLimpar:segLimpar,segBackup:segBackup,segLer:segLer,segHashes:segHashes,segAjustar:segAjustar,segRepor:segRepor,segPlano:segPlano,segEscrita:segEscrita,segAnexoDestino:segAnexoDestino,segAnexosEnviar:segAnexosEnviar,segNota:segNota,
     pnMeses:pnMeses,pnPorMes:pnPorMes,pnDespesas:pnDespesas,pnVariacao:pnVariacao,pnOrcamento:pnOrcamento,pnProjecao:pnProjecao,pnSemana:pnSemana,pnConsistencia:pnConsistencia,pnMediaMes:pnMediaMes,pnCompetencias:pnCompetencias,
     ESP_FASES:ESP_FASES,espTemporada:espTemporada,mlbDesfecho:mlbDesfecho,espDia:espDia,espUltimos:espUltimos,espAtividade:espAtividade,espCentralOrdem:espCentralOrdem,espHa:espHa,espComparar:espComparar,espFatos:espFatos,espChaveIA:espChaveIA,espNumeros:espNumeros,espAplicarIA:espAplicarIA,espCacheGuardar:espCacheGuardar,
-    AB_COMBUST:AB_COMBUST,AB_KML:AB_KML,abLer:abLer,abConsumo:abConsumo,abPrecos:abPrecos,abPorMes:abPorMes,abResumo:abResumo,abDuplicado:abDuplicado,abConferir:abConferir,abDados:abDados,pnVeicCat:pnVeicCat,
+    AB_COMBUST:AB_COMBUST,AB_KML:AB_KML,abLer:abLer,abConsumo:abConsumo,abPrecos:abPrecos,abPorMes:abPorMes,abResumo:abResumo,abDuplicado:abDuplicado,abConferir:abConferir,abDados:abDados,pnVeicCat:pnVeicCat,abPrecoCalc:abPrecoCalc,abTopo:abTopo,abMesAnt:abMesAnt,abKmVizinhos:abKmVizinhos,iaAcaoReal:iaAcaoReal,
     AL_PLATAFORMAS:AL_PLATAFORMAS,AL_MODOS:AL_MODOS,AL_CAT:AL_CAT,AL_CATEGORIAS:AL_CATEGORIAS,alCent:alCent,alBRL:alBRL,alItem:alItem,alPedidoConta:alPedidoConta,alConferir:alConferir,
     alCatMercado:alCatMercado,alModo:alModo,alPedidoDespesas:alPedidoDespesas,alMercadoDespesas:alMercadoDespesas,alSomar:alSomar,alTamanho:alTamanho,alProdutoInfo:alProdutoInfo,
     alChaveProduto:alChaveProduto,alCompararProdutos:alCompararProdutos,alNoHistorico:alNoHistorico,alPrecoBase:alPrecoBase,alNumeroPedido:alNumeroPedido,alDuplicata:alDuplicata,alVersao:alVersao,

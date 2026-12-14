@@ -56,29 +56,31 @@ test("painel com km menor que a última: avisa que pode ser o Trip", () => {
   assert.equal(v.ok, true); assert.match(v.avisos.join(" "), /Trip/);
 });
 
-test("DEMO nunca chega à conferência (a resposta simulada não vira texto)", () => {
+test("DEMO nunca chega à conferência (a resposta simulada não vira texto) e a IA não grava", () => {
   const demo = { ...respostaDemo("abastecimento.interpretar", { veiculo_sugerido: "moto" }), _demo: true };
   assert.equal(N.iaAbastTexto(demo), "");
   assert.equal(IA.real, true, "o teto do código não mudou");
-  assert.match(famJs, /real:function\(r\)\{var t=NUCLEO\.iaAbastTexto\(r\);if\(!t\)return;preencher\(/, "a IA só preenche a conferência");
-  const cb = /real:function\(r\)\{[^}]*\}/.exec(famJs)[0];
-  assert.ok(!/SB\.|insert|update/.test(cb), "a resposta da IA não grava nada");
+  const f = famJs.slice(famJs.indexOf("function abForm("), famJs.indexOf("/* \"Informar km\""));
+  assert.match(f, /var t=r&&r\.ok&&r\.modo==="REAL"&&r\.resultado\?NUCLEO\.iaAbastTexto\(r\.resultado\):"";\s*if\(t\)\{var L=lerAbast\(t\);if\(r\.resultado\.preco_litro==null\)L\.preco=null;if\(r\.resultado\.total==null\)L\.total=null;aplicarIA\(L,r\.avisos\);return\}/, "só REAL validado preenche o formulário, sem preço ou total calculados");
+  const ap = f.slice(f.indexOf("function aplicarIA("), f.indexOf("iaB.onclick="));
+  assert.ok(ap.length > 100 && !/SB\.|insert|update\(|gravarAbast/.test(ap), "a resposta da IA não grava nada");
+  const ia = f.slice(f.indexOf("iaB.onclick="), f.indexOf("function anexar("));
+  assert.ok(!/SB\.|insert|update\(|gravarAbast/.test(ia), "o botão da IA não grava nada");
 });
 
-test("DEMO no abastecimento: só o aviso de que nada foi lido, sem valores simulados; o Salvar depende da conferência completa", () => {
-  const appJs = fs.readFileSync(new URL("js/app.js", raiz), "utf8").replace(/\r\n/g, "\n"); /* no Windows o git pode trazer CRLF */
-  const b = appJs.slice(appJs.indexOf("function iaBotao("), appJs.indexOf("function briefingBtn("));
-  const ramo = /if\(r&&r\.ok&&r\.modo==="DEMO"&&o\.demo\)\{(.*)\}\n/.exec(b);
-  assert.ok(ramo, "existe o ramo DEMO com o aviso próprio");
-  assert.ok(!/iaPrevia|o\.real/.test(ramo[1]) && /text:o\.demo/.test(ramo[1]) && /return$/.test(ramo[1]), "nesse ramo não há prévia com valores nem caminho para a conferência");
-  assert.ok(b.indexOf('modo==="DEMO"&&o.demo') < b.indexOf('if(r&&r.ok&&r.modo==="DEMO"){'), "o aviso vem antes da prévia genérica");
-  const f = famJs.slice(famJs.indexOf("function abForm("), famJs.indexOf("/* registro antigo"));
-  assert.match(f, /demo:"DEMONSTRAÇÃO: a leitura das fotos com IA ainda não está ligada\. Nada foi lido das fotos e nenhum campo foi preenchido/);
+test("abastecimento sem modo demonstrativo: o botão de IA só aparece com leitura real; sem colar do Claude; o Salvar depende dos obrigatórios", () => {
+  const f = famJs.slice(famJs.indexOf("function abForm("), famJs.indexOf("/* \"Informar km\""));
+  assert.ok(!/DEMONSTRAÇÃO|PEDIDO_ABAST|abClaude|Colar a resposta|iaBotao\(/.test(famJs), "sem texto de demonstração, sem o caminho de colar a resposta do Claude");
+  assert.match(f, /iaBox=h\("div",\{class:"abia",hidden:""\}/, "a caixa da IA nasce escondida");
+  assert.match(f, /veicIaReal\(\)\.then\(function\(sim\)\{if\(sim&&f\.isConnected!==false\)iaBox\.hidden=false\}\)/, "só aparece quando a leitura é real");
+  assert.match(famJs, /NUCLEO\.iaAcaoReal\(c,"abastecimento\.interpretar",isOwner\(\)\)/, "mesma regra do servidor");
   assert.match(f, /salvar\.disabled=!gravado&&r\.erros\.length>0/, "Salvar desabilitado enquanto houver erro");
-  assert.match(f, /var exigir=\["km","litros","preco","total"\]/);
-  assert.ok(!/c\.total=Math\.round|c\.preco=Math\.round/.test(f), "a tela não calcula o campo que falta");
-  assert.ok(!/gravarKm|soKm/.test(f), "sem atalho que salve só a km por aqui (há o Atualizar km)");
-  assert.ok(!/fPainel\.addEventListener|fBomba\.addEventListener|fPainel\.onchange|fBomba\.onchange/.test(f), "escolher foto não mexe nos campos");
+  assert.match(f, /var exigir=\["litros","total"\]\.filter\(function\(k\)\{return novo\|\|A\[k\]!=null\}\)/, "obrigatórios: litros e total (a edição não piora o registro antigo)");
+  assert.match(f, /exigirTanque:false,exigirComb:novo/, "tanque opcional; combustível obrigatório no lançamento novo");
+  assert.ok(!/c\.total=Math\.round|c\.preco=Math\.round/.test(f), "a tela não grava o campo calculado");
+  assert.match(f, /NUCLEO\.abPrecoCalc\(c\.litros,c\.total\)/, "o preço por litro é mostrado como conta");
+  assert.ok(!/fFotos\.addEventListener\("change",function\(\)\{[^}]*(lit|tot|km)\.value/.test(f), "escolher foto não mexe nos campos");
+  assert.match(f, /type:"file",multiple:"",accept:"image\/\*,application\/pdf","aria-label":"Fotos do abastecimento"/, "um campo único de fotos");
 });
 
 /* ---------- conferência e correção manual ---------- */
@@ -99,7 +101,8 @@ test("campos ausentes ou ilegíveis: a conferência pede o que falta e não salv
   assert.ok(N.abConferir({ ...c, km: 18181.5, litros: 4.58, total: 29.27, tanque: "cheio" }, {}).erros.some((e) => /inteiro/.test(e)));
   assert.ok(N.abConferir({ ...c, litros: 450, total: 29.27, tanque: "cheio" }, {}).erros.some((e) => /litros parecem/.test(e)));
   const semKm = N.abConferir({ ...c, km: null, litros: 4.58, total: 29.27, tanque: "cheio" }, {});
-  assert.deepEqual(semKm.erros, []); assert.match(semKm.avisos.join(" "), /não entra no cálculo de consumo/);
+  assert.deepEqual(semKm.erros, []); assert.match(semKm.avisos.join(" "), /entra nos gastos, mas não no cálculo de consumo/);
+  assert.ok(N.abConferir({ ...c, combustivel: "", litros: 4.58, total: 29.27 }, { exigirComb: true }).erros.some((e) => /combustível/.test(e)), "lançamento novo pede o combustível");
 });
 
 test("correção manual: a conta errada impede salvar, e o valor corrigido passa", () => {
@@ -131,28 +134,43 @@ test("edição: atualiza atualizadoEm, guarda a versão anterior, preserva o res
   assert.ok(famJs.includes('SB.from("registros").update(row).eq("id",id)'), "a edição atualiza o mesmo registro (não cria outro)");
 });
 
-test("lançamento novo: km, litros, preço e total obrigatórios (vazio, zero ou negativo impedem); nada é calculado no lugar", () => {
-  const ex = { hoje: "2026-11-01", exigirTanque: true, exigir: ["km", "litros", "preco", "total"] };
-  const ok = { quem: "moto", data: "2026-10-31", km: 18181, litros: 4.581, preco: 6.39, total: 29.27, tanque: "cheio" };
-  assert.deepEqual(N.abConferir(ok, ex).erros, []);
-  for (const [k, nome] of [["km", "quilometragem"], ["litros", "litros"], ["preco", "preço por litro"], ["total", "total pago"]]) {
-    for (const v of [null, 0, -1]) assert.ok(N.abConferir({ ...ok, [k]: v }, ex).erros.some((e) => e.includes(nome)), `${k}=${v} tem que impedir`);
+test("lançamento novo (decisão do dono, 14/12/2026): só veículo, data, combustível, litros e total; sem km, sem tanque e sem foto salva", () => {
+  const ex = { hoje: "2026-12-14", exigirComb: true, exigir: ["litros", "total"] };
+  const min = { quem: "moto", data: "2026-12-14", combustivel: "gasolina comum", litros: 5, total: 30, km: null, preco: null, tanque: null };
+  assert.deepEqual(N.abConferir(min, ex).erros, [], "o mínimo salva");
+  for (const [k, nome] of [["litros", "litros"], ["total", "total pago"]]) {
+    for (const v of [null, 0, -1]) assert.ok(N.abConferir({ ...min, [k]: v }, ex).erros.some((e) => e.includes(nome)), `${k}=${v} tem que impedir`);
   }
-  assert.match(N.abConferir({ ...ok, km: null, litros: null }, ex).erros[0], /a quilometragem do painel e os litros/);
-  /* divergência pequena (arredondamento da bomba) passa; relevante impede */
-  assert.deepEqual(N.abConferir({ ...ok, total: 29.3 }, ex).erros, []);
-  assert.ok(N.abConferir({ ...ok, total: 29.9 }, ex).erros.some((e) => /diferente do total/.test(e)));
-  /* os números simulados da DEMO (km 0, litros 1, preço 1, total 1) nunca formam um lançamento válido */
-  assert.ok(N.abConferir({ ...ok, km: 0, litros: 1, preco: 1, total: 1 }, ex).erros.some((e) => /quilometragem/.test(e)));
+  assert.match(N.abConferir({ ...min, litros: null, total: null }, ex).erros.join(" "), /os litros e o total pago/);
+  /* preço digitado à mão: confere com litros × total (a bomba arredonda centavos) */
+  assert.deepEqual(N.abConferir({ ...min, litros: 4.581, preco: 6.39, total: 29.3 }, ex).erros, []);
+  assert.ok(N.abConferir({ ...min, litros: 4.581, preco: 6.39, total: 29.9 }, ex).erros.some((e) => /diferente do total/.test(e)));
+  /* os números simulados da DEMO (litros 1, preço 1, total 1) não passam: R$ 1 é total impossível só se < 0,50; aqui o limite dos litros pega 0 */
+  assert.ok(N.abConferir({ ...min, litros: 0, total: 1 }, ex).erros.length);
   /* edição de registro antigo: só exige o que ele já tinha */
-  assert.deepEqual(N.abConferir({ ...ok, km: null, preco: null, total: 160 , litros: 38 }, { exigir: ["litros", "total"] }).erros, []);
+  assert.deepEqual(N.abConferir({ ...min, km: null, preco: null, total: 160, litros: 38, combustivel: null }, { exigir: ["litros", "total"] }).erros, []);
+  /* a km nunca é inventada: abDados sem km não grava km */
+  assert.ok(!("km" in N.abDados(min, null, "x")), "sem km no formulário, sem km no registro");
+  assert.ok(!("precoLitro" in N.abDados(min, null, "x")), "o preço calculado não é gravado");
+});
+
+test("preço por litro calculado (total ÷ litros) quando não foi anotado; o anotado vale mais", () => {
+  assert.equal(N.abPrecoCalc(5, 30), 6); assert.equal(N.abPrecoCalc(4.581, 29.27), 6.389); assert.equal(N.abPrecoCalc(null, 30), null); assert.equal(N.abPrecoCalc(5, 0), null);
+  assert.equal(N.abLer(ab("moto", "2026-12-14", null, 5, 30, null)).precoEf, 6);
+  assert.equal(N.abLer(ab("moto", "2026-12-14", null, 5, 30, null)).preco, null, "o campo anotado continua vazio");
+  assert.equal(N.abLer(ab("moto", "2026-12-14", null, 4.581, 29.27, null, { precoLitro: 6.39 })).precoEf, 6.39);
+  /* o registro sem km entra no gasto do mês, nos litros e no preço */
+  const r = N.abResumo([ab("moto", "2026-12-14", null, 5, 30, null)], "2026-12-01", "2026-12-31");
+  assert.deepEqual([r.n, r.gasto, r.litros, r.precos.ponderado, r.precos.simples, r.consumo.validos], [1, 30, 5, 6, 6, 0]);
 });
 
 /* ---------- duplicidade ---------- */
 test("duplicidade: mesmo veículo e data com a mesma km, ou com o mesmo total e litros", () => {
   const l = [NMAX];
   assert.equal(N.abDuplicado(campos(NMAX), l, null).id, NMAX.id);
-  assert.ok(N.abDuplicado({ ...campos(NMAX), km: null }, l, null), "sem km, total e litros iguais bastam");
+  assert.equal(N.abDuplicado(campos(NMAX), l, null).forte, true, "mesma km: é o mesmo abastecimento (não grava)");
+  const fraco = N.abDuplicado({ ...campos(NMAX), km: null }, l, null);
+  assert.ok(fraco, "sem km, total e litros iguais parecem o mesmo"); assert.equal(fraco.forte, false, "mas pode ser outro igual no mesmo dia: a tela pergunta");
   assert.equal(N.abDuplicado({ ...campos(NMAX), km: 18300, total: 30, litros: 5 }, l, null), null, "outro abastecimento no mesmo dia");
   assert.equal(N.abDuplicado({ ...campos(NMAX), quem: "civic" }, l, null), null, "outro veículo");
   assert.equal(N.abDuplicado({ ...campos(NMAX), data: "2026-11-01" }, l, null), null, "outro dia");
@@ -160,7 +178,7 @@ test("duplicidade: mesmo veículo e data com a mesma km, ou com o mesmo total e 
 });
 
 test("toque duplo e nova tentativa não gravam duas vezes (id da tela, trava e consulta antes de gravar)", () => {
-  const f = famJs.slice(famJs.indexOf("function abForm("), famJs.indexOf("/* registro antigo"));
+  const f = famJs.slice(famJs.indexOf("function abForm("), famJs.indexOf("/* \"Informar km\""));
   const clique = f.slice(f.indexOf("salvar.onclick=function(){"));
   assert.match(clique, /^salvar\.onclick=function\(\)\{\s*if\(salvando\)return;/, "a trava é a primeira coisa do clique");
   assert.ok(clique.indexOf("salvando=true;salvar.disabled=true;") < clique.indexOf("gravarAbast(c)"), "trava antes de qualquer gravação");
@@ -169,6 +187,7 @@ test("toque duplo e nova tentativa não gravam duas vezes (id da tela, trava e c
   assert.match(f, /r\.error\.code==="23505"/, "id repetido = mesma gravação, não outra");
   const g = f.slice(f.indexOf("function gravarAbast("));
   assert.ok(g.indexOf("abDuplicado") < g.indexOf("inserir(row)"), "procura no banco antes de gravar");
+  assert.match(g, /dup\.forte\|\|!mesmoAssim/, "repetido forte sempre bloqueia; o fraco só passa com Salvar mesmo assim");
   assert.match(f, /navigator\.onLine===false/, "sem internet não tenta gravar");
 });
 
@@ -208,10 +227,13 @@ test("parcial antes do primeiro cheio e depois do último não geram média", ()
 test("trecho com dado incompleto, incoerente ou km inválida é descartado (com o motivo), nunca estimado", () => {
   const caso = (meio, fim) => N.abConsumo([NMAX, ...meio, fim || ab("moto", "2026-11-06", 18400, 3.1, 19.81, "cheio")]).trechos[0];
   assert.match(caso([ab("moto", "2026-11-03", 18290, null, 12.78, "parcial")]).motivo, /litros/);
-  assert.match(caso([ab("moto", "2026-11-03", 18290, 2, 12.78, null)]).motivo, /sem a marcação de tanque/, "registro antigo não informado no meio");
+  /* abastecimento do meio sem marcação de tanque não corta o trecho: os litros dele entram (14/12/2026) */
+  const semMarca = caso([ab("moto", "2026-11-03", 18290, 2, 12.78, null)]);
+  assert.equal(semMarca.ok, true); perto(semMarca.litros, 5.1);
   assert.match(caso([ab("moto", "2026-11-03", 18100, 2, 12.78, "parcial")]).motivo, /fora de ordem/);
   assert.match(caso([], ab("moto", "2026-11-06", 18100, 3.1, 19.81, "cheio")).motivo, /não aumentou/);
-  assert.match(caso([], ab("moto", "2026-11-06", null, 3.1, 19.81, "cheio")).motivo, /quilometragem/);
+  /* cheio sem km não é ponta de trecho: fica no meio do próximo trecho com km */
+  assert.equal(N.abConsumo([NMAX, ab("moto", "2026-11-06", null, 3.1, 19.81, "cheio")]).trechos.length, 0);
   assert.match(caso([], ab("moto", "2026-11-06", 28400, 3.1, 19.81, "cheio")).motivo, /impossível/, "10.219 km com 3,1 l");
   for (const t of [caso([ab("moto", "2026-11-03", 18290, null, 12.78, "parcial")]), caso([], ab("moto", "2026-11-06", 28400, 3.1, 19.81, "cheio"))]) {
     assert.equal(t.ok, false); assert.equal(t.kml, null);
@@ -220,15 +242,19 @@ test("trecho com dado incompleto, incoerente ou km inválida é descartado (com 
   assert.deepEqual([c.validos, c.descartados, c.kml], [0, 1, null]);
 });
 
-test("registros antigos sem tanque: ficam fora do consumo até a pessoa marcar, um por um", () => {
-  const L = [ab("civic", "2026-08-01", 103000, 40, 240), ab("civic", "2026-08-20", 103500, 38, 228)];
-  assert.deepEqual([N.abConsumo(L).cheios, N.abConsumo(L).kml], [0, null]);
-  assert.equal(N.abLer(L[0]).tanque, null, "não informado");
-  /* marcar exige escolha e confirmação na tela, e grava só aquele registro */
-  const m = famJs.slice(famJs.indexOf("function abMarcarTanque("), famJs.indexOf("/* histórico do veículo"));
-  assert.ok(m.indexOf("function passo1(") < m.indexOf("function passo2(") && m.indexOf("passo2(o[0])") > 0 && m.indexOf("Confirmar") > m.indexOf("function passo2("), "duas etapas: escolher e confirmar");
+test("registros sem km: entram nos gastos, ficam fora do consumo, e a km é informada depois, um por um e só com confirmação", () => {
+  const L = [ab("civic", "2026-08-01", null, 40, 240, "cheio"), ab("civic", "2026-08-20", null, 38, 228, "cheio")];
+  assert.deepEqual([N.abConsumo(L).ancoras, N.abConsumo(L).kml], [0, null]);
+  assert.equal(N.abTopo(L, "2026-08-25").gastoMes, 468, "o gasto conta mesmo sem km");
+  const m = famJs.slice(famJs.indexOf("function abInformarKm("), famJs.indexOf("/* histórico do veículo"));
   assert.equal((m.match(/SB\.from\("registros"\)\.update/g) || []).length, 1); assert.match(m, /\.eq\("id",r\.id\)/);
-  assert.ok(m.indexOf("SB.from") > m.indexOf("ok.onclick"), "só grava no Confirmar");
+  assert.ok(m.indexOf("SB.from") > m.indexOf("ok.onclick"), "só grava no Salvar km");
+  assert.match(m, /if\(av&&!conf\)\{conf=true;/, "km fora da ordem das vizinhas pede um segundo toque");
+  assert.match(m, /NUCLEO\.abDados\(c,r,/, "grava com versão (os valores anteriores ficam no registro)");
+  const hi = famJs.slice(famJs.indexOf("function abHistorico("), famJs.indexOf("function veicTopo("));
+  assert.match(hi, /A\.km==null\?h\("small",\{class:"vp absemkm",text:"sem km"\}\)/, "marcação discreta sem km");
+  assert.match(hi, /text:"Informar km"/);
+  assert.ok(!/abMarcarTanque|Informar tanque/.test(famJs), "a marcação de tanque um por um saiu (o tanque é opcional)");
 });
 
 test("veículos separados: moto e carro intercalados não se misturam", () => {
@@ -287,23 +313,64 @@ test("Painel: quadros de combustível, consumo e despesas dos veículos, com fon
 
 
 test("edição do abastecimento preserva anexos, permite remover e não reenvia arquivos já enviados", () => {
-  const f = famJs.slice(famJs.indexOf("function abForm("), famJs.indexOf("/* registro antigo sem a marcação"));
+  const f = famJs.slice(famJs.indexOf("function abForm("), famJs.indexOf("/* \"Informar km\""));
   assert.match(f, /arquivosAtuais=\(reg&&reg\.arquivos\|\|\[\]\)\.slice\(\)/, "carrega os anexos existentes sem colocá-los no input");
   assert.match(f, /arquivosRemover\.push\(a\.path\)/, "permite marcar um anexo individual para remoção");
   assert.match(f, /text:removido\?"Desfazer":"Remover"/, "permite desfazer a remoção antes de salvar");
   assert.match(f, /update\(\{arquivos:final\}\)/, "grava a lista final de anexos antes da limpeza do Storage");
   assert.match(f, /storage\.from\("familia"\)\.remove\(rem\)/, "remove do Storage apenas os anexos excluídos");
-  assert.match(f, /fMais\.value=""/, "limpa o seletor após o upload confirmado para impedir reenvio ao salvar novamente");
+  assert.match(f, /fFotos\.value=""/, "limpa o seletor após o upload confirmado para impedir reenvio ao salvar novamente");
   assert.match(f, /if\(!fs\.length&&!rem\.length\)return Promise\.resolve\(row\)/, "salvar sem novos arquivos nem remoções não altera anexos");
 });
 
 
 test("abastecimentos: a linha inteira abre a edição e a edição carrega prévias das fotos existentes", () => {
   const h = famJs.slice(famJs.indexOf("function abHistorico("), famJs.indexOf("/* ===== Olivia"));
-  const e = famJs.slice(famJs.indexOf("function abForm("), famJs.indexOf("/* registro antigo sem a marcação"));
+  const e = famJs.slice(famJs.indexOf("function abForm("), famJs.indexOf("/* \"Informar km\""));
   assert.match(h, /li\.onclick=function\(e\).*editar\(r\)/, "a linha do abastecimento é clicável");
   assert.match(h, /li\.onkeydown=function\(e\)/, "a linha também abre por teclado");
   assert.match(e, /createSignedUrls\(caminhos,3600\)/, "a edição recupera URLs temporárias dos anexos existentes");
   assert.match(e, /class:"ab-anexo-link".*h\("img"/, "a edição mostra a foto do painel e da bomba");
   assert.match(e, /arquivosAtuais=\(reg&&reg\.arquivos\|\|\[\]\)\.slice\(\)/, "as fotos existentes permanecem na lista de anexos");
 });
+
+test("cheio sem km não quebra dois trechos: vira abastecimento do meio entre os cheios com km", () => {
+  const L = [ab("moto", "2026-11-01", 18000, 4, 25, "cheio"), ab("moto", "2026-11-05", null, 4, 25, "cheio"), ab("moto", "2026-11-10", 18300, 3, 19, "cheio")];
+  const c = N.abConsumo(L);
+  assert.deepEqual([c.cheios, c.ancoras, c.trechos.length, c.validos], [3, 2, 1, 1]);
+  assert.equal(c.trechos[0].km, 300); perto(c.trechos[0].litros, 7); perto(c.kml, 300 / 7);
+  assert.equal(c.ultAncora.moto, L[2].id, "a última ponta é a referência do próximo trecho");
+  /* informar a km depois (edição) recalcula: agora são dois trechos */
+  const depois = N.abConsumo([L[0], ab("moto", "2026-11-05", 18150, 4, 25, "cheio"), L[2]]);
+  assert.equal(depois.validos, 2);
+});
+
+test("topo do veículo: gasto do mês (com ou sem km), mês passado, último, consumo e 12 meses", () => {
+  const L = [ab("moto", "2026-11-03", 18000, 4, 25, "cheio"), ab("moto", "2026-11-20", 18200, 5, 30, "cheio"), ab("moto", "2026-12-02", null, 5, 30, null), ab("moto", "2026-12-10", 18500, 6, 36, "cheio")];
+  const t = N.abTopo(L, "2026-12-14");
+  assert.deepEqual([t.mes, t.gastoMes, t.nMes, t.gastoAnt, t.nAnt, t.delta], ["2026-12", 66, 2, 55, 2, 20]);
+  assert.equal(t.ultimo.data, "2026-12-10"); assert.equal(t.consumo.validos, 2);
+  assert.equal(t.meses.length, 12); assert.equal(t.meses[0].m, "2026-01"); assert.equal(t.meses[11].m, "2026-12"); assert.equal(t.meses[11].gasto, 66);
+  const vazio = N.abTopo([], "2026-01-05");
+  assert.deepEqual([vazio.gastoMes, vazio.delta, vazio.ultimo, vazio.n, vazio.meses[0].m], [0, null, null, 0, "2025-02"]);
+});
+
+test("IA real só quando o servidor também rodaria real (mesma regra do decidirModo)", () => {
+  const cfg = { modo: "REAL", acoes_reais: ["abastecimento.interpretar"], acoes_casa: ["abastecimento.interpretar"], acoes_reais_casa: ["abastecimento.interpretar"] };
+  assert.equal(N.iaAcaoReal(cfg, "abastecimento.interpretar", true), true);
+  assert.equal(N.iaAcaoReal(cfg, "abastecimento.interpretar", false), true, "a Fernanda usa (decisão do dono, 14/12/2026)");
+  assert.equal(N.iaAcaoReal({ ...cfg, acoes_reais_casa: [] }, "abastecimento.interpretar", false), false);
+  assert.equal(N.iaAcaoReal({ ...cfg, acoes_casa: [] }, "abastecimento.interpretar", false), false);
+  assert.equal(N.iaAcaoReal({ ...cfg, modo: "DEMO" }, "abastecimento.interpretar", true), false);
+  assert.equal(N.iaAcaoReal({ ...cfg, acoes_reais: [] }, "abastecimento.interpretar", true), false);
+  assert.equal(N.iaAcaoReal(null, "abastecimento.interpretar", true), false);
+});
+
+test("km vizinha por data: a conferência compara com a anotada antes e depois do dia (inclusive ao informar a km depois)", () => {
+  const L = [ab("moto", "2026-11-01", 18000, 4, 25, "cheio"), { id: "k", quem: "moto", tipo: "outro", data: "2026-11-10", dados: { km: 18300 } }, ab("moto", "2026-11-20", 18600, 4, 25, "cheio"), ab("civic", "2026-11-05", 104000, 30, 180, "cheio")];
+  const v = N.abKmVizinhos(L, "moto", "2026-11-12", null);
+  assert.deepEqual([v.ant.km, v.ant.data, v.dep.km, v.dep.data], [18300, "2026-11-10", 18600, "2026-11-20"]);
+  assert.equal(N.abKmVizinhos(L, "moto", "2026-11-20", L[2].id).dep, null, "o próprio registro não conta");
+  assert.deepEqual(N.abKmVizinhos(L, "civic", "2026-11-01", null), { ant: null, dep: { km: 104000, data: "2026-11-05" } }, "outro veículo não se mistura");
+});
+

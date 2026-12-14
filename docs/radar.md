@@ -215,4 +215,4 @@ A Edge Function `radar` aparece como ACTIVE, versão Supabase 20, no inventário
 
 **O que fica para depois:** Entrega 2 = coleta nas lojas aprovadas no teste técnico, comparação (mesma medida e embalagem; 500 g nunca com 300 g), push e religar o cron. Entrega 3 = SerpApi, prova de conceito do Mercado Livre (depois que o dono criar o aplicativo) e a lista da semana por mercado.
 
-**Teste técnico das lojas:** `scripts/radar_sondar_sites.mjs` + workflow `radar-sondar-sites.yml` (resultado em `docs/radar-fontes.md`, "Teste técnico das lojas").
+**Teste técnico das lojas** (`scripts/radar_sondar_sites.mjs` + workflow `radar-sondar-sites.yml`; tabela em `docs/radar-fontes.md`, "Teste técnico das lojas"): **Sam's Club e Atacadão leem preço** (API pública de catálogo VTEX, com EAN, sem login); Carrefour respondeu com desafio anti-robô e fica sem fonte; Pão de Açúcar, Confiança, Assaí e Chicarolli ficam sem fonte por enquanto (o Confiança e o Chicarolli dependem de achar o endereço de uma loja online).

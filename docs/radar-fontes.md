@@ -67,4 +67,16 @@ O Radar está **pausado para uso operacional e melhorias futuras**. A rotina cro
 Decisão do dono: cada rede só vira fonte depois deste teste; a que não puder ser lida de forma pública e permitida fica **sem fonte** (só o histórico), sem nenhum contorno.
 - **Como:** `scripts/radar_sondar_sites.mjs`, rodado pelo workflow `radar-sondar-sites.yml` no GitHub Actions (a nuvem do agente não alcança essas lojas). Lê o `robots.txt` e obedece; identifica-se (`RAC-Radar/1.0`); um pedido a cada 5 s; uma tentativa por endereço; para na loja em 401/403/429, desafio anti-robô ou login; sem secret, sem cookie, sem gravar nada. Em loja VTEX, tenta só a API pública de catálogo (`/api/catalog_system/pub/products/search`) se o `robots.txt` permitir.
 - **Lojas:** Confiança, Chicarolli, Pão de Açúcar, Sam's Club, Carrefour (Mercado), Atacadão e Assaí.
-- **Resultado:** registrado abaixo depois da execução no GitHub.
+- **Resultado (execução de 14/12/2026, 23:48 UTC, job `sondar` do PR #274):**
+
+| Loja | Endereço que respondeu | robots.txt | Plataforma | O que deu | Situação |
+|---|---|---|---|---|---|
+| Sam's Club | www.samsclub.com.br | permite | VTEX | API pública de catálogo: produtos com preço e EAN, sem login | **lê preço** |
+| Atacadão | www.atacadao.com.br | permite | VTEX | API pública de catálogo: produtos com preço e EAN, sem login | **lê preço** |
+| Carrefour (Mercado) | mercado.carrefour.com.br | permite | VTEX | a API respondeu com desafio anti-robô (503) | **sem fonte** (não contornar) |
+| Pão de Açúcar | www.paodeacucar.com | permite | Next.js | sem dado estruturado de produto na página inicial | **sem fonte** (estudar a busca pública na Entrega 2) |
+| Confiança | www.confianca.com.br (institucional) | permite | desconhecida | o domínio da loja online (`confiancadelivery.com.br`) não respondeu; o institucional não traz produto | **sem fonte** até achar o endereço da loja online |
+| Assaí | www.assai.com.br | permite | desconhecida | sem loja online própria (vende por aplicativos de entrega) | **sem fonte** |
+| Chicarolli | — | — | — | o domínio `chicarolli.com.br` não existe (ENOTFOUND) | **sem fonte** |
+
+  **Fatos:** Sam's Club e Atacadão devolvem preço e EAN pela API pública de catálogo VTEX, liberada no robots.txt. **Hipótese a conferir na Entrega 2:** o preço da API pode ser o de uma loja padrão, e não o da loja da cidade do dono (as redes VTEX costumam regionalizar por CEP); a Entrega 2 confere isso antes de comparar. **O Confiança** (≈70% do gasto) e o **Chicarolli** precisam do endereço da loja online, se existir; sem ele ficam só com o histórico.

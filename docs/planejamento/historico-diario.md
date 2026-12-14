@@ -3471,7 +3471,7 @@ Família e da Casa.
 - **Validação visual** no Chromium a 440 × 956, claro e escuro: sem rolagem lateral nem erro no console; corrigidas as abas que quebravam em duas linhas, a aba atual sem destaque no tema RAC Tech e o valor em destaque com cor de alerta.
 
 ### 2. O que estamos fazendo
-- PR, CI, merge e publicação do site; rodar o teste técnico das lojas no GitHub e registrar o resultado em `docs/radar-fontes.md`.
+- **PR #274** com o CI completo verde (`372c04a`); **teste técnico das lojas rodado no GitHub:** Sam's Club e Atacadão leem preço (API pública VTEX, com EAN); Carrefour com desafio anti-robô; Pão de Açúcar, Confiança, Assaí e Chicarolli sem fonte por enquanto. Falta: merge e conferência do site publicado.
 
 ### 3. O que vamos fazer
 - Entrega 2: coleta nas lojas aprovadas, comparação por medida e embalagem, push (Urgente e preço-alvo) e religar o cron.

@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-13.3",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-14.1",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -36,7 +36,7 @@
      o Sistema nem o MBA; a tela da Família, a do Sistema (Agenda) e a da Newsletter usam a mesma fonte do seu domínio. A página Agenda é o módulo próprio "agenda" (DS-4.1): ele declara o Sistema
      (régua da Próxima melhor ação e ações rápidas), o kit e os gráficos. */
   var MOD_DEPS={"esportes-central":["esportes"],conexoes:["mba"],sistema:["familia","mba","saude","fonte-agenda"],saude:["fonte-saude"],"saude-hub":["saude","kit","graficos"],"fonte-saude":["fontes"],agenda:["sistema","kit","graficos"],inbox:["kit","inbox-servico","captura"],carreira:["sistema"],bebe:["familia","oms"],resumo:["graficos","saude","mba","familia"],seguranca:["sistema"],painel:["graficos","sistema","saude","mba","familia"],alimentacao:["graficos","familia"],lista:["kit"],compras:["graficos"],hoje:["fonte-agenda","fonte-newsletter","fonte-mba","fonte-familia","fonte-saude","kit","graficos","prov"],iacustos:["graficos"],financas:["kit"],remedios:["kit","familia"],"minhas-financas":["kit","graficos"],componentes:["kit","graficos"],
-    workspace:["kit","fontes","widgets","widgets-base","widgets-modulos","widgets-sinais"],"widgets-base":["widgets","kit"],"widgets-sinais":["widgets","kit","sinais"],sinais:["kit","fontes","fonte-agenda","captura"],"widgets-modulos":["widgets","kit","graficos","fontes","fonte-agenda","fonte-saude","timeline","mapa"],prov:["fontes"],"prov-registros":["prov","fonte-familia"],"prov-saude":["prov","fonte-saude"],"prov-fiscal":["prov"],"prov-compras":["prov"],"prov-inbox":["prov"],"prov-newsletter":["prov"],"prov-lembretes":["prov"],"prov-agenda":["prov","fonte-agenda"],"prov-conteudo":["prov","sistema"],"prov-biblioteca":["prov"],"prov-captura":["prov"],"prov-memorias":["prov"],"prov-lugares":["prov","fonte-saude","saude"],mapa:["kit","saude","prov-lugares"],arquivos:["kit"],memorias:["kit","fonte-familia","mapa","arquivos","rascunho"],captura:["kit","rascunho"],rascunho:["kit"],fiscal:["rascunho"],biblioteca:["kit","captura"],timeline:["kit","prov-registros","prov-saude","prov-fiscal","prov-compras","prov-inbox","prov-newsletter","prov-lembretes","prov-agenda"],busca:["timeline","prov-conteudo","prov-biblioteca","prov-captura","prov-lugares","familia"],widgets:["kit"],familia:["fonte-familia","rascunho"],newsletter:["fonte-newsletter"],"fonte-familia":["fontes"],"fonte-mba":["fontes"],"fonte-newsletter":["fontes"],"fonte-agenda":["fontes","fonte-familia","fonte-mba"]};
+    workspace:["kit","fontes","widgets","widgets-base","widgets-modulos","widgets-sinais"],"widgets-base":["widgets","kit"],"widgets-sinais":["widgets","kit","sinais"],sinais:["kit","fontes","fonte-agenda","captura"],"widgets-modulos":["widgets","kit","graficos","fontes","fonte-agenda","fonte-saude","timeline","mapa"],prov:["fontes"],"prov-registros":["prov","fonte-familia"],"prov-saude":["prov","fonte-saude"],"prov-fiscal":["prov"],"prov-compras":["prov"],"prov-inbox":["prov"],"prov-newsletter":["prov"],"prov-lembretes":["prov"],"prov-agenda":["prov","fonte-agenda"],"prov-conteudo":["prov","sistema"],"prov-biblioteca":["prov"],"prov-captura":["prov"],"prov-memorias":["prov"],"prov-lugares":["prov","fonte-saude","saude"],mapa:["kit","saude","prov-lugares"],arquivos:["kit"],memorias:["kit","fonte-familia","mapa","arquivos","rascunho"],captura:["kit","rascunho"],rascunho:["kit"],fiscal:["rascunho"],biblioteca:["kit","captura"],timeline:["kit","prov-registros","prov-saude","prov-fiscal","prov-compras","prov-inbox","prov-newsletter","prov-lembretes","prov-agenda"],busca:["timeline","prov-conteudo","prov-biblioteca","prov-captura","prov-lugares","familia"],widgets:["kit"],familia:["fonte-familia","rascunho","kit","graficos"],newsletter:["fonte-newsletter"],"fonte-familia":["fontes"],"fonte-mba":["fontes"],"fonte-newsletter":["fontes"],"fonte-agenda":["fontes","fonte-familia","fonte-mba"]};
   /* Um <script> que não chega NÃO é sempre "sem internet": a hospedagem pode responder erro, a rede pode estar acordando (app aberto por uma notificação com o aparelho parado). Por isso:
      tenta de novo até 2 vezes (com "&t=", que o service worker ignora ao procurar a cópia guardada) e o erro sai identificável: codigo, modulo, tentativas e se o aparelho se diz online. */
   var MOD_TENTATIVAS=3;
@@ -1471,15 +1471,17 @@
   function capClicar(){abrirCaptura(null,null,capAcoes(capSecao()))}
   /* [cap-ctx:fim] */
   /* Ícone da ação: o dono vê o ícone SVG do Design System (RACcat); a Fernanda (casa) mantém o emoji de sempre */
-  var CAP_ICO_CAT={compra:"compras",tarefa:"familia",lembrete:"agenda",ideia:"neutro",link:"documentos",peso:"saude",gasto:"financas",km:"veiculos"};
+  var CAP_ICO_CAT={compra:"compras",tarefa:"familia",lembrete:"agenda",ideia:"neutro",link:"documentos",peso:"saude",gasto:"financas",km:"veiculos","#veiculos/abastecer":"veiculos"};
   function capIcone(op){
     var cat=CAP_ICO_CAT[op[0]];
     if(isOwner()&&cat&&window.RACcat){var s=h("span",{class:"capico capico-svg","aria-hidden":"true"});s.appendChild(window.RACcat.svg(cat));return s}
     return h("span",{class:"capico",text:op[1]})}
+  /* os veículos da casa (FAM, js/fonte-familia.js; carregado com o app) */
+  function capVeics(){return typeof FAM==="undefined"?[["civic","Civic"],["moto","Moto"]]:Object.keys(FAM).filter(function(k){return FAM[k].veic}).map(function(k){return [k,FAM[k].n]})}
   function capOpcoes(){
     var dono=isOwner(),o=[["compra","🛒","Item na lista de compras"],["tarefa","✅","Tarefa da casa"]];
     if(dono)o.push(["lembrete","📌","Lembrete com data"],["ideia","💡","Ideia ou projeto"],["link","🔗","Guardar um link"]);
-    o.push(["peso","⚖️","Peso (Eddie ou Olivia)"],["gasto","💸","Gasto (família ou veículo)"],["km","🚗","Quilometragem do veículo"]);
+    o.push(["#veiculos/abastecer","⛽","Abastecimento"],["peso","⚖️","Peso (Eddie ou Olivia)"],["gasto","💸","Gasto (família ou veículo)"],["km","🚗","Quilometragem do veículo"]);
     return o}
   /* RAC Mobile · Lote 4: o iPhone recarregou o app com a câmera ou o seletor da Captura abertos (marca de até 30 min, js/rascunho.js): a folha reabre com o texto guardado */
   function capReabrir(){var m=null;try{m=localStorage.getItem("rac-rasc-reabrir")}catch(e){}if(!m||!isOwner())return;
@@ -1520,18 +1522,18 @@
         ok.onclick=function(){var url=urlAbs(u.value);if(!url)return u.focus();var l=(PESSOAL.salvos||[]).slice();if(!l.some(function(x){return x.u===url}))l.unshift({tipo:"link",t:a.value.trim()||url,u:url,f:"",quando:hojeISO()});pessoalGravar("salvos",l);pronto("✓ Link guardado em Conexões do dia → Guardados.")}}
       else if(tipo==="peso"){opcoes([["olivia","Olivia"],["eddie","Eddie"]]);b.placeholder="Ex.: 6,8";f.appendChild(campo("De quem",sel));f.appendChild(campo("Peso (kg)",b));
         ok.onclick=function(){var v=b.value.trim().replace(",",".");if(!(+v>0))return b.focus();registro(sel.value,"peso","Pesagem",String(v).replace(".",","),null).then(function(r){fim(r,"Peso de "+FAM_NOMES[sel.value]+" anotado.")}).catch(function(e){st.textContent="Não consegui salvar: "+e.message})}}
-      else if(tipo==="gasto"){opcoes([["olivia","Olivia"],["eddie","Eddie"],["civic","Civic"],["moto","Moto"]]);a.placeholder="Ex.: pacote de fraldas";b.placeholder="Ex.: 59,90";f.appendChild(campo("Com quem",sel));f.appendChild(campo("O quê",a));f.appendChild(campo("Valor (R$)",b));
+      else if(tipo==="gasto"){opcoes([["olivia","Olivia"],["eddie","Eddie"]].concat(capVeics()));a.placeholder="Ex.: pacote de fraldas";b.placeholder="Ex.: 59,90";f.appendChild(campo("Com quem",sel));f.appendChild(campo("O quê",a));f.appendChild(campo("Valor (R$)",b));
         f.appendChild(h("p",{class:"sub"},"Compra de mercado com nota? Use ",h("a",{href:"#mercado",class:"link",text:"Mercado → Adicionar nota"}),"."));
         ok.onclick=function(){var v=+b.value.trim().replace(/\./g,"").replace(",",".");if(!a.value.trim())return a.focus();if(!(v>0))return b.focus();
-          var veic=/civic|moto/.test(sel.value),tp=veic?"manutencao":sel.value==="olivia"?"produto":"outro";
+          var veic=capVeics().some(function(x){return x[0]===sel.value}),tp=veic?"manutencao":sel.value==="olivia"?"produto":"outro";
           registro(sel.value,tp,a.value.trim(),null,{custo:Math.round(v*100)/100,itensCusto:[[a.value.trim(),Math.round(v*100)/100]]}).then(function(r){fim(r,"Gasto de "+v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})+" anotado em "+FAM_NOMES[sel.value]+".")}).catch(function(e){st.textContent="Não consegui salvar: "+e.message})}}
-      else if(tipo==="km"){opcoes([["civic","Civic"],["moto","Moto"]]);b.placeholder="Ex.: 104308";b.setAttribute("inputmode","numeric");f.appendChild(campo("Veículo",sel));f.appendChild(campo("Quilometragem total do painel",b));
+      else if(tipo==="km"){opcoes(capVeics());b.placeholder="Ex.: 104308";b.setAttribute("inputmode","numeric");f.appendChild(campo("Veículo",sel));f.appendChild(campo("Quilometragem total do painel",b));
         ok.onclick=function(){var k=parseInt(b.value.replace(/\D/g,""),10);if(!(k>0))return b.focus();registro(sel.value,"outro","Quilometragem",null,{km:k}).then(function(r){fim(r,FAM_NOMES[sel.value]+": "+k.toLocaleString("pt-BR")+" km anotados.")}).catch(function(e){st.textContent="Não consegui salvar: "+e.message})}}
       f.appendChild(h("div",{class:"vfil"},ok,volta));f.appendChild(st);corpo.appendChild(f);
       setTimeout(function(){var el=f.querySelector("input,select");if(el)el.focus()},50);
       [a,b].forEach(function(el){el.addEventListener("keydown",function(e){if(e.key==="Enter"&&el.tagName==="INPUT"){e.preventDefault();ok.click()}})})}
     if(inicial)form(inicial);else menu()}
-  var FAM_NOMES={eddie:"Eddie",olivia:"Olivia",civic:"Civic",moto:"Moto",c3:"C3"};
+  var FAM_NOMES={eddie:"Eddie",olivia:"Olivia",civic:"Civic",moto:"Moto"};
   var CAP_CAMADA=null;
   function fecharCaptura(){var f=document.getElementById("capfundo");if(f)f.remove();if(CAP_CAMADA){var id=CAP_CAMADA;CAP_CAMADA=null;camadaFechar(id)}}
   document.addEventListener("keydown",function(e){if(e.key==="Escape")fecharCaptura()});

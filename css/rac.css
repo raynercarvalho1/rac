@@ -1768,3 +1768,27 @@ html{touch-action:manipulation}
 .mfi-prog-trilho{display:block;width:100%;height:10px;border-radius:var(--rac-raio-pilula);background:var(--rac-papel-3);overflow:hidden}
 .mfi-prog-f{display:block;height:100%;border-radius:var(--rac-raio-pilula);background:var(--rac-ok)}
 .mfi-cartoes{grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))}
+/* ===== Veículos: topo do combustível e formulário de abastecimento (Design System, 14/12/2026; docs/veiculos.md) ===== */
+.veictopo-corpo{display:grid;gap:var(--rac-esp-3);min-width:0}
+.veic-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:var(--rac-esp-3)}
+.veictopo .mbag,.abhistcard .mbag{margin:var(--rac-esp-2) 0 0}
+.abconf{display:grid;gap:var(--rac-esp-3);min-width:0}
+.abconf .rac-campo-entrada{width:100%;box-sizing:border-box;min-width:0}
+.abconf input[type=file].rac-campo-entrada,.abconf input[type=file]{width:100%;max-width:100%;min-width:0}
+.abconf .abveic{gap:var(--rac-esp-2)}
+.abconf .abtanque{align-self:flex-start}
+.abconf .abpreco{margin:0}
+.abconf .abia{display:grid;gap:var(--rac-esp-2);padding:var(--rac-esp-3);border-radius:var(--rac-raio-1);background:var(--rac-papel-2)}
+.abconf .abia[hidden]{display:none}
+.abconf .abia .rac-t-sec,.abconf .abdif p{margin:0}
+.abconf .abdif{display:grid;gap:var(--rac-esp-2)}
+.abconf .abmais{display:grid;gap:var(--rac-esp-3);padding-top:var(--rac-esp-2)}
+.abconf .abbotoes .rac-btn{flex:1 1 auto}
+.abconf .abfalta,.abconf .abaviso{margin:0}
+.abhist .abkm{flex-basis:100%;display:grid;gap:var(--rac-esp-2);margin:var(--rac-esp-2) 0 0}
+.abhist .abkm .rac-campo-entrada{flex:1 1 9rem;min-width:0}
+.abhist .absemkm{color:var(--rac-aviso,var(--warn))}
+/* texto mínimo de 12 px em Veículos: rótulos do gráfico e selos do histórico */
+.veictopo .vbv,.veictopo .vbl{font-size:calc(12px + var(--fz) / 2)}
+.veictopo .vbl small{font-size:1em}
+.abhist .end .vp{font-size:calc(12px + var(--fz))}

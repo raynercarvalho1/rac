@@ -88,6 +88,19 @@ de `ACOES_ROTINA` (`rotina.ts`: hoje só `newsletter.resumo`) entram por aí, em
 pede o resumo automático das 6h, 12h e 18h (`docs/newsletter.md`), uma vez por edição e sem repetir depois de erro.
 Quem é da casa (papel `casa`) só usa as ações listadas em `ia_config.acoes_casa`.
 
+## Abastecimento com leitura real (dono e casa, decisão do dono de 14/12/2026)
+
+- A leitura das fotos do abastecimento (`abastecimento.interpretar`) passa a ser **REAL para o dono e para a Fernanda**: a migration
+  `092_ia_abastecimento_real.sql` acrescenta a ação a `acoes_reais`, `acoes_casa` e `acoes_reais_casa` (reversão em
+  `supabase/propostas/092_reversao_ia_abastecimento_real.sql`). O limite mensal da casa continua valendo.
+- O contrato da ação ganhou `hora` (só do cupom) e "gasolina aditivada"; as fotos (painel, bomba, cupom) vêm em qualquer ordem e a km
+  só vem do painel, nunca estimada. A demonstração devolve `hora: null`.
+- O site **não tem mais modo demonstrativo nem o caminho de colar a resposta do Claude** no abastecimento: o botão
+  **✨ Ler as fotos com IA** só aparece quando `ia_config` libera a leitura real para quem está usando (`NUCLEO.iaAcaoReal`, a mesma
+  regra de `decidirModo`). A leitura só preenche os campos vazios e mostra as diferenças; só o Salvar grava (`docs/veiculos.md`).
+- Ordem de publicação: site → `rac-ia` (workflow `rac-ia-publicar.yml`) → 092. Antes da 092 o botão fica escondido; o estado aplicado
+  é registrado no histórico diário e no RAC Knowledge depois de conferido.
+
 ## Liberação por ação e por papel (016)
 
 O modo REAL de uma leitura exige **tudo** ao mesmo tempo; faltando um, a resposta é DEMO, sem preço, contagem,

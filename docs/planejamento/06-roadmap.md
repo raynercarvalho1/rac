@@ -148,7 +148,7 @@ A Fase 2 foi mesclada (PR #8, `1654395`; testes e Pages da `main` com sucesso em
 | DS-2 · Menu por área e barra inferior no celular | **Feito na branch** (só dono; casa idêntica, comprovado em 20 telas) | Merge e publicação |
 | DS-3 · Piloto RAC Hoje | **Feito na branch**: painel com indicadores, gráficos, prioridades, contexto, saúde, IA e fontes recolhidas; lógica de IA intacta | Merge; uso real e aprovação do dono |
 | DS-4 · Demais módulos por área | **Em andamento**: DS-4.1 Agenda feita na branch (seção 3.4); **Saúde é a próxima**; depois Finanças, Carreira e Informação | Um módulo por vez, baixando a catraca quando o CSS antigo sair de uso |
-| DS-5 · Telas da casa | **Não iniciado** | **Autorização expressa do dono** |
+| DS-5 · Telas da casa | **Veículos autorizado e feito (14/12/2026)**; Mercado, Lista e Família não iniciados | **Autorização expressa do dono**, por tela |
 
 Próximos passos técnicos: DS-4 pelo que o dono mais usa (Agenda e Saúde são os candidatos, por já alimentarem o painel); D-12 (Início × RAC Hoje); quando a Fase 4 criar medicamentos, encomendas e contas, o painel ganha esses blocos sem novo desenho.
 

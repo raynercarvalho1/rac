@@ -374,3 +374,11 @@ test("km vizinha por data: a conferência compara com a anotada antes e depois d
   assert.deepEqual(N.abKmVizinhos(L, "civic", "2026-11-01", null), { ant: null, dep: { km: 104000, data: "2026-11-05" } }, "outro veículo não se mistura");
 });
 
+
+test("data e hora do Design System obedecem à coluna no iPhone (sem a aparência nativa, que invadia o campo vizinho)", () => {
+  const css = fs.readFileSync(new URL("css/rac.css", raiz), "utf8");
+  const m = css.match(/\.rac-campo-entrada\[type=date\],\.rac-campo-entrada\[type=time\]\{([^}]*)\}/);
+  assert.ok(m, "regra de data e hora ausente");
+  for (const p of ["-webkit-appearance:none", "appearance:none", "min-width:0", "max-width:100%", "box-sizing:border-box"]) assert.ok(m[1].includes(p), p);
+  assert.match(css, /::-webkit-date-and-time-value\{text-align:left;min-height:1\.5em\}/);
+});

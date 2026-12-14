@@ -50,6 +50,9 @@ O botão principal do cabeçalho é **⛽ Abastecer**; **Atualizar km** continua
 4. O **preço por litro** aparece como conta (total ÷ litros) quando não é anotado, e não é gravado.
 5. **Salvar** fica desligado até os obrigatórios estarem válidos, e a linha acima dele diz o que falta. Só o Salvar grava.
 
+Data e hora usam a regra do Design System para o iPhone (`.rac-campo-entrada[type=date|time]` sem a aparência nativa): com ela, o
+campo obedece à coluna em vez de invadir o vizinho (versão 2026-12-14.2, achado no teste do dono).
+
 **Validação** (`NUCLEO.abConferir`): litros e total maiores que zero; combustível escolhido (lançamento novo); data não futura; com
 preço anotado, litros × preço igual ao total, com tolerância de R$ 0,10 ou 1%. Avisos que não bloqueiam: sem km (entra nos gastos,
 não no consumo), km menor que a anotada antes ou maior que a anotada depois (`NUCLEO.abKmVizinhos`), salto de mais de 5.000 km. Na

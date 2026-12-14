@@ -3444,8 +3444,11 @@ Família e da Casa.
 - **`rac-ia` versão 31**, publicada pelo workflow `rac-ia-publicar.yml` (CLI 3.6.0, testes antes). Conferida: ativa, `verify_jwt` desligado e os 9 arquivos iguais aos da `main`.
 - **092 aplicada** (`apply_migration`, `092_ia_abastecimento_real` na lista de produção). Conferida em `ia_config`: modo REAL, limite R$ 50 e a ação uma vez em cada lista (`acoes_reais`, `acoes_casa` e `acoes_reais_casa`).
 
+- **PR #271** (documentação do estado conferido) com CI verde e mesclado (`28fbec1`).
+- **Teste do dono no iPhone:** a leitura com foto real funcionou (preencheu litros, total, preço, hora e posto; mostrou a data diferente com "Usar os valores da foto"). Achado: Data invadia Combustível e Hora invadia Posto (data e hora nativas do Safari ignoram a largura da coluna). Correção no Design System (`css/rac.css`, data e hora sem a aparência nativa), teste em `tests/veiculos.test.mjs`, versão `2026-12-14.2`; Chromium a 440 × 956, claro e escuro: campos dentro da coluna e sem invadir o vizinho.
+
 ### 2. O que estamos fazendo
-- Nada em andamento do lado do código.
+- Publicação da versão `2026-12-14.2` (PR, CI e conferência do site no ar).
 
 ### 3. O que vamos fazer
-- O dono testa no iPhone e com foto real (o custo de cada leitura aparece em `ia_uso`).
+- O dono confere no iPhone que Data e Hora ficaram cada um na sua coluna.

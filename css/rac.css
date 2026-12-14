@@ -1775,6 +1775,9 @@ html{touch-action:manipulation}
 .abconf{display:grid;gap:var(--rac-esp-3);min-width:0}
 .abconf .rac-campo-entrada{width:100%;box-sizing:border-box;min-width:0}
 .abconf input[type=file].rac-campo-entrada,.abconf input[type=file]{width:100%;max-width:100%;min-width:0}
+/* iOS: data e hora nativas ignoram a largura da coluna e invadem o campo vizinho; sem a aparência nativa obedecem à grade (o seletor do sistema continua) */
+.rac-campo-entrada[type=date],.rac-campo-entrada[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;box-sizing:border-box;text-align:left}
+.rac-campo-entrada[type=date]::-webkit-date-and-time-value,.rac-campo-entrada[type=time]::-webkit-date-and-time-value{text-align:left;min-height:1.5em}
 .abconf .abveic{gap:var(--rac-esp-2)}
 .abconf .abtanque{align-self:flex-start}
 .abconf .abpreco{margin:0}

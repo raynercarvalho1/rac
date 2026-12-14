@@ -3447,8 +3447,10 @@ Família e da Casa.
 - **PR #271** (documentação do estado conferido) com CI verde e mesclado (`28fbec1`).
 - **Teste do dono no iPhone:** a leitura com foto real funcionou (preencheu litros, total, preço, hora e posto; mostrou a data diferente com "Usar os valores da foto"). Achado: Data invadia Combustível e Hora invadia Posto (data e hora nativas do Safari ignoram a largura da coluna). Correção no Design System (`css/rac.css`, data e hora sem a aparência nativa), teste em `tests/veiculos.test.mjs`, versão `2026-12-14.2`; Chromium a 440 × 956, claro e escuro: campos dentro da coluna e sem invadir o vizinho.
 
+- **PR #272** com CI verde e mesclado (`6e1a87d`); site conferido no ar com `VERSAO = "2026-12-14.2"` e a regra de data e hora no `css/rac.css` servido. **O dono conferiu no iPhone: Data e Hora cada um na sua coluna.**
+
 ### 2. O que estamos fazendo
-- Publicação da versão `2026-12-14.2` (PR, CI e conferência do site no ar).
+- Nada em andamento: lote de Veículos e abastecimento concluído e validado pelo dono no iPhone.
 
 ### 3. O que vamos fazer
-- O dono confere no iPhone que Data e Hora ficaram cada um na sua coluna.
+- Próximos passos de Veículos seguem em `docs/veiculos.md` (Manutenção).

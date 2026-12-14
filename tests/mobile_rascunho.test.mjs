@@ -49,25 +49,25 @@ const esperar = (pag, ms = 300) => pag.waitForTimeout(ms);
 const recarregar = async (pag) => { await pag.reload(); await pag.waitForFunction(() => document.documentElement.classList.contains("logado"), null, { timeout: 20000 }); await esperar(pag, 1500); };
 const chaves = (pag) => pag.evaluate(() => Object.keys(localStorage).filter((k) => k.indexOf("rac-rasc") === 0).sort());
 
-test("Abastecimento: com o app recarregado no meio da foto, o formulário volta com os campos, o tanque e a foto do painel; Cancelar descarta", { skip: pular, timeout: 120000 }, async () => {
+test("Abastecimento: com o app recarregado no meio da foto, o formulário volta com os campos, o tanque e a foto; Cancelar descarta", { skip: pular, timeout: 120000 }, async () => {
   const { pag, erros, fechar } = await abrirApp({ largura: 440, altura: 956, hash: "#veiculos/civic", tabelas: { registros: REGISTROS() } });
   try {
-    await pag.click("text=⛽ Novo abastecimento"); await esperar(pag);
-    const form = ".abconf";
-    await pag.setInputFiles('input[aria-label="Foto do painel"]', { name: "painel.png", mimeType: "image/png", buffer: PNG });
-    await pag.fill(`${form} input[placeholder="total do painel, em km"]`, "18181");
-    await pag.fill(`${form} input[placeholder="da bomba"] >> nth=0`, "4,581");
+    await pag.click("text=⛽ Abastecer"); await esperar(pag);
+    const form = ".abconf", fotos = 'input[aria-label="Fotos do abastecimento"]', rot = (r) => pag.locator(form).getByLabel(r, { exact: true });
+    await pag.setInputFiles(fotos, { name: "painel.png", mimeType: "image/png", buffer: PNG });
+    await rot("Quilometragem (opcional)").fill("18181");
+    await rot("Litros").fill("4,581");
     await pag.evaluate(() => document.activeElement && document.activeElement.blur()); await esperar(pag);   // o teclado fecha antes do toque no tanque
-    await pag.click(`${form} button:has-text("Tanque cheio")`); await esperar(pag, 600);
-    // a câmera da bomba vai abrir: o toque já guarda tudo
-    await pag.dispatchEvent('input[aria-label="Foto da bomba"]', "pointerdown"); await esperar(pag, 200);
+    await pag.click(`${form} button:has-text("Completei o tanque")`); await esperar(pag, 600);
+    // a câmera vai abrir de novo (mais uma foto): o toque já guarda tudo
+    await pag.dispatchEvent(fotos, "pointerdown"); await esperar(pag, 200);
     assert.ok((await chaves(pag)).some((k) => /abast:novo:civic$/.test(k)), "rascunho guardado antes da câmera");
     await recarregar(pag);
     assert.ok(await pag.$(form), "o formulário reabriu sozinho");
-    assert.equal(await pag.inputValue(`${form} input[placeholder="total do painel, em km"]`), "18181");
-    assert.equal(await pag.inputValue(`${form} input[placeholder="da bomba"] >> nth=0`), "4,581");
-    assert.equal(await pag.getAttribute(`${form} button:has-text("Tanque cheio")`, "aria-pressed"), "true", "o tanque voltou");
-    assert.equal(await pag.evaluate(() => document.querySelector('input[aria-label="Foto do painel"]').files.length), 1, "a foto do painel voltou para o campo");
+    assert.equal(await rot("Quilometragem (opcional)").inputValue(), "18181");
+    assert.equal(await rot("Litros").inputValue(), "4,581");
+    assert.equal(await pag.getAttribute(`${form} button:has-text("Completei o tanque")`, "aria-pressed"), "true", "o tanque voltou");
+    assert.equal(await pag.evaluate((s) => document.querySelector(s).files.length, fotos), 1, "a foto voltou para o campo");
     assert.match(await pag.textContent(".rasc-aviso"), /Recuperei o que você tinha preenchido.*1 foto/);
     const larg = await pag.evaluate(() => document.documentElement.scrollWidth); assert.ok(larg <= 440, "sem rolagem lateral com o aviso (" + larg + ")");
     pag.once("dialog", (d) => d.accept());

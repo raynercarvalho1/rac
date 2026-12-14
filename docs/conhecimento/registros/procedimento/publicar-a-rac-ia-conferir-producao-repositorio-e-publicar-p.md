@@ -3,7 +3,7 @@ titulo: Publicar a rac-ia: conferir produção = repositório e publicar pela in
 tipo: procedimento
 categoria: publicacao
 tags: rac-ia, edge-function, deploy
-estado: ativo
+estado: substituido
 origem: PR #231
 data: 2026-12-07
 ---

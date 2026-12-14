@@ -3417,3 +3417,23 @@ Família e da Casa.
   - informa o dia de fechamento de cada cartão em Minhas Finanças → Cartões;
   - valida no iPhone.
 - Restauração do backup para as tabelas `mf_*` (hoje só vão no backup baixado).
+
+## 14/12/2026 · Veículos e abastecimento
+
+### 1. O que fizemos
+- **Auditoria** de Abastecimento e Veículos (Fase 1, sem Radar de Preços nem marketplaces) e **decisões do dono** numa sessão de perguntas: obrigatórios veículo, data, combustível, litros e total; km, tanque e fotos opcionais; preço calculado sem gravar; consumo menos restritivo; repetido por km bloqueia e por valor pergunta; IA real para dono e Fernanda; C3 fora; DS-5 só para Veículos (`19-registro-de-decisoes.md`, seção 22).
+- **Lote implementado na branch `claude/amazing-maxwell-lm4blh`:**
+  - núcleo: `abPrecoCalc`, `abTopo`, `abMesAnt`, `abKmVizinhos`, `iaAcaoReal`; âncora do consumo = tanque cheio com km; duplicidade forte e fraca; combustível obrigatório no novo;
+  - frota: C3 removido de `FAM`; Resumo, Biblioteca, Sistema e o "+" leem os veículos de `FAM`; a pendência "sem km" saiu do Sistema;
+  - tela no Design System: cartão Combustível (gasto do mês × anterior, último, consumo com base, preço médio, gráfico de 12 meses), formulário novo (campo único de fotos, Mais detalhes, Apagar, Salvar mesmo assim), histórico com "sem km" e Informar km; botão ⛽ Abastecer e atalho ⛽ Abastecimento no "+" para os dois papéis;
+  - IA: contrato com hora e gasolina aditivada; sem modo demonstrativo e sem o colar do Claude; botão só com leitura real; migration `092_ia_abastecimento_real.sql` (com reversão) e workflow `rac-ia-publicar.yml`;
+  - correção transversal pequena: o rótulo do indicador em destaque (`rac-kpi--destaque`) perdia o contraste no tema RAC Tech;
+  - versão do site `2026-12-14.1`.
+- **Testes:** `veiculos`, `ia`, `estrutura`, `navegador` (fluxo novo inteiro a 375 px, inclusive a IA real da Fernanda só preenchendo), `mobile_rascunho` e `rac_tech` passando; suíte completa registrada no PR.
+- **Validação visual** no Chromium a 440 × 956, dono e Fernanda, claro e escuro: sem rolagem lateral, sem texto cortado, alvos de 44 px, texto ≥ 12 px, sem erro no console.
+
+### 2. O que estamos fazendo
+- PR, CI, merge, publicação do site, publicação da `rac-ia` pelo workflow e aplicação da 092, nessa ordem; o estado conferido entra como nova linha deste dia.
+
+### 3. O que vamos fazer
+- O dono testa no iPhone e com foto real (o custo de cada leitura aparece em `ia_uso`).

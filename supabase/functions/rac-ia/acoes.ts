@@ -66,27 +66,29 @@ const abastecimento: Acao = {
   textoMax: 2000,
   contexto: { veiculo_sugerido: "texto", ultima_km: "numero" },
   sistema: REGRAS_GERAIS + "\n\n" +
-    "Leia as informações de um abastecimento ou só da quilometragem: a foto do painel (hodômetro), a foto da bomba (litros, preço por litro e total) " +
-    "e/ou o texto digitado. Pode vir só o painel, quando é apenas para anotar a quilometragem.\n" +
+    "Leia as informações de um abastecimento nas fotos (até 4, em qualquer ordem): o painel do veículo (hodômetro), a bomba (litros, preço por litro e total) " +
+    "e/ou o cupom ou a nota fiscal do posto (litros, preço, total, posto, data e hora). Pode vir uma foto só, de qualquer um desses.\n" +
     "Regras: reconheça o veículo pelo painel. moto = Yamaha NMAX: painel digital de LCD com a marca YAMAHA embaixo, ODO e F/ECO na parte de baixo e a " +
     "velocidade em números grandes no meio. carro = Honda Civic: painel de carro, com conta-giros e a marca Honda. Se o texto disser carro ou moto, vale o texto. " +
-    "km é o hodômetro total (ODO), não o parcial (Trip). Sem dados da bomba, litros, preco_litro, total e combustivel ficam null. " +
+    "km é o hodômetro total (ODO), não o parcial (Trip), e só vem do painel: sem foto do painel, km é null (nunca estime). Sem bomba nem cupom, litros, preco_litro, total e combustivel ficam null. " +
+    "combustivel: \"gasolina aditivada\" só se estiver escrito aditivada (ou o nome comercial de uma aditivada) na bomba ou no cupom; gasolina sem isso é \"gasolina\". " +
     "alertas é a lista das luzes de aviso acesas no painel, em português (ex.: \"injeção eletrônica (motor)\", \"óleo\", \"bateria\", \"temperatura\", \"freio\"); lista vazia se nenhuma. " +
-    "data só se aparecer no conteúdo (AAAA-MM-DD); senão null. posto: o nome, se aparecer; senão texto vazio.",
+    "data só se aparecer no conteúdo (AAAA-MM-DD); senão null. hora só se aparecer no cupom (HH:MM, 24 h); senão null. posto: o nome, se aparecer; senão texto vazio.",
   esquema: {
     type: "object",
     properties: {
       veiculo: nulo("string", { enum: ["carro", "moto"] }),
       data: nulo("string"),
+      hora: nulo("string"),
       km: nulo("integer"),
       litros: nulo("number"),
       preco_litro: nulo("number"),
       total: nulo("number"),
-      combustivel: nulo("string", { enum: ["gasolina", "etanol", "diesel"] }),
+      combustivel: nulo("string", { enum: ["gasolina", "gasolina aditivada", "etanol", "diesel"] }),
       posto: { type: "string" },
       alertas: { type: "array", items: { type: "string" } },
     },
-    required: ["veiculo", "data", "km", "litros", "preco_litro", "total", "combustivel", "posto", "alertas"],
+    required: ["veiculo", "data", "hora", "km", "litros", "preco_litro", "total", "combustivel", "posto", "alertas"],
     additionalProperties: false,
   },
   validar(r, ctx) {
@@ -99,14 +101,15 @@ const abastecimento: Acao = {
     const total = num(o.total, 0.01, 5000, "total", erros);
     if (km !== null && !Number.isInteger(km)) erros.push("km não é inteiro");
     if (erros.length) return { ok: false, motivo: erros.join("; ") };
-    const comb = ["gasolina", "etanol", "diesel"].includes(o.combustivel as string) ? o.combustivel as string : null;
+    const comb = ["gasolina", "gasolina aditivada", "etanol", "diesel"].includes(o.combustivel as string) ? o.combustivel as string : null;
+    const hora = typeof o.hora === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(o.hora) ? o.hora : null;
     const alertas = (Array.isArray(o.alertas) ? o.alertas : []).map((a) => txt(a, 60)).filter(Boolean).slice(0, 8);
     if (km === null && litros === null && total === null) return { ok: false, motivo: "não li km, litros nem total" };
     if (litros && preco && total && Math.abs(litros * preco - total) > Math.max(1, total * 0.02)) avisos.push("Litros × preço não bate com o total. Confira na foto da bomba.");
     const ult = typeof ctx.ultima_km === "number" ? ctx.ultima_km : null;
     if (km !== null && ult !== null && km < ult) avisos.push("A quilometragem é menor que a última anotada. Confira se não é o parcial (Trip).");
     if (o.data != null && !dataISO(o.data)) avisos.push("A data lida não é válida e foi ignorada.");
-    return { ok: true, avisos, resultado: { veiculo, data: dataISO(o.data), km, litros, preco_litro: preco, total, combustivel: comb, posto: txt(o.posto, 80), alertas } };
+    return { ok: true, avisos, resultado: { veiculo, data: dataISO(o.data), hora, km, litros, preco_litro: preco, total, combustivel: comb, posto: txt(o.posto, 80), alertas } };
   },
 };
 

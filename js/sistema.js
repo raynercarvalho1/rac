@@ -313,7 +313,8 @@
       function add(n,txt,href){if(n)achados.push(h("li",null,h("a",{href:href,class:"link",text:n+" "+txt})))}
       add(r[1].filter(function(n){return soma[n.id]!=null&&n.total!=null&&Math.abs(soma[n.id]-(+n.total))>1}).length,"notas do Mercado em que os itens não somam o total (resposta cortada?)","#mercado/notas");
       add(r[3].filter(function(x){return !x.categoria||/^outros?$/i.test(x.categoria)}).length,"produtos do Mercado sem categoria","#mercado/produtos");
-      add(regs.filter(function(x){var d=x.dados||{};return x.tipo==="abastecimento"&&(typeof d.km!=="number"||!d.litros)}).length,"abastecimentos sem km ou litros","#veiculos");
+      /* a km é opcional no abastecimento (decisão do dono, 14/12/2026): sem km não é pendência; sem litros ainda é */
+      add(regs.filter(function(x){var d=x.dados||{};return x.tipo==="abastecimento"&&!d.litros}).length,"abastecimentos sem litros","#veiculos");
       add(regs.filter(function(x){return x.tipo==="peso"&&!x.valor&&!(x.dados||{}).peso}).length,"pesagens sem o peso","#olivia");
       add(c.filter(function(x){return !x.e}).length,"candidaturas sem empresa","#carreira/funil");
       add(c.filter(function(x){return x.coluna!=="salva"&&!(x.datas||{}).candidatei}).length,"candidaturas sem a data em que você se candidatou","#carreira/funil");

@@ -280,7 +280,7 @@ escuro como direção principal) e a proposta de DS-2 "tema" ficam **substituíd
 - **Feito na branch `claude/rac-fase-3-design-system-0msm91` (PR #9, sem merge, não publicado)**: DS-0 (tokens) e DS-1 (componentes) na primeira versão, depois **redefinidos** em `css/rac.css` e `js/kit.js`;
   menu do dono por área e barra inferior no celular (pelo registro de rotas); piloto no RAC Hoje. Classificação do que foi mantido, refinado e substituído em [`docs/design-system.md`](../design-system.md#classificação-do-ds-1-anterior-auditoria-desta-etapa).
 - **Diferença em relação à seção 3**: os tokens `--rac-*` apontam para os atuais onde existem; as superfícies novas (papel 1/2/3, tintas) e o degradê de marca são novos. Breakpoints seguem como convenção (480/860/1180 px).
-- **Não feito ainda**: DS-4 (demais módulos, um por vez), DS-5 (telas da casa, só com autorização), cores por área nos gráficos, `<symbol>` de ícones.
+- **Não feito ainda**: DS-4 (demais módulos, um por vez), DS-5 (telas da casa, só com autorização; Veículos autorizado e feito em 14/12/2026), cores por área nos gráficos, `<symbol>` de ícones.
 
 ## Atualização de 27/11/2026 · Auditoria visual e padrão do novo RAC
 

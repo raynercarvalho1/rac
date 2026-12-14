@@ -619,10 +619,11 @@ test("Painel de Produtividade: 375 px, quatro abas, fontes, sem contar em dobro,
   }
 });
 
-// Veículos (docs/veiculos.md): o fluxo de abastecimento no iPhone (375 px), com banco de mentira dentro da página. Nada vai à produção:
-// o registro da NMax é a fixture de teste. Confere conferência obrigatória, toque duplo, duplicidade, edição, tanque antigo com
-// confirmação, IA em DEMO sem preencher, sem internet sem gravar, a Fernanda (casa) usando e o Painel com combustível separado.
-test("Veículos: 375 px, DEMO não lê nem preenche, lançamento manual sem fotos, fotos não apagam campos, validação, toque duplo, duplicidade, edição, tanque antigo, sem internet e Painel", { skip: pular, timeout: 150000 }, async () => {
+// Veículos (docs/veiculos.md; decisões do dono de 14/12/2026): o fluxo de abastecimento no iPhone (375 px), com banco de mentira dentro da página.
+// Nada vai à produção: o registro da NMax é a fixture de teste. Confere obrigatórios (veículo, data, combustível, litros, total), preço calculado,
+// km e tanque opcionais, toque duplo, repetido forte e fraco ("Salvar mesmo assim"), Apagar, Informar km, edição, sem internet, o topo com o
+// gráfico, a IA escondida sem leitura real e, com leitura real, preenchendo só o vazio sem gravar; a Fernanda (casa) usando e o Painel.
+test("Veículos: 375 px, obrigatórios, preço calculado, km e tanque opcionais, toque duplo, repetidos, apagar, informar km, edição, sem internet, topo, IA real só preenche, casa e Painel", { skip: pular, timeout: 180000 }, async () => {
   const servidor = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
     if (p.endsWith("/")) p += "index.html";
@@ -662,76 +663,71 @@ test("Veículos: 375 px, DEMO não lê nem preenche, lançamento manual sem foto
           else if (q._op === "insert") { if (q._v.id && T.some((r) => r.id === q._v.id)) error = { code: "23505", message: "duplicate key value" };
             else { const r = { arquivos: [], criado_em: new Date().toISOString(), ...JSON.parse(JSON.stringify(q._v)) }; if (!r.id) r.id = "novo-" + T.length; T.push(r); B.gravacoes.push({ op: "insert", nome, v: q._v }); data = [r]; } }
           else if (q._op === "update") { const rs = T.filter((r) => casa(r, q._f)); rs.forEach((r) => Object.assign(r, JSON.parse(JSON.stringify(q._v)))); B.gravacoes.push({ op: "update", nome, f: q._f, v: q._v }); data = rs; }
+          else if (q._op === "delete") { B.banco[nome] = T.filter((r) => !casa(r, q._f)); B.gravacoes.push({ op: "delete", nome, f: q._f }); data = []; }
           else { B.gravacoes.push({ op: q._op, nome }); data = []; }
           if (q._single && data) data = data[0] || null;
           return Promise.resolve({ data, error }).then(ok, no); } }; return q; };
-      /* o servidor de IA de mentira só responde DEMO e guarda o que o site pediu (para provar que o site não pede REAL) */
+      /* o servidor de IA de mentira responde o que o teste puser em B.iaResp (DEMO por padrão) e guarda o que o site pediu (o site nunca pede o modo) */
       SB = { from: tabela, rpc: () => Promise.resolve({ data: null, error: null }),
         storage: { from: () => ({ upload: (p) => { B.envios.push(p); return Promise.resolve({ data: { path: p }, error: null }); }, createSignedUrls: (ps) => Promise.resolve({ data: ps.map((p) => ({ path: p, signedUrl: "data:image/png;base64,iVBORw0KGgo=" })), error: null }), remove: () => Promise.resolve({ data: [], error: null }), list: () => Promise.resolve({ data: [], error: null }) }) },
-        functions: { invoke: (nome, o) => { B.ia.push({ nome, corpo: JSON.parse(JSON.stringify((o && o.body) || {})) }); return Promise.resolve({ error: null, data: { ok: true, versao: 1, modo: "DEMO", estado: "demo", mensagem: "DEMONSTRAÇÃO", avisos: [], resultado: { veiculo: "moto", data: null, km: 0, litros: 1, preco_litro: 1, total: 1, combustivel: "gasolina", posto: "POSTO DEMONSTRAÇÃO", alertas: [], _demo: true } } }); } } };
+        functions: { invoke: (nome, o) => { B.ia.push({ nome, corpo: JSON.parse(JSON.stringify((o && o.body) || {})) }); return Promise.resolve({ error: null, data: B.iaResp || { ok: true, versao: 1, modo: "DEMO", estado: "demo", mensagem: "DEMONSTRAÇÃO", avisos: [], resultado: { veiculo: "moto", data: null, km: 0, litros: 1, preco_litro: 1, total: 1, combustivel: "gasolina", posto: "POSTO DEMONSTRAÇÃO", alertas: [], _demo: true } } }); } } };
       PAPEL = "dono"; EU = { id: "dono-teste", email: "teste@exemplo.invalid" }; DONO = "dono-teste"; PESSOAL = {};
       try { localStorage.removeItem("rac-veic"); } catch (e) {}
       document.documentElement.classList.add("logado"); document.getElementById("gate").hidden = true;
     });
     const ir = async (hash, sel) => { await pag.evaluate((h) => { if (location.hash === h) route(); else location.hash = h; }, hash); await pag.waitForSelector(sel, { timeout: 15000 }); await pag.waitForTimeout(250); };
     const largura = () => pag.evaluate(() => document.documentElement.scrollWidth);
-    const botao = (txt) => pag.evaluate((t) => { const b = [...document.querySelectorAll("#veiculos-view button")].find((x) => x.textContent.trim() === t && !x.closest("[hidden]")); if (!b) throw new Error("sem o botão " + t); b.click(); }, txt);
-    const status = () => pag.evaluate(() => document.querySelector("#veiculos-view .abconf p[role=status]").textContent);
+    const botao = (txt) => pag.evaluate((t) => { const b = [...document.querySelectorAll("#veiculos-view button")].find((x) => x.textContent.trim() === t && !x.closest("[hidden]") && !x.hidden); if (!b) throw new Error("sem o botão " + t); b.click(); }, txt);
+    const temBotao = (txt) => pag.evaluate((t) => [...document.querySelectorAll("#veiculos-view button")].some((x) => x.textContent.trim() === t && !x.closest("[hidden]") && !x.hidden), txt);
+    const status = () => pag.evaluate(() => [...document.querySelectorAll("#veiculos-view .abconf > p[role=status]")].pop().textContent);
     const faltaTxt = () => pag.evaluate(() => document.querySelector("#veiculos-view .abconf .abfalta").textContent);
-    const salvarDesligado = () => pag.evaluate(() => [...document.querySelectorAll("#veiculos-view .abconf button")].find((x) => /^Salvar/.test(x.textContent)).disabled);
+    const salvarDesligado = () => pag.evaluate(() => [...document.querySelectorAll("#veiculos-view .abconf button")].find((x) => /^Salvar (abastecimento|alterações)$/.test(x.textContent)).disabled);
     const conf = (rot) => pag.locator("#veiculos-view .abconf").getByLabel(rot, { exact: true });
-    const preencher = async (v) => { for (const [k, x] of Object.entries(v)) await conf(k).fill(x); };
-    const valores = () => pag.evaluate(() => [...document.querySelectorAll("#veiculos-view .abconf input:not([type=file]):not([type=date])")].map((i) => i.value));
+    const maisDetalhes = () => pag.evaluate(() => { const d = document.querySelector("#veiculos-view .abconf details.rac-recolher"); d.open = true; });
+    const preencher = async (v) => { for (const [k, x] of Object.entries(v)) { if (/^(Preço por litro|Forma de pagamento|Posto|Hora|Observações)/.test(k)) await maisDetalhes(); await conf(k).fill(x); } };
+    const valores = () => pag.evaluate(() => [...document.querySelectorAll("#veiculos-view .abconf input:not([type=file]):not([type=date]):not([type=hidden]), #veiculos-view .abconf textarea")].map((i) => i.value));
     const ins = () => pag.evaluate(() => __ab.gravacoes.filter((g) => g.op === "insert"));
     const grav = () => pag.evaluate(() => __ab.gravacoes.length);
+    const ultima = () => pag.evaluate(() => __ab.gravacoes[__ab.gravacoes.length - 1]);
+    const linha = (id) => `#veiculos-view .abhist li[data-reg="${id}"]`;
     const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
     const ontem = await pag.evaluate(() => maisDias(hojeISO(), -1)), hoje = await pag.evaluate(() => hojeISO());
-    const nmax = { "Data": ontem, "Quilometragem do painel (ODO)": "18181", "Litros": "4,581", "Preço por litro (R$)": "6,39", "Total pago (R$)": "29,27", "Forma de pagamento": FX.dados.pagamento, "Posto (opcional)": FX.valor };
+    const nmax = { "Data": ontem, "Quilometragem (opcional)": "18181", "Litros": "4,581", "Total pago (R$)": "29,27", "Preço por litro (R$)": "6,39", "Forma de pagamento": FX.dados.pagamento, "Posto": FX.valor };
 
-    /* 1. formulário novo: campos vazios (nenhum valor padrão), Salvar desligado e o que falta escrito */
+    /* 1. moto sem abastecimento: o topo mostra o estado vazio; formulário novo com a data de hoje, nenhum número preenchido, Salvar desligado */
     await ir("#veiculos/moto", "#veiculos-view .famhead");
-    await botao("⛽ Novo abastecimento");
+    assert.match(await pag.evaluate(() => document.querySelector("#veiculos-view .veictopo").innerText), /Nenhum abastecimento ainda/);
+    await botao("⛽ Abastecer");
     await pag.waitForSelector("#veiculos-view .abconf");
-    assert.ok((await valores()).every((v) => v === ""), "nenhum campo vem preenchido");
+    assert.ok((await valores()).every((v) => v === ""), "nenhum número vem preenchido");
+    assert.equal(await conf("Data").inputValue(), hoje, "data de hoje");
+    assert.equal(await conf("Combustível").inputValue(), "", "sem histórico, o combustível fica para escolher");
+    assert.equal(await pag.evaluate(() => document.querySelector('#veiculos-view .abveic .rac-chip[aria-pressed="true"]').textContent), "Moto", "o veículo da tela");
     assert.equal(await salvarDesligado(), true);
-    assert.match(await faltaTxt(), /quilometragem do painel, os litros, o preço por litro e o total pago/);
+    assert.match(await faltaTxt(), /combustível/i); assert.match(await faltaTxt(), /litros/); assert.match(await faltaTxt(), /total/);
+    /* sem leitura real configurada: o botão de IA não aparece e não há texto de demonstração */
+    await pag.waitForTimeout(200);
+    assert.equal(await temBotao("✨ Ler as fotos com IA"), false, "IA escondida sem leitura real");
+    assert.ok(!/DEMONSTRAÇÃO|Colar a resposta/.test(await pag.evaluate(() => document.querySelector("#veiculos-view").innerText)));
     assert.ok((await largura()) <= 375, "formulário sem rolagem lateral");
-    /* 2. fotos + Ler com IA em DEMONSTRAÇÃO: só o aviso; nenhum valor simulado na tela nem nos campos; Salvar continua desligado */
-    await pag.setInputFiles('#veiculos-view input[aria-label="Foto do painel"]', { name: "painel.png", mimeType: "image/png", buffer: png });
-    await pag.setInputFiles('#veiculos-view input[aria-label="Foto da bomba"]', { name: "bomba.png", mimeType: "image/png", buffer: png });
-    await pag.evaluate(() => [...document.querySelectorAll("#veiculos-view .iabox button")].find((b) => /Ler com IA/.test(b.textContent)).click());
-    await pag.waitForSelector("#veiculos-view .iabox .iademo", { timeout: 5000 });
-    const demo = await pag.evaluate(() => ({ caixa: document.querySelector("#veiculos-view .iabox").innerText, previa: !!document.querySelector("#veiculos-view .iaprevia") }));
-    assert.match(demo.caixa, /Nada foi lido das fotos e nenhum campo foi preenchido/);
-    assert.equal(demo.previa, false, "sem a lista de valores simulados");
-    assert.ok(!/POSTO DEMONSTRAÇÃO|preco_litro|litros\s*\n\s*1/.test(demo.caixa), "nenhum número fictício na tela");
-    assert.ok((await valores()).every((v) => v === ""), "DEMO não preenche nada");
-    assert.equal(await salvarDesligado(), true, "DEMO não permite salvar");
-    await foto("1-demo");
-    /* 3. preencher à mão; trocar e tirar as fotos não apaga o que foi digitado */
-    await preencher({ "Quilometragem do painel (ODO)": "18181", "Litros": "4,581" });
-    await pag.setInputFiles('#veiculos-view input[aria-label="Foto do painel"]', []);
-    await pag.setInputFiles('#veiculos-view input[aria-label="Foto da bomba"]', { name: "bomba2.png", mimeType: "image/png", buffer: png });
-    assert.equal(await conf("Quilometragem do painel (ODO)").inputValue(), "18181");
-    assert.equal(await conf("Litros").inputValue(), "4,581");
-    await pag.setInputFiles('#veiculos-view input[aria-label="Foto do painel"]', { name: "painel.png", mimeType: "image/png", buffer: png });
-    assert.equal(await conf("Litros").inputValue(), "4,581", "escolher a foto de novo também não apaga");
-    /* 4. sem tanque, ou com dado inválido, o Salvar fica desligado e diz o porquê; tocar nele não grava */
-    await preencher(nmax);
+    /* 2. só o mínimo: litros, total e combustível; o preço aparece como conta (sem ser gravado); fotos não apagam o que foi digitado */
+    await preencher({ "Litros": "4,581", "Total pago (R$)": "29,27" });
     await conf("Combustível").selectOption("gasolina comum");
-    assert.equal(await salvarDesligado(), true); assert.match(await faltaTxt(), /tanque ficou cheio ou parcial/);
-    await botao("Salvar abastecimento");
-    assert.equal(await grav(), 0, "nada gravado");
-    await botao("Tanque cheio");
-    assert.equal(await salvarDesligado(), false); assert.match(await faltaTxt(), /Pronto para salvar/);
-    for (const [campo, valor, motivo] of [["Total pago (R$)", "39,27", /diferente do total/], ["Litros", "0", /os litros/], ["Preço por litro (R$)", "", /o preço por litro/], ["Quilometragem do painel (ODO)", "", /quilometragem do painel/]]) {
+    assert.equal(await salvarDesligado(), false, "km, tanque e fotos são opcionais"); assert.match(await faltaTxt(), /Pronto para salvar/);
+    assert.match(await pag.evaluate(() => document.querySelector("#veiculos-view .abpreco").textContent), /R\$ 6,389 \(total ÷ litros\)/);
+    assert.match(await pag.evaluate(() => document.querySelector("#veiculos-view .abaviso").textContent), /Sem a quilometragem/);
+    await pag.setInputFiles('#veiculos-view input[aria-label="Fotos do abastecimento"]', [{ name: "painel.png", mimeType: "image/png", buffer: png }, { name: "bomba.png", mimeType: "image/png", buffer: png }]);
+    assert.equal(await conf("Litros").inputValue(), "4,581", "escolher as fotos não apaga"); assert.equal(await conf("Total pago (R$)").inputValue(), "29,27");
+    for (const [campo, valor, motivo] of [["Litros", "0", /litros/], ["Total pago (R$)", "", /total/]]) {
       await conf(campo).fill(valor);
       assert.equal(await salvarDesligado(), true, `${campo}=${valor} desliga o Salvar`); assert.match(await faltaTxt(), motivo);
-      await conf(campo).fill(nmax[campo]);
+      await conf(campo).fill(campo === "Litros" ? "4,581" : "29,27");
     }
+    /* 3. completa como a fixture (km, tanque, preço da bomba, pagamento e posto em Mais detalhes) e toque duplo: um registro só, com o id da tela e as fotos */
+    await preencher(nmax); await botao("Completei o tanque");
+    assert.match(await pag.evaluate(() => document.querySelector("#veiculos-view .abpreco").textContent), /R\$ 6,39 \(anotado\)/);
     assert.equal(await salvarDesligado(), false);
-    await foto("2-conferencia");
-    /* 5. toque duplo: um registro só, com o id da tela, as fotos e os valores digitados (4,581 l, sem arredondar) */
+    await foto("1-conferencia");
     await pag.evaluate(() => { const b = [...document.querySelectorAll("#veiculos-view .abconf button")].find((x) => x.textContent === "Salvar abastecimento"); b.click(); b.click(); });
     await pag.waitForFunction(() => document.querySelector("#veiculos-view .abhist"), null, { timeout: 10000 });
     const i1 = await ins();
@@ -739,38 +735,71 @@ test("Veículos: 375 px, DEMO não lê nem preenche, lançamento manual sem foto
     assert.ok(/^[0-9a-f-]{36}$/.test(i1[0].v.id), "o id nasce na tela");
     assert.deepEqual({ ...i1[0].v.dados }, { ...FX.dados, itensCusto: [["4,581 l de gasolina comum", 29.27]] });
     assert.deepEqual([i1[0].v.quem, i1[0].v.tipo, i1[0].v.data, i1[0].v.valor], ["moto", "abastecimento", ontem, FX.valor]);
-    assert.equal(await pag.evaluate(() => __ab.envios.length), 2, "as fotos do painel e da bomba foram junto");
-    /* 6. histórico: referência (primeiro tanque cheio, sem consumo inventado) */
-    const hist = await pag.evaluate(() => document.querySelector("#veiculos-view .abhist").closest(".panel").innerText);
+    assert.equal(await pag.evaluate(() => __ab.envios.length), 2, "as duas fotos foram junto");
+    /* 4. topo e histórico: gasto, último abastecimento, consumo ainda sem base (sem número inventado), gráfico de 12 meses com rótulo em cada barra */
+    const topo = await pag.evaluate(() => { const t = document.querySelector("#veiculos-view .veictopo"); return { txt: t.innerText, barras: t.querySelectorAll(".vb").length, semRotulo: [...t.querySelectorAll(".vb")].filter((b) => !b.querySelector(".vbl b")?.textContent).length }; });
+    assert.match(topo.txt, /Último abastecimento/i); assert.match(topo.txt, /R\$\s?29,27/); assert.match(topo.txt, /Consumo médio\s*—/i);
+    assert.equal(topo.barras, 12, "12 meses no gráfico"); assert.equal(topo.semRotulo, 0);
+    const hist = await pag.evaluate(() => document.querySelector("#veiculos-view .abhistcard").innerText);
     assert.match(hist, /18\.181 km/); assert.match(hist, /4,581 l/); assert.match(hist, /R\$\s?29,27/); assert.match(hist, /Referência para o próximo tanque cheio/);
     assert.ok(!/km\/l/.test(hist), "sem consumo inventado");
-    assert.ok((await largura()) <= 375, "histórico sem rolagem lateral");
-    await foto("3-historico");
-    /* 7. o mesmo abastecimento de novo: a conferência acha no banco e não grava */
-    await botao("⛽ Novo abastecimento"); await pag.waitForSelector("#veiculos-view .abconf");
-    await preencher(nmax); await botao("Tanque cheio"); await botao("Salvar abastecimento");
-    await pag.waitForFunction(() => /já está lançado/.test(document.querySelector("#veiculos-view .abconf p[role=status]").textContent), null, { timeout: 5000 });
-    assert.equal((await ins()).length, 1, "duplicado não grava");
-    await botao("Cancelar");
-    /* 8. sem internet: avisa e não grava */
-    const parcial = { ...nmax, "Data": hoje, "Quilometragem do painel (ODO)": "18290", "Litros": "2", "Total pago (R$)": "12,78", "Forma de pagamento": "Débito" };
-    await botao("⛽ Novo abastecimento"); await pag.waitForSelector("#veiculos-view .abconf");
-    await preencher(parcial); await botao("Parcial");
+    assert.ok((await largura()) <= 375, "topo e histórico sem rolagem lateral");
+    await foto("2-topo-historico");
+    /* 5. o mesmo abastecimento de novo (mesma km): não grava e não oferece "Salvar mesmo assim" */
+    await botao("⛽ Abastecer"); await pag.waitForSelector("#veiculos-view .abconf");
+    assert.equal(await conf("Combustível").inputValue(), "gasolina comum", "o último combustível usado vem escolhido");
+    await preencher(nmax); await botao("Completei o tanque"); await botao("Salvar abastecimento");
+    await pag.waitForFunction(() => /já está lançado/.test([...document.querySelectorAll("#veiculos-view .abconf > p[role=status]")].pop().textContent), null, { timeout: 5000 });
+    assert.equal((await ins()).length, 1, "repetido pela km não grava");
+    assert.equal(await temBotao("Salvar mesmo assim"), false);
+    await conf("Quilometragem (opcional)").fill("");
+    /* 6. só o mesmo valor (sem km): pergunta; "Salvar mesmo assim" grava; depois a linha abre a edição e Apagar (dois toques) remove */
+    await botao("Salvar abastecimento");
+    await pag.waitForFunction(() => /Parece repetido/.test([...document.querySelectorAll("#veiculos-view .abconf > p[role=status]")].pop().textContent), null, { timeout: 5000 });
+    assert.equal((await ins()).length, 1);
+    await botao("Salvar mesmo assim");
+    await pag.waitForFunction(() => __ab.gravacoes.filter((g) => g.op === "insert").length === 2, null, { timeout: 5000 });
+    const dup = (await ins())[1].v.id;
+    await pag.waitForSelector(linha(dup));
+    await pag.evaluate((s) => document.querySelector(s + " .grow b").click(), linha(dup));
+    await pag.waitForSelector("#veiculos-view .abconf");
+    await botao("Apagar");
+    assert.equal(await pag.evaluate(() => __ab.gravacoes.filter((g) => g.op === "delete").length), 0, "o primeiro toque só arma");
+    await botao("Toque de novo para apagar");
+    await pag.waitForFunction(() => __ab.gravacoes.some((g) => g.op === "delete"), null, { timeout: 5000 });
+    assert.deepEqual((await ultima()).f, [["id", dup]], "apaga só aquele");
+    await pag.waitForSelector("#veiculos-view .abhist");
+    assert.equal(await pag.evaluate((s) => !!document.querySelector(s), linha(dup)), false);
+    /* 7. sem internet: avisa e não grava; com a internet de volta, grava sem km e sem tanque (só os obrigatórios), sem fotos */
+    await botao("⛽ Abastecer"); await pag.waitForSelector("#veiculos-view .abconf");
+    await preencher({ "Litros": "2", "Total pago (R$)": "12,78" });
     const antes = await grav();
     await ctx.setOffline(true);
     await botao("Salvar abastecimento");
     assert.match(await status(), /Sem internet: nada foi salvo/);
     await ctx.setOffline(false);
     assert.equal(await grav(), antes, "nada gravado sem internet");
-    /* 9. lançamento manual, sem fotos e sem IA: grava (depois de a internet voltar), sem enviar arquivo nenhum */
     await botao("Salvar abastecimento");
-    await pag.waitForFunction(() => __ab.gravacoes.filter((g) => g.op === "insert").length === 2, null, { timeout: 5000 });
-    const i2 = (await ins())[1];
-    assert.deepEqual([i2.v.dados.km, i2.v.dados.litros, i2.v.dados.custo, i2.v.dados.tanque, i2.v.dados.origem], [18290, 2, 12.78, "parcial", "manual"]);
+    await pag.waitForFunction(() => __ab.gravacoes.filter((g) => g.op === "insert").length === 3, null, { timeout: 5000 });
+    const i3 = (await ins())[2].v;
+    assert.deepEqual([i3.data, i3.dados.km, i3.dados.litros, i3.dados.custo, i3.dados.tanque, i3.dados.precoLitro, i3.dados.origem, i3.dados.combustivel], [hoje, undefined, 2, 12.78, undefined, undefined, "manual", "gasolina comum"], "o preço calculado não é gravado");
     assert.equal(await pag.evaluate(() => __ab.envios.length), 2, "sem fotos, nada enviado");
+    /* 8. Informar km na linha "sem km": menor que a anterior pede confirmação; o valor certo grava só a km, com versão */
+    await pag.waitForSelector(linha(i3.id) + " .absemkm");
+    await pag.evaluate((s) => [...document.querySelectorAll(s + " button")].find((b) => b.textContent === "Informar km").click(), linha(i3.id));
+    await pag.locator(linha(i3.id) + " .abkm input").fill("18100");
+    const g8 = await grav();
+    await pag.evaluate((s) => [...document.querySelectorAll(s + " .abkm button")].find((b) => b.textContent === "Salvar km").click(), linha(i3.id));
+    assert.match(await pag.evaluate((s) => document.querySelector(s + " .abkm [role=status]").textContent, linha(i3.id)), /menor que a anotada/);
+    assert.equal(await grav(), g8, "a km fora da ordem não grava no primeiro toque");
+    await pag.locator(linha(i3.id) + " .abkm input").fill("18290");
+    await pag.evaluate((s) => [...document.querySelectorAll(s + " .abkm button")].find((b) => b.textContent === "Salvar km").click(), linha(i3.id));
+    await pag.waitForFunction((n) => __ab.gravacoes.length === n + 1, g8, { timeout: 5000 });
+    const km8 = await ultima();
+    assert.deepEqual(km8.f, [["id", i3.id]]); assert.equal(km8.v.dados.km, 18290); assert.equal(km8.v.dados.litros, 2); assert.equal(km8.v.dados.versoes.length, 1);
     await pag.waitForSelector("#veiculos-view .abhist");
-    /* 10. edição do primeiro: os 4,581 l aparecem como estão; mesmo registro, atualizadoEm e a versão anterior guardada */
-    await pag.evaluate((id) => [...document.querySelectorAll(`#veiculos-view .abhist li[data-reg="${id}"] button`)].find((b) => b.textContent === "Editar").click(), i1[0].v.id);
+    /* 9. edição do primeiro (tocando a linha): 4,581 l como estão; mesmo registro, atualizadoEm e a versão anterior guardada */
+    await pag.evaluate((s) => document.querySelector(s + " .grow b").click(), linha(i1[0].v.id));
     await pag.waitForSelector("#veiculos-view .abconf");
     assert.equal(await conf("Litros").inputValue(), "4,581");
     assert.equal(await salvarDesligado(), false, "registro completo pode ser salvo");
@@ -778,26 +807,20 @@ test("Veículos: 375 px, DEMO não lê nem preenche, lançamento manual sem foto
     const g0 = await grav();
     await botao("Salvar alterações");
     await pag.waitForFunction((n) => __ab.gravacoes.length === n + 1, g0, { timeout: 5000 });
-    const ed = await pag.evaluate(() => __ab.gravacoes[__ab.gravacoes.length - 1]);
+    const ed = await ultima();
     assert.equal(ed.op, "update"); assert.deepEqual(ed.f, [["id", i1[0].v.id]], "atualiza o mesmo registro");
     assert.equal(ed.v.dados.litros, 4.581); assert.equal(ed.v.dados.pagamento, "Crédito Mastercard (corrigido)"); assert.ok(ed.v.dados.atualizadoEm);
     assert.equal(ed.v.dados.versoes.length, 1); assert.equal(ed.v.dados.versoes[0].pagamento, "Crédito Mastercard");
     assert.ok(!("criado_em" in ed.v), "a data de lançamento não muda");
-    assert.equal((await ins()).length, 2, "editar não cria outro");
-    /* 11. Civic: registros antigos sem tanque; marcar exige escolher e confirmar, um por um */
+    assert.equal((await ins()).length, 3, "editar não cria outro");
+    /* 10. Civic: registros antigos sem tanque não pedem marcação; o último combustível (etanol) vem escolhido */
     await ir("#veiculos/civic", "#veiculos-view .abhist");
-    const hc = await pag.evaluate(() => document.querySelector("#veiculos-view .abhist").closest(".panel").innerText);
-    assert.match(hc, /marque “Tanque cheio”/); assert.equal((hc.match(/tanque \?/g) || []).length, 2);
-    await pag.evaluate(() => [...document.querySelectorAll('#veiculos-view .abhist li[data-reg="c-ant1"] button')].find((b) => b.textContent === "Informar tanque").click());
-    await pag.evaluate(() => [...document.querySelectorAll("#veiculos-view .abmarca button")].find((b) => b.textContent === "Cheio").click());
-    const g1 = await grav();
-    assert.match(await pag.evaluate(() => document.querySelector("#veiculos-view .abmarca").textContent), /Marcar o abastecimento de .* como tanque cheio\?/);
-    await pag.evaluate(() => [...document.querySelectorAll("#veiculos-view .abmarca button")].find((b) => b.textContent === "Confirmar").click());
-    await pag.waitForFunction((n) => __ab.gravacoes.length === n + 1, g1, { timeout: 5000 });
-    const mt = await pag.evaluate(() => __ab.gravacoes[__ab.gravacoes.length - 1]);
-    assert.deepEqual(mt.f, [["id", "c-ant1"]]); assert.equal(mt.v.dados.tanque, "cheio"); assert.equal(mt.v.dados.km, 103900); assert.ok(mt.v.dados.atualizadoEm);
-    assert.equal(await pag.evaluate(() => __ab.banco.registros.find((r) => r.id === "c-ant2").dados.tanque), undefined, "o outro registro antigo não foi tocado");
-    /* 12. Painel → Finanças: combustível, consumo e despesas dos veículos, com fonte; combustível separado da manutenção */
+    const hc = await pag.evaluate(() => document.querySelector("#veiculos-view .abhistcard").innerText);
+    assert.match(hc, /Completei o tanque/); assert.ok(!/tanque \?|Informar tanque/.test(hc));
+    await botao("⛽ Abastecer"); await pag.waitForSelector("#veiculos-view .abconf");
+    assert.equal(await conf("Combustível").inputValue(), "etanol");
+    await botao("Cancelar");
+    /* 11. Painel → Finanças: combustível, consumo e despesas dos veículos, com fonte; combustível separado da manutenção */
     await pag.evaluate(() => { PAINEL.cache = {}; });
     await ir("#painel/financas", "#painel-view .pnfonte");
     await pag.waitForFunction(() => !/Carregando/.test(document.querySelector("#painel-view").innerText), null, { timeout: 15000 });
@@ -807,20 +830,43 @@ test("Veículos: 375 px, DEMO não lê nem preenche, lançamento manual sem foto
     for (const t of ["Combustível", "Consumo e custo por km", "Despesas dos veículos"]) assert.ok(pn.titulos.includes(t), "falta o quadro " + t);
     assert.deepEqual(pn.semFonte, []); assert.equal(pn.semRotulo, 0);
     assert.match(pn.texto, /Veículos · Combustível/); assert.match(pn.texto, /Veículos · Manutenção/); assert.match(pn.texto, /Civic · Manutenção/);
-    assert.match(pn.texto, /Moto · Combustível[\s\S]*R\$\s?42,05/, "moto: 29,27 + 12,78, cada um uma vez");
+    assert.match(pn.texto, /Moto · Combustível[\s\S]*R\$\s?42,05/, "moto: 29,27 + 12,78, cada um uma vez (o repetido apagado não conta)");
     assert.ok((await largura()) <= 375, "Painel sem rolagem lateral");
-    await foto("4-painel");
-    /* 13. a Fernanda (papel casa) usa Veículos, mas o Painel continua só do dono */
-    await pag.evaluate(() => { PAPEL = "casa"; });
+    await foto("3-painel");
+    /* 12. a Fernanda (papel casa) usa Veículos; com a leitura real ligada para a casa, o botão de IA aparece e a leitura só preenche o vazio, sem gravar */
+    await pag.evaluate(() => { PAPEL = "casa"; VEIC_IA = null; __ab.banco.ia_config = [{ modo: "REAL", acoes_reais: ["abastecimento.interpretar"], acoes_casa: ["abastecimento.interpretar"], acoes_reais_casa: ["abastecimento.interpretar"] }];
+      __ab.iaResp = { ok: true, versao: 1, modo: "REAL", estado: "ok", mensagem: "", avisos: [], resultado: { veiculo: "carro", data: null, hora: "10:15", km: 18400, litros: 4, preco_litro: null, total: 26, combustivel: "gasolina aditivada", posto: "Posto X", alertas: [] } }; });
     await ir("#veiculos/moto", "#veiculos-view .famhead");
-    assert.ok(await pag.evaluate(() => [...document.querySelectorAll("#veiculos-view button")].some((b) => b.textContent === "⛽ Novo abastecimento")));
+    await botao("⛽ Abastecer"); await pag.waitForSelector("#veiculos-view .abconf");
+    await pag.waitForFunction(() => [...document.querySelectorAll("#veiculos-view .abia button")].some((b) => !b.closest("[hidden]")), null, { timeout: 5000 });
+    await conf("Litros").fill("3");
+    await botao("✨ Ler as fotos com IA");
+    assert.match(await pag.evaluate(() => document.querySelector("#veiculos-view .abia [role=status]").textContent), /Escolha uma foto/);
+    await pag.setInputFiles('#veiculos-view input[aria-label="Fotos do abastecimento"]', { name: "bomba.png", mimeType: "image/png", buffer: png });
+    const gIA = await grav();
+    await botao("✨ Ler as fotos com IA");
+    await pag.waitForFunction(() => /Lido pela IA/.test(document.querySelector("#veiculos-view .abia [role=status]").textContent), null, { timeout: 8000 });
+    assert.equal(await conf("Litros").inputValue(), "3", "o que a pessoa digitou fica");
+    assert.equal(await conf("Total pago (R$)").inputValue(), "26,00"); assert.equal(await conf("Quilometragem (opcional)").inputValue(), "18400");
+    assert.equal(await conf("Preço por litro (R$)").inputValue(), "", "preço não lido não é calculado no campo");
+    assert.equal(await conf("Combustível").inputValue(), "gasolina comum", "o combustível escolhido fica; a diferença é mostrada");
+    const dif = await pag.evaluate(() => document.querySelector("#veiculos-view .abdif").innerText);
+    assert.match(dif, /parece ser do Civic/); assert.match(dif, /litros/); assert.match(dif, /gasolina aditivada/);
+    assert.equal(await pag.evaluate(() => document.querySelector('#veiculos-view .abveic .rac-chip[aria-pressed="true"]').textContent), "Moto", "o veículo só troca se a pessoa pedir");
+    await botao("Usar os valores da foto");
+    assert.equal(await conf("Litros").inputValue(), "4,00"); assert.equal(await conf("Combustível").inputValue(), "gasolina aditivada");
+    assert.equal(await grav(), gIA, "a IA não gravou nada");
+    assert.ok((await largura()) <= 375, "formulário da casa sem rolagem lateral");
+    await foto("4-ia-casa");
+    await botao("Cancelar");
     await pag.evaluate(() => { location.hash = "#painel"; });
     await pag.waitForTimeout(400);
     assert.equal(await pag.evaluate(() => document.getElementById("painel").hidden), true, "casa não vê o Painel");
-    /* 14. nenhuma chamada REAL: o site fez um único pedido, à rac-ia, sem modo no corpo (quem decide é o servidor) */
+    /* 13. o site fez um único pedido, à rac-ia, sem modo no corpo (quem decide é o servidor), com a foto e sem texto */
     const ia = await pag.evaluate(() => __ab.ia);
     assert.equal(ia.length, 1); assert.equal(ia[0].nome, "rac-ia"); assert.equal(ia[0].corpo.acao, "abastecimento.interpretar");
     assert.ok(!("modo" in ia[0].corpo) && !/REAL/.test(JSON.stringify(ia[0].corpo)), "o pedido não pede REAL");
+    assert.equal(ia[0].corpo.entrada.texto, ""); assert.equal(ia[0].corpo.entrada.imagens.length, 1);
     assert.deepEqual(erros, [], "nenhum erro no navegador");
   } finally {
     await nav.close();

@@ -568,3 +568,9 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
   - validar no iPhone.
 - Detalhe: `docs/minhas-financas.md` e `19-registro-de-decisoes.md`, seção 21.
 
+## 14/12/2026 · Veículos e abastecimento (decisão do dono)
+- **Decisão do dono:** abastecimento rápido (obrigatórios: veículo, data, combustível, litros e total; km, tanque e fotos opcionais e completáveis depois), preço calculado sem gravar, consumo pela âncora "tanque cheio com km", repetido por km bloqueia e por valor pergunta, Apagar na edição, Informar km no histórico, atalho no "+" para os dois, C3 fora da frota.
+- **IA real** da leitura do abastecimento para o dono e a Fernanda (092), sem modo demonstrativo e sem colar do Claude.
+- **DS-5 autorizado só para Veículos**; Mercado, Lista e Família continuam dependendo de autorização.
+- **Pendências do dono:** testar no iPhone e com foto real (o custo de cada leitura aparece em `ia_uso`).
+- Detalhe: `docs/veiculos.md` e `19-registro-de-decisoes.md`, seção 22.

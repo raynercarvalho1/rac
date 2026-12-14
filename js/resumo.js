@@ -26,7 +26,7 @@
     function pag(q,from,acc){return Promise.resolve().then(function(){return q(from)}).then(sbOk).then(function(l){acc=acc.concat(l);return l.length===1000?pag(q,from+1000,acc):acc})}
     var pSaude=(SAUDE.dias?Promise.resolve():saudeCarregar()).catch(function(){SAUDE.dias=SAUDE.dias||[];SAUDE.ativs=SAUDE.ativs||[]});
     var pMerc=pag(function(f){return SB.from("compras").select("data,mercado,numero,produto,descricao,valor_total").gte("data",ini).lte("data",fim).order("data").range(f,f+999)},0,[]).catch(function(){return []});
-    var pVeic=Promise.resolve().then(function(){return SB.from("registros").select("quem,tipo,data,dados").in("quem",["civic","moto"])}).then(sbOk).catch(function(){return []});
+    var pVeic=Promise.resolve().then(function(){return SB.from("registros").select("quem,tipo,data,dados").in("quem",Object.keys(FAM).filter(function(q){return FAM[q].veic}))}).then(sbOk).catch(function(){return []});
     var BT=["peito","mamadeira","fralda","despertar"],pBebe=Promise.all(BT.map(function(t){return Promise.resolve().then(function(){return SB.from("bebe").select("id",{count:"exact",head:true}).eq("tipo",t).gte("inicio",ini).lte("inicio",fim+"T23:59:59")}).then(function(r){return r.error?0:r.count||0},function(){return 0})}));
     return Promise.all([pSaude,pMerc,pVeic,pBebe]).then(function(r){
       var o={ini:ini,fim:fim,dias:Math.round((new Date(fim)-new Date(ini))/864e5)+1};
@@ -51,7 +51,7 @@
       o.notas=nl.slice();o.maiorCompra=nl.sort(function(a,b){return b.t-a.t})[0];o.produto=Object.keys(prod).sort(function(a,b){return prod[b]-prod[a]})[0];o.produtoN=o.produto?prod[o.produto]:0;
       o.mercado=Object.keys(merc).sort(function(a,b){return Object.keys(merc[b]).length-Object.keys(merc[a]).length})[0];o.mercadoN=o.mercado?Object.keys(merc[o.mercado]).length:0;
       /* veículos: km rodados (maior menos menor km anotado no período) e combustível */
-      o.veic=["civic","moto"].map(function(q){var rr=r[2].filter(function(x){return x.quem===q&&dentro(x.data)}),kms=rr.map(function(x){return (x.dados||{}).km}).filter(function(k){return typeof k==="number"});
+      o.veic=Object.keys(FAM).filter(function(q){return FAM[q].veic}).map(function(q){var rr=r[2].filter(function(x){return x.quem===q&&dentro(x.data)}),kms=rr.map(function(x){return (x.dados||{}).km}).filter(function(k){return typeof k==="number"});
         var comb=rr.filter(function(x){return x.tipo==="abastecimento"}).reduce(function(s,x){return s+((x.dados||{}).custo||0)},0);
         return {q:q,km:kms.length>1?Math.max.apply(null,kms)-Math.min.apply(null,kms):0,comb:comb,regs:rr}}).filter(function(v){return v.km||v.comb});
       o.bebe={peito:r[3][0],mamadeira:r[3][1],fralda:r[3][2],despertar:r[3][3]};

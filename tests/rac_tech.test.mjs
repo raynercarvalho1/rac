@@ -226,7 +226,7 @@ test("Etapa D nas telas (celular 440, escuro e claro): Saúde, Notícias e Inbox
     try {
       await pag.waitForSelector(".famhead", { timeout: 15000 }); await pag.waitForTimeout(500);
       const v = await pag.evaluate(() => { const c = document.querySelector(".famhead"); return { cheios: [...c.querySelectorAll("button.mkadd")].map((b) => b.textContent), over: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }; });
-      assert.deepEqual(v.cheios, ["⛽ Novo abastecimento"], papel + ": um só botão cheio no cartão do veículo"); assert.equal(v.over, false);
+      assert.deepEqual(v.cheios, ["⛽ Abastecer"], papel + ": um só botão cheio no cartão do veículo"); assert.equal(v.over, false);
       assert.deepEqual(erros, []);
     } finally { await fechar(); }
   }

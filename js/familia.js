@@ -351,14 +351,17 @@
     return a}
 
 
-  /* ===== Veículos: Civic, moto e o C3 antigo. Mesmo motor de registros do Eddie e da Olivia, com resumo próprio ===== */
-  var veicAtual=null;
+  /* ===== Veículos (a lista de FAM: hoje Civic e Moto). Mesmo motor de registros do Eddie e da Olivia, com resumo próprio ===== */
+  var veicAtual=null,veicAbastecer=false;
   function renderVeiculos(qual){
     var lista=Object.keys(FAM).filter(ehVeic);
+    /* atalho "⛽ Abastecimento" do botão +: abre o último veículo usado com o formulário aberto; o endereço volta a ser o do veículo (o atalho funciona de novo) */
+    if(qual==="abastecer"){veicAbastecer=true;qual=null}
     try{veicAtual=lista.indexOf(qual)>=0?qual:(veicAtual||localStorage.getItem("rac-veic")||lista[0])}catch(e){veicAtual=lista[0]}
     if(lista.indexOf(veicAtual)<0)veicAtual=lista[0];
     var seg=$("#veicseg");seg.innerHTML="";
     lista.forEach(function(k){var b=h("button",{type:"button","aria-pressed":String(k===veicAtual),text:FAM[k].n});b.onclick=function(){try{localStorage.setItem("rac-veic",k)}catch(e){}renderVeiculos(k)};seg.appendChild(b)});
+    if(veicAbastecer)try{history.replaceState(null,"","#veiculos/"+veicAtual)}catch(e){}
     renderFamilia(veicAtual)}
   /* maior quilometragem anotada (e quando) */
   function veicKm(regs){var m=null;regs.forEach(function(r){var k=dadosDe(r).km;if(typeof k==="number"&&(!m||k>m.km))m={km:k,data:r.data}});return m}
@@ -441,7 +444,7 @@
       var nasc=regs.filter(function(r){return r.tipo==="nascimento"})[0],ultPeso=regs.filter(function(r){return r.tipo==="peso"&&r.valor})[0];
       var foto=regs.filter(function(r){return dadosDe(r).perfil&&(r.arquivos||[]).some(function(a){return urls[a.path]&&/^image\//.test(a.tipo)})})[0];
       /* um só botão cheio por cartão (RAC Tech, 05/12/2026): no veículo a ação principal é o abastecimento; "Adicionar registro" fica secundário */
-      var add=h("button",{type:"button",class:ehVeic(quem)?"ghostbtn":"mkadd",text:"+ Adicionar registro"}),imp=h("button",{type:"button",class:"ghostbtn",text:"Importar histórico"}),abf=ehVeic(quem)?h("button",{type:"button",class:"mkadd",text:"⛽ Novo abastecimento"}):null,akm=ehVeic(quem)?h("button",{type:"button",class:"ghostbtn",text:"Atualizar km"}):null;
+      var add=h("button",{type:"button",class:ehVeic(quem)?"ghostbtn":"mkadd",text:"+ Adicionar registro"}),imp=h("button",{type:"button",class:"ghostbtn",text:"Importar histórico"}),abf=ehVeic(quem)?h("button",{type:"button",class:"mkadd",text:"⛽ Abastecer"}):null,akm=ehVeic(quem)?h("button",{type:"button",class:"ghostbtn",text:"Atualizar km"}):null;
       var topo=h("div",{class:"panel famhead"},foto?h("img",{class:"famav",src:urls[foto.arquivos.filter(function(a){return /^image\//.test(a.tipo)})[0].path],alt:F.n}):null,
         h("div",{class:"grow"},h("h2",{text:F.n}),
         h("p",{class:"sub",text:F.docs?"Documentos, garantias, notas fiscais e contratos da casa. O que tem validade entra na Agenda.":ehVeic(quem)?[(regs.filter(function(r){return dadosDe(r).ficha})[0]||{dados:{ficha:F.desc}}).dados.ficha,(function(){var k=veicKm(regs);return k?fmtKm(k.km)+" em "+dataBR(k.data):""})()].filter(Boolean).join(" · "):[nasc?idadeTxt(nasc.data)+" (nasceu em "+dataBR(nasc.data)+")":"Adicione um registro “Nascimento” para mostrar a idade",ultPeso?"último peso "+ultPeso.valor+" kg em "+dataBR(ultPeso.data):""].filter(Boolean).join(" · ")})),
@@ -452,12 +455,13 @@
       if(akm)akm.onclick=function(){formBox.innerHTML="";formBox.appendChild(veicKmForm(quem,regs,function(){renderFamilia(quem)},function(){formBox.innerHTML=""}));formBox.scrollIntoView({behavior:"smooth",block:"start"})};
       if(abf)abf.onclick=function(){abrirAb(null)};
       /* RAC Mobile · Lote 4: abastecimento começado e não salvo (o iPhone pode ter recarregado o app com a câmera aberta) reabre com o que foi preenchido */
-      if(abf&&typeof RACrascunho!=="undefined"&&RACrascunho.existe("abast:novo:"+quem))setTimeout(function(){if(formBox.isConnected&&!formBox.firstChild)abrirAb(null)},0);
+      if(abf&&(veicAbastecer||typeof RACrascunho!=="undefined"&&RACrascunho.existe("abast:novo:"+quem))){veicAbastecer=false;setTimeout(function(){if(formBox.isConnected&&!formBox.firstChild)abrirAb(null)},0)}
       /* abastecimento novo ou editado: depois de salvar, abre o veículo em que ficou */
       function abrirAb(reg){formBox.innerHTML="";formBox.appendChild(abForm(quem,regs,reg,function(q){try{localStorage.setItem("rac-veic",q)}catch(e){}if(q===quem)renderFamilia(quem);else if(location.hash!=="#veiculos/"+q)location.hash="#veiculos/"+q;else renderVeiculos(q)},function(){formBox.innerHTML=""}));formBox.scrollIntoView({behavior:"smooth",block:"start"})}
       imp.onclick=function(){formBox.innerHTML="";formBox.appendChild(famImportar(quem,regs,function(){renderFamilia(quem)},function(){formBox.innerHTML=""}));formBox.scrollIntoView({behavior:"smooth",block:"start"})};
       function abrirForm(reg,tipoIni){formBox.innerHTML="";formBox.appendChild(famForm(quem,reg,function(){renderFamilia(quem)},function(){formBox.innerHTML=""},tipoIni));formBox.scrollIntoView({behavior:"smooth",block:"start"})}
       famEditar=abrirForm;
+      if(!regs.length&&ehVeic(quem)){root.appendChild(veicTopo(quem,regs));return}
       if(!regs.length){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:F.docs?"Nada guardado ainda. Toque em “Adicionar registro” para guardar o primeiro documento, garantia ou nota fiscal (com foto ou PDF e a validade).":"Nada registrado ainda. Toque em “Adicionar registro” para lançar o primeiro exame, vacina ou foto, ou em “Importar histórico”."})));return}
       /* quatro jeitos de ver: resumo, exames, remédios e a linha do tempo completa */
       var temSaude=ehVeic(quem)||F.bebe||regs.some(function(r){var d=dadosDe(r);return d.laudo||d.orgaos||d.meds});
@@ -522,7 +526,7 @@
         setTimeout(function(){c.scrollIntoView({behavior:"smooth",block:"start"})},30)}
       var box=h("div",{class:"stack"});root.appendChild(box);
       var atvCtx={urls:urls,editar:function(r){abrirForm(r)},ver:function(r){ir({r:r})},novo:function(t){abrirForm(null,t)}};
-      if(vista==="resumo"&&ehVeic(quem)){[veicAgora(quem,regs,ir),abHistorico(quem,regs,abrirAb,function(){renderFamilia(quem)}),famGastos(regs,ir,quem)].forEach(function(x){if(x)box.appendChild(x)});return}
+      if(vista==="resumo"&&ehVeic(quem)){[veicTopo(quem,regs),veicAgora(quem,regs,ir),abHistorico(quem,regs,abrirAb,function(){renderFamilia(quem)}),famGastos(regs,ir,quem)].forEach(function(x){if(x)box.appendChild(x)});return}
       if(vista==="resumo"){[F.bebe?famInicio(quem,regs,atvCtx):null,famAgora(quem,regs,ir),famPeso(regs,quem),famGastos(regs.concat(merc),ir,quem)].forEach(function(x){if(x)box.appendChild(x)});return}
       if(vista==="exames"){[famComparaSangue(regs),famComparaUS(regs)].forEach(function(x){if(x)box.appendChild(x)});
         cards(regs.filter(function(r){return r.tipo==="exame"||r.tipo==="pedido"}),box);irAoAlvo();return}
@@ -553,43 +557,7 @@
         .catch(function(e){ok.disabled=false;st.textContent="Não consegui salvar: "+e.message})};
     p.appendChild(h("div",{class:"wform"},h("div",{class:"two"},h("label",null,"Quilometragem total",km),h("label",null,"Data",data)),h("div",{class:"vfil"},ok,canc),st));
     setTimeout(function(){km.focus()},50);return p}
-  /* Abastecimento (ou só a km) pela foto: o Claude lê a foto do painel (km, luzes acesas e qual veículo é) e, se houver, a da bomba
-     (litros, R$/litro e total) e devolve um JSON; aqui a pessoa cola, confere e salva no veículo certo */
-  var PEDIDO_ABAST="Leia as fotos: a do painel (quilometragem) e, se vier, a da bomba (litros, preço por litro e total). Pode vir só a foto do painel, quando é só para anotar a quilometragem. Responda só com este JSON, sem texto antes ou depois:\n"+
-    '{"veiculo":"carro ou moto","data":"AAAA-MM-DD","km":0,"litros":null,"preco_litro":null,"total":null,"combustivel":"gasolina, etanol ou diesel","posto":"","alertas":[]}\n'+
-    "Regras: reconheça o veículo pelo painel. moto = Yamaha NMAX: painel digital de LCD com a marca YAMAHA embaixo, ODO e F/ECO na parte de baixo e a velocidade em números grandes no meio. "+
-    "carro = Honda Civic: painel de carro, com conta-giros e a marca Honda. Se eu escrever carro ou moto na mensagem, vale o que eu escrevi. "+
-    "km é o hodômetro total do painel (ODO), não o parcial (Trip). Sem foto da bomba, litros, preco_litro, total e combustivel ficam null. "+
-    "alertas é a lista das luzes de aviso acesas no painel, em português (ex.: \"injeção eletrônica (motor)\", \"óleo\", \"bateria\", \"temperatura\", \"freio\"); lista vazia se nenhuma estiver acesa. "+
-    "Use ponto como separador decimal e não use separador de milhar. Se a data não aparecer nas fotos, use null. Se não conseguir ler um número, use null.";
-  /* o caminho sem a IA do site: o Claude (projeto Abastecimento) lê as fotos e a pessoa cola a resposta aqui */
-  function abClaude(pronto){
-    var d=h("details",{class:"famvals abclaude"},h("summary",{text:"Ler pelo Claude e colar a resposta"})),f=h("div",{class:"wform"});
-    var CH_LINK="rac-claude-abast";function link(){try{return localStorage.getItem(CH_LINK)||""}catch(e){return ""}}
-    var cmsg=h("p",{class:"sub",role:"status"}),pedTxt=h("textarea",{class:"qrpaste",rows:"4",readonly:"",hidden:"","aria-label":"Pedido para copiar"});pedTxt.value=PEDIDO_ABAST;
-    var abrir=h("a",{class:"filebtn",target:"_blank",rel:"noopener"});
-    abrir.onclick=function(){try{navigator.clipboard.writeText(PEDIDO_ABAST).then(function(){cmsg.textContent=link()?"✓ Pedido copiado (só precisa colar se o projeto ainda não tiver as instruções novas).":"✓ Pedido copiado. No Claude: anexe as fotos, cole o pedido e envie."},function(){pedTxt.hidden=false})}catch(e){pedTxt.hidden=false}};
-    var trocar=h("button",{type:"button",class:"ghostbtn"}),lform=h("div",{class:"vfil",hidden:""}),lin=h("input",{type:"url",placeholder:"https://claude.ai/project/…","aria-label":"Link do projeto do Claude",autocomplete:"off"}),lok=h("button",{type:"button",text:"Salvar"}),lmsg=h("p",{class:"sub",role:"status"});
-    function mostrar(){var l=link();abrir.href=l||"https://claude.ai/new";abrir.textContent=l?"Abrir o Claude (projeto Abastecimento)":"Abrir o Claude";trocar.textContent=l?"Trocar o projeto":"Usar o meu projeto de abastecimento"}
-    trocar.onclick=function(){lform.hidden=!lform.hidden;lin.value=link();lmsg.textContent="";if(!lform.hidden)lin.focus()};
-    lok.onclick=function(){var v=lin.value.trim();
-      if(v&&!/^https:\/\/claude\.ai\/(chat|project)\/[\w-]+/.test(v)){lmsg.textContent="O link precisa começar com https://claude.ai/project/ (ou /chat/). Copie o endereço da barra do navegador com o projeto aberto.";return}
-      try{if(v)localStorage.setItem(CH_LINK,v);else localStorage.removeItem(CH_LINK)}catch(e){}lform.hidden=true;lmsg.textContent=v?"✓ Pronto: o botão agora abre o seu projeto.":"Voltou a abrir uma conversa nova.";mostrar()};
-    lform.appendChild(lin);lform.appendChild(lok);mostrar();
-    f.appendChild(h("ol",{class:"how"},h("li",null,"Toque em Abrir o Claude, anexe as fotos do painel e da bomba e envie."),h("li",null,"Copie a resposta inteira, volte aqui e toque em ",h("b",{text:"Colar a resposta"}),".")));
-    f.appendChild(h("div",{class:"vfil"},abrir,trocar));f.appendChild(lform);f.appendChild(lmsg);f.appendChild(cmsg);f.appendChild(pedTxt);
-    var resp=h("textarea",{class:"qrpaste",rows:"3",placeholder:"…ou cole aqui a resposta","aria-label":"Resposta do Claude"}),colar=h("button",{type:"button",text:"Colar a resposta"}),rmsg=h("p",{class:"sub",role:"status"});
-    function ler(){if(!resp.value.trim()){rmsg.textContent="";return}var r=lerAbast(resp.value);
-      if(r.km==null&&r.litros==null&&r.total==null){rmsg.textContent="Não achei km, litros nem total nessa resposta. Copie a resposta inteira do Claude.";return}
-      rmsg.textContent="";pronto(r)}
-    colar.onclick=function(){if(!navigator.clipboard||!navigator.clipboard.readText){resp.focus();return}navigator.clipboard.readText().then(function(t){resp.value=t;ler()},function(){rmsg.textContent="Toque no quadro abaixo e cole.";resp.focus()})};
-    resp.addEventListener("input",ler);
-    f.appendChild(h("div",{class:"vfil"},colar));f.appendChild(resp);f.appendChild(rmsg);d.appendChild(f);return d}
-
-  /* ===== Novo abastecimento (e a edição): fotos do painel e da bomba → leitura (IA, que hoje responde em DEMO, ou o Claude colado)
-     → conferência com tudo editável → Salvar. A leitura só preenche a conferência; só o Salvar grava. O id nasce aqui, um por tela:
-     toque duplo ou nova tentativa depois de falha de rede não criam outro registro (o banco recusa o mesmo id), e antes de gravar
-     o banco é consultado para achar o mesmo abastecimento (mesmo veículo e data, e mesma km ou mesmo total e litros). */
+  /* ===== Abastecimento: utilidades da tela ===== */
   function abNovoId(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}
     return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c==="x"?r:(r&3|8)).toString(16)})}
   /* litros como a bomba mostra: até 3 casas (4,581 l), sem arredondar para 2 */
@@ -597,64 +565,92 @@
   function abNumBR(s){s=String(s==null?"":s).replace(/[R$\s]/g,"");if(!s)return null;if(/,/.test(s))s=s.replace(/\./g,"").replace(",",".");var x=parseFloat(s);return isFinite(x)&&x>0?x:null}
   function abCombLer(t){t=norm(t);return /aditiv/.test(t)?"gasolina aditivada":/gasolina/.test(t)?"gasolina comum":/etanol|alcool/.test(t)?"etanol":/diesel/.test(t)?"diesel":""}
   function abTitulo(comb,posto){comb=comb||"Combustível";return comb.charAt(0).toUpperCase()+comb.slice(1)+(posto?" ("+posto+")":"")}
+  /* a leitura por IA do abastecimento roda de verdade para quem está usando? (ia_config, mesma regra do servidor: NUCLEO.iaAcaoReal).
+     Lida uma vez por sessão; se a leitura falhar, tenta de novo na próxima abertura. Sem leitura real, o botão de IA não aparece. */
+  var VEIC_IA=null;
+  function veicIaReal(){if(!VEIC_IA)VEIC_IA=Promise.resolve().then(function(){return SB.from("ia_config").select("modo,acoes_reais,acoes_casa,acoes_reais_casa").maybeSingle()}).then(sbOk)
+    .then(function(c){return NUCLEO.iaAcaoReal(c,"abastecimento.interpretar",isOwner())}).catch(function(){VEIC_IA=null;return false});return VEIC_IA}
+  /* campo do Design System: rótulo visível ligado ao campo (for/id) e a ajuda embaixo, fora do rótulo */
+  function abCampo(rot,el,ajuda){if(!el.id)el.id="ab-c"+(++AB_SEQ);if(el.tagName!=="DIV")el.classList.add("rac-campo-entrada");
+    return h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":el.id,text:rot}),el,ajuda?h("span",{class:"rac-campo-ajuda",text:ajuda}):null)}
+  var AB_SEQ=0;
+  /* ===== Abastecimento novo e edição (decisões do dono, 14/12/2026; docs/veiculos.md) =====
+     Obrigatórios: veículo, data, combustível, litros e total. Quilometragem, tanque, fotos e o resto são opcionais e podem vir depois (Editar ou
+     Informar km). O preço por litro é a conta total ÷ litros quando não é digitado (nunca é gravado). A IA é opcional e só aparece quando a
+     leitura é real: preenche só o que está vazio, mostra as diferenças e pergunta antes de trocar o veículo; só o Salvar grava.
+     O id nasce aqui, um por tela: toque duplo ou nova tentativa depois de falha de rede não criam outro registro (o banco recusa o mesmo id),
+     e antes de gravar o banco é consultado (NUCLEO.abDuplicado): mesma km = é o mesmo (não grava); só o mesmo valor = pergunta. */
   function abForm(quem,regs,reg,pronto,fechar){
-    var A=reg?NUCLEO.abLer(reg):null,novo=!reg,id=reg?reg.id:abNovoId(),origem=novo?"manual":A.origem||"manual",alertas=reg&&dadosDe(reg).alertas||[],salvando=false,gravado=null;
-    var p=panel(novo?"⛽ Novo abastecimento":"Editar abastecimento",novo?"Preencha a conferência olhando o painel e a bomba. As fotos são opcionais e ficam guardadas como comprovante. Nada é gravado antes do Salvar.":"Corrija o que precisar. A data em que foi lançado não muda, e os valores anteriores ficam guardados no registro."),f=h("div",{class:"wform"});
-    var fPainel=h("input",{type:"file",accept:"image/*","aria-label":"Foto do painel"}),fBomba=h("input",{type:"file",accept:"image/*","aria-label":"Foto da bomba"}),fMais=h("input",{type:"file",multiple:"",accept:"image/*,application/pdf","aria-label":"Comprovante ou mais fotos"}),arquivosAtuais=(reg&&reg.arquivos||[]).slice(),arquivosRemover=[];
-    var lido=h("p",{class:"sub",role:"status"});
-    if(novo){f.appendChild(h("div",{class:"two abfotos"},h("label",null,"📷 Foto do painel (hodômetro)",fPainel),h("label",null,"⛽ Foto da bomba (litros e total)",fBomba)));
-      /* em DEMONSTRAÇÃO a resposta é simulada: nenhum valor dela aparece nem entra na conferência (o.demo e NUCLEO.iaAbastTexto) */
-      if(typeof iaLigada==="function"&&iaLigada())f.appendChild(iaBotao({modulo:"abastecimento",acao:"abastecimento.interpretar",texto:"ou escreva: 4,581 litros a 6,39, 18.181 km",
-        demo:"DEMONSTRAÇÃO: a leitura das fotos com IA ainda não está ligada. Nada foi lido das fotos e nenhum campo foi preenchido. Preencha a conferência abaixo olhando as fotos.",
-        arquivos:function(){return fotosAb()},
-        contexto:function(){var k=ultKm(veic.value),c={veiculo_sugerido:veic.value==="moto"?"moto":"carro"};if(k!=null)c.ultima_km=k;return c},
-        /* só chega aqui resposta REAL validada (DEMO nunca vira texto: NUCLEO.iaAbastTexto) */
-        real:function(r){var t=NUCLEO.iaAbastTexto(r);if(!t)return;preencher(lerAbast(t),"ia")}}));
-      f.appendChild(abClaude(function(r){preencher(r,"claude")}));f.appendChild(lido)}
-    /* conferência */
-    var veic=h("select",{"aria-label":"Veículo"},Object.keys(FAM).filter(ehVeic).map(function(k){return h("option",{value:k,selected:k===(reg?reg.quem:quem)?"":null,text:FAM[k].n})}));
-    var data=h("input",{type:"date",value:reg?reg.data:hojeISO(),max:hojeISO()}),hora=h("input",{type:"time",value:A&&A.hora||""});
-    var km=h("input",{type:"text",inputmode:"numeric",placeholder:"total do painel, em km",value:A&&A.km!=null?String(A.km):""});
+    var A=reg?NUCLEO.abLer(reg):null,novo=!reg,id=reg?reg.id:abNovoId(),origem=novo?"manual":A.origem||"manual",alertas=reg&&dadosDe(reg).alertas||[],salvando=false,gravado=null,mesmoAssim=false;
+    var hoje=hojeISO(),veics=Object.keys(FAM).filter(ehVeic);
+    /* o último combustível usado neste veículo (visível e editável; nada de km presumida) */
+    var ultComb=regs.filter(function(r){return r.tipo==="abastecimento"&&dadosDe(r).combustivel}).sort(function(a,b){return b.data.localeCompare(a.data)})[0]||null;
+    var f=h("div",{class:"wform abconf"});
+    /* veículo: botões (um toque), o valor fica num campo escondido para o rascunho */
+    var veic=h("input",{type:"hidden",value:reg?reg.quem:(veics.indexOf(quem)>=0?quem:veics[0])}),vseg=h("div",{class:"rac-linha-flex abveic",role:"group","aria-label":"Veículo"});
+    function desenhaVeic(){vseg.innerHTML="";veics.forEach(function(k){var b=h("button",{type:"button",class:"rac-chip","aria-pressed":String(veic.value===k),text:FAM[k].n});
+      b.onclick=function(){if(veic.value===k)return;veic.value=k;veic.dispatchEvent(new Event("change"));desenhaVeic();conferir()};vseg.appendChild(b)})}
+    var data=h("input",{type:"date",value:reg?reg.data:hoje,max:hoje}),hora=h("input",{type:"time",value:A&&A.hora||""});
+    var km=h("input",{type:"text",inputmode:"numeric",autocomplete:"off",placeholder:"Ex.: 18181",value:A&&A.km!=null?String(A.km):""});
     /* litros e preço da bomba podem ter 3 casas (4,581 l; R$ 6,399): não arredondar o que foi lido */
     var br=function(v,c,mx){return v==null?"":v.toLocaleString("pt-BR",{minimumFractionDigits:c,maximumFractionDigits:mx||c})};
-    var lit=h("input",{type:"text",inputmode:"decimal",placeholder:"da bomba",value:A?br(A.litros,2,3):""}),pre=h("input",{type:"text",inputmode:"decimal",placeholder:"da bomba",value:A?br(A.preco,2,3):""}),tot=h("input",{type:"text",inputmode:"decimal",placeholder:"da bomba",value:A?br(A.total,2):""});
+    var lit=h("input",{type:"text",inputmode:"decimal",autocomplete:"off",placeholder:"Ex.: 5",value:A?br(A.litros,2,3):""}),tot=h("input",{type:"text",inputmode:"decimal",autocomplete:"off",placeholder:"Ex.: 30,00",value:A?br(A.total,2):""});
+    var pre=h("input",{type:"text",inputmode:"decimal",autocomplete:"off",placeholder:"só se quiser anotar o da bomba",value:A?br(A.preco,2,3):""});
     var combs=NUCLEO.AB_COMBUST.slice();if(A&&A.combustivel&&combs.indexOf(A.combustivel)<0)combs.push(A.combustivel);
-    var comb=h("select",{"aria-label":"Combustível"},combs.map(function(c){return h("option",{value:c,selected:A&&A.combustivel===c?"":null,text:c.charAt(0).toUpperCase()+c.slice(1)})}));
-    var tanque=A?A.tanque:null,tq=h("div",{class:"seg famseg abtanque",role:"group","aria-label":"Tanque"});
-    function desenhaTanque(){tq.innerHTML="";[["cheio","Tanque cheio"],["parcial","Parcial"]].forEach(function(o){var b=h("button",{type:"button","aria-pressed":String(tanque===o[0]),text:o[1]});
-      b.onclick=function(){tanque=o[0];desenhaTanque();conferir()};tq.appendChild(b)});if(!tanque)tq.appendChild(h("span",{class:"sub",text:novo?"escolha um":"não informado"}))}
-    desenhaTanque();
+    var combIni=A?A.combustivel||"":ultComb?dadosDe(ultComb).combustivel:"";if(combIni&&combs.indexOf(combIni)<0)combs.push(combIni);
+    var comb=h("select",null,(combIni?[]:[h("option",{value:"",text:"Escolha"})]).concat(combs.map(function(c){return h("option",{value:c,selected:combIni===c?"":null,text:c.charAt(0).toUpperCase()+c.slice(1)})})));
+    var precoTxt=h("p",{class:"rac-t-sec abpreco",role:"status"});
+    /* tanque: um botão que liga e desliga. Desligado = não informado (ou o parcial que o registro já tinha) */
+    var tanque=A?A.tanque:null,tq=h("button",{type:"button",class:"rac-chip abtanque"});
+    function desenhaTanque(){tq.setAttribute("aria-pressed",String(tanque==="cheio"));tq.textContent=(tanque==="cheio"?"✓ ":"")+"Completei o tanque"}
+    tq.onclick=function(){tanque=tanque==="cheio"?(A&&A.tanque==="parcial"?"parcial":null):"cheio";desenhaTanque();conferir();if(rasc)rasc.salvar()};
+    desenhaTanque();desenhaVeic();
+    var fFotos=h("input",{type:"file",multiple:"",accept:"image/*,application/pdf","aria-label":"Fotos do abastecimento"}),arquivosAtuais=(reg&&reg.arquivos||[]).slice(),arquivosRemover=[];
+    var fotosTxt=h("span",{class:"rac-campo-ajuda",text:"Painel, bomba ou cupom. Ficam guardadas como comprovante."});
+    fFotos.addEventListener("change",function(){var n=fotosTodas().length;fotosTxt.textContent=n?n+(n===1?" foto escolhida.":" fotos escolhidas."):"Painel, bomba ou cupom. Ficam guardadas como comprovante."});
+    /* IA opcional: o botão só aparece quando a leitura é real para quem está usando */
+    var iaB=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"✨ Ler as fotos com IA"}),iaSt=h("p",{class:"rac-t-sec",role:"status"}),iaDif=h("div",{class:"abdif"}),iaBox=h("div",{class:"abia",hidden:""},iaB,iaSt,iaDif);
+    veicIaReal().then(function(sim){if(sim&&f.isConnected!==false)iaBox.hidden=false});
     var dl=h("datalist",{id:"abpag-"+id},["Crédito","Débito","Pix","Dinheiro","Vale-combustível"].map(function(x){return h("option",{value:x})}));
-    var pag=h("input",{type:"text",list:"abpag-"+id,placeholder:"Ex.: Crédito Mastercard",value:A&&A.pagamento||""}),posto=h("input",{type:"text",placeholder:"Ex.: Posto Shell",value:A&&A.posto||""});
+    var pag=h("input",{type:"text",list:"abpag-"+id,autocomplete:"off",placeholder:"Ex.: Crédito",value:A&&A.pagamento||""}),posto=h("input",{type:"text",autocomplete:"off",placeholder:"Ex.: Posto Shell",value:A&&A.posto||""});
     var obs=h("textarea",{rows:"2",placeholder:"Opcional"});obs.value=reg&&reg.detalhes||"";
-    var aviso=h("p",{class:"qrwarn",hidden:""}),falta=h("p",{class:"sub abfalta"}),st=h("p",{class:"sub",role:"status"});
-    var salvar=h("button",{type:"button",text:novo?"Salvar abastecimento":"Salvar alterações"}),canc=h("button",{type:"button",class:"ghostbtn",text:"Cancelar"});
+    var aviso=h("p",{class:"qrwarn abaviso",hidden:""}),falta=h("p",{class:"rac-t-sec abfalta"}),st=h("p",{class:"rac-t-sec",role:"status"});
+    var salvar=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:novo?"Salvar abastecimento":"Salvar alterações"}),canc=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Cancelar"});
+    var mesmo=h("button",{type:"button",class:"rac-btn rac-btn--sec",hidden:"",text:"Salvar mesmo assim"}),apagar=novo?null:h("button",{type:"button",class:"rac-btn rac-btn--perigo",text:"Apagar"});
     /* Cancelar descarta o rascunho (RAC Mobile · Lote 4); com algo preenchido, pergunta antes */
     canc.onclick=function(){if(rasc&&rasc.sujo()&&!confirm("Descartar o que foi preenchido neste abastecimento?"))return;if(rasc)rasc.limpar();fechar()};
-    var conf=h("div",{class:"wform abconf"},h("h3",{class:"mbag",text:"Conferência"}),
-      h("div",{class:"two"},h("label",null,"Veículo",veic),h("label",null,"Data",data)),
-      h("div",{class:"two"},h("label",null,"Quilometragem do painel (ODO)",km),h("label",null,"Hora (opcional)",hora)),
-      h("div",{class:"two"},h("label",null,"Combustível",comb),h("label",null,"Litros",lit)),
-      h("div",{class:"two"},h("label",null,"Preço por litro (R$)",pre),h("label",null,"Total pago (R$)",tot)),
-      h("div",{class:"abtq"},h("span",{class:"kl",text:"Tanque"}),tq),
-      h("div",{class:"two"},h("label",null,"Forma de pagamento",pag,dl),h("label",null,"Posto (opcional)",posto)),
-      h("label",null,"Observações",obs),
-      h("label",null,novo?"Comprovante ou mais fotos (opcional; as fotos do painel e da bomba já vão junto)":"Mais fotos ou o comprovante (opcional)",fMais),
-      aviso,falta,h("div",{class:"vfil"},salvar,canc),st);
-    f.appendChild(conf);p.appendChild(f);
+    var anexosBox=h("div",{class:"ab-anexos"});
+    var mais=rkRecolher("Mais detalhes",h("span",{class:"rac-t-legenda",text:"hora, posto, pagamento, preço, observações"}),h("div",{class:"abmais"},
+      h("div",{class:"two"},abCampo("Hora",hora),abCampo("Posto",posto)),
+      h("div",{class:"two"},abCampo("Forma de pagamento",h("div",null,pag,dl)),abCampo("Preço por litro (R$)",pre)),
+      abCampo("Observações",obs)),!novo&&!!(A.hora||A.posto||A.pagamento||A.preco||reg.detalhes));
+    var pf=pag.parentNode;pag.classList.add("rac-campo-entrada");pag.id="ab-pag-"+id;pf.parentNode.querySelector("label").setAttribute("for",pag.id);
+    f.appendChild(h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Veículo"}),vseg,veic));
+    f.appendChild(h("div",{class:"two"},abCampo("Data",data),abCampo("Combustível",comb)));
+    f.appendChild(h("div",{class:"two"},abCampo("Litros",lit),abCampo("Total pago (R$)",tot)));
+    f.appendChild(precoTxt);
+    f.appendChild(abCampo("Quilometragem (opcional)",km,"Total do painel (ODO), não o Trip. Dá para informar depois."));
+    f.appendChild(h("div",{class:"rac-campo"},tq,h("span",{class:"rac-campo-ajuda",text:"Marque quando encher o tanque: com a km, é o que mede o consumo."})));
+    f.appendChild(h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"ab-fotos-"+id,text:novo?"📷 Fotos (opcional)":"📷 Mais fotos (opcional)"}),fFotos,fotosTxt));
+    fFotos.id="ab-fotos-"+id;
+    f.appendChild(iaBox);
+    if(reg)f.appendChild(anexosBox);
+    f.appendChild(mais);
+    f.appendChild(aviso);f.appendChild(falta);
+    f.appendChild(h("div",{class:"rac-linha-flex abbotoes"},salvar,mesmo,canc,apagar));f.appendChild(st);
+    var p=rkCard(novo?"⛽ Novo abastecimento":"Editar abastecimento",f,{classe:"abform",sub:novo?"Só litros e total já bastam. A km, o tanque e as fotos podem ficar para depois. Nada é gravado antes do Salvar.":"Corrija ou complete o que precisar. A data em que foi lançado não muda, e os valores anteriores ficam guardados no registro."});
     /* Os anexos existentes são metadados já gravados: nunca voltam para o input de upload. A remoção só é efetivada ao salvar. */
-    var anexosBox=h("div",{class:"wform ab-anexos"});
     function desenharAnexos(){
       anexosBox.innerHTML="";
-      if(!arquivosAtuais.length){anexosBox.appendChild(h("p",{class:"sub",text:"Nenhum anexo neste abastecimento."}));return}
-      anexosBox.appendChild(h("p",{class:"sub",text:"Fotos e comprovantes já salvos"}));
+      if(!arquivosAtuais.length){anexosBox.appendChild(h("p",{class:"rac-t-sec",text:"Nenhum anexo neste abastecimento."}));return}
+      anexosBox.appendChild(h("p",{class:"rac-t-sec",text:"Fotos e comprovantes já salvos"}));
       var caminhos=arquivosAtuais.map(function(a){return a.path}).filter(Boolean);
       if(!caminhos.length)return;
       SB.storage.from("familia").createSignedUrls(caminhos,3600).then(function(resp){
         if(resp&&resp.error)throw resp.error;
         var urls={};(resp.data||[]).forEach(function(x){if(x.signedUrl)urls[x.path]=x.signedUrl});
         anexosBox.innerHTML="";
-        anexosBox.appendChild(h("p",{class:"sub",text:"Fotos e comprovantes já salvos"}));
+        anexosBox.appendChild(h("p",{class:"rac-t-sec",text:"Fotos e comprovantes já salvos"}));
         arquivosAtuais.forEach(function(a){
           var removido=arquivosRemover.indexOf(a.path)>=0,linha=h("div",{class:"vfil ab-anexo-item"}),u=urls[a.path];
           if(u&&/^image\//.test(a.tipo||""))linha.appendChild(h("a",{href:u,target:"_blank",rel:"noopener",class:"ab-anexo-link"},h("img",{src:u,alt:a.nome||"Foto do abastecimento",loading:"lazy"})));
@@ -668,54 +664,85 @@
         });
       }).catch(function(e){anexosBox.appendChild(h("p",{class:"sub",role:"status",text:"Não consegui carregar as fotos: "+(e.message||e)}))});
     }
-    if(reg){conf.insertBefore(anexosBox,aviso);desenharAnexos()}
-    function ultKm(q){if(q!==quem)return null;var k=veicKm(regs.filter(function(r){return r.id!==id}));return k?k.km:null}
-    function coletar(){var K=parseInt(String(km.value).replace(/\D/g,""),10),c={quem:veic.value,data:data.value,hora:hora.value||null,km:K>0?K:null,
-        litros:abNumBR(lit.value),preco:abNumBR(pre.value),total:abNumBR(tot.value),combustivel:comb.value,tanque:tanque,pagamento:pag.value.trim()||null,origem:origem};
-      return c}
-    /* obrigatórios: no lançamento novo, km, litros, preço e total; na edição de um registro antigo, os que ele já tinha (não piora o que existe) */
-    var exigir=["km","litros","preco","total"].filter(function(k){return novo||A[k]!=null});
-    function checar(c){return NUCLEO.abConferir(c,{hoje:hojeISO(),ultimaKm:ultKm(c.quem),exigirTanque:novo||!!(A&&A.tanque),exigir:exigir})}
-    /* o Salvar só fica habilitado com a conferência completa e válida; a linha de baixo diz o que falta */
+    if(reg)desenharAnexos();
+    /* a km anotada antes e depois do dia (o veículo da tela; outro veículo escolhido no formulário não tem a lista aqui) */
+    function kmViz(c){return c.quem===quem?NUCLEO.abKmVizinhos(regs,quem,c.data,id):{ant:null,dep:null}}
+    function coletar(){var K=parseInt(String(km.value).replace(/\D/g,""),10);
+      return {quem:veic.value,data:data.value,hora:hora.value||null,km:K>0?K:null,litros:abNumBR(lit.value),preco:abNumBR(pre.value),total:abNumBR(tot.value),
+        combustivel:comb.value,tanque:tanque,pagamento:pag.value.trim()||null,origem:origem}}
+    /* obrigatórios: litros e total (no novo, também o combustível); na edição de um registro antigo, só o que ele já tinha (não piora o que existe) */
+    var exigir=["litros","total"].filter(function(k){return novo||A[k]!=null});
+    function checar(c){var v=kmViz(c),r=NUCLEO.abConferir(c,{hoje:hoje,ultimaKm:v.ant?v.ant.km:null,exigirTanque:false,exigirComb:novo,exigir:exigir});
+      if(c.km!=null&&v.dep&&c.km>v.dep.km)r.avisos.push("A quilometragem é maior que a anotada depois, em "+dataBR(v.dep.data)+" ("+fmtKm(v.dep.km)+"). Confira.");
+      return r}
+    /* o Salvar só fica habilitado com o mínimo válido; a linha de baixo diz o que falta */
     function conferir(){var c=coletar(),r=checar(c),avs=r.avisos.slice();
       if(alertas.length)avs.unshift("Luz acesa no painel: "+alertas.join(", ")+". Se continuar acesa com o motor ligado, vale levar para avaliar.");
       aviso.textContent=avs.map(function(a){return "⚠ "+a}).join(" ");aviso.hidden=!avs.length;
+      var pc=c.preco!=null?c.preco:NUCLEO.abPrecoCalc(c.litros,c.total);
+      precoTxt.textContent=pc!=null?"Preço por litro: R$ "+br(pc,2,3)+(c.preco!=null?" (anotado)":" (total ÷ litros)"):"O preço por litro aparece quando houver litros e total.";
       falta.textContent=r.erros.length?"Para salvar: "+r.erros.join(" "):"✓ Pronto para salvar.";
       if(!salvando)salvar.disabled=!gravado&&r.erros.length>0}
-    [veic,data,km,lit,pre,tot,comb].forEach(function(x){x.addEventListener("change",conferir);x.addEventListener("input",conferir)});
-    function preencher(r,org){origem=org;alertas=r.alertas||[];
-      if(r.veiculo&&FAM[r.veiculo])veic.value=r.veiculo;if(r.data)data.value=r.data;
-      if(r.km!=null)km.value=String(r.km);if(r.litros!=null)lit.value=br(r.litros,2,3);if(r.preco!=null)pre.value=br(r.preco,2,3);if(r.total!=null)tot.value=br(r.total,2);
-      var cb=abCombLer(r.combustivel);if(cb)comb.value=cb;if(r.posto)posto.value=r.posto;
-      var falta=[["a quilometragem",r.km],["os litros",r.litros],["o preço por litro",r.preco],["o total",r.total]].filter(function(x){return x[1]==null}).map(function(x){return x[0]});
-      lido.textContent="✓ Lido"+(org==="ia"?" pela IA":" do Claude")+". Confira cada campo e marque o tanque."+(falta.length?" Não deu para ler "+falta.join(", ")+": preencha olhando a foto.":"")+(r.veiculo?"":" Confira o veículo.");
-      conferir();conf.scrollIntoView({behavior:"smooth",block:"start"})}
+    [data,km,lit,pre,tot,comb,hora].forEach(function(x){x.addEventListener("change",conferir);x.addEventListener("input",conferir)});
     /* as fotos vêm do input ou, se o iPhone recarregou o app com a câmera aberta, do rascunho guardado neste aparelho */
-    function arqDe(inp,n){return rasc?rasc.arquivos(n):[].slice.call(inp.files||[])}
-    function fotosAb(){return [arqDe(fPainel,"painel")[0],arqDe(fBomba,"bomba")[0]].filter(Boolean)}
-    function fotos(){return (novo?fotosAb():[]).concat(arqDe(fMais,"mais")).filter(Boolean)}
+    function fotosTodas(){return (rasc?rasc.arquivos("fotos"):[].slice.call(fFotos.files||[])).filter(Boolean)}
+    /* ----- leitura por IA: só preenche o formulário (nunca grava) ----- */
+    function num(el){return abNumBR(el.value)}
+    function iguais(a,b){return a!=null&&b!=null&&Math.abs(a-b)<0.005}
+    function aplicarIA(r,avisosIA){
+      var feitos=[],dif=[];
+      function poe(el,val,txt,rot,lerEl){if(val==null||val==="")return;var atual=lerEl?lerEl(el):el.value.trim();
+        if(atual==null||atual===""){el.value=txt;feitos.push(rot);return}
+        if(lerEl?!iguais(atual,val):atual!==txt)dif.push({el:el,txt:txt,rot:rot})}
+      poe(lit,r.litros,br(r.litros,2,3),"litros",num);poe(tot,r.total,br(r.total,2),"total",num);poe(pre,r.preco,br(r.preco,2,3),"preço por litro",num);
+      poe(km,r.km,r.km!=null?String(r.km):"","quilometragem",function(el){var k=parseInt(String(el.value).replace(/\D/g,""),10);return k>0?k:null});
+      poe(hora,r.hora,r.hora,"hora");poe(posto,r.posto,r.posto,"posto");
+      if(r.data&&r.data!==data.value&&r.data<=hoje)dif.push({el:data,txt:r.data,rot:"data ("+dataBR(r.data)+")"});
+      var cb=abCombLer(r.combustivel);if(cb){if(!comb.value){comb.value=cb;feitos.push("combustível")}else if(comb.value!==cb)dif.push({el:comb,txt:cb,rot:"combustível ("+cb+")"})}
+      if((r.alertas||[]).length)alertas=r.alertas;
+      if(feitos.length||dif.length)origem="ia";
+      iaDif.innerHTML="";
+      if(r.veiculo&&FAM[r.veiculo]&&r.veiculo!==veic.value){var tv=h("button",{type:"button",class:"rac-btn rac-btn--ter",text:"Trocar para "+FAM[r.veiculo].n});
+        tv.onclick=function(){veic.value=r.veiculo;veic.dispatchEvent(new Event("change"));desenhaVeic();tv.parentNode.remove();conferir()};
+        iaDif.appendChild(h("p",{class:"rac-t-sec"},"A foto parece ser do "+FAM[r.veiculo].n+". ",tv))}
+      if(dif.length){var usar=h("button",{type:"button",class:"rac-btn rac-btn--ter",text:"Usar os valores da foto"});
+        usar.onclick=function(){dif.forEach(function(d){d.el.value=d.txt;d.el.dispatchEvent(new Event("input"))});usar.parentNode.remove();conferir()};
+        iaDif.appendChild(h("p",{class:"rac-t-sec"},"A foto diz outra coisa em: "+dif.map(function(d){return d.rot+" "+(d.el===data||d.el===comb?"":d.txt)}).join(", ").replace(/ ,/g,",").trim()+". Ficou o que você digitou. ",usar))}
+      iaSt.textContent=(feitos.length?"✓ Lido pela IA: preenchi "+feitos.join(", ")+".":dif.length?"✓ Lido pela IA.":"A IA não achou nada novo nas fotos.")+" Confira antes de salvar."+((avisosIA||[]).length?" "+avisosIA.join(" "):"");
+      conferir();if(rasc)rasc.salvar()}
+    iaB.onclick=function(){if(iaB.disabled)return;
+      var fs=fotosTodas().filter(function(x){return /^image\//.test(x.type||"")}).slice(0,4);
+      if(!fs.length){iaSt.textContent="Escolha uma foto (painel, bomba ou cupom) primeiro.";return}
+      iaB.disabled=true;iaSt.textContent="Lendo as fotos…";iaDif.innerHTML="";
+      var c=coletar(),v=kmViz(c),ctx={veiculo_sugerido:veic.value==="moto"?"moto":"carro"};if(v.ant)ctx.ultima_km=v.ant.km;
+      Promise.all(fs.map(iaFoto)).then(function(imgs){return racIA("abastecimento","abastecimento.interpretar",{texto:"",imagens:imgs},ctx)}).then(function(r){iaB.disabled=false;
+        /* só resposta REAL validada chega ao formulário (DEMO nunca vira texto: NUCLEO.iaAbastTexto recusa _demo) */
+        var t=r&&r.ok&&r.modo==="REAL"&&r.resultado?NUCLEO.iaAbastTexto(r.resultado):"";
+        if(t){var L=lerAbast(t);if(r.resultado.preco_litro==null)L.preco=null;if(r.resultado.total==null)L.total=null;aplicarIA(L,r.avisos);return}
+        iaSt.textContent=(r&&r.ok&&r.modo==="DEMO"?"A leitura por IA não está disponível agora.":(r&&r.mensagem||"A IA não respondeu."))+" Nada foi alterado: preencha os campos à mão."})
+        .catch(function(e){iaB.disabled=false;iaSt.textContent="Não consegui ler as fotos ("+(e&&e.message||e)+"). Nada foi alterado: preencha os campos à mão.";logErro("rac-ia",e)})};
     function anexar(q,row){
-      var fs=fotos(),rem=arquivosRemover.slice(),manter=arquivosAtuais.filter(function(a){return rem.indexOf(a.path)<0});
+      var fs=fotosTodas(),rem=arquivosRemover.slice(),manter=arquivosAtuais.filter(function(a){return rem.indexOf(a.path)<0});
       if(!fs.length&&!rem.length)return Promise.resolve(row);
       return (fs.length?enviarArquivos(q,row.id,fs,function(t){st.textContent=t}):Promise.resolve([])).then(function(n){
         var final=manter.concat(n);
         return SB.from("registros").update({arquivos:final}).eq("id",row.id).then(sbOk).then(function(){
-          arquivosAtuais=final;arquivosRemover=[];fMais.value="";row.arquivos=final;desenharAnexos();
+          arquivosAtuais=final;arquivosRemover=[];fFotos.value="";row.arquivos=final;if(reg)desenharAnexos();
           if(!rem.length)return row;
           return SB.storage.from("familia").remove(rem).then(function(r){if(r&&r.error)st.textContent="Anexos retirados do registro; não consegui limpar o arquivo do armazenamento: "+r.error.message;return row});
         }).catch(function(e){if(n.length)return SB.storage.from("familia").remove(n.map(function(a){return a.path})).catch(function(){}).then(function(){throw e});throw e})
       })
     }
-    /* insert com o id desta tela: se o banco disser que o id já existe, é a mesma gravação repetida (não grava de novo) */
-    /* repetido (a resposta anterior se perdeu ou o app recarregou depois de gravar): atualiza o mesmo registro com a conferência de agora e devolve os anexos que ele já tem,
-       para as fotos subirem só se ainda não subiram (RAC Mobile · Lote 4: nunca dois registros nem anexos em dobro) */
+    /* insert com o id desta tela: se o banco disser que o id já existe, é a mesma gravação repetida (a resposta anterior se perdeu ou o app
+       recarregou depois de gravar): atualiza o mesmo registro e devolve os anexos que ele já tem (RAC Mobile · Lote 4: nunca dois registros nem anexos em dobro) */
     function inserir(row){return SB.from("registros").insert(row).select("id,arquivos").single().then(function(r){
       if(r&&r.error&&r.error.code==="23505"){var u={};Object.keys(row).forEach(function(k){if(k!=="id")u[k]=row[k]});
         return SB.from("registros").update(u).eq("id",row.id).select("id,arquivos").single().then(sbOk).then(function(x){return {id:row.id,arquivos:x&&x.arquivos||[],repetido:true}})}
       return sbOk(r)})}
     function gravarAbast(c){st.textContent="Conferindo se já foi lançado…";
       return SB.from("registros").select("id,quem,tipo,data,valor,dados").eq("quem",c.quem).eq("tipo","abastecimento").eq("data",c.data).then(sbOk).then(function(l){
-        var dup=NUCLEO.abDuplicado(c,l,id);if(dup)throw {dup:dup};   /* o id é o desta tela (fica no rascunho): o próprio registro de uma tentativa anterior não conta como duplicado */
+        /* o id é o desta tela (fica no rascunho): o próprio registro de uma tentativa anterior não conta como duplicado */
+        var dup=NUCLEO.abDuplicado(c,l,id);if(dup&&(dup.forte||!mesmoAssim))throw {dup:dup};
         st.textContent="Salvando…";var d=NUCLEO.abDados(c,reg,new Date().toISOString());if(alertas.length)d.alertas=alertas;
         var row={quem:c.quem,tipo:"abastecimento",data:c.data,titulo:abTitulo(c.combustivel,posto.value.trim()),valor:posto.value.trim()||null,detalhes:obs.value.trim()||null,dados:d};
         if(novo){row.id=id;return inserir(row)}
@@ -726,80 +753,104 @@
       if(!gravado){
         var chk=checar(c);
         if(chk.erros.length){st.textContent=chk.erros.join(" ");return}
-        if(navigator.onLine===false){st.textContent="Sem internet: nada foi salvo. Os dados continuam aqui; toque em Salvar quando a conexão voltar.";return}}
-      salvando=true;salvar.disabled=true;
+        if(navigator.onLine===false){st.textContent="Sem internet: nada foi salvo. Os dados continuam aqui (e guardados neste aparelho); toque em Salvar quando a conexão voltar.";return}}
+      salvando=true;salvar.disabled=true;mesmo.hidden=true;
       var seg=gravado?Promise.resolve(gravado):gravarAbast(c);
       seg.then(function(row){gravado=row;return row.repetido&&(row.arquivos||[]).length?null:anexar(c.quem,row)})
         .then(function(){st.textContent="✓ Salvo.";if(rasc)rasc.limpar();pronto(c.quem)})
         .catch(function(e){salvando=false;salvar.disabled=false;
-          if(e&&e.dup){st.textContent="Este abastecimento já está lançado ("+dataBR(e.dup.data)+(e.dup.km!=null?", "+fmtKm(e.dup.km):"")+(e.dup.total!=null?", "+brl(e.dup.total):"")+"). Nada foi salvo de novo.";return}
+          if(e&&e.dup){var dd=e.dup,qual=dataBR(dd.data)+(dd.km!=null?", "+fmtKm(dd.km):"")+(dd.litros!=null?", "+fmtLitros(dd.litros)+" l":"")+(dd.total!=null?", "+brl(dd.total):"");
+            if(dd.forte){st.textContent="Este abastecimento já está lançado ("+qual+"). Nada foi salvo de novo.";return}
+            st.textContent="Parece repetido: já há um abastecimento igual neste dia ("+qual+"). Se for outro, toque em Salvar mesmo assim.";mesmo.hidden=false;return}
           st.textContent=gravado?"O abastecimento foi salvo, mas as fotos não foram ("+(e&&e.message||e)+"). Toque em Salvar para tentar enviar as fotos de novo.":"Não consegui salvar: "+(e&&e.message||e)+". Nada foi gravado; toque em Salvar de novo."})};
+    mesmo.onclick=function(){mesmoAssim=true;mesmo.hidden=true;salvar.onclick()};
+    /* Apagar (só na edição): dois toques; as fotos saem do armazenamento junto */
+    if(apagar){var armado=false;apagar.onclick=function(){
+      if(!armado){armado=true;apagar.textContent="Toque de novo para apagar";setTimeout(function(){armado=false;if(!apagar.disabled)apagar.textContent="Apagar"},5000);return}
+      apagar.disabled=true;st.textContent="Apagando…";
+      var ps=(reg.arquivos||[]).map(function(x){return x.path}).filter(Boolean);
+      (ps.length?SB.storage.from("familia").remove(ps):Promise.resolve()).then(function(){return SB.from("registros").delete().eq("id",reg.id).then(sbOk)})
+        .then(function(){if(rasc)rasc.limpar();pronto(reg.quem)})
+        .catch(function(e){apagar.disabled=false;apagar.textContent="Apagar";st.textContent="Não apagou ("+(e&&e.message||e)+")."})}}
     /* RAC Mobile · Lote 4: rascunho neste aparelho (js/rascunho.js). Guarda antes de a câmera ou a galeria abrirem; o id do lançamento novo vai junto, para a repetição nunca duplicar */
     var rasc=typeof RACrascunho!=="undefined"?RACrascunho.ligar(novo?"abast:novo:"+quem:"abast:"+id,{raiz:f,
       campos:{veic:veic,data:data,hora:hora,km:km,lit:lit,pre:pre,tot:tot,comb:comb,pag:pag,posto:posto,obs:obs},
-      arquivos:novo?{painel:fPainel,bomba:fBomba,mais:fMais}:{mais:fMais},
+      arquivos:{fotos:fFotos},
       extra:function(){return {id:id,tanque:tanque,origem:origem,alertas:alertas,sujo:tanque!==(A?A.tanque:null)}},
-      aplicar:function(x){if(x){if(novo&&x.id)id=x.id;if(x.tanque!==undefined)tanque=x.tanque;if(x.origem)origem=x.origem;if(x.alertas)alertas=x.alertas;desenhaTanque()}conferir()},
-      descartado:function(){tanque=A?A.tanque:null;origem=novo?"manual":A.origem||"manual";alertas=reg&&dadosDe(reg).alertas||[];lido.textContent="";desenhaTanque();conferir()},
+      aplicar:function(x,o){if(x){if(novo&&x.id)id=x.id;if(x.tanque!==undefined)tanque=x.tanque;if(x.origem)origem=x.origem;if(x.alertas)alertas=x.alertas;desenhaTanque()}desenhaVeic();
+        var n=fotosTodas().length;if(n)fotosTxt.textContent=n+(n===1?" foto escolhida.":" fotos escolhidas.");conferir()},
+      descartado:function(){tanque=A?A.tanque:null;origem=novo?"manual":A.origem||"manual";alertas=reg&&dadosDe(reg).alertas||[];iaSt.textContent="";iaDif.innerHTML="";desenhaTanque();desenhaVeic();conferir()},
       aviso:f}):null;
     conferir();return p}
 
-  /* registro antigo sem a marcação de tanque: a pessoa escolhe e confirma, um por um (nada é marcado sozinho) */
-  function abMarcarTanque(r,li,pronto){
-    var x=li.querySelector(".abmarca");if(x){x.remove();return}
-    var A=NUCLEO.abLer(r),box=h("div",{class:"abmarca vfil"});li.appendChild(box);
-    function passo1(){box.innerHTML="";box.appendChild(h("span",{class:"sub",text:"Neste abastecimento o tanque ficou:"}));
-      [["cheio","Cheio"],["parcial","Parcial"]].forEach(function(o){var b=h("button",{type:"button",class:"ghostbtn",text:o[1]});b.onclick=function(){passo2(o[0])};box.appendChild(b)});
-      var c=h("button",{type:"button",class:"ghostbtn",text:"Cancelar"});c.onclick=function(){box.remove()};box.appendChild(c)}
-    function passo2(t){box.innerHTML="";
-      var ok=h("button",{type:"button",text:"Confirmar"}),volta=h("button",{type:"button",class:"ghostbtn",text:"Voltar"}),st=h("span",{class:"sub",role:"status"});
-      box.appendChild(h("span",{class:"sub",text:"Marcar o abastecimento de "+dataBR(r.data)+(A.litros?" ("+fmtLitros(A.litros)+" l)":"")+" como tanque "+t+"?"}));box.appendChild(ok);box.appendChild(volta);box.appendChild(st);
-      volta.onclick=passo1;
-      ok.onclick=function(){if(ok.disabled)return;ok.disabled=true;st.textContent="Salvando…";
-        var c={km:A.km,litros:A.litros,preco:A.preco,total:A.total,combustivel:A.combustivel,tanque:t,pagamento:A.pagamento,hora:A.hora};
-        SB.from("registros").update({dados:NUCLEO.abDados(c,r,new Date().toISOString())}).eq("id",r.id).then(sbOk).then(pronto)
-          .catch(function(e){ok.disabled=false;st.textContent="Não consegui salvar: "+e.message})}}
-    passo1()}
+  /* "Informar km" num abastecimento sem quilometragem: só a km, conferida com a anotada antes e depois do dia; grava com versão (abDados) */
+  function abInformarKm(r,li,regs,pronto){
+    var x=li.querySelector(".abkm");if(x){x.remove();return}
+    var A=NUCLEO.abLer(r),inp=h("input",{type:"text",inputmode:"numeric",autocomplete:"off",class:"rac-campo-entrada",placeholder:"Ex.: 18181","aria-label":"Quilometragem do painel em "+dataBR(r.data)});
+    var ok=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Salvar km"}),volta=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Cancelar"}),st=h("p",{class:"rac-t-sec",role:"status"}),conf=false;
+    var box=h("div",{class:"abkm"},h("div",{class:"rac-linha-flex"},inp,ok,volta),st);li.appendChild(box);
+    box.onclick=function(e){e.stopPropagation()};
+    inp.addEventListener("input",function(){conf=false});
+    volta.onclick=function(){box.remove()};
+    ok.onclick=function(){if(ok.disabled)return;var K=parseInt(String(inp.value).replace(/\D/g,""),10);
+      if(!(K>0&&K<2e6)){st.textContent="Escreva a quilometragem total do painel, como 18181.";inp.focus();return}
+      var v=NUCLEO.abKmVizinhos(regs,r.quem,r.data,r.id),av=v.ant&&K<v.ant.km?"menor que a anotada em "+dataBR(v.ant.data)+" ("+fmtKm(v.ant.km)+")":v.dep&&K>v.dep.km?"maior que a anotada depois, em "+dataBR(v.dep.data)+" ("+fmtKm(v.dep.km)+")":"";
+      if(av&&!conf){conf=true;st.textContent="⚠ É "+av+". Confira se não é o Trip e toque em Salvar km de novo se estiver certo.";return}
+      ok.disabled=true;st.textContent="Salvando…";
+      var c={km:K,litros:A.litros,preco:A.preco,total:A.total,combustivel:A.combustivel,tanque:A.tanque,pagamento:A.pagamento,hora:A.hora};
+      SB.from("registros").update({dados:NUCLEO.abDados(c,r,new Date().toISOString())}).eq("id",r.id).then(sbOk).then(pronto)
+        .catch(function(e){ok.disabled=false;st.textContent="Não consegui salvar: "+(e&&e.message||e)})};
+    setTimeout(function(){inp.focus()},50)}
 
-  /* histórico do veículo: indicadores (só os que têm dado) e a lista por mês, com o consumo de cada trecho de tanque cheio a tanque cheio */
+  /* histórico do veículo: a lista por mês, com o consumo de cada trecho de tanque cheio a tanque cheio (os números do topo ficam em veicTopo) */
   function abHistorico(quem,regs,editar,pronto){
     var ab=regs.filter(function(r){return r.tipo==="abastecimento"}).sort(function(a,b){return b.data.localeCompare(a.data)||String(b.criado_em||"").localeCompare(String(a.criado_em||""))});
-    var p=panel("Abastecimentos",ab.length?ab.length+(ab.length===1?" lançado":" lançados")+". O consumo é medido de tanque cheio a tanque cheio.":"");
-    if(!ab.length){p.appendChild(h("p",{class:"empty",text:"Nenhum abastecimento ainda. Toque em ⛽ Novo abastecimento."}));return p}
-    var hoje=hojeISO(),co=NUCLEO.abConsumo(ab),pr=NUCLEO.abPrecos(ab),r12=NUCLEO.abResumo(ab,maisDias(hoje,-365),hoje),f1=function(v){return fmtN(Math.round(v*10)/10)};
-    var kp=function(rot,val,sub){return h("div",null,h("span",{class:"kl",text:rot}),h("b",{class:"kv",text:val}),sub?h("span",{class:"ksub",text:sub}):null)};
-    p.appendChild(h("div",{class:"kgasto"},
-      co.kml?kp("Consumo médio",f1(co.kml)+" km/l","média ponderada de "+co.validos+(co.validos===1?" trecho":" trechos")+(co.validos>1?" · simples "+f1(co.kmlSimples)+" km/l":"")):null,
-      co.custoKm?kp("Combustível por km",brl(co.custoKm),brl(co.custoKmBase.custo)+" em "+fmtKm(co.custoKmBase.km)):null,
-      pr.ponderado?kp("Preço médio por litro",brl(pr.ponderado),"ponderado pelos litros"+(pr.simples?" · simples "+brl(pr.simples):"")):null,
-      r12.n?kp("Últimos 12 meses",brl(r12.gasto),fmtN(Math.round(r12.litros*100)/100)+" litros em "+r12.n+(r12.n===1?" abastecimento":" abastecimentos")):null));
-    var exp=!co.cheios?"Para medir o consumo, marque “Tanque cheio” nos próximos abastecimentos (os antigos podem ser marcados um a um abaixo).":
-      !co.trechos.length?"O primeiro tanque cheio é a referência: o consumo aparece no próximo tanque cheio.":
+    if(!ab.length)return null;
+    var co=NUCLEO.abConsumo(ab),f1=function(v){return fmtN(Math.round(v*10)/10)},corpo=h("div",{class:"abhistc"});
+    var exp=!co.ancoras?"Para medir o consumo, toque em “Completei o tanque” quando encher e anote a quilometragem (pode ser depois, em Informar km).":
+      !co.trechos.length?"O primeiro tanque cheio com km é a referência: o consumo aparece no próximo tanque cheio com km.":
       co.descartados?co.descartados+(co.descartados===1?" trecho ficou":" trechos ficaram")+" fora do consumo por dado faltando ou incoerente (o motivo está na linha).":"";
-    if(exp)p.appendChild(h("p",{class:"sub",text:exp}));
+    if(exp)corpo.appendChild(h("p",{class:"rac-t-sec",text:exp}));
     var porFim={},refs={};co.trechos.forEach(function(t){porFim[t.ate.id]=t});
-    var cheios=ab.filter(function(r){return NUCLEO.abLer(r).tanque==="cheio"});if(cheios.length&&!porFim[cheios[cheios.length-1].id])refs[cheios[cheios.length-1].id]=1;
+    var ua=co.ultAncora[quem];if(ua&&!porFim[ua]||ua&&co.trechos.every(function(t){return t.de.id!==ua}))refs[ua]=1;
     var mes=null,ul=null;
     ab.forEach(function(r){var A=NUCLEO.abLer(r),m=r.data.slice(0,7);
       if(m!==mes){mes=m;var tm=ab.filter(function(x){return x.data.slice(0,7)===m}).reduce(function(s,x){return s+(NUCLEO.abLer(x).total||0)},0);
-        p.appendChild(h("h3",{class:"mbag",text:new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"})+(tm?" · "+brl(tm):"")}));ul=h("ul",{class:"wl famagora abhist"});p.appendChild(ul)}
+        corpo.appendChild(h("h3",{class:"mbag",text:new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"})+(tm?" · "+brl(tm):"")}));ul=h("ul",{class:"wl famagora abhist"});corpo.appendChild(ul)}
       var t=porFim[r.id],linha=t?(t.ok?"⛽ "+f1(t.kml)+" km/l em "+fmtKm(t.km)+" desde "+dataBR(t.de.data)+(t.custo!=null?" · "+brl(t.custo/t.km)+"/km":""):"Fora do consumo: "+t.motivo):refs[r.id]?"Referência para o próximo tanque cheio":"";
       var li=h("li",{"data-reg":r.id},h("span",{class:"grow"},
         h("b",{text:dataBR(r.data)+(A.hora?" "+A.hora:"")+(A.km!=null?" · "+fmtKm(A.km):"")}),
-        h("span",{class:"sub",text:[A.litros!=null?fmtLitros(A.litros)+" l":"",A.preco!=null?brl(A.preco)+"/l":"",A.combustivel,A.posto,A.pagamento].filter(Boolean).join(" · ")}),
+        h("span",{class:"sub",text:[A.litros!=null?fmtLitros(A.litros)+" l":"",A.precoEf!=null?brl(A.precoEf)+"/l":"",A.combustivel,A.posto,A.pagamento].filter(Boolean).join(" · ")}),
         linha?h("span",{class:t&&!t.ok?"sub abfora":"sub abcons",text:linha}):null),
-        h("span",{class:"end"},A.total!=null?brl(A.total):"—",h("small",{class:"vp abtq-"+(A.tanque||"ni"),text:A.tanque==="cheio"?"cheio":A.tanque==="parcial"?"parcial":"tanque ?"})));
-      var ed=h("button",{type:"button",class:"ghostbtn",text:"Editar"});ed.onclick=function(){editar(r)};
-      var acoes=h("div",{class:"vfil abacoes"},ed);
-      if(!A.tanque){var mt=h("button",{type:"button",class:"ghostbtn",text:"Informar tanque"});mt.onclick=function(){abMarcarTanque(r,li,pronto)};acoes.appendChild(mt)}
-      li.appendChild(acoes);
-       li.style.cursor="pointer";li.setAttribute("tabindex","0");li.setAttribute("aria-label","Abrir abastecimento de "+dataBR(r.data));
-       li.onclick=function(e){if(e&&e.target&&e.target.closest&&e.target.closest("button,a"))return;editar(r)};
-       li.onkeydown=function(e){if((e.key==="Enter"||e.key===" ")&&e.target===li){e.preventDefault();editar(r)}};
-       ed.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();editar(r)};
-       ul.appendChild(li)});
-    return p}
+        h("span",{class:"end"},A.total!=null?brl(A.total):"—",A.tanque?h("small",{class:"vp abtq-"+A.tanque,text:A.tanque==="cheio"?"tanque cheio":"parcial"}):null,
+          A.km==null?h("small",{class:"vp absemkm",text:"sem km"}):null));
+      if(A.km==null){var ik=h("button",{type:"button",class:"rac-btn rac-btn--ter",text:"Informar km"});ik.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();abInformarKm(r,li,regs,pronto)};
+        li.appendChild(h("div",{class:"vfil abacoes"},ik))}
+      li.style.cursor="pointer";li.setAttribute("tabindex","0");li.setAttribute("aria-label","Abrir abastecimento de "+dataBR(r.data));
+      li.onclick=function(e){if(e&&e.target&&e.target.closest&&e.target.closest("button,a,input,.abkm"))return;editar(r)};
+      li.onkeydown=function(e){if((e.key==="Enter"||e.key===" ")&&e.target===li){e.preventDefault();editar(r)}};
+      ul.appendChild(li)});
+    return rkCard("Abastecimentos",corpo,{classe:"abhistcard",sub:ab.length+(ab.length===1?" lançado":" lançados")+". Toque numa linha para ver, completar ou apagar."})}
 
+  /* topo do veículo (Design System): gasto do mês × mês passado, último abastecimento, consumo (só com base válida), preço médio e o gráfico de 12 meses */
+  function veicTopo(quem,regs){
+    var ab=regs.filter(function(r){return r.tipo==="abastecimento"});
+    if(!ab.length)return rkCard("Combustível",rkEstado("vazio","Nenhum abastecimento ainda. Toque em ⛽ Abastecer: litros e total já bastam."),{classe:"veictopo"});
+    var hoje=hojeISO(),t=NUCLEO.abTopo(ab,hoje),f1=function(v){return fmtN(Math.round(v*10)/10)},co=t.consumo,u=t.ultimo,M=RS_MESES_AB;
+    var mesN=M[+t.mes.slice(5,7)-1],antN=M[+NUCLEO.abMesAnt(t.mes).slice(5,7)-1],pr=NUCLEO.abPrecos(ab.filter(function(r){return r.data>=maisDias(hoje,-365)}));
+    var kpis=h("div",{class:"veic-kpis"},
+      rkKpi({rotulo:"Gasto em "+mesN,valor:brl(t.gastoMes),destaque:true,delta:t.delta!=null?rkDelta(t.delta,"alta","vs. "+antN):null,
+        apoio:t.nMes?t.nMes+(t.nMes===1?" abastecimento":" abastecimentos")+" · "+fmtLitros(t.litrosMes)+" l"+(t.nAnt?" · "+antN+": "+brl(t.gastoAnt):""):"nenhum neste mês"+(t.nAnt?" · "+antN+": "+brl(t.gastoAnt):"")}),
+      u?rkKpi({rotulo:"Último abastecimento",valor:dataBR(u.data),apoio:[u.litros!=null?fmtLitros(u.litros)+" l":"",u.total!=null?brl(u.total):"",u.km!=null?fmtKm(u.km):"sem km"].filter(Boolean).join(" · ")}):null,
+      co.validos?rkKpi({rotulo:"Consumo médio",valor:f1(co.kml)+" km/l",apoio:"base: "+co.validos+(co.validos===1?" trecho, ":" trechos, ")+fmtKm(co.km)+(co.custoKm?" · "+brl(co.custoKm)+"/km":"")})
+        :rkKpi({rotulo:"Consumo médio",valor:"—",sec:true,apoio:!co.ancoras?"marque “Completei o tanque” e a km para medir":"aparece no próximo tanque cheio com km"}),
+      pr.ponderado?rkKpi({rotulo:"Preço médio (12 meses)",valor:brl(pr.ponderado)+"/l",sec:true,apoio:"total pago ÷ litros"}):null);
+    var B=t.meses.map(function(x){return {cima:MES3[+x.m.slice(5,7)-1],baixo:x.m.slice(2,4),nome:M[+x.m.slice(5,7)-1]+" de "+x.m.slice(0,4)}}),vals=t.meses.map(function(x){return x.gasto});
+    var curto=function(v){return v>=1000?fmtN(Math.round(v/100)/10)+" mil":String(Math.round(v))};
+    var graf=vals.some(function(v){return v})?rsColunas(B,vals,curto,function(i,v){var x=t.meses[i];return [B[i].nome,v?brl(v)+" · "+fmtLitros(x.litros)+" l · "+x.n+(x.n===1?" abastecimento":" abastecimentos"):"sem abastecimento"]}):null;
+    return rkCard("Combustível",h("div",{class:"veictopo-corpo"},kpis,graf?h("h3",{class:"mbag",text:"Gasto por mês (12 meses)"}):null,graf),
+      {classe:"veictopo",origem:"Fonte: abastecimentos do "+FAM[quem].n+" (o total pago na bomba; com ou sem km)."})}
+  var RS_MESES_AB=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 
   /* ===== Olivia · Início (Dia a dia da Olivia) e Remédios: atividades recentes, um registro por atividade, e as administrações de medicação =====
      Regras puras em NUCLEO (famAtividades, famAdmins…); aqui só a tela. Cada registro é uma linha própria: nada é agrupado nem some. */

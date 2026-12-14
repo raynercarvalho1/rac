@@ -500,3 +500,15 @@ Detalhe em `docs/rac-mobile.md` (Lote 4); motor em `js/rascunho.js`, regras pura
 - **Análise determinística, sem IA** nesta entrega: custo zero e nada sai do aparelho. A IA fica para uma decisão do dono, por `racIA()`.
 - **Sem provedor, widget, Busca, Timeline, RAC Hoje, Sinais ou resumo:** qualquer um desses levaria dado financeiro a uma superfície que a casa ou o servidor vê. Há teste estático de não-vazamento.
 
+## 22. Veículos e abastecimento (14/12/2026)
+
+Decisões do dono numa sessão de perguntas e respostas sobre a tela de Veículos (detalhe em `docs/veiculos.md`).
+- **Frota:** o C3 sai de `FAM` (zero registros e zero arquivos no banco); as listas de veículos (Resumo, "+", Busca, pendências) vêm de `FAM`, não de listas fixas.
+- **Obrigatórios do lançamento novo:** veículo, data, combustível, litros e total. Quilometragem, tanque e fotos são opcionais e podem vir depois. **Motivo:** abastecer tem que ser rápido no celular; a km sem foto era o que mais travava o lançamento, e o consumo continua honesto porque só mede trechos com km.
+- **Preço por litro calculado** (total ÷ litros) é mostrado e **não gravado**; o gravado é só o preço anotado da bomba. Assim nada inventado vira dado.
+- **Consumo menos restritivo:** a âncora é o tanque cheio **com km**; o cheio sem km vira abastecimento do meio; o do meio só precisa dos litros. **Motivo:** com km opcional, a regra antiga descartaria quase todo trecho.
+- **Repetido:** mesma km no mesmo dia bloqueia; só o mesmo valor pergunta ("Salvar mesmo assim").
+- **IA real para o dono e para a Fernanda** (migration 092), sem modo demonstrativo e sem o colar do Claude; o botão só aparece quando a leitura é real; preenche só o vazio e mostra diferenças. As regras do produto continuam: a IA nunca grava.
+- **DS-5 autorizado só para Veículos:** a tela ganha o topo do Design System (gasto do mês × anterior, último, consumo com base, gráfico de 12 meses). As outras telas da casa (Mercado, Lista, Família) seguem sem autorização.
+- **Sem internet:** como antes (rascunho do aparelho, sem fila offline).
+- **Publicação da `rac-ia` por workflow** (`rac-ia-publicar.yml`, só da `main`, versão exata da CLI, testes antes): a função tem 9 arquivos e ~120 KB; transcrever pelo conector arrisca erro de cópia.

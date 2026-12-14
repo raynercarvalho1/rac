@@ -60,8 +60,8 @@ test("fonte Newsletter: edição montada em memória; reaproveita o que a tela j
 
 test("fonte Família: os integrantes vêm da mesma configuração (FAM e ícones) e o 'quem é quem' da IA é o mesmo de antes", async () => {
   const a = agora({ hoje: HOJE }), c = js(await a.ctx.fonteLer("familia")), velho = antes({ hoje: HOJE }).ctx.hojeQuem();
-  assert.equal(c.origem, "configuração do site"); assert.deepEqual(c.v.integrantes.map((x) => x.k), ["eddie", "olivia", "civic", "moto", "c3", "docs"]);
-  assert.deepEqual(c.v.integrantes.map((x) => x.tipo), ["pet", "bebe", "veiculo", "veiculo", "veiculo", "docs"]);
+  assert.equal(c.origem, "configuração do site"); assert.deepEqual(c.v.integrantes.map((x) => x.k), ["eddie", "olivia", "civic", "moto", "docs"], "o C3 saiu da frota em 14/12/2026");
+  assert.deepEqual(c.v.integrantes.map((x) => x.tipo), ["pet", "bebe", "veiculo", "veiculo", "docs"]);
   assert.ok(velho.length > 40 && /Olivia é a filha bebê do dono/.test(velho) && /Eddie é o cachorro da família/.test(velho));
   assert.equal(N.hojeQuemDe(c.v.integrantes), velho, "a mesma frase de antes para a IA");
   assert.equal(N.hojeQuemDe([]), "");

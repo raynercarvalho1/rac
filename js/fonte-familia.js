@@ -8,10 +8,10 @@
     /* compras do Mercado que também são gastos dela: lata de NAN, fraldas e lenços (entram sozinhas nos Gastos) */
     merc:{termos:["nan","fralda","pampers","huggies","umedec"],re:/(^|[^a-zà-ú])nan([^a-zà-ú]|$)|fralda|pampers|huggies|umedec/i}},
     /* veículos: mesma tabela de registros, outra lista de tipos e outro resumo; aparecem na página Veículos.
-       Placa, ano e cor ficam num registro com dados.ficha, na conta, e não aqui no código (o repositório é público) */
+       Placa, ano e cor ficam num registro com dados.ficha, na conta, e não aqui no código (o repositório é público).
+       Veículo novo = uma linha aqui (as telas leem a lista de FAM). O C3 saiu em 14/12/2026 (não era mais da frota e não tinha registros). */
     civic:{n:"Civic",veic:true,root:"veiculos-view",desc:"Honda Civic"},
     moto:{n:"Moto",veic:true,root:"veiculos-view",desc:"Yamaha NMax"},
-    c3:{n:"C3 (antigo)",veic:true,root:"veiculos-view",desc:"Citroën C3"},
     /* cofre de documentos da casa: mesmo motor, com validade ("Vence em") que entra na Agenda */
     docs:{n:"Documentos",docs:true,root:"documentos-view"}};
   var TIPOS_DOCS=[["identidade","Documento pessoal","Ex.: CNH do Rayner","Número (opcional)"],["garantia","Garantia","Ex.: Geladeira Brastemp","Loja"],["nota","Nota fiscal","Ex.: Notebook","Loja"],
@@ -26,6 +26,6 @@
     ["momento","Momento","Ex.: Primeiro passeio na praia","Onde"],["carta","Carta para o futuro","Ex.: Para você ler aos 18 anos","Abrir em"],["midia","Fotos e vídeos","Ex.: Fotos do aniversário",""],
     ["nascimento","Nascimento","Ex.: Nascimento","Onde"],["outro","Outro","",""]];
   /* a área de cada item aparece só como ícone (o título fica curto e cabe no celular); "pre" é a área por extenso, usada no briefing falado */
-  var AGENDA_ICO={eddie:"🐶",olivia:"👶",civic:"🚗",moto:"🛵",c3:"🚙",docs:"📄"};
+  var AGENDA_ICO={eddie:"🐶",olivia:"👶",civic:"🚗",moto:"🛵",docs:"📄"};
   /* a fonte: {v:{integrantes:[{k, n, tipo, antigo, ico}]}} (NUCLEO.famIntegrantes), vinda da configuração acima */
   fonteRegistrar("familia",function(){var l=NUCLEO.famIntegrantes(FAM,AGENDA_ICO);return {v:{integrantes:l},vazio:!l.length,origem:"configuração do site"}});

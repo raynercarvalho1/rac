@@ -90,7 +90,7 @@
   function bblDocs(fonte){
     if(fonte==="registros")return Promise.resolve(SB.from("registros").select("id,quem,tipo,titulo,data,arquivos").order("data",{ascending:false}).limit(120)).then(sbOk).then(function(l){var o=[];
       (l||[]).forEach(function(r){(r.arquivos||[]).forEach(function(a){if(a&&a.path)o.push({titulo:(r.titulo||r.tipo||"Registro")+" · "+(a.nome||String(a.path).split("/").pop()),sub:(FAM_NOMES[r.quem]||r.quem)+" · "+(r.data?dataBR(r.data):""),tabela:"registros",id:r.id,bucket:"familia",path:a.path,nome:a.nome||String(a.path).split("/").pop(),mime:a.tipo||null,
-        rota:r.quem==="eddie"||r.quem==="olivia"?"#"+r.quem:r.quem==="civic"||r.quem==="moto"?"#veiculos":"#documentos"})})});return o.slice(0,80)});
+        rota:r.quem==="eddie"||r.quem==="olivia"?"#"+r.quem:r.quem==="docs"?"#documentos":"#veiculos"})})});return o.slice(0,80)});
     return Promise.resolve(SB.from("notas_fiscais_docs").select("id,nota_id,tipo,nome,path,mime,criado_em").order("criado_em",{ascending:false}).limit(80)).then(sbOk).then(function(l){return (l||[]).map(function(d){return {titulo:d.nome,sub:"Nota fiscal · "+d.tipo+" · "+dataBR(String(d.criado_em).slice(0,10)),tabela:"notas_fiscais_docs",id:d.id,bucket:"familia",path:d.path,nome:d.nome,mime:d.mime,rota:"#fiscal"}})})}
   /* salvar: monta a linha, confere (as mesmas regras do banco) e grava pela fila de sempre (com internet, na hora; sem, fica guardado e sobe sozinho) */
   function bblSalvar(edit,it,tipo,d,etiquetas){

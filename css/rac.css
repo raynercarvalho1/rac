@@ -1795,3 +1795,21 @@ html{touch-action:manipulation}
 .veictopo .vbv,.veictopo .vbl{font-size:calc(12px + var(--fz) / 2)}
 .veictopo .vbl small{font-size:1em}
 .abhist .end .vp{font-size:calc(12px + var(--fz))}
+/* Radar de Preços, Entrega 1 (js/radar-precos.js; docs/radar.md): mesma composição de Minhas Finanças (abas em chips, grade de KPIs), celular primeiro */
+.rpz-abas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--rac-esp-2);margin:var(--rac-esp-3) 0}
+.rpz-abas .rac-chip{justify-content:center;text-align:center;padding:0 var(--rac-esp-1);line-height:1.15;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpz .rpz-abas .rac-chip[aria-current="page"],html.rt .rpz .rpz-abas .rac-chip[aria-current="page"]{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
+.rpz-kpis{grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr))}
+.rpz-kpis .rac-t-num{overflow-wrap:anywhere}
+.rpz-kpis .rac-kpi--destaque{grid-column:1/-1}
+.rpz-chips{display:flex;flex-wrap:wrap;gap:var(--rac-esp-2)}
+.rpz-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:var(--rac-esp-2)}
+.rpz-selos{display:flex;flex-wrap:wrap;gap:var(--rac-esp-2)}
+.rpz-par{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--rac-esp-3);align-items:end}
+.rpz-erro:empty{display:none}
+.rpz-erro{color:var(--rac-erro)}
+.rpz-voltar{margin:0}
+.rpz-rodape{justify-content:flex-end}
+.rpz-hist{display:flex;flex-direction:column;gap:var(--rac-esp-3);min-width:0}
+.rpz-hist .vbars{max-width:100%;overflow-x:auto}
+.rpz .rac-linha-corpo{min-width:0;overflow-wrap:anywhere}

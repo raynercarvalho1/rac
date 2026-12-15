@@ -1,0 +1,136 @@
+// Radar de Preços · Entrega 1: TESTE TÉCNICO das lojas (decisão do dono no Grill Me de 14/12/2026; docs/radar-fontes.md, "Teste técnico das lojas").
+// Pergunta só uma coisa por loja: dá para ler preço de produto de forma pública e permitida, sem login, sem CAPTCHA e sem contornar nada?
+// Regras (não negociáveis): lê o robots.txt primeiro e obedece; identifica-se no User-Agent; um pedido por vez, 5 s entre pedidos; uma tentativa
+// por endereço (sem repetir, sem trocar de identidade, sem proxy); 401/403/429, desafio anti-robô ou login = "sem fonte" e PARA naquela loja.
+// Não grava nada, não guarda cookie, não envia dado pessoal. Roda no GitHub Actions (workflow radar-sondar-sites.yml), porque a nuvem do agente não
+// alcança essas lojas. Saída: tabela em Markdown (stdout e, no Actions, o resumo do job) + JSON numa linha "RESULTADO_JSON".
+import fs from "node:fs";
+
+const UA = "RAC-Radar/1.0 (uso pessoal; teste tecnico de leitura publica de precos; +https://github.com/raynercarvalho1/rac)";
+const PAUSA_MS = 5000, LIMITE_MS = 15000, TERMO = "cafe";
+/* candidatos de endereço por loja (o primeiro que responder é o usado); domínios das lojas online oficiais conhecidas */
+export const LOJAS = [
+  { chave: "confianca", nome: "Confiança Supermercados", hosts: ["www.confiancadelivery.com.br", "confiancadelivery.com.br", "www.confianca.com.br"] },
+  { chave: "chicarolli", nome: "Chicarolli", hosts: ["www.chicarolli.com.br", "chicarolli.com.br"] },
+  { chave: "paodeacucar", nome: "Pão de Açúcar", hosts: ["www.paodeacucar.com"] },
+  { chave: "samsclub", nome: "Sam's Club", hosts: ["www.samsclub.com.br"] },
+  { chave: "carrefour", nome: "Carrefour (Mercado)", hosts: ["mercado.carrefour.com.br"] },
+  { chave: "atacadao", nome: "Atacadão", hosts: ["www.atacadao.com.br"] },
+  { chave: "assai", nome: "Assaí Atacadista", hosts: ["www.assai.com.br"] }];
+
+/* robots.txt: grupos do nosso agente ("RAC-Radar") ou, se não houver, do "*"; a regra mais longa que casa decide (Allow vence empate) */
+export function robotsRegras(txt) {
+  const grupos = []; let atual = null, ultimoFoiUA = false;
+  for (const bruta of String(txt || "").split(/\r?\n/)) {
+    const linha = bruta.replace(/#.*$/, "").trim(); if (!linha) continue;
+    const m = /^([A-Za-z-]+)\s*:\s*(.*)$/.exec(linha); if (!m) continue;
+    const campo = m[1].toLowerCase(), valor = m[2].trim();
+    if (campo === "user-agent") { if (!ultimoFoiUA || !atual) { atual = { agentes: [], regras: [] }; grupos.push(atual); } atual.agentes.push(valor.toLowerCase()); ultimoFoiUA = true; continue; }
+    ultimoFoiUA = false; if (!atual) continue;
+    if (campo === "allow" || campo === "disallow") atual.regras.push({ permite: campo === "allow", caminho: valor });
+  }
+  const nosso = grupos.filter((g) => g.agentes.some((a) => a !== "*" && "rac-radar".startsWith(a.split("/")[0])));
+  const usados = nosso.length ? nosso : grupos.filter((g) => g.agentes.includes("*"));
+  return usados.flatMap((g) => g.regras);
+}
+export function robotsPermite(regras, caminho) {
+  let melhor = null;
+  for (const r of regras || []) {
+    if (r.caminho === "") continue;   // "Disallow:" vazio não proíbe nada
+    const re = new RegExp("^" + r.caminho.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\\\$$/, "$"));
+    if (re.test(caminho) && (!melhor || r.caminho.length > melhor.caminho.length || (r.caminho.length === melhor.caminho.length && r.permite))) melhor = r;
+  }
+  return !melhor || melhor.permite;
+}
+/* sinais de bloqueio ou desafio na resposta: não tenta passar, só registra */
+export function bloqueio(status, corpo, cab) {
+  if (status === 401 || status === 403 || status === 429) return "HTTP " + status;
+  const t = String(corpo || "").slice(0, 20000).toLowerCase(), srv = String((cab && cab.server) || "").toLowerCase();
+  if (/captcha|cf-chl|challenge-platform|just a moment|attention required|px-captcha|perimeterx|distil|incapsula|datadome/.test(t)) return "desafio anti-robô";
+  if (status === 503 && /cloudflare|akamai/.test(srv)) return "desafio anti-robô (503)";
+  return null;
+}
+/* plataforma e preço públicos: VTEX (API pública de catálogo), JSON-LD de produto ou nada */
+export function plataforma(corpo, cab) {
+  const t = String(corpo || ""), c = JSON.stringify(cab || {}).toLowerCase();
+  if (/vtex/i.test(t) || /vtex/.test(c)) return "vtex";
+  if (/__NEXT_DATA__/.test(t)) return "next";
+  if (/Shopify/.test(t)) return "shopify";
+  return "desconhecida";
+}
+export function precosVtex(json) {
+  const l = Array.isArray(json) ? json : [];
+  return l.map((p) => { const it = (p.items || [])[0] || {}, of = ((it.sellers || [])[0] || {}).commertialOffer || {};
+    return { nome: String(p.productName || "").slice(0, 80), preco: typeof of.Price === "number" ? of.Price : null, ean: it.ean || null, disponivel: of.AvailableQuantity > 0 }; })
+    .filter((x) => x.nome);
+}
+export function jsonLdProdutos(corpo) {
+  const out = [];
+  for (const m of String(corpo || "").matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try { const j = JSON.parse(m[1]); for (const x of [].concat(j["@graph"] || j)) if (x && /Product/.test(x["@type"])) out.push({ nome: String(x.name || "").slice(0, 80), preco: x.offers && (x.offers.price || x.offers.lowPrice) || null }); } catch (_) { /* JSON-LD inválido: ignora */ }
+  }
+  return out;
+}
+
+const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms));
+let ultimo = 0;
+async function pedir(url, aceitar = "text/html") {
+  const espera = ultimo + PAUSA_MS - Date.now(); if (espera > 0) await dormir(espera);
+  ultimo = Date.now();
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), LIMITE_MS);
+  try {
+    const r = await fetch(url, { headers: { "User-Agent": UA, Accept: aceitar, "Accept-Language": "pt-BR" }, redirect: "follow", signal: ctl.signal });
+    const corpo = await r.text(); const cab = Object.fromEntries(r.headers.entries());
+    return { status: r.status, corpo, cab, final: r.url };
+  } catch (e) { return { status: 0, erro: String(e && (e.cause && e.cause.code || e.name) || e).slice(0, 60) }; } finally { clearTimeout(t); }
+}
+
+export async function sondar(loja) {
+  const r = { loja: loja.nome, chave: loja.chave, host: null, robots: "—", plataforma: "—", leitura: "—", amostra: null, ean: false, situacao: "sem fonte", motivo: "" };
+  for (const host of loja.hosts) {
+    const rb = await pedir("https://" + host + "/robots.txt", "text/plain");
+    if (!rb.status) { r.motivo = "não respondeu (" + rb.erro + ")"; continue; }
+    r.host = host;
+    const b0 = bloqueio(rb.status, rb.corpo, rb.cab); if (b0) { r.robots = "bloqueado"; r.motivo = "robots.txt: " + b0; return r; }
+    const regras = rb.status === 200 ? robotsRegras(rb.corpo) : [];
+    r.robots = rb.status === 200 ? (robotsPermite(regras, "/") ? "permite a página inicial" : "proíbe a página inicial") : "sem robots.txt (HTTP " + rb.status + ")";
+    if (!robotsPermite(regras, "/")) { r.motivo = "o robots.txt proíbe a leitura"; return r; }
+    const home = await pedir("https://" + host + "/");
+    const b1 = bloqueio(home.status, home.corpo, home.cab); if (b1) { r.motivo = "página inicial: " + b1; return r; }
+    if (home.status !== 200) { r.motivo = "página inicial: HTTP " + (home.status || home.erro); return r; }
+    if (/\/(login|entrar|signin)/i.test(new URL(home.final).pathname)) { r.motivo = "pede login"; return r; }
+    r.plataforma = plataforma(home.corpo, home.cab);
+    if (r.plataforma === "vtex") {
+      const caminho = "/api/catalog_system/pub/products/search/?ft=" + TERMO + "&_from=0&_to=4";
+      if (!robotsPermite(regras, caminho)) { r.leitura = "API pública proibida no robots.txt"; r.motivo = "o robots.txt proíbe a API de catálogo"; return r; }
+      const api = await pedir("https://" + host + caminho, "application/json");
+      const b2 = bloqueio(api.status, api.corpo, api.cab); if (b2) { r.leitura = "API: " + b2; r.motivo = "API de catálogo: " + b2; return r; }
+      let j = null; try { j = JSON.parse(api.corpo); } catch (_) { /* não é JSON */ }
+      const ps = precosVtex(j);
+      r.leitura = "API de catálogo: HTTP " + api.status + ", " + ps.length + " produto(s)";
+      r.ean = ps.some((p) => p.ean);
+      if (ps.some((p) => p.preco != null)) { r.amostra = ps.find((p) => p.preco != null); r.situacao = "lê preço"; r.motivo = "API pública de catálogo, sem login" + (r.ean ? ", com EAN" : ""); }
+      else r.motivo = ps.length ? "a API não traz preço sem escolher loja/CEP" : "a API não devolveu produtos";
+      return r;
+    }
+    const ld = jsonLdProdutos(home.corpo);
+    r.leitura = ld.length ? "JSON-LD com " + ld.length + " produto(s) na página inicial" : "sem dado estruturado de produto na página inicial";
+    r.motivo = "plataforma " + r.plataforma + ": precisa de estudo da busca (Entrega 2), sem contornar nada";
+    if (ld.some((p) => p.preco)) { r.amostra = ld.find((p) => p.preco); r.situacao = "a estudar"; }
+    return r;
+  }
+  return r;
+}
+
+export function tabela(res) {
+  const l = ["| Loja | Endereço | robots.txt | Plataforma | Leitura | EAN | Situação | Motivo |", "|---|---|---|---|---|---|---|---|"];
+  for (const r of res) l.push(`| ${r.loja} | ${r.host || "—"} | ${r.robots} | ${r.plataforma} | ${r.leitura} | ${r.ean ? "sim" : "não"} | **${r.situacao}** | ${r.motivo}${r.amostra ? ` (ex.: ${r.amostra.nome} = R$ ${Number(r.amostra.preco).toFixed(2).replace(".", ",")})` : ""} |`);
+  return l.join("\n");
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const res = []; for (const loja of LOJAS) { res.push(await sondar(loja)); }
+  const md = `### Radar de Preços · teste técnico das lojas (${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC)\n\n` + tabela(res) + "\n";
+  console.log(md); console.log("RESULTADO_JSON " + JSON.stringify(res));
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
+}

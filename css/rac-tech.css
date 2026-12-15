@@ -586,3 +586,5 @@ html.logado.rt .rtp-menu a[aria-current="page"] svg{color:var(--rt-on-accent)}
 html.logado.rt .rtp-menu a:focus-visible{outline:2px solid var(--rt-accent-fill);outline-offset:2px}
 html.logado.rt .rtp-vazio{padding:16px;border-radius:var(--rt-raio-2);border:1px dashed var(--rt-border);color:var(--rt-text-muted);font:400 14px/1.4 var(--f-ui)}
 html.logado.rt .rtp-rel{position:relative}
+/* Radar de Preços (js/radar-precos.js): a aba atual (aria-current) com o mesmo destaque do chip escolhido */
+html.logado.rt .main section:not(#mercado) .rpz-abas .rac-chip[aria-current="page"]{background:var(--rt-accent-soft);border-color:var(--rt-accent-soft-2);color:var(--rt-text);font-weight:600}

@@ -512,3 +512,18 @@ Decisões do dono numa sessão de perguntas e respostas sobre a tela de Veículo
 - **DS-5 autorizado só para Veículos:** a tela ganha o topo do Design System (gasto do mês × anterior, último, consumo com base, gráfico de 12 meses). As outras telas da casa (Mercado, Lista, Família) seguem sem autorização.
 - **Sem internet:** como antes (rascunho do aparelho, sem fila offline).
 - **Publicação da `rac-ia` por workflow** (`rac-ia-publicar.yml`, só da `main`, versão exata da CLI, testes antes): a função tem 9 arquivos e ~120 KB; transcrever pelo conector arrisca erro de cópia.
+
+## 23. Radar de Preços: retomada em 3 entregas (14/12/2026)
+
+Decisões do dono numa sessão de perguntas e respostas (Grill Me) depois da auditoria do Radar (detalhe em `docs/radar.md`, "Entrega 1").
+- **Evoluir o Radar existente** (043/045/047/048/057, função `radar`), não recomeçar. **Motivo:** banco, segurança, orçamento atômico e coletor já existem e foram testados.
+- **Supermercado primeiro;** itens vendidos por kg também são buscados; se a comparação não for confiável, ficam só com o histórico.
+- **A Central de Compras é a fonte de entrada:** todos os produtos comprados entram, com o resumo copiado para `radar_origens` (093). **Motivo:** o Radar funciona sem a Central e nunca grava compra (desacoplamento testado).
+- **Prioridade manual × sugerida em campos separados;** a sugestão é por fórmula, sem IA, com o motivo, nunca Urgente nem Pausada, e nunca troca a escolha do dono. Frequência por prioridade (Entrega 2): Urgente a cada 2 dias com push imediato a partir de 5%; Alta semanal e Normal quinzenal no resumo das 8h; Baixa mensal só na tela; Pausada nunca.
+- **Preço-alvo sugerido = o menor preço já pago,** só vale com "Usar".
+- **Push** quando a oferta está ≥ 10% e ≥ R$ 1,00 abaixo do último preço pago, sempre abaixo do preço-alvo; silêncio das 22h às 7h; só para o dono. A Fernanda vê e mexe em tudo, sem push.
+- **Preço comparado:** supermercado = preço no site ("entrega à parte"); marketplace = preço final com frete.
+- **Fontes:** os mercados de sempre e as grandes redes com site (Confiança, Chicarolli, Pão de Açúcar, Sam's, Carrefour, Atacadão, Assaí), cada uma **só depois de teste técnico** (robots.txt, sem login, sem CAPTCHA, sem contorno); a que não puder ser lida fica "sem fonte". Mercado Livre só como prova de conceito do catálogo depois que o dono criar o aplicativo; Amazon e Shopee sem API.
+- **IA:** identificação só por regras; IA em lote apenas se mais de 30% ficar "a conferir" (na calibração ficaram 28%: sem IA). Orçamento total do Radar: US$ 5/mês, começando no SerpApi gratuito (250/mês).
+- **Módulo próprio `#radar`** com 4 abas (Hoje · Produtos · Alertas · Ajustes) e o histórico na ficha do produto.
+- **Entregas:** 1 = banco 093, importação da Central, identificação, módulo e ficha, teste técnico das lojas; 2 = coleta, comparação, push e cron; 3 = SerpApi, prova de conceito do ML e lista da semana por mercado.

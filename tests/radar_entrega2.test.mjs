@@ -332,6 +332,8 @@ const tabelasTela = () => {
     radar_ofertas: [{ id: "o1", item_id: it1, loja_id: "l1", url: "https://www.atacadao.com.br/maionese-heinz-400g/p", equivalencia: "provavel", situacao: "ativa", evidencias: [] },
       { id: "o2", item_id: it2, loja_id: "l2", url: "https://www.samsclub.com.br/batata/p", equivalencia: "confirmada", situacao: "ativa", evidencias: [{ tipo: "dono" }] }],
     radar_precos: [{ id: "p1", oferta_id: "o1", observado_em: hoje, preco_produto: 9.9, disponibilidade: "disponivel", fonte: "coleta" }, { id: "p2", oferta_id: "o2", observado_em: hoje, preco_produto: 4.99, disponibilidade: "disponivel", fonte: "coleta" }],
+    radar_candidatos: [{ id: "c1", item_id: it1, provedor: "serpapi", engine: "google_shopping", titulo: "Maionese Heinz Tradicional 400g", loja: "Supermercado Exemplo", preco: 10.49, preco_por_medida: 2.62, base_medida: "100 g", medida_valor: 400, medida_unidade: "g", quantidade: 1, tipo_oferta: "individual", decisao: "pendente", frete_situacao: "desconhecido", observado_em: hoje, link: "https://www.google.com/shopping/product/1", link_tipo: "google", page_token: "t1", evidencias: [] },
+      { id: "c2", item_id: it1, provedor: "serpapi", engine: "google_shopping", titulo: "Maionese Heinz 400g Pet", loja: "Loja Exemplo", avaliacao: 4.6, avaliacoes: 266, preco: 11.9, preco_original: 13.5, preco_por_medida: 2.98, base_medida: "100 g", medida_valor: 400, medida_unidade: "g", quantidade: 1, tipo_oferta: "individual", decisao: "pendente", frete_situacao: "desconhecido", observado_em: hoje, link: "https://www.google.com/shopping/product/2", link_tipo: "google", evidencias: [] }],
     radar_alertas: [{ id: "a1", item_id: it2, oferta_id: "o2", preco_id: "p2", tipo: "imediato", motivo: "abaixo_do_pago", pct: -23.2, preco: 4.99, referencia: 6.5, criado_em: hoje, enviado_em: hoje }],
   };
 };
@@ -393,6 +395,12 @@ for (const [papel, tema] of [["dono", "light"], ["casa", "dark"]]) {
       assert.equal(await pag.locator('#radar-view a[href="https://www.atacadao.com.br/maionese-heinz-400g/p"][rel~="noopener"]').count(), 1);
       assert.ok(await pag.locator("#radar-view >> text=Outras lojas da internet").count() > 0);
       assert.ok(await pag.locator(`#radar-view >> text=${papel === "casa" ? "Só o dono da conta faz esta busca" : "Procurar este produto na internet"}`).count() > 0, "busca na internet: só o dono");
+      if (papel === "dono") { // os cartões da busca usam o estilo do Radar clássico também dentro do Radar novo (antes só valia em #mercado)
+        await pag.locator("#radar-view .rac-card", { hasText: "Outras lojas da internet" }).locator("summary").first().click();
+        await pag.waitForSelector("#radar-view .rtcard >> text=Maionese Heinz Tradicional 400g");
+        const est = await pag.evaluate(() => { const q = (s) => document.querySelector("#radar-view " + s), cs = (s) => getComputedStyle(q(s)); return [cs(".rtc-acoes").display, cs(".rtc-precos").display, cs(".rtc-cab").display, cs(".rtc-img").width, cs(".rtcard").borderTopStyle]; });
+        assert.deepEqual(est, ["flex", "flex", "grid", "72px", "solid"], "estilo dos cartões da busca no Radar");
+      }
       await semLateral("ficha");
       await pag.click('.rpz-abas a[href="#radar/alertas"]'); await pag.waitForSelector("#radar-view >> text=Push na hora · enviado"); await semLateral("Alertas");
       await pag.click('.rpz-abas a[href="#radar/ajustes"]'); await pag.waitForSelector("#radar-view >> text=Lojas consultadas");

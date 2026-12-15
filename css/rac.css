@@ -564,7 +564,7 @@ html.logado.rt #mercado input:not([type=checkbox]):not([type=radio]):not([type=r
 html.logado.rt #mercado .ghostbtn,html.logado.rt #mercado .btn,html.logado.rt #mercado .chipb,html.logado.rt #mercado .xacts a,html.logado.rt #mercado .filebtn,html.logado.rt #mercado button:not([class]):not([aria-pressed]){min-height:var(--rac-alvo)}
 html.logado.rt #mercado input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html.logado.rt #mercado select{min-height:var(--rac-alvo)}
 }
-html.logado.rt #mercado .rtcard,html.logado.rt #mercado .mkcat,html.logado.rt #mercado .mkpc{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
+html.logado.rt #mercado .rtcard,html.logado.rt #mercado .mkcat,html.logado.rt #mercado .mkpc,html.logado.rt #radar-view .rtcard{background:var(--rac-papel);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-3);box-shadow:none}
 html.logado.rt #mercado a.mkcat:hover,html.logado.rt #mercado a.mkpc:hover,html.logado.rt #mercado .mkcat:hover,html.logado.rt #mercado .mkpc:hover{background:var(--rac-papel-2);border-color:var(--rac-linha-campo);box-shadow:none;transform:none}
 /* Etapa 5: alvos de toque de 44 px (celular e tablet) para os controles de verdade que ainda ficavam menores: abas, dispensar, recolher, "ver tudo", resumos de seção, campo de arquivo e os botões Voltar/Início/Atualizar do topo.
    Fora desta regra, por serem exceção legítima: caixas de seleção com rótulo clicável e links dentro de texto corrido. */

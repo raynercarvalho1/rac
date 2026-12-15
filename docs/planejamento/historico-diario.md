@@ -3491,6 +3491,7 @@ Família e da Casa.
 - A busca SerpApi pela ficha não foi executada pelo agente em produção: o teste real depende do dono logado. A lista da semana só mostra mercado quando houver oferta recente mais barata que o último preço pago.
 
 - **Ajuste pedido pelo dono (indicadores de Hoje clicáveis):** "Pagou mais caro que o normal" e "Perto da recompra" abrem Produtos com o filtro de mesmo nome e a lista completa; os cartões de Hoje ganham "Ver todos (N)"; seta nos indicadores que abrem lista. Versão `2026-12-15.4`; teste de tela cobre o clique.
+- **Ajuste pedido pelo dono (busca desalinhada):** os cartões da busca no Google Shopping apareciam sem estilo no Radar novo, porque o CSS do Radar clássico só valia dentro da Central (`#mercado`). Os 94 seletores ganharam o par em `#radar-view`. O teste de tela passou a ter anúncios simulados e confere o estilo (falha com o arquivo antigo, passa com a correção). Versão `2026-12-15.5`.
 
 ### 3. O que vamos fazer
 - Prova de conceito do Mercado Livre quando o dono criar o aplicativo e guardar as credenciais nos Secrets da função.

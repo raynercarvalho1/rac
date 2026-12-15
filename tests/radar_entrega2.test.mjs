@@ -341,6 +341,10 @@ test("núcleo da tela: ofertas por produto (sem a recusada), abaixo do pago ou d
   assert.deepEqual(ab.map((z) => [z.x.item.nome, z.o.loja, z.o.pct]), [["Batata Inglesa", "Sam's Club", -23.2], ["Maionese Heinz Pet 400g", "Atacadão", -17.5]]);
   const rec = Object.assign({}, d, { ofertas: d.ofertas.map((o) => (o.id === "o1" ? { ...o, equivalencia: "rejeitada" } : o)) });
   assert.equal(N.rdiOfertas(T.radar_itens[0], T.radar_origens[0], rec.ofertas, rec.precos, rec.lojas).length, 0, "a recusada some");
+  /* correção (corrige_id): a observação errada sai da tela, nem como preço atual nem como anterior (caso real: limão a R$ 79/kg corrigido para R$ 7,90) */
+  const errado = { id: "p9", oferta_id: "o2", observado_em: "2026-12-15T09:49:00Z", preco_produto: 79, disponibilidade: "disponivel" }, certo = { id: "p10", oferta_id: "o2", corrige_id: "p9", observado_em: "2026-12-15T09:49:01Z", preco_produto: 7.9, disponibilidade: "disponivel" };
+  const ob = N.rdiOfertas(T.radar_itens[1], T.radar_origens[1], d.ofertas, [errado, certo], d.lojas)[0];
+  assert.deepEqual([ob.preco, ob.anterior], [7.9, null]);
   assert.equal(N.rdiTextoAlerta(T.radar_alertas[0]), "R$ 4,99 · 23,2% abaixo do que você pagou");
   assert.equal(N.rdiTextoAlerta({ preco: 9, motivo: "abaixo_do_alvo", referencia: 9.5 }), "R$ 9,00 · abaixo do seu preço-alvo (R$ 9,50)");
 });

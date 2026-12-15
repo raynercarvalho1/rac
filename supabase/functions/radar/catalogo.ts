@@ -68,30 +68,24 @@ export function urlBusca(f: FonteCatalogo, i: Item): string {
   const faixa = "_from=0&_to=" + (RESULTADOS_POR_BUSCA - 1);
   return g ? base + "?fq=alternateIds_Ean:" + g + "&" + faixa : base + "?ft=" + encodeURIComponent(termoDeBusca(i)) + "&" + faixa;
 }
-/* região da loja pelo CEP salvo nos Ajustes (VTEX: vendedores que atendem aquele CEP). O CEP só vai para a loja; nunca para log nem evidência. */
-export const urlRegiao = (f: FonteCatalogo, cep: string): string | null => { const c = String(cep ?? "").replace(/\D/g, ""); return /^\d{8}$/.test(c) ? "https://" + f.host + "/api/checkout/pub/regions/?country=BRA&postalCode=" + c + "&sc=1" : null; };
-export function vendedoresDaRegiao(json: unknown): string[] {
-  const l = Array.isArray(json) ? json : []; const out: string[] = [];
-  for (const r of l) for (const s of (r && Array.isArray((r as any).sellers) ? (r as any).sellers : [])) if (typeof s?.id === "string" && s.id.length <= 80 && !out.includes(s.id)) out.push(s.id);
-  return out.slice(0, 50);
-}
-
 /* ---------- leitura da resposta VTEX ---------- */
 export type Candidato = {
   produto_id: string; nome: string; marca: string | null; ean: string | null; url: string; vendedor_id: string | null; vendedor: string | null;
   preco: number; disponivel: boolean; unidade: "un" | "kg"; multiplicador: number;
 };
-/* um candidato por produto: o vendedor da região (se a região é conhecida) ou o primeiro com preço; sem preço da região = fora (não inventa) */
-export function candidatosVtex(json: unknown, f: FonteCatalogo, regiao: string[] | null): Candidato[] {
+/* um candidato por produto: o vendedor padrão do site (ou o primeiro com preço). A API pública de catálogo devolve só o preço padrão do site,
+   mesmo com regionId (conferido em 15/12/2026 no Atacadão e no Sam's Club): o preço da loja da região não é lido, e a tela diz isso.
+   Preço VTEX: `Price` vale por `measurementUnit` (por kg nos a granel); o SKU custa Price × unitMultiplier (FullSellingPrice). */
+export function candidatosVtex(json: unknown, f: FonteCatalogo): Candidato[] {
   const out: Candidato[] = [];
   for (const p of Array.isArray(json) ? json.slice(0, 50) : []) {
     const it = Array.isArray(p?.items) ? p.items[0] : null; if (!it) continue;
     const vend = (Array.isArray(it.sellers) ? it.sellers : []).filter((s: any) => Number(s?.commertialOffer?.Price) > 0);
-    const s = regiao && regiao.length ? vend.find((x: any) => regiao.includes(String(x.sellerId))) : vend[0];
+    const s = vend.find((x: any) => x.sellerDefault === true) ?? vend[0];
     if (!s) continue;
-    const preco = Math.round(Number(s.commertialOffer.Price) * 100) / 100; if (!(preco > 0 && preco < 100000)) continue;
-    const link = typeof p.linkText === "string" && /^[a-z0-9-]{1,200}$/i.test(p.linkText) ? "https://" + f.host + "/" + p.linkText + "/p" : null; if (!link) continue;
     const un = String(it.measurementUnit ?? "un").toLowerCase(), mult = Number(it.unitMultiplier) > 0 ? Number(it.unitMultiplier) : 1;
+    const preco = Math.round(Number(s.commertialOffer.Price) * (un === "kg" ? 1 : mult) * 100) / 100; if (!(preco > 0 && preco < 100000)) continue; // kg: preço do quilo; un: preço do SKU
+    const link = typeof p.linkText === "string" && /^[a-z0-9-]{1,200}$/i.test(p.linkText) ? "https://" + f.host + "/" + p.linkText + "/p" : null; if (!link) continue;
     out.push({
       produto_id: String(p.productId ?? "").slice(0, 40), nome: String(p.productName ?? "").slice(0, 200), marca: p.brand ? String(p.brand).slice(0, 80) : null,
       ean: gtinValido(it.ean), url: link, vendedor_id: s.sellerId ? String(s.sellerId).slice(0, 80) : null, vendedor: s.sellerName ? String(s.sellerName).slice(0, 120) : null,
@@ -103,6 +97,12 @@ export function candidatosVtex(json: unknown, f: FonteCatalogo, regiao: string[]
 
 /* ---------- casamento (Q14: só regras) ---------- */
 export type Casamento = { candidato: Candidato; equivalencia: "confirmada" | "provavel"; motivo: string; palavras: number };
+/* a forma do produto, quando o nome diz (queijo fatiado × em peça, carne moída × bife): formas diferentes nunca casam. "Peça" não conta: nas notas é embalagem */
+const FORMAS: [RegExp, string][] = [[/\bfatiad[oa]s?\b/, "fatiado"], [/\bralad[oa]s?\b/, "ralado"], [/\bmoid[oa]s?\b/, "moido"], [/\bcubos?\b/, "cubos"], [/\bpo\b/, "po"]];
+export function formaDe(nome: string): string {
+  const n = String(nome ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ");
+  return FORMAS.filter(([r]) => r.test(n)).map(([, f]) => f).sort().join("+");
+}
 const mesmaMedida = (a: number, b: number) => Math.abs(a - b) <= Math.max(1, b * 0.01);
 export function casar(i: Item, c: Candidato): Casamento | null {
   const g = gtinValido(i.gtin);
@@ -112,6 +112,7 @@ export function casar(i: Item, c: Candidato): Casamento | null {
   const comuns = tk.filter((w) => tc.includes(w)).length, frac = comuns / tk.length;
   /* o tipo do produto vem primeiro no nome ("Maionese …", "Batata …"): o 1º termo tem de estar no anúncio, e a maior parte das palavras também */
   if (!tc.includes(tk[0]) || !tk.includes(tc[0]) || frac < 0.6) return null;
+  if (formaDe(i.nome) !== formaDe(c.nome)) return null; // fatiado não é peça, moída não é bife
   const qtdItem = Number(i.qtd_embalagem) > 0 ? Number(i.qtd_embalagem) : 1, qtdCand = quantidadeDe(c.nome).qtd;
   if (i.venda_por_kg) {
     if (c.unidade !== "kg") return null; // item a granel só casa com anúncio vendido por kg (nunca com bandeja de peso fixo)
@@ -129,9 +130,9 @@ export function melhor(i: Item, cands: Candidato[], recusadas: Set<string> = new
   l.sort((a, b) => (a.equivalencia === "confirmada" ? 0 : 1) - (b.equivalencia === "confirmada" ? 0 : 1) || b.palavras - a.palavras || Number(b.candidato.disponivel) - Number(a.candidato.disponivel) || a.candidato.preco - b.candidato.preco);
   return l[0] ?? null;
 }
-/* preço comparável ao que o dono pagou: por kg nos itens a granel (o preço VTEX vale para `multiplicador` kg); por unidade nos demais */
+/* preço comparável ao que o dono pagou: por kg nos itens a granel (só anúncio vendido por kg; o `preco` dele já é o do quilo); por unidade nos demais */
 export function precoComparavel(i: Item, c: Candidato): number | null {
-  if (i.venda_por_kg) return c.unidade === "kg" && c.multiplicador > 0 ? Math.round((c.preco / c.multiplicador) * 100) / 100 : null;
+  if (i.venda_por_kg) return c.unidade === "kg" ? c.preco : null;
   return c.preco;
 }
 

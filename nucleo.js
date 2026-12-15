@@ -3613,7 +3613,7 @@
   /* Entrega 2 (15/12/2026): ofertas das lojas de catálogo por produto, comparadas com o que o dono pagou (mesma unidade: por kg nos a granel).
      Equivalência: "confirmada" (EAN ou o dono), "provavel" (regras; precisa conferir), "rejeitada" (o dono disse que não é: some da tela). Nada é inventado. */
   function rdiOfertas(item,origem,ofertas,precos,lojas){var nl={},ult={};(lojas||[]).forEach(function(l){nl[l.id]=l});
-    (precos||[]).forEach(function(p){var u=ult[p.oferta_id];if(!u||String(p.observado_em)>String(u[0].observado_em))ult[p.oferta_id]=[p].concat(u?[u[0]]:[]);else if(!u[1]||String(p.observado_em)>String(u[1].observado_em))u[1]=p});
+    rdVigentes(precos).forEach(function(p){var u=ult[p.oferta_id];if(!u||String(p.observado_em)>String(u[0].observado_em))ult[p.oferta_id]=[p].concat(u?[u[0]]:[]);else if(!u[1]||String(p.observado_em)>String(u[1].observado_em))u[1]=p});
     var pago=origem&&+origem.ultimo_preco>0?+origem.ultimo_preco:null;
     return (ofertas||[]).filter(function(o){return o.item_id===item.id&&o.equivalencia!=="rejeitada"&&o.situacao!=="encerrada"}).map(function(o){var u=ult[o.id]||[],p=u[0]||null,a=u[1]||null,v=p?+p.preco_produto:null,l=nl[o.loja_id];
       return {oferta:o,loja:l?l.nome:"Loja",preco:v,anterior:a?+a.preco_produto:null,em:p?p.observado_em:null,disponivel:p?p.disponibilidade!=="indisponivel":false,

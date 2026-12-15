@@ -271,5 +271,5 @@
     corpo.appendChild(rkCard("Lojas consultadas",h("div",{class:"rac-pilha"},
       rkLista((cat.length?cat.map(function(l){return {titulo:l.nome,sub:"Catálogo público do site · preço do site; entrega à parte"}}):[{titulo:"Atacadão",sub:"Catálogo público do site"},{titulo:"Sam's Club",sub:"Catálogo público do site"}]).concat([
         {titulo:"Confiança",sub:"Sem leitura pública de preço por enquanto (o site não oferece catálogo aberto); fica com o histórico das suas notas"},{titulo:"Carrefour",sub:"Pede verificação humana: não é consultado (nada é contornado)"}]),true),
-      h("p",{class:"rac-t-sec",text:"Com o CEP salvo no Radar clássico, o preço lido é o da loja que atende a sua região, quando o site informa."+(sem?" "+sem+" produto(s) sem medida, código de barras ou \"vendido por kg\" não são consultados: complete em Dados do produto.":"")}),
-      rkLink("sec","Abrir o Radar clássico (lojas e CEP)","#mercado/radar")),{sub:"Lojas aprovadas no teste técnico de 14/12/2026 (docs/radar-fontes.md)."}))}
+      h("p",{class:"rac-t-sec",text:"O preço lido é o padrão do site de cada loja: o catálogo público não informa o preço da loja da sua região, que pode ser diferente. Confira na loja antes de ir."+(sem?" "+sem+" produto(s) sem medida, código de barras ou \"vendido por kg\" não são consultados: complete em Dados do produto.":"")}),
+      rkLink("sec","Abrir o Radar clássico (lojas)","#mercado/radar")),{sub:"Lojas aprovadas no teste técnico de 14/12/2026 (docs/radar-fontes.md)."}))}

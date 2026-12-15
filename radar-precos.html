@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAC Radar de Preços · Dia a Dia RAC</title>
+<meta name="description" content="Ferramenta pessoal de acompanhamento de preços do Dia a Dia RAC e como ela usa a API oficial do Mercado Livre.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>
+/* página pública e estática que apresenta o Radar de Preços (exigida no cadastro do aplicativo do Mercado Livre); sem script, sem rastreamento, só dados fictícios */
+:root{--papel:#F6F8FB;--cartao:#FFFFFF;--texto:#0E1627;--texto-2:#4A586E;--borda:#E1E7F0;--acento:#2563EB}
+@media (prefers-color-scheme:dark){:root{--papel:#0B1220;--cartao:#121B2E;--texto:#F1F5FB;--texto-2:#A3B0C4;--borda:#1C2840;--acento:#6EA0FF}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--texto);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 16px 48px}
+article{background:var(--cartao);border:1px solid var(--borda);border-radius:16px;padding:24px 20px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 4px}
+h2{font-size:1.1rem;margin:28px 0 6px}
+p,li{color:var(--texto-2);overflow-wrap:anywhere}
+.data{margin:0 0 20px;font-size:.9rem}
+a{color:var(--acento)}
+.telas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:12px 0 0}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--borda);border-radius:12px;background:#fff}
+figcaption{font-size:.9rem;color:var(--texto-2);margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<article>
+<h1>RAC Radar de Preços</h1>
+<p class="data">Dia a Dia RAC · apresentação da solução · 15 de dezembro de 2026</p>
+
+<p>O Radar de Preços é um módulo do Dia a Dia RAC, um aplicativo pessoal publicado em <a href="https://raynercarvalho.com.br/">raynercarvalho.com.br</a> e usado só pelo titular e pela família. Ele acompanha o preço dos produtos que a casa já compra (supermercado, limpeza, higiene) e avisa quando uma loja vende algum deles mais barato do que o último preço pago.</p>
+
+<h2>Quem usa</h2>
+<p>O acesso exige login e é restrito ao titular do site e à família. Não há cadastro aberto ao público, não é um marketplace e não revende nem publica dados de terceiros.</p>
+
+<h2>Como funciona</h2>
+<ul>
+<li>As compras do dia a dia entram pelas notas fiscais da própria família. Para cada produto, o Radar guarda o último preço pago, a média e o intervalo entre as compras.</li>
+<li>Em intervalos espaçados, que dependem da prioridade do produto (de 2 em 2 dias até 1 vez por mês), o Radar consulta o preço atual em lojas com dados públicos ou com API oficial.</li>
+<li>Só compara o que dá para comparar com segurança: a mesma medida (g, ml, kg) e, quando existe, o mesmo código de barras. Quando a identificação é incerta, a oferta fica marcada como "Conferir" até o usuário confirmar ou recusar.</li>
+<li>Quando o preço cai abaixo do que foi pago, aparece um aviso no aplicativo. A compra é sempre feita pelo próprio usuário, na loja, pelo link "Abrir na loja".</li>
+</ul>
+
+<h2>Como a API do Mercado Livre será usada</h2>
+<ul>
+<li><strong>Só leitura</strong> de anúncios públicos: título, preço, moeda, disponibilidade, condição e atributos de identificação (marca, modelo e código de barras), para os produtos que o usuário acompanha.</li>
+<li>Busca de anúncios equivalentes a um produto que o usuário já compra, para comparar o preço por medida.</li>
+<li>Volume baixo: no máximo algumas dezenas de consultas por dia, sempre dentro dos limites da API.</li>
+<li>Autorização pelo fluxo OAuth oficial. Os tokens ficam cifrados no servidor e nunca chegam ao navegador nem ao código público.</li>
+</ul>
+
+<h2>O que a solução não faz</h2>
+<ul>
+<li>Não compra, não cria carrinho, não faz pagamentos e não guarda dados de cartão.</li>
+<li>Não publica, altera nem responde anúncios, perguntas ou pedidos.</li>
+<li>Não acessa dados pessoais de compradores ou vendedores além do que é público no anúncio.</li>
+<li>Não faz raspagem do site do Mercado Livre: usa somente a API oficial.</li>
+<li>Não usa os dados para publicidade, não os vende e não os compartilha com terceiros.</li>
+</ul>
+
+<h2>Telas do aplicativo</h2>
+<p>Capturas das telas atuais, com dados fictícios. Hoje as lojas comparadas são catálogos públicos de supermercado; o Mercado Livre entra como mais uma loja na mesma tela.</p>
+<div class="telas">
+<figure><img src="demo/radar-hoje.png" width="816" height="864" alt="Cartão Abaixo do que você pagou: Batata Inglesa a R$ 4,99 o kg, 23,2% abaixo do último preço pago, marcada como mesmo produto; Maionese 400 g a R$ 9,90, 17,5% abaixo, marcada para conferir." loading="lazy"><figcaption>Aba Hoje: produtos com oferta abaixo do último preço pago.</figcaption></figure>
+<figure><img src="demo/radar-ficha.png" width="816" height="716" alt="Cartão Ofertas nas lojas de um produto: preço da loja, quanto está abaixo do que foi pago, botões É este produto e Não é, e link Abrir na loja." loading="lazy"><figcaption>Ficha do produto: o usuário confirma ou recusa a oferta e abre o anúncio na loja.</figcaption></figure>
+</div>
+
+<h2>Privacidade</h2>
+<p>Os dados ficam numa base protegida por login, com regras de acesso por usuário, autenticação em dois fatores e conexão criptografada (HTTPS). Detalhes na <a href="privacidade.html">Política de Privacidade</a>.</p>
+
+<h2>Contato</h2>
+<p>Pelo e-mail de contato informado no cadastro do aplicativo no Mercado Livre.</p>
+</article>
+</main>
+</body>
+</html>

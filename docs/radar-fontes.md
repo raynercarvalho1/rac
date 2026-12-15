@@ -47,7 +47,7 @@ Não é loja: é um provedor que devolve os anúncios que o Google Shopping most
 - Termos: o SerpApi é um terceiro que lê o Google (não é API oficial do Google); o risco contratual é dele, mas pesa na decisão do dono.
 
 ## Mercado Livre: como destravar (sem enviar nada pelo chat)
-1. No portal de desenvolvedores do Mercado Livre, crie um aplicativo (gratuito) e anote o **App ID** e a **Secret Key**.
+1. No portal de desenvolvedores do Mercado Livre, crie um aplicativo (gratuito) e anote o **App ID** e a **Secret Key**. No campo "link de demonstração ou página que apresente o aplicativo", use `https://raynercarvalho.com.br/radar-precos.html` (página pública e estática do repositório, `radar-precos.html`, com capturas de dados fictícios em `demo/`; criada em 15/12/2026). Política de privacidade: `https://raynercarvalho.com.br/privacidade.html`.
 2. Guarde os dois só em **Supabase → Edge Functions → Secrets** (por exemplo `RADAR_ML_CLIENT_ID` e `RADAR_ML_CLIENT_SECRET`) ou no Vault. **Nunca** no site, no repositório, no chat ou em arquivo.
 3. O ciclo de token (autorização uma vez, access token de 6 h, refresh rotativo guardado em tabela privada só do servidor) **ainda precisa ser construído** e depende dessa credencial. `mercadolivre.ts` já converte a resposta de `/items/{id}` em observação (testado só com dados fictícios).
 Enquanto isso, ofertas do Mercado Livre continuam sendo registradas à mão.

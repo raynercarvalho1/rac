@@ -3492,6 +3492,7 @@ Família e da Casa.
 
 - **Ajuste pedido pelo dono (indicadores de Hoje clicáveis):** "Pagou mais caro que o normal" e "Perto da recompra" abrem Produtos com o filtro de mesmo nome e a lista completa; os cartões de Hoje ganham "Ver todos (N)"; seta nos indicadores que abrem lista. Versão `2026-12-15.4`; teste de tela cobre o clique.
 - **Ajuste pedido pelo dono (busca desalinhada):** os cartões da busca no Google Shopping apareciam sem estilo no Radar novo, porque o CSS do Radar clássico só valia dentro da Central (`#mercado`). Os 94 seletores ganharam o par em `#radar-view`. O teste de tela passou a ter anúncios simulados e confere o estilo (falha com o arquivo antigo, passa com a correção). Versão `2026-12-15.5`.
+- **Página pública do Radar para o cadastro do aplicativo do Mercado Livre:** `radar-precos.html` (estática, sem script, só dados fictícios, capturas em `demo/`), no mesmo modelo da `privacidade.html`. Versão `2026-12-15.6`.
 
 ### 3. O que vamos fazer
 - Prova de conceito do Mercado Livre quando o dono criar o aplicativo e guardar as credenciais nos Secrets da função.

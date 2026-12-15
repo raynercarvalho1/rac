@@ -3519,3 +3519,17 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Entrega 3: SerpApi, prova de conceito do Mercado Livre (depois que o dono criar o aplicativo) e a lista da semana por mercado.
+
+## 15/12/2026 · Central de Compras: fila de possíveis repetidos
+
+### 1. O que fizemos
+- **Pedido do dono:** juntar produtos iguais com nomes diferentes dava trabalho (marcar, subir até "Juntar selecionados", voltar), com mais de 300 produtos. Decisões numa sessão de perguntas, todas pela recomendação: fila de revisão + barra fixa, nome mais completo, categoria que não é "Outros", confirmação antes de juntar, dono e casa, "talvez" para tamanho em um só nome e erro de digitação, "Não são iguais" lembrado na conta, pedidos online na mesma fila.
+- **Núcleo:** `ccrTokens`, `ccrComparar`, `ccrParecidos`, `ccrParChave`, `ccrNomeFinal`, `ccrCategoriaFinal`, `cmDistintos`, `cmDistinguir`, `cmJuntarVarios` (substituem `ccrNomeChave`/`ccrSugerirJuntar`, que só achavam nome idêntico: zero pares na base real). Na base real (316 produtos): 6 pares prováveis e 17 "talvez", nenhum de tamanho ou variante diferente, em menos de 0,1 s.
+- **Tela (aba Produtos):** fila "Possíveis repetidos" com selo e motivo, confirmação com nome e categoria editáveis, barra fixa "N selecionados · Limpar · Juntar" (notas e pedidos online), quadro "Pedidos online juntados" para separar, aviso flutuante. Sem migration (a chave `mercado-equivalencias` já é da casa). Versão do site `2026-12-15.7`.
+- **Testes:** novo `repetidos.test.mjs` (pares reais certos, talvez e nunca; ordem; dispensados; nome e categoria finais; `cmJuntarVarios`); `central_mercado_tela` com a fila, a confirmação e a barra; o caso antigo de `central_resumo` foi levado para o novo teste. Chromium a 440 × 956 (dono claro e escuro, Fernanda) e 1440: sem rolagem lateral, sem texto cortado, botões de 44 px, barra acima da barra inferior e dos botões flutuantes.
+
+### 2. O que estamos fazendo
+- PR, CI e publicação deste lote (o resultado fica registrado abaixo quando conferido).
+
+### 3. O que vamos fazer
+- Conferência do dono no iPhone com a base real (os 23 pares da fila).

@@ -3491,8 +3491,11 @@ Família e da Casa.
 - **Publicado e conferido:** PR #276 (CI verde, squash `d6703bd`); **094 aplicada** e conferida por leitura (políticas "casa" só leitura e "mfa", grants, crons `radar-rotina` `20 */3 * * *` e `radar-resumo` `3 11 * * *` com o segredo do Vault, catálogo); função `radar` **versão 23 ativa** pelo `radar-publicar.yml` (CLI 3.6.0); site no ar com `2026-12-15.1`. O Monitor passou a usar a regra de 13 h da view para o Radar (a tela divergia com o cron a cada 3 h).
 - **1ª rodada real (09:49 UTC):** Atacadão leu 55 anúncios e gravou 4 preços; Sam's Club leu 65 e gravou 7; sem falhas. A leitura dos dados mostrou três erros, corrigidos no PR #277: (1) preço por kg dividido pelo multiplicador da loja (limão a R$ 79/kg em vez de R$ 7,90); (2) a API pública devolve só o preço padrão do site, mesmo com a região do CEP, então a função deixou de ler o CEP (`095_radar_sem_cep.sql`) e a tela avisa; (3) mussarela fatiada casada com peça de 4 kg (regra de forma do produto). Nos dados: 5 preços corrigidos por linha de correção (`corrige_id`; o histórico só aceita acréscimo), a oferta da peça recusada e o alerta falso apagado; o alerta legítimo da manteiga (R$ 9,50 contra R$ 11,59 pagos) ficou. Nenhum push saiu (as ofertas eram "prováveis"). A tela passou a ignorar observações corrigidas.
 
+- **Correções publicadas e conferidas:** PR #277 (CI verde, squash `3249c99`); **095 aplicada** (o servidor não lê mais o CEP: `has_column_privilege` = false); função `radar` **versão 24 ativa**; site no ar com `2026-12-15.2`.
+- **2ª rodada real (10:13 UTC), conferida:** Atacadão leu 86 anúncios e gravou 7 preços; Sam's Club leu 78 e gravou 8; 15 produtos consultados, sem erro, 2 alertas só na tela (cebola R$ 8,99/kg contra R$ 12,98 pagos; fórmula infantil 800 g) e nenhum push (ofertas "prováveis"). Preços por kg plausíveis (cebola R$ 8,99, pão francês R$ 16,90, presunto R$ 35,90). O resumo das 8h respondeu "nada novo para o resumo".
+
 ### 2. O que estamos fazendo
-- PR #277 (correções), CI, aplicação da 095, nova publicação da função e uma 2ª rodada real para conferir os preços.
+- A Entrega 2 está no ar; os crons `radar-rotina` (a cada 3 h) e `radar-resumo` (8h) seguem sozinhos. Limitação conhecida: a marca não é exigida no casamento por nome (ex.: pão de queijo de outra marca pode virar "provável"); por isso o push só sai para oferta confirmada pelo dono ou por EAN.
 
 ### 3. O que vamos fazer
 - Entrega 3: SerpApi, prova de conceito do Mercado Livre (depois que o dono criar o aplicativo) e a lista da semana por mercado.

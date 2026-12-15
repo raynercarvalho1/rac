@@ -3,7 +3,7 @@ titulo: Radar de Preços Entrega 1: migration 093 aplicada, módulo #radar na ve
 tipo: estado
 categoria: radar
 tags: radar, 093, versao, estado
-estado: ativo
+estado: substituido
 origem: 14/12/2026
 data: 2026-12-14
 relacionados: decisao/radar-retomada-em-3-entregas, erro/check-com-nulo-passa

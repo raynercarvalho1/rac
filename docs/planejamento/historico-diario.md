@@ -3477,6 +3477,20 @@ Família e da Casa.
 - Entrega 2: coleta nas lojas aprovadas, comparação por medida e embalagem, push (Urgente e preço-alvo) e religar o cron.
 - Entrega 3: SerpApi, prova de conceito do Mercado Livre (depois que o dono criar o aplicativo) e a lista da semana por mercado.
 
+## 15/12/2026 · Radar de Preços, Entrega 3
+
+### 1. O que fizemos
+- **Lista da semana por mercado** em Hoje (`rdiSemana` no núcleo; `rpzCartaoSemana`): produtos perto da recompra agrupados no mercado mais barato que o último preço pago (ofertas dos últimos 14 dias), com a economia estimada por mercado; o resto fica no local de costume. Só leitura.
+- **Busca geral (SerpApi) sob demanda** na ficha do produto ("Outras lojas da internet", `rpzCartaoBusca`), reaproveitando a aba Descobrir do Radar clássico; só o dono busca; a rotina automática segue desligada.
+- **Ajustes** lista o Google Shopping (SerpApi) e o Mercado Livre (aguardando o aplicativo do dono). Versão do site `2026-12-15.3`.
+- **Testes:** `radar_entrega2` com o caso da lista da semana (agrupamento, economia, conferência, vazio) e a tela a 440 × 956 (dono no claro, Fernanda no escuro), sem rolagem lateral.
+
+### 2. O que estamos fazendo
+- Publicação da Entrega 3 (PR, CI e conferência do site no ar). A busca SerpApi não foi executada pelo agente em produção: o teste real depende do dono logado.
+
+### 3. O que vamos fazer
+- Prova de conceito do Mercado Livre quando o dono criar o aplicativo e guardar as credenciais nos Secrets da função.
+
 ## 15/12/2026 · Radar de Preços, Entrega 2
 
 ### 1. O que fizemos

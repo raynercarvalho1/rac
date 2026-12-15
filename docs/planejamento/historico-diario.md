@@ -3476,3 +3476,20 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Entrega 2: coleta nas lojas aprovadas, comparação por medida e embalagem, push (Urgente e preço-alvo) e religar o cron.
 - Entrega 3: SerpApi, prova de conceito do Mercado Livre (depois que o dono criar o aplicativo) e a lista da semana por mercado.
+
+## 15/12/2026 · Radar de Preços, Entrega 2
+
+### 1. O que fizemos
+- **Confiança investigado** (o dono informou que a loja online é o próprio `www.confianca.com.br`): Oracle Commerce, busca proibida no `robots.txt`, sitemap vazio, nenhum link de produto e a lista pública do catálogo respondeu 400. Fica **sem fonte**, com o histórico das notas; o CEP não foi enviado em nenhum teste (PR #276).
+- **Entrega 2 implementada na branch `claude/sleepy-wozniak-31x472`:**
+  - função `radar`: `catalogo.ts` (lojas aprovadas, frequência pela prioridade, busca, região pelo CEP, casamento só por regras, preço por kg, decisão do aviso, silêncio 22h–7h) e `consulta.ts` (rodada que grava loja, oferta, preço e alerta e manda o push na hora; resumo das 8h); `lerJson` em `ssrf.ts`; a rotina chama o catálogo e aceita `{tipo:"resumo"}`; o aviso antigo ignora as lojas de catálogo;
+  - migration `094_radar_entrega2.sql`: `radar_alertas` (só o servidor escreve; casa só lê; "mfa"), grants mínimos do servidor, crons `radar-rotina` a cada 3 horas e `radar-resumo` às 8h;
+  - tela: "Abaixo do que você pagou" em Hoje, "Ofertas nas lojas" na ficha (É este produto / Não é / Abrir na loja), histórico de Alertas e lojas consultadas em Ajustes; núcleo `rdiOfertas`, `rdiAbaixo`, `rdiTextoAlerta`;
+  - publicação manual da função: workflow `radar-publicar.yml`; Monitor com o novo horário do Radar; versão do site `2026-12-15.1`.
+- **Testes:** `radar_entrega2` (catálogo, rodada com banco falso, travas do `lerJson`, 094 no PGlite com os grants de produção, tela a 440 × 956 de dono no claro e Fernanda no escuro, workflow), `monitor` atualizado.
+
+### 2. O que estamos fazendo
+- PR da Entrega 2, CI, aplicação da 094, publicação da função e conferência no ar.
+
+### 3. O que vamos fazer
+- Entrega 3: SerpApi, prova de conceito do Mercado Livre (depois que o dono criar o aplicativo) e a lista da semana por mercado.

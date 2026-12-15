@@ -527,3 +527,14 @@ Decisões do dono numa sessão de perguntas e respostas (Grill Me) depois da aud
 - **IA:** identificação só por regras; IA em lote apenas se mais de 30% ficar "a conferir" (na calibração ficaram 28%: sem IA). Orçamento total do Radar: US$ 5/mês, começando no SerpApi gratuito (250/mês).
 - **Módulo próprio `#radar`** com 4 abas (Hoje · Produtos · Alertas · Ajustes) e o histórico na ficha do produto.
 - **Entregas:** 1 = banco 093, importação da Central, identificação, módulo e ficha, teste técnico das lojas; 2 = coleta, comparação, push e cron; 3 = SerpApi, prova de conceito do ML e lista da semana por mercado.
+
+## 24. Radar de Preços, Entrega 2: catálogo das lojas, alertas e resumo (15/12/2026)
+
+Decisões técnicas tomadas pelo agente dentro das decisões do dono da seção 23 (detalhe em `docs/radar.md`, "Entrega 2").
+- **Fontes da Entrega 2 = Atacadão e Sam's Club,** pela API pública de catálogo VTEX, as duas aprovadas no teste técnico. **Motivo:** liberadas no `robots.txt`, sem login, com EAN. Confiança, Carrefour, Pão de Açúcar, Assaí e Chicarolli seguem sem fonte (nada contornado).
+- **Região pelo CEP já salvo** (`radar_config`): o servidor lê só `dono, cep_padrao` (grant de coluna) e manda o CEP só para a loja. **Motivo:** a hipótese da Entrega 1 (preço VTEX padrão ≠ preço da cidade); sem vendedor da região, sem preço, em vez de comparar errado.
+- **Push só para equivalência confirmada** (EAN ou o dono); "provável" fica na tela. **Motivo:** nenhum produto vindo da Central tem EAN; um push de produto errado custa mais que um aviso a menos.
+- **`radar_alertas` escrita só pelo servidor,** com um alerta por observação de preço; o site só lê. **Motivo:** histórico auditável e impossibilidade de aviso duplicado pelo banco.
+- **O servidor nunca muda a equivalência** (grant de coluna em `radar_ofertas`: só vendedor, código e data). **Motivo:** confirmar ou recusar é decisão do dono.
+- **Rodada a cada 3 horas com no máximo 15 produtos,** e o resumo às 8h num cron próprio. **Motivo:** caber no limite de tempo da Edge Function e ser educado com as lojas (uma pausa de 1,5 s entre produtos), dando conta de ~120 produtos por dia, bem acima dos ~13 devidos por dia.
+- **O aviso antigo (`avisosRadar`) continua só para ofertas de outras lojas.** **Motivo:** não avisar duas vezes a mesma oferta.

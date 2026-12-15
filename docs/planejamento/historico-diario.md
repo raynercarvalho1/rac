@@ -3528,8 +3528,10 @@ Família e da Casa.
 - **Tela (aba Produtos):** fila "Possíveis repetidos" com selo e motivo, confirmação com nome e categoria editáveis, barra fixa "N selecionados · Limpar · Juntar" (notas e pedidos online), quadro "Pedidos online juntados" para separar, aviso flutuante. Sem migration (a chave `mercado-equivalencias` já é da casa). Versão do site `2026-12-15.7`.
 - **Testes:** novo `repetidos.test.mjs` (pares reais certos, talvez e nunca; ordem; dispensados; nome e categoria finais; `cmJuntarVarios`); `central_mercado_tela` com a fila, a confirmação e a barra; o caso antigo de `central_resumo` foi levado para o novo teste. Chromium a 440 × 956 (dono claro e escuro, Fernanda) e 1440: sem rolagem lateral, sem texto cortado, botões de 44 px, barra acima da barra inferior e dos botões flutuantes.
 
+- **Publicado e conferido:** PR #283 (CI completo verde: Grupos 1 e 2, Gitleaks; squash `0ce2f03`); o site no ar serve `2026-12-15.7` em `sw.js`, `js/app.js` e `index.html`, com `ccrParecidos` no `nucleo.js`, a fila no `mercado.js` e a barra em `css/rac.css`. Sem banco nem função.
+
 ### 2. O que estamos fazendo
-- PR, CI e publicação deste lote (o resultado fica registrado abaixo quando conferido).
+- Nada pendente do lote no ambiente técnico.
 
 ### 3. O que vamos fazer
 - Conferência do dono no iPhone com a base real (os 23 pares da fila).

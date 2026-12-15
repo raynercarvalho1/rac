@@ -10,7 +10,7 @@ const UA = "RAC-Radar/1.0 (uso pessoal; teste tecnico de leitura publica de prec
 const PAUSA_MS = 5000, LIMITE_MS = 15000, TERMO = "cafe";
 /* candidatos de endereço por loja (o primeiro que responder é o usado); domínios das lojas online oficiais conhecidas */
 export const LOJAS = [
-  { chave: "confianca", nome: "Confiança Supermercados", hosts: ["www.confiancadelivery.com.br", "confiancadelivery.com.br", "www.confianca.com.br"] },
+  { chave: "confianca", nome: "Confiança Supermercados", hosts: ["www.confianca.com.br"], investigar: true },   // o dono confirmou em 15/12/2026: a loja online é o próprio confianca.com.br
   { chave: "chicarolli", nome: "Chicarolli", hosts: ["www.chicarolli.com.br", "chicarolli.com.br"] },
   { chave: "paodeacucar", nome: "Pão de Açúcar", hosts: ["www.paodeacucar.com"] },
   { chave: "samsclub", nome: "Sam's Club", hosts: ["www.samsclub.com.br"] },
@@ -122,6 +122,68 @@ export async function sondar(loja) {
   return r;
 }
 
+/* ---------- investigação de uma loja (só leitura pública; o mesmo ritmo e as mesmas paradas): de que é feito o site, o sitemap,
+   uma página de produto e se o preço depende de escolher a loja. Nunca envia CEP nem dado do dono (o log do Actions é público). ---------- */
+const MARCAS = [["vtex", /vtex/i], ["vipcommerce", /vipcommerce/i], ["instabuy", /instabuy/i], ["magento", /magento|mage\/cookies/i], ["woocommerce", /woocommerce/i],
+  ["shopify", /cdn\.shopify|Shopify\./], ["nuxt", /__NUXT__|_nuxt\//], ["next", /__NEXT_DATA__|\/_next\//], ["angular", /ng-version|ng-app/], ["react", /data-reactroot|react-dom/],
+  ["wordpress", /wp-content|wp-json/], ["mercadapp", /mercadapp/i], ["scanntech", /scanntech/i], ["linx", /linx/i], ["oracle-commerce", /atg|occ-/i]];
+export function sinais(html) {
+  const t = String(html || ""), marcas = MARCAS.filter((m) => m[1].test(t)).map((m) => m[0]);
+  const gerador = (/<meta[^>]+name=["']generator["'][^>]+content=["']([^"']+)/i.exec(t) || [])[1] || null;
+  const hosts = [...new Set([...t.matchAll(/<script[^>]+src=["'](?:https?:)?\/\/([^/"']+)/gi)].map((m) => m[1].toLowerCase()))].slice(0, 15);
+  const apis = [...new Set([...t.matchAll(/["'](https?:\/\/[^"'\s]*\/api[^"'\s]*)["']/gi)].map((m) => m[1].replace(/[?#].*$/, "")))].slice(0, 10);
+  const escolheLoja = /escolha (a|sua) loja|selecione (a|sua) loja|informe (o|seu) cep|digite (o|seu) cep|consultar cep/i.test(t);
+  return { marcas, gerador, hosts, apis, escolheLoja, tamanho: t.length, scripts: (t.match(/<script/gi) || []).length };
+}
+export function sitemapsDe(robotsTxt) { return [...String(robotsTxt || "").matchAll(/^\s*sitemap\s*:\s*(\S+)/gim)].map((m) => m[1]).slice(0, 5); }
+export function urlsDoSitemap(xml) { return [...String(xml || "").matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => m[1]); }
+export function pareceProduto(u) { return /\/(produto|produtos|p)\/|\/p$|\/p\?|-p-\d|\/item\//i.test(u); }
+export function precoNaPagina(html) {
+  const ld = jsonLdProdutos(html).find((p) => p.preco);
+  if (ld) return { origem: "JSON-LD", nome: ld.nome, preco: ld.preco };
+  const og = /<meta[^>]+property=["'](?:product:price:amount|og:price:amount)["'][^>]+content=["']([\d.,]+)/i.exec(String(html || ""));
+  return og ? { origem: "meta de preço", nome: null, preco: og[1] } : null;
+}
+
+export async function investigar(loja) {
+  const host = loja.hosts[0], linhas = [`#### Investigação · ${loja.nome} (${host})`];
+  const rb = await pedir("https://" + host + "/robots.txt", "text/plain");
+  if (!rb.status) { linhas.push("- não respondeu: " + rb.erro); return linhas.join("\n"); }
+  const b0 = bloqueio(rb.status, rb.corpo, rb.cab); if (b0) { linhas.push("- robots.txt: " + b0 + " (parei)"); return linhas.join("\n"); }
+  const regras = rb.status === 200 ? robotsRegras(rb.corpo) : [];
+  linhas.push(`- robots.txt: HTTP ${rb.status}; regras para nós: ${regras.length ? regras.map((r) => (r.permite ? "Allow " : "Disallow ") + r.caminho).slice(0, 25).join(" · ") : "nenhuma"}`);
+  const maps = rb.status === 200 ? sitemapsDe(rb.corpo) : [];
+  linhas.push("- sitemaps declarados: " + (maps.length ? maps.join(" · ") : "nenhum"));
+  const home = await pedir("https://" + host + "/");
+  const b1 = bloqueio(home.status, home.corpo, home.cab); if (b1) { linhas.push("- página inicial: " + b1 + " (parei)"); return linhas.join("\n"); }
+  const si = sinais(home.corpo);
+  linhas.push(`- página inicial: HTTP ${home.status}, ${si.tamanho} caracteres, ${si.scripts} scripts; servidor: ${home.cab && home.cab.server || "—"}; x-powered-by: ${home.cab && home.cab["x-powered-by"] || "—"}`);
+  linhas.push(`- sinais de plataforma: ${si.marcas.join(", ") || "nenhum conhecido"}; generator: ${si.gerador || "—"}; pede loja/CEP na página: ${si.escolheLoja ? "sim" : "não"}`);
+  linhas.push("- hosts dos scripts: " + (si.hosts.join(" · ") || "—"));
+  linhas.push("- endereços de API citados no HTML: " + (si.apis.join(" · ") || "nenhum"));
+  /* sitemap: o primeiro permitido; se for índice, abre o primeiro sitemap de produtos */
+  let urls = [];
+  for (const m of maps) {
+    let caminho; try { caminho = new URL(m).pathname; } catch (_) { continue; }
+    if (!robotsPermite(regras, caminho)) { linhas.push("- sitemap proibido no robots.txt: " + m); continue; }
+    const sm = await pedir(m, "application/xml"); if (bloqueio(sm.status, sm.corpo, sm.cab) || sm.status !== 200) { linhas.push(`- sitemap ${m}: HTTP ${sm.status || sm.erro}`); continue; }
+    urls = urlsDoSitemap(sm.corpo);
+    linhas.push(`- sitemap ${m}: ${urls.length} endereço(s); exemplos: ${urls.slice(0, 4).join(" · ")}`);
+    const filho = urls.find((u) => /\.xml/i.test(u) && /produt|product/i.test(u)) || (urls.every((u) => /\.xml/i.test(u)) ? urls[0] : null);
+    if (filho) { const f = await pedir(filho, "application/xml"); if (f.status === 200 && !bloqueio(f.status, f.corpo, f.cab)) { urls = urlsDoSitemap(f.corpo); linhas.push(`- sitemap filho ${filho}: ${urls.length} endereço(s); exemplos: ${urls.slice(0, 4).join(" · ")}`); } }
+    break;
+  }
+  const prod = urls.find(pareceProduto);
+  if (!prod) { linhas.push("- nenhuma página de produto achada no sitemap"); return linhas.join("\n"); }
+  let cp; try { cp = new URL(prod).pathname; } catch (_) { cp = "/"; }
+  if (!robotsPermite(regras, cp)) { linhas.push("- página de produto proibida no robots.txt: " + prod); return linhas.join("\n"); }
+  const pg = await pedir(prod);
+  const b2 = bloqueio(pg.status, pg.corpo, pg.cab); if (b2) { linhas.push("- página de produto: " + b2 + " (parei)"); return linhas.join("\n"); }
+  const pr = precoNaPagina(pg.corpo), sp = sinais(pg.corpo);
+  linhas.push(`- página de produto ${prod}: HTTP ${pg.status}; preço público: ${pr ? pr.origem + " = " + pr.preco + (pr.nome ? " (" + pr.nome + ")" : "") : "não achado no HTML"}; pede loja/CEP: ${sp.escolheLoja ? "sim" : "não"}; APIs citadas: ${sp.apis.join(" · ") || "nenhuma"}`);
+  return linhas.join("\n");
+}
+
 export function tabela(res) {
   const l = ["| Loja | Endereço | robots.txt | Plataforma | Leitura | EAN | Situação | Motivo |", "|---|---|---|---|---|---|---|---|"];
   for (const r of res) l.push(`| ${r.loja} | ${r.host || "—"} | ${r.robots} | ${r.plataforma} | ${r.leitura} | ${r.ean ? "sim" : "não"} | **${r.situacao}** | ${r.motivo}${r.amostra ? ` (ex.: ${r.amostra.nome} = R$ ${Number(r.amostra.preco).toFixed(2).replace(".", ",")})` : ""} |`);
@@ -130,7 +192,8 @@ export function tabela(res) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const res = []; for (const loja of LOJAS) { res.push(await sondar(loja)); }
-  const md = `### Radar de Preços · teste técnico das lojas (${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC)\n\n` + tabela(res) + "\n";
+  let md = `### Radar de Preços · teste técnico das lojas (${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC)\n\n` + tabela(res) + "\n";
+  for (const loja of LOJAS.filter((l) => l.investigar)) md += "\n" + (await investigar(loja)) + "\n";
   console.log(md); console.log("RESULTADO_JSON " + JSON.stringify(res));
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
 }

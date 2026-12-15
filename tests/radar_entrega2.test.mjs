@@ -378,6 +378,15 @@ for (const [papel, tema] of [["dono", "light"], ["casa", "dark"]]) {
       for (const t of ["R$ 4,99/kg no Sam's Club", "23,2% abaixo", "R$ 9,90 no Atacadão", "Conferir", "Mesmo produto"]) assert.ok(await pag.locator(`#radar-view >> text=${t}`).count() > 0, t);
       for (const t of ["Lista da semana por mercado", "No Sam's Club · economia estimada R$ 1,51", "Só leitura: nada é comprado"]) assert.ok(await pag.locator(`#radar-view >> text=${t}`).count() > 0, t);
       await semLateral("Hoje");
+      for (const v of ["todos", "caro", "recompra", "conferir"]) assert.equal(await pag.locator(`#radar-view .rpz-kpis a.rac-kpi[href="#radar/produtos/${v}"]`).count(), 1, "indicador clicável: " + v);
+      await pag.click('#radar-view .rpz-kpis a[href="#radar/produtos/recompra"]');
+      await pag.waitForSelector('#radar-view .rpz-chips button[aria-pressed="true"]'); await pag.waitForSelector("#radar-view >> text=costuma comprar a cada 7 dias");
+      assert.equal(await pag.locator('#radar-view .rpz-chips button[aria-pressed="true"]').allTextContents().then((x) => x.join("|")), "Todas|Perto da recompra", "abre Produtos já filtrado");
+      assert.ok(await pag.locator("#radar-view >> text=Batata Inglesa").count() > 0); await semLateral("Produtos · Perto da recompra");
+      await pag.goto(pag.url().replace(/#.*/, "#radar/produtos/caro")); await pag.waitForSelector('#radar-view .rpz-chips button[aria-pressed="true"]');
+      assert.equal(await pag.locator('#radar-view .rpz-chips button[aria-pressed="true"]').allTextContents().then((x) => x.join("|")), "Todas|Pagou mais caro");
+      await pag.goto(pag.url().replace(/#.*/, "#radar/produtos/todos")); await pag.waitForSelector("#radar-view .rpz-chips");
+      assert.equal(await pag.locator('#radar-view .rpz-chips button[aria-pressed="true"]').allTextContents().then((x) => x.join("|")), "Todas", "Produtos no Radar limpa os filtros");
       await pag.goto(pag.url().replace(/#.*/, "#radar/produto/" + T.radar_itens[0].id));
       await pag.waitForSelector("#radar-view >> text=Ofertas nas lojas");
       for (const t of ["É este produto", "Não é", "Abrir na loja", "17,5% abaixo do que você pagou"]) assert.ok(await pag.locator(`#radar-view >> text=${t}`).count() > 0, t);

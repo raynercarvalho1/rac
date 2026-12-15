@@ -3490,6 +3490,8 @@ Família e da Casa.
 ### 2. O que estamos fazendo
 - A busca SerpApi pela ficha não foi executada pelo agente em produção: o teste real depende do dono logado. A lista da semana só mostra mercado quando houver oferta recente mais barata que o último preço pago.
 
+- **Ajuste pedido pelo dono (indicadores de Hoje clicáveis):** "Pagou mais caro que o normal" e "Perto da recompra" abrem Produtos com o filtro de mesmo nome e a lista completa; os cartões de Hoje ganham "Ver todos (N)"; seta nos indicadores que abrem lista. Versão `2026-12-15.4`; teste de tela cobre o clique.
+
 ### 3. O que vamos fazer
 - Prova de conceito do Mercado Livre quando o dono criar o aplicativo e guardar as credenciais nos Secrets da função.
 

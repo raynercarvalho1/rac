@@ -145,6 +145,10 @@ export function linksDeProduto(html, host) {
     let u = m[1]; if (u.startsWith("//")) u = "https:" + u; else if (u.startsWith("/")) u = "https://" + host + u;
     try { const x = new URL(u); if (x.host === host && pareceProduto(x.pathname)) out.push(x.origin + x.pathname); } catch (_) { /* link inválido */ }
   }
+  /* páginas montadas no navegador (Oracle Commerce): o caminho aparece dentro de JSON, às vezes com a barra escapada (\/product\/…) */
+  for (const m of String(html || "").matchAll(/["']((?:\\?\/)[^"'\s<>]{0,160}?\\?\/product\\?\/[A-Za-z0-9_-]{1,40})["']/g)) {
+    try { const x = new URL(m[1].replace(/\\\//g, "/"), "https://" + host); if (x.host === host) out.push(x.origin + x.pathname); } catch (_) { /* inválido */ }
+  }
   return [...new Set(out)];
 }
 /* Oracle Commerce Cloud: o código do produto é o último pedaço do caminho /…/product/<id> */
@@ -186,7 +190,20 @@ export async function investigar(loja) {
   }
   const daHome = linksDeProduto(home.corpo, host);
   linhas.push(`- links de produto na página inicial: ${daHome.length}; exemplos: ${daHome.slice(0, 3).join(" · ") || "—"}`);
-  const prod = urls.find(pareceProduto) || daHome[0];
+  let prod = urls.find(pareceProduto) || daHome[0];
+  if (!prod && si.marcas.includes("oracle-commerce")) {
+    /* lista pública do catálogo (não é a busca proibida no robots.txt): só 3 produtos, campos de nome, preço e código */
+    const caminho = "/ccstore/v1/products?limit=3&offset=0";
+    if (!robotsPermite(regras, "/ccstore/v1/products")) linhas.push("- lista do catálogo (Oracle Commerce) proibida no robots.txt");
+    else {
+      const ls = await pedir("https://" + host + caminho, "application/json");
+      const b = bloqueio(ls.status, ls.corpo, ls.cab);
+      let j = null; try { j = JSON.parse(ls.corpo); } catch (_) { /* não é JSON */ }
+      const itens = j && Array.isArray(j.items) ? j.items : [];
+      linhas.push(`- lista do catálogo ${caminho}: ${b || "HTTP " + ls.status}; produtos: ${itens.length}${j && j.totalResults != null ? " de " + j.totalResults : ""}; exemplos: ${itens.map((x) => String(x.displayName || x.id).slice(0, 40) + " = " + (x.salePrice ?? x.listPrice ?? "—")).join(" · ") || "—"}`);
+      if (itens[0]) { const k = Object.keys(itens[0]).filter((c) => /price|ean|gtin|barcode|route|repositoryId|^id$/i.test(c)).slice(0, 15); linhas.push("- campos do produto na lista: " + (k.join(", ") || "—")); if (itens[0].route) prod = "https://" + host + itens[0].route; else if (itens[0].id) prod = "https://" + host + "/product/" + itens[0].id; }
+    }
+  }
   if (!prod) { linhas.push("- nenhuma página de produto achada no sitemap"); return linhas.join("\n"); }
   let cp; try { cp = new URL(prod).pathname; } catch (_) { cp = "/"; }
   if (!robotsPermite(regras, cp)) { linhas.push("- página de produto proibida no robots.txt: " + prod); return linhas.join("\n"); }

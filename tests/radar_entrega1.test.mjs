@@ -311,5 +311,6 @@ test("investigação de loja (Confiança): sinais da plataforma, sitemap, págin
 test("investigação · links de produto da página inicial e código do produto do Oracle Commerce", async () => {
   const S = await import("../scripts/radar_sondar_sites.mjs");
   assert.deepEqual(S.linksDeProduto('<a href="/cafe-pilao-500g/product/12345">x</a><a href="https://outra.com/product/9">y</a><a href="/institucional">z</a>', "www.loja.com.br"), ["https://www.loja.com.br/cafe-pilao-500g/product/12345"]);
+  assert.deepEqual(S.linksDeProduto('{"route":"\\/arroz-5kg\\/product\\/77ab"}', "www.loja.com.br"), ["https://www.loja.com.br/arroz-5kg/product/77ab"], "caminho escapado dentro de JSON");
   assert.equal(S.idProdutoOcc("https://www.loja.com.br/cafe/product/12345"), "12345"); assert.equal(S.idProdutoOcc("https://www.loja.com.br/x"), null);
 });

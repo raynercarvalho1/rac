@@ -238,8 +238,8 @@ test("segurança do módulo: nenhum HTML injetado, links com noopener, sem eval,
 });
 test("iPhone: coluna única, campos de 16px (sem zoom do Safari), alvos de toque e rolagem horizontal do gráfico e das abas", () => {
   const css = ler("index.html"), i = css.indexOf("Radar de Preços (js/radar.js)"), bloco = css.slice(i, css.indexOf("</style>", i));
-  assert.match(bloco, /\.rtform\{display:grid;gap:10px/); assert.match(bloco, /\.rtcampo input,#mercado-view \.rtcampo select,#mercado-view \.rtform textarea\{width:100%;box-sizing:border-box;font-size:16px\}/);
-  assert.match(bloco, /@media \(max-width:640px\)[\s\S]*min-height:40px/); assert.match(bloco, /\.rtgraf\{overflow-x:auto/); assert.match(bloco, /\.rtabas\{overflow-x:auto/); assert.match(bloco, /#mercado-view \.rtop\{[^}]*width:100%/);
+  assert.match(bloco, /\.rtform\{display:grid;gap:10px/); assert.match(bloco, /\.rtcampo input,#mercado-view \.rtcampo select,#mercado-view \.rtform textarea,#radar-view \.rtcampo input,#radar-view \.rtcampo select,#radar-view \.rtform textarea\{width:100%;box-sizing:border-box;font-size:16px\}/);
+  assert.match(bloco, /@media \(max-width:640px\)[\s\S]*min-height:40px/); assert.match(bloco, /\.rtgraf\{overflow-x:auto/); assert.match(bloco, /\.rtabas\{overflow-x:auto/); assert.match(bloco, /#mercado-view \.rtop,#radar-view \.rtop\{[^}]*width:100%/);
   assert.ok(/<meta name="viewport"[^>]*width=device-width/.test(css));
 });
 

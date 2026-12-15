@@ -57,7 +57,8 @@ Supabase limita arquivos a 50 MB.
 |---|---|---|---|---|
 | `rac-rotina` | pg_cron (`008`) → função `garmin` | `0 9 * * *` | 6h | Garmin (dias, até 13 blocos de 28 dias, e treinos), tempo, resumo da semana (domingo), "deve estar acabando", aviso da Agenda (push e Telegram), resumo de alertas de preço (domingo), backup semanal (domingo); grava `rotina_log` |
 | `rac-newsletter` | pg_cron (`023`) → função `rac-newsletter` | `50 0-2,9-23 * * *` | de hora em hora | Edição base de cada turno (6h, 12h, 18h), resumo com IA (só REAL validado), no máximo um aviso por dia |
-| `radar-rotina` | pg_cron (`045`) → função `radar` | `20 9,21 * * *` | 6h20 e 18h20 | Coleta de ofertas, descoberta (se ligada), aviso de oportunidade |
+| `radar-rotina` | pg_cron (`094`, antes `045`) → função `radar` | `20 */3 * * *` | a cada 3 horas (0h20, 3h20, …) | Coleta de ofertas, catálogo das lojas aprovadas (Entrega 2, poucos produtos por vez pela prioridade), descoberta (se ligada), aviso de oportunidade |
+| `radar-resumo` | pg_cron (`094`) → função `radar` | `3 11 * * *` | 8h03 | Resumo das 8h: push dos alertas de Alta e Normal (e dos imediatos da madrugada) |
 | `fiscal-entradas` | pg_cron (`060`) → função SQL `nf_rotina_fiscal_sql` | `10 */6 * * *` | a cada 6 h | Central Fiscal: retoma sozinha a entrada no Mercado das notas confirmadas que falharam (intervalo crescente, até 6 tentativas) e liga notas antigas a compras que já existem (proposta, não aplicada) |
 | `inbox-sync` | pg_cron (`055`, horário trocado pela `080` em 05/12/2026) → função `rac-inbox` | `*/2 * * * *` | a cada 2 min | RAC Inbox: sincroniza as caixas conectadas e avisa as mensagens novas (só do dono); grava `inbox_sincronizacao` |
 | `monitor-alerta` | pg_cron (`069`) → função `monitor-alerta` | `*/30 * * * *` | a cada 30 min | O vigia do Monitor (M4): abre, atualiza e fecha incidentes em `sinais` e manda um push consolidado quando um processo atrasa ou falha (só o dono; silêncio das 22h às 7h; no máximo 3 por dia) |
@@ -113,7 +114,7 @@ com `estado` = ok · atrasado · falhou · desligado · desconhecido.
 | Rotina das 6h (e cada passo) | `rotina_log` | resumo do passo (`garmin_dias`, `garmin_treinos`, `itens`…) | `0 9 * * *` |
 | Garmin (último dado) | `garmin_dia.atualizado` | — | depende da rotina |
 | Newsletter (rotina) | `newsletter_edicoes` (última edição e origem) | grupos da edição | `50 0-2,9-23 * * *` |
-| Radar (rotina) | `radar_coletas` | `ofertas_lidas`, `precos_gravados`, `falhas` | `20 9,21 * * *` |
+| Radar (rotina) | `radar_coletas` | `ofertas_lidas`, `precos_gravados`, `falhas` | `20 */3 * * *` |
 | Robôs de notícias, tecnologia, rumores e Newsletter | `coletado` dos JSON + execuções do GitHub | quantidade no JSON | `15 */3 * * *` |
 | Robô de vagas | `vagas.json` + execuções do GitHub | quantidade de vagas | `0 10 * * *` |
 | IA | `ia_uso` (falhas e incertas) | chamadas do dia | — |
@@ -189,7 +190,7 @@ Estado: **concluído, mesclado (PR #105, `b3a140e`) e publicado** em 26/11/2026;
 |---|---|---|---|---|---|
 | Rotina das 6h | pg_cron `008` → `garmin` | `0 9 * * *` | `rotina_log` (comprova a execução) | sim (`ok=false`, erro por passo) | não registra o início: sem duração; backup e relógio são só sub-linhas |
 | Newsletter | pg_cron `023` → `rac-newsletter` | `50 0-2,9-23 * * *` | `newsletter_edicoes` (comprova só a edição gravada) | não | tentativa sem edição não deixa registro; vale a idade (14 h) |
-| Radar | pg_cron `045` → `radar` | `20 9,21 * * *` | `radar_coletas` | sim, quando registra | sem oferta não há registro: "sem informação", nunca falha |
+| Radar | pg_cron `094` → `radar` | `20 */3 * * *` | `radar_coletas` | sim, quando registra | sem oferta não há registro: "sem informação", nunca falha |
 | Central Fiscal (entrada) | pg_cron `060` | `10 */6 * * *` | `notas_fiscais_entradas` (comprova só dados) | não | só registra quando há o que tratar |
 | Inbox (sincronização) | pg_cron `055`/`080` → `rac-inbox` | `*/2 * * * *` | `inbox_sincronizacao` (comprova a execução) | sim (`falhas_seguidas`, erro) | só do dono; falhas em 7 dias não registradas; uma sincronização manual recente também atualiza |
 | Robô de notícias | GitHub `noticias.yml` | `15 */3 * * *` e `40 * * * *` | execuções da `main` + JSON | sim | cota de 60 consultas/h por IP; as 30 execuções lidas cobrem cerca de 1 dia |

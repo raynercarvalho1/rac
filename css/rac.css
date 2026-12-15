@@ -1813,3 +1813,6 @@ html{touch-action:manipulation}
 .rpz-hist{display:flex;flex-direction:column;gap:var(--rac-esp-3);min-width:0}
 .rpz-hist .vbars{max-width:100%;overflow-x:auto}
 .rpz .rac-linha-corpo{min-width:0;overflow-wrap:anywhere}
+.rpz-ofertas .rac-linha-item{flex-wrap:wrap}
+.rpz-ofertas .rac-linha-meta{flex-basis:100%;text-align:left;white-space:normal}
+@media (max-width:760px){.rpz-ofertas .rac-linha-item.rac-linha-item--cima{grid-template-areas:"ico corpo" "meta meta";align-items:start}}

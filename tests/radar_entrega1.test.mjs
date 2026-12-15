@@ -294,3 +294,23 @@ test("sondagem das lojas: obedece ao robots.txt, para em bloqueio ou desafio, id
   assert.ok(!/secrets\.|env:\s*\n\s+[A-Z_]+:\s*\$\{\{/.test(wf), "workflow sem nenhum secret"); assert.match(wf, /permissions:\n  contents: read/); assert.match(wf, /persist-credentials: false/);
   assert.ok(!/schedule:/.test(wf), "não roda sozinho");
 });
+
+test("investigação de loja (Confiança): sinais da plataforma, sitemap, página de produto e preço público; nunca envia CEP", async () => {
+  const S = await import("../scripts/radar_sondar_sites.mjs");
+  const si = S.sinais('<meta name="generator" content="X 1.0"><script src="https://cdn.vipcommerce.com.br/a.js"></script> Informe seu CEP "https://api.loja.com/api/v1/busca?q=1"');
+  assert.deepEqual([si.marcas, si.gerador, si.hosts, si.apis, si.escolheLoja], [["vipcommerce"], "X 1.0", ["cdn.vipcommerce.com.br"], ["https://api.loja.com/api/v1/busca"], true]);
+  assert.deepEqual(S.sitemapsDe("User-agent: *\nSitemap: https://a.com/sitemap.xml"), ["https://a.com/sitemap.xml"]);
+  assert.deepEqual(S.urlsDoSitemap("<urlset><url><loc> https://a.com/produto/cafe </loc></url></urlset>"), ["https://a.com/produto/cafe"]);
+  assert.equal(S.pareceProduto("https://a.com/produto/cafe-500g"), true); assert.equal(S.pareceProduto("https://a.com/institucional/sobre"), false);
+  assert.deepEqual(S.precoNaPagina('<meta property="product:price:amount" content="19.90">'), { origem: "meta de preço", nome: null, preco: "19.90" });
+  assert.equal(S.LOJAS.find((l) => l.chave === "confianca").hosts[0], "www.confianca.com.br");
+  const js = ler("scripts/radar_sondar_sites.mjs");
+  assert.ok(!/\b\d{5}-?\d{3}\b/.test(js), "nenhum CEP no script (o log do Actions é público)");
+});
+
+test("investigação · links de produto da página inicial e código do produto do Oracle Commerce", async () => {
+  const S = await import("../scripts/radar_sondar_sites.mjs");
+  assert.deepEqual(S.linksDeProduto('<a href="/cafe-pilao-500g/product/12345">x</a><a href="https://outra.com/product/9">y</a><a href="/institucional">z</a>', "www.loja.com.br"), ["https://www.loja.com.br/cafe-pilao-500g/product/12345"]);
+  assert.deepEqual(S.linksDeProduto('{"route":"\\/arroz-5kg\\/product\\/77ab"}', "www.loja.com.br"), ["https://www.loja.com.br/arroz-5kg/product/77ab"], "caminho escapado dentro de JSON");
+  assert.equal(S.idProdutoOcc("https://www.loja.com.br/cafe/product/12345"), "12345"); assert.equal(S.idProdutoOcc("https://www.loja.com.br/x"), null);
+});

@@ -120,7 +120,7 @@ async function lerLimitado(r: Response, max: number): Promise<string | null> {
   return new TextDecoder("utf-8", { fatal: false }).decode(buf);
 }
 
-async function umaVez(u: URL, dominios: string[], deps: Deps, aceita: (ct: string) => boolean, max: number): Promise<{ r: Response; u: URL } | { fim: Lida }> {
+async function umaVez(u: URL, dominios: string[], deps: Deps, aceita: (ct: string) => boolean, max: number, accept = "text/html,application/xhtml+xml,text/plain;q=0.8"): Promise<{ r: Response; u: URL } | { fim: Lida }> {
   let atual = u;
   for (let salto = 0; salto <= LIMITES.redirecionamentos; salto++) {
     const v = urlExterna(atual.toString(), dominios);
@@ -131,7 +131,7 @@ async function umaVez(u: URL, dominios: string[], deps: Deps, aceita: (ct: strin
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), LIMITES.tempoMs);
     let r: Response;
     try {
-      r = await deps.fetch(v.url.toString(), { redirect: "manual", signal: ctl.signal, headers: { "User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml,text/plain;q=0.8", "Accept-Language": "pt-BR,pt;q=0.9" } });
+      r = await deps.fetch(v.url.toString(), { redirect: "manual", signal: ctl.signal, headers: { "User-Agent": USER_AGENT, "Accept": accept, "Accept-Language": "pt-BR,pt;q=0.9" } });
     } catch (_) { clearTimeout(t); return { fim: { ok: false, motivo: "a loja não respondeu a tempo", codigo: "tempo_ou_rede" } }; }
     clearTimeout(t);
     if ([301, 302, 303, 307, 308].includes(r.status)) {
@@ -170,4 +170,31 @@ export async function lerPagina(bruta: string, dominios: string[], deps: Deps): 
   /* páginas de desafio (captcha, verificação de robô): parar, nunca resolver */
   if (/captcha|are you a robot|verifica[cç][aã]o de seguran[cç]a|cf-challenge|challenge-platform/i.test(html.slice(0, 20000)) && !/application\/ld\+json/i.test(html)) return { ok: false, motivo: "a loja pediu verificação humana; não vou contornar", codigo: "captcha" };
   return { ok: true, html, urlFinal: b.u.toString(), status: s };
+}
+
+/* Leitura de JSON público (API de catálogo das lojas aprovadas no teste técnico, docs/radar-fontes.md): as mesmas travas da página
+   (só domínios da lista, sem IP interno, robots.txt conferido a cada leitura, 401/403/429/503 = parar, nunca contornar), com o robots.txt
+   lido uma vez por rodada (cache passado por quem chama). */
+export type LidaJson = { ok: true; json: unknown; status: number } | { ok: false; motivo: string; codigo: string };
+export async function lerJson(bruta: string, dominios: string[], deps: Deps, robots: Map<string, string | null> = new Map()): Promise<LidaJson> {
+  const v = urlExterna(bruta, dominios);
+  if (!v.ok) return { ok: false, motivo: v.motivo, codigo: "url_barrada" };
+  const host = v.url.hostname;
+  if (!robots.has(host)) {
+    const a = await umaVez(new URL("/robots.txt", v.url), dominios, deps, (ct) => ct.startsWith("text/") || ct === "", LIMITES.robotsMaxBytes);
+    if ("fim" in a) return a.fim as LidaJson;
+    if (a.r.status === 404 || a.r.status === 410) robots.set(host, null);
+    else if (a.r.status >= 200 && a.r.status < 300) { const t = await lerLimitado(a.r, LIMITES.robotsMaxBytes); if (t === null) return { ok: false, motivo: "robots.txt grande demais", codigo: "robots" }; robots.set(host, t); }
+    else return { ok: false, motivo: "não consegui conferir o robots.txt da loja (" + a.r.status + ")", codigo: "robots_indisponivel" };
+  }
+  const txt = robots.get(host);
+  if (txt != null && !robotsPermite(txt, v.url.pathname + v.url.search)) return { ok: false, motivo: "o robots.txt da loja não permite esta leitura", codigo: "robots_nao" };
+  const b = await umaVez(v.url, dominios, deps, (ct) => ct.includes("json"), LIMITES.corpoMaxBytes, "application/json");
+  if ("fim" in b) return b.fim as LidaJson;
+  const s = b.r.status;
+  if (s === 401 || s === 403 || s === 429 || s === 503) return { ok: false, motivo: "a loja recusou a leitura automática (" + s + "); não vou tentar contornar", codigo: "recusada" };
+  if (s < 200 || s >= 300) return { ok: false, motivo: "a loja respondeu " + s, codigo: "http_" + s };
+  const corpo = await lerLimitado(b.r, LIMITES.corpoMaxBytes);
+  if (corpo === null) return { ok: false, motivo: "resposta grande demais", codigo: "tamanho" };
+  try { return { ok: true, json: JSON.parse(corpo), status: s }; } catch (_) { return { ok: false, motivo: "a resposta não é JSON", codigo: "tipo" }; }
 }

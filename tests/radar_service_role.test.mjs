@@ -34,7 +34,8 @@ test("047: número único, 043/045 e as migrations aplicadas intactas, e a funç
   const idx = ler("supabase/functions/radar/index.ts"), usos = {};
   for (const m of idx.matchAll(/adm\.from\("(radar_[a-z]+)"\)\.(select|insert|update|delete|upsert)\(/g)) (usos[m[1]] ||= new Set()).add(m[2]);
   /* 047 (aplicada) + 048 (aplicada; descoberta: radar_consultas select+insert; radar_candidatos select+insert+update; testado em radar_descoberta_sql.test.mjs) */
-  const dado = { radar_lojas: ["select"], radar_ofertas: ["select"], radar_itens: ["select"], radar_coletas: ["select", "insert", "update"], radar_precos: ["select", "insert"], radar_consultas: ["select", "insert"], radar_candidatos: ["select", "insert", "update"], radar_historico: ["select", "insert"] };
+  /* + 094 (Entrega 2, testada em radar_entrega2.test.mjs): radar_lojas insert; radar_ofertas insert e update de colunas; radar_itens update(proxima_consulta_em); radar_alertas select+insert+update(enviado_em); radar_config select(dono, cep_padrao); radar_origens select (093) */
+  const dado = { radar_lojas: ["select", "insert"], radar_ofertas: ["select", "insert", "update"], radar_itens: ["select", "update"], radar_alertas: ["select", "insert", "update"], radar_config: ["select"], radar_origens: ["select"], radar_coletas: ["select", "insert", "update"], radar_precos: ["select", "insert"], radar_consultas: ["select", "insert"], radar_candidatos: ["select", "insert", "update"], radar_historico: ["select", "insert"] };
   for (const [t, ops] of Object.entries(usos)) for (const o of ops) assert.ok((dado[t] || []).includes(o), `a função faz ${o} em ${t} e a 047 não concede`);
   for (const t of Object.keys(usos)) assert.ok(dado[t], t);
 });

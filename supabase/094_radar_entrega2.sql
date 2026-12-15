@@ -1,6 +1,6 @@
 -- 094 · Radar de Preços, Entrega 2 (15/12/2026; docs/radar.md, "Entrega 2"): consulta dos catálogos públicos das lojas aprovadas no teste técnico
 -- (Atacadão e Sam's Club, VTEX), alertas com histórico (radar_alertas) e o resumo das 8h (cron radar-resumo).
--- PROPOSTA: aplicar com o mesmo texto pelo conector Supabase; depois trocar este cabeçalho para "APLICADA EM PRODUÇÃO" com a data.
+-- APLICADA EM PRODUÇÃO em 15/12/2026 (conector Supabase, mesmo texto; conferida por leitura: políticas, grants, crons e catálogo).
 -- Pode rodar de novo sem erro. Depende da 002 (dono_da_casa), da 022 (rac_aal_ok), da 043/047 (Radar), da 045 (rac_rotina, Vault), da 050 (seguranca_catalogo) e da 093.
 -- DECISÕES DO DONO (Grill Me de 14/12/2026): push imediato para Urgente (5%) ou abaixo do preço-alvo; Alta e Normal no resumo das 8h (10% e R$ 1,00);
 -- Baixa só na tela; Pausada nunca; silêncio das 22h às 7h; push só para o dono; a Fernanda vê tudo na tela.

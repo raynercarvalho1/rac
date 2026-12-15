@@ -1701,7 +1701,7 @@
       fonte:"rotina_log",rotulo:"Última execução",oque:"Garmin, tempo, agenda e avisos (notificação e Telegram); aos domingos, resumo da semana e backup"},
     {id:"newsletter",nome:"Newsletter (edições)",area:"Informação",onde:"banco",job:"rac-newsletter",arquivo:"supabase/023_newsletter_turnos.sql",crons:["50 0-2,9-23 * * *"],limite:14*60,
       fonte:"newsletter_edicoes",rotulo:"Última edição gravada",oque:"Tenta de hora em hora e grava a edição do turno (6h, 12h e 18h) quando chega a coleta; não registra as tentativas sem edição"},
-    {id:"radar",nome:"Radar de Preços (coleta)",area:"Compras",onde:"banco",job:"radar-rotina",arquivo:"supabase/094_radar_entrega2.sql",crons:["20 */3 * * *"],limite:"cron",tolerancia:60,semRegistro:true,
+    {id:"radar",nome:"Radar de Preços (coleta)",area:"Compras",onde:"banco",job:"radar-rotina",arquivo:"supabase/094_radar_entrega2.sql",crons:["20 */3 * * *"],limite:13*60,semRegistro:true,
       fonte:"radar_coletas",rotulo:"Última coleta",oque:"Lê as ofertas liberadas e avisa as oportunidades; só registra quando há oferta para ler"},
     {id:"noticias",nome:"Robô de notícias",area:"Informação",onde:"github",workflow:"noticias.yml",arquivo:".github/workflows/noticias.yml",crons:["15 */3 * * *","40 * * * *"],limite:8*60,
       fonte:"execuções do GitHub e os JSON",rotulo:"Última execução",oque:"Notícias de Sorocaba, tecnologia e rumores (a cada 3 h) e a coleta da Newsletter (de hora em hora, só quando falta a do turno)"},
@@ -1827,7 +1827,7 @@
     if(d.rodando&&!rod)return fim("atrasado","execução em andamento há mais de 2 h (pode ter travado)");
     if(p.limite==="cron"){o.esperada=monCronAnterior(p.crons,agora-(p.tolerancia||0)*6e4);
       if(!rod&&o.esperada!=null&&o.ultima_execucao<o.esperada)return p.semRegistro?fim("desconhecido","sem registro no último horário previsto (pode não ter havido o que ler)"):fim("atrasado","não rodou no último horário previsto")}
-    else if(!rod&&agora-o.ultima_execucao>p.limite*6e4)return fim("atrasado","sem "+(p.rotulo||"execução").toLowerCase()+" há mais de "+(p.limite>=2880?Math.round(p.limite/1440)+" dias":p.limite>=90?Math.round(p.limite/60)+" h":p.limite+" min"));
+    else if(!rod&&agora-o.ultima_execucao>p.limite*6e4)return p.semRegistro?fim("desconhecido","sem registro no último horário previsto (pode não ter havido o que ler)"):fim("atrasado","sem "+(p.rotulo||"execução").toLowerCase()+" há mais de "+(p.limite>=2880?Math.round(p.limite/1440)+" dias":p.limite>=90?Math.round(p.limite/60)+" h":p.limite+" min"));
     if(d.avisos&&d.avisos.length)return fim("atrasado","coleta parada ou incompleta: "+d.avisos.join("; "));
     return o}
   /* ordem de gravidade para resumir o painel */

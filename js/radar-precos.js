@@ -7,7 +7,7 @@
    o resumo do Radar (radar_origens) e os produtos (radar_itens). Nada é gravado em notas, itens, produtos ou pedidos. Sem a Central, o Radar mostra o último resumo.
    Prioridade: a do dono (prioridade_manual) e a sugerida (prioridade_sugerida, sem IA) ficam separadas; a sugestão nunca troca a escolha do dono.
    Sem IA, sem preço inventado, sem oferta simulada: só o que a rotina leu das lojas aprovadas no teste técnico. */
-  var RPZ={raiz:null,aba:"hoje",sub:null,d:null,erro:null,lendo:false,sinc:{},msg:null,f:{prio:"",busca:"",conferir:false,removidos:false,n:60},central:null,novo:null,form:null};
+  var RPZ={raiz:null,aba:"hoje",sub:null,d:null,erro:null,lendo:false,sinc:{},msg:null,f:{prio:"",busca:"",conferir:false,removidos:false,visao:"",n:60},central:null,novo:null,form:null};
   var RPZ_ABAS=[["hoje","Hoje"],["produtos","Produtos"],["alertas","Alertas"],["ajustes","Ajustes"]];
   var RPZ_SELO={urgente:"erro",alta:"aviso",normal:"info",baixa:"neutro",pausada:"neutro"};
   var RPZ_SINC_HORAS=6;
@@ -90,17 +90,19 @@
   function rpzVazio(corpo){var s=rkBtn("pri","Sincronizar com a Central");s.onclick=function(){rpzSincronizar(true)};
     corpo.appendChild(rkEstado("vazio","O Radar ainda não tem produtos. Sincronize com a Central de Compras para trazer tudo o que você já comprou.",s))}
 
+  /* detalhe de cada linha de "Pagou mais caro" e "Perto da recompra" (Hoje e o filtro de Produtos) */
+  function rpzSubCaro(x){var p=x.pagouMais;return "Último "+rpzR(p.ultimo)+rpzUn(x.origem.unidade)+" · média antes "+rpzR(p.media)+" · +"+p.pct+"% ("+rpzR(p.dif)+")"}
+  function rpzSubRecompra(x){var a=x.acabando;return (a.dias>0?"em ~"+a.dias+" dia(s)":"no intervalo de sempre")+" · costuma comprar a cada "+a.intervalo+" dias"}
+  function rpzVerTodos(n,visao){return n>8?rkLink("sec","Ver todos ("+n+")","#radar/produtos/"+visao):null}
   /* aba Hoje: o que merece atenção agora, só com dado real */
   function rpzHoje(corpo,d){var L=rpzLista(),H=NUCLEO.rdiHoje(L);if(!L.length){rpzVazio(corpo);return}
-    var k=h("div",{class:"rac-grade rpz-kpis"},rkKpi({rotulo:"Produtos no Radar",valor:H.total,destaque:true,apoio:H.cont.urgente+" urgente(s) · "+H.cont.alta+" alta · "+H.cont.normal+" normal · "+H.cont.baixa+" baixa"+(H.cont.pausada?" · "+H.cont.pausada+" pausada(s)":""),href:"#radar/produtos"}),
-      rkKpi({rotulo:"Pagou mais caro que o normal",valor:H.pagouMais.length,sec:true,apoio:"última compra 10% ou mais acima da média"}),rkKpi({rotulo:"Perto da recompra",valor:H.acabando.length,sec:true,apoio:"pelo intervalo entre as suas compras"}),
+    var k=h("div",{class:"rac-grade rpz-kpis"},rkKpi({rotulo:"Produtos no Radar",valor:H.total,destaque:true,apoio:H.cont.urgente+" urgente(s) · "+H.cont.alta+" alta · "+H.cont.normal+" normal · "+H.cont.baixa+" baixa"+(H.cont.pausada?" · "+H.cont.pausada+" pausada(s)":""),href:"#radar/produtos/todos"}),
+      rkKpi({rotulo:"Pagou mais caro que o normal",valor:H.pagouMais.length,sec:true,apoio:"última compra 10% ou mais acima da média",href:"#radar/produtos/caro"}),rkKpi({rotulo:"Perto da recompra",valor:H.acabando.length,sec:true,apoio:"pelo intervalo entre as suas compras",href:"#radar/produtos/recompra"}),
       rkKpi({rotulo:"A conferir",valor:H.conferir,sec:true,apoio:"medida ou embalagem não lida no nome",href:"#radar/produtos/conferir"}));
     corpo.appendChild(k);
-    corpo.appendChild(rkCard("Pagou mais caro que o normal",H.pagouMais.length?rkLista(H.pagouMais.slice(0,8).map(function(x){var p=x.pagouMais;
-      return rpzLinha(x,"Último "+rpzR(p.ultimo)+rpzUn(x.origem.unidade)+" · média antes "+rpzR(p.media)+" · +"+p.pct+"% ("+rpzR(p.dif)+")")})):rkEstado("vazio","Nenhum produto com a última compra bem acima da média. Bom sinal."),
+    corpo.appendChild(rkCard("Pagou mais caro que o normal",H.pagouMais.length?h("div",{class:"rac-pilha"},rkLista(H.pagouMais.slice(0,8).map(function(x){return rpzLinha(x,rpzSubCaro(x))})),rpzVerTodos(H.pagouMais.length,"caro")):rkEstado("vazio","Nenhum produto com a última compra bem acima da média. Bom sinal."),
       {sub:"Comparado com a média das suas compras anteriores do mesmo produto, na mesma unidade.",origem:"Fonte: suas notas na Central de Compras"}));
-    corpo.appendChild(rkCard("Perto da recompra",H.acabando.length?rkLista(H.acabando.slice(0,8).map(function(x){var a=x.acabando;
-      return rpzLinha(x,(a.dias>0?"em ~"+a.dias+" dia(s)":"no intervalo de sempre")+" · costuma comprar a cada "+a.intervalo+" dias")})):rkEstado("vazio","Nada perto da recompra agora (precisa de 3 compras ou mais do produto)."),
+    corpo.appendChild(rkCard("Perto da recompra",H.acabando.length?h("div",{class:"rac-pilha"},rkLista(H.acabando.slice(0,8).map(function(x){return rpzLinha(x,rpzSubRecompra(x))})),rpzVerTodos(H.acabando.length,"recompra")):rkEstado("vazio","Nada perto da recompra agora (precisa de 3 compras ou mais do produto)."),
       {sub:"Estimativa pelo intervalo entre as suas compras; não diz quanto sobrou em casa."}));
     corpo.appendChild(rpzCartaoSemana(L,d));
     var ab=NUCLEO.rdiAbaixo(L,d);
@@ -124,7 +126,9 @@
     return {titulo:it.nome,sub:rpzR(o.preco)+u+" no "+o.loja+" · "+c+" · "+rpzData(o.em),href:"#radar/produto/"+it.id,meta:o.confirmada?rkSelo("ok","Mesmo produto"):rkSelo("aviso","Conferir")}}
 
   /* aba Produtos: lista com prioridade, busca e filtros; cadastro por nome ou link */
-  function rpzProdutos(corpo,d){if(RPZ.sub==="conferir"){RPZ.f.conferir=true;RPZ.sub=null}
+  var RPZ_VISOES=[["caro","Pagou mais caro"],["recompra","Perto da recompra"]];
+  function rpzProdutos(corpo,d){var sb=RPZ.sub;RPZ.sub=null;
+    if(sb==="conferir"){RPZ.f.conferir=true;RPZ.f.visao=""}else if(sb==="caro"||sb==="recompra"){RPZ.f.visao=sb;RPZ.f.conferir=false;RPZ.f.removidos=false;RPZ.f.prio=""}else if(sb==="todos"){RPZ.f.visao="";RPZ.f.conferir=false;RPZ.f.removidos=false;RPZ.f.prio=""}
     if(RPZ.novo)corpo.appendChild(rpzFormNovo());
     if(!d.itens.length&&!RPZ.novo){rpzVazio(corpo);return}
     var busca=h("input",{type:"search",class:"rac-campo-entrada",id:"rpz-busca",placeholder:"Buscar produto",value:RPZ.f.busca,"aria-label":"Buscar produto"});
@@ -133,13 +137,16 @@
       var b=h("button",{type:"button",class:"rac-chip","aria-pressed":RPZ.f.prio===c[0]?"true":"false",text:c[1]});b.onclick=function(){RPZ.f.prio=c[0];RPZ.f.n=60;rpzDesenhar()};return b}));
     var conf=h("button",{type:"button",class:"rac-chip","aria-pressed":RPZ.f.conferir?"true":"false",text:"A conferir"});conf.onclick=function(){RPZ.f.conferir=!RPZ.f.conferir;rpzDesenhar()};
     var fora=h("button",{type:"button",class:"rac-chip","aria-pressed":RPZ.f.removidos?"true":"false",text:"Fora do Radar"});fora.onclick=function(){RPZ.f.removidos=!RPZ.f.removidos;rpzDesenhar()};
+    RPZ_VISOES.forEach(function(v){var b=h("button",{type:"button",class:"rac-chip","aria-pressed":RPZ.f.visao===v[0]?"true":"false",text:v[1]});b.onclick=function(){RPZ.f.visao=RPZ.f.visao===v[0]?"":v[0];RPZ.f.n=60;rpzDesenhar()};chips.appendChild(b)});
     chips.appendChild(conf);chips.appendChild(fora);
     corpo.appendChild(rkCard(null,h("div",{class:"rac-pilha rpz-filtros"},h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"rpz-busca",text:"Buscar"}),busca),chips),{}));
     corpo.appendChild(h("div",{class:"rpz-res"},rpzResultado()))}
-  function rpzResultado(){var L=rpzLista({prio:RPZ.f.prio,busca:RPZ.f.busca,conferir:RPZ.f.conferir,removidos:RPZ.f.removidos});
-    if(!L.length)return rkEstado("vazio",RPZ.f.removidos?"Nenhum produto fora do Radar.":"Nenhum produto com esses filtros.");
+  function rpzResultado(){var L=rpzLista({prio:RPZ.f.prio,busca:RPZ.f.busca,conferir:RPZ.f.conferir,removidos:RPZ.f.removidos}),vi=RPZ.f.visao,sub="Ordem: prioridade, favoritos e o que você mais gasta.",det=null;
+    if(vi==="caro"){L=NUCLEO.rdiHoje(L).pagouMais;sub="Última compra 10% ou mais acima da média das anteriores, na mesma unidade; maior diferença primeiro.";det=rpzSubCaro}
+    else if(vi==="recompra"){L=NUCLEO.rdiHoje(L).acabando;sub="Pelo intervalo entre as suas compras (3 compras ou mais); o mais próximo primeiro. Não diz quanto sobrou em casa.";det=rpzSubRecompra}
+    if(!L.length)return rkEstado("vazio",RPZ.f.removidos?"Nenhum produto fora do Radar.":vi==="caro"?"Nenhum produto com a última compra bem acima da média.":vi==="recompra"?"Nada perto da recompra agora.":"Nenhum produto com esses filtros.");
     var mais=null;if(L.length>RPZ.f.n){mais=rkBtn("sec","Mostrar mais ("+(L.length-RPZ.f.n)+")");mais.onclick=function(){RPZ.f.n+=120;rpzDesenhar()}}
-    return rkCard(L.length+(L.length===1?" produto":" produtos"),h("div",{class:"rac-pilha"},rkLista(L.slice(0,RPZ.f.n).map(function(x){return rpzLinha(x)})),mais),{sub:"Ordem: prioridade, favoritos e o que você mais gasta."})}
+    return rkCard(L.length+(L.length===1?" produto":" produtos"),h("div",{class:"rac-pilha"},rkLista(L.slice(0,RPZ.f.n).map(function(x){return rpzLinha(x,det?det(x):null)})),mais),{sub:sub})}
   function rpzFormNovo(){var n=RPZ.novo,err=h("p",{class:"rac-campo-ajuda rpz-erro",role:"alert"});
     var nome=h("input",{class:"rac-campo-entrada",id:"rpz-novo-nome",type:"text",maxlength:"160",value:n.nome}),link=h("input",{class:"rac-campo-entrada",id:"rpz-novo-link",type:"url",inputmode:"url",maxlength:"2000",value:n.link,placeholder:"https://…"});
     nome.oninput=function(){n.nome=nome.value};link.oninput=function(){n.link=link.value};

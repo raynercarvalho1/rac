@@ -3471,7 +3471,7 @@ Família e da Casa.
 - **Validação visual** no Chromium a 440 × 956, claro e escuro: sem rolagem lateral nem erro no console; corrigidas as abas que quebravam em duas linhas, a aba atual sem destaque no tema RAC Tech e o valor em destaque com cor de alerta.
 
 ### 2. O que estamos fazendo
-- **PR #274** com o CI completo verde (`372c04a`); **teste técnico das lojas rodado no GitHub:** Sam's Club e Atacadão leem preço (API pública VTEX, com EAN); Carrefour com desafio anti-robô; Pão de Açúcar, Confiança, Assaí e Chicarolli sem fonte por enquanto. Falta: merge e conferência do site publicado.
+- **PR #274** com o CI completo verde (`372c04a`); **teste técnico das lojas rodado no GitHub:** Sam's Club e Atacadão leem preço (API pública VTEX, com EAN); Carrefour com desafio anti-robô; Pão de Açúcar, Confiança, Assaí e Chicarolli sem fonte por enquanto. **PR #274 mesclado por squash** (`bd88e2b`); "pages build and deployment" verde; **site conferido no ar:** `sw.js` e `js/app.js` com `2026-12-14.3`, `js/radar-precos.js` servido, rota `radar` em `js/rotas.js`, `<section id="radar">` no `index.html` e `rdiPlano` no `nucleo.js`. Falta só a validação do dono no iPhone.
 
 ### 3. O que vamos fazer
 - Entrega 2: coleta nas lojas aprovadas, comparação por medida e embalagem, push (Urgente e preço-alvo) e religar o cron.

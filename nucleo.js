@@ -4901,8 +4901,8 @@
     A.t.concat(B.t).forEach(function(x){if(x.d)med[x.d]=1});
     for(var d in med){var va=A.t.filter(function(x){return x.d===d}),vb=B.t.filter(function(x){return x.d===d});
       if(va.length&&vb.length){if(!va.some(function(x){return nB.indexOf(x.n)>=0&&vb.some(function(y){return y.n===x.n})}))return null}else soUm=true}
-    var sa=A.t.filter(function(x){return !x.d&&nB.indexOf(x.n)<0}),sb=B.t.filter(function(x){return !x.d&&nA.indexOf(x.n)<0});
-    if(sa.length&&sb.length)return null;if(sa.length||sb.length)soUm=true;
+    var soltoA=A.t.filter(function(x){return !x.d&&nB.indexOf(x.n)<0}),soltoB=B.t.filter(function(x){return !x.d&&nA.indexOf(x.n)<0});
+    if(soltoA.length&&soltoB.length)return null;if(soltoA.length||soltoB.length)soUm=true;
     /* palavras: cada uma casa com no máximo uma do outro nome, a melhor primeiro */
     var pares=[];A.w.forEach(function(x,ia){B.w.forEach(function(y,ib){var p=ccrPalavra(x,y);if(p)pares.push([p,ia,ib,x===y])})});
     pares.sort(function(p,q){return q[0]-p[0]||(q[3]-p[3])});

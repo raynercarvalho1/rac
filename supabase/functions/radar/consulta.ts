@@ -4,7 +4,7 @@
 import { lerResultadoPush, type Msg } from "./avisos.ts";
 import {
   FONTES_CATALOGO, HOSTS_CATALOGO, candidatosVtex, decidir, devidos, emSilencio, jaAvisado, melhor, mensagem, precoComparavel, precoRepetido, prioridade, proximaConsulta,
-  urlBusca, urlRegiao, vendedoresDaRegiao, type AlertaMsg, type FonteCatalogo, type Item,
+  urlBusca, type AlertaMsg, type FonteCatalogo, type Item,
 } from "./catalogo.ts";
 import type { LidaJson } from "./ssrf.ts";
 
@@ -16,7 +16,6 @@ export type BancoCatalogo = {
   itens(uid: string): Promise<Item[]>;
   /* o que o dono pagou por último, por produto (radar_origens, a origem de maior gasto), e a unidade ("kg" nos a granel) */
   pagos(uid: string): Promise<Map<string, { ultimo_preco: number | null; unidade: string | null }>>;
-  cep(uid: string): Promise<string | null>;
   lojas(uid: string): Promise<{ id: string; dominio: string | null }[]>;
   criarLoja(uid: string, f: FonteCatalogo): Promise<string>;
   ofertas(uid: string, itemIds: string[]): Promise<OfertaCat[]>;
@@ -45,16 +44,13 @@ export async function catalogoDaRotina(uid: string, c: CtxCatalogo) {
   const t0 = c.agora(), b = c.banco, esperar = c.esperar ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const itens = devidos(await b.itens(uid), t0, c.limite);
   if (!itens.length) return { consultados: 0, motivo: "nenhum produto devido agora" };
-  const [pagos, cep, lojasDb] = await Promise.all([b.pagos(uid), b.cep(uid), b.lojas(uid)]);
+  const [pagos, lojasDb] = await Promise.all([b.pagos(uid), b.lojas(uid)]);
   const robots = new Map<string, string | null>();
-  type Estado = { f: FonteCatalogo; loja: string; coleta: string; regiao: string[] | null; parada: string | null; lidas: number; gravados: number; falhas: number };
+  type Estado = { f: FonteCatalogo; loja: string; coleta: string; parada: string | null; lidas: number; gravados: number; falhas: number };
   const est: Estado[] = [];
   for (const f of FONTES_CATALOGO) {
     let loja = lojasDb.find((l) => l.dominio === f.host)?.id; if (!loja) loja = await b.criarLoja(uid, f);
-    let regiao: string[] | null = null;
-    const ur = cep ? urlRegiao(f, cep) : null;
-    if (ur) { const r = await c.lerJson(ur, HOSTS_CATALOGO, robots); if (r.ok) { const v = vendedoresDaRegiao(r.json); regiao = v.length ? v : null; } }
-    est.push({ f, loja, coleta: await b.iniciarColeta(uid, loja, new Date(c.agora()).toISOString()), regiao, parada: null, lidas: 0, gravados: 0, falhas: 0 });
+    est.push({ f, loja, coleta: await b.iniciarColeta(uid, loja, new Date(c.agora()).toISOString()), parada: null, lidas: 0, gravados: 0, falhas: 0 });
   }
   const ofertas = await b.ofertas(uid, itens.map((i) => i.id));
   const ultimos = new Map((await b.ultimosPrecos(uid, ofertas.map((o) => o.id))).map((p) => [p.oferta_id, p]));
@@ -70,7 +66,7 @@ export async function catalogoDaRotina(uid: string, c: CtxCatalogo) {
       if (e.parada) continue;
       const r = await c.lerJson(urlBusca(e.f, it), HOSTS_CATALOGO, robots);
       if (!r.ok) { e.falhas++; if (PARAR.has(r.codigo)) e.parada = r.codigo; continue; }
-      const cands = candidatosVtex(r.json, e.f, e.regiao); e.lidas += cands.length;
+      const cands = candidatosVtex(r.json, e.f); e.lidas += cands.length;
       const daLoja = ofertas.filter((o) => o.item_id === it.id && o.loja_id === e.loja);
       const m = melhor(it, cands, new Set(daLoja.filter((o) => o.equivalencia === "rejeitada" && o.url).map((o) => o.url as string)));
       if (!m) continue;
@@ -88,7 +84,7 @@ export async function catalogoDaRotina(uid: string, c: CtxCatalogo) {
         const disp = cd.disponivel ? "disponivel" : "indisponivel";
         if (precoRepetido(ultimos.get(of.id), preco, disp, c.agora())) continue;
         const pid = await b.gravarPreco(uid, { oferta_id: of.id, coleta_id: e.coleta, observado_em: agoraISO, preco_produto: preco, disponibilidade: disp,
-          evidencia: "Catálogo público " + e.f.nome + " (produto " + (cd.produto_id || "?") + (cd.vendedor ? ", vendedor " + cd.vendedor : "") + "); " + (e.regiao ? "preço da região do CEP salvo" : "preço padrão do site") + (it.venda_por_kg ? ", por kg" : "") + "; entrega à parte" });
+          evidencia: "Catálogo público " + e.f.nome + " (produto " + (cd.produto_id || "?") + (cd.vendedor ? ", vendedor " + cd.vendedor : "") + "); preço padrão do site" + (it.venda_por_kg ? ", por kg" : "") + "; entrega à parte" });
         e.gravados++; ultimos.set(of.id, { oferta_id: of.id, preco_produto: preco, disponibilidade: disp, observado_em: agoraISO });
         if (!cd.disponivel) continue;
         const d = decidir(prio, preco, pago, alvo); if (!d || jaAvisado(avisados.get(of.id), preco, c.agora())) continue;
@@ -109,7 +105,7 @@ export async function catalogoDaRotina(uid: string, c: CtxCatalogo) {
   let push: unknown = null;
   const msg = mensagem(agora1, false);
   if (msg) push = await enviarEMarcar(uid, c, msg, idsAgora);
-  return { consultados, alertas, imediatos: agora1.length, push, lojas: est.map((e) => ({ loja: e.f.chave, regiao: !!e.regiao, lidas: e.lidas, gravados: e.gravados, falhas: e.falhas, parada: e.parada })) };
+  return { consultados, alertas, imediatos: agora1.length, push, lojas: est.map((e) => ({ loja: e.f.chave, lidas: e.lidas, gravados: e.gravados, falhas: e.falhas, parada: e.parada })) };
 }
 
 async function enviarEMarcar(uid: string, c: Pick<CtxCatalogo, "banco" | "enviar" | "agora">, msg: Msg, ids: string[]) {

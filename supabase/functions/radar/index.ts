@@ -156,7 +156,6 @@ function bancoCatalogoSupabase(adm: Adm): BancoCatalogo {
       for (const o of l) { if (!o.item_id) continue; const x = m.get(o.item_id), g = Number(o.gasto_total) || 0; if (!x || g > x.g) m.set(o.item_id, { ultimo_preco: o.ultimo_preco == null ? null : Number(o.ultimo_preco), unidade: o.unidade, g }); }
       return m as never;
     },
-    async cep(uid) { const { data, error } = await adm.from("radar_config").select("cep_padrao").eq("dono", uid).maybeSingle(); if (error) throw erroDoBanco("radar_config(cep)", error); return (data?.cep_padrao as string | null) ?? null; },
     lojas: (uid) => ler(adm.from("radar_lojas").select("id,dominio").eq("dono", uid), "radar_lojas(catalogo)"),
     criarLoja: (uid, f) => unico(adm.from("radar_lojas").insert({ dono: uid, nome: f.nome, dominio: f.host, tipo: f.tipo, fonte_padrao: "api", coleta_permitida: false, frete_calculavel: false, ativa: true,
       observacoes: "Catálogo público (VTEX) consultado pela rotina do Radar (Entrega 2). Preço do site; entrega à parte." }).select("id").single(), "radar_lojas(criar)"),

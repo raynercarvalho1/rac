@@ -1,5 +1,5 @@
 // Radar de Preços · Entrega 2 (docs/radar.md, "Entrega 2"; decisões do Grill Me de 14/12/2026): catálogo público das lojas aprovadas (catalogo.ts:
-// frequência pela prioridade, busca, leitura VTEX com a região do CEP, casamento só por regras, preço por kg, decisão do aviso, silêncio), a rodada com
+// frequência pela prioridade, busca, leitura VTEX (preço padrão do site; preço por kg), casamento só por regras, preço por kg, decisão do aviso, silêncio), a rodada com
 // banco falso (consulta.ts: oferta, preço, alerta, push só do confirmado, resumo das 8h, parar em bloqueio), a leitura de JSON com as travas (ssrf.ts),
 // a migration 094 (texto e Postgres de verdade no PGlite) e a tela (Hoje, ficha, Alertas e Ajustes no iPhone 16 Pro Max 440 × 956).
 // Dados fictícios; nenhuma chamada de rede real nem de IA.
@@ -42,32 +42,33 @@ test("frequência pela prioridade: Urgente 2 dias, Alta 7, Normal 15, Baixa 30, 
   assert.deepEqual(C.devidos(l, T0, 1).map((x) => x.id), ["b"]);
 });
 
-test("busca: palavras do nome + medida (sem genéricas); por EAN quando há código; região pelo CEP só se tiver 8 números", () => {
+test("busca: palavras do nome + medida (sem genéricas); por EAN quando há código; sem CEP nem região", () => {
   assert.equal(C.termoDeBusca(it()), "maionese heinz pet 400g");
   assert.equal(C.termoDeBusca(it({ nome: "Acém Bovino (peça)", medida_valor: null, medida_unidade: null, venda_por_kg: true })), "acem bovino");
   assert.equal(C.termoDeBusca(it({ nome: "Refrigerante Coca-Cola 200ml 12un", medida_valor: 200, medida_unidade: "ml" })), "refrigerante coca cola 200ml");
   assert.equal(C.urlBusca(ATA, it()), "https://www.atacadao.com.br/api/catalog_system/pub/products/search/?ft=maionese%20heinz%20pet%20400g&_from=0&_to=9");
   assert.match(C.urlBusca(SAMS, it({ gtin: "7891000100103" })), /^https:\/\/www\.samsclub\.com\.br\/api\/catalog_system\/pub\/products\/search\/\?fq=alternateIds_Ean:7891000100103&/);
-  assert.equal(C.urlRegiao(ATA, "123"), null); assert.equal(C.urlRegiao(ATA, ""), null);
-  assert.match(C.urlRegiao(ATA, "01001-000"), /\/api\/checkout\/pub\/regions\/\?country=BRA&postalCode=01001000&sc=1$/);
-  assert.deepEqual(C.vendedoresDaRegiao([{ id: "v2.x", sellers: [{ id: "loja12" }, { id: "loja13" }] }]), ["loja12", "loja13"]);
-  assert.deepEqual(C.vendedoresDaRegiao({ erro: 1 }), []);
+  assert.equal(C.urlRegiao, undefined, "a API pública devolve só o preço padrão do site, mesmo com a região (conferido em 15/12/2026): o CEP não é usado");
   assert.ok(C.HOSTS_CATALOGO.includes("www.atacadao.com.br") && C.HOSTS_CATALOGO.includes("www.samsclub.com.br") && !C.HOSTS_CATALOGO.some((h) => /carrefour|confianca/.test(h)), "só as lojas aprovadas no teste técnico");
 });
 
-test("leitura VTEX: vendedor da região (sem ele, nada), preço > 0, link da loja, EAN, kg e disponibilidade", () => {
+test("leitura VTEX: vendedor padrão do site, preço > 0, link da loja, EAN, preço do quilo (Price) e do SKU (Price × unitMultiplier)", () => {
   const j = [vtex("Maionese Heinz 400g", 12.9, { ean: "7896102000016", sellers: [{ sellerId: "1", sellerName: "Padrão", commertialOffer: { Price: 14.5, AvailableQuantity: 5 } }, { sellerId: "loja12", sellerName: "Loja da região", commertialOffer: { Price: 12.9, AvailableQuantity: 5 } }] }),
     vtex("Sem preço", 0), vtex("Link estranho", 5, { link: "../../x" }), vtex("Batata Inglesa Kg", 4.99, { un: "kg", mult: 1 })];
-  const reg = C.candidatosVtex(j, ATA, ["loja12"]);
-  assert.equal(reg.length, 1, "com região conhecida, só entra quem tem o vendedor da região");
-  assert.deepEqual([reg[0].preco, reg[0].vendedor, reg[0].ean, reg[0].url], [12.9, "Loja da região", "7896102000016", "https://www.atacadao.com.br/maionese-heinz-400g/p"]);
-  const pad = C.candidatosVtex(j, ATA, null);
-  assert.deepEqual(pad.map((c) => [c.nome, c.preco, c.unidade]), [["Maionese Heinz 400g", 14.5, "un"], ["Batata Inglesa Kg", 4.99, "kg"]], "sem região: o primeiro vendedor com preço; sem preço e link estranho ficam fora");
-  assert.deepEqual(C.candidatosVtex({ nada: 1 }, ATA, null), []);
+  const pad = C.candidatosVtex(j, ATA);
+  assert.deepEqual(pad.map((c) => [c.nome, c.preco, c.unidade]), [["Maionese Heinz 400g", 14.5, "un"], ["Batata Inglesa Kg", 4.99, "kg"]], "o primeiro vendedor com preço; sem preço e link estranho ficam fora");
+  assert.deepEqual([pad[0].vendedor, pad[0].ean, pad[0].url], ["Padrão", "7896102000016", "https://www.atacadao.com.br/maionese-heinz-400g/p"]);
+  const padrao = C.candidatosVtex([vtex("X 1kg", 9, { sellers: [{ sellerId: "7", commertialOffer: { Price: 9, AvailableQuantity: 1 } }, { sellerId: "1", sellerDefault: true, sellerName: "Site", commertialOffer: { Price: 8, AvailableQuantity: 1 } }] })], ATA);
+  assert.equal(padrao[0].vendedor, "Site", "o vendedor padrão do site vem primeiro");
+  /* casos reais de 15/12/2026: Limão (Atacadão) Price 7,90 por kg, fração de 0,1 kg; mussarela em peça (Sam's) Price 37,98 por kg, peça de 4 kg */
+  const limao = C.candidatosVtex([vtex("Limão-taiti Quilo", 7.9, { un: "kg", mult: 0.1 })], ATA)[0], peca = C.candidatosVtex([vtex("Queijo Mussarela em Peça 4,0kg", 37.98, { un: "kg", mult: 4 })], ATA)[0];
+  assert.deepEqual([limao.preco, peca.preco], [7.9, 37.98], "por kg: o Price já é o do quilo (nunca dividir pelo multiplicador)");
+  assert.equal(C.candidatosVtex([vtex("Água 500ml 12un", 2.5, { mult: 12 })], ATA)[0].preco, 30, "por unidade: o SKU custa Price × unitMultiplier");
+  assert.deepEqual(C.candidatosVtex({ nada: 1 }, ATA), []);
 });
 
 test("casamento só por regras: EAN confirma; medida, embalagem e palavras dão 'provável'; 400 g ≠ 300 g; 12 un ≠ 1; granel só com anúncio por kg", () => {
-  const c = (nome, o = {}) => C.candidatosVtex([vtex(nome, o.preco ?? 10, o)], ATA, null)[0];
+  const c = (nome, o = {}) => C.candidatosVtex([vtex(nome, o.preco ?? 10, o)], ATA)[0];
   assert.equal(C.casar(it({ gtin: "7896102000016" }), c("Qualquer nome", { ean: "7896102000016" })).equivalencia, "confirmada");
   const m = C.casar(it(), c("Maionese Heinz 400g"));
   assert.equal(m.equivalencia, "provavel"); assert.match(m.motivo, /mesma medida \(400 g\)/);
@@ -85,7 +86,12 @@ test("casamento só por regras: EAN confirma; medida, embalagem e palavras dão 
   const l = [c("Maionese Heinz 400g", { preco: 13, id: "1", link: "a" }), c("Maionese Heinz Pet 400g", { preco: 15, id: "2", link: "b" })];
   assert.equal(C.melhor(it(), l).candidato.url, "https://www.atacadao.com.br/b/p", "mais palavras em comum primeiro");
   assert.equal(C.melhor(it(), l, new Set(["https://www.atacadao.com.br/b/p"])).candidato.url, "https://www.atacadao.com.br/a/p");
-  assert.equal(C.precoComparavel(batata, c("Batata Inglesa Kg", { un: "kg", mult: 0.5, preco: 2.5 })), 5, "preço por kg");
+  assert.equal(C.precoComparavel(batata, c("Batata Inglesa Kg", { un: "kg", mult: 0.5, preco: 4.99 })), 4.99, "preço por kg: o Price do anúncio por kg (a fração do multiplicador não muda o quilo)");
+  const fatiado = it({ nome: "Queijo Mussarela Fatiado", medida_valor: null, medida_unidade: null, venda_por_kg: true });
+  assert.equal(C.casar(fatiado, c("Queijo Mussarela em Peça Rohden Aprox. 4,0kg", { un: "kg", mult: 4 })), null, "fatiado não é peça (caso real de 15/12/2026)");
+  assert.equal(C.casar(fatiado, c("Queijo Mussarela Fatiado Kg", { un: "kg", mult: 0.2 })).equivalencia, "provavel");
+  assert.equal(C.casar(it({ nome: "Acém Bovino (peça)", medida_valor: null, medida_unidade: null, venda_por_kg: true }), c("Acém Bovino Kg", { un: "kg" })).equivalencia, "provavel", "\"peça\" nas notas é embalagem, não forma");
+  assert.equal(C.casar(it({ nome: "Carne Moída Patinho", medida_valor: null, medida_unidade: null, venda_por_kg: true }), c("Carne Patinho Bife Kg", { un: "kg" })), null, "moída não é bife");
   assert.equal(C.precoComparavel(it(), c("Maionese Heinz 400g", { preco: 12.34 })), 12.34);
 });
 
@@ -116,10 +122,10 @@ test("decisão do aviso (Q7, Q10, Q15): alvo sempre; Urgente a partir de 5%; Alt
 
 /* ---------------- rodada com banco falso ---------------- */
 function bancoFalso(o = {}) {
-  const B = { itens: o.itens ?? [], pagos: new Map(Object.entries(o.pagos ?? {})), cepv: o.cep ?? null, lojas: o.lojas ?? [], ofertas: o.ofertas ?? [], precos: o.precos ?? [], alertas: o.alertas ?? [], coletas: [], marcados: {}, enviados: [], push: o.push ?? true, seq: 0 };
+  const B = { itens: o.itens ?? [], pagos: new Map(Object.entries(o.pagos ?? {})), lojas: o.lojas ?? [], ofertas: o.ofertas ?? [], precos: o.precos ?? [], alertas: o.alertas ?? [], coletas: [], marcados: {}, enviados: [], push: o.push ?? true, seq: 0 };
   const id = (p) => p + "-" + (++B.seq);
   B.api = {
-    pushLigado: async () => B.push, itens: async () => B.itens, pagos: async () => B.pagos, cep: async () => B.cepv, lojas: async () => B.lojas,
+    pushLigado: async () => B.push, itens: async () => B.itens, pagos: async () => B.pagos, lojas: async () => B.lojas,
     async criarLoja(_u, f) { const l = { id: id("loja"), dominio: f.host, nome: f.nome, fonte_padrao: "api" }; B.lojas.push(l); return l.id; },
     ofertas: async (_u, ids) => B.ofertas.filter((x) => ids.includes(x.item_id)),
     async criarOferta(_u, x) { assert.ok(x.equivalencia !== "confirmada" || (x.confirmada_em && x.evidencias.length), "confirmada só com evidência"); const n = { ...x, id: id("of"), situacao: "ativa" }; B.ofertas.push(n); return n.id; },
@@ -140,10 +146,9 @@ const ctx = (B, respostas, o = {}) => { const pedidos = [];
     lerJson: async (u) => { pedidos.push(u); for (const [re, r] of respostas) if (re.test(u)) return typeof r === "function" ? r(u) : r; return { ok: true, json: [] }; } } }; };
 
 test("rodada: grava loja, oferta, preço e alerta; push na hora só do confirmado; 'provável' fica na tela; agenda a próxima consulta; sem CEP na evidência", async () => {
-  const B = bancoFalso({ cep: "01001-000", pagos: { i1: { ultimo_preco: 12, unidade: "un" }, i2: { ultimo_preco: 10, unidade: "un" } },
+  const B = bancoFalso({ pagos: { i1: { ultimo_preco: 12, unidade: "un" }, i2: { ultimo_preco: 10, unidade: "un" } },
     itens: [it({ prioridade_manual: "urgente", gtin: "7896102000016" }), it({ id: "i2", nome: "Manteiga Aviação 200g", medida_valor: 200, prioridade_sugerida: "alta" })] });
-  const { c, pedidos } = ctx(B, [[/regions/, { ok: true, json: [{ sellers: [{ id: "loja12" }] }] }],
-    [/atacadao.*Ean/, { ok: true, json: [vtex("Maionese Heinz 400g", 9.9, { ean: "7896102000016", sellers: [{ sellerId: "loja12", sellerName: "Atacadão Loja 12", commertialOffer: { Price: 9.9, AvailableQuantity: 3 } }] })] }],
+  const { c, pedidos } = ctx(B, [[/atacadao.*Ean/, { ok: true, json: [vtex("Maionese Heinz 400g", 9.9, { ean: "7896102000016", sellers: [{ sellerId: "loja12", sellerName: "Atacadão Loja 12", commertialOffer: { Price: 9.9, AvailableQuantity: 3 } }] })] }],
     [/atacadao.*manteiga/, { ok: true, json: [vtex("Manteiga Aviação 200g", 8.5, { sellers: [{ sellerId: "loja12", sellerName: "x", commertialOffer: { Price: 8.5, AvailableQuantity: 3 } }] })] }]]);
   const r = await catalogoDaRotina("dono", c);
   assert.equal(r.consultados, 2); assert.equal(r.imediatos, 1);
@@ -155,13 +160,13 @@ test("rodada: grava loja, oferta, preço e alerta; push na hora só do confirmad
   assert.equal(B.enviados.length, 1); assert.match(B.enviados[0].corpo, /Maionese Heinz Pet 400g: R\$ 9,90 no Atacadão/);
   assert.ok(B.alertas.find((a) => a.oferta_id === ofM.id).enviado_em, "marcado como enviado");
   assert.equal(B.marcados.i1, new Date(T0 + 2 * 864e5).toISOString()); assert.equal(B.marcados.i2, new Date(T0 + 7 * 864e5).toISOString());
-  for (const p of B.precos) { assert.match(p.evidencia, /Catálogo público .*; preço da região do CEP salvo; entrega à parte/); assert.ok(!/01001|cep salvo:\s*\d/i.test(p.evidencia), "o CEP nunca vai para a evidência"); }
-  assert.ok(pedidos.filter((u) => /regions/.test(u)).length === 2 && pedidos.every((u) => C.HOSTS_CATALOGO.includes(new URL(u).host)), "só as lojas aprovadas");
+  for (const p of B.precos) { assert.match(p.evidencia, /Catálogo público .*; preço padrão do site; entrega à parte/); }
+  assert.ok(!pedidos.some((u) => /regions|checkout|postalCode/.test(u)) && pedidos.every((u) => C.HOSTS_CATALOGO.includes(new URL(u).host)), "só a busca do catálogo das lojas aprovadas; nada de checkout nem CEP");
   assert.ok(B.coletas.every((x) => x.status === "ok"));
   /* segunda rodada no mesmo preço: não grava de novo nem avisa duas vezes */
   const n = B.alertas.length; B.itens.forEach((x) => (x.proxima_consulta_em = null));
   B.api.ultimosPrecos = async () => B.precos.map((p) => ({ oferta_id: p.oferta_id, preco_produto: p.preco_produto, disponibilidade: p.disponibilidade, observado_em: p.observado_em }));
-  await catalogoDaRotina("dono", ctx(B, [[/regions/, { ok: true, json: [{ sellers: [{ id: "loja12" }] }] }], [/atacadao.*Ean/, { ok: true, json: [vtex("Maionese Heinz 400g", 9.9, { ean: "7896102000016", sellers: [{ sellerId: "loja12", commertialOffer: { Price: 9.9, AvailableQuantity: 3 } }] })] }]], { agora: T0 + 36e5 }).c);
+  await catalogoDaRotina("dono", ctx(B, [[/atacadao.*Ean/, { ok: true, json: [vtex("Maionese Heinz 400g", 9.9, { ean: "7896102000016", sellers: [{ sellerId: "loja12", commertialOffer: { Price: 9.9, AvailableQuantity: 3 } }] })] }]], { agora: T0 + 36e5 }).c);
   assert.equal(B.alertas.length, n, "a mesma oportunidade nunca é avisada duas vezes");
 });
 
@@ -221,7 +226,9 @@ test("094 (texto): reexecutável, uma transação, nada destrutivo, alertas só 
   assert.match(s, /grant update \(vendedor, codigo_loja, atualizado_em\) on public\.radar_ofertas to service_role/);
   assert.ok(!/grant update[^;]*equivalencia[^;]*to service_role/.test(s), "a equivalência é só do dono");
   assert.match(s, /grant update \(proxima_consulta_em\) on public\.radar_itens to service_role/);
-  assert.match(s, /grant select \(dono, cep_padrao\) on public\.radar_config to service_role/);
+  assert.match(s, /grant select \(dono, cep_padrao\) on public\.radar_config to service_role/);   // a 095 retira (o CEP não muda o preço lido)
+  const s95 = ler("supabase/095_radar_sem_cep.sql");
+  assert.match(s95, /\nbegin;\nrevoke select \(dono, cep_padrao\) on public\.radar_config from service_role;\ncommit;/); assert.ok(!/\bgrant\b|\bdrop\b|\bdelete\b/i.test(s95.replace(/^--.*$/gm, "")), "a 095 só retira");
   assert.ok(!/anon/.test(s.replace(/from public, anon, authenticated, service_role/, "")), "nada para anon");
   assert.match(s, /cron\.schedule\('radar-rotina', '20 \*\/3 \* \* \*'/); assert.match(s, /cron\.schedule\('radar-resumo', '3 11 \* \* \*'/);
   assert.match(s, /vault\.decrypted_secrets where name = 'rac_rotina'/); assert.ok(!/x-rac-rotina', '[^(]/.test(s), "o segredo vem do Vault, nunca escrito no arquivo");
@@ -308,7 +315,7 @@ test("ligações: a rodada chama o catálogo; o aviso antigo ignora as lojas de 
   assert.match(idx, /HOSTS_CATALOGO\.includes\(l\.dominio\)/, "o aviso antigo não repete o da Entrega 2");
   assert.match(idx, /coleta_permitida: false/, "o leitor genérico de páginas não lê as lojas de catálogo");
   for (const t of [idx, con, cat]) assert.ok(!/anthropic|rac-ia|racIA/i.test(semComent(t)), "sem IA");
-  assert.ok(!/console\.(log|error)\([^)]*cep/i.test(idx + con), "o CEP nunca vai para o log");
+  assert.ok(!/[^_]cep_padrao|"radar_config"/.test(semComent(idx + con + cat)), "a função não lê o CEP");
   assert.ok(!/equivalencia:\s*"confirmada"[^}]*equivalencia_origem:\s*"ia"/.test(con));
 });
 

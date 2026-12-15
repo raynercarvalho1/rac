@@ -326,7 +326,7 @@ const tabelasTela = () => {
     radar_itens: [{ id: it1, nome: "Maionese Heinz Pet 400g", origem: "comprado", ativo: true, removido_em: null, favorito: false, prioridade_sugerida: "alta", identificacao: "ok", medida_valor: 400, medida_unidade: "g", venda_por_kg: false },
       { id: it2, nome: "Batata Inglesa", origem: "comprado", ativo: true, removido_em: null, favorito: false, prioridade_manual: "urgente", identificacao: "ok", venda_por_kg: true }],
     radar_origens: [{ id: "10000000-0000-4000-8000-000000000001", item_id: it1, chave: "n:maionese", nome: "Maionese Heinz Pet 400g", unidade: "un", compras: 4, ultimo_preco: 12, ultima_compra: "2026-12-01", menor_preco: 11, preco_medio: 11.8, gasto_total: 48 },
-      { id: "10000000-0000-4000-8000-000000000002", item_id: it2, chave: "n:batata", nome: "Batata Inglesa", unidade: "kg", compras: 6, ultimo_preco: 6.5, ultima_compra: "2026-12-10", menor_preco: 5.9, preco_medio: 6.2, gasto_total: 60 }],
+      { id: "10000000-0000-4000-8000-000000000002", item_id: it2, chave: "n:batata", nome: "Batata Inglesa", unidade: "kg", compras: 6, ultimo_preco: 6.5, ultima_compra: new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10), intervalo_dias: 7, ultimo_local: "Confiança (Sorocaba)", menor_preco: 5.9, preco_medio: 6.2, gasto_total: 60 }],
     radar_relacoes: [],
     radar_lojas: [{ id: "l1", nome: "Atacadão", dominio: "www.atacadao.com.br", fonte_padrao: "api" }, { id: "l2", nome: "Sam's Club", dominio: "www.samsclub.com.br", fonte_padrao: "api" }],
     radar_ofertas: [{ id: "o1", item_id: it1, loja_id: "l1", url: "https://www.atacadao.com.br/maionese-heinz-400g/p", equivalencia: "provavel", situacao: "ativa", evidencias: [] },
@@ -335,6 +335,25 @@ const tabelasTela = () => {
     radar_alertas: [{ id: "a1", item_id: it2, oferta_id: "o2", preco_id: "p2", tipo: "imediato", motivo: "abaixo_do_pago", pct: -23.2, preco: 4.99, referencia: 6.5, criado_em: hoje, enviado_em: hoje }],
   };
 };
+test("lista da semana por mercado (Entrega 3): perto da recompra vai para o mercado mais barato agora; o resto fica onde costuma comprar; economia estimada; oferta velha não conta", () => {
+  const ag = Date.parse("2026-12-15T12:00:00Z"), dia = (n) => new Date(ag - n * 864e5).toISOString();
+  const orig = (id, nome, preco, local, extra = {}) => ({ id: "o-" + id, item_id: id, nome, unidade: "un", compras: 5, ultimo_preco: preco, ultima_compra: "2026-12-07", intervalo_dias: 10, ultimo_local: local, gasto_total: 50, ...extra });
+  const itens = ["a", "b", "c", "d", "e"].map((id) => ({ id, nome: "Produto " + id.toUpperCase(), ativo: true, removido_em: null, identificacao: "ok" }));
+  itens[4].prioridade_manual = "pausada";
+  const origens = [orig("a", "A", 10, "Confiança (Sorocaba)"), orig("b", "B", 20, "Confiança (Sorocaba)"), orig("c", "C", 5, "Chicarolli"), orig("d", "D", 8, "Confiança", { ultima_compra: "2026-11-01" }), orig("e", "E", 9, "Confiança")];
+  const lojas = [{ id: "l1", nome: "Atacadão" }, { id: "l2", nome: "Sam's Club" }];
+  const ofertas = [{ id: "fa1", item_id: "a", loja_id: "l1", equivalencia: "confirmada", situacao: "ativa" }, { id: "fa2", item_id: "a", loja_id: "l2", equivalencia: "provavel", situacao: "ativa" },
+    { id: "fb", item_id: "b", loja_id: "l2", equivalencia: "provavel", situacao: "ativa" }, { id: "fc", item_id: "c", loja_id: "l1", equivalencia: "confirmada", situacao: "ativa" }, { id: "fe", item_id: "e", loja_id: "l1", equivalencia: "confirmada", situacao: "ativa" }];
+  const precos = [{ id: "1", oferta_id: "fa1", preco_produto: 8, observado_em: dia(1), disponibilidade: "disponivel" }, { id: "2", oferta_id: "fa2", preco_produto: 8.5, observado_em: dia(1), disponibilidade: "disponivel" },
+    { id: "3", oferta_id: "fb", preco_produto: 15, observado_em: dia(2), disponibilidade: "disponivel" }, { id: "4", oferta_id: "fc", preco_produto: 4, observado_em: dia(20), disponibilidade: "disponivel" }, { id: "5", oferta_id: "fe", preco_produto: 1, observado_em: dia(1), disponibilidade: "disponivel" }];
+  const L = N.rdiLista(itens, origens, {}, "2026-12-15"), S = N.rdiSemana(L, { ofertas, precos, lojas }, ag);
+  assert.equal(S.total, 3, "D parou de comprar (passou muito do intervalo) e E está pausado");
+  assert.deepEqual(S.lojas.map((g) => [g.loja, g.itens.map((z) => z.x.item.nome), g.economia]), [["Sam's Club", ["Produto B"], 5], ["Atacadão", ["Produto A"], 2]], "cada produto no mais barato; maior economia primeiro");
+  assert.deepEqual(S.costume.map((g) => [g.local, g.itens.map((z) => z.x.item.nome)]), [["Chicarolli", ["Produto C"]]], "oferta de 20 dias atrás não conta: fica onde costuma comprar");
+  assert.equal(S.economia, 7); assert.equal(S.conferir, 1, "a do Sam's é provável");
+  assert.deepEqual(N.rdiSemana([], {}, ag), { lojas: [], costume: [], economia: 0, total: 0, conferir: 0 });
+});
+
 test("núcleo da tela: ofertas por produto (sem a recusada), abaixo do pago ou do alvo, uma por produto, texto do alerta", () => {
   const T = tabelasTela(), d = { ofertas: T.radar_ofertas, precos: T.radar_precos, lojas: T.radar_lojas };
   const l = N.rdiLista(T.radar_itens, T.radar_origens, {}, "2026-12-15"), ab = N.rdiAbaixo(l, d);
@@ -357,15 +376,18 @@ for (const [papel, tema] of [["dono", "light"], ["casa", "dark"]]) {
     try {
       await pag.waitForSelector("#radar-view >> text=Abaixo do que você pagou");
       for (const t of ["R$ 4,99/kg no Sam's Club", "23,2% abaixo", "R$ 9,90 no Atacadão", "Conferir", "Mesmo produto"]) assert.ok(await pag.locator(`#radar-view >> text=${t}`).count() > 0, t);
+      for (const t of ["Lista da semana por mercado", "No Sam's Club · economia estimada R$ 1,51", "Só leitura: nada é comprado"]) assert.ok(await pag.locator(`#radar-view >> text=${t}`).count() > 0, t);
       await semLateral("Hoje");
       await pag.goto(pag.url().replace(/#.*/, "#radar/produto/" + T.radar_itens[0].id));
       await pag.waitForSelector("#radar-view >> text=Ofertas nas lojas");
       for (const t of ["É este produto", "Não é", "Abrir na loja", "17,5% abaixo do que você pagou"]) assert.ok(await pag.locator(`#radar-view >> text=${t}`).count() > 0, t);
       assert.equal(await pag.locator('#radar-view a[href="https://www.atacadao.com.br/maionese-heinz-400g/p"][rel~="noopener"]').count(), 1);
+      assert.ok(await pag.locator("#radar-view >> text=Outras lojas da internet").count() > 0);
+      assert.ok(await pag.locator(`#radar-view >> text=${papel === "casa" ? "Só o dono da conta faz esta busca" : "Procurar este produto na internet"}`).count() > 0, "busca na internet: só o dono");
       await semLateral("ficha");
       await pag.click('.rpz-abas a[href="#radar/alertas"]'); await pag.waitForSelector("#radar-view >> text=Push na hora · enviado"); await semLateral("Alertas");
       await pag.click('.rpz-abas a[href="#radar/ajustes"]'); await pag.waitForSelector("#radar-view >> text=Lojas consultadas");
-      assert.ok(await pag.locator("#radar-view >> text=Confiança").count() > 0); await semLateral("Ajustes");
+      for (const t of ["Confiança", "Google Shopping (SerpApi)", "Mercado Livre"]) assert.ok(await pag.locator(`#radar-view >> text=${t}`).count() > 0, t); await semLateral("Ajustes");
       assert.deepEqual(erros, []);
     } finally { await fechar(); }
   });

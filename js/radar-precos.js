@@ -102,10 +102,22 @@
     corpo.appendChild(rkCard("Perto da recompra",H.acabando.length?rkLista(H.acabando.slice(0,8).map(function(x){var a=x.acabando;
       return rpzLinha(x,(a.dias>0?"em ~"+a.dias+" dia(s)":"no intervalo de sempre")+" · costuma comprar a cada "+a.intervalo+" dias")})):rkEstado("vazio","Nada perto da recompra agora (precisa de 3 compras ou mais do produto)."),
       {sub:"Estimativa pelo intervalo entre as suas compras; não diz quanto sobrou em casa."}));
+    corpo.appendChild(rpzCartaoSemana(L,d));
     var ab=NUCLEO.rdiAbaixo(L,d);
     corpo.appendChild(rkCard("Abaixo do que você pagou",ab.length?rkLista(ab.slice(0,12).map(function(z){return rpzLinhaOferta(z.x.item,z.o,z.alvo)}),true):
       rkEstado("vazio",d.ofertas.length?"Nenhuma oferta abaixo do que você pagou agora. O Radar segue consultando pela prioridade de cada produto.":"Ainda não há ofertas lidas. A rotina consulta as lojas aprovadas aos poucos (Urgente a cada 2 dias, Alta toda semana, Normal a cada 15 dias, Baixa todo mês). Nenhum preço aqui é simulado."),
       {sub:"Comparado com o último preço que você pagou (por kg nos produtos a granel). Preço do site; entrega à parte.",origem:"Fonte: catálogos públicos do "+rpzLojasCat(d)}))}
+  /* Entrega 3: lista da semana por mercado (NUCLEO.rdiSemana); só leitura, sem carrinho nem compra */
+  function rpzCartaoSemana(L,d){var S=NUCLEO.rdiSemana(L,d,Date.now()),cx=h("div",{class:"rac-pilha rpz-semana"});
+    if(!S.total)return rkCard("Lista da semana por mercado",rkEstado("vazio","Nenhum produto perto da recompra agora. A lista aparece quando algum produto se aproxima do intervalo de sempre (precisa de 3 compras ou mais)."),{sub:"Onde está mais barato agora o que você deve comprar nos próximos dias."});
+    S.lojas.forEach(function(g){cx.appendChild(h("h4",{class:"rac-t-cartao",text:"No "+g.loja+" · economia estimada "+rpzR(g.economia)}));
+      cx.appendChild(rkLista(g.itens.map(function(z){var u=z.o.kg?"/kg":"";
+        return {titulo:z.x.item.nome,sub:rpzR(z.o.preco)+u+" · você pagou "+rpzR(+z.x.origem.ultimo_preco)+u+" · −"+rpzR(z.economia)+u,href:"#radar/produto/"+z.x.item.id,meta:z.o.confirmada?rkSelo("ok","Mesmo produto"):rkSelo("aviso","Conferir")}}),true))});
+    S.costume.forEach(function(g){cx.appendChild(h("h4",{class:"rac-t-cartao",text:(g.local==="Sem local registrado"?g.local:"No "+g.local)+" (onde você costuma comprar)"}));
+      cx.appendChild(h("p",{class:"rac-t-sec",text:g.itens.map(function(z){return z.x.item.nome}).join(" · ")}))});
+    var res=S.economia>0?"Economia estimada "+rpzR(S.economia)+" seguindo esta lista (uma unidade ou 1 kg de cada).":"Nenhuma oferta lida está abaixo do que você pagou para estes produtos; compre onde costuma.";
+    return rkCard("Lista da semana por mercado",h("div",{class:"rac-pilha"},h("p",{class:"rac-t-texto",text:res}),cx,S.conferir?rkAlerta("aviso","Confira antes de ir",S.conferir+" oferta(s) foram associadas pelo nome e pela medida: abra o produto e toque em \"É este produto\" ou \"Não é\"."):null),
+      {sub:(S.total===1?"1 produto perto":S.total+" produtos perto")+" da recompra, cada um no mercado onde está mais barato agora (ofertas lidas nos últimos "+NUCLEO.RDI_SEMANA_DIAS+" dias).",origem:"Preço padrão do site; entrega à parte. Só leitura: nada é comprado nem vai para carrinho."})}
   function rpzLojasCat(d){var n=(d.lojas||[]).filter(function(l){return l.fonte_padrao==="api"}).map(function(l){return l.nome});return n.length?n.join(" e "):"Atacadão e Sam's Club"}
   /* uma oferta em lista: produto, loja, preço e a comparação; "provável" pede conferência */
   function rpzLinhaOferta(it,o,alvo){var u=o.kg?"/kg":"",c=alvo?"abaixo do seu preço-alvo ("+rpzR(alvo)+")":o.pct!=null?(o.pct<0?String(-o.pct).replace(".",",")+"% abaixo":"+"+String(o.pct).replace(".",",")+"% acima")+" do que você pagou":"sem compra para comparar";
@@ -155,11 +167,23 @@
     corpo.appendChild(rpzCartaoAlvo(it,o));
     corpo.appendChild(rpzCartaoPago(it,o,origens));
     corpo.appendChild(rpzCartaoOfertas(it,o,d));
+    corpo.appendChild(rpzCartaoBusca(it,o));
     corpo.appendChild(rpzCartaoDados(it));
     corpo.appendChild(rpzCartaoEquiv(it,d));
     if(!fora){var sair=rkBtn("perigo","Tirar do Radar");sair.onclick=function(){if(!confirm("Tirar \""+it.nome+"\" do Radar? As compras e o histórico continuam guardados; dá para trazer de volta em Produtos → Fora do Radar."))return;
       rpzGravar(it,{removido_em:new Date().toISOString(),ativo:false},"Produto fora do Radar. As compras continuam na Central.")};
       corpo.appendChild(h("div",{class:"rpz-acoes rpz-rodape"},sair))}}
+  /* Entrega 3: busca geral (SerpApi / Google Shopping) para UM produto, reaproveitando a aba Descobrir do Radar clássico (rtMontarOfertas, js/radar.js):
+     só o dono (a função recusa a casa); sob demanda (nunca na rotina: a prova de conceito achou 93% de anúncios de outro produto em supermercado);
+     cada busca gasta 1 da cota gratuita (limite interno de 200 por mês e 20 por dia, reservado no banco, 048). Abre só quando o dono expande. */
+  function rpzCartaoBusca(it,o){var tit="Outras lojas da internet",sub="Busca no Google Shopping (pelo serviço SerpApi), só quando você pedir.";
+    if(PAPEL==="casa")return rkCard(tit,rkEstado("vazio","Só o dono da conta faz esta busca (ela usa a cota gratuita do serviço). As ofertas que ele acompanhar aparecem acima, em \"Ofertas nas lojas\"."),{sub:sub});
+    var alvo=h("div",{class:"rpz-busca"}),rec=rkRecolher("Procurar este produto na internet","cada busca usa 1 das 200 consultas gratuitas do mês",alvo,false),aberto=false;
+    rec.addEventListener("toggle",function(){if(!rec.open||aberto)return;aberto=true;alvo.appendChild(rkEstado("carregando","Abrindo a busca…"));
+      var pago=o&&+o.ultimo_preco>0?{unitario:+o.ultimo_preco,unidade:o.unidade||"un",data:o.ultima_compra||null}:null;
+      Promise.resolve().then(function(){if(typeof window.rtMontarOfertas!=="function")throw new Error("módulo da busca indisponível");return window.rtMontarOfertas(alvo,SB,EU,it.id,pago)})
+        .catch(function(e){aberto=false;rpzLog(e);alvo.innerHTML="";alvo.appendChild(rkEstado("erro","Não consegui abrir a busca: "+rpzTxtErro(e)+". Feche e abra de novo para tentar."))})});
+    return rkCard(tit,h("div",{class:"rac-pilha"},h("p",{class:"rac-t-sec",text:"Em produtos de supermercado a busca costuma trazer muitos anúncios de outro produto: confira cada um. \"Acompanhar\" guarda a oferta como a conferir; nada é comprado."}),rec),{sub:sub,origem:"Preço do anúncio, não confirmado na loja; entrega à parte."})}
   /* ofertas das lojas de catálogo: preço, comparação e a conferência "É este produto" / "Não é" (só o dono ou a casa confirmam; a regra nunca confirma sozinha sem EAN) */
   function rpzCartaoOfertas(it,o,d){var l=NUCLEO.rdiOfertas(it,o,d.ofertas,d.precos,d.lojas),cons=it.venda_por_kg||+it.medida_valor>0||!!it.gtin;
     if(!l.length)return rkCard("Ofertas nas lojas",rkEstado("vazio",cons?(it.proxima_consulta_em?"Nenhuma oferta igual achada na última consulta. Próxima consulta: "+rpzData(it.proxima_consulta_em)+".":"Ainda não consultado. A rotina consulta pela prioridade, poucos produtos por vez."):
@@ -270,6 +294,7 @@
     var cat=(d.lojas||[]).filter(function(l){return l.fonte_padrao==="api"}),sem=d.itens.filter(function(i){return !i.removido_em&&i.ativo!==false&&!(i.venda_por_kg||+i.medida_valor>0||i.gtin)}).length;
     corpo.appendChild(rkCard("Lojas consultadas",h("div",{class:"rac-pilha"},
       rkLista((cat.length?cat.map(function(l){return {titulo:l.nome,sub:"Catálogo público do site · preço do site; entrega à parte"}}):[{titulo:"Atacadão",sub:"Catálogo público do site"},{titulo:"Sam's Club",sub:"Catálogo público do site"}]).concat([
-        {titulo:"Confiança",sub:"Sem leitura pública de preço por enquanto (o site não oferece catálogo aberto); fica com o histórico das suas notas"},{titulo:"Carrefour",sub:"Pede verificação humana: não é consultado (nada é contornado)"}]),true),
+        {titulo:"Confiança",sub:"Sem leitura pública de preço por enquanto (o site não oferece catálogo aberto); fica com o histórico das suas notas"},{titulo:"Carrefour",sub:"Pede verificação humana: não é consultado (nada é contornado)"},
+        {titulo:"Google Shopping (SerpApi)",sub:"Busca sob demanda na ficha de cada produto, só pelo dono; cota gratuita (até 200 consultas por mês no Radar)"},{titulo:"Mercado Livre",sub:"Aguardando o aplicativo do dono no portal de desenvolvedores; sem ele, a API recusa a consulta"}]),true),
       h("p",{class:"rac-t-sec",text:"O preço lido é o padrão do site de cada loja: o catálogo público não informa o preço da loja da sua região, que pode ser diferente. Confira na loja antes de ir."+(sem?" "+sem+" produto(s) sem medida, código de barras ou \"vendido por kg\" não são consultados: complete em Dados do produto.":"")}),
       rkLink("sec","Abrir o Radar clássico (lojas)","#mercado/radar")),{sub:"Lojas aprovadas no teste técnico de 14/12/2026 (docs/radar-fontes.md)."}))}

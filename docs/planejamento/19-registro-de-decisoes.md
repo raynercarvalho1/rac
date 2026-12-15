@@ -539,3 +539,12 @@ Decisões técnicas tomadas pelo agente dentro das decisões do dono da seção 
 - **O servidor nunca muda a equivalência** (grant de coluna em `radar_ofertas`: só vendedor, código e data). **Motivo:** confirmar ou recusar é decisão do dono.
 - **Rodada a cada 3 horas com no máximo 15 produtos,** e o resumo às 8h num cron próprio. **Motivo:** caber no limite de tempo da Edge Function e ser educado com as lojas (uma pausa de 1,5 s entre produtos), dando conta de ~120 produtos por dia, bem acima dos ~13 devidos por dia.
 - **O aviso antigo (`avisosRadar`) continua só para ofertas de outras lojas.** **Motivo:** não avisar duas vezes a mesma oferta.
+
+## 25. Radar de Preços, Entrega 3: lista da semana e busca geral sob demanda (15/12/2026)
+
+Decisões técnicas dentro das decisões do dono (Q18 e Q19 da seção 23; detalhe em `docs/radar.md`, "Entrega 3").
+- **Lista da semana calculada na tela, sem tabela nova** (`NUCLEO.rdiSemana`): usa as ofertas disponíveis lidas nos últimos 14 dias e só conta economia quando a oferta é menor que o último preço pago; economia por unidade ou por kg. **Motivo:** é leitura de dados que já existem; oferta velha ou sem comparação daria economia falsa.
+- **Só leitura, sem carrinho nem checkout.** **Motivo:** decisão do dono (sem compra automática); a simulação de carrinho VTEX não é usada.
+- **SerpApi só sob demanda, na ficha, e só para o dono**, reaproveitando `rtMontarOfertas` e o orçamento atômico da 048; a descoberta da rotina segue desligada. **Motivo:** 93% de ruído em supermercado e a cota gratuita é da conta do dono; reaproveitar evita fluxo paralelo.
+- **Mercado Livre fica para depois do aplicativo do dono** (credenciais só nos Secrets da função). **Motivo:** a API exige aplicativo e credencial que só o dono cria.
+

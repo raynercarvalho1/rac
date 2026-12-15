@@ -3,7 +3,7 @@ titulo: Radar de Preços Entrega 2 no ar: 094 e 095 aplicadas, função radar v2
 tipo: estado
 categoria: radar
 tags: radar, 094, 095, versao, estado, cron
-estado: ativo
+estado: substituido
 origem: 15/12/2026
 data: 2026-12-15
 relacionados: estado/radar-entrega-1-093-aplicada, decisao/radar-entrega2-catalogo-e-alertas, erro/vtex-price-ja-e-por-kg

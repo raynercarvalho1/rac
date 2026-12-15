@@ -307,3 +307,9 @@ test("investigação de loja (Confiança): sinais da plataforma, sitemap, págin
   const js = ler("scripts/radar_sondar_sites.mjs");
   assert.ok(!/\b\d{5}-?\d{3}\b/.test(js), "nenhum CEP no script (o log do Actions é público)");
 });
+
+test("investigação · links de produto da página inicial e código do produto do Oracle Commerce", async () => {
+  const S = await import("../scripts/radar_sondar_sites.mjs");
+  assert.deepEqual(S.linksDeProduto('<a href="/cafe-pilao-500g/product/12345">x</a><a href="https://outra.com/product/9">y</a><a href="/institucional">z</a>', "www.loja.com.br"), ["https://www.loja.com.br/cafe-pilao-500g/product/12345"]);
+  assert.equal(S.idProdutoOcc("https://www.loja.com.br/cafe/product/12345"), "12345"); assert.equal(S.idProdutoOcc("https://www.loja.com.br/x"), null);
+});

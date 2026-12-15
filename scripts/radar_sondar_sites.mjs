@@ -137,7 +137,18 @@ export function sinais(html) {
 }
 export function sitemapsDe(robotsTxt) { return [...String(robotsTxt || "").matchAll(/^\s*sitemap\s*:\s*(\S+)/gim)].map((m) => m[1]).slice(0, 5); }
 export function urlsDoSitemap(xml) { return [...String(xml || "").matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => m[1]); }
-export function pareceProduto(u) { return /\/(produto|produtos|p)\/|\/p$|\/p\?|-p-\d|\/item\//i.test(u); }
+export function pareceProduto(u) { return /\/(produto|produtos|product|p)\/|\/p$|\/p\?|-p-\d|\/item\//i.test(u); }
+/* links de produto citados no HTML (relativos ou do mesmo host) */
+export function linksDeProduto(html, host) {
+  const out = [];
+  for (const m of String(html || "").matchAll(/href=["']([^"'#\s]+)["']/gi)) {
+    let u = m[1]; if (u.startsWith("//")) u = "https:" + u; else if (u.startsWith("/")) u = "https://" + host + u;
+    try { const x = new URL(u); if (x.host === host && pareceProduto(x.pathname)) out.push(x.origin + x.pathname); } catch (_) { /* link inválido */ }
+  }
+  return [...new Set(out)];
+}
+/* Oracle Commerce Cloud: o código do produto é o último pedaço do caminho /…/product/<id> */
+export function idProdutoOcc(u) { const m = /\/product\/([A-Za-z0-9_-]{1,40})\/?$/.exec(String(u || "")); return m ? m[1] : null; }
 export function precoNaPagina(html) {
   const ld = jsonLdProdutos(html).find((p) => p.preco);
   if (ld) return { origem: "JSON-LD", nome: ld.nome, preco: ld.preco };
@@ -173,7 +184,9 @@ export async function investigar(loja) {
     if (filho) { const f = await pedir(filho, "application/xml"); if (f.status === 200 && !bloqueio(f.status, f.corpo, f.cab)) { urls = urlsDoSitemap(f.corpo); linhas.push(`- sitemap filho ${filho}: ${urls.length} endereço(s); exemplos: ${urls.slice(0, 4).join(" · ")}`); } }
     break;
   }
-  const prod = urls.find(pareceProduto);
+  const daHome = linksDeProduto(home.corpo, host);
+  linhas.push(`- links de produto na página inicial: ${daHome.length}; exemplos: ${daHome.slice(0, 3).join(" · ") || "—"}`);
+  const prod = urls.find(pareceProduto) || daHome[0];
   if (!prod) { linhas.push("- nenhuma página de produto achada no sitemap"); return linhas.join("\n"); }
   let cp; try { cp = new URL(prod).pathname; } catch (_) { cp = "/"; }
   if (!robotsPermite(regras, cp)) { linhas.push("- página de produto proibida no robots.txt: " + prod); return linhas.join("\n"); }
@@ -181,6 +194,19 @@ export async function investigar(loja) {
   const b2 = bloqueio(pg.status, pg.corpo, pg.cab); if (b2) { linhas.push("- página de produto: " + b2 + " (parei)"); return linhas.join("\n"); }
   const pr = precoNaPagina(pg.corpo), sp = sinais(pg.corpo);
   linhas.push(`- página de produto ${prod}: HTTP ${pg.status}; preço público: ${pr ? pr.origem + " = " + pr.preco + (pr.nome ? " (" + pr.nome + ")" : "") : "não achado no HTML"}; pede loja/CEP: ${sp.escolheLoja ? "sim" : "não"}; APIs citadas: ${sp.apis.join(" · ") || "nenhuma"}`);
+  const id = idProdutoOcc(prod);
+  if (id && si.marcas.includes("oracle-commerce")) {
+    const caminho = "/ccstore/v1/products/" + encodeURIComponent(id);
+    if (!robotsPermite(regras, caminho)) { linhas.push("- API de produto (Oracle Commerce) proibida no robots.txt"); return linhas.join("\n"); }
+    const api = await pedir("https://" + host + caminho, "application/json");
+    const b3 = bloqueio(api.status, api.corpo, api.cab); if (b3) { linhas.push("- API de produto: " + b3 + " (parei)"); return linhas.join("\n"); }
+    let j = null; try { j = JSON.parse(api.corpo); } catch (_) { /* não é JSON */ }
+    const sku = j && Array.isArray(j.childSKUs) ? j.childSKUs[0] || {} : {};
+    const precoApi = j ? (j.salePrice ?? j.listPrice ?? sku.salePrice ?? sku.listPrice ?? null) : null;
+    const ean = j ? (sku.ean || sku.EAN || sku.upc || j.ean || null) : null;
+    const chavesPreco = j ? Object.keys(j).filter((k) => /price|preco/i.test(k)).slice(0, 12) : [];
+    linhas.push(`- API de produto ${caminho}: HTTP ${api.status}; nome: ${j && j.displayName ? String(j.displayName).slice(0, 60) : "—"}; preço: ${precoApi ?? "—"}; EAN: ${ean ? "sim" : "não"}; campos de preço: ${chavesPreco.join(", ") || "—"}; listas de preço por loja: ${j && (j.listPrices || j.salePrices) ? Object.keys(j.listPrices || j.salePrices).slice(0, 6).join(", ") : "—"}`);
+  }
   return linhas.join("\n");
 }
 

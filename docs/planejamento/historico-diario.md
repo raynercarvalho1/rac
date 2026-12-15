@@ -3485,8 +3485,10 @@ Família e da Casa.
 - **Ajustes** lista o Google Shopping (SerpApi) e o Mercado Livre (aguardando o aplicativo do dono). Versão do site `2026-12-15.3`.
 - **Testes:** `radar_entrega2` com o caso da lista da semana (agrupamento, economia, conferência, vazio) e a tela a 440 × 956 (dono no claro, Fernanda no escuro), sem rolagem lateral.
 
+- **Publicado e conferido:** PR #279 (CI verde, squash `fec3d2c`); site no ar com `2026-12-15.3` (`sw.js`, `index.html`, `radar-precos.js` e `nucleo.js` servidos com a lista da semana e a busca). Sem migration e sem mudança na função.
+
 ### 2. O que estamos fazendo
-- Publicação da Entrega 3 (PR, CI e conferência do site no ar). A busca SerpApi não foi executada pelo agente em produção: o teste real depende do dono logado.
+- A busca SerpApi pela ficha não foi executada pelo agente em produção: o teste real depende do dono logado. A lista da semana só mostra mercado quando houver oferta recente mais barata que o último preço pago.
 
 ### 3. O que vamos fazer
 - Prova de conceito do Mercado Livre quando o dono criar o aplicativo e guardar as credenciais nos Secrets da função.

@@ -1879,9 +1879,10 @@
   }
   /* ---------- Juntar produtos com nomes diferentes (pedido online × nota do Mercado; docs/central-compras.md, "Juntar produtos") ----------
      Só o dono. O sistema só SUGERE (NUCLEO.cmSugerirJuncoes); juntar e separar gravam só PESSOAL["mercado-equivalencias"]: o pedido gravado, os valores e a categoria não mudam. */
-  function gravarEquiv(mapa, msg, depois, cats) {
+  function gravarEquiv(mapa, msg, depois, cats, dist) {
     if (typeof pessoalGravar !== "function") { msg.textContent = "Não consegui guardar agora."; return; }
     var v = { v: 1, itens: mapa }; cats = cats || equivCatLer(); if (Object.keys(cats).length) v.categorias = cats;
+    dist = dist || equivDistLer(); if (dist.length) v.distintos = dist;   /* "Não são iguais" da fila de repetidos: preservado em toda gravação */
     pessoalGravar("mercado-equivalencias", v, function (erro) { if (erro) msg.textContent = erro; });
     if (typeof PESSOAL !== "undefined" && PESSOAL) PESSOAL["mercado-equivalencias"] = v;
     cuMemo = null; depois();
@@ -1913,66 +1914,79 @@
     p.appendChild(msg);
     return p;
   }
-  /* na aba Produtos: todas as sugestões e as junções feitas, num quadro recolhido */
-  function painelJuncoes() {
-    var caixa = h("details", { class: "mknota" }), corpo = h("div", null), rot = h("span", { class: "sub", text: " carregando…" });
-    caixa.appendChild(h("summary", null, h("span", { class: "mkn" }, h("b", { text: "Pedidos online com nome diferente" }), rot)));
-    caixa.appendChild(corpo);
-    function pintar() {
-      var N = NU(), lin = N.cmLinhas(centralDados().compras), sug = N.cmSugerirJuncoes(lin), mapa = equivLer(), feitos = [], msg = h("p", { class: "sub", role: "status" });
-      lin.forEach(function (x) { if (x.nome_original && !feitos.some(function (f) { return f[0] === x.nome_original; })) feitos.push([x.nome_original, x.produto]); });
-      rot.textContent = " · " + sug.length + (sug.length === 1 ? " sugestão" : " sugestões") + " · " + feitos.length + (feitos.length === 1 ? " junção feita" : " junções feitas") + (Object.keys(mapa).length > feitos.length ? " (outras sem compra no histórico)" : "");
-      corpo.innerHTML = "";
-      corpo.appendChild(h("p", { class: "sub", text: "O mesmo produto pode vir com nomes diferentes na nota do Mercado e no pedido online. Juntar só muda o nome na Central (o pedido não muda); dá para separar quando quiser. Nada é juntado sozinho." }));
-      sug.forEach(function (s) {
-        var l = h("div", { class: "mkitem" }, h("b", { text: "“" + s.origem + "”" }), h("span", { class: "sub", text: "pedido online · " + s.categoria + " · " + s.compras + (s.compras === 1 ? " compra" : " compras") + " · parece com:" }));
-        s.candidatos.forEach(function (c) { l.appendChild(h("div", { class: "rtlinha" }, h("span", { text: c.nome + " (" + (c.fonte === "nota" ? "Mercado" : "online") + ", " + c.pontos + "%)" }), botaoAcao("Juntar", true, function () { juntarProduto(s.origem, c.nome, msg, pintar); }))); });
-        corpo.appendChild(l);
-      });
-      if (!sug.length) corpo.appendChild(h("p", { class: "empty", text: "Nenhuma sugestão agora." }));
-      if (feitos.length) { corpo.appendChild(h("h3", { text: "Junções feitas" })); feitos.forEach(function (f) { corpo.appendChild(h("div", { class: "rtlinha" }, h("span", { text: "“" + f[0] + "” → " + f[1] }), botaoAcao("Separar", false, function () { separarProduto(f[0], msg, pintar); }))); }); }
-      corpo.appendChild(msg);
-    }
-    if (onl === null) loadOnline().then(pintar); else pintar();
-    return h("div", { class: "panel" }, caixa);
+  /* "Não são iguais" lembrados na conta (mesma chave PESSOAL, campo "distintos"; dono e casa) */
+  function equivDistLer() { return NU().cmDistintos(typeof PESSOAL !== "undefined" && PESSOAL ? PESSOAL["mercado-equivalencias"] : null); }
+  /* botão do Design System que se desliga no toque (evita juntar duas vezes) */
+  function botaoRk(tipo, txt, f) { var b = h("button", { type: "button", class: "rac-btn rac-btn--" + tipo, text: txt }); b.onclick = function () { b.disabled = true; f(); }; return b; }
+  function seloRep(tipo, txt) { return h("span", { class: "rac-selo rac-selo--" + tipo }, h("span", { "aria-hidden": "true", text: tipo === "ok" ? "✓" : "⚠" }), txt); }
+  /* aviso flutuante (a pessoa pode estar no meio da lista, longe da linha de status do topo) */
+  function avisoRep(txt) {
+    if (!txt || typeof document === "undefined" || !document.body) return;
+    var t = h("div", { class: "wk-toast rep-toast", role: "status", text: txt }); document.body.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 3500);
   }
-  /* ---------- Produtos: renomear, juntar repetidos e trocar categoria ---------- */
+  /* na aba Produtos: as junções de pedido online já feitas (para separar), num quadro recolhido. As sugestões ficam na fila "Possíveis repetidos". */
+  function painelJuncoes(depois) {
+    var feitos = [], msg = h("p", { class: "rac-t-sec", role: "status" });
+    NU().cmLinhas(centralDados().compras).forEach(function (x) { if (x.nome_original && !feitos.some(function (f) { return f[0] === x.nome_original; })) feitos.push([x.nome_original, x.produto]); });
+    if (!feitos.length) return null;
+    var corpo = h("div", { class: "rac-recolher-corpo" }, h("p", { class: "rac-t-sec", text: "O pedido gravado não muda: só o nome na Central. Separar desfaz a junção." }));
+    feitos.forEach(function (f) { corpo.appendChild(h("div", { class: "rep-feito" }, h("span", { text: "“" + f[0] + "” → " + f[1] }), botaoRk("sec", "Separar", function () { separarProduto(f[0], msg, depois); }))); });
+    corpo.appendChild(msg);
+    return h("details", { class: "rac-recolher rep-feitos" }, h("summary", null, h("span", { text: "Pedidos online juntados (" + feitos.length + ")" })), corpo);
+  }
+  /* ---------- Produtos: renomear, juntar repetidos e trocar categoria ----------
+     Fila "Possíveis repetidos" (NUCLEO.ccrParecidos: notas do Mercado e produtos só de pedido online), confirmação antes de juntar e barra fixa de seleção
+     (docs/central-compras.md, "Fila de possíveis repetidos"). Nota × nota junta no banco (sem volta); pedido online junta em PESSOAL (dá para separar). */
   function viewProdutos(body) {
     var p = panel("Produtos", "Junte nomes diferentes do mesmo produto para o histórico de preços ficar num lugar só. A categoria escolhida aqui vale para todas as compras do produto.");
     var tools = h("div", { class: "vfil" });
     var q = h("input", { type: "search", placeholder: "Buscar produto", "aria-label": "Buscar produto", autocomplete: "off" });
-    var juntar = h("button", { type: "button", class: "ghostbtn pri", disabled: "", text: "Juntar selecionados" });
-    tools.appendChild(q); tools.appendChild(juntar); p.appendChild(tools);
-    var form = h("div", { class: "mkmerge", hidden: "" }); p.appendChild(form);
+    tools.appendChild(q); p.appendChild(tools);
     var info = h("p", { class: "sub", role: "status" }); p.appendChild(info);
     var list = h("div", { class: "mkplist" }); p.appendChild(list);
-    if (ehDono()) body.appendChild(painelJuncoes());   /* pedido online × nota com nomes diferentes (dono e casa) */
-    var sugBox = h("div"); body.appendChild(sugBox);   /* possíveis repetidos (NUCLEO.ccrSugerirJuntar): só pré-seleciona; quem junta é o botão de sempre */
-    body.appendChild(p);
+    var barra = h("div", { class: "rep-barra", hidden: "", role: "region", "aria-label": "Produtos selecionados" }); p.appendChild(barra);
+    var filaBox = h("div"), feitosBox = h("div");
+    body.appendChild(filaBox); body.appendChild(feitosBox); body.appendChild(p);
     var prods = [], sel = {};
     var cats = listaCats(rows);
     var stats = groupBy(rows, function (x) { return x.produto_id || ""; });
     function carregar() {
       info.textContent = "Carregando…";
       return sb.from("produtos").select("id,nome,categoria,unidade").order("nome").then(ok).then(function (d) {
-        d.forEach(function (x) { x.categoria = catOf(x.categoria); }); prods = d; cats = listaCats(rows.concat(d)); info.textContent = d.length + " produtos"; draw();
+        d.forEach(function (x) { x.categoria = catOf(x.categoria); }); prods = d; cats = listaCats(rows.concat(d)); info.textContent = d.length + " produtos"; draw(true);
       }).catch(function (e) { info.textContent = "Não consegui carregar os produtos: " + e.message; });
     }
-    function selecionados() { return prods.filter(function (x) { return sel[x.id]; }); }
-    function atualizarBotao() { var n = selecionados().length; juntar.disabled = n < 2; juntar.textContent = n >= 2 ? "Juntar " + n + " selecionados" : "Juntar selecionados"; }
     function salvar(promessa, okMsg) {
       info.textContent = "Salvando…";
-      return promessa.then(ok).then(function () { info.textContent = okMsg; return loadRows(true); })
+      return promessa.then(ok).then(function () { info.textContent = okMsg; avisoRep(okMsg); return loadRows(true); })
         .then(function () { stats = groupBy(rows, function (x) { return x.produto_id || ""; }); return carregar(); })
-        .catch(function (e) { info.textContent = /duplicate|unique/i.test(e.message) ? "Já existe um produto com esse nome. Para juntar os dois, marque ambos e use “Juntar selecionados”." : "Não consegui salvar: " + e.message; draw(); });
+        .catch(function (e) { info.textContent = /duplicate|unique/i.test(e.message) ? "Já existe um produto com esse nome. Para juntar os dois, marque ambos e toque em Juntar." : "Não consegui salvar: " + e.message; avisoRep(info.textContent); draw(true); });
     }
-    function draw() {
+    /* todos os produtos da aba: notas (tabela produtos) e os que só existem em pedidos online (dono e casa) */
+    function itens() {
+      var out = prods.map(function (x) { return { k: "n:" + x.id, fonte: "nota", id: x.id, nome: x.nome, categoria: x.categoria, compras: (stats[x.id] || []).length }; });
+      if (!ehDono() || onl === null) return out;
+      var N = NU(), g = groupBy(N.cmLinhas(centralDados().compras), function (x) { return x.produto; }), temNota = {};
+      prods.forEach(function (x) { temNota[N.mkChave(x.nome)] = 1; });   /* mesmo nome de um produto da nota (mesmo sem compra lida): já é o mesmo produto na Central */
+      Object.keys(g).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (n) {
+        var r = g[n]; if (!r.every(function (x) { return x.fonte === "online"; }) || temNota[N.mkChave(n)]) return;
+        var d = N.mkcProduto(r), o = {}; r.forEach(function (x) { o[x.nome_original || x.produto] = 1; });
+        out.push({ k: "o:" + n, fonte: "online", nome: n, categoria: d ? d.categoria : "Outros", compras: r.length, origens: Object.keys(o), d: d, linhas: r });
+      });
+      return out;
+    }
+    function selecionados() { return itens().filter(function (x) { return sel[x.k]; }); }
+    function caixa(x) {
+      var cb = h("input", { type: "checkbox", "aria-label": "Selecionar " + x.nome, checked: sel[x.k] ? "" : null });
+      cb.onchange = function () { if (cb.checked) sel[x.k] = 1; else delete sel[x.k]; atualizarBarra(); };
+      return cb;
+    }
+    function draw(tudo) {
       var nq = norm(q.value); cats = listaCats(rows.concat(prods));
       list.innerHTML = "";
       prods.filter(function (x) { return !nq || norm(x.nome + " " + x.categoria).indexOf(nq) >= 0; }).forEach(function (x) {
         var compras = stats[x.id] || [];
-        var cb = h("input", { type: "checkbox", "aria-label": "Selecionar " + x.nome, checked: sel[x.id] ? "" : null });
-        cb.onchange = function () { if (cb.checked) sel[x.id] = 1; else delete sel[x.id]; atualizarBotao(); };
         var nome = h("input", { type: "text", value: x.nome, "aria-label": "Nome do produto", class: "mkpname" });
         nome.onchange = function () { var v = nome.value.trim(); if (!v || v === x.nome) { nome.value = x.nome; return; } salvar(sb.from("produtos").update({ nome: v }).eq("id", x.id), "Nome atualizado."); };
         var cat = h("select", { "aria-label": "Categoria" }, cats.concat(cats.indexOf(x.categoria) < 0 ? [x.categoria] : []).map(function (c) { return h("option", { value: c, selected: c === x.categoria ? "" : null, text: c }); }));
@@ -1985,91 +1999,123 @@
           var ren = h("button", { type: "button", class: "ghostbtn mkpren", "aria-label": "Renomear " + x.nome, text: "Renomear" });
           ren.onclick = function () {
             celNome.innerHTML = "";
-            var ok = h("button", { type: "button", class: "ghostbtn pri mkpren", text: "Salvar" }), no = h("button", { type: "button", class: "ghostbtn mkpren", text: "Cancelar" });
+            var okb = h("button", { type: "button", class: "ghostbtn pri mkpren", text: "Salvar" }), no = h("button", { type: "button", class: "ghostbtn mkpren", text: "Cancelar" });
             nome.onchange = null; nome.value = x.nome;
-            var gravar = function () { var v = nome.value.trim(); if (!v || v === x.nome) { draw(); return; } salvar(sb.from("produtos").update({ nome: v }).eq("id", x.id), "Nome atualizado."); };
-            ok.onclick = gravar; no.onclick = function () { draw(); };
-            nome.onkeydown = function (e) { if (e && e.key === "Enter") gravar(); else if (e && e.key === "Escape") draw(); };
-            celNome.appendChild(nome); celNome.appendChild(ok); celNome.appendChild(no); if (nome.focus) nome.focus();
+            var gravar = function () { var v = nome.value.trim(); if (!v || v === x.nome) { draw(false); return; } salvar(sb.from("produtos").update({ nome: v }).eq("id", x.id), "Nome atualizado."); };
+            okb.onclick = gravar; no.onclick = function () { draw(false); };
+            nome.onkeydown = function (e) { if (e && e.key === "Enter") gravar(); else if (e && e.key === "Escape") draw(false); };
+            celNome.appendChild(nome); celNome.appendChild(okb); celNome.appendChild(no); if (nome.focus) nome.focus();
           };
           celNome.appendChild(ver); celNome.appendChild(ren);
         }
-        list.appendChild(h("div", { class: "mkprow" }, cb, celNome, cat,
+        list.appendChild(h("div", { class: "mkprow" }, caixa({ k: "n:" + x.id, nome: x.nome }), celNome, cat,
           h("span", { class: "sub", text: compras.length + (compras.length === 1 ? " compra" : " compras") + (compras.length ? " · " + money(compras[compras.length - 1].valor_unitario) + (x.unidade === "kg" ? "/kg" : "") : "") })));
       });
       linhasOnline(nq);
-      atualizarBotao();
-      desenharSugestoes();
+      atualizarBarra();
+      if (tudo) { desenharFila(); feitosBox.innerHTML = ""; if (ehDono() && onl !== null) { var pj = painelJuncoes(function () { draw(true); }); if (pj) feitosBox.appendChild(pj); } }
     }
-    function desenharSugestoes() {
-      sugBox.innerHTML = "";
-      var ign = st.sugIgn || (st.sugIgn = {}), sug = NU().ccrSugerirJuntar(prods).filter(function (g) { return !ign[g.chave]; });
-      if (!sug.length) return;
-      var ps = panel("Possíveis repetidos (" + sug.length + ")", "Nomes que parecem o mesmo produto (unidade escrita de outro jeito, número no fim, acentos). Confira e junte: o histórico de preços fica num lugar só.");
-      sug.slice(0, st.sugTodas ? sug.length : 5).forEach(function (g) {
-        var marcar = h("button", { type: "button", class: "ghostbtn pri", text: "Selecionar para juntar" }), nao = h("button", { type: "button", class: "ghostbtn", text: "Não são iguais" });
-        marcar.onclick = function () { sel = {}; g.ids.forEach(function (id) { sel[id] = 1; }); q.value = ""; draw(); info.textContent = "Selecionei " + g.ids.length + " produtos. Confira na lista e toque em “Juntar " + g.ids.length + " selecionados”."; if (juntar.scrollIntoView) juntar.scrollIntoView({ block: "center", behavior: "smooth" }); };
-        nao.onclick = function () { ign[g.chave] = 1; desenharSugestoes(); };
-        ps.appendChild(h("div", { class: "mk-dest" }, h("b", { text: g.nomes.join(" · ") }), h("div", { class: "vfil" }, marcar, nao)));
+    /* fila de pares prováveis: 5 por vez (os certos primeiro, os "talvez" depois); some quando não há nada pendente */
+    function desenharFila() {
+      filaBox.innerHTML = "";
+      var N = NU(), dist = equivDistLer(), pares = N.ccrParecidos(itens(), dist);
+      if (!pares.length) return;
+      var msg = h("p", { class: "rac-t-sec", role: "status" }), lista = h("div", { class: "rep-lista" });
+      var lado = function (x) { return h("div", { class: "rep-lado" }, h("b", { text: x.nome }), h("span", { class: "rac-t-legenda", text: x.compras + (x.compras === 1 ? " compra" : " compras") + " · " + x.categoria + (x.fonte === "online" ? " · pedido online" : "") })); };
+      pares.slice(0, st.repTodos ? pares.length : 5).forEach(function (pr) {
+        var nao = botaoRk("sec", "Não são iguais", function () { gravarEquiv(equivLer(), msg, desenharFila, equivCatLer(), N.cmDistinguir(dist, pr.a.nome, pr.b.nome)); });
+        var jun = h("button", { type: "button", class: "rac-btn rac-btn--pri", text: "Juntar" }); jun.onclick = function () { abrirFolha([pr.a, pr.b]); };
+        lista.appendChild(h("div", { class: "rep-par" },
+          h("div", { class: "rep-nomes" }, lado(pr.a), h("span", { class: "rep-x", "aria-hidden": "true", text: "×" }), lado(pr.b)),
+          h("div", { class: "rep-pe" }, seloRep(pr.talvez ? "aviso" : "ok", pr.talvez ? "Talvez" : "Provável"), h("span", { class: "rac-t-legenda", text: pr.motivo }), h("span", { class: "rep-acoes" }, nao, jun))));
       });
-      if (sug.length > 5) { var vt = h("button", { type: "button", class: "ghostbtn", text: st.sugTodas ? "Mostrar só 5" : "Ver as " + sug.length }); vt.onclick = function () { st.sugTodas = !st.sugTodas; desenharSugestoes(); }; ps.appendChild(h("div", { class: "vfil" }, vt)); }
-      sugBox.appendChild(ps);
+      var card = h("section", { class: "rac-card rep-fila", "aria-label": "Possíveis repetidos" },
+        h("div", { class: "rac-card-cab" }, h("h3", { class: "rac-t-cartao", text: "Possíveis repetidos · " + pares.length })),
+        h("p", { class: "rac-t-sec", style: "margin:0", text: "Nomes que parecem o mesmo produto (palavra cortada, abreviação, unidade escrita de outro jeito). Confira cada par: juntar deixa o histórico de preços num lugar só." }),
+        lista);
+      if (pares.length > 5) { var vt = h("button", { type: "button", class: "rac-btn rac-btn--ter", text: st.repTodos ? "Mostrar só 5" : "Ver todos (" + pares.length + ")" }); vt.onclick = function () { st.repTodos = !st.repTodos; desenharFila(); }; card.appendChild(h("div", null, vt)); }
+      card.appendChild(msg);
+      filaBox.appendChild(card);
+    }
+    /* barra fixa (rodapé): aparece com 2 ou mais marcados; a pessoa não precisa subir até o topo */
+    function atualizarBarra() {
+      var l = selecionados(), n = l.length; barra.innerHTML = ""; barra.hidden = n < 2; if (n < 2) return;
+      var j = h("button", { type: "button", class: "rac-btn rac-btn--pri", text: "Juntar" }), lp = h("button", { type: "button", class: "rac-btn rac-btn--ter", text: "Limpar" });
+      j.onclick = function () { abrirFolha(selecionados()); }; lp.onclick = function () { sel = {}; draw(false); };
+      barra.appendChild(h("span", { class: "rep-barra-n", text: n + " selecionados" })); barra.appendChild(lp); barra.appendChild(j);
+    }
+    /* confirmação: os produtos com as compras de cada um, o nome que fica (o mais completo, editável) e a categoria (a que não for "Outros") */
+    function abrirFolha(l) {
+      var N = NU(), melhor = l[0], cobj = { categoria: l[0].categoria, compras: l[0].compras };
+      l.slice(1).forEach(function (x) { if (N.ccrNomeFinal(melhor, x) === x.nome) melhor = x; cobj = { categoria: N.ccrCategoriaFinal(cobj, x), compras: Math.max(cobj.compras, x.compras) }; });
+      var notas = l.filter(function (x) { return x.fonte === "nota"; }), opts = cats.concat(cats.indexOf(cobj.categoria) < 0 ? [cobj.categoria] : []);
+      var nome = h("input", { type: "text", class: "rac-campo-entrada", id: "rep-nome", value: melhor.nome, maxlength: "120", autocomplete: "off" });
+      var cat = h("select", { class: "rac-campo-entrada", id: "rep-cat" }, opts.map(function (c) { return h("option", { value: c, selected: c === cobj.categoria ? "" : null, text: c }); }));
+      var erro = h("p", { class: "rep-erro", role: "alert" }), sim = h("button", { type: "button", class: "rac-btn rac-btn--pri", text: "Juntar" }), nao = h("button", { type: "button", class: "rac-btn rac-btn--sec", text: "Cancelar" });
+      var fundo = h("div", { class: "capfundo rep-fundo", role: "presentation" }), folha = h("div", { class: "capfolha panel rep-folha", role: "dialog", "aria-modal": "true", "aria-label": "Juntar produtos" });
+      folha.appendChild(h("div", { class: "caph" }, h("b", { text: "Juntar " + l.length + " produtos em um só" })));
+      folha.appendChild(h("ul", { class: "rep-quais" }, l.map(function (x) { return h("li", null, h("b", { text: x.nome }), h("span", { class: "rac-t-legenda", text: x.compras + (x.compras === 1 ? " compra" : " compras") + " · " + x.categoria + (x.fonte === "online" ? " · pedido online" : "") })); })));
+      folha.appendChild(h("div", { class: "rac-campo" }, h("label", { class: "rac-campo-rotulo", "for": "rep-nome", text: "Nome que fica" }), nome));
+      folha.appendChild(h("div", { class: "rac-campo" }, h("label", { class: "rac-campo-rotulo", "for": "rep-cat", text: "Categoria" }), cat));
+      folha.appendChild(h("p", { class: "rac-t-sec", text: notas.length >= 2 ? "As compras de todos passam para um produto só. Isso não pode ser desfeito." : "O pedido online não muda: só o nome na Central. Dá para separar depois." }));
+      folha.appendChild(erro); folha.appendChild(h("div", { class: "rep-folha-acoes" }, nao, sim));
+      fundo.appendChild(folha); document.body.appendChild(fundo);
+      function tecla(e) { if (e.key === "Escape") fechar(); }
+      function fechar() { if (document.removeEventListener) document.removeEventListener("keydown", tecla, true); if (fundo.parentNode) fundo.parentNode.removeChild(fundo); }
+      if (document.addEventListener) document.addEventListener("keydown", tecla, true);
+      fundo.onclick = function (e) { if (e && e.target === fundo) fechar(); };
+      nao.onclick = fechar;
+      sim.onclick = function () { executar(l, nome.value, cat.value, function (t) { erro.textContent = t; }, fechar); };
+      if (nome.focus) setTimeout(function () { try { nome.focus(); } catch (e) { } }, 30);
+      return { fundo: fundo, nome: nome, cat: cat, sim: sim, nao: nao, erro: erro };
+    }
+    function executar(l, final, cat, aviso, fechar) {
+      var N = NU(), f = String(final || "").replace(/\s+/g, " ").trim(), notas = l.filter(function (x) { return x.fonte === "nota"; }), onls = l.filter(function (x) { return x.fonte === "online"; });
+      if (!f) { aviso("Escreva o nome que fica."); return; }
+      var conflito = prods.filter(function (x) { return x.nome === f && !notas.some(function (y) { return y.id === x.id; }); })[0];
+      if (conflito) { aviso("Já existe outro produto chamado “" + f + "”. Junte ele também (marque os três)."); return; }
+      var origens = []; onls.forEach(function (o) { origens = origens.concat(o.origens || [o.nome]); });
+      var pes = N.cmJuntarVarios(equivLer(), equivCatLer(), { antigos: l.map(function (x) { return x.nome; }), origens: origens, final: f, categoria: onls.length ? cat : "" });
+      if (!pes.ok) { aviso(pes.erro); return; }
+      var mudou = JSON.stringify(pes.mapa) !== JSON.stringify(equivLer()) || JSON.stringify(pes.categorias) !== JSON.stringify(equivCatLer());
+      var feito = l.length + " produtos juntados em “" + f + "”.";
+      var gravarPes = function () { if (mudou) gravarEquiv(pes.mapa, info, function () { }, pes.categorias); };
+      fechar(); l.forEach(function (x) { delete sel[x.k]; });
+      if (!notas.length) { gravarPes(); info.textContent = feito; avisoRep(feito); draw(true); return; }
+      var alvo = notas.slice().sort(function (a, b) { return b.compras - a.compras; })[0], outros = notas.filter(function (x) { return x.id !== alvo.id; }).map(function (x) { return x.id; });
+      var passo = (outros.length ? sb.from("itens").update({ produto_id: alvo.id }).in("produto_id", outros).then(ok).then(function () { return sb.from("produtos").delete().in("id", outros).then(ok); }) : Promise.resolve())
+        .then(function () { return sb.from("produtos").update({ nome: f, categoria: cat }).eq("id", alvo.id); }).then(ok)
+        .then(function () { gravarPes(); return { data: null }; });
+      salvar(passo, feito);
     }
     /* produtos que só existem em pedidos online não estão na tabela produtos: entram na mesma lista, com nome e categoria editáveis (junção e PESSOAL, sem tocar no pedido) */
     function linhasOnline(nq) {
       if (!ehDono()) return;
-      if (onl === null) { loadOnline().then(draw); return; }
-      var N = NU(), g = groupBy(N.cmLinhas(centralDados().compras), function (x) { return x.produto; }), n0 = 0;
-      Object.keys(g).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (n) {
-        var r = g[n]; if (!r.every(function (x) { return x.fonte === "online"; })) return;
-        var d = N.mkcProduto(r), catX = d ? d.categoria : "Outros"; if (nq && norm(n + " " + catX).indexOf(nq) < 0) return;
+      if (onl === null) { loadOnline().then(function () { draw(true); }); return; }
+      var N = NU(), n0 = 0;
+      itens().filter(function (x) { return x.fonte === "online"; }).forEach(function (x) {
+        var n = x.nome, d = x.d, catX = x.categoria; if (nq && norm(n + " " + catX).indexOf(nq) < 0) return;
         n0++;
-        var origens = {}; r.forEach(function (x) { origens[x.nome_original || x.produto] = 1; });
         var nome = h("input", { type: "text", value: n, maxlength: "160", "aria-label": "Nome do produto", class: "mkpname" });
         nome.onchange = function () {
           var v = nome.value.replace(/\s+/g, " ").trim(); if (!v || v === n) { nome.value = n; return; }
-          var on = N.cmRenomearOn(equivLer(), equivCatLer(), Object.keys(origens), n, v); if (!on.ok) { info.textContent = on.erro; nome.value = n; return; }
-          info.textContent = "Salvando…"; gravarEquiv(on.mapa, info, function () { info.textContent = "Nome atualizado."; draw(); }, on.categorias);
+          var on = N.cmRenomearOn(equivLer(), equivCatLer(), x.origens, n, v); if (!on.ok) { info.textContent = on.erro; nome.value = n; return; }
+          info.textContent = "Salvando…"; gravarEquiv(on.mapa, info, function () { info.textContent = "Nome atualizado."; draw(true); }, on.categorias);
         };
         var opts = cats.concat(cats.indexOf(catX) < 0 ? [catX] : []);
         var cat = h("select", { "aria-label": "Categoria" }, opts.map(function (c) { return h("option", { value: c, selected: c === catX ? "" : null, text: c }); }));
         cat.onchange = function () {
-          var v = N.mkClasseValida(cat.value, "", rows.map(function (x) { return x.mercado; })); if (!v.ok) { info.textContent = v.erro; return; }
+          var v = N.mkClasseValida(cat.value, "", rows.map(function (y) { return y.mercado; })); if (!v.ok) { info.textContent = v.erro; return; }
           var c = N.cmCategoriaOnDefinir(equivCatLer(), n, v.categoria); if (!c.ok) { info.textContent = c.erro; return; }
-          info.textContent = "Salvando…"; gravarEquiv(equivLer(), info, function () { info.textContent = "Categoria atualizada."; draw(); }, c.categorias);
+          info.textContent = "Salvando…"; gravarEquiv(equivLer(), info, function () { info.textContent = "Categoria atualizada."; draw(true); }, c.categorias);
         };
         var ult = d && d.unidades[0] && d.unidades[0].ultimo ? " · " + money(d.unidades[0].ultimo.preco) : "";
-        list.appendChild(h("div", { class: "mkprow" }, h("span", { class: "sub", text: "online" }), nome, cat,
-          h("span", { class: "sub" }, r.length + (r.length === 1 ? " compra" : " compras") + ult + " · ", h("a", { class: "link", href: linkProd(n), text: "abrir" }))));
+        list.appendChild(h("div", { class: "mkprow" }, caixa(x), h("span", { class: "rep-online" }, nome, h("span", { class: "sub", text: "online" })), cat,
+          h("span", { class: "sub" }, x.linhas.length + (x.linhas.length === 1 ? " compra" : " compras") + ult + " · ", h("a", { class: "link", href: linkProd(n), text: "abrir" }))));
       });
       if (n0) info.textContent = prods.length + " produtos + " + n0 + " só de pedidos online";
     }
-    juntar.onclick = function () {
-      var l = selecionados(); if (l.length < 2) return;
-      var mais = l.slice().sort(function (a, b) { return (stats[b.id] || []).length - (stats[a.id] || []).length; })[0];
-      form.innerHTML = ""; form.hidden = false;
-      var nome = h("input", { type: "text", value: mais.nome, "aria-label": "Nome final" });
-      var cat = h("select", { "aria-label": "Categoria final" }, cats.map(function (c) { return h("option", { value: c, selected: c === mais.categoria ? "" : null, text: c }); }));
-      var go = h("button", { type: "button", text: "Juntar" }), cancel = h("button", { type: "button", class: "ghostbtn", text: "Cancelar" });
-      cancel.onclick = function () { form.hidden = true; };
-      go.onclick = function () {
-        var alvo = mais, outros = l.filter(function (x) { return x.id !== alvo.id; }).map(function (x) { return x.id; });
-        var novoNome = nome.value.trim() || alvo.nome;
-        form.hidden = true;
-        info.textContent = "Juntando…";
-        var conflito = prods.filter(function (x) { return x.nome === novoNome && x.id !== alvo.id && outros.indexOf(x.id) < 0; })[0];
-        if (conflito) { info.textContent = "Já existe outro produto chamado “" + novoNome + "”. Marque ele também para juntar todos."; return; }
-        var passo = sb.from("itens").update({ produto_id: alvo.id }).in("produto_id", outros).then(ok)
-          .then(function () { return sb.from("produtos").delete().in("id", outros).then(ok); })
-          .then(function () { return sb.from("produtos").update({ nome: novoNome, categoria: cat.value }).eq("id", alvo.id); });
-        sel = {};
-        salvar(passo, l.length + " produtos juntados em “" + novoNome + "”.");
-      };
-      form.appendChild(h("p", { class: "sub", text: "Juntar " + l.length + " produtos em um só. As compras de todos passam para ele." }));
-      form.appendChild(h("div", { class: "vfil" }, nome, cat, go, cancel));
-      nome.focus();
-    };
-    q.addEventListener("input", draw);
+    q.addEventListener("input", function () { draw(false); });
     carregar();
   }
 

@@ -264,17 +264,64 @@ test("juntar pela página do produto (dono): o pedido online sugere o produto pa
   assert.deepEqual(escritas(calls), [], "nada no banco de compras");
 });
 
-test("junção na Central e na aba Produtos: o pedido aberto mostra o nome do pedido; a aba Produtos lista sugestões e junções; a casa vê e faz o mesmo (16/11/2026)", async () => {
+test("junção na Central: o pedido aberto mostra o nome do pedido; a casa vê o produto pelo nome do pedido (16/11/2026)", async () => {
   const pessoal = { "mercado-equivalencias": { v: 1, itens: { [N.cmChaveOn("Ração Golden 10kg")]: "Ração Golden Adulto 10kg" } } };
   Object.assign(T.st, { mes: "2026-11", kpi: "mes", kpiNota: "online:o1", pick: null }); await abrir("central", "", { linhas: COM_PET, pessoal, cu: { per: "tudo" } }); let t = tudo();
   assert.ok(t.includes("Ração Golden Adulto 10kg") && t.includes("no pedido: Ração Golden 10kg"), "o pedido mostra o produto juntado e o nome original");
-  await abrir("produtos", "", { linhas: COM_PET, db: { produtos: [] } }); await esperar(); t = tudo();
-  assert.ok(t.includes("Pedidos online com nome diferente") && t.includes("1 sugestão") && t.includes("“Ração Golden 10kg”") && t.includes("Ração Golden Adulto 10kg (Mercado, 67%)"));
-  botoes("Juntar")[0].onclick(); assert.equal(gravP.length, 1); await esperar(); assert.ok(tudo().includes("1 junção feita") && tudo().includes("“Ração Golden 10kg” → Ração Golden Adulto 10kg"));
-  botoes("Separar")[0].onclick(); await esperar(); assert.ok(tudo().includes("0 junções feitas") && tudo().includes("1 sugestão"));
-  await abrir("produtos", "", { dono: false, linhas: COM_PET, db: { produtos: [] } }); await esperar(); assert.ok(tudo().includes("Pedidos online com nome diferente"), "a casa: a aba Produtos com a junção");
   await abrir("produto", encodeURIComponent("Ração Golden 10kg"), { dono: false, linhas: COM_PET }); t = tudo();
   assert.ok(t.includes("O que você pagou"), "a casa vê o produto pelo nome do pedido"); assert.deepEqual(gravP, []);
+});
+
+
+/* ---------- fila de possíveis repetidos, confirmação e barra fixa (15/12/2026, docs/central-compras.md "Fila de possíveis repetidos") ---------- */
+const PROD_PET = { id: PET.produto_id, nome: "Ração Golden Adulto 10kg", categoria: "Pet", unidade: "un" };
+const folhaAberta = () => { const f = achar(globalThis.document.body, (e) => /(^| )rep-folha( |$)/.test(e.className)).at(-1); const por = (id) => achar(f, (e) => e.attrs.id === id)[0];
+  return { f, nome: por("rep-nome"), cat: por("rep-cat"), sim: achar(f, (e) => e.tag === "button" && texto(e) === "Juntar")[0], txt: texto(f).replace(NB, " ") }; };
+const exato = (txt) => achar(ROOT, (e) => e.tag === "button" && texto(e).replace(NB, " ").trim() === txt);
+
+test("fila de repetidos (dono): pedido online × nota aparece com o selo e o motivo; Juntar abre a confirmação com o nome mais completo e a categoria; confirmar renomeia a nota e junta o pedido em PESSOAL", async () => {
+  const calls = await abrir("produtos", "", { linhas: COM_PET, db: { produtos: [PROD_PET] } }); await esperar(10); const t = tudo();
+  assert.ok(t.includes("Possíveis repetidos · 1") && t.includes("Ração Golden 10kg") && t.includes("pedido online") && t.includes("Talvez") && t.includes("um nome tem palavra a mais"), t.slice(0, 400));
+  exato("Juntar")[0].onclick(); const f = folhaAberta();
+  assert.equal(f.nome.attrs.value, "Ração Golden Adulto 10kg", "o nome mais completo já preenchido");
+  assert.ok(f.txt.includes("Juntar 2 produtos em um só") && f.txt.includes("2 compras · Pet · pedido online") && f.txt.includes("1 compra · Pet") && f.txt.includes("Dá para separar depois"));
+  assert.equal(achar(f.cat, (e) => e.tag === "option" && e.attrs.selected != null)[0].attrs.value, "Pet", "categoria que não é Outros");
+  f.nome.value = "Ração Golden Adulto 10kg"; f.cat.value = "Pet"; f.sim.onclick(); await esperar(12);
+  assert.deepEqual(escritas(calls), [["update", "produtos"]], "a nota fica com o nome final (sem apagar nada)");
+  assert.deepEqual(gravP.at(-1), ["mercado-equivalencias", { v: 1, itens: { [N.cmChaveOn("Ração Golden 10kg")]: "Ração Golden Adulto 10kg" }, categorias: { [N.cmChaveOn("Ração Golden Adulto 10kg")]: "Pet" } }], "o pedido online vira o produto, desfazível");
+  assert.ok(!tudo().includes("Possíveis repetidos") && tudo().includes("Pedidos online juntados (1)"), "a fila some e a junção fica para separar");
+});
+
+test("fila de repetidos: Não são iguais é lembrado na conta (dono e casa) e preservado nas outras gravações; sem pares, o quadro some", async () => {
+  await abrir("produtos", "", { dono: false, linhas: COM_PET, db: { produtos: [PROD_PET] } }); await esperar(10);
+  assert.ok(tudo().includes("Possíveis repetidos · 1"), "a casa também vê a fila");
+  exato("Não são iguais")[0].onclick(); await esperar(6);
+  const chave = N.ccrParChave("Ração Golden 10kg", "Ração Golden Adulto 10kg");
+  assert.deepEqual(gravP.at(-1), ["mercado-equivalencias", { v: 1, itens: {}, distintos: [chave] }]); assert.ok(!tudo().includes("Possíveis repetidos"));
+  const pessoal = { "mercado-equivalencias": { v: 1, itens: {}, distintos: [chave] } };
+  await abrir("produtos", "", { linhas: COM_PET, pessoal, db: { produtos: [PROD_PET] } }); await esperar(10);
+  assert.ok(!tudo().includes("Possíveis repetidos"), "continua dispensado ao voltar");
+  const inp = achar(ROOT, (e) => e.tag === "input" && e.attrs["aria-label"] === "Nome do produto" && (e.value || e.attrs.value) === "Ração Golden 10kg")[0];
+  inp.value = "Ração X 10kg"; inp.onchange(); await esperar(6);
+  assert.deepEqual(gravP.at(-1)[1].distintos, [chave], "renomear não apaga os dispensados");
+});
+
+test("barra fixa: aparece com 2 marcados (nota e pedido online), Limpar desmarca; juntar duas notas move as compras, apaga a outra e renomeia (com confirmação)", async () => {
+  const calls = await abrir("produtos", "", { linhas: COM_PET, db: { produtos: [{ id: "a", nome: "Leite", categoria: "Mercearia", unidade: "un" }, { id: "b", nome: "Bolo de Fubá", categoria: "Outros", unidade: "un" }] } }); await esperar(10);
+  const barra = () => achar(ROOT, (e) => e.className === "rep-barra")[0], caixa = (n) => achar(ROOT, (e) => e.tag === "input" && e.attrs["aria-label"] === "Selecionar " + n)[0];
+  assert.equal(barra().hidden, true);
+  const marcar = (n) => { const c = caixa(n); c.checked = true; c.onchange(); };
+  marcar("Leite"); assert.equal(barra().hidden, true, "com 1 marcado ainda não");
+  marcar("Bolo de Fubá"); assert.equal(barra().hidden, false); assert.ok(texto(barra()).includes("2 selecionados"));
+  achar(barra(), (e) => e.tag === "button" && texto(e) === "Limpar")[0].onclick(); assert.equal(barra().hidden, true, "Limpar desmarca");
+  marcar("Leite"); marcar("Ração Golden 10kg"); assert.ok(texto(barra()).includes("2 selecionados"), "o produto só de pedido online também pode ser marcado");
+  achar(barra(), (e) => e.tag === "button" && texto(e) === "Limpar")[0].onclick();
+  marcar("Leite"); marcar("Bolo de Fubá"); achar(barra(), (e) => e.tag === "button" && texto(e) === "Juntar")[0].onclick();
+  const f = folhaAberta(); assert.ok(f.txt.includes("Isso não pode ser desfeito"), "duas notas: avisa que não tem volta");
+  assert.equal(escritas(calls).length, 0, "nada gravado antes de confirmar");
+  f.nome.value = ""; f.sim.onclick(); assert.ok(texto(f.f).includes("Escreva o nome que fica"), "sem nome não junta");
+  f.nome.value = "Leite Integral"; f.cat.value = "Mercearia"; f.sim.onclick(); await esperar(12);
+  assert.deepEqual(escritas(calls), [["update", "itens"], ["delete", "produtos"], ["update", "produtos"]]);
 });
 
 /* ---------- editar nome e categoria na própria página do produto (pedido do dono em 24/11/2026) ---------- */

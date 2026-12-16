@@ -245,3 +245,14 @@ A Edge Function `radar` aparece como ACTIVE, versão Supabase 20, no inventário
 - **Indicadores de Hoje clicáveis** (pedido do dono, 15/12/2026): "Produtos no Radar" abre Produtos sem filtro (`#radar/produtos/todos`), "Pagou mais caro que o normal" e "Perto da recompra" abrem Produtos com o filtro de mesmo nome (`#radar/produtos/caro`, `#radar/produtos/recompra`, lista completa com o detalhe de cada produto), "A conferir" segue em `#radar/produtos/conferir`; os cartões de Hoje mostram 8 e ganham "Ver todos (N)"; seta discreta nos indicadores que abrem lista.
 - **Estilo dos cartões da busca dentro do Radar** (pedido do dono, 15/12/2026): o CSS do Radar clássico só valia em `#mercado`; os seletores ganharam o par em `#radar-view` (erro registrado em `erro/css-do-radar-classico-preso-ao-mercado`).
 - **Sem migration e sem mudança na função** (a busca usa a ação já publicada). Site `2026-12-15.5`.
+
+## Entrega 4 — fila "Confirmar ofertas" (16/12/2026)
+
+**Por quê:** um dia depois da Entrega 2, a rotina tinha achado 103 ofertas, mas só 1 confirmada; 31 alertas gerados e nenhum push (o push só sai para oferta confirmada, e nenhum produto vindo das notas tem EAN). Confirmar abrindo ficha por ficha era lento demais.
+
+**O que entrega**
+- **Rota `#radar/confirmar`** (`rpzConfirmar`): uma oferta por vez, "Seu produto" (nome, medida, quanto pagou, onde e quando) × "Anúncio no <loja>" (título lido do link, preço, comparação com o que pagou, o motivo da sugestão e "Abrir na loja para conferir"), com **É este**, **Não é** e **Pular**. Depois de cada decisão, **Desfazer** devolve os campos de antes (equivalência, origem, data e evidências). Pular vale só nesta visita.
+- **Ordem** (`NUCLEO.rdiFilaConfirmar`): primeiro as ofertas disponíveis mais baratas que o último preço pago (maior queda antes), depois os produtos que você mais compra. Entram as ofertas não confirmadas e não recusadas; produtos pausados e fora do Radar ficam fora.
+- **Título do anúncio sem banco novo** (`NUCLEO.rdiTituloDoLink`): o último trecho do link da loja, sem o `/p` e sem o código numérico (ex.: "Feijao carioca emporio sao joao pacote 1kg"). Sem acento, porque vem do link.
+- **Entrada pela aba Hoje:** aviso "N ofertas para confirmar" com o botão "Confirmar ofertas" (some quando a fila acaba).
+- Dono e Fernanda usam igual (Q6). A gravação é a mesma da ficha (`rpzEquivGravar`), e a evidência registra "fila Confirmar ofertas". **Sem migration e sem mudança na função.** Site `2026-12-16.1`.

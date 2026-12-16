@@ -1802,6 +1802,14 @@ html{touch-action:manipulation}
 .rpz-kpis{grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr))}
 .rpz-kpis .rac-t-num{overflow-wrap:anywhere}
 .rpz-kpis .rac-kpi--destaque{grid-column:1/-1}
+/* Radar · fila "Confirmar ofertas" (Entrega 4): seu produto × anúncio, lado a lado no computador e empilhados no celular; botões grandes */
+.rpz-fila-par{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--rac-esp-3)}
+.rpz-fila-lado{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:var(--rac-esp-4);border:1px solid var(--rac-linha);border-radius:var(--rac-raio-2);background:var(--rac-papel-2,transparent)}
+.rpz-fila-lado>*{max-width:100%;overflow-wrap:anywhere}
+.rpz-fila-preco .rac-t-num{font-size:1.35rem}
+.rpz-fila-acoes{display:grid;grid-template-columns:1fr 1fr;gap:var(--rac-esp-3)}
+.rpz-fila-acoes .rac-btn{min-height:48px;justify-content:center}
+.rpz-fila-acoes .rac-btn--ter{grid-column:1/-1}
 /* indicadores do Radar que abrem a lista: seta discreta no canto (15/12/2026: o dono não percebia que eram clicáveis) */
 .rpz-kpis a.rac-kpi{padding-right:calc(var(--rac-esp-5) + 14px)}
 .rpz-kpis a.rac-kpi::after{content:"\203A";position:absolute;right:var(--rac-esp-4);top:50%;transform:translateY(-50%);font-size:1.5rem;line-height:1;color:var(--rac-texto-2,currentColor);opacity:.55}

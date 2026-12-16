@@ -410,6 +410,50 @@ for (const [papel, tema] of [["dono", "light"], ["casa", "dark"]]) {
   });
 }
 
+/* ---------------- Entrega 4: fila "Confirmar ofertas" ---------------- */
+test("fila Confirmar ofertas (Entrega 4): título vem do link; só ofertas não confirmadas; pausado e fora do Radar não entram; as mais baratas que o pago primeiro, depois quem você mais compra", () => {
+  assert.equal(N.rdiTituloDoLink("https://www.samsclub.com.br/feijao-carioca-emporio-sao-joao-pacote-1kg-7896086421982/p"), "Feijao carioca emporio sao joao pacote 1kg");
+  assert.equal(N.rdiTituloDoLink("https://www.atacadao.com.br/queijo-gorgonzola-quata-60028/p"), "Queijo gorgonzola quata", "código da loja sai");
+  assert.equal(N.rdiTituloDoLink("https://www.atacadao.com.br/maionese-heinz-400g/p"), "Maionese heinz 400g", "a medida fica");
+  for (const u of ["https://x.com/123456/p", "nada", null, "", "https://loja.com/p/%E0"]) assert.equal(N.rdiTituloDoLink(u), null, String(u));
+  const ag = new Date().toISOString(), it = (id, extra = {}) => ({ id, nome: "Produto " + id.toUpperCase(), ativo: true, removido_em: null, identificacao: "ok", ...extra });
+  const itens = [it("a"), it("b"), it("c"), it("d", { prioridade_manual: "pausada" }), it("e"), it("f", { removido_em: ag })];
+  const origens = [["a", 2], ["b", 9], ["c", 5], ["d", 9], ["e", 9], ["f", 9]].map(([id, compras]) => ({ id: "o" + id, item_id: id, unidade: "un", compras, ultimo_preco: 10, gasto_total: compras * 10 }));
+  const of = (id, item_id, equivalencia) => ({ id, item_id, loja_id: "l1", url: "https://www.atacadao.com.br/" + id + "/p", equivalencia, situacao: "ativa", evidencias: [] });
+  const ofertas = [of("fa", "a", "provavel"), of("fb", "b", "provavel"), of("fc", "c", "provavel"), of("fd", "d", "provavel"), of("fe", "e", "confirmada"), of("fe2", "e", "rejeitada"), of("ff", "f", "provavel")];
+  const pr = (oferta_id, preco) => ({ id: "p" + oferta_id, oferta_id, observado_em: ag, preco_produto: preco, disponibilidade: "disponivel", fonte: "coleta" });
+  const d = { ofertas, lojas: [{ id: "l1", nome: "Atacadão" }], precos: [pr("fa", 9), pr("fb", 12), pr("fc", 8), pr("fd", 5), pr("fe", 5), pr("ff", 5)] };
+  const F = N.rdiFilaConfirmar(N.rdiLista(itens, origens, {}, ag.slice(0, 10)), d);
+  assert.deepEqual(F.map((f) => f.o.oferta.id), ["fc", "fa", "fb"], "−20% antes de −10%; depois a que está acima do pago");
+  assert.deepEqual(N.rdiFilaConfirmar([], d), []);
+});
+for (const [papel, tema] of [["dono", "light"], ["casa", "dark"]]) {
+  test(`tela Confirmar ofertas (${papel}, ${tema === "light" ? "claro" : "escuro"}, 440 × 956): Hoje leva à fila; É este, Desfazer, Pular e Não é; sem rolagem lateral`, { skip: pular, timeout: 180000 }, async () => {
+    const T = tabelasTela();
+    const { pag, erros, fechar } = await abrirApp({ papel, tema, largura: 440, altura: 956, hash: "#radar", tabelas: T, antesDeAbrir: (p) => p.addInitScript(() => { try { localStorage.setItem("rpz-sinc", String(Date.now())); } catch (e) {} }) });
+    const semLateral = async (o) => { const l = await pag.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]); assert.ok(l[0] <= l[1], o + ": rolagem lateral " + l); };
+    const tem = async (t) => assert.ok(await pag.locator(`#radar-view >> text=${t}`).count() > 0, t);
+    const botao = (t) => pag.locator("#radar-view .rpz-fila-acoes button", { hasText: t }).first();
+    try {
+      await pag.waitForSelector("#radar-view >> text=1 oferta para confirmar");
+      await pag.click('#radar-view a[href="#radar/confirmar"]');
+      await pag.waitForSelector("#radar-view .rpz-fila-par");
+      for (const t of ["Seu produto", "Maionese Heinz Pet 400g", "Você pagou R$ 12,00", "Anúncio no Atacadão", "Maionese heinz 400g", "17,5% abaixo do que você pagou", "Falta 1 oferta", "Abrir na loja para conferir"]) await tem(t);
+      await semLateral("fila");
+      await botao("É este").click(); await pag.waitForSelector("#radar-view >> text=Confirmada: Maionese Heinz Pet 400g");
+      await tem("Nenhuma oferta para confirmar agora"); await semLateral("fila vazia");
+      await pag.locator("#radar-view .rac-alerta button", { hasText: "Desfazer" }).click(); await pag.waitForSelector("#radar-view .rpz-fila-par");
+      await botao("Pular").click(); await pag.waitForSelector("#radar-view >> text=Você pulou a última oferta.");
+      await pag.locator("#radar-view button", { hasText: "Ver as puladas de novo" }).click(); await pag.waitForSelector("#radar-view .rpz-fila-par");
+      await botao("Não é").click(); await pag.waitForSelector("#radar-view >> text=Recusada: Maionese Heinz Pet 400g");
+      await tem("Nenhuma oferta para confirmar agora");
+      await pag.click('#radar-view a[href="#radar/hoje"]'); await pag.waitForSelector("#radar-view >> text=Lista da semana por mercado");
+      assert.equal(await pag.locator("#radar-view >> text=para confirmar").count(), 0, "Hoje sem aviso depois da fila");
+      assert.deepEqual(erros, []);
+    } finally { await fechar(); }
+  });
+}
+
 /* ---------------- publicação da função ---------------- */
 test("publicação da função radar: manual, só main, CLI com versão exata, testes antes e sem segredo, só o job que publica usa o Environment", () => {
   const w = ler(".github/workflows/radar-publicar.yml");

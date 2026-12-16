@@ -1,8 +1,31 @@
 {
- "coletado": "2026-12-16T05:54:35.041000+00:00",
+ "coletado": "2026-12-16T17:08:44.810040+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Royals Announce Several Minor League Deals",
+   "link": "https://www.mlbtraderumors.com/2026/12/royals-announce-several-minor-league-deals.html",
+   "data": "2026-12-16T16:01:53+00:00",
+   "resumo": "The Royals announced a handful of minor league deals this week, including infielder Cam Devanney and right-handers Justin Topa, Christian Roa and Joan Adon. Kansas City also confirmed its previously reported deal with outfielder Austin Slater. Topa, the most experienced of the…",
+   "tags": [
+    "Kansas City Royals",
+    "Transactions",
+    "Cam Devanney",
+    "Christian Roa",
+    "Joan Adon",
+    "Justin Topa"
+   ]
+  },
+  {
+   "t": "The Opener: Guerrero, Rockies Announcers, Player Chat",
+   "link": "https://www.mlbtraderumors.com/2026/12/the-opener-guerrero-rockies-announcers-player-chat.html",
+   "data": "2026-12-16T14:43:37+00:00",
+   "resumo": "Marlins infielder Javier Sanoja is picking up where he left off after a breakout 2026 campaign. He entered yesterday’s winter ball action hitting .385 for Lara in the Venezuelan Winter League. Sanoja launched a go-ahead, three-run homer off Andres Machado in the ninth inning of…",
+   "tags": [
+    "The Opener"
+   ]
+  },
   {
    "t": "Beyond Baseball: Chris Ray – Craft Brewer",
    "link": "https://www.mlbtraderumors.com/2026/12/beyond-baseball-chris-ray-craft-brewer.html",
@@ -148,26 +171,6 @@
    "resumo": "Cast your vote below!",
    "tags": [
     "MLBTR Polls"
-   ]
-  },
-  {
-   "t": "Forrest Whitley To Sign With NPB’s Fukuoka SoftBank Hawks",
-   "link": "https://www.mlbtraderumors.com/2026/12/forrest-whitley-to-sign-with-npbs-fukuoka-softbank-hawks.html",
-   "data": "2026-12-15T03:42:25+00:00",
-   "resumo": "The Fukuoka SoftBank Hawks are signing right-hander Forrest Whitley, per Yahoo Japan (h/t Yakyu Cosmopolitan). Whitley is coming off a solid but abbreviated season with the Yomiuri Giants. He was limited to 14 starts due to an injury. Whitley delivered a 2.31 ERA across 81 2/3…",
-   "tags": [
-    "Nippon Professional Baseball",
-    "Transactions",
-    "Forrest Whitley"
-   ]
-  },
-  {
-   "t": "MLBPA In Favor Of Playoff Reseeding",
-   "link": "https://www.mlbtraderumors.com/2026/12/mlbpa-in-favor-of-playoff-reseeding.html",
-   "data": "2026-12-15T02:26:36+00:00",
-   "resumo": "The MLBPA rejected a league proposal that included a 154-game regular season and expanded playoffs last week. Those changes were attached to a salary cap/floor system, so the plan didn’t stand much of a chance. The rejection doesn’t mean the union is against every aspect of the…",
-   "tags": [
-    "2026-27 Collective Bargaining"
    ]
   }
  ],

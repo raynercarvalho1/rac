@@ -7,7 +7,7 @@
    o resumo do Radar (radar_origens) e os produtos (radar_itens). Nada é gravado em notas, itens, produtos ou pedidos. Sem a Central, o Radar mostra o último resumo.
    Prioridade: a do dono (prioridade_manual) e a sugerida (prioridade_sugerida, sem IA) ficam separadas; a sugestão nunca troca a escolha do dono.
    Sem IA, sem preço inventado, sem oferta simulada: só o que a rotina leu das lojas aprovadas no teste técnico. */
-  var RPZ={raiz:null,aba:"hoje",sub:null,d:null,erro:null,lendo:false,sinc:{},msg:null,f:{prio:"",busca:"",conferir:false,removidos:false,visao:"",n:60},central:null,novo:null,form:null};
+  var RPZ={raiz:null,aba:"hoje",sub:null,d:null,erro:null,lendo:false,sinc:{},msg:null,f:{prio:"",busca:"",conferir:false,removidos:false,visao:"",n:60},central:null,novo:null,form:null,pulados:{},desfazer:null,gravando:false};
   var RPZ_ABAS=[["hoje","Hoje"],["produtos","Produtos"],["alertas","Alertas"],["ajustes","Ajustes"]];
   var RPZ_SELO={urgente:"erro",alta:"aviso",normal:"info",baixa:"neutro",pausada:"neutro"};
   var RPZ_SINC_HORAS=6;
@@ -33,7 +33,7 @@
   /* ---------- tela ---------- */
   function renderRadarPrecos(aba,sub){var root=$("#radar-view");if(!root)return;root.innerHTML="";RPZ.raiz=root;
     if(!isDonoOuCasa()){RPZ.d=null;root.appendChild(rkEstado("erro","Entre na sua conta para usar o Radar de Preços."));return}
-    RPZ.aba=aba==="produto"||aba==="novo"?aba:(RPZ_ABAS.some(function(a){return a[0]===aba})?aba:"hoje");RPZ.sub=sub||null;RPZ.form=null;
+    RPZ.aba=aba==="produto"||aba==="novo"||aba==="confirmar"?aba:(RPZ_ABAS.some(function(a){return a[0]===aba})?aba:"hoje");RPZ.sub=sub||null;RPZ.form=null;
     if(RPZ.aba==="novo"){RPZ.novo={nome:"",link:sub?rpzDecod(sub):""};RPZ.aba="produtos"}
     var novo=rkBtn("fantasma","+ Produto");novo.onclick=function(){RPZ.novo={nome:"",link:""};if(RPZ.aba!=="produtos")rpzIr("produtos");else rpzDesenhar()};
     var nav=h("nav",{class:"rpz-abas","aria-label":"Áreas do Radar de Preços"},RPZ_ABAS.map(function(a){return h("a",{class:"rac-chip",href:"#radar/"+a[0],"aria-current":a[0]===RPZ.aba||(a[0]==="produtos"&&RPZ.aba==="produto")?"page":null,text:a[1]})}));
@@ -83,7 +83,7 @@
         corpo.appendChild(rkEstado("erro","Não consegui abrir o Radar agora ("+RPZ.erro+").",t))}
       else corpo.appendChild(rkEstado("carregando","Lendo o Radar…"));return}
     if(RPZ.sinc.rodando)corpo.appendChild(rkEstado("carregando","Sincronizando com a Central de Compras…"));
-    var V={hoje:rpzHoje,produtos:rpzProdutos,produto:rpzFicha,alertas:rpzAlertas,ajustes:rpzAjustes};V[RPZ.aba](corpo,d)}
+    var V={hoje:rpzHoje,produtos:rpzProdutos,produto:rpzFicha,alertas:rpzAlertas,ajustes:rpzAjustes,confirmar:rpzConfirmar};V[RPZ.aba](corpo,d)}
   function rpzLista(f){return NUCLEO.rdiLista(RPZ.d.itens,RPZ.d.origens,f||{},hojeISO())}
   function rpzLinha(x,extra){var o=x.origem,sub=o&&o.ultimo_preco!=null?"Último "+rpzR(o.ultimo_preco)+rpzUn(o.unidade)+(o.ultimo_local?" · "+NUCLEO.cuSemCidade(o.ultimo_local):"")+" · "+rpzData(o.ultima_compra):"Sem compra registrada";
     return {titulo:(x.item.favorito?"★ ":"")+x.item.nome,sub:extra||sub,href:"#radar/produto/"+x.item.id,meta:rpzSelo(x.efetiva,x.manual)}}
@@ -100,6 +100,8 @@
       rkKpi({rotulo:"Pagou mais caro que o normal",valor:H.pagouMais.length,sec:true,apoio:"última compra 10% ou mais acima da média",href:"#radar/produtos/caro"}),rkKpi({rotulo:"Perto da recompra",valor:H.acabando.length,sec:true,apoio:"pelo intervalo entre as suas compras",href:"#radar/produtos/recompra"}),
       rkKpi({rotulo:"A conferir",valor:H.conferir,sec:true,apoio:"medida ou embalagem não lida no nome",href:"#radar/produtos/conferir"}));
     corpo.appendChild(k);
+    var nf=NUCLEO.rdiFilaConfirmar(L,d).length;
+    if(nf)corpo.appendChild(rkAlerta("info",nf+(nf===1?" oferta para confirmar":" ofertas para confirmar"),"Diga se o anúncio é o mesmo produto que você compra. O aviso no celular só sai para oferta confirmada.",rkLink("pri","Confirmar ofertas","#radar/confirmar")));
     corpo.appendChild(rkCard("Pagou mais caro que o normal",H.pagouMais.length?h("div",{class:"rac-pilha"},rkLista(H.pagouMais.slice(0,8).map(function(x){return rpzLinha(x,rpzSubCaro(x))})),rpzVerTodos(H.pagouMais.length,"caro")):rkEstado("vazio","Nenhum produto com a última compra bem acima da média. Bom sinal."),
       {sub:"Comparado com a média das suas compras anteriores do mesmo produto, na mesma unidade.",origem:"Fonte: suas notas na Central de Compras"}));
     corpo.appendChild(rkCard("Perto da recompra",H.acabando.length?h("div",{class:"rac-pilha"},rkLista(H.acabando.slice(0,8).map(function(x){return rpzLinha(x,rpzSubRecompra(x))})),rpzVerTodos(H.acabando.length,"recompra")):rkEstado("vazio","Nada perto da recompra agora (precisa de 3 compras ou mais do produto)."),
@@ -202,12 +204,49 @@
         sub:[x.pct!=null?(x.pct<0?String(-x.pct).replace(".",",")+"% abaixo":"+"+String(x.pct).replace(".",",")+"% acima")+" do que você pagou":null,x.anterior!=null&&x.preco!=null&&x.anterior!==x.preco?"antes "+rpzR(x.anterior)+u:null,"lido em "+rpzData(x.em),x.confirmada?"mesmo produto":"confira se é o mesmo produto"].filter(Boolean).join(" · "),
         meta:h("span",{class:"rpz-acoes"},x.confirmada?rkSelo("ok","Mesmo produto"):rkSelo("aviso","Conferir"),abrir,b[0]||null,b[1]||null)}}),true);
     return rkCard("Ofertas nas lojas",h("div",{class:"rpz-ofertas"},lista),{sub:"Preço do site; entrega à parte. O push só sai para oferta confirmada como o mesmo produto.",origem:"Fonte: catálogos públicos do "+rpzLojasCat(d)})}
-  function rpzEquivOferta(of,eq){if(eq==="rejeitada"&&!confirm("Esta oferta não é o mesmo produto? Ela sai da tela e não volta a ser sugerida."))return;
-    var agora=new Date().toISOString(),ev=(Array.isArray(of.evidencias)?of.evidencias:[]).concat([{tipo:"dono",texto:eq==="confirmada"?"conferido na tela do Radar":"recusado na tela do Radar",em:agora}]).slice(-20);
+  /* grava a decisão do dono (ou da casa) sobre a oferta; devolve os campos de antes, para "Desfazer" na fila */
+  function rpzEquivGravar(of,eq,onde){var agora=new Date().toISOString(),antes={equivalencia:of.equivalencia,equivalencia_origem:of.equivalencia_origem||"regra",confirmada_em:of.confirmada_em||null,evidencias:Array.isArray(of.evidencias)?of.evidencias:[]};
+    var ev=antes.evidencias.concat([{tipo:"dono",texto:(eq==="confirmada"?"conferido na ":"recusado na ")+(onde||"tela do Radar"),em:agora}]).slice(-20);
     var campos=eq==="confirmada"?{equivalencia:"confirmada",equivalencia_origem:"dono",confirmada_em:agora,evidencias:ev}:{equivalencia:"rejeitada",equivalencia_origem:"dono",evidencias:ev};
-    Promise.resolve(SB.from("radar_ofertas").update(campos).eq("id",of.id)).then(rpzOk).then(function(){Object.keys(campos).forEach(function(k){of[k]=campos[k]});
+    return rpzEquivAplicar(of,campos).then(function(){return antes})}
+  function rpzEquivAplicar(of,campos){return Promise.resolve(SB.from("radar_ofertas").update(campos).eq("id",of.id)).then(rpzOk).then(function(){Object.keys(campos).forEach(function(k){of[k]=campos[k]})})}
+  function rpzEquivOferta(of,eq){if(eq==="rejeitada"&&!confirm("Esta oferta não é o mesmo produto? Ela sai da tela e não volta a ser sugerida."))return;
+    rpzEquivGravar(of,eq).then(function(){
         RPZ.msg={tipo:"ok",titulo:eq==="confirmada"?"Oferta confirmada":"Oferta recusada",texto:eq==="confirmada"?"Quando o preço desta loja cair, o aviso pode ir por push.":"O Radar não volta a sugerir este anúncio para este produto."};rpzDesenhar()},
       function(e){rpzLog(e);RPZ.msg={tipo:"erro",titulo:"Não consegui salvar",texto:rpzTxtErro(e)+". Nada foi alterado."};rpzDesenhar()})}
+  /* Entrega 4: fila "Confirmar ofertas", uma por vez (É este / Não é / Pular), com Desfazer da última decisão. Pulados só nesta visita. */
+  function rpzConfirmar(corpo,d){var F=NUCLEO.rdiFilaConfirmar(rpzLista(),d),pend=F.filter(function(f){return !RPZ.pulados[f.o.oferta.id]}),ud=RPZ.desfazer;
+    if(ud){var bd=rkBtn("sec","Desfazer");bd.onclick=function(){if(RPZ.gravando)return;RPZ.gravando=true;bd.setAttribute("aria-busy","true");
+        rpzEquivAplicar(ud.of,ud.antes).then(function(){RPZ.desfazer=null;RPZ.gravando=false;delete RPZ.pulados[ud.of.id];rpzDesenhar()},function(e){RPZ.gravando=false;rpzLog(e);RPZ.msg={tipo:"erro",titulo:"Não consegui desfazer",texto:rpzTxtErro(e)+"."};rpzDesenhar()})};
+      corpo.appendChild(rkAlerta(ud.eq==="confirmada"?"ok":"info",(ud.eq==="confirmada"?"Confirmada: ":"Recusada: ")+ud.nome,ud.eq==="confirmada"?"Quando o preço desta loja cair, o aviso pode ir para o celular.":"O Radar não volta a sugerir este anúncio para este produto.",bd))}
+    var volta=rkLink("ter","Voltar para Hoje","#radar/hoje");
+    if(!F.length){corpo.appendChild(rkEstado("vazio","Nenhuma oferta para confirmar agora. Quando a rotina achar ofertas novas nas lojas, elas aparecem aqui.",volta));return}
+    if(!pend.length){var rev=rkBtn("sec","Ver as puladas de novo");rev.onclick=function(){RPZ.pulados={};rpzDesenhar()};
+      corpo.appendChild(rkEstado("vazio",(F.length===1?"Você pulou a última oferta.":"Você pulou as "+F.length+" ofertas restantes."),h("div",{class:"rpz-acoes"},rev,volta)));return}
+    var f=pend[0],x=f.x,o=f.o,it=x.item,og=x.origem,u=o.kg?"/kg":"",of=o.oferta;
+    var pago=og&&og.ultimo_preco!=null?"Você pagou "+rpzR(og.ultimo_preco)+rpzUn(og.unidade)+" em "+rpzData(og.ultima_compra)+(og.ultimo_local?" ("+NUCLEO.cuSemCidade(og.ultimo_local)+")":""):"Sem compra registrada";
+    var med=it.venda_por_kg?"vendido por kg":+it.medida_valor>0?String(it.medida_valor).replace(".",",")+" "+it.medida_unidade:null;
+    var tit=NUCLEO.rdiTituloDoLink(of.url),porque=(Array.isArray(of.evidencias)?of.evidencias:[]).filter(function(e){return e&&e.tipo==="regra"&&e.texto}).slice(-1)[0];
+    var cmp=o.pct!=null?(o.pct<0?String(-o.pct).replace(".",",")+"% abaixo":o.pct>0?String(o.pct).replace(".",",")+"% acima":"mesmo preço")+" do que você pagou":null;
+    var seu=h("section",{class:"rpz-fila-lado","aria-label":"Seu produto"},h("span",{class:"rac-t-rotulo",text:"Seu produto"}),h("b",{class:"rac-t-cartao",text:it.nome}),
+      med?h("span",{class:"rac-t-sec",text:med}):null,h("span",{class:"rac-t-sec",text:pago}));
+    var anu=h("section",{class:"rpz-fila-lado","aria-label":"Anúncio na loja"},h("span",{class:"rac-t-rotulo",text:"Anúncio no "+o.loja}),
+      h("b",{class:"rac-t-cartao",text:tit||"Anúncio sem nome no link"}),
+      h("span",{class:"rpz-fila-preco"},h("b",{class:"rac-t-num",text:o.preco!=null?rpzR(o.preco)+u:"sem preço lido"}),cmp?h("span",{class:"rac-t-sec",text:" · "+cmp}):null),
+      o.preco!=null&&!o.disponivel?rkSelo("neutro","Indisponível na última leitura"):null,
+      porque?h("span",{class:"rac-t-sec",text:"Por que o Radar sugeriu: "+porque.texto+"."}):null,
+      of.url?h("a",{class:"rac-btn rac-btn--ter",href:of.url,target:"_blank",rel:"noopener noreferrer",text:"Abrir na loja para conferir"}):null);
+    var sim=rkBtn("pri","É este"),nao=rkBtn("sec","Não é"),pul=rkBtn("ter","Pular");
+    var decidir=function(eq,btn){if(RPZ.gravando)return;RPZ.gravando=true;btn.setAttribute("aria-busy","true");sim.disabled=nao.disabled=pul.disabled=true;
+      rpzEquivGravar(of,eq,"fila Confirmar ofertas").then(function(antes){RPZ.gravando=false;RPZ.desfazer={of:of,antes:antes,eq:eq,nome:it.nome};rpzDesenhar()},
+        function(e){RPZ.gravando=false;rpzLog(e);RPZ.msg={tipo:"erro",titulo:"Não consegui salvar",texto:rpzTxtErro(e)+". Nada foi alterado."};rpzDesenhar()})};
+    sim.onclick=function(){decidir("confirmada",sim)};nao.onclick=function(){decidir("rejeitada",nao)};
+    pul.onclick=function(){RPZ.pulados[of.id]=true;RPZ.desfazer=null;rpzDesenhar()};
+    corpo.appendChild(rkCard("Confirmar ofertas",h("div",{class:"rac-pilha"},
+      h("p",{class:"rac-t-sec rpz-fila-conta",text:(pend.length===1?"Falta 1 oferta":"Faltam "+pend.length+" ofertas")+(F.length>pend.length?" · "+(F.length-pend.length)+" pulada(s)":"")}),
+      h("div",{class:"rpz-fila-par"},seu,anu),h("div",{class:"rpz-fila-acoes"},sim,nao,pul)),
+      {sub:"É o mesmo produto, na mesma medida? Na dúvida, abra na loja ou pule. Primeiro as ofertas mais baratas que o que você pagou.",origem:"Nada é comprado. \"Não é\" tira o anúncio da lista deste produto para sempre; dá para desfazer logo depois."}));
+    corpo.appendChild(h("p",null,volta))}
   function rpzCartaoPrioridade(it,ef,manual){
     var grupo=h("div",{class:"rpz-chips",role:"group","aria-label":"Sua prioridade"},NUCLEO.RDI_PRIORIDADES.map(function(p){var b=h("button",{type:"button",class:"rac-chip","aria-pressed":it.prioridade_manual===p?"true":"false",text:NUCLEO.RDI_ROTULO[p]});
       b.onclick=function(){rpzGravar(it,{prioridade_manual:p},"Prioridade: "+NUCLEO.RDI_ROTULO[p]+".")};return b}));

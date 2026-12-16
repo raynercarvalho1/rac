@@ -548,3 +548,10 @@ Decisões técnicas dentro das decisões do dono (Q18 e Q19 da seção 23; detal
 - **SerpApi só sob demanda, na ficha, e só para o dono**, reaproveitando `rtMontarOfertas` e o orçamento atômico da 048; a descoberta da rotina segue desligada. **Motivo:** 93% de ruído em supermercado e a cota gratuita é da conta do dono; reaproveitar evita fluxo paralelo.
 - **Mercado Livre fica para depois do aplicativo do dono** (credenciais só nos Secrets da função). **Motivo:** a API exige aplicativo e credencial que só o dono cria.
 
+## 26. Radar de Preços, Entrega 4: fila "Confirmar ofertas" (16/12/2026)
+
+Proposta do agente, aprovada pelo dono em 16/12/2026 (detalhe em `docs/radar.md`, "Entrega 4").
+- **Fila uma oferta por vez, com Desfazer em vez de pergunta de confirmação.** **Motivo:** 101 ofertas "prováveis" e nenhum push; a pergunta a cada "Não é" deixaria a conferência lenta, e o Desfazer devolve exatamente os campos de antes.
+- **Título do anúncio tirado do link, sem coluna nova.** **Motivo:** o link das lojas VTEX já descreve o produto; uma coluna exigiria migration e mudança na função só para isso. Se um dia uma loja tiver link sem descrição, a tela mostra "Anúncio sem nome no link" e o botão "Abrir na loja".
+- **Ordem: mais baratas que o pago primeiro, depois quem você mais compra.** **Motivo:** as primeiras confirmações são as que mais podem gerar aviso útil.
+

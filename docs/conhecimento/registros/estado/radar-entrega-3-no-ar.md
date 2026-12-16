@@ -3,7 +3,7 @@ titulo: Radar de Preços Entrega 3: lista da semana e busca SerpApi sob demanda,
 tipo: estado
 categoria: radar
 tags: radar, versao, estado, serpapi, lista-da-semana
-estado: ativo
+estado: substituido
 origem: 15/12/2026
 data: 2026-12-15
 relacionados: estado/radar-entrega-2-no-ar, decisao/radar-entrega3-semana-e-busca-sob-demanda

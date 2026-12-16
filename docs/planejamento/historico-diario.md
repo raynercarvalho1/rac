@@ -3543,8 +3543,10 @@ Família e da Casa.
 - **Fila "Confirmar ofertas"** (`#radar/confirmar`, `rpzConfirmar`; núcleo `rdiFilaConfirmar` e `rdiTituloDoLink`): uma oferta por vez, seu produto × anúncio, É este / Não é / Pular e Desfazer; aviso de entrada na aba Hoje. Versão `2026-12-16.1`.
 - **Testes:** núcleo (título do link, quem entra na fila e a ordem) e tela 440 × 956 (dono no claro, Fernanda no escuro) com o fluxo completo; captura também a 1280 px.
 
+- **Publicado e conferido:** PR #284 (conflito com o PR #283 resolvido por merge da main; CI completo verde: Grupos 1 e 2, Gitleaks; squash `0b4334c`); o site no ar serve `2026-12-16.1` em `sw.js`, `js/app.js` e `index.html`, com `rpzConfirmar` em `js/radar-precos.js` e `rdiFilaConfirmar` (junto de `ccrParecidos` da Central) no `nucleo.js`.
+
 ### 2. O que estamos fazendo
-- Publicação da Entrega 4. O efeito real depende de o dono ou a Fernanda confirmarem as ofertas.
+- O efeito real depende de o dono ou a Fernanda confirmarem as ofertas.
 
 ### 3. O que vamos fazer
 - Mercado Livre: aplicativo "RAC Radar de Preços" em revisão no portal (criado em 15/12/2026; redirect `https://raynercarvalho.com.br/`). Quando aprovado e com as credenciais nos Secrets, um teste único de leitura de anúncio e de busca decide se o Mercado Livre entra (há relatos atuais de 403 para aplicativos que não vendem).

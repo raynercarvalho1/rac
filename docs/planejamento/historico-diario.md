@@ -3551,3 +3551,18 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Mercado Livre: aplicativo "RAC Radar de Preços" em revisão no portal (criado em 15/12/2026; redirect `https://raynercarvalho.com.br/`). Quando aprovado e com as credenciais nos Secrets, um teste único de leitura de anúncio e de busca decide se o Mercado Livre entra (há relatos atuais de 403 para aplicativos que não vendem).
 
+## 17/12/2026 · Inbox: imagens dos e-mails carregam sempre
+
+### 1. O que fizemos
+- **Pedido do dono:** todo e-mail já deve abrir com as imagens, sem tocar em "Mostrar imagens".
+- **Site (`js/inbox.js`):** `inboxCorpoHtml` monta a moldura sempre com as imagens liberadas (`NUCLEO.inbHtmlDocumento(html,true)`); o botão "Mostrar imagens", o aviso "Imagens da internet bloqueadas" e o estado `INBX.imagens` saíram. Scripts, formulários e o resto do isolamento do Lote 12 não mudaram. Versão `2026-12-17.1`.
+- **Testes:** `inbox_lote` (moldura já com `img-src data: https: http:`, sem o botão), versões nos testes de versão; módulo Inbox + estrutura: 441 aprovados, 0 falhas. Chromium (`validacao_visual_inbox.mjs`) a 440 × 956 e 1440, claro e escuro: imagens pedidas sozinhas, nenhum script do e-mail roda, sem rolagem lateral.
+- **Correção (relato do dono no iPhone):** alguns e-mails (Mercado Livre) abriam só pela metade: a moldura ficava presa nos 240 px do CSS porque a altura só era medida no `load`, que espera todas as imagens. Agora `inboxMolduraAltura` mede sem esperar (texto pronto, cada imagem, `ResizeObserver`, tempos até 12 s) e o documento da moldura força `height:auto` no `html`/`body`. Reproduzido no Chromium antes (4 de 4 falhas, 240 px) e aprovado depois (1263 a 1318 px); e-mail com `height:100%` + `overflow:hidden` medido certo (3030 px). Testes: 520 aprovados, 0 falhas.
+- **Documentação:** `docs/inbox.md` (Lote 12), `19-registro-de-decisoes.md`, RAC Knowledge (novo `erro/inbox-moldura-do-email-presa-em-240px`, nova `decisao/inbox-imagens-dos-e-mails-carregam-sempre`, a do Lote 12 marcada como substituída).
+
+### 2. O que estamos fazendo
+- PR, CI completo e publicação deste lote (a conferência no ar fica registrada no relatório da sessão).
+
+### 3. O que vamos fazer
+- Conferência do dono no iPhone com e-mails reais.
+

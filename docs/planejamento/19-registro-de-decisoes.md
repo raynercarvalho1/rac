@@ -555,3 +555,7 @@ Proposta do agente, aprovada pelo dono em 16/12/2026 (detalhe em `docs/radar.md`
 - **Título do anúncio tirado do link, sem coluna nova.** **Motivo:** o link das lojas VTEX já descreve o produto; uma coluna exigiria migration e mudança na função só para isso. Se um dia uma loja tiver link sem descrição, a tela mostra "Anúncio sem nome no link" e o botão "Abrir na loja".
 - **Ordem: mais baratas que o pago primeiro, depois quem você mais compra.** **Motivo:** as primeiras confirmações são as que mais podem gerar aviso útil.
 
+
+## 27. Inbox: imagens dos e-mails carregam sempre (17/12/2026)
+Decisão do dono em 17/12/2026 (detalhe em `docs/inbox.md`, "Lote 12"; substitui a parte das imagens da decisão do Lote 12).
+- **Imagens da internet carregam sozinhas, sem o passo "Mostrar imagens".** **Motivo:** pedido do dono (um toque a mais em cada e-mail). Troca aceita: o remetente pode saber quando o e-mail foi aberto (pixel de rastreio). O isolamento continua: limpeza no núcleo, moldura sem scripts e CSP `default-src 'none'` liberando só imagens.

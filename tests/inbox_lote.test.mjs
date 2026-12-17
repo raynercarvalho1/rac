@@ -451,17 +451,20 @@ test("Lote 12 · limpeza do HTML: tira script, moldura, objeto, formulário, met
   const doc = N.inbHtmlDocumento("<p>oi</p>", false), docImg = N.inbHtmlDocumento("<p>oi</p>", true);
   assert.match(doc, /^<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; form-action 'none'/, "a política vem primeiro e bloqueia tudo de fora");
   assert.match(docImg, /img-src data: https: http:;/); assert.doesNotMatch(docImg, /script-src|default-src \*/);
+  assert.match(doc, /html:root,html:root>body\{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important\}<\/style>/, "a altura da página é a do conteúdo");
+  assert.equal(N.inbHtmlAltura(1176.2, 900), 1177); assert.equal(N.inbHtmlAltura(30), 120); assert.equal(N.inbHtmlAltura(99999), 20000);
+  assert.equal(N.inbHtmlAltura(0, NaN, undefined), null, "sem medida não mexe na moldura"); assert.equal(N.inbHtmlAltura("500"), 500);
   assert.equal(N.inbRespostaLeitura({ ok: true, mensagem: { texto: "t", formato: "texto", anexos: [], html: "x".repeat(200001) } }).html, undefined, "HTML grande demais não passa");
 });
 
-test("Lote 12 · tela: com HTML, a mensagem aparece formatada numa moldura sandbox SEM scripts; imagens da internet só com Mostrar imagens; Ver como texto e Ver formatado", async () => {
+test("Lote 12 · tela: com HTML, a mensagem aparece formatada numa moldura sandbox SEM scripts; imagens da internet carregam sempre (decisão do dono, 17/12/2026); Ver como texto e Ver formatado", async () => {
   const HTML = '<p>Olá <b>Rayner</b></p><img src="https://rastreio.example/p.gif"><script>alert(1)</script>';
   const a = ambiente({ ...REAL(), invoke: (nome, o) => (o.body.operacao === "ler_mensagem" ? ok({ mensagem: { texto: "Olá Rayner", formato: "texto", truncado: false, anexos: [], html: HTML } }) : ok({})) });
   await abrirMsg(a);
   const fr = () => todos(a.raiz).find((n) => n.tag === "iframe");
   assert.ok(fr(), "moldura presente"); assert.equal(fr().attrs.sandbox, "allow-same-origin allow-popups allow-popups-to-escape-sandbox"); assert.doesNotMatch(fr().attrs.sandbox, /allow-scripts/);
-  assert.match(fr().srcdoc, /img-src data:;/); assert.doesNotMatch(fr().srcdoc, /<script|alert/); assert.match(fr().srcdoc, /<b>Rayner<\/b>/);
-  botao(a.raiz, "Mostrar imagens").onclick(); assert.match(fr().srcdoc, /img-src data: https: http:;/); assert.ok(!botao(a.raiz, "Mostrar imagens"));
+  assert.match(fr().srcdoc, /img-src data: https: http:;/); assert.match(fr().srcdoc, /default-src 'none'/); assert.doesNotMatch(fr().srcdoc, /<script|alert/); assert.match(fr().srcdoc, /<b>Rayner<\/b>/);
+  assert.ok(!botao(a.raiz, "Mostrar imagens"), "sem o passo Mostrar imagens"); assert.doesNotMatch(texto(a.raiz), /Imagens da internet bloqueadas/);
   botao(a.raiz, "Ver como texto").onclick(); assert.ok(!fr()); assert.match(texto(a.raiz), /Olá Rayner/);
   botao(a.raiz, "Ver formatado").onclick(); assert.ok(fr());
 });

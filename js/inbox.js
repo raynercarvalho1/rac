@@ -9,7 +9,7 @@
    CREDENCIAL: o formulário de conexão pede o login do ID Apple e a senha ESPECÍFICA DE APP, envia UMA vez pelo serviço (js/inbox-servico.js, que a guarda no Vault) e limpa o campo na hora; a senha
    nunca entra no estado da tela (INBX), nunca é guardada no aparelho e nunca volta do servidor. A senha principal da conta Apple não é pedida nem aceita. O formulário só aparece com o serviço publicado (INBS.publicado).
    Regras no núcleo (NUCLEO.inb*), componentes do kit (js/kit.js). */
-  var INBX={verTexto:{},imagens:{},contas:[],pastas:[],cred:{},erro:null,carregando:false,conta:"todas",pasta:null,filtro:"todas",painel:"lista",msg:null,demo:false,form:false,erros:{},valores:{provedor:"icloud",apelido:"",endereco:""},aviso:null,
+  var INBX={verTexto:{},contas:[],pastas:[],cred:{},erro:null,carregando:false,conta:"todas",pasta:null,filtro:"todas",painel:"lista",msg:null,demo:false,form:false,erros:{},valores:{provedor:"icloud",apelido:"",endereco:""},aviso:null,
     credForm:null,credErros:{},credOcupado:false,msgs:[],sincs:{},sinc:null,leit:null,baixando:null,testando:null,opcoes:null,salvandoPref:false,compor:null,testandoSmtp:null,acao:null,menuMais:null,menuPasta:false,semMover:{},semSinal:{},gerenciar:false,
     sel:{},selModo:false,lote:null,moverLote:false,busca:"",autoEm:0,autoRodando:false,atualizadoEm:null};   /* Lote 1 (substituir o Spark): seleção múltipla, ações em lote, busca e atualização automática */
   var INBX_FUTURO="Disponível nas próximas etapas";
@@ -527,15 +527,29 @@
       Promise.resolve().then(function(){return capCriar({texto:NUCLEO.inbTextoCaptura(m),tipo:"referencia",origem:"app"})}).then(function(){INBX.guardar[m.id]="ok";inboxDesenhar()},
         function(e){logErro("inbox",e);INBX.guardar[m.id]="erro";inboxDesenhar()})};
     return h("div",{class:"inb-html-barra inb-guardar"},b,st==="erro"?h("span",{class:"inb-nota",role:"alert",text:"Não consegui guardar. Tente de novo."}):null)}
-  /* Lote 12: o e-mail formatado numa moldura sandbox SEM scripts (NUCLEO.inbHtmlDocumento: política de conteúdo + limpeza). Imagens da internet só quando o dono pede (nesta mensagem). A altura acompanha o conteúdo. */
+  /* Lote 12: o e-mail formatado numa moldura sandbox SEM scripts (NUCLEO.inbHtmlDocumento: política de conteúdo + limpeza). A altura acompanha o conteúdo.
+     Decisão do dono (17/12/2026): as imagens da internet carregam sempre, sem o passo "Mostrar imagens" (scripts continuam bloqueados). */
   function inboxCorpoHtml(m,d){
-    var img=!!INBX.imagens[m.id],remotas=NUCLEO.inbHtmlTemImagensRemotas(d.html),barra=h("div",{class:"inb-html-barra"});
-    if(remotas&&!img){var mi=h("button",{type:"button",class:"inb-link",text:"Mostrar imagens"});mi.onclick=function(){INBX.imagens[m.id]=true;inboxDesenhar()};barra.appendChild(h("span",{class:"inb-nota",text:"Imagens da internet bloqueadas (protegem contra rastreio)."}));barra.appendChild(mi)}
+    var barra=h("div",{class:"inb-html-barra"});
     var vt=h("button",{type:"button",class:"inb-link",text:"Ver como texto"});vt.onclick=function(){INBX.verTexto[m.id]=true;inboxDesenhar()};barra.appendChild(vt);
-    var fr=h("iframe",{class:"inb-html",title:"Conteúdo da mensagem",sandbox:"allow-same-origin allow-popups allow-popups-to-escape-sandbox",referrerpolicy:"no-referrer",loading:"lazy"});
-    fr.srcdoc=NUCLEO.inbHtmlDocumento(d.html,img);
-    fr.onload=function(){try{var doc=fr.contentDocument;if(doc&&doc.documentElement)fr.style.height=Math.min(Math.max(doc.documentElement.scrollHeight,120),20000)+"px"}catch(e){}};
+    var fr=h("iframe",{class:"inb-html",title:"Conteúdo da mensagem",sandbox:"allow-same-origin allow-popups allow-popups-to-escape-sandbox",referrerpolicy:"no-referrer"});
+    fr.srcdoc=NUCLEO.inbHtmlDocumento(d.html,true);
+    inboxMolduraAltura(fr);
     return h("div",{class:"rac-pilha inb-html-caixa"},barra,fr)}
+  /* a moldura acompanha a altura do e-mail. Não espera o "load" (que só chega quando TODAS as imagens terminam: um pixel
+     lento deixava a moldura presa em 240 px): mede logo que o texto existe, a cada imagem que chega, quando o corpo muda
+     de tamanho e numa série de tempos até 12 s (fora da tela, a medida não faz nada). */
+  function inboxMolduraAltura(fr){
+    if(!("contentDocument" in fr))return;
+    var ligado=null,tempos=[0,60,150,300,600,1000,1600,2500,4000,6000,9000,12000];
+    function medir(){
+      try{var doc=fr.contentDocument;if(!doc||!doc.body||!/srcdoc/.test(String(doc.URL||"")))return;
+        var b=doc.body,a=NUCLEO.inbHtmlAltura(b.scrollHeight,b.offsetHeight,b.getBoundingClientRect().height);
+        if(a&&Math.abs((parseFloat(fr.style.height)||0)-a)>2)fr.style.height=a+"px";
+        if(ligado!==doc){ligado=doc;doc.addEventListener("load",medir,true);doc.addEventListener("error",medir,true);
+          if(typeof ResizeObserver==="function")try{new ResizeObserver(medir).observe(b)}catch(e){}}}catch(e){}}
+    fr.addEventListener("load",medir);
+    tempos.forEach(function(t){setTimeout(medir,t)})}
   /* o corpo de uma mensagem REAL: carregando, erro com "tentar de novo" ou o texto (o HTML nunca chega: vem convertido) e os anexos, que só baixam se a pessoa pedir */
   function inboxCorpoReal(m){
     var L=INBX.leit;

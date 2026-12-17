@@ -3,13 +3,13 @@ titulo: Inbox: HTML do e-mail limpo e isolado em iframe sem scripts, imagens rem
 tipo: decisao
 categoria: inbox
 tags: inbox, seguranca, html
-estado: ativo
+estado: substituido
 origem: Lote 12, 06/12/2026
 data: 2026-12-06
-relacionados: decisao/inbox-categorias-so-no-rac-por-conta-e-message-id
+relacionados: decisao/inbox-categorias-so-no-rac-por-conta-e-message-id, decisao/inbox-imagens-dos-e-mails-carregam-sempre
 ---
 
-A leitura mostra o HTML original (até 200 mil caracteres) em duas camadas: limpeza no núcleo (NUCLEO.inbHtmlLimpo: tira scripts, formulários, iframes, atributos on*, URLs javascript/data não imagem, estilos perigosos) e iframe com sandbox SEM allow-scripts e srcdoc com CSP default-src 'none'. Imagens da internet só com "Mostrar imagens" (por mensagem). Links em nova aba com noopener noreferrer. O HTML não é gravado em lugar nenhum.
+A leitura mostra o HTML original (até 200 mil caracteres) em duas camadas: limpeza no núcleo (NUCLEO.inbHtmlLimpo: tira scripts, formulários, iframes, atributos on*, URLs javascript/data não imagem, estilos perigosos) e iframe com sandbox SEM allow-scripts e srcdoc com CSP default-src 'none'. Imagens da internet só com "Mostrar imagens" (por mensagem); substituído em 17/12/2026 por decisao/inbox-imagens-dos-e-mails-carregam-sempre (o isolamento continua valendo). Links em nova aba com noopener noreferrer. O HTML não é gravado em lugar nenhum.
 
 ## Motivo
 

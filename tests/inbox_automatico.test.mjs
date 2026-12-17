@@ -355,12 +355,15 @@ test("PGlite · preferências e push: o dono (sem MFA configurado) edita as dele
   assert.deepEqual(await upd(R, "notificar"), [{ notificar: false }]); assert.deepEqual(await upd(R, "sync_auto"), [{ sync_auto: false }]);
   assert.deepEqual(await upd(X, "notificar"), [], "outro usuário não altera"); assert.deepEqual(await upd(F, "notificar"), [], "a casa não altera");
   const bp = criarBancoPush(sessaoDe(db)); assert.deepEqual(await bp.vapid(), { publica: "PUB", jwk: { kty: "EC" } });
-  await db.exec(`create function public.notif_destinos(u uuid, c text, t text, ti text, co text, ur text) returns jsonb language sql as $f$
+  await db.exec(`create table public.cham (ti text, co text);
+    create function public.notif_destinos(u uuid, c text, t text, ti text, co text, ur text) returns jsonb language sql as $f$
+      insert into public.cham values (ti, co);
       select jsonb_build_object('registro', 7, 'status', case when count(*) > 0 then 'enviado' else 'sem_aparelho' end, 'motivo', null,
         'aparelhos', coalesce(jsonb_agg(jsonb_build_object('id', id, 'endpoint', endpoint, 'p256dh', p256dh, 'auth', auth)), '[]'::jsonb)) from public.push_inscricoes where user_id = u $f$;
     create table public.ent (registro bigint, n int); create function public.notif_entregue(r bigint, n int) returns void language sql as $f$ insert into public.ent values (r, n) $f$;`);
   const d = await bp.destinos(R, "inbox", "email", { titulo: "t", corpo: "c" });
   assert.deepEqual([d.registro, d.status, d.aparelhos.map((x) => x.endpoint)], [7, "enviado", ["https://push.exemplo.net/a"]]); assert.deepEqual((await bp.destinos(F, "inbox", "email", { titulo: "t", corpo: "c" })).aparelhos, []);
+  assert.deepEqual((await db.query("select distinct ti, co from public.cham")).rows, [{ ti: "E-mail novo", co: null }], "remetente, assunto e prévia não vão ao banco");
   await bp.entregue(7, 1); assert.deepEqual((await db.query("select registro::int as r, n from public.ent")).rows, [{ r: 7, n: 1 }]);
   const conta = async (u) => (await db.query(`select count(*)::int as n from public.push_inscricoes where user_id = '${u}'`)).rows[0].n;
   await bp.apagarInscricao(X, d.aparelhos[0].id); assert.equal(await conta(R), 1, "apagar com o dono errado não apaga");

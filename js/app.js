@@ -704,14 +704,14 @@
     navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(s)return s.unsubscribe()}).catch(function(){})}catch(e){}}
   function ntfSinoContar(){if(!isOwner())return Promise.resolve();var a=$(".hd-sinais");if(a){a.setAttribute("href","#ajustes/historico");a.title="Notificações"}
     try{return Promise.resolve(SB.from("notif_registro").select("id",{count:"exact",head:true}).eq("lido",false).eq("interno",true)).then(function(r){ntfSinoMostrar(r.error?0:r.count)},function(){ntfSinoMostrar(0)})}catch(e){ntfSinoMostrar(0);return Promise.resolve()}}
-  var NTF_SINO_OBS=false;
+  
   function iniciar(){
     var html=document.documentElement;
     /* a classe "rt" (identidade RAC Tech, os dois papéis desde 05/12/2026) já vem no <html> do index.html; "casa" segue só para o que a Fernanda pode ver e fazer */
     html.classList.add("logado");html.classList.toggle("casa",PAPEL==="casa");
     var avt=$(".hd-perfil .rt-avatar");if(avt)avt.textContent=PAPEL==="casa"?"F":"R";
     shellMetis(true);
-    $("#gate").hidden=true;$("#quem").textContent=EU.email;syncSelo();ntfCasaLimpar();if(PAPEL!=="casa"){inboxBarraAtualizar();ntfSinoContar();if(!NTF_SINO_OBS){NTF_SINO_OBS=true;document.addEventListener("visibilitychange",function(){if(!document.hidden)ntfSinoContar()})}}
+    $("#gate").hidden=true;$("#quem").textContent=EU.email;syncSelo();ntfCasaLimpar();if(PAPEL!=="casa")inboxBarraAtualizar();if(PAPEL!=="casa")ntfSinoContar();
     if(!$(".capbtn")){var cb=h("button",{type:"button",class:"capbtn","aria-label":"Anotar rápido",title:"Anotar rápido (lista, tarefa, lembrete, ideia, link, peso, gasto, km)",text:"+"});cb.onclick=function(){capClicar()};document.body.appendChild(cb);
       if(!CAP_OBS&&window.MutationObserver){CAP_OBS=true;new MutationObserver(capAtualizar).observe(document.documentElement,{attributes:true,attributeFilter:["data-sec"]})}}
     capAtualizar();
@@ -1597,6 +1597,7 @@
     if(document.visibilityState==="hidden"){if(!VOLTA.saiu)VOLTA.saiu=Date.now();return}
     if(ev&&ev.type==="pageshow"&&!ev.persisted)return;
     if(typeof inboxBarraAtualizar==="function")inboxBarraAtualizar();   /* o selo do Inbox na barra (só o dono) */
+    if(typeof ntfSinoContar==="function")ntfSinoContar();   /* o sino da Central de Notificações (só o dono; a casa não conta) */
     var saiu=VOLTA.saiu;VOLTA.saiu=0;var pend=notifPendente(true);notifDiag();if(!saiu)return;
     if(Date.now()-saiu>=300000)versaoChecar(true);   /* 5 min fora: confere se saiu versão nova (recarrega só se nada se perde) */
     /* espera o destino guardado da notificação: se o toque levou a outra página, a atualização automática da página antiga não roda */

@@ -277,7 +277,8 @@ export function criarBancoPush(sessao: Sessao): BancoPush {
     },
     /* os aparelhos só pelo carteiro (096): preferência da Central, registro no sino (sem o conteúdo do e-mail) e a casa de fora */
     async destinos(uid, cat, tipo, msg) {
-      const r = await sessao.exec("select public.notif_destinos($1, $2, $3, $4, $5, $6) as d", [uid, cat, tipo, msg.titulo, msg.corpo, msg.url ?? null]);
+      /* remetente, assunto e prévia nem saem da função: o banco só fica sabendo que chegou e-mail (o aviso completo vai direto ao aparelho) */
+      const r = await sessao.exec("select public.notif_destinos($1, $2, $3, 'E-mail novo', null, $4) as d", [uid, cat, tipo, msg.url ?? null]);
       const v = r[0]?.d as unknown, o = ((typeof v === "string" ? JSON.parse(v) : v) ?? {}) as { registro?: unknown; status?: string; motivo?: string | null; aparelhos?: Record<string, unknown>[] };
       const st = (["enviado", "sem_aparelho", "so_interno", "bloqueado"].includes(String(o.status)) ? o.status : "bloqueado") as Destinos["status"];
       return { registro: o.registro == null ? null : Number(o.registro), status: st, motivo: o.motivo ?? null,

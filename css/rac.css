@@ -1901,5 +1901,5 @@ html:has(.rep-barra:not([hidden])) .voltarbtn,html:has(.rep-barra:not([hidden]))
 .aj-nao-lido .rac-t-cartao{font-weight:700}
 /* o contador do sino no topo (avisos não lidos no RAC) */
 html.logado.rt .hd-sinais{position:relative}
-.hd-cnt{position:absolute;top:4px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:var(--rac-raio-pilula);background:var(--rac-vermelho);color:#fff;font:700 10px/17px var(--f-ui);text-align:center;pointer-events:none}
+.hd-cnt{position:absolute;top:4px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:var(--rac-raio-pilula);background:var(--rac-erro-fill);color:var(--rac-sobre-fill);font:700 10px/17px var(--f-ui);text-align:center;pointer-events:none}
 @media (max-width:860px){.aj-hist .rac-linha-item{flex-wrap:wrap}.aj-hist .rac-linha-meta{max-width:100%;flex-basis:100%;padding-left:0}}

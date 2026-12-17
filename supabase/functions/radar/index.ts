@@ -14,7 +14,7 @@ import { erroDoBanco, registroDeErro } from "./diag.ts";
 import { resolverNome } from "./dns.ts";
 import { cotaDoProvedor, descobrir, expandir, prepararGravacao, usoDescoberta, type BancoDesc, type CandRow, type Contexto as ContextoDescoberta, type UltimaObs } from "./descoberta.ts";
 import { chaveObservacao } from "./ofertas.ts";
-import { pushPara, type BancoPush } from "./push.ts";
+import { pushPara, type BancoPush, type Destinos } from "./push.ts";
 import { rodadaDoDono } from "./rotina.ts";
 import { lerJson, lerPagina, type Deps } from "./ssrf.ts";
 import { HOSTS_CATALOGO } from "./catalogo.ts";
@@ -65,7 +65,8 @@ function bancoColetaSupabase(adm: Adm): BancoColeta {
 function bancoAvisosSupabase(adm: Adm): BancoAvisos {
   const pessoal = async (uid: string, chave: string) => { const { data, error } = await adm.from("pessoal").select("valor,atualizado").eq("user_id", uid).eq("chave", chave).maybeSingle(); if (error) throw erroDoBanco("pessoal(" + chave + ")", error); return data; };
   return {
-    async config(uid) { return configPadrao((await pessoal(uid, "radar-config"))?.valor); },
+    /* o aviso de oportunidades também respeita a Central de Notificações (096): desligado lá (nem push nem sino) = nem calcula */
+    async config(uid) { const c = configPadrao((await pessoal(uid, "radar-config"))?.valor); return c.push && !(await notifPermitido(adm, uid, "oportunidades")) ? { ...c, push: false } : c; },
     async precos(uid) {
       const out: unknown[] = [];
       for (let de = 0; de < 20000; de += 1000) { const l = await ler<unknown[]>(adm.from("radar_precos").select("*").eq("dono", uid).order("observado_em").order("id").range(de, de + 999), "radar_precos"); out.push(...l); if (l.length < 1000) break; }
@@ -145,7 +146,7 @@ function bancoCatalogoSupabase(adm: Adm): BancoCatalogo {
   const unico = async (q: PromiseLike<{ data: { id: string } | null; error: ErroPg }>, nome: string) => { const { data, error } = await q; if (error || !data) throw erroDoBanco(nome, error); return data.id; };
   const varios = async <T>(ids: string[], f: (lote: string[]) => PromiseLike<{ data: T[] | null; error: ErroPg }>, nome: string) => { const out: T[] = []; for (const l of emLotes(ids)) out.push(...await ler<T[]>(f(l), nome)); return out; };
   return {
-    async pushLigado(uid) { const { data, error } = await adm.from("pessoal").select("valor").eq("user_id", uid).eq("chave", "radar-config").maybeSingle(); if (error) throw erroDoBanco("pessoal(radar-config)", error); return configPadrao(data?.valor).push; },
+    async pushLigado(uid) { const { data, error } = await adm.from("pessoal").select("valor").eq("user_id", uid).eq("chave", "radar-config").maybeSingle(); if (error) throw erroDoBanco("pessoal(radar-config)", error); return configPadrao(data?.valor).push && (await notifPermitido(adm, uid, "alertas")); },   // e a Central de Notificações (096)
     async itens(uid) {
       const out: unknown[] = []; for (let de = 0; de < 5000; de += 1000) { const l = await ler<unknown[]>(adm.from("radar_itens").select("id,nome,marca,gtin,medida_valor,medida_unidade,qtd_embalagem,venda_por_kg,identificacao,prioridade_manual,prioridade_sugerida,preco_alvo,proxima_consulta_em,removido_em,ativo").eq("dono", uid).is("removido_em", null).order("id").range(de, de + 999), "radar_itens(catalogo)"); out.push(...l); if (l.length < 1000) break; }
       return out as never;
@@ -183,11 +184,24 @@ function bancoCatalogoSupabase(adm: Adm): BancoCatalogo {
   };
 }
 
-/* push: só lê as chaves VAPID e as inscrições do dono (push.ts); nunca cria chave */
+/* Central de Notificações (096): o Radar pode avisar (push ou sino)? */
+async function notifPermitido(adm: Adm, uid: string, tipo: "alertas" | "oportunidades"): Promise<boolean> {
+  const { data, error } = await adm.rpc("notif_permitido", { p_uid: uid, p_cat: "radar", p_tipo: tipo });
+  if (error) throw erroDoBanco("notif_permitido", error);
+  const d = (data ?? {}) as { push?: boolean; interno?: boolean };
+  return !!(d.push || d.interno);
+}
+/* push: só lê as chaves VAPID; os aparelhos vêm do carteiro (notif_destinos, 096); nunca cria chave */
 function bancoPushSupabase(adm: Adm): BancoPush {
   return {
     async vapid() { const { data, error } = await adm.from("rac_segredos").select("valor").eq("chave", "vapid").maybeSingle(); if (error) throw erroDoBanco("rac_segredos", error); return (data?.valor as never) ?? null; },
-    inscricoes: (uid) => ler(adm.from("push_inscricoes").select("id,endpoint,p256dh,auth").eq("user_id", uid), "push_inscricoes"),
+    async destinos(uid, cat, tipo, msg) {
+      const { data, error } = await adm.rpc("notif_destinos", { p_uid: uid, p_cat: cat, p_tipo: tipo, p_titulo: msg.titulo, p_corpo: msg.corpo, p_url: msg.url ?? null });
+      if (error) throw erroDoBanco("notif_destinos", error);
+      const o = (data ?? {}) as Destinos;
+      return { registro: o.registro ?? null, status: o.status ?? "bloqueado", motivo: o.motivo ?? null, aparelhos: o.aparelhos ?? [] };
+    },
+    async entregue(registro, enviados) { await adm.rpc("notif_entregue", { p_registro: registro, p_entregues: enviados }); },
     async apagarInscricao(uid, id) { await adm.from("push_inscricoes").delete().eq("id", id).eq("user_id", uid); },
   };
 }
@@ -224,7 +238,7 @@ Deno.serve(async (req) => {
       const membros = new Set((m.data ?? []).map((x) => x.membro as string));
       const donos = [...new Set((a.data ?? []).map((x) => x.dono as string))].filter((d) => !membros.has(d));
       const bancoPush = bancoPushSupabase(adm), bancoCat = bancoCatalogoSupabase(adm);
-      const catalogo = (d: string): CtxCatalogo => ({ banco: bancoCat, agora: () => Date.now(), lerJson: (u, dom, rb) => lerJson(u, dom, deps, rb), enviar: (m) => pushPara(bancoPush, d, m) });
+      const catalogo = (d: string): CtxCatalogo => ({ banco: bancoCat, agora: () => Date.now(), lerJson: (u, dom, rb) => lerJson(u, dom, deps, rb), enviar: (m) => pushPara(bancoPush, d, m, "radar", "alertas") });
       if (corpo.tipo === "resumo") { /* resumo das 8h (cron radar-resumo, 094): só o dono, nunca a casa */
         const resultado: Record<string, unknown> = {};
         for (const d of donos) { etapa = "rotina_resumo_" + d.slice(0, 8); try { resultado[d.slice(0, 8)] = await resumoDoDono(d, catalogo(d)); } catch (e) { resultado[d.slice(0, 8)] = { erro: String((e as Error)?.message ?? e).slice(0, 160) }; console.error(JSON.stringify(registroDeErro("resumo", e))); } }

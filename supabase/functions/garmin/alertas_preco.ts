@@ -146,6 +146,8 @@ export function montarMensagem(c: Partial<Record<Tipo, number>>): Msg | null {
 /* o texto que o pushPara devolve ("2 de 3 aparelhos" ou "nenhum aparelho com notificações ativas") */
 export function lerResultadoPush(s: string): { ok: number; total: number } | null {
   const m = /^(\d+) de (\d+) aparelhos$/.exec(String(s ?? "").trim()); if (m) return { ok: +m[1], total: +m[2] };
+  /* a Central de Notificações (096) tratou: só no sino ou desligado lá. Conta como entregue para a origem não repetir o aviso (ao religar, não vem enxurrada) */
+  if (/^(só no RAC|bloqueado) \(/.test(String(s ?? ""))) return { ok: 1, total: 1 };
   return /^nenhum aparelho/.test(String(s ?? "")) ? { ok: 0, total: 0 } : null;
 }
 
@@ -228,7 +230,7 @@ export async function resumoAlertasPreco(adm: any, uid: string, hoje: string, en
     throw e;
   }
   const r = lerResultadoPush(texto);
-  const estado = !r ? "indefinido" : r.total === 0 ? "sem_aparelho" : r.ok === 0 ? "falhou" : r.ok < r.total ? "parcial" : "enviado";
+  const estado = /^(só no RAC|bloqueado) \(/.test(texto) ? "central" : !r ? "indefinido" : r.total === 0 ? "sem_aparelho" : r.ok === 0 ? "falhou" : r.ok < r.total ? "parcial" : "enviado";
   await banco.atualizar(uid, chaveDia, { ...registro, estado, resultado: texto, enviado_em: new Date().toISOString() });
   return { enviado: !!r && r.ok > 0, estado, alertas: rel.length, contagem, aparelhos: texto };
 }

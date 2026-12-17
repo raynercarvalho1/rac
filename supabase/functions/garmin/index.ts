@@ -3,7 +3,7 @@
 // O site chama com { tipo: "dias" } e { tipo: "ativ" } até a resposta trazer mais: false.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { resumoAlertasPreco } from "./alertas_preco.ts";
-import { diaDeMercado, fraseChuva, montarManha, montarNoite, montarCasa, rotaDoRegistro, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
+import { diaDeMercado, fraseChuva, montarManha, montarNoite, filtrarResumo, secoesDoResumo, rotaDoRegistro, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
 import { arquivoAtalho, CAP_ARQ_MSG } from "./captura.ts";
 import { contasAgenda, contaTexto } from "./contas.ts";
@@ -489,17 +489,33 @@ async function chavesVapid(adm: Sb): Promise<Vapid> {
   if (error) { const { data: d2 } = await adm.from("rac_segredos").select("valor").eq("chave", "vapid").single(); if (d2?.valor) return d2.valor as Vapid; throw error; }
   return ch;
 }
-/* manda para todos os aparelhos inscritos de uma pessoa; apaga os que o serviço de push diz que não existem mais */
-async function pushPara(adm: Sb, uid: string, msg: { titulo: string; corpo: string; url?: string; tag?: string }) {
-  const { data: l } = await adm.from("push_inscricoes").select("id,endpoint,p256dh,auth").eq("user_id", uid);
-  if (!l?.length) return "nenhum aparelho com notificações ativas";
+/* manda para os aparelhos inscritos de uma pessoa, SEMPRE pelo carteiro (notif_destinos, 096: preferência da Central de Notificações, registro no sino e casa bloqueada);
+   apaga os que o serviço de push diz que não existem mais. "só no RAC" e "bloqueado" = tratado na origem (não repetir). */
+type CatNotif = "resumos" | "compras" | "sistema";
+async function pushPara(adm: Sb, uid: string, msg: { titulo: string; corpo: string; url?: string; tag?: string }, cat: CatNotif, tipo: string) {
+  const { data: d, error } = await adm.rpc("notif_destinos", { p_uid: uid, p_cat: cat, p_tipo: tipo, p_titulo: msg.titulo, p_corpo: msg.corpo, p_url: msg.url ?? null });
+  if (error) throw error;
+  const r = (d ?? {}) as { registro?: number | null; status?: string; motivo?: string; aparelhos?: { id: number; endpoint: string; p256dh: string; auth: string }[] };
+  if (r.status === "so_interno") return "só no RAC (" + (r.motivo ?? "push desligado") + ")";
+  if (r.status === "bloqueado") return "bloqueado (" + (r.motivo ?? "desligado na Central de Notificações") + ")";
+  const l = r.aparelhos ?? [];
+  if (!l.length) return "nenhum aparelho com notificações ativas";
   const ch = await chavesVapid(adm), res: number[] = [];
-  for (const x of l as { id: number; endpoint: string; p256dh: string; auth: string }[]) {
+  for (const x of l) {
     const st = await enviarPush(x, msg, ch).catch(() => 0);
     res.push(st);
     if (st === 404 || st === 410) await adm.from("push_inscricoes").delete().eq("id", x.id);
   }
-  return `${res.filter((c) => c >= 200 && c < 300).length} de ${l.length} aparelhos`;
+  const ok = res.filter((c) => c >= 200 && c < 300).length;
+  if (r.registro != null) await adm.rpc("notif_entregue", { p_registro: r.registro, p_entregues: ok });
+  return `${ok} de ${l.length} aparelhos`;
+}
+/* a origem pergunta antes de montar o aviso: nem push nem sino = nem calcula (desligar na Central impede o processamento) */
+async function notifPermitido(adm: Sb, uid: string, cat: CatNotif, tipo: string): Promise<boolean> {
+  const { data, error } = await adm.rpc("notif_permitido", { p_uid: uid, p_cat: cat, p_tipo: tipo });
+  if (error) throw error;
+  const d = (data ?? {}) as { push?: boolean; interno?: boolean };
+  return !!(d.push || d.interno);
 }
 const admin = () => createClient(Deno.env.get("SUPABASE_URL")!, chaveServidor(), { auth: { persistSession: false } });
 
@@ -783,7 +799,7 @@ async function rotina(req: Request) {
     return { itens: ev.length, telegram: await telegram("Dia a Dia RAC\n\n" + partes.join("\n\n")), push: "no resumo da manhã" };
   });
   /* resumo diário dos alertas de preço do Mercado: só para o dono (uid acima), em passo próprio; não mexe em nada do relógio (alertas_preco.ts) */
-  await passo("alertas_preco", () => resumoAlertasPreco(adm, uid, hoje, (msg) => pushPara(adm, uid, msg)));
+  await passo("alertas_preco", async () => (await notifPermitido(adm, uid, "compras", "precos")) ? resumoAlertasPreco(adm, uid, hoje, (msg) => pushPara(adm, uid, msg, "compras", "precos")) : { enviado: false, motivo: "desligado na Central de Notificações" });
   if (domingo) await passo("backup", () => backupSemanal(adm, uid, hoje));
   await adm.from("rotina_log").insert({ user_id: uid, ok: tudoOk, resumo: res });
   return responder({ ok: tudoOk, ...res });
@@ -791,82 +807,60 @@ async function rotina(req: Request) {
 
 /* ---------- resumos da manhã e da noite (Assistente, Entrega 1, 11/12/2026) ----------
    O job rac-resumos chama de hora em hora com {tipo:"resumo"}. Preferência do dono em pessoal.resumos ({manha:{ativo,hora}, noite:{ativo,hora}},
-   padrão 6h e 21h, editada em Sistema → Notificações); a marca do que já saiu hoje em pessoal.resumosEnviados (no máximo um de cada por dia).
+   padrão 6h e 21h, editada em Ajustes → Notificações; as seções e a Central em pessoal.notificacoes, 096); a marca do que já saiu hoje em pessoal.resumosEnviados (no máximo um de cada por dia).
    Só leitura das fontes que a rotina já lia (registros, pessoal, notas/itens, garmin_*, lista) + Caixa de entrada (cap_pendentes, 085) e sinais.
    Nada a dizer = nada enviado. Uma fonte que falha não derruba o resumo: vai para erros e o resto segue. */
 async function resumosAgendados(adm: Sb, uid: string) {
   const agora = new Date(), { dia: hoje } = agoraBrasilia(agora), amanha = somaDias(hoje, 1);
-  const { data: pref } = await adm.from("pessoal").select("chave,valor").eq("user_id", uid).in("chave", ["resumos", "resumosEnviados"]);
+  const { data: pref } = await adm.from("pessoal").select("chave,valor").eq("user_id", uid).in("chave", ["resumos", "resumosEnviados", "notificacoes"]);
   const P: Record<string, unknown> = {}; for (const x of pref ?? []) P[(x as any).chave] = (x as any).valor;
-  const devidos = resumosDevidos(resumoConfig(P.resumos), P.resumosEnviados, agora);
-  /* os resumos da casa (Fernanda): preferência e marca na linha do dono ('resumos-casa', 'resumosEnviados-casa'; a 088 deixa ela gravar só a preferência) */
-  const { data: prefCasa } = await adm.from("pessoal").select("chave,valor").eq("user_id", uid).in("chave", ["resumos-casa", "resumosEnviados-casa"]);
-  const PC: Record<string, unknown> = {}; for (const x of prefCasa ?? []) PC[(x as any).chave] = (x as any).valor;
-  const { data: membrosCasa } = await adm.from("membros").select("membro");
-  const casa = (membrosCasa ?? []).map((m: any) => String(m.membro)).filter((m) => m && m !== uid);
-  const devidosCasa = casa.length ? resumosDevidos(resumoConfig(PC["resumos-casa"]), PC["resumosEnviados-casa"], agora) : [];
-  if (!devidos.length && !devidosCasa.length) return responder({ ok: true, resumo: "nada na hora" });
+  /* Central de Notificações (096): o resumo desligado lá nem é montado; a casa (Fernanda) não recebe resumo desde 17/12/2026 */
+  const devidos: ResumoTipo[] = [];
+  for (const t of resumosDevidos(resumoConfig(P.resumos), P.resumosEnviados, agora)) if (await notifPermitido(adm, uid, "resumos", t)) devidos.push(t);
+  if (!devidos.length) return responder({ ok: true, resumo: "nada na hora" });
+  const secoes = secoesDoResumo(P.notificacoes);
   const falhas: string[] = [];
   const tentar = async <T>(nome: string, f: () => Promise<T>, padrao: T): Promise<T> => {
     try { return await f(); } catch (e) {
       falhas.push(nome); await adm.from("erros").insert({ user_id: uid, origem: "resumo: " + nome, mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); return padrao;
     }
   };
-  const agenda = await tentar("agenda", () => agendaServidor(adm, uid, hoje), [] as Evento[]);
-  const notas = await tentar("compras", async () => (await historicoCompras(adm, uid, hoje)).notas.map((n) => n.data), [] as string[]);
-  const soCasa = !devidos.length;
-  const capturas = soCasa ? 0 : await tentar("caixa", async () => { const { data, error } = await adm.rpc("cap_pendentes", { p_user: uid }); if (error) throw error; return Number(data) || 0; }, 0);
-  const sinais = soCasa ? [] : await tentar("sinais", async () => {
+  /* cada fonte só é lida quando a seção dela está ligada na Central */
+  const agenda = secoes.compromissos || secoes.casa ? await tentar("agenda", () => agendaServidor(adm, uid, hoje), [] as Evento[]) : [];
+  const notas = secoes.acabando ? await tentar("compras", async () => (await historicoCompras(adm, uid, hoje)).notas.map((n) => n.data), [] as string[]) : [];
+  const capturas = secoes.caixa ? await tentar("caixa", async () => { const { data, error } = await adm.rpc("cap_pendentes", { p_user: uid }); if (error) throw error; return Number(data) || 0; }, 0) : 0;
+  const sinais = secoes.sinais ? await tentar("sinais", async () => {
     const { data, error } = await adm.from("sinais").select("entidade,severidade").eq("dono", uid).eq("estado", "aberto").in("severidade", ["atencao", "urgente"]).limit(5);
     if (error) throw error; return (data ?? []).map((s: any) => "Monitor: " + s.entidade);
-  }, [] as string[]);
-  const garminDesde = soCasa ? null : await tentar("garmin", async () => {
+  }, [] as string[]) : [];
+  const garminDesde = secoes.garmin ? await tentar("garmin", async () => {
     const { data } = await adm.from("garmin_dia").select("atualizado").eq("user_id", uid).order("atualizado", { ascending: false }).limit(1);
     const ult = (data ?? [])[0]?.atualizado as string | undefined;
     return ult && Date.now() - Date.parse(ult) > 30 * 3600e3 ? ult : null;   /* mais de 30 h sem gravar = atrasada */
-  }, null as string | null);
-  const diasSemTreino = soCasa ? null : await tentar("treino", async () => {
+  }, null as string | null) : null;
+  const diasSemTreino = secoes.treino ? await tentar("treino", async () => {
     const { data } = await adm.from("garmin_ativ").select("tipo,inicio").eq("user_id", uid).gte("inicio", somaDias(hoje, -30)).order("inicio", { ascending: false }).limit(30);
     const t = (data ?? []).find((a: any) => !/^(walking|casual_walking|speed_walking)$/.test(String(a.tipo ?? "")));   /* caminhada não conta (decisão de 23/11/2026) */
     return t ? diasEntre(String((t as any).inicio).slice(0, 10), hoje) : null;
-  }, null as number | null);
+  }, null as number | null) : null;
   const enviados = { ...((P.resumosEnviados ?? {}) as Record<string, unknown>) }, res: Record<string, unknown> = {};
-  for (const tipo of devidos as ResumoTipo[]) {
+  for (const tipo of devidos) {
     const diaAlvo = tipo === "manha" ? hoje : amanha;
-    const chuva = await tentar("chuva", () => chuvaDia(diaAlvo, tipo === "manha" ? "hoje" : "amanhã"), null as string | null);
-    const acabandoL = diaDeMercado(notas, diaAlvo) ? await tentar("acabando", async () => (await acabando(adm, uid, hoje)).slice(0, 8), [] as string[]) : [];
+    const chuva = secoes.chuva ? await tentar("chuva", () => chuvaDia(diaAlvo, tipo === "manha" ? "hoje" : "amanhã"), null as string | null) : null;
+    const acabandoL = secoes.acabando && diaDeMercado(notas, diaAlvo) ? await tentar("acabando", async () => (await acabando(adm, uid, hoje)).slice(0, 8), [] as string[]) : [];
     const domingo = new Date(hoje + "T12:00:00Z").getUTCDay() === 0;
     const semana = tipo === "manha" && domingo ? await tentar("semana", () => resumoSemana(adm, uid, hoje), [] as string[]) : [];
-    const d: DadosResumo = { dia: hoje, chuva, agenda, acabando: acabandoL, semana, diasSemTreino, garminDesde, capturas, sinais };
+    const d = filtrarResumo({ dia: hoje, chuva, agenda, acabando: acabandoL, semana, diasSemTreino, garminDesde, capturas, sinais }, secoes);
     const aviso = tipo === "manha" ? montarManha(d) : montarNoite(d);
-    const push = aviso ? await pushPara(adm, uid, { titulo: aviso.titulo, corpo: aviso.corpo, url: aviso.url, tag: aviso.tag }) : null;
+    const push = aviso ? await pushPara(adm, uid, { titulo: aviso.titulo, corpo: aviso.corpo, url: aviso.url, tag: aviso.tag }, "resumos", tipo) : null;
     const st = push ?? "nada a dizer";
     res[tipo] = { linhas: aviso?.linhas ?? 0, push: st };
     /* marca o dia mesmo sem aviso (nada a dizer); com push recusado por todos os aparelhos (sem inscrição), também, para não insistir de hora em hora */
     enviados[tipo] = { dia: hoje, quando: agora.toISOString(), linhas: aviso?.linhas ?? 0, push: st };
   }
-  /* a casa: só família e compras (montarCasa filtra), para os aparelhos de cada membro; a marca é do dia, mesmo sem aviso */
-  const enviadosCasa = { ...((PC["resumosEnviados-casa"] ?? {}) as Record<string, unknown>) }, resCasa: Record<string, unknown> = {};
-  for (const tipo of devidosCasa as ResumoTipo[]) {
-    const diaAlvo = tipo === "manha" ? hoje : amanha;
-    const chuva = await tentar("chuva", () => chuvaDia(diaAlvo, tipo === "manha" ? "hoje" : "amanhã"), null as string | null);
-    const acabandoL = diaDeMercado(notas, diaAlvo) ? await tentar("acabando", async () => (await acabando(adm, uid, hoje)).slice(0, 8), [] as string[]) : [];
-    const aviso = montarCasa(tipo, { dia: hoje, chuva, agenda, acabando: acabandoL });
-    const st: string[] = [];
-    if (aviso) for (const m of casa) st.push(await pushPara(adm, m, { titulo: aviso.titulo, corpo: aviso.corpo, url: aviso.url, tag: aviso.tag }));
-    resCasa[tipo] = { linhas: aviso?.linhas ?? 0, push: aviso ? st.join(" · ") : "nada a dizer" };
-    enviadosCasa[tipo] = { dia: hoje, quando: agora.toISOString(), linhas: aviso?.linhas ?? 0, push: aviso ? st.join(" · ") : "nada a dizer" };
-  }
-  if (devidosCasa.length) res.casa = resCasa;
   if (falhas.length) res.falhas = falhas;
-  if (devidos.length) {
-    const { error } = await adm.from("pessoal").upsert({ user_id: uid, chave: "resumosEnviados", valor: enviados, atualizado: agora.toISOString() }, { onConflict: "user_id,chave" });
-    if (error) throw error;
-  }
-  if (devidosCasa.length) {
-    const { error } = await adm.from("pessoal").upsert({ user_id: uid, chave: "resumosEnviados-casa", valor: enviadosCasa, atualizado: agora.toISOString() }, { onConflict: "user_id,chave" });
-    if (error) throw error;
-  }
+  const { error } = await adm.from("pessoal").upsert({ user_id: uid, chave: "resumosEnviados", valor: enviados, atualizado: agora.toISOString() }, { onConflict: "user_id,chave" });
+  if (error) throw error;
   return responder({ ok: true, resumo: res });
 }
 
@@ -919,9 +913,8 @@ async function atender(req: Request): Promise<Response> {
     /* notificações: a chave pública para o aparelho se inscrever, e um teste para os aparelhos de quem chamou */
     if (corpo.tipo === "push_chave") return responder({ ok: true, publica: (await chavesVapid(admin())).publica });
     if (corpo.tipo === "push_teste") {
-      /* quem é da casa (Fernanda) não tem a tela de Sistema: o toque do teste abre a Segurança, onde ela ativou */
-      const { data: mb } = await admin().from("membros").select("membro").eq("membro", u.user.id).limit(1);
-      return responder({ ok: true, resultado: await pushPara(admin(), u.user.id, { titulo: "Dia a Dia RAC", corpo: "Notificações funcionando neste aparelho ✓", url: mb?.length ? "./#seguranca" : "./#sistema", tag: "teste" }) });
+      /* o teste passa pelo carteiro como "sistema.teste": sai mesmo com a Central desligada (pedido na hora), nunca para a casa (096) */
+      return responder({ ok: true, resultado: await pushPara(admin(), u.user.id, { titulo: "Dia a Dia RAC", corpo: "Notificações funcionando neste aparelho ✓", url: "./#ajustes/notificacoes", tag: "teste" }, "sistema", "teste") });
     }
     const tok = await token();
     const hoje = iso(new Date(Date.now() - 3 * 3600e3)); // horário de Brasília

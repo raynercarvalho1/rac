@@ -207,7 +207,7 @@ no câmbio de 6,00), muito abaixo do teto interno de US$ 6,70 (R$ 50). O valor r
   edição base do turno, se ainda não existir, faz o resumo automático (acima) e manda **um** aviso por dia ("📰 Newsletter
   de hoje: N destaques"). No domingo, o resumo da semana. O registro em `newsletter_avisos` vem antes do envio: nada
   chega duas vezes.
-- Respeita a permissão: só aparelhos que ativaram as notificações (Sistema → Notificações) têm inscrição, e o dono pode
+- Respeita a permissão: só aparelhos que ativaram as notificações (Ajustes → Notificações; desde 17/12/2026 o envio passa pelo carteiro `notif_destinos`, `docs/notificacoes.md`) têm inscrição, e o dono pode
   desligar em Newsletter → Ajustes. Usa as chaves VAPID que a `garmin` criou (só lê; não cria outras).
 
 ## Publicação (ordem)

@@ -5,7 +5,7 @@
 // Nenhum segredo novo: as chaves VAPID são as que a função garmin já criou em rac_segredos (aqui só lidas). A lógica fica em regras.ts e servico.ts (testadas sem rede).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { rodar, type Deps } from "./servico.ts";
-import { entregar, type BancoPush, type Inscricao, type Vapid } from "./push.ts";
+import { entregar, type BancoPush, type Destinos, type Inscricao, type Msg, type Vapid } from "./push.ts";
 import type { Resposta } from "./regras.ts";
 
 const SITE = "https://raynercarvalho.com.br/";
@@ -22,7 +22,14 @@ const iso = (t: number) => new Date(t).toISOString();
 function bancoPush(adm: Sb): BancoPush {
   return {
     async vapid() { const { data } = await adm.from("rac_segredos").select("valor").eq("chave", "vapid").maybeSingle(); return (data?.valor as Vapid) ?? null; },
-    async inscricoes(uid: string) { const { data } = await adm.from("push_inscricoes").select("id,endpoint,p256dh,auth").eq("user_id", uid); return (data ?? []) as Inscricao[]; },
+    /* os aparelhos só pelo carteiro (096): preferência da Central de Notificações, registro no sino e a casa de fora */
+    async destinos(uid: string, cat: string, tipo: string, msg: Msg) {
+      const { data, error } = await adm.rpc("notif_destinos", { p_uid: uid, p_cat: cat, p_tipo: tipo, p_titulo: msg.titulo, p_corpo: msg.corpo, p_url: msg.url ?? null });
+      if (error) throw error;
+      const o = (data ?? {}) as Destinos;
+      return { registro: o.registro ?? null, status: o.status ?? "bloqueado", motivo: o.motivo ?? null, aparelhos: (o.aparelhos ?? []) as Inscricao[] };
+    },
+    async entregue(registro: number, enviados: number) { await adm.rpc("notif_entregue", { p_registro: registro, p_entregues: enviados }); },
     async apagarInscricao(uid: string, id: number) { await adm.from("push_inscricoes").delete().eq("id", id).eq("user_id", uid); },
   };
 }
@@ -48,7 +55,7 @@ function deps(adm: Sb): Deps {
     },
     async sincronizar(dono, itens, agora) { return (await rpc("monitor_sinais_sincronizar", { p_dono: dono, p_itens: itens, p_agora: iso(agora) })) as never; },
     async pendentes(dono, agora) { return (await rpc("monitor_sinais_pendentes", { p_dono: dono, p_agora: iso(agora) })) as never; },
-    push: (dono, msg) => entregar(bancoPush(adm), dono, msg),
+    push: (dono, msg) => entregar(bancoPush(adm), dono, msg, "sistema", "monitor"),
     async marcar(dono, ids, lote, agora) { return Number(await rpc("monitor_sinais_marcar", { p_dono: dono, p_ids: ids, p_lote: lote, p_agora: iso(agora) })); },
     novoLote: () => crypto.randomUUID(),
   };

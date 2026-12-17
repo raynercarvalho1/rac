@@ -116,21 +116,36 @@ export function fraseChuva(h: { time: string[]; precipitation_probability: numbe
   return ini < 0 ? null : `☔ Chuva em Sorocaba ${rotulo}, das ${ini}h às ${fim + 1}h (até ${max}%${mm >= 1 ? ", ~" + Math.round(mm) + " mm" : ""}).`;
 }
 
-/* ---------- resumos da casa (Fernanda, papel casa; Entrega 5, 12/12/2026; escopo decidido pelo dono no Documento 26, seção 3, item 3) ----------
-   Só família e itens compartilhados: eventos da casa (Olivia, Eddie, veículos, documentos), chuva e "possivelmente acabando" da Lista no dia de mercado.
-   Nunca vão: MBA, lembretes e candidaturas do dono, backup, Garmin, treino, Monitor, Caixa do dono, semana do dono nem nada financeiro pessoal.
-   O toque abre uma tela que ela tem (Olivia, Eddie, Veículos, Documentos, Lista ou Central de Compras): a Agenda e o RAC Hoje são só do dono. */
-export const CASA_ROTAS = ["./#olivia", "./#eddie", "./#veiculos", "./#documentos", "./#lista", "./#mercado", "./#remedios"];
-export function dadosDaCasa(d: DadosResumo): DadosResumo {
-  return { dia: d.dia, chuva: d.chuva ?? null, agenda: d.agenda.filter((e) => e.casa === true), acabando: d.acabando ?? [] };
+/* ---------- seções do resumo pela Central de Notificações (096, 17/12/2026) ----------
+   pessoal.notificacoes = {ativo, cats:{<cat>:{ativo, push, interno, tipos:{<tipo>:bool}}}}: cada linha do resumo pertence a uma categoria e a um tipo
+   (mesmo catálogo de NUCLEO.NTF_CATALOGO, conferido em tests/notificacoes.test.mjs). Desligar a categoria ou o tipo tira a linha e a rotina nem lê a fonte.
+   A casa (Fernanda) não recebe resumo desde 17/12/2026 (decisão do dono): os resumos da casa da Entrega 5 saíram daqui. */
+export const SECOES_RESUMO = {
+  compromissos: ["agenda", "compromissos"], chuva: ["agenda", "chuva"], casa: ["casa", "eventos"], acabando: ["compras", "acabando"],
+  treino: ["saude", "treino"], garmin: ["saude", "garmin"], sinais: ["ia", "sinais"], caixa: ["ia", "caixa"],
+} as const;
+export type Secoes = Record<keyof typeof SECOES_RESUMO, boolean>;
+export function secoesDoResumo(v: unknown): Secoes {
+  const p = (v && typeof v === "object" ? v : {}) as Record<string, any>, cats = (p.cats && typeof p.cats === "object" ? p.cats : {}) as Record<string, any>;
+  const out = {} as Secoes;
+  for (const k of Object.keys(SECOES_RESUMO) as (keyof Secoes)[]) {
+    const [cat, tipo] = SECOES_RESUMO[k], c = (cats[cat] && typeof cats[cat] === "object" ? cats[cat] : {}) as Record<string, any>;
+    out[k] = p.ativo !== false && c.ativo !== false && !(c.tipos && c.tipos[tipo] === false);
+  }
+  return out;
 }
-export function montarCasa(tipo: ResumoTipo, d: DadosResumo): Aviso | null {
-  const c = dadosDaCasa(d), a = tipo === "manha" ? montarManha(c) : montarNoite(c);
-  if (!a) return null;
-  const amanha = somaDias(c.dia, 1), alvo = tipo === "manha" ? c.agenda.filter((e) => e.data <= c.dia) : c.agenda.filter((e) => e.data <= amanha);
-  const href = alvo.map((e) => e.href).find((h) => !!h && CASA_ROTAS.indexOf(h) >= 0);
-  const url = href ?? (c.acabando?.length ? "./#lista" : "./#mercado");
-  return { ...a, titulo: tipo === "manha" ? "Bom dia · a casa hoje" : a.titulo, url, tag: tipo === "manha" ? "resumo-casa-manha" : "resumo-casa-noite" };
+/* tira do resumo o que a Central desligou (eventos da casa = marcados casa; os demais são compromissos do dono) */
+export function filtrarResumo(d: DadosResumo, s: Secoes): DadosResumo {
+  return {
+    ...d,
+    chuva: s.chuva ? d.chuva ?? null : null,
+    agenda: d.agenda.filter((e) => (e.casa === true ? s.casa : s.compromissos)),
+    acabando: s.acabando ? d.acabando ?? [] : [],
+    diasSemTreino: s.treino ? d.diasSemTreino ?? null : null,
+    garminDesde: s.garmin ? d.garminDesde ?? null : null,
+    sinais: s.sinais ? d.sinais ?? [] : [],
+    capturas: s.caixa ? d.capturas ?? 0 : 0,
+  };
 }
 /* de quem é cada registro → a tela da casa que o mostra */
 export function rotaDoRegistro(quem: string): string | undefined {

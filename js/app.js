@@ -28,14 +28,14 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-17.1",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-17.2",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
      As fontes (Fase 2 · A4, js/fontes.js e js/fonte-*.js) são módulos leves, sem tela: o RAC Hoje lê Agenda, Newsletter, MBA e Família por elas, sem carregar
      o Sistema nem o MBA; a tela da Família, a do Sistema (Agenda) e a da Newsletter usam a mesma fonte do seu domínio. A página Agenda é o módulo próprio "agenda" (DS-4.1): ele declara o Sistema
      (régua da Próxima melhor ação e ações rápidas), o kit e os gráficos. */
-  var MOD_DEPS={"esportes-central":["esportes"],conexoes:["mba"],sistema:["familia","mba","saude","fonte-agenda"],saude:["fonte-saude"],"saude-hub":["saude","kit","graficos"],"fonte-saude":["fontes"],agenda:["sistema","kit","graficos"],inbox:["kit","inbox-servico","captura"],carreira:["sistema"],bebe:["familia","oms"],resumo:["graficos","saude","mba","familia"],seguranca:["sistema"],painel:["graficos","sistema","saude","mba","familia"],alimentacao:["graficos","familia"],lista:["kit"],compras:["graficos"],hoje:["fonte-agenda","fonte-newsletter","fonte-mba","fonte-familia","fonte-saude","kit","graficos","prov"],iacustos:["graficos"],financas:["kit"],remedios:["kit","familia"],"minhas-financas":["kit","graficos"],"radar-precos":["kit","graficos","radar"],componentes:["kit","graficos"],
+  var MOD_DEPS={"esportes-central":["esportes"],conexoes:["mba"],sistema:["familia","mba","saude","fonte-agenda"],saude:["fonte-saude"],"saude-hub":["saude","kit","graficos"],"fonte-saude":["fontes"],agenda:["sistema","kit","graficos"],inbox:["kit","inbox-servico","captura"],carreira:["sistema"],bebe:["familia","oms"],resumo:["graficos","saude","mba","familia"],seguranca:["sistema"],painel:["graficos","sistema","saude","mba","familia"],alimentacao:["graficos","familia"],lista:["kit"],compras:["graficos"],hoje:["fonte-agenda","fonte-newsletter","fonte-mba","fonte-familia","fonte-saude","kit","graficos","prov"],iacustos:["graficos"],financas:["kit"],remedios:["kit","familia"],ajustes:["kit"],"minhas-financas":["kit","graficos"],"radar-precos":["kit","graficos","radar"],componentes:["kit","graficos"],
     workspace:["kit","fontes","widgets","widgets-base","widgets-modulos","widgets-sinais"],"widgets-base":["widgets","kit"],"widgets-sinais":["widgets","kit","sinais"],sinais:["kit","fontes","fonte-agenda","captura"],"widgets-modulos":["widgets","kit","graficos","fontes","fonte-agenda","fonte-saude","timeline","mapa"],prov:["fontes"],"prov-registros":["prov","fonte-familia"],"prov-saude":["prov","fonte-saude"],"prov-fiscal":["prov"],"prov-compras":["prov"],"prov-inbox":["prov"],"prov-newsletter":["prov"],"prov-lembretes":["prov"],"prov-agenda":["prov","fonte-agenda"],"prov-conteudo":["prov","sistema"],"prov-biblioteca":["prov"],"prov-captura":["prov"],"prov-memorias":["prov"],"prov-lugares":["prov","fonte-saude","saude"],mapa:["kit","saude","prov-lugares"],arquivos:["kit"],memorias:["kit","fonte-familia","mapa","arquivos","rascunho"],captura:["kit","rascunho"],rascunho:["kit"],fiscal:["rascunho"],biblioteca:["kit","captura"],timeline:["kit","prov-registros","prov-saude","prov-fiscal","prov-compras","prov-inbox","prov-newsletter","prov-lembretes","prov-agenda"],busca:["timeline","prov-conteudo","prov-biblioteca","prov-captura","prov-lugares","familia"],widgets:["kit"],familia:["fonte-familia","rascunho","kit","graficos"],newsletter:["fonte-newsletter"],"fonte-familia":["fontes"],"fonte-mba":["fontes"],"fonte-newsletter":["fontes"],"fonte-agenda":["fontes","fonte-familia","fonte-mba"]};
   /* Um <script> que não chega NÃO é sempre "sem internet": a hospedagem pode responder erro, a rede pode estar acordando (app aberto por uma notificação com o aparelho parado). Por isso:
      tenta de novo até 2 vezes (com "&t=", que o service worker ignora ao procurar a cópia guardada) e o erro sai identificável: codigo, modulo, tentativas e se o aparelho se diz online. */
@@ -551,7 +551,7 @@
   /* Finanças e compras é igual para o dono e para a casa (Fernanda), desde 16/11/2026 (pedido do dono; docs/seguranca.md, "Casa e Finanças e compras") */
   function isDonoOuCasa(){return PAPEL==="dono"||PAPEL==="casa"}
   /* as únicas chaves de "pessoal" que a casa lê e grava, SEMPRE na linha do dono (política "casa compartilha" da 057): Mercado e Radar */
-  var PESSOAL_CASA=["radar-config","radar-pagos","radar-vinculos","mercado-equivalencias","mercado-alertas","mercado-canais","mercado-areas","resumos-casa"];
+  var PESSOAL_CASA=["radar-config","radar-pagos","radar-vinculos","mercado-equivalencias","mercado-alertas","mercado-canais","mercado-areas"];
   function pessoalDaCasa(chave){return PESSOAL_CASA.indexOf(chave)>=0}
   function podePessoal(chave){return isOwner()||(PAPEL==="casa"&&pessoalDaCasa(chave))}
   function pessoalDono(){return isOwner()?EU.id:DONO}
@@ -580,7 +580,7 @@
      - a conta mudou depois da base da alteração daqui e os valores são diferentes: vira conflito, e você escolhe na página Sistema. */
   function pessoalCarregar(){
     var q=SB.from("pessoal").select("chave,valor,atualizado");
-    if(!isOwner())q=q.eq("user_id",DONO).in("chave",PESSOAL_CASA);   /* a casa lê só as chaves da casa na linha do dono (064 + resumos-casa da 088); o banco também só devolve essas */
+    if(!isOwner())q=q.eq("user_id",DONO).in("chave",PESSOAL_CASA);   /* a casa lê só as chaves da casa na linha do dono (as 7 da 064; a resumos-casa da 088 saiu na 096: a casa não recebe notificações); o banco também só devolve essas */
     return q.then(function(r){
       if(r.error)throw new Error(r.error.message);
       var locais={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("rac-p-")===0&&podePessoal(k.slice(6)))locais[k.slice(6)]=copiaLer(k.slice(6))}
@@ -696,13 +696,22 @@
     if(!isOwner()||!$("#cntbarrainbox"))return Promise.resolve();   /* papel ainda desconhecido (login/MFA) ou a casa: nem consulta */
     try{return Promise.resolve(SB.from("inbox_pastas").select("uso,nao_lidas").eq("uso","entrada").eq("ativa",true)).then(sbOk).then(function(l){inboxBarraMostrar(NUCLEO.inbContadorBarra(l))},function(){inboxBarraMostrar(0)})}catch(e){inboxBarraMostrar(0);return Promise.resolve()}}
   /*FIM-BARRA-INBOX*/
+  /* Central de Notificações (096): o sino do topo abre o Histórico (Ajustes) e mostra os avisos não lidos que ficaram no RAC; só o dono (a casa não recebe notificações) */
+  function ntfSinoMostrar(n){var a=$(".hd-sinais");if(!a)return;var b=a.querySelector(".hd-cnt");if(!b){b=h("span",{class:"hd-cnt",hidden:""});a.appendChild(b)}
+    var ok=typeof n==="number"&&n>0;b.hidden=!ok;b.textContent=ok?(n>99?"99+":String(n)):"";a.setAttribute("aria-label",ok?"Notificações, "+n+(n===1?" não lida":" não lidas"):"Notificações")}
+  /* a casa não recebe notificações (096): se este aparelho ainda tinha a inscrição da Entrega 5, ela é desfeita em silêncio (o banco já apagou a linha e recusa nova) */
+  function ntfCasaLimpar(){try{if(PAPEL!=="casa"||!("serviceWorker" in navigator)||!("PushManager" in window))return;
+    navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(s)return s.unsubscribe()}).catch(function(){})}catch(e){}}
+  function ntfSinoContar(){if(!isOwner())return Promise.resolve();var a=$(".hd-sinais");if(a){a.setAttribute("href","#ajustes/historico");a.title="Notificações"}
+    try{return Promise.resolve(SB.from("notif_registro").select("id",{count:"exact",head:true}).eq("lido",false).eq("interno",true)).then(function(r){ntfSinoMostrar(r.error?0:r.count)},function(){ntfSinoMostrar(0)})}catch(e){ntfSinoMostrar(0);return Promise.resolve()}}
+  var NTF_SINO_OBS=false;
   function iniciar(){
     var html=document.documentElement;
     /* a classe "rt" (identidade RAC Tech, os dois papéis desde 05/12/2026) já vem no <html> do index.html; "casa" segue só para o que a Fernanda pode ver e fazer */
     html.classList.add("logado");html.classList.toggle("casa",PAPEL==="casa");
     var avt=$(".hd-perfil .rt-avatar");if(avt)avt.textContent=PAPEL==="casa"?"F":"R";
     shellMetis(true);
-    $("#gate").hidden=true;$("#quem").textContent=EU.email;syncSelo();if(PAPEL!=="casa")inboxBarraAtualizar();
+    $("#gate").hidden=true;$("#quem").textContent=EU.email;syncSelo();ntfCasaLimpar();if(PAPEL!=="casa"){inboxBarraAtualizar();ntfSinoContar();if(!NTF_SINO_OBS){NTF_SINO_OBS=true;document.addEventListener("visibilitychange",function(){if(!document.hidden)ntfSinoContar()})}}
     if(!$(".capbtn")){var cb=h("button",{type:"button",class:"capbtn","aria-label":"Anotar rápido",title:"Anotar rápido (lista, tarefa, lembrete, ideia, link, peso, gasto, km)",text:"+"});cb.onclick=function(){capClicar()};document.body.appendChild(cb);
       if(!CAP_OBS&&window.MutationObserver){CAP_OBS=true;new MutationObserver(capAtualizar).observe(document.documentElement,{attributes:true,attributeFilter:["data-sec"]})}}
     capAtualizar();
@@ -1356,7 +1365,7 @@
   /* o que ficou pendente sobe quando a internet volta e a cada 5 minutos */
   function reenviarPendentes(){processarFila();if(!SB||!isOwner()||SEM_TABELA)return;pendentes().forEach(function(ch){if(ch.indexOf("fila: ")===0)return;var cp=copiaLer(ch);if(cp)pessoalGravar(ch,cp.v)})}
   window.addEventListener("online",reenviarPendentes);setInterval(reenviarPendentes,5*60e3);
-  var NOMES_CHAVE={mba:"MBA",mbaFeito:"MBA (o que já foi feito)",mbaLinks:"Links das aulas",aniversarios:"Aniversários","x-amigos":"Amigos do X","x-perfis":"Perfis no X","x-listas":"Listas do X",projetos:"Projetos",salvos:"Guardados",lembretes:"Lembretes",exercicios:"Estudos",emails:"E-mails",googleMaps:"Chave do Google Maps",ultimoBackup:"Último backup"};
+  var NOMES_CHAVE={notificacoes:"Central de Notificações",mba:"MBA",mbaFeito:"MBA (o que já foi feito)",mbaLinks:"Links das aulas",aniversarios:"Aniversários","x-amigos":"Amigos do X","x-perfis":"Perfis no X","x-listas":"Listas do X",projetos:"Projetos",salvos:"Guardados",lembretes:"Lembretes",exercicios:"Estudos",emails:"E-mails",googleMaps:"Chave do Google Maps",ultimoBackup:"Último backup"};
   function resumoValor(v){if(Array.isArray(v))return v.length+(v.length===1?" item":" itens");if(v&&typeof v==="object")return Object.keys(v).length+" campos";return String(v).slice(0,40)}
 
 

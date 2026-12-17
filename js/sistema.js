@@ -220,43 +220,7 @@
     inp.addEventListener("input",ir);ir();setTimeout(function(){inp.focus()},50)}
 
   /* ---------- página Sistema ---------- */
-  /* ===== Notificações push neste aparelho: a inscrição fica em push_inscricoes e a rotina das 6h manda os avisos ===== */
-  /* opc.casa (Fernanda, Entrega 5): o mesmo painel na Segurança dela, com o resumo da casa (família, veículos, documentos, chuva e lista) na chave 'resumos-casa' */
-  function pushPainel(opc){opc=opc||{};
-    var p=panel("Notificações neste aparelho",opc.casa?"O resumo da casa de manhã (Olivia, Eddie, veículos, documentos, chuva e, no dia de mercado, o que pode estar acabando) e a prévia de amanhã, à noite. Nada financeiro e nada pessoal do Rayner. Só sai quando há algo útil. No iPhone, funciona com o site instalado na tela de início (Compartilhar → Adicionar à Tela de Início).":"O resumo da manhã (seu dia: agenda, atrasados, chuva, mercado, treino e pendências do RAC; no domingo, a semana) e a prévia de amanhã, à noite. Só sai quando há algo útil. No iPhone, funciona com o site instalado na tela de início (Compartilhar → Adicionar à Tela de Início).");
-    var st=h("p",{class:"sub",role:"status",text:"Conferindo…"}),at=h("button",{type:"button",text:"Ativar neste aparelho",hidden:""}),te=h("button",{type:"button",class:"ghostbtn",text:"Mandar um teste",hidden:""}),de=h("button",{type:"button",class:"ghostbtn",text:"Desativar",hidden:""});
-    p.appendChild(h("div",{class:"vfil"},at,te,de));p.appendChild(st);
-    var pode="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
-    function reg(){return Promise.race([navigator.serviceWorker.ready,new Promise(function(_,n){setTimeout(function(){n(new Error("o app ainda está se instalando; recarregue a página"))},5000)})])}
-    function chamar(corpo){return SB.functions.invoke("garmin",{body:corpo}).then(function(r){
-      if(r.error){var c=r.error.context;return (c&&c.json?c.json().catch(function(){return {}}):Promise.resolve({})).then(function(j){throw new Error(j.erro||r.error.message)})}
-      if(r.data&&r.data.erro)throw new Error(r.data.erro);return r.data})}
-    function bytes(b64){var s=atob(b64.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((b64.length+3)%4)),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
-    function estado(){
-      if(!pode){st.textContent="Este navegador não recebe notificações do site."+(/iPhone|iPad/.test(navigator.userAgent)?" No iPhone, instale o site na tela de início e abra por lá.":"");return}
-      reg().then(function(r){return r.pushManager.getSubscription()}).then(function(s){at.hidden=!!s;te.hidden=de.hidden=!s;at.disabled=false;
-        st.textContent=s?"✓ Ativas neste aparelho.":Notification.permission==="denied"?"As notificações do site estão bloqueadas nas configurações do navegador. Libere lá e volte aqui.":"Desligadas neste aparelho."})
-        .catch(function(e){st.textContent="Não consegui conferir ("+e.message+")."})}
-    at.onclick=function(){at.disabled=true;st.textContent="Pedindo permissão…";
-      /* o pedido de permissão precisa sair direto do toque (exigência do iPhone) */
-      Notification.requestPermission().then(function(perm){if(perm!=="granted")throw new Error("a permissão não foi dada");return Promise.all([reg(),chamar({tipo:"push_chave"})])})
-        .then(function(r){return r[0].pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(r[1].publica)})})
-        .then(function(s){var j=s.toJSON();return SB.from("push_inscricoes").upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,aparelho:navigator.userAgent.slice(0,160)},{onConflict:"endpoint"}).then(sbOk)})
-        .then(function(){estado()},function(e){at.disabled=false;logErro("notificações",e);
-          st.textContent=/push_inscricoes|relation|schema cache/i.test(e.message)?"Falta rodar o supabase/011_push.sql no Supabase.":"Não consegui ativar: "+e.message})};
-    te.onclick=function(){te.disabled=true;st.textContent="Mandando…";chamar({tipo:"push_teste"}).then(function(d){st.textContent="Teste enviado para "+d.resultado+". Deve chegar em alguns segundos."},function(e){st.textContent="Não consegui mandar: "+e.message}).then(function(){te.disabled=false})};
-    de.onclick=function(){reg().then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(!s)return;return SB.from("push_inscricoes").delete().eq("endpoint",s.endpoint).then(function(){return s.unsubscribe()})}).then(estado,function(e){st.textContent="Não consegui desativar: "+e.message})};
-    estado();p.appendChild(resumosPrefs(opc.casa?"resumos-casa":"resumos"));return p}
-  /* Resumos da manhã e da noite: liga, desliga e escolhe a hora (Brasília); guardado em PESSOAL.resumos e lido pela rotina "resumo" da função garmin */
-  function resumosPrefs(chave){chave=chave||"resumos";var casa=chave==="resumos-casa";
-    var cfg=NUCLEO.rsmConfig(PESSOAL[chave]),env=casa?null:PESSOAL.resumosEnviados||{},st=h("p",{class:"sub",role:"status"}),box=h("div",{class:"stack rsm-prefs"});
-    function salvar(){pessoalGravar(chave,cfg,function(m){st.textContent=m});st.textContent="✓ Guardado. Vale a partir da próxima hora."}
-    [["manha","Resumo da manhã",casa?"a casa hoje":"seu dia"],["noite","Prévia de amanhã","à noite"]].forEach(function(x){var k=x[0],c=cfg[k];
-      var cb=h("input",{type:"checkbox","aria-label":x[1]});cb.checked=c.ativo;
-      var sel=h("select",{"aria-label":"Hora do "+x[1].toLowerCase()},NUCLEO.rsmHoras(k).map(function(hr){var o=h("option",{value:String(hr),text:hr+"h"});if(hr===c.hora)o.selected=true;return o}));
-      sel.disabled=!c.ativo;cb.onchange=function(){c.ativo=cb.checked;sel.disabled=!c.ativo;salvar()};sel.onchange=function(){c.hora=+sel.value;salvar()};
-      box.appendChild(h("div",{class:"rsm-linha"},h("label",{class:"rsm-rot"},cb,h("span",{text:x[1]+" ("+x[2]+")"})),sel,env?h("span",{class:"sub rsm-ult",text:"Último: "+NUCLEO.rsmUltimo(env,k,hojeISO())}):null))});
-    return h("div",null,h("h3",{class:"mbag",text:"Resumos diários"}),box,st)}
+  /* as notificações (este aparelho, os resumos e cada categoria) moram em Ajustes → Notificações desde 17/12/2026 (js/ajustes.js, Central de Notificações) */
   /* ===== Saúde do RAC: um quadro só com o estado do próprio sistema (cada linha carrega por conta própria) ===== */
   function sisHa(iso){if(!iso)return "nunca";var m=Math.round((Date.now()-new Date(iso).getTime())/6e4);return m<60?"há "+Math.max(1,m)+" min":m<2880?"há "+Math.round(m/60)+" h":"há "+Math.round(m/1440)+" dias"}
   function sisKb(n){return n>=1048576?fmtN(Math.round(n/104857.6)/10)+" MB":fmtN(Math.round(n/1024))+" KB"}
@@ -658,7 +622,8 @@
     pb.appendChild(h("p",null,h("b",{text:"Último backup baixado: "}),PESSOAL.ultimoBackup?dataBR(PESSOAL.ultimoBackup):"nunca"));
     pb.appendChild(h("div",{class:"vfil"},h("a",{class:"ghostbtn pri",href:"#seguranca",text:"Abrir a Central de Segurança"})));
     root.appendChild(pb);
-    root.appendChild(pushPainel());
+    var pn=panel("Notificações","Este aparelho, os resumos da manhã e da noite e o que cada parte do RAC pode te avisar ficam na Central de Notificações.");
+    pn.appendChild(h("div",{class:"vfil"},h("a",{class:"ghostbtn pri",href:"#ajustes/notificacoes",text:"Abrir a Central de Notificações"}),h("a",{class:"ghostbtn",href:"#ajustes/historico",text:"Histórico"})));root.appendChild(pn);
     /* rotina automática */
     var pr=panel("Rotina automática","Todo dia às 6h o servidor atualiza a Garmin, avisa os alertas de preço do Mercado e, aos domingos, guarda um backup. Se a Garmin falhar, tenta de novo às 8h15, 10h15, 13h15 e 18h15. A notificação da manhã e a prévia da noite saem na hora escolhida em Resumos diários, acima.");
     var lr=h("ul",{class:"wl"},h("li",null,h("span",{class:"sub",text:"Carregando…"})));pr.appendChild(lr);root.appendChild(pr);

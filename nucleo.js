@@ -6742,4 +6742,66 @@
   /* Minhas Finanças: as regras mf* entram no mesmo objeto */
   var MF_EXPORTA={mfCatNome:mfCatNome,mfCatValida:mfCatValida,mfCent:mfCent,mfCentBR:mfCentBR,mfDec:mfDec,mfReais:mfReais,mfPct:mfPct,mfIsoValida:mfIsoValida,mfDias:mfDias,mfSomaDias:mfSomaDias,mfSomaMes:mfSomaMes,mfFimMes:mfFimMes,mfDiaNoMes:mfDiaNoMes,mfDataLocal:mfDataLocal,mfNorm:mfNorm,mfChaveRec:mfChaveRec,mfCategoriaEfetiva:mfCategoriaEfetiva,mfClassificar:mfClassificar,mfEfeito:mfEfeito,mfResumoMes:mfResumoMes,mfSerie:mfSerie,mfRanking:mfRanking,mfPatrimonio:mfPatrimonio,mfCiclo:mfCiclo,mfLimite:mfLimite,mfFaturas:mfFaturas,mfParcelasFuturas:mfParcelasFuturas,mfDividaCartoes:mfDividaCartoes,mfSaldosMensais:mfSaldosMensais,mfFaturasMensais:mfFaturasMensais,mfOcorrencias:mfOcorrencias,mfAgenda:mfAgenda,mfOrcamento:mfOrcamento,mfRecorrencias:mfRecorrencias,mfEstadoConexao:mfEstadoConexao,mfPrecisaSync:mfPrecisaSync,mfInsights:mfInsights,mfProjecao:mfProjecao,mfLerOFX:mfLerOFX,mfLerCSV:mfLerCSV,mfParaImportar:mfParaImportar,mfCatImportada:mfCatImportada,mfLimpo:mfLimpo,mfValidarConta:mfValidarConta,mfValidarCartao:mfValidarCartao,mfValidarTransacao:mfValidarTransacao,mfValidarCompromisso:mfValidarCompromisso,mfMeta:mfMeta,MF_CATEGORIAS:MF_CATEGORIAS,MF_TIPOS_CONTA:MF_TIPOS_CONTA,MF_INSTITUICOES:MF_INSTITUICOES,MF_ERROS:MF_ERROS,MF_RE_PAG_FATURA:MF_RE_PAG_FATURA,MF_PALAVRAS:MF_PALAVRAS};
   for(var mfK in MF_EXPORTA)raiz.RACnucleo[mfK]=MF_EXPORTA[mfK];
+  /* ===== Central de Notificações (096, 17/12/2026; docs/notificacoes.md) =====
+     O catálogo: cada categoria, seus tipos e por onde o tipo chega. canal "push" = notificação própria (passa pelo carteiro notif_destinos; a lista push é a mesma
+     de notif_tipo_valido da 096, conferida em tests/notificacoes.test.mjs); canal "resumo" = linha do resumo da manhã e da noite (garmin/resumos.ts, SECOES_RESUMO).
+     fonte = o interruptor que já existia no módulo e continua valendo na origem (lido e gravado pela Central, nunca duplicado). A casa (Fernanda) não recebe nada. */
+  var NTF_CATALOGO=[
+    {k:"resumos",nome:"Resumos da manhã e da noite",desc:"Seu dia de manhã e a prévia de amanhã à noite. Só sai quando há algo útil.",rota:"rachoje",
+      tipos:[{k:"manha",nome:"Resumo da manhã",canal:"push",fonte:"resumos"},{k:"noite",nome:"Prévia de amanhã",canal:"push",fonte:"resumos"}]},
+    {k:"agenda",nome:"Agenda e lembretes",desc:"Compromissos, atrasados e a chuva entram nos resumos.",rota:"agenda",
+      tipos:[{k:"compromissos",nome:"Compromissos e atrasados",canal:"resumo"},{k:"chuva",nome:"Chuva em Sorocaba",canal:"resumo"}]},
+    {k:"casa",nome:"Família e Minha Casa",desc:"Olivia, Eddie, veículos, documentos e remédios nos seus resumos.",rota:"workspace",
+      tipos:[{k:"eventos",nome:"Eventos da família e da casa",canal:"resumo"}]},
+    {k:"compras",nome:"Central de Compras",desc:"O resumo de preços de domingo e o que pode estar acabando no dia de mercado.",rota:"mercado",
+      tipos:[{k:"precos",nome:"Resumo semanal de preços (domingo)",canal:"push",fonte:"mercado-alertas"},{k:"acabando",nome:"Possivelmente acabando (dia de mercado)",canal:"resumo"}]},
+    {k:"radar",nome:"Radar de Preços",desc:"Ofertas confirmadas e oportunidades dos produtos que você acompanha.",rota:"radar",
+      tipos:[{k:"alertas",nome:"Ofertas confirmadas (na hora e resumo das 8h)",canal:"push",fonte:"radar-config"},{k:"oportunidades",nome:"Oportunidades do dia",canal:"push"}]},
+    {k:"saude",nome:"Saúde e Garmin",desc:"Dias sem treino e Garmin atrasada aparecem nos resumos.",rota:"saude",
+      tipos:[{k:"treino",nome:"Dias sem treino",canal:"resumo"},{k:"garmin",nome:"Garmin sem sincronizar",canal:"resumo"}]},
+    {k:"financas",nome:"Minhas Finanças",desc:"Exclusivo seu.",rota:"minhas-financas",tipos:[],
+      semAviso:"O RAC ainda não envia avisos de Minhas Finanças. Quando enviar, serão só seus: nunca vão para a Fernanda."},
+    {k:"ia",nome:"Sinais e IA",desc:"Alertas abertos, itens para organizar e a Newsletter com resumo.",rota:"sinais",
+      tipos:[{k:"sinais",nome:"Alertas abertos do Monitor",canal:"resumo"},{k:"caixa",nome:"Itens na Caixa de entrada",canal:"resumo"},{k:"newsletter",nome:"Newsletter do dia e da semana",canal:"push",fonte:"newsletter"}]},
+    {k:"sistema",nome:"Alertas operacionais do RAC",desc:"Processo do RAC atrasado ou com falha (Monitor de integrações).",rota:"monitor",
+      tipos:[{k:"monitor",nome:"Processo atrasado ou com falha",canal:"push"}]},
+    {k:"inbox",nome:"E-mail novo nas contas conectadas",desc:"Aviso quando chega e-mail no Gmail, Outlook ou iCloud conectados ao RAC Inbox.",rota:"inbox",externo:true,
+      tipos:[{k:"email",nome:"E-mail novo",canal:"push",fonte:"inbox"}]}];
+  /* os pares (categoria, tipo) que mandam push: os mesmos de notif_tipo_valido (096), mais o teste do aparelho */
+  function ntfTiposPush(){var l=[];NTF_CATALOGO.forEach(function(c){c.tipos.forEach(function(t){if(t.canal==="push")l.push(c.k+"."+t.k)})});l.push("sistema.teste");return l}
+  function ntfCatDef(k){for(var i=0;i<NTF_CATALOGO.length;i++)if(NTF_CATALOGO[i].k===k)return NTF_CATALOGO[i];return null}
+  /* pessoal.notificacoes = {ativo, cats:{<cat>:{ativo, push, interno, tipos:{<tipo>:bool}}}}; o que falta vale como ligado */
+  function ntfPrefs(v){var o=v&&typeof v==="object"&&!Array.isArray(v)?v:{},cats=o.cats&&typeof o.cats==="object"?o.cats:{},out={ativo:o.ativo!==false,cats:{}};
+    NTF_CATALOGO.forEach(function(c){var x=cats[c.k]&&typeof cats[c.k]==="object"?cats[c.k]:{},tp=x.tipos&&typeof x.tipos==="object"?x.tipos:{},t={};
+      c.tipos.forEach(function(d){t[d.k]=tp[d.k]!==false});out.cats[c.k]={ativo:x.ativo!==false,push:x.push!==false,interno:x.interno!==false,tipos:t}});return out}
+  /* a mesma decisão de notif_permitido (096): {push, interno, motivo}; a casa nunca recebe; o teste do aparelho sempre sai */
+  function ntfDecidir(v,cat,tipo,ehCasa){
+    if(ehCasa)return {push:false,interno:false,motivo:"perfil da casa não recebe notificações"};
+    if(cat==="sistema"&&tipo==="teste")return {push:true,interno:false,motivo:null};
+    var o=v&&typeof v==="object"&&!Array.isArray(v)?v:{};if(o.ativo===false)return {push:false,interno:false,motivo:"todas as notificações desligadas"};
+    var c=o.cats&&typeof o.cats==="object"&&o.cats[cat]&&typeof o.cats[cat]==="object"?o.cats[cat]:{};
+    if(c.ativo===false)return {push:false,interno:false,motivo:"categoria desligada"};
+    if(c.tipos&&typeof c.tipos==="object"&&c.tipos[tipo]===false)return {push:false,interno:false,motivo:"aviso desligado"};
+    return {push:c.push!==false,interno:c.interno!==false,motivo:c.push===false?"push desligado nesta categoria":null}}
+  /* muda uma coisa e devolve um objeto novo (nunca altera o recebido): caminho = "ativo" | "<cat>.ativo" | "<cat>.push" | "<cat>.interno" | "<cat>.tipos.<tipo>" */
+  function ntfAlterar(v,caminho,valor){var p=ntfPrefs(v),out={ativo:p.ativo,cats:{}},partes=String(caminho).split(".");
+    Object.keys(p.cats).forEach(function(k){var c=p.cats[k],t={};Object.keys(c.tipos).forEach(function(x){t[x]=c.tipos[x]});out.cats[k]={ativo:c.ativo,push:c.push,interno:c.interno,tipos:t}});
+    if(partes[0]==="ativo"&&partes.length===1){out.ativo=!!valor;return out}
+    var c=out.cats[partes[0]];if(!c)return out;
+    if(partes.length===2&&(partes[1]==="ativo"||partes[1]==="push"||partes[1]==="interno"))c[partes[1]]=!!valor;
+    else if(partes.length===3&&partes[1]==="tipos"&&partes[2] in c.tipos)c.tipos[partes[2]]=!!valor;
+    return out}
+  /* o estado de uma categoria para a tela: sem_aviso (Minhas Finanças), desligada (geral ou categoria), ativa; parcial = algum tipo ou canal desligado */
+  function ntfEstadoCat(v,cat){var d=ntfCatDef(cat);if(!d)return "desconhecida";if(!d.tipos.length)return "sem_aviso";
+    var p=ntfPrefs(v),c=p.cats[cat];if(!p.ativo||!c.ativo)return "desligada";
+    var algumTipoOff=Object.keys(c.tipos).some(function(t){return !c.tipos[t]}),tudoOff=Object.keys(c.tipos).every(function(t){return !c.tipos[t]});
+    if(tudoOff)return "desligada";return algumTipoOff||!c.push||!c.interno?"parcial":"ativa"}
+  /* a frase e o selo de um aviso do histórico (linha de notif_registro) */
+  function ntfStatus(r){r=r||{};var n=+r.aparelhos||0,e=r.entregues==null?null:+r.entregues;
+    if(r.status==="enviado")return e==null?{tipo:"info",texto:"Enviado para "+n+(n===1?" aparelho":" aparelhos")}:e===0?{tipo:"erro",texto:"Não chegou a nenhum aparelho"}:{tipo:"ok",texto:"Chegou a "+e+" de "+n+(n===1?" aparelho":" aparelhos")};
+    if(r.status==="so_interno")return {tipo:"neutro",texto:"Só no RAC (push desligado)"};
+    if(r.status==="sem_aparelho")return {tipo:"aviso",texto:"Nenhum aparelho com notificações ativas"};
+    return {tipo:"neutro",texto:"Não enviado: "+(r.motivo||"desligado na Central")}}
+  var NTF_EXPORTA={NTF_CATALOGO:NTF_CATALOGO,ntfTiposPush:ntfTiposPush,ntfCatDef:ntfCatDef,ntfPrefs:ntfPrefs,ntfDecidir:ntfDecidir,ntfAlterar:ntfAlterar,ntfEstadoCat:ntfEstadoCat,ntfStatus:ntfStatus};
+  for(var ntfK in NTF_EXPORTA)raiz.RACnucleo[ntfK]=NTF_EXPORTA[ntfK];
 })(typeof window!=="undefined"?window:globalThis);

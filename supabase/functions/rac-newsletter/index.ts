@@ -55,19 +55,26 @@ async function enviarPush(insc: { endpoint: string; p256dh: string; auth: string
     Authorization: await vapid(insc.endpoint, ch), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "86400", Urgency: "normal" } });
   return r.status;
 }
-/* manda para os aparelhos inscritos do dono (só quem ativou as notificações no Sistema tem inscrição) */
+/* manda para os aparelhos do dono, SEMPRE pelo carteiro (notif_destinos, 096): preferência da Central de Notificações, registro no sino e a casa de fora */
 async function pushPara(adm: Sb, uid: string, msg: Mensagem) {
-  const { data: l } = await adm.from("push_inscricoes").select("id,endpoint,p256dh,auth").eq("user_id", uid);
-  if (!l?.length) return "nenhum aparelho com notificações ativas";
+  const { data: d, error } = await adm.rpc("notif_destinos", { p_uid: uid, p_cat: "ia", p_tipo: "newsletter", p_titulo: msg.titulo, p_corpo: msg.corpo, p_url: msg.url ?? null });
+  if (error) throw error;
+  const r = (d ?? {}) as { registro?: number | null; status?: string; motivo?: string; aparelhos?: { id: number; endpoint: string; p256dh: string; auth: string }[] };
+  if (r.status === "so_interno") return "só no RAC (" + (r.motivo ?? "push desligado") + ")";
+  if (r.status === "bloqueado") return "bloqueado (" + (r.motivo ?? "desligado na Central de Notificações") + ")";
+  const l = r.aparelhos ?? [];
+  if (!l.length) return "nenhum aparelho com notificações ativas";
   const { data: s } = await adm.from("rac_segredos").select("valor").eq("chave", "vapid").maybeSingle();
   if (!s?.valor) return "sem chaves de notificação (a função garmin cria na primeira ativação)";
   const res: number[] = [];
-  for (const x of l as { id: number; endpoint: string; p256dh: string; auth: string }[]) {
+  for (const x of l) {
     const st = await enviarPush(x, msg, s.valor as Vapid).catch(() => 0);
     res.push(st);
     if (st === 404 || st === 410) await adm.from("push_inscricoes").delete().eq("id", x.id);
   }
-  return `${res.filter((c) => c >= 200 && c < 300).length} de ${l.length} aparelhos`;
+  const ok = res.filter((c) => c >= 200 && c < 300).length;
+  if (r.registro != null) await adm.rpc("notif_entregue", { p_registro: r.registro, p_entregues: ok });
+  return `${ok} de ${l.length} aparelhos`;
 }
 
 /* início do dia em Brasília, em UTC (para contar os resumos de hoje) */
@@ -92,7 +99,11 @@ function deps(adm: Sb, senhaRotina: string) {
     },
     async config(dono: string): Promise<Cfg | null> {
       const { data } = await adm.from("pessoal").select("valor").eq("user_id", dono).eq("chave", "newsletter").maybeSingle();
-      return (data?.valor as Cfg) ?? null;
+      const cfg = (data?.valor as Cfg) ?? null;
+      /* Central de Notificações (096): desligada lá (nem push nem sino) = o aviso nem é montado, como avisos=false */
+      const { data: p } = await adm.rpc("notif_permitido", { p_uid: dono, p_cat: "ia", p_tipo: "newsletter" });
+      const ok = !!((p as { push?: boolean; interno?: boolean } | null)?.push || (p as { interno?: boolean } | null)?.interno);
+      return ok ? cfg : { ...(cfg ?? {}), avisos: false } as Cfg;
     },
     async salvarEdicao(dono: string, c: Conteudo): Promise<"nova" | "existia"> {
       const { data, error } = await adm.from("newsletter_edicoes")

@@ -59,24 +59,31 @@ export async function enviarPush(insc: Inscricao, msg: Msg, ch: Vapid, fetchFn: 
   return r.status;
 }
 
-/* Banco mínimo (service role): as chaves e as inscrições do uid */
+/* Banco mínimo (service role): as chaves, o carteiro (notif_destinos, 096: preferência da Central de Notificações, registro no sino, a casa de fora) e a limpeza */
+export type Destinos = { registro: number | null; status: "enviado" | "sem_aparelho" | "so_interno" | "bloqueado"; motivo?: string | null; aparelhos: Inscricao[] };
 export type BancoPush = {
   vapid(): Promise<Vapid | null>;
-  inscricoes(uid: string): Promise<Inscricao[]>;
+  destinos(uid: string, cat: string, tipo: string, msg: Msg): Promise<Destinos>;
+  entregue(registro: number, enviados: number): Promise<void>;
   apagarInscricao(uid: string, id: number): Promise<void>;
 };
-/* manda para os aparelhos do uid; devolve o mesmo texto do pushPara da garmin ("2 de 3 aparelhos" / "nenhum aparelho…"), que avisosRadar já sabe ler */
-export async function pushPara(banco: BancoPush, uid: string, msg: Msg, fetchFn: typeof fetch = fetch): Promise<string> {
+/* manda para os aparelhos do uid; devolve o mesmo texto do pushPara da garmin ("2 de 3 aparelhos" / "nenhum aparelho…" / "só no RAC (…)" / "bloqueado (…)"), que avisosRadar já sabe ler */
+export async function pushPara(banco: BancoPush, uid: string, msg: Msg, cat: string, tipo: string, fetchFn: typeof fetch = fetch): Promise<string> {
   if (!uid) throw new Error("sem destinatário");
-  const l = await banco.inscricoes(uid);
+  const d = await banco.destinos(uid, cat, tipo, msg);
+  if (d.status === "so_interno") return "só no RAC (" + (d.motivo ?? "push desligado") + ")";
+  if (d.status === "bloqueado") return "bloqueado (" + (d.motivo ?? "desligado na Central de Notificações") + ")";
+  const l = d.aparelhos ?? [];
   if (!l.length) return "nenhum aparelho com notificações ativas";
   const ch = await banco.vapid();
-  if (!ch) throw new Error("as chaves de notificação ainda não existem: ative as notificações em Sistema primeiro");
+  if (!ch) throw new Error("as chaves de notificação ainda não existem: ative as notificações em Ajustes primeiro");
   const res: number[] = [];
   for (const x of l) {
     const st = await enviarPush(x, msg, ch, fetchFn).catch(() => 0);
     res.push(st);
     if ((st === 404 || st === 410) && x.id != null) await banco.apagarInscricao(uid, x.id);
   }
-  return `${res.filter((c) => c >= 200 && c < 300).length} de ${l.length} aparelhos`;
+  const ok = res.filter((c) => c >= 200 && c < 300).length;
+  if (d.registro != null) await banco.entregue(d.registro, ok);
+  return `${ok} de ${l.length} aparelhos`;
 }

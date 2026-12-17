@@ -60,16 +60,23 @@ export async function enviarPush(insc: Inscricao, msg: Msg, ch: Vapid, fetchFn: 
   return r.status;
 }
 
+/* Central de Notificações (096): os aparelhos vêm SEMPRE do carteiro (notif_destinos), que confere a preferência do dono, registra o aviso no sino e nunca devolve a casa.
+   status: enviado (traz os aparelhos) | sem_aparelho | so_interno (só no sino) | bloqueado (desligado na Central). */
+export type Destinos = { registro: number | null; status: "enviado" | "sem_aparelho" | "so_interno" | "bloqueado"; motivo?: string | null; aparelhos: Inscricao[] };
 export type BancoPush = {
   vapid(): Promise<Vapid | null>;
-  inscricoes(uid: string): Promise<Inscricao[]>;
+  destinos(uid: string, cat: string, tipo: string, msg: Msg): Promise<Destinos>;
+  entregue(registro: number, enviados: number): Promise<void>;
   apagarInscricao(uid: string, id: number): Promise<void>;
 };
-export type Entrega = { aparelhos: number; enviados: number; removidas: number; semChaves: boolean };
+/* central = a Central tratou o aviso sem push (so_interno ou bloqueado): a origem conta como tratado e não repete */
+export type Entrega = { aparelhos: number; enviados: number; removidas: number; semChaves: boolean; central?: "so_interno" | "bloqueado" };
 /* manda para todos os aparelhos do dono. "enviados" conta só o que o serviço de push aceitou (2xx); 404/410 apagam a inscrição; qualquer outro erro conta como falha (a rotina tenta de novo na próxima rodada). */
-export async function entregar(banco: BancoPush, uid: string, msg: Msg, fetchFn: typeof fetch = fetch): Promise<Entrega> {
+export async function entregar(banco: BancoPush, uid: string, msg: Msg, cat: string, tipo: string, fetchFn: typeof fetch = fetch): Promise<Entrega> {
   if (!uid) throw new Error("sem destinatário");
-  const l = await banco.inscricoes(uid);
+  const d = await banco.destinos(uid, cat, tipo, msg);
+  if (d.status === "so_interno" || d.status === "bloqueado") return { aparelhos: 0, enviados: 0, removidas: 0, semChaves: false, central: d.status };
+  const l = d.aparelhos ?? [];
   if (!l.length) return { aparelhos: 0, enviados: 0, removidas: 0, semChaves: false };
   const ch = await banco.vapid();
   if (!ch) return { aparelhos: l.length, enviados: 0, removidas: 0, semChaves: true };
@@ -79,5 +86,6 @@ export async function entregar(banco: BancoPush, uid: string, msg: Msg, fetchFn:
     if (st >= 200 && st < 300) enviados++;
     else if ((st === 404 || st === 410) && x.id != null) { await banco.apagarInscricao(uid, x.id); removidas++; }
   }
+  if (d.registro != null) await banco.entregue(d.registro, enviados);
   return { aparelhos: l.length, enviados, removidas, semChaves: false };
 }

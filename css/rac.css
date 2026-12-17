@@ -1859,3 +1859,47 @@ html:has(.rep-barra:not([hidden])) .voltarbtn,html:has(.rep-barra:not([hidden]))
   .rep-acoes{margin-left:0;width:100%}.rep-acoes .rac-btn{flex:1 1 0;padding:0 var(--rac-esp-3)}
   .rep-folha-acoes .rac-btn{flex:1 1 0}
 }
+/* ===== Ajustes · Central de Notificações (17/12/2026; js/ajustes.js) ===== */
+.aj-sub{margin:var(--rac-esp-2) 0 0;max-width:62ch}
+.aj-abas{display:flex;flex-wrap:wrap;gap:var(--rac-esp-2);margin:var(--rac-esp-4) 0}
+.aj-corpo{gap:var(--rac-esp-5)}
+.aj-status{margin:0;min-height:1.2em}
+.aj-status:empty{display:none}
+.aj-botoes{display:flex;flex-wrap:wrap;gap:var(--rac-esp-2)}
+.aj-linha-info{display:flex;flex-wrap:wrap;align-items:center;gap:var(--rac-esp-3)}
+/* interruptor: checkbox nativo (teclado, leitor de tela) com cara de chave; o rótulo inteiro é clicável */
+.aj-chave{display:flex;align-items:center;gap:var(--rac-esp-3);min-height:var(--rac-alvo);cursor:pointer;position:relative;min-width:0}
+.aj-chave-rot{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
+.aj-chave-rot .rac-t-cartao{font-weight:600;overflow-wrap:anywhere}
+.aj-chave-rot .rac-t-sec{overflow-wrap:anywhere}
+.aj-chave-in{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.aj-chave-trilho{flex:0 0 auto;width:44px;height:26px;border-radius:var(--rac-raio-pilula);background:var(--rac-papel-3);box-shadow:inset 0 0 0 1px var(--rac-borda);position:relative;transition:background var(--rac-mov-rapido)}
+.aj-chave-bola{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--rac-papel);box-shadow:var(--rac-sombra-1);transition:transform var(--rac-mov-rapido)}
+.aj-chave-in:checked+.aj-chave-trilho{background:var(--rac-dodger);box-shadow:none}
+.aj-chave-in:checked+.aj-chave-trilho .aj-chave-bola{transform:translateX(18px)}
+.aj-chave-in:focus-visible+.aj-chave-trilho{outline:2px solid var(--rac-foco);outline-offset:2px}
+.aj-chave-in:disabled+.aj-chave-trilho{opacity:.45}
+.aj-chave:has(.aj-chave-in:disabled){cursor:not-allowed}
+.aj-chave--forte .rac-t-cartao{font-size:calc(var(--rac-fs-secao) + var(--fz))}
+.aj-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:var(--rac-esp-4);align-items:start}
+.aj-cat-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--rac-esp-3)}
+.aj-cat-cab>.aj-chave{flex:0 0 auto}
+.aj-cat-cab>.aj-chave .aj-chave-rot{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.aj-cat-tit{display:flex;flex-direction:column;align-items:flex-start;gap:var(--rac-esp-1);min-width:0}
+.aj-cat-tit h3{margin:0;overflow-wrap:anywhere}
+.aj-cat-desc,.aj-cat-ult{margin:0}
+.aj-canais-cat{display:flex;flex-direction:column;gap:0;padding:var(--rac-esp-2) 0;border-top:1px solid var(--rac-linha);border-bottom:1px solid var(--rac-linha)}
+.aj-canais-cat>.rac-t-rotulo{margin-bottom:var(--rac-esp-1)}
+.aj-tipos{display:flex;flex-direction:column;gap:var(--rac-esp-1)}
+.aj-tipo-hora{display:flex;flex-direction:column;gap:var(--rac-esp-1)}
+.aj-hora-linha{display:flex;flex-wrap:wrap;align-items:center;gap:var(--rac-esp-2);padding-left:0}
+.aj-hora{min-height:36px;border-radius:var(--rac-raio-1);border:1px solid var(--rac-linha-campo);background:var(--rac-papel);color:var(--rac-texto);padding:0 var(--rac-esp-2);font:inherit}
+.aj-hist-dia{margin:var(--rac-esp-4) 0 var(--rac-esp-2);text-transform:capitalize}
+.aj-hist-corpo{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.aj-hist .rac-linha-meta{flex:0 1 auto;min-width:0;max-width:45%}
+.aj-hist .rac-linha-meta .rac-selo{white-space:normal;text-align:left}
+.aj-nao-lido .rac-t-cartao{font-weight:700}
+/* o contador do sino no topo (avisos não lidos no RAC) */
+html.logado.rt .hd-sinais{position:relative}
+.hd-cnt{position:absolute;top:4px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:var(--rac-raio-pilula);background:var(--rac-vermelho);color:#fff;font:700 10px/17px var(--f-ui);text-align:center;pointer-events:none}
+@media (max-width:860px){.aj-hist .rac-linha-item{flex-wrap:wrap}.aj-hist .rac-linha-meta{max-width:100%;flex-basis:100%;padding-left:0}}

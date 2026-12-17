@@ -1,5 +1,5 @@
 -- 096 · Central de Notificações (17/12/2026; docs/notificacoes.md): um só "carteiro" para todo Web Push do RAC, o histórico (sino) e o fim dos avisos para a casa.
--- PENDENTE de aplicação. Pode rodar de novo sem erro. Depende da 002 (membros), da 003 (pessoal), da 011 (push_inscricoes), da 022 (rac_aal_ok), da 050 (seguranca_catalogo) e da 088 (política "casa compartilha").
+-- APLICADA em produção em 17/12/2026 (apply_migration 20261217234442), conferida por leitura: funções só do service_role, RLS e "mfa", casa sem inscrições nem chaves de resumo, "casa sem push", catálogo. Pode rodar de novo sem erro. Depende da 002 (membros), da 003 (pessoal), da 011 (push_inscricoes), da 022 (rac_aal_ok), da 050 (seguranca_catalogo) e da 088 (política "casa compartilha").
 -- Decisões do dono (17/12/2026):
 --  1. Toda notificação passa por notif_destinos(): ela confere a preferência do dono (pessoal.notificacoes: geral, categoria, canal e tipo), registra o aviso
 --     em notif_registro (o sino do site) e só então devolve os aparelhos. Nenhuma função lê push_inscricoes para enviar (tests/notificacoes.test.mjs confere).

@@ -3580,7 +3580,7 @@ Família e da Casa.
 - **Documentação:** `docs/notificacoes.md`, `docs/mapa.md`, `19-registro-de-decisoes.md` (seção 28), Documento 26 (Entrega 5 substituída), RAC Knowledge (decisões `central-de-notificacoes-carteiro-unico` e `fernanda-sem-notificacoes`; a da Entrega 5 marcada como substituída).
 
 ### 2. O que estamos fazendo
-- Publicação na ordem SQL → funções → site (PR, CI, migration 096, cinco funções e site), com conferência em produção.
+- **096 aplicada em produção** (17/12, conferida por leitura). Publicação das cinco funções e do site, com conferência, em andamento (PR #286).
 
 ### 3. O que vamos fazer
 - Etapa B: menu lateral personalizável, módulos (ligar, pausar, ocultar) e barra do celular, em Ajustes.

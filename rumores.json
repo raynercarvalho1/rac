@@ -1,8 +1,38 @@
 {
- "coletado": "2026-12-17T00:00:10.990851+00:00",
+ "coletado": "2026-12-17T05:46:17.359686+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Poll: The Best Current MLB Ballpark",
+   "link": "https://www.mlbtraderumors.com/2026/12/poll-the-best-current-mlb-ballpark.html",
+   "data": "2026-12-17T03:59:31+00:00",
+   "resumo": "Cast your vote below! Note: The poll mistakenly includes the now-former name of Detroit’s home park (Comerica Park), which will be known as Fifth Third Park beginning in 2027. Apologies for that error.",
+   "tags": [
+    "MLBTR Polls"
+   ]
+  },
+  {
+   "t": "Tigers To Sign John Rooney To Minor League Deal",
+   "link": "https://www.mlbtraderumors.com/2026/12/tigers-to-sign-john-rooney-to-minor-league-deal.html",
+   "data": "2026-12-17T03:15:06+00:00",
+   "resumo": "The Tigers are adding left-hander John Rooney on a minor league agreement, per Evan Woodbery of the MLive Media Group. Rooney spent last season in the Rays’ system. Rooney, 29, posted a 4.38 ERA with a 23.2% strikeout rate in 22 appearances at Triple-A Durham this year. He got…",
+   "tags": [
+    "Detroit Tigers",
+    "Transactions",
+    "John Rooney"
+   ]
+  },
+  {
+   "t": "Nationals To Hire Kevin Torres As Catching Coordinator",
+   "link": "https://www.mlbtraderumors.com/2026/12/nationals-to-hire-kevin-torres-as-catching-coordinator.html",
+   "data": "2026-12-17T01:29:53+00:00",
+   "resumo": "Former Rangers minor league coach Kevin Torres is joining the Nationals as catching coordinator, per Spencer Nusbaum of The Athletic. It’ll be his first gig in the big leagues. Torres will have big shoes to fill. He replaces Bobby Wilson, who left for the Astros’ bench coach…",
+   "tags": [
+    "Washington Nationals",
+    "Kevin Torres"
+   ]
+  },
   {
    "t": "Yanquiel Fernández To Sign With NPB’s Hiroshima Carp",
    "link": "https://www.mlbtraderumors.com/2026/12/yanquiel-fernandez-to-sign-with-npbs-hiroshima-carp.html",
@@ -34,15 +64,6 @@
     "Toronto Blue Jays",
     "Transactions",
     "Rodolfo Castro"
-   ]
-  },
-  {
-   "t": "Poll: The Best Current MLB Ballpark",
-   "link": "https://www.mlbtraderumors.com/2026/12/poll-the-best-current-mlb-ballpark.html",
-   "data": "2026-12-16T19:11:31+00:00",
-   "resumo": "Cast your vote below! Note: The poll mistakenly includes the now-former name of Detroit’s home park (Comerica Park), which will be known as Fifth Third Park beginning in 2027. Apologies for that error.",
-   "tags": [
-    "MLBTR Polls"
    ]
   },
   {
@@ -152,25 +173,6 @@
     "MLBTR Originals",
     "Pittsburgh Pirates",
     "Brandon Lowe"
-   ]
-  },
-  {
-   "t": "Chris Bassitt Plans To Continue Playing",
-   "link": "https://www.mlbtraderumors.com/2026/12/chris-bassitt-plans-to-continue-playing.html",
-   "data": "2026-12-15T21:30:08+00:00",
-   "resumo": "Veteran right-hander Chris Bassitt mulled retirement following the 2026 season, but the right-hander now has his sights set on a 13th season in the majors. Bassitt tells Matt Weyrich and Josh Tolentino of the Baltimore Sun that he plans to pitch next year in what would be his…",
-   "tags": [
-    "Baltimore Orioles",
-    "Chris Bassitt"
-   ]
-  },
-  {
-   "t": "MLBTR Demographic Poll: Age",
-   "link": "https://www.mlbtraderumors.com/2026/12/mlbtr-demographic-poll-age.html",
-   "data": "2026-12-15T18:36:47+00:00",
-   "resumo": "Throughout the lockout, we’ll be running daily polls at MLBTR. Perhaps fittingly, we started yesterday with a straightforward question of whether readers are in favor of or against the implementation of a salary cap/floor system. This wave of daily weekday polls at MLBTR will…",
-   "tags": [
-    "MLBTR Polls"
    ]
   }
  ],
@@ -326,16 +328,6 @@
     "Los Angeles Dodgers",
     "Transactions",
     "Eric Wagaman"
-   ]
-  },
-  {
-   "t": "Ben Casparius Undergoes UCL Surgery",
-   "link": "https://www.mlbtraderumors.com/2026/11/ben-casparius-undergoes-ucl-surgery.html",
-   "data": "2026-11-26T01:15:29+00:00",
-   "resumo": "The Dodgers announced that right-hander Ben Casparius underwent a UCL reconstruction (Tommy John surgery). He’ll miss all of next season. It’s essentially a second consecutive lost season. Casparius only pitched in five big league games this year, allowing five runs across 4…",
-   "tags": [
-    "Los Angeles Dodgers",
-    "Ben Casparius"
    ]
   }
  ]

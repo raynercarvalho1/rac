@@ -532,10 +532,24 @@
   function inboxCorpoHtml(m,d){
     var barra=h("div",{class:"inb-html-barra"});
     var vt=h("button",{type:"button",class:"inb-link",text:"Ver como texto"});vt.onclick=function(){INBX.verTexto[m.id]=true;inboxDesenhar()};barra.appendChild(vt);
-    var fr=h("iframe",{class:"inb-html",title:"Conteúdo da mensagem",sandbox:"allow-same-origin allow-popups allow-popups-to-escape-sandbox",referrerpolicy:"no-referrer",loading:"lazy"});
+    var fr=h("iframe",{class:"inb-html",title:"Conteúdo da mensagem",sandbox:"allow-same-origin allow-popups allow-popups-to-escape-sandbox",referrerpolicy:"no-referrer"});
     fr.srcdoc=NUCLEO.inbHtmlDocumento(d.html,true);
-    fr.onload=function(){try{var doc=fr.contentDocument;if(doc&&doc.documentElement)fr.style.height=Math.min(Math.max(doc.documentElement.scrollHeight,120),20000)+"px"}catch(e){}};
+    inboxMolduraAltura(fr);
     return h("div",{class:"rac-pilha inb-html-caixa"},barra,fr)}
+  /* a moldura acompanha a altura do e-mail. Não espera o "load" (que só chega quando TODAS as imagens terminam: um pixel
+     lento deixava a moldura presa em 240 px): mede logo que o texto existe, a cada imagem que chega, quando o corpo muda
+     de tamanho e numa série de tempos até 12 s (fora da tela, a medida não faz nada). */
+  function inboxMolduraAltura(fr){
+    if(!("contentDocument" in fr))return;
+    var ligado=null,tempos=[0,60,150,300,600,1000,1600,2500,4000,6000,9000,12000];
+    function medir(){
+      try{var doc=fr.contentDocument;if(!doc||!doc.body||!/srcdoc/.test(String(doc.URL||"")))return;
+        var b=doc.body,a=NUCLEO.inbHtmlAltura(b.scrollHeight,b.offsetHeight,b.getBoundingClientRect().height);
+        if(a&&Math.abs((parseFloat(fr.style.height)||0)-a)>2)fr.style.height=a+"px";
+        if(ligado!==doc){ligado=doc;doc.addEventListener("load",medir,true);doc.addEventListener("error",medir,true);
+          if(typeof ResizeObserver==="function")try{new ResizeObserver(medir).observe(b)}catch(e){}}}catch(e){}}
+    fr.addEventListener("load",medir);
+    tempos.forEach(function(t){setTimeout(medir,t)})}
   /* o corpo de uma mensagem REAL: carregando, erro com "tentar de novo" ou o texto (o HTML nunca chega: vem convertido) e os anexos, que só baixam se a pessoa pedir */
   function inboxCorpoReal(m){
     var L=INBX.leit;

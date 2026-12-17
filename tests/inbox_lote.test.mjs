@@ -451,6 +451,9 @@ test("Lote 12 · limpeza do HTML: tira script, moldura, objeto, formulário, met
   const doc = N.inbHtmlDocumento("<p>oi</p>", false), docImg = N.inbHtmlDocumento("<p>oi</p>", true);
   assert.match(doc, /^<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; form-action 'none'/, "a política vem primeiro e bloqueia tudo de fora");
   assert.match(docImg, /img-src data: https: http:;/); assert.doesNotMatch(docImg, /script-src|default-src \*/);
+  assert.match(doc, /html:root,html:root>body\{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important\}<\/style>/, "a altura da página é a do conteúdo");
+  assert.equal(N.inbHtmlAltura(1176.2, 900), 1177); assert.equal(N.inbHtmlAltura(30), 120); assert.equal(N.inbHtmlAltura(99999), 20000);
+  assert.equal(N.inbHtmlAltura(0, NaN, undefined), null, "sem medida não mexe na moldura"); assert.equal(N.inbHtmlAltura("500"), 500);
   assert.equal(N.inbRespostaLeitura({ ok: true, mensagem: { texto: "t", formato: "texto", anexos: [], html: "x".repeat(200001) } }).html, undefined, "HTML grande demais não passa");
 });
 

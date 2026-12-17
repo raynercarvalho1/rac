@@ -134,11 +134,12 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440
 for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440, 956], ["pc", 1440, 900]]) {
   const { pag, erros, fechar } = await abrir({ tabelas: TAB }, { hash: "#inbox", largura: w, altura: h, tema, papel: "dono" });
   try {
+    await pag.route(/lento\.example/, () => {}); /* imagem que nunca termina: o "load" da moldura não chega, e a altura tem de acompanhar mesmo assim */
     const pedidos = []; await pag.route(/rastreio\.example/, (r) => { pedidos.push(r.request().url()); r.fulfill({ status: 200, contentType: "image/gif", body: Buffer.from("R0lGODlhAQABAAAAACw=", "base64") }); });
     await pag.waitForSelector(".inb-linha", { timeout: 15000 });
     await pag.evaluate(() => { const m = inboxMensagens()[0]; INBX.msg = m.id; INBX.painel = "leitura";
       const html = '<table width="600" style="background:#f4f4f4"><tr><td style="padding:20px"><h1 style="color:#0b5">Sua fatura chegou</h1><p>Olá <b>Rayner</b>, o valor é <span style="font-size:22px">R$ 120,00</span>.</p>' +
-        '<img src="https://rastreio.example/pixel.gif" width="1" height="1"><img src="x" onerror="parent.__hack=2"><a href="javascript:parent.__hack=3">pagar</a> <a href="https://exemplo.com/pagar">Pagar agora</a><script>parent.__hack=1</script>' +
+        '<img src="https://rastreio.example/pixel.gif" width="1" height="1"><img src="https://lento.example/banner.png" width="600" height="200"><img src="x" onerror="parent.__hack=2"><a href="javascript:parent.__hack=3">pagar</a> <a href="https://exemplo.com/pagar">Pagar agora</a><script>parent.__hack=1</script>' +
         '<p>' + "Linha de texto longa do e-mail para medir a altura da moldura. ".repeat(30) + '</p></td></tr></table>';
       INBX.leit = { id: m.id, estado: "ok", dados: { texto: "Sua fatura chegou", formato: "html_convertido", truncado: false, anexos: [], de: null, para: [], cc: [], recebida: null, html } }; inboxDesenhar(); });
     await pag.waitForSelector("iframe.inb-html"); await pag.waitForTimeout(700);

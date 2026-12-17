@@ -1,8 +1,46 @@
 {
- "coletado": "2026-12-17T12:56:26.452811+00:00",
+ "coletado": "2026-12-17T19:43:01.270787+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Poll: Should MLB Drop Its Demand For A Cap If It Ensures A 162-Game Season In 2027?",
+   "link": "https://www.mlbtraderumors.com/2026/12/poll-should-mlb-drop-its-demand-for-a-cap-if-it-ensures-a-162-game-season-in-2027.html",
+   "data": "2026-12-17T19:15:53+00:00",
+   "resumo": "Cast your vote below!",
+   "tags": [
+    "MLBTR Polls"
+   ]
+  },
+  {
+   "t": "Support MLBTR With A Trade Rumors Front Office Subscription",
+   "link": "https://www.mlbtraderumors.com/2026/12/support-mlbtr-front-office-subscription.html",
+   "data": "2026-12-17T18:22:44+00:00",
+   "resumo": "We’re two weeks into the second MLB lockout of the past five years. It’s a tough time for baseball fans and those in the industry as a whole. We at MLB Trade Rumors remain committed to covering the labor strife, minor league free agency and baseball news that persists…",
+   "tags": [
+    "Newsstand"
+   ]
+  },
+  {
+   "t": "Rangers, Michael Stefanic Agree To Minor League Deal",
+   "link": "https://www.mlbtraderumors.com/2026/12/rangers-sign-michael-stefanic-infielder-minors.html",
+   "data": "2026-12-17T16:07:38+00:00",
+   "resumo": "The Rangers and infielder Michael Stefanic have agreed to a minor league contract, as first reported by Will Sammon of The Athletic. The Klutch Sports client presumably received a spring training invitation as well. Stefanic, 31 in February, has logged big league time in each…",
+   "tags": [
+    "Texas Rangers",
+    "Transactions",
+    "Michael Stefanic"
+   ]
+  },
+  {
+   "t": "The Opener: Labor Talks, Player Chat, Sanoja",
+   "link": "https://www.mlbtraderumors.com/2026/12/the-opener-labor-talks-player-chat-sanoja.html",
+   "data": "2026-12-17T14:42:49+00:00",
+   "resumo": "We had another reality TV/MLB connection this week. Yankees assistant director of baseball operations Mike Pinsky finished fifth on Season 51 of Survivor. Pinsky has spent 10 years in New York’s front office. He made a deep run in the competition, but came up short in the…",
+   "tags": [
+    "The Opener"
+   ]
+  },
   {
    "t": "Poll: The Best Current MLB Ballpark",
    "link": "https://www.mlbtraderumors.com/2026/12/poll-the-best-current-mlb-ballpark.html",
@@ -125,54 +163,6 @@
    "tags": [
     "San Diego Padres",
     "Scott Mitchell"
-   ]
-  },
-  {
-   "t": "Mariners Announce 2027 Coaching Staff",
-   "link": "https://www.mlbtraderumors.com/2026/12/mariners-announce-2027-coaching-staff.html",
-   "data": "2026-12-16T02:15:19+00:00",
-   "resumo": "The Mariners have officially announced their coaching staff for next season. Some of the additions have been previously reported, while others weren’t known. The club also shared a pair of front office promotions. Tanner Swanson was officially tabbed as bench coach for new…",
-   "tags": [
-    "Seattle Mariners",
-    "Andy McKay",
-    "Brock Stassi",
-    "CJ Gillman",
-    "Carlos Cardoza",
-    "Dave Cameron"
-   ]
-  },
-  {
-   "t": "Brewers Sign René Pinto To Minor League Deal",
-   "link": "https://www.mlbtraderumors.com/2026/12/brewers-sign-rene-pinto-to-minor-league-deal.html",
-   "data": "2026-12-16T01:05:49+00:00",
-   "resumo": "The Brewers have signed catcher René Pinto to a minor league deal, reports Adam McCalvy of MLB.com. The MDR Sports Management client also receives an invite to big league camp in spring training, though the lockout might complicate that if it drags on. Pinto, 30, spent three…",
-   "tags": [
-    "Milwaukee Brewers",
-    "Transactions",
-    "Rene Pinto"
-   ]
-  },
-  {
-   "t": "Cubs Notes: Rotation, Ramírez, Shaw, Bullpen",
-   "link": "https://www.mlbtraderumors.com/2026/12/cubs-notes-rotation-ramirez-shaw-bullpen.html",
-   "data": "2026-12-15T23:44:43+00:00",
-   "resumo": "The Cubs were active prior to the lockout but their offseason work is not complete. A column from Patrick Mooney and Sahadev Sharma of The Athletic notes that the front office was active in trade discussions involving starting pitchers ahead of the transactions freeze and is…",
-   "tags": [
-    "Chicago Cubs",
-    "Notes",
-    "Matt Shaw",
-    "Pedro Ramirez"
-   ]
-  },
-  {
-   "t": "Re-Evaluating Brandon Lowe’s Market",
-   "link": "https://www.mlbtraderumors.com/2026/12/brandon-lowe-rumors-pirates-three-year-offer-54-million-rays-twins.html",
-   "data": "2026-12-15T22:30:02+00:00",
-   "resumo": "When the dust settled on the unofficial “first half” of the 2026-27 offseason, 80% of the free agents ranked on MLBTR’s annual Top 50 list had found new homes. That goes for top names like Tarik Skubal, Freddy Peralta, Seiya Suzuki, Trevor Rogers and international stars like…",
-   "tags": [
-    "MLBTR Originals",
-    "Pittsburgh Pirates",
-    "Brandon Lowe"
    ]
   }
  ],
@@ -317,17 +307,6 @@
     "Los Angeles Dodgers",
     "Transactions",
     "Zack Kelly"
-   ]
-  },
-  {
-   "t": "Dodgers Sign Eric Wagaman To Minor League Contract",
-   "link": "https://www.mlbtraderumors.com/2026/11/dodgers-sign-eric-wagaman-to-minor-league-contract.html",
-   "data": "2026-11-26T17:31:55+00:00",
-   "resumo": "On Wednesday, Eric Wagaman and the Dodgers came to terms on a minor league contract for 2027. The deal includes an invitation to spring training (per Francys Romero). Wagaman, now 29, was selected by the Yankees in the 2017 draft. After six years in New York’s system, he joined…",
-   "tags": [
-    "Los Angeles Dodgers",
-    "Transactions",
-    "Eric Wagaman"
    ]
   }
  ]

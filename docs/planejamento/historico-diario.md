@@ -3560,9 +3560,11 @@ Família e da Casa.
 - **Correção (relato do dono no iPhone):** alguns e-mails (Mercado Livre) abriam só pela metade: a moldura ficava presa nos 240 px do CSS porque a altura só era medida no `load`, que espera todas as imagens. Agora `inboxMolduraAltura` mede sem esperar (texto pronto, cada imagem, `ResizeObserver`, tempos até 12 s) e o documento da moldura força `height:auto` no `html`/`body`. Reproduzido no Chromium antes (4 de 4 falhas, 240 px) e aprovado depois (1263 a 1318 px); e-mail com `height:100%` + `overflow:hidden` medido certo (3030 px). Testes: 520 aprovados, 0 falhas.
 - **Documentação:** `docs/inbox.md` (Lote 12), `19-registro-de-decisoes.md`, RAC Knowledge (novo `erro/inbox-moldura-do-email-presa-em-240px`, nova `decisao/inbox-imagens-dos-e-mails-carregam-sempre`, a do Lote 12 marcada como substituída).
 
+- **Publicado e conferido:** PR #285 (CI completo verde: Grupos 1 e 2, Gitleaks; squash `8118abd`); o site no ar serve `2026-12-17.1` em `sw.js`, `js/app.js` e `index.html`, com `inboxMolduraAltura` no `js/inbox.js` e `inbHtmlAltura` no `nucleo.js`. Sem banco nem função.
+
 ### 2. O que estamos fazendo
-- PR, CI completo e publicação deste lote (a conferência no ar fica registrada no relatório da sessão).
+- Nada pendente do lote no ambiente técnico.
 
 ### 3. O que vamos fazer
-- Conferência do dono no iPhone com e-mails reais.
+- Conferência do dono no iPhone com e-mails reais (o do Mercado Livre que abria pela metade).
 

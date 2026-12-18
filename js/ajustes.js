@@ -4,7 +4,11 @@
    Quem decide de verdade é o servidor: o carteiro notif_destinos (096) e cada origem consultam a mesma preferência antes de montar o aviso.
    Histórico (sino): notif_registro, só do dono. A casa (Fernanda) não tem esta página e não recebe notificações. Regras puras: NUCLEO.ntf*. */
   var AJ={aba:"notificacoes",reg:null,regErro:null,contas:null,contasErro:null,aparelhos:null,telegram:null,st:{}};
-  var AJ_ABAS=[["notificacoes","Notificações"],["historico","Histórico"]];
+  var AJ_ABAS=[["notificacoes","Notificações"],["historico","Histórico"],["menu","Menu"],["modulos","Módulos"],["barra","Barra do celular"]];
+  /* o texto do topo de cada aba */
+  var AJ_SUB={notificacoes:"O que o RAC te avisa, por onde e quando. Tudo vale na hora e direto no servidor: desligado aqui, o aviso nem é montado.",historico:"O que o RAC te avisou nos últimos 90 dias.",
+    menu:"Arraste para mudar a ordem e os grupos do menu lateral. A prévia aparece no menu na hora; só vale depois de Salvar. Ocultar tira do menu, mas a página continua abrindo pela Busca e por links.",
+    modulos:"Pause o que não está usando agora: sai do menu e da barra do celular, sem apagar nada.",barra:"Os 4 atalhos da barra de baixo no celular. O “Mais” fica sempre no fim e abre o menu completo."};
   /* ícone (js/categorias.js) de cada categoria de aviso no Histórico */
   var AJ_ICO={resumos:"agenda",agenda:"agenda",casa:"familia",compras:"compras",radar:"compras",saude:"saude",financas:"financas",ia:"sistema",sistema:"sistema",inbox:"documentos"};
 
@@ -14,9 +18,10 @@
     var abas=h("div",{class:"aj-abas",role:"tablist","aria-label":"Ajustes"},AJ_ABAS.map(function(a){
       return h("a",{class:"rac-chip",role:"tab",href:"#ajustes/"+a[0],"aria-selected":AJ.aba===a[0]?"true":"false",text:a[1]})}));
     root.appendChild(h("div",{class:"cx aj"},h("div",{class:"rh-hero"},h("div",null,h("p",{class:"rh-hero-data",text:"Sistema"}),h("h2",{text:"Ajustes"}),
-      h("p",{class:"rac-t-sec aj-sub",text:"O que o RAC te avisa, por onde e quando. Tudo vale na hora e direto no servidor: desligado aqui, o aviso nem é montado."}))),
+      h("p",{class:"rac-t-sec aj-sub",text:AJ_SUB[AJ.aba]}))),
       abas,h("div",{class:"cx-corpo stack aj-corpo"})));
-    if(AJ.aba==="historico")ajHistorico();else ajNotificacoes()}
+    if(AJ.aba!=="menu")ajMenuDescartar();if(AJ.aba!=="barra")AJ.bar=null;
+    if(AJ.aba==="historico")ajHistorico();else if(AJ.aba==="menu")ajMenu();else if(AJ.aba==="modulos")ajModulos();else if(AJ.aba==="barra")ajBarra();else ajNotificacoes()}
   function ajCorpo(){return $("#ajustes-view .aj-corpo")}
 
   /* ---------- interruptor acessível (checkbox nativo com cara de chave; o rótulo é o nome do que liga) ---------- */
@@ -189,3 +194,128 @@
       if(l.some(function(r){return !r.lido}))Promise.resolve(SB.from("notif_registro").update({lido:true}).eq("lido",false)).then(function(){ntfSinoContar()},function(){})},
     function(e){lista.innerHTML="";var t=rkBtn("sec","Tentar de novo");t.onclick=ajHistorico;
       lista.appendChild(rkEstado("erro",/notif_registro|relation|schema cache/i.test(e&&e.message||"")?"O histórico ainda não existe no banco (migration 096).":"Não consegui ler o histórico ("+NUCLEO.erroHumano(e)+").",t))})}
+
+
+  /* ===== Etapa B · Menu, Módulos e Barra do celular (18/12/2026; docs/ajustes.md). Só o dono; a casa (Fernanda) não tem esta página e o menu dela não muda.
+     Guardado em pessoal.menu, pessoal.modulos e pessoal.barra (vale em todos os aparelhos). Regras puras: NUCLEO.mnu*, modNormalizar, barNormalizar; quem aplica no menu e na barra é js/rotas.js. ===== */
+  var AJ_SVG={arrastar:'<circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/>',
+    olho:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',olhoNao:'<path d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+    lapis:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',lixo:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',cima:'<path d="m6 15 6-6 6 6"/>',baixo:'<path d="m6 9 6 6 6-6"/>',
+    mais:'<path d="M12 5v14M5 12h14"/>',grade:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'};
+  function ajSvg(k){var s=h("span",{class:"aj-svg","aria-hidden":"true"});s.innerHTML='<svg viewBox="0 0 24 24" fill="'+(k==="arrastar"?"currentColor":"none")+'" stroke="'+(k==="arrastar"?"none":"currentColor")+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+AJ_SVG[k]+"</svg>";return s}
+  function ajIcoBtn(ico,rot,fn,extra){var a={type:"button",class:"rac-btn rac-btn--icone aj-ib","aria-label":rot,title:rot};if(extra)Object.keys(extra).forEach(function(k){a[k]=extra[k]});var b=h("button",a);b.appendChild(ajSvg(ico));b.onclick=fn;return b}
+  function ajCopia(x){return JSON.parse(JSON.stringify(x))}
+
+  /* ---------- aba Menu: rascunho (AJ.mnu) × salvo (AJ.mnuBase); a prévia vai para o menu lateral de verdade ---------- */
+  function ajMenuDescartar(){if(!AJ.mnu)return;var sujo=!NUCLEO.mnuIgual(AJ.mnu,AJ.mnuBase);AJ.mnu=AJ.mnuBase=null;if(sujo)rotasPersonalizar()}
+  /* saiu dos Ajustes (ou da aba Menu) sem salvar: o menu volta ao salvo */
+  window.addEventListener("hashchange",function(){if(!/^#ajustes\/menu/.test(location.hash))ajMenuDescartar();if(!/^#ajustes\/barra/.test(location.hash))AJ.bar=null});
+  function ajMenuMudou(msg){rotasPersonalizar(AJ.mnu);ajMenu();if(msg)ajStatus(msg)}
+  function ajMenu(){var corpo=ajCorpo();if(!corpo)return;var rolar=scrollY;corpo.innerHTML="";
+    if(!AJ.mnu){AJ.mnuBase=rotasMenuLayout();AJ.mnu=ajCopia(AJ.mnuBase)}
+    var sujo=!NUCLEO.mnuIgual(AJ.mnu,AJ.mnuBase),paus=modPausados();
+    corpo.appendChild(h("p",{class:"rac-t-sec aj-status",role:"status","aria-live":"polite"}));
+    var salvar=rkBtn("pri","Salvar o menu"),cancelar=rkBtn("sec","Cancelar"),restaurar=rkBtn("ter","Restaurar original"),ver=rkBtn("ter","Ver o menu",{class:"rac-btn rac-btn--ter aj-so-cel"});
+    salvar.disabled=cancelar.disabled=!sujo;
+    salvar.onclick=ajMenuSalvar;
+    cancelar.onclick=function(){AJ.mnu=ajCopia(AJ.mnuBase);ajMenuMudou("Alterações descartadas: o menu voltou ao que estava salvo.")};
+    restaurar.onclick=function(){AJ.mnu=NUCLEO.mnuPadrao(rotasMenuItens());ajMenuMudou("Menu original na prévia (grupos, ordem e tudo visível). Salve para valer.")};
+    ver.onclick=function(){setSide(true)};
+    corpo.appendChild(h("div",{class:"aj-mn-barra"+(sujo?" aj-mn-sujo":"")},h("span",{class:"aj-mn-estado"},rkSelo(sujo?"aviso":"ok",sujo?"Prévia, ainda não salva":"Menu salvo")),h("div",{class:"aj-botoes"},salvar,cancelar,restaurar,ver)));
+    var grupos=h("div",{class:"aj-mn-grupos"});
+    AJ.mnu.grupos.forEach(function(g,gi){grupos.appendChild(ajMenuGrupo(g,gi,paus))});
+    corpo.appendChild(grupos);
+    var inp=h("input",{type:"text",class:"aj-campo",maxlength:"40",placeholder:"Ex.: Trabalho","aria-label":"Nome do novo grupo"}),criar=rkBtn("sec","Criar grupo");
+    function novo(){var r=NUCLEO.mnuGrupoNovo(AJ.mnu,inp.value,"g-"+Date.now().toString(36));if(r.erro){ajStatus(r.erro);inp.focus();return}AJ.mnu=r.layout;ajMenuMudou("Grupo “"+NUCLEO.mnuNome(inp.value)+"” criado no fim. Arraste módulos para ele ou use “Mover para”.")}
+    criar.onclick=novo;inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();novo()}};
+    corpo.appendChild(rkCard("Novo grupo",h("div",{class:"aj-mn-novo"},inp,criar),{variante:"plano",sub:"Até 20 grupos. Grupo vazio não aparece no menu."}));
+    if(rolar)scrollTo(0,rolar)}
+  function ajMenuGrupo(g,gi,paus){var n=AJ.mnu.grupos.length;
+    var tit=h("h3",{class:"rac-t-cartao aj-mn-gnome",text:g.nome});
+    var card=h("div",{class:"rac-card aj-mn-grupo","data-g":g.id});
+    var ren=ajIcoBtn("lapis","Renomear o grupo "+g.nome,function(){ajMenuRenomear(card,g)});
+    var sobe=ajIcoBtn("cima","Subir o grupo "+g.nome,function(){AJ.mnu=NUCLEO.mnuGrupoPasso(AJ.mnu,g.id,-1);ajMenuMudou()});sobe.disabled=gi===0;
+    var desce=ajIcoBtn("baixo","Descer o grupo "+g.nome,function(){AJ.mnu=NUCLEO.mnuGrupoPasso(AJ.mnu,g.id,1);ajMenuMudou()});desce.disabled=gi===n-1;
+    var exc=ajIcoBtn("lixo","Apagar o grupo "+g.nome,function(){var r=NUCLEO.mnuGrupoExcluir(AJ.mnu,g.id,rotasMenuItens());if(r.erro){ajStatus(r.erro);return}AJ.mnu=r.layout;ajMenuMudou("Grupo apagado: os módulos dele voltaram ao grupo de origem.")});exc.disabled=n<2;
+    card.appendChild(h("div",{class:"aj-mn-gcab"},tit,h("div",{class:"aj-mn-gacoes"},ren,sobe,desce,exc)));
+    card.appendChild(ajChave("Aberto ao entrar",g.aberto,function(v){AJ.mnu=NUCLEO.mnuAberto(AJ.mnu,g.id,v);ajMenuMudou()},{id:"mn-ab-"+g.id,sub:g.aberto?"O grupo já aparece aberto no menu.":"Fechado: abre com um toque no nome do grupo."}));
+    var lista=h("ul",{class:"aj-mn-lista","data-g":g.id,"aria-label":"Módulos de "+g.nome});
+    g.itens.forEach(function(k){if(ROTAS[k])lista.appendChild(ajMenuItem(k,g,paus))});
+    if(!g.itens.length)lista.appendChild(h("li",{class:"aj-mn-vazio rac-t-legenda",text:"Grupo vazio: arraste módulos para cá ou use “Mover para”."}));
+    card.appendChild(lista);return card}
+  function ajMenuItem(k,g,paus){var r=ROTAS[k],oc=AJ.mnu.ocultos.indexOf(k)>=0,pa=paus.indexOf(k)>=0,li;
+    var al=h("button",{type:"button",class:"aj-mn-alca","aria-label":"Mover "+r.titulo+": arraste, ou use as setas para cima e para baixo",title:"Arraste para mudar de lugar"});al.appendChild(ajSvg("arrastar"));
+    var ico=h("span",{class:"aj-mn-ico","aria-hidden":"true",style:"--ic:var(--"+r.cor+")"});ico.innerHTML=r.ico;
+    var nome=h("span",{class:"aj-mn-nome"},h("b",{class:"rac-t-cartao",text:r.titulo}),pa?rkSelo("neutro","Pausado"):oc?rkSelo("neutro","Oculto"):null);
+    var sel=h("select",{class:"aj-hora aj-mn-mover","aria-label":"Mover "+r.titulo+" para o grupo"},AJ.mnu.grupos.map(function(x){var o=h("option",{value:x.id,text:x.nome});if(x.id===g.id)o.selected=true;return o}));
+    sel.onchange=function(){var nm=sel.options[sel.selectedIndex].text;AJ.mnu=NUCLEO.mnuMover(AJ.mnu,k,sel.value);ajMenuMudou(r.titulo+" foi para o fim de “"+nm+"”.")};
+    var olho=ajIcoBtn(oc?"olhoNao":"olho",(oc?"Mostrar ":"Ocultar ")+r.titulo+" no menu",function(){AJ.mnu=NUCLEO.mnuOcultar(AJ.mnu,k,!oc);ajMenuMudou(r.titulo+(oc?" volta a aparecer no menu.":" sai do menu (continua abrindo pela Busca)."))},{"aria-pressed":oc?"true":"false"});
+    if(pa){olho.disabled=true;olho.title="Pausado em Ajustes → Módulos"}
+    al.onkeydown=function(e){var d=e.key==="ArrowUp"?-1:e.key==="ArrowDown"?1:0;if(!d)return;e.preventDefault();AJ.mnu=NUCLEO.mnuPasso(AJ.mnu,k,d);ajMenuMudou();
+      var a=document.querySelector('#ajustes-view .aj-mn-item[data-id="'+k+'"] .aj-mn-alca');if(a)a.focus()};
+    al.onpointerdown=function(e){ajArrastar(e,al,li,k)};
+    li=h("li",{class:"aj-mn-item"+(oc||pa?" aj-mn-off":""),"data-id":k},al,ico,nome,sel,olho);return li}
+  /* arrastar com o mouse ou o dedo (Pointer Events: o mesmo código para os dois); a linha anda pela lista na hora e, ao soltar, vira mnuMover */
+  function ajArrastar(e,al,li,k){if(e.button>0)return;e.preventDefault();var pid=e.pointerId;
+    li.classList.add("aj-mn-arrasta");document.documentElement.classList.add("aj-arrastando");var rol=0,timer=null;
+    function mover(ev){if(ev.pointerId!==pid)return;ev.preventDefault();var y=ev.clientY,baixo=innerHeight-(innerWidth<=860?150:70);rol=y<90?-1:y>baixo?1:0;
+      if(rol&&!timer)timer=setInterval(function(){if(rol)scrollBy(0,rol*10)},16);
+      var el=document.elementFromPoint(ev.clientX,y);if(!el)return;var alvo=el.closest(".aj-mn-item");
+      if(alvo&&alvo!==li&&alvo.parentNode){var r=alvo.getBoundingClientRect();alvo.parentNode.insertBefore(li,y<r.top+r.height/2?alvo:alvo.nextSibling);return}
+      var gr=!alvo&&el.closest(".aj-mn-grupo");if(gr){var ul=gr.querySelector(".aj-mn-lista");if(ul&&li.parentNode!==ul)ul.appendChild(li)}}
+    function soltar(ev){if(ev&&ev.pointerId!==pid)return;document.removeEventListener("pointermove",mover);document.removeEventListener("pointerup",soltar);document.removeEventListener("pointercancel",soltar);clearInterval(timer);timer=null;
+      li.classList.remove("aj-mn-arrasta");document.documentElement.classList.remove("aj-arrastando");
+      var ul=li.parentNode,gid=ul&&ul.getAttribute("data-g");if(!gid){ajMenu();return}
+      var pos=Array.prototype.filter.call(ul.children,function(x){return x.classList.contains("aj-mn-item")}).indexOf(li),antes=JSON.stringify(AJ.mnu);
+      AJ.mnu=NUCLEO.mnuMover(AJ.mnu,k,gid,pos);if(JSON.stringify(AJ.mnu)!==antes)ajMenuMudou();else ajMenu()}
+    /* no documento, não na alça: mover a linha no DOM solta a captura do ponteiro */
+    document.addEventListener("pointermove",mover,{passive:false});document.addEventListener("pointerup",soltar);document.addEventListener("pointercancel",soltar)}
+  function ajMenuRenomear(card,g){var tit=card.querySelector(".aj-mn-gnome"),inp=h("input",{type:"text",class:"aj-campo",maxlength:"40","aria-label":"Novo nome do grupo "+g.nome}),feito=false;inp.value=g.nome;
+    function ok(){if(feito)return;feito=true;var r=NUCLEO.mnuGrupoRenomear(AJ.mnu,g.id,inp.value);if(r.erro){ajMenu();ajStatus(r.erro);return}AJ.mnu=r.layout;ajMenuMudou()}
+    inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();ok()}else if(e.key==="Escape"){feito=true;ajMenu()}};inp.onblur=ok;tit.parentNode.replaceChild(inp,tit);inp.focus();inp.select()}
+  function ajMenuSalvar(){var v=NUCLEO.mnuIgual(AJ.mnu,NUCLEO.mnuPadrao(rotasMenuItens()))?{}:ajCopia(AJ.mnu);
+    pessoalGravar("menu",v,function(m){ajStatus(m||"✓ Menu salvo. Vale neste e nos outros aparelhos.")});
+    AJ.mnuBase=ajCopia(AJ.mnu);rotasPersonalizar();ajMenu();ajStatus("Salvando…")}
+
+  /* ---------- aba Módulos: pausar e retomar (pessoal.modulos = {pausados:[ids]}) ---------- */
+  function ajModulos(){var corpo=ajCorpo();if(!corpo)return;corpo.innerHTML="";var paus=modPausados();
+    var itens=rotasMenuItens().filter(function(x){return RAC_MOD_FIXOS.indexOf(x.id)<0}).sort(function(a,b){return a.o-b.o});
+    corpo.appendChild(h("p",{class:"rac-t-sec aj-status",role:"status","aria-live":"polite"}));
+    corpo.appendChild(rkAlerta("info","O que pausar faz","O módulo sai do menu e da barra do celular, e nada dele é apagado. A página continua abrindo pela Busca e por links, com um aviso para retomar. O que roda no servidor (resumos, e-mails, Radar) não muda: isso se controla em Notificações."));
+    corpo.appendChild(h("div",{class:"aj-linha-info"},rkSelo(paus.length?"info":"ok",paus.length?paus.length+(paus.length===1?" módulo pausado":" módulos pausados"):"Nenhum módulo pausado"),
+      h("span",{class:"rac-t-legenda",text:"Ajustes e Sistema não podem ser pausados. O menu da Fernanda não muda."})));
+    var por={},ordem=[];itens.forEach(function(x){if(!por[x.amb]){por[x.amb]={nome:x.ambNome,l:[]};ordem.push(x.amb)}por[x.amb].l.push(x)});
+    var grade=h("div",{class:"aj-cats"});
+    ordem.forEach(function(a){var box=h("div",{class:"aj-tipos"});por[a].l.forEach(function(x){var p=paus.indexOf(x.id)>=0;
+      box.appendChild(ajChave(x.titulo,!p,function(v){var nv=paus.filter(function(k){return k!==x.id});if(!v)nv.push(x.id);ajModulosGravar(nv,x.titulo+(v?" voltou ao menu.":" pausado: saiu do menu e da barra."))},
+        {id:"mod-"+x.id,sub:p?"Pausado: fora do menu e da barra":x.casa?"Ativo · a Fernanda também usa (para ela nada muda)":"Ativo"}))});
+      grade.appendChild(rkCard(por[a].nome,box,{classe:"aj-mod-grupo"}))});
+    corpo.appendChild(grade)}
+  function ajModulosGravar(l,msg){pessoalGravar("modulos",{pausados:l},function(m){ajStatus(m||"✓ "+msg)});rotasAjustesAplicar();AJ.bar=null;ajModulos();ajStatus("Salvando…")}
+
+  /* ---------- aba Barra do celular: 4 atalhos (pessoal.barra = [ids], "+" = Capturar); sem o Capturar, o + volta a flutuar ---------- */
+  function ajBarraNome(k){return k==="+"?"Capturar (+)":(ROTAS[k]?ROTAS[k].titulo:k)}
+  function ajBarra(){var corpo=ajCorpo();if(!corpo)return;corpo.innerHTML="";
+    var salva=rotasBarraLista(),op=rotasBarraOpcoes();if(!AJ.bar)AJ.bar=salva.length===4?salva.slice():RAC_BARRA.dono.slice();
+    var valido=NUCLEO.mnuIgual(NUCLEO.barNormalizar(AJ.bar,op,[]),AJ.bar),sujo=!NUCLEO.mnuIgual(AJ.bar,salva);
+    corpo.appendChild(h("p",{class:"rac-t-sec aj-status",role:"status","aria-live":"polite"}));
+    /* prévia: o desenho da barra, com o Mais no fim */
+    var prev=h("div",{class:"aj-bar-prev","aria-label":"Prévia da barra do celular",role:"img"});
+    AJ.bar.concat(["mais"]).forEach(function(k){var ic=h("span",{class:"aj-bar-ico"+(k==="+"?" aj-bar-cap":"")});
+      if(k==="+")ic.appendChild(ajSvg("mais"));else if(k==="mais")ic.appendChild(ajSvg("grade"));else if(ROTAS[k])ic.innerHTML=ROTAS[k].ico;
+      prev.appendChild(h("span",{class:"aj-bar-it"},ic,h("span",{class:"aj-bar-t",text:k==="+"?"Capturar":k==="mais"?"Mais":(RAC_BARRA_ROT[k]||ROTAS[k]&&(ROTAS[k].curto||ROTAS[k].titulo)||k)})))});
+    var slots=h("div",{class:"aj-bar-slots"});
+    AJ.bar.forEach(function(k,i){var sel=h("select",{class:"aj-hora aj-bar-sel",id:"aj-bar-"+i},op.map(function(x){var o=h("option",{value:x,text:ajBarraNome(x)});if(x===k)o.selected=true;return o}));
+      sel.onchange=function(){AJ.bar[i]=sel.value;ajBarra()};
+      slots.appendChild(h("label",{class:"aj-bar-slot","for":"aj-bar-"+i},h("span",{class:"rac-t-rotulo",text:(i+1)+"º atalho"}),sel))});
+    var salvar=rkBtn("pri","Salvar a barra"),cancelar=rkBtn("sec","Cancelar"),padrao=rkBtn("ter","Restaurar padrão");
+    salvar.disabled=!valido||!sujo;cancelar.disabled=!sujo;
+    salvar.onclick=function(){var v=NUCLEO.mnuIgual(AJ.bar,RAC_BARRA.dono)?[]:AJ.bar.slice();pessoalGravar("barra",v,function(m){ajStatus(m||"✓ Barra salva. Vale neste e nos outros aparelhos.")});rotasBarraAplicar();AJ.bar=null;ajBarra();ajStatus("Salvando…")};
+    cancelar.onclick=function(){AJ.bar=null;ajBarra()};
+    padrao.onclick=function(){AJ.bar=RAC_BARRA.dono.filter(function(k){return op.indexOf(k)>=0});while(AJ.bar.length<4)AJ.bar.push(op.filter(function(k){return AJ.bar.indexOf(k)<0})[0]);ajBarra();ajStatus("Padrão na prévia. Salve para valer.")};
+    var avisos=[];
+    if(!valido)avisos.push(rkAlerta("aviso","Atalho repetido","Cada um dos 4 lugares precisa de um atalho diferente."));
+    if(AJ.bar.indexOf("+")<0)avisos.push(h("p",{class:"rac-t-legenda",text:"Sem o Capturar na barra, o botão + volta a flutuar no canto da tela, acima da barra."}));
+    corpo.appendChild(rkCard("Prévia",h("div",{class:"stack"},prev,h("p",{class:"rac-t-legenda",text:"A barra aparece só no celular (telas até 860 px). No computador, o menu lateral faz esse papel."})),{variante:"plano"}));
+    corpo.appendChild(rkSecao("Atalhos","O que fica na barra",h("div",{class:"stack"},slots,avisos.length?h("div",{class:"stack"},avisos):null,
+      h("div",{class:"aj-mn-barra"+(sujo?" aj-mn-sujo":"")},rkSelo(!valido?"erro":sujo?"aviso":"ok",!valido?"Corrija o repetido":sujo?"Prévia, ainda não salva":"Barra salva"),h("div",{class:"aj-botoes"},salvar,cancelar,padrao)))))}

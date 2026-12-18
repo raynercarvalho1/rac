@@ -3580,8 +3580,26 @@ Família e da Casa.
 - **Documentação:** `docs/notificacoes.md`, `docs/mapa.md`, `19-registro-de-decisoes.md` (seção 28), Documento 26 (Entrega 5 substituída), RAC Knowledge (decisões `central-de-notificacoes-carteiro-unico` e `fernanda-sem-notificacoes`; a da Entrega 5 marcada como substituída).
 
 ### 2. O que estamos fazendo
-- **096 aplicada em produção** (17/12, conferida por leitura). Publicação das cinco funções e do site, com conferência, em andamento (PR #286).
+- **Publicado e conferido (18/12, madrugada):** 096 aplicada e conferida por leitura; PR #286 mesclado com CI verde (`4edc937`); funções publicadas pelos workflows da `main` (garmin v41, radar v25, rac-inbox v36, rac-newsletter v19, monitor-alerta v9); site servindo `2026-12-17.2`; primeiro aviso real no histórico (resumo da noite, 18/12 00:20 UTC, entregue em 1 aparelho).
 
 ### 3. O que vamos fazer
 - Etapa B: menu lateral personalizável, módulos (ligar, pausar, ocultar) e barra do celular, em Ajustes.
 - Depois: Pedidos ao RAC (fila de pedidos de mudança dentro do site).
+
+## 18/12/2026 · Ajustes, Etapa B: Menu, Módulos e Barra do celular
+
+### 1. O que fizemos
+- **Menu (`#ajustes/menu`):** arrastar com mouse e dedo (e setas do teclado), mover entre grupos, grupos próprios (criar, renomear, ordenar, apagar), ocultar e mostrar, grupo aberto ou fechado ao entrar, prévia ao vivo no menu lateral, Salvar, Cancelar e Restaurar original; sair sem salvar desfaz a prévia. Guardado em `pessoal.menu`.
+- **Módulos (`#ajustes/modulos`):** pausar e retomar (sai do menu e da barra; a página abre pela Busca e por links, com aviso e botão para retomar). Vagas segue pausada por padrão e agora se retoma pelo site. Guardado em `pessoal.modulos`.
+- **Barra do celular (`#ajustes/barra`):** os 4 atalhos escolhidos, prévia, e o + volta a flutuar quando o Capturar sai da barra. Guardado em `pessoal.barra`.
+- **Busca:** acha as páginas do RAC pelo nome (provedor `js/prov-paginas.js`), inclusive ocultas e pausadas.
+- **Fernanda:** menu, barra e permissões sem mudança nenhuma (teste no Chromium). Sem migration. Versão `2026-12-18.1`.
+- **Testes:** `ajustes_menu.test.mjs` (13) e os arquivos ligados (rotas, design_system, central, inbox_barra, captura_contextual, menu_lateral, mobile, busca, timeline, notificações): verdes localmente. Visual conferido por captura no iPhone 440 × 956, escuro.
+- **Documentação:** `docs/ajustes.md`, `docs/mapa.md`, `19-registro-de-decisoes.md` (seção 29), RAC Knowledge.
+
+### 2. O que estamos fazendo
+- PR da Etapa B: CI completo, merge e conferência do site publicado.
+
+### 3. O que vamos fazer
+- Pedidos ao RAC (fila de pedidos de mudança dentro do site).
+- Depois: escolher os cartões do Início e do RAC Hoje pelos Ajustes.

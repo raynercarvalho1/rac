@@ -6804,4 +6804,62 @@
     return {tipo:"neutro",texto:"Não enviado: "+(r.motivo||"desligado na Central")}}
   var NTF_EXPORTA={NTF_CATALOGO:NTF_CATALOGO,ntfTiposPush:ntfTiposPush,ntfCatDef:ntfCatDef,ntfPrefs:ntfPrefs,ntfDecidir:ntfDecidir,ntfAlterar:ntfAlterar,ntfEstadoCat:ntfEstadoCat,ntfStatus:ntfStatus};
   for(var ntfK in NTF_EXPORTA)raiz.RACnucleo[ntfK]=NTF_EXPORTA[ntfK];
+  /* ===== Ajustes · Menu, Módulos e Barra do celular (Etapa B, 17/12/2026; docs/ajustes.md) =====
+     O menu do dono vira uma lista de grupos que ele edita; o registro de rotas (js/rotas.js) continua a única fonte dos módulos.
+     itens = [{id, amb, ambNome, o}] (o = ordem do menu padrão). Layout = {grupos:[{id, nome, aberto, itens:[ids]}], ocultos:[ids]}. */
+  var MNU_MAX_GRUPOS=20,MNU_MAX_NOME=40;
+  function mnuNome(v){var t=String(v==null?"":v).replace(/\s+/g," ").trim();return t.length&&t.length<=MNU_MAX_NOME?t:""}
+  function mnuPadrao(itens){var gs=[],por={};
+    (itens||[]).slice().sort(function(a,b){return a.o-b.o}).forEach(function(x){var gid="amb-"+x.amb;
+      if(!por[gid]){por[gid]={id:gid,nome:x.ambNome||x.amb,aberto:true,itens:[]};gs.push(por[gid])}por[gid].itens.push(x.id)});
+    return {grupos:gs,ocultos:[]}}
+  /* o salvo, conferido: só ids conhecidos, nada repetido, nomes válidos; módulo novo (que não está em grupo nenhum) entra no grupo padrão dele */
+  function mnuNormalizar(salvo,itens){var pad=mnuPadrao(itens),ids={},ambDe={};(itens||[]).forEach(function(x){ids[x.id]=true;ambDe[x.id]="amb-"+x.amb});
+    if(!salvo||typeof salvo!=="object"||!Array.isArray(salvo.grupos)||!salvo.grupos.length)return pad;
+    var usados={},gs=[],gids={};
+    salvo.grupos.slice(0,MNU_MAX_GRUPOS).forEach(function(g){if(!g||typeof g!=="object")return;var id=String(g.id||"");
+      if(!/^[a-z0-9-]{1,40}$/.test(id)||gids[id])return;var nome=mnuNome(g.nome);if(!nome)return;gids[id]=true;
+      gs.push({id:id,nome:nome,aberto:g.aberto!==false,itens:(Array.isArray(g.itens)?g.itens:[]).filter(function(k){k=String(k);if(!ids[k]||usados[k])return false;usados[k]=true;return true}).map(String)})});
+    if(!gs.length)return pad;
+    var novos=(itens||[]).slice().sort(function(a,b){return a.o-b.o}).filter(function(x){return !usados[x.id]});
+    novos.forEach(function(x){var g=null;gs.forEach(function(y){if(y.id===ambDe[x.id])g=y});
+      if(!g){pad.grupos.forEach(function(y){if(y.id===ambDe[x.id])g={id:y.id,nome:y.nome,aberto:true,itens:[]}});if(g&&!gids[g.id]){gids[g.id]=true;gs.push(g)}else g=gs[0]}
+      g.itens.push(x.id)});
+    var oc=[];(Array.isArray(salvo.ocultos)?salvo.ocultos:[]).forEach(function(k){k=String(k);if(ids[k]&&oc.indexOf(k)<0)oc.push(k)});
+    return {grupos:gs,ocultos:oc}}
+  function mnuCopia(l){return JSON.parse(JSON.stringify(l))}
+  function mnuGrupoDe(l,id){var r=null;l.grupos.forEach(function(g){if(g.itens.indexOf(id)>=0)r=g});return r}
+  /* move um módulo para o grupo gid, na posição pos (fim se faltar ou passar) */
+  function mnuMover(l,id,gid,pos){var n=mnuCopia(l),de=mnuGrupoDe(n,id),para=null;n.grupos.forEach(function(g){if(g.id===gid)para=g});if(!de||!para)return n;
+    var i=de.itens.indexOf(id);de.itens.splice(i,1);var p=typeof pos==="number"&&pos>=0&&pos<=para.itens.length?pos:para.itens.length;para.itens.splice(p,0,id);return n}
+  /* sobe (-1) ou desce (+1) dentro do grupo; na ponta, passa para o grupo vizinho */
+  function mnuPasso(l,id,delta){var de=mnuGrupoDe(l,id);if(!de)return mnuCopia(l);var gi=l.grupos.indexOf(de),i=de.itens.indexOf(id),j=i+delta;
+    if(j>=0&&j<de.itens.length)return mnuMover(l,id,de.id,j);
+    var viz=l.grupos[gi+delta];if(!viz)return mnuCopia(l);return mnuMover(l,id,viz.id,delta<0?viz.itens.length:0)}
+  function mnuGrupoNovo(l,nome,id){var n=mnuCopia(l),t=mnuNome(nome);if(!t||n.grupos.length>=MNU_MAX_GRUPOS||!/^[a-z0-9-]{1,40}$/.test(String(id||"")))return {erro:!t?"Dê um nome de até "+MNU_MAX_NOME+" letras.":"Limite de "+MNU_MAX_GRUPOS+" grupos.",layout:n};
+    n.grupos.push({id:id,nome:t,aberto:true,itens:[]});return {erro:null,layout:n}}
+  function mnuGrupoRenomear(l,gid,nome){var n=mnuCopia(l),t=mnuNome(nome);if(!t)return {erro:"Dê um nome de até "+MNU_MAX_NOME+" letras.",layout:n};n.grupos.forEach(function(g){if(g.id===gid)g.nome=t});return {erro:null,layout:n}}
+  /* apagar um grupo: os módulos dele voltam ao grupo padrão de cada um (se ainda existir) ou vão para o primeiro grupo; o último grupo não sai */
+  function mnuGrupoExcluir(l,gid,itens){var n=mnuCopia(l);if(n.grupos.length<2)return {erro:"O menu precisa de pelo menos um grupo.",layout:n};
+    var g=null;n.grupos.forEach(function(x){if(x.id===gid)g=x});if(!g)return {erro:null,layout:n};
+    n.grupos=n.grupos.filter(function(x){return x!==g});var ambDe={};(itens||[]).forEach(function(x){ambDe[x.id]="amb-"+x.amb});
+    g.itens.forEach(function(k){var alvo=n.grupos[0];n.grupos.forEach(function(x){if(x.id===ambDe[k])alvo=x});alvo.itens.push(k)});return {erro:null,layout:n}}
+  function mnuGrupoPasso(l,gid,delta){var n=mnuCopia(l),i=-1;n.grupos.forEach(function(g,k){if(g.id===gid)i=k});var j=i+delta;if(i<0||j<0||j>=n.grupos.length)return n;
+    var t=n.grupos[i];n.grupos[i]=n.grupos[j];n.grupos[j]=t;return n}
+  function mnuOcultar(l,id,oculto){var n=mnuCopia(l),i=n.ocultos.indexOf(id);if(oculto&&i<0)n.ocultos.push(id);if(!oculto&&i>=0)n.ocultos.splice(i,1);return n}
+  function mnuAberto(l,gid,aberto){var n=mnuCopia(l);n.grupos.forEach(function(g){if(g.id===gid)g.aberto=!!aberto});return n}
+  function mnuIgual(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+  /* a ordem que o CSS usa (--o): grupo*100 + posição; o grupo de cada módulo vai junto */
+  function mnuOrdem(l){var o={};l.grupos.forEach(function(g,gi){g.itens.forEach(function(k,i){o[k]={o:gi*100+i+1,grupo:g.id}})});return o}
+  /* módulos pausados: {pausados:[ids]}; sem nada salvo vale o padrão (hoje, Vagas pausada) */
+  function modNormalizar(v,conhecidos,padrao){var ok={};(conhecidos||[]).forEach(function(k){ok[k]=true});
+    var l=v&&typeof v==="object"&&Array.isArray(v.pausados)?v.pausados:(padrao||[]),out=[];
+    l.forEach(function(k){k=String(k);if(ok[k]&&out.indexOf(k)<0)out.push(k)});return {pausados:out}}
+  /* barra do celular do dono: 4 atalhos diferentes entre as opções (ids de módulo ou "+" = Capturar); fora disso, o padrão */
+  function barNormalizar(v,opcoes,padrao){var ok={};(opcoes||[]).forEach(function(k){ok[k]=true});
+    if(!Array.isArray(v)||v.length!==4)return (padrao||[]).slice();var vistos={};
+    for(var i=0;i<4;i++){var k=String(v[i]);if(!ok[k]||vistos[k])return (padrao||[]).slice();vistos[k]=true}return v.map(String)}
+  var MNU_EXPORTA={mnuNome:mnuNome,mnuPadrao:mnuPadrao,mnuNormalizar:mnuNormalizar,mnuMover:mnuMover,mnuPasso:mnuPasso,mnuGrupoNovo:mnuGrupoNovo,mnuGrupoRenomear:mnuGrupoRenomear,
+    mnuGrupoExcluir:mnuGrupoExcluir,mnuGrupoPasso:mnuGrupoPasso,mnuOcultar:mnuOcultar,mnuAberto:mnuAberto,mnuIgual:mnuIgual,mnuOrdem:mnuOrdem,mnuGrupoDe:mnuGrupoDe,modNormalizar:modNormalizar,barNormalizar:barNormalizar};
+  for(var mnuK in MNU_EXPORTA)raiz.RACnucleo[mnuK]=MNU_EXPORTA[mnuK];
 })(typeof window!=="undefined"?window:globalThis);

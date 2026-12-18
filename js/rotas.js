@@ -54,7 +54,7 @@
     {id:"remedios",cat:"saude",area:"vida",titulo:"Remédios em casa",curto:"Remédios",grupo:"Painel",cor:"c-olivia",mods:["remedios"],casa:true,abrir:function(p){renderRemedios(p[1])},ico:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="7" rx="3.5"/><path d="M12 9v7"/></svg>'},
     {id:"documentos",cat:"documentos",area:"vida",titulo:"Documentos",grupo:"Painel",cor:"c-veic",mods:["familia"],casa:true,abrir:function(){renderFamilia("docs")},ico:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>'},
     {id:"memorias",cat:"familia",acoes:[["#memorias/adicionar","📷","Adicionar fotos e vídeos"]],area:"vida",titulo:"Memórias",grupo:"Painel",cor:"c-olivia",mods:["memorias"],casa:true,abrir:function(p){renderMemorias(p[1],p[2])},ico:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>'},
-    {id:"vagas",menu:false,cat:"carreira",acoes:[CAP_LINK,CAP_LEMBRETE],area:"carreira",titulo:"Vagas",grupo:"Painel",cor:"c-vagas",cnt:"cnt-vagas",marcaPropria:true,abrir:function(){if(!RAC_EMPREGOS_PAUSADOS)vgAlertas();sideMark("vagas","vagas")},ico:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4.5h6V7M3 13h18"/></svg>'},
+    {id:"vagas",menu:false,cat:"carreira",acoes:[CAP_LINK,CAP_LEMBRETE],area:"carreira",titulo:"Vagas",grupo:"Painel",cor:"c-vagas",cnt:"cnt-vagas",marcaPropria:true,abrir:function(){if(!modPausado("vagas"))vgAlertas();sideMark("vagas","vagas")},ico:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4.5h6V7M3 13h18"/></svg>'},
     {id:"estudos",cat:"educacao",acoes:[CAP_LEMBRETE,CAP_LINK],area:"carreira",titulo:"Estudos",grupo:"Painel",cor:"c-estudos",cnt:"cnt-estudos",abrir:function(){renderEstudos()},ico:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9.5V15c0 1.4 2.2 3 5 3s5-1.6 5-3V9.5"/></svg>'},
     {id:"em-breve",cat:"sistema",area:"sis",titulo:"Em breve",grupo:"Painel",cor:"c-embreve",cnt:"cnt-breve",ico:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.7 5.6 6.2.9-4.5 4.4 1 6.1L12 17.1 6.6 20l1-6.1L3.1 9.5l6.2-.9z"/></svg>'},
     {id:"conhecimento",cat:"sistema",area:"sis",titulo:"RAC Knowledge",grupo:"Painel",cor:"c-inicio",mods:["conhecimento"],abrir:function(p){renderConhecimento(p[1],p[2])},ico:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M9 8h7M9 12h5"/></svg>'},
@@ -102,17 +102,75 @@
   function rotasMenuGrupos(){return RAC_AMBIENTES.filter(function(a){return RAC_ROTAS.some(function(r){return r.grupo&&r.ambiente===a.id})})}
   /* ordem do menu do dono dentro de Minha Casa (30/11/2026): só o --o muda; o menu da casa (Fernanda) segue a ordem do registro, sem grupos */
   var RAC_MENU_ORDEM=["rachoje","mercado","radar","fiscal","financas","minhas-financas","workspace","saude","timeline","agenda","caixa","sinais","resumo","painel","lista","aniversarios"];
-  function rotasMenuHtml(){var pos=0,gr=rotasMenuGrupos();return gr.map(function(a,i){return "\n      <h4 class=\"areat\" data-area=\""+a.id+"\" style=\"--o:"+(i*100)+"\">"+a.nome+"</h4>"}).join("")+RAC_ROTAS.filter(function(r){return r.grupo&&r.menu!==false}).map(function(r){
-    var ai=0;gr.forEach(function(a,i){if(a.id===r.ambiente)ai=i});pos++;var oi=RAC_MENU_ORDEM.indexOf(r.id);var po=oi<0?pos:oi+1;
-    return "\n      <a class=\"it\" href=\"#"+r.id+"\" data-k=\""+r.id+"\""+(r.casa?" data-casa=\"1\"":"")+" data-area=\""+r.area+"\" data-amb=\""+r.ambiente+"\" style=\"--o:"+(ai*100+po)+"\"><span class=\"ico\" style=\"--ic:var(--"+r.cor+")"+(r.icoEstilo||"")+"\">"+r.ico+"</span><span class=\"t\">"+r.titulo+"</span>"+
-      (r.cnt?"<span class=\"cnt\" id=\""+r.cnt+"\"></span>":"")+"</a>"}).join("")+"\n    "}
+  function rotasMenuItemHtml(r,o){return "\n      <a class=\"it\" href=\"#"+r.id+"\" data-k=\""+r.id+"\""+(r.casa?" data-casa=\"1\"":"")+" data-area=\""+r.area+"\" data-amb=\""+r.ambiente+"\" style=\"--o:"+o+"\"><span class=\"ico\" style=\"--ic:var(--"+r.cor+")"+(r.icoEstilo||"")+"\">"+r.ico+"</span><span class=\"t\">"+r.titulo+"</span>"+
+      (r.cnt?"<span class=\"cnt\" id=\""+r.cnt+"\"></span>":"")+"</a>"}
+  /* a posição (--o) de cada módulo no menu padrão do dono: grupo*100 + ordem; quem nasce fora do menu (Vagas, em pausa) fica no fim do seu grupo */
+  function rotasMenuItens(){var pos=0,gr=rotasMenuGrupos(),fora=0;return RAC_ROTAS.filter(function(r){return r.grupo}).map(function(r){
+    var ai=0,nome=r.ambiente;gr.forEach(function(a,i){if(a.id===r.ambiente){ai=i;nome=a.nome}});var o;
+    if(r.menu!==false){pos++;var oi=RAC_MENU_ORDEM.indexOf(r.id);o=ai*100+(oi<0?pos:oi+1)}else o=ai*100+90+(fora++);
+    return {id:r.id,amb:r.ambiente,ambNome:nome,o:o,fora:r.menu===false,titulo:r.titulo,casa:!!r.casa}})}
+  function rotasMenuHtml(){var gr=rotasMenuGrupos(),it={};rotasMenuItens().forEach(function(x){it[x.id]=x});return gr.map(function(a,i){return "\n      <h4 class=\"areat\" data-area=\""+a.id+"\" style=\"--o:"+(i*100)+"\">"+a.nome+"</h4>"}).join("")+RAC_ROTAS.filter(function(r){return r.grupo&&r.menu!==false}).map(function(r){
+    return rotasMenuItemHtml(r,it[r.id].o)}).join("")+"\n    "}
   /* a barra inferior do celular (só até 860 px, por CSS). RAC Mobile · Lote 3 (decisão do dono, 08/12/2026; fecha a N-24): uma barra por papel, a lista é esta (fonte única).
      Dono: Hoje · Inbox · + (Captura) · Compras · Mais. Casa (Fernanda): Compras · Lista · Olivia · Memórias · Mais. "Mais" abre o menu com todos os módulos; Saúde, Esportes e o resto ficam lá.
      Os dois conjuntos vão no HTML (o papel só é conhecido depois do login) e o CSS mostra o do papel (data-p). */
   var RAC_BARRA={dono:["rachoje","inbox","+","mercado"],casa:["mercado","lista","olivia","memorias"]},RAC_BARRA_ROT={rachoje:"Hoje",inbox:"Inbox",mercado:"Compras",lista:"Lista",olivia:"Olivia",memorias:"Memórias"};
-  function rotasBarraHtml(){var it=function(p,k){
+  function rotasBarraItem(p,k){
       if(k==="+")return "<button type=\"button\" id=\"barracap\" class=\"bcap\" data-p=\""+p+"\" aria-label=\"Capturar\"><span class=\"ico\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></span><span class=\"t\">Capturar</span><span class=\"bcnt\" hidden></span></button>";
-      var r=ROTAS[k];return "<a href=\"#"+k+"\" data-k=\""+k+"\" data-p=\""+p+"\"><span class=\"ico\">"+r.ico+"</span><span class=\"t\">"+(RAC_BARRA_ROT[k]||r.curto||r.titulo)+"</span>"+(k==="inbox"?"<span class=\"bcnt\" id=\"cntbarrainbox\" hidden></span>":"")+"</a>"};
+      var r=ROTAS[k];return "<a href=\"#"+k+"\" data-k=\""+k+"\" data-p=\""+p+"\"><span class=\"ico\">"+r.ico+"</span><span class=\"t\">"+(RAC_BARRA_ROT[k]||r.curto||r.titulo)+"</span>"+(k==="inbox"?"<span class=\"bcnt\" id=\"cntbarrainbox\" hidden></span>":"")+"</a>"}
+  function rotasBarraHtml(){var it=rotasBarraItem;
     return "<nav id=\"barra\" aria-label=\"Atalhos\">"+RAC_BARRA.dono.map(function(k){return it("dono",k)}).join("")+RAC_BARRA.casa.map(function(k){return it("casa",k)}).join("")+
       "<button type=\"button\" id=\"barramenu\" class=\"bmais\" aria-label=\"Mais: todos os módulos\"><span class=\"ico\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/><rect x=\"13.5\" y=\"4\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/><rect x=\"4\" y=\"13.5\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/><rect x=\"13.5\" y=\"13.5\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/></svg></span><span class=\"t\">Mais</span></button></nav>"}
   (function(){var nav=document.getElementById("navgrp");if(nav)nav.insertAdjacentHTML("beforeend",rotasMenuHtml());if(document.body&&!document.getElementById("barra"))document.body.insertAdjacentHTML("beforeend",rotasBarraHtml())})();
+
+  /* ===== Ajustes · Menu, Módulos e Barra do celular (Etapa B, 18/12/2026; docs/ajustes.md). Só o dono: o menu e a barra da casa (Fernanda) nunca mudam.
+     O HTML padrão acima não muda; a personalização só troca o --o (ordem), põe cabeçalhos próprios e esconde por classe. Regras puras em NUCLEO.mnu*, mod*, bar*. */
+  var RAC_MOD_PAUSA_PADRAO=RAC_EMPREGOS_PAUSADOS?["vagas"]:[],RAC_MOD_FIXOS=["ajustes","sistema"];
+  function rotasDono(){return typeof isOwner==="function"&&isOwner()&&!document.documentElement.classList.contains("casa")}
+  function rotasPessoal(k){return typeof PESSOAL!=="undefined"&&PESSOAL?PESSOAL[k]:undefined}
+  function modPausados(v){return NUCLEO.modNormalizar(v===undefined?rotasPessoal("modulos"):v,rotasMenuItens().map(function(x){return x.id}).filter(function(k){return RAC_MOD_FIXOS.indexOf(k)<0}),RAC_MOD_PAUSA_PADRAO).pausados}
+  function modPausado(id){return rotasDono()?modPausados().indexOf(id)>=0:RAC_MOD_PAUSA_PADRAO.indexOf(id)>=0}
+  function rotasMenuLayout(salvo){return NUCLEO.mnuNormalizar(salvo===undefined?rotasPessoal("menu"):salvo,rotasMenuItens())}
+  /* aplica ao menu lateral: lay (prévia dos Ajustes) ou o salvo; mods = pausados (prévia) ou os salvos */
+  function rotasPersonalizar(lay,mods){var nav=document.getElementById("navgrp");if(!nav||!rotasDono())return;
+    var itens=rotasMenuItens(),paus=modPausados(mods),salvo=rotasPessoal("menu");
+    Array.prototype.forEach.call(nav.querySelectorAll("h4[data-mp]"),function(e){e.parentNode.removeChild(e)});nav.classList.remove("mp-ativo");
+    itens.forEach(function(x){var a=nav.querySelector('a.it[data-k="'+x.id+'"]');
+      if(!a&&x.fora&&paus.indexOf(x.id)<0){nav.insertAdjacentHTML("beforeend",rotasMenuItemHtml(ROTAS[x.id],x.o));a=nav.querySelector('a.it[data-k="'+x.id+'"]')}
+      if(!a)return;if(!a.getAttribute("data-o0"))a.setAttribute("data-o0",String(x.o));a.style.setProperty("--o",a.getAttribute("data-o0"));a.removeAttribute("data-mpg");
+      a.classList.remove("mp-fechado");a.classList.toggle("mp-oculto",paus.indexOf(x.id)>=0)});
+    if(!lay&&!(salvo&&Array.isArray(salvo.grupos)&&salvo.grupos.length))return;
+    var l=lay||rotasMenuLayout(salvo),ord=NUCLEO.mnuOrdem(l);nav.classList.add("mp-ativo");
+    var prim=true;l.grupos.forEach(function(g,gi){
+      /* grupo sem nada à vista (vazio, tudo oculto ou pausado) não ganha título */
+      if(!g.itens.some(function(k){return l.ocultos.indexOf(k)<0&&paus.indexOf(k)<0&&nav.querySelector('a.it[data-k="'+k+'"]')}))return;
+      var b=document.createElement("button");b.type="button";b.className="mp-tog";b.setAttribute("aria-expanded",g.aberto?"true":"false");
+      b.innerHTML='<span class="mp-nome"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      b.firstChild.textContent=g.nome;
+      b.onclick=function(){var ab=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",ab?"true":"false");
+        Array.prototype.forEach.call(nav.querySelectorAll('a.it[data-mpg="'+g.id+'"]'),function(a){a.classList.toggle("mp-fechado",!ab)})};
+      var h4=document.createElement("h4");h4.className="areat mp-cab"+(prim?" mp-prim":"");prim=false;h4.setAttribute("data-mp",g.id);h4.style.setProperty("--o",String(gi*100));h4.appendChild(b);nav.appendChild(h4)});
+    itens.forEach(function(x){var a=nav.querySelector('a.it[data-k="'+x.id+'"]');if(!a||!ord[x.id])return;var g=null;l.grupos.forEach(function(y){if(y.id===ord[x.id].grupo)g=y});
+      a.style.setProperty("--o",String(ord[x.id].o));a.setAttribute("data-mpg",ord[x.id].grupo);
+      a.classList.toggle("mp-oculto",paus.indexOf(x.id)>=0||l.ocultos.indexOf(x.id)>=0);a.classList.toggle("mp-fechado",!!g&&!g.aberto)})}
+  /* as opções da barra: os módulos do dono que não estão pausados, mais o Capturar ("+") */
+  function rotasBarraOpcoes(mods){var paus=modPausados(mods);return ["+"].concat(rotasMenuItens().map(function(x){return x.id}).filter(function(k){return paus.indexOf(k)<0}))}
+  function rotasBarraLista(v,mods){return NUCLEO.barNormalizar(v===undefined?rotasPessoal("barra"):v,rotasBarraOpcoes(mods),RAC_BARRA.dono).filter(function(k){return modPausados(mods).indexOf(k)<0})}
+  /* refaz a parte do dono na barra do celular (o + é sempre o mesmo botão: os ouvintes continuam valendo) */
+  function rotasBarraAplicar(v,mods){var bar=document.getElementById("barra"),cap=document.getElementById("barracap");if(!bar||!rotasDono())return;
+    if(v===undefined&&rotasPessoal("barra")===undefined&&rotasPessoal("modulos")===undefined)return;
+    var l=rotasBarraLista(v,mods),ref=bar.querySelector('[data-p="casa"]')||document.getElementById("barramenu");
+    Array.prototype.forEach.call(bar.querySelectorAll('a[data-p="dono"]'),function(a){a.parentNode.removeChild(a)});
+    l.forEach(function(k){if(k==="+"){if(cap){cap.hidden=false;bar.insertBefore(cap,ref)}return}var t=document.createElement("div");t.innerHTML=rotasBarraItem("dono",k);bar.insertBefore(t.firstChild,ref)});
+    if(cap&&l.indexOf("+")<0)cap.hidden=true;document.documentElement.classList.toggle("barra-sem-cap",l.indexOf("+")<0);
+    if(typeof inboxBarraAtualizar==="function")inboxBarraAtualizar()}
+  /* aviso no topo da página de um módulo pausado (fica fora da seção: a tela do módulo pode se redesenhar à vontade) */
+  function modAvisoPausa(){var id=(location.hash||"").replace(/^#/,"").split("/")[0],el=document.getElementById("mod-pausa");
+    var mostrar=!!id&&rotasDono()&&!!ROTAS[id]&&modPausado(id);
+    if(!mostrar){if(el)el.hidden=true;return}
+    if(!el){var ref=document.getElementById("atust");if(!ref)return;el=document.createElement("div");el.id="mod-pausa";el.className="rac-alerta rac-alerta--aviso mod-pausa";el.setAttribute("role","status");ref.parentNode.insertBefore(el,ref.nextSibling)}
+    el.innerHTML='<span class="rac-alerta-ico" aria-hidden="true">⚠</span><div class="rac-alerta-corpo"><b class="rac-t-cartao"></b><span class="rac-t-sec">Está fora do menu e da barra do celular. A página funciona normalmente.</span><a class="rac-btn rac-btn--sec" href="#ajustes/modulos">Retomar em Ajustes</a></div>';
+    el.querySelector("b").textContent=ROTAS[id].titulo+" está pausado";el.hidden=false}
+  if(window.addEventListener)window.addEventListener("hashchange",modAvisoPausa);
+  /* chamado ao entrar (js/app.js, iniciar) e depois de salvar nos Ajustes */
+  function rotasAjustesAplicar(){rotasPersonalizar();rotasBarraAplicar();modAvisoPausa()}

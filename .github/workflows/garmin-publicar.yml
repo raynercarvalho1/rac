@@ -41,7 +41,7 @@ jobs:
         with:
           node-version: "24"
       - name: Testes da função (sem segredo)
-        run: node --test tests/garmin_extras.test.mjs tests/garmin_rotas.test.mjs tests/fit.test.mjs
+        run: node --test tests/garmin_extras.test.mjs tests/garmin_rotas.test.mjs tests/garmin_series.test.mjs tests/fit.test.mjs
 
   publicar:
     needs: verificar

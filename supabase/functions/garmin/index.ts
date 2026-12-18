@@ -5,6 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { resumoAlertasPreco } from "./alertas_preco.ts";
 import { diaDeMercado, fraseChuva, montarManha, montarNoite, filtrarResumo, secoesDoResumo, rotaDoRegistro, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
+import { seriesParaGuardar, TIPOS_FORCA } from "./series.ts";
 import { arquivoAtalho, CAP_ARQ_MSG } from "./captura.ts";
 import { contasAgenda, contaTexto } from "./contas.ts";
 import { remedioTexto } from "./remedios.ts";
@@ -264,7 +265,7 @@ function resumirFit(msgs: Record<number, Record<number, unknown>[]>) {
   });
   const series = (msgs[225] ?? []).filter((m) => m[5] === 1).map((m) => {
     const cat = Array.isArray(m[7]) ? (m[7] as number[])[0] : num(m[7]);
-    return { exercicio: cat != null ? EXERC[cat] ?? "Musculação" : "Musculação", reps: num(m[3]) ?? undefined, peso: num(m[4]) != null ? r2(num(m[4])! / 16, 10) : undefined,
+    return { exercicio: cat != null ? EXERC[cat] ?? "Musculação" : "Musculação", cat: cat ?? undefined, reps: num(m[3]) ?? undefined, peso: num(m[4]) != null ? r2(num(m[4])! / 16, 10) : undefined,
       tempo: r2(num(m[0]) != null ? num(m[0])! / 1000 : null) };
   });
   const piscinas = (msgs[101] ?? []).filter((m) => m[12] === 1).length || undefined;
@@ -428,6 +429,34 @@ async function sincRotas(sb: Sb, tok: string, uid: string | null, corpo: Record<
       const fit = resumirFit(lerFit(await unzipFit(new Uint8Array(await r.arrayBuffer()))));
       const pontos = simplificarRota(fit.rota);
       const { error } = await sb.from("garmin_rotas").upsert({ ...(uid ? { user_id: uid } : {}), id, pontos, qtd: pontos.length }, { onConflict: "user_id,id" });
+      if (error) throw error;
+      salvas++;
+    } catch (e) { falhas.push(id + ": " + String((e as Error).message ?? e)); }
+  }
+  const restantes = Math.max(falta.length - salvas, 0);
+  return { salvas, restantes, mais: restantes > 0 && salvas > 0 && !limitado, limitado, ...(falhas.length ? { falhas: falhas.slice(0, 5) } : {}) };
+}
+
+/* Séries de força (Saúde, Lote 2): para os treinos de força que ainda não têm linha em garmin_series, baixa o .FIT, tira as séries ativas e grava.
+   Treino sem série grava series [] (não é pedido de novo). Só ACRESCENTA (nunca sobrescreve: a coluna "ajustes" é do dono). Mesmo ritmo das rotas.
+   corpo: max (treinos por chamada, padrão 4, no máximo 10). Devolve { salvas, restantes, mais, limitado }. */
+async function sincSeries(sb: Sb, tok: string, uid: string | null, corpo: Record<string, unknown>) {
+  const max = Math.min(Math.max(Number(corpo.max) || 4, 1), 10);
+  let qa = sb.from("garmin_ativ").select("id").in("tipo", TIPOS_FORCA).order("inicio", { ascending: false }).limit(2000); if (uid) qa = qa.eq("user_id", uid);
+  let qs = sb.from("garmin_series").select("id").limit(5000); if (uid) qs = qs.eq("user_id", uid);
+  const [{ data: ativs, error: e1 }, { data: feitas, error: e2 }] = await Promise.all([qa, qs]);
+  if (e1) throw e1; if (e2) throw e2;
+  const tem = new Set((feitas ?? []).map((x: any) => Number(x.id)));
+  const falta = (ativs ?? []).map((x: any) => Number(x.id)).filter((id) => !tem.has(id));
+  let salvas = 0, limitado = false; const falhas: string[] = [];
+  for (const id of falta.slice(0, max)) {
+    try {
+      if (salvas) await new Promise((ok) => setTimeout(ok, 900));
+      const r = await fetch(BASE + `/download-service/files/activity/${id}`, { headers: { Authorization: "Bearer " + tok } });
+      if (r.status === 429) { limitado = true; falhas.push(id + ": HTTP 429"); break; }
+      if (!r.ok) { falhas.push(id + ": HTTP " + r.status); continue; }
+      const series = seriesParaGuardar(resumirFit(lerFit(await unzipFit(new Uint8Array(await r.arrayBuffer())))).series);
+      const { error } = await sb.from("garmin_series").upsert({ ...(uid ? { user_id: uid } : {}), id, series, qtd: series.length }, { onConflict: "user_id,id", ignoreDuplicates: true });
       if (error) throw error;
       salvas++;
     } catch (e) { falhas.push(id + ": " + String((e as Error).message ?? e)); }
@@ -762,6 +791,8 @@ async function rotina(req: Request) {
   const corpoRotina = await req.json().catch(() => ({})) as { tipo?: string };
   if (corpoRotina?.tipo === "garmin_repescagem") return await repescagemGarmin(adm, uid, hoje);
   if (corpoRotina?.tipo === "resumo") return await resumosAgendados(adm, uid);
+  /* recuperação das séries de força já existentes, chamada à parte pelo banco (blocos pequenos, como as rotas) */
+  if (corpoRotina?.tipo === "garmin_series") return responder({ ok: true, ...(await sincSeries(adm, await token(), uid, corpoRotina as Record<string, unknown>)) });
   let tudoOk = true;
   const passo = async (nome: string, f: () => Promise<unknown>) => {
     try { res[nome] = await f(); } catch (e) {
@@ -777,6 +808,7 @@ async function rotina(req: Request) {
     await passo("garmin_treinos", () => sincAtiv(adm, tok!, uid, {}));
     await passo("garmin_extras", () => sincExtras(adm, tok!, uid, {}, hoje));
     await passo("garmin_rotas", () => sincRotas(adm, tok!, uid, { max: 4 }));
+    await passo("garmin_series", () => sincSeries(adm, tok!, uid, { max: 4 }));
   }
   const domingo = new Date(hoje + "T12:00:00Z").getUTCDay() === 0;
   let chuva: string | null = null, semana: string[] = [];
@@ -888,6 +920,7 @@ async function repescagemGarmin(adm: any, uid: string, hoje: string) {
     await passo("garmin_treinos", () => sincAtiv(adm, tok!, uid, {}));
     await passo("garmin_extras", () => sincExtras(adm, tok!, uid, {}, hoje));
     await passo("garmin_rotas", () => sincRotas(adm, tok!, uid, { max: 4 }));
+    await passo("garmin_series", () => sincSeries(adm, tok!, uid, { max: 4 }));
   }
   return responder({ ok: !falhou, repescagem: true, ...res });
 }
@@ -938,6 +971,7 @@ async function atender(req: Request): Promise<Response> {
     }
 
     if (corpo.tipo === "rotas") return responder({ ok: true, ...(await sincRotas(sb, tok, null, corpo)) });
+    if (corpo.tipo === "series") return responder({ ok: true, ...(await sincSeries(sb, tok, null, corpo)) });
     if (corpo.tipo === "extras") return responder({ ok: true, ...(await sincExtras(sb, tok, null, corpo, hoje)) });
     if (corpo.tipo === "ativ") return responder({ ok: true, ...(await sincAtiv(sb, tok, null, corpo)) });
     return responder({ ok: true, ...(await sincDias(sb, tok, null, corpo, hoje)) });

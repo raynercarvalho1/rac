@@ -30,6 +30,8 @@ Regras do redesenho: **cada informação aparece uma vez**; **nenhum cartão de 
 - **Evolução**: tendências (8 métricas em 30 dias, 3 meses e 1 ano), 4 semanas × 4 anteriores, minutos de intensidade; VO₂ máx, eficiência aeróbica e idade do condicionamento **só quando há dado** (o fēnix 6S Pro do dono não dá VO₂ em musculação e caminhada).
 - **Ajustes** (⚙): metas e preferências, saúde dos dados (cobertura), dados extras do relógio e o histórico anterior à posse.
 
+**Séries de força (Lote 2, parte 2a, 18/12/2026):** tabela `garmin_series` (migration 098, só do dono, com mfa, no backup), uma linha por treino de força com as séries ativas do .FIT (`{ex, cat, reps, kg, seg}`, `supabase/functions/garmin/series.ts`) e a coluna `ajustes` (o que o dono digita por série; a função nunca grava nela). A função `garmin` preenche pelo tipo `series` (site), pelo passo `garmin_series` da rotina diária e da repescagem, e pela chamada à parte `{"tipo":"garmin_series"}` da rotina (recuperação dos treinos antigos, em blocos de até 10, com pausa). Só acrescenta.
+
 Próximos lotes decididos (ainda não implementados): Lote 2, séries de força por exercício guardadas a partir do .FIT, peso opcional digitado no RAC, progressão por exercício, mapa de calor e km das caminhadas; Lote 3, IA (resumo das 6h30 com uma linha na notificação da manhã, análise automática de cada treino de força, perguntas livres com as últimas 10 guardadas; teto de US$ 5/mês).
 
 ## Regras dos sinais (todas em `nucleo.js`)

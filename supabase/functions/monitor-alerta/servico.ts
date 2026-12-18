@@ -42,7 +42,7 @@ export async function rodar(d: Deps, opcoes: { ensaio?: boolean } = {}): Promise
       else if (ensaio) r.envio = "ensaio: enviaria";
       else {
         const e = await d.push(dono, dec.mensagem);
-        if (e.enviados > 0) { await d.marcar(dono, dec.ids, d.novoLote(), agora); r.envio = "enviado"; }
+        if (e.enviados > 0 || e.central) { await d.marcar(dono, dec.ids, d.novoLote(), agora); r.envio = e.central ? "central: " + e.central : "enviado"; }   // central = a Central de Notificações tratou (só no sino ou desligado): não repete
         else r.envio = e.semChaves ? "sem_chaves" : e.aparelhos === 0 ? "sem_aparelho" : "falhou";   // continua pendente: a próxima rodada tenta de novo
       }
     } catch (e) { r.erro = (e as Error)?.name === "Error" ? "falha ao processar" : String((e as Error)?.name ?? "erro"); }

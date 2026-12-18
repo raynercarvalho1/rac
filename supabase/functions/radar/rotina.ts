@@ -28,6 +28,6 @@ export async function rodadaDoDono(uid: string, c: Contexto) {
   if (c.catalogo) { try { r.catalogo = await catalogoDaRotina(uid, c.catalogo); } catch (e) { r.catalogo = { erro: erroCurto(e) }; } }
   /* descoberta contínua: só roda se o dono ligou (radar-descoberta.rotina.ativa) e se a chave do provedor existe; dentro do orçamento de buscas. Desligada por padrão. */
   if (c.descoberta) { try { r.descoberta = await descobertaDaRotina(uid, c.descoberta); } catch (e) { r.descoberta = { erro: erroCurto(e) }; } }
-  try { r.aviso = await avisosRadar(uid, diaEmSaoPaulo(c.agora()), (m) => pushPara(c.push, uid, m, c.fetchPush), c.avisos, c.agora()); } catch (e) { r.aviso = { enviado: false, erro: erroCurto(e) }; }
+  try { r.aviso = await avisosRadar(uid, diaEmSaoPaulo(c.agora()), (m) => pushPara(c.push, uid, m, "radar", "oportunidades", c.fetchPush), c.avisos, c.agora()); } catch (e) { r.aviso = { enviado: false, erro: erroCurto(e) }; }
   return r;
 }

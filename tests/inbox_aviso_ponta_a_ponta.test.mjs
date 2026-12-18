@@ -35,11 +35,11 @@ async function banco() {
   await db.exec(trecho("supabase/022_seguranca.sql", "create or replace function public.rac_aal_ok()", "grant execute on function public.rac_aal_ok() to authenticated;"));
   for (const f of ["051_inbox_fundacao", "053_inbox_cabecalhos", "054_inbox_automatico"]) await db.exec(ler("supabase/" + f + ".sql"));
   await db.exec(`create table public.inbox_credenciais (conta_id uuid primary key, dono uuid not null, estado text not null default 'ativa');
-    create table public.push_inscricoes (id bigint generated always as identity primary key, user_id uuid not null, endpoint text not null unique, p256dh text not null, auth text not null, aparelho text, criado timestamptz default now());
-    create table public.rac_segredos (chave text primary key, valor jsonb not null, criado timestamptz default now());
     insert into public.inbox_contas (id, dono, provedor, apelido, endereco, estado) values ('${C}', '${R}', 'icloud', 'Pessoal', 'pessoa@icloud.example', 'conectada');
     insert into public.inbox_credenciais values ('${C}', '${R}', 'ativa');
     insert into public.inbox_pastas (id, dono, conta_id, nome_externo, uso) values ('${P}', '${R}', '${C}', 'INBOX', 'entrada');`);
+  /* o aviso passa pelo carteiro de verdade (096, Central de Notificações): aparelhos, preferência e histórico vêm do banco */
+  for (const f of ["011_push", "003_pessoal", "050_seguranca_catalogo", "096_central_notificacoes"]) await db.exec(ler("supabase/" + f + ".sql"));
   return db;
 }
 const b64u = (u) => Buffer.from(u).toString("base64url");
@@ -84,7 +84,7 @@ test("PONTA A PONTA: e-mail novo no iCloud → sincronização da rotina → tí
     const desde = ped.desde_uid ?? 1; return { ok: true, dados: { exame: { uidvalidity: 700, uidnext }, mensagens_na_pasta: caixa.length, mensagens: caixa.filter((m) => m.uid >= desde).sort((a, b) => b.uid - a.uid), mais: false, duracao_ms: 10 } };
   } };
   const enviados = [], fetchFalso = async (url, init) => { enviados.push({ url, init }); return { status: 201 }; };
-  const aviso = { enviar: (dono, m) => entregar(bp, dono, m, fetchFalso) };
+  const aviso = { enviar: (dono, m) => entregar(bp, dono, m, "inbox", "email", fetchFalso) };
   const rodada = () => rodarRotina({ banco: repo, cofre, worker, aviso, registrar: () => {} });
 
   // 1) primeira rodada: linha de base (nada de aviso retroativo)
@@ -123,7 +123,7 @@ test("PONTA A PONTA: três e-mails no mesmo ciclo = três notificações, cada u
   let caixa = [msg(1, "base", "B", "b@exemplo.com")];
   const worker = { async executar(op, ped) { const uidnext = caixa.length + 1, ex = { uidvalidity: 700, uidnext };
     return op === "estado_pasta" ? { ok: true, dados: { exame: ex, mensagens_na_pasta: caixa.length, duracao_ms: 1 } } : { ok: true, dados: { exame: ex, mensagens_na_pasta: caixa.length, mensagens: caixa.filter((m) => m.uid >= (ped.desde_uid ?? 1)).sort((a, b) => b.uid - a.uid), mais: false, duracao_ms: 1 } }; } };
-  const env = []; const aviso = { enviar: (d, m) => entregar(bp, d, m, async (u, i) => { env.push(i); return { status: 201 }; }) };
+  const env = []; const aviso = { enviar: (d, m) => entregar(bp, d, m, "inbox", "email", async (u, i) => { env.push(i); return { status: 201 }; }) };
   const rodada = () => rodarRotina({ banco: repo, cofre, worker, aviso, registrar: () => {} });
   await rodada();
   for (const u of [2, 3, 4]) caixa.push(msg(u, "Assunto " + u, "Nome " + u, "n" + u + "@exemplo.com"));

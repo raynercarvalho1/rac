@@ -178,7 +178,7 @@ test("repositorio.ts (texto): todo valor por parâmetro, sempre filtrado por don
   assert.ok(textos.length >= 12, "leu as consultas");
   for (const q of textos) {
     assert.ok(!/\$\{(?!SEM_PASTA\})/.test(q), "só a constante SEM_PASTA entra por interpolação: nada vindo do e-mail ou do navegador");
-    if (/^\s*(select|update|delete)/i.test(q) && !/pg_(try_)?advisory|pg_advisory|rac_rotina_ok|rac_segredos/.test(q)) assert.match(q, /dono|user_id/i, "consulta sem filtro de dono: " + q.slice(0, 80));
+    if (/^\s*(select|update|delete)/i.test(q) && !/pg_(try_)?advisory|pg_advisory|rac_rotina_ok|rac_segredos|public\.notif_(destinos|entregue|permitido)\(/.test(q)) assert.match(q, /dono|user_id/i, "consulta sem filtro de dono: " + q.slice(0, 80));   // o carteiro (096) recebe o dono como 1º parâmetro e filtra por ele lá dentro
   }
   assert.ok(!/\b(corpo|body|html|previa|snippet|anexos?\b|attachment)/i.test(t.replace(/anexo_provavel/g, "")), "o repositório não toca em corpo, prévia nem anexo");
 });

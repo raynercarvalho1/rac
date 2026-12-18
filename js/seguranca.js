@@ -47,8 +47,7 @@
       root.appendChild(segProtecao());root.appendChild(segPasskeys());root.appendChild(segMfa());
       if(isOwner()){root.appendChild(segBackupPainel());var pr=segRestaurarPainel();root.appendChild(pr);root.appendChild(segHistorico());root.appendChild(segAuditoria());
         if(sub==="restaurar")setTimeout(function(){pr.scrollIntoView({behavior:"auto",block:"start"})},80)}
-      /* Entrega 5: quem é da casa (Fernanda) ativa aqui as notificações e o resumo da casa; o dono faz isso em Sistema */
-      if(!isOwner()&&PAPEL==="casa")root.appendChild(pushPainel({casa:true}));
+      /* a casa (Fernanda) não recebe notificações do RAC desde 17/12/2026 (decisão do dono; 096): o painel da Entrega 5 saiu daqui */
       root.appendChild(segRecuperacao())})
     .catch(function(e){root.innerHTML="";root.appendChild(failed(function(){renderSeguranca(sub)},e));logErro("segurança",e)})}
   /* problemas da auditoria de dentro do banco (vazio = tudo certo) */

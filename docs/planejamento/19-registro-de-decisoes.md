@@ -559,3 +559,11 @@ Proposta do agente, aprovada pelo dono em 16/12/2026 (detalhe em `docs/radar.md`
 ## 27. Inbox: imagens dos e-mails carregam sempre (17/12/2026)
 Decisão do dono em 17/12/2026 (detalhe em `docs/inbox.md`, "Lote 12"; substitui a parte das imagens da decisão do Lote 12).
 - **Imagens da internet carregam sozinhas, sem o passo "Mostrar imagens".** **Motivo:** pedido do dono (um toque a mais em cada e-mail). Troca aceita: o remetente pode saber quando o e-mail foi aberto (pixel de rastreio). O isolamento continua: limpeza no núcleo, moldura sem scripts e CSP `default-src 'none'` liberando só imagens.
+
+
+## 28. Central de Notificações (Etapa A dos Ajustes, 17/12/2026)
+Pedido e decisões do dono em 17/12/2026 (sessão de perguntas: página única Sistema → Ajustes com abas; e-mail como canal "não disponível"; sem horário de silêncio; granularidade geral → categoria → tipo; contas externas à parte). Detalhe em `docs/notificacoes.md`.
+- **Um carteiro só no banco (`notif_destinos`, migration 096) para todo aviso.** **Motivo:** desligar precisa parar o envio na origem e valer igual para as cinco funções; cada função continua com sua cópia de Web Push (decisão de 26/11), mas nenhuma lê mais `push_inscricoes` direto. O carteiro também grava o histórico do sino, sem o conteúdo de e-mails.
+- **Os interruptores que já existiam nos módulos continuam a fonte deles** (resumos, newsletter, Radar, alertas de preço, `inbox_contas.notificar`). **Motivo:** não criar um segundo sistema; a Central lê e grava neles e guarda em `pessoal.notificacoes` só o que não tinha lugar.
+- **A Fernanda nunca recebe notificação (substitui a Entrega 5 da seção 18).** **Motivo:** decisão do dono ("isso não se aplica a ela"). A 096 apaga as inscrições e as chaves de resumo da casa e impede inscrição nova; o carteiro recusa qualquer membro.
+- **Sem e-mail como canal e bancos como "não suportado".** **Motivo:** não existe envio de e-mail pelo RAC nem integração bancária; a tela não promete o que não existe.

@@ -6,7 +6,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import { CASA_ROTAS, dadosDaCasa, montarCasa, rotaDoRegistro } from "../supabase/functions/garmin/resumos.ts";
+import * as RESUMOS from "../supabase/functions/garmin/resumos.ts";
+const { rotaDoRegistro } = RESUMOS;
 import { CAP_ARQ_MAX, CAP_ARQ_MSG, arquivoAtalho, nomeSeguro } from "../supabase/functions/garmin/captura.ts";
 
 createRequire(import.meta.url)("../nucleo.js");
@@ -29,31 +30,10 @@ const dados = {
   acabando: ["Leite"], capturas: 3, sinais: ["Monitor: inbox"], diasSemTreino: 5, garminDesde: "2026-12-01T09:00:00Z",
 };
 
-test("dados da casa: tiram compromisso pessoal, Caixa, Sinais, treino e Garmin do dono", () => {
-  const c = dadosDaCasa(dados);
-  assert.deepEqual(Object.keys(c).sort(), ["acabando", "agenda", "chuva", "dia"]);
-  assert.deepEqual(c.agenda.map((e) => e.t), ["Olivia: vacina", "Civic: licenciamento", "Eddie: vermífugo"]);
-  assert.equal(dadosDaCasa({ dia, agenda: [] }).chuva, null);
-  assert.deepEqual(dadosDaCasa({ dia, agenda: [] }).acabando, []);
-});
-
-test("resumo da manhã da casa: título próprio, nada financeiro nem pessoal, toque abre uma rota que a Fernanda tem", () => {
-  const a = montarCasa("manha", dados);
-  assert.equal(a.titulo, "Bom dia · a casa hoje"); assert.equal(a.tag, "resumo-casa-manha");
-  assert.match(a.corpo, /Olivia: vacina/); assert.match(a.corpo, /Civic: licenciamento/); assert.match(a.corpo, /Chuva/); assert.match(a.corpo, /Leite/);
-  for (const proibido of [/MBA/, /R\$/, /Aniversário/, /Caixa de entrada/, /alerta/, /treino/i, /Garmin/]) assert.doesNotMatch(a.corpo, proibido);
-  assert.equal(a.url, "./#olivia");
-  assert.ok(CASA_ROTAS.includes(a.url));
-});
-
-test("resumo da noite da casa: amanhã da família; sem nada da casa, nada é enviado", () => {
-  const n = montarCasa("noite", dados);
-  assert.equal(n.tag, "resumo-casa-noite"); assert.match(n.corpo, /Eddie: vermífugo/); assert.doesNotMatch(n.corpo, /Aniversário|MBA/);
-  assert.ok(CASA_ROTAS.includes(n.url));
-  const vazio = { dia, chuva: null, agenda: [{ data: dia, t: "MBA: aula" }], acabando: [], capturas: 9, sinais: ["x"], diasSemTreino: 9 };
-  assert.equal(montarCasa("manha", vazio), null, "só coisas do dono: a Fernanda não recebe nada");
-  assert.equal(montarCasa("manha", { dia, agenda: [], acabando: ["Pão"] }).url, "./#lista");
-  assert.equal(montarCasa("manha", { dia, chuva: "☔ Chuva hoje.", agenda: [], acabando: [] }).url, "./#mercado");
+/* 17/12/2026 (decisão do dono; 096, tests/notificacoes.test.mjs): a casa (Fernanda) não recebe notificação nenhuma. Os resumos da casa da Entrega 5 saíram. */
+test("a casa não tem mais resumo próprio: resumos.ts não monta e a garmin não envia para membros", () => {
+  for (const k of ["montarCasa", "dadosDaCasa", "CASA_ROTAS"]) assert.equal(RESUMOS[k], undefined, k);
+  assert.ok(dados.agenda.some((e) => e.casa), "os eventos da casa continuam marcados (entram no resumo do dono pela seção casa.eventos)");
 });
 
 test("rota de cada registro: só rotas da casa", () => {
@@ -88,18 +68,16 @@ test("nome seguro: sem caminho, sem acento, sem caractere estranho, com a extens
 
 /* ---------- ligações na função, no site e na documentação ---------- */
 test("função garmin: resumos da casa num laço próprio, marcas separadas, e o arquivo do atalho pela função estreita", () => {
-  assert.match(F, /resumos-casa/); assert.match(F, /resumosEnviados-casa/); assert.match(F, /montarCasa\(/);
+  assert.doesNotMatch(F, /resumos-casa|resumosEnviados-casa|montarCasa\(/, "a casa não recebe resumo (096)");
   assert.match(F, /const href = rotaDoRegistro\(String\(r\.quem\)\)/); assert.match(F, /casa: true, href \}/, "só os registros da casa marcam casa");
   assert.match(F, /storage\.from\("captura"\)\.upload\(/); assert.match(F, /cap_atalho_arquivo/); assert.match(F, /cap_atalho_espaco/);
   assert.match(F, /storage\.from\("captura"\)\.remove\(\[path\]\)/, "falhou ao criar o item: o arquivo enviado sai do bucket");
-  assert.match(F, /\.\/#seguranca/, "teste de aviso da Fernanda abre uma tela que ela tem");
 });
 
-test("site: a Fernanda liga os resumos dela em Segurança; o dono guarda e-mail na Caixa sem copiar o corpo", () => {
+test("site: a Fernanda não tem painel de notificações; o dono guarda e-mail na Caixa sem copiar o corpo", () => {
   const app = ler("js/app.js"), sis = ler("js/sistema.js"), seg = ler("js/seguranca.js"), inb = ler("js/inbox.js");
-  assert.match(app, /PESSOAL_CASA=\[[^\]]*"resumos-casa"/);
-  assert.match(seg, /PAPEL==="casa"\)root\.appendChild\(pushPainel\(\{casa:true\}\)\)/);
-  assert.match(sis, /resumosPrefs\(opc\.casa\?"resumos-casa":"resumos"\)/);
+  assert.doesNotMatch(app, /PESSOAL_CASA=\[[^\]]*"resumos-casa"/);
+  assert.doesNotMatch(seg + sis, /pushPainel|resumosPrefs/);
   assert.match(inb, /isOwner\(\)\)corpo\.appendChild\(inboxGuardarCaixa\(m\)\)/);
   assert.match(inb, /capCriar\(\{texto:NUCLEO\.inbTextoCaptura\(m\),tipo:"referencia",origem:"app"\}\)/);
   const g = ler("docs/atalhos-iphone.md"); assert.match(g, /RAC guarda/); assert.match(g, /Codificar em Base64/); assert.doesNotMatch(g, /Tipo MIME/, "o Atalhos não oferece o tipo MIME");
@@ -214,7 +192,7 @@ test("088: sem chave no arquivo, reexecutável e sem tocar em tabela de negócio
 /* ---------- Segurança da Fernanda num navegador de verdade (Chromium; o banco simulado de tests/workspace_tela.test.mjs) ---------- */
 let pw = null;
 try { pw = await import("playwright"); } catch (_) { /* sem Playwright: pula (no GitHub está instalado) */ }
-test("Segurança: a Fernanda vê 'Notificações neste aparelho' com o texto da casa e grava 'resumos-casa'; o dono não vê o painel ali", { skip: !pw, timeout: 120000 }, async () => {
+test("Segurança: nem a Fernanda nem o dono veem painel de notificações ali (a casa não recebe; o dono usa Ajustes)", { skip: !pw, timeout: 120000 }, async () => {
   const http = await import("node:http");
   const raiz = new URL("../", import.meta.url).pathname, fonte = ler("tests/workspace_tela.test.mjs");
   const instalar = fonte.slice(fonte.indexOf("function instalar(cfg) {"), fonte.indexOf("const PESSOAL")).trim();
@@ -229,19 +207,13 @@ test("Segurança: a Fernanda vê 'Notificações neste aparelho' com o texto da 
       pag.on("pageerror", (e) => erros.push(e.message));
       await pag.goto(`http://127.0.0.1:${srv.address().port}/`); await pag.waitForSelector("#gate", { state: "visible", timeout: 20000 });
       await pag.evaluate(new Function("return " + instalar)(), { papel, espacos: [], tabelas: { registros: [], lista: [] } });
-      await pag.evaluate(async (a) => { if (a === "casa") { window.EU = { id: "u-fer" }; window.PESSOAL["resumos-casa"] = { manha: { ativo: true, hora: 7 }, noite: { ativo: false, hora: 21 } }; }
+      await pag.evaluate(async (a) => { if (a === "casa") { window.EU = { id: "u-fer" }; }
         document.documentElement.classList.add("logado"); document.getElementById("gate").hidden = true;
         await precisa(["seguranca"]); tabs.forEach((t) => { document.getElementById(t).hidden = t !== "seguranca"; }); renderSeguranca(); }, papel);
       await pag.waitForSelector("#seguranca-view h2", { timeout: 15000 }); await pag.waitForTimeout(800);
       const txt = await pag.textContent("#seguranca-view");
-      if (papel === "dono") { assert.doesNotMatch(txt, /Notificações neste aparelho/, "o dono liga os avisos em Sistema"); }
-      else {
-        assert.match(txt, /Notificações neste aparelho/); assert.match(txt, /Nada financeiro e nada pessoal do Rayner/); assert.match(txt, /Resumo da manhã \(a casa hoje\)/);
-        assert.doesNotMatch(txt, /Último:/, "a Fernanda não lê as marcas de envio");
-        await pag.selectOption('select[aria-label^="Hora do resumo"]', "8");
-        assert.deepEqual(await pag.evaluate(() => window.PESSOAL["resumos-casa"].manha), { ativo: true, hora: 8 });
-        assert.equal(await pag.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, "sem rolagem lateral no iPhone");
-      }
+      assert.doesNotMatch(txt, /Notificações neste aparelho|Resumo da manhã/, papel + ": sem painel de notificações na Segurança");
+      if (papel === "casa") assert.equal(await pag.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, "sem rolagem lateral no iPhone");
       assert.deepEqual(erros, []);
       await pag.context().close();
     }

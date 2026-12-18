@@ -36,7 +36,8 @@ export function precisaRenovar(a: Assinatura | null, agora: number): boolean {
 }
 const novoSegredoAviso = (): string => { const b = crypto.getRandomValues(new Uint8Array(32)); let s = ""; for (const x of b) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const hashAviso = async (s: string): Promise<string> => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))).map((x) => x.toString(16).padStart(2, "0")).join("");
-export interface Aviso { enviar(dono: string, msg: Msg): Promise<Entrega> }
+/* ligado(dono): a Central de Notificações (096) permite o aviso de e-mail (push ou sino)? desligado = trata sem avisar, como notificar=false */
+export interface Aviso { enviar(dono: string, msg: Msg): Promise<Entrega>; ligado?(dono: string): Promise<boolean> }
 export interface Resumo { contas: number; sincronizadas: number; sem_mudanca: number; novas: number; avisos: number; falhas: number; ignoradas: number; em_andamento: number }
 /* TEMPO (tests/inbox_automatico.test.mjs confere estes números com a 055 e a documentação):
    ORCAMENTO_MS  = 45 s: depois disso não começa conta nova e a leitura por páginas para (o cursor só avança até onde leu);
@@ -204,7 +205,7 @@ export async function rodarRotina(d: {
       // ---- aviso (uma notificação por mensagem, ver planejarAvisos): só o que a rotina encontrou de novo e ainda não foi tratado ----
       const lista = await d.banco.pendentes(c.dono, c.conta);
       if (lista.length === 0) continue;
-      if (!c.notificar || !d.aviso) { await d.banco.marcarNotificadas(c.dono, c.conta, lista.map((p) => p.id)); continue; }   // preferência desligada: trata sem avisar (ao ligar, não vem enxurrada)
+      if (!c.notificar || !d.aviso || (d.aviso.ligado && !(await d.aviso.ligado(c.dono)))) { await d.banco.marcarNotificadas(c.dono, c.conta, lista.map((p) => p.id)); continue; }   // preferência desligada: trata sem avisar (ao ligar, não vem enxurrada)
       const naoLidas = await d.banco.naoLidasEntrada(c.dono);
       const previas = credPrevia ? await lerPrevias(c, wk, credPrevia, lista) : undefined;
       for (const { msg, ids } of planejarAvisos(c.conta, lista, naoLidas, previas)) {

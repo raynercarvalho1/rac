@@ -219,9 +219,9 @@ test("rodada: um dono com erro não derruba a rodada, e sem dono não consulta o
 test("push: entregar() fala só com as inscrições do dono, conta só o que o serviço aceitou e apaga a que morreu (404/410)", async () => {
   const insc = [{ id: 1, endpoint: "https://push.example.com/a", p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", auth: ["tBHItJI5sv", "bpez7KI4CCXg"].join("") }, { id: 2, endpoint: "https://push.example.com/b", p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", auth: "tBHItJI5svbpez7KI4CCXg" }]; // gitleaks:allow — fixture sintética usada somente em teste de segurança
   const par = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]); const jwk = await crypto.subtle.exportKey("jwk", par.privateKey);
-  const apagadas = []; const banco = { vapid: async () => ({ publica: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", jwk }), inscricoes: async (uid) => { assert.equal(uid, R); return insc; }, apagarInscricao: async (uid, id) => { apagadas.push([uid, id]); } };
+  const apagadas = [], ent = []; const banco = { vapid: async () => ({ publica: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", jwk }), destinos: async (uid, cat, tipo) => { assert.equal(uid, R); assert.deepEqual([cat, tipo], ["sistema", "monitor"]); return { registro: 5, status: "enviado", aparelhos: insc }; }, entregue: async (r, n) => { ent.push([r, n]); }, apagarInscricao: async (uid, id) => { apagadas.push([uid, id]); } };
   const chamadas = []; const f = async (url) => { chamadas.push(url); return { status: url.endsWith("/a") ? 201 : 410 }; };
-  const e = await entregar(banco, R, { titulo: "t", corpo: "c" }, f);
-  assert.deepEqual(e, { aparelhos: 2, enviados: 1, removidas: 1, semChaves: false }); assert.deepEqual(apagadas, [[R, 2]]); assert.equal(chamadas.length, 2);
-  await assert.rejects(() => entregar(banco, "", { titulo: "t", corpo: "c" }, f), /sem destinatário/);
+  const e = await entregar(banco, R, { titulo: "t", corpo: "c" }, "sistema", "monitor", f);
+  assert.deepEqual(e, { aparelhos: 2, enviados: 1, removidas: 1, semChaves: false }); assert.deepEqual(ent, [[5, 1]]); assert.deepEqual(apagadas, [[R, 2]]); assert.equal(chamadas.length, 2);
+  await assert.rejects(() => entregar(banco, "", { titulo: "t", corpo: "c" }, "sistema", "monitor", f), /sem destinatário/);
 });

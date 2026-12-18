@@ -111,11 +111,12 @@ test("migrations 085 e 086: funções só do service_role, sem duplicar em 2 min
   assert.ok(!/service_role_key|sb_secret_|eyJ/.test(M), "nenhuma chave no arquivo");
 });
 
-test("Sistema → Notificações: liga, desliga e escolhe a hora; Saúde do RAC mostra o último envio", () => {
-  assert.match(S, /function resumosPrefs\(chave\)\{chave=chave\|\|"resumos";/, "o dono usa 'resumos'; a casa, 'resumos-casa' (Entrega 5)");
-  assert.match(S, /pessoalGravar\(chave,cfg/);
-  assert.match(S, /env=casa\?null:PESSOAL\.resumosEnviados\|\|\{\}/);
-  assert.match(S, /NUCLEO\.rsmUltimo\(env,k,hojeISO\(\)\)/);
+test("Ajustes → Notificações (desde 17/12/2026; antes em Sistema): liga, desliga e escolhe a hora; mostra o último envio", () => {
+  const AJ = fs.readFileSync(new URL("../js/ajustes.js", import.meta.url), "utf8");
+  assert.doesNotMatch(S, /function resumosPrefs\(/, "o painel antigo do Sistema saiu (a casa não recebe resumo: 096)");
+  assert.match(AJ, /c2\[t\.k\]\.hora=\+sel\.value;ajGravar\("resumos",c2\)/, "a hora grava na mesma chave 'resumos' do dono");
+  assert.match(AJ, /var env=PESSOAL\.resumosEnviados\|\|\{\}/);
+  assert.match(AJ, /NUCLEO\.rsmUltimo\(env,t\.k,hojeISO\(\)\)/);
   assert.equal(N.rsmUltimo({ manha: { dia: "2026-12-11", push: "1 de 1 aparelhos" } }, "manha", "2026-12-11"), "hoje: enviado (1 de 1 aparelhos)");
   assert.equal(N.rsmUltimo({ noite: { dia: "2026-12-10", push: "nada a dizer" } }, "noite", "2026-12-11"), "10/12: nada a dizer, não enviado");
   assert.equal(N.rsmUltimo(null, "noite", "2026-12-11"), "ainda não saiu");

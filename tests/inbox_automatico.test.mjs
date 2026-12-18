@@ -193,13 +193,14 @@ async function decifrar(corpo, ap) {   // o que o navegador do aparelho faz (RFC
   const claro = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce }, await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["decrypt"]), cif));
   return new TextDecoder().decode(claro.slice(0, -1));
 }
+const dst = (l) => ({ registro: null, status: l.length ? "enviado" : "sem_aparelho", motivo: null, aparelhos: l });
 async function vapidNovo() { const par = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]); return { par, vapid: { publica: b64u(new Uint8Array(await crypto.subtle.exportKey("raw", par.publicKey))), jwk: await crypto.subtle.exportKey("jwk", par.privateKey) } }; }
 
 test("Web Push com o app fechado: o aviso chega cifrado a cada aparelho do dono, o aparelho decifra a contagem, o VAPID confere e nada de conteúdo do e-mail vai junto", async () => {
   const a1 = await aparelho(1), a2 = await aparelho(2), { par, vapid } = await vapidNovo(), enviados = [];
-  const banco = { async vapid() { return vapid; }, async inscricoes(uid) { assert.equal(uid, U1); return [a1.insc, a2.insc]; }, async apagarInscricao() { assert.fail("ninguém expirou"); } };
+  const banco = { async vapid() { return vapid; }, async destinos(uid, cat, tipo) { assert.equal(uid, U1); assert.deepEqual([cat, tipo], ["inbox", "email"]); return dst([a1.insc, a2.insc]); }, async entregue() {}, async apagarInscricao() { assert.fail("ninguém expirou"); } };
   const fetchFalso = async (url, init) => { enviados.push({ url, init }); return { status: 201 }; };
-  const e = await entregar(banco, U1, montarAviso(C1, PEND(), 7), fetchFalso);
+  const e = await entregar(banco, U1, montarAviso(C1, PEND(), 7), "inbox", "email", fetchFalso);
   assert.deepEqual(e, { aparelhos: 2, enviados: 2, removidas: 0, semChaves: false }); assert.deepEqual(enviados.map((x) => x.url), [a1.insc.endpoint, a2.insc.endpoint]);
   const claro = JSON.parse(await decifrar(enviados[0].init.body, a1)); assert.deepEqual(claro, { titulo: "João Silva", corpo: "Nota fiscal da compra", url: "./#inbox/" + C1 + "/" + P1 + "/m1", tag: "inbox-msg-m1", badge: 7, renotificar: true });
   await assert.rejects(decifrar(enviados[0].init.body, a2), "outro aparelho não decifra");
@@ -211,17 +212,17 @@ test("Web Push com o app fechado: o aviso chega cifrado a cada aparelho do dono,
 test("inscrição expirada (404/410) é apagada só do dono e a renovação (nova inscrição) volta a receber; erro temporário não apaga; sem chaves ou sem aparelho é resposta controlada", async () => {
   const velho = await aparelho(1), vivo = await aparelho(2), { vapid } = await vapidNovo(), apagadas = [];
   let lista = [velho.insc, vivo.insc];
-  const banco = { async vapid() { return vapid; }, async inscricoes() { return lista; }, async apagarInscricao(uid, id) { apagadas.push([uid, id]); lista = lista.filter((x) => x.id !== id); } };
+  const banco = { async vapid() { return vapid; }, async destinos() { return dst(lista); }, async entregue() {}, async apagarInscricao(uid, id) { apagadas.push([uid, id]); lista = lista.filter((x) => x.id !== id); } };
   const st = { 1: 410, 2: 201 }; const f = async (url) => ({ status: url.endsWith("/1") ? st[1] : st[2] });
-  assert.deepEqual(await entregar(banco, U1, montarAviso(C1, PEND(), 1), f), { aparelhos: 2, enviados: 1, removidas: 1, semChaves: false }); assert.deepEqual(apagadas, [[U1, 1]]);
+  assert.deepEqual(await entregar(banco, U1, montarAviso(C1, PEND(), 1), "inbox", "email", f), { aparelhos: 2, enviados: 1, removidas: 1, semChaves: false }); assert.deepEqual(apagadas, [[U1, 1]]);
   const renovado = await aparelho(3, "https://push.exemplo.net/send/1");   // o usuário reativou em Sistema → Notificações: nova inscrição
-  lista = [renovado.insc]; st[1] = 201; assert.equal((await entregar(banco, U1, montarAviso(C1, PEND(), 1), f)).enviados, 1, "a renovação recebe");
-  lista = [vivo.insc]; assert.deepEqual(await entregar(banco, U1, montarAviso(C1, PEND(), 1), async () => ({ status: 503 })), { aparelhos: 1, enviados: 0, removidas: 0, semChaves: false }); assert.equal(apagadas.length, 1, "503 é temporário: não apaga");
-  assert.deepEqual(await entregar({ ...banco, async inscricoes() { return []; } }, U1, montarAviso(C1, PEND(), 1), f), { aparelhos: 0, enviados: 0, removidas: 0, semChaves: false });
-  assert.deepEqual(await entregar({ ...banco, async vapid() { return null; } }, U1, montarAviso(C1, PEND(), 1), f), { aparelhos: 1, enviados: 0, removidas: 0, semChaves: true });
-  assert.deepEqual(await entregar(banco, U1, montarAviso(C1, PEND(), 1), async () => { throw new Error("rede"); }), { aparelhos: 1, enviados: 0, removidas: 0, semChaves: false }, "falha de rede não derruba");
+  lista = [renovado.insc]; st[1] = 201; assert.equal((await entregar(banco, U1, montarAviso(C1, PEND(), 1), "inbox", "email", f)).enviados, 1, "a renovação recebe");
+  lista = [vivo.insc]; assert.deepEqual(await entregar(banco, U1, montarAviso(C1, PEND(), 1), "inbox", "email", async () => ({ status: 503 })), { aparelhos: 1, enviados: 0, removidas: 0, semChaves: false }); assert.equal(apagadas.length, 1, "503 é temporário: não apaga");
+  assert.deepEqual(await entregar({ ...banco, async destinos() { return dst([]); } }, U1, montarAviso(C1, PEND(), 1), "inbox", "email", f), { aparelhos: 0, enviados: 0, removidas: 0, semChaves: false });
+  assert.deepEqual(await entregar({ ...banco, async vapid() { return null; } }, U1, montarAviso(C1, PEND(), 1), "inbox", "email", f), { aparelhos: 1, enviados: 0, removidas: 0, semChaves: true });
+  assert.deepEqual(await entregar(banco, U1, montarAviso(C1, PEND(), 1), "inbox", "email", async () => { throw new Error("rede"); }), { aparelhos: 1, enviados: 0, removidas: 0, semChaves: false }, "falha de rede não derruba");
   assert.equal(endpointValido("http://x.com/a"), false); assert.equal(endpointValido("https://localhost/a"), false); assert.equal(endpointValido("https://10.0.0.1/a"), false); assert.equal(endpointValido("https://fcm.googleapis.com/send/x"), true);
-  await assert.rejects(entregar(banco, "", montarAviso(C1, PEND(), 1), f), /sem destinatário/);
+  await assert.rejects(entregar(banco, "", montarAviso(C1, PEND(), 1), "inbox", "email", f), /sem destinatário/);
   assert.ok((await cifrar("x", renovado.insc.p256dh, renovado.insc.auth)).length > 80); assert.match(await cabecalhoVapid("https://push.exemplo.net/x", vapid), /^vapid t=/);
 });
 
@@ -354,9 +355,19 @@ test("PGlite · preferências e push: o dono (sem MFA configurado) edita as dele
   assert.deepEqual(await upd(R, "notificar"), [{ notificar: false }]); assert.deepEqual(await upd(R, "sync_auto"), [{ sync_auto: false }]);
   assert.deepEqual(await upd(X, "notificar"), [], "outro usuário não altera"); assert.deepEqual(await upd(F, "notificar"), [], "a casa não altera");
   const bp = criarBancoPush(sessaoDe(db)); assert.deepEqual(await bp.vapid(), { publica: "PUB", jwk: { kty: "EC" } });
-  assert.deepEqual((await bp.inscricoes(R)).map((x) => x.endpoint), ["https://push.exemplo.net/a"]); assert.deepEqual(await bp.inscricoes(F), []);
-  await bp.apagarInscricao(X, (await bp.inscricoes(R))[0].id); assert.equal((await bp.inscricoes(R)).length, 1, "apagar com o dono errado não apaga");
-  await bp.apagarInscricao(R, (await bp.inscricoes(R))[0].id); assert.equal((await bp.inscricoes(R)).length, 0); assert.equal((await bp.inscricoes(X)).length, 1);
+  await db.exec(`create table public.cham (ti text, co text);
+    create function public.notif_destinos(u uuid, c text, t text, ti text, co text, ur text) returns jsonb language sql as $f$
+      insert into public.cham values (ti, co);
+      select jsonb_build_object('registro', 7, 'status', case when count(*) > 0 then 'enviado' else 'sem_aparelho' end, 'motivo', null,
+        'aparelhos', coalesce(jsonb_agg(jsonb_build_object('id', id, 'endpoint', endpoint, 'p256dh', p256dh, 'auth', auth)), '[]'::jsonb)) from public.push_inscricoes where user_id = u $f$;
+    create table public.ent (registro bigint, n int); create function public.notif_entregue(r bigint, n int) returns void language sql as $f$ insert into public.ent values (r, n) $f$;`);
+  const d = await bp.destinos(R, "inbox", "email", { titulo: "t", corpo: "c" });
+  assert.deepEqual([d.registro, d.status, d.aparelhos.map((x) => x.endpoint)], [7, "enviado", ["https://push.exemplo.net/a"]]); assert.deepEqual((await bp.destinos(F, "inbox", "email", { titulo: "t", corpo: "c" })).aparelhos, []);
+  assert.deepEqual((await db.query("select distinct ti, co from public.cham")).rows, [{ ti: "E-mail novo", co: null }], "remetente, assunto e prévia não vão ao banco");
+  await bp.entregue(7, 1); assert.deepEqual((await db.query("select registro::int as r, n from public.ent")).rows, [{ r: 7, n: 1 }]);
+  const conta = async (u) => (await db.query(`select count(*)::int as n from public.push_inscricoes where user_id = '${u}'`)).rows[0].n;
+  await bp.apagarInscricao(X, d.aparelhos[0].id); assert.equal(await conta(R), 1, "apagar com o dono errado não apaga");
+  await bp.apagarInscricao(R, d.aparelhos[0].id); assert.equal(await conta(R), 0); assert.equal(await conta(X), 1);
   assert.ok(await codigoErro(como(db, "authenticated", R, "select * from public.rac_segredos")), "o site nunca lê as chaves"); assert.ok(await codigoErro(como(db, "anon", R, "select * from public.inbox_contas")));
   const vazio = criarBancoPush(sessaoDe({ query: async () => ({ rows: [] }) })); assert.equal(await vazio.vapid(), null);
 });
@@ -499,7 +510,7 @@ test("conteúdo: caracteres especiais e textos longos não quebram a notificaç�
   const msg = montarAviso(C1, PEND(1, { assunto: longo + sujo, nome: "N".repeat(400), endereco: "e".repeat(400) + "@x.co" }), 9, "z".repeat(5000) + sujo);
   const json = JSON.stringify(msg); assert.deepEqual(JSON.parse(json), msg); assert.ok(new TextEncoder().encode(json).length < 1500, "bem abaixo do limite do Web Push (≈4 KB)");
   const a = await aparelho(1), { vapid } = await vapidNovo(), env = [];
-  await entregar({ async vapid() { return vapid; }, async inscricoes() { return [a.insc]; }, async apagarInscricao() {} }, U1, msg, async (u, i) => { env.push(i); return { status: 201 }; });
+  await entregar({ async vapid() { return vapid; }, async destinos() { return dst([a.insc]); }, async entregue() {}, async apagarInscricao() {} }, U1, msg, "inbox", "email", async (u, i) => { env.push(i); return { status: 201 }; });
   assert.deepEqual(JSON.parse(await decifrar(env[0].body, a)), msg, "chega inteiro e decifrável");
 });
 

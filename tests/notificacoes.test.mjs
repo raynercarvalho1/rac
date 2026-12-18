@@ -1,0 +1,311 @@
+// Central de Notificações (096, 17/12/2026; docs/notificacoes.md): o catálogo igual no site e no banco, o carteiro (notif_destinos) no Postgres de verdade
+// (PGlite, dados fictícios), a casa (Fernanda) sem nenhuma notificação, as seções do resumo, e nenhuma função lendo aparelhos sem passar pelo carteiro.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+import { SECOES_RESUMO, secoesDoResumo, filtrarResumo, montarManha } from "../supabase/functions/garmin/resumos.ts";
+import { pushPara } from "../supabase/functions/radar/push.ts";
+import { entregar } from "../supabase/functions/rac-inbox/push.ts";
+
+createRequire(import.meta.url)("../nucleo.js");
+const N = globalThis.RACnucleo;
+const ler = (a) => fs.readFileSync(new URL("../" + a, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const S96 = ler("supabase/096_central_notificacoes.sql");
+
+/* ---------- o catálogo ---------- */
+test("os tipos que mandam push são os mesmos no site (NUCLEO) e no banco (notif_tipo_valido da 096)", () => {
+  const corpo = S96.slice(S96.indexOf("create or replace function public.notif_tipo_valido"), S96.indexOf("revoke all on function public.notif_tipo_valido"));
+  const sql = [...corpo.matchAll(/\('([a-z_]+)', '([a-z_]+)'\)/g)].map((m) => m[1] + "." + m[2]).sort();
+  assert.deepEqual(sql, N.ntfTiposPush().sort());
+});
+
+test("cada seção do resumo (garmin/resumos.ts) é um tipo 'resumo' do catálogo, e cada tipo 'resumo' tem a sua seção", () => {
+  const doCat = [];
+  N.NTF_CATALOGO.forEach((c) => c.tipos.forEach((t) => { if (t.canal === "resumo") doCat.push(c.k + "." + t.k); }));
+  assert.deepEqual(Object.values(SECOES_RESUMO).map((x) => x.join(".")).sort(), doCat.sort());
+});
+
+test("catálogo: Minhas Finanças aparece sem aviso (exclusivo do dono); e-mail novo é conta externa; nenhum tipo inventado", () => {
+  const f = N.ntfCatDef("financas");
+  assert.equal(f.tipos.length, 0); assert.match(f.semAviso, /nunca vão para a Fernanda/);
+  assert.equal(N.ntfCatDef("inbox").externo, true);
+  assert.equal(N.ntfEstadoCat({}, "financas"), "sem_aviso");
+  for (const c of N.NTF_CATALOGO) for (const t of c.tipos) assert.ok(["push", "resumo"].includes(t.canal), c.k + "." + t.k);
+});
+
+/* ---------- as regras puras ---------- */
+test("ntfPrefs: o que falta vale como ligado; ntfAlterar devolve objeto novo e só muda o caminho pedido", () => {
+  const p = N.ntfPrefs(null);
+  assert.equal(p.ativo, true); assert.equal(p.cats.radar.push, true); assert.equal(p.cats.radar.tipos.alertas, true);
+  const base = {}, a = N.ntfAlterar(base, "radar.tipos.oportunidades", false);
+  assert.deepEqual(base, {}, "não altera o recebido");
+  assert.equal(a.cats.radar.tipos.oportunidades, false); assert.equal(a.cats.radar.tipos.alertas, true); assert.equal(a.ativo, true);
+  assert.equal(N.ntfAlterar(a, "ativo", false).ativo, false);
+  assert.equal(N.ntfAlterar(a, "radar.interno", false).cats.radar.interno, false);
+  assert.deepEqual(N.ntfAlterar(a, "naoexiste.ativo", false), N.ntfAlterar(a, "radar.tipos.xyz", false), "caminho desconhecido não muda nada");
+  assert.equal(N.ntfEstadoCat(a, "radar"), "parcial");
+  assert.equal(N.ntfEstadoCat(N.ntfAlterar({}, "radar.ativo", false), "radar"), "desligada");
+  assert.equal(N.ntfEstadoCat(N.ntfAlterar({}, "ativo", false), "radar"), "desligada");
+  assert.equal(N.ntfEstadoCat({}, "radar"), "ativa");
+});
+
+test("ntfStatus: a frase de cada situação do histórico, sem inventar entrega", () => {
+  assert.equal(N.ntfStatus({ status: "enviado", aparelhos: 2, entregues: 2 }).texto, "Chegou a 2 de 2 aparelhos");
+  assert.equal(N.ntfStatus({ status: "enviado", aparelhos: 1, entregues: 0 }).tipo, "erro");
+  assert.equal(N.ntfStatus({ status: "enviado", aparelhos: 1, entregues: null }).texto, "Enviado para 1 aparelho");
+  assert.match(N.ntfStatus({ status: "so_interno" }).texto, /Só no RAC/);
+  assert.match(N.ntfStatus({ status: "bloqueado", motivo: "categoria desligada" }).texto, /categoria desligada/);
+  assert.match(N.ntfStatus({ status: "sem_aparelho" }).texto, /Nenhum aparelho/);
+});
+
+test("seções do resumo: desligar a categoria ou o tipo tira a linha; o geral desligado tira tudo", () => {
+  const dia = "2026-12-17";
+  const d = { dia, chuva: "☔ Chuva hoje.", agenda: [{ data: dia, t: "Olivia: vacina", casa: true }, { data: dia, t: "MBA: aula" }], acabando: ["Leite"], diasSemTreino: 5, garminDesde: "2026-12-10T09:00:00Z", capturas: 2, sinais: ["Monitor: inbox"] };
+  const tudo = secoesDoResumo({});
+  assert.ok(Object.values(tudo).every(Boolean));
+  assert.deepEqual(filtrarResumo(d, tudo), d);
+  const semSaude = filtrarResumo(d, secoesDoResumo({ cats: { saude: { ativo: false } } }));
+  assert.equal(semSaude.diasSemTreino, null); assert.equal(semSaude.garminDesde, null); assert.equal(semSaude.capturas, 2);
+  const semCasa = filtrarResumo(d, secoesDoResumo({ cats: { casa: { tipos: { eventos: false } } } }));
+  assert.deepEqual(semCasa.agenda.map((e) => e.t), ["MBA: aula"]);
+  const semChuva = filtrarResumo(d, secoesDoResumo({ cats: { agenda: { tipos: { chuva: false } } } }));
+  assert.equal(semChuva.chuva, null); assert.equal(semChuva.agenda.length, 2);
+  const nada = filtrarResumo(d, secoesDoResumo({ ativo: false }));
+  assert.equal(montarManha(nada), null, "nada a dizer = nada enviado");
+});
+
+/* ---------- o envio passa pelo carteiro ---------- */
+const VAPID = null;
+function bancoFalso(status, aparelhos = []) {
+  const ent = []; return { ent, vapid: async () => VAPID, destinos: async (uid, cat, tipo) => ({ registro: 7, status, motivo: status === "bloqueado" ? "categoria desligada" : null, aparelhos, cat, tipo }), entregue: async (r, n) => { ent.push([r, n]); }, apagarInscricao: async () => {} };
+}
+test("Radar: 'só no RAC' e 'bloqueado' voltam como tratados, sem chamar a rede; sem aparelho é dito como antes", async () => {
+  const semRede = async () => { throw new Error("não devia chamar a rede"); };
+  assert.match(await pushPara(bancoFalso("so_interno"), "dono", { titulo: "t", corpo: "c" }, "radar", "alertas", semRede), /^só no RAC \(/);
+  assert.match(await pushPara(bancoFalso("bloqueado"), "dono", { titulo: "t", corpo: "c" }, "radar", "alertas", semRede), /^bloqueado \(categoria desligada\)/);
+  assert.equal(await pushPara(bancoFalso("sem_aparelho"), "dono", { titulo: "t", corpo: "c" }, "radar", "alertas", semRede), "nenhum aparelho com notificações ativas");
+  const { lerResultadoPush } = await import("../supabase/functions/radar/avisos.ts");
+  assert.deepEqual(lerResultadoPush("só no RAC (push desligado nesta categoria)"), { ok: 1, total: 1 }, "conta como tratado: a origem não repete");
+  assert.deepEqual(lerResultadoPush("bloqueado (categoria desligada)"), { ok: 1, total: 1 });
+  assert.deepEqual(lerResultadoPush("nenhum aparelho com notificações ativas"), { ok: 0, total: 0 });
+});
+test("Inbox e Monitor: a Central tratou = central preenchido e nenhum aparelho; a rotina marca como avisado", async () => {
+  const e = await entregar(bancoFalso("so_interno"), "dono", { titulo: "t", corpo: "c" }, "inbox", "email", async () => { throw new Error("rede"); });
+  assert.deepEqual(e, { aparelhos: 0, enviados: 0, removidas: 0, semChaves: false, central: "so_interno" });
+  const sv = ler("supabase/functions/monitor-alerta/servico.ts");
+  assert.match(sv, /if \(e\.enviados > 0 \|\| e\.central\)/);
+});
+
+test("nenhuma função lê os aparelhos (push_inscricoes) para enviar: só pelo carteiro, sempre com categoria e tipo do catálogo", () => {
+  const dir = new URL("../supabase/functions/", import.meta.url), arqs = [];
+  for (const f of fs.readdirSync(dir)) { const d = new URL(f + "/", dir); if (fs.statSync(d).isDirectory()) for (const a of fs.readdirSync(d)) if (a.endsWith(".ts")) arqs.push(f + "/" + a); }
+  const validos = new Set(N.ntfTiposPush());
+  for (const a of arqs) {
+    const t = ler("supabase/functions/" + a);
+    assert.ok(!/push_inscricoes"\)\.select\("id,endpoint|select[^"]*endpoint[^"]*from public\.push_inscricoes/.test(t), a + " lê aparelhos direto");
+    for (const m of t.matchAll(/(?:pushPara|entregar)\([^;]*?"([a-z_]+)", "([a-z_]+)"/g)) assert.ok(validos.has(m[1] + "." + m[2]), a + ": " + m[1] + "." + m[2]);
+    for (const m of t.matchAll(/p_cat: "([a-z_]+)", p_tipo: "([a-z_]+)"/g)) assert.ok(validos.has(m[1] + "." + m[2]), a + ": " + m[1] + "." + m[2]);
+  }
+  const G = ler("supabase/functions/garmin/index.ts");
+  assert.ok(!/montarCasa|resumos-casa|for \(const m of casa\)/.test(G), "a garmin não manda mais resumo para a casa");
+  assert.match(G, /"resumos", tipo\)/); assert.match(G, /"compras", "precos"/); assert.match(G, /"sistema", "teste"/);
+});
+
+/* ---------- o site ---------- */
+test("site: Ajustes é só do dono, a casa perdeu o painel de notificações e a chave resumos-casa; Sistema aponta para a Central", () => {
+  const rotas = ler("js/rotas.js"), app = ler("js/app.js"), seg = ler("js/seguranca.js"), sis = ler("js/sistema.js"), sw = ler("sw.js"), idx = ler("index.html");
+  const r = rotas.split("\n").find((l) => l.includes('{id:"ajustes"'));
+  assert.ok(r && !/casa:true/.test(r), "rota ajustes sem casa:true");
+  assert.ok(!/pushPainel/.test(seg + sis), "o painel antigo saiu");
+  assert.ok(!/"resumos-casa"/.test(app));
+  assert.match(sis, /#ajustes\/notificacoes/);
+  assert.match(sw, /"\.\/js\/ajustes\.js"/); assert.match(idx, /<section id="ajustes" hidden><div id="ajustes-view"/);
+  assert.match(app, /function ntfSinoContar\(\)\{if\(!isOwner\(\)\)return/);
+  const aj = ler("js/ajustes.js");
+  assert.match(aj, /if\(!isOwner\(\)\)\{root\.appendChild\(rkEstado\("aviso"/);
+  assert.ok(!/panel\(|ghostbtn/.test(aj), "tela nova só com o Design System");
+});
+
+/* ---------- o banco (PGlite) ---------- */
+let PGlite = null;
+try { PGlite = (await import(process.env.RAC_PGLITE ? pathToFileURL(path.resolve(process.env.RAC_PGLITE)).href : "@electric-sql/pglite")).PGlite; } catch (_) { /* sem PGlite: pula, menos no CI */ }
+const R = "11111111-1111-4111-8111-111111111111", FE = "22222222-2222-4222-8222-222222222222", X = "33333333-3333-4333-8333-333333333333";
+const trecho = (arq, ini, fim) => { const t = ler(arq), i = t.indexOf(ini); assert.ok(i >= 0, ini); return t.slice(i, t.indexOf(fim, i) + fim.length); };
+
+test("no CI o PGlite está instalado: os testes da 096 não podem ser pulados", () => {
+  if (process.env.CI) assert.ok(PGlite, "sem PGlite no CI");
+});
+
+async function banco() {
+  const db = await PGlite.create();
+  await db.exec(`
+    create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+    grant usage on schema public to anon, authenticated, service_role;
+    alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+    alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+    create schema auth; grant usage on schema auth to anon, authenticated, service_role;
+    create table auth.users (id uuid primary key); create table auth.mfa_factors (user_id uuid, status text);
+    create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(auth.jwt()->>'sub', '')::uuid $$;
+    insert into auth.users values ('${R}'), ('${FE}'), ('${X}');
+  `);
+  await db.exec(trecho("supabase/002_casa_compartilhada.sql", "create table if not exists public.membros", "grant execute on function public.dono_da_casa() to authenticated;"));
+  await db.exec(trecho("supabase/022_seguranca.sql", "create or replace function public.rac_aal_ok()", "grant execute on function public.rac_aal_ok() to authenticated;"));
+  await db.exec(ler("supabase/050_seguranca_catalogo.sql"));
+  await db.exec(`insert into public.membros (membro, dono) values ('${FE}', '${R}');`);
+  await db.exec(ler("supabase/003_pessoal.sql"));
+  await db.exec(ler("supabase/011_push.sql"));
+  await db.exec(ler("supabase/088_assistente_casa_e_arquivos.sql").split("create or replace function public.cap_atalho_espaco")[0]);   // a política da casa como estava (com resumos-casa)
+  await db.exec(`
+    insert into public.push_inscricoes (user_id, endpoint, p256dh, auth) values ('${R}', 'https://push.exemplo.net/r1', 'p', 'a'), ('${R}', 'https://push.exemplo.net/r2', 'p', 'a'), ('${FE}', 'https://push.exemplo.net/f', 'p', 'a');
+    insert into public.pessoal (user_id, chave, valor) values ('${R}', 'resumos-casa', '{}'), ('${R}', 'resumosEnviados-casa', '{}');
+  `);
+  await db.exec(S96); await db.exec(S96);   // reexecutável
+  return db;
+}
+async function como(db, uid, sql, params = [], papel = "authenticated") {
+  await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify(uid ? { sub: uid, role: papel, aal: "aal1" } : { role: papel })]);
+  await db.exec("set role " + papel);
+  try { return (await db.query(sql, params)).rows; } finally { await db.exec("reset role"); }
+}
+const falha = async (p) => { try { await p; } catch (e) { return e; } assert.fail("era para dar erro"); };
+const destinos = async (db, uid, cat, tipo, titulo = "Título", corpo = "Corpo", url = "./#radar") =>
+  (await como(db, null, "select public.notif_destinos($1, $2, $3, $4, $5, $6) as d", [uid, cat, tipo, titulo, corpo, url], "service_role"))[0].d;
+const pref = (db, v) => db.query("insert into public.pessoal (user_id, chave, valor) values ($1, 'notificacoes', $2) on conflict (user_id, chave) do update set valor = excluded.valor", [R, JSON.stringify(v)]);
+
+test("096: a casa perde as inscrições, a chave resumos-casa e a política; nova inscrição dela é recusada", { skip: !PGlite }, async () => {
+  const db = await banco();
+  assert.deepEqual((await db.query("select user_id from public.push_inscricoes order by id")).rows.map((x) => x.user_id), [R, R]);
+  assert.equal((await db.query("select count(*)::int n from public.pessoal where chave like 'resumos%casa'")).rows[0].n, 0);
+  const pol = (await db.query("select pg_get_expr(polqual, polrelid) q from pg_policy where polname = 'casa compartilha'")).rows[0].q;
+  assert.ok(!pol.includes("resumos-casa")); assert.ok(pol.includes("radar-config"));
+  await falha(como(db, FE, "insert into public.push_inscricoes (user_id, endpoint, p256dh, auth) values ($1, 'https://push.exemplo.net/f2', 'p', 'a')", [FE]));
+  await como(db, R, "insert into public.push_inscricoes (user_id, endpoint, p256dh, auth) values ($1, 'https://push.exemplo.net/r3', 'p', 'a')", [R]);
+});
+
+test("096: o carteiro decide igual ao site (ntfDecidir), registra no sino e só devolve aparelhos quando o push pode sair", { skip: !PGlite }, async () => {
+  const db = await banco();
+  const casos = [{}, { ativo: false }, { cats: { radar: { ativo: false } } }, { cats: { radar: { push: false } } }, { cats: { radar: { push: false, interno: false } } },
+    { cats: { radar: { tipos: { alertas: false } } } }, { cats: { radar: { tipos: { oportunidades: false } } } }, { cats: { compras: { ativo: false } } }];
+  for (const c of casos) {
+    await pref(db, c);
+    const sql = (await como(db, null, "select public.notif_permitido($1, 'radar', 'alertas') as d", [R], "service_role"))[0].d;
+    assert.deepEqual(sql, N.ntfDecidir(c, "radar", "alertas", false), JSON.stringify(c));
+  }
+  assert.deepEqual((await como(db, null, "select public.notif_permitido($1, 'radar', 'alertas') as d", [FE], "service_role"))[0].d, N.ntfDecidir({}, "radar", "alertas", true));
+  await pref(db, {});
+  let d = await destinos(db, R, "radar", "alertas");
+  assert.equal(d.status, "enviado"); assert.equal(d.aparelhos.length, 2); assert.ok(d.registro);
+  await como(db, null, "select public.notif_entregue($1, 1)", [d.registro], "service_role");
+  await pref(db, { cats: { radar: { push: false } } });
+  d = await destinos(db, R, "radar", "alertas");
+  assert.equal(d.status, "so_interno"); assert.deepEqual(d.aparelhos, []);
+  await pref(db, { ativo: false });
+  d = await destinos(db, R, "radar", "oportunidades");
+  assert.equal(d.status, "bloqueado"); assert.deepEqual(d.aparelhos, []);
+  await pref(db, {});
+  d = await destinos(db, FE, "radar", "alertas");
+  assert.equal(d.status, "bloqueado"); assert.equal(d.registro, null, "a casa: nada enviado e nada registrado");
+  d = await destinos(db, R, "inbox", "email", "Fulano <f@exemplo.com>", "Assunto secreto\nprévia do texto");
+  d = await destinos(db, R, "sistema", "teste");
+  assert.equal(d.status, "enviado"); assert.equal(d.registro, null, "o teste não vai para o histórico");
+  await pref(db, { ativo: false });
+  assert.equal((await destinos(db, R, "sistema", "teste")).status, "enviado", "o teste sai mesmo com tudo desligado");
+  await falha(destinos(db, R, "radar", "inventado"));
+  const reg = (await db.query("select cat, tipo, titulo, corpo, status, interno, aparelhos, entregues from public.notif_registro order by id")).rows;
+  assert.deepEqual(reg.map((r) => r.status), ["enviado", "so_interno", "bloqueado", "enviado"]);
+  assert.equal(reg[0].entregues, 1); assert.equal(reg[0].aparelhos, 2);
+  assert.equal(reg[1].interno, true); assert.equal(reg[2].interno, false, "bloqueado não aparece no sino");
+  assert.equal(reg[3].titulo, "E-mail novo"); assert.equal(reg[3].corpo, null, "remetente, assunto e prévia nunca são guardados");
+  assert.ok(!reg.some((r) => r.cat === "sistema"));
+});
+
+test("096: só o servidor usa o carteiro; o dono só lê, marca como lido e apaga o próprio histórico", { skip: !PGlite }, async () => {
+  const db = await banco();
+  await destinos(db, R, "radar", "alertas");
+  for (const sql of ["select public.notif_destinos($1, 'radar', 'alertas', 't')", "select public.notif_permitido($1, 'radar', 'alertas')", "select public.notif_entregue(1, 1)"])
+    await falha(como(db, R, sql.includes("$1") ? sql : sql, sql.includes("$1") ? [R] : []));
+  const meu = await como(db, R, "select id, lido from public.notif_registro");
+  assert.equal(meu.length, 1);
+  assert.equal((await como(db, X, "select id from public.notif_registro")).length, 0, "outra conta não vê");
+  assert.equal((await como(db, FE, "select id from public.notif_registro")).length, 0, "a casa não vê");
+  await como(db, R, "update public.notif_registro set lido = true");
+  assert.equal((await db.query("select lido from public.notif_registro")).rows[0].lido, true);
+  await falha(como(db, R, "update public.notif_registro set titulo = 'x'"));
+  await falha(como(db, R, "insert into public.notif_registro (user_id, cat, tipo, titulo, status) values ($1, 'radar', 'alertas', 'x', 'enviado')", [R]));
+  await como(db, R, "delete from public.notif_registro");
+  assert.equal((await db.query("select count(*)::int n from public.notif_registro")).rows[0].n, 0);
+  const cat = (await db.query("select trava_mfa, backup from public.seguranca_catalogo where tabela = 'notif_registro'")).rows[0];
+  assert.deepEqual(cat, { trava_mfa: true, backup: false });
+});
+
+/* ---------- Chromium: a página Ajustes de verdade (dados fictícios) ---------- */
+const { pular: semNavegador, abrirApp } = await import("./_app_simulado.mjs");
+const agoraMenos = (h) => new Date(Date.now() - h * 3600e3).toISOString();
+const HIST = () => [
+  { id: 3, quando: agoraMenos(1), cat: "compras", tipo: "precos", titulo: "Preço caiu: Café 500 g", corpo: "R$ 18,90 no Atacadão", url: "./#mercado", status: "enviado", motivo: null, interno: true, aparelhos: 2, entregues: 2, lido: false },
+  { id: 2, quando: agoraMenos(5), cat: "resumos", tipo: "manha", titulo: "Bom dia", corpo: "2 compromissos hoje", url: "./#rachoje", status: "so_interno", motivo: "push desligado nesta categoria", interno: true, aparelhos: 0, entregues: null, lido: true },
+  { id: 1, quando: agoraMenos(30), cat: "inbox", tipo: "email", titulo: "E-mail novo", corpo: null, url: "./#inbox", status: "sem_aparelho", motivo: "nenhum aparelho com notificações ativas", interno: true, aparelhos: 0, entregues: null, lido: true }];
+const TABS = () => ({ notif_registro: HIST(), inbox_contas: [{ id: "c1", provedor: "gmail", apelido: "Pessoal", endereco: "pessoa@exemplo.com", estado: "ativa", notificar: true }], push_inscricoes: [], rotina_log: [] });
+
+test("tela (dono): Notificações com chave geral, canais honestos, categorias e contas externas; o histórico mostra o status de cada aviso", { skip: semNavegador, timeout: 120000 }, async () => {
+  const { pag, erros, fechar } = await abrirApp({ hash: "#ajustes/notificacoes", tabelas: TABS() });
+  try {
+    await pag.waitForSelector("#ajustes-view .aj-cats");
+    const txt = await pag.textContent("#ajustes-view");
+    assert.match(txt, /Notificações do RAC/); assert.match(txt, /Não disponível/); assert.doesNotMatch(txt, /Minhas Finanças•Sem avisos[^]*?Chega pelos resumos[^]*?Sinais e IA/, "Finanças sem aviso não diz que chega pelos resumos"); assert.match(txt, /Não suportado/); assert.match(txt, /Fernanda/);
+    for (const c of Object.values(N.NTF_CATALOGO)) assert.ok(txt.includes(c.nome), "categoria na tela: " + c.nome);
+    assert.ok(await pag.locator('#ajustes-view input[role="switch"]').count() >= 10, "interruptores acessíveis");
+    await pag.getByRole("tab", { name: "Histórico" }).click();
+    await pag.waitForSelector("#ajustes-view .aj-hist li");
+    const h = await pag.textContent("#ajustes-view");
+    for (const r of HIST()) { assert.ok(h.includes(r.titulo)); assert.ok(h.includes(N.ntfStatus(r).texto), "status: " + N.ntfStatus(r).texto); }
+    assert.deepEqual(erros, [], "console limpo");
+  } finally { await fechar(); }
+});
+
+test("tela (casa): a Fernanda não tem Ajustes nem item de menu, e o sino dela continua sendo o de Sinais", { skip: semNavegador, timeout: 120000 }, async () => {
+  const { pag, erros, fechar } = await abrirApp({ papel: "casa", hash: "#ajustes/notificacoes", tabelas: TABS() });
+  try {
+    await pag.waitForTimeout(800);
+    assert.equal(await pag.locator("#ajustes-view .aj-cats").count(), 0, "sem a Central para a casa");
+    assert.equal(await pag.locator('.side a[data-k="ajustes"]:visible').count(), 0);
+    assert.equal(await pag.getAttribute(".hd-sinais", "href"), "#sinais");
+    assert.deepEqual(erros, [], "console limpo");
+  } finally { await fechar(); }
+});
+
+test("Ajustes no iPhone 16 Pro Max (440 × 956), tema escuro: sem rolagem lateral, sem texto cortado, interruptores e botões com 44 px", { skip: semNavegador, timeout: 120000 }, async () => {
+  const { pag, erros, fechar } = await abrirApp({ hash: "#ajustes/notificacoes", tabelas: TABS(), tema: "dark", largura: 440, altura: 956, contexto: { isMobile: true, hasTouch: true } });
+  try {
+    for (const aba of ["Notificações", "Histórico"]) {
+      if (aba === "Histórico") { await pag.getByRole("tab", { name: aba }).click(); await pag.waitForSelector("#ajustes-view .aj-hist li"); } else await pag.waitForSelector("#ajustes-view .aj-cats");
+      const med = await pag.evaluate(() => {
+        const vis = (s) => [...document.querySelectorAll(s)].filter((e) => e.offsetParent);
+        return { lateral: document.documentElement.scrollWidth - innerWidth,
+          cortados: vis("#ajustes-view .rac-btn, #ajustes-view .rac-selo, #ajustes-view .rac-chip, #ajustes-view h2, #ajustes-view h3").filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
+          pequenos: vis("#ajustes-view .rac-btn, #ajustes-view .rac-chip, #ajustes-view .aj-chave").filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.textContent || e.className) };
+      });
+      assert.equal(med.lateral, 0, aba + ": sem rolagem lateral"); assert.deepEqual(med.cortados, [], aba + ": sem texto cortado"); assert.deepEqual(med.pequenos, [], aba + ": alvos de 44 px");
+    }
+    assert.deepEqual(erros, [], "console limpo");
+  } finally { await fechar(); }
+});
+
+test("publicação das funções sem workflow próprio: manual, só main, lista fechada, JWT como em produção, testes antes e sem segredo", () => {
+  const w = ler(".github/workflows/funcoes-publicar.yml");
+  assert.match(w, /^on:\n  workflow_dispatch:/m); assert.ok(!/\n  push:|pull_request|schedule:/.test(w), "nada publica sozinho");
+  assert.match(w, /refs\/heads\/main/); assert.match(w, /\^\[0-9\]\+\\\.\[0-9\]\+\\\.\[0-9\]\+\$/);
+  assert.match(w, /permissions: \{\}/); assert.equal((w.match(/environment: supabase-producao/g) || []).length, 1);
+  const verificar = w.slice(w.indexOf("  verificar:"), w.indexOf("  publicar:"));
+  assert.ok(!/secrets\.|environment:/.test(verificar), "o job de testes não tem segredo");
+  assert.match(w, /functions deploy rac-inbox --project-ref hofnhbxnfebfnncwxrds --yes/, "rac-inbox com o JWT ligado, como em produção");
+  assert.match(w, /functions deploy rac-newsletter --project-ref hofnhbxnfebfnncwxrds --no-verify-jwt --yes/);
+  assert.match(w, /functions deploy monitor-alerta --project-ref hofnhbxnfebfnncwxrds --no-verify-jwt --yes/);
+  assert.ok(!/\$\{\{ inputs\.funcao \}\}[^\n]*functions deploy|deploy "\$F"|deploy \$F/.test(w), "a função nunca vai direto do clique para o comando");
+  assert.ok(!/echo[^\n]*SUPABASE_ACCESS_TOKEN\b(?!")/.test(w.replace(/test -n "\$SUPABASE_ACCESS_TOKEN"[^\n]*/, "")), "o segredo nunca é impresso");
+  for (const u of w.match(/uses: \S+/g)) assert.match(u, /@[0-9a-f]{40}$/, "ações fixadas por SHA: " + u);
+});

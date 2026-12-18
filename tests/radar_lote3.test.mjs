@@ -51,17 +51,18 @@ test("push independente: a mensagem cifrada é decifrada pelo aparelho (RFC 8291
   assert.deepEqual(JSON.parse(Buffer.from(cab, "base64url").toString()), { typ: "JWT", alg: "ES256" }); assert.deepEqual([j.aud, j.exp, j.sub], ["https://push.exemplo.net", 1_800_000_000 + 12 * 3600, "https://raynercarvalho.com.br"]);
   assert.equal(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, pub, Buffer.from(m[2], "base64url"), t(m[1])), true, "assinatura confere com a chave pública");
 });
-function bancoPush({ insc = [], ch = null } = {}) { const apagadas = []; return { apagadas, vapid: async () => ch, inscricoes: async (uid) => (uid === "dono" ? insc : []), apagarInscricao: async (uid, id) => { apagadas.push([uid, id]); } }; }
+/* o carteiro (096) devolve os aparelhos só do dono; a casa e as outras contas recebem "bloqueado"/vazio (tests/notificacoes.test.mjs cobre a decisão no banco) */
+function bancoPush({ insc = [], ch = null } = {}) { const apagadas = [], ent = []; return { apagadas, ent, vapid: async () => ch, destinos: async (uid) => (uid === "dono" ? { registro: 9, status: insc.length ? "enviado" : "sem_aparelho", aparelhos: insc } : { registro: null, status: "sem_aparelho", aparelhos: [] }), entregue: async (r, n) => { ent.push([r, n]); }, apagarInscricao: async (uid, id) => { apagadas.push([uid, id]); } }; }
 test("pushPara: só os aparelhos do dono, devolve 'N de M aparelhos', apaga só inscrição morta (404/410) e nunca cria chave", async () => {
   const a = await aparelho(), b = await aparelho(), { ch } = await vapidNovo(), chamadas = [];
   const fetchFn = async (url, init) => { chamadas.push([url, init]); return { status: url.includes("morto") ? 410 : 201 }; };
   const banco = bancoPush({ insc: [{ ...a.insc, id: 1 }, { ...b.insc, id: 2, endpoint: "https://push.exemplo.net/morto/2" }], ch });
-  assert.equal(await pushPara(banco, "dono", { titulo: "t", corpo: "c" }, fetchFn), "1 de 2 aparelhos"); assert.deepEqual(banco.apagadas, [["dono", 2]]);
+  assert.equal(await pushPara(banco, "dono", { titulo: "t", corpo: "c" }, "radar", "alertas", fetchFn), "1 de 2 aparelhos"); assert.deepEqual(banco.apagadas, [["dono", 2]]); assert.deepEqual(banco.ent, [[9, 1]], "o histórico recebe quantos aceitaram");
   assert.equal(chamadas.length, 2); const init = chamadas[0][1]; assert.equal(init.method, "POST"); assert.equal(init.headers["Content-Encoding"], "aes128gcm"); assert.match(init.headers.Authorization, /^vapid t=/);
-  assert.equal(await pushPara(banco, "fernanda", { titulo: "t", corpo: "c" }, fetchFn), "nenhum aparelho com notificações ativas", "quem não é o dono não tem aparelho nesta conta de envio"); assert.equal(chamadas.length, 2, "nenhum envio extra");
-  await assert.rejects(pushPara(bancoPush({ insc: [a.insc], ch: null }), "dono", { titulo: "t", corpo: "c" }, fetchFn), /chaves de notificação/);
-  await assert.rejects(pushPara(banco, "", { titulo: "t", corpo: "c" }, fetchFn), /sem destinatário/);
-  assert.equal(await pushPara(bancoPush({ insc: [{ ...a.insc, id: 3 }], ch }), "dono", { titulo: "t", corpo: "c" }, async () => { throw new Error("rede"); }), "0 de 1 aparelhos");
+  assert.equal(await pushPara(banco, "fernanda", { titulo: "t", corpo: "c" }, "radar", "alertas", fetchFn), "nenhum aparelho com notificações ativas", "quem não é o dono não tem aparelho nesta conta de envio"); assert.equal(chamadas.length, 2, "nenhum envio extra");
+  await assert.rejects(pushPara(bancoPush({ insc: [a.insc], ch: null }), "dono", { titulo: "t", corpo: "c" }, "radar", "alertas", fetchFn), /chaves de notificação/);
+  await assert.rejects(pushPara(banco, "", { titulo: "t", corpo: "c" }, "radar", "alertas", fetchFn), /sem destinatário/);
+  assert.equal(await pushPara(bancoPush({ insc: [{ ...a.insc, id: 3 }], ch }), "dono", { titulo: "t", corpo: "c" }, "radar", "alertas", async () => { throw new Error("rede"); }), "0 de 1 aparelhos");
   for (const ruim of ["http://x.net/p", "https://127.0.0.1/p", "https://u:s@push.exemplo.net/p", "javascript:1", "https://localhost/p"]) assert.equal(endpointValido(ruim), false, ruim);
   assert.equal(await enviarPush({ ...a.insc, endpoint: "http://inseguro.net/x" }, { titulo: "t", corpo: "c" }, ch, async () => { throw new Error("não devia buscar"); }), 0);
 });

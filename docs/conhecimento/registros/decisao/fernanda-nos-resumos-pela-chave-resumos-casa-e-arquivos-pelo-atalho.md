@@ -3,10 +3,10 @@ titulo: Fernanda nos resumos pela chave resumos-casa (lista de permissão da cas
 tipo: decisao
 categoria: arquitetura
 tags: assistente, fernanda, casa, push, resumos, captura, atalho, inbox
-estado: ativo
+estado: substituido
 origem: decisão do dono (Documento 26, seção 3, item 3) e Entrega 5, 12/12/2026
 data: 2026-12-12
-relacionados: estado/assistente-entrega-5-fernanda-nos-avisos-arquivos-pelo-atalho-e-email-na-caixa
+relacionados: estado/assistente-entrega-5-fernanda-nos-avisos-arquivos-pelo-atalho-e-email-na-caixa, decisao/fernanda-sem-notificacoes
 ---
 
 Plano e estado em docs/planejamento/26-assistente-pessoal-e-familiar.md (seção 7) e docs/planejamento/19-registro-de-decisoes.md (seção 18).

@@ -3568,3 +3568,20 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Conferência do dono no iPhone com e-mails reais (o do Mercado Livre que abria pela metade).
 
+
+## 17/12/2026 · Ajustes, Etapa A: Central de Notificações
+
+### 1. O que fizemos
+- **Pedido do dono:** tornar o site gerenciável sem pedir código. Sessão de perguntas e decisões: página única **Sistema → Ajustes** com abas (Notificações e Histórico agora; Menu, Módulos e Barra do celular na Etapa B; Pedidos ao RAC depois); e-mail como canal "não disponível"; sem horário de silêncio; **a Fernanda nunca recebe notificação**.
+- **Banco (`096_central_notificacoes.sql`):** carteiro `notif_destinos` (preferência geral → categoria → tipo, casa bloqueada, registro no histórico sem conteúdo de e-mail, aparelhos só se o push vale), `notif_permitido`, `notif_entregue`, tabela `notif_registro` (90 dias, só o dono, trava mfa, no catálogo da auditoria); limpeza da casa (inscrições, `resumos-casa`, política "casa sem push").
+- **Funções:** `garmin` (resumos por seção conforme a Central, alertas de preço, teste; sem resumo da casa), `radar`, `rac-newsletter`, `rac-inbox` e `monitor-alerta` pedem os aparelhos ao carteiro; nenhuma lê mais `push_inscricoes` direto (teste).
+- **Site:** `js/ajustes.js` (Central e Histórico), sino no cabeçalho com contagem de não lidos, `NUCLEO.ntf*`, Sistema aponta para a Central, Segurança da casa sem painel de notificações. Versão `2026-12-17.2`.
+- **Testes:** `notificacoes.test.mjs` (17: catálogo site × banco, carteiro no PGlite, funções, tela no Chromium dono/casa e iPhone 440 × 956 escuro) e os antigos ajustados (`radar_lote3`, `inbox_automatico`, `monitor_alerta`, `assistente_captura`, `remedios`, `areas_consumo`): 122 aprovados nos módulos tocados. Capturas no Chromium (440 × 956 escuro, 1440 claro) conferidas.
+- **Documentação:** `docs/notificacoes.md`, `docs/mapa.md`, `19-registro-de-decisoes.md` (seção 28), Documento 26 (Entrega 5 substituída), RAC Knowledge (decisões `central-de-notificacoes-carteiro-unico` e `fernanda-sem-notificacoes`; a da Entrega 5 marcada como substituída).
+
+### 2. O que estamos fazendo
+- **096 aplicada em produção** (17/12, conferida por leitura). Publicação das cinco funções e do site, com conferência, em andamento (PR #286).
+
+### 3. O que vamos fazer
+- Etapa B: menu lateral personalizável, módulos (ligar, pausar, ocultar) e barra do celular, em Ajustes.
+- Depois: Pedidos ao RAC (fila de pedidos de mudança dentro do site).

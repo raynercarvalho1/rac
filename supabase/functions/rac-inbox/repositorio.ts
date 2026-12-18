@@ -4,7 +4,7 @@
 // O que se grava: SÓ cabeçalhos (data, assunto, remetente, destinatários, flags, tamanho, Message-ID) e o cursor. Corpo, HTML, prévia e anexos NUNCA (a 053 nem tem coluna para isso).
 import type { Banco, PastaSalva } from "./servico.ts";
 import type { BancoRotina } from "./rotina.ts";
-import type { BancoPush } from "./push.ts";
+import type { BancoPush, Destinos } from "./push.ts";
 import type { AplicacaoSync } from "./sync.ts";
 
 export type Linha = Record<string, unknown>;
@@ -275,10 +275,23 @@ export function criarBancoPush(sessao: Sessao): BancoPush {
       const o = (typeof v === "string" ? (() => { try { return JSON.parse(v); } catch (_) { return null; } })() : v) as { publica?: unknown; jwk?: unknown } | null;
       return o && typeof o.publica === "string" && o.jwk && typeof o.jwk === "object" ? { publica: o.publica, jwk: o.jwk as JsonWebKey } : null;
     },
-    async inscricoes(uid) {
-      const r = await sessao.exec("select id, endpoint, p256dh, auth from public.push_inscricoes where user_id = $1 order by id", [uid]);
-      return r.map((x) => ({ id: Number(x.id), endpoint: String(x.endpoint), p256dh: String(x.p256dh), auth: String(x.auth) }));
+    /* os aparelhos só pelo carteiro (096): preferência da Central, registro no sino (sem o conteúdo do e-mail) e a casa de fora */
+    async destinos(uid, cat, tipo, msg) {
+      /* remetente, assunto e prévia nem saem da função: o banco só fica sabendo que chegou e-mail (o aviso completo vai direto ao aparelho) */
+      const r = await sessao.exec("select public.notif_destinos($1, $2, $3, 'E-mail novo', null, $4) as d", [uid, cat, tipo, msg.url ?? null]);
+      const v = r[0]?.d as unknown, o = ((typeof v === "string" ? JSON.parse(v) : v) ?? {}) as { registro?: unknown; status?: string; motivo?: string | null; aparelhos?: Record<string, unknown>[] };
+      const st = (["enviado", "sem_aparelho", "so_interno", "bloqueado"].includes(String(o.status)) ? o.status : "bloqueado") as Destinos["status"];
+      return { registro: o.registro == null ? null : Number(o.registro), status: st, motivo: o.motivo ?? null,
+        aparelhos: (o.aparelhos ?? []).map((x) => ({ id: Number(x.id), endpoint: String(x.endpoint), p256dh: String(x.p256dh), auth: String(x.auth) })) };
     },
+    async entregue(registro, enviados) { await sessao.exec("select public.notif_entregue($1, $2)", [registro, enviados]); },
     async apagarInscricao(uid, id) { await sessao.exec("delete from public.push_inscricoes where id = $1 and user_id = $2", [id, uid]); },
   };
+}
+
+/* Central de Notificações (096): o aviso de e-mail novo pode sair (push ou sino)? Desligado lá = a rotina trata as mensagens sem avisar */
+export async function notifLigado(sessao: Sessao, dono: string): Promise<boolean> {
+  const r = await sessao.exec("select public.notif_permitido($1, 'inbox', 'email') as d", [dono]);
+  const v = r[0]?.d as unknown, o = ((typeof v === "string" ? JSON.parse(v) : v) ?? {}) as { push?: boolean; interno?: boolean };
+  return !!(o.push || o.interno);
 }

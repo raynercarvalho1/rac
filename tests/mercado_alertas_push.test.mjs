@@ -207,10 +207,11 @@ test("destinatário: só o dono. Todas as leituras e gravações usam o uid do d
 test("integração na rotina (index.ts): só o dono já identificado, só pushPara(uid) e uma linha nova; o resto da Garmin intacto", () => {
   const g = ler("supabase/functions/garmin/index.ts");
   assert.match(g, /import \{ resumoAlertasPreco \} from "\.\/alertas_preco\.ts";/);
-  assert.match(g, /await passo\("alertas_preco", \(\) => resumoAlertasPreco\(adm, uid, hoje, \(msg\) => pushPara\(adm, uid, msg\)\)\);/);
+  /* desde a 096 o passo pergunta à Central de Notificações antes de montar o resumo e manda pelo carteiro (compras.precos) */
+  assert.match(g, /await passo\("alertas_preco", async \(\) => \(await notifPermitido\(adm, uid, "compras", "precos"\)\) \? resumoAlertasPreco\(adm, uid, hoje, \(msg\) => pushPara\(adm, uid, msg, "compras", "precos"\)\) : \{ enviado: false, motivo: "desligado na Central de Notificações" \}\);/);
   /* o dono: quem tem dados pessoais e não é membro da casa (a Fernanda é membro) */
   assert.match(g, /const naoDono = new Set\(\(membros \?\? \[\]\)\.map\(\(m: any\) => m\.membro\)\);/); assert.match(g, /\.find\(\(u: string\) => !naoDono\.has\(u\)\);\s+if \(!uid\) return responder\(\{ erro: "dono não encontrado" \}, 404\);/);
-  assert.match(g, /adm\.from\("push_inscricoes"\)\.select\("id,endpoint,p256dh,auth"\)\.eq\("user_id", uid\)/, "pushPara só lê as inscrições do uid recebido");
+  assert.match(g, /adm\.rpc\("notif_destinos", \{ p_uid: uid,/, "pushPara pede ao carteiro só os aparelhos do uid recebido"); assert.doesNotMatch(g, /from\("push_inscricoes"\)\.select/, "nenhuma leitura direta das inscrições");
   assert.match(g, /await adm\.rpc\("rac_rotina_ok"/);
   /* ordem dos passos e o que já existia */
   const ordem = ["garmin_token", "garmin_dias", "garmin_treinos", '"chuva"', '"resumo_semana"', 'passo("acabando"', 'passo("alertas"', 'passo("alertas_preco"', 'passo("backup"', 'from("rotina_log").insert'].map((s) => g.indexOf(s));

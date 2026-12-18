@@ -50,6 +50,8 @@ export function montarMensagem(ops: Oportunidade[], nomes: Map<string, string>):
 /* resultado do envio, no formato do pushPara da garmin: "2 de 3 aparelhos" ou "nenhum aparelho com notificações ativas" */
 export function lerResultadoPush(s: string): { ok: number; total: number } | null {
   const m = /^(\d+) de (\d+) aparelhos$/.exec(String(s ?? "").trim()); if (m) return { ok: +m[1], total: +m[2] };
+  /* a Central de Notificações (096) tratou: só no sino ou desligado lá. Conta como entregue para a origem não repetir o aviso (ao religar, não vem enxurrada) */
+  if (/^(só no RAC|bloqueado) \(/.test(String(s ?? ""))) return { ok: 1, total: 1 };
   return /^nenhum aparelho/.test(String(s ?? "")) ? { ok: 0, total: 0 } : null;
 }
 

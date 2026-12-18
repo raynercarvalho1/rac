@@ -3,7 +3,7 @@ titulo: Ajustes: Pedidos ao RAC publicado (site 2026-12-18.2, migration 097 apli
 tipo: estado
 categoria: interface
 tags: ajustes, pedidos, versao
-estado: ativo
+estado: substituido
 origem: docs/planejamento/historico-diario.md
 data: 2026-12-18
 relacionados: estado/ajustes-etapas-a-e-b-versao-2026-12-18-1

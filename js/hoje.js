@@ -343,7 +343,7 @@
   /* ===== Tela do RAC Hoje (#rachoje). Abrir a tela só LÊ (coletor, regras do núcleo, cache deste aparelho e o histórico em ia_custos):
      a IA só é chamada pelos botões "Analisar" e "Perguntar", depois de uma confirmação explícita, e nunca no lugar de um erro
      aparece uma análise simulada. Só do dono. ===== */
-  var HJ={x:null,corpo:null,sel:null,ocupado:false,erro:null,aviso:"",cfg:undefined,exibida:null,slotHist:null,slotPend:null,slotAviso:null,tmr:null,blocos:null,foco:null,retro:null,treino:undefined,extras:{},slotMudou:null,auto:false,autoVerificando:false,autoMotivo:"",vis:false};
+  var HJ={x:null,corpo:null,sel:null,ocupado:false,erro:null,aviso:"",cfg:undefined,exibida:null,slotHist:null,slotPend:null,slotAviso:null,tmr:null,cart:{},retro:null,treino:undefined,extras:{},slotMudou:null,auto:false,autoVerificando:false,autoMotivo:"",vis:false};
   /* "Dados recentes" só com data conferida (ou registro de hoje); "Leitura realizada" é só leitura concluída, o dado pode ser antigo */
   var HJ_ESTADOS={ok:"Dados recentes",lida:"Leitura realizada",parcial:"Leitura parcial",vazia:"Sem dados",falhou:"Falhou",desatualizada:"Desatualizada",ausente:"Não lida"};
   var HJ_PRIO={alta:"Alta",media:"Média","média":"Média",baixa:"Baixa"};
@@ -485,11 +485,22 @@
       n.forEach(function(x){ul.appendChild(h("li",null,h("span",{class:"grow"},h("a",{href:"#mercado",text:x.loja||"Compra"}),h("span",{class:"sub",text:dataBR(x.data).slice(0,5)+" · "+x.itens+(x.itens===1?" item":" itens")})),h("span",{class:"end",text:NUCLEO.hojeReais(x.total)})))})
     }).catch(function(e){ul.innerHTML="";ul.appendChild(h("li",null,h("span",{class:"sub",text:"Não consegui ler as compras agora."})));logErro("hoje",e)});
     return p}
-  function hjBlocosFoco(){if(HJ.foco)return HJ.foco;
-    var g=HJ.foco=h("section",{class:"rh-blocos rh-foco","aria-label":"MBA e últimas compras"});
-    [function(){return typeof wLazy==="function"?wLazy(["mba"],"wMbaHoje"):null},function(){return hjUltimasCompras()}].forEach(function(f){
-      try{var el=f();if(el)g.appendChild(el)}catch(e){logErro("hoje",e)}});
-    return g}
+  /* Cartões de meia largura (os "blocos"): MBA e últimas compras (Lote 2) e os blocos do dia (Lote 1: E-mails, Newsletter, Esportes, Sorocaba e Atividades recentes).
+     Reaproveitam os cartões do Início (cada um busca o próprio dado, sem IA); um que falha não derruba os outros. Desde 18/12/2026 a ordem e o que aparece vêm de
+     Ajustes → Hoje e Início (NUCLEO.CRT_HOJE, pessoal.cartoes); cada cartão é montado uma vez por abertura (HJ.cart) e redesenhar o Hoje não busca tudo de novo. */
+  var HJ_BLOCOS={
+    mba:function(){return typeof wLazy==="function"?wLazy(["mba"],"wMbaHoje"):null},
+    compras:function(){return hjUltimasCompras()},
+    email:function(){return typeof wEmail==="function"?wEmail():null},
+    newsletter:function(){return typeof wLazy==="function"?wLazy(["newsletter"],"wNewsletter"):null},
+    esportes:function(){return typeof wLazy==="function"?wLazy(["esportes"],"wEsportes"):null},
+    noticias:function(){return typeof wNoticias==="function"?wNoticias():null},
+    /* Atividades recentes (vieram do Painel de Produtividade, 22/11/2026): só do dono */
+    atividades:function(){return typeof wLazy==="function"?wLazy(["painel"],"wAtividadesRecentes"):null}};
+  function hjBloco(k){if(HJ.cart[k]!==undefined)return HJ.cart[k];var el=null;try{el=HJ_BLOCOS[k]?HJ_BLOCOS[k]():null}catch(e){logErro("hoje",e)}HJ.cart[k]=el||null;return HJ.cart[k]}
+  /* a configuração do dono (Ajustes → Hoje e Início): ordem e ocultos, sempre conferidos pelo núcleo */
+  function hjCartoes(){return NUCLEO.crtLer(typeof PESSOAL!=="undefined"&&PESSOAL?PESSOAL.cartoes:null).hoje}
+  function hjCartaoVisivel(k){return NUCLEO.crtVisiveis(hjCartoes()).indexOf(k)>=0}
   /* o último treino do relógio dentro do cartão de Saúde: leitura própria e mínima pela fonte da Saúde (só os treinos mais novos, sem os dias), nunca chama o relógio;
      o mapa fica na página do treino (o link), para o Hoje não carregar o mapa */
   function hjUltimoTreino(box){
@@ -498,18 +509,6 @@
     fonteOuErro("saude",{semDias:true,limiteAtiv:6}).then(function(c){var ocultos=NUCLEO.TREINO_OCULTOS,a=((c.v&&c.v.ativs)||[]).filter(function(t){return ocultos.indexOf(t.tipo)<0})[0];
       HJ.treino=NUCLEO.hojeTreinoLinha(a);pintar(HJ.treino);
       var ontT=NUCLEO.somaDiasISO(hojeISO(),-1),l2=HJ.treino;hjMudouAdd("treino",l2&&a&&String(a.inicio).slice(0,10)===ontT?[{texto:"Treino de ontem: "+l2.titulo+(l2.sub.indexOf(" · ")>0?" · "+l2.sub.split(" · ").slice(1).join(" · "):""),href:l2.href,rota:"saude"}]:[])},function(e){logErro("hoje",e)})}
-  /* Lote 1 da reestruturação visual: os blocos do dia, na ordem E-mails, Newsletter, Esportes e Sorocaba. Reaproveitam os cartões que já existiam no Início
-     (cada um busca o próprio dado, sem IA); um que falha não derruba os outros, e sem o cartão carregado o bloco simplesmente não aparece */
-  function hjBlocosDia(){if(HJ.blocos)return HJ.blocos;   /* redesenhar o Hoje (análise, aviso) não busca tudo de novo: o bloco é refeito ao reabrir a tela ou no botão de atualizar do topo */
-    var g=HJ.blocos=h("section",{class:"rh-blocos","aria-label":"E-mails, newsletter, esportes, Sorocaba e atividades recentes"});
-    [function(){return typeof wEmail==="function"?wEmail():null},
-     function(){return typeof wLazy==="function"?wLazy(["newsletter"],"wNewsletter"):null},
-     function(){return typeof wLazy==="function"?wLazy(["esportes"],"wEsportes"):null},
-     function(){return typeof wNoticias==="function"?wNoticias():null},
-     /* Atividades recentes (vieram do Painel de Produtividade, 22/11/2026): por último, só do dono */
-     function(){return typeof wLazy==="function"?wLazy(["painel"],"wAtividadesRecentes"):null}].forEach(function(f){
-      try{var el=f();if(el)g.appendChild(el)}catch(e){logErro("hoje",e)}});
-    return g}
   /* saúde: passos dos últimos dias (série real do relógio) e treinos da semana por tipo; só com dados */
   function hjCardSaude(x){var s=x.saude;if(!s||s.semDados)return null;var corpo=h("div",{class:"rac-pilha rac-grafico"}),slot=h("div"),sf=hjFonteDoDia("saude"),dias=(sf&&sf.dias||[]).filter(function(d){return d.dados&&d.dados.passos>0}).slice(-10);
     corpo.appendChild(slot);hjUltimoTreino(slot);
@@ -571,47 +570,57 @@
     corpo.appendChild(h("div",{class:"rt-horizonte",role:ctx.children.length?"group":null,"aria-label":ctx.children.length?"Contexto do dia":null},ctx.children.length?ctx:null));
     var falhas=x.estados.filter(function(e){return e.estado==="falhou"});
     if(falhas.length)corpo.appendChild(h("div",{class:"rh-largo"},rkAlerta("aviso",falhas.length+(falhas.length===1?" fonte falhou":" fontes falharam"),falhas.map(function(e){return e.nome}).join(", ")+". O resto do painel continua valendo; a lista completa está em \"Fontes de informação\", mais abaixo.")));
-    /* 1. acessos rápidos (os indicadores do dia), os itens do dia e o que mudou (RAC Tech: a ordem da prancha, blocos logo abaixo da abertura) */
-    corpo.appendChild(hjFaixa(x));
-    corpo.appendChild(hjCardItens(x));
-    HJ.slotMudou=h("div",{class:"rh-largo rh-mudou-slot"});hjMudouPintar();corpo.appendChild(HJ.slotMudou);
-    /* 2. foco do dono (MBA e compras), Saúde, gastos e os blocos do dia */
-    corpo.appendChild(hjBlocosFoco());
-    var cs=hjCardSaude(x);if(cs){cs.className+=" rh-largo rh-saude";corpo.appendChild(cs)}
-    var cg=hjCardGastos(x);if(cg){cg.className+=" rh-largo";corpo.appendChild(cg)}
-    try{corpo.appendChild(hjCardRetro())}catch(e){logErro("hoje (semana)",e)}
-    corpo.appendChild(hjBlocosDia());
-    /* 3. análise da IA e pergunta (a lógica, o cache e a cobrança são os de antes) */
-    var pa=h("div",{class:"rac-pilha"});HJ.slotAviso=h("div");pa.appendChild(hjAutoControle());pa.appendChild(HJ.slotAviso);
-    if(HJ.aviso)pa.appendChild(h("p",{class:"rac-t-sec",role:"status",style:"margin:0",text:HJ.aviso}));
-    if(HJ.ocupado)pa.appendChild(rkEstado("carregando","Analisando com a IA… pode levar até 2 minutos. Não toque de novo: uma chamada só é feita."));
-    if(HJ.erro)pa.appendChild(hjErro(HJ.erro));
-    var erroAntigo=prev.pend&&!(HJ.erro&&HJ.erro.chave===prev.pend.chave)?prev.pend:null;
-    if(erroAntigo&&!a)pa.appendChild(hjErro(erroAntigo));
-    if(a)pa.appendChild(hjAnalise(a,def,erroAntigo));
-    else if(!HJ.ocupado)pa.appendChild(rkEstado("vazio","Ainda não há análise da IA neste aparelho. Nada foi chamado ao abrir a tela."));
-    var existe=hist.some(function(y){return y.pacote===pacote&&!y.pergunta&&y.hoje===x.hoje});
-    if(!uteis.ok)pa.appendChild(h("p",{class:"hjdef",role:"note",text:"⚠ Análise bloqueada. "+uteis.motivo}));
-    else if(!prev.pend)pa.appendChild(hjBotaoPago(existe?"✨ Analisar de novo (nova cobrança)":"✨ Analisar o dia",function(){return hjAviso(x,"",existe)},function(){hjAnalisar({nova:existe})}));
-    var cAnalise=hjRecolhivel(rkCard("Análise da IA",pa,{acao:rkLink("ter","Custos de IA","#iacustos")}),"Análise da IA");cAnalise.id="rh-analise";
-    /* sem perguntas na tela (decisão do dono, 24/11/2026): o dono só lê a análise */
-    corpo.appendChild(h("div",{class:"rh-largo"},cAnalise));
-    /* 4. histórico e fontes: detalhe técnico recolhido (o conteúdo continua inteiro, é só abrir) */
-    var ph=h("div",{class:"rac-pilha"});
-    HJ.exibida=a?a.chave:null;HJ.slotHist=h("div");HJ.slotPend=h("div");
-    ph.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"Duas origens diferentes: o que está guardado só neste aparelho (com o conteúdo) e o registro de chamadas do banco (só estado e custo, nunca o texto da análise)."}));
-    ph.appendChild(HJ.slotHist);ph.appendChild(HJ.slotPend);hjPintarHist();hjPintarPend();hjPintarAviso();
-    var banco=h("div",null,h("p",{class:"sub",text:"Lendo o registro de chamadas…"}));ph.appendChild(h("span",{class:"rac-t-rotulo",text:"Registro de chamadas no banco (ia_custos)"}));ph.appendChild(banco);
-    hjRegistro(banco);
-    var npend=hojePendencias().length;
-    corpo.appendChild(h("div",{class:"rh-largo"},rkRecolher("Histórico recente",npend?h("span",{class:"rac-t-sec",text:npend+(npend===1?" chamada sem resultado":" chamadas sem resultado")}):null,ph)));
-    var pf=h("div",{class:"rac-pilha"});
-    pf.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"Coleta feita"+(x.coletado?" às "+hjQuando(x.coletado).slice(-5)+" ("+hjIdade(x.coletado)+")":"")+". Só leitura; cada coleta vale por até 10 minutos. Origem: "+(hjOrigens(x.estados)||"nenhuma fonte lida")+
-      ". \"Memória do site\" é dado já carregado, não relido aqui. Uma fonte que falha não derruba as outras."}));
-    pf.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"O botão de atualizar no topo da tela lê de novo o banco e os arquivos do site. Vagas, MBA, a Newsletter já aberta e o Tempo do Início vêm da memória do site e não são buscados de novo aqui (a origem de cada fonte aparece abaixo)."}));
-    pf.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"\"Leitura realizada\" quer dizer só que a leitura funcionou e trouxe registros: o dado pode ser de semanas atrás, e a data do último registro (quando a fonte tem) aparece em cada linha. \"Dados recentes\" só aparece quando a data foi conferida (Vagas, Newsletter, Notícias, Saúde e Tempo) ou o último registro é de hoje."}));
-    pf.appendChild(h("ul",{class:"wl hjfontes"},x.estados.map(function(e){return hjLinhaFonte(e,x.hoje)})));
-    corpo.appendChild(h("div",{class:"rh-largo"},rkRecolher("Fontes de informação",h("span",{class:"rh-fontes-resumo"},hjPontos(x.estados),h("span",{class:"rac-t-sec",text:qual.resumo})),pf)))}
+    /* 1. os cartões, na ordem e com o que o dono escolheu em Ajustes → Hoje e Início (padrão: a ordem da prancha RAC Tech: acessos rápidos, itens do dia, o que mudou,
+       MBA e compras, Saúde, gastos, Sua semana, os blocos do dia, análise da IA, histórico e fontes). Cartões "bloco" vizinhos dividem uma grade de duas colunas. */
+    HJ.slotMudou=HJ.slotAviso=HJ.slotHist=HJ.slotPend=null;HJ.exibida=a?a.chave:null;
+    var cx={a:a,def:def,prev:prev,hist:hist,pacote:pacote,uteis:uteis,qual:qual},vis=NUCLEO.crtVisiveis(hjCartoes()),nomes={};
+    NUCLEO.CRT_HOJE.forEach(function(c){nomes[c.id]=c.nome});
+    NUCLEO.crtTrechos(vis,NUCLEO.CRT_HOJE).forEach(function(t){
+      if(t.blocos){var g=h("section",{class:"rh-blocos","aria-label":t.blocos.map(function(k){return nomes[k]}).join(", ")});
+        t.blocos.forEach(function(k){var el=hjBloco(k);if(el)g.appendChild(el)});if(g.children.length)corpo.appendChild(g);return}
+      try{var el=HJ_LARGOS[t.id](x,cx);if(el)corpo.appendChild(el)}catch(e){logErro("hoje",e)}});
+    hjPintarAviso();   /* o aviso das chamadas em curso mora no cartão da análise (se ele estiver na tela) */
+    if(!vis.length)corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("vazio","Todos os cartões do RAC Hoje estão ocultos.",rkLink("sec","Escolher os cartões","#ajustes/inicio"))))}
+  /* os cartões largos (um por linha). O conteúdo de cada um é o de antes; só passou a ser montado pela lista do dono. */
+  var HJ_LARGOS={
+    indicadores:function(x){return hjFaixa(x)},
+    itens:function(x){return hjCardItens(x)},
+    mudou:function(){HJ.slotMudou=h("div",{class:"rh-largo rh-mudou-slot"});hjMudouPintar();return HJ.slotMudou},
+    saude:function(x){var cs=hjCardSaude(x);if(cs)cs.className+=" rh-largo rh-saude";return cs},
+    gastos:function(x){var cg=hjCardGastos(x);if(cg)cg.className+=" rh-largo";return cg},
+    semana:function(){return hjCardRetro()},
+    /* análise da IA e pergunta (a lógica, o cache e a cobrança são os de antes) */
+    analise:function(x,c){var a=c.a,prev=c.prev;
+      var pa=h("div",{class:"rac-pilha"});HJ.slotAviso=h("div");pa.appendChild(hjAutoControle());pa.appendChild(HJ.slotAviso);
+      if(HJ.aviso)pa.appendChild(h("p",{class:"rac-t-sec",role:"status",style:"margin:0",text:HJ.aviso}));
+      if(HJ.ocupado)pa.appendChild(rkEstado("carregando","Analisando com a IA… pode levar até 2 minutos. Não toque de novo: uma chamada só é feita."));
+      if(HJ.erro)pa.appendChild(hjErro(HJ.erro));
+      var erroAntigo=prev.pend&&!(HJ.erro&&HJ.erro.chave===prev.pend.chave)?prev.pend:null;
+      if(erroAntigo&&!a)pa.appendChild(hjErro(erroAntigo));
+      if(a)pa.appendChild(hjAnalise(a,c.def,erroAntigo));
+      else if(!HJ.ocupado)pa.appendChild(rkEstado("vazio","Ainda não há análise da IA neste aparelho. Nada foi chamado ao abrir a tela."));
+      var existe=c.hist.some(function(y){return y.pacote===c.pacote&&!y.pergunta&&y.hoje===x.hoje});
+      if(!c.uteis.ok)pa.appendChild(h("p",{class:"hjdef",role:"note",text:"⚠ Análise bloqueada. "+c.uteis.motivo}));
+      else if(!prev.pend)pa.appendChild(hjBotaoPago(existe?"✨ Analisar de novo (nova cobrança)":"✨ Analisar o dia",function(){return hjAviso(x,"",existe)},function(){hjAnalisar({nova:existe})}));
+      var cAnalise=hjRecolhivel(rkCard("Análise da IA",pa,{acao:rkLink("ter","Custos de IA","#iacustos")}),"Análise da IA");cAnalise.id="rh-analise";
+      /* sem perguntas na tela (decisão do dono, 24/11/2026): o dono só lê a análise */
+      return h("div",{class:"rh-largo"},cAnalise)},
+    /* histórico e fontes: detalhe técnico recolhido (o conteúdo continua inteiro, é só abrir) */
+    historico:function(){var ph=h("div",{class:"rac-pilha"});
+      HJ.slotHist=h("div");HJ.slotPend=h("div");
+      ph.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"Duas origens diferentes: o que está guardado só neste aparelho (com o conteúdo) e o registro de chamadas do banco (só estado e custo, nunca o texto da análise)."}));
+      ph.appendChild(HJ.slotHist);ph.appendChild(HJ.slotPend);hjPintarHist();hjPintarPend();
+      var banco=h("div",null,h("p",{class:"sub",text:"Lendo o registro de chamadas…"}));ph.appendChild(h("span",{class:"rac-t-rotulo",text:"Registro de chamadas no banco (ia_custos)"}));ph.appendChild(banco);
+      hjRegistro(banco);
+      var npend=hojePendencias().length;
+      return h("div",{class:"rh-largo"},rkRecolher("Histórico recente",npend?h("span",{class:"rac-t-sec",text:npend+(npend===1?" chamada sem resultado":" chamadas sem resultado")}):null,ph))},
+    fontes:function(x,c){var pf=h("div",{class:"rac-pilha"});
+      pf.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"Coleta feita"+(x.coletado?" às "+hjQuando(x.coletado).slice(-5)+" ("+hjIdade(x.coletado)+")":"")+". Só leitura; cada coleta vale por até 10 minutos. Origem: "+(hjOrigens(x.estados)||"nenhuma fonte lida")+
+        ". \"Memória do site\" é dado já carregado, não relido aqui. Uma fonte que falha não derruba as outras."}));
+      pf.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"O botão de atualizar no topo da tela lê de novo o banco e os arquivos do site. Vagas, MBA, a Newsletter já aberta e o Tempo do Início vêm da memória do site e não são buscados de novo aqui (a origem de cada fonte aparece abaixo)."}));
+      pf.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"\"Leitura realizada\" quer dizer só que a leitura funcionou e trouxe registros: o dado pode ser de semanas atrás, e a data do último registro (quando a fonte tem) aparece em cada linha. \"Dados recentes\" só aparece quando a data foi conferida (Vagas, Newsletter, Notícias, Saúde e Tempo) ou o último registro é de hoje."}));
+      pf.appendChild(h("ul",{class:"wl hjfontes"},x.estados.map(function(e){return hjLinhaFonte(e,x.hoje)})));
+      return h("div",{class:"rh-largo"},rkRecolher("Fontes de informação",h("span",{class:"rh-fontes-resumo"},hjPontos(x.estados),h("span",{class:"rac-t-sec",text:c.qual.resumo})),pf))}};
   /* Atualização entre abas: só estes três trechos são repintados (nunca a pergunta digitada, o foco nem uma confirmação aberta). Só leem o armazenamento. */
   function hjPintarHist(){var box=HJ.slotHist,x=HJ.x;if(!box||!x)return;box.innerHTML="";var hist=hojeHistorico(),pacote=hojePacote(x);
     box.appendChild(h("h3",{class:"dayh",text:"Guardadas neste aparelho"}));
@@ -766,6 +775,7 @@
   function hjAutoContar(dia){return Promise.resolve().then(function(){return SB.from("ia_custos").select("id").eq("funcionalidade","hoje").gte("criado_em",dia+"T00:00:00-03:00").limit(5)}).then(sbOk).then(function(l){return l.length}).catch(function(){return null})}
   function hjAutoTentar(){
     if(HJ.autoVerificando||HJ.ocupado||HOJE.suspenso||!isOwner()||!HJ.x)return;
+    if(!hjCartaoVisivel("analise"))return;   /* o dono ocultou a Análise da IA (Ajustes → Hoje e Início): o que não aparece também não é chamado nem cobrado */
     var j=NUCLEO.hojeIaJanela(Date.now()),antes=NUCLEO.hojeIaAutoPode({ligado:hjAutoLigado(),janela:j.janela,dia:j.dia,marcas:hjAutoMarcas(),chamadasHoje:0,ocupado:false,jaTemAnalise:false});
     if(!antes.ok)return;   /* desligado, fora da janela ou janela já rodou: nem conta no servidor */
     HJ.autoVerificando=true;
@@ -786,7 +796,7 @@
       var sim=h("button",{type:"button",class:"ghostbtn pri",text:"Confirmar e ligar"}),nao=h("button",{type:"button",class:"ghostbtn",text:"Cancelar"});
       sim.onclick=function(){pessoalGravar("hojeIaAuto",true);hjDesenhar();hjAutoTentar()};nao.onclick=function(){hjDesenhar()};caixa.appendChild(h("div",{class:"vfil"},sim,nao))};
     caixa.appendChild(b);return caixa}
-  function hjCarregar(forcar){var corpo=HJ.corpo;corpo.innerHTML="";if(forcar){HJ.blocos=null;HJ.foco=null;HJ.retro=null;HJ.treino=undefined;HJ.extras={}}corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("carregando","Lendo as fontes do dia…")));
+  function hjCarregar(forcar){var corpo=HJ.corpo;corpo.innerHTML="";if(forcar){HJ.cart={};HJ.retro=null;HJ.treino=undefined;HJ.extras={}}corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("carregando","Lendo as fontes do dia…")));
     return hjConfig().then(function(){return hojeMontar(forcar)}).then(function(x){HJ.x=x;hjDesenhar();hjAutoTentar()})
       .catch(function(e){corpo.innerHTML="";corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("erro","Não consegui carregar agora.",h("div",{class:"rac-linha-flex"},rkBtn("sec","tentar de novo",{onclick:null}),e?h("span",{class:"rac-t-mono",text:"Detalhe técnico: "+(e.message||e)}):null))));
         var b=corpo.querySelector("button");if(b)b.onclick=function(){hjCarregar(forcar)};logErro("hoje",e)})}
@@ -799,7 +809,7 @@
     /* outra aba deste aparelho mudou o que o RAC Hoje guarda (análise, chamada sem resultado): repinta só o histórico, as chamadas sem resultado e o aviso, sem chamar nada.
        O listener é um só (hojeOuvir, também usado pela sessão em outra aba). */
     hojeOuvir();
-    HJ.corpo=h("div",{class:"rh"});HJ.blocos=null;HJ.foco=null;HJ.retro=null;HJ.treino=undefined;HJ.extras={};root.appendChild(HJ.corpo);hjCarregar(false)}
+    HJ.corpo=h("div",{class:"rh"});HJ.cart={};HJ.retro=null;HJ.treino=undefined;HJ.extras={};root.appendChild(HJ.corpo);hjCarregar(false)}
   /* a vigilância da sessão começa quando o módulo carrega (antes de a tela abrir), para a memória do RAC Hoje não sobreviver a um logout em outra aba */
   hojeOuvir();
   /* voltar ao app (a 2ª janela do dia costuma começar com o app já aberto): só tenta a automática; não redesenha nada */

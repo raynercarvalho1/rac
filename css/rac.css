@@ -1988,3 +1988,13 @@ html.aj-arrastando,html.aj-arrastando *{-webkit-user-select:none;user-select:non
 .aj-ped-resp{display:flex;flex-direction:column;gap:var(--rac-esp-1);padding:var(--rac-esp-3);border-radius:var(--rac-raio-1);background:var(--rac-papel-2);border-left:3px solid var(--rac-ok-fill)}
 .aj-ped-link{align-self:flex-start;padding-left:0}
 @media(max-width:560px){.aj-ped-meta{flex-basis:100%;text-align:left}}
+/* ===== Ajustes · Hoje e Início: tela de abertura e cartões (18/12/2026; js/ajustes.js) ===== */
+.aj-cr-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:var(--rac-esp-4);align-items:start}
+.aj-cr-abertura .aj-bar-slot{max-width:360px}
+.aj-cr-abertura .stack,.aj-cr .stack{gap:var(--rac-esp-3)}
+.aj-cr-abertura .rac-t-legenda,.aj-cr .stack>.rac-t-legenda{margin:0}
+.aj-mn-item.aj-cr-item{grid-template-columns:36px minmax(0,1fr) repeat(3,var(--rac-alvo));gap:var(--rac-esp-1)}
+.aj-mn-item.aj-cr-item>.aj-ib{grid-column:auto;grid-row:auto}
+.aj-cr-nome{padding:var(--rac-esp-1) 0}
+.aj-cr-sub{flex-basis:100%;color:var(--rac-texto-2)}
+.aj-mn-off .aj-cr-sub{opacity:.7}

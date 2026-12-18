@@ -1777,9 +1777,13 @@ test("Próxima ação 10: RAC Hoje usa a mesma régua: 'sem retorno' fora, follo
 /* Reestruturação visual, Lote 1 (docs/planejamento/11-reestruturacao-visual.md, seção 8): o Hoje é a tela inicial do dono */
 test("Lote 1 + RAC Tech: o Hoje abre com os acessos rápidos (a faixa) logo abaixo da saudação, como na prancha; depois itens, o que mudou, Saúde, os blocos do dia e a análise, sem IA", () => {
   const hoje = ler("js/hoje.js"), d = hoje.slice(hoje.indexOf("function hjDesenhar()"), hoje.indexOf("/* Atualização entre abas"));
-  const pos = ["rt-horizonte", "hjFaixa(x)", "hjCardItens(x)", "hjMudouPintar()", "hjBlocosFoco()", "hjCardSaude(x)", "hjCardGastos(x)", "hjBlocosDia()", "Análise da IA"].map((t) => d.indexOf(t));
-  assert.ok(pos.every((p, i) => p > 0 && (!i || p > pos[i - 1])), "ordem: horizonte → faixa → itens → o que mudou → saúde → blocos do dia → análise da IA: " + pos);
-  const b = hoje.slice(hoje.indexOf("function hjBlocosDia()")), b2 = b.slice(0, b.indexOf("function hjDesenhar()") > 0 ? b.indexOf("function hjDesenhar()") : 2500);
+  /* desde 18/12/2026 a ordem vem da lista do dono (Ajustes → Hoje e Início); a ordem PADRÃO é a do catálogo NUCLEO.CRT_HOJE e o desenho a segue */
+  assert.ok(d.indexOf("rt-horizonte") > 0 && d.indexOf("rt-horizonte") < d.indexOf("NUCLEO.crtTrechos("), "a abertura (saudação e horizonte) fica sempre antes dos cartões");
+  const padrao = N.CRT_HOJE.map((c) => c.id), pos = ["indicadores", "itens", "mudou", "mba", "compras", "saude", "gastos", "email", "newsletter", "esportes", "noticias", "analise"].map((k) => padrao.indexOf(k));
+  assert.ok(pos.every((p, i) => p >= 0 && (!i || p > pos[i - 1])), "ordem padrão: faixa → itens → o que mudou → MBA e compras → saúde → gastos → blocos do dia → análise da IA: " + pos);
+  for (const [k, f] of [["indicadores", "hjFaixa(x)"], ["itens", "hjCardItens(x)"], ["mudou", "hjMudouPintar()"], ["saude", "hjCardSaude(x)"], ["gastos", "hjCardGastos(x)"]]) assert.ok(new RegExp(k + ":function\\([^)]*\\)\\{[^\\n]*" + f.replace(/[()]/g, "\\$&")).test(hoje), k + " monta " + f);
+  assert.ok(hoje.indexOf('rkCard("Análise da IA"') > hoje.indexOf("analise:function("), "o cartão da análise é o 'analise' do catálogo");
+  const b2 = hoje.slice(hoje.indexOf("var HJ_BLOCOS="), hoje.indexOf("function hjBloco("));
   const ordem = ["wEmail", "wNewsletter", "wEsportes", "wNoticias"].map((t) => b2.indexOf(t));
   assert.ok(ordem.every((p, i) => p > 0 && (!i || p > ordem[i - 1])), "E-mails, Newsletter, Esportes e Sorocaba, nessa ordem: " + ordem);
   assert.ok(!/racIA\(|hjAnalisar\(|hojeAnalisar\(/.test(b2), "os blocos do dia nunca chamam a IA");
@@ -1834,10 +1838,11 @@ test("Hoje: o botão recolhe e mostra o cartão, lembra a escolha e um cartão n
 /* Lote 2 da reestruturação visual: o foco do dono (MBA e últimas compras) abaixo da faixa e o último treino no cartão de Saúde */
 test("Lote 2: o Hoje monta faixa → MBA e compras → prioridades, uma vez por abertura, e as compras só são lidas (nada grava, sem IA)", () => {
   const hoje = ler("js/hoje.js"), d = hoje.slice(hoje.indexOf("function hjDesenhar()"), hoje.indexOf("/* Atualização entre abas"));
-  const pos = ["hjFaixa(x)", "hjBlocosFoco()", "hjCardSaude(x)"].map((t) => d.indexOf(t)); assert.ok(pos.every((p, i) => p > 0 && (!i || p > pos[i - 1])), "ordem: " + pos);
+  const padrao = N.CRT_HOJE.map((c) => c.id), pos = ["indicadores", "mba", "compras", "saude"].map((k) => padrao.indexOf(k)); assert.ok(pos.every((p, i) => p >= 0 && (!i || p > pos[i - 1])), "ordem padrão: " + pos);
+  assert.ok(N.CRT_HOJE.find((c) => c.id === "mba").bloco && N.CRT_HOJE.find((c) => c.id === "compras").bloco, "MBA e compras dividem a linha (meia largura)");
   const f = hoje.slice(hoje.indexOf("function hjUltimasCompras()"), hoje.indexOf("function hjUltimoTreino"));
-  assert.ok(f.indexOf('wLazy(["mba"],"wMbaHoje")') > 0 && f.indexOf('wLazy(["mba"],"wMbaHoje")') < f.indexOf("hjUltimasCompras()", f.indexOf("function hjBlocosFoco")), "MBA antes das compras");
-  assert.match(f, /if\(HJ\.foco\)return HJ\.foco/, "montado uma vez"); assert.ok(!/\.insert\(|\.update\(|\.upsert\(|\.delete\(|\.rpc\(|racIA\(|functions\.invoke/.test(f), "só leitura");
+  assert.ok(f.indexOf('wLazy(["mba"],"wMbaHoje")') > 0 && f.indexOf("hjUltimasCompras()", f.indexOf("var HJ_BLOCOS")) > 0, "MBA e compras no catálogo de blocos");
+  assert.match(f, /if\(HJ\.cart\[k\]!==undefined\)return HJ\.cart\[k\]/, "montado uma vez por abertura"); assert.ok(!/\.insert\(|\.update\(|\.upsert\(|\.delete\(|\.rpc\(|racIA\(|functions\.invoke/.test(f), "só leitura");
   assert.ok(!/\.from\("/.test(d), "o desenho do painel continua sem abrir leitura de banco própria");
 });
 test("Lote 2: 'Últimas compras' mostra as 5 notas mais recentes, loja sem a cidade, total e itens, e diz o que houve se o banco falhar", async () => {

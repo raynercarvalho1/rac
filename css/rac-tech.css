@@ -319,9 +319,9 @@ html.logado.rt .rac-card-cab .rac-recolher-btn{background:var(--rt-surface-3);co
 html.logado.rt .rh-treino{background:var(--rt-surface-3);border-radius:var(--rt-raio-2)}
 /* computador largo: Itens do dia ao lado de O que mudou (como as duas colunas da prancha) */
 @media(min-width:1200px){
-  html.logado.rt .rh>#rh-itens{grid-column:span 7}
-  html.logado.rt .rh>.rh-mudou-slot{grid-column:span 5}
-  html.logado.rt .rh>.rh-mudou-slot[hidden]+*{grid-column:1/-1}
+  /* só quando os dois estão lado a lado na ordem escolhida (Ajustes → Hoje e Início) e há o que mudou; senão cada um ocupa a linha inteira */
+  html.logado.rt .rh>#rh-itens:has(+.rh-mudou-slot:not([hidden])){grid-column:span 7}
+  html.logado.rt .rh>#rh-itens+.rh-mudou-slot{grid-column:span 5}
 }
 @media(max-width:860px){
   html.logado.rt .rh{gap:16px}

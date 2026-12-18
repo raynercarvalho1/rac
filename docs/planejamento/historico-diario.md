@@ -3618,3 +3618,17 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Depois: escolher os cartões do Início e do RAC Hoje pelos Ajustes.
+
+## 18/12/2026 · Ajustes: Hoje e Início (cartões e tela de abertura)
+
+### 1. O que fizemos
+- **Aba Hoje e Início (`#ajustes/inicio`, só o dono):** tela de abertura (vale na hora; página pausada volta ao RAC Hoje); cartões do RAC Hoje (16) e do Início (12) com ordem (arrastar, teclado, subir/descer) e ocultar, Salvar, Cancelar e Restaurar original. Guardado em `pessoal.abertura` e `pessoal.cartoes`, sem migration.
+- **RAC Hoje e Início seguem a lista:** a ordem de antes virou o padrão do catálogo; cartão oculto não é montado; com a Análise da IA oculta a automática não roda. Fernanda sem mudança. Versão `2026-12-18.3`.
+- **Testes:** `ajustes_cartoes.test.mjs` (8) e `hoje.test.mjs` (123, com a ordem padrão pelo catálogo): verdes localmente. Visual por captura no iPhone 440 × 956 (claro e escuro) e no computador.
+
+### 2. O que estamos fazendo
+- PR, CI e publicação do site `2026-12-18.3`.
+
+### 3. O que vamos fazer
+- As etapas combinadas dos Ajustes estão completas (A, B, Pedidos e esta). Próximo passo a combinar com o dono.
+

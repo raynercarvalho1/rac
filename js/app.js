@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-18.2",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-18.3",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -1167,6 +1167,15 @@
         partes.push("Os Dodgers jogam hoje "+(casa?"em casa contra ":"fora contra ")+"os "+adv+", às "+new Date(j.gameDate).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}).replace(":00","").replace(":"," e ")+" de Brasília.")}
       partes.push(new Date().getHours()<12?"Tenha um ótimo dia!":"É isso por agora.");
       return partes.join(" ")})}
+  /* os cartões do Início, na ordem e com o que o dono escolheu em Ajustes → Hoje e Início (NUCLEO.CRT_INICIO, pessoal.cartoes.inicio); padrão = a ordem de sempre.
+     Só o dono abre o Início (a casa vai ao Mercado em route()); cartão oculto nem é montado, então não busca o dado dele. */
+  var INI_CARTOES={proxima:function(){return wLazy(["sistema"],"wProxima")},email:function(){return wEmail()},agenda:function(){return wLazy(["sistema"],"wAgenda")},
+    newsletter:function(){return wLazy(["newsletter"],"wNewsletter")},conexoes:function(){return wLazy(["conexoes"],"wConexoes")},esportes:function(){return wLazy(["esportes"],"wEsportes")},
+    noticias:function(){return wNoticias()},x:function(){return wX()},mercado:function(){return wMercado()},mba:function(){return wLazy(["mba"],"wMba")},aniversarios:function(){return wAniv()},estudos:function(){return wEstudos()}};
+  function iniCartoes(){var vis=NUCLEO.crtVisiveis(NUCLEO.crtLer(PESSOAL.cartoes).inicio),l=[];
+    vis.forEach(function(k){try{var el=INI_CARTOES[k]&&INI_CARTOES[k]();if(el)l.push(el)}catch(e){logErro("início",e)}});
+    if(!l.length)l.push(h("div",{class:"panel"},h("p",{class:"empty",text:"Todos os cartões do Início estão ocultos."}),h("a",{class:"ghostbtn",href:"#ajustes/inicio",text:"Escolher os cartões"})));   /* o Início não carrega o kit */
+    return l}
   function renderInicio(){
     var root=$("#inicio-view");root.innerHTML="";
     var clock=h("div",{class:"clock"}),wx=h("p",{class:"sub",text:"Sorocaba"});
@@ -1174,7 +1183,7 @@
     tick();clearInterval(relogio);relogio=setInterval(tick,15000);
     root.appendChild(h("div",{class:"home"},
       h("div",{class:"hi"},h("div",null,h("h2",{text:saudacao()+", Rayner"}),briefingBtn(),h("p",{class:"sub",text:new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})})),h("div",null,clock,wx)),
-      h("div",{class:"hgrid"},wLazy(["sistema"],"wProxima"),wEmail(),wLazy(["sistema"],"wAgenda"),wLazy(["newsletter"],"wNewsletter"),wLazy(["conexoes"],"wConexoes"),wLazy(["esportes"],"wEsportes"),wNoticias(),wX(),wMercado(),wLazy(["mba"],"wMba"),wAniv(),wEstudos())));
+      h("div",{class:"hgrid"},iniCartoes())));
     /* dia de aula do MBA: aviso no topo, que vira "ao vivo agora" 15 minutos antes (confere a cada minuto enquanto o Início está aberto) */
     if(isOwner())precisa(["mba"]).then(function(){var g=root.querySelector(".hgrid"),atual=null;
       function olhar(){if(!g.isConnected){clearInterval(t);return}var n=mbaAvisoAula();if(atual)atual.remove();atual=n;if(n)g.parentNode.insertBefore(n,g)}
@@ -1367,7 +1376,7 @@
   /* o que ficou pendente sobe quando a internet volta e a cada 5 minutos */
   function reenviarPendentes(){processarFila();if(!SB||!isOwner()||SEM_TABELA)return;pendentes().forEach(function(ch){if(ch.indexOf("fila: ")===0)return;var cp=copiaLer(ch);if(cp)pessoalGravar(ch,cp.v)})}
   window.addEventListener("online",reenviarPendentes);setInterval(reenviarPendentes,5*60e3);
-  var NOMES_CHAVE={notificacoes:"Central de Notificações",menu:"Menu lateral (Ajustes)",modulos:"Módulos pausados (Ajustes)",barra:"Barra do celular (Ajustes)",mba:"MBA",mbaFeito:"MBA (o que já foi feito)",mbaLinks:"Links das aulas",aniversarios:"Aniversários","x-amigos":"Amigos do X","x-perfis":"Perfis no X","x-listas":"Listas do X",projetos:"Projetos",salvos:"Guardados",lembretes:"Lembretes",exercicios:"Estudos",emails:"E-mails",googleMaps:"Chave do Google Maps",ultimoBackup:"Último backup"};
+  var NOMES_CHAVE={notificacoes:"Central de Notificações",menu:"Menu lateral (Ajustes)",modulos:"Módulos pausados (Ajustes)",barra:"Barra do celular (Ajustes)",cartoes:"Cartões do RAC Hoje e do Início (Ajustes)",abertura:"Tela de abertura (Ajustes)",mba:"MBA",mbaFeito:"MBA (o que já foi feito)",mbaLinks:"Links das aulas",aniversarios:"Aniversários","x-amigos":"Amigos do X","x-perfis":"Perfis no X","x-listas":"Listas do X",projetos:"Projetos",salvos:"Guardados",lembretes:"Lembretes",exercicios:"Estudos",emails:"E-mails",googleMaps:"Chave do Google Maps",ultimoBackup:"Último backup"};
   function resumoValor(v){if(Array.isArray(v))return v.length+(v.length===1?" item":" itens");if(v&&typeof v==="object")return Object.keys(v).length+" campos";return String(v).slice(0,40)}
 
 

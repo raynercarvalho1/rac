@@ -3614,7 +3614,7 @@ Família e da Casa.
 
 ### 2. O que estamos fazendo
 - **097 aplicada em produção (18/12, `apply_migration` 20261218115032) e conferida por leitura:** RLS, políticas "so o dono" e "mfa", anon sem acesso, colunas do site, catálogo e gatilho.
-- PR, CI e publicação do site `2026-12-18.2`.
+- **Publicado e conferido (18/12):** PR #288 com os 6 jobs do CI verdes, mesclado (`86b7bad`); GitHub Pages publicou e o site serve `2026-12-18.2` (sw.js, app.js, `js/ajustes.js` com `ajPedidos`, `nucleo.js` com `pedidos_rac`, `js/rotas.js` com `RAC_PAG_ANTERIOR`). Validação no iPhone real fica com o dono.
 
 ### 3. O que vamos fazer
 - Depois: escolher os cartões do Início e do RAC Hoje pelos Ajustes.

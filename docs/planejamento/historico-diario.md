@@ -3598,7 +3598,7 @@ Família e da Casa.
 - **Documentação:** `docs/ajustes.md`, `docs/mapa.md`, `19-registro-de-decisoes.md` (seção 29), RAC Knowledge.
 
 ### 2. O que estamos fazendo
-- PR da Etapa B: CI completo, merge e conferência do site publicado.
+- **Publicado e conferido (18/12):** PR #287 com os 6 jobs do CI verdes, mesclado (`16d151a`); GitHub Pages publicou e o site serve `2026-12-18.1` (sw.js, app.js com `prov-paginas` e `rotasAjustesAplicar`, `js/ajustes.js` com as abas novas, `js/prov-paginas.js`). Validação no iPhone real fica com o dono.
 
 ### 3. O que vamos fazer
 - Pedidos ao RAC (fila de pedidos de mudança dentro do site).

@@ -48,9 +48,8 @@ test("pura: não altera a entrada, é determinística e nunca lança com dados e
   assert.equal(JSON.stringify([d, a]), antes); assert.deepEqual(r1, r2);
   assert.doesNotThrow(() => N.sauRecomendacao(d, [{ inicio: "lixo", dados: null }, null, { inicio: dia(-1) + "T07:00:00", tipo: "running", dados: { carga: "x" } }], HOJE));
 });
-test("telas: a Saúde mostra o cartão (com 'ocultar valores' só a decisão) e o Hoje mostra a linha; nenhuma chamada nova ao relógio nem à IA", () => {
+test("telas: a Saúde não mostra mais o cartão (repetia a prontidão; decisão do dono, 18/12/2026) e o Hoje segue com a linha; nenhuma chamada nova ao relógio nem à IA", () => {
   const hub = ler("js/saude-hub.js"), hj = ler("js/hoje.js");
-  assert.match(hub, /L\.push\(h\("div",\{class:"rh-largo"\},shRecomendacao\(C\)\)\)/); assert.match(hub, /C\.pr\.ocultar&&r\.estado!=="sem_dados"/);
+  assert.ok(!/sauRecomendacao|shRecomendacao|Recomendação do dia/.test(hub), "a tela Saúde não repete a prontidão num cartão de recomendação");
   assert.match(hj, /NUCLEO\.sauRecomendacao\(sf\.dias,sf\.ativs,hojeISO\(\)\)/);
-  const f = hub.slice(hub.indexOf("function shRecomendacao"), hub.indexOf("function shGeral")); assert.ok(!/saudeChamar|racIA|SB\.|invoke/.test(f));
 });

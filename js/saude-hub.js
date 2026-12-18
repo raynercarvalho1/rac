@@ -1,11 +1,14 @@
-/* Dia a Dia RAC — hub da Saúde (DS-4.3 · RAC Modern Workspace; docs/saude.md). A página #saude deixa de ser uma página longa: abertura, 7 áreas por aba (Visão geral,
-   Recuperação, Sono, Atividades, Condicionamento, Tendências e Inteligência) e a página do treino (#saude/treino/ID, em js/saude.js) como sempre. Só a tela: a leitura é a da
-   fonte única (js/fonte-saude.js, via saudeColetarLeitura/saudeLer), todas as regras, sinais e comparações são do núcleo (NUCLEO.sau*) e o desenho usa o kit (js/kit.js) e os
-   gráficos (js/graficos.js; toda barra com racDica). Sem IA, sem chamada paga e sem escrever no banco de saúde: a única gravação é a preferência do dono (pessoalGravar "saudePrefs")
-   e o diário de humor, como sempre. "Ocultar valores" é só máscara de apresentação: os dados e as contas não mudam. Só o dono abre a página. */
-  var SH_ABAS=[["geral","Visão geral"],["recuperacao","Recuperação"],["sono","Sono"],["atividades","Atividades"],["condicionamento","Condicionamento"],["tendencias","Tendências"],["inteligencia","Inteligência"]];
+/* Dia a Dia RAC — hub da Saúde (DS-4.3 · RAC Modern Workspace; docs/saude.md). Redesenho de 18/12/2026 (decisões do dono): 4 abas (Hoje, Sono e recuperação,
+   Treinos e Evolução) e os Ajustes atrás da engrenagem (#saude/ajustes); cada informação aparece uma vez, sem cartões de alerta, e os textos fixos de explicação
+   (origem, método) ficam atrás do ícone ⓘ de cada quadro. A página do treino (#saude/treino/ID, em js/saude.js) segue como sempre. Só a tela: a leitura é a da
+   fonte única (js/fonte-saude.js), as regras são do núcleo (NUCLEO.sau*) e o desenho usa o kit (js/kit.js) e os gráficos (js/graficos.js; toda barra com racDica).
+   A única IA é o resumo da semana a pedido; as gravações são as preferências do dono (pessoalGravar "saudePrefs"), o diário de humor e o resumo guardado.
+   "Ocultar valores" é só máscara de apresentação. Só o dono abre a página. */
+  var SH_ABAS=[["hoje","Hoje"],["sono","Sono e recuperação"],["treinos","Treinos"],["evolucao","Evolução"]];
+  /* endereços antigos (7 abas até 18/12/2026) continuam abrindo a área que herdou o conteúdo; "ajustes" é a engrenagem, fora da fila de abas */
+  var SH_ALIAS={geral:"hoje",recuperacao:"sono",atividades:"treinos",condicionamento:"evolucao",tendencias:"evolucao",inteligencia:"ajustes"};
   /* o que sobrevive a um novo desenho da página: a aba, o filtro, o período e a leitura; ultAuto evita pedir ao relógio de novo a cada troca de aba */
-  var SH={aba:"geral",lei:null,seq:0,per:"30",met:"sono",tipo:"",pAtiv:"90",mais:30,ultAuto:0};
+  var SH={aba:"hoje",lei:null,seq:0,per:"30",met:"sono",tipo:"",pAtiv:"90",mais:30,ultAuto:0};
   var SH_PER_ATIV={"30":30,"90":90,"180":180,"tudo":3650};
   function shPrefs(){return NUCLEO.sauPrefs(PESSOAL.saudePrefs)}
   /* máscara de apresentação: valores viram •••; as datas, nomes e rótulos continuam. Os dados originais e as contas não mudam. */
@@ -15,6 +18,10 @@
   function shHm(h2){return h2==null?"—":hmDur(h2*3600)}
   function shData(iso){return iso?iso.slice(8,10)+"/"+iso.slice(5,7):"—"}
   function shDiaInfo(iso){var d=new Date(iso+"T12:00:00");return {cima:iso.slice(8),baixo:"DSTQQSS".charAt(d.getDay()),nome:d.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"2-digit"})}}
+  /* ⓘ: o texto fixo de explicação (subtítulo e origem) fica recolhido, um toque mostra; o quadro mostra só o conteúdo */
+  function shInfo(txt,rot){return h("details",{class:"sh-info"},h("summary",{"aria-label":"Sobre "+(rot||"este quadro"),title:"Sobre "+(rot||"este quadro"),text:"ⓘ"}),h("p",{class:"rac-t-sec",text:txt}))}
+  function shCard(titulo,corpo,o){o=o||{};var t=[o.sub,o.origem].filter(Boolean).join(" "),i=t?shInfo(t,titulo):null;
+    return rkCard(titulo,corpo,{classe:o.classe,variante:o.variante,acao:i&&o.acao?h("span",{class:"rac-linha-flex sh-cab-acao"},o.acao,i):(o.acao||i)})}
   /* a abertura, a leitura e o contexto de uma pintura: tudo calculado uma vez, pelo núcleo */
   function shContexto(){var D=shDados(),hoje=hojeISO(),pr=shPrefs(),por=NUCLEO.sauPor(D.dias);
     return {dias:D.dias,ativs:D.ativs,hoje:hoje,pr:pr,por:por,ind:NUCLEO.sauIndicadores(D.dias,hoje),sin:NUCLEO.sauSinais(D.dias,hoje,{sonoH:pr.sonoH})}}
@@ -30,36 +37,18 @@
     var corpo=h("div",{class:"rac-pilha",style:"gap:12px"});
     if(vs.length<2)corpo.appendChild(rkEstado("vazio","Poucos dados nos últimos 30 dias."));
     else{corpo.appendChild(h("div",{class:"rac-grafico"},shColunas(C,get,fmt,30,base)));var r=shResumoSerie(C,get,fmt,30);if(r)corpo.appendChild(rsKpis(r))}
-    return rkCard(titulo,corpo,{sub:sub,origem:origem||"Últimos 30 dias; a mediana é a do próprio período."})}
-  /* ---- sinais: uma linha (Visão geral) ou um cartão completo (Recuperação, Sono, Inteligência) ---- */
-  var SH_SELO={ativo:["aviso","em observação"],normal:["ok","sem sinal"],suprimido:["neutro","não calculado"]};
-  function shEp(ep){return ep.aberto?"desde "+shData(ep.desde)+" (em observação)":shData(ep.desde)+" a "+shData(ep.ultimoAtivo)+" (deixou de ser relevante em "+shData(ep.ate)+", depois de 2 dias normais)"}
-  function shSinalCard(s){var corpo=h("div",{class:"rac-pilha",style:"gap:12px"}),t=s.texto,oc=shPrefs().ocultar;
-    if(s.estado==="ativo"&&t){
-      corpo.appendChild(rkAlerta("aviso",t.titulo,oc?"Sinal em observação (detalhes ocultos).":t.obs+(s.emSaida?" Voltou ao normal há 1 dia; segue em observação até 2 dias normais.":"")));
-      if(!oc)[["Comparação com o seu normal",t.comparacao],["Janela e amostra",t.janela],["Hipótese",t.hipotese],["Orientação",t.orientacao]].forEach(function(x){corpo.appendChild(h("p",{class:"rac-t-sec",style:"margin:0"},h("b",{text:x[0]+": "}),x[1]))})}
-    else if(s.estado==="suprimido")corpo.appendChild(rkEstado("aviso","Não calculado agora: "+s.motivo+". Sem dados confiáveis, o RAC não afirma nada."));
-    else{var ult=s.episodios.length?s.episodios[s.episodios.length-1]:null;corpo.appendChild(rkEstado("ok","Sem sinal persistente agora."+(ult&&!ult.aberto?" Último episódio: "+shEp(ult)+".":"")))}
-    return rkCard(s.nome,corpo,{acao:rkSelo(SH_SELO[s.estado][0],SH_SELO[s.estado][1]),classe:"sh-sinal sh-sinal--"+s.estado})}
-  function shCabSinais(C,ids){return ids.map(function(id){return shSinalCard(C.sin.sinais.filter(function(s){return s.id===id})[0])})}
-  /* ---- Visão geral ---- */
+    return shCard(titulo,corpo,{sub:sub,origem:origem||"Últimos 30 dias; a mediana é a do próprio período."})}
+  /* ---- Hoje ---- */
   function shKpiItem(rot,v,fmt,ind,pior,href,sufixo){var it=ind.itens[v],val=it&&it.v!=null?shV(fmt(it.v)+(sufixo||"")):"—",delta=it&&it.pct!=null&&it.v!=null?rkDelta(it.pct,pior):null,
       apoio=it&&it.v==null?"sem registro neste dia":it&&it.med!=null?"seu normal "+shV(fmt(it.med)+(sufixo||""))+" ("+it.n+" dias)":"sem base de 14 dias para comparar";
     return rkKpi({rotulo:rot,valor:val,delta:delta,apoio:apoio,href:href})}
-  /* recomendação do dia (Lote 4): NUCLEO.sauRecomendacao, regra pura do RAC; só reduz, nunca eleva; cada motivo traz o número; com "ocultar valores" mostra só a decisão */
-  var SH_REC_ESTADO={forte:"ok",leve:"aviso",descanso:"aviso",sem_dados:"vazio"};
-  function shRecomendacao(C){var r=NUCLEO.sauRecomendacao(C.dias,C.ativs,C.hoje),corpo=h("div",{class:"rac-pilha",style:"gap:10px"});
-    corpo.appendChild(rkEstado(SH_REC_ESTADO[r.estado]||"vazio",r.titulo+(r.resumo?". "+r.resumo:"")));
-    if(C.pr.ocultar&&r.estado!=="sem_dados")corpo.appendChild(h("span",{class:"rac-t-sec",text:"Motivos ocultos (valores ocultos nos Ajustes)."}));
-    else if(r.motivos.length)corpo.appendChild(h("ul",{class:"wl"},r.motivos.map(function(m){return h("li",null,h("span",{class:"grow",text:m}))})));
-    corpo.appendChild(h("span",{class:"rac-t-legenda",text:r.hipotese+" "+r.limite}));
-    return rkCard("Recomendação do dia",corpo,{sub:"Treino forte, leve ou descanso, a partir da sua prontidão e da carga recente.",origem:"Cálculo do RAC com os dados do relógio; sem IA e sem custo."})}
   /* resumo da semana (Lote 6): o texto por regras é sempre mostrado (sem custo); o resumo com IA só sai do clique do dono, com confirmação, e só o botão "Guardar" o salva
      (PESSOAL.saudeResumos, por semana, só do dono). A IA recebe apenas agregados numéricos. */
+  /* a linha de prontidão do resumo por regras não aparece aqui: a prontidão já é o primeiro indicador do Hoje (a IA continua recebendo os mesmos fatos) */
   function shResumoSemana(C){var r=NUCLEO.sauResumoSemana(C.dias,C.ativs,C.hoje),corpo=h("div",{class:"rac-pilha",style:"gap:10px"}),saved=(PESSOAL.saudeResumos||{})[r.ini],box=h("div",{class:"rac-pilha",style:"gap:8px"}),st=h("p",{class:"rac-t-sec",role:"status",style:"margin:0"});
     if(r.semDados)corpo.appendChild(rkEstado("vazio","Poucos dias com dado do relógio nesta semana ("+r.diasComDado+" de 7): sincronize o relógio para o resumo."));
     else if(C.pr.ocultar)corpo.appendChild(h("span",{class:"rac-t-sec",text:"Valores ocultos nos Ajustes."}));
-    else corpo.appendChild(h("ul",{class:"wl"},r.linhas.map(function(t){return h("li",null,h("span",{class:"grow",text:t}))})));
+    else corpo.appendChild(h("ul",{class:"wl"},r.linhas.filter(function(t){return !/^Prontidão/.test(t)}).map(function(t){return h("li",null,h("span",{class:"grow",text:t}))})));
     function mostra(x,guardado){box.innerHTML="";box.appendChild(h("p",{style:"margin:0",text:x.resumo}));
       if(x.destaques&&x.destaques.length)box.appendChild(h("ul",{class:"wl"},x.destaques.map(function(t){return h("li",null,h("span",{class:"grow",text:"✓ "+t}))})));
       if(x.atencao&&x.atencao.length)box.appendChild(h("ul",{class:"wl"},x.atencao.map(function(t){return h("li",null,h("span",{class:"grow",text:"⚠ "+t}))})));
@@ -75,40 +64,31 @@
         pessoalGravar("saudeResumos",o,function(m){if(m)st.textContent=m});st.textContent="✓ Resumo guardado.";bs.hidden=true;mostra(ult,C.hoje)};
       corpo.appendChild(h("div",{class:"rac-linha-flex"},bg,bs))}
     corpo.appendChild(st);corpo.appendChild(box);
-    return rkCard("Resumo da semana",corpo,{sub:"Os 7 últimos dias contra os 7 anteriores (caminhada não conta como treino). O texto acima é por regras, sem custo; o resumo com IA só sai quando você pede.",origem:"Dados do relógio; IA só a pedido, pela função de IA do RAC (ação saude.resumo)."})}
+    return shCard("Resumo da semana",corpo,{sub:"Os 7 últimos dias contra os 7 anteriores (caminhada não conta como treino). O texto acima é por regras, sem custo; o resumo com IA só sai quando você pede.",origem:"Dados do relógio; IA só a pedido, pela função de IA do RAC (ação saude.resumo)."})}
   function shGeral(C){var L=[],I=C.ind;
     if(!I){L.push(h("div",{class:"rh-largo"},rkEstado("vazio","Ainda sem dados do relógio. Toque em “Atualizar agora”.")));return L}
     var pr=I.prontidao,k=h("section",{class:"sh-kpis","aria-label":"Indicadores principais"});
-    k.appendChild(rkKpi({rotulo:"Prontidão",valor:pr?shV(String(pr.nota)):"—",apoio:pr?pr.rotulo+" · cálculo do RAC":"dados insuficientes",href:"#saude/recuperacao",destaque:true,alerta:!!(pr&&pr.nota<45)}));
-    k.appendChild(shKpiItem("Sono","sono",shHm,I,"queda","#saude/sono"));k.appendChild(shKpiItem("Score do sono","nota",function(v){return Math.round(v)},I,"queda","#saude/sono"," /100"));k.appendChild(shKpiItem("VFC (noite)","vfc",function(v){return Math.round(v)},I,"queda","#saude/recuperacao"," ms"));
-    k.appendChild(shKpiItem("FC de repouso","fc",function(v){return Math.round(v)},I,"alta","#saude/recuperacao"," bpm"));k.appendChild(shKpiItem("Body Battery","bb",function(v){return Math.round(v)},I,"queda","#saude/recuperacao"));
+    k.appendChild(rkKpi({rotulo:"Prontidão",valor:pr?shV(String(pr.nota)):"—",apoio:pr?pr.rotulo:"dados insuficientes",href:"#saude/sono",destaque:true}));
+    k.appendChild(shKpiItem("Sono","sono",shHm,I,"queda","#saude/sono"));k.appendChild(shKpiItem("Score do sono","nota",function(v){return Math.round(v)},I,"queda","#saude/sono"," /100"));k.appendChild(shKpiItem("VFC (noite)","vfc",function(v){return Math.round(v)},I,"queda","#saude/sono"," ms"));
+    k.appendChild(shKpiItem("FC de repouso","fc",function(v){return Math.round(v)},I,"alta","#saude/sono"," bpm"));k.appendChild(shKpiItem("Body Battery","bb",function(v){return Math.round(v)},I,"queda","#saude/sono"));
     L.push(k);
-    L.push(h("div",{class:"rh-largo"},shRecomendacao(C)));
     L.push(h("div",{class:"rh-largo"},shResumoSemana(C)));
-    /* sinais persistentes: no máximo 3, só os que passaram da persistência e da cobertura mínima */
-    var cs=h("div",{class:"rac-pilha",style:"gap:12px"}),S=C.sin;
-    if(S.qualidade.suprime)cs.appendChild(rkEstado("aviso","Sinais suspensos: "+S.qualidade.motivo+"."));
-    else if(S.visiveis.length){S.visiveis.forEach(function(s){cs.appendChild(rkAlerta("aviso",s.nome,C.pr.ocultar?"Em observação (detalhes ocultos).":s.texto.obs,rkLink("ter","Entender por quê","#saude/inteligencia")))});
-      if(S.ativos.length>3)cs.appendChild(h("span",{class:"rac-t-sec",text:"e mais "+(S.ativos.length-3)+" na Inteligência"}))}
-    else cs.appendChild(rkEstado("ok","Nenhum sinal persistente agora."));
-    cs.appendChild(h("span",{class:"rac-t-legenda",text:S.limite}));
-    L.push(h("div",{class:"rh-largo"},rkCard("Sinais persistentes",cs,{sub:"Só aparecem quando o padrão se repete por vários dias e há dados suficientes; uma noite ruim isolada não conta.",
-      acao:rkLink("ter","Todos os sinais","#saude/inteligencia")})));
     /* último treino e a semana */
     var esq=h("div",{class:"rh-prio sh-col"}),dir=h("div",{class:"rh-lado sh-col"});L.push(esq,dir);
     var a=C.ativs[0];
     if(a){var T=ativTipo(a.tipo),d=a.dados,l=[distTxt(a),d.duracao?durTxt(d.duracao):"",ritmo(a),d.fc?"batimentos "+Math.round(d.fc):""].filter(Boolean).join(" · ");
-      esq.appendChild(rkCard("Último treino",rkLista([{titulo:T[1]+" "+(NUCLEO.sauNomeAtiv(d.nome)||T[0]),sub:dataBR(a.inicio.slice(0,10))+", "+a.inicio.slice(11,16)+(d.local&&!C.pr.esconderLocal&&(d.nome||"").indexOf(d.local)<0?" · "+d.local:"")+(l?" · "+shV(l):""),href:"#saude/treino/"+a.id,meta:d.efeitoAerobico?"efeito "+shV(fmtN(d.efeitoAerobico)):null}])))}
-    else esq.appendChild(rkCard("Último treino",rkEstado("vazio","Nenhum treino registrado.")));
+      esq.appendChild(shCard("Último treino",rkLista([{titulo:T[1]+" "+(NUCLEO.sauNomeAtiv(d.nome)||T[0]),sub:dataBR(a.inicio.slice(0,10))+", "+a.inicio.slice(11,16)+(d.local&&!C.pr.esconderLocal&&(d.nome||"").indexOf(d.local)<0?" · "+d.local:"")+(l?" · "+shV(l):""),href:"#saude/treino/"+a.id,meta:d.efeitoAerobico?"efeito "+shV(fmtN(d.efeitoAerobico)):null}])))}
+    else esq.appendChild(shCard("Último treino",rkEstado("vazio","Nenhum treino registrado.")));
     var sem=NUCLEO.pnSemana(C.hoje),dela=C.ativs.filter(function(x){return x.inicio.slice(0,10)>=sem}),ts=dela.filter(NUCLEO.sauContaTreino),cam=dela.length-ts.length,dsem={};ts.forEach(function(x){dsem[x.inicio.slice(0,10)]=1});
     var meta=C.pr.treinos,pct=Math.min(100,Math.round(ts.length/meta*100)),cw=h("div",{class:"rac-pilha",style:"gap:12px"});
-    cw.appendChild(rsKpis([["Treinos",shV(String(ts.length))],["Dias ativos",shV(String(Object.keys(dsem).length))],["Meta",meta+(meta===1?" treino":" treinos")]]));
+    var kc=NUCLEO.sauKmCaminhada(C.ativs,sem);
+    cw.appendChild(rsKpis([["Treinos",shV(ts.length+" de "+meta)],["Dias ativos",shV(String(Object.keys(dsem).length))],["Caminhada",kc?shV(shN(kc.km,1)+" km"):"—"]]));
     cw.appendChild(rkMedidor(pct,null,"Meta da semana",shV(ts.length+" de "+meta)));
-    dir.appendChild(rkCard("Esta semana",cw,{sub:"De segunda a hoje. Caminhada não conta para a meta"+(cam?" ("+cam+(cam===1?" caminhada":" caminhadas")+" esta semana)":"")+".",origem:"A meta é sua e editável em Inteligência → Ajustes."}));
+    dir.appendChild(shCard("Esta semana",cw,{sub:"De segunda a hoje. Caminhada não conta para a meta de treinos"+(cam?" ("+cam+(cam===1?" caminhada":" caminhadas")+" esta semana)":"")+". A meta é sua e muda na engrenagem ⚙."}));
     /* Atividade da semana (composição RAC Tech, 05/12/2026): minutos de intensidade dos últimos 7 dias, na conta da Garmin (moderados + 2 × vigorosos, a mesma de NUCLEO.sauMinutosSemana) */
     var minDia=function(d){var m=d.minModerados,v=d.minVigorosos;return m==null&&v==null?null:(+m||0)+2*(+v||0)};
     if(NUCLEO.sauJanela(C.por,C.hoje,7,minDia).length)
-      dir.appendChild(rkCard("Atividade da semana",h("div",{class:"rac-grafico sh-ativsem"},shColunas(C,minDia,function(v){return Math.round(v)+" min"},7)),{sub:"Minutos de intensidade por dia: moderados + 2 × vigorosos, a conta do relógio."}));
+      dir.appendChild(shCard("Atividade da semana",h("div",{class:"rac-grafico sh-ativsem"},shColunas(C,minDia,function(v){return Math.round(v)+" min"},7)),{sub:"Minutos de intensidade por dia: moderados + 2 × vigorosos, a conta do relógio."}));
     dir.appendChild(shDiario());
     return L}
   /* diário de humor (só o dono): uma linha por dia; com algumas semanas dá para cruzar com sono, treino e estresse */
@@ -119,26 +99,24 @@
     sv.onclick=function(){if(!sel){st.textContent="Escolha um rosto.";return}var n=Object.assign({},PESSOAL.diario||{});n[hoje]={h:sel,t:t.value.trim()||undefined};pessoalGravar("diario",n);st.textContent="✓ Anotado.";sv.textContent="Atualizar"};
     var fx=h("div",{class:"humorfx"});for(var i=13;i>=0;i--){var dt=maisDias(hoje,-i),y=di[dt];fx.appendChild(h("span",{title:dataBR(dt)+(y&&y.t?": "+y.t:""),class:y?null:"vazio",text:y?HUMOR[y.h-1]:"·"}))}
     [esc,h("div",{class:"rac-linha-flex"},t,sv),st,fx].forEach(function(n){corpo.appendChild(n)});
-    return rkCard("Como foi hoje?",corpo,{sub:"Diário de humor: uma linha por dia."})}
+    return shCard("Como foi hoje?",corpo,{sub:"Diário de humor: uma linha por dia."})}
   /* ---- Recuperação ---- */
   function shRecuperacao(C){var L=[],I=C.ind;
     if(!I){L.push(h("div",{class:"rh-largo"},rkEstado("vazio","Sem dados para a recuperação.")));return L}
-    var pr=I.prontidao,esq=h("div",{class:"rh-prio sh-col"}),dir=h("div",{class:"rh-lado sh-col"});L.push(esq,dir);
+    var pr=I.prontidao,esq=h("div",{class:"rh-largo sh-col"});L.push(esq);
     if(pr){var P=pr.partes,itens=[P.vfc?["Variabilidade cardíaca",P.vfc.v+" ms","normal "+Math.round(P.vfc.mediana)+" ms",P.vfc.nota]:null,P.fc?["Batimentos em repouso",P.fc.v+" bpm","normal "+Math.round(P.fc.mediana)+" bpm",P.fc.nota]:null,
         P.sono?["Sono",shHm(P.sono.v),"",P.sono.nota]:null,P.bb?["Body Battery",String(P.bb.v),"",P.bb.nota]:null].filter(Boolean),corpo=h("div",{class:"rac-pilha",style:"gap:12px"});
-      corpo.appendChild(rkKpi({rotulo:"Prontidão "+(I.hoje?"de hoje":"em "+dataBR(I.data)),valor:shV(String(pr.nota)),apoio:pr.rotulo,destaque:true,alerta:pr.nota<45}));
+      corpo.appendChild(rkKpi({rotulo:"Prontidão "+(I.hoje?"de hoje":"em "+dataBR(I.data)),valor:shV(String(pr.nota)),apoio:pr.rotulo,destaque:true}));
       corpo.appendChild(rkLista(itens.map(function(i){return {titulo:i[0],sub:i[2]?shV(i[2]):"",meta:shV(i[1]+" · nota "+i[3]),marca:i[3]>=70?"ok":i[3]>=45?"media":"alta"}})));
       var serie=C.dias.slice(-14).map(function(x){var q=NUCLEO.prontidao(C.dias,x.data);return [x.data,q&&q.nota]}),B=serie.map(function(x){var m=shDiaInfo(x[0]);return {nome:m.nome,cima:m.cima,baixo:m.baixo}});
       corpo.appendChild(h("span",{class:"rac-t-rotulo",text:"Prontidão dos últimos 14 dias"}));
       corpo.appendChild(h("div",{class:"rac-grafico"},rsColunas(B,serie.map(function(x){return x[1]||0}),function(v){return shV(String(v))},function(i){var q=serie[i][1];return [B[i].nome,q==null?"sem dados do relógio":shPrefs().ocultar?"valor oculto":"Prontidão "+q+" · "+(q>=70?"pronto para treinar forte":q>=45?"bom para treino moderado":"dia de recuperação")]})));
-      if(pr.alertas.length)corpo.appendChild(rkAlerta("aviso","Atenção neste dia",C.pr.ocultar?"detalhes ocultos":pr.alertas.join("; ")+"."));
-      esq.appendChild(rkCard("Prontidão",corpo,{sub:"Nota do RAC, de 0 a 100: compara a sua variabilidade cardíaca, os batimentos em repouso, o sono e a Body Battery de hoje com o seu normal dos últimos 60 dias.",
+      esq.appendChild(shCard("Prontidão",corpo,{sub:"Nota do RAC, de 0 a 100: compara a sua variabilidade cardíaca, os batimentos em repouso, o sono e a Body Battery de hoje com o seu normal dos últimos 60 dias.",
         origem:"É um cálculo do RAC. Não é o Training Readiness (a “Prontidão para o treino”) da Garmin, que o RAC não coleta."}))}
-    else esq.appendChild(rkCard("Prontidão",rkEstado("vazio","Dados insuficientes para calcular a prontidão neste dia.")));
-    shCabSinais(C,["s1","s2","s3"]).forEach(function(c){dir.appendChild(c)});
+    else esq.appendChild(shCard("Prontidão",rkEstado("vazio","Dados insuficientes para calcular a prontidão neste dia.")));
     var G=h("div",{class:"rh-dois"});L.push(G);
     var vv=I.itens.vfc,fx=C.dias.length?C.dias[C.dias.length-1].dados.vfc:null;
-    G.appendChild(shCardSerie("VFC (variabilidade cardíaca)","Média da noite, em ms. Mais alta que o seu normal costuma indicar corpo recuperado.",C,SAU_C.vfc,function(v){return Math.round(v)+" ms"},30,
+    G.appendChild(shCardSerie("VFC (variabilidade cardíaca)","Valor medido durante o sono, em ms. Mais alta que o seu normal costuma indicar corpo recuperado.",C,SAU_C.vfc,function(v){return Math.round(v)+" ms"},30,
       "Faixa pessoal: mediana ± desvio de 60 dias"+(vv.med!=null?" ("+(C.pr.ocultar?"•••":Math.round(vv.med)+" ms")+")":" (ainda sem base)")+(fx&&fx.faixaMin?"; faixa normal da Garmin "+(C.pr.ocultar?"•••":fx.faixaMin+"–"+fx.faixaMax+" ms"):"")+"."));
     G.appendChild(shCardSerie("Batimentos em repouso","Menor frequência do dia. Cinco ou mais acima do seu normal, por vários dias, merece atenção.",C,SAU_C.fc,function(v){return Math.round(v)+" bpm"},40));
     G.appendChild(shCardSerie("Body Battery","Estimativa da Garmin da energia do corpo (0 a 100); o RAC guarda o máximo do dia.",C,SAU_C.bb,function(v){return String(Math.round(v))},0));
@@ -149,17 +127,17 @@
   var SH_FASES=[["profundo","Profundo","sh-f1"],["rem","REM","sh-f2"],["leve","Leve","sh-f3"],["acordado","Acordado","sh-f4"]];
   /* score do sono (nota de 0 a 100 do relógio): última noite com o rótulo, médias de 7 e 30 noites, melhor e pior das 14 últimas e os escores por fase (quando já buscados) */
   function shScoreSono(C){var S=NUCLEO.sauScoreSono(C.dias,C.hoje),oc=C.pr.ocultar;
-    if(!S)return rkCard("Score do sono",rkEstado("vazio","Sem score do sono: o relógio não mandou a nota das últimas noites."),{origem:"Nota do relógio Garmin."});
+    if(!S)return shCard("Score do sono",rkEstado("vazio","Sem score do sono: o relógio não mandou a nota das últimas noites."),{origem:"Nota do relógio Garmin."});
     var corpo=h("div",{class:"rac-pilha",style:"gap:12px"}),k=h("section",{class:"rh-kpis","aria-label":"Score do sono"});
-    k.appendChild(rkKpi({rotulo:"Última noite"+(S.hoje?"":" ("+dataBR(S.data).slice(0,5)+")"),valor:shV(String(S.nota)+" /100"),apoio:S.rotulo||"",destaque:true,alerta:S.nota<60}));
+    k.appendChild(rkKpi({rotulo:"Última noite"+(S.hoje?"":" ("+dataBR(S.data).slice(0,5)+")"),valor:shV(String(S.nota)+" /100"),apoio:S.rotulo||"",destaque:true}));
     k.appendChild(rkKpi({rotulo:"Média de 7 noites",valor:S.media7!=null?shV(String(S.media7)):"—",apoio:S.media7!=null?S.n7+" noites":"menos de 4 noites"}));
     k.appendChild(rkKpi({rotulo:"Média de 30 noites",valor:S.media30!=null?shV(String(S.media30)):"—",apoio:S.media30!=null?S.n30+" noites":"menos de 10 noites"}));
     corpo.appendChild(k);
     if(!oc&&S.melhor&&S.pior&&S.melhor.data!==S.pior.data)corpo.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"Nas últimas 14 noites: melhor "+S.melhor.v+" ("+dataBR(S.melhor.data).slice(0,5)+") e pior "+S.pior.v+" ("+dataBR(S.pior.data).slice(0,5)+")."}));
     if(S.escores.length&&!oc)corpo.appendChild(h("div",{class:"rac-linha-flex",style:"flex-wrap:wrap;gap:6px"},S.escores.map(function(e){return rkSelo(/EXCELLENT|GOOD|OPTIMAL|NORMAL/.test(e.chave)?"ok":/FAIR|MODERATE|MILD|LOW/.test(e.chave)?"aviso":"erro",e.nome+": "+e.rotulo)})));
-    else if(!S.escores.length)corpo.appendChild(h("span",{class:"rac-t-legenda",text:"Os escores por fase (duração, profundo, REM…) aparecem depois de “Completar” nos Dados extras do relógio (Inteligência)."}));
+    else if(!S.escores.length)corpo.appendChild(h("span",{class:"rac-t-legenda",text:"Os escores por fase (duração, profundo, REM…) aparecem depois de “Completar” nos Dados extras do relógio (engrenagem ⚙)."}));
     corpo.appendChild(h("span",{class:"rac-t-legenda",text:"Nota de 0 a 100 calculada pelo relógio Garmin (duração, fases, agitação e estresse); estimativa, não exame."}));
-    return rkCard("Score do sono",corpo,{sub:"Excelente a partir de 90, bom de 80 a 89, regular de 60 a 79 e ruim abaixo de 60 (faixas da Garmin).",origem:"Nota do relógio Garmin; escores por fase nos dados extras."})}
+    return shCard("Score do sono",corpo,{sub:"Excelente a partir de 90, bom de 80 a 89, regular de 60 a 79 e ruim abaixo de 60 (faixas da Garmin).",origem:"Nota do relógio Garmin; escores por fase nos dados extras."})}
   function shSono(C){var L=[],noites=NUCLEO.sauJanela(C.por,C.hoje,14,SAU_C.sono),I=C.ind;
     if(!noites.length&&!I){L.push(h("div",{class:"rh-largo"},rkEstado("vazio","Sem dados de sono.")));return L}
     var j7=NUCLEO.sauJanela(C.por,C.hoje,7,SAU_C.sono),m7=j7.length>=5?NUCLEO.sauMedia(NUCLEO.sauVals(j7)):null,meta=C.pr.sonoH,reg=NUCLEO.sauRegularidade(C.por,C.hoje,14),ult=noites[noites.length-1],uSono=ult?C.por[ult.data].sono:null;
@@ -183,28 +161,30 @@
         return racDica.ligar(h("div",{class:"sh-estrow",tabindex:"0"},h("span",{class:"sh-estd",text:shData(n.data)}),
           h("span",{class:"sh-estbar",style:"width:"+(tot/mx*100).toFixed(1)+"%"},SH_FASES.map(function(f){return s[f[0]]?h("i",{class:f[2],style:"flex:"+s[f[0]]}):null})),h("span",{class:"sh-estt",text:shV(shHm(s.total))})),
           function(){var m=shDiaInfo(n.data);return [m.nome,shPrefs().ocultar?"valor oculto":shHm(s.total)+" de sono"+(s.nota?" · nota "+s.nota:"")+" · "+SH_FASES.filter(function(f){return s[f[0]]}).map(function(f){return f[1].toLowerCase()+" "+shHm(s[f[0]]/3600)}).join(", ")]})})))}
-    esq.appendChild(rkCard("Estágios do sono",ce,{sub:"Profundo, REM, leve e acordado nas últimas noites.",origem:"Estimativa do relógio por frequência cardíaca e movimento: serve para ver tendência, não é exame de sono nem diagnóstico."}));
+    esq.appendChild(shCard("Estágios do sono",ce,{sub:"Profundo, REM, leve e acordado nas últimas noites.",origem:"Estimativa do relógio por frequência cardíaca e movimento: serve para ver tendência, não é exame de sono nem diagnóstico."}));
     /* horários e regularidade */
     var ch=h("div",{class:"rac-pilha",style:"gap:12px"}),hs=noites.slice(-7).map(function(n){var s=C.por[n.data].sono;return {titulo:dataBR(n.data).slice(0,5)+" · "+shDiaInfo(n.data).nome.split(",")[0],sub:s.inicio?"dormiu "+shV(s.inicio)+" · acordou "+shV(s.fim||"—"):"horário não informado",meta:shV(shHm(n.v)+(s.nota!=null?" · "+s.nota:""))}});
     ch.appendChild(hs.length?rkLista(hs):rkEstado("vazio","Sem horários."));
     ch.appendChild(h("span",{class:"rac-t-sec",text:reg.suficiente?"Regularidade em "+reg.n+" noites: dormir entre "+shV(reg.dormirMin+" e "+reg.dormirMax)+" (variação de "+shV(reg.dormirDpMin+" min")+").":"Regularidade: menos de 8 noites com horário, então ainda não é calculada."}));
-    dir.appendChild(rkCard("Horários e regularidade",ch,{origem:"O horário vem do relógio só como hora, sem a data; trabalho em turnos distorce."}));
+    dir.appendChild(shCard("Horários e regularidade",ch,{origem:"O horário vem do relógio só como hora, sem a data; trabalho em turnos distorce."}));
     /* meta pessoal */
     var cm=h("div",{class:"rac-pilha",style:"gap:12px"});
     if(m7==null)cm.appendChild(rkEstado("vazio","Sem 5 noites com dado nos últimos 7 dias para comparar com a meta."));
     else{var def=j7.reduce(function(s,x){return s+Math.max(0,meta-x.v)},0);cm.appendChild(rkMedidor(Math.round(m7/meta*100),null,"Média de 7 dias frente à meta",shV(shHm(m7)+" de "+meta+" h")));
       cm.appendChild(h("span",{class:"rac-t-sec",text:"Déficit de sono nas "+j7.length+" noites com dado: "+shV(shHm(def))+" (soma do que ficou abaixo da meta; noites acima não compensam)."}))}
-    dir.appendChild(rkCard("Meta pessoal de sono",cm,{sub:"A meta é "+meta+" h e pode ser alterada em Inteligência → Ajustes."}));
-    shCabSinais(C,["s4"]).forEach(function(c){dir.appendChild(c)});
+    dir.appendChild(shCard("Meta pessoal de sono",cm,{sub:"A meta é "+meta+" h e muda na engrenagem ⚙."}));
     var a5=NUCLEO.sauSonoVfc(C.dias,C.hoje),c5=h("div",{class:"rac-pilha",style:"gap:12px"});
-    c5.appendChild(a5.mostrar?rkAlerta("info","Associação entre sono e VFC",C.pr.ocultar?"detalhes ocultos":"Nas "+a5.n+" noites com os dois dados das últimas 8 semanas, a VFC "+(a5.r>0?"acompanha":"anda no sentido oposto d")+(a5.r>0?" a duração do sono":"a duração do sono")+" (correlação "+String(a5.r).replace(".",",")+"). É uma associação, não prova que um causa o outro."):
+    c5.appendChild(a5.mostrar?h("p",{style:"margin:0",text:C.pr.ocultar?"Associação entre sono e VFC (detalhes ocultos).":"Associação entre sono e VFC: nas "+a5.n+" noites com os dois dados das últimas 8 semanas, a VFC "+(a5.r>0?"acompanha":"anda no sentido oposto d")+(a5.r>0?" a duração do sono":"a duração do sono")+" (correlação "+String(a5.r).replace(".",",")+"). É uma associação, não prova que um causa o outro."}):
       rkEstado("neutro","Sem associação para mostrar: "+a5.motivo+". Janela: "+a5.janela+"; "+a5.n+" pares válidos."));
-    dir.appendChild(rkCard("Sono × VFC",c5,{origem:"Só aparece com pelo menos 8 pares e correlação de 0,4 ou mais (em módulo)."}));
+    dir.appendChild(shCard("Sono × VFC",c5,{origem:"Só aparece com pelo menos 8 pares e correlação de 0,4 ou mais (em módulo)."}));
     return L}
   /* ---- Atividades ---- */
   function shLinhaAtiv(a,esc){var d=a.dados,T=ativTipo(a.tipo),l=[distTxt(a),d.duracao?durTxt(d.duracao):"",ritmo(a),d.fc?"batimentos "+Math.round(d.fc)+(d.fcMax?" (máx. "+Math.round(d.fcMax)+")":""):"",d.carga?"carga "+Math.round(d.carga):"",d.series?d.series+" séries":""].filter(Boolean).join(" · ");
     return {titulo:T[1]+" "+(NUCLEO.sauNomeAtiv(d.nome)||T[0])+(d.recorde?" 🏅":""),sub:new Date(a.inicio).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",year:"2-digit"})+", "+a.inicio.slice(11,16)+(d.local&&!esc&&(d.nome||"").indexOf(d.local)<0?" · "+d.local:"")+(l?" · "+shV(l):""),
       meta:d.efeitoAerobico?"efeito "+shV(fmtN(d.efeitoAerobico)):null,href:"#saude/treino/"+a.id}}
+  /* várias caminhadas no mesmo dia viram uma linha só (NUCLEO.sauAgruparCaminhadas); o toque abre a mais longa */
+  function shLinhaCam(g){var T=ativTipo("walking"),maior=g.itens.slice().sort(function(a,b){return (b.dados.distancia||0)-(a.dados.distancia||0)})[0];
+    return {titulo:T[1]+" "+g.n+" caminhadas",sub:new Date(g.data+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",year:"2-digit"})+" · "+g.itens.map(function(a){return a.inicio.slice(11,16)}).reverse().join(", ")+" · "+shV(shN(g.distanciaKm,1)+" km · "+durTxt(g.duracaoSeg)),href:"#saude/treino/"+maior.id}}
   function shChips(opcs,atual,aoMudar,rotulo){var cx=h("div",{class:"ag-chips",role:"group","aria-label":rotulo});
     opcs.forEach(function(o){var b=h("button",{type:"button",class:"rac-chip","aria-pressed":String(atual===o[0]),text:o[1]});b.onclick=function(){aoMudar(o[0])};cx.appendChild(b)});return cx}
   function shAtividades(C,S){var L=[],todas=C.ativs;
@@ -223,7 +203,7 @@
     k.appendChild(rkKpi({rotulo:"Atividades",valor:shV(String(r.n)),apoio:cons.diasAtivos+" dias ativos no período"}));
     /* "Por semana" é a conta da meta de treinos: sem caminhada. Com o filtro em caminhada não há o que contar (ela não conta para a meta) */
     var fm=fil.filter(NUCLEO.sauContaTreino),cm=NUCLEO.pnConsistencia(fm.map(function(a){return a.inicio}),ini,C.hoje),soCam=fil.length>0&&!fm.length;
-    k.appendChild(rkKpi({rotulo:"Por semana",valor:soCam?"—":shV(shN(cm.porSemana,1)),apoio:soCam?"caminhada não conta para a meta de treinos":"meta pessoal "+C.pr.treinos+(C.pr.treinos===1?" treino":" treinos")+" por semana (sem caminhada)",alerta:!soCam&&cm.porSemana<C.pr.treinos&&fm.length>0}));
+    k.appendChild(rkKpi({rotulo:"Por semana",valor:soCam?"—":shV(shN(cm.porSemana,1)),apoio:soCam?"caminhada não conta para a meta de treinos":"meta pessoal "+C.pr.treinos+(C.pr.treinos===1?" treino":" treinos")+" por semana (sem caminhada)"}));
     k.appendChild(rkKpi({rotulo:"Semanas ativas",valor:shV(cons.semanasAtivas+" de "+cons.semanas),apoio:"sequência atual: "+cons.sequenciaAtual+(cons.sequenciaAtual===1?" semana":" semanas")+" · recorde "+cons.maiorSequencia}));
     k.appendChild(rkKpi({rotulo:"Tempo e distância",valor:shV(durTxt(r.duracaoSeg)),apoio:shV(shN(r.distanciaKm,0)+" km")+(r.fcMedia?" · FC média "+shV(String(Math.round(r.fcMedia))):"")}));
     L.push(k);
@@ -231,31 +211,31 @@
     /* a lista, com todos os tipos (inclusive os que o quadro antigo escondia) */
     var cl=h("div",{class:"rac-pilha",style:"gap:12px"});
     if(!fil.length)cl.appendChild(rkEstado("vazio","Nenhuma atividade nesta modalidade e período.",(SH.tipo||SH.pAtiv!=="tudo")?(function(){var b=rkBtn("sec","Mostrar tudo");b.onclick=function(){SH.tipo="";SH.pAtiv="tudo";shPintar(S)};return b})():null));
-    else{cl.appendChild(rkLista(fil.slice(0,SH.mais).map(function(a){return shLinhaAtiv(a,C.pr.esconderLocal)}),true));
-      if(fil.length>SH.mais){var mais=rkBtn("sec","Ver mais ("+(fil.length-SH.mais)+")");mais.onclick=function(){SH.mais+=50;shPintar(S)};cl.appendChild(mais)}}
-    esq.appendChild(rkCard("Histórico de atividades",cl,{sub:fil.length+(fil.length===1?" atividade":" atividades")+" desde "+dataBR(ini)+". Toque numa para ver o treino completo.",origem:"Inclui aparelhos, águas abertas e bike, que o quadro antigo escondia."}));
+    else{var grp=NUCLEO.sauAgruparCaminhadas(fil);cl.appendChild(rkLista(grp.slice(0,SH.mais).map(function(x){return x.cam?shLinhaCam(x.cam):shLinhaAtiv(x.a,C.pr.esconderLocal)}),true));
+      if(grp.length>SH.mais){var mais=rkBtn("sec","Ver mais ("+(grp.length-SH.mais)+")");mais.onclick=function(){SH.mais+=50;shPintar(S)};cl.appendChild(mais)}}
+    esq.appendChild(shCard("Histórico de atividades",cl,{sub:fil.length+(fil.length===1?" atividade":" atividades")+" desde "+dataBR(ini)+". Caminhadas do mesmo dia ficam juntas numa linha. Toque numa para ver o treino completo."}));
     /* S6: carga semanal, na escala da Garmin (sem misturar com minutos) */
     var sems=NUCLEO.sauCargaSemanal(todas,C.hoje,8),v=NUCLEO.sauCargaVariacao(sems),cc=h("div",{class:"rac-pilha",style:"gap:12px"}),B=sems.map(function(w){return {nome:"semana de "+dataBR(w.sem),cima:w.sem.slice(8),baixo:"seg"}});
     if(!sems.some(function(w){return w.carga>0}))cc.appendChild(rkEstado("vazio","Nenhum treino com carga de exercício registrada nas últimas 8 semanas."));
     else{cc.appendChild(h("div",{class:"rac-grafico"},rsColunas(B,sems.map(function(w){return w.carga}),function(x){return shV(String(Math.round(x)))},function(i){var w=sems[i],q=v.semanas[i];return [B[i].nome+(q.parcial?" (em andamento)":""),shPrefs().ocultar?"valor oculto":"carga "+w.carga+" · "+w.treinos+(w.treinos===1?" treino":" treinos")+(q.media4!=null?" · média das 4 anteriores "+Math.round(q.media4):"")+(w.semCarga?" · "+w.semCarga+" sem carga":"")]})));
-      var FR={alta_persistente:["aviso","Carga acima do habitual nas duas últimas semanas completas (1,3× a média das 4 anteriores ou mais). Observe a recuperação."],queda_persistente:["info","Carga abaixo do habitual nas duas últimas semanas completas (0,7× a média das 4 anteriores ou menos)."],
+      var FR={alta_persistente:["aviso","Carga acima do habitual nas duas últimas semanas completas (1,3× a média das 4 anteriores ou mais)."],queda_persistente:["info","Carga abaixo do habitual nas duas últimas semanas completas (0,7× a média das 4 anteriores ou menos)."],
         pico_isolado:["neutro","Houve uma semana bem acima da média, mas isolada: um pico não é tendência."],estavel:["ok","Carga dentro do habitual."],insuficiente:["neutro","Sem base para comparar: é preciso 4 semanas de referência com pelo menos 3 treinos com carga."]};
-      cc.appendChild(rkEstado(FR[v.estado][0]==="ok"?"ok":FR[v.estado][0]==="aviso"?"aviso":"vazio",FR[v.estado][1]));
+      cc.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:FR[v.estado][1]}));
       var sc=sems.reduce(function(s,w){return s+w.semCarga},0);if(sc)cc.appendChild(h("span",{class:"rac-t-sec",text:sc+(sc===1?" treino sem carga registrada não entra":" treinos sem carga registrada não entram")+" (a carga da Garmin não é substituída por minutos)."}))}
-    dir.appendChild(rkCard("Carga semanal",cc,{sub:"Soma da carga de exercício da Garmin, de segunda a domingo, comparada com a média das 4 semanas anteriores.",origem:"A semana em andamento aparece, mas não decide a leitura. A carga é uma estimativa da Garmin."}));
+    dir.appendChild(shCard("Carga semanal",cc,{sub:"Soma da carga de exercício da Garmin, de segunda a domingo, comparada com a média das 4 semanas anteriores.",origem:"A semana em andamento aparece, mas não decide a leitura. A carga é uma estimativa da Garmin."}));
     /* S9: musculação */
     var mu=NUCLEO.sauMusculacao(todas,C.hoje,Math.min(dias,365)),cmu=h("div",{class:"rac-pilha",style:"gap:12px"});
     if(!mu.sessoes)cmu.appendChild(rkEstado("vazio","Nenhuma sessão de musculação no período."));
     else{cmu.appendChild(rsKpis([["Sessões",shV(String(mu.sessoes))],["Mediana do intervalo",mu.mediana!=null?shV(mu.mediana+(mu.mediana===1?" dia":" dias")):"—"],["Maior intervalo",mu.maior!=null?shV(mu.maior+(mu.maior===1?" dia":" dias")):"—"],["Em dias seguidos",mu.intervalos.length?shV(String(mu.consecutivos)):"—"],
         ["Séries (total)",mu.comSeries?shV(String(mu.series)):"—"],["Repetições (total)",mu.comRepeticoes?shV(String(mu.repeticoes)):"—"]]));
       cmu.appendChild(h("span",{class:"rac-t-sec",text:(mu.dias<2?"Com uma sessão só não há intervalo. ":"")+"Séries e repetições somam só as sessões em que o relógio registrou ("+mu.comSeries+" de "+mu.sessoes+"). O histórico não guarda exercício nem grupo muscular, então o RAC não diz o que foi treinado."}))}
-    dir.appendChild(rkCard("Musculação",cmu,{sub:"Intervalo entre sessões, em dias."}));
+    dir.appendChild(shCard("Musculação",cmu,{sub:"Intervalo entre sessões, em dias."}));
     var rs=NUCLEO.sauResumoAtiv(fil);
-    if(rs.n)dir.appendChild(rkCard("Esforço no período",rsKpis([["Efeito aeróbico (média)",rs.efeitoAerobico!=null?shV(shN(rs.efeitoAerobico,1)):"—"],["Efeito anaeróbico (média)",rs.efeitoAnaerobico!=null?shV(shN(rs.efeitoAnaerobico,1)):"—"],["FC média",rs.fcMedia!=null?shV(String(Math.round(rs.fcMedia))):"—"]]),
+    if(rs.n)dir.appendChild(shCard("Esforço no período",rsKpis([["Efeito aeróbico (média)",rs.efeitoAerobico!=null?shV(shN(rs.efeitoAerobico,1)):"—"],["Efeito anaeróbico (média)",rs.efeitoAnaerobico!=null?shV(shN(rs.efeitoAnaerobico,1)):"—"],["FC média",rs.fcMedia!=null?shV(String(Math.round(rs.fcMedia))):"—"]]),
       {sub:"Efeito de 0 a 5: de 2 a 3 mantém o condicionamento, de 3 a 4 melhora, acima de 4 é muito puxado.",origem:"Médias só das "+rs.comEfeito+" atividades que têm o dado."}));
     return L}
   /* ---- Condicionamento ---- */
-  function shCondicionamento(C){var L=[],v=NUCLEO.sauVo2(C.ativs,C.hoje),esq=h("div",{class:"rh-prio sh-col"}),dir=h("div",{class:"rh-lado sh-col"});L.push(esq,dir);
+  function shCondicionamento(C){var L=[],v=NUCLEO.sauVo2(C.ativs,C.hoje),G=h("div",{class:"rh-dois"}),dir=G;L.push(G);
     var cv=h("div",{class:"rac-pilha",style:"gap:12px"});
     if(!v.n)cv.appendChild(rkEstado("vazio","Nenhuma atividade registrou VO₂ máx. A Garmin só informa esse valor em certos treinos (em geral corrida e bike ao ar livre); o RAC não estima o que não existe."));
     else{var TD={subindo:["ok","Subindo: a mediana de 4 semanas subiu 1 ponto ou mais nas duas comparações seguidas."],caindo:["aviso","Caindo: a mediana de 4 semanas caiu 1 ponto ou mais nas duas comparações seguidas."],estavel:["ok","Estável: sem mudança persistente de 1 ponto ou mais."],insuficiente:["vazio","Ainda sem amostra para dizer a tendência (precisa de pelo menos 2 valores em cada janela de 4 semanas)."]};
@@ -263,23 +243,22 @@
       cv.appendChild(rkEstado(TD[v.tendencia][0],TD[v.tendencia][1]));
       if(v.movel.length>=2){var B=v.movel.map(function(m){return {nome:"4 semanas até "+dataBR(m.fim),cima:m.fim.slice(8),baixo:MES3[+m.fim.slice(5,7)-1]}}),mn=Math.min.apply(null,v.movel.map(function(m){return m.med}))-2;
         cv.appendChild(h("div",{class:"rac-grafico"},rsColunas(B,v.movel.map(function(m){return Math.max(1,m.med-mn)}),function(s){return shV(shN(s+mn,1))},function(i){return [B[i].nome,shPrefs().ocultar?"valor oculto":"mediana "+shN(v.movel[i].med,1)+" · "+v.movel[i].n+" valores"]})))}}
-    esq.appendChild(rkCard("VO₂ máx",cv,{sub:"Mediana móvel de 4 semanas, só com valores presentes nas atividades.",origem:"O valor muda pouco e depende do tipo de treino; períodos de 3 e 6 meses só aparecem com amostra nas duas pontas."}));
+    if(v.n)G.appendChild(shCard("VO₂ máx",cv,{sub:"Mediana móvel de 4 semanas, só com valores presentes nas atividades.",origem:"O valor muda pouco e depende do tipo de treino; períodos de 3 e 6 meses só aparecem com amostra nas duas pontas."}));
     /* minutos de intensidade por semana */
     var ms=NUCLEO.sauMinutosSemana(C.dias,C.hoje,12),cm=h("div",{class:"rac-pilha",style:"gap:12px"}),B2=ms.map(function(w){return {nome:"semana de "+dataBR(w.sem),cima:w.sem.slice(8),baixo:"seg"}});
     if(!ms.some(function(w){return w.min!=null}))cm.appendChild(rkEstado("vazio","O relógio não registrou minutos de intensidade nestas semanas."));
     else{cm.appendChild(h("div",{class:"rac-grafico"},rsColunas(B2,ms.map(function(w){return w.min||0}),function(x){return shV(String(Math.round(x)))},function(i){var w=ms[i];return [B2[i].nome+(w.parcial?" (em andamento)":""),w.min==null?"sem registro":shPrefs().ocultar?"valor oculto":w.min+" min de "+w.meta+" · "+w.dias+(w.dias===1?" dia":" dias")+" medidos"]})));
       var at=ms[ms.length-1],ant=ms[ms.length-2];cm.appendChild(rkMedidor(Math.min(100,Math.round((at.min||0)/at.meta*100)),null,"Semana atual frente à meta de "+at.meta+" min",shV((at.min||0)+" de "+at.meta+" min (em andamento)")));
       cm.appendChild(h("span",{class:"rac-t-sec",text:"Semana anterior: "+(ant&&ant.min!=null?shV(ant.min+" min")+(ant.min>=ant.meta?" (meta atingida)":" (abaixo da meta)"):"sem registro")+". Conta da Garmin: minutos moderados + 2 × minutos vigorosos."}))}
-    dir.appendChild(rkCard("Minutos de intensidade",cm,{sub:"Meta semanal de 150 minutos.",origem:"Vêm do resumo diário; semanas com dias sem medida podem ficar abaixo do real."}));
+    dir.appendChild(shCard("Minutos de intensidade",cm,{sub:"Meta semanal de 150 minutos.",origem:"Vêm do resumo diário; semanas com dias sem medida podem ficar abaixo do real."}));
     /* eficiência aeróbica */
-    var ef=NUCLEO.sauEficiencia(C.ativs,C.hoje),ce=h("div",{class:"rac-pilha",style:"gap:12px"}),NT={running:"Corrida",treadmill_running:"Esteira",walking:"Caminhada"};
-    if(!ef.length)ce.appendChild(rkEstado("vazio","Sem atividades comparáveis (corrida, esteira ou caminhada de 2 km ou mais, com batimentos e relevo registrados)."));
-    else ef.forEach(function(e){if(e.comparavel){var dif=(e.atual-e.anterior)/e.anterior*100;ce.appendChild(rkLista([{titulo:NT[e.tipo],sub:"mediana das últimas 4 semanas × 4 anteriores, em metros por batimento",
+    var ef=NUCLEO.sauEficiencia(C.ativs,C.hoje).filter(function(e){return e.comparavel}),ce=h("div",{class:"rac-pilha",style:"gap:12px"}),NT={running:"Corrida",treadmill_running:"Esteira",walking:"Caminhada"};
+    ef.forEach(function(e){if(e.comparavel){var dif=(e.atual-e.anterior)/e.anterior*100;ce.appendChild(rkLista([{titulo:NT[e.tipo],sub:"mediana das últimas 4 semanas × 4 anteriores, em metros por batimento",
         meta:shV(shN(e.atual,2)+" × "+shN(e.anterior,2)+" ("+(dif>0?"+":"−")+Math.abs(Math.round(dif))+"%)")}]));ce.appendChild(h("span",{class:"rac-t-sec",text:"Diferença observada em "+e.nAtual+" e "+e.nAnterior+" atividades de esforço e terreno parecidos (FC perto de "+shV(String(Math.round(e.fcRef)))+" bpm). Calor, vento e sono não são guardados: o RAC não afirma melhora."}))}
       else ce.appendChild(rkEstado("vazio",NT[e.tipo]+": comparação inadequada ("+e.motivo+"). "+e.comparaveis+" de "+e.elegiveis+" atividades elegíveis têm esforço parecido."))});
-    dir.appendChild(rkCard("Eficiência aeróbica",ce,{sub:"Metros por batimento em atividades do mesmo tipo, de terreno quase plano e esforço parecido.",origem:"Maior costuma ser melhor, desde que as condições sejam as mesmas."}));
+    if(ef.length)dir.appendChild(shCard("Eficiência aeróbica",ce,{sub:"Metros por batimento em atividades do mesmo tipo, de terreno quase plano e esforço parecido.",origem:"Maior costuma ser melhor, desde que as condições sejam as mesmas."}));
     var fit=(C.dias.slice().reverse().filter(function(q){return q.dados.idadeFitness})[0]);
-    dir.appendChild(rkCard("Idade do condicionamento",fit?rsKpis([["Valor atual",shV(shN(fit.dados.idadeFitness.fitness,1)+" anos")],["Idade real",shV(String(fit.dados.idadeFitness.real))],["Possível",shV(shN(fit.dados.idadeFitness.possivel,1)+" anos")]]):rkEstado("vazio","Sem valor registrado."),
+    if(fit)dir.appendChild(shCard("Idade do condicionamento",fit?rsKpis([["Valor atual",shV(shN(fit.dados.idadeFitness.fitness,1)+" anos")],["Idade real",shV(String(fit.dados.idadeFitness.real))],["Possível",shV(shN(fit.dados.idadeFitness.possivel,1)+" anos")]]):rkEstado("vazio","Sem valor registrado."),
       {sub:fit?"Valor atual, de "+dataBR(fit.data)+".":"",origem:"O relógio só guarda o valor mais recente: não há histórico nem tendência."}));
     return L}
   /* ---- Tendências ---- */
@@ -298,48 +277,30 @@
       ct.appendChild(rsKpis([["Média do período",shV(M[3](media))],["Melhor",shV(M[3](M[5]?mx:mn))],["Pior",shV(M[3](M[5]?mn:mx))],["Último × média",shV((dif>0?"+":"−")+M[3](Math.abs(dif)))+(Math.abs(dif)<media*0.03?"":bom?" ✓":" ⚠")]]));
       ct.appendChild(h("div",{class:"rac-grafico"},rsColunas(g.map(function(x){return {nome:x.det,cima:x.cima,baixo:x.baixo}}),vs.map(function(v){return Math.max(1,v-base)}),function(s){return shV(M[0]==="sono"?shHm(s+base).replace(/^(\d+)h(\d+)$/,"$1:$2"):M[0]==="passos"?(s+base>=1000?fmtN(Math.round((s+base)/100)/10)+"k":String(Math.round(s+base))):String(Math.round(s+base)))},function(i){return [g[i].det,shPrefs().ocultar?"valor oculto":M[1]+": "+M[3](vs[i])]})));
       if(base)ct.appendChild(h("span",{class:"rac-t-legenda",text:"As colunas começam perto do menor valor para destacar a variação."}))}
-    L.push(h("div",{class:"rh-largo"},rkCard("Tendência: "+M[1],ct,{sub:"30 dias = um valor por dia; 3 meses = média por semana; 1 ano = média por mês."})));
+    L.push(h("div",{class:"rh-largo"},shCard("Tendência: "+M[1],ct,{sub:"30 dias = um valor por dia; 3 meses = média por semana; 1 ano = média por mês."})));
     /* S11: últimas 4 semanas × 4 anteriores, separando tendência de oscilação */
     var mu=NUCLEO.sauMudancas(C.dias,C.hoje),SE={tendencia:["aviso","tendência"],oscilacao:["neutro","oscilação"],estavel:["ok","estável"],sem:["neutro","sem amostra"]};
-    L.push(h("div",{class:"rh-largo"},rkCard("Últimas 4 semanas × 4 anteriores",rkLista(mu.map(function(m){var f=function(v){return shN(v,m.dec)+" "+m.un};
+    L.push(h("div",{class:"rh-largo"},shCard("Últimas 4 semanas × 4 anteriores",rkLista(mu.map(function(m){var f=function(v){return shN(v,m.dec)+" "+m.un};
         return {titulo:m.nome,sub:m.estado==="sem"?m.motivo:"mediana "+shV(f(m.atual))+" × "+shV(f(m.anterior))+" ("+shV((m.dif>0?"+":"−")+shN(Math.abs(m.dif),m.dec))+") · "+m.nAtual+" e "+m.nAnterior+" dias com dado"+
           (m.estado==="tendencia"?" · repetiu na janela deslocada 2 semanas ("+(m.melhor?"a favor":"contra")+")":m.estado==="oscilacao"?" · não se repetiu na janela deslocada: oscilação":""),meta:rkSelo(SE[m.estado][0],SE[m.estado][1])}})),
       {sub:"Mediana de 4 semanas contra as 4 anteriores, com limiar próprio de cada medida. Só vira tendência se a mesma direção se repetir numa segunda janela, deslocada 2 semanas; senão é oscilação normal.",origem:"Precisa de 20 dias com a medida em cada janela. Sazonalidade, férias e doença também mudam estes números."})));
     return L}
-  /* ---- Inteligência ---- */
-  function shInteligencia(C,S){var L=[],oc=C.pr.ocultar;
-    L.push(h("div",{class:"rh-largo"},rkAlerta("info","Regras abertas, sem IA","Tudo aqui é cálculo do RAC a partir dos seus registros do relógio, sem chamada paga. Cada sinal mostra o que foi observado, a comparação com o seu normal, a janela e a amostra, uma hipótese (marcada) e uma orientação leve. "+NUCLEO.SAU_LIMITE)));
-    var G=h("div",{class:"rh-dois"});L.push(G);shCabSinais(C,["s1","s2","s3","s4"]).forEach(function(c){G.appendChild(c)});
-    /* análises semanais e mensais, só com amostra suficiente */
-    var sems=NUCLEO.sauCargaVariacao(NUCLEO.sauCargaSemanal(C.ativs,C.hoje,8)),a5=NUCLEO.sauSonoVfc(C.dias,C.hoje),r8=NUCLEO.sauRecuperacaoTreino(C.dias,C.ativs,C.hoje),mu=NUCLEO.sauMudancas(C.dias,C.hoje),tend=mu.filter(function(m){return m.estado==="tendencia"}),v=NUCLEO.sauVo2(C.ativs,C.hoje);
-    var linhas=[
-      {titulo:"Sono × VFC",sub:a5.mostrar&&!oc?"correlação "+String(a5.r).replace(".",",")+" em "+a5.n+" noites (associação, não causa)":"não mostrada: "+a5.motivo,meta:rkSelo(a5.mostrar?"info":"neutro",a5.mostrar?"associação":"sem associação")},
-      {titulo:"Recuperação depois de treino forte",sub:r8.n&&!oc?"a VFC costuma voltar à mediana em "+shN(r8.mediana,0)+(r8.mediana===1?" dia":" dias")+" (mediana de "+r8.n+" treinos; treino forte = carga de "+r8.limiar+" ou mais)"+(r8.naoVoltou?"; "+r8.naoVoltou+" não voltaram em 5 dias":""):r8.n?"calculada (valores ocultos)":"não calculada: "+r8.motivo,meta:rkSelo(r8.n?"info":"neutro",r8.n?"calculada":"sem amostra")},
-      {titulo:"Carga de treino",sub:{alta_persistente:"acima do habitual nas 2 últimas semanas completas",queda_persistente:"abaixo do habitual nas 2 últimas semanas completas",pico_isolado:"um pico isolado, não é tendência",estavel:"dentro do habitual",insuficiente:"sem base (4 semanas de referência com 3 treinos com carga)"}[sems.estado],meta:rkSelo(sems.estado==="alta_persistente"?"aviso":sems.estado==="estavel"?"ok":"neutro",sems.estado==="alta_persistente"?"em observação":sems.estado==="estavel"?"estável":"sem sinal")},
-      {titulo:"Mudança persistente (4 semanas × 4)",sub:tend.length?tend.map(function(m){return m.nome.toLowerCase()+" "+m.dir+(m.melhor?" (a favor)":" (contra)")}).join("; "):"nenhuma medida com a mesma direção em duas janelas",meta:rkSelo(tend.length?"aviso":"ok",tend.length?tend.length+(tend.length===1?" tendência":" tendências"):"sem tendência")},
-      {titulo:"VO₂ máx",sub:v.n?"tendência "+{subindo:"subindo",caindo:"caindo",estavel:"estável",insuficiente:"ainda sem amostra"}[v.tendencia]:"nenhum treino registrou VO₂ máx",meta:rkSelo(v.n?"info":"neutro",v.n?"calculada":"sem dados")}];
-    L.push(h("div",{class:"rh-largo"},rkCard("Análises de padrão",rkLista(linhas),{sub:"Cada uma só aparece com a amostra mínima definida na regra; senão diz por que não foi calculada.",origem:"Os detalhes estão nas abas Sono, Atividades, Condicionamento e Tendências."})));
-    /* histórico dos sinais: quando começaram e quando deixaram de ser relevantes */
-    var eps=[];C.sin.sinais.forEach(function(s){s.episodios.forEach(function(e){eps.push({nome:s.nome,e:e})})});eps.sort(function(a,b){return a.e.desde<b.e.desde?1:-1});
-    var ch=eps.length?rkLista(eps.map(function(x){return {titulo:x.nome,sub:shEp(x.e),marca:x.e.aberto?"media":"ok"}})):rkEstado("vazio","Nenhum sinal persistente nos últimos 60 dias.");
-    L.push(h("div",{class:"rh-largo"},rkCard("Histórico dos sinais",ch,{sub:"Um sinal liga quando o padrão se repete e só desliga depois de 2 dias normais seguidos (histerese).",origem:"Janela de 60 dias."})));
-    L.push(h("div",{class:"rh-dois"},shQualidade(C),shAjustes(C,S)));
-    /* padrões do diário e do treino: as regras anteriores, preservadas */
-    var ins=NUCLEO.saudeInsights(C.dias,C.ativs,C.hoje,isOwner());
-    if(ins.length&&!oc)L.push(h("div",{class:"rh-largo"},rkRecolher("Padrões do diário e do treino","(regras anteriores)",h("div",{class:"rac-pilha",style:"gap:8px"},rkLista(ins.map(function(t){return {titulo:t}})),
-      h("span",{class:"rac-t-legenda",text:"Cálculo anterior à modernização, mantido como estava: a “carga” pode usar minutos quando a Garmin não informa carga, e a correlação mínima é mais baixa que a das análises acima. Use como pista, não como conclusão."})))));
-    var lg=shLegado(S);if(lg)L.push(h("div",{class:"rh-largo"},lg));
-    var ex=shExtras(S);if(ex)L.push(h("div",{class:"rh-largo"},ex));
-    return L}
+  /* ---- Evolução: tendências e condicionamento numa aba só ---- */
+  function shEvolucao(C,S){return shTendencias(C,S).concat(shCondicionamento(C))}
+  /* ---- Sono e recuperação numa aba só ---- */
+  function shSonoRecuperacao(C){return shSono(C).concat(shRecuperacao(C))}
+  /* ---- Ajustes (engrenagem): metas e preferências, saúde dos dados, dados extras do relógio e histórico anterior ---- */
+  function shAjustesAba(C,S){var L=[h("div",{class:"rh-dois"},shAjustes(C,S),shQualidade(C))],ex=shExtras(S),lg=shLegado(S);
+    if(ex)L.push(h("div",{class:"rh-largo"},ex));if(lg)L.push(h("div",{class:"rh-largo"},lg));return L}
   /* S12: saúde dos dados */
   function shQualidade(C){var q=C.sin.qualidade,NM={sono:"Sono",vfc:"VFC",fc:"FC de repouso",estresse:"Estresse",bb:"Body Battery"},corpo=h("div",{class:"rac-pilha",style:"gap:12px"});
     if(q.vazio)corpo.appendChild(rkEstado("vazio","Nenhum registro do relógio ainda."));
-    else{corpo.appendChild(rkEstado(q.suprime?"aviso":"ok",q.suprime?"Dados desatualizados: "+q.motivo+". Os sinais ficam suspensos até o relógio sincronizar.":"Dados em dia (última atualização há cerca de "+q.atrasoH+" h)."));
+    else{corpo.appendChild(rkEstado(q.suprime?"aviso":"ok",q.suprime?"Dados desatualizados: "+q.motivo+".":"Dados em dia (última atualização há cerca de "+q.atrasoH+" h)."));
       corpo.appendChild(rkLista(Object.keys(q.cobertura).map(function(k){var c=q.cobertura[k];return {titulo:NM[k],sub:c.n+" de "+c.de+" dias com dado",meta:rkSelo(c.pct>=70?"ok":"aviso",c.pct+"%"),marca:c.pct>=70?"ok":"media"}})));
       corpo.appendChild(h("span",{class:"rac-t-sec",text:"Último dia com registro: "+dataBR(q.ultimo)+". Dia sem linha pode ser relógio sem sincronizar ou sem uso: o RAC não os distingue."}))}
-    var lei=SH.lei;if(lei&&lei.estado==="parcial")corpo.appendChild(rkAlerta("aviso","Leitura parcial",lei.falhas.join("; ")));
+    var lei=SH.lei;if(lei&&lei.estado==="parcial")corpo.appendChild(rkEstado("aviso","Leitura parcial: "+lei.falhas.join("; ")+"."));
     if(isOwner()){var L2=SAUDE.legado||{dias:0,ativs:0};corpo.appendChild(h("span",{class:"rac-t-legenda",text:"Preservados e fora das análises: "+L2.dias+" dias e "+L2.ativs+" treinos anteriores a "+dataBR(NUCLEO.SAU_MARCO.data)+"."}))}
-    return rkCard("Saúde dos dados",corpo,{sub:"Cobertura nos últimos 14 dias. Abaixo de 70% numa medida, o sinal que depende dela não é calculado.",origem:"Origem: garmin_dia e garmin_ativ, lidos do banco (o relógio só envia ao Garmin Connect quando sincroniza)."})}
+    return shCard("Saúde dos dados",corpo,{sub:"Cobertura nos últimos 14 dias.",origem:"Origem: garmin_dia e garmin_ativ, lidos do banco (o relógio só envia ao Garmin Connect quando sincroniza)."})}
   /* ajustes do dono: metas, ocultar valores e esconder o local (preferências pessoais, PESSOAL.saudePrefs) */
   function shAjustes(C,S){var P=C.pr,corpo=h("div",{class:"rac-pilha",style:"gap:12px"}),fs=rkCampo("Meta de sono (horas por noite)","sh-meta-sono",{ajuda:"Entre 4 e 12. Padrão: 7."}),ft=rkCampo("Meta de treinos por semana","sh-meta-treino",{ajuda:"Inteiro de 1 a 14. Padrão: 3. Caminhada não conta."}),
       is=fs.querySelector("input"),it=ft.querySelector("input"),st=h("p",{class:"rac-t-sec",role:"status",style:"margin:0"});
@@ -351,7 +312,7 @@
       if(!(t>=1&&t<=14)){st.textContent="A meta de treinos precisa ser um número inteiro de 1 a 14.";it.focus();return}
       pessoalGravar("saudePrefs",{sonoH:s,treinos:t,ocultar:o1.c.checked,esconderLocal:o2.c.checked},function(m){st.textContent=m||"✓ Ajustes salvos."});st.textContent="✓ Ajustes salvos.";shPintar(S)};
     [fs,ft,o1.l,o2.l,h("div",{class:"rac-linha-flex"},ok),st].forEach(function(n){corpo.appendChild(n)});
-    return rkCard("Ajustes de Saúde",corpo,{sub:"Só mudam a apresentação e as metas dos sinais. Os dados e as contas continuam os mesmos.",origem:"Guardado na sua conta (preferências pessoais), sem tabela nova."})}
+    return shCard("Ajustes de Saúde",corpo,{sub:"Só mudam a apresentação e as metas dos sinais. Os dados e as contas continuam os mesmos.",origem:"Guardado na sua conta (preferências pessoais), sem tabela nova."})}
   /* histórico anterior ao marco de propriedade: preservado e fora das análises; só o dono mede e recupera (saudeRecuperar, em js/saude.js) */
   function shLegado(S){
     if(!isOwner())return null;var L=SAUDE.legado||{dias:0,ativs:0},M=NUCLEO.SAU_MARCO.data,corpo=h("div",{class:"rac-pilha",style:"gap:12px"});
@@ -372,11 +333,11 @@
     bm.onclick=function(){rodar(true)};
     br.onclick=function(){if(window.confirm("Gravar na sua conta os dias e treinos anteriores a "+dataBR(M)+" que a Garmin ainda devolve e que ainda não estão no banco? Nada que já existe é alterado ou apagado."))rodar(false)};
     [h("div",{class:"rac-linha-flex"},bm,br),st,rel].forEach(function(n){corpo.appendChild(n)});
-    return rkCard("Histórico anterior à posse",corpo,{sub:"A posse do relógio começa em "+dataBR(M)+". O que veio antes é legado: continua guardado no banco e no backup, não entra em nenhuma análise e nunca é apagado.",origem:"Opcional: a recuperação só roda se você pedir."})}
+    return shCard("Histórico anterior à posse",corpo,{sub:"A posse do relógio começa em "+dataBR(M)+". O que veio antes é legado: continua guardado no banco e no backup, não entra em nenhuma análise e nunca é apagado.",origem:"Opcional: a recuperação só roda se você pedir."})}
   /* mapa geral dos percursos (Lote 3): só o dono; respeita "esconder o local" dos Ajustes; usa os mesmos filtros de modalidade e período da aba (saudeMapaGeral, em js/saude.js) */
   function shMapaGeral(fil,C){
     if(!isOwner())return null;
-    if(C.pr.esconderLocal)return rkCard("Mapa geral dos percursos",h("p",{class:"rac-t-sec",style:"margin:0",text:"O local está escondido nos Ajustes de Saúde; o mapa geral fica desligado."}),{origem:"Rotas guardadas na sua conta, só do dono."});
+    if(C.pr.esconderLocal)return shCard("Mapa geral dos percursos",h("p",{class:"rac-t-sec",style:"margin:0",text:"O local está escondido nos Ajustes de Saúde; o mapa geral fica desligado."}),{origem:"Rotas guardadas na sua conta, só do dono."});
     var corpo=h("div",{class:"rac-pilha",style:"gap:12px"}),bm=rkBtn("pri","Mostrar o mapa"),bb=rkBtn("sec","Buscar rotas dos treinos"),st=h("p",{class:"rac-t-sec",role:"status",style:"margin:0"}),caixa=h("div",{style:"height:380px;border-radius:12px;display:none"});
     function limpar(){caixa.style.display="none";if(caixa.__mapa){caixa.__mapa.remove();caixa.__mapa=null}}
     bm.onclick=function(){bm.disabled=true;st.textContent="Lendo as rotas…";limpar();
@@ -391,11 +352,11 @@
       saudeRotasBuscar(function(t){st.textContent=t}).then(function(r){bb.disabled=bm.disabled=false;if(!(r&&r.limitado))st.textContent="✓ Rotas completas. Toque em “Mostrar o mapa”."})
       .catch(function(e){logErro("Garmin (rotas)",e);bb.disabled=bm.disabled=false;st.textContent="Não consegui: "+e.message})};
     [h("div",{class:"rac-linha-flex"},bm,bb,h("a",{class:"rac-btn rac-btn--sec",href:"#mapa/percursos"},"🗺️ Abrir no Mapa")),st,caixa].forEach(function(n){corpo.appendChild(n)});
-    return rkCard("Mapa geral dos percursos",corpo,{sub:"Todos os percursos do filtro acima num só mapa. Só você vê; o ponto de partida aparece como um ponto pequeno.",origem:"Rotas simplificadas (até 150 pontos por treino), guardadas na sua conta."})}
+    return shCard("Mapa geral dos percursos",corpo,{sub:"Todos os percursos do filtro acima num só mapa. Só você vê; o ponto de partida aparece como um ponto pequeno.",origem:"Rotas simplificadas (até 150 pontos por treino), guardadas na sua conta."})}
   /* lugares (Lote 5): mercados (marcação do dono ou sugestão pelo GPS, que ele confirma), passeios por nome do local; só do dono; respeita "esconder o local" */
   function shLugares(fil,C){
     if(!isOwner())return null;
-    if(C.pr.esconderLocal)return rkCard("Lugares: compras e passeios",h("p",{class:"rac-t-sec",style:"margin:0",text:"O local está escondido nos Ajustes de Saúde; os lugares ficam desligados."}),{origem:"Só do dono."});
+    if(C.pr.esconderLocal)return shCard("Lugares: compras e passeios",h("p",{class:"rac-t-sec",style:"margin:0",text:"O local está escondido nos Ajustes de Saúde; os lugares ficam desligados."}),{origem:"Só do dono."});
     var corpo=h("div",{class:"rac-pilha",style:"gap:12px"}),bt=rkBtn("pri","Mostrar lugares"),st=h("p",{class:"rac-t-sec",role:"status",style:"margin:0"}),busca=h("div",{class:"rac-pilha",style:"gap:8px"}),caixa=h("div",{style:"height:380px;border-radius:12px;display:none"}),lista=h("div",{class:"rac-pilha",style:"gap:8px"}),D=null,pick=null,alvo=null,buscaTxt="";
     function marc(){var o=PESSOAL.saudeLugares;return (o&&o.mercados)||{}}
     /* a sugestão para um mercado sem local: 1º o endereço do cadastro do CNPJ, 2º o GPS dos treinos, 3º o nome e a cidade (menos certo); o dono só confirma */
@@ -440,7 +401,7 @@
     bt.onclick=function(){bt.disabled=true;st.textContent="Lendo compras e rotas…";
       saudeLugaresLer().then(function(d){D=d;bt.disabled=false;pintar();achar()}).catch(function(e){logErro("Garmin (lugares)",e);bt.disabled=false;st.textContent="Não consegui: "+e.message})};
     [h("div",{class:"rac-linha-flex"},bt,h("a",{class:"rac-btn rac-btn--sec",href:"#mapa/lugares"},"🗺️ Abrir no Mapa")),st,busca,caixa,lista].forEach(function(n){corpo.appendChild(n)});
-    return rkCard("Lugares: compras e passeios",corpo,{sub:"Onde ficam os mercados e os passeios. O local do mercado é marcação sua (ou sugestão pelo GPS dos treinos, que você confirma); o RAC procura sozinho o endereço de cada mercado pelo CNPJ (cadastro público, BrasilAPI) e o localiza no OpenStreetMap, uma vez por mercado, e você só confirma; o que você digitar na busca também vai ao ViaCEP e ao OpenStreetMap. Só isso sai do RAC.",origem:"Compras do Mercado e rotas dos treinos; marcações guardadas na sua conta, só do dono."})}
+    return shCard("Lugares: compras e passeios",corpo,{sub:"Onde ficam os mercados e os passeios. O local do mercado é marcação sua (ou sugestão pelo GPS dos treinos, que você confirma); o RAC procura sozinho o endereço de cada mercado pelo CNPJ (cadastro público, BrasilAPI) e o localiza no OpenStreetMap, uma vez por mercado, e você só confirma; o que você digitar na busca também vai ao ViaCEP e ao OpenStreetMap. Só isso sai do RAC.",origem:"Compras do Mercado e rotas dos treinos; marcações guardadas na sua conta, só do dono."})}
   /* extras do relógio (Lote 2): só o dono; testar não grava, completar só acrescenta chaves em dias que já existem (saudeExtras, em js/saude.js) */
   function shExtras(S){
     if(!isOwner())return null;var corpo=h("div",{class:"rac-pilha",style:"gap:12px"}),bt=rkBtn("sec","Testar o que a Garmin libera"),bc=rkBtn("pri","Completar desde "+dataBR(NUCLEO.SAU_MARCO.data)),st=h("p",{class:"rac-t-sec",role:"status",style:"margin:0"}),pre=h("pre",{class:"rac-t-legenda",style:"white-space:pre-wrap;margin:0"});
@@ -452,24 +413,26 @@
     bt.onclick=function(){rodar(true)};
     bc.onclick=function(){if(window.confirm("Buscar na Garmin, de "+dataBR(NUCLEO.SAU_MARCO.data)+" até hoje, as curvas do dia, o estado de treino, a respiração e o peso? Só acrescenta dados novos nos dias que já existem; nada é apagado ou trocado."))rodar(false)};
     [h("div",{class:"rac-linha-flex"},bt,bc),st,pre].forEach(function(n){corpo.appendChild(n)});
-    return rkCard("Dados extras do relógio",corpo,{sub:"Batimentos, estresse, Body Battery, oxigenação e peso (endpoints documentados da API pessoal). Estado de treino e prontidão não existem nela. O teste mostra o estado e a estrutura de cada consulta, sem valores e sem gravar nada.",origem:"Função garmin (API pessoal da Garmin), gravados em garmin_dia, só do dono."})}
+    return shCard("Dados extras do relógio",corpo,{sub:"Batimentos, estresse, Body Battery, oxigenação e peso (endpoints documentados da API pessoal). Estado de treino e prontidão não existem nela. O teste mostra o estado e a estrutura de cada consulta, sem valores e sem gravar nada.",origem:"Função garmin (API pessoal da Garmin), gravados em garmin_dia, só do dono."})}
   /* ---- a página ---- */
-  var SH_ABA_FN={geral:shGeral,recuperacao:shRecuperacao,sono:shSono,atividades:shAtividades,condicionamento:shCondicionamento,tendencias:shTendencias,inteligencia:shInteligencia};
+  var SH_ABA_FN={hoje:shGeral,sono:shSonoRecuperacao,treinos:shAtividades,evolucao:shEvolucao,ajustes:shAjustesAba};
+  /* abertura: título, data e UM selo com a hora do último dado (vira aviso discreto quando o relógio passa de 24 h sem sincronizar); a origem fica no ⓘ */
+  function shUltimo(){var ult=null;shDados().dias.forEach(function(d){if(d.atualizado&&(!ult||d.atualizado>ult))ult=d.atualizado});return ult}
   function shAbertura(S,C){var hero=S.hero;hero.innerHTML="";
     var sinc=rkBtn("fantasma","Atualizar agora");S.bt=sinc;if(SAUDE.sinc)sinc.disabled=true;
     sinc.onclick=function(){shSincronizar(S)};
-    var q=C.sin.qualidade;
-    hero.appendChild(h("div",null,h("h2",{text:"Saúde"}),h("p",{class:"rh-hero-data",text:new Date(C.hoje+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}),
-      h("p",{class:"rh-hero-resumo",text:NUCLEO.sauFrase(C.ind,C.sin)}),h("p",{class:"rh-hero-resumo ag-hero-desc",text:"Recuperação, sono, treino e condicionamento a partir do relógio Garmin, sempre comparados com o seu normal, não com a média da população."})));
-    hero.appendChild(h("div",{class:"rh-hero-acoes"},sinc));
+    var q=C.sin.qualidade,ult=shUltimo(),atras=q.suprime&&!q.vazio;
+    hero.appendChild(h("div",null,h("h2",{text:"Saúde"}),h("p",{class:"rh-hero-data",text:new Date(C.hoje+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})})));
+    hero.appendChild(h("div",{class:"rh-hero-acoes"},sinc,h("a",{class:"rac-btn rac-btn--fantasma sh-engr",href:"#saude/ajustes","aria-label":"Ajustes da Saúde",title:"Ajustes da Saúde","aria-current":SH.aba==="ajustes"?"page":null,text:"⚙"})));
     var ctx=h("div",{class:"rh-hero-ctx"});
-    if(q.ultimo)ctx.appendChild(h("span",{class:"rh-chip",text:"Último dado: "+dataBR(q.ultimo)}));
-    ctx.appendChild(h("span",{class:"rh-chip",text:"Origem: banco (relógio Garmin)"}));if(C.pr.ocultar)ctx.appendChild(h("span",{class:"rh-chip",text:"Valores ocultos"}));
-    ctx.appendChild(S.st);hero.appendChild(ctx)}
-  function shAviso(S,C){var q=C.sin.qualidade,a=S.aviso;a.innerHTML="";
-    if(SH.lei&&SH.lei.estado==="parcial")a.appendChild(rkAlerta("aviso","Leitura parcial do relógio","Parte da leitura falhou ("+SH.lei.falhas.join("; ")+"). O que aparece vem do resto; tabelas que falharam não são tratadas como vazias."));
-    if(q.suprime&&!q.vazio)a.appendChild(rkAlerta("aviso","Dados do relógio desatualizados","O último dado tem mais de 24 horas ("+(q.atrasoH>=48?Math.round(q.atrasoH/24)+" dias":q.atrasoH+" h")+"). Os sinais ficam suspensos até a próxima sincronização."));
-    else if(q.baixa.length&&!q.vazio)a.appendChild(rkAlerta("info","Cobertura baixa","Menos de 70% dos últimos 14 dias têm "+q.baixa.map(function(k){return {sono:"sono",vfc:"VFC",fc:"FC de repouso",estresse:"estresse",bb:"Body Battery"}[k]}).join(", ")+". Os sinais que dependem dessas medidas só aparecem quando a janela tem dados suficientes."))}
+    S.st.className="rh-chip"+(atras?" sh-chip-atraso":"");
+    if(!SAUDE.sinc)S.st.textContent=atras?"⚠ Relógio sem sincronizar há "+(q.atrasoH>=48?Math.round(q.atrasoH/24)+" dias":q.atrasoH+" h"):ult?"Dados de "+new Date(ult).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):q.ultimo?"Dados de "+dataBR(q.ultimo):"";
+    ctx.appendChild(S.st);if(C.pr.ocultar)ctx.appendChild(h("span",{class:"rh-chip",text:"Valores ocultos"}));
+    ctx.appendChild(shInfo("Recuperação, sono, treino e condicionamento a partir do relógio Garmin, lidos do banco do RAC e sempre comparados com o seu normal, não com a média da população. O relógio envia os dados quando sincroniza com o Garmin Connect.","a origem dos dados"));
+    hero.appendChild(ctx)}
+  /* só o que impede de confiar na tela: leitura parcial do banco (atraso do relógio fica no selo da abertura) */
+  function shAviso(S,C){var a=S.aviso;a.innerHTML="";
+    if(SH.lei&&SH.lei.estado==="parcial")a.appendChild(rkAlerta("aviso","Leitura parcial do relógio","Parte da leitura falhou ("+SH.lei.falhas.join("; ")+"). O que aparece vem do resto; tabelas que falharam não são tratadas como vazias."))}
   /* pinta a aba atual com o que já foi lido (sem reler o banco) */
   function shPintar(S){var D=shDados(),b=S.corpo;b.innerHTML="";
     if(!D.dias.length&&!D.ativs.length){S.hero.innerHTML="";S.hero.appendChild(h("div",null,h("h2",{text:"Saúde"}),h("p",{class:"rh-hero-resumo",text:"Ainda sem dados do relógio. Toque em “Atualizar agora”."})));
@@ -479,14 +442,13 @@
     b.appendChild(h("p",{class:"rh-largo rac-t-legenda",text:NUCLEO.SAU_LIMITE}))}
   /* "Atualizar agora": o mesmo pedido de sempre à função garmin (dias e treinos); depois relê o banco */
   function shSincronizar(S){if(SAUDE.sinc)return;if(S.bt)S.bt.disabled=true;
-    SAUDE.sinc=saudeSincronizar(function(t){S.st.textContent=t}).then(function(){SH.lei=null;return saudeCarregar()}).then(function(){SAUDE.sinc=null;S.st.textContent="✓ Atualizado agora.";if(S.raiz.isConnected)shPintar(S)})
+    SAUDE.sinc=saudeSincronizar(function(t){S.st.textContent=t}).then(function(){SH.lei=null;return saudeCarregar()}).then(function(){SAUDE.sinc=null;if(S.raiz.isConnected)shPintar(S);S.st.className="rh-chip";S.st.textContent="✓ Atualizado agora."})
       .catch(function(e){SAUDE.sinc=null;if(S.bt)S.bt.disabled=false;logErro("Garmin",e);S.st.textContent=/Failed to send|not found|404|FunctionsFetchError/i.test(e.message)?"A função “garmin” ainda não está no Supabase (veja o passo a passo).":"Não consegui atualizar agora. "+NUCLEO.erroHumano(e)})}
   function shCarregar(S){var n=++SH.seq;function vale(){return n===SH.seq&&S.raiz.isConnected}
     var p=SAUDE.dias?Promise.resolve(SH.lei):saudeColetarLeitura().then(function(r){SH.lei=r;if(r.estado==="completa"||r.estado==="vazia"){SAUDE.dias=r.dias;SAUDE.ativs=r.ativs;SAUDE.legado=r.legado}
       if(r.estado==="falha")throw new Error(r.falhas.join("; "));return r});
     p.then(function(){if(!vale())return;shPintar(S);
-      var D=shDados(),ult=null;D.dias.forEach(function(d){if(d.atualizado&&(!ult||d.atualizado>ult))ult=d.atualizado});
-      S.st.textContent=ult?"Última atualização: "+new Date(ult).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+      var ult=shUltimo();
       /* abre atualizando se faz mais de 2 horas (como sempre), no máximo uma vez a cada 30 minutos */
       if(!SAUDE.sinc&&!ATU.semExternos&&Date.now()-SH.ultAuto>30*60e3&&(!ult||Date.now()-Date.parse(ult)>2*3600e3)){SH.ultAuto=Date.now();shSincronizar(S)}},
     function(e){if(!vale())return;logErro("saúde",e);S.corpo.innerHTML="";var bt=rkBtn("sec","Tentar de novo");bt.onclick=function(){SH.lei=null;renderSaude(null,SH.aba)};
@@ -494,9 +456,9 @@
   function renderSaude(treino,aba){
     var root=$("#saude-view");root.innerHTML="";window.scrollTo(0,0);
     if(treino){(SAUDE.ativs?Promise.resolve():saudeCarregar()).then(function(){saudeTreino(root,treino)}).catch(function(e){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"Não consegui carregar ("+e.message+")."})))});return}
-    SH.aba=SH_ABAS.some(function(a){return a[0]===aba})?aba:"geral";
+    aba=SH_ALIAS[aba]||aba;SH.aba=aba==="ajustes"||SH_ABAS.some(function(a){return a[0]===aba})?aba:"hoje";
     var S={raiz:h("div",{class:"rh sh"}),hero:h("section",{class:"rh-hero","aria-label":"Resumo da saúde"}),aviso:h("div",{class:"rh-largo"}),corpo:h("div",{class:"rh rh-largo sh-corpo"}),st:h("p",{class:"rh-chip",role:"status"}),bt:null,
-      abas:h("nav",{class:"rh-largo sh-abas","aria-label":"Áreas da Saúde"},SH_ABAS.map(function(a){return h("a",{class:"rac-chip",href:"#saude"+(a[0]==="geral"?"":"/"+a[0]),"aria-pressed":String(SH.aba===a[0]),"aria-current":SH.aba===a[0]?"page":null,text:a[1]})}))};
+      abas:h("nav",{class:"rh-largo sh-abas","aria-label":"Áreas da Saúde"},SH_ABAS.map(function(a){return h("a",{class:"rac-chip",href:"#saude"+(a[0]==="hoje"?"":"/"+a[0]),"aria-pressed":String(SH.aba===a[0]),"aria-current":SH.aba===a[0]?"page":null,text:a[1]})}))};
     S.hero.appendChild(h("div",null,h("h2",{text:"Saúde"}),h("p",{class:"rh-hero-resumo",text:"Lendo os dados do relógio…"})));
     S.corpo.appendChild(rkEstado("carregando","Lendo os dados do relógio…"));
     [S.hero,S.abas,S.aviso,S.corpo].forEach(function(x){S.raiz.appendChild(x)});root.appendChild(S.raiz);

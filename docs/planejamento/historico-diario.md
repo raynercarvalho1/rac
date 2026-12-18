@@ -3649,3 +3649,18 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Conferência do dono no iPhone real.
 
+
+## 18/12/2026 · Saúde: redesenho Lote 1 (limpeza e 4 abas)
+
+### 1. O que fizemos
+- **Entrevista com o dono (grill) e plano em 3 lotes aprovado:** menos repetição e nenhum alerta na Saúde, mais IA e mais uso do relógio (Garmin fēnix 6S Pro; objetivo principal: desempenho na musculação, depois sono, descanso e as caminhadas). Decisões em `docs/saude.md` ("As abas") e no RAC Knowledge.
+- **Lote 1 implementado (`js/saude-hub.js`, `nucleo.js`, `css/rac.css`, `css/rac-tech.css`, `js/saude.js`):** 4 abas (Hoje, Sono e recuperação, Treinos, Evolução) e a engrenagem ⚙ dos Ajustes; endereços antigos continuam abrindo a área nova. Saíram a frase de prontidão do topo, a Recomendação do dia, os Sinais persistentes e todos os cartões de alerta, o selo duplicado de data (um selo só, que vira aviso discreto com mais de 24 h sem sincronizar), o "Origem: banco" e a meta de treinos repetida; subtítulos e origens dos quadros foram para o ⓘ; o aviso médico ficou só no rodapé; VO₂ máx, eficiência e idade do condicionamento só aparecem com dado. Novo: caminhadas do mesmo dia numa linha só na lista de treinos (`NUCLEO.sauAgruparCaminhadas`) e km de caminhada na semana (`NUCLEO.sauKmCaminhada`). Versão do site `2026-12-18.5`.
+- **Testes:** `saude_tela`, `saude_regras` e `saude_recomendacao` reescritos para o novo desenho, mais os testes novos das funções do núcleo.
+
+### 2. O que estamos fazendo
+- PR, CI e publicação do Lote 1 (a conferência no ar fica registrada abaixo quando feita).
+
+### 3. O que vamos fazer
+- Lote 2: séries de força por exercício guardadas a partir do .FIT, peso opcional no RAC, progressão por exercício, mapa de calor e km das caminhadas.
+- Lote 3: IA (resumo das 6h30 com uma linha na notificação da manhã, análise de cada treino de força, perguntas livres com as últimas 10 guardadas; teto de US$ 5/mês).
+- Conferência do dono no iPhone real.

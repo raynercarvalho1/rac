@@ -590,3 +590,5 @@ html.logado.rt .rtp-vazio{padding:16px;border-radius:var(--rt-raio-2);border:1px
 html.logado.rt .rtp-rel{position:relative}
 /* Radar de Preços (js/radar-precos.js): a aba atual (aria-current) com o mesmo destaque do chip escolhido */
 html.logado.rt .main section:not(#mercado) .rpz-abas .rac-chip[aria-current="page"]{background:var(--rt-accent-soft);border-color:var(--rt-accent-soft-2);color:var(--rt-text);font-weight:600}
+html.logado.rt .sh-info>p{background:var(--rt-surface);border-color:var(--rt-border);color:var(--rt-text)}
+html.logado.rt .sh-chip-atraso{border-color:var(--rt-warning);color:var(--rt-text)}

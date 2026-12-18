@@ -230,3 +230,13 @@ test("nenhuma regra altera as linhas recebidas (entrada congelada) nem depende d
   assert.deepEqual([c.meus.dias.length, c.legado.dias.length, c.legado.ativs.length], [1, 1, 1]); assert.equal(N.sauCargaSemanal(c.meus.ativs, "2026-01-05", 2).reduce((s, w) => s + w.carga, 0), 0);
   assert.equal(N.SAU_MARCO.data, "2026-01-01");
 });
+
+test("sauAgruparCaminhadas e sauKmCaminhada: caminhadas do mesmo dia num item só, na posição da primeira; treino e caminhada única seguem soltos; entrada não muda", () => {
+  const a = (id, ini, tipo, km) => ({ id, inicio: ini, tipo, dados: { distancia: km * 1000, duracao: 600 } });
+  const l = congelar([a(1, "2026-11-13T18:00:00", "walking", 1), a(2, "2026-11-13T09:00:00", "strength_training", 0), a(3, "2026-11-13T07:00:00", "casual_walking", 2.5), a(4, "2026-11-12T08:00:00", "walking", 3), a(5, "2026-11-11T08:00:00", "running", 5)]);
+  const g = N.sauAgruparCaminhadas(l);
+  assert.equal(g.length, 4); assert.equal(g[0].cam.n, 2); assert.equal(g[0].cam.data, "2026-11-13"); assert.equal(g[0].cam.distanciaKm, 3.5); assert.equal(g[0].cam.duracaoSeg, 1200);
+  assert.deepEqual(g[0].cam.itens.map((x) => x.id), [1, 3]); assert.equal(g[1].a.id, 2); assert.equal(g[2].a.id, 4, "dia com uma caminhada só fica como atividade solta"); assert.equal(g[3].a.id, 5);
+  assert.deepEqual(N.sauAgruparCaminhadas(null), []); assert.deepEqual(N.sauAgruparCaminhadas([]), []);
+  assert.deepEqual(N.sauKmCaminhada(l, "2026-11-12"), { n: 3, km: 6.5 }); assert.equal(N.sauKmCaminhada(l, "2026-11-14"), null); assert.equal(N.sauKmCaminhada([], "2026-11-01"), null);
+});

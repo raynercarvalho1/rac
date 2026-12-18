@@ -567,3 +567,11 @@ Pedido e decisões do dono em 17/12/2026 (sessão de perguntas: página única S
 - **Os interruptores que já existiam nos módulos continuam a fonte deles** (resumos, newsletter, Radar, alertas de preço, `inbox_contas.notificar`). **Motivo:** não criar um segundo sistema; a Central lê e grava neles e guarda em `pessoal.notificacoes` só o que não tinha lugar.
 - **A Fernanda nunca recebe notificação (substitui a Entrega 5 da seção 18).** **Motivo:** decisão do dono ("isso não se aplica a ela"). A 096 apaga as inscrições e as chaves de resumo da casa e impede inscrição nova; o carteiro recusa qualquer membro.
 - **Sem e-mail como canal e bancos como "não suportado".** **Motivo:** não existe envio de e-mail pelo RAC nem integração bancária; a tela não promete o que não existe.
+
+## 29. Menu, Módulos e Barra do celular (Etapa B dos Ajustes, 18/12/2026)
+Pedido e decisões do dono em 17/12/2026 (os grupos atuais são o ponto de partida editável, com "Restaurar original"; módulo oculto some do menu, sem grupo "Ocultos", e continua abrindo pela Busca, por links e pelos Ajustes).
+- **A personalização é uma camada por cima do menu de sempre, não um menu paralelo.** **Motivo:** o registro de rotas continua único e o HTML padrão não muda; a personalização só troca a ordem por CSS (`--o`), põe títulos próprios e esconde por classe. Os testes de "antes × depois" do menu seguem valendo e a casa nunca é tocada.
+- **Preferências na tabela `pessoal` (`menu`, `modulos`, `barra`), só do dono, sem migration.** **Motivo:** valem em todos os aparelhos pelo mecanismo que já sincroniza e faz backup; nada novo no banco nem na segurança.
+- **Pausar ≠ ocultar.** Ocultar só tira do menu lateral; pausar tira do menu e da barra e avisa na página. **Motivo:** dar ao dono os dois níveis sem apagar dado; rotinas do servidor continuam nas Notificações, para a tela não prometer o que não faz.
+- **Vagas pausada vira o padrão de `pessoal.modulos`** (antes, `RAC_EMPREGOS_PAUSADOS` no código). **Motivo:** retomar passa a ser um clique, sem pedir código.
+

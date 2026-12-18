@@ -3634,3 +3634,15 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - As etapas combinadas dos Ajustes estão completas (A, B, Pedidos e esta). Próximo passo a combinar com o dono.
 
+## 18/12/2026 · Nota no RAC Hoje (a nota fixa saiu da Minha Casa)
+
+### 1. O que fizemos
+- **Cartão Nota no RAC Hoje (pedido do dono):** primeiro cartão, logo abaixo da faixa azul do tempo; título e texto editáveis no próprio cartão (Salvar/Cancelar), guardados em `pessoal["nota-hoje"]` (só do dono, sem migration). Entra no catálogo de Ajustes → Hoje e Início como "Nota" (pode ser movida ou oculta). Versão `2026-12-18.4`.
+- **Testes:** `ajustes_cartoes.test.mjs` (9, com o novo teste da Nota no iPhone 440 × 956, claro e escuro), `hoje.test.mjs`, `timeline_tela.test.mjs` e `inbox_notificacao_abrir.test.mjs` verdes localmente. Visual por captura Chromium no iPhone 440 × 956.
+
+### 2. O que estamos fazendo
+- Publicação pelo PR e a mudança dos dados (texto da nota para `pessoal["nota-hoje"]` e retirada do widget da Minha Casa) depois do merge.
+
+### 3. O que vamos fazer
+- Conferir no iPhone real do dono.
+

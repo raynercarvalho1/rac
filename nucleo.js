@@ -6892,6 +6892,7 @@
      (só o que difere do padrão) e pessoal.abertura = id da rota. O salvo é sempre conferido: id desconhecido ou repetido sai, cartão novo entra no lugar padrão.
      "bloco": cartão de meia largura; cartões bloco vizinhos formam uma grade de duas colunas (crtTrechos). ===== */
   var CRT_HOJE=[
+    {id:"nota",nome:"Nota",sub:"Sua anotação fixa, logo abaixo do tempo (editável ali mesmo)"},
     {id:"indicadores",nome:"Acessos rápidos",sub:"Pede atenção, gasto do mês, orçamento, prontidão e o que é para hoje"},
     {id:"itens",nome:"Itens do dia",sub:"O que pede atenção, pelas regras do RAC"},
     {id:"mudou",nome:"O que mudou",sub:"Novidades desde ontem (só aparece quando há)"},

@@ -34,7 +34,7 @@ test("mover, passo, ocultar (sem mudar o original), trechos de meia largura, o q
   const ler0 = N.crtLer(null); assert.deepEqual(N.crtGravavel(ler0), {}, "tudo padrão = {}");
   const mud = N.crtLer({ inicio: { ordem: [], ocultos: ["x"] } });
   assert.deepEqual(Object.keys(N.crtGravavel(mud)), ["inicio"]); assert.deepEqual(N.crtGravavel(mud).inicio.ocultos, ["x"]);
-  assert.deepEqual(N.crtIds(N.CRT_HOJE).slice(0, 3), ["indicadores", "itens", "mudou"], "o RAC Hoje abre com os acessos rápidos, itens e o que mudou");
+  assert.deepEqual(N.crtIds(N.CRT_HOJE).slice(0, 4), ["nota", "indicadores", "itens", "mudou"], "o RAC Hoje abre com a nota, os acessos rápidos, itens e o que mudou");
   assert.equal(new Set(N.crtIds(N.CRT_HOJE)).size, N.CRT_HOJE.length); assert.equal(new Set(N.crtIds(N.CRT_INICIO)).size, N.CRT_INICIO.length);
   /* tela de abertura */
   assert.equal(N.crtAbertura("agenda", ["rachoje", "agenda"], "rachoje"), "agenda");
@@ -80,9 +80,9 @@ test("Hoje e Início (dono, computador): ocultar, subir pelo teclado, arrastar c
     await hoje.getByRole("button", { name: "Ocultar Itens do dia" }).click();
     assert.equal(await hoje.locator('.aj-mn-item[data-id="itens"]').getAttribute("class"), "aj-mn-item aj-cr-item aj-mn-off");
     assert.equal(await pag.evaluate(() => document.activeElement.getAttribute("aria-label")), "Mostrar Itens do dia", "o foco fica no mesmo botão");
-    /* teclado: a alça de "Fontes de informação" sobe 15 vezes até o topo */
+    /* teclado: a alça de "Fontes de informação" sobe 16 vezes até o topo */
     await pag.focus('#ajustes-view .aj-cr-lista[data-tela="hoje"] .aj-mn-item[data-id="fontes"] .aj-mn-alca');
-    for (let i = 0; i < 15; i++) await pag.keyboard.press("ArrowUp");
+    for (let i = 0; i < 16; i++) await pag.keyboard.press("ArrowUp");
     assert.equal((await lista(pag, "hoje"))[0], "fontes", "Fontes subiu para o topo pelo teclado");
     assert.equal(await pag.evaluate(() => document.activeElement.closest(".aj-mn-item").dataset.id), "fontes", "o foco continua na alça");
     /* mouse: arrasta "Notícias de Sorocaba" para cima de "Acessos rápidos" */
@@ -101,8 +101,8 @@ test("Hoje e Início (dono, computador): ocultar, subir pelo teclado, arrastar c
     await pag.waitForSelector("#rachoje-view .rh-faixa", { timeout: 20000 });
     assert.equal(await pag.locator("#rh-itens").count(), 0, "Itens do dia oculto: nem é montado");
     const ord = await cartoesHoje(pag);
-    assert.deepEqual(ord.slice(0, 2), ["fontes", "rh-blocos"], "Fontes primeiro e, logo depois, Notícias (meia largura) antes da faixa: " + ord);
-    assert.equal(ord[2], "rh-faixa", ord);
+    assert.deepEqual(ord.slice(0, 3), ["fontes", "rh-largo", "rh-blocos"], "Fontes primeiro, a Nota (que a lista leva junto ao topo) e Notícias (meia largura) antes da faixa: " + ord);
+    assert.equal(ord[3], "rh-faixa", ord);
     /* Restaurar original volta à ordem de fábrica e guarda {} */
     await pag.evaluate(() => { location.hash = "#ajustes/inicio"; }); await pag.waitForSelector('#ajustes-view .aj-cr-lista[data-tela="hoje"] .aj-mn-item');
     await pag.getByRole("button", { name: "Restaurar original" }).click(); await pag.getByRole("button", { name: "Salvar os cartões" }).click();
@@ -162,7 +162,7 @@ test("a casa (Fernanda): abre no Mercado como antes, mesmo com abertura e cartõ
 
 test("iPhone 16 Pro Max (440 × 956), claro e escuro: a aba Hoje e Início e o RAC Hoje reordenado sem rolagem lateral, sem texto cortado, alvos de 44 px", { skip: semNavegador, timeout: 180000 }, async () => {
   for (const tema of ["dark", "light"]) {
-    const cartoes = { hoje: { ordem: ["semana", "mba", "indicadores", "email", "itens"], ocultos: ["historico"] } };
+    const cartoes = { hoje: { ordem: ["semana", "mba", "indicadores", "email", "itens"], ocultos: ["historico", "nota"] } };
     const { pag, erros, fechar } = await abrirApp({ hash: "#ajustes/inicio", tabelas: { pessoal: [P("cartoes", cartoes)] }, tema, largura: 440, altura: 956, contexto: { isMobile: true, hasTouch: true } });
     try {
       await pag.waitForSelector('#ajustes-view .aj-cr-lista[data-tela="hoje"] .aj-mn-item');
@@ -180,6 +180,34 @@ test("iPhone 16 Pro Max (440 × 956), claro e escuro: a aba Hoje e Início e o R
       const ord = await cartoesHoje(pag); assert.equal(ord[0], "rh-semana", tema + ": Sua semana em primeiro: " + ord); assert.equal(ord[1], "rh-blocos", tema + ": MBA logo depois: " + ord);
       if (tema === "dark") await pag.screenshot({ path: process.env.RAC_SHOT_DIR ? process.env.RAC_SHOT_DIR + "/cartoes-hoje-escuro.png" : "/dev/null" }).catch(() => {});
       assert.deepEqual(erros, [], "console limpo");
+    } finally { await fechar(); }
+  }
+});
+
+/* Nota do RAC Hoje (18/12/2026): a nota fixa saiu da Minha Casa e fica logo abaixo do tempo; escreve e grava em pessoal["nota-hoje"] */
+test("Nota: primeiro cartão do RAC Hoje, logo depois da faixa do tempo; edita e grava em pessoal nota-hoje (iPhone 440 × 956, claro e escuro)", { skip: semNavegador, timeout: 120000 }, async () => {
+  const hj = ler("js/hoje.js");
+  assert.match(hj, /pessoalGravar\("nota-hoje",/, "grava pela pessoal (só do dono)");
+  assert.ok(!/racIA\(/.test(hj.slice(hj.indexOf("function hjNotaLer"), hj.indexOf("/* os cartões largos"))), "a nota nunca chama a IA");
+  for (const tema of ["dark", "light"]) {
+    const { pag, erros, fechar } = await abrirApp({ hash: "#rachoje", tabelas: { pessoal: [P("nota-hoje", { titulo: "Memórias", texto: "Vacinas\nJogos" })] }, tema, largura: 440, altura: 956, contexto: { isMobile: true, hasTouch: true } });
+    try {
+      await pag.waitForSelector("#rachoje-view .rh-nota");
+      const m = await pag.evaluate(() => { const h = document.querySelector("#rachoje-view .rt-horizonte"), n = document.querySelector("#rachoje-view .rh-nota-slot");
+        const todos = [...document.querySelector("#rachoje-view .rt-horizonte").parentNode.children], f = document.querySelector("#rachoje-view .rh-faixa");
+        /* entre a faixa do tempo e a nota só pode haver o aviso de fonte que falhou (no teste, a rede de fora é bloqueada) */
+        const entre = todos.slice(todos.indexOf(h) + 1, todos.indexOf(n)).filter((e) => !e.querySelector(".rac-alerta, [role=alert], [role=status]"));
+        return { depois: !!h && todos.indexOf(n) > todos.indexOf(h) && !entre.length && n.compareDocumentPosition(f) & 4, titulo: n.querySelector(".rac-t-cartao").textContent, texto: n.querySelector(".wk-nota").textContent, lateral: document.documentElement.scrollWidth - innerWidth,
+          alvo: n.querySelector(".rac-btn").getBoundingClientRect().height };
+      });
+      assert.ok(m.depois, tema + ": a nota vem logo depois da faixa azul do tempo (antes dos acessos rápidos)"); assert.equal(m.titulo, "Memórias"); assert.equal(m.texto, "Vacinas\nJogos");
+      assert.equal(m.lateral, 0, tema + ": sem rolagem lateral"); assert.ok(m.alvo >= 43.5, tema + ": botão de 44 px");
+      if (tema === "light") await pag.screenshot({ path: (process.env.RAC_CAPTURAS || "/tmp") + "/nota-hoje-" + tema + ".png" }).catch(() => {});
+      await pag.click("#rachoje-view .rh-nota .rac-btn"); await pag.fill("#rh-nota-txt", "Vacinas\nJogos\nPresente");
+      await pag.click("#rachoje-view .rh-nota .rac-btn--pri");
+      await pag.waitForFunction(() => /Presente/.test((document.querySelector("#rachoje-view .rh-nota .wk-nota") || {}).textContent || ""));
+      assert.equal(await pag.evaluate(() => PESSOAL["nota-hoje"].texto), "Vacinas\nJogos\nPresente", "gravou na pessoal");
+      assert.deepEqual(erros, [], tema + ": sem erro no console");
     } finally { await fechar(); }
   }
 });

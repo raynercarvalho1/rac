@@ -6887,4 +6887,55 @@
   var PED_EXPORTA={PED_TIPOS:PED_TIPOS,PED_ESTADOS:PED_ESTADOS,PED_MAX:PED_MAX,pedValidar:pedValidar,pedAberto:pedAberto,pedPodeEditar:pedPodeEditar,pedPodeReabrir:pedPodeReabrir,
     pedOrdenar:pedOrdenar,pedContar:pedContar,pedFiltrar:pedFiltrar,pedEstado:pedEstado,pedTipoRotulo:pedTipoRotulo};
   for(var pedK in PED_EXPORTA)raiz.RACnucleo[pedK]=PED_EXPORTA[pedK];
+
+  /* ===== Ajustes · Cartões do RAC Hoje e do Início e a tela de abertura (18/12/2026; docs/ajustes.md). Guardado em pessoal.cartoes = {hoje:{ordem,ocultos},inicio:{...}}
+     (só o que difere do padrão) e pessoal.abertura = id da rota. O salvo é sempre conferido: id desconhecido ou repetido sai, cartão novo entra no lugar padrão.
+     "bloco": cartão de meia largura; cartões bloco vizinhos formam uma grade de duas colunas (crtTrechos). ===== */
+  var CRT_HOJE=[
+    {id:"indicadores",nome:"Acessos rápidos",sub:"Pede atenção, gasto do mês, orçamento, prontidão e o que é para hoje"},
+    {id:"itens",nome:"Itens do dia",sub:"O que pede atenção, pelas regras do RAC"},
+    {id:"mudou",nome:"O que mudou",sub:"Novidades desde ontem (só aparece quando há)"},
+    {id:"mba",nome:"MBA e estudos",bloco:true},
+    {id:"compras",nome:"Últimas compras",bloco:true},
+    {id:"saude",nome:"Saúde",sub:"Passos, treinos e o último treino"},
+    {id:"gastos",nome:"Gastos do mês",sub:"Este mês × mês passado e o orçamento"},
+    {id:"semana",nome:"Sua semana",sub:"Retrospectiva dos últimos 7 dias"},
+    {id:"email",nome:"E-mail",bloco:true},
+    {id:"newsletter",nome:"Newsletter",bloco:true},
+    {id:"esportes",nome:"Esportes",bloco:true},
+    {id:"noticias",nome:"Notícias de Sorocaba",bloco:true},
+    {id:"atividades",nome:"Atividades recentes",bloco:true},
+    {id:"analise",nome:"Análise da IA",sub:"Oculto, a análise automática também não roda"},
+    {id:"historico",nome:"Histórico recente",sub:"Análises guardadas e chamadas sem resultado"},
+    {id:"fontes",nome:"Fontes de informação",sub:"De onde vieram os dados e se a leitura funcionou"}];
+  var CRT_INICIO=[{id:"proxima",nome:"Próxima melhor ação"},{id:"email",nome:"E-mail"},{id:"agenda",nome:"Agenda"},{id:"newsletter",nome:"Newsletter"},
+    {id:"conexoes",nome:"Conexões do dia"},{id:"esportes",nome:"Esportes"},{id:"noticias",nome:"Notícias de Sorocaba"},{id:"x",nome:"Perfis no X"},
+    {id:"mercado",nome:"Mercado do mês"},{id:"mba",nome:"MBA"},{id:"aniversarios",nome:"Aniversários"},{id:"estudos",nome:"Estudos de dados"}];
+  var CRT_TELAS={hoje:CRT_HOJE,inicio:CRT_INICIO};
+  function crtIds(cat){return (cat||[]).map(function(c){return c.id})}
+  function crtPadrao(cat){return {ordem:crtIds(cat),ocultos:[]}}
+  /* ocultos sempre na ordem da lista: duas escolhas iguais dão o mesmo texto (o "sujo" da tela compara o texto) */
+  function crtArrumar(ordem,ocultos){return {ordem:ordem,ocultos:ordem.filter(function(k){return ocultos.indexOf(k)>=0})}}
+  function crtNormalizar(salvo,cat){var ids=crtIds(cat),s=salvo&&typeof salvo==="object"&&!Array.isArray(salvo)?salvo:{},ord=[];
+    (Array.isArray(s.ordem)?s.ordem:[]).forEach(function(k){if(ids.indexOf(k)>=0&&ord.indexOf(k)<0)ord.push(k)});
+    /* cartão que o salvo não conhece (novo no catálogo): entra logo depois do vizinho de cima do padrão */
+    ids.forEach(function(k,i){if(ord.indexOf(k)>=0)return;ord.splice(i?ord.indexOf(ids[i-1])+1:0,0,k)});
+    return crtArrumar(ord,Array.isArray(s.ocultos)?s.ocultos:[])}
+  function crtVisiveis(cfg){return cfg.ordem.filter(function(k){return cfg.ocultos.indexOf(k)<0})}
+  function crtPara(cfg,id,pos){var o=cfg.ordem.filter(function(k){return k!==id});if(o.length===cfg.ordem.length)return cfg;pos=Math.max(0,Math.min(o.length,pos|0));o.splice(pos,0,id);return crtArrumar(o,cfg.ocultos)}
+  function crtPasso(cfg,id,d){var i=cfg.ordem.indexOf(id),j=i+d;if(i<0||j<0||j>=cfg.ordem.length)return cfg;return crtPara(cfg,id,j)}
+  function crtOcultar(cfg,id,sim){if(cfg.ordem.indexOf(id)<0)return cfg;var oc=cfg.ocultos.filter(function(k){return k!==id});if(sim)oc.push(id);return crtArrumar(cfg.ordem.slice(),oc)}
+  function crtIgual(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+  /* pessoal.cartoes → {hoje,inicio} conferidos */
+  function crtLer(salvo){var s=salvo&&typeof salvo==="object"?salvo:{},r={};Object.keys(CRT_TELAS).forEach(function(t){r[t]=crtNormalizar(s[t],CRT_TELAS[t])});return r}
+  /* o que gravar: só as telas fora do padrão ({} = tudo como veio) */
+  function crtGravavel(cfgs){var r={};Object.keys(CRT_TELAS).forEach(function(t){var c=cfgs&&cfgs[t];if(c&&!crtIgual(crtNormalizar(c,CRT_TELAS[t]),crtPadrao(CRT_TELAS[t])))r[t]=crtNormalizar(c,CRT_TELAS[t])});return r}
+  /* a ordem visível em trechos: cartão largo sozinho; cartões "bloco" vizinhos juntos numa grade */
+  function crtTrechos(vis,cat){var por={},r=[],run=null;(cat||[]).forEach(function(c){por[c.id]=c});
+    (vis||[]).forEach(function(k){if(!por[k])return;if(por[k].bloco){if(!run){run={blocos:[]};r.push(run)}run.blocos.push(k)}else{run=null;r.push({id:k})}});return r}
+  /* tela de abertura do dono: só uma das opções (páginas que existem e não estão pausadas); qualquer outra coisa é o padrão */
+  function crtAbertura(salvo,opcoes,padrao){return typeof salvo==="string"&&(opcoes||[]).indexOf(salvo)>=0?salvo:padrao}
+  var CRT_EXPORTA={CRT_HOJE:CRT_HOJE,CRT_INICIO:CRT_INICIO,CRT_TELAS:CRT_TELAS,crtIds:crtIds,crtPadrao:crtPadrao,crtNormalizar:crtNormalizar,crtVisiveis:crtVisiveis,crtPara:crtPara,crtPasso:crtPasso,
+    crtOcultar:crtOcultar,crtIgual:crtIgual,crtLer:crtLer,crtGravavel:crtGravavel,crtTrechos:crtTrechos,crtAbertura:crtAbertura};
+  for(var crtK in CRT_EXPORTA)raiz.RACnucleo[crtK]=CRT_EXPORTA[crtK];
 })(typeof window!=="undefined"?window:globalThis);

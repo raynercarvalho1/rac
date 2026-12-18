@@ -165,7 +165,9 @@ test("RAC Hoje: o cartão 'Sua semana' usa os provedores e NUCLEO.retroSemana, t
   const t = ler("js/hoje.js"), f = t.slice(t.indexOf("var HJ_RETRO_MODS"), t.indexOf("  function hjDesenhar(){"));
   for (const r of [/provJanela\(/, /provProximos\(/, /NUCLEO\.retroSemana\(/, /rkEstado\("carregando"/, /rkEstado\("vazio"/, /rkEstado\("erro"/, /rkAlerta\("aviso","Leitura parcial"/, /href:i\.link/, /"prov-memorias"/]) assert.match(f, r);
   assert.ok(!/racIA|SB\.from|SB\.rpc|insert|update\(|upsert|delete\(|localStorage/.test(f), "sem IA, sem tabela direta e sem gravar");
-  assert.match(t, /try\{corpo\.appendChild\(hjCardRetro\(\)\)\}catch\(e\)\{logErro/, "um erro do cartão não derruba a tela");
+  /* desde 18/12/2026 o cartão é o "semana" do catálogo do dono (Ajustes → Hoje e Início); cada cartão largo é montado dentro de um try */
+  assert.match(t, /semana:function\(\)\{return hjCardRetro\(\)\}/, "o cartão 'semana' é a Sua semana");
+  assert.match(t, /try\{var el=HJ_LARGOS\[t\.id\]\(x,cx\);if\(el\)corpo\.appendChild\(el\)\}catch\(e\)\{logErro/, "um erro do cartão não derruba a tela");
   assert.match(t, /if\(!isOwner\(\)\)\{root\.appendChild\(h\("div",\{class:"panel"\},h\("p",\{class:"empty",text:"O RAC Hoje é só da conta do dono\."/);
   assert.match(ler("js/app.js"), /"prov-memorias":\["prov"\]/); assert.match(ler("sw.js"), /"\.\/js\/prov-memorias\.js"/);
   assert.match(ler("css/rac.css"), /\.rh-retro-grade\{display:grid;[^}]*minmax\(min\(100%,300px\),1fr\)/, "coluna única no celular, sem rolagem lateral");

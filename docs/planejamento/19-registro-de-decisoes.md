@@ -581,3 +581,10 @@ Pedido do dono em 17/12/2026 (sessão de perguntas: mudar o site sem pedir códi
 - **A resposta só é escrita pelo agente; o dono só escreve o pedido e muda o estado dentro de um ciclo curto** (novo → cancelado; atendido ou cancelado → novo). **Motivo:** o gatilho garante que a resposta e o link exibidos na página vieram de quem atendeu, e que o pedido não muda debaixo do agente depois de começado.
 - **Sem atendimento automático por enquanto.** **Motivo:** cada pedido vira um lote completo (testes, PR, CI, publicação); o agente atende ao começar uma sessão ou quando o dono pede. Uma tarefa agendada que atenda a fila sozinha fica como opção do dono.
 
+## 31. Cartões do RAC Hoje e do Início e a tela de abertura (Ajustes, 18/12/2026)
+Pedido do dono (item "e" da sessão de perguntas de 17/12; "Pode ir pra próxima etapa" em 18/12). Detalhe em `docs/ajustes.md` ("Hoje e Início").
+- **A ordem que estava no código vira o padrão de um catálogo (`NUCLEO.CRT_HOJE`, `CRT_INICIO`) e o dono guarda só a diferença (`pessoal.cartoes`).** **Motivo:** mesma camada da Etapa B (uma lista conferida por cima do comportamento de sempre); cartão novo no catálogo entra sozinho no lugar padrão, sem migração do que o dono salvou.
+- **Cartões de meia largura são ordenados um a um, e os vizinhos formam a grade de duas colunas (`crtTrechos`).** **Motivo:** dar ordem livre sem quebrar o desenho do computador; os grupos fixos "foco" e "blocos do dia" deixaram de existir.
+- **Oculto não é montado, e a Análise da IA oculta desliga a análise automática.** **Motivo:** o que o dono não vê não deve buscar dado nem gerar custo de IA; a regra só reduz chamadas (nenhuma chamada nova).
+- **Tela de abertura escolhida pelo dono (`pessoal.abertura`), só entre páginas não pausadas; pausada depois, volta ao RAC Hoje sem apagar a escolha.** **Motivo:** a tela inicial já mudou duas vezes por código (22/11 e 05/12); agora é uma escolha do site.
+

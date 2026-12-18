@@ -1,6 +1,6 @@
 # Ajustes · Menu, Módulos e Barra do celular (Etapa B)
 
-Pedido do dono de 17/12/2026: mudar o RAC pelo próprio site, sem pedir código. A página **Sistema → Ajustes** (`#ajustes`, só o dono) tem cinco abas: Notificações e Histórico (Etapa A, `docs/notificacoes.md`) e, desde 18/12/2026, **Menu**, **Módulos** e **Barra do celular**. Tudo vale na conta (todos os aparelhos). A Fernanda (papel casa) não tem esta página e o menu e a barra dela **nunca** mudam.
+Pedido do dono de 17/12/2026: mudar o RAC pelo próprio site, sem pedir código. A página **Sistema → Ajustes** (`#ajustes`, só o dono) tem as abas Notificações e Histórico (Etapa A, `docs/notificacoes.md`), **Menu**, **Módulos** e **Barra do celular** (Etapa B, 18/12/2026), **Hoje e Início** (18/12/2026, abaixo) e **Pedidos** (`docs/pedidos.md`). Tudo vale na conta (todos os aparelhos). A Fernanda (papel casa) não tem esta página e o menu e a barra dela **nunca** mudam.
 
 ## O que cada aba faz
 
@@ -23,3 +23,20 @@ Ocultar (Menu) e pausar (Módulos) são diferentes: ocultar só tira do menu lat
 ## Testes
 
 `tests/ajustes_menu.test.mjs`: regras puras; código (só o dono, + reaproveitado, Vagas pelos Ajustes); Chromium do dono no computador (prévia, cancelar, ocultar, mover, novo grupo, arrastar com o mouse, teclado, salvar, sair sem salvar), menu salvo ao entrar, Restaurar original, Módulos (retomar Vagas, pausar Compras, aviso), Barra (atalhos salvos, + flutuante, repetido não salva), Busca de páginas, a casa sem mudança, iPhone 440 × 956 claro e escuro (sem rolagem lateral, sem texto cortado, alvos de 44 px) e arrastar com o dedo (toque).
+
+## Hoje e Início (`#ajustes/inicio`, 18/12/2026)
+
+Pedido do dono (item "e" da sessão de perguntas de 17/12: escolher e ordenar os cartões do Início e do RAC Hoje). Só o dono; a Fernanda nunca abre o Início nem o RAC Hoje (route() a leva ao Mercado) e nada dela muda.
+
+| Parte | O que faz | Onde fica guardado |
+|---|---|---|
+| Tela de abertura | a página em que o app abre (e o botão de início do topo): qualquer página do menu do dono que não esteja pausada (menos Ajustes e Sistema) ou o Início. Vale na hora. Se a escolhida for pausada depois, o app volta a abrir no RAC Hoje sem apagar a escolha. | `pessoal.abertura` = id da rota; `""` = RAC Hoje |
+| Cartões do RAC Hoje | 16 cartões (acessos rápidos, itens do dia, o que mudou, MBA, compras, Saúde, gastos, Sua semana, E-mail, Newsletter, Esportes, Notícias, Atividades, Análise da IA, Histórico, Fontes): ordem (arrastar, setas do teclado na alça, botões subir/descer) e ocultar. A saudação e o contexto do dia ficam sempre no topo. Cartões de meia largura vizinhos dividem a linha no computador. Oculto não é montado (não busca dado); com a **Análise da IA oculta, a análise automática não roda** (não cobra). | `pessoal.cartoes.hoje` = `{ordem,ocultos}` |
+| Cartões do Início | os 12 cartões da página antiga `#inicio`: ordem e ocultar. | `pessoal.cartoes.inicio` |
+
+Os cartões valem com **Salvar** (Cancelar e Restaurar original como no Menu); sair da aba sem salvar descarta o rascunho. Só a tela que difere do padrão é guardada (`{}` = tudo de fábrica).
+
+**Como está feito:** catálogos e regras puras em `nucleo.js` (`CRT_HOJE`, `CRT_INICIO`, `crtNormalizar`, `crtPara`, `crtPasso`, `crtOcultar`, `crtTrechos`, `crtGravavel`, `crtAbertura`): o salvo é sempre conferido (id desconhecido ou repetido sai; cartão novo no catálogo entra logo depois do vizinho de cima do padrão). O RAC Hoje monta pela lista (`hjDesenhar` → `HJ_LARGOS` e `HJ_BLOCOS`, `js/hoje.js`); o Início por `INI_CARTOES`/`iniCartoes` (`js/app.js`); a abertura por `rotaInicial`/`rotasAberturaOpcoes` (`js/rotas.js`). No computador largo, Itens do dia e O que mudou só ficam lado a lado quando estão vizinhos na ordem (CSS com `:has`). Sem migration (tabela `pessoal`).
+
+**Testes:** `tests/ajustes_cartoes.test.mjs` (regras puras; código; Chromium do dono: ocultar, teclado, arrastar com o mouse, salvar e o RAC Hoje na ordem nova, Restaurar original; tela de abertura e pausa; Início salvo e todos ocultos; a casa sem mudança; iPhone 440 × 956 claro e escuro na aba e no RAC Hoje reordenado) e `tests/hoje.test.mjs` (a ordem padrão).
+

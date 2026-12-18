@@ -939,7 +939,7 @@
     "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js":"sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw"};
   var SEG_TABELAS=[{t:"mercados",pk:["id"],nat:[["nome"]]},{t:"produtos",pk:["id"],nat:[["nome"]]},
     {t:"notas",pk:["id"],nat:[["chave_nfce"],["mercado_id","numero","data"]],fk:{mercado_id:"mercados"}},{t:"itens",pk:["id"],fk:{nota_id:"notas",produto_id:"produtos"},opc:{produto_id:1}},
-    {t:"orcamentos",pk:["categoria"]},{t:"registros",pk:["id"]},{t:"lista",pk:["id"]},{t:"medicamentos",pk:["id"],dep:"090"},{t:"bebe",pk:["id"],nat:[["chave"]]},
+    {t:"orcamentos",pk:["categoria"]},{t:"registros",pk:["id"]},{t:"lista",pk:["id"]},{t:"medicamentos",pk:["id"],dep:"090"},{t:"pedidos_rac",pk:["id"],so:"exportar",dep:"097"},{t:"bebe",pk:["id"],nat:[["chave"]]},
     {t:"pessoal",pk:["chave"]},{t:"garmin_dia",pk:["data"]},{t:"garmin_ativ",pk:["id"]},{t:"garmin_rotas",pk:["id"],dep:"065"},
     {t:"pedidos",pk:["id"]},{t:"pedido_itens",pk:["id"],fk:{pedido_id:"pedidos",produto_id:"produtos"},opc:{produto_id:1}},
     {t:"compras_importacoes",pk:["id"],nat:[["sha256"]]},{t:"compras_online",pk:["id"],fk:{importacao_id:"compras_importacoes"},opc:{importacao_id:1}},{t:"compras_online_itens",pk:["id"],fk:{compra_id:"compras_online"}},{t:"compras_online_docs",pk:["id"],nat:[["sha256"]],fk:{compra_id:"compras_online"}},{t:"compras_reembolsos",pk:["id"],fk:{compra_id:"compras_online"}},{t:"compras_reembolsos_estornos",pk:["id"],nat:[["reembolso_id"]],fk:{reembolso_id:"compras_reembolsos",compra_id:"compras_online"}},
@@ -6862,4 +6862,29 @@
   var MNU_EXPORTA={mnuNome:mnuNome,mnuPadrao:mnuPadrao,mnuNormalizar:mnuNormalizar,mnuMover:mnuMover,mnuPasso:mnuPasso,mnuGrupoNovo:mnuGrupoNovo,mnuGrupoRenomear:mnuGrupoRenomear,
     mnuGrupoExcluir:mnuGrupoExcluir,mnuGrupoPasso:mnuGrupoPasso,mnuOcultar:mnuOcultar,mnuAberto:mnuAberto,mnuIgual:mnuIgual,mnuOrdem:mnuOrdem,mnuGrupoDe:mnuGrupoDe,modNormalizar:modNormalizar,barNormalizar:barNormalizar};
   for(var mnuK in MNU_EXPORTA)raiz.RACnucleo[mnuK]=MNU_EXPORTA[mnuK];
+  /* ===== Pedidos ao RAC (097, 18/12/2026; docs/pedidos.md): o dono pede mudanças no site e os agentes respondem. Regras puras da tela (js/ajustes.js, aba Pedidos). ===== */
+  var PED_TIPOS=[["mudanca","Mudança"],["erro","Algo errado"],["ideia","Ideia"]],PED_MAX=4000;
+  var PED_ESTADOS={novo:["info","Na fila"],em_andamento:["aviso","Em andamento"],feito:["ok","Feito"],recusado:["neutro","Não feito"],cancelado:["neutro","Cancelado"]};
+  /* confere o que vai para o banco: {texto, tipo, pagina, urgente} → {erro} ou {valor} */
+  function pedValidar(o){o=o||{};var t=String(o.texto==null?"":o.texto).replace(/\r\n?/g,"\n").replace(/[ \t]+\n/g,"\n").trim();
+    if(t.length<3)return {erro:"Escreva o que você quer (pelo menos 3 letras)."};
+    if(t.length>PED_MAX)return {erro:"O pedido passou de "+PED_MAX+" caracteres. Divida em dois."};
+    var tipo=PED_TIPOS.some(function(x){return x[0]===o.tipo})?o.tipo:"mudanca",pg=o.pagina?String(o.pagina):"";
+    if(pg&&!/^[a-z0-9-]{1,40}$/.test(pg))pg="";
+    return {valor:{texto:t,tipo:tipo,pagina:pg||null,urgente:!!o.urgente}}}
+  function pedAberto(p){return !!p&&(p.estado==="novo"||p.estado==="em_andamento")}
+  function pedPodeEditar(p){return !!p&&p.estado==="novo"}
+  function pedPodeReabrir(p){return !!p&&(p.estado==="feito"||p.estado==="recusado"||p.estado==="cancelado")}
+  /* abertos primeiro (urgentes na frente, depois o mais antigo: é a ordem da fila); depois os atendidos, do mais recente */
+  function pedOrdenar(l){return (l||[]).slice().sort(function(a,b){var aa=pedAberto(a),ab=pedAberto(b);if(aa!==ab)return aa?-1:1;
+    if(aa){if(!!a.urgente!==!!b.urgente)return a.urgente?-1:1;return String(a.criado_em).localeCompare(String(b.criado_em))}
+    return String(b.atendido_em||b.atualizado_em||b.criado_em).localeCompare(String(a.atendido_em||a.atualizado_em||a.criado_em))})}
+  function pedContar(l){var c={abertos:0,atendidos:0,novidades:0,todos:(l||[]).length};(l||[]).forEach(function(p){if(pedAberto(p))c.abertos++;else c.atendidos++;
+    if((p.estado==="feito"||p.estado==="recusado")&&p.visto===false)c.novidades++});return c}
+  function pedFiltrar(l,f){return pedOrdenar((l||[]).filter(function(p){return f==="todos"||(f==="atendidos"?!pedAberto(p):pedAberto(p))}))}
+  function pedEstado(p){return PED_ESTADOS[p&&p.estado]||["neutro",String(p&&p.estado||"")]}
+  function pedTipoRotulo(k){var r=k;PED_TIPOS.forEach(function(x){if(x[0]===k)r=x[1]});return r}
+  var PED_EXPORTA={PED_TIPOS:PED_TIPOS,PED_ESTADOS:PED_ESTADOS,PED_MAX:PED_MAX,pedValidar:pedValidar,pedAberto:pedAberto,pedPodeEditar:pedPodeEditar,pedPodeReabrir:pedPodeReabrir,
+    pedOrdenar:pedOrdenar,pedContar:pedContar,pedFiltrar:pedFiltrar,pedEstado:pedEstado,pedTipoRotulo:pedTipoRotulo};
+  for(var pedK in PED_EXPORTA)raiz.RACnucleo[pedK]=PED_EXPORTA[pedK];
 })(typeof window!=="undefined"?window:globalThis);

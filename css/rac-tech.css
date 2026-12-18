@@ -216,6 +216,8 @@ html.logado.rt .rac-btn:focus-visible,html.logado.rt .rac-chip:focus-visible,htm
 html.logado.rt .rac-chip,html.logado.rt .main section:not(#mercado) .rac-chip{border-radius:var(--rt-raio-pilula);border:1px solid var(--rt-border);background:var(--rt-surface-2);color:var(--rt-text-muted);font:500 calc(13px + var(--fz)) var(--f-ui);min-height:44px}
 html.logado.rt .rac-chip:hover{background:var(--rt-surface-3);color:var(--rt-text)}
 html.logado.rt .rac-chip[aria-pressed="true"],html.logado.rt .rac-chip[aria-selected="true"],html.logado.rt .main section:not(#mercado) .rac-chip[aria-pressed="true"],html.logado.rt .main section:not(#mercado) .rac-chip[aria-selected="true"]{background:var(--rt-accent-soft);border-color:var(--rt-accent-soft-2);color:var(--rt-text);font-weight:600}
+/* Ajustes → Pedidos: o tipo escolhido (rádio) com a mesma cara do filtro marcado */
+html.logado.rt .main section:not(#mercado) .aj-ped-tipos .rac-chip[aria-checked="true"]{background:var(--rt-accent-soft);border-color:var(--rt-accent-soft-2);color:var(--rt-text);font-weight:600}
 html.logado.rt .main section:not(#mercado) .pills{background:var(--rt-surface-2);border:1px solid var(--rt-border);border-radius:var(--rt-raio-pilula);padding:4px}
 html.logado.rt .main section:not(#mercado) .pills a{border-radius:var(--rt-raio-pilula);color:var(--rt-text-muted)}
 html.logado.rt .main section:not(#mercado) .pills a[aria-current="page"],html.logado.rt .main section:not(#mercado) .seg button[aria-pressed="true"],html.logado.rt .main section:not(#mercado) .seg a[aria-pressed="true"]{background:var(--rt-accent-soft);color:var(--rt-text);box-shadow:inset 0 0 0 1px var(--rt-accent-soft-2)}

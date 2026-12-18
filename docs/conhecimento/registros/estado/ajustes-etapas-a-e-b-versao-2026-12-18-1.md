@@ -3,7 +3,7 @@ titulo: Ajustes: Central de Notificações publicada; Menu, Módulos e Barra na 
 tipo: estado
 categoria: interface
 tags: ajustes, notificacoes, menu, versao
-estado: ativo
+estado: substituido
 origem: docs/planejamento/historico-diario.md
 data: 2026-12-18
 ---

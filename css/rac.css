@@ -1971,3 +1971,20 @@ html.aj-arrastando,html.aj-arrastando *{-webkit-user-select:none;user-select:non
   .aj-mn-item>.aj-ib{grid-column:4;grid-row:1}
   .aj-mn-barra .aj-botoes .rac-btn{flex:1 1 auto}
 }
+/* ===== Ajustes · Pedidos ao RAC (18/12/2026; js/ajustes.js) ===== */
+.aj-ped-texto{width:100%;min-height:96px;padding:var(--rac-esp-3);line-height:1.45;resize:vertical}
+.aj-ped-tipos{display:flex;flex-wrap:wrap;gap:var(--rac-esp-2)}
+.aj-ped-tipos .rac-chip[aria-checked="true"]{background:var(--rac-dodger);border-color:var(--rac-dodger);color:var(--rac-sobre-fill)}
+.aj-ped-form>.stack{gap:var(--rac-esp-3)}
+.aj-ped-form .aj-chave{margin-top:var(--rac-esp-1)}
+.aj-ped-pagina{width:100%;max-width:420px;min-height:var(--rac-alvo)}
+.aj-ped-filtros{margin:0}
+.aj-ped-itens{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--rac-esp-3)}
+.aj-ped{display:flex;flex-direction:column;gap:var(--rac-esp-2);min-width:0}
+.aj-ped[data-estado="cancelado"] .aj-ped-txt{opacity:.65}
+.aj-ped-cab{display:flex;flex-wrap:wrap;align-items:center;gap:var(--rac-esp-2)}
+.aj-ped-meta{flex:1 1 auto;text-align:right;min-width:0}
+.aj-ped-txt{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.aj-ped-resp{display:flex;flex-direction:column;gap:var(--rac-esp-1);padding:var(--rac-esp-3);border-radius:var(--rac-raio-1);background:var(--rac-papel-2);border-left:3px solid var(--rac-ok-fill)}
+.aj-ped-link{align-self:flex-start;padding-left:0}
+@media(max-width:560px){.aj-ped-meta{flex-basis:100%;text-align:left}}

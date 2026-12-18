@@ -11,7 +11,8 @@ const cor = (s) => (s.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
 
 for (const papel of ["dono", "casa"]) for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["computador 1440", 1440, 900], ["celular 390", 390, 844]]) {
   test(`registros · ${papel} · ${nome} · tema ${tema}: cartão individual com ícone de categoria na Lista de compras e na Olivia`, { skip: pular, timeout: 90000 }, async () => {
-    const { pag, erros, fechar } = await abrirApp({ papel, tema, largura: w, altura: h, tabelas: { registros: REGISTROS() } });
+    /* as compras fictícias vão até 28/11/2026 e o "possivelmente acabando" ignora o que não se compra há mais de 21 dias: o relógio do navegador fica em 01/12/2026 (antes, o teste quebrava sozinho a partir de 18/12/2026) */
+    const { pag, erros, fechar } = await abrirApp({ papel, tema, largura: w, altura: h, tabelas: { registros: REGISTROS() }, antesDeAbrir: (p) => p.clock.setFixedTime(new Date("2026-12-01T12:00:00-03:00")) });
     try {
       /* a Lista não tem mais lista padrão (ul.wl): "Possivelmente acabando" passou ao Design System (Entrega 2 do assistente, 11/12/2026), registro em ul.rac-lista com o ícone no item */
       await pag.evaluate(() => { location.hash = "#lista"; }); await pag.waitForFunction(() => document.querySelector("#listaprev ul.rac-lista > li"), null, { timeout: 15000 }); await pag.waitForTimeout(600);

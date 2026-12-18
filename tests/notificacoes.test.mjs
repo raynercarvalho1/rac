@@ -255,15 +255,14 @@ const HIST = () => [
   { id: 2, quando: agoraMenos(5), cat: "resumos", tipo: "manha", titulo: "Bom dia", corpo: "2 compromissos hoje", url: "./#rachoje", status: "so_interno", motivo: "push desligado nesta categoria", interno: true, aparelhos: 0, entregues: null, lido: true },
   { id: 1, quando: agoraMenos(30), cat: "inbox", tipo: "email", titulo: "E-mail novo", corpo: null, url: "./#inbox", status: "sem_aparelho", motivo: "nenhum aparelho com notificações ativas", interno: true, aparelhos: 0, entregues: null, lido: true },
   { id: 0, quando: agoraMenos(60), cat: "sistema", tipo: "monitor", titulo: "Rotina atrasada", corpo: null, url: null, status: "enviado", motivo: null, interno: false, aparelhos: 1, entregues: 1, lido: true }];
-const TABS = () => ({ notif_registro: HIST(), inbox_contas: [{ id: "c1", provedor: "gmail", apelido: "Pessoal", endereco: "pessoa@exemplo.com", estado: "ativa", notificar: true }], push_inscricoes: [], rotina_log: [], mf_conexoes: [{ instituicao: "Banco Exemplo", estado: "ativa" }, { instituicao: "Banco Parado", estado: "erro" }] });
+const TABS = () => ({ notif_registro: HIST(), inbox_contas: [{ id: "c1", provedor: "gmail", apelido: "Pessoal", endereco: "pessoa@exemplo.com", estado: "ativa", notificar: true }], push_inscricoes: [], rotina_log: [] });
 
 test("tela (dono): Notificações com chave geral, canais honestos, categorias e contas externas; o histórico mostra o status de cada aviso", { skip: semNavegador, timeout: 120000 }, async () => {
   const { pag, erros, fechar } = await abrirApp({ hash: "#ajustes/notificacoes", tabelas: TABS() });
   try {
     await pag.waitForSelector("#ajustes-view .aj-cats");
-    await pag.waitForFunction(() => /Conectado · sem avisos/.test(document.querySelector("#ajustes-view").textContent), null, { timeout: 10000 });
     const txt = await pag.textContent("#ajustes-view");
-    assert.match(txt, /Banco Exemplo[^]*Conectado · sem avisos/, "banco conectado pelo Open Finance aparece com o estado real (18/12/2026)"); assert.match(txt, /Banco Parado[^]*Com falha/);
+    assert.match(txt, /Bancos e cartões conectados em Minhas Finanças[^]*Open Finance sincroniza os dados, mas os bancos não mandam avisos/, "bancos: a conexão existe, o aviso não (18/12/2026)"); assert.doesNotMatch(txt, /funciona por importação, sem conexão/);
     assert.match(txt, /Notificações do RAC/); assert.match(txt, /Não disponível/); assert.doesNotMatch(txt, /Minhas Finanças•Sem avisos[^]*?Chega pelos resumos[^]*?Sinais e IA/, "Finanças sem aviso não diz que chega pelos resumos"); assert.match(txt, /Não suportado/); assert.match(txt, /Fernanda/);
     for (const c of Object.values(N.NTF_CATALOGO)) assert.ok(txt.includes(c.nome), "categoria na tela: " + c.nome);
     assert.ok(await pag.locator('#ajustes-view input[role="switch"]').count() >= 10, "interruptores acessíveis");

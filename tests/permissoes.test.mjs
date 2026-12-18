@@ -56,7 +56,7 @@ test("harness de 18/12/2026: regras por caminho, revisor só leitura, skill de p
   assert.match(rev, /Não edite, não faça commit, não rode SQL nem deploy/); assert.match(rev, /Ignore estilo/);
   const sk = ler(".claude/skills/publicar-rac/SKILL.md"); assert.match(sk, /^---\nname: publicar-rac\ndescription: .+\n---\n/); assert.match(sk, /publicacao_conferir\.sh/); assert.match(sk, /Nunca pule nem desligue teste/);
   const conf = ler("scripts/publicacao_conferir.sh"); assert.ok(!/git (push|commit)|psql|supabase |deploy /.test(conf.replace(/^#.*$/gm, "")), "a conferência só lê");
-  const sh = ler("scripts/agente_preparar.sh"); assert.match(sh, /"\$defaults"/, "sem $defaults as regras de fábrica do Auto Mode seriam substituídas"); assert.match(sh, /s\.autoMode\.environment = AMBIENTE/);
+  const sh = ler("scripts/agente_preparar.sh"); assert.match(sh, /"\$defaults"/, "sem $defaults as regras de fábrica do Auto Mode seriam substituídas"); assert.match(sh, /s\.autoMode\.environment = AMBIENTE\.concat\(antigos\)/, "junta com o que o usuário já tinha, sem apagar");
   assert.ok(!/autoMode/.test(JSON.stringify(S)), "autoMode só vale no escopo do usuário, não no settings do projeto");
   const gi = ler(".gitignore"); for (const d of ["rules", "agents", "skills"]) assert.match(gi, new RegExp("!\\.claude/" + d + "/"), d + " versionado");
 });

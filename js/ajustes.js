@@ -150,15 +150,11 @@
         ajChave("Push no aparelho",cp.push,function(v){ajMudar("inbox.push",v)},{id:"push-inbox"}),ajChave("No RAC (sino)",cp.interno,function(v){ajMudar("inbox.interno",v)},{id:"int-inbox"})));
       var contas=h("div",{class:"aj-tipos aj-contas"});card.appendChild(contas);ajDesenharContas(contas)}
     box.appendChild(card);
-    /* bancos: a conexão existe (Open Finance, mf_conexoes) e sincroniza, mas não manda aviso; estado real lido do banco (18/12/2026) */
-    var bancos=h("ul",{class:"rac-lista rac-lista--leve aj-bancos","data-cat":"none"},h("li",null,rkEstado("carregando","Lendo as instituições conectadas…")));box.appendChild(bancos);ajBancos(bancos);
+    /* bancos: a conexão do Open Finance existe e sincroniza, mas não manda aviso. Sem ler mf_* aqui: Minhas Finanças é isolada (só a tela dela lê; há teste) */
+    box.appendChild(h("ul",{class:"rac-lista rac-lista--leve","data-cat":"none"},ajLinhaExt("Bancos e cartões conectados em Minhas Finanças","A conexão pelo Open Finance sincroniza os dados, mas os bancos não mandam avisos ao RAC. O estado de cada conexão fica em Minhas Finanças.",rkSelo("neutro","Sem avisos"))));
     box.appendChild(h("ul",{class:"rac-lista rac-lista--leve","data-cat":"none"},ajLinhaExt("Outras contas (redes sociais, lojas, apps)","Sem integração que mande avisos para o RAC.",rkSelo("neutro","Não suportado"))));
     return box}
   function ajLinhaExt(tit,sub,selo){return h("li",null,h("div",{class:"rac-linha-item"},h("span",{class:"rac-linha-corpo"},h("b",{class:"rac-t-cartao",text:tit}),h("span",{class:"rac-t-sec",text:sub})),h("span",{class:"rac-linha-meta"},selo)))}
-  function ajBancos(ul){Promise.resolve(SB.from("mf_conexoes").select("instituicao,estado").order("instituicao")).then(sbOk).then(function(l){ul.innerHTML="";
-      if(!l||!l.length){ul.appendChild(ajLinhaExt("Bancos, cartões e instituições financeiras","Nenhuma instituição conectada em Minhas Finanças. Mesmo conectada, o banco não manda avisos ao RAC.",rkSelo("neutro","Não configurado")));return}
-      l.forEach(function(c){var ok=c.estado==="ativa";ul.appendChild(ajLinhaExt(c.instituicao,ok?"Conectado pelo Open Finance: o RAC sincroniza os dados, mas o banco não manda avisos (sem suporte).":"Conexão "+(c.estado||"parada")+": reconecte em Minhas Finanças.",rkSelo(ok?"ok":"aviso",ok?"Conectado · sem avisos":"Com falha")))})},
-    function(){ul.innerHTML="";ul.appendChild(ajLinhaExt("Bancos, cartões e instituições financeiras","Não consegui ler as conexões agora. Os bancos não mandam avisos ao RAC.",rkSelo("neutro","Sem avisos")))})}
   function ajCarregarContas(){if(AJ.contas!=null)return;
     Promise.resolve(SB.from("inbox_contas").select("id,provedor,apelido,endereco,estado,notificar").order("criado_em")).then(sbOk).then(function(l){AJ.contas=l||[];AJ.contasErro=null},function(e){AJ.contas=[];AJ.contasErro=String(e&&e.message||e)})
       .then(function(){var v=document.querySelector("#ajustes-view .aj-contas");if(v)ajDesenharContas(v)})}

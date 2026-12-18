@@ -25,7 +25,11 @@ var AMBIENTE = [
   "Projeto RAC: repositório público raynercarvalho1/rac no GitHub, site estático publicado pelo GitHub Pages em raynercarvalho.com.br. O dono autorizou por escrito (CLAUDE.md, política permanente de autonomia) o agente a enviar commits às branches claude/* e à main, abrir e mesclar PRs pela API do GitHub e usar force-with-lease nas branches claude/*.",
   "Produção do dono: projeto Supabase hofnhbxnfebfnncwxrds. O agente aplica migrations (arquivos supabase/NNN_*.sql) e SQL pelo conector Supabase e publica Edge Functions pelos workflows da main (gh workflow run), sempre conferindo por leitura depois. Segredos nunca saem do Supabase, do Vault ou dos Environments do GitHub."
 ];
-s.autoMode = s.autoMode || {}; s.autoMode.environment = AMBIENTE;
+s.autoMode = s.autoMode || {};
+/* junta sem apagar o que o usuário pôs: saem só as entradas antigas do RAC (mesmo começo), e "$defaults" fica uma vez */
+var doRac = function (x) { return /^(Projeto RAC:|Produção do dono:)/.test(String(x)); };
+var antigos = (Array.isArray(s.autoMode.environment) ? s.autoMode.environment : []).filter(function (x) { return !doRac(x) && x !== "$defaults"; });
+s.autoMode.environment = AMBIENTE.concat(antigos);
 if (JSON.stringify(s) !== antes) fs.writeFileSync(p, JSON.stringify(s, null, 2) + "\n");
 JS
 echo "RAC: skill rac-otimizado instalada em $DEST; feedback desligado e contexto do Auto Mode gravados em $CFG"

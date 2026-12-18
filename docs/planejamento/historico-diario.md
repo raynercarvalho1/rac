@@ -3645,7 +3645,7 @@ Família e da Casa.
 - **Conferência das entregas pedidas:** a Central de Notificações (PR #286) e o menu personalizável (PR #287) já atendiam o pedido e estão no ar. O site servia 2026-12-18.3, com `js/ajustes.js` e `nucleo.js` iguais aos do repositório.
 - **Correções na Central:** uma revisão independente achou três problemas, corrigidos neste lote:
   - o Telegram da rotina das 6h ignorava a Central;
-  - os bancos conectados pelo Open Finance apareciam como "Não suportado";
+  - a tela dizia que Minhas Finanças funciona "por importação, sem conexão", mas existe conexão pelo Open Finance (o que não existe é o aviso do banco). O texto foi corrigido sem ler `mf_*`, para manter o isolamento;
   - o Histórico não marcava os avisos com o sino desligado.
   
   O menu não teve achado.

@@ -1,11 +1,25 @@
 {
-"coletado": "2026-12-17T19:42:57.810464+00:00",
+"coletado": "2026-12-18T00:30:10.305154+00:00",
 "noticias": [
+{
+"t": "Avanço do uso de inteligência artificial orienta novas ações do Judiciário",
+"u": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOWWljZmk1ZmdNamJXWXZINkduUk1jTlUxRlZxOTBkUzU5SXdReFM4emtXckNEYXVLSTJPSVBJWDZHeU9remQ2eV9mR2pwQzlVdFJDZVhnVzZUdHZfU1dlZ2xOTDVwVTJLQWVCSUhmMDFjek0ycWlOV0FwU2N5aDlLR1Y3UkpIY08xVW9VaFIyY00zMm5VZFJNenJNTXE0U1U?oc=5",
+"f": "Portal CNJ",
+"d": "2026-12-17T21:39:25+00:00",
+"b": "inteligência artificial generativa"
+},
+{
+"t": "CAPES e CNPq estabelecem regras para o uso de inteligência artificial na pesquisa",
+"u": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5naXBqZmdUQjJDMjVrSkg3WXhuNy1USDFvd3AydFRLZkV3QnR2WHQ4c1lVeEE3eHhpQmFqSHRBTXNrY2d6ZkI4NnlLcjd0RV90dC1peFlkQnF1MUh2?oc=5",
+"f": "UFTM — Universidade Federal do Triângulo Mineiro",
+"d": "2026-12-17T19:37:42+00:00",
+"b": "análise de dados"
+},
 {
 "t": "Adobe permite desativar ferramentas de IA generativa no Photoshop e Lightroom",
 "u": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPUmRfUFZHQnN6S1lhN3ByQkRnRWNGZ2hpeDJCcnBCblc2VGhRbjc2UVV2c29GbXRfcVRubk91MFcySFVHWkdELWZHOVRSOTB4RlBMZGliYzNVTHJLdnVnVlN2VDBueVRZYnVTWVlWbnJwM01FUDBMbGQ1dndCbXhGajh1TnBsbWd3X0JmblVEZGZzb3AzOFI0Y3VwSVdNcWgyQ2pSN3hB?oc=5",
 "f": "Fast Company Brasil",
-"d": "2026-12-17T18:13:02+00:00",
+"d": "2026-12-17T18:14:57+00:00",
 "b": "inteligência artificial generativa"
 },
 {
@@ -16,10 +30,17 @@
 "b": "inteligência artificial generativa"
 },
 {
+"t": "National Library’s collection will be used to create Brazilian AI",
+"u": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQeS1LdDF4M1pxTVV2M29YaExJVmpGN21FazM1ZUVfdXJEY2V2bW85UjRTbXZqOHpDUDd2ZzMyZEpYdHZ2Sk1QOTBhcEZ2cUNKblpxbWFLOWRWaElsa3lCWHhqcGI5RkFyUDAwODBweDVqZF8xR0ptZHlsdWxXS0ZLWGN3dktVT2RNeVAxQ0JHM0laZGg4aUxIWm9XNmtHRHRDRnFNZ1hadVo4dmMzNU1qVnBSdjZCLW9mcHloalZiMA?oc=5",
+"f": "Agência Brasil",
+"d": "2026-12-17T16:59:00+00:00",
+"b": "machine learning"
+},
+{
 "t": "IA no dia a dia: cinco ferramentas para conhecer e aprender a usar",
 "u": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNbkxmcHhsNGJlWDlaNHBBQWV4R0Q2bG5VUUxqbGpUX2tPWDg1dFUxNDNCYnUzeTVRZFhMQ0tQTVU2RjZsbUVVUjBLVWZTRXJoY0VWRG5RcUpITWt5blduUWFFRFFDMWdDaUhuSk1KWFFEUWY0RGR5Q200YTBVcFRlMEhGTmhyU2IxdE1sS0lMVnFKYVpVb1dIcksyUHFXZmF1MVlpLTdIVXZHTkFPN1E?oc=5",
 "f": "al1.com.br",
-"d": "2026-12-17T15:30:48+00:00",
+"d": "2026-12-17T15:30:27+00:00",
 "b": "machine learning"
 },
 {
@@ -30,18 +51,18 @@
 "b": "análise de dados"
 },
 {
-"t": "Consumo e endividamento: compras de fim de ano e o papel do varejo na prevenção da inadimplência - E-Commerce Brasil",
-"u": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNZmIyTlRaN3dCT0JIV3h6T01vSEdTaXVoZTNCMlM0ZmIzOV9xN3R3VG1BWTd2VjNtSW14dDVMYWJrN0xmWEFaWHZVRVd2VVpWZFdBVlFvQjZDMThHSE5OTDlWbTFXTzA4cU5lbmZBQ3VXWlNnYlZ1dENMdDdSTmhUdnJXc09OVXVrRmtYdDdxZ1V6SkhvRUY3bEx5bkotT191RkJrLXdYTVZFaXJQTzctaWo2a0t3NE1XQ1N4czJxYW1MTko2SjJ2cUhRcEtSSF84TnIwMg?oc=5",
-"f": "E-Commerce Brasil",
-"d": "2026-12-17T12:00:00+00:00",
-"b": "machine learning"
-},
-{
 "t": "Câmara de Afonso Bezerra-RN abre concurso com 11 vagas",
 "u": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPZ2xZcVlsWFVjTnBHWlVabl9CY0haXy1lY3hWYWp2UEdoOXhOVm0xMUtxSk5QQWZreDFiRGQtMjhfbDh5blZJaHRCTXh5clRLRWM2VWluSklKSGxkRzIyYzdPUDN4SHVoNGZEbzBNdi01bS01c1Z6MlNQcUZoMHpkY0V2ZDM1bjNsbWFDdGZqZk1WdWxMTzhhNUZ0TVl3Wk53UGZoYWFGSW9VSEhKcFd2Y2syM1l6cXVveWw4SHNXWGY?oc=5",
 "f": "Ache Concursos",
 "d": "2026-12-17T11:31:00+00:00",
 "b": "engenharia de dados"
+},
+{
+"t": "Inteligência artificial no Marketing: reputação passa a decidir quais empresas a IA recomenda",
+"u": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQdHA1WDdrZENyZ0twUXBlTTIzOGY5azZ2Wi0zVXpOc3RSeURKQUZBSFRkNTRnSVlfb1JmMnVIc1Zwc0tjbnAtSFhwOG5oOVFHS1dSMVNUUmdlSWRjdERCR25RbUZoY2N1MUhqUDV3MlVWdVgxVWZ6MTdOUTdrc0xTQTdpZVI3d0hyc1l3eElfSk1UTjZiMGRZN0RlbzFMV0NxRlpUWEh1ZWlVM2x1YjRtdzF4eVlHVl9waEM4VEhZLWNUZw?oc=5",
+"f": "Mundo do Marketing",
+"d": "2026-12-17T00:00:00+00:00",
+"b": "inteligência artificial generativa"
 },
 {
 "t": "Ambev Tech abre vagas de produto e tecnologia em SP e SC",
@@ -63,13 +84,6 @@
 "f": "ConvergenciaDigital",
 "d": "2026-12-16T20:54:46+00:00",
 "b": "engenharia de dados"
-},
-{
-"t": "Webinário debate o Sistema para Infância e Adolescência (Sipia)",
-"u": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPZmZhU1c4bm1pRGRyejF4ZDc0ck9PRG9vQm1GeURidHBya3ZXdWltaGJkVEdSUnJPN0hsdF9URndoaUpLSWRlZ05FMzZiUFIwWjVZYjlkYzhzVGpQdEd3UkRTRks2NV9sMWdVcXBFVDNGVmV4UW5kTmExQXczQlhMeXNuc3B4Uko5eGtNSk9PRHo1djFyRkRYZXZQMA?oc=5",
-"f": "AMM | Associação Mineira de Municípios",
-"d": "2026-12-16T20:48:30+00:00",
-"b": "análise de dados"
 },
 {
 "t": "LNCC abre inscrições para cursos de computação científica — Ministério da Ciência, Tecnologia e Inovação",
@@ -119,13 +133,6 @@
 "f": "Confederação Nacional de Municípios",
 "d": "2026-12-16T16:48:35+00:00",
 "b": "machine learning"
-},
-{
-"t": "Inteligência artificial do Meu INSS acelera; veja como vai funcionar",
-"u": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNWHo2TXZIMUdfUDBNMjhWb2hta1RBYjNsbVJsVjJlbUh5NnlBZTdGQVA1cUl5RXhJNlpoYzdtenRPTTJZeTlGMUtrMDZjaTRRMlUwbDVBMmZmUzlBQ3BBYUNfQ2dMV0h3QlhkR3hrbi1KcjRJU2lLVFJuRTFueDVPcHJXU2VJenBnSUpUSDlmVDZzaEJBRTZQR1YtalAwMm5SaG5OV2c2TTVjd1M4MENjci16b3hXUQ?oc=5",
-"f": "Ache Concursos",
-"d": "2026-12-16T16:42:29+00:00",
-"b": "inteligência artificial generativa"
 },
 {
 "t": "Gov.br: 7 tecnologias que estão por trás da transformação digital dos serviços públicos",
@@ -415,6 +422,13 @@
 "b": "computação em nuvem dados"
 },
 {
+"t": "Uma oportunidade de ouro para empresas vietnamitas de drones:",
+"u": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9Ld3AtbFlJdVAzVThIS1JRdl9YTl91T1E4YlJKQ2VwaEstbG5XOEtpTGl4MU5mWWNJOVBNQWswbzVSRGNRa1NLOEZiUzVRVEY0Tm52UmFSdVQ3cmRMXzVtNnRWb1VRNFN1WEVNZkZXcjVUR2dmdkE?oc=5",
+"f": "Vietnam.vn",
+"d": "2026-12-13T11:24:19+00:00",
+"b": "computação em nuvem dados"
+},
+{
 "t": "Lakehouse interoperável para a IA: guia de estratégia de dados",
 "u": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQY180TUpLSERNZ1JKUEc1UmM2akZSUXBvYW54TkZ1YkR5aThOWl95S3NnZThDbUdydF9VMGd4RnVFcnk5b1ZoWVN6ZzZJSEFCNHkyYTBDQkVjRXJoN0VlZTR4ZFhTYTQ0eFJzS2lCdFA3OF9McVRyWEZkRmlpNTVoYXJYOW8xTC1CVTFyMWhSVk05NGVKcWJ6LU12OEd1LVhIZkFCWFc3UDdnbmlvcWFkX1U2UGtWY2M?oc=5",
 "f": "Snowflake",
@@ -434,13 +448,6 @@
 "f": "Secretaria de Planejamento, Governança e Gestão",
 "d": "2026-12-11T19:30:05+00:00",
 "b": "Power BI"
-},
-{
-"t": "INSS testa inteligência artificial no Meu INSS para orientar segurados sobre benefícios",
-"u": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOWGl5NmpxT0xySGpHdU5iUDItOXc1Tk1rQkRubVdtUVdZeWFfQTJiYzNFd2FBckc4UExGNTk3Z2RyTWNPSTlXUjdpS0F6WTV4T01CcC1ud05uYjdOcWRYQUNVcE1tZkhrWnAzTTl2UEM0c1NlTGJielVjUUgzLVJQVk9vaEc1NlQ3V05QYlB6NnBCQmwtcnpN?oc=5",
-"f": "CSB Central dos Sindicatos Brasileiros",
-"d": "2026-12-11T17:04:43+00:00",
-"b": "inteligência artificial generativa"
 },
 {
 "t": "Total Express nomeia Filipe da Silva como CIO",
@@ -476,13 +483,6 @@
 "f": "Tecnologística",
 "d": "2026-12-11T11:57:54+00:00",
 "b": "Power BI"
-},
-{
-"t": "Carlos Alberto Pinto assume área comercial da PowerOfData",
-"u": "https://news.google.com/rss/articles/CBMingFBVV95cUxQZDVRWXNaYndZMzhuc2xTQ3V5Zkdha3Z1UjdkeXVfQmNaMzNqZkJaald2aTZ6NElWbWk3VlZSU0YzbWtQZnRyUWpmUVVZQmIza0FwUHFUcnNiaHdYM2R0bWdzM2ZYNDdXX3hVcF94bjZ6NjFvTGxLTEIteXpWU1RRU1U2NFU5My1hRUVzbXdmTlF5UUJqTHBqY1hUZUZpdw?oc=5",
-"f": "Fala Piauí",
-"d": "2026-12-10T20:40:28+00:00",
-"b": "engenharia de dados"
 }
 ]
 }

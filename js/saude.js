@@ -3,7 +3,7 @@
   /* ===== Saúde e treinos: dados do relógio Garmin =====
      A função "garmin" do Supabase busca na Garmin (API pessoal oficial) e grava em garmin_dia e garmin_ativ;
      esta página lê as tabelas, mostra o dia, as tendências e os treinos, e pede uma atualização quando abre. */
-  var SAUDE={dias:null,ativs:null,legado:null,relLegado:null,met:"sono",per:"30",tipo:"",mais:30,sinc:null};   /* met, per, tipo e mais: o hub (saude-hub.js) e o Painel os leem */
+  var SAUDE={dias:null,ativs:null,legado:null,relLegado:null,series:null,met:"sono",per:"30",tipo:"",mais:30,sinc:null};   /* met, per, tipo e mais: o hub (saude-hub.js) e o Painel os leem */
   var ATIV_TIPOS={running:["Corrida","🏃"],treadmill_running:["Esteira","🏃"],walking:["Caminhada","🚶"],strength_training:["Musculação","🏋️"],
     lap_swimming:["Natação","🏊"],open_water_swimming:["Águas abertas","🌊"],cycling:["Bike","🚴"],fitness_equipment:["Aparelhos","⚙️"]};
   /* esportes que não aparecem no quadro de Treinos: aparelhos, águas abertas e bike */
@@ -145,6 +145,23 @@
     /* trechos seguidos com a mesma cor viram uma linha só */
     var tr=[],cor=null;for(var i=1;i<rota.length;i++){var c=corVel(Math.round(((rota[i][2]||0)-lo)/((hi-lo)||1)*12)/12);
       if(c!==cor){tr.push({cor:c,pts:[rota[i-1]]});cor=c}tr[tr.length-1].pts.push(rota[i])}return tr}
+  /* Séries da musculação (Lote 2 do redesenho, 18/12/2026): garmin_series guarda, por treino de força, as séries do arquivo do relógio e o peso digitado pelo dono.
+     A função garmin (tipo "series" e a rotina diária) preenche as séries; o site lê, busca o que falta (em blocos, como as rotas) e grava só os pesos. */
+  function saudeSeriesLer(){var acc=[];
+    function pag(f){return Promise.resolve().then(function(){return SB.from("garmin_series").select("id,series,pesos").order("id").range(f,f+499)}).then(sbOk).then(function(l){acc=acc.concat(l);return l.length===500?pag(f+500):acc})}
+    return pag(0).then(function(l){var m={};l.forEach(function(x){m[x.id]={series:x.series||[],pesos:x.pesos||{}}});return m})}
+  function saudeSeriesBuscar(st){
+    function rodada(){return saudeChamar({tipo:"series",max:4}).then(function(d){
+      if(!d||d.restantes==null)throw new Error("a função garmin publicada ainda não conhece as séries; publique a nova antes");
+      st(d.restantes?"Buscando as séries dos treinos de força… faltam "+d.restantes:"Séries completas");
+      if(d.limitado){st("A Garmin pediu uma pausa. O que já foi buscado está guardado; o resto vem na próxima vez. Faltam "+d.restantes+" treinos.");return {limitado:true}}
+      if(d.falhas&&d.falhas.length)logErro("Garmin (séries)",new Error(d.falhas.join("; ")));
+      if(d.mais)return new Promise(function(ok){setTimeout(ok,2500)}).then(rodada)})}
+    return rodada()}
+  /* grava só os pesos digitados (por posição da série); se o treino ainda não tem linha, grava junto as séries que a página do treino acabou de ler */
+  function saudeSeriesPesos(id,pesos,series){var linha={id:+id,pesos:pesos};if(series)linha.series=NUCLEO.sauSeriesCompactas(series);
+    return Promise.resolve().then(function(){return SB.from("garmin_series").upsert(linha,{onConflict:"user_id,id"})}).then(sbOk).then(function(){
+      if(SAUDE.series){var g=SAUDE.series[id]||(SAUDE.series[id]={series:linha.series||[],pesos:{}});g.pesos=pesos;if(linha.series&&!g.series.length)g.series=linha.series}})}
   /* Mapa geral (Lote 3): as rotas simplificadas (até 150 pontos por treino, tabela garmin_rotas) de todos os treinos num só mapa, linhas finas e translúcidas
      (onde mais se anda fica mais forte). Só o dono. A tabela é preenchida pela função garmin (tipo "rotas"); a função antiga é denunciada pela resposta sem "restantes". */
   var ROTA_COR={running:"#E5484D",treadmill_running:"#E5484D",walking:"#2E8BD8",casual_walking:"#2E8BD8",hiking:"#2E9E44",cycling:"#B5641B"};
@@ -260,6 +277,7 @@
     var corpo=h("div",{class:"stack"});root.appendChild(corpo);
     (TREINO_DET[id]?Promise.resolve(TREINO_DET[id]):ATU.semExternos?Promise.reject(new Error("o botão de atualizar não chama o relógio; abra o treino de novo")):SB.functions.invoke("garmin",{body:{tipo:"detalhe",id:+id}}).then(function(r){
       if(r.error)throw new Error(r.error.message);if(r.data&&r.data.erro)throw new Error(r.data.erro);TREINO_DET[id]=r.data;return r.data}))
+    .then(function(x){return SAUDE.series||!isOwner()?x:saudeSeriesLer().then(function(m){SAUDE.series=m;return x},function(){return x})})
     .then(function(x){st.remove();desenharTreino(x)}).catch(function(e){logErro("treino",e,{id:id});st.textContent="Não consegui carregar os detalhes ("+e.message+"). Os números abaixo vêm do resumo.";desenharTreino({resumo:{},serie:[],rota:[],voltas:[],series:[]})});
     function desenharTreino(x){
       var r=x.resumo||{},tipo=a.tipo,nado=/swimming/.test(tipo);
@@ -313,11 +331,20 @@
         tb.appendChild(h("tbody",null,x.voltas.map(function(v,i){return h("tr",null,h("td",{text:String(i+1)}),h("td",{text:v.dist?(nado?fmtN(v.dist)+" m":fmtN(Math.round(v.dist/10)/100)+" km"):"—"}),h("td",{text:hms(v.tempo)}),
           h("td",{text:v.dist&&v.tempo?ritmoDe(v.dist/v.tempo,tipo):"—"}),h("td",{text:v.fc?String(v.fc):"—"}),h("td",{text:v.fcMax?String(v.fcMax):"—"}),h("td",{text:v.cal!=null?String(v.cal):"—"}))})));
         vp.appendChild(h("div",{class:"famtabw"},tb));corpo.appendChild(vp)}
-      /* séries da musculação */
-      if((x.series||[]).length){var sp=panel("Séries",x.series.length+" séries"),tb2=h("table",{class:"famtab"});
-        tb2.appendChild(h("thead",null,h("tr",null,["#","Exercício","Repetições","Peso","Tempo"].map(function(c){return h("th",{text:c})}))));
-        tb2.appendChild(h("tbody",null,x.series.map(function(q,i){return h("tr",null,h("td",{text:String(i+1)}),h("td",{text:!q.exercicio||q.exercicio==="Exercício"?"Musculação":q.exercicio}),h("td",{text:q.reps!=null?String(q.reps):"—"}),h("td",{text:q.peso?fmtN(q.peso)+" kg":"—"}),h("td",{text:hms(q.tempo)}))})));
+      /* séries da musculação: o peso vem do relógio quando foi marcado lá; o dono pode digitar (ou corrigir) o peso de cada série, que fica guardado no RAC */
+      if((x.series||[]).length){var sp=panel("Séries",x.series.length+" séries"),tb2=h("table",{class:"famtab"}),g=SAUDE.series&&SAUDE.series[id],pesos=Object.assign({},g&&g.pesos||{}),dono=isOwner(),caixas=[];
+        tb2.appendChild(h("thead",null,h("tr",null,["#","Exercício","Repetições","Peso (kg)","Tempo"].map(function(c){return h("th",{text:c})}))));
+        tb2.appendChild(h("tbody",null,x.series.map(function(q,i){var pv=pesos[String(i)]!=null?pesos[String(i)]:null,cel;
+          if(dono){var inp=h("input",{type:"number",class:"rac-campo-entrada sh-peso",min:"0",max:"500",step:"0.5",inputmode:"decimal","aria-label":"Peso da série "+(i+1)+" em kg",placeholder:q.peso?fmtN(q.peso):"—",value:pv!=null?String(pv):""});caixas.push(inp);cel=h("td",null,inp)}
+          else cel=h("td",{text:pv!=null?fmtN(pv)+" kg":q.peso?fmtN(q.peso)+" kg":"—"});
+          return h("tr",null,h("td",{text:String(i+1)}),h("td",{text:!q.exercicio||q.exercicio==="Exercício"?"Musculação":q.exercicio}),h("td",{text:q.reps!=null?String(q.reps):"—"}),cel,h("td",{text:hms(q.tempo)}))})));
         sp.appendChild(h("div",{class:"famtabw"},tb2));
-        sp.appendChild(h("p",{class:"sub",text:"O nome do exercício aparece quando ele é escolhido no relógio durante o treino; senão fica “Musculação”."}));corpo.appendChild(sp)}
+        if(dono){var sv=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Salvar pesos"}),sm=h("span",{class:"sub",role:"status"});
+          sv.onclick=function(){var n={},ruim=false;caixas.forEach(function(c,i){var t=String(c.value||"").replace(",",".").trim();if(!t)return;var v=parseFloat(t);if(!(v>0&&v<=500)){ruim=true;return}n[String(i)]=Math.round(v*10)/10});
+            if(ruim){sm.textContent="Use um peso entre 0 e 500 kg (pode deixar em branco).";return}
+            sv.disabled=true;sm.textContent="Salvando…";saudeSeriesPesos(id,n,g&&g.series&&g.series.length?null:x.series).then(function(){sv.disabled=false;sm.textContent="✓ Pesos salvos. A progressão da força já usa estes valores."},
+              function(e){sv.disabled=false;logErro("Saúde (pesos)",e);sm.textContent="Não consegui salvar: "+NUCLEO.erroHumano(e)})};
+          sp.appendChild(h("div",{class:"rac-linha-flex"},sv,sm))}
+        sp.appendChild(h("p",{class:"sub",text:"O exercício vem do relógio (quando ele reconhece ou você escolhe); senão fica “Musculação”. O peso é opcional: em branco, vale o do relógio."}));corpo.appendChild(sp)}
     }
   }

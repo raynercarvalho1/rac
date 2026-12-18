@@ -8,7 +8,7 @@
   /* endereços antigos (7 abas até 18/12/2026) continuam abrindo a área que herdou o conteúdo; "ajustes" é a engrenagem, fora da fila de abas */
   var SH_ALIAS={geral:"hoje",recuperacao:"sono",atividades:"treinos",condicionamento:"evolucao",tendencias:"evolucao",inteligencia:"ajustes"};
   /* o que sobrevive a um novo desenho da página: a aba, o filtro, o período e a leitura; ultAuto evita pedir ao relógio de novo a cada troca de aba */
-  var SH={aba:"hoje",lei:null,seq:0,per:"30",met:"sono",tipo:"",pAtiv:"90",mais:30,ultAuto:0};
+  var SH={ex:"",serLendo:false,serErro:"",serSt:"",serBuscou:false,aba:"hoje",lei:null,seq:0,per:"30",met:"sono",tipo:"",pAtiv:"90",mais:30,ultAuto:0};
   var SH_PER_ATIV={"30":30,"90":90,"180":180,"tudo":3650};
   function shPrefs(){return NUCLEO.sauPrefs(PESSOAL.saudePrefs)}
   /* máscara de apresentação: valores viram •••; as datas, nomes e rótulos continuam. Os dados originais e as contas não mudam. */
@@ -207,6 +207,7 @@
     k.appendChild(rkKpi({rotulo:"Semanas ativas",valor:shV(cons.semanasAtivas+" de "+cons.semanas),apoio:"sequência atual: "+cons.sequenciaAtual+(cons.sequenciaAtual===1?" semana":" semanas")+" · recorde "+cons.maiorSequencia}));
     k.appendChild(rkKpi({rotulo:"Tempo e distância",valor:shV(durTxt(r.duracaoSeg)),apoio:shV(shN(r.distanciaKm,0)+" km")+(r.fcMedia?" · FC média "+shV(String(Math.round(r.fcMedia))):"")}));
     L.push(k);
+    L.push(h("div",{class:"rh-dois"},shForcaCard(C,S,ini),shCaminhadas(C,S)));
     var esq=h("div",{class:"rh-prio sh-col"}),dir=h("div",{class:"rh-lado sh-col"});L.push(esq,dir);
     /* a lista, com todos os tipos (inclusive os que o quadro antigo escondia) */
     var cl=h("div",{class:"rac-pilha",style:"gap:12px"});
@@ -228,7 +229,7 @@
     if(!mu.sessoes)cmu.appendChild(rkEstado("vazio","Nenhuma sessão de musculação no período."));
     else{cmu.appendChild(rsKpis([["Sessões",shV(String(mu.sessoes))],["Mediana do intervalo",mu.mediana!=null?shV(mu.mediana+(mu.mediana===1?" dia":" dias")):"—"],["Maior intervalo",mu.maior!=null?shV(mu.maior+(mu.maior===1?" dia":" dias")):"—"],["Em dias seguidos",mu.intervalos.length?shV(String(mu.consecutivos)):"—"],
         ["Séries (total)",mu.comSeries?shV(String(mu.series)):"—"],["Repetições (total)",mu.comRepeticoes?shV(String(mu.repeticoes)):"—"]]));
-      cmu.appendChild(h("span",{class:"rac-t-sec",text:(mu.dias<2?"Com uma sessão só não há intervalo. ":"")+"Séries e repetições somam só as sessões em que o relógio registrou ("+mu.comSeries+" de "+mu.sessoes+"). O histórico não guarda exercício nem grupo muscular, então o RAC não diz o que foi treinado."}))}
+      cmu.appendChild(h("span",{class:"rac-t-sec",text:(mu.dias<2?"Com uma sessão só não há intervalo. ":"")+"Séries e repetições somam só as sessões em que o relógio registrou ("+mu.comSeries+" de "+mu.sessoes+"). O detalhe por exercício está em “Força por exercício”."}))}
     dir.appendChild(shCard("Musculação",cmu,{sub:"Intervalo entre sessões, em dias."}));
     var rs=NUCLEO.sauResumoAtiv(fil);
     if(rs.n)dir.appendChild(shCard("Esforço no período",rsKpis([["Efeito aeróbico (média)",rs.efeitoAerobico!=null?shV(shN(rs.efeitoAerobico,1)):"—"],["Efeito anaeróbico (média)",rs.efeitoAnaerobico!=null?shV(shN(rs.efeitoAnaerobico,1)):"—"],["FC média",rs.fcMedia!=null?shV(String(Math.round(rs.fcMedia))):"—"]]),
@@ -285,8 +286,57 @@
           (m.estado==="tendencia"?" · repetiu na janela deslocada 2 semanas ("+(m.melhor?"a favor":"contra")+")":m.estado==="oscilacao"?" · não se repetiu na janela deslocada: oscilação":""),meta:rkSelo(SE[m.estado][0],SE[m.estado][1])}})),
       {sub:"Mediana de 4 semanas contra as 4 anteriores, com limiar próprio de cada medida. Só vira tendência se a mesma direção se repetir numa segunda janela, deslocada 2 semanas; senão é oscilação normal.",origem:"Precisa de 20 dias com a medida em cada janela. Sazonalidade, férias e doença também mudam estes números."})));
     return L}
-  /* ---- Evolução: tendências e condicionamento numa aba só ---- */
-  function shEvolucao(C,S){return shTendencias(C,S).concat(shCondicionamento(C))}
+  /* ---- Força série por série (Lote 2, 18/12/2026): as séries vêm de garmin_series (saudeSeriesLer); na primeira leitura da sessão, o que falta é buscado
+     na Garmin em blocos (saudeSeriesBuscar), sem bloquear a tela ---- */
+  function shSeries(S){
+    if(SAUDE.series||!isOwner()||SH.serLendo)return SAUDE.series;
+    SH.serLendo=true;saudeSeriesLer().then(function(m){SAUDE.series=m;SH.serLendo=false;SH.serErro="";
+      var falta=(SAUDE.ativs||[]).filter(function(a){return a.tipo==="strength_training"&&a.inicio.slice(0,10)>=NUCLEO.SAU_MARCO.data&&!m[a.id]}).length;
+      if(falta&&!ATU.semExternos&&!SH.serBuscou){SH.serBuscou=true;SH.serSt="Buscando as séries de "+falta+" treinos de força no relógio…";
+        saudeSeriesBuscar(function(t){SH.serSt=t;var n=S.raiz.querySelector&&S.raiz.querySelector(".sh-ser-st");if(n)n.textContent=t}).then(function(){return saudeSeriesLer()})
+          .then(function(m2){if(m2)SAUDE.series=m2;SH.serSt="";if(S.raiz.isConnected)shPintar(S)},function(e){logErro("Garmin (séries)",e);SH.serSt="Não consegui buscar as séries agora: "+NUCLEO.erroHumano(e)+". Tento de novo na próxima vez que abrir a Saúde.";SH.serBuscou=false;if(S.raiz.isConnected)shPintar(S)})}
+      if(S.raiz.isConnected)shPintar(S)},function(e){SH.serLendo=false;SH.serErro=e&&e.message||String(e);logErro("Saúde (séries)",e);if(S.raiz.isConnected)shPintar(S)});
+    return null}
+  function shSeriesEstado(corpo,S){var M=shSeries(S);
+    if(SH.serSt)corpo.appendChild(h("p",{class:"rac-t-sec sh-ser-st",role:"status",style:"margin:0",text:SH.serSt}));
+    if(M)return M;
+    corpo.appendChild(SH.serErro?rkEstado("erro","Não consegui ler as séries ("+SH.serErro+")."):rkEstado("carregando","Lendo as séries dos treinos…"));return null}
+  function shPesoTxt(p){return p!=null?shN(p,1)+" kg":""}
+  function shForcaCard(C,S,ini){var corpo=h("div",{class:"rac-pilha",style:"gap:12px"}),M=shSeriesEstado(corpo,S);
+    if(M){var F=NUCLEO.sauForca(C.ativs,M,ini,C.hoje);
+      if(!F.exercicios.length)corpo.appendChild(rkEstado("vazio",F.semSeries?"Os "+F.semSeries+" treinos de força do período ainda não têm as séries do relógio.":"Nenhum treino de força no período."));
+      else{corpo.appendChild(rkLista(F.exercicios.slice(0,12).map(function(E){var m=E.melhor;
+          return {titulo:E.nome,sub:shV(E.sessoes+(E.sessoes===1?" sessão":" sessões")+" · "+E.series+" séries · "+E.reps+" repetições")+" · última "+shData(E.ultima),
+            meta:m?shV(m.peso!=null?"melhor "+shPesoTxt(m.peso)+" × "+m.reps:"máx. "+m.reps+" rep."):null,href:"#saude/treino/"+(E.historico[E.historico.length-1]||{}).id}})));
+        if(F.semSeries)corpo.appendChild(h("span",{class:"rac-t-sec",text:F.semSeries+(F.semSeries===1?" treino":" treinos")+" do período ainda sem séries."}))}
+    }
+    return shCard("Força por exercício",corpo,{sub:"Séries de cada exercício lidas do arquivo do relógio. Toque num exercício para abrir o último treino e digitar o peso das séries (opcional): com peso, entram carga máxima, volume e recordes.",origem:"Exercício reconhecido pelo relógio; quando ele não reconhece, a série fica como “Musculação”."})}
+  /* caminhadas: km por semana (8) e por mês (6); o mapa das caminhadas é o mapa geral com o filtro de caminhada (onde você mais passa, a linha fica mais forte) */
+  function shCaminhadas(C,S){var corpo=h("div",{class:"rac-pilha",style:"gap:12px"}),sem=NUCLEO.sauCaminhadaSemanas(C.ativs,C.hoje,8),mes=NUCLEO.sauCaminhadaMeses(C.ativs,C.hoje,6);
+    if(!sem.some(function(w){return w.n})&&!mes.some(function(w){return w.n})){corpo.appendChild(rkEstado("vazio","Nenhuma caminhada nos últimos 6 meses."));return shCard("Caminhadas",corpo)}
+    var at=sem[sem.length-1],ant=sem.slice(0,-1),med=ant.reduce(function(a,w){return a+w.km},0)/ant.length;
+    corpo.appendChild(rsKpis([["Esta semana",shV(shN(at.km,1)+" km")],["Média por semana",shV(shN(med,1)+" km")],["Este mês",shV(shN(mes[mes.length-1].km,1)+" km")]]));
+    var B=sem.map(function(w){return {nome:"semana de "+dataBR(w.sem),cima:w.sem.slice(8),baixo:"seg"}});
+    corpo.appendChild(h("div",{class:"rac-grafico"},rsColunas(B,sem.map(function(w){return w.km}),function(x){return shV(shN(x,1))},function(i){var w=sem[i];return [B[i].nome+(i===sem.length-1?" (em andamento)":""),shPrefs().ocultar?"valor oculto":shN(w.km,1)+" km · "+w.n+(w.n===1?" caminhada":" caminhadas")]})));
+    var B2=mes.map(function(w){return {nome:MES3[+w.mes.slice(5)-1]+"/"+w.mes.slice(2,4),cima:MES3[+w.mes.slice(5)-1],baixo:w.mes.slice(2,4)}});
+    corpo.appendChild(h("span",{class:"rac-t-rotulo",text:"Por mês"}));
+    corpo.appendChild(h("div",{class:"rac-grafico"},rsColunas(B2,mes.map(function(w){return w.km}),function(x){return shV(String(Math.round(x)))},function(i){var w=mes[i];return [B2[i].nome+(i===mes.length-1?" (em andamento)":""),shPrefs().ocultar?"valor oculto":shN(w.km,1)+" km · "+w.n+(w.n===1?" caminhada":" caminhadas")]})));
+    if(isOwner()&&!C.pr.esconderLocal&&SH.tipo!=="walking"){var bm=rkBtn("sec","Ver onde eu caminho no mapa");bm.onclick=function(){SH.tipo="walking";SH.mais=30;shPintar(S)};corpo.appendChild(bm)}
+    return shCard("Caminhadas",corpo,{sub:"Quilômetros caminhados por semana (segunda a domingo) e por mês. O mapa usa o mapa geral com o filtro de caminhada: onde você mais passa, a linha fica mais forte."})}
+  /* progressão de um exercício: as 12 últimas sessões; com peso, o volume (kg × repetições), senão o total de repetições */
+  function shProgressao(C,S){var corpo=h("div",{class:"rac-pilha",style:"gap:12px"}),M=shSeriesEstado(corpo,S);
+    if(M){var F=NUCLEO.sauForca(C.ativs,M,NUCLEO.SAU_MARCO.data,C.hoje),ex=F.exercicios.filter(function(E){return E.sessoes>=2});
+      if(!ex.length)corpo.appendChild(rkEstado("vazio","A progressão aparece quando um exercício tiver pelo menos 2 sessões com séries."));
+      else{var top=ex.slice(0,8);if(!top.some(function(E){return E.nome===SH.ex}))SH.ex=top[0].nome;var E=top.filter(function(x){return x.nome===SH.ex})[0],hs=E.historico.slice(-12),kg=hs.some(function(x){return x.comPeso});
+        corpo.appendChild(shChips(top.map(function(x){return [x.nome,x.nome]}),SH.ex,function(n){SH.ex=n;shPintar(S)},"Exercício"));
+        var B=hs.map(function(x){return {nome:new Date(x.data+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"}),cima:x.data.slice(8),baixo:MES3[+x.data.slice(5,7)-1]}});
+        corpo.appendChild(h("div",{class:"rac-grafico"},rsColunas(B,hs.map(function(x){return kg?x.volume:x.reps}),function(v){return shV(kg?String(Math.round(v)):String(v))},function(i){var x=hs[i];
+          return [B[i].nome,shPrefs().ocultar?"valor oculto":x.series+" séries · "+x.reps+" repetições"+(x.maxPeso!=null?" · máx. "+shPesoTxt(x.maxPeso)+" · volume "+Math.round(x.volume)+" kg":"")]})));
+        var pri=hs[0],ult=hs[hs.length-1],va=kg?[pri.volume,ult.volume]:[pri.reps,ult.reps];
+        corpo.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:shV((kg?"Volume":"Repetições")+" na última sessão: "+(kg?Math.round(va[1])+" kg":va[1])+" (na primeira do gráfico, "+(kg?Math.round(va[0])+" kg":va[0])+")")+(E.melhor&&E.melhor.peso!=null?" · recorde "+shV(shPesoTxt(E.melhor.peso)+" × "+E.melhor.reps)+" em "+shData(E.melhor.data):"")+"."}))}}
+    return shCard("Progressão da força",corpo,{sub:"Cada coluna é uma sessão do exercício escolhido. Com o peso digitado (ou marcado no relógio), mostra o volume: peso × repetições somados; sem peso, o total de repetições."})}
+  /* ---- Evolução: progressão da força, tendências e condicionamento numa aba só ---- */
+  function shEvolucao(C,S){return [h("div",{class:"rh-largo"},shProgressao(C,S))].concat(shTendencias(C,S),shCondicionamento(C))}
   /* ---- Sono e recuperação numa aba só ---- */
   function shSonoRecuperacao(C){return shSono(C).concat(shRecuperacao(C))}
   /* ---- Ajustes (engrenagem): metas e preferências, saúde dos dados, dados extras do relógio e histórico anterior ---- */

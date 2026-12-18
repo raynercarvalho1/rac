@@ -240,3 +240,30 @@ test("sauAgruparCaminhadas e sauKmCaminhada: caminhadas do mesmo dia num item s�
   assert.deepEqual(N.sauAgruparCaminhadas(null), []); assert.deepEqual(N.sauAgruparCaminhadas([]), []);
   assert.deepEqual(N.sauKmCaminhada(l, "2026-11-12"), { n: 3, km: 6.5 }); assert.equal(N.sauKmCaminhada(l, "2026-11-14"), null); assert.equal(N.sauKmCaminhada([], "2026-11-01"), null);
 });
+
+test("sauForca: por exercício, peso digitado vale sobre o do relógio, melhor série, volume, histórico por sessão; só força, só no período; entrada não muda", () => {
+  const a = (id, d, tipo = "strength_training") => ({ id, inicio: d + "T07:00:00", tipo, dados: {} });
+  const ativs = congelar([a(1, "2026-11-01"), a(2, "2026-11-05"), a(3, "2026-11-08"), a(4, "2026-11-09", "running"), a(5, "2026-10-01")]);
+  const S = congelar({ 1: { series: [{ e: "Supino", r: 10, p: 40 }, { e: "Supino", r: 8, p: 45 }, { e: "Agachamento", r: 12 }], pesos: {} },
+    2: { series: [{ e: "Supino", r: 10 }, { e: "Supino", r: 9 }], pesos: { "0": 47.5 } }, 5: { series: [{ e: "Supino", r: 1, p: 200 }], pesos: {} } });
+  const F = N.sauForca(ativs, S, "2026-10-15", HOJE);
+  assert.equal(F.comSeries, 2); assert.equal(F.semSeries, 1, "o treino 3 ainda não tem séries"); const sup = F.exercicios[0];
+  assert.equal(sup.nome, "Supino"); assert.equal(sup.sessoes, 2); assert.equal(sup.series, 4); assert.equal(sup.reps, 37); assert.equal(sup.volume, 1235); assert.equal(sup.comPeso, 3);
+  assert.deepEqual(sup.melhor, { peso: 47.5, reps: 10, data: "2026-11-05", id: 2 }, "o peso digitado (47,5) passa o do relógio"); assert.equal(sup.ultima, "2026-11-05");
+  assert.deepEqual(sup.historico.map((x) => [x.data, x.series, x.reps, x.volume, x.maxPeso]), [["2026-11-01", 2, 18, 760, 45], ["2026-11-05", 2, 19, 475, 47.5]]);
+  assert.deepEqual(F.exercicios[1].melhor, { peso: null, reps: 12, data: "2026-11-01", id: 1 }, "sem peso, mais repetições");
+  assert.deepEqual(N.sauForca([], {}, "2026-01-01", HOJE), { exercicios: [], comSeries: 0, semSeries: 0 }); assert.equal(N.sauPesoSerie({ p: 30 }, { "0": 0 }, 0), 30, "peso digitado 0 não vale");
+});
+
+test("sauSeriesCompactas: mesmo formato da função (seriesParaGuardar); sauCaminhadaSemanas e sauCaminhadaMeses somam só caminhadas", async () => {
+  const F = await import(new URL("../supabase/functions/garmin/series.ts", import.meta.url));
+  const ent = [{ exercicio: "Supino", reps: 10, peso: 40.04, tempo: 30.4 }, { exercicio: "", reps: 8 }, { exercicio: "Remada" }, null, { exercicio: "Rosca", reps: 0, tempo: 0, peso: 0 }, { exercicio: "Prancha", tempo: 60 }];
+  assert.deepEqual(N.sauSeriesCompactas(ent), [{ e: "Supino", r: 10, p: 40, t: 30 }, { e: "Musculação", r: 8 }, { e: "Prancha", t: 60 }]);
+  assert.deepEqual(F.seriesParaGuardar(ent), N.sauSeriesCompactas(ent), "o site e a função guardam igual"); assert.deepEqual(F.seriesParaGuardar(null), []); assert.deepEqual(F.TIPOS_FORCA, ["strength_training"]);
+  assert.equal(F.seriesParaGuardar(Array.from({ length: 300 }, () => ({ reps: 1 }))).length, 200);
+  const a = (d, tipo, m) => ({ inicio: d + "T08:00:00", tipo, dados: { distancia: m } });
+  const l = [a("2026-11-13", "walking", 3000), a("2026-11-10", "casual_walking", 1500), a("2026-11-05", "walking", 2000), a("2026-11-12", "running", 9000), a("2026-10-20", "walking", 4000)];
+  const s = N.sauCaminhadaSemanas(l, HOJE, 3); assert.deepEqual(s.map((w) => [w.sem, w.km, w.n]), [["2026-10-26", 0, 0], ["2026-11-02", 2, 1], ["2026-11-09", 4.5, 2]]);
+  assert.deepEqual(N.sauCaminhadaMeses(l, HOJE, 2).map((w) => [w.mes, w.km, w.n]), [["2026-10", 4, 1], ["2026-11", 6.5, 3]]);
+  assert.deepEqual(N.sauCaminhadaMeses([], "2026-01-10", 2).map((w) => w.mes), ["2025-12", "2026-01"], "virada de ano");
+});

@@ -581,8 +581,26 @@
       try{var el=HJ_LARGOS[t.id](x,cx);if(el)corpo.appendChild(el)}catch(e){logErro("hoje",e)}});
     hjPintarAviso();   /* o aviso das chamadas em curso mora no cartão da análise (se ele estiver na tela) */
     if(!vis.length)corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("vazio","Todos os cartões do RAC Hoje estão ocultos.",rkLink("sec","Escolher os cartões","#ajustes/inicio"))))}
+  /* Nota (18/12/2026, pedido do dono): a nota fixa saiu da Minha Casa e mora aqui, logo abaixo do tempo. Guardada em pessoal["nota-hoje"] ({titulo, texto}), só do dono;
+     escreve e edita no próprio cartão e grava ao tocar em Salvar (pessoalGravar). */
+  function hjNotaLer(){var n=typeof PESSOAL!=="undefined"&&PESSOAL&&PESSOAL["nota-hoje"];return n&&typeof n==="object"?{titulo:String(n.titulo||""),texto:String(n.texto||"")}:{titulo:"",texto:""}}
+  function hjNotaPintar(sl,editando){sl.innerHTML="";var n=hjNotaLer(),corpo=h("div",{class:"rac-pilha"}),tit=n.titulo.trim()||"Nota";
+    if(editando){var ti=h("input",{class:"rac-campo-entrada",id:"rh-nota-tit",type:"text",maxlength:"60","aria-label":"Título da nota"}),tx=h("textarea",{class:"rac-campo-entrada rh-nota-txt",id:"rh-nota-txt",rows:"5",maxlength:"2000","aria-label":"Texto da nota"}),
+        ok=rkBtn("pri","Salvar"),cc=rkBtn("sec","Cancelar"),st=h("p",{class:"rac-t-legenda",role:"status",style:"margin:0"});
+      ti.value=n.titulo.trim();ti.placeholder="Nota";tx.value=n.texto;
+      cc.onclick=function(){hjNotaPintar(sl,false)};
+      ok.onclick=function(){ok.disabled=true;pessoalGravar("nota-hoje",{titulo:ti.value.trim().slice(0,60),texto:tx.value.replace(/\s+$/,"").slice(0,2000)},function(m){st.textContent=m||""});hjNotaPintar(sl,false)};
+      corpo.appendChild(h("label",{class:"rac-campo-rotulo","for":"rh-nota-tit",text:"Título"}));corpo.appendChild(ti);
+      corpo.appendChild(h("label",{class:"rac-campo-rotulo","for":"rh-nota-txt",text:"Texto"}));corpo.appendChild(tx);
+      corpo.appendChild(h("div",{class:"wk-linha-btn"},ok,cc));corpo.appendChild(st);
+      sl.appendChild(rkCard(tit,corpo,{classe:"rh-nota"}));setTimeout(function(){try{tx.focus()}catch(e){}},0);return}
+    var bt=rkBtn("sec",n.texto?"✎ Editar nota":"✎ Escrever nota",{"aria-label":n.texto?"Editar a nota":"Escrever a nota"});bt.onclick=function(){hjNotaPintar(sl,true)};
+    corpo.appendChild(n.texto?h("p",{class:"wk-nota",style:"margin:0",text:n.texto}):h("p",{class:"rac-t-sec",style:"margin:0",text:"Nota vazia. Toque abaixo para escrever."}));
+    corpo.appendChild(h("div",{class:"wk-linha-btn"},bt));
+    sl.appendChild(rkCard(tit,corpo,{classe:"rh-nota"}))}
   /* os cartões largos (um por linha). O conteúdo de cada um é o de antes; só passou a ser montado pela lista do dono. */
   var HJ_LARGOS={
+    nota:function(){var sl=h("div",{class:"rh-largo rh-nota-slot"});hjNotaPintar(sl,false);return sl},
     indicadores:function(x){return hjFaixa(x)},
     itens:function(x){return hjCardItens(x)},
     mudou:function(){HJ.slotMudou=h("div",{class:"rh-largo rh-mudou-slot"});hjMudouPintar();return HJ.slotMudou},

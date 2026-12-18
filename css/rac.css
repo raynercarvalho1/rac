@@ -1212,6 +1212,8 @@ html.logado.rt #barra,.voltarbtn,.topobtn,.capbtn{-webkit-transform:translate3d(
 .wk-item-tit{flex:1 1 auto;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk-corpo{flex:1 1 auto;min-width:0}
 .wk-nota{white-space:pre-wrap;margin:var(--rac-esp-1) 0 0}
+.rh-nota-txt{width:100%;min-height:120px;resize:vertical;font:inherit}
+.rh-nota .rac-campo-entrada{width:100%;box-sizing:border-box}
 .wk-data{margin:0}
 .wk-atalhos{display:flex;flex-wrap:wrap;gap:var(--rac-esp-2)}
 .wk-atalho{display:inline-flex;align-items:center;gap:var(--rac-esp-2);min-height:var(--rac-alvo);padding:0 var(--rac-esp-4);border-radius:var(--rac-raio-pilula);border:1px solid var(--rac-linha-campo);background:var(--rac-papel);color:var(--rac-texto);text-decoration:none;font:600 calc(14px + var(--fz)) var(--f-ui)}

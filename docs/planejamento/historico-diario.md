@@ -3676,7 +3676,7 @@ Família e da Casa.
 - **Testes:** `saude_tela` (asserções novas para os dois pontos) e os testes de versão; arquivos `saude_*`, `inbox_notificacao_abrir` e `timeline_tela` verdes localmente. Sem banco, função ou IA. Visual: só troca de texto, sem mudança de layout.
 
 ### 2. O que estamos fazendo
-- Publicação pelo PR deste lote (CI completo antes do merge).
+- **Publicado:** PR #294 com os 6 jobs do CI verdes, squash `6fd33bd` na `main`; o workflow "pages build and deployment" desse commit terminou com sucesso. A versão servida pelo domínio não foi lida daqui (a rede da sessão não alcança o domínio); falta a conferência do dono no iPhone.
 
 ### 3. O que vamos fazer
 - Lotes 2 e 3 da Saúde, como no item anterior.

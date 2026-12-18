@@ -9,7 +9,7 @@ Só o dono vê a página (a Fernanda não tem a rota; as tabelas têm RLS só do
 |---|---|---|
 | Fonte única | `js/fonte-saude.js` | Única leitura de `garmin_dia` e `garmin_ativ` para análise: paginação (`dadosPaginar`), classificação `NUCLEO.sauClassificar` (só 01/01/2026 em diante é "meu"), leituras simultâneas iguais compartilham a consulta, estado completa/vazia/parcial/falha, último dia, origem e hora da atualização. `saudeLer()` mantém o contrato de Painel e Resumo |
 | Regras puras | `nucleo.js`, prefixo `sau*` | Sinais, qualidade dos dados, indicadores, carga, musculação, VO₂ máx, intensidade, eficiência, S5, S8, S11, preferências. Testadas em `tests/saude_regras.test.mjs` |
-| Tela | `js/saude-hub.js` | Abertura, 7 abas, filtros, ocultar valores, ajustes. Usa `js/kit.js` (`rk*`) e `js/graficos.js` (`rs*`); todo gráfico com `racDica` |
+| Tela | `js/saude-hub.js` | Abertura, 4 abas e a engrenagem dos Ajustes, filtros, ocultar valores. Usa `js/kit.js` (`rk*`) e `js/graficos.js` (`rs*`); todo gráfico com `racDica` |
 | Treino | `js/saude.js` | Página `#saude/treino/ID` (mapa, percurso, séries, gráficos, voltas), sincronização, recuperação do histórico |
 | Estilo | `css/rac.css`, seção 6 | Faixa de abas, 5 indicadores, estágios do sono (só tokens de cor) |
 
@@ -17,17 +17,20 @@ Consumidores que passaram à fonte única, sem mudar contrato nem resultado: RAC
 
 ## Rotas
 
-`#saude` (Visão geral), `#saude/recuperacao`, `#saude/sono`, `#saude/atividades`, `#saude/condicionamento`, `#saude/tendencias`, `#saude/inteligencia` e `#saude/treino/ID` (como sempre). As abas usam o 2º trecho da rota do roteador existente.
+`#saude` (Hoje), `#saude/sono` (Sono e recuperação), `#saude/treinos`, `#saude/evolucao`, `#saude/ajustes` (a engrenagem ⚙ da abertura) e `#saude/treino/ID` (como sempre). As abas usam o 2º trecho da rota do roteador existente. Os endereços antigos continuam abrindo a área que herdou o conteúdo (`SH_ALIAS`): `geral`→Hoje, `recuperacao`→Sono e recuperação, `atividades`→Treinos, `condicionamento` e `tendencias`→Evolução, `inteligencia`→Ajustes.
 
-## As abas
+## As abas (redesenho de 18/12/2026, decisões do dono)
 
-- **Visão geral**: data, frase-resumo (só com o que os dados dizem), 5 indicadores (Prontidão, Sono, VFC, FC de repouso, Body Battery) com o seu normal de 60 dias quando há 14 valores de base, até 3 sinais persistentes, último treino, semana contra a meta, diário de humor.
-- **Recuperação**: Prontidão explicada (é cálculo do RAC, não o Training Readiness da Garmin; fórmula e resultados inalterados), VFC com faixa pessoal e a da Garmin, FC de repouso, Body Battery, estresse (30 dias), sinais S1 a S3, glossário.
-- **Sono**: última noite, média de 7 dias, horários e regularidade, estágios (estimativa do relógio, não exame), tendência, meta pessoal e déficit, S4, sono × VFC (S5).
-- **Atividades**: todos os tipos (inclusive aparelhos, águas abertas e bike), filtro por modalidade e período, consistência (`NUCLEO.pnConsistencia`, a do Painel; S7), carga semanal (S6), musculação (S9), esforço do período, histórico com "ver mais".
-- **Condicionamento**: VO₂ máx (só valores existentes; sem valor, explica), minutos de intensidade contra 150, eficiência aeróbica, idade do condicionamento (só o valor atual).
-- **Tendências**: as 8 métricas em 30 dias, 3 meses e 1 ano; 4 semanas × 4 anteriores (S11), separando tendência de oscilação.
-- **Inteligência**: todos os sinais com o "por quê", histórico (quando começou, quando deixou de ser relevante), análises de padrão, saúde dos dados (S12), ajustes, padrões antigos do diário (regras anteriores, preservadas) e o painel "Histórico anterior à posse".
+Regras do redesenho: **cada informação aparece uma vez**; **nenhum cartão de alerta** (sinais persistentes, "Atenção neste dia", recomendação do dia, faixas de cobertura e de atraso saíram da tela); os textos fixos de explicação (subtítulo e origem de cada quadro) ficam recolhidos no **ⓘ** do cabeçalho (`shCard`/`shInfo`); o aviso médico fica só no rodapé. As regras dos sinais continuam no núcleo (o RAC Hoje e os widgets ainda as usam), só não aparecem na Saúde.
+
+- **Abertura**: título, data, botão "Atualizar agora", engrenagem ⚙ e **um selo** com a hora do último dado ("Dados de dd/mm, hh:mm"); com mais de 24 h sem sincronizar o selo vira "⚠ Relógio sem sincronizar há X" (`sh-chip-atraso`). A origem dos dados fica no ⓘ.
+- **Hoje**: 6 indicadores (Prontidão, Sono, Score do sono, VFC, FC de repouso, Body Battery) com o seu normal, último treino, Esta semana (treinos "x de meta", dias ativos e km de caminhada, `NUCLEO.sauKmCaminhada`), atividade da semana, resumo da semana (IA só no botão) e diário de humor.
+- **Sono e recuperação**: indicadores do sono, score do sono, tendências, estágios (estimativa do relógio, não exame), horários e regularidade, meta e déficit, sono × VFC; depois a Prontidão explicada (cálculo do RAC, fórmula inalterada), VFC, FC de repouso, Body Battery, estresse e o glossário.
+- **Treinos**: filtros de modalidade e período, mapa geral, lugares, consistência, **histórico com as caminhadas do mesmo dia numa linha só** (`NUCLEO.sauAgruparCaminhadas`; o toque abre a mais longa), carga semanal, musculação e esforço.
+- **Evolução**: tendências (8 métricas em 30 dias, 3 meses e 1 ano), 4 semanas × 4 anteriores, minutos de intensidade; VO₂ máx, eficiência aeróbica e idade do condicionamento **só quando há dado** (o fēnix 6S Pro do dono não dá VO₂ em musculação e caminhada).
+- **Ajustes** (⚙): metas e preferências, saúde dos dados (cobertura), dados extras do relógio e o histórico anterior à posse.
+
+Próximos lotes decididos (ainda não implementados): Lote 2, séries de força por exercício guardadas a partir do .FIT, peso opcional digitado no RAC, progressão por exercício, mapa de calor e km das caminhadas; Lote 3, IA (resumo das 6h30 com uma linha na notificação da manhã, análise automática de cada treino de força, perguntas livres com as últimas 10 guardadas; teto de US$ 5/mês).
 
 ## Regras dos sinais (todas em `nucleo.js`)
 

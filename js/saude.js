@@ -251,7 +251,7 @@
     return h("div",{class:"mapcfg"},abrir,f,msg)}
   function saudeTreino(root,id){
     var a=(SAUDE.ativs||[]).filter(function(x){return String(x.id)===String(id)})[0];
-    var volta=h("a",{href:"#saude/atividades",class:"ghostbtn",text:"← Atividades"});
+    var volta=h("a",{href:"#saude/treinos",class:"ghostbtn",text:"← Treinos"});
     if(!a){root.appendChild(h("div",{class:"panel"},volta,h("p",{class:"empty",text:"Treino não encontrado."})));return}
     var T=ativTipo(a.tipo),d=a.dados;
     var topo=panel(T[1]+" "+(NUCLEO.sauNomeAtiv(d.nome)||T[0]),new Date(a.inicio).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" às "+a.inicio.slice(11,16)+(d.local&&!NUCLEO.sauPrefs(PESSOAL.saudePrefs).esconderLocal?" · "+d.local:""));   /* o dono pode esconder o local (Saúde → Inteligência → Ajustes) */

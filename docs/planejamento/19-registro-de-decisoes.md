@@ -575,3 +575,9 @@ Pedido e decisões do dono em 17/12/2026 (os grupos atuais são o ponto de parti
 - **Pausar ≠ ocultar.** Ocultar só tira do menu lateral; pausar tira do menu e da barra e avisa na página. **Motivo:** dar ao dono os dois níveis sem apagar dado; rotinas do servidor continuam nas Notificações, para a tela não prometer o que não faz.
 - **Vagas pausada vira o padrão de `pessoal.modulos`** (antes, `RAC_EMPREGOS_PAUSADOS` no código). **Motivo:** retomar passa a ser um clique, sem pedir código.
 
+## 30. Pedidos ao RAC (Ajustes, 18/12/2026)
+Pedido do dono em 17/12/2026 (sessão de perguntas: mudar o site sem pedir código; "Pode seguir com os Pedidos ao RAC" em 18/12). Detalhe em `docs/pedidos.md`.
+- **A fila mora no banco (`pedidos_rac`, migration 097), não numa issue do GitHub como foi esboçado na sessão de perguntas.** **Motivo:** o repositório é público e o texto de um pedido pode trazer dado pessoal; no banco ele fica só na conta, com RLS, MFA e backup. O agente lê e responde pelo conector Supabase; o PR descreve a mudança sem copiar o pedido.
+- **A resposta só é escrita pelo agente; o dono só escreve o pedido e muda o estado dentro de um ciclo curto** (novo → cancelado; atendido ou cancelado → novo). **Motivo:** o gatilho garante que a resposta e o link exibidos na página vieram de quem atendeu, e que o pedido não muda debaixo do agente depois de começado.
+- **Sem atendimento automático por enquanto.** **Motivo:** cada pedido vira um lote completo (testes, PR, CI, publicação); o agente atende ao começar uma sessão ou quando o dono pede. Uma tarefa agendada que atenda a fila sozinha fica como opção do dono.
+

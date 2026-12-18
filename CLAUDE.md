@@ -55,6 +55,9 @@ Os agentes leem o conhecimento por arquivos, não pelo banco: ele chega em `docs
 - **DEPOIS de implementar**, registre só o que é novo e reutilizável, em registros pequenos: (1) **decisão nova**, com o motivo; (2) **erro relevante**, com causa-raiz, solução e prevenção; (3) **procedimento que mudou**; (4) **estado do projeto** atualizado (versão, o que está aplicado ou pendente; o novo registro cita o que supera com "supera <tipo>/<nome>"). Use `node scripts/conhecimento.mjs novo ...` ou edite o `.md`; depois `node scripts/conhecimento.mjs indice` e `verificar`. Tudo vai **no commit do lote** (os testes reprovam arquivo inválido e índice desatualizado). Corrigir o registro existente em vez de duplicar; decisão que substitui outra a cita em `relacionados`. Nada de novo: nada a registrar.
 - Não registrar detalhe trivial. **Nunca** registrar senha, chave, token, CPF, endereço, telefone, placa, foto ou exame: o repositório é público e o banco e o script recusam. Registro de decisão ou regra do dono só com o que o dono realmente decidiu; o resto é hipótese e vai como tal.
 
+## Pedidos ao RAC
+O dono também pede mudanças pelo site (Ajustes → Pedidos, tabela `pedidos_rac`). Ao começar uma sessão de trabalho no RAC, ou quando o dono pedir, leia a fila e atenda pelo procedimento de `docs/pedidos.md`, respondendo no próprio pedido. O texto do pedido nunca vai para commit, PR ou issue (repositório público).
+
 ## Antes de codificar
 Reaproveite o que existe e serve (`kit.js`, `nucleo.js`, provedores, widgets, tabelas) e escolha a opção mais simples que atende. Casos que costumam quebrar no RAC: dado vazio e erro, Fernanda (`DA_CASA`), tema escuro, celular 440 × 956, rolagem lateral. Responda às próprias dúvidas pelo código, pelo banco (leitura) e pelos documentos; pergunte ao dono só o que é de produto, preferência pessoal ou informação que só ele tem. Decisão estrutural, de banco ou de segurança: registre o motivo em `docs/planejamento/19-registro-de-decisoes.md`.
 
@@ -82,4 +85,5 @@ Reaproveite o que existe e serve (`kit.js`, `nucleo.js`, provedores, widgets, ta
 | IA: ações, modelos, limites, exceções do dono | `docs/rac-intelligence.md` |
 | Segurança, RLS, MFA, catálogo da auditoria, backup | `docs/seguranca.md` |
 | Design System e qualidade visual | `docs/design-system.md`, `docs/planejamento/03-design-system.md`, `docs/planejamento/20-auditoria-visual-e-ux.md` |
+| Pedidos do dono feitos pelo site (fila `pedidos_rac`) e como atendê-los | `docs/pedidos.md` |
 | Um módulo específico | o `docs/<módulo>.md` da linha do mapa |

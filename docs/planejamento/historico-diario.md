@@ -3603,3 +3603,18 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Pedidos ao RAC (fila de pedidos de mudança dentro do site).
 - Depois: escolher os cartões do Início e do RAC Hoje pelos Ajustes.
+
+## 18/12/2026 · Ajustes: Pedidos ao RAC
+
+### 1. O que fizemos
+- **Pedidos (`#ajustes/pedidos`, só o dono):** escrever um pedido de mudança (texto, tipo, página de origem já escolhida, urgente), editar ou cancelar enquanto está na fila, ver a resposta e o link da mudança no GitHub, pedir de novo e apagar; aviso de pedido respondido. A Fernanda não tem a aba e o banco recusa pedido dela.
+- **Banco:** migration `097_pedidos_rac.sql` (tabela `pedidos_rac`, RLS, trava de MFA, catálogo da auditoria, backup do site; gatilho que só deixa o agente responder). A fila fica no banco e não numa issue do GitHub, porque o repositório é público (`19`, seção 30).
+- **Procedimento do agente** em `docs/pedidos.md` e referência no `CLAUDE.md`. Versão `2026-12-18.2`.
+- **Testes:** `pedidos.test.mjs` (7: regras, SQL, PGlite com o ciclo inteiro, Chromium do dono, a casa, iPhone 440 × 956 claro e escuro) e os arquivos ligados (central, banco_lote3, seguranca, seguranca_catalogo, estrutura, design_system, rotas, nucleo, ajustes_menu, notificacoes, planejamento): verdes localmente.
+
+### 2. O que estamos fazendo
+- **097 aplicada em produção (18/12, `apply_migration` 20261218115032) e conferida por leitura:** RLS, políticas "so o dono" e "mfa", anon sem acesso, colunas do site, catálogo e gatilho.
+- PR, CI e publicação do site `2026-12-18.2`.
+
+### 3. O que vamos fazer
+- Depois: escolher os cartões do Início e do RAC Hoje pelos Ajustes.

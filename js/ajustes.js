@@ -4,15 +4,16 @@
    Quem decide de verdade é o servidor: o carteiro notif_destinos (096) e cada origem consultam a mesma preferência antes de montar o aviso.
    Histórico (sino): notif_registro, só do dono. A casa (Fernanda) não tem esta página e não recebe notificações. Regras puras: NUCLEO.ntf*. */
   var AJ={aba:"notificacoes",reg:null,regErro:null,contas:null,contasErro:null,aparelhos:null,telegram:null,st:{}};
-  var AJ_ABAS=[["notificacoes","Notificações"],["historico","Histórico"],["menu","Menu"],["modulos","Módulos"],["barra","Barra do celular"]];
+  var AJ_ABAS=[["notificacoes","Notificações"],["historico","Histórico"],["menu","Menu"],["modulos","Módulos"],["barra","Barra do celular"],["pedidos","Pedidos"]];
   /* o texto do topo de cada aba */
   var AJ_SUB={notificacoes:"O que o RAC te avisa, por onde e quando. Tudo vale na hora e direto no servidor: desligado aqui, o aviso nem é montado.",historico:"O que o RAC te avisou nos últimos 90 dias.",
     menu:"Arraste para mudar a ordem e os grupos do menu lateral. A prévia aparece no menu na hora; só vale depois de Salvar. Ocultar tira do menu, mas a página continua abrindo pela Busca e por links.",
-    modulos:"Pause o que não está usando agora: sai do menu e da barra do celular, sem apagar nada.",barra:"Os 4 atalhos da barra de baixo no celular. O “Mais” fica sempre no fim e abre o menu completo."};
+    modulos:"Pause o que não está usando agora: sai do menu e da barra do celular, sem apagar nada.",barra:"Os 4 atalhos da barra de baixo no celular. O “Mais” fica sempre no fim e abre o menu completo.",
+    pedidos:"Escreva aqui o que quer mudar no RAC. O pedido entra numa fila, o Claude Code atende e responde nesta página, com o link da mudança."};
   /* ícone (js/categorias.js) de cada categoria de aviso no Histórico */
   var AJ_ICO={resumos:"agenda",agenda:"agenda",casa:"familia",compras:"compras",radar:"compras",saude:"saude",financas:"financas",ia:"sistema",sistema:"sistema",inbox:"documentos"};
 
-  function renderAjustes(aba){var root=$("#ajustes-view");if(!root)return;root.innerHTML="";
+  function renderAjustes(aba,extra){var root=$("#ajustes-view");if(!root)return;root.innerHTML="";
     if(!isOwner()){root.appendChild(rkEstado("aviso","Os ajustes são só do dono da conta."));return}
     AJ.aba=AJ_ABAS.some(function(a){return a[0]===aba})?aba:"notificacoes";$("#ptitle").textContent="Ajustes";
     var abas=h("div",{class:"aj-abas",role:"tablist","aria-label":"Ajustes"},AJ_ABAS.map(function(a){
@@ -21,7 +22,7 @@
       h("p",{class:"rac-t-sec aj-sub",text:AJ_SUB[AJ.aba]}))),
       abas,h("div",{class:"cx-corpo stack aj-corpo"})));
     if(AJ.aba!=="menu")ajMenuDescartar();if(AJ.aba!=="barra")AJ.bar=null;
-    if(AJ.aba==="historico")ajHistorico();else if(AJ.aba==="menu")ajMenu();else if(AJ.aba==="modulos")ajModulos();else if(AJ.aba==="barra")ajBarra();else ajNotificacoes()}
+    if(AJ.aba==="historico")ajHistorico();else if(AJ.aba==="menu")ajMenu();else if(AJ.aba==="modulos")ajModulos();else if(AJ.aba==="barra")ajBarra();else if(AJ.aba==="pedidos")ajPedidos(extra);else ajNotificacoes()}
   function ajCorpo(){return $("#ajustes-view .aj-corpo")}
 
   /* ---------- interruptor acessível (checkbox nativo com cara de chave; o rótulo é o nome do que liga) ---------- */
@@ -319,3 +320,70 @@
     corpo.appendChild(rkCard("Prévia",h("div",{class:"stack"},prev,h("p",{class:"rac-t-legenda",text:"A barra aparece só no celular (telas até 860 px). No computador, o menu lateral faz esse papel."})),{variante:"plano"}));
     corpo.appendChild(rkSecao("Atalhos","O que fica na barra",h("div",{class:"stack"},slots,avisos.length?h("div",{class:"stack"},avisos):null,
       h("div",{class:"aj-mn-barra"+(sujo?" aj-mn-sujo":"")},rkSelo(!valido?"erro":sujo?"aviso":"ok",!valido?"Corrija o repetido":sujo?"Prévia, ainda não salva":"Barra salva"),h("div",{class:"aj-botoes"},salvar,cancelar,padrao)))))}
+
+
+  /* ===== Pedidos ao RAC (097, 18/12/2026; docs/pedidos.md): a fila de mudanças que o dono pede pelo site. Privada (RLS + "mfa"), fora do GitHub (repositório público).
+     O site cria, edita na fila, cancela, pede de novo e apaga; quem responde (andamento, feito, não feito, resposta e link) é o agente. Regras puras: NUCLEO.ped*. ===== */
+  var AJP={lista:null,erro:null,filtro:"abertos",editando:null,rascunho:null};
+  function ajPedidosLer(){return Promise.resolve(SB.from("pedidos_rac").select("id,criado_em,atualizado_em,texto,tipo,pagina,urgente,estado,resposta,pr_url,atendido_em,visto").order("criado_em",{ascending:false}).limit(300)).then(sbOk)}
+  function ajPedidos(pagina){var corpo=ajCorpo();if(!corpo)return;corpo.innerHTML="";
+    corpo.appendChild(h("p",{class:"rac-t-sec aj-status",role:"status","aria-live":"polite"}));
+    corpo.appendChild(ajPedidoForm(pagina&&ROTAS[pagina]?pagina:(typeof RAC_PAG_ANTERIOR!=="undefined"&&RAC_PAG_ANTERIOR)||""));
+    corpo.appendChild(h("div",{class:"aj-ped-lista"},rkEstado("carregando","Lendo os seus pedidos…")));
+    ajPedidosLer().then(function(l){AJP.lista=l||[];AJP.erro=null;ajPedidosLista();
+      /* abrir a aba marca as respostas novas como vistas (o selo "Novo" aparece só desta vez) */
+      if(AJP.lista.some(function(p){return p.visto===false}))Promise.resolve(SB.from("pedidos_rac").update({visto:true}).eq("visto",false)).then(function(){},function(){})},
+      function(e){AJP.lista=null;AJP.erro=e;ajPedidosLista()})}
+  function ajPedidoForm(pagina){var tipo="mudanca";
+    var txt=h("textarea",{class:"aj-campo aj-ped-texto",id:"aj-ped-texto",rows:"4",maxlength:String(NUCLEO.PED_MAX),placeholder:"Ex.: no Mercado, quero ver o total do mês logo no topo."});
+    if(AJP.rascunho)txt.value=AJP.rascunho;txt.oninput=function(){AJP.rascunho=txt.value};
+    var chips=h("div",{class:"aj-ped-tipos",role:"radiogroup","aria-label":"Tipo do pedido"});
+    function desenharChips(){chips.innerHTML="";NUCLEO.PED_TIPOS.forEach(function(t){var b=h("button",{type:"button",class:"rac-chip",role:"radio","aria-checked":t[0]===tipo?"true":"false",text:t[1]});
+      b.onclick=function(){tipo=t[0];desenharChips()};chips.appendChild(b)})}
+    desenharChips();
+    var sel=h("select",{class:"aj-hora aj-ped-pagina",id:"aj-ped-pagina"},[h("option",{value:"",text:"Geral (o RAC todo)"})].concat(rotasMenuItens().slice().sort(function(a,b){return a.titulo.localeCompare(b.titulo,"pt")}).map(function(x){var o=h("option",{value:x.id,text:x.titulo});if(x.id===pagina)o.selected=true;return o})));
+    var urg=false,chUrg=ajChave("Urgente",false,function(v){urg=v},{id:"ped-urgente",sub:"Vai para a frente da fila."});
+    var enviar=rkBtn("pri","Enviar pedido");
+    enviar.onclick=function(){var r=NUCLEO.pedValidar({texto:txt.value,tipo:tipo,pagina:sel.value,urgente:urg});if(r.erro){ajStatus(r.erro);txt.focus();return}
+      enviar.disabled=true;ajStatus("Enviando…");
+      Promise.resolve(SB.from("pedidos_rac").insert(r.valor)).then(sbOk).then(function(){AJP.rascunho=null;AJP.filtro="abertos";ajPedidos(sel.value);ajStatus("✓ Pedido na fila. A resposta aparece aqui.")},
+        function(e){enviar.disabled=false;ajStatus("Não consegui enviar: "+NUCLEO.erroHumano(e)+" O texto continua aqui.")})};
+    return rkCard("Novo pedido",h("div",{class:"stack"},
+      h("label",{class:"rac-t-rotulo","for":"aj-ped-texto",text:"O que você quer"}),txt,chips,
+      h("label",{class:"aj-bar-slot","for":"aj-ped-pagina"},h("span",{class:"rac-t-rotulo",text:"Página"}),sel),chUrg,
+      h("div",{class:"aj-botoes"},enviar),
+      h("p",{class:"rac-t-legenda",text:"Fica só na sua conta: o código do site é público, então o pedido não vira tarefa no GitHub e o texto não vai para o código. A Fernanda não vê os pedidos."})),{classe:"aj-ped-form"})}
+  function ajPedidosLista(){var box=document.querySelector("#ajustes-view .aj-ped-lista");if(!box)return;box.innerHTML="";
+    if(AJP.erro){var t=rkBtn("sec","Tentar de novo");t.onclick=function(){ajPedidos()};
+      box.appendChild(rkEstado("erro",/pedidos_rac|relation|schema cache/i.test(AJP.erro&&AJP.erro.message||"")?"A fila de pedidos ainda não existe no banco (migration 097).":"Não consegui ler os pedidos ("+NUCLEO.erroHumano(AJP.erro)+").",t));return}
+    var l=AJP.lista||[],c=NUCLEO.pedContar(l);
+    var filtros=h("div",{class:"aj-abas aj-ped-filtros",role:"group","aria-label":"Quais pedidos"},[["abertos","Na fila ("+c.abertos+")"],["atendidos","Atendidos ("+c.atendidos+")"],["todos","Todos ("+c.todos+")"]].map(function(f){
+      var b=h("button",{type:"button",class:"rac-chip","aria-pressed":AJP.filtro===f[0]?"true":"false",text:f[1]});b.onclick=function(){AJP.filtro=f[0];ajPedidosLista()};return b}));
+    box.appendChild(rkSecao("Fila","Seus pedidos",h("div",{class:"stack"},filtros,c.novidades?rkAlerta("ok",c.novidades===1?"1 pedido respondido":c.novidades+" pedidos respondidos","Veja a resposta em Atendidos."):null,ajPedidosItens(NUCLEO.pedFiltrar(l,AJP.filtro)))))}
+  function ajPedidosItens(l){if(!l.length)return rkEstado("vazio",AJP.filtro==="abertos"?"Nada na fila. Escreva acima o que quer mudar.":AJP.filtro==="atendidos"?"Nenhum pedido atendido ainda.":"Nenhum pedido ainda.");
+    return h("ul",{class:"aj-ped-itens"},l.map(ajPedidoItem))}
+  function ajPedidoItem(p){var est=NUCLEO.pedEstado(p),li=h("li",{class:"rac-card aj-ped","data-id":p.id,"data-estado":p.estado});
+    var quando=new Date(p.criado_em).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"});
+    li.appendChild(h("div",{class:"aj-ped-cab"},rkSelo(est[0],est[1]),rkSelo("neutro",NUCLEO.pedTipoRotulo(p.tipo)),p.urgente?rkSelo("aviso","Urgente"):null,p.visto===false?rkSelo("info","Novo"):null,
+      h("span",{class:"rac-t-legenda aj-ped-meta",text:quando+(p.pagina&&ROTAS[p.pagina]?" · "+ROTAS[p.pagina].titulo:p.pagina?" · "+p.pagina:" · Geral")})));
+    if(AJP.editando===p.id){var ed=h("textarea",{class:"aj-campo aj-ped-texto",rows:"4",maxlength:String(NUCLEO.PED_MAX),"aria-label":"Editar o pedido"});ed.value=p.texto;
+      var ok=rkBtn("pri","Salvar"),nao=rkBtn("ter","Desistir");
+      ok.onclick=function(){var r=NUCLEO.pedValidar({texto:ed.value,tipo:p.tipo,pagina:p.pagina,urgente:p.urgente});if(r.erro){ajStatus(r.erro);return}ajPedidoMudar(p,{texto:r.valor.texto},"✓ Pedido atualizado.")};
+      nao.onclick=function(){AJP.editando=null;ajPedidosLista()};
+      li.appendChild(ed);li.appendChild(h("div",{class:"aj-botoes"},ok,nao));setTimeout(function(){ed.focus()},0);return li}
+    li.appendChild(h("p",{class:"rac-t-texto aj-ped-txt",text:p.texto}));
+    if(p.resposta||p.pr_url){var resp=h("div",{class:"aj-ped-resp"},h("span",{class:"rac-t-rotulo",text:"Resposta"+(p.atendido_em?" · "+new Date(p.atendido_em).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}):"")}),
+        p.resposta?h("p",{class:"rac-t-sec aj-ped-txt",text:p.resposta}):null,
+        p.pr_url&&/^https:\/\/github\.com\//.test(p.pr_url)?h("a",{class:"rac-btn rac-btn--ter aj-ped-link",href:p.pr_url,target:"_blank",rel:"noopener",text:"Ver a mudança no GitHub"}):null);
+      li.appendChild(resp)}
+    var acoes=[];
+    if(NUCLEO.pedPodeEditar(p)){var e=rkBtn("sec","Editar");e.onclick=function(){AJP.editando=p.id;ajPedidosLista()};var c=rkBtn("ter","Cancelar pedido");c.onclick=function(){ajPedidoMudar(p,{estado:"cancelado"},"Pedido cancelado.")};acoes.push(e,c)}
+    if(NUCLEO.pedPodeReabrir(p)){var r=rkBtn("sec",p.estado==="cancelado"?"Voltar para a fila":"Pedir de novo");r.onclick=function(){ajPedidoMudar(p,{estado:"novo"},"Pedido de volta na fila. Se quiser, edite o texto para explicar o que faltou.")};acoes.push(r)}
+    if(p.estado!=="em_andamento"){var a=rkBtn("ter","Apagar");a.onclick=function(){if(!confirm("Apagar este pedido? Não dá para desfazer."))return;
+      Promise.resolve(SB.from("pedidos_rac").delete().eq("id",p.id)).then(sbOk).then(function(){AJP.lista=AJP.lista.filter(function(x){return x.id!==p.id});ajPedidosLista();ajStatus("Pedido apagado.")},function(e){ajStatus("Não consegui apagar: "+NUCLEO.erroHumano(e))})};acoes.push(a)}
+    else acoes.push(h("span",{class:"rac-t-legenda",text:"Em andamento: o agente está trabalhando nele."}));
+    li.appendChild(h("div",{class:"aj-botoes"},acoes));return li}
+  function ajPedidoMudar(p,mud,msg){ajStatus("Salvando…");
+    Promise.resolve(SB.from("pedidos_rac").update(mud).eq("id",p.id).select("id,criado_em,atualizado_em,texto,tipo,pagina,urgente,estado,resposta,pr_url,atendido_em,visto")).then(sbOk).then(function(l){
+      var novo=l&&l[0]?l[0]:Object.assign({},p,mud);AJP.lista=AJP.lista.map(function(x){return x.id===p.id?novo:x});AJP.editando=null;ajPedidosLista();ajStatus(msg)},
+      function(e){ajStatus("Não consegui salvar: "+NUCLEO.erroHumano(e))})}

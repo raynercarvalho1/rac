@@ -3657,8 +3657,10 @@ Família e da Casa.
 - **Lote 1 implementado (`js/saude-hub.js`, `nucleo.js`, `css/rac.css`, `css/rac-tech.css`, `js/saude.js`):** 4 abas (Hoje, Sono e recuperação, Treinos, Evolução) e a engrenagem ⚙ dos Ajustes; endereços antigos continuam abrindo a área nova. Saíram a frase de prontidão do topo, a Recomendação do dia, os Sinais persistentes e todos os cartões de alerta, o selo duplicado de data (um selo só, que vira aviso discreto com mais de 24 h sem sincronizar), o "Origem: banco" e a meta de treinos repetida; subtítulos e origens dos quadros foram para o ⓘ; o aviso médico ficou só no rodapé; VO₂ máx, eficiência e idade do condicionamento só aparecem com dado. Novo: caminhadas do mesmo dia numa linha só na lista de treinos (`NUCLEO.sauAgruparCaminhadas`) e km de caminhada na semana (`NUCLEO.sauKmCaminhada`). Versão do site `2026-12-18.5`.
 - **Testes:** `saude_tela`, `saude_regras` e `saude_recomendacao` reescritos para o novo desenho, mais os testes novos das funções do núcleo.
 
+- **Publicado:** PR #292 com CI verde (6 verificações), squash `9168b00` na `main`; o workflow "pages build and deployment" desse commit terminou com sucesso. A versão servida pelo domínio não foi lida desta sessão (o domínio está fora da rede permitida da nuvem e o navegador do dono não estava conectado).
+
 ### 2. O que estamos fazendo
-- PR, CI e publicação do Lote 1 (a conferência no ar fica registrada abaixo quando feita).
+- Nada pendente do Lote 1 além da conferência do dono no iPhone.
 
 ### 3. O que vamos fazer
 - Lote 2: séries de força por exercício guardadas a partir do .FIT, peso opcional no RAC, progressão por exercício, mapa de calor e km das caminhadas.

@@ -1,14 +1,48 @@
 {
- "coletado": "2026-12-18T17:41:24.852733+00:00",
+ "coletado": "2026-12-18T21:55:09.189902+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "MLB Mailbag: Detmers, Orioles, Braves, Jax, McClanahan",
+   "link": "https://www.mlbtraderumors.com/2026/12/mlb-mailbag-detmers-orioles-braves-jax-mcclanahan.html",
+   "data": "2026-12-18T21:45:04+00:00",
+   "resumo": "This week’s MLBTR Mailbag gets into possible Orioles trade scenarios for Reid Detmers, the Braves’ catching corps (and potential Sean Murphy trades), and the possibility of the Rays trading impending free agents like Griffin Jax and Shane McClanahan. (Note: questions have been…",
+   "tags": [
+    "Front Office Originals",
+    "Steve Adams' MLB Mailbag"
+   ]
+  },
+  {
+   "t": "Poll: Approximately How Long Have You Been Reading MLB Trade Rumors?",
+   "link": "https://www.mlbtraderumors.com/2026/12/poll-approximately-how-long-have-you-been-reading-mlb-trade-rumors.html",
+   "data": "2026-12-18T20:25:05+00:00",
+   "resumo": "Cast your vote below!",
+   "tags": [
+    "MLBTR Polls"
+   ]
+  },
+  {
+   "t": "Read The Transcript Of Our Live Chat With Former MLB Catcher Tucker Barnhart",
+   "link": "https://www.mlbtraderumors.com/2026/12/live-chat-with-former-mlb-catcher-tucker-barnhart.html",
+   "data": "2026-12-18T18:55:02+00:00",
+   "resumo": "Tucker Barnhart spent over a decade as a major league catcher, known largely for his defensive acumen as the primary backstop for the Reds. A native of Indiana, he was drafted by Cincinnati in 2009. He had a commitment to Georgia Tech but the Reds were able to get him to sign.…",
+   "tags": [
+    "Arizona Diamondbacks",
+    "Chicago Cubs",
+    "Cincinnati Reds",
+    "Detroit Tigers",
+    "MLBTR Player Chats",
+    "Texas Rangers"
+   ]
+  },
   {
    "t": "How MLB Could Legally Impose A Salary Cap On The Players",
    "link": "https://www.mlbtraderumors.com/2026/12/how-mlb-legally-impose-salary-cap.html",
    "data": "2026-12-18T17:35:44+00:00",
    "resumo": "This is a guest post from Nathaniel Grow, who is a Professor of Business Law and Ethics and Blanche “Peg” Philpott Faculty Fellow at Indiana University’s Kelley School of Business. He is the author of Baseball on Trial: The Origin of Baseball’s Antitrust Exemption and Contested…",
    "tags": [
+    "2026-27 Collective Bargaining",
     "MLBTR Originals"
    ]
   },
@@ -129,35 +163,6 @@
    "tags": [
     "2026-27 Collective Bargaining",
     "MLBPA"
-   ]
-  },
-  {
-   "t": "Poll: Should MLB Drop Its Demand For A Cap If It Ensures A 162-Game Season In 2027?",
-   "link": "https://www.mlbtraderumors.com/2026/12/poll-should-mlb-drop-its-demand-for-a-cap-if-it-ensures-a-162-game-season-in-2027.html",
-   "data": "2026-12-17T19:15:53+00:00",
-   "resumo": "Cast your vote below!",
-   "tags": [
-    "MLBTR Polls"
-   ]
-  },
-  {
-   "t": "Support MLBTR With A Trade Rumors Front Office Subscription",
-   "link": "https://www.mlbtraderumors.com/2026/12/support-mlbtr-front-office-subscription.html",
-   "data": "2026-12-17T18:22:44+00:00",
-   "resumo": "We’re two weeks into the second MLB lockout of the past five years. It’s a tough time for baseball fans and those in the industry as a whole. We at MLB Trade Rumors remain committed to covering the labor strife, minor league free agency and baseball news that persists…",
-   "tags": [
-    "Newsstand"
-   ]
-  },
-  {
-   "t": "Rangers, Michael Stefanic Agree To Minor League Deal",
-   "link": "https://www.mlbtraderumors.com/2026/12/rangers-sign-michael-stefanic-infielder-minors.html",
-   "data": "2026-12-17T16:07:38+00:00",
-   "resumo": "The Rangers and infielder Michael Stefanic have agreed to a minor league contract, as first reported by Will Sammon of The Athletic. The Klutch Sports client presumably received a spring training invitation as well. Stefanic, 31 in February, has logged big league time in each…",
-   "tags": [
-    "Texas Rangers",
-    "Transactions",
-    "Michael Stefanic"
    ]
   }
  ],

@@ -1,7 +1,6 @@
 # Regras do projeto Dia a Dia RAC (constituição operacional)
 
 Fonte oficial de cada coisa (cada informação mora num lugar só): **regras permanentes** = este arquivo · **arquitetura, escopo e decisões dos lotes** = `docs/planejamento/` · **conhecimento operacional recuperável** (regras, decisões, erros, procedimentos, estado) = RAC Knowledge · **cronologia** = `docs/planejamento/historico-diario.md` · **onde fica cada módulo** = `docs/mapa.md` (consulte por termo, não leia inteiro) · **ambiente, ferramentas e permissões do agente** = `docs/nuvem.md`.
-Este arquivo já chega ao contexto da sessão: **não precisa ser relido a cada tarefa**. Releia por inteiro só na primeira sessão relevante, quando as regras permanentes mudarem, numa auditoria do próprio arquivo, numa mudança arquitetural transversal ou diante de uma dúvida de regra que a consulta por referência não resolva.
 
 # A · REGRAS PERMANENTES
 
@@ -27,17 +26,10 @@ Vale para o Claude Code, o ChatGPT e qualquer outro agente do projeto. É a auto
 
 ## Código e padrões
 - JavaScript ES5 puro, sem framework, sem build e sem dependências novas no site. Bibliotecas só de CDN com versão exata.
-- Siga o estilo dos arquivos vizinhos: `h(tag, attrs, ...filhos)`, `panel()`, `wCard()`, textos em português, comentários curtos.
-- Tudo é global: antes de criar função ou variável de topo, procure se o nome já existe (`tests/estrutura` falha se repetir).
-- Funções puras e testáveis vão em `nucleo.js` (`window.RACnucleo`, usadas como `NUCLEO.x`), com teste em `tests/nucleo.test.mjs`. Nada de tela nem de banco no núcleo.
-- Todo gráfico novo usa `racDica.ligar`/`racDica.em`, com valor e rótulo fixos em cada barra (há teste).
-- Em edições por script Python: caminho e regex como string crua (`r"..."`), senão `\b` vira caractere de controle (há teste).
-- Widgets de Minha Casa: só leitura, com estado vazio e erro, `compartilhavel:false` para saúde, e-mail e custos, nada de tabela de cópia nem de escrita (regra completa em `docs/planejamento/14-arquitetura-do-workspace.md`, "Regra de código dos widgets de módulo"). Timeline e Busca: quem agrega dados de vários módulos usa **provedores** (`js/prov.js`), nunca tabela de cópia nem leitura direta das telas (regra completa em `docs/planejamento/15-arquitetura-de-integracao.md`, "Regra de código dos provedores").
-- Banco: arquivo numerado em `supabase/` (pode rodar de novo sem erro), RLS ligado, `revoke all ... from anon`, tabela em `tests/seguranca.test.mjs`; tabela pessoal nova entra no backup (`NUCLEO.SEG_TABELAS`) e ganha a trava "mfa" da 022. Procedimento completo em `docs/nuvem.md` (seção de operação de produção).
+- O detalhe de código mora em regras por caminho, que entram sozinhas no contexto ao abrir arquivos da área: site (`js/`, `css/`, `nucleo.js`, telas) em `.claude/rules/site.md`; banco e Edge Functions (`supabase/`) em `.claude/rules/banco-e-funcoes.md`. Valem também quando a edição é feita por script.
 
 ## Qualidade visual e UX (decisão do dono)
 - Toda funcionalidade relevante só está **concluída** com três qualidades: **funcional**, **técnica** e **visual e de experiência** (hierarquia clara, composição coerente com o Design System, estados vazio/carregando/erro/sucesso desenhados, desktop, tablet e celular, tema claro e escuro equivalentes).
-- Tela nova usa o Design System (`css/rac.css`, `js/kit.js`: faixa, `rkBtn`, `rkCard`, `rkEstado`, `rkSelo`, tokens), nunca `panel()`/`ghostbtn` para código novo; sem reformulação indiscriminada das telas antigas (a consolidação é por tela, com antes × depois).
 - **Referências do dono:** visual = RAC Tech (`docs/rac-tech-identidade-visual.md`), em `html.logado.rt`, dono e Fernanda; celular = iPhone 16 Pro Max (440 × 956 pt, 3x), validar primeiro nele; texto cortado ou rolagem lateral reprova o lote.
 - A validação visual é proporcional ao escopo (Política de testes): o iPhone 16 Pro Max real é a principal; no Chromium só captura e medição pertinentes; bateria ampla só se transversal. Quando o lote mexe em tela, o relatório diz como foi validado. Método: `docs/validacao-visual.md`.
 
@@ -72,7 +64,8 @@ Reaproveite o que existe e serve (`kit.js`, `nucleo.js`, provedores, widgets, ta
 ## Publicação, Git, Supabase e ferramentas (resumo; detalhe em `docs/nuvem.md`)
 - Git na nuvem: padrão branch `claude/*` → PR → CI verde → merge, como preferência e não proibição; `git add` por caminho é boa prática (repositório público).
 - Supabase: conector completo do claude.ai (projeto `hofnhbxnfebfnncwxrds`). Leitura confere o estado real antes de qualquer lote com banco; escrita é liberada, conferida por leitura depois, e **nunca declarar aplicado sem conferir**; nunca pedir nem guardar senha do banco, `service_role`, PAT ou token. `apply_migration` usa o mesmo texto do arquivo `supabase/NNN_*.sql`, que continua sendo a fonte (cabeçalho trocado para "aplicada" com a data depois).
-- Ferramentas: prefira as gerais (shell, `git`, `gh`, conector Supabase, `scripts/conhecimento.mjs`). Skills e plugins são opcionais e entram quando ajudam: `impeccable` em trabalho visual; skills interativas de brainstorming ou grilling só se o dono pedir; nenhuma skill cria etapa de aprovação neste projeto. Subagentes quando o trabalho se divide em partes grandes e independentes (buscas amplas, frentes paralelas); tarefa pequena ou sequencial, faça direto.
+- Ferramentas: prefira as gerais (shell, `git`, `gh`, conector Supabase, `scripts/conhecimento.mjs`). Skills e plugins são opcionais e entram quando ajudam: `impeccable` em trabalho visual; skills interativas de brainstorming ou grilling só se o dono pedir; nenhuma skill cria etapa de aprovação neste projeto. Subagentes servem para paralelismo (frentes independentes), para tirar saída volumosa da sessão principal e para revisão independente; tarefa pequena ou sequencial, faça direto.
+- Revisão independente: lote que mexe em banco, RLS, autenticação, Edge Functions, Minhas Finanças ou no que a Fernanda vê passa pelo subagente `revisor-rac` (`.claude/agents/revisor-rac.md`, só leitura, sem ver como o código foi escrito) antes do merge; achado confirmado é corrigido no próprio lote. Publicação de ponta a ponta: skill `publicar-rac` (`.claude/skills/publicar-rac/SKILL.md`), com a conferência do site no ar por `bash scripts/publicacao_conferir.sh`.
 
 # C · REFERÊNCIAS
 | Preciso de… | Fonte oficial |

@@ -111,6 +111,11 @@ test("nenhuma função lê os aparelhos (push_inscricoes) para enviar: só pelo 
   }
   const G = ler("supabase/functions/garmin/index.ts");
   assert.ok(!/montarCasa|resumos-casa|for \(const m of casa\)/.test(G), "a garmin não manda mais resumo para a casa");
+  /* o Telegram da manhã (canal antigo) obedece à Central: sem bot não processa nada; com bot, só as seções ligadas (revisão de 18/12/2026) */
+  const rot = G.slice(G.indexOf("const comTelegram"), G.indexOf('await passo("alertas_preco"'));
+  assert.match(rot, /secoesDoResumo\(/); assert.match(rot, /if \(s\?\.chuva\) await passo\("chuva"/); assert.match(rot, /if \(s\?\.acabando\) await passo\("acabando"/);
+  assert.match(rot, /if \(!comTelegram\) return/); assert.match(rot, /desligado na Central de Notificações/); assert.match(rot, /e\.casa === true \? s\.casa : s\.compromissos/);
+  assert.ok(rot.indexOf("if (!comTelegram) return") < rot.indexOf("agendaServidor("), "nada é lido antes de saber se o canal existe e está ligado");
   assert.match(G, /"resumos", tipo\)/); assert.match(G, /"compras", "precos"/); assert.match(G, /"sistema", "teste"/);
 });
 
@@ -248,20 +253,24 @@ const agoraMenos = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 const HIST = () => [
   { id: 3, quando: agoraMenos(1), cat: "compras", tipo: "precos", titulo: "Preço caiu: Café 500 g", corpo: "R$ 18,90 no Atacadão", url: "./#mercado", status: "enviado", motivo: null, interno: true, aparelhos: 2, entregues: 2, lido: false },
   { id: 2, quando: agoraMenos(5), cat: "resumos", tipo: "manha", titulo: "Bom dia", corpo: "2 compromissos hoje", url: "./#rachoje", status: "so_interno", motivo: "push desligado nesta categoria", interno: true, aparelhos: 0, entregues: null, lido: true },
-  { id: 1, quando: agoraMenos(30), cat: "inbox", tipo: "email", titulo: "E-mail novo", corpo: null, url: "./#inbox", status: "sem_aparelho", motivo: "nenhum aparelho com notificações ativas", interno: true, aparelhos: 0, entregues: null, lido: true }];
-const TABS = () => ({ notif_registro: HIST(), inbox_contas: [{ id: "c1", provedor: "gmail", apelido: "Pessoal", endereco: "pessoa@exemplo.com", estado: "ativa", notificar: true }], push_inscricoes: [], rotina_log: [] });
+  { id: 1, quando: agoraMenos(30), cat: "inbox", tipo: "email", titulo: "E-mail novo", corpo: null, url: "./#inbox", status: "sem_aparelho", motivo: "nenhum aparelho com notificações ativas", interno: true, aparelhos: 0, entregues: null, lido: true },
+  { id: 0, quando: agoraMenos(60), cat: "sistema", tipo: "monitor", titulo: "Rotina atrasada", corpo: null, url: null, status: "enviado", motivo: null, interno: false, aparelhos: 1, entregues: 1, lido: true }];
+const TABS = () => ({ notif_registro: HIST(), inbox_contas: [{ id: "c1", provedor: "gmail", apelido: "Pessoal", endereco: "pessoa@exemplo.com", estado: "ativa", notificar: true }], push_inscricoes: [], rotina_log: [], mf_conexoes: [{ instituicao: "Banco Exemplo", estado: "ativa" }, { instituicao: "Banco Parado", estado: "erro" }] });
 
 test("tela (dono): Notificações com chave geral, canais honestos, categorias e contas externas; o histórico mostra o status de cada aviso", { skip: semNavegador, timeout: 120000 }, async () => {
   const { pag, erros, fechar } = await abrirApp({ hash: "#ajustes/notificacoes", tabelas: TABS() });
   try {
     await pag.waitForSelector("#ajustes-view .aj-cats");
+    await pag.waitForFunction(() => /Conectado · sem avisos/.test(document.querySelector("#ajustes-view").textContent), null, { timeout: 10000 });
     const txt = await pag.textContent("#ajustes-view");
+    assert.match(txt, /Banco Exemplo[^]*Conectado · sem avisos/, "banco conectado pelo Open Finance aparece com o estado real (18/12/2026)"); assert.match(txt, /Banco Parado[^]*Com falha/);
     assert.match(txt, /Notificações do RAC/); assert.match(txt, /Não disponível/); assert.doesNotMatch(txt, /Minhas Finanças•Sem avisos[^]*?Chega pelos resumos[^]*?Sinais e IA/, "Finanças sem aviso não diz que chega pelos resumos"); assert.match(txt, /Não suportado/); assert.match(txt, /Fernanda/);
     for (const c of Object.values(N.NTF_CATALOGO)) assert.ok(txt.includes(c.nome), "categoria na tela: " + c.nome);
     assert.ok(await pag.locator('#ajustes-view input[role="switch"]').count() >= 10, "interruptores acessíveis");
     await pag.getByRole("tab", { name: "Histórico" }).click();
     await pag.waitForSelector("#ajustes-view .aj-hist li");
     const h = await pag.textContent("#ajustes-view");
+    assert.match(h, /fora do sino/, "aviso com o sino desligado aparece marcado no Histórico");
     for (const r of HIST()) { assert.ok(h.includes(r.titulo)); assert.ok(h.includes(N.ntfStatus(r).texto), "status: " + N.ntfStatus(r).texto); }
     assert.deepEqual(erros, [], "console limpo");
   } finally { await fechar(); }

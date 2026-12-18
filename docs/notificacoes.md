@@ -35,7 +35,11 @@ As seções dos resumos (agenda, chuva, casa, acabando, treino, Garmin, sinais, 
 
 ## Canais
 
-Push (aparelhos do dono), Aviso no RAC (sino e histórico), E-mail do RAC (**não disponível**), Telegram (estado lido do último registro da rotina; aparece como "Não configurado" enquanto não houver). Contas externas: o Inbox por conta; bancos e outras instituições aparecem como **não suportado** (não há integração).
+Push (aparelhos do dono), Aviso no RAC (sino e histórico), E-mail do RAC (**não disponível**), Telegram (estado lido do último registro da rotina; aparece como "Não configurado" enquanto não houver). Contas externas: o Inbox por conta; os bancos conectados em Minhas Finanças (Open Finance, `mf_conexoes`) aparecem com o estado real da conexão e o selo "Conectado · sem avisos" (o RAC sincroniza os dados, mas o banco não manda avisos); outras contas aparecem como **não suportado**.
+
+**Telegram (canal antigo da rotina das 6h da `garmin`):** desde 18/12/2026 obedece à Central como o resumo: sem o bot configurado nada é lido; com o bot, só as seções ligadas (chuva, acabando, compromissos, casa; a semana só com Saúde e Compras ligadas) são lidas e enviadas; tudo desligado = nada processado. Em 18/12/2026 o bot não estava configurado em produção (`rotina_log`: "sem Telegram configurado").
+
+**Histórico:** guarda todo aviso tratado; o que saiu com o sino desligado na categoria (`interno=false`) aparece marcado "fora do sino" e não conta no sino.
 
 ## Privacidade
 

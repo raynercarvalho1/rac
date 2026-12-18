@@ -19,7 +19,7 @@ import { superados, parecidos, palavrasDe, linhasDoMapa, secoesDeDocs, lerTudo, 
 
 const RAIZ = fileURLToPath(new URL("../", import.meta.url)), ler = (a) => fs.readFileSync(path.join(RAIZ, a), "utf8").replace(/\r\n/g, "\n");
 createRequire(import.meta.url)("../nucleo.js");
-const claude = ler("CLAUDE.md"), fix = (n) => JSON.parse(ler("tests/fixtures/doctor-rac/" + n));
+const claude = ler("CLAUDE.md"), regrasCaminho = [".claude/rules/site.md", ".claude/rules/banco-e-funcoes.md"], instrucoes = [claude, ...regrasCaminho.map(ler)].join("\n"), fix = (n) => JSON.parse(ler("tests/fixtures/doctor-rac/" + n));
 const rodar = (...args) => execFileSync("node", [path.join(RAIZ, "scripts/conhecimento.mjs"), ...args], { cwd: RAIZ, encoding: "utf8" });
 const norm = (l) => l.replace(/\s+/g, " ").trim();
 
@@ -30,19 +30,20 @@ test("CLAUDE.md: 'Antes de codificar' guarda o útil do antigo Brainstorm e Gril
   const n = ler("docs/nuvem.md"); assert.match(n, /## Skills, plugins e hooks do agente/); assert.match(n, /\*\*Brainstorm e Grill Me:\*\* a rodada obrigatória de 02\/12\/2026/);
 });
 
-test("CLAUDE.md: estrutura A · B · C, enxuto (teto) e com o aviso de que não precisa ser relido a cada tarefa", () => {
+test("CLAUDE.md: estrutura A · B · C, enxuto (teto); o detalhe de código mora nas regras por caminho (18/12/2026)", () => {
   const a = claude.indexOf("# A · REGRAS PERMANENTES"), b = claude.indexOf("# B · PROTOCOLO DE TRABALHO"), c = claude.indexOf("# C · REFERÊNCIAS");
   assert.ok(a > 0 && b > a && c > b, "A, B e C, nessa ordem");
   assert.ok(claude.indexOf("POLÍTICA PERMANENTE DE AUTONOMIA OPERACIONAL") > a && claude.indexOf("POLÍTICA PERMANENTE DE AUTONOMIA OPERACIONAL") < b, "a política está nas regras permanentes");
   assert.ok(claude.indexOf("## Contexto sob demanda: RAC Knowledge") > b && claude.indexOf("## Testes e critério de conclusão") > b && claude.indexOf("## Planejamento e histórico diário") > b, "o protocolo está em B");
   assert.ok(Buffer.byteLength(claude) <= 20000, "teto de 20 KB (09/12/2026 o harness modernizado deixou ≈ 16 KB; antes: 23,6 KB); detalhe novo vai para o documento especializado, não para cá: " + Buffer.byteLength(claude));
   assert.ok(claude.split("\n").length <= 100, "teto de 100 linhas (antes: 138)");
-  assert.match(claude, /não precisa ser relido a cada tarefa/); assert.match(claude, /primeira sessão relevante/); assert.match(claude, /auditoria do próprio arquivo/); assert.match(claude, /mudança arquitetural transversal/);
+  /* o aviso "não precisa ser relido" saiu em 18/12/2026: o arquivo já chega no contexto e a instrução era para modelos antigos */
+  for (const r of regrasCaminho) { const t = ler(r); assert.match(t, /^---\npaths:\n(  - "[^"\n]+"\n)+---\n/, r + ": frontmatter paths"); assert.ok(claude.includes("`" + r + "`"), "o CLAUDE.md aponta para " + r); }
   for (const f of ["docs/mapa.md", "docs/planejamento/", "docs/conhecimento.md", "docs/nuvem.md", "docs/rac-intelligence.md", "docs/seguranca.md", "docs/design-system.md", "historico-diario.md"]) assert.ok(claude.includes(f), "a seção C aponta para " + f);
 });
 
 test("preservação: as linhas literais do CLAUDE.md anterior continuam literais no CLAUDE.md ou nos documentos para onde o detalhe foi movido (nenhuma regra sumiu)", () => {
-  const corpus = ["CLAUDE.md", "docs/nuvem.md", "docs/rac-intelligence.md", "docs/planejamento/14-arquitetura-do-workspace.md", "docs/planejamento/15-arquitetura-de-integracao.md"].map(ler).join("\n");
+  const corpus = ["CLAUDE.md", ...regrasCaminho, "docs/nuvem.md", "docs/rac-intelligence.md", "docs/planejamento/14-arquitetura-do-workspace.md", "docs/planejamento/15-arquitetura-de-integracao.md"].map(ler).join("\n");
   const atuais = new Set(corpus.split("\n").map(norm).filter((l) => l.length >= 60).map((l) => createHash("sha1").update(l).digest("hex").slice(0, 16)));
   const f = fix("claude-linhas.json").linhas; assert.ok(f.length >= 60, "o fixture tem as " + f.length + " linhas");
   const faltam = f.filter((x) => !atuais.has(x.h)).map((x) => x.t);
@@ -62,7 +63,7 @@ test("preservação: as regras que o CLAUDE.md reformulou (protocolo de trabalho
     /Tudo é global: antes de criar função ou variável de topo/, /Funções puras e testáveis vão em `nucleo\.js`/, /JavaScript ES5 puro, sem framework, sem build e sem dependências novas/, /racDica\.ligar/, /string crua/, /Widgets de Minha Casa: só leitura/, /provedores\*\* \(`js\/prov\.js`\)/,
     /RLS ligado, `revoke all \.\.\. from anon`/, /trava "mfa" da 022/, /A IA nunca grava/, /Preços só em `ia_precos`/, /Toda IA passa pela função `rac-ia`/, /SQL → função → site/, /`VERSAO` \(sw\.js\) e `MOD_VERSAO` \(js\/app\.js\) trocadas juntas/,
     /git add -A/, /--force-with-lease/, /Pedir \(ask\): vazio/, /nunca declarar aplicado sem conferir/, /nunca pedir nem guardar senha do banco/, /Planejado nunca é registrado como concluído/];
-  for (const r of regras) assert.match(claude, r, "regra ausente: " + r);
+  for (const r of regras) assert.match(instrucoes, r, "regra ausente (CLAUDE.md ou regra por caminho): " + r);
 });
 
 test("RAC Knowledge: nenhum registro anterior foi apagado; o índice está em dia; antes, mapa, ver, buscar e verificar funcionam", () => {

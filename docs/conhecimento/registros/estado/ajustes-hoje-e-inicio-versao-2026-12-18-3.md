@@ -3,7 +3,7 @@ titulo: Ajustes: Hoje e Início (cartões e tela de abertura) publicado na vers�
 tipo: estado
 categoria: interface
 tags: ajustes, hoje, inicio, versao
-estado: ativo
+estado: substituido
 origem: docs/planejamento/historico-diario.md
 data: 2026-12-18
 relacionados: estado/ajustes-pedidos-ao-rac-versao-2026-12-18-2

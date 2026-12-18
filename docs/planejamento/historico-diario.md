@@ -3634,3 +3634,25 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - As etapas combinadas dos Ajustes estão completas (A, B, Pedidos e esta). Próximo passo a combinar com o dono.
 
+## 18/12/2026 · Ambiente do Claude Code modernizado e correções da Central de Notificações
+
+### 1. O que fizemos
+- **Ambiente do Claude Code:**
+  - CLAUDE.md mais enxuto: o detalhe de código foi para `.claude/rules/site.md` e `.claude/rules/banco-e-funcoes.md`, carregados por caminho; saíram o aviso de releitura e a contradição sobre `panel()`.
+  - Novos: subagente `revisor-rac` (só leitura) e skill `publicar-rac`, com `scripts/publicacao_conferir.sh`.
+  - `scripts/agente_preparar.sh` grava o contexto do Auto Mode e deixa o feedback desligado.
+  - Sem hook novo e CI sem mudança (`docs/nuvem.md`, "Revisão de 18/12/2026"; `19`, seção 32).
+- **Conferência das entregas pedidas:** a Central de Notificações (PR #286) e o menu personalizável (PR #287) já atendiam o pedido e estão no ar. O site servia 2026-12-18.3, com `js/ajustes.js` e `nucleo.js` iguais aos do repositório.
+- **Correções na Central:** uma revisão independente achou três problemas, corrigidos neste lote:
+  - o Telegram da rotina das 6h ignorava a Central;
+  - os bancos conectados pelo Open Finance apareciam como "Não suportado";
+  - o Histórico não marcava os avisos com o sino desligado.
+  
+  O menu não teve achado.
+- **Testes:** passaram localmente `notificacoes`, `permissoes`, `doctor_rac`, `politica_autonomia`, `conhecimento_nucleo`, `consolidacao_fase0`, `ci_particao`, `planejamento`, `garmin_repescagem`, `resumos`, `monitor_alerta` e `estrutura`. A checagem de tipos da `garmin` (deno check) dá os mesmos 55 erros antigos de tipo do cliente Supabase antes e depois, sem erro novo. Versão `2026-12-18.4`.
+
+### 2. O que estamos fazendo
+- PR, CI, merge, publicação da função `garmin` pelo workflow e conferência do site (registradas aqui quando concluídas).
+
+### 3. O que vamos fazer
+- Usar o `revisor-rac` nos próximos lotes sensíveis e conferir se ele continua achando problema real.

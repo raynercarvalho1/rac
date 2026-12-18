@@ -150,10 +150,15 @@
         ajChave("Push no aparelho",cp.push,function(v){ajMudar("inbox.push",v)},{id:"push-inbox"}),ajChave("No RAC (sino)",cp.interno,function(v){ajMudar("inbox.interno",v)},{id:"int-inbox"})));
       var contas=h("div",{class:"aj-tipos aj-contas"});card.appendChild(contas);ajDesenharContas(contas)}
     box.appendChild(card);
-    var ns=h("ul",{class:"rac-lista rac-lista--leve","data-cat":"none"},[["Bancos, cartões e instituições financeiras","O RAC não recebe avisos de bancos. Minhas Finanças funciona por importação, sem conexão que avise."],
-      ["Outras contas (redes sociais, lojas, apps)","Sem integração que mande avisos para o RAC."]].map(function(x){
-        return h("li",null,h("div",{class:"rac-linha-item"},h("span",{class:"rac-linha-corpo"},h("b",{class:"rac-t-cartao",text:x[0]}),h("span",{class:"rac-t-sec",text:x[1]})),h("span",{class:"rac-linha-meta"},rkSelo("neutro","Não suportado"))))}));
-    box.appendChild(ns);return box}
+    /* bancos: a conexão existe (Open Finance, mf_conexoes) e sincroniza, mas não manda aviso; estado real lido do banco (18/12/2026) */
+    var bancos=h("ul",{class:"rac-lista rac-lista--leve aj-bancos","data-cat":"none"},h("li",null,rkEstado("carregando","Lendo as instituições conectadas…")));box.appendChild(bancos);ajBancos(bancos);
+    box.appendChild(h("ul",{class:"rac-lista rac-lista--leve","data-cat":"none"},ajLinhaExt("Outras contas (redes sociais, lojas, apps)","Sem integração que mande avisos para o RAC.",rkSelo("neutro","Não suportado"))));
+    return box}
+  function ajLinhaExt(tit,sub,selo){return h("li",null,h("div",{class:"rac-linha-item"},h("span",{class:"rac-linha-corpo"},h("b",{class:"rac-t-cartao",text:tit}),h("span",{class:"rac-t-sec",text:sub})),h("span",{class:"rac-linha-meta"},selo)))}
+  function ajBancos(ul){Promise.resolve(SB.from("mf_conexoes").select("instituicao,estado").order("instituicao")).then(sbOk).then(function(l){ul.innerHTML="";
+      if(!l||!l.length){ul.appendChild(ajLinhaExt("Bancos, cartões e instituições financeiras","Nenhuma instituição conectada em Minhas Finanças. Mesmo conectada, o banco não manda avisos ao RAC.",rkSelo("neutro","Não configurado")));return}
+      l.forEach(function(c){var ok=c.estado==="ativa";ul.appendChild(ajLinhaExt(c.instituicao,ok?"Conectado pelo Open Finance: o RAC sincroniza os dados, mas o banco não manda avisos (sem suporte).":"Conexão "+(c.estado||"parada")+": reconecte em Minhas Finanças.",rkSelo(ok?"ok":"aviso",ok?"Conectado · sem avisos":"Com falha")))})},
+    function(){ul.innerHTML="";ul.appendChild(ajLinhaExt("Bancos, cartões e instituições financeiras","Não consegui ler as conexões agora. Os bancos não mandam avisos ao RAC.",rkSelo("neutro","Sem avisos")))})}
   function ajCarregarContas(){if(AJ.contas!=null)return;
     Promise.resolve(SB.from("inbox_contas").select("id,provedor,apelido,endereco,estado,notificar").order("criado_em")).then(sbOk).then(function(l){AJ.contas=l||[];AJ.contasErro=null},function(e){AJ.contas=[];AJ.contasErro=String(e&&e.message||e)})
       .then(function(){var v=document.querySelector("#ajustes-view .aj-contas");if(v)ajDesenharContas(v)})}
@@ -190,7 +195,7 @@
       Object.keys(dias).forEach(function(d){lista.appendChild(h("h3",{class:"rac-t-rotulo aj-hist-dia",text:d}));
         lista.appendChild(h("ul",{class:"rac-lista"},dias[d].map(function(r){var cd=NUCLEO.ntfCatDef(r.cat),st=NUCLEO.ntfStatus(r),hora=new Date(r.quando).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
           var corpo=[r.lido?null:h("span",{class:"rac-marca rac-marca--info","aria-label":"não lido"}),h("span",{class:"rac-linha-corpo"},h("b",{class:"rac-t-cartao",text:r.titulo}),
-            r.corpo?h("span",{class:"rac-t-sec aj-hist-corpo",text:r.corpo}):null,h("span",{class:"rac-t-legenda",text:(cd?cd.nome:r.cat)+" · "+hora})),h("span",{class:"rac-linha-meta"},rkSelo(st.tipo,st.texto))];
+            r.corpo?h("span",{class:"rac-t-sec aj-hist-corpo",text:r.corpo}):null,h("span",{class:"rac-t-legenda",text:(cd?cd.nome:r.cat)+" · "+hora+(r.interno===false?" · fora do sino (desligado nesta categoria)":"")})),h("span",{class:"rac-linha-meta"},rkSelo(st.tipo,st.texto))];
           return h("li",{class:r.lido?null:"aj-nao-lido","data-cat":AJ_ICO[r.cat]||"sistema"},r.url?h("a",{class:"rac-linha-item",href:r.url.replace(/^\.\//,"")},corpo):h("div",{class:"rac-linha-item"},corpo))})))});
       /* abrir o histórico marca como lido o que estava aqui (o sino zera) */
       if(l.some(function(r){return !r.lido}))Promise.resolve(SB.from("notif_registro").update({lido:true}).eq("lido",false)).then(function(){ntfSinoContar()},function(){})},

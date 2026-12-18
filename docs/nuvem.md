@@ -110,6 +110,23 @@ da Anthropic "Unhobbling agent harnesses" e a auditoria do harness de 09/12/2026
   "Antes de codificar" do `CLAUDE.md`: os mesmos casos de risco (dado vazio, erro, Fernanda, tema escuro, celular 440 × 956, rolagem
   lateral) viram critério de qualidade, sem etapa nem relatório próprio. Skills interativas só se o dono pedir.
 
+### Revisão de 18/12/2026 (boas práticas atuais do Claude Code)
+Base: a documentação oficial de boas práticas e de configurações do Claude Code (versão 2.1.352 nesta máquina). O artigo do blog pedido pelo dono não abriu da sessão: o endereço não resolve na rede da nuvem. Decisões e motivos em `docs/planejamento/19-registro-de-decisoes.md` (seção 32).
+
+| Peça | Onde | O que faz |
+|---|---|---|
+| Regras por caminho | `.claude/rules/site.md` (`js/`, `css/`, `nucleo.js`, telas, `tests/`) e `.claude/rules/banco-e-funcoes.md` (`supabase/`) | o detalhe de código só entra no contexto ao abrir arquivo da área; o CLAUDE.md ficou com o que vale sempre |
+| Revisor independente | `.claude/agents/revisor-rac.md` (ferramentas Read, Grep, Glob, Bash; não edita) | revisa, antes do merge, os lotes de banco, RLS, autenticação, funções, Minhas Finanças e o que a Fernanda vê; devolve só achados confirmados. Fica disponível a partir da sessão seguinte à criação |
+| Publicação | `.claude/skills/publicar-rac/SKILL.md` e `scripts/publicacao_conferir.sh` | PR pela API REST, CI, merge e a conferência: o script espera o Pages servir a `VERSAO` local (até 10 min) e compara os arquivos pedidos |
+| Auto Mode | `~/.claude/settings.json` → `autoMode.environment`, gravado por `scripts/agente_preparar.sh` | descreve o projeto e o que a política de autonomia autoriza (push, merge, migrations, funções), sempre com `"$defaults"`; o Claude Code só lê essa chave no escopo do usuário |
+| Feedback desligado | o mesmo script (antes, um bloco solto no script do ambiente) | `feedbackDrafts: "off"` e `CLAUDE_CODE_SEND_FEEDBACK=0` |
+
+- **`.claude/settings.json` sem mudança:** permissões amplas, `deny` e `ask` vazios. O modo padrão (`defaultMode`) não vale no settings do projeto; a sessão da nuvem já roda em Auto Mode.
+- **Hooks:** nenhum hook de projeto. Os testes e o CI fiscalizam as regras sem exceção; os hooks do Impeccable e os da plataforma continuam.
+- **Sessões longas e orquestração:** subagentes servem para frentes independentes, para tirar saída volumosa da sessão principal e para revisão independente. Não servem para "proteger o contexto": a sessão compacta sozinha. Para uma frente grande e independente, a sessão principal pode abrir outra sessão na nuvem (`create_session`) e acompanhar pelos eventos dela.
+- **CI:** sem mudança. São 3 partes paralelas, cerca de 3 a 4 minutos (medição de 01/12/2026), e já é o portão do merge.
+- **`/doctor prompt-audit`:** é um comando interativo do terminal e não roda numa sessão remota. A auditoria foi feita à mão pelos mesmos critérios (instrução para modelos antigos, contradição, caminho que não existe); os caminhos são conferidos por `tests/doctor_rac.test.mjs`.
+
 ## Política de testes (01/12/2026, decisão do dono)
 **Princípio:** a intensidade da validação é proporcional ao risco e ao escopo. O iPhone 16 Pro Max real é a validação visual principal; o Chromium da nuvem complementa com o que for pertinente, não reproduz toda combinação de tela, resolução e cenário. O CI completo do PR continua sendo a proteção antes do merge.
 

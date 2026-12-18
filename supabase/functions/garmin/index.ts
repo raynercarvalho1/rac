@@ -3,7 +3,7 @@
 // O site chama com { tipo: "dias" } e { tipo: "ativ" } até a resposta trazer mais: false.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { resumoAlertasPreco } from "./alertas_preco.ts";
-import { diaDeMercado, fraseChuva, montarManha, montarNoite, filtrarResumo, secoesDoResumo, rotaDoRegistro, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
+import { diaDeMercado, fraseChuva, montarManha, montarNoite, filtrarResumo, secoesDoResumo, rotaDoRegistro, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo, type Secoes } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
 import { arquivoAtalho, CAP_ARQ_MSG } from "./captura.ts";
 import { contasAgenda, contaTexto } from "./contas.ts";
@@ -779,23 +779,34 @@ async function rotina(req: Request) {
     await passo("garmin_rotas", () => sincRotas(adm, tok!, uid, { max: 4 }));
   }
   const domingo = new Date(hoje + "T12:00:00Z").getUTCDay() === 0;
+  /* Telegram da manhã (canal antigo, sem push): só roda com o bot configurado e obedece à Central de Notificações como o resumo
+     (18/12/2026, revisão independente): seção desligada nem é lida; tudo desligado = nada processado nem enviado */
+  const comTelegram = !!(Deno.env.get("TELEGRAM_BOT_TOKEN") && Deno.env.get("TELEGRAM_CHAT_ID"));
+  let sec: Secoes | null = null;
+  if (comTelegram) await passo("telegram_central", async () => {
+    const { data: pn } = await adm.from("pessoal").select("valor").eq("user_id", uid).eq("chave", "notificacoes").maybeSingle();
+    sec = secoesDoResumo((pn as any)?.valor); return Object.values(sec).some(Boolean) ? "ok" : "tudo desligado na Central";
+  });
+  const s = sec as Secoes | null;
   let chuva: string | null = null, semana: string[] = [];
-  await passo("chuva", async () => { chuva = await chuvaHoje(hoje); return chuva ?? "sem chuva"; });
-  if (domingo) await passo("resumo_semana", async () => { semana = await resumoSemana(adm, uid, hoje); return semana.length; });
+  if (s?.chuva) await passo("chuva", async () => { chuva = await chuvaHoje(hoje); return chuva ?? "sem chuva"; });
+  if (domingo && s?.treino && s?.acabando) await passo("resumo_semana", async () => { semana = await resumoSemana(adm, uid, hoje); return semana.length; });
   let faltando: string[] = [];
-  await passo("acabando", async () => {
+  if (s?.acabando) await passo("acabando", async () => {
     const { notas } = await historicoCompras(adm, uid, hoje);
     if (!diaDeMercado(notas.map((n) => n.data), hoje)) return "não é dia de mercado";
     faltando = (await acabando(adm, uid, hoje)).slice(0, 8);
     return faltando.length;
   });
   await passo("alertas", async () => {
-    const ev = await agendaServidor(adm, uid, hoje);
+    if (!comTelegram) return { telegram: "sem Telegram configurado", push: "no resumo da manhã" };
+    if (!s || !Object.values(s).some(Boolean)) return { telegram: "desligado na Central de Notificações", push: "no resumo da manhã" };
+    const ev = s.compromissos || s.casa ? (await agendaServidor(adm, uid, hoje)).filter((e) => (e.casa === true ? s.casa : s.compromissos)) : [];
     const linhas = ev.map((e) => (e.data < hoje ? "⚠ atrasado: " : e.data === hoje ? "• hoje: " : "• " + dBR(e.data) + ": ") + e.t);
     const compra = faltando.length ? "🛒 Dia de mercado. Deve estar acabando: " + faltando.join(", ") + "." : null;
     const partes = [chuva, compra, semana.length ? "Sua semana\n" + semana.join("\n") : null, linhas.length ? "Próximos dias\n" + linhas.join("\n") : null].filter(Boolean) as string[];
     if (!partes.length) return { itens: 0 };
-    /* o push da manhã saiu daqui em 11/12/2026: é o resumo da manhã (tipo "resumo", job rac-resumos), na hora escolhida em Sistema → Notificações */
+    /* o push da manhã saiu daqui em 11/12/2026: é o resumo da manhã (tipo "resumo", job rac-resumos), na hora escolhida em Ajustes → Notificações */
     return { itens: ev.length, telegram: await telegram("Dia a Dia RAC\n\n" + partes.join("\n\n")), push: "no resumo da manhã" };
   });
   /* resumo diário dos alertas de preço do Mercado: só para o dono (uid acima), em passo próprio; não mexe em nada do relógio (alertas_preco.ts) */

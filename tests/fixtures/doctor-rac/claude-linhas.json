@@ -1,5 +1,5 @@
 {
-"descricao": "Linhas (>=60 caracteres) do CLAUDE.md anterior ao Doctor RAC (28/11/2026) que seguem LITERAIS no CLAUDE.md ou nos documentos para onde o detalhe foi movido; hash sha1 (16) da linha com espaços normalizados. Refeito em 09/12/2026 (harness modernizado): saíram as linhas reescritas de propósito (autonomia num lugar só, sem rituais, conector Supabase completo) e entraram as do CLAUDE.md novo",
+"descricao": "Linhas (>=60 caracteres) do CLAUDE.md anterior ao Doctor RAC (28/11/2026) que seguem LITERAIS no CLAUDE.md ou nos documentos para onde o detalhe foi movido; hash sha1 (16) da linha com espaços normalizados. Refeito em 09/12/2026 (harness modernizado): saíram as linhas reescritas de propósito (autonomia num lugar só, sem rituais, conector Supabase completo) e entraram as do CLAUDE.md novo Em 18/12/2026 (regras por caminho): saiu o aviso de releitura e foram reescritas a linha do estilo (agora em .claude/rules/site.md, sem contradizer o Design System) e a das ferramentas (subagentes e revisor).",
 "linhas": [
 {
 "h": "a6fad77729fb530b",
@@ -154,10 +154,6 @@
 "t": "Fonte oficial de cada coisa (cada informação mora num lugar "
 },
 {
-"h": "fe773280016194da",
-"t": "Este arquivo já chega ao contexto da sessão: **não precisa s"
-},
-{
 "h": "11f71c47062d0ac2",
 "t": "## POLÍTICA PERMANENTE DE AUTONOMIA OPERACIONAL (regra do pr"
 },
@@ -196,10 +192,6 @@
 {
 "h": "2cb6a2de345b19a2",
 "t": "- Trabalho em lotes completos e coerentes, em batch, sem apr"
-},
-{
-"h": "33657aee4a053ba6",
-"t": "- Siga o estilo dos arquivos vizinhos: `h(tag, attrs, ...fil"
 },
 {
 "h": "d2217be8017698d2",
@@ -290,10 +282,6 @@
 "t": "- Supabase: conector completo do claude.ai (projeto `hofnhbx"
 },
 {
-"h": "3f9e07c08d8b4f45",
-"t": "- Ferramentas: prefira as gerais (shell, `git`, `gh`, conect"
-},
-{
 "h": "efd17a35f4ba965f",
 "t": "| Onde está o módulo (JS, doc, teste, SQL, função) | `docs/m"
 },
@@ -328,6 +316,14 @@
 {
 "h": "ed0ef5fed4f4c041",
 "t": "| Um módulo específico | o `docs/<módulo>.md` da linha do ma"
+},
+{
+"h": "ce57d58d7a5ad922",
+"t": "- Ferramentas: prefira as gerais (shell, `git`, `gh`, conect"
+},
+{
+"h": "9c674d56a6e8befb",
+"t": "- Siga o estilo dos arquivos vizinhos: `h(tag, attrs, ...fil"
 }
 ]
 }

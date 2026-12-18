@@ -47,3 +47,16 @@ test("skill global versionada: rac-otimizado enxuta, sem portão de aprovação 
   assert.match(sh, /set -euo pipefail/); assert.match(sh, /# rac-otimizado/); assert.match(sh, /\$HOME\/\.claude\/skills\/rac-otimizado/);
   assert.ok(!/git push|curl|wget|psql|supabase |npx |npm i/.test(sh), "só copia a skill e limpa o próprio hook antigo");
 });
+
+test("harness de 18/12/2026: regras por caminho, revisor só leitura, skill de publicação e o Auto Mode descrito no escopo do usuário (com $defaults)", () => {
+  const ler = (a) => fs.readFileSync(new URL(a, raiz), "utf8");
+  for (const r of [".claude/rules/site.md", ".claude/rules/banco-e-funcoes.md"]) assert.match(ler(r), /^---\npaths:\n(  - "[^"\n]+"\n)+---\n# /, r);
+  const rev = ler(".claude/agents/revisor-rac.md"), tools = /\ntools: ([^\n]+)\n/.exec(rev)[1].split(/,\s*/);
+  assert.match(rev, /^---\nname: revisor-rac\ndescription: .+\n/); assert.ok(!tools.some((t) => /Edit|Write|NotebookEdit|Agent/.test(t)), "o revisor não edita: " + tools);
+  assert.match(rev, /Não edite, não faça commit, não rode SQL nem deploy/); assert.match(rev, /Ignore estilo/);
+  const sk = ler(".claude/skills/publicar-rac/SKILL.md"); assert.match(sk, /^---\nname: publicar-rac\ndescription: .+\n---\n/); assert.match(sk, /publicacao_conferir\.sh/); assert.match(sk, /Nunca pule nem desligue teste/);
+  const conf = ler("scripts/publicacao_conferir.sh"); assert.ok(!/git (push|commit)|psql|supabase |deploy /.test(conf.replace(/^#.*$/gm, "")), "a conferência só lê");
+  const sh = ler("scripts/agente_preparar.sh"); assert.match(sh, /"\$defaults"/, "sem $defaults as regras de fábrica do Auto Mode seriam substituídas"); assert.match(sh, /s\.autoMode\.environment = AMBIENTE/);
+  assert.ok(!/autoMode/.test(JSON.stringify(S)), "autoMode só vale no escopo do usuário, não no settings do projeto");
+  const gi = ler(".gitignore"); for (const d of ["rules", "agents", "skills"]) assert.match(gi, new RegExp("!\\.claude/" + d + "/"), d + " versionado");
+});

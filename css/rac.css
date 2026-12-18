@@ -786,7 +786,7 @@ a.ag-dest-titulo:hover{text-decoration:underline}
 .sh-info>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:var(--rac-alvo);min-height:var(--rac-alvo);font:600 calc(16px + var(--fz)) var(--f-ui);color:var(--rac-texto-2);border-radius:999px}
 .sh-info>summary::-webkit-details-marker{display:none}
 .sh-info>summary:focus-visible{outline:2px solid var(--rac-dodger);outline-offset:2px}
-.sh-info>p{position:absolute;right:0;top:calc(100% + 4px);z-index:20;width:min(300px,calc(100vw - 48px));margin:0;padding:12px 14px;border-radius:12px;background:var(--rac-papel,#fff);border:1px solid var(--rac-linha,rgba(0,0,0,.12));box-shadow:0 8px 24px rgba(0,0,0,.18);text-align:left;white-space:normal}
+.sh-info>p{position:absolute;right:0;top:calc(100% + 4px);z-index:20;width:min(300px,calc(100vw - 48px));margin:0;padding:12px 14px;border-radius:12px;background:var(--rac-papel);border:1px solid var(--rac-linha);box-shadow:var(--rac-sombra-2);text-align:left;white-space:normal}
 .rh-hero-ctx .sh-info>p{left:0;right:auto}
 .sh-cab-acao{gap:var(--rac-esp-2);flex-wrap:nowrap}
 .sh-engr{min-width:var(--rac-alvo);font-size:calc(18px + var(--fz))}

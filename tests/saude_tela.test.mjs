@@ -73,7 +73,7 @@ test("Saúde · Hoje: 6 indicadores com a comparação pessoal, sem recomendaç�
   assert.ok(!cartao(c.root, "Recomendação do dia"), "a recomendação repetia a prontidão"); assert.ok(!cartao(c.root, "Sinais persistentes"), "sem cartão de sinais"); assert.equal(porClasse(c.root, "rac-alerta").length, 0, "nenhum alerta na tela");
   assert.match(texto(cartao(c.root, "Último treino")), /Treino 1000/); const sem = texto(cartao(c.root, "Esta semana")); assert.match(sem, /Caminhada/); assert.ok(!/Meta \d/.test(sem.replace(/Meta da semana/, "")), "a meta aparece uma vez só (no medidor)");
   assert.ok(porClasse(cartao(c.root, "Esta semana"), "rac-medidor").length === 1);
-  assert.ok(cartao(c.root, "Como foi hoje?") && botao(c.root, "😄"), "acesso ao diário de humor"); assert.ok(cartao(c.root, "Resumo da semana"), "o resumo da semana com IA continua no botão");
+  assert.ok(cartao(c.root, "Como foi hoje?") && botao(c.root, "😄"), "acesso ao diário de humor"); assert.ok(cartao(c.root, "Resumo da semana"), "o resumo da semana com IA continua no botão"); assert.ok(!/Prontidão de hoje/.test(texto(cartao(c.root, "Resumo da semana"))), "a prontidão não se repete no resumo");
   assert.ok(!cartao(c.root, "Tendência: Sono"), "o detalhe fica em outras abas");
   assert.equal((texto(c.root).match(/não substitui avaliação médica/g) || []).length, 1, "o aviso médico aparece só no rodapé");
 });

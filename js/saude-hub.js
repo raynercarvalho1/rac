@@ -44,10 +44,11 @@
     return rkKpi({rotulo:rot,valor:val,delta:delta,apoio:apoio,href:href})}
   /* resumo da semana (Lote 6): o texto por regras é sempre mostrado (sem custo); o resumo com IA só sai do clique do dono, com confirmação, e só o botão "Guardar" o salva
      (PESSOAL.saudeResumos, por semana, só do dono). A IA recebe apenas agregados numéricos. */
+  /* a linha de prontidão do resumo por regras não aparece aqui: a prontidão já é o primeiro indicador do Hoje (a IA continua recebendo os mesmos fatos) */
   function shResumoSemana(C){var r=NUCLEO.sauResumoSemana(C.dias,C.ativs,C.hoje),corpo=h("div",{class:"rac-pilha",style:"gap:10px"}),saved=(PESSOAL.saudeResumos||{})[r.ini],box=h("div",{class:"rac-pilha",style:"gap:8px"}),st=h("p",{class:"rac-t-sec",role:"status",style:"margin:0"});
     if(r.semDados)corpo.appendChild(rkEstado("vazio","Poucos dias com dado do relógio nesta semana ("+r.diasComDado+" de 7): sincronize o relógio para o resumo."));
     else if(C.pr.ocultar)corpo.appendChild(h("span",{class:"rac-t-sec",text:"Valores ocultos nos Ajustes."}));
-    else corpo.appendChild(h("ul",{class:"wl"},r.linhas.map(function(t){return h("li",null,h("span",{class:"grow",text:t}))})));
+    else corpo.appendChild(h("ul",{class:"wl"},r.linhas.filter(function(t){return !/^Prontidão/.test(t)}).map(function(t){return h("li",null,h("span",{class:"grow",text:t}))})));
     function mostra(x,guardado){box.innerHTML="";box.appendChild(h("p",{style:"margin:0",text:x.resumo}));
       if(x.destaques&&x.destaques.length)box.appendChild(h("ul",{class:"wl"},x.destaques.map(function(t){return h("li",null,h("span",{class:"grow",text:"✓ "+t}))})));
       if(x.atencao&&x.atencao.length)box.appendChild(h("ul",{class:"wl"},x.atencao.map(function(t){return h("li",null,h("span",{class:"grow",text:"⚠ "+t}))})));

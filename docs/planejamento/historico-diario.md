@@ -3626,8 +3626,10 @@ Família e da Casa.
 - **RAC Hoje e Início seguem a lista:** a ordem de antes virou o padrão do catálogo; cartão oculto não é montado; com a Análise da IA oculta a automática não roda. Fernanda sem mudança. Versão `2026-12-18.3`.
 - **Testes:** `ajustes_cartoes.test.mjs` (8) e `hoje.test.mjs` (123, com a ordem padrão pelo catálogo): verdes localmente. Visual por captura no iPhone 440 × 956 (claro e escuro) e no computador.
 
+- **Publicado e conferido:** PR #289 com CI verde (6 verificações), merge `be523bb` na `main`; o site serve `2026-12-18.3` com `ajInicio`, `CRT_HOJE`, `HJ_LARGOS` e `rotasAberturaOpcoes`.
+
 ### 2. O que estamos fazendo
-- PR, CI e publicação do site `2026-12-18.3`.
+- Nada pendente desta etapa.
 
 ### 3. O que vamos fazer
 - As etapas combinadas dos Ajustes estão completas (A, B, Pedidos e esta). Próximo passo a combinar com o dono.

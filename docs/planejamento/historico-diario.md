@@ -3666,3 +3666,17 @@ Família e da Casa.
 - Lote 2: séries de força por exercício guardadas a partir do .FIT, peso opcional no RAC, progressão por exercício, mapa de calor e km das caminhadas.
 - Lote 3: IA (resumo das 6h30 com uma linha na notificação da manhã, análise de cada treino de força, perguntas livres com as últimas 10 guardadas; teto de US$ 5/mês).
 - Conferência do dono no iPhone real.
+
+## 18/12/2026 · Saúde: redesenho Lote 2 (força série por série e caminhadas)
+
+### 1. O que fizemos
+- **Conferência do Lote 1:** o dono viu no iPhone e aprovou ("pode seguir").
+- **Lote 2 implementado:** tabela `garmin_series` (`supabase/098_garmin_series.sql`: só o dono, trava "mfa", no backup e no catálogo da auditoria) com as séries de cada treino de força lidas do .FIT e os pesos digitados pelo dono; função `garmin` com `sincSeries` (passo da rotina diária e da repescagem, e tipo `series` em blocos de 4, parando no limite da Garmin; nunca grava pesos; `supabase/functions/garmin/series.ts`); núcleo com `sauForca`, `sauPesoSerie`, `sauSeriesCompactas`, `sauCaminhadaSemanas` e `sauCaminhadaMeses`; telas Força por exercício e Caminhadas (km por semana e por mês, atalho para o mapa de calor) em Treinos, Progressão da força no topo de Evolução e campo de peso por série na página do treino. Versão do site `2026-12-18.6`.
+- **Testes:** `tests/garmin_series.test.mjs` (novo), mais os casos novos em `saude_tela`, `saude_regras`, `seguranca` e `seguranca_catalogo`.
+
+### 2. O que estamos fazendo
+- PR do Lote 2, migration 098 e publicação da função `garmin` (a conferência de cada etapa fica registrada aqui quando confirmada).
+
+### 3. O que vamos fazer
+- Lote 3: IA (resumo das 6h30 com uma linha na notificação da manhã, análise de cada treino de força, perguntas livres com as últimas 10 guardadas; teto de US$ 5/mês).
+- Conferência do dono no iPhone real (Treinos e Evolução, e um peso salvo num treino).

@@ -5,6 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { resumoAlertasPreco } from "./alertas_preco.ts";
 import { diaDeMercado, fraseChuva, montarManha, montarNoite, filtrarResumo, secoesDoResumo, rotaDoRegistro, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
+import { seriesParaGuardar, TIPOS_FORCA } from "./series.ts";
 import { arquivoAtalho, CAP_ARQ_MSG } from "./captura.ts";
 import { contasAgenda, contaTexto } from "./contas.ts";
 import { remedioTexto } from "./remedios.ts";
@@ -436,6 +437,34 @@ async function sincRotas(sb: Sb, tok: string, uid: string | null, corpo: Record<
   return { salvas, restantes, mais: restantes > 0 && salvas > 0 && !limitado, limitado, ...(falhas.length ? { falhas: falhas.slice(0, 5) } : {}) };
 }
 
+/* Séries da musculação (Lote 2 do redesenho da Saúde, 18/12/2026): para os treinos de força que ainda não têm linha em garmin_series, baixa o .FIT,
+   tira as séries ativas (exercício, repetições, peso do relógio, tempo) e grava. Treino sem séries grava []. Só ACRESCENTA em garmin_series e nunca manda
+   "pesos" (o peso que o dono digita no RAC); nunca mexe em garmin_ativ. Mesmo ritmo das rotas (blocos pequenos, pausa, para no 429). */
+async function sincSeries(sb: Sb, tok: string, uid: string | null, corpo: Record<string, unknown>) {
+  const max = Math.min(Math.max(Number(corpo.max) || 4, 1), 10);
+  let qa = sb.from("garmin_ativ").select("id").in("tipo", TIPOS_FORCA).order("inicio", { ascending: false }).limit(2000); if (uid) qa = qa.eq("user_id", uid);
+  let qs = sb.from("garmin_series").select("id").limit(5000); if (uid) qs = qs.eq("user_id", uid);
+  const [{ data: ativs, error: e1 }, { data: feitas, error: e2 }] = await Promise.all([qa, qs]);
+  if (e1) throw e1; if (e2) throw e2;
+  const tem = new Set((feitas ?? []).map((x: any) => Number(x.id)));
+  const falta = (ativs ?? []).map((x: any) => Number(x.id)).filter((id) => !tem.has(id));
+  let salvas = 0, limitado = false; const falhas: string[] = [];
+  for (const id of falta.slice(0, max)) {
+    try {
+      if (salvas) await new Promise((ok) => setTimeout(ok, 900));
+      const r = await fetch(BASE + `/download-service/files/activity/${id}`, { headers: { Authorization: "Bearer " + tok } });
+      if (r.status === 429) { limitado = true; falhas.push(id + ": HTTP 429"); break; }
+      if (!r.ok) { falhas.push(id + ": HTTP " + r.status); continue; }
+      const fit = resumirFit(lerFit(await unzipFit(new Uint8Array(await r.arrayBuffer()))));
+      const { error } = await sb.from("garmin_series").upsert({ ...(uid ? { user_id: uid } : {}), id, series: seriesParaGuardar(fit.series) }, { onConflict: "user_id,id" });
+      if (error) throw error;
+      salvas++;
+    } catch (e) { falhas.push(id + ": " + String((e as Error).message ?? e)); }
+  }
+  const restantes = Math.max(falta.length - salvas, 0);
+  return { salvas, restantes, mais: restantes > 0 && salvas > 0 && !limitado, limitado, ...(falhas.length ? { falhas: falhas.slice(0, 5) } : {}) };
+}
+
 /* ---------- notificações push (Web Push: VAPID + aes128gcm, RFC 8291/8292), só com WebCrypto ---------- */
 const b64u = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const deB64u = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
@@ -777,6 +806,7 @@ async function rotina(req: Request) {
     await passo("garmin_treinos", () => sincAtiv(adm, tok!, uid, {}));
     await passo("garmin_extras", () => sincExtras(adm, tok!, uid, {}, hoje));
     await passo("garmin_rotas", () => sincRotas(adm, tok!, uid, { max: 4 }));
+    await passo("garmin_series", () => sincSeries(adm, tok!, uid, { max: 4 }));
   }
   const domingo = new Date(hoje + "T12:00:00Z").getUTCDay() === 0;
   let chuva: string | null = null, semana: string[] = [];
@@ -888,6 +918,7 @@ async function repescagemGarmin(adm: any, uid: string, hoje: string) {
     await passo("garmin_treinos", () => sincAtiv(adm, tok!, uid, {}));
     await passo("garmin_extras", () => sincExtras(adm, tok!, uid, {}, hoje));
     await passo("garmin_rotas", () => sincRotas(adm, tok!, uid, { max: 4 }));
+    await passo("garmin_series", () => sincSeries(adm, tok!, uid, { max: 4 }));
   }
   return responder({ ok: !falhou, repescagem: true, ...res });
 }
@@ -938,6 +969,7 @@ async function atender(req: Request): Promise<Response> {
     }
 
     if (corpo.tipo === "rotas") return responder({ ok: true, ...(await sincRotas(sb, tok, null, corpo)) });
+    if (corpo.tipo === "series") return responder({ ok: true, ...(await sincSeries(sb, tok, null, corpo)) });
     if (corpo.tipo === "extras") return responder({ ok: true, ...(await sincExtras(sb, tok, null, corpo, hoje)) });
     if (corpo.tipo === "ativ") return responder({ ok: true, ...(await sincAtiv(sb, tok, null, corpo)) });
     return responder({ ok: true, ...(await sincDias(sb, tok, null, corpo, hoje)) });

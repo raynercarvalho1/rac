@@ -34,8 +34,8 @@ const abas = (raiz) => porClasse(raiz, "sh-abas")[0].children.map((a) => ({ href
 
 const MES3 = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 /* monta o site: a fonte, o núcleo e os arquivos da Saúde de verdade; devolve o contexto e o que a tela fez */
-function tela({ dias = [...LEGADO_DIAS, ...gerarDias(120)], ativs = [...LEGADO_ATIVS, ...gerarAtivs(60)], erro = {}, prefs, semExternos = true, invoke, atuaisPessoal = {} } = {}) {
-  const banco = bancoSaude({ garmin_dia: dias, garmin_ativ: ativs, erro, invoke }), root = el("div"), gravados = [], rolagens = [];
+function tela({ dias = [...LEGADO_DIAS, ...gerarDias(120)], ativs = [...LEGADO_ATIVS, ...gerarAtivs(60)], series = [], erro = {}, prefs, semExternos = true, invoke, atuaisPessoal = {} } = {}) {
+  const banco = bancoSaude({ garmin_dia: dias, garmin_ativ: ativs, garmin_series: series, erro, invoke }), root = el("div"), gravados = [], rolagens = [];
   const ctx = ambienteBase(banco, { h: el, $: () => root, panel: (t, s) => el("div", { class: "panel" }, el("h2", { text: t }), s ? el("p", { text: s }) : null), MES3, ATU: { semExternos, ultima: {} },
     PESSOAL: { ...(prefs ? { saudePrefs: prefs } : {}), ...atuaisPessoal }, pessoalGravar: (k, v, f) => { ctx.PESSOAL[k] = v; gravados.push([k, v]); if (f) f(); },
     racDica: { ligar: (alvo, f) => { alvo.dica = f; return alvo; }, em() {}, fechar() {} }, vbFim() {}, vbRotulo: (c, b) => el("span", { class: "vbl" }, el("b", { text: c }), el("small", { text: b })),
@@ -136,7 +136,7 @@ test("Saúde · Atividades: todos os tipos (inclusive os que o quadro antigo esc
   const musc = nLista(); botao(c.root, "30 dias").onclick(); await pausa(); assert.ok(nLista() < musc, "o período reduz a lista");
   botao(c.root, "🚴 Bike").onclick(); await pausa(); assert.ok(nLista() > 0, "a bike aparece na aba Atividades");
   botao(c.root, "Todos").onclick(); botao(c.root, "Tudo").onclick(); await pausa(); assert.ok(nLista() > 0);
-  assert.match(texto(cartao(c.root, "Musculação")), /Mediana do intervalo/); assert.match(texto(cartao(c.root, "Musculação")), /não diz o que foi treinado/); assert.ok(!/peito|costas|perna|bíceps|tríceps|quadríceps/i.test(texto(cartao(c.root, "Musculação"))), "sem grupo muscular");
+  assert.match(texto(cartao(c.root, "Musculação")), /Mediana do intervalo/); assert.match(texto(cartao(c.root, "Musculação")), /Força por exercício/); assert.ok(!/peito|costas|perna|bíceps|tríceps|quadríceps/i.test(texto(cartao(c.root, "Musculação"))), "sem grupo muscular");
   assert.match(texto(cartao(c.root, "Carga semanal")), /Soma da carga de exercício da Garmin/); assert.ok(porClasse(cartao(c.root, "Carga semanal"), "vb").length === 8, "8 semanas, cada barra com valor e rótulo");
   assert.equal(c.erros.length, 0);
 });
@@ -300,4 +300,56 @@ test("Saúde: só o dono vê; nenhuma IA, nenhuma leitura própria do banco, nen
 test("Saúde: os nomes globais novos não repetem os de outros arquivos e a prontidão continua exatamente a mesma", () => {
   const nomes = [...ler("js/saude-hub.js").matchAll(/^\s{2}(?:function|var)\s+([A-Za-z_$][\w$]*)/gm)].map((m) => m[1]); assert.ok(nomes.length > 30 && new Set(nomes).size === nomes.length);
   const dias = gerarDias(80); const pr = N.prontidao(dias, HOJE); assert.ok(pr.nota >= 0 && pr.nota <= 100); assert.deepEqual(N.sauIndicadores(dias, HOJE).prontidao.nota, pr.nota);
+});
+
+/* ---------- Lote 2 do redesenho (18/12/2026): força série por série, peso opcional, progressão e caminhadas ---------- */
+const SERIES = [
+  { id: 1000, series: [{ e: "Supino", r: 10, p: 40 }, { e: "Supino", r: 8, p: 45 }, { e: "Agachamento", r: 12 }], pesos: {} },
+  { id: 1003, series: [{ e: "Supino", r: 10 }, { e: "Supino", r: 9 }, { e: "Agachamento", r: 10 }], pesos: { "0": 42.5 } },
+  { id: 1006, series: [{ e: "Supino", r: 12 }, { e: "Musculação", r: 15 }], pesos: {} }];
+test("Saúde · Treinos: Força por exercício lê garmin_series (sessões, séries, última vez, melhor série com o peso digitado ou do relógio)", async () => {
+  const c = tela({ series: SERIES }); await abrir(c, "treinos"); await pausa(30);
+  const f = cartao(c.root, "Força por exercício"); assert.ok(f); const linhas = porClasse(f, "rac-linha-item").map(texto);
+  assert.match(linhas[0], /^Supino 3 sessões · 5 séries · 49 repetições · última 13\/11/); assert.match(linhas[0], /melhor 45 kg × 8/);
+  assert.ok(linhas.some((l) => /Agachamento 2 sessões/.test(l) && /máx\. 12 rep\./.test(l)), "sem peso, a melhor série é a de mais repetições");
+  assert.ok(todos(f, (x) => x.attrs && x.attrs.href === "#saude/treino/1000").length >= 1, "o exercício abre o último treino");
+  assert.match(texto(f), /ainda sem séries/, "os treinos de força sem linha em garmin_series são contados");
+  assert.equal(c.banco.chamadas.invoke.length, 0, "com o ↻ (semExternos) não busca na Garmin"); assert.equal(c.erros.length, 0);
+});
+
+test("Saúde · séries: treino de força sem séries é buscado na Garmin (tipo series, em blocos) uma vez por sessão e a tela relê", async () => {
+  const pedidos = []; const c = tela({ series: SERIES, semExternos: false, dias: gerarDias(60, HOJE, () => ({ atualizado: agoraMenos(0.5) })),
+    invoke: (n, o) => { pedidos.push(o.body); return Promise.resolve({ data: o.body.tipo === "series" ? { salvas: 4, restantes: 0, mais: false } : {}, error: null }); } });
+  await abrir(c, "treinos"); await pausa(60);
+  assert.deepEqual(js(pedidos.filter((b) => b.tipo === "series")), [{ tipo: "series", max: 4 }]); assert.ok(c.banco.lidas("garmin_series") >= 2, "relê depois de buscar");
+  await abrir(c, "evolucao"); await pausa(30); assert.equal(pedidos.filter((b) => b.tipo === "series").length, 1, "não repete na mesma sessão");
+});
+
+test("Saúde · Evolução: Progressão da força por exercício (chips, uma coluna por sessão, volume com peso e repetições sem peso, com dica)", async () => {
+  const c = tela({ series: SERIES }); await abrir(c, "evolucao"); await pausa(30);
+  const p = cartao(c.root, "Progressão da força"); assert.ok(p); assert.ok(botao(p, "Supino") && botao(p, "Agachamento"));
+  const barras = porClasse(p, "vb"); assert.equal(barras.length, 3, "3 sessões de supino"); assert.ok(barras.every((b) => typeof b.dica === "function"));
+  assert.match(barras[2].dica()[1], /2 séries · 18 repetições · máx\. 45 kg · volume 760 kg/); assert.match(texto(p), /recorde 45 kg × 8 em 13\/11/);
+  botao(p, "Agachamento").onclick(); await pausa(); const p2 = cartao(c.root, "Progressão da força");
+  assert.deepEqual(porClasse(p2, "vbv").map(texto), ["10", "12"], "sem peso, o total de repetições por sessão");
+  const pouco = tela({ series: [SERIES[0]] }); await abrir(pouco, "evolucao"); await pausa(30); assert.match(texto(cartao(pouco.root, "Progressão da força")), /pelo menos 2 sessões/);
+});
+
+test("Saúde · Treinos: Caminhadas com km por semana e por mês e o atalho para o mapa das caminhadas", async () => {
+  const ativs = [ativ(1, HOJE + "T08:00:00", "walking", { distancia: 3000 }), ativ(2, HOJE + "T18:00:00", "walking", { distancia: 1500 }), ativ(3, dia(-8) + "T08:00:00", "walking", { distancia: 4000 }), ativ(4, dia(-1), "strength_training")];
+  const c = tela({ ativs }); await abrir(c, "treinos"); const k = cartao(c.root, "Caminhadas"), t = texto(k);
+  assert.match(t, /Esta semana 4,5 km/); assert.match(t, /Este mês 8,5 km/); assert.equal(porClasse(k, "vb").length, 14, "8 semanas e 6 meses, cada barra com valor e rótulo");
+  botao(k, "Ver onde eu caminho no mapa").onclick(); await pausa(); assert.equal(c.SH.tipo, "walking", "o mapa geral passa a mostrar só as caminhadas");
+  const sem = tela({ ativs: [ativ(9, HOJE, "strength_training")] }); await abrir(sem, "treinos"); assert.match(texto(cartao(sem.root, "Caminhadas")), /Nenhuma caminhada/);
+});
+
+test("Saúde · página do treino: o dono digita o peso de cada série e só os pesos vão para garmin_series (com as séries quando ainda não há linha)", async () => {
+  const det = { resumo: {}, serie: [], rota: [], voltas: [], series: [{ exercicio: "Supino", reps: 10, peso: 40, tempo: 30 }, { exercicio: "Supino", reps: 8, tempo: 28 }] };
+  const c = tela({ series: [], semExternos: false, invoke: () => Promise.resolve({ data: det, error: null }) }); await abrir(c, undefined, "1000"); await pausa(40);
+  const inp = todos(c.root, (x) => x.tag === "input" && classe(x, "sh-peso")); assert.equal(inp.length, 2); assert.equal(inp[0].attrs.placeholder, "40", "o peso do relógio aparece como sugestão");
+  inp[1].value = "abc"; botao(c.root, "Salvar pesos").onclick(); assert.match(texto(c.root), /entre 0 e 500 kg/); assert.equal(c.banco.escritas().length, 0);
+  inp[1].value = "42,5"; botao(c.root, "Salvar pesos").onclick(); await pausa(20);
+  const up = c.banco.escritas().filter((x) => x.t === "garmin_series"); assert.equal(up.length, 1); const [, linha, opc] = up[0].ops.find((o) => o[0] === "upsert");
+  assert.deepEqual(js(linha), { id: 1000, pesos: { "1": 42.5 }, series: [{ e: "Supino", r: 10, p: 40, t: 30 }, { e: "Supino", r: 8, t: 28 }] }); assert.deepEqual(js(opc), { onConflict: "user_id,id" });
+  assert.match(texto(c.root), /Pesos salvos/); assert.ok(c.banco.escritas().every((x) => x.t === "garmin_series"), "nada nas tabelas do relógio");
 });

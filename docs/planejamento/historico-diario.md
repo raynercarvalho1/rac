@@ -3666,3 +3666,17 @@ Família e da Casa.
 - Lote 2: séries de força por exercício guardadas a partir do .FIT, peso opcional no RAC, progressão por exercício, mapa de calor e km das caminhadas.
 - Lote 3: IA (resumo das 6h30 com uma linha na notificação da manhã, análise de cada treino de força, perguntas livres com as últimas 10 guardadas; teto de US$ 5/mês).
 - Conferência do dono no iPhone real.
+
+## 18/12/2026 · Saúde: dois ajustes pós-redesenho (versão 2026-12-18.6)
+
+### 1. O que fizemos
+- **Revisão com o dono (grill) das redundâncias da tela inicial da Saúde.** A maior parte já tinha saído no Lote 1 (PR #292): frase de prontidão do topo, selos "Último dado"/"Origem"/"Última atualização" juntos num só, Recomendação do dia e Sinais persistentes. Restaram dois pontos, feitos agora em `js/saude-hub.js`:
+  - O quadro Prontidão da aba Hoje diz a data quando a nota não é de hoje ("Prontidão em dd/mm/aaaa"); antes isso só aparecia na frase do topo, que saiu.
+  - O subtítulo do Resumo da semana não repete mais a explicação da IA, que já está no rodapé do cartão (e o "texto acima" estava errado).
+- **Testes:** `saude_tela` (asserções novas para os dois pontos) e os testes de versão; arquivos `saude_*`, `inbox_notificacao_abrir` e `timeline_tela` verdes localmente. Sem banco, função ou IA. Visual: só troca de texto, sem mudança de layout.
+
+### 2. O que estamos fazendo
+- Publicação pelo PR deste lote (CI completo antes do merge).
+
+### 3. O que vamos fazer
+- Lotes 2 e 3 da Saúde, como no item anterior.

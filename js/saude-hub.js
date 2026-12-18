@@ -64,11 +64,11 @@
         pessoalGravar("saudeResumos",o,function(m){if(m)st.textContent=m});st.textContent="✓ Resumo guardado.";bs.hidden=true;mostra(ult,C.hoje)};
       corpo.appendChild(h("div",{class:"rac-linha-flex"},bg,bs))}
     corpo.appendChild(st);corpo.appendChild(box);
-    return shCard("Resumo da semana",corpo,{sub:"Os 7 últimos dias contra os 7 anteriores (caminhada não conta como treino). O texto acima é por regras, sem custo; o resumo com IA só sai quando você pede.",origem:"Dados do relógio; IA só a pedido, pela função de IA do RAC (ação saude.resumo)."})}
+    return shCard("Resumo da semana",corpo,{sub:"Os 7 últimos dias contra os 7 anteriores (caminhada não conta como treino).",origem:"Dados do relógio; IA só a pedido, pela função de IA do RAC (ação saude.resumo)."})}
   function shGeral(C){var L=[],I=C.ind;
     if(!I){L.push(h("div",{class:"rh-largo"},rkEstado("vazio","Ainda sem dados do relógio. Toque em “Atualizar agora”.")));return L}
     var pr=I.prontidao,k=h("section",{class:"sh-kpis","aria-label":"Indicadores principais"});
-    k.appendChild(rkKpi({rotulo:"Prontidão",valor:pr?shV(String(pr.nota)):"—",apoio:pr?pr.rotulo:"dados insuficientes",href:"#saude/sono",destaque:true}));
+    k.appendChild(rkKpi({rotulo:"Prontidão"+(pr&&!I.hoje?" em "+dataBR(I.data):""),valor:pr?shV(String(pr.nota)):"—",apoio:pr?pr.rotulo:"dados insuficientes",href:"#saude/sono",destaque:true}));
     k.appendChild(shKpiItem("Sono","sono",shHm,I,"queda","#saude/sono"));k.appendChild(shKpiItem("Score do sono","nota",function(v){return Math.round(v)},I,"queda","#saude/sono"," /100"));k.appendChild(shKpiItem("VFC (noite)","vfc",function(v){return Math.round(v)},I,"queda","#saude/sono"," ms"));
     k.appendChild(shKpiItem("FC de repouso","fc",function(v){return Math.round(v)},I,"alta","#saude/sono"," bpm"));k.appendChild(shKpiItem("Body Battery","bb",function(v){return Math.round(v)},I,"queda","#saude/sono"));
     L.push(k);

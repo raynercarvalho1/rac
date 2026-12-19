@@ -588,3 +588,10 @@ Pedido do dono (item "e" da sessão de perguntas de 17/12; "Pode ir pra próxima
 - **Oculto não é montado, e a Análise da IA oculta desliga a análise automática.** **Motivo:** o que o dono não vê não deve buscar dado nem gerar custo de IA; a regra só reduz chamadas (nenhuma chamada nova).
 - **Tela de abertura escolhida pelo dono (`pessoal.abertura`), só entre páginas não pausadas; pausada depois, volta ao RAC Hoje sem apagar a escolha.** **Motivo:** a tela inicial já mudou duas vezes por código (22/11 e 05/12); agora é uma escolha do site.
 
+
+## 32. Séries de força guardadas e progressão por exercício (Saúde, Lote 2, 18/12/2026)
+Plano aprovado pelo dono no redesenho da Saúde (18/12; "Pode começar o Lote 2 da Saúde"). Detalhe em `docs/saude.md`.
+- **As séries vão para uma tabela própria (`garmin_series`, migration 098), uma linha por treino de força, e não para `garmin_ativ.dados`.** **Motivo:** a sincronização de treinos reescreve `garmin_ativ.dados` a cada rodada; as séries vêm de outro arquivo (o .FIT) e no mesmo ritmo lento das rotas (`garmin_rotas`), e precisam conviver com o que o dono digita.
+- **O que o dono digita (peso e nome do exercício por série) fica na coluna `ajustes` da mesma linha, que a função nunca grava; a função só acrescenta (`ignoreDuplicates`).** **Motivo:** o relógio quase nunca registra o peso e às vezes não reconhece o exercício; separar o dado do relógio da correção do dono evita que uma nova sincronização apague a correção.
+- **Progressão por exercício pela regra pura `NUCLEO.sauForca`: tendência das 3 últimas sessões contra as 3 anteriores (a partir de 6), no maior peso quando há peso nas 6, senão nas repetições por série; "Musculação" (exercício não reconhecido) fica separado.** **Motivo:** regra simples, explicável e sem IA; com pouco dado não afirma tendência.
+- **Mapa de calor com o plugin `leaflet.heat` 0.2.0 (jsDelivr, versão exata e SRI) sobre as rotas já guardadas.** **Motivo:** reaproveita as 150 posições por treino de `garmin_rotas` sem buscar nada novo na Garmin; o modo Linhas continua.

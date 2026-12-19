@@ -8,7 +8,7 @@
   /* endereços antigos (7 abas até 18/12/2026) continuam abrindo a área que herdou o conteúdo; "ajustes" é a engrenagem, fora da fila de abas */
   var SH_ALIAS={geral:"hoje",recuperacao:"sono",atividades:"treinos",condicionamento:"evolucao",tendencias:"evolucao",inteligencia:"ajustes"};
   /* o que sobrevive a um novo desenho da página: a aba, o filtro, o período e a leitura; ultAuto evita pedir ao relógio de novo a cada troca de aba */
-  var SH={aba:"hoje",lei:null,seq:0,per:"30",met:"sono",tipo:"",pAtiv:"90",mais:30,ultAuto:0};
+  var SH={aba:"hoje",lei:null,seq:0,per:"30",met:"sono",tipo:"",pAtiv:"90",mais:30,ultAuto:0,ex:"",lendoSeries:false,mapaModo:"linhas"};
   var SH_PER_ATIV={"30":30,"90":90,"180":180,"tudo":3650};
   function shPrefs(){return NUCLEO.sauPrefs(PESSOAL.saudePrefs)}
   /* máscara de apresentação: valores viram •••; as datas, nomes e rótulos continuam. Os dados originais e as contas não mudam. */
@@ -207,6 +207,7 @@
     k.appendChild(rkKpi({rotulo:"Semanas ativas",valor:shV(cons.semanasAtivas+" de "+cons.semanas),apoio:"sequência atual: "+cons.sequenciaAtual+(cons.sequenciaAtual===1?" semana":" semanas")+" · recorde "+cons.maiorSequencia}));
     k.appendChild(rkKpi({rotulo:"Tempo e distância",valor:shV(durTxt(r.duracaoSeg)),apoio:shV(shN(r.distanciaKm,0)+" km")+(r.fcMedia?" · FC média "+shV(String(Math.round(r.fcMedia))):"")}));
     L.push(k);
+    var fz=shForca(C,S);if(fz)L.push(h("div",{class:"rh-largo"},fz));
     var esq=h("div",{class:"rh-prio sh-col"}),dir=h("div",{class:"rh-lado sh-col"});L.push(esq,dir);
     /* a lista, com todos os tipos (inclusive os que o quadro antigo escondia) */
     var cl=h("div",{class:"rac-pilha",style:"gap:12px"});
@@ -228,7 +229,7 @@
     if(!mu.sessoes)cmu.appendChild(rkEstado("vazio","Nenhuma sessão de musculação no período."));
     else{cmu.appendChild(rsKpis([["Sessões",shV(String(mu.sessoes))],["Mediana do intervalo",mu.mediana!=null?shV(mu.mediana+(mu.mediana===1?" dia":" dias")):"—"],["Maior intervalo",mu.maior!=null?shV(mu.maior+(mu.maior===1?" dia":" dias")):"—"],["Em dias seguidos",mu.intervalos.length?shV(String(mu.consecutivos)):"—"],
         ["Séries (total)",mu.comSeries?shV(String(mu.series)):"—"],["Repetições (total)",mu.comRepeticoes?shV(String(mu.repeticoes)):"—"]]));
-      cmu.appendChild(h("span",{class:"rac-t-sec",text:(mu.dias<2?"Com uma sessão só não há intervalo. ":"")+"Séries e repetições somam só as sessões em que o relógio registrou ("+mu.comSeries+" de "+mu.sessoes+"). O histórico não guarda exercício nem grupo muscular, então o RAC não diz o que foi treinado."}))}
+      cmu.appendChild(h("span",{class:"rac-t-sec",text:(mu.dias<2?"Com uma sessão só não há intervalo. ":"")+"Séries e repetições somam só as sessões em que o relógio registrou ("+mu.comSeries+" de "+mu.sessoes+"). Exercícios e pesos estão em “Exercícios de força”."}))}
     dir.appendChild(shCard("Musculação",cmu,{sub:"Intervalo entre sessões, em dias."}));
     var rs=NUCLEO.sauResumoAtiv(fil);
     if(rs.n)dir.appendChild(shCard("Esforço no período",rsKpis([["Efeito aeróbico (média)",rs.efeitoAerobico!=null?shV(shN(rs.efeitoAerobico,1)):"—"],["Efeito anaeróbico (média)",rs.efeitoAnaerobico!=null?shV(shN(rs.efeitoAnaerobico,1)):"—"],["FC média",rs.fcMedia!=null?shV(String(Math.round(rs.fcMedia))):"—"]]),
@@ -286,7 +287,37 @@
       {sub:"Mediana de 4 semanas contra as 4 anteriores, com limiar próprio de cada medida. Só vira tendência se a mesma direção se repetir numa segunda janela, deslocada 2 semanas; senão é oscilação normal.",origem:"Precisa de 20 dias com a medida em cada janela. Sazonalidade, férias e doença também mudam estes números."})));
     return L}
   /* ---- Evolução: tendências e condicionamento numa aba só ---- */
-  function shEvolucao(C,S){return shTendencias(C,S).concat(shCondicionamento(C))}
+  function shEvolucao(C,S){return shTendencias(C,S).concat([h("div",{class:"rh-largo"},shCaminhadas(C))],shCondicionamento(C))}
+  /* km das caminhadas por semana (Lote 2): as 12 últimas semanas, com a semana atual em andamento */
+  function shCaminhadas(C){var W=NUCLEO.sauKmSemanas(C.ativs,C.hoje,12),corpo=h("div",{class:"rac-pilha",style:"gap:12px"});
+    if(!W.some(function(w){return w.n}))corpo.appendChild(rkEstado("vazio","Nenhuma caminhada nas últimas 12 semanas."));
+    else{var com=W.slice(0,-1),tot=W.reduce(function(s,w){return s+w.km},0),med=com.length?com.reduce(function(s,w){return s+w.km},0)/com.length:null,B=W.map(function(w){return {nome:"semana de "+dataBR(w.sem),cima:w.sem.slice(8),baixo:w.sem.slice(5,7)}});
+      corpo.appendChild(rsKpis([["Esta semana",shV(shN(W[W.length-1].km,1)+" km")],["Média por semana",med!=null?shV(shN(med,1)+" km"):"—"],["12 semanas",shV(shN(tot,0)+" km")]]));
+      corpo.appendChild(h("div",{class:"rac-grafico"},rsColunas(B,W.map(function(w){return w.km}),function(v){return shV(shN(v,1))},function(i){var w=W[i];return [B[i].nome+(i===W.length-1?" (em andamento)":""),shPrefs().ocultar?"valor oculto":shN(w.km,1)+" km em "+w.n+(w.n===1?" caminhada":" caminhadas")]})))}
+    return shCard("Caminhadas: km por semana",corpo,{sub:"Distância caminhada de segunda a domingo. A média não conta a semana em andamento.",origem:"Caminhadas do relógio; não contam para a meta de treinos."})}
+  /* ---- Exercícios de força (Lote 2): progressão por exercício a partir das séries guardadas (garmin_series) e dos pesos digitados; só o dono ---- */
+  var SH_TEND={subindo:["ok","▲ subindo"],caindo:["aviso","▼ caindo"],estavel:["neutro","estável"],insuficiente:["neutro","poucas sessões"]};
+  function shForca(C,S){
+    if(!isOwner())return null;
+    var fz=C.ativs.filter(function(a){return a.tipo==="strength_training"||a.tipo==="fitness_equipment"});if(!fz.length)return null;
+    var corpo=h("div",{class:"rac-pilha",style:"gap:12px"});
+    if(SAUDE.series===undefined){corpo.appendChild(rkEstado("carregando","Lendo as séries dos treinos…"));
+      if(!SH.lendoSeries){SH.lendoSeries=true;saudeSeriesLer().then(function(m){SAUDE.series=m},function(e){logErro("saúde (séries)",e);SAUDE.series=null}).then(function(){SH.lendoSeries=false;if(S.raiz.isConnected&&SH.aba==="treinos")shPintar(S)})}}
+    else if(SAUDE.series===null){var bt=rkBtn("sec","Tentar de novo");bt.onclick=function(){SAUDE.series=undefined;shPintar(S)};corpo.appendChild(rkEstado("erro","Não consegui ler as séries agora.",bt))}
+    else{var F=NUCLEO.sauForca(fz,SAUDE.series),guard=fz.filter(function(a){return SAUDE.series[a.id]}).length;
+      if(!F.length)corpo.appendChild(rkEstado("vazio",guard?"Os treinos guardados não têm séries registradas pelo relógio.":"As séries ainda estão sendo buscadas no relógio (a rotina diária busca aos poucos). Volte mais tarde."));
+      else{var sel=F.filter(function(x){return x.ex===SH.ex})[0]||F[0];SH.ex=sel.ex;
+        corpo.appendChild(shChips(F.slice(0,12).map(function(x){return [x.ex,x.ex+" · "+x.n]}),sel.ex,function(e){SH.ex=e;shPintar(S)},"Exercício"));
+        var t=sel.tendencia,un=t.medida==="peso"?" kg":" reps",comKg=sel.sessoes.slice(-12).filter(function(s){return s.kgMax!=null}).length*2>=Math.min(12,sel.n);   /* o gráfico mostra peso quando ao menos metade das sessões tem peso; senão, repetições */
+        corpo.appendChild(rsKpis([["Sessões",shV(String(sel.n))],["Última",dataBR(sel.ultima)],["Séries (total)",shV(String(sel.series))],["Maior peso",sel.melhorKg!=null?shV(shN(sel.melhorKg,1)+" kg"):"—"]]));
+        var ult=sel.sessoes.slice(-12),B=ult.map(function(s){return {nome:dataBR(s.data),cima:s.data.slice(8),baixo:s.data.slice(5,7)}}),val=function(s){return comKg?(s.kgMax||0):(s.reps||0)};
+        corpo.appendChild(h("span",{class:"rac-t-rotulo",text:comKg?"Maior peso por sessão (kg)":"Repetições por sessão"}));
+        corpo.appendChild(h("div",{class:"rac-grafico"},rsColunas(B,ult.map(val),function(v){return shV(comKg?shN(v,1):String(Math.round(v)))},function(i){var s=ult[i];return [B[i].nome,shPrefs().ocultar?"valor oculto":s.series+(s.series===1?" série":" séries")+(s.reps!=null?" · "+s.reps+" repetições":"")+(s.kgMax!=null?" · maior peso "+shN(s.kgMax,1)+" kg":" · sem peso")+(s.volume?" · volume "+s.volume+" kg":"")]})));
+        var tx=t.estado==="insuficiente"?"A tendência aparece a partir de 6 sessões ("+sel.n+" até agora).":(t.medida==="peso"?"Maior peso":"Repetições por série")+" em média: "+shV(shN(t.ant,1)+un)+" → "+shV(shN(t.rec,1)+un)+" (3 últimas sessões contra as 3 anteriores).";
+        corpo.appendChild(h("p",{class:"rac-t-sec sh-tend",style:"margin:0"},rkSelo(SH_TEND[t.estado][0],SH_TEND[t.estado][1]),h("span",{text:" "+tx})));
+        if(!comKg)corpo.appendChild(h("span",{class:"rac-t-sec",text:"Sem peso registrado neste exercício: digite os pesos na página de cada treino (toque num treino de musculação no histórico)."}));
+        if(guard<fz.length)corpo.appendChild(h("span",{class:"rac-t-legenda",text:guard+" de "+fz.length+" treinos de força já com séries guardadas; o resto chega com a rotina diária."}))}}
+    return shCard("Exercícios de força",corpo,{sub:"Progressão de cada exercício ao longo das sessões. Peso e nome do exercício podem ser digitados na página do treino quando o relógio não registrou.",origem:"Séries do arquivo do relógio (.FIT), guardadas na sua conta; “Musculação” é série sem exercício reconhecido."})}
   /* ---- Sono e recuperação numa aba só ---- */
   function shSonoRecuperacao(C){return shSono(C).concat(shRecuperacao(C))}
   /* ---- Ajustes (engrenagem): metas e preferências, saúde dos dados, dados extras do relógio e histórico anterior ---- */
@@ -346,13 +377,16 @@
         var semRota=fil.filter(function(a){return !por[a.id]}).length;
         st.textContent=linhas.length?linhas.length+(linhas.length===1?" percurso":" percursos")+" no mapa"+(semRota?" · "+semRota+" treinos ainda sem rota (use “Buscar rotas dos treinos”)":" · onde você mais passa, a linha fica mais forte."):(semRota?"Nenhuma rota guardada ainda para este filtro: use “Buscar rotas dos treinos”.":"Nenhum treino com GPS neste filtro.");
         if(!linhas.length){bm.disabled=false;return}
-        caixa.style.display="block";return saudeMapaGeral(caixa,linhas,true).then(function(m){caixa.__mapa=m;bm.disabled=false})})
+        caixa.style.display="block";
+        var f=SH.mapaModo==="calor"?saudeMapaCalor(caixa,NUCLEO.sauCalorPontos(fil,por)):saudeMapaGeral(caixa,linhas,true);
+        return f.then(function(m){caixa.__mapa=m;bm.disabled=false})})
       .catch(function(e){logErro("Garmin (mapa geral)",e);bm.disabled=false;st.textContent="Não consegui: "+e.message})};
     bb.onclick=function(){if(!window.confirm("Buscar na Garmin a rota de cada treino que ainda não tem (em blocos pequenos, com pausas)? Só acrescenta; nada é apagado."))return;bb.disabled=bm.disabled=true;
       saudeRotasBuscar(function(t){st.textContent=t}).then(function(r){bb.disabled=bm.disabled=false;if(!(r&&r.limitado))st.textContent="✓ Rotas completas. Toque em “Mostrar o mapa”."})
       .catch(function(e){logErro("Garmin (rotas)",e);bb.disabled=bm.disabled=false;st.textContent="Não consegui: "+e.message})};
-    [h("div",{class:"rac-linha-flex"},bm,bb,h("a",{class:"rac-btn rac-btn--sec",href:"#mapa/percursos"},"🗺️ Abrir no Mapa")),st,caixa].forEach(function(n){corpo.appendChild(n)});
-    return shCard("Mapa geral dos percursos",corpo,{sub:"Todos os percursos do filtro acima num só mapa. Só você vê; o ponto de partida aparece como um ponto pequeno.",origem:"Rotas simplificadas (até 150 pontos por treino), guardadas na sua conta."})}
+    var modo=shChips([["linhas","Linhas"],["calor","Calor"]],SH.mapaModo,function(v){SH.mapaModo=v;[].forEach.call(modo.children,function(b,i){b.setAttribute("aria-pressed",String((i?"calor":"linhas")===v))});if(caixa.__mapa)bm.onclick()},"Modo do mapa");
+    [modo,h("div",{class:"rac-linha-flex"},bm,bb,h("a",{class:"rac-btn rac-btn--sec",href:"#mapa/percursos"},"🗺️ Abrir no Mapa")),st,caixa].forEach(function(n){corpo.appendChild(n)});
+    return shCard("Mapa geral dos percursos",corpo,{sub:"Todos os percursos do filtro acima num só mapa: Linhas mostra cada percurso (o ponto de partida é um ponto pequeno); Calor mostra onde você mais passa. Só você vê.",origem:"Rotas simplificadas (até 150 pontos por treino), guardadas na sua conta."})}
   /* lugares (Lote 5): mercados (marcação do dono ou sugestão pelo GPS, que ele confirma), passeios por nome do local; só do dono; respeita "esconder o local" */
   function shLugares(fil,C){
     if(!isOwner())return null;

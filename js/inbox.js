@@ -9,12 +9,12 @@
    CREDENCIAL: o formulário de conexão pede o login do ID Apple e a senha ESPECÍFICA DE APP, envia UMA vez pelo serviço (js/inbox-servico.js, que a guarda no Vault) e limpa o campo na hora; a senha
    nunca entra no estado da tela (INBX), nunca é guardada no aparelho e nunca volta do servidor. A senha principal da conta Apple não é pedida nem aceita. O formulário só aparece com o serviço publicado (INBS.publicado).
    Regras no núcleo (NUCLEO.inb*), componentes do kit (js/kit.js). */
-  var INBX={verTexto:{},contas:[],pastas:[],cred:{},erro:null,carregando:false,conta:"todas",pasta:null,filtro:"todas",painel:"lista",msg:null,demo:false,form:false,erros:{},valores:{provedor:"icloud",apelido:"",endereco:""},aviso:null,
+  var INBX={contato:null,buscaProv:null,pdf:null,verTexto:{},contas:[],pastas:[],cred:{},erro:null,carregando:false,conta:"todas",pasta:null,filtro:"todas",painel:"lista",msg:null,demo:false,form:false,erros:{},valores:{provedor:"icloud",apelido:"",endereco:""},aviso:null,
     credForm:null,credErros:{},credOcupado:false,msgs:[],sincs:{},sinc:null,leit:null,baixando:null,testando:null,opcoes:null,salvandoPref:false,compor:null,testandoSmtp:null,acao:null,menuMais:null,menuPasta:false,semMover:{},semSinal:{},gerenciar:false,
     sel:{},selModo:false,lote:null,moverLote:false,busca:"",autoEm:0,autoRodando:false,atualizadoEm:null,uni:"entrada",desfazer:null};   /* Lote 1 (substituir o Spark): seleção múltipla, ações em lote, busca e atualização automática */
   var INBX_FUTURO="Disponível nas próximas etapas";
   /* ícones (traço de 1.8, herdam a cor do texto) */
-  var INBX_ICO={etiqueta:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>',fechar:'<path d="M6 6l12 12M18 6L6 18"/>',estrela:'<path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',caixa:'<path d="M3 13l2.5-7.5A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5L21 13"/><path d="M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-5a3 3 0 0 1-6 0z"/>',
+  var INBX_ICO={pdf:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 17h5"/>',pessoa:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',etiqueta:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>',fechar:'<path d="M6 6l12 12M18 6L6 18"/>',estrela:'<path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',caixa:'<path d="M3 13l2.5-7.5A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5L21 13"/><path d="M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-5a3 3 0 0 1-6 0z"/>',
     entrada:'<path d="M3 13l2.5-7.5A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5L21 13"/><path d="M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-5a3 3 0 0 1-6 0z"/>',
     rascunhos:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',enviados:'<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',
     arquivo:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/>',spam:'<path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/>',
@@ -45,9 +45,14 @@
   function inboxMensagens(){
     if(INBX.demo)return window.INBOX_DEMO?NUCLEO.inbBuscar(NUCLEO.inbFiltrar(window.INBOX_DEMO,INBX.filtro),INBX.busca):[];
     var ids={},cont=inboxContaAtual(),alvo=cont?inboxPastaAtual():null,linhas=[];
-    if(cont){if(!alvo)return [];ids[alvo.id]=1}else INBX.pastas.forEach(function(p){if(p.uso===(INBX.uni||"entrada"))ids[p.id]=1});
+    /* Evolução Lote 2: a busca olha TODAS as pastas da conta (na caixa unificada, de todas as contas) e o histórico de um contato, todas as contas; Lixeira e Spam ficam de fora */
+    if(INBX.contato||INBX.busca)ids=NUCLEO.inbPastasDaBusca(INBX.pastas,INBX.contato?null:(cont?cont.id:null));
+    else if(cont){if(!alvo)return [];ids[alvo.id]=1}else INBX.pastas.forEach(function(p){if(p.uso===(INBX.uni||"entrada"))ids[p.id]=1});
     INBX.msgs.forEach(function(r){if(r.pasta_id&&ids[r.pasta_id]){var l=NUCLEO.inbLinhaMensagem(r);if(l)linhas.push(l)}});
-    return NUCLEO.inbBuscar(NUCLEO.inbCatFiltrar(NUCLEO.inbFiltrar(linhas,INBX.filtro),inboxCats(),INBX.categoria),INBX.busca)}
+    linhas=NUCLEO.inbCatFiltrar(NUCLEO.inbFiltrar(linhas,INBX.filtro),inboxCats(),INBX.categoria);
+    if(INBX.contato){ return NUCLEO.inbHistoricoContato(linhas,INBX.contato.endereco); }
+    var B=INBX.buscaProv;
+    return NUCLEO.inbBuscarComProvedor(linhas,INBX.busca,B&&B.termo===NUCLEO.inbTermoProvedor(INBX.busca)&&B.escopo===inboxBuscaEscopo()?B.ids:[])}
   /* ---- Lote 11: categorias, guardadas na conta do dono (PESSOAL.inboxCategorias); as do Gmail e do Outlook não são lidas nem alteradas ---- */
   function inboxCats(){return typeof PESSOAL!=="undefined"&&PESSOAL?PESSOAL.inboxCategorias:undefined}
   function inboxCatsGravar(n){if(typeof pessoalGravar==="function")pessoalGravar("inboxCategorias",n);else if(typeof PESSOAL!=="undefined"&&PESSOAL)PESSOAL.inboxCategorias=n}
@@ -73,7 +78,7 @@
     return inboxChamar("ler_mensagem",{conta_id:m.conta_id,pasta_id:m.pasta_id,uid:m.uid}).then(function(r){
       if(!INBX.leit||INBX.leit.id!==m.id)return;
       INBX.leit=r.ok?{id:m.id,estado:"ok",dados:r}:{id:m.id,estado:"erro",erro:r.erro};inboxDesenhar()})}
-  function inboxIr(conta,pasta,uni){if(INBX.lote)return;INBX.uni=uni||"entrada";inboxSelLimpar();INBX.busca="";INBX.gerenciar=false;INBX.menuMais=null;INBX.menuPasta=false;INBX.form=false;INBX.conta=conta||"todas";INBX.pasta=pasta||null;INBX.msg=null;INBX.leit=null;INBX.opcoes=null;INBX.painel="lista";INBX.credForm=null;INBX.credErros={};inboxDesenhar()}
+  function inboxIr(conta,pasta,uni){if(INBX.lote)return;INBX.uni=uni||"entrada";inboxSelLimpar();INBX.busca="";INBX.contato=null;INBX.buscaProv=null;INB_BR_T++;INBX.gerenciar=false;INBX.menuMais=null;INBX.menuPasta=false;INBX.form=false;INBX.conta=conta||"todas";INBX.pasta=pasta||null;INBX.msg=null;INBX.leit=null;INBX.opcoes=null;INBX.painel="lista";INBX.credForm=null;INBX.credErros={};inboxDesenhar()}
   function inboxContaAtual(){return INBX.contas.filter(function(c){return c.id===INBX.conta})[0]||null}
   /* sincronizar: as contas conectadas (a atual, ou todas na caixa unificada); cada uma lista as pastas se ainda não tem e sincroniza a pasta mostrada (ou a de entrada) */
   function inboxContasSincronizaveis(todas){var cont=todas?null:inboxContaAtual(),l=cont?[cont]:INBX.contas;return l.filter(function(c){var pv=NUCLEO.inbProvedor(c.provedor);return INBX.cred[c.id]==="ativa"&&!!(pv&&pv.leitura)})}
@@ -182,6 +187,10 @@
     if(!INBX.demo){var ct=h("button",{type:"button",class:"inb-menu-item",role:"menuitem","aria-expanded":INBX.menuCat?"true":"false"},inboxIco("etiqueta"),h("span",{class:"inb-menu-txt"},h("b",{text:"Categorias…"}),h("span",{text:"Só no RAC"})));
       ct.onclick=function(){INBX.menuCat=!INBX.menuCat;INBX.menuPasta=false;inboxDesenhar()};box.appendChild(ct);
       if(INBX.menuCat)box.appendChild(inboxCatOpcoes([m],"Categorias desta mensagem"))}
+    if(!INBX.demo){   /* Evolução Lote 2: PDF da mensagem e da conversa */
+      var pm=h("button",{type:"button",class:"inb-menu-item",role:"menuitem","data-acao":"pdf"},inboxIco("pdf"),h("span",{class:"inb-menu-txt"},h("b",{text:"Salvar PDF"}),h("span",{text:"Esta mensagem"})));pm.onclick=function(){INBX.menuMais=null;inboxPdfIniciar([m],m.assunto)};box.appendChild(pm);
+      var conv=NUCLEO.inbConversa(inboxLinhasTodas(),m);
+      var pc=h("button",{type:"button",class:"inb-menu-item",role:"menuitem","data-acao":"pdf_conversa"},inboxIco("pdf"),h("span",{class:"inb-menu-txt"},h("b",{text:"PDF da conversa"}),h("span",{text:NUCLEO.inbPlural(conv.length,"mensagem","mensagens")+" com este assunto"})));pc.onclick=function(){INBX.menuMais=null;inboxPdfIniciar(conv,"Conversa: "+m.assunto)};box.appendChild(pc)}
     if(ocupado)box.appendChild(h("p",{class:"inb-nota",role:"status",text:"Aguardando a confirmação do iCloud…"}));
     return box}
   /* ---- lateral: nova mensagem (desligada), caixas com contas e pastas, categorias ---- */
@@ -284,10 +293,10 @@
   /* busca nas mensagens já sincronizadas desta caixa (remetente, endereço, assunto, destinatários); a lista filtra enquanto se digita, sem ir ao servidor */
   var INB_BUSCA_T=null;
   function inboxBusca(){
-    var inp=h("input",{type:"search",id:"inb-busca-campo",class:"inb-busca-campo",placeholder:"Buscar mensagens","aria-label":"Buscar nas mensagens sincronizadas",autocomplete:"off",enterkeyhint:"search",value:INBX.busca||""});
-    inp.oninput=function(){var v=inp.value;clearTimeout(INB_BUSCA_T);INB_BUSCA_T=setTimeout(function(){INBX.busca=String(v||"").slice(0,120);inboxDesenhar();var n=document.getElementById("inb-busca-campo");if(n&&n.focus){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}},180)};
+    var inp=h("input",{type:"search",id:"inb-busca-campo",class:"inb-busca-campo",placeholder:"Buscar em todas as pastas","aria-label":"Buscar mensagens nas contas",autocomplete:"off",enterkeyhint:"search",value:INBX.busca||""});
+    inp.oninput=function(){var v=inp.value;clearTimeout(INB_BUSCA_T);INB_BUSCA_T=setTimeout(function(){INBX.busca=String(v||"").slice(0,120);inboxBuscaRemotaAgendar();inboxDesenhar();var n=document.getElementById("inb-busca-campo");if(n&&n.focus){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}},180)};
     var box=h("label",{class:"inb-busca"},inboxIco("buscar"),inp);
-    if(INBX.busca){var x=h("button",{type:"button",class:"inb-busca-limpar","aria-label":"Limpar a busca",text:"×"});x.onclick=function(ev){if(ev&&ev.preventDefault)ev.preventDefault();INBX.busca="";inboxDesenhar()};box.appendChild(x)}
+    if(INBX.busca){var x=h("button",{type:"button",class:"inb-busca-limpar","aria-label":"Limpar a busca",text:"×"});x.onclick=function(ev){if(ev&&ev.preventDefault)ev.preventDefault();INBX.busca="";INBX.buscaProv=null;INB_BR_T++;inboxDesenhar()};box.appendChild(x)}
     if(!INBX.demo){var c=h("button",{type:"button",class:"inb-busca-cat"+(INBX.categoria?" inb-busca-cat--ativa":""),"aria-label":"Filtrar por categoria","aria-expanded":INBX.escolherCat?"true":"false",title:"Filtrar por categoria"},inboxIco("etiqueta"));   /* Lote 11 */
       c.onclick=function(ev){if(ev&&ev.preventDefault)ev.preventDefault();INBX.escolherCat=!INBX.escolherCat;inboxDesenhar()};box.appendChild(c)}
     return box}
@@ -308,7 +317,7 @@
     b.appendChild(sel?h("span",{class:"inb-avatar inb-avatar--sel","aria-hidden":"true",title:"Desmarcar"},inboxIco("marcado")):h("span",{class:"inb-avatar"+(modo?" inb-avatar--livre":""),"aria-hidden":"true",title:INBX.demo?null:"Selecionar",text:modo?"":NUCLEO.inbIniciais(m.remetente)}));
     var cm=!INBX.demo&&!inboxContaAtual()&&INBX.contas.length>1?inboxContaPorId(m.conta_id):null;   /* Lote 1: na caixa unificada, de qual conta veio */
     b.appendChild(h("span",{class:"inb-linha-corpo"},h("span",{class:"inb-linha-topo"},h("span",{class:"inb-remetente",text:m.remetente}),h("span",{class:"inb-meta"},cm?inboxMarcaConta(cm,"inb-conta-marca--linha"):null,m.sinalizada?inboxIco("estrela","inb-ico--estrela"):null,m.anexo?inboxIco("clip","inb-ico--anexo"):null,h("span",{class:"inb-hora",text:NUCLEO.inbHora(m.recebida)}))),
-      h("span",{class:"inb-assunto",text:m.assunto}),m.previa?h("span",{class:"inb-previa",text:m.previa}):null,inboxCatsLinha(m)));
+      h("span",{class:"inb-assunto",text:m.assunto}),m.previa?h("span",{class:"inb-previa",text:m.previa}):null,inboxCatsLinha(m),inboxDupLinha(m),inboxPastaLinha(m)));
     b.onclick=function(ev){if(b._gestoEm&&Date.now()-b._gestoEm<450)return;var t=ev&&ev.target,noAvatar=!!(t&&t.closest&&t.closest(".inb-avatar"));
       if(!INBX.demo&&(INBX.selModo||noAvatar)){inboxSelAlternar(m.id);return}
       inboxAbrirMsg(m.id)};
@@ -337,6 +346,7 @@
     acoes.appendChild(inboxSelAcao("lixo","Excluir",e("excluir"),function(){inboxLote("excluir")}));
     acoes.appendChild(inboxSelAcao(o.spamAcao==="nao_spam"?"entrada":"spam",o.spamAcao==="nao_spam"?"Não é spam":"Spam",e(o.spamAcao),function(){inboxLote(o.spamAcao)}));
     var mv=inboxSelAcao("mover","Mover",e("mover"),function(){INBX.moverLote=!INBX.moverLote;INBX.catLote=false;inboxDesenhar()});if(o.mover.ok)mv.setAttribute("aria-expanded",INBX.moverLote?"true":"false");acoes.appendChild(mv);
+    acoes.appendChild(inboxSelAcao("pdf","PDF",!n?vazio:n>NUCLEO.INB_PDF_MAX?{ok:false,motivo:"Até "+NUCLEO.INB_PDF_MAX+" mensagens por PDF."}:{ok:true},function(){inboxPdfIniciar(NUCLEO.inbOrdenar(sels).reverse(),NUCLEO.inbPlural(n,"mensagem selecionada","mensagens selecionadas"))}));
     var ctl=inboxSelAcao("etiqueta","Categoria",n?{ok:true}:vazio,function(){INBX.catLote=!INBX.catLote;INBX.moverLote=false;inboxDesenhar()});if(n)ctl.setAttribute("aria-expanded",INBX.catLote?"true":"false");acoes.appendChild(ctl);
     bar.appendChild(acoes);
     if(INBX.catLote&&n)bar.appendChild(inboxCatOpcoes(sels,"Categoria das mensagens selecionadas"));
@@ -493,9 +503,100 @@
       box.appendChild(sw("Conta padrão para mensagens novas",ehPad,function(){var p=NUCLEO.inbContasPref(inboxPrefContas());p.padrao=ehPad?null:c.id;if(!ehPad)p.semSugestao=p.semSugestao.filter(function(x){return x!==c.id});inboxContasGravar(p)}));
       box.appendChild(sw("Sugerir esta conta no De (pela última conversa com o destinatário)",sug,function(){var p=NUCLEO.inbContasPref(inboxPrefContas());p.semSugestao=p.semSugestao.filter(function(x){return x!==c.id});if(sug){p.semSugestao.push(c.id);if(p.padrao===c.id)p.padrao=null}inboxContasGravar(p)}))}
     return box}
+  /* ---- Evolução Lote 2 (19/12/2026): busca nas contas, histórico por contato, duplicadas e PDF ---- */
+  /* a busca no provedor: Gmail e Outlook pela função (o servidor traz os achados para o cache, em silêncio); o iCloud fica no que já está sincronizado (o Worker ainda não busca) */
+  var INB_BR_T=0;
+  function inboxBuscaEscopo(){return INBX.contato?"todas":INBX.conta}
+  function inboxBuscando(){var B=INBX.buscaProv;return !!(B&&B.estado==="buscando")}
+  function inboxBuscaRemotaAgendar(){
+    var t=INBX.contato?INBX.contato.endereco:NUCLEO.inbTermoProvedor(INBX.busca),n=++INB_BR_T;
+    if(!t||INBX.demo||!INBS.publicado){INBX.buscaProv=null;return}
+    var B=INBX.buscaProv;if(B&&B.termo===t&&B.escopo===inboxBuscaEscopo())return;
+    INBX.buscaProv={termo:t,escopo:inboxBuscaEscopo(),ids:[],contas:{},estado:"buscando"};   /* "buscando" já na pausa: a tela não diz "nada encontrado" antes da hora */
+    setTimeout(function(){if(n===INB_BR_T)inboxBuscaRemota(t)},INBX.contato?0:700)}
+  function inboxBuscaRemota(termo){
+    var cont=INBX.contato?null:inboxContaAtual(),contas=(cont?[cont]:INBX.contas).filter(function(c){return INBX.cred[c.id]==="ativa"}),B={termo:termo,escopo:inboxBuscaEscopo(),ids:[],contas:{},estado:"buscando"};
+    INBX.buscaProv=B;
+    contas.forEach(function(c){B.contas[c.id]=c.provedor==="gmail"||c.provedor==="outlook"?"buscando":"cache"});
+    var pedir=function(c,tent){return inboxChamar("buscar_mensagens",{conta_id:c.id,termo:termo}).then(function(r){
+      if(!r.ok&&r.erro==="sincronizacao_em_andamento"&&tent<1)return inboxEsperar(INB_LOTE_ESPERA).then(function(){return pedir(c,tent+1)});   /* a conta estava sincronizando: uma nova tentativa */
+      return r})};
+    return Promise.all(contas.filter(function(c){return B.contas[c.id]==="buscando"}).map(function(c){return pedir(c,0).then(function(r){
+      if(r.ok){B.contas[c.id]="ok";r.ids.forEach(function(id){if(B.ids.indexOf(id)<0)B.ids.push(id)})}else B.contas[c.id]=r.erro==="provedor_sem_operacao"?"cache":"erro"})})).then(function(){
+      if(INBX.buscaProv!==B)return;
+      var tem={};INBX.msgs.forEach(function(x){tem[x.id]=1});var faltam=B.ids.filter(function(id){return !tem[id]});
+      var traz=faltam.length?Promise.resolve(SB.from("inbox_mensagens_ref").select(INB_CAMPOS_MSG).in("id",faltam)).then(sbOk).then(function(l){(l||[]).forEach(function(x){if(x&&!tem[x.id]){INBX.msgs.push(x);tem[x.id]=1}})},function(){}):Promise.resolve();
+      return traz.then(function(){if(INBX.buscaProv!==B)return;B.estado="ok";inboxBuscaRedesenhar()})})}
+  /* redesenha sem perder o que está sendo digitado na busca */
+  function inboxBuscaRedesenhar(){var a=document.activeElement,foco=!!(a&&a.id==="inb-busca-campo");if(foco)INBX.busca=String(a.value||"").slice(0,120);inboxDesenhar();
+    if(foco){var n=document.getElementById("inb-busca-campo");if(n&&n.focus){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}}}
+  function inboxJuntar(l){return l.length<2?l.join(""):l.slice(0,-1).join(", ")+" e "+l[l.length-1]}
+  function inboxBuscaEstado(){
+    var B=INBX.buscaProv,t=INBX.contato?INBX.contato.endereco:NUCLEO.inbTermoProvedor(INBX.busca),txt;
+    if(!t)txt="Digite 3 letras ou mais para buscar também dentro das contas.";
+    else if(!B||B.termo!==t)txt=INBS.publicado?"Buscando nas contas…":"Busca só nas mensagens sincronizadas.";
+    else{var nome=function(id){return NUCLEO.inbRotuloConta(inboxContaPorId(id))},por=function(e){return Object.keys(B.contas).filter(function(k){return B.contas[k]===e}).map(nome)},partes=[];
+      var vao=por("buscando").concat(por("ok"));if(B.estado==="buscando")partes.push(vao.length?"Buscando em "+inboxJuntar(vao)+"…":"Buscando nas contas…");else if(por("ok").length)partes.push("Busca completa em "+inboxJuntar(por("ok"))+".");
+      if(por("cache").length)partes.push(inboxJuntar(por("cache"))+": só nas mensagens já sincronizadas.");
+      if(por("erro").length)partes.push("Não foi possível buscar em "+inboxJuntar(por("erro"))+" agora.");
+      txt=partes.join(" ")||"Busca nas mensagens sincronizadas."}
+    return h("p",{class:"inb-busca-estado"+(inboxBuscando()?" inb-busca-estado--ativa":""),role:"status","aria-live":"polite",text:txt})}
+  /* histórico com um contato: tocar no remetente da mensagem */
+  function inboxBtnContato(m){var b=h("button",{type:"button",class:"inb-de-nome",title:"Ver as conversas com "+m.remetente,"aria-label":m.remetente+". Ver as conversas com este contato"},h("b",{text:m.remetente}),inboxIco("pessoa","inb-de-nome-ico"));
+    b.onclick=function(){inboxIrContato(m.endereco,m.remetente)};return b}
+  function inboxIrContato(endereco,nome){var e=String(endereco||"").toLowerCase().trim();if(!e||INBX.lote)return;
+    inboxSelLimpar();INBX.contato={endereco:e,nome:nome&&nome!==endereco?String(nome).slice(0,120):""};INBX.busca="";INBX.buscaProv=null;INBX.categoria=null;INBX.filtro="todas";INBX.gerenciar=false;INBX.painel="lista";INBX.msg=null;INBX.leit=null;INBX.menuMais=null;
+    inboxBuscaRemotaAgendar();inboxDesenhar()}
+  function inboxContatoCartao(ms){
+    var C=INBX.contato,r=NUCLEO.inbResumoContato(ms,C.endereco),nome=C.nome||C.endereco,box=h("div",{class:"inb-contato",role:"region","aria-label":"Conversas com "+nome});
+    var fechar=h("button",{type:"button",class:"inb-contato-fechar","aria-label":"Fechar o histórico",title:"Fechar"},inboxIco("fechar"));fechar.onclick=function(){INBX.contato=null;INBX.buscaProv=null;INB_BR_T++;inboxDesenhar()};
+    box.appendChild(h("div",{class:"inb-contato-topo"},h("span",{class:"inb-avatar inb-avatar--g","aria-hidden":"true",text:NUCLEO.inbIniciais(nome)}),h("span",{class:"inb-contato-txt"},h("b",{text:nome}),h("span",{class:"inb-contato-end",text:C.endereco})),fechar));
+    if(r.total)box.appendChild(h("p",{class:"inb-contato-resumo"},h("span",{text:NUCLEO.inbPlural(r.recebidas,"recebida","recebidas")+" · "+NUCLEO.inbPlural(r.enviadas,"enviada","enviadas")+(r.primeira?" · desde "+NUCLEO.inbMesAno(r.primeira):"")}),
+      h("span",{class:"inb-contato-contas"},r.contas.map(function(id){var c=inboxContaPorId(id);return c?inboxMarcaConta(c):null}))));
+    var acoes=h("div",{class:"inb-contato-acoes"}),esc=rkBtn("sec","Escrever");esc.onclick=function(){inboxCompor("novo");var X=INBX.compor;if(X&&X.modo==="novo"){X.para=C.endereco;inboxDeSugerir();inboxDesenhar()}};
+    if(!inboxPodeEnviar())esc.setAttribute("aria-disabled","true");acoes.appendChild(esc);
+    if(ms.length){var pdf=rkBtn("sec","PDF do histórico");pdf.onclick=function(){inboxPdfIniciar(NUCLEO.inbOrdenar(ms).slice(0,NUCLEO.INB_PDF_MAX).reverse(),"Conversas com "+nome)};acoes.appendChild(pdf)}
+    box.appendChild(acoes);return box}
+  /* marcas da linha: a mesma mensagem em outra conta (só marca) e, na busca, a pasta onde ela está */
+  function inboxDupLinha(m){var o=INBX._dup&&INBX._dup[m.id];if(!o||!o.length)return null;
+    var cs=o.map(inboxContaPorId).filter(Boolean);if(!cs.length)return null;
+    return h("span",{class:"inb-dup",title:"A mesma mensagem também está em "+inboxJuntar(cs.map(NUCLEO.inbRotuloConta))},h("span",{text:"Também em"}),cs.map(function(c){return inboxMarcaConta(c,"inb-conta-marca--linha")}))}
+  function inboxPastaLinha(m){if(!INBX.busca&&!INBX.contato)return null;var p=INBX.pastas.filter(function(x){return x.id===m.pasta_id})[0];if(!p||p.uso==="entrada")return null;
+    return h("span",{class:"inb-pasta-marca"},inboxIco(p.uso),h("span",{text:p.nome_exibicao||p.nome_externo}))}
+  /* todas as mensagens do cache (fora da Lixeira e do Spam), já como linhas: base da conversa */
+  function inboxLinhasTodas(){var ids=NUCLEO.inbPastasDaBusca(INBX.pastas,null),l=[];INBX.msgs.forEach(function(r){if(r.pasta_id&&ids[r.pasta_id]){var x=NUCLEO.inbLinhaMensagem(r);if(x)l.push(x)}});return l}
+  /* PDF: o texto de cada mensagem é lido na hora (uma por vez, como ao abrir), montado numa folha de impressão e salvo pelo "Imprimir" do aparelho (no iPhone, Salvar em Arquivos). Nada é guardado no RAC. */
+  function inboxPdfIniciar(lista,titulo){
+    lista=NUCLEO.inbSemCopias(lista).slice(0,NUCLEO.INB_PDF_MAX);if(!lista.length||INBX.pdf||INBX.demo)return;
+    var P={titulo:String(titulo||"Mensagens").slice(0,200),total:lista.length,feitos:0,itens:[],parar:false};INBX.pdf=P;inboxDesenhar();
+    var passo=function(i){if(INBX.pdf!==P)return;
+      if(P.parar){INBX.pdf=null;inboxDesenhar();return}
+      if(i>=lista.length){INBX.pdf=null;inboxDesenhar();inboxPdfMostrar(P);return}
+      var m=lista[i],L=INBX.leit,ja=L&&L.id===m.id&&L.estado==="ok"?Promise.resolve(L.dados):inboxChamar("ler_mensagem",{conta_id:m.conta_id,pasta_id:m.pasta_id,uid:m.uid});
+      ja.then(function(r){P.itens.push({m:m,d:r&&r.ok?r:null});P.feitos=i+1;if(INBX.pdf===P)inboxDesenhar();passo(i+1)},function(){P.itens.push({m:m,d:null});P.feitos=i+1;passo(i+1)})};
+    passo(0)}
+  function inboxPdfBarra(){var P=INBX.pdf,c=rkBtn("sec",P.parar?"Cancelando…":"Cancelar");c.onclick=function(){P.parar=true;inboxDesenhar()};if(P.parar)c.setAttribute("disabled","disabled");
+    return h("div",{class:"inb-desfazer inb-pdf-prog",role:"status","aria-live":"polite"},h("span",{class:"inb-desfazer-txt",text:"Preparando o PDF: "+Math.min(P.feitos+1,P.total)+" de "+P.total+"…"}),c)}
+  function inboxPdfMostrar(P){
+    var ant=document.getElementById("impressao");if(ant&&ant.parentNode)ant.parentNode.removeChild(ant);
+    var rot=function(l){return (l||[]).map(NUCLEO.inbRotuloEnd).join(", ")},campo=function(r,v){return v?h("div",{class:"inb-pdf-campo"},h("dt",{text:r}),h("dd",{text:v})):null};
+    var doc=h("div",{class:"inb-pdf-doc"},h("header",{class:"inb-pdf-cab"},h("p",{class:"inb-pdf-marca",text:"RAC Inbox"}),h("h1",{text:P.titulo}),h("p",{class:"inb-pdf-sub",text:NUCLEO.inbPlural(P.itens.length,"mensagem","mensagens")+" · gerado em "+NUCLEO.inbDataCompleta(new Date().toISOString())})));
+    P.itens.forEach(function(x){var m=x.m,d=x.d,c=inboxContaPorId(m.conta_id),pa=INBX.pastas.filter(function(p){return p.id===m.pasta_id})[0],anx=d?d.anexos.filter(function(a){return !a.inline}).map(function(a){return a.nome||"(sem nome)"}):[];
+      doc.appendChild(h("article",{class:"inb-pdf-msg"},h("h2",{text:m.assunto}),
+        h("dl",{class:"inb-pdf-campos"},campo("De",d&&d.de?NUCLEO.inbRotuloEnd(d.de):m.remetente+(m.endereco?" <"+m.endereco+">":"")),campo("Para",d?rot(d.para):(m.para||[]).join(", ")),campo("Cc",d?rot(d.cc):""),campo("Data",NUCLEO.inbDataCompleta(m.recebida)),
+          campo("Conta",c?NUCLEO.inbRotuloConta(c)+" · "+c.endereco:""),campo("Pasta",pa?(pa.nome_exibicao||pa.nome_externo):""),campo("Anexos",anx.join(", "))),
+        d?h("div",{class:"inb-pdf-texto",text:d.texto||"(sem texto)"}):h("p",{class:"inb-pdf-erro",text:"Não foi possível ler o texto desta mensagem agora."}),
+        d&&d.truncado?h("p",{class:"inb-pdf-erro",text:"O texto foi cortado por ser muito longo."}):null))});
+    var tituloAnt=document.title,id=0,fechar=rkBtn("sec","Fechar"),imp=rkBtn("pri","Salvar PDF");
+    var w=h("div",{id:"impressao",class:"inb-pdf"},h("div",{class:"impbar inb-pdf-barra"},h("span",{class:"inb-pdf-dica",text:"Toque em Salvar PDF e escolha Salvar em Arquivos (iPhone) ou Salvar como PDF (computador)."}),h("span",{class:"inb-pdf-botoes"},imp,fechar)),doc);
+    var sair=function(){if(w.parentNode)w.parentNode.removeChild(w);document.documentElement.classList.remove("imprimindo");document.title=tituloAnt;if(id&&typeof camadaFechar==="function")camadaFechar(id);id=0};
+    fechar.onclick=sair;imp.onclick=function(){if(typeof window.print==="function")window.print()};
+    document.body.appendChild(w);document.documentElement.classList.add("imprimindo");document.title=NUCLEO.inbNomePdf("mensagens",P.titulo);try{window.scrollTo(0,0)}catch(e){}
+    if(typeof camadaAbrir==="function")id=camadaAbrir(function(){id=0;sair()})}
   function inboxVazio(icone,titulo,texto,acoes){return h("div",{class:"inb-vazio"},inboxIco(icone,"inb-vazio-ico"),h("b",{text:titulo}),h("p",{text:texto}),acoes||null)}
   function inboxLista(){
-    var col=h("section",{class:"inb-mensagens","aria-label":"Mensagens"}),cont=inboxContaAtual(),tit=INBX.conta==="todas"?(INBX.uni==="arquivo"?"Arquivadas":"Caixa de entrada"):(cont?cont.apelido:"Conta"),ms=inboxMensagens();
+    var col=h("section",{class:"inb-mensagens","aria-label":"Mensagens"}),cont=inboxContaAtual(),tit=INBX.contato?"Conversas":INBX.conta==="todas"?(INBX.uni==="arquivo"?"Arquivadas":"Caixa de entrada"):(cont?cont.apelido:"Conta"),ms=inboxMensagens();
+    INBX._dup=!INBX.demo&&INBX.contas.length>1?NUCLEO.inbDuplicadas(INBX.msgs.map(NUCLEO.inbLinhaMensagem).filter(Boolean)):{};   /* Evolução Lote 2: a mesma mensagem em mais de uma conta */
     var cab=h("div",{class:"inb-cabeca"}),topo=h("div",{class:"inb-lista-topo"}),barra=h("div",{class:"inb-barra"}),menu=h("button",{type:"button",class:"inb-topo-btn inb-so-movel","aria-label":"Caixas"},inboxIco("menu"));menu.onclick=function(){INBX.painel="caixas";inboxDesenhar()};
     topo.appendChild(barra);barra.appendChild(menu);
     topo.appendChild(h("div",{class:"inb-lista-tit"},h("h2",{class:"inb-titulo",text:tit}),h("div",{class:"inb-sub-linha"},h("span",{class:"inb-sub",text:(INBX.demo||ms.length?ms.length+(ms.length===1?" mensagem":" mensagens")+" · "+NUCLEO.inbNaoLidas(ms)+" não lidas":(cont?cont.endereco:"Todas as contas"))+(INBX.autoRodando?" · atualizando…":INBX.atualizadoEm&&!INBX.demo?" · atualizado às "+NUCLEO.inbHora(INBX.atualizadoEm):"")}),cont&&!INBX.demo?inboxProvTag(cont):null)));
@@ -509,8 +610,10 @@
       barra.appendChild(sinc)}
     var novaTopo=h("button",{type:"button",class:"inb-topo-btn inb-so-movel inb-topo-nova","aria-label":"Nova mensagem",title:inboxPodeEnviar()?"Nova mensagem":"Conecte uma conta para escrever"},inboxIco("nova"));novaTopo.onclick=function(){inboxCompor("novo")};if(!inboxPodeEnviar())novaTopo.setAttribute("aria-disabled","true");barra.appendChild(novaTopo);cab.appendChild(topo);
     if(!INBX.demo&&INBS.publicado){var semAut=NUCLEO.inbContasSemAutorizacao(INBX.contas,INBX.cred);if(semAut.length)cab.appendChild(inboxAlertaAutorizacao(semAut))}
-    if(!INBX.demo&&INBX.contas.length>1)cab.appendChild(inboxChipsContas());   /* Lote 1: troca de caixa em um toque (iPhone) */
-    if(INBX.demo||INBX.contas.length)cab.appendChild(inboxBusca());   /* sem conta não há o que buscar */
+    if(INBX.contato)cab.appendChild(inboxContatoCartao(ms));   /* Evolução Lote 2: histórico com um contato */
+    else{if(!INBX.demo&&INBX.contas.length>1)cab.appendChild(inboxChipsContas());   /* Lote 1: troca de caixa em um toque (iPhone) */
+      if(INBX.demo||INBX.contas.length)cab.appendChild(inboxBusca())}   /* sem conta não há o que buscar */
+    if(!INBX.demo&&(INBX.busca||INBX.contato))cab.appendChild(inboxBuscaEstado());
     var filt=inboxFiltros();
     if(!INBX.demo&&ms.length&&!INBX.selModo){var se=h("button",{type:"button",class:"inb-pilula inb-pilula--sel",text:"Selecionar"});se.onclick=function(){INBX.selModo=true;inboxDesenhar()};filt.appendChild(se)}
     cab.appendChild(filt);
@@ -523,7 +626,8 @@
     col.appendChild(cab);
     if(ms.length){var l=h("div",{class:"inb-linhas",role:"list"});
       NUCLEO.inbAgrupar(ms).forEach(function(g){l.appendChild(h("h3",{class:"inb-data",text:g.rotulo}));g.itens.forEach(function(m){l.appendChild(inboxLinha(m))})});col.appendChild(l)}
-    else if(INBX.busca)col.appendChild(inboxVazio("buscar","Nada encontrado","Nenhuma mensagem sincronizada desta caixa tem “"+INBX.busca.slice(0,60)+"” no remetente, no endereço ou no assunto. A busca olha as mensagens que o RAC já sincronizou."));
+    else if(INBX.contato)col.appendChild(inboxVazio("pessoa",inboxBuscando()?"Procurando conversas…":"Nenhuma conversa encontrada",inboxBuscando()?"Buscando as mensagens com "+(INBX.contato.nome||INBX.contato.endereco)+" nas contas.":"Nenhuma mensagem com "+INBX.contato.endereco+" nas contas (fora da Lixeira e do Spam)."));
+    else if(INBX.busca)col.appendChild(inboxVazio("buscar",inboxBuscando()?"Buscando…":"Nada encontrado",inboxBuscando()?"Procurando “"+INBX.busca.slice(0,60)+"” nas contas.":"Nenhuma mensagem tem “"+INBX.busca.slice(0,60)+"”. A busca olha todas as pastas (fora da Lixeira e do Spam) e, no Gmail e no Outlook, também o texto das mensagens."));
     else if(INBX.demo)col.appendChild(inboxVazio("caixa","Nada neste filtro","Nenhuma mensagem de exemplo corresponde a este filtro."));
     else if(!INBX.contas.length)col.appendChild(inboxVazio("caixa","Nenhuma conta cadastrada","Adicione a sua conta do iCloud para começar, ou veja o exemplo da interface."));
     else if(cont&&INBX.cred[cont.id]!=="ativa"){var gc=rkBtn("pri","Gerenciar contas");gc.onclick=inboxAbrirGerenciar;col.appendChild(inboxVazio("cadeado","Esta caixa ainda não foi lida","Conecte a conta em Gerenciar contas para o RAC poder ler esta caixa. Sem conexão, o RAC não sabe quantas mensagens existem: ela não está vazia, está sem leitura.",gc))}
@@ -618,7 +722,7 @@
     if(!m){art.appendChild(inboxVazio("caixa","Nenhuma mensagem selecionada","Escolha uma mensagem na lista para ler."));return art}
     var corpo=h("div",{class:"inb-leitura-corpo"});
     corpo.appendChild(h("h2",{class:"inb-leitura-assunto",text:m.assunto}));
-    corpo.appendChild(h("div",{class:"inb-de"},h("span",{class:"inb-avatar inb-avatar--g","aria-hidden":"true",text:NUCLEO.inbIniciais(m.remetente)}),h("span",{class:"inb-de-txt"},h("b",{text:m.remetente}),h("span",{class:"inb-de-end",text:m.endereco}),
+    corpo.appendChild(h("div",{class:"inb-de"},h("span",{class:"inb-avatar inb-avatar--g","aria-hidden":"true",text:NUCLEO.inbIniciais(m.remetente)}),h("span",{class:"inb-de-txt"},!INBX.demo&&m.endereco?inboxBtnContato(m):h("b",{text:m.remetente}),h("span",{class:"inb-de-end",text:m.endereco}),
       h("span",{class:"inb-de-para",text:"Para: "+(m.para||["você"]).join(", ")}),!INBX.demo&&inboxContaPorId(m.conta_id)?h("span",{class:"inb-de-conta"},h("span",{text:"Na conta "}),inboxMarcaConta(inboxContaPorId(m.conta_id))):null),h("span",{class:"inb-de-data",text:NUCLEO.inbDataCompleta(m.recebida)})));
     if(!INBX.demo&&isOwner())corpo.appendChild(inboxGuardarCaixa(m));
     if(!INBX.demo)corpo.appendChild(inboxCorpoReal(m));
@@ -941,6 +1045,7 @@
     if(janela&&INBX.painel==="caixas"){var fundo=h("div",{class:"inb-fundo",role:"presentation","aria-hidden":"true"});fundo.onclick=function(){INBX.painel="lista";inboxDesenhar()};janela.appendChild(fundo)}   /* tocar fora do painel o fecha */
     if(janela){inboxDivisor(janela);pg.appendChild(janela)}
     if(INBX.desfazer&&!INBX.demo)pg.appendChild(inboxDesfazerBarra());
+    if(INBX.pdf&&!INBX.demo)pg.appendChild(inboxPdfBarra());   /* Evolução Lote 2 */
     pg.appendChild(inboxMatriz())}
   /* largura da coluna de contas e pastas (só no computador, acima de 1180 px): o divisor arrasta, as setas ajustam, o duplo clique volta ao padrão; fica guardada só neste aparelho */
   var INB_LAT={chave:"rac-inbox-lateral",min:180,max:460,padrao:220};

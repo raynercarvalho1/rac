@@ -3742,7 +3742,7 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Próximo lote a definir com o dono. Acompanhamento normal da Saúde: a análise automática aparece a partir do próximo treino de força; custo do mês em `ia_custos`.
 
-## 19/12/2026 · RAC Inbox: roteiro da evolução e Lote 1 (clareza das contas e gestos, versão 2026-12-19.2)
+## 19/12/2026 · RAC Inbox: roteiro da evolução, Lote 1 (clareza das contas e gestos, versão 2026-12-19.2) e Lote 2 (busca, contato, duplicadas e PDF, versão 2026-12-19.3)
 
 ### 1. O que fizemos
 - **Auditoria do estado real do Inbox em produção:** 4 contas conectadas sincronizando a cada 2 min; aviso instantâneo ativo nas 2 contas Gmail e no Outlook; função `rac-inbox` v36; pastas de Arquivo nunca sincronizadas. Causa da confusão relatada pelo dono: na Caixa unificada a mensagem nova saía pela primeira conta que envia, sem escolha, e as linhas não mostravam a conta.
@@ -3752,8 +3752,11 @@ Família e da Casa.
 - **Publicação confirmada:** PR #300 com CI completo verde (Grupo 1 em 3 partes, Grupo 2 PGlite, Gitleaks), mesclado na `main` (357dd63); Pages servindo `sw.js` com VERSAO 2026-12-19.2 (conferido por leitura).
 - **Produção (dados, conferido por leitura):** apelidos das contas trocados para Profissional (iCloud), Antigo (Gmail antigo) e Pessoal (Gmail); Outlook mantido. Preferência `inboxContas` gravada em `pessoal`: conta padrão Pessoal e Antigo fora da sugestão do De.
 
+- **Lote 1 validado pelo dono no iPhone real** ("deu tudo certo").
+- **Lote 2 (site `2026-12-19.3`, função `rac-inbox@i4.13`, sem migration nem Worker):** busca em todas as pastas e nas 4 contas (cache na hora; Gmail e Outlook no provedor depois de uma pausa, pela operação nova `buscar_mensagens`, que grava só o cabeçalho dos achados, em silêncio), histórico por contato (tocar no remetente), duplicadas marcadas ("Também em") e PDF da mensagem, da conversa, das selecionadas e do histórico. Testes: `inbox_busca_contato_pdf` (novo), busca no Gmail e no Outlook com Postgres de verdade, todos os `inbox_*`, núcleo, estrutura e segurança verdes localmente (693); visual no Chromium (iPhone 440 × 956 e 1440, claro e escuro) com `scripts/validacao_visual_inbox_busca.mjs`.
+
 ### 2. O que estamos fazendo
-- Aguardando a validação do dono no iPhone real.
+- Publicação do Lote 2: PR, CI, merge, função `rac-inbox` pelo workflow `funcoes-publicar.yml` e Pages.
 
 ### 3. O que vamos fazer
-- Validação do dono no iPhone real; depois o Lote 2 (busca nas 4 contas, histórico por contato, duplicadas e PDF).
+- Validação do Lote 2 no iPhone real; busca no provedor do iCloud (comando novo no Worker, com revisão do dono); depois o Lote 3 (Contatos, modelos, assinatura por conta, IA com teto de US$ 5/mês).

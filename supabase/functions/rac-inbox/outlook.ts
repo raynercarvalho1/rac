@@ -121,6 +121,34 @@ export function criarWorkerOutlook(d: DepsOutlook): Worker {
       return { ok: true, dados: { pastas } };
     }
 
+    /* ---- Evolução Lote 2 · BUSCA no provedor (só leitura): $search da Graph em todas as pastas; cada achado fica na pasta do RAC de onde ele está (parentFolderId),
+       com o uid sintético daquela pasta. Pasta que o RAC não conhece, Lixeira e Lixo eletrônico ficam de fora. Quem grava o cache é o serviço. ---- */
+    if (operacao === "buscar") {
+      const termo = str(pedido.termo).replace(/["\\]/g, " ").trim(), max = Math.min(20, Math.max(1, Number(pedido.limite) || 20)); if (termo.length < 2 || termo.length > 100) return { ok: false, erro: "termo_invalido" };
+      const r = await api(`messages?$search=${enc('"' + termo + '"')}&$top=${max}&$select=${CAMPOS_RESUMO},parentFolderId`); if (!r.ok) return r.erro === "mensagem_inexistente" ? { ok: true, dados: { grupos: [], duracao_ms: agora() - t0 } } : r;
+      const itens = arr(r.j.value).map(obj).filter((x): x is Obj => !!x && RE_ID.test(str(x.id)) && RE_ID.test(str(x.parentFolderId))).slice(0, max);
+      /* o id de cada pasta do sistema (o RAC guarda o apelido: inbox, sentitems...): só pergunta à Graph se algum achado não for de pasta do usuário; uma chamada por vez */
+      const sis = new Map<string, string>(); let sisLido = false;
+      const nomeDaPasta = async (fid: string): Promise<string | null> => {
+        if (await pastaId(fid)) return fid;
+        if (!sisLido) { sisLido = true; for (const p of PASTAS_SISTEMA) { const x = await api(`mailFolders/${p.alias}?$select=id`, "pasta_inexistente"); if (x.ok && RE_ID.test(str(x.j.id))) sis.set(str(x.j.id), p.alias); } }
+        const a = sis.get(fid); return a && a !== "deleteditems" && a !== "junkemail" ? a : null;
+      };
+      const porPasta = new Map<string, Obj[]>();
+      for (const m of itens) { const nome = await nomeDaPasta(str(m.parentFolderId)); if (!nome) continue; if (!porPasta.has(nome)) porPasta.set(nome, []); porPasta.get(nome)!.push(m); }
+      const grupos: Obj[] = [];
+      for (const [nome, ms] of porPasta) {
+        const pid = await pastaId(nome); if (!pid) continue;
+        const ids = ms.map((m) => str(m.id)), mapa = await d.banco.idsExternos(d.dono, d.conta, pid, ids);
+        const data = (i: string) => Date.parse(str(ms.find((m) => str(m.id) === i)?.receivedDateTime)) || 0;
+        let prox = await d.banco.maiorUid(d.dono, d.conta, pid);
+        for (const i of ids.slice().sort((a, b) => data(a) - data(b))) if (!mapa.has(i)) mapa.set(i, ++prox);
+        if (prox > 4294967295) return { ok: false, erro: "resposta_invalida" };
+        grupos.push({ pasta: nome, uidvalidity: UIDVALIDITY_OUTLOOK, mensagens: ms.map((m) => resumoDe(m, mapa.get(str(m.id))!, str(m.id))) });
+      }
+      return { ok: true, dados: { grupos, duracao_ms: agora() - t0 } };
+    }
+
     if (operacao === "estado_pasta" || operacao === "listar_mensagens") {
       const pid = await pastaId(nome); if (!pid) return { ok: false, erro: "pasta_inexistente" };
       /* com cursor (rotina) só vale a janela de 50 do estado_pasta: as das posições 51+ nunca receberam uid e NÃO são novidade (ver gmail.ts) */

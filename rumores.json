@@ -1,8 +1,65 @@
 {
- "coletado": "2026-12-18T21:55:09.189902+00:00",
+ "coletado": "2026-12-19T05:03:43.728759+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Poll: Approximately How Long Have You Been Reading MLB Trade Rumors?",
+   "link": "https://www.mlbtraderumors.com/2026/12/poll-approximately-how-long-have-you-been-reading-mlb-trade-rumors.html",
+   "data": "2026-12-19T03:59:05+00:00",
+   "resumo": "Cast your vote below!",
+   "tags": [
+    "MLBTR Polls"
+   ]
+  },
+  {
+   "t": "Reds Sign Three Players To Minor League Deals",
+   "link": "https://www.mlbtraderumors.com/2026/12/reds-sign-three-players-to-minor-league-deals.html",
+   "data": "2026-12-19T03:13:07+00:00",
+   "resumo": "The Reds have added right-handed Bryse Wilson, outfielder Will Brennan, and infielder Alejo Lopez on minor league deals, per the club’s transaction tracker on MLB.com. Lopez has previous experience in Cincinnati’s system. It’s the first time in the organization for Wilson and…",
+   "tags": [
+    "Cincinnati Reds",
+    "Transactions",
+    "Alejo Lopez",
+    "Bryse Wilson",
+    "Will Brennan"
+   ]
+  },
+  {
+   "t": "Phillies Announce Multiple Personnel Moves",
+   "link": "https://www.mlbtraderumors.com/2026/12/phillies-announce-personnel-moves.html",
+   "data": "2026-12-19T01:27:08+00:00",
+   "resumo": "The Phillies shared a handful of changes in their player development department this week. Former Reds pitching coach Matt Tracy has joined the front office. Three executives have been promoted. Tracy will come aboard as the director of pitching development. He served as…",
+   "tags": [
+    "Philadelphia Phillies",
+    "Matt Tracy",
+    "Michael Taylor",
+    "Riley McCauley",
+    "Rob Segedin"
+   ]
+  },
+  {
+   "t": "Blue Jays Sign Alex Jackson To Minor League Deal",
+   "link": "https://www.mlbtraderumors.com/2026/12/blue-jays-sign-alex-jackson-to-minor-league-deal.html",
+   "data": "2026-12-18T23:45:10+00:00",
+   "resumo": "The Blue Jays have signed catcher Alex Jackson to a minor league deal, according to his transactions tracker at MLB.com. The Boras Corporation client was a minor league free agent and thus eligible to sign during the lockout. He has been assigned to Triple-A Buffalo but would…",
+   "tags": [
+    "Toronto Blue Jays",
+    "Transactions",
+    "Alex Jackson"
+   ]
+  },
+  {
+   "t": "Athletics Announce Coaching Staff",
+   "link": "https://www.mlbtraderumors.com/2026/12/athletics-announce-coaching-staff.html",
+   "data": "2026-12-18T22:45:14+00:00",
+   "resumo": "The Athletics announced their coaching staff for the 2027 season this week. Some of the names are returnees and some of the new ones have been previously reported. In terms of new developments from this announcement, Braxton Martinez is now assistant hitting coach. Martinez, 33…",
+   "tags": [
+    "Athletics",
+    "Braxton Martinez",
+    "Dan Hubbs"
+   ]
+  },
   {
    "t": "MLB Mailbag: Detmers, Orioles, Braves, Jax, McClanahan",
    "link": "https://www.mlbtraderumors.com/2026/12/mlb-mailbag-detmers-orioles-braves-jax-mcclanahan.html",
@@ -11,15 +68,6 @@
    "tags": [
     "Front Office Originals",
     "Steve Adams' MLB Mailbag"
-   ]
-  },
-  {
-   "t": "Poll: Approximately How Long Have You Been Reading MLB Trade Rumors?",
-   "link": "https://www.mlbtraderumors.com/2026/12/poll-approximately-how-long-have-you-been-reading-mlb-trade-rumors.html",
-   "data": "2026-12-18T20:25:05+00:00",
-   "resumo": "Cast your vote below!",
-   "tags": [
-    "MLBTR Polls"
    ]
   },
   {
@@ -120,49 +168,6 @@
    "tags": [
     "Boston Red Sox",
     "Andy Schatzley"
-   ]
-  },
-  {
-   "t": "Tigers Agree To Minor League Deals With Dylan Moore, Joey Estes",
-   "link": "https://www.mlbtraderumors.com/2026/12/tigers-agree-to-minor-league-deals-with-dylan-moore-joey-estes.html",
-   "data": "2026-12-17T23:18:29+00:00",
-   "resumo": "December 17: Moore would make $1.5MM if he makes the big league club, per Petzold. December 12: The Tigers have brought in a pair of depth options, signing utility player Dylan Moore and right-hander Joey Estes to minor league deals. The Moore deal was reported by The…",
-   "tags": [
-    "Detroit Tigers",
-    "Transactions",
-    "Dylan Moore",
-    "Joey Estes"
-   ]
-  },
-  {
-   "t": "Justin Turner Planning To Return To Mexican League In 2027",
-   "link": "https://www.mlbtraderumors.com/2026/12/justin-turner-planning-to-return-to-mexican-league-in-2027.html",
-   "data": "2026-12-17T22:32:54+00:00",
-   "resumo": "Infielder Justin Turner spent 2026, his age-41 season, with the Tijuana Toros of the Mexican League. He hit .295/.395/.469 and the Toros won the championship. He turned 42 last month but isn’t done. He recently told Jack Harris of The California Post that he plans to play in…",
-   "tags": [
-    "Mexican League",
-    "Justin Turner"
-   ]
-  },
-  {
-   "t": "Is A Nolan McLean Extension Next For The Mets?",
-   "link": "https://www.mlbtraderumors.com/2026/12/is-a-nolan-mclean-extension-next-for-the-mets.html",
-   "data": "2026-12-17T22:23:50+00:00",
-   "resumo": "The next generation of New York Mets burst onto the scene in 2026. Carson Benge flaunted all five tools on his way to a 20-20 season, the first by a rookie in franchise history. His outfield-mate A.J. Ewing was an excellent defender in center. Meanwhile, rookie pitchers gave…",
-   "tags": [
-    "Front Office Originals",
-    "New York Mets",
-    "Nolan McLean"
-   ]
-  },
-  {
-   "t": "MLBPA Rejects Free Agent Signing Window",
-   "link": "https://www.mlbtraderumors.com/2026/12/mlbpa-rejects-free-agent-signing-window.html",
-   "data": "2026-12-17T21:36:42+00:00",
-   "resumo": "The negotiations for a new collective bargaining agreement continued today. This was the second meeting since the league implemented a lockout, with the first taking place December 10. Alden González of ESPN was among those to report on the proceedings. The two sides did not…",
-   "tags": [
-    "2026-27 Collective Bargaining",
-    "MLBPA"
    ]
   }
  ],

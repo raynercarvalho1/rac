@@ -1004,7 +1004,16 @@ async function resumosAgendados(adm: Sb, uid: string, saudeLinha: string | null 
 async function repescagemGarmin(adm: any, uid: string, hoje: string) {
   const inicioDia = new Date(hoje + "T03:00:00Z").toISOString();   /* meia-noite em America/Sao_Paulo */
   const { data: feito } = await adm.from("garmin_dia").select("data").eq("user_id", uid).gte("atualizado", inicioDia).limit(1);
-  if ((feito ?? []).length) return responder({ ok: true, repescagem: "nada a fazer: a Garmin já sincronizou hoje" });
+  if ((feito ?? []).length) {
+    /* Saúde Lote 3 (19/12/2026): sincronizou, mas o relógio ainda não tinha mandado o sono da noite (o resumo do dia com IA depende dele);
+       busca de novo só o bloco mais recente (a partir de 2 dias antes do último dia guardado) até o sono aparecer */
+    const { data: dHoje } = await adm.from("garmin_dia").select("dados").eq("user_id", uid).eq("data", hoje).maybeSingle();
+    if ((dHoje as any)?.dados?.sono?.total) return responder({ ok: true, repescagem: "nada a fazer: a Garmin já sincronizou hoje" });
+    try { return responder({ ok: true, repescagem: "sono de hoje", garmin_dias: await sincDias(adm, await token(), uid, {}, hoje, 1) }); } catch (e) {
+      await adm.from("erros").insert({ user_id: uid, origem: "rotina: garmin_dias (repescagem do sono)", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
+      return responder({ ok: false, repescagem: "sono de hoje", erro: (e as Error).message ?? String(e) });
+    }
+  }
   const res: Record<string, unknown> = {};
   let falhou = false;
   const passo = async (nome: string, f: () => Promise<unknown>) => {

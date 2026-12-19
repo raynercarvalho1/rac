@@ -15,6 +15,9 @@ test("função garmin: a repescagem roda só a Garmin e só se hoje ainda não s
   for (const p of ["garmin_token", "garmin_dias", "garmin_treinos", "garmin_extras", "garmin_rotas"]) assert.ok(corpo.includes('"' + p + '"'), p);
   for (const nao of ["pushPara", "telegram", "chuvaHoje", "backupSemanal", "rotina_log", "resumoAlertasPreco"]) assert.ok(!corpo.includes(nao), "não faz " + nao);
   assert.match(corpo, /origem: "rotina: " \+ nome \+ " \(repescagem\)"/, "falha identificável em erros");
+  /* Saúde Lote 3: já sincronizou mas sem o sono de hoje → busca só os dias de novo (o resumo do dia com IA depende do sono) */
+  assert.match(corpo, /dados\?\.sono\?\.total\) return responder\(\{ ok: true, repescagem: "nada a fazer/);
+  assert.match(corpo, /repescagem: "sono de hoje", garmin_dias: await sincDias\(adm, await token\(\), uid, \{\}, hoje, 1\)/);
 });
 
 test("migration 084: agenda a repescagem às 13h15 e 18h15 de Brasília, com a senha do Vault, e pode rodar de novo", () => {

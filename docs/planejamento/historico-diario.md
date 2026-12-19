@@ -3793,3 +3793,16 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Lote 5, depois de revisar com o dono (classificação e prioridade sugerida, busca em linguagem natural, acompanhamento, contexto de outros módulos, importação de contatos).
+
+## 19/12/2026 · RAC Inbox: Lote 5 da evolução (prioridade sugerida e busca em linguagem natural, versão 2026-12-19.7)
+
+### 1. O que fizemos
+- **Escopo revisado com o dono** antes de começar: só prioridade sugerida (regras + IA no clique, selo na linha, "corrigir e o RAC aprende") e busca em linguagem natural (regras + IA no Enter); "aguardando resposta" descartado; contexto de outros módulos e importação de contatos ficam para depois.
+- **Lote 5 implementado e testado localmente:** prioridade por regras gratuitas com motivo (selo "Alta" na linha, motivo ao tocar), correção na leitura por mensagem ou "sempre assim para este remetente" (guardada só no RAC), regras por remetente em Gerenciar, análise com IA só no clique que só vale com "Usar esta prioridade"; busca que entende datas, contas, anexo, não lidas, estrela, importantes, prioridade e contatos conhecidos, com chips removíveis, e IA só no Enter quando as regras não entendem (recebe só a frase). Migration `102` (tipo `prioridade` no cache `inbox_ia` e as ações `inbox.prioridade`/`inbox.busca` só do dono); ações novas na `rac-ia` (Haiku, só REAL); sem mudança na `rac-inbox` nem no Worker.
+- **Testes locais:** `tests/inbox_lote5.test.mjs` (núcleo, ações, migration no PGlite, telas, nenhuma chamada automática) e os `inbox_*` verdes; validação visual `scripts/validacao_visual_inbox_lote5.mjs` sem rolagem lateral, sem texto cortado e alvos ≥ 34 px (iPhone 440 × 956 e 1440, claro e escuro). A captura mostrou que "Nada encontrado" repetia a frase inteira com filtros ativos: agora diz para tocar num filtro.
+
+### 2. O que estamos fazendo
+- Publicação (migration 102 → PR e CI → `rac-ia` → site).
+
+### 3. O que vamos fazer
+- Validação do Lote 5 pelo dono no iPhone real; depois decidir o lote seguinte (contexto de outros módulos, importação de contatos).

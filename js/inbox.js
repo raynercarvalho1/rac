@@ -51,8 +51,8 @@
     INBX.msgs.forEach(function(r){if(r.pasta_id&&ids[r.pasta_id]){var l=NUCLEO.inbLinhaMensagem(r);if(l)linhas.push(l)}});
     linhas=inboxMarcadorFiltrar(NUCLEO.inbCatFiltrar(NUCLEO.inbFiltrar(linhas,INBX.filtro),inboxCats(),INBX.categoria));   /* Evolução Lote 4: marcador do provedor */
     if(INBX.contato){ return NUCLEO.inbHistoricoContato(linhas,INBX.contato.endereco); }
-    var B=INBX.buscaProv;
-    return NUCLEO.inbBuscarComProvedor(linhas,INBX.busca,B&&B.termo===NUCLEO.inbTermoProvedor(INBX.busca)&&B.escopo===inboxBuscaEscopo()?B.ids:[])}
+    var B=INBX.buscaProv,I=inboxBuscaInterp(),r=NUCLEO.inbBuscarComProvedor(linhas,I?I.termo:INBX.busca,B&&B.termo===inboxBuscaTermoProv()&&B.escopo===inboxBuscaEscopo()?B.ids:[]);
+    return I&&Object.keys(I.filtros).length?NUCLEO.inbBuscaAplicar(r,I.filtros,inboxPrioCtx()):r}   /* Evolução Lote 5: filtros da busca em linguagem natural */
   /* ---- Lote 11: categorias, guardadas na conta do dono (PESSOAL.inboxCategorias); as do Gmail e do Outlook não são lidas nem alteradas ---- */
   function inboxCats(){return typeof PESSOAL!=="undefined"&&PESSOAL?PESSOAL.inboxCategorias:undefined}
   function inboxCatsGravar(n){if(typeof pessoalGravar==="function")pessoalGravar("inboxCategorias",n);else if(typeof PESSOAL!=="undefined"&&PESSOAL)PESSOAL.inboxCategorias=n}
@@ -273,7 +273,7 @@
     if(!INBX.demo&&INBX.contas.length){var idc=h("div",{class:"rac-pilha"});INBX.contas.forEach(function(c){idc.appendChild(inboxIdentidadeConta(c,INBX.cred[c.id]||"ausente"))});
       corpo.appendChild(h("div",{class:"inb-gc-conta inb-gc-identidades"},rkCard("Nomes, cores e conta de envio",idc)))}   /* Lote 1: nome, cor, conta padrão e sugestão no De */
     if(!INBX.demo&&INBX.contas.length)corpo.appendChild(inboxCapacidadesCartao());   /* Evolução Lote 4 */
-    if(!INBX.demo){corpo.appendChild(inboxAssinaturaCartao());corpo.appendChild(inboxAssinHtmlCartao());corpo.appendChild(inboxCategoriasCartao());corpo.appendChild(inboxIaCartao())}
+    if(!INBX.demo){corpo.appendChild(inboxAssinaturaCartao());corpo.appendChild(inboxAssinHtmlCartao());corpo.appendChild(inboxCategoriasCartao());corpo.appendChild(inboxPrioCartao());corpo.appendChild(inboxIaCartao())}
     col.appendChild(corpo);return col}
   /* Lote 11: as categorias (nomes e cores); remover tira a categoria de todas as mensagens */
   function inboxCategoriasCartao(){
@@ -301,6 +301,8 @@
   function inboxBusca(){
     var inp=h("input",{type:"search",id:"inb-busca-campo",class:"inb-busca-campo",placeholder:"Buscar em todas as pastas","aria-label":"Buscar mensagens nas contas",autocomplete:"off",enterkeyhint:"search",value:INBX.busca||""});
     inp.oninput=function(){var v=inp.value;clearTimeout(INB_BUSCA_T);INB_BUSCA_T=setTimeout(function(){INBX.busca=String(v||"").slice(0,120);inboxBuscaRemotaAgendar();inboxDesenhar();var n=document.getElementById("inb-busca-campo");if(n&&n.focus){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}},180)};
+    inp.onkeydown=function(ev){if(!ev||ev.key!=="Enter")return;if(ev.preventDefault)ev.preventDefault();clearTimeout(INB_BUSCA_T);var v=String(inp.value||"").slice(0,120);   /* Evolução Lote 5: Enter confirma a frase (a IA só entra se as regras não entenderam) */
+      if(v!==INBX.busca){INBX.busca=v;inboxBuscaRemotaAgendar()}var I=inboxBuscaInterp();if(I&&NUCLEO.inbBuscaPedeIa(v,I.bn))inboxBuscaIa(v);else inboxBuscaRedesenhar()};
     var box=h("label",{class:"inb-busca"},inboxIco("buscar"),inp);
     if(INBX.busca){var x=h("button",{type:"button",class:"inb-busca-limpar","aria-label":"Limpar a busca",text:"×"});x.onclick=function(ev){if(ev&&ev.preventDefault)ev.preventDefault();INBX.busca="";INBX.buscaProv=null;INB_BR_T++;inboxDesenhar()};box.appendChild(x)}
     if(!INBX.demo){var c=h("button",{type:"button",class:"inb-busca-cat"+(INBX.categoria||INBX.marcador?" inb-busca-cat--ativa":""),"aria-label":"Filtrar por categoria","aria-expanded":INBX.escolherCat?"true":"false",title:"Filtrar por categoria ou marcador"},inboxIco("etiqueta"));   /* Lote 11 */
@@ -322,12 +324,12 @@
   function inboxCatsLinha(m){if(INBX.demo)return null;var l=NUCLEO.inbCatDaMensagem(inboxCats(),m);if(!l.length)return null;
     return h("span",{class:"inb-cats","aria-label":"Categorias: "+l.map(function(d){return d.nome}).join(", ")},l.slice(0,2).map(inboxCatChip),l.length>2?h("span",{class:"inb-cat inb-cat--mais",text:"+"+(l.length-2)}):null)}
   function inboxLinha(m){
-    var sel=!!INBX.sel[m.id],modo=INBX.selModo&&!INBX.demo,b=h("button",{type:"button",class:"inb-linha"+(INBX.msg===m.id&&!modo?" inb-linha--ativa":"")+(m.lida?"":" inb-linha--nova")+(sel?" inb-linha--sel":""),"aria-label":(m.lida?"":"Não lida. ")+(m.importante?"Importante. ":"")+(m.sinalizada?"Com estrela. ":"")+m.remetente+". "+m.assunto,"aria-pressed":modo?(sel?"true":"false"):null});
+    var pr=INBX.demo?null:inboxPrio(m),sel=!!INBX.sel[m.id],modo=INBX.selModo&&!INBX.demo,b=h("button",{type:"button",class:"inb-linha"+(INBX.msg===m.id&&!modo?" inb-linha--ativa":"")+(m.lida?"":" inb-linha--nova")+(sel?" inb-linha--sel":""),"aria-label":(m.lida?"":"Não lida. ")+(pr&&pr.nivel==="alta"?"Prioridade alta. ":"")+(m.importante?"Importante. ":"")+(m.sinalizada?"Com estrela. ":"")+m.remetente+". "+m.assunto,"aria-pressed":modo?(sel?"true":"false"):null});
     /* o avatar vira a caixa de seleção (como no Spark e no Gmail): tocar nele seleciona sem abrir; no modo de seleção, tocar em qualquer parte da linha marca ou desmarca */
     b.appendChild(sel?h("span",{class:"inb-avatar inb-avatar--sel","aria-hidden":"true",title:"Desmarcar"},inboxIco("marcado")):h("span",{class:"inb-avatar"+(modo?" inb-avatar--livre":""),"aria-hidden":"true",title:INBX.demo?null:"Selecionar",text:modo?"":NUCLEO.inbIniciais(m.remetente)}));
     var cm=!INBX.demo&&!inboxContaAtual()&&INBX.contas.length>1?inboxContaPorId(m.conta_id):null;   /* Lote 1: na caixa unificada, de qual conta veio */
-    b.appendChild(h("span",{class:"inb-linha-corpo"},h("span",{class:"inb-linha-topo"},h("span",{class:"inb-remetente",text:m.remetente}),h("span",{class:"inb-meta"},cm?inboxMarcaConta(cm,"inb-conta-marca--linha"):null,m.importante&&!INBX.demo?h("span",{class:"inb-imp",title:"Importante (do provedor)"},inboxIco("importante","inb-ico--importante")):null,m.sinalizada?inboxIco("estrela","inb-ico--estrela"):null,m.anexo?inboxIco("clip","inb-ico--anexo"):null,h("span",{class:"inb-hora",text:NUCLEO.inbHora(m.recebida)}))),
-      h("span",{class:"inb-assunto",text:m.assunto}),m.previa?h("span",{class:"inb-previa",text:m.previa}):null,inboxCatsLinha(m),inboxMarcadoresLinha(m),inboxDupLinha(m),inboxPastaLinha(m)));
+    b.appendChild(h("span",{class:"inb-linha-corpo"},h("span",{class:"inb-linha-topo"},h("span",{class:"inb-remetente",text:m.remetente}),h("span",{class:"inb-meta"},cm?inboxMarcaConta(cm,"inb-conta-marca--linha"):null,inboxPrioSelo(m,pr),m.importante&&!INBX.demo?h("span",{class:"inb-imp",title:"Importante (do provedor)"},inboxIco("importante","inb-ico--importante")):null,m.sinalizada?inboxIco("estrela","inb-ico--estrela"):null,m.anexo?inboxIco("clip","inb-ico--anexo"):null,h("span",{class:"inb-hora",text:NUCLEO.inbHora(m.recebida)}))),
+      h("span",{class:"inb-assunto",text:m.assunto}),inboxPrioMotivoLinha(m,pr),m.previa?h("span",{class:"inb-previa",text:m.previa}):null,inboxCatsLinha(m),inboxMarcadoresLinha(m),inboxDupLinha(m),inboxPastaLinha(m)));
     b.onclick=function(ev){if(b._gestoEm&&Date.now()-b._gestoEm<450)return;var t=ev&&ev.target,noAvatar=!!(t&&t.closest&&t.closest(".inb-avatar"));
       if(!INBX.demo&&(INBX.selModo||noAvatar)){inboxSelAlternar(m.id);return}
       inboxAbrirMsg(m.id)};
@@ -521,7 +523,7 @@
   function inboxBuscaEscopo(){return INBX.contato?"todas":INBX.conta}
   function inboxBuscando(){var B=INBX.buscaProv;return !!(B&&B.estado==="buscando")}
   function inboxBuscaRemotaAgendar(){
-    var t=INBX.contato?INBX.contato.endereco:NUCLEO.inbTermoProvedor(INBX.busca),n=++INB_BR_T;
+    var t=INBX.contato?INBX.contato.endereco:inboxBuscaTermoProv(),n=++INB_BR_T;
     if(!t||INBX.demo||!INBS.publicado){INBX.buscaProv=null;return}
     var B=INBX.buscaProv;if(B&&B.termo===t&&B.escopo===inboxBuscaEscopo())return;
     INBX.buscaProv={termo:t,escopo:inboxBuscaEscopo(),ids:[],contas:{},estado:"buscando"};   /* "buscando" já na pausa: a tela não diz "nada encontrado" antes da hora */
@@ -544,8 +546,8 @@
     if(foco){var n=document.getElementById("inb-busca-campo");if(n&&n.focus){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}}}
   function inboxJuntar(l){return l.length<2?l.join(""):l.slice(0,-1).join(", ")+" e "+l[l.length-1]}
   function inboxBuscaEstado(){
-    var B=INBX.buscaProv,t=INBX.contato?INBX.contato.endereco:NUCLEO.inbTermoProvedor(INBX.busca),txt;
-    if(!t)txt="Digite 3 letras ou mais para buscar também dentro das contas.";
+    var B=INBX.buscaProv,t=INBX.contato?INBX.contato.endereco:inboxBuscaTermoProv(),txt,I=inboxBuscaInterp();
+    if(!t)txt=I&&Object.keys(I.filtros).length?"Filtrando as mensagens já sincronizadas.":"Digite 3 letras ou mais para buscar também dentro das contas.";
     else if(!B||B.termo!==t)txt=INBS.publicado?"Buscando nas contas…":"Busca só nas mensagens sincronizadas.";
     else{var nome=function(id){return NUCLEO.inbRotuloConta(inboxContaPorId(id))},por=function(e){return Object.keys(B.contas).filter(function(k){return B.contas[k]===e}).map(nome)},partes=[];
       var vao=por("buscando").concat(por("ok"));if(B.estado==="buscando")partes.push(vao.length?"Buscando em "+inboxJuntar(vao)+"…":"Buscando nas contas…");else if(por("ok").length)partes.push("Busca completa em "+inboxJuntar(por("ok"))+".");
@@ -643,6 +645,7 @@
     if(INBX.contato)cab.appendChild(inboxContatoCartao(ms));   /* Evolução Lote 2: histórico com um contato */
     else{if(!INBX.demo&&INBX.contas.length>1)cab.appendChild(inboxChipsContas());   /* Lote 1: troca de caixa em um toque (iPhone) */
       if(INBX.demo||INBX.contas.length)cab.appendChild(inboxBusca())}   /* sem conta não há o que buscar */
+    if(!INBX.demo&&INBX.busca&&!INBX.contato){var bnc=inboxBuscaChips();if(bnc)cab.appendChild(bnc)}   /* Evolução Lote 5 */
     if(!INBX.demo&&(INBX.busca||INBX.contato))cab.appendChild(inboxBuscaEstado());
     var filt=inboxFiltros();
     if(!INBX.demo&&ms.length&&!INBX.selModo){var se=h("button",{type:"button",class:"inb-pilula inb-pilula--sel",text:"Selecionar"});se.onclick=function(){INBX.selModo=true;inboxDesenhar()};filt.appendChild(se)}
@@ -659,7 +662,7 @@
     if(ms.length){var l=h("div",{class:"inb-linhas",role:"list"});
       NUCLEO.inbAgrupar(ms).forEach(function(g){l.appendChild(h("h3",{class:"inb-data",text:g.rotulo}));g.itens.forEach(function(m){l.appendChild(inboxLinha(m))})});col.appendChild(l)}
     else if(INBX.contato)col.appendChild(inboxVazio("pessoa",inboxBuscando()?"Procurando conversas…":"Nenhuma conversa encontrada",inboxBuscando()?"Buscando as mensagens com "+(INBX.contato.nome||INBX.contato.endereco)+" nas contas.":"Nenhuma mensagem com "+INBX.contato.endereco+" nas contas (fora da Lixeira e do Spam)."));
-    else if(INBX.busca)col.appendChild(inboxVazio("buscar",inboxBuscando()?"Buscando…":"Nada encontrado",inboxBuscando()?"Procurando “"+INBX.busca.slice(0,60)+"” nas contas.":"Nenhuma mensagem tem “"+INBX.busca.slice(0,60)+"”. A busca olha todas as pastas (fora da Lixeira e do Spam) e, no Gmail e no Outlook, também o texto das mensagens."));
+    else if(INBX.busca)col.appendChild(inboxVazio("buscar",inboxBuscando()?"Buscando…":"Nada encontrado",inboxBuscando()?"Procurando “"+INBX.busca.slice(0,60)+"” nas contas.":inboxBuscaVazioTxt()));
     else if(INBX.demo)col.appendChild(inboxVazio("caixa","Nada neste filtro","Nenhuma mensagem de exemplo corresponde a este filtro."));
     else if(!INBX.contas.length)col.appendChild(inboxVazio("caixa","Nenhuma conta cadastrada","Adicione a sua conta do iCloud para começar, ou veja o exemplo da interface."));
     else if(cont&&INBX.cred[cont.id]!=="ativa"){var gc=rkBtn("pri","Gerenciar contas");gc.onclick=inboxAbrirGerenciar;col.appendChild(inboxVazio("cadeado","Esta caixa ainda não foi lida","Conecte a conta em Gerenciar contas para o RAC poder ler esta caixa. Sem conexão, o RAC não sabe quantas mensagens existem: ela não está vazia, está sem leitura.",gc))}
@@ -757,6 +760,7 @@
     corpo.appendChild(h("div",{class:"inb-de"},h("span",{class:"inb-avatar inb-avatar--g","aria-hidden":"true",text:NUCLEO.inbIniciais(m.remetente)}),h("span",{class:"inb-de-txt"},!INBX.demo&&m.endereco?inboxBtnContato(m):h("b",{text:m.remetente}),h("span",{class:"inb-de-end",text:m.endereco}),
       h("span",{class:"inb-de-para",text:"Para: "+(m.para||["você"]).join(", ")}),!INBX.demo&&inboxContaPorId(m.conta_id)?h("span",{class:"inb-de-conta"},h("span",{text:"Na conta "}),inboxMarcaConta(inboxContaPorId(m.conta_id))):null),h("span",{class:"inb-de-data",text:NUCLEO.inbDataCompleta(m.recebida)})));
     var lmc=inboxMarcadoresNaLeitura(m);if(lmc)corpo.appendChild(lmc);   /* Evolução Lote 4 */
+    if(!ehRascunho){var plt=inboxPrioLeitura(m);if(plt)corpo.appendChild(plt)}   /* Evolução Lote 5 */
     if(!INBX.demo&&isOwner())corpo.appendChild(inboxGuardarCaixa(m));
     if(!INBX.demo&&isOwner()&&!ehRascunho&&INBX.leit&&INBX.leit.id===m.id&&INBX.leit.estado==="ok"){var iab=inboxIaBarra(m);if(iab)corpo.appendChild(iab)}   /* Evolução Lote 3: IA só no clique */
     if(!INBX.demo)corpo.appendChild(inboxCorpoReal(m));
@@ -1194,6 +1198,105 @@
     return h("div",{class:"inb-gc-conta inb-gc-assin-html"},rkCard("Assinatura formatada",box))}
   /* no envio: a versão em HTML, quando a conta a envia (Gmail e Outlook) e a assinatura em texto está intacta no corpo */
   function inboxHtmlDoEnvio(contaId,texto){if(!NUCLEO.inbCapacidades(inboxProvedor(contaId)).html)return null;var s=inboxAssinHtmlSalvas(),cands=[s[contaId],s.padrao].filter(Boolean);return cands.length?NUCLEO.inbHtmlEnvio(texto,cands):null}
+  /* ---- Evolução Lote 5: prioridade sugerida (regras na hora; a IA só no clique) e busca em linguagem natural (regras na hora; a IA só no Enter). Tudo fica só no RAC ---- */
+  var INB_PRIO_CTX=null,INB_PRIO_ROT={alta:"Alta",normal:"Normal",baixa:"Baixa"};
+  function inboxPrioCtx(){var a=Date.now();if(INB_PRIO_CTX&&a-INB_PRIO_CTX.t<300)return INB_PRIO_CTX.c;
+    var c={pref:NUCLEO.inbPrioridadePref(inboxPref("inboxPrioridade")),favoritos:NUCLEO.inbPrioFavoritos(inboxPref("inboxContatos"))};INB_PRIO_CTX={t:a,c:c};return c}
+  function inboxPrio(m){return NUCLEO.inbPrioridade(m,inboxPrioCtx())}
+  function inboxPrioGravar(p,st){INB_PRIO_CTX=null;inboxPrefGravar("inboxPrioridade",p,st)}
+  /* o selo "Alta" na linha; tocar nele mostra o motivo logo abaixo (sem abrir a mensagem) */
+  function inboxPrioSelo(m,p){if(INBX.demo||!p||p.nivel!=="alta")return null;
+    var s=h("span",{class:"inb-prio inb-prio--alta","aria-hidden":"true",title:p.motivos[0],text:"Alta"});
+    s.onclick=function(ev){if(ev){if(ev.stopPropagation)ev.stopPropagation();if(ev.preventDefault)ev.preventDefault()}INBX.prioVer=INBX.prioVer===m.id?null:m.id;inboxDesenhar()};return s}
+  function inboxPrioMotivoLinha(m,p){if(INBX.demo||INBX.prioVer!==m.id||!p||p.nivel!=="alta")return null;return h("span",{class:"inb-prio-motivo",text:"Por quê: "+p.motivos.join(" ")})}
+  /* na leitura: a prioridade com o motivo; Mudar corrige (esta mensagem ou sempre para o remetente) e oferece a análise da IA */
+  function inboxPrioLeitura(m){if(INBX.demo)return null;
+    var p=inboxPrio(m),aberto=INBX.prioEditar===m.id,box=h("div",{class:"inb-prio-leit"+(p.nivel==="alta"?" inb-prio-leit--alta":"")});
+    var mudar=h("button",{type:"button",class:"inb-prio-mudar","aria-expanded":aberto?"true":"false",text:aberto?"Fechar":"Mudar"});mudar.onclick=function(){INBX.prioEditar=aberto?null:m.id;inboxDesenhar()};
+    box.appendChild(h("div",{class:"inb-prio-leit-topo"},h("span",{class:"inb-prio inb-prio--"+p.nivel,text:"Prioridade "+INB_PRIO_ROT[p.nivel].toLowerCase()}),h("span",{class:"inb-prio-leit-mot",text:p.motivos.join(" ")}),mudar));
+    if(!aberto)return box;
+    var sempre=h("input",{type:"checkbox",id:"inb-prio-sempre"});if(p.fonte==="remetente")sempre.checked=true;
+    var niveis=h("div",{class:"inb-prio-niveis",role:"group","aria-label":"Prioridade desta mensagem"});
+    NUCLEO.INB_PRIO_NIVEIS.forEach(function(x){var at=p.nivel===x[0]&&p.fonte!=="regra",b=h("button",{type:"button",class:"inb-chip-filtro"+(at?" inb-chip-filtro--ativo":""),"aria-pressed":at?"true":"false",text:x[1]});
+      b.onclick=function(){var s=!!sempre.checked;inboxPrioGravar(NUCLEO.inbPrioridadeCorrigir(inboxPref("inboxPrioridade"),m,x[0],s));
+        INBX.aviso={tipo:"ok",t:s?"Prioridade "+x[1].toLowerCase()+" para tudo de "+m.endereco+".":"Prioridade "+x[1].toLowerCase()+" nesta mensagem."};inboxDesenhar()};niveis.appendChild(b)});
+    box.appendChild(niveis);
+    if(NUCLEO.inbEndNorm(m.endereco))box.appendChild(h("label",{class:"inb-prio-sempre","for":"inb-prio-sempre"},sempre,h("span",{text:"Sempre assim para "+m.endereco})));
+    if(p.fonte!=="regra"){var volta=rkBtn("ter","Voltar à sugestão automática");
+      volta.onclick=function(){var q=NUCLEO.inbPrioridadePref(inboxPref("inboxPrioridade"));delete q.msgs[m.id];if(p.fonte==="remetente")q=NUCLEO.inbPrioridadeSemRegra(q,m.endereco);inboxPrioGravar(q);inboxDesenhar()};box.appendChild(volta)}
+    box.appendChild(inboxPrioIa(m));
+    box.appendChild(h("p",{class:"inb-nota",text:"A prioridade fica só no RAC: nada muda no Gmail, no Outlook nem no iCloud."}));
+    return box}
+  function inboxPrioIa(m){var P=NUCLEO.inbIaPrefs(inboxPref("inboxIa")),box=h("div",{class:"inb-prio-ia"});if(!P.prioridade||!isOwner())return box;
+    var S=(INBX.prioIa||{})[m.id];
+    if(!S){var b=rkBtn("sec","Analisar com IA");b.onclick=function(){inboxPrioIaPedir(m)};box.appendChild(b);box.appendChild(h("p",{class:"inb-nota",text:"Uma análise curta do texto, só agora. A sugestão só vale se você tocar em Usar."}));return box}
+    if(S.estado==="carregando"){box.appendChild(h("p",{class:"inb-nota",role:"status",text:"Analisando a mensagem…"}));return box}
+    if(S.estado==="erro"){box.appendChild(h("p",{class:"inb-nota",role:"alert",text:S.msg}));var r=rkBtn("ter","Tentar de novo");r.onclick=function(){delete INBX.prioIa[m.id];inboxPrioIaPedir(m)};box.appendChild(r);return box}
+    var rot=INB_PRIO_ROT[S.dados.prioridade].toLowerCase(),u=rkBtn("sec","Usar esta prioridade");
+    u.onclick=function(){inboxPrioGravar(NUCLEO.inbPrioridadeCorrigir(inboxPref("inboxPrioridade"),m,S.dados.prioridade,false));INBX.aviso={tipo:"ok",t:"Prioridade "+rot+" nesta mensagem."};inboxDesenhar()};
+    box.appendChild(h("div",{class:"inb-prio-ia-res",role:"status"},h("b",{text:"A IA sugere prioridade "+rot}),h("span",{text:S.dados.motivo}),S.guardado?h("span",{class:"inb-prio-ia-guard",text:"Análise guardada (sem custo novo)."}):null));
+    box.appendChild(u);return box}
+  function inboxPrioIaPedir(m){INBX.prioIa=INBX.prioIa||{};var S={estado:"carregando"};INBX.prioIa[m.id]=S;inboxDesenhar();var red=function(){if(INBX.prioIa[m.id]===S)inboxDesenhar()};
+    Promise.resolve().then(function(){return SB.from("inbox_ia").select("resultado,criado").eq("tipo","prioridade").eq("ref",m.id).limit(1)}).then(sbOk).then(function(l){return l&&l[0]||null},function(){return null}).then(function(row){
+      var g=row&&NUCLEO.inbIaPrioridadeOk(row.resultado);if(g){S.estado="ok";S.dados=g;S.guardado=true;red();return}
+      return inboxIaTextos([m]).then(function(itens){
+        if(!itens.length){S.estado="erro";S.msg="Não consegui ler o texto da mensagem. Nada foi enviado à IA.";red();return}
+        var chave=iaNovaChave();
+        return Promise.resolve(racIA("inbox","inbox.prioridade",{texto:NUCLEO.inbIaTexto(itens).slice(0,6000),imagens:[]},{data:inboxIaDias(new Date())},chave)).then(function(x){
+          var res=x&&x.resultado,ok=x&&x.ok&&x.modo==="REAL"&&res&&!res._demo&&x.id,d=ok?NUCLEO.inbIaPrioridadeOk(res):null;
+          if(!d){S.estado="erro";S.msg=ok?"A IA respondeu num formato inesperado. O custo aparece em Custos de IA.":inboxIaErro(x);red();return}
+          S.estado="ok";S.dados=d;red();
+          return Promise.resolve().then(function(){return SB.from("inbox_ia").insert({tipo:"prioridade",ref:m.id,resultado:d,modelo:(x.consumo&&x.consumo.modelo)||"claude-haiku-5-5",ia_uso_id:x.id,chave:chave})}).then(sbOk)
+            .then(null,function(e){logErro("Inbox (guardar prioridade)",e)})},
+          function(e){S.estado="erro";S.msg="Não consegui falar com a IA ("+(e&&e.message||e)+"). Se a chamada saiu, ela aparece em Custos de IA e não se repete sozinha.";red()})})},
+      function(e){S.estado="erro";S.msg="Falhou antes de enviar; nada foi cobrado.";logErro("Inbox (prioridade)",e);red()})}
+  /* Gerenciar contas: como a prioridade é sugerida e as regras por remetente (remover) */
+  function inboxPrioCartao(){var p=NUCLEO.inbPrioridadePref(inboxPref("inboxPrioridade")),ks=Object.keys(p.remetentes).sort(),st=h("span",{class:"rac-campo-ajuda",role:"status","aria-live":"polite",text:""}),box=h("div",{class:"rac-pilha"});
+    box.appendChild(h("p",{class:"inb-nota",text:"O RAC sugere a prioridade na hora, sem IA: Importante do provedor, contatos favoritos e assunto de cobrança ou prazo sobem; abas de promoções, envios automáticos e propaganda descem. Só a prioridade alta ganha selo na lista. Para mudar, abra a mensagem e toque em Mudar."}));
+    if(!ks.length)box.appendChild(h("p",{class:"inb-nota",text:"Nenhuma regra por remetente ainda."}));
+    else{var ul=h("ul",{class:"inb-prio-regras"});
+      ks.forEach(function(e){var rm=rkBtn("ter","Remover");rm.setAttribute("aria-label","Remover a regra de "+e);rm.onclick=function(){inboxPrioGravar(NUCLEO.inbPrioridadeSemRegra(inboxPref("inboxPrioridade"),e),st);inboxDesenhar()};
+        ul.appendChild(h("li",{class:"inb-prio-regra"},h("span",{class:"inb-prio inb-prio--"+p.remetentes[e],text:INB_PRIO_ROT[p.remetentes[e]]}),h("span",{class:"inb-prio-regra-end",text:e}),rm))});
+      box.appendChild(ul)}
+    box.appendChild(st);return h("div",{class:"inb-gc-conta inb-gc-prio"},rkCard("Prioridade",box))}
+  /* ---- busca em linguagem natural: a frase vira chips (tirar um chip devolve as palavras à busca por texto) ---- */
+  var INB_BN_CT=null;
+  function inboxBuscaContatos(){var a=Date.now(),n=INBX.msgs.length;if(INB_BN_CT&&INB_BN_CT.n===n&&a-INB_BN_CT.t<5000)return INB_BN_CT.l;
+    var l=[];try{l=inboxContatosLista().map(function(c){return {nome:c.nome,ends:c.ends}})}catch(e){l=[]}INB_BN_CT={t:a,n:n,l:l};return l}
+  function inboxBuscaInterp(){var f=INBX.busca||"";if(INBX.demo||INBX.contato||!f)return null;
+    var ia=(INBX.buscaIAs||{})[f],bn=ia&&ia.estado==="ok"?ia.r:NUCLEO.inbBuscaNatural(f,{contas:INBX.contas,contatos:inboxBuscaContatos(),agora:Date.now()});
+    var ef=NUCLEO.inbBuscaEfetiva(bn,INBX.buscaTirar&&INBX.buscaTirar.f===f?INBX.buscaTirar.ks:[]);ef.bn=bn;ef.ia=!!(ia&&ia.estado==="ok");return ef}
+  /* o que vai ao Gmail e ao Outlook: o texto que sobrou; sem texto, o remetente entendido */
+  function inboxBuscaTermoProv(){var I=inboxBuscaInterp(),t=I?I.termo:INBX.busca;if(!NUCLEO.inbTermoProvedor(t)&&I&&I.filtros.de)t=I.filtros.de;return NUCLEO.inbTermoProvedor(t)}
+  /* "Nada encontrado": com filtros entendidos, diz o que fazer em vez de repetir a frase inteira */
+  function inboxBuscaVazioTxt(){var I=inboxBuscaInterp();
+    if(I&&I.chips.length)return "Nenhuma mensagem atende a todos os filtros acima"+(I.termo?" com o texto “"+I.termo.slice(0,60)+"”":"")+". Toque num filtro para tirá-lo.";
+    return "Nenhuma mensagem tem “"+INBX.busca.slice(0,60)+"”. A busca olha todas as pastas (fora da Lixeira e do Spam) e, no Gmail e no Outlook, também o texto das mensagens."}
+  function inboxBuscaChips(){if(INBX.demo||INBX.contato||!INBX.busca)return null;
+    var f=INBX.busca,I=inboxBuscaInterp(),ia=(INBX.buscaIAs||{})[f],box=h("div",{class:"inb-bn",role:"group","aria-label":"Filtros entendidos na busca"});
+    if(I&&I.chips.length){
+      I.chips.forEach(function(c){var b=h("button",{type:"button",class:"inb-chip-filtro inb-chip-filtro--ativo inb-bn-chip","aria-label":"Tirar o filtro "+c.rot},h("span",{text:c.rot}),h("span",{class:"inb-bn-x","aria-hidden":"true",text:"×"}));
+        b.onclick=function(){var t=INBX.buscaTirar&&INBX.buscaTirar.f===f?INBX.buscaTirar:{f:f,ks:[]};t.ks.push(c.k);INBX.buscaTirar=t;inboxBuscaRemotaAgendar();inboxDesenhar()};box.appendChild(b)});
+      if(I.termo)box.appendChild(h("span",{class:"inb-bn-termo",text:"e o texto “"+I.termo+"”"}));
+      if(I.ia)box.appendChild(h("span",{class:"inb-bn-ia",text:"Entendido pela IA"}));
+      return box}
+    if(ia&&ia.estado==="carregando"){box.appendChild(h("p",{class:"inb-nota",role:"status",text:"A IA está entendendo a frase…"}));return box}
+    if(ia&&ia.estado==="erro"){box.appendChild(h("p",{class:"inb-nota",role:"status",text:ia.msg}));return box}
+    var P=NUCLEO.inbIaPrefs(inboxPref("inboxIa"));
+    if(P.busca&&isOwner()&&NUCLEO.inbBuscaPedeIa(f,I&&I.bn)){var b=h("button",{type:"button",class:"inb-bn-btn"},inboxIco("buscar"),h("span",{text:"Entender a frase com IA"}));b.onclick=function(){inboxBuscaIa(f)};
+      box.appendChild(b);box.appendChild(h("span",{class:"inb-bn-dica",text:"ou toque em Buscar no teclado"}));return box}
+    return null}
+  function inboxBuscaIa(f){var P=NUCLEO.inbIaPrefs(inboxPref("inboxIa"));if(!P.busca||!isOwner()||!f||INBX.demo)return;
+    INBX.buscaIAs=INBX.buscaIAs||{};var cur=INBX.buscaIAs[f];if(cur&&(cur.estado==="carregando"||cur.estado==="ok"))return;
+    var S={estado:"carregando"};INBX.buscaIAs[f]=S;inboxBuscaRedesenhar();
+    var chave=iaNovaChave(),contas=INBX.contas.map(function(c){return c.apelido}).join(", ").slice(0,60);
+    Promise.resolve(racIA("inbox","inbox.busca",{texto:f.slice(0,300),imagens:[]},{data:inboxIaDias(new Date()),contas:contas},chave)).then(function(x){
+      var res=x&&x.resultado,ok=x&&x.ok&&x.modo==="REAL"&&res&&!res._demo,r=ok?NUCLEO.inbIaBuscaOk(res,INBX.contas):null;
+      if(!r){S.estado="erro";S.msg=ok?"A IA respondeu num formato inesperado; a busca segue pelo texto.":inboxIaErro(x)}
+      else if(!r.entendeu){S.estado="erro";S.msg="A IA não achou filtros nesta frase; a busca segue pelo texto."}
+      else{S.estado="ok";S.r=r}
+      if(INBX.busca===f)inboxBuscaRemotaAgendar();inboxBuscaRedesenhar()},
+      function(){S.estado="erro";S.msg="Não consegui falar com a IA; a busca segue pelo texto.";inboxBuscaRedesenhar()})}
   function inboxAbrirVista(v){if(INBX.lote)return;inboxSelLimpar();INBX.vista=v;INBX.gerenciar=false;INBX.contato=null;INBX.busca="";INBX.buscaProv=null;INB_BR_T++;INBX.painel="lista";INBX.msg=null;INBX.leit=null;INBX.menuMais=null;INBX.form=false;INBX.ctAberto=null;INBX.mdForm=null;inboxDesenhar()}
   function inboxFecharVista(){INBX.vista=null;INBX.ctAberto=null;INBX.mdForm=null;inboxDesenhar()}
   /* cabeçalho das telas próprias (Contatos e Modelos), no mesmo desenho de Gerenciar contas */
@@ -1339,7 +1442,7 @@
   function inboxIaCartao(){
     var P=NUCLEO.inbIaPrefs(inboxPref("inboxIa")),st=h("span",{class:"rac-campo-ajuda",role:"status","aria-live":"polite",text:""}),box=h("div",{class:"rac-pilha"});
     box.appendChild(h("p",{class:"inb-nota",text:"A IA só roda quando você toca no botão, usa o modelo mais econômico e guarda cada análise para não pagar duas vezes pela mesma. O Inbox tem teto de US$ 5 por mês (os gastos aparecem em Custos de IA). Nada é guardado nem enviado sem a sua revisão."}));
-    [["resumo","Resumir mensagens e conversas"],["extrair","Extrair datas, valores, prazos e protocolos"],["resposta","Sugerir respostas"]].forEach(function(x){
+    [["resumo","Resumir mensagens e conversas"],["extrair","Extrair datas, valores, prazos e protocolos"],["resposta","Sugerir respostas"],["prioridade","Analisar a prioridade de uma mensagem"],["busca","Entender buscas escritas como frase"]].forEach(function(x){
       box.appendChild(inboxChave(x[1],P[x[0]],function(on){var n=NUCLEO.inbIaPrefs(inboxPref("inboxIa"));n[x[0]]=on;inboxPrefGravar("inboxIa",n,st);st.textContent=on?"Ligado.":"Desligado: o botão some da leitura."}))});
     box.appendChild(st);
     return h("div",{class:"inb-gc-conta inb-gc-ia"},rkCard("Inteligência artificial",box))}

@@ -1,5 +1,5 @@
 {
-"coletado": "2026-12-19T16:58:41.333910+00:00",
+"coletado": "2026-12-19T21:13:11.998337+00:00",
 "noticias": [
 {
 "t": "Câmara e Senado votam marco da inteligência artificial na segunda-feira (21)",
@@ -41,6 +41,13 @@
 "u": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOWUhJWmw3Qy15eEM0Q1pzalpERWRNRjZXX0JoNUtnX21SX0JtTGRYdHB3ZU5ibV9rUVd0MlBrTG1zZjNNb1pnQjBjWWVsaDgtaGs2ZDlEenlDZV9ncXhCS1ZxN05rMlF1UjdKU3RBYzAwdXVvVVRPN2tRb2lzNjRHdFVyMDRWcGlvVExB?oc=5",
 "f": "Diplomatique",
 "d": "2026-12-18T17:22:47+00:00",
+"b": "inteligência artificial generativa"
+},
+{
+"t": "Revista Artífices aborda a inteligência artificial em seu novo volume",
+"u": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQU2NWZHg4RUhpVkJNVkZILWhYal96WkVta3pOcm5IdUtKRGxIQ19wTTVCWExqejhFQkUyTENWT1RhdWxZNjJvektNRzhSWlNVaGl1Rmt4YVJuYnpZODV6SmtOTlpJQWNhT2xrSUR0dFE4WXdFUi1ENXpQNldZejVaVnBrZTR3X0ppMHlCTjJNOURTNnRTU01iNkFTdUJvbi0ydUFkX1JMc0NxZGNCVG9kZzJNVlptWS10WXYxNDZFVGhTTThVUTN2TmdHbw?oc=5",
+"f": "IFBA",
+"d": "2026-12-18T17:22:00+00:00",
 "b": "inteligência artificial generativa"
 },
 {
@@ -126,13 +133,6 @@
 "f": "UFTM — Universidade Federal do Triângulo Mineiro",
 "d": "2026-12-17T19:37:42+00:00",
 "b": "análise de dados"
-},
-{
-"t": "Adobe permite desativar ferramentas de IA generativa no Photoshop e Lightroom",
-"u": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPUmRfUFZHQnN6S1lhN3ByQkRnRWNGZ2hpeDJCcnBCblc2VGhRbjc2UVV2c29GbXRfcVRubk91MFcySFVHWkdELWZHOVRSOTB4RlBMZGliYzNVTHJLdnVnVlN2VDBueVRZYnVTWVlWbnJwM01FUDBMbGQ1dndCbXhGajh1TnBsbWd3X0JmblVEZGZzb3AzOFI0Y3VwSVdNcWgyQ2pSN3hB?oc=5",
-"f": "Fast Company Brasil",
-"d": "2026-12-17T18:14:57+00:00",
-"b": "inteligência artificial generativa"
 },
 {
 "t": "Serpro lança IA generativa especialmente voltada para a administração pública",
@@ -317,6 +317,13 @@
 "b": "ciência de dados"
 },
 {
+"t": "Na Universidade de Chicago, aluno do Insper aplica computação ao estudo da segregação escolar",
+"u": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxQN3JoTzN3UzVRZm8wZVBqZkZScjBQOE5yV0JkZVRTX3ZoWmhoY25HVGg2ZzVfR2NWQnN6U24tMEVWTGFrUzlvaG9Xelp2eURsTmt6SnROMGJUanVEclBuWGNpY0JyNWFBdjZuWS14YVJqa0NWcndHazVvTDRZYjlpTXVTbGpUUUFMX0VFc3dJU1ZGeE50M09oNGJjQ1B5bUNrZGpQdmxCOGpwSWprTHhqUFF0OE9mdE0weGxGUWRBTUMta1FZUXBVNGFZZ3ZYNzJfV3Q0X0JTNlducG5lRFFpOXZUWVM0WXFuVk5vU1k3azcwWk9lZWF5bmhYUFVJQQ?oc=5",
+"f": "Insper",
+"d": "2026-12-15T19:25:00+00:00",
+"b": "engenharia de dados"
+},
+{
 "t": "Unimar abre Especializações em Ciência de Dados, Inteligência Artificial e Desenvolvimento Full Stack para 2027",
 "u": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQaXRISE1xSndabFhtNWFJZFZiVFBpZjJSeVdfSVlvV3I1OGRhb2ZIN2dwWmhqdU55LWVXaEFTTC1wN3pIRU1QUXI2blR1Zk85bVJjN3hvTmxMV0FTb2ZjbnRzdDgxQjI2SGZYSXUwQmIxZDRHSmR1TVdZMkVKTkV3SWJSNWFzbTd0SWlvUzBFSlRUZTR2VUppbjZtclBYRGdsQldCYndNRFdHMEJhVE1CdWNtblRETzNmaDVlaUd2eUFNQl8zRHVjQzd1NnhYalZ1ZFZmNEJIMXRMQUtxY3c?oc=5",
 "f": "Unimar Blog",
@@ -373,18 +380,18 @@
 "b": "Power BI"
 },
 {
-"t": "Santo André faz parceria com FSA para impulsionar inteligência urbana",
-"u": "https://news.google.com/rss/articles/CBMivAFBVV95cUxORzQ5X0ljMHJualcxdzdIVWkzM1BvZWF3c0JJb0dPUDFHdHlrT1JZZkhmOFBIU2pZRU5ERWlKN0dmOHdILVFrZ1J3VGNyanNkcHl6WmI5Q3cxR2JwU21hQmtUNVVEY2t0Y1ZpdXhCajZMcEFkX3h3YWhYcnBsNE9IS21IY25nVVlsYTBYR01yNFZrTEJiTWN1cnRxUGs5cThrZGg0T2ZoQndRZEFhUlJZTGlHdWFTTnJ2LTFxYQ?oc=5",
-"f": "Repórter Diário",
-"d": "2026-12-14T22:49:42+00:00",
-"b": "metodologias ágeis"
-},
-{
 "t": "Vídeos apresentam os cursos de Engenharia Mecânica e de Análise de Desenvolvimento de Sistemas do Câmpus Xanxerê",
 "u": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPVnZhN09BUENXZHMyVE9teUdobkJUVE1GSGEwWEFBVXNZMHRYMjN4SmtLUTRNNk5PTjJwalZsT09oNUtJNTNoLTZrZmF5MlNYSDY2X1dDYUhYMFgtTWNSSkxiZTRCR3Y2d3ZjRURaSWYxZThXNDhJcWprU016bEQtcGlnQXFpSFl0a2pndDE5NGtUV0xwVVQ4X2FaWGcydFdKTVNKZ3BkajNiNHV0VE1tOE1CRzlOckt3elV6Q0Zma1k5TDN5QjJ5bnpjblQ5QQ?oc=5",
 "f": "Portal do IFSC",
 "d": "2026-12-14T22:23:00+00:00",
 "b": "machine learning"
+},
+{
+"t": "Santo André articula parceria com FSA para impulsionar inovação na gestão pública",
+"u": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPVVhoeEgzMllka2tEVmlyOExONExXOS1wNE5JbUdVcDRua2o2RDUzQTdFTUN5Y1ZrRmxId0s1WHRfSnpoSUdqbERaT1YzeDV2SnRGM3Z2ZVQ0TUFmNDRzdzc3a05YVV9HeGtXb1NXN05XNGJtdHdLQ0lTQzNVbVBYSnJaM09EaUU0bXpXWXlHYjJ4clVkZGRZY1RfYUJpUUVReWcza1F1TFY3MS1LU1dBRkU5bXFUSHU0dGR5NkxUMWh3MGdHV0pJ?oc=5",
+"f": "ABC em OFF",
+"d": "2026-12-14T18:54:00+00:00",
+"b": "metodologias ágeis"
 },
 {
 "t": "Cloudera integra agentes de IA a ambientes híbridos de dados corporativos",
@@ -469,13 +476,6 @@
 "f": "shattered.io",
 "d": "2026-12-13T12:10:40+00:00",
 "b": "machine learning"
-},
-{
-"t": "Lakehouse interoperável para a IA: guia de estratégia de dados",
-"u": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQY180TUpLSERNZ1JKUEc1UmM2akZSUXBvYW54TkZ1YkR5aThOWl95S3NnZThDbUdydF9VMGd4RnVFcnk5b1ZoWVN6ZzZJSEFCNHkyYTBDQkVjRXJoN0VlZTR4ZFhTYTQ0eFJzS2lCdFA3OF9McVRyWEZkRmlpNTVoYXJYOW8xTC1CVTFyMWhSVk05NGVKcWJ6LU12OEd1LVhIZkFCWFc3UDdnbmlvcWFkX1U2UGtWY2M?oc=5",
-"f": "Snowflake",
-"d": "2026-12-13T08:51:53+00:00",
-"b": "engenharia de dados"
 },
 {
 "t": "5 mil bolsas para curso gratuito de bancos de dados e certificação internacional",

@@ -3680,3 +3680,17 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Lotes 2 e 3 da Saúde, como no item anterior.
+
+## 18/12/2026 · Saúde Lote 2, parte 2a: séries de força guardadas (banco e função)
+
+### 1. O que fizemos
+- **Leitura do estado real:** 165 treinos de musculação desde 24/01/2026, só com o total de séries em `garmin_ativ`; exercício, repetições e peso só existiam no .FIT (lidos na hora ao abrir o treino). 884 caminhadas, 853 com rota em `garmin_rotas` (base do mapa de calor da parte 2b).
+- **Migration 098 (`garmin_series`)** aplicada em produção e conferida por leitura: RLS, "so o dono" + "mfa" restritiva, sem anon, `service_role` com insert, linha no catálogo da auditoria. Entrou no backup (`NUCLEO.SEG_TABELAS`) e nos testes de segurança.
+- **Função `garmin`:** `sincSeries` (só acrescenta, `ignoreDuplicates`; nunca grava `ajustes`), tipo `series` para o site, passo `garmin_series` na rotina diária e na repescagem, e `{"tipo":"garmin_series"}` à parte pela rotina para recuperar os treinos antigos. Módulo puro `series.ts` com teste (`tests/garmin_series.test.mjs`, também no workflow de publicação). Versão do site `2026-12-18.7`.
+- **Testes:** `garmin_series`, `fit`, `garmin_rotas`, `seguranca_catalogo`, `nucleo`, `nucleo_fase2`, `estrutura`, `inbox_notificacao_abrir` verdes localmente; `seguranca` (banco real) e `timeline_tela` não rodam nesta rede (o segundo trava também na `main`): ficam com o CI.
+
+### 2. O que estamos fazendo
+- Publicar a função pelo workflow `garmin-publicar` depois do merge e recuperar as séries dos 165 treinos.
+
+### 3. O que vamos fazer
+- Parte 2b (tela): progressão por exercício, peso digitado por série, mapa de calor das caminhadas e km das caminhadas na Evolução.

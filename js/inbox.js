@@ -585,14 +585,32 @@
       doc.appendChild(h("article",{class:"inb-pdf-msg"},h("h2",{text:m.assunto}),
         h("dl",{class:"inb-pdf-campos"},campo("De",d&&d.de?NUCLEO.inbRotuloEnd(d.de):m.remetente+(m.endereco?" <"+m.endereco+">":"")),campo("Para",d?rot(d.para):(m.para||[]).join(", ")),campo("Cc",d?rot(d.cc):""),campo("Data",NUCLEO.inbDataCompleta(m.recebida)),
           campo("Conta",c?NUCLEO.inbRotuloConta(c)+" · "+c.endereco:""),campo("Pasta",pa?(pa.nome_exibicao||pa.nome_externo):""),campo("Anexos",anx.join(", "))),
-        d?h("div",{class:"inb-pdf-texto",text:d.texto||"(sem texto)"}):h("p",{class:"inb-pdf-erro",text:"Não foi possível ler o texto desta mensagem agora."}),
+        d?h("div",{class:"inb-pdf-texto",text:NUCLEO.inbPdfCorpo(d.texto)||"(sem texto)"}):h("p",{class:"inb-pdf-erro",text:"Não foi possível ler o texto desta mensagem agora."}),
         d&&d.truncado?h("p",{class:"inb-pdf-erro",text:"O texto foi cortado por ser muito longo."}):null))});
-    var tituloAnt=document.title,id=0,fechar=rkBtn("sec","Fechar"),imp=rkBtn("pri","Salvar PDF");
-    var w=h("div",{id:"impressao",class:"inb-pdf"},h("div",{class:"impbar inb-pdf-barra"},h("span",{class:"inb-pdf-dica",text:"Toque em Salvar PDF e escolha Salvar em Arquivos (iPhone) ou Salvar como PDF (computador)."}),h("span",{class:"inb-pdf-botoes"},imp,fechar)),doc);
+    var tituloAnt=document.title,id=0,fechar=rkBtn("sec","Fechar"),imp=rkBtn("pri","Salvar PDF"),dica=h("span",{class:"inb-pdf-dica",role:"status",text:"Salvar PDF gera o arquivo; no iPhone, escolha Salvar em Arquivos."});
+    var w=h("div",{id:"impressao",class:"inb-pdf"},h("div",{class:"impbar inb-pdf-barra"},dica,h("span",{class:"inb-pdf-botoes"},imp,fechar)),doc);
     var sair=function(){if(w.parentNode)w.parentNode.removeChild(w);document.documentElement.classList.remove("imprimindo");document.title=tituloAnt;if(id&&typeof camadaFechar==="function")camadaFechar(id);id=0};
-    fechar.onclick=sair;imp.onclick=function(){if(typeof window.print==="function")window.print()};
+    fechar.onclick=sair;imp.onclick=function(){inboxPdfSalvar(P,dica)};
     document.body.appendChild(w);document.documentElement.classList.add("imprimindo");document.title=NUCLEO.inbNomePdf("mensagens",P.titulo);try{window.scrollTo(0,0)}catch(e){}
     if(typeof camadaAbrir==="function")id=camadaAbrir(function(){id=0;sair()})}
+  /* Correção do Lote 2: o arquivo PDF é gerado no aparelho (NUCLEO.inbPdfGerar) e vai para o Compartilhar do sistema (no iPhone: Salvar em Arquivos);
+     sem Compartilhar com arquivo, baixa. A impressão do navegador não funciona no app da tela de início do iPhone. Gera na hora do toque (o Compartilhar exige o gesto). */
+  function inboxPdfDados(P){
+    var rot=function(l){return (l||[]).map(NUCLEO.inbRotuloEnd).join(", ")};
+    return {titulo:P.titulo,sub:NUCLEO.inbPlural(P.itens.length,"mensagem","mensagens")+" · gerado em "+NUCLEO.inbDataCompleta(new Date().toISOString()),
+      itens:P.itens.map(function(x){var m=x.m,d=x.d,c=inboxContaPorId(m.conta_id),pa=INBX.pastas.filter(function(p){return p.id===m.pasta_id})[0],anx=d?d.anexos.filter(function(a){return !a.inline}).map(function(a){return a.nome||"(sem nome)"}):[];
+        return {assunto:m.assunto,campos:[["De",d&&d.de?NUCLEO.inbRotuloEnd(d.de):m.remetente+(m.endereco?" <"+m.endereco+">":"")],["Para",d?rot(d.para):(m.para||[]).join(", ")],["Cc",d?rot(d.cc):""],["Data",NUCLEO.inbDataCompleta(m.recebida)],
+            ["Conta",c?NUCLEO.inbRotuloConta(c)+" · "+c.endereco:""],["Pasta",pa?(pa.nome_exibicao||pa.nome_externo):""],["Anexos",anx.join(", ")]],
+          texto:d?(d.texto||"(sem texto)"):"",avisos:d?(d.truncado?["O texto foi cortado por ser muito longo."]:[]):["Não foi possível ler o texto desta mensagem agora."]}})}}
+  function inboxPdfSalvar(P,dica){
+    var nome=NUCLEO.inbNomePdf("mensagens",P.titulo)+".pdf",bytes,arq=null;
+    try{bytes=NUCLEO.inbPdfBytes(NUCLEO.inbPdfGerar(NUCLEO.inbPdfBlocos(inboxPdfDados(P))))}catch(e){logErro("inbox",e);dica.textContent="Não consegui gerar o PDF. Tente de novo.";return}
+    var baixar=function(){try{var url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"})),a=document.createElement("a");a.href=url;a.download=nome;a.rel="noopener";document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(url)},60000);dica.textContent="PDF gerado: "+nome}catch(e){logErro("inbox",e);dica.textContent="Não consegui salvar o PDF neste aparelho."}};
+    try{if(typeof File==="function")arq=new File([bytes],nome,{type:"application/pdf"})}catch(e){arq=null}
+    if(arq&&navigator.share&&navigator.canShare&&navigator.canShare({files:[arq]})){
+      navigator.share({files:[arq],title:P.titulo}).then(function(){dica.textContent="PDF pronto: "+nome},function(e){if(e&&e.name==="AbortError")return;baixar()});return}
+    baixar()}
   function inboxVazio(icone,titulo,texto,acoes){return h("div",{class:"inb-vazio"},inboxIco(icone,"inb-vazio-ico"),h("b",{text:titulo}),h("p",{text:texto}),acoes||null)}
   function inboxLista(){
     var col=h("section",{class:"inb-mensagens","aria-label":"Mensagens"}),cont=inboxContaAtual(),tit=INBX.contato?"Conversas":INBX.conta==="todas"?(INBX.uni==="arquivo"?"Arquivadas":"Caixa de entrada"):(cont?cont.apelido:"Conta"),ms=inboxMensagens();
@@ -756,6 +774,10 @@
     var ligado=null,tempos=[0,60,150,300,600,1000,1600,2500,4000,6000,9000,12000];
     function medir(){
       try{var doc=fr.contentDocument;if(!doc||!doc.body||!/srcdoc/.test(String(doc.URL||"")))return;
+        var cx=doc.getElementById("rac-caixa"),co=doc.getElementById("rac-corpo");
+        if(cx&&co){var k=NUCLEO.inbHtmlEscala(cx.clientWidth,co.scrollWidth);   /* correção do Lote 2: e-mail largo cabe na largura, sem rolagem lateral */
+          if(k<1){co.style.width=co.scrollWidth+"px";co.style.transform="scale("+k+")";cx.style.height=Math.ceil(co.offsetHeight*k)+"px"}
+          else if(co.style.transform){co.style.width="";co.style.transform="";cx.style.height=""}}
         var b=doc.body,a=NUCLEO.inbHtmlAltura(b.scrollHeight,b.offsetHeight,b.getBoundingClientRect().height);
         if(a&&Math.abs((parseFloat(fr.style.height)||0)-a)>2)fr.style.height=a+"px";
         if(ligado!==doc){ligado=doc;doc.addEventListener("load",medir,true);doc.addEventListener("error",medir,true);

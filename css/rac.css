@@ -2127,3 +2127,7 @@ html.aj-arrastando,html.aj-arrastando *{-webkit-user-select:none;user-select:non
 .inb-pdf-texto{white-space:pre-wrap;font-size:14px}
 .inb-pdf-erro{margin:8px 0 0;font-size:13px;font-weight:600}
 @media print{.inb-pdf-barra{display:none}.inb-pdf-doc{max-width:none;padding:0}.inb-pdf-msg{break-inside:auto}.inb-pdf-campos{break-inside:avoid}}
+/* Correção do Lote 2 (validação no iPhone): a moldura do e-mail nunca alarga a tela; a folha do PDF esconde a tela de trás também no visual RAC Tech */
+.inb-html-caixa{min-width:0;max-width:100%;overflow:hidden}
+.inb-html{width:1px;min-width:100%;max-width:100%}
+html.imprimindo.logado.rt .app,html.imprimindo .inb-janela,html.imprimindo .inb-acoes,html.imprimindo .inb-menu{display:none}

@@ -6,6 +6,7 @@ import { resumoAlertasPreco } from "./alertas_preco.ts";
 import { diaDeMercado, fraseChuva, montarManha, montarNoite, filtrarResumo, secoesDoResumo, rotaDoRegistro, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
 import { seriesParaGuardar, TIPOS_FORCA } from "./series.ts";
+import { chaveDia, chaveTreino, fatosDia, fatosTreino, linhaManha, type LinhaSeries } from "./saude_ia.ts";
 import { arquivoAtalho, CAP_ARQ_MSG } from "./captura.ts";
 import { contasAgenda, contaTexto } from "./contas.ts";
 import { remedioTexto } from "./remedios.ts";
@@ -790,7 +791,14 @@ async function rotina(req: Request) {
   const hoje = iso(new Date(Date.now() - 3 * 3600e3)), res: Record<string, unknown> = {};
   const corpoRotina = await req.json().catch(() => ({})) as { tipo?: string };
   if (corpoRotina?.tipo === "garmin_repescagem") return await repescagemGarmin(adm, uid, hoje);
-  if (corpoRotina?.tipo === "resumo") return await resumosAgendados(adm, uid);
+  if (corpoRotina?.tipo === "resumo") {
+    /* Saúde Lote 3: de hora em hora, antes do resumo, o resumo do dia com IA (uma vez por dia, quando o sono de hoje chegou) e a análise dos treinos de força novos */
+    let linhaIA: string | null = null;
+    try { linhaIA = (await saudeIA(adm, uid, req.headers.get("x-rac-rotina") ?? "")).linha; } catch (e) {
+      await adm.from("erros").insert({ user_id: uid, origem: "rotina: saude_ia", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
+    }
+    return await resumosAgendados(adm, uid, linhaIA);
+  }
   /* recuperação das séries de força já existentes, chamada à parte pelo banco (blocos pequenos, como as rotas) */
   if (corpoRotina?.tipo === "garmin_series") return responder({ ok: true, ...(await sincSeries(adm, await token(), uid, corpoRotina as Record<string, unknown>)) });
   let tudoOk = true;
@@ -837,12 +845,100 @@ async function rotina(req: Request) {
   return responder({ ok: tudoOk, ...res });
 }
 
+/* ---------- IA da Saúde (Lote 3, decisão do dono de 18/12/2026) ----------
+   Roda de hora em hora pelo job rac-resumos, antes do resumo (o resumo da manhã leva a linha do dia). Só para o dono e só com as ações liberadas em ia_config.
+   - Resumo do dia (saude.dia): uma vez por dia, das 6h às 12h de Brasília, quando o sono da noite já chegou da Garmin (normalmente às 6h20, logo depois da rotina das 6h).
+   - Análise do treino (saude.treino): cada treino de força dos últimos 3 dias com séries guardadas e sem análise, no máximo 2 por hora e 4 por dia.
+   Uma chamada por chave (saude-dia-<dia>, saude-treino-<id>): já existe em ia_uso = nunca repete, nem depois de erro. A rac-ia faz reserva, teto do módulo (US$ 5/mês, 099) e
+   validação; esta função só guarda resposta REAL validada, e o banco confere a chamada antes de aceitar (gatilho saude_ia_conferir). */
+async function chamarIA(senha: string, dono: string, pedido: Record<string, unknown>): Promise<any> {
+  const r = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/rac-ia", {
+    method: "POST", headers: { "Content-Type": "application/json", "x-rac-rotina": senha }, body: JSON.stringify({ dono, pedido }), signal: AbortSignal.timeout(90_000) });
+  return await r.json().catch(() => ({ ok: false, erro: { codigo: "resposta_ilegivel_" + r.status } }));
+}
+async function jaChamou(adm: Sb, uid: string, chave: string): Promise<boolean> {
+  const { data, error } = await adm.from("ia_uso").select("id").eq("user_id", uid).eq("idempotencia", chave).limit(1);
+  if (error) throw error; return !!data?.length;
+}
+async function guardarIA(adm: Sb, uid: string, tipo: "dia" | "treino", ref: string, chave: string, r: any): Promise<string> {
+  if (!r?.ok || r.modo !== "REAL" || !r.resultado || !r.id) return "sem resposta REAL: " + String(r?.erro?.codigo ?? "?");
+  const { error } = await adm.from("saude_ia").insert({ user_id: uid, tipo, ref, resultado: r.resultado, modelo: r.consumo?.modelo ?? "claude-haiku-5-5", ia_uso_id: r.id, chave });
+  if (error) throw error; return "guardado";
+}
+async function saudeIA(adm: Sb, uid: string, senha: string): Promise<{ linha: string | null; dia?: string; treinos?: string[] }> {
+  const agora = new Date(), { dia: hoje, hora } = agoraBrasilia(agora);
+  const { data: cfg } = await adm.from("ia_config").select("acoes_reais").eq("dono", uid).maybeSingle();
+  const lib = new Set(((cfg as any)?.acoes_reais ?? []) as string[]);
+  const out: { linha: string | null; dia?: string; treinos?: string[] } = { linha: null };
+  const lerDia = async () => {
+    const { data } = await adm.from("saude_ia").select("resultado").eq("user_id", uid).eq("tipo", "dia").eq("ref", hoje).maybeSingle();
+    return data ? linhaManha((data as any).resultado) ?? "" : null;
+  };
+  /* 1. resumo do dia */
+  let ja = await lerDia();
+  if (ja == null && lib.has("saude.dia") && hora >= 6 && hora <= 12 && !(await jaChamou(adm, uid, chaveDia(hoje)))) {
+    const [{ data: dias, error: e1 }, { data: ativs, error: e2 }] = await Promise.all([
+      adm.from("garmin_dia").select("data,dados").eq("user_id", uid).gte("data", somaDias(hoje, -8)).lte("data", hoje),
+      adm.from("garmin_ativ").select("id,inicio,tipo,dados").eq("user_id", uid).gte("inicio", somaDias(hoje, -30)).order("inicio", { ascending: false }).limit(200),
+    ]);
+    if (e1) throw e1; if (e2) throw e2;
+    const fatos = fatosDia(hoje, (dias ?? []) as any, (ativs ?? []) as any);
+    if (!fatos) out.dia = "sono de hoje ainda não chegou";
+    else {
+      out.dia = await guardarIA(adm, uid, "dia", hoje, chaveDia(hoje), await chamarIA(senha, uid, {
+        versao: 1, modulo: "saude", acao: "saude.dia", idempotencia: chaveDia(hoje), entrada: { texto: fatos, imagens: [] }, contexto: { data: hoje } }));
+      ja = await lerDia();
+    }
+  }
+  out.linha = ja || null;
+  /* 2. análise dos treinos de força novos */
+  if (lib.has("saude.treino")) {
+    const { count: feitasHoje } = await adm.from("ia_uso").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("acao", "saude.treino").gte("criado_em", hoje + "T03:00:00Z");
+    let vagas = Math.min(2, 4 - (feitasHoje ?? 0));
+    if (vagas > 0) {
+      const { data: recentes, error } = await adm.from("garmin_ativ").select("id,inicio,tipo,dados").eq("user_id", uid).in("tipo", TIPOS_FORCA).gte("inicio", somaDias(hoje, -3)).order("inicio");
+      if (error) throw error;
+      const ids = (recentes ?? []).map((a: any) => Number(a.id));
+      if (ids.length) {
+        const [{ data: feitas }, { data: comSeries }] = await Promise.all([
+          adm.from("saude_ia").select("ref").eq("user_id", uid).eq("tipo", "treino").in("ref", ids.map(String)),
+          adm.from("garmin_series").select("id").eq("user_id", uid).in("id", ids),
+        ]);
+        const analisadas = new Set((feitas ?? []).map((x: any) => String(x.ref))), temSeries = new Set((comSeries ?? []).map((x: any) => Number(x.id)));
+        /* treino recente ainda sem séries: busca o .FIT agora (no máximo 2), para não esperar a rotina do dia seguinte */
+        if (ids.some((id) => !temSeries.has(id))) {
+          try { await sincSeries(adm, await token(), uid, { max: 2 }); } catch (_) { /* a Garmin fora do ar não impede o resto */ }
+          const { data: de2 } = await adm.from("garmin_series").select("id").eq("user_id", uid).in("id", ids);
+          for (const x of de2 ?? []) temSeries.add(Number((x as any).id));
+        }
+        out.treinos = [];
+        for (const a of (recentes ?? []) as any[]) {
+          if (vagas <= 0) break;
+          const id = Number(a.id), chave = chaveTreino(id);
+          if (analisadas.has(String(id)) || !temSeries.has(id) || await jaChamou(adm, uid, chave)) continue;
+          const { data: linhas } = await adm.from("garmin_series").select("id,series,ajustes").eq("user_id", uid).lte("id", id).order("id", { ascending: false }).limit(40);
+          const { data: datas } = await adm.from("garmin_ativ").select("id,inicio").eq("user_id", uid).in("id", (linhas ?? []).map((x: any) => x.id));
+          const dataDe = new Map((datas ?? []).map((x: any) => [Number(x.id), String(x.inicio).slice(0, 10)]));
+          const esta = (linhas ?? []).find((x: any) => Number(x.id) === id) as LinhaSeries | undefined;
+          const anteriores = (linhas ?? []).filter((x: any) => Number(x.id) !== id && dataDe.has(Number(x.id))).map((x: any) => ({ data: dataDe.get(Number(x.id))!, linha: x as LinhaSeries }));
+          const fatos = fatosTreino(a, esta ?? null, anteriores);
+          if (!fatos) { out.treinos.push(id + ": sem séries"); continue; }
+          vagas--;
+          out.treinos.push(id + ": " + await guardarIA(adm, uid, "treino", String(id), chave, await chamarIA(senha, uid, {
+            versao: 1, modulo: "saude", acao: "saude.treino", idempotencia: chave, entrada: { texto: fatos, imagens: [] }, contexto: { treino: id } })));
+        }
+      }
+    }
+  }
+  return out;
+}
+
 /* ---------- resumos da manhã e da noite (Assistente, Entrega 1, 11/12/2026) ----------
    O job rac-resumos chama de hora em hora com {tipo:"resumo"}. Preferência do dono em pessoal.resumos ({manha:{ativo,hora}, noite:{ativo,hora}},
    padrão 6h e 21h, editada em Ajustes → Notificações; as seções e a Central em pessoal.notificacoes, 096); a marca do que já saiu hoje em pessoal.resumosEnviados (no máximo um de cada por dia).
    Só leitura das fontes que a rotina já lia (registros, pessoal, notas/itens, garmin_*, lista) + Caixa de entrada (cap_pendentes, 085) e sinais.
    Nada a dizer = nada enviado. Uma fonte que falha não derruba o resumo: vai para erros e o resto segue. */
-async function resumosAgendados(adm: Sb, uid: string) {
+async function resumosAgendados(adm: Sb, uid: string, saudeLinha: string | null = null) {
   const agora = new Date(), { dia: hoje } = agoraBrasilia(agora), amanha = somaDias(hoje, 1);
   const { data: pref } = await adm.from("pessoal").select("chave,valor").eq("user_id", uid).in("chave", ["resumos", "resumosEnviados", "notificacoes"]);
   const P: Record<string, unknown> = {}; for (const x of pref ?? []) P[(x as any).chave] = (x as any).valor;
@@ -882,7 +978,7 @@ async function resumosAgendados(adm: Sb, uid: string) {
     const acabandoL = secoes.acabando && diaDeMercado(notas, diaAlvo) ? await tentar("acabando", async () => (await acabando(adm, uid, hoje)).slice(0, 8), [] as string[]) : [];
     const domingo = new Date(hoje + "T12:00:00Z").getUTCDay() === 0;
     const semana = tipo === "manha" && domingo ? await tentar("semana", () => resumoSemana(adm, uid, hoje), [] as string[]) : [];
-    const d = filtrarResumo({ dia: hoje, chuva, agenda, acabando: acabandoL, semana, diasSemTreino, garminDesde, capturas, sinais }, secoes);
+    const d = filtrarResumo({ dia: hoje, chuva, agenda, acabando: acabandoL, semana, diasSemTreino, garminDesde, capturas, sinais, saudeIA: tipo === "manha" ? saudeLinha : null }, secoes);
     const aviso = tipo === "manha" ? montarManha(d) : montarNoite(d);
     const push = aviso ? await pushPara(adm, uid, { titulo: aviso.titulo, corpo: aviso.corpo, url: aviso.url, tag: aviso.tag }, "resumos", tipo) : null;
     const st = push ?? "nada a dizer";

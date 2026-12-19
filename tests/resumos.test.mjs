@@ -76,7 +76,7 @@ test("domingo de manhã leva a semana; dia de mercado e chuva seguem as regras d
 
 test("função garmin: rotina 'resumo' depois da senha, push da manhã fora da rotina das 6h, fontes que falham não derrubam", () => {
   assert.ok(F.indexOf("rac_rotina_ok") < F.indexOf('corpoRotina?.tipo === "resumo"'), "senha da rotina antes");
-  assert.match(F, /if \(corpoRotina\?\.tipo === "resumo"\) return await resumosAgendados\(adm, uid\);/);
+  assert.match(F, /if \(corpoRotina\?\.tipo === "resumo"\) \{[\s\S]{0,600}?saudeIA\(adm, uid, req\.headers\.get\("x-rac-rotina"\)[\s\S]{0,300}?return await resumosAgendados\(adm, uid, linhaIA\);/, "Saúde Lote 3: a IA da Saúde roda antes e falha sem derrubar o resumo");
   const r = F.slice(F.indexOf("async function rotina("), F.indexOf("async function resumosAgendados"));
   assert.ok(!/pushPara\(adm, uid, \{ titulo: domingo/.test(r), "a rotina das 6h não manda mais o aviso da manhã");
   const h = F.slice(F.indexOf("async function resumosAgendados"), F.indexOf("/* Repescagem da Garmin"));

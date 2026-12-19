@@ -8,7 +8,7 @@
   /* endereços antigos (7 abas até 18/12/2026) continuam abrindo a área que herdou o conteúdo; "ajustes" é a engrenagem, fora da fila de abas */
   var SH_ALIAS={geral:"hoje",recuperacao:"sono",atividades:"treinos",condicionamento:"evolucao",tendencias:"evolucao",inteligencia:"ajustes"};
   /* o que sobrevive a um novo desenho da página: a aba, o filtro, o período e a leitura; ultAuto evita pedir ao relógio de novo a cada troca de aba */
-  var SH={aba:"hoje",lei:null,seq:0,per:"30",met:"sono",tipo:"",pAtiv:"90",mais:30,ultAuto:0,ex:"",lendoSeries:false,mapaModo:"linhas"};
+  var SH={aba:"hoje",lei:null,seq:0,per:"30",met:"sono",tipo:"",pAtiv:"90",mais:30,ultAuto:0,ex:"",lendoSeries:false,lendoIa:false,mapaModo:"linhas"};
   var SH_PER_ATIV={"30":30,"90":90,"180":180,"tudo":3650};
   function shPrefs(){return NUCLEO.sauPrefs(PESSOAL.saudePrefs)}
   /* máscara de apresentação: valores viram •••; as datas, nomes e rótulos continuam. Os dados originais e as contas não mudam. */
@@ -65,13 +65,14 @@
       corpo.appendChild(h("div",{class:"rac-linha-flex"},bg,bs))}
     corpo.appendChild(st);corpo.appendChild(box);
     return shCard("Resumo da semana",corpo,{sub:"Os 7 últimos dias contra os 7 anteriores (caminhada não conta como treino).",origem:"Dados do relógio; IA só a pedido, pela função de IA do RAC (ação saude.resumo)."})}
-  function shGeral(C){var L=[],I=C.ind;
+  function shGeral(C,S){var L=[],I=C.ind;
     if(!I){L.push(h("div",{class:"rh-largo"},rkEstado("vazio","Ainda sem dados do relógio. Toque em “Atualizar agora”.")));return L}
     var pr=I.prontidao,k=h("section",{class:"sh-kpis","aria-label":"Indicadores principais"});
     k.appendChild(rkKpi({rotulo:"Prontidão"+(pr&&!I.hoje?" em "+dataBR(I.data):""),valor:pr?shV(String(pr.nota)):"—",apoio:pr?pr.rotulo:"dados insuficientes",href:"#saude/sono",destaque:true}));
     k.appendChild(shKpiItem("Sono","sono",shHm,I,"queda","#saude/sono"));k.appendChild(shKpiItem("Score do sono","nota",function(v){return Math.round(v)},I,"queda","#saude/sono"," /100"));k.appendChild(shKpiItem("VFC (noite)","vfc",function(v){return Math.round(v)},I,"queda","#saude/sono"," ms"));
     k.appendChild(shKpiItem("FC de repouso","fc",function(v){return Math.round(v)},I,"alta","#saude/sono"," bpm"));k.appendChild(shKpiItem("Body Battery","bb",function(v){return Math.round(v)},I,"queda","#saude/sono"));
     L.push(k);
+    var iad=shIaDia(C,S);if(iad)L.push(h("div",{class:"rh-largo"},iad));   /* Lote 3: resumo da manhã com IA */
     L.push(h("div",{class:"rh-largo"},shResumoSemana(C)));
     /* último treino e a semana */
     var esq=h("div",{class:"rh-prio sh-col"}),dir=h("div",{class:"rh-lado sh-col"});L.push(esq,dir);
@@ -90,7 +91,44 @@
     if(NUCLEO.sauJanela(C.por,C.hoje,7,minDia).length)
       dir.appendChild(shCard("Atividade da semana",h("div",{class:"rac-grafico sh-ativsem"},shColunas(C,minDia,function(v){return Math.round(v)+" min"},7)),{sub:"Minutos de intensidade por dia: moderados + 2 × vigorosos, a conta do relógio."}));
     dir.appendChild(shDiario());
+    var per=shPerguntas(C,S);if(per)L.push(h("div",{class:"rh-largo"},per));   /* Lote 3: perguntas livres */
     return L}
+  /* ---- IA da Saúde (Lote 3, decisão do dono de 18/12/2026): resumo da manhã e análise de cada treino de força (automáticos, gravados pela rotina) e perguntas livres.
+     A leitura e a pergunta moram em js/saude.js (saudeIaLer, saudePerguntar); aqui só a tela. Valores ocultos nos Ajustes escondem os cartões (o texto traz números). ---- */
+  var SH_IA_LEGENDA="Escrito pela IA (Claude Haiku) a partir de números agregados do relógio; não é orientação médica.";
+  function shIaEstado(S){
+    if(SAUDE.ia===undefined){if(!SH.lendoIa){SH.lendoIa=true;saudeIaLer().then(function(o){SAUDE.ia=o},function(e){logErro("saúde (IA)",e);SAUDE.ia=null}).then(function(){SH.lendoIa=false;if(S.raiz.isConnected)shPintar(S)})}
+      return rkEstado("carregando","Lendo as análises da IA…")}
+    if(SAUDE.ia===null){var bt=rkBtn("sec","Tentar de novo");bt.onclick=function(){SAUDE.ia=undefined;shPintar(S)};return rkEstado("erro","Não consegui ler as análises da IA agora.",bt)}
+    return null}
+  function shIaDia(C,S){if(!isOwner()||C.pr.ocultar)return null;
+    var e=shIaEstado(S),corpo=h("div",{class:"rac-pilha",style:"gap:8px"});
+    if(e)corpo.appendChild(e);
+    else{var ks=Object.keys(SAUDE.ia.dia).sort(),k=ks[ks.length-1],x=k?SAUDE.ia.dia[k]:null,r=(x&&x.resultado)||{};
+      if(!x)corpo.appendChild(rkEstado("vazio","O resumo do dia sai a partir das 6h, quando o sono da noite chega do relógio."));
+      else{if(k!==C.hoje)corpo.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"Resumo de "+dataBR(k)+". O de hoje sai quando o sono da noite chegar do relógio."}));
+        corpo.appendChild(h("p",{class:"sh-ia-linha",style:"margin:0",text:r.linha||""}));
+        if(r.resumo)corpo.appendChild(h("p",{style:"margin:0",text:r.resumo}));
+        if(r.foco)corpo.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"Para hoje: "+r.foco}));
+        corpo.appendChild(h("span",{class:"rac-t-legenda",text:SH_IA_LEGENDA}))}}
+    return shCard("Resumo da manhã",corpo,{sub:"Todo dia, a partir das 6h, a IA lê a sua noite e o dia anterior e escreve um resumo curto; a primeira linha vai na notificação da manhã.",origem:"Automático, uma vez por dia, dentro do limite de US$ 5 por mês da IA da Saúde."})}
+  function shPerguntas(C,S){if(!isOwner()||C.pr.ocultar)return null;
+    var e=shIaEstado(S),corpo=h("div",{class:"rac-pilha",style:"gap:10px"}),info={sub:"Pergunte sobre o seu sono, a recuperação e os treinos. A IA responde só com os números do relógio: os últimos 7 dias, as médias de 30 e 90 dias, os treinos e, se já foram lidas, as séries de força.",origem:"Cada pergunta é uma chamada paga (frações de centavo), dentro do limite de US$ 5 por mês. Não é orientação médica. As 10 últimas ficam guardadas."};
+    if(e){corpo.appendChild(e);return shCard("Pergunte à IA",corpo,info)}
+    var ta=h("textarea",{class:"rac-campo-entrada sh-pergunta",rows:"3",maxlength:"500",placeholder:"Ex.: meu sono melhorou neste mês? Estou treinando o suficiente?","aria-label":"Sua pergunta sobre a saúde"}),
+      bt=rkBtn("pri","Perguntar"),st=h("p",{class:"rac-t-sec",role:"status",style:"margin:0"}),lista=h("div",{class:"rac-pilha sh-perguntas",style:"gap:14px"});
+    function pinta(){lista.innerHTML="";var P=SAUDE.ia.perguntas.slice(0,10);
+      if(!P.length){lista.appendChild(rkEstado("vazio","Nenhuma pergunta ainda. As 10 últimas ficam guardadas aqui."));return}
+      P.forEach(function(x){lista.appendChild(h("div",{class:"sh-pergunta-item"},h("p",{class:"sh-pergunta-q",style:"margin:0",text:x.pergunta}),
+        h("p",{style:"margin:0",text:(x.resultado&&x.resultado.resposta)||""}),h("span",{class:"rac-t-legenda",text:dataBR(String(x.criado).slice(0,10))})))})}
+    bt.onclick=function(){if(bt.disabled)return;bt.disabled=true;st.textContent="Pensando…";
+      var fz=C.ativs.filter(function(a){return a.tipo==="strength_training"||a.tipo==="fitness_equipment"}),forca=SAUDE.series?NUCLEO.sauForca(fz,SAUDE.series):null;
+      saudePerguntar(ta.value,NUCLEO.sauFatosPergunta(C.dias,C.ativs,forca,C.hoje),C.hoje).then(function(x){bt.disabled=false;
+        if(!x.ok){st.textContent=x.msg;return}
+        SAUDE.ia.perguntas.unshift(x.linha);SAUDE.ia.perguntas=SAUDE.ia.perguntas.slice(0,10);ta.value="";
+        st.textContent=x.guardada?"Pronto. A resposta está no topo da lista.":"Pronto, mas não consegui guardar esta resposta (ela some ao sair da página).";pinta()})};
+    pinta();corpo.appendChild(ta);corpo.appendChild(h("div",{class:"rac-linha-flex"},bt));corpo.appendChild(st);corpo.appendChild(lista);
+    return shCard("Pergunte à IA",corpo,info)}
   /* diário de humor (só o dono): uma linha por dia; com algumas semanas dá para cruzar com sono, treino e estresse */
   function shDiario(){var hoje=hojeISO(),di=PESSOAL.diario||{},x=di[hoje]||{},sel=x.h||0,corpo=h("div",{class:"rac-pilha",style:"gap:12px"});
     var esc=h("div",{class:"humor",role:"group","aria-label":"Humor de hoje"});
@@ -519,3 +557,15 @@
     .catch(function(e){logErro("Saúde (séries guardadas)",e);corpo.innerHTML="";corpo.appendChild(rkEstado("erro","Não consegui ler as séries guardadas ("+e.message+")."))});
     return rkCard("Pesos e exercícios",corpo,{sub:"Opcional: digite o peso de cada série e corrija o exercício quando o relógio não reconheceu. Fica só na sua conta e alimenta a progressão por exercício.",classe:"sh-pesos"})}
   /* rota no mapa: Google Maps quando há chave (guardada na conta, em PESSOAL.googleMaps); senão OpenStreetMap */
+  /* Análise do treino de força (Lote 3), na página do treino: gravada pela rotina algumas horas depois, quando as séries chegam do relógio; aqui só a leitura */
+  function saudeTreinoIACard(id){var corpo=h("div",{class:"rac-pilha",style:"gap:8px"});
+    function pinta(){corpo.innerHTML="";var x=SAUDE.ia&&SAUDE.ia.treino[String(id)],r=x&&x.resultado;
+      if(!r){corpo.appendChild(rkEstado("vazio","A análise sai sozinha algumas horas depois do treino, quando as séries chegam do relógio."));return}
+      corpo.appendChild(h("p",{style:"margin:0",text:r.resumo||""}));
+      if(r.destaques&&r.destaques.length)corpo.appendChild(h("ul",{class:"wl"},r.destaques.map(function(t){return h("li",null,h("span",{class:"grow",text:"✓ "+t}))})));
+      if(r.proximo)corpo.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"Próximo treino: "+r.proximo}));
+      corpo.appendChild(h("span",{class:"rac-t-legenda",text:SH_IA_LEGENDA}))}
+    if(SAUDE.ia)pinta();
+    else{corpo.appendChild(rkEstado("carregando","Lendo a análise…"));
+      saudeIaLer().then(function(o){SAUDE.ia=o;pinta()},function(e){logErro("Saúde (análise do treino)",e);corpo.innerHTML="";corpo.appendChild(rkEstado("erro","Não consegui ler a análise agora."))})}
+    return rkCard("Análise do treino",corpo,{sub:"Escrita pela IA a partir das séries, das repetições, dos pesos e das sessões anteriores de cada exercício."})}

@@ -436,6 +436,9 @@ O `CLAUDE.md` guarda só as regras essenciais (tudo passa por `racIA()` e pela f
   (`ia_reservar`, migration 087, `ia_config.limites_modulo_usd`; reserva antes de chamar e recusa ao atingir); cache de 7 dias por pacote de fatos (o mesmo pacote não é pago de novo) e, com o interruptor
   "Análise automática" **ligado pelo dono** em Ajustes dos Sinais (`sinais-prefs.iaAuto`, desligado por padrão), **no máximo 1 análise automática por semana**, só com a página `#sinais` aberta. A marca da semana é
   gravada antes de chamar, o servidor conta as chamadas dos últimos 7 dias (`ia_custos`, funcionalidade `sinais`, qualquer origem) e, com 1 ou sem conseguir contar, não chama; sem repetir depois de erro.
+- IA da Saúde (`saude.dia`, `saude.treino`, `saude.pergunta`; só REAL, só dono). **Quarta exceção (decisão do dono em 18/12/2026, redesenho da Saúde, Lote 3):** limite rígido de **US$ 5/mês** para as ações `saude.*`, conferido no banco
+  (`ia_reservar`, `ia_config.limites_modulo_usd`, migration 099). O resumo do dia (1 por dia, entre 6h e 12h, assim que o sono chega, com uma linha na notificação da manhã) e a análise de cada treino de força (no máximo 2 por rodada e 4 por dia, treinos dos últimos 3 dias)
+  são pedidos **sozinhos** pela função `garmin` pela porta da rotina, uma chamada por chave, conferindo `ia_uso` antes e sem repetir depois de erro; a função guarda em `saude_ia` só a resposta REAL validada, e o banco confere a chamada (gatilho `saude_ia_conferir`). As perguntas são no clique e guardam só as 10 últimas. A análise da semana segue no botão (docs/saude.md).
 - Nada de repetição paga automática, de troca de modelo na recusa nem de liberar reserva incerta por prazo.
 - Preços só em `ia_precos` (com fonte e data), nunca no código.
 

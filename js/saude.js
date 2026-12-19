@@ -148,6 +148,23 @@
   function saudeSerieLer(id){return Promise.resolve().then(function(){return SB.from("garmin_series").select("series,ajustes").eq("id",id).limit(1)}).then(sbOk)}
   function saudeAjusteGravar(id,ajustes){return Promise.resolve().then(function(){return SB.from("garmin_series").update({ajustes:ajustes}).eq("id",id).select("id")}).then(sbOk)
     .then(function(l){if(!l||!l.length)throw new Error("as séries deste treino ainda não foram guardadas");if(SAUDE.series&&SAUDE.series[id])SAUDE.series[id].ajustes=ajustes;return l})}
+  /* IA da Saúde (Lote 3, tabela saude_ia, só do dono): {dia:{AAAA-MM-DD: linha}, treino:{id: linha}, perguntas:[linhas, da mais nova]}. O hub guarda em SAUDE.ia (undefined = não lido, null = falhou) */
+  function saudeIaLer(){return Promise.resolve().then(function(){return SB.from("saude_ia").select("tipo,ref,pergunta,resultado,criado").order("criado",{ascending:false}).limit(150)}).then(sbOk)
+    .then(function(l){var o={dia:{},treino:{},perguntas:[]};(l||[]).forEach(function(x){if(x.tipo==="dia")o.dia[x.ref]=x;else if(x.tipo==="treino")o.treino[x.ref]=x;else if(x.tipo==="pergunta")o.perguntas.push(x)});return o})}
+  /* Pergunta livre (Lote 3, decisão do dono): UMA chamada por toque em "Perguntar", pela ação saude.pergunta (Haiku, só REAL). Vão a pergunta e só números agregados (NUCLEO.sauFatosPergunta).
+     Só resposta REAL e no formato é guardada (o banco confere a chamada e guarda só as 10 últimas); nada se repete sozinho. */
+  function saudePerguntar(pergunta,fatos,hoje){
+    var q=String(pergunta||"").replace(/\s+/g," ").trim();
+    if(q.length<3)return Promise.resolve({ok:false,msg:"Escreva a pergunta."});
+    if(q.length>500)return Promise.resolve({ok:false,msg:"A pergunta pode ter até 500 caracteres."});
+    var chave=iaNovaChave(),chamada;
+    try{chamada=Promise.resolve(racIA("saude","saude.pergunta",{texto:"pergunta: "+q+"\n"+fatos,imagens:[]},{data:hoje},chave))}catch(e){return Promise.resolve({ok:false,msg:"Falhou antes de enviar; nada saiu do navegador e nada foi cobrado."})}
+    return chamada.then(function(x){var res=x&&x.resultado;
+      if(!(x&&x.ok&&x.modo==="REAL"&&res&&!res._demo&&typeof res.resposta==="string"&&x.id))return {ok:false,msg:(x&&x.erro&&x.erro.mensagem)||(x&&x.mensagem)||"A IA não respondeu.",codigo:x&&x.erro&&x.erro.codigo};
+      var linha={tipo:"pergunta",ref:chave,pergunta:q,resultado:{resposta:res.resposta},criado:new Date().toISOString()};
+      return Promise.resolve().then(function(){return SB.from("saude_ia").insert({tipo:"pergunta",ref:chave,pergunta:q,resultado:{resposta:res.resposta},modelo:(x.consumo&&x.consumo.modelo)||"claude-haiku-5-5",ia_uso_id:x.id,chave:chave})}).then(sbOk)
+        .then(function(){return {ok:true,linha:linha,guardada:true,custo:x.consumo&&x.consumo.estimado_rac_usd}},function(e){logErro("Saúde (guardar pergunta)",e);return {ok:true,linha:linha,guardada:false}})},
+      function(e){return {ok:false,msg:"Não consegui falar com a IA ("+(e&&e.message||e)+"). Se a chamada saiu, ela fica registrada nos Custos de IA e não será repetida sozinha."}})}
   function rotaCores(rota){var vels=rota.map(function(p){return p[2]||0}).filter(function(v){return v>0}).sort(function(a2,b2){return a2-b2});
     var lo=vels[Math.floor(vels.length*.05)]||0,hi=vels[Math.floor(vels.length*.95)]||1;
     /* trechos seguidos com a mesma cor viram uma linha só */
@@ -339,6 +356,7 @@
         sp.appendChild(h("div",{class:"famtabw"},tb2));
         sp.appendChild(h("p",{class:"sub",text:"O nome do exercício aparece quando ele é escolhido no relógio durante o treino; senão fica “Musculação”."}));corpo.appendChild(sp)}
       /* pesos e exercícios digitados (Lote 2): vêm das séries guardadas, então aparecem mesmo se o .FIT não carregar agora */
+      if(isOwner()&&(a.tipo==="strength_training"||a.tipo==="fitness_equipment")&&typeof saudeTreinoIACard==="function")corpo.appendChild(saudeTreinoIACard(a.id));   /* análise da IA (Lote 3), também em saude-hub.js */
       if(isOwner()&&(a.tipo==="strength_training"||a.tipo==="fitness_equipment")&&typeof saudePesosCard==="function")corpo.appendChild(saudePesosCard(a.id));   /* o cartão mora em saude-hub.js (usa o kit) */
     }
   }

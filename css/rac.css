@@ -787,6 +787,13 @@ a.ag-dest-titulo:hover{text-decoration:underline}
 .sh-peso-linha{display:grid;grid-template-columns:2.2em minmax(0,1fr) 3.2em 6.5em auto;gap:var(--rac-esp-2);align-items:center}
 .sh-peso-linha .rac-campo-entrada{min-width:0;width:100%;min-height:var(--rac-alvo)}
 .sh-tend{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+/* IA da Saúde (Lote 3): linha do resumo da manhã, campo e lista de perguntas */
+.sh-ia-linha{font-weight:600;font-size:1.02rem;line-height:1.4}
+.sh-pergunta{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;font:inherit;line-height:1.45}
+.sh-pergunta-item{display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid var(--rac-borda,rgba(127,127,127,.25))}
+.sh-pergunta-item:first-child{padding-top:0;border-top:0}
+.sh-pergunta-q{font-weight:600}
+.sh-perguntas p{overflow-wrap:anywhere}
 @media(max-width:480px){.sh-peso-linha{grid-template-columns:1.8em minmax(0,1fr) 3em 5.2em auto;gap:6px}}
 .sh-info>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:var(--rac-alvo);min-height:var(--rac-alvo);font:600 calc(16px + var(--fz)) var(--f-ui);color:var(--rac-texto-2);border-radius:999px}
 .sh-info>summary::-webkit-details-marker{display:none}

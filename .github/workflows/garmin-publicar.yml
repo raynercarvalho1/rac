@@ -41,7 +41,9 @@ jobs:
         with:
           node-version: "24"
       - name: Testes da função (sem segredo)
-        run: node --test tests/garmin_extras.test.mjs tests/garmin_rotas.test.mjs tests/garmin_series.test.mjs tests/fit.test.mjs
+        run: |
+          npm install --no-save --no-package-lock @electric-sql/pglite@0.5.10
+          node --test tests/garmin_extras.test.mjs tests/garmin_rotas.test.mjs tests/garmin_series.test.mjs tests/fit.test.mjs tests/saude_ia.test.mjs tests/resumos.test.mjs
 
   publicar:
     needs: verificar

@@ -472,7 +472,7 @@ test("controle de orçamento: com o teto esgotado a geração não acontece (só
 });
 
 test("só a Newsletter ganha o REAL automático: o Mercado continua DEMO fixo, a rotina só pede newsletter.resumo e o site nunca repete sozinho", async () => {
-  assert.deepEqual(Object.values(ACOES).filter((a) => a.real).map((a) => a.id).sort(), ["abastecimento.interpretar", "compras.explicar", "fiscal.nota", "hoje.analise", "newsletter.resumo", "radar.equivalencia", "saude.resumo", "sinais.explicar"]);
+  assert.deepEqual(Object.values(ACOES).filter((a) => a.real).map((a) => a.id).sort(), ["abastecimento.interpretar", "compras.explicar", "fiscal.nota", "hoje.analise", "newsletter.resumo", "radar.equivalencia", "saude.dia", "saude.pergunta", "saude.resumo", "saude.treino", "sinais.explicar"]);   // saude.dia, saude.treino e saude.pergunta: Saúde Lote 3 (18/12/2026)
   assert.equal(ACOES["mercado.nota"].real, false);
   /* o RAC Hoje é REAL e só roda por hjAnalisar (a tela): nenhum arquivo do site chama hojeAnalisar sozinho. Desde 22/11/2026 a tela pode pedir a análise sozinha, até 2 por dia, SÓ com o interruptor ligado pelo dono (tests/hoje.test.mjs, "IA automática") */
   for (const f of fs.readdirSync(new URL("../js/", import.meta.url))) assert.ok(!/hojeAnalisar\(/.test(ler("js/" + f).replace(/function hojeAnalisar\(|analisar:hojeAnalisar|hojeAnalisar\(o\)\.then\(/g, "")), f + " chama o RAC Hoje sozinho");
@@ -481,7 +481,7 @@ test("só a Newsletter ganha o REAL automático: o Mercado continua DEMO fixo, a
   const soNl = bancoFalso({ modo: "REAL", acoes_reais: ["newsletter.resumo"], acoes_reais_casa: [] }), pa = provedor({});
   const ab = await atenderPedido("rayner", { versao: 1, modulo: "abastecimento", acao: "abastecimento.interpretar", idempotencia: "teste-abast-1", entrada: { texto: "6 litros" }, contexto: {} }, { banco: soNl, provedor: pa });
   assert.equal(ab.corpo.modo, "DEMO"); assert.equal(pa.chamadas + pa.contagens, 0, "nenhuma chamada paga de outra ação");
-  assert.deepEqual(ACOES_ROTINA, ["newsletter.resumo"]);
+  assert.deepEqual(ACOES_ROTINA, ["newsletter.resumo", "saude.dia", "saude.treino"]);   // Saúde Lote 3: a função garmin pede o resumo do dia e a análise de cada treino
   const nl = ler("js/newsletter.js");
   assert.equal((nl.match(/racIA\(/g) || []).length, 1, "uma só chamada, no botão");
   assert.match(nl, /confirm\("Isto faz uma NOVA chamada paga/, "repetir é um toque a mais, com confirmação");

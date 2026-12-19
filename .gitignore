@@ -4,3 +4,5 @@ privado/
 node_modules/
 # HAR bruto de uma sessão logada tem token e dado pessoal: nunca vai para o repositório (docs/medicao-desempenho.md)
 *.har
+saude-lote2-visual/
+saude-lote3-visual/

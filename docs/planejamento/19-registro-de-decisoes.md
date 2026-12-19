@@ -602,3 +602,9 @@ Plano aprovado pelo dono no redesenho da Saúde (18/12; "Pode seguir com o lote 
 - **Os resultados ficam numa tabela própria (`saude_ia`, migration 099) que o banco só aceita quando há chamada concluída da mesma ação e chave em `ia_uso`, e que não aceita alteração.** **Motivo:** o mesmo padrão da edição "ia" da Newsletter: a IA não grava nada que não tenha sido realmente pago e validado; as 10 perguntas mais recentes são mantidas por gatilho.
 - **Teto rígido de US$ 5/mês para `saude.*`, no banco (`limites_modulo_usd`).** **Motivo:** decisão do dono; reaproveita a reserva por módulo da 087 em vez de criar contagem nova.
 - **Os fatos enviados são números agregados e a resposta só pode citar números presentes neles.** **Motivo:** evitar números inventados e não mandar dado bruto de saúde além do necessário.
+
+## 34. Contatos, modelos e IA do Inbox com teto próprio (Inbox, Evolução Lote 3, 19/12/2026)
+Roteiro decidido com o dono em 19/12/2026 ("vamos pro lote 3"). Detalhe em `docs/inbox.md` ("Lote 3 da evolução") e a regra de IA em `docs/rac-intelligence.md`.
+- **Contatos, modelos, assinatura por conta e interruptores da IA ficam na preferência do dono (`pessoal`), sem tabela nova.** **Motivo:** os contatos já estão nas mensagens do cache (só a edição do dono precisa ser guardada) e os modelos e assinaturas são poucos e pessoais; uma tabela de cópia duplicaria dado.
+- **Os resultados da IA do Inbox ficam numa tabela própria (`inbox_ia`, migration 100), aceita só com chamada REAL concluída da mesma ação e chave em `ia_uso`, sem alteração e com as 400 mais recentes.** **Motivo:** o mesmo padrão da `saude_ia`: não pagar duas vezes pela mesma análise e nunca guardar resposta inventada ou de demonstração.
+- **Teto rígido de US$ 5/mês para `inbox.*` no banco (`limites_modulo_usd.inbox`) e as três ações nunca liberadas para a casa (`ia_config_inbox_so_dono`).** **Motivo:** decisão do dono (US$ 5/mês); o Inbox é só do dono.

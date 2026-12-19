@@ -439,6 +439,8 @@ O `CLAUDE.md` guarda só as regras essenciais (tudo passa por `racIA()` e pela f
 - IA da Saúde (`saude.dia`, `saude.treino`, `saude.pergunta`; só REAL, só dono). **Quarta exceção (decisão do dono em 18/12/2026, redesenho da Saúde, Lote 3):** limite rígido de **US$ 5/mês** para as ações `saude.*`, conferido no banco
   (`ia_reservar`, `ia_config.limites_modulo_usd`, migration 099). O resumo do dia (1 por dia, entre 6h e 12h, assim que o sono chega, com uma linha na notificação da manhã) e a análise de cada treino de força (no máximo 2 por rodada e 4 por dia, treinos dos últimos 3 dias)
   são pedidos **sozinhos** pela função `garmin` pela porta da rotina, uma chamada por chave, conferindo `ia_uso` antes e sem repetir depois de erro; a função guarda em `saude_ia` só a resposta REAL validada, e o banco confere a chamada (gatilho `saude_ia_conferir`). As perguntas são no clique e guardam só as 10 últimas. A análise da semana segue no botão (docs/saude.md).
+- IA do Inbox (`inbox.resumo`, `inbox.extrair`, `inbox.resposta`; Haiku, só REAL, só dono; roteiro da evolução do Inbox decidido pelo dono em 19/12/2026, Lote 3). Teto de **US$ 5/mês** para as ações `inbox.*`
+  (`ia_config.limites_modulo_usd.inbox`, migration 100). Só no clique; o resultado REAL validado fica em `inbox_ia` para não pagar de novo (o banco confere a chamada; "Gerar de novo" pede confirmação). A extração passa pela conferência e só o Guardar cria o item na Caixa de entrada; a resposta sugerida só entra no editor e só o Enviar envia (docs/inbox.md, "Lote 3 da evolução").
 - Nada de repetição paga automática, de troca de modelo na recusa nem de liberar reserva incerta por prazo.
 - Preços só em `ia_precos` (com fonte e data), nunca no código.
 

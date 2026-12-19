@@ -1,4 +1,4 @@
--- 099 · IA da Saúde (Lote 3, decisão do dono de 18/12/2026). Aditiva e pode rodar de novo sem erro.
+-- 099 · IA da Saúde (Lote 3, decisão do dono de 18/12/2026). APLICADA EM PRODUÇÃO em 19/12/2026. Aditiva e pode rodar de novo sem erro.
 -- O que muda:
 --   1) tabela NOVA public.saude_ia: o resumo do dia (tipo 'dia', ref = AAAA-MM-DD), a análise de cada treino de força (tipo 'treino', ref = garmin_ativ.id)
 --      e as perguntas livres (tipo 'pergunta', ref = a chave da chamada; o banco guarda só as 10 últimas). O resumo e a análise são gravados pela função

@@ -790,7 +790,7 @@ a.ag-dest-titulo:hover{text-decoration:underline}
 /* IA da Saúde (Lote 3): linha do resumo da manhã, campo e lista de perguntas */
 .sh-ia-linha{font-weight:600;font-size:1.02rem;line-height:1.4}
 .sh-pergunta{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;font:inherit;line-height:1.45}
-.sh-pergunta-item{display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid var(--rac-borda,rgba(127,127,127,.25))}
+.sh-pergunta-item{display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid var(--rac-borda)}
 .sh-pergunta-item:first-child{padding-top:0;border-top:0}
 .sh-pergunta-q{font-weight:600}
 .sh-perguntas p{overflow-wrap:anywhere}

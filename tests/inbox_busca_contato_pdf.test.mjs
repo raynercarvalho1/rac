@@ -151,18 +151,24 @@ test("histórico por contato: tocar no remetente abre as conversas de todas as c
   assert.equal(a.chamadas.filter((c) => c[1].body.operacao === "buscar_mensagens" && c[1].body.termo === "cliente@empresa.com").length, 2, "busca o endereço nas contas Gmail");
   botao(card, "Escrever").onclick(); await assentar(); assert.equal(a.ctx.INBX.compor.para, "cliente@empresa.com");
 });
-test("PDF: lê o texto de cada selecionada (uma por vez), monta a folha e só imprime no clique; Fechar devolve a tela", async () => {
+test("PDF: lê o texto de cada selecionada (uma por vez), monta a folha e só gera o arquivo no clique (Compartilhar); Fechar devolve a tela", async () => {
   const lidas = [];
   const a = montarB((n, o) => { if (o.body.operacao === "ler_mensagem") { lidas.push(o.body.uid); return ok({ mensagem: { texto: "Texto " + o.body.uid, formato: "texto", truncado: false, anexos: [{ parte: "2", nome: "nota.pdf", tipo: "application/pdf", tamanho: 9, inline: false }], de: { nome: "Ana", endereco: "ana@x.com" }, para: [], cc: [] } }); } return ok({}); });
   const corpo = new No("body"), html = { classList: { s: new Set(), add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); } } }; let impresso = 0;
   a.ctx.document.body = corpo; a.ctx.document.documentElement = html; a.ctx.document.title = "RAC"; a.ctx.print = () => { impresso++; }; a.ctx.scrollTo = () => {};
+  const partilhas = []; a.ctx.File = class { constructor(p, n, o) { this.partes = p; this.name = n; this.type = o.type; } };
+  a.ctx.navigator = { canShare: (d) => !!(d && d.files), share: (d) => { partilhas.push(d); return Promise.resolve(); } };
   await a.abrir(); await assentar();
   a.ctx.INBX.selModo = true; a.ctx.INBX.sel[MSG(1).id] = true; a.ctx.INBX.sel[MSG(2).id] = true; a.ctx.inboxDesenhar();
   botao(a.raiz, "PDF").onclick(); await assentar(); await assentar();
   assert.deepEqual(lidas.sort(), [1, 2]); const folha = corpo.filhos.find((n) => n.attrs.id === "impressao"); assert.ok(folha, "a folha aparece");
   assert.ok(html.classList.s.has("imprimindo")); assert.match(texto(folha), /Texto 1/); assert.match(texto(folha), /nota\.pdf/); assert.match(texto(folha), /Na conta|Profissional/);
   assert.match(a.ctx.document.title, /^rac-inbox-/); assert.equal(impresso, 0, "nada é impresso sem o clique");
-  botao(folha, "Salvar PDF").onclick(); assert.equal(impresso, 1);
+  botao(folha, "Salvar PDF").onclick(); await assentar();
+  assert.equal(impresso, 0, "não usa a impressão do navegador (não funciona no app do iPhone)");
+  assert.equal(partilhas.length, 1, "o arquivo vai para o Compartilhar"); const arq = partilhas[0].files[0];
+  assert.equal(arq.type, "application/pdf"); assert.match(arq.name, /^rac-inbox-.*\.pdf$/);
+  const bytes = Buffer.from(arq.partes[0]).toString("latin1"); assert.match(bytes, /^%PDF-1\.4/); assert.match(bytes, /\(Texto 1\) Tj/); assert.match(bytes, /nota\.pdf/);
   folha.parentNode = corpo; corpo.removeChild = (n) => { corpo.filhos = corpo.filhos.filter((x) => x !== n); };
   botao(folha, "Fechar").onclick(); assert.ok(!html.classList.s.has("imprimindo")); assert.equal(a.ctx.document.title, "RAC");
 });
@@ -172,3 +178,32 @@ test("PDF: mais de 20 selecionadas é recusado com o motivo", async () => {
   a.ctx.inboxSelecionadas = () => Array.from({ length: 21 }, (_, i) => ({ id: "x" + i })); a.ctx.inboxDesenhar();
   const b = botao(a.raiz, "PDF"); assert.equal(b.attrs["aria-disabled"], "true");
 });
+
+test("Correção do Lote 2 · PDF gerado no aparelho: acentos em WinAnsi, quebra de linha e de página, arquivo válido", () => {
+  assert.equal(N.inbPdfTexto("Olá ação — “x” 😀\u00a0fim"), "Olá ação \u0097 \u0093x\u0094 \u00a0fim".replace("\u00a0", " ").replace(" \u00a0", "  "));
+  assert.equal(N.inbPdfTexto("ŝ"), "s", "letra fora da tabela vira a letra sem acento");
+  assert.equal(N.inbPdfCorpo("a  \n\n\n\n\nb\n"), "a\n\nb", "sem sequência de linhas vazias");
+  const ls = N.inbPdfQuebrar(N.inbPdfTexto("palavra ".repeat(60).trim()), 10, 200, false);
+  assert.ok(ls.length > 3 && ls.every((l) => N.inbPdfLargura(l) * 10 / 1000 <= 200));
+  assert.ok(N.inbPdfQuebrar("x".repeat(300), 10, 100, false).length >= 5, "palavra maior que a linha é cortada");
+  const itens = Array.from({ length: 3 }, (_, i) => ({ assunto: "Assunto (" + i + ")", campos: [["De", "Ana <a@x.com>"], ["Cc", ""]], texto: "Linha com \\ barra\n".repeat(40), avisos: [] }));
+  const pdf = N.inbPdfGerar(N.inbPdfBlocos({ titulo: "Conversa", sub: "3 mensagens", itens }));
+  assert.match(pdf, /^%PDF-1\.4\n/); assert.match(pdf, /%%EOF\n$/); assert.match(pdf, /\/BaseFont \/Helvetica \/Encoding \/WinAnsiEncoding/);
+  assert.ok((pdf.match(/\/Type \/Page /g) || []).length >= 2, "mais de uma página"); assert.match(pdf, /\(Assunto \\\(0\\\)\) Tj/, "parênteses escapados"); assert.match(pdf, /Linha com \\\\ barra/);
+  assert.doesNotMatch(pdf, /\(Cc\)/, "campo vazio não aparece");
+  const xref = Number(pdf.match(/startxref\n(\d+)/)[1]); assert.equal(pdf.slice(xref, xref + 4), "xref", "tabela de posições no lugar certo");
+  const off = pdf.slice(xref).split("\n").slice(3, 6).map((l) => Number(l.slice(0, 10)));
+  off.forEach((o, i) => assert.ok(pdf.slice(o).startsWith((i + 1) + " 0 obj"), "objeto " + (i + 1)));
+  assert.ok([...N.inbPdfBytes("aé")].every((b) => b < 256)); assert.deepEqual([...N.inbPdfBytes("aé")], [97, 233]);
+});
+test("Correção do Lote 2 · e-mail largo cabe na tela (escala) e a moldura não arrasta a página", () => {
+  assert.equal(N.inbHtmlEscala(400, 400), 1); assert.equal(N.inbHtmlEscala(400, 380), 1); assert.equal(N.inbHtmlEscala(382, 646), 0.591);
+  assert.equal(N.inbHtmlEscala(300, 5000), 0.35, "nunca menor que 0,35"); assert.equal(N.inbHtmlEscala(0, 600), 1); assert.equal(N.inbHtmlEscala(NaN, 600), 1);
+  const doc = N.inbHtmlDocumento("<p>oi</p>", true);
+  assert.match(doc, /<body><div id="rac-caixa"><div id="rac-corpo"><p>oi<\/p><\/div><\/div><\/body>/); assert.match(doc, /overflow-x:hidden!important/);
+  const js = lerArq("js/inbox.js"), css = lerArq("css/rac.css");
+  assert.match(js, /NUCLEO\.inbHtmlEscala\(cx\.clientWidth,co\.scrollWidth\)/); assert.doesNotMatch(js, /window\.print\(\)/, "o Inbox não depende da impressão do navegador");
+  assert.match(css, /\.inb-html\{width:1px;min-width:100%;max-width:100%\}/);
+  assert.match(css, /html\.imprimindo\.logado\.rt \.app,html\.imprimindo \.inb-janela/, "a folha do PDF esconde a tela de trás também no RAC Tech");
+});
+

@@ -30,7 +30,7 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440
     await pag.waitForSelector(".inb-linha", { timeout: 15000 });
     await pag.evaluate(() => { SB.functions.invoke = (fn, o) => { const b = o.body;
         if (b.operacao === "buscar_mensagens") return new Promise((r) => setTimeout(() => r({ data: { ok: true, ids: [] }, error: null }), 300));
-        if (b.operacao === "ler_mensagem") return Promise.resolve({ data: { ok: true, mensagem: { texto: "Olá,\n\nSegue o texto de exemplo da mensagem " + b.uid + ", com um parágrafo razoavelmente longo para ver a quebra de linha na folha do PDF.\n\nAbraço", formato: "texto", truncado: false, anexos: [{ parte: "2", nome: "documento-de-exemplo.pdf", tipo: "application/pdf", tamanho: 1200, inline: false }], de: { nome: "Maria Oliveira", endereco: "contato1@exemplo.com" }, para: [{ nome: "Eu", endereco: "pessoal@exemplo.com" }], cc: [] } }, error: null });
+        if (b.operacao === "ler_mensagem") return Promise.resolve({ data: { ok: true, mensagem: { texto: "Olá,\n\nSegue o texto de exemplo da mensagem " + b.uid + ", com um parágrafo razoavelmente longo para ver a quebra de linha na folha do PDF.\n\nAbraço", formato: "texto", html: '<table><tr><td style="font-size:22px"><div style="min-width:640px"><b>Faça upgrade e continue descobrindo</b><p>Com o fim da sua avaliação se aproximando, considere mudar para uma assinatura paga conforme o uso.</p></div></td></tr></table>', truncado: false, anexos: [{ parte: "2", nome: "documento-de-exemplo.pdf", tipo: "application/pdf", tamanho: 1200, inline: false }], de: { nome: "Maria Oliveira", endereco: "contato1@exemplo.com" }, para: [{ nome: "Eu", endereco: "pessoal@exemplo.com" }], cc: [] } }, error: null });
         return Promise.resolve({ data: { ok: true }, error: null }); }; inboxDesenhar(); });
     const foto = async (etapa) => { const m = await medir(pag); if (m.lateral || m.cortado.length || m.pequeno.length || erros.length) { falhas++; console.log("FALHA", tema, nome, etapa, JSON.stringify(m), erros); } await pag.screenshot({ path: `${SAIDA}/${tema}-${nome}-${etapa}.png` }); };
     await foto("lista-duplicada");
@@ -39,6 +39,9 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440
     await foto("busca");
     await pag.evaluate(() => { INBX.busca = ""; INBX.buscaProv = null; inboxAbrirMsg("dddddddd-0000-4000-8000-000000000011"); });
     await pag.waitForSelector(".inb-de-nome", { timeout: 5000 });
+    await pag.waitForTimeout(1200);
+    const larg = await pag.evaluate(() => { const f = document.querySelector("iframe.inb-html"), d = f && f.contentDocument; const cx = d && d.getElementById("rac-caixa"), co = d && d.getElementById("rac-corpo"); return d ? { dentro: co ? Math.round(co.getBoundingClientRect().width - cx.clientWidth) : 99, sw: co && co.scrollWidth, cw: cx && cx.clientWidth, escala: (d.getElementById("rac-corpo") || {}).style ? d.getElementById("rac-corpo").style.transform : "", altura: f.getBoundingClientRect().height } : null; });
+    if (!larg || larg.dentro > 1 || (w < 700 && !/scale/.test(larg.escala)) || larg.altura < 60) { falhas++; console.log("FALHA e-mail largo", tema, nome, JSON.stringify(larg)); } else console.log("e-mail largo", tema, nome, JSON.stringify(larg));
     await foto("leitura-remetente");
     await pag.click(".inb-de-nome");
     await pag.waitForSelector(".inb-contato", { timeout: 5000 }); await pag.waitForTimeout(500);
@@ -46,6 +49,12 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440
     await pag.evaluate(() => { const ms = inboxMensagens().slice(0, 2); inboxPdfIniciar(ms, "Conversas com Maria Oliveira"); });
     await pag.waitForSelector("#impressao .inb-pdf-msg", { timeout: 5000 });
     await foto("pdf");
+    
+    const atras = await pag.evaluate(() => [...document.querySelectorAll(".inb-janela, .inb-acoes")].filter((e) => e.getClientRects().length).length);
+    if (atras) { falhas++; console.log("FALHA tela de trás visível sob a folha do PDF", tema, nome); }
+    const [baixado] = await Promise.all([pag.waitForEvent("download", { timeout: 5000 }), pag.click(".inb-pdf-botoes button:first-child")]);
+    const cab = fs.readFileSync(await baixado.path()).subarray(0, 5).toString();
+    if (cab !== "%PDF-" || !/\.pdf$/.test(baixado.suggestedFilename())) { falhas++; console.log("FALHA arquivo PDF", cab, baixado.suggestedFilename()); } else console.log("PDF baixado", tema, nome, baixado.suggestedFilename());
   } finally { await fechar(); }
 }
 console.log(falhas ? "FALHAS: " + falhas : "OK: sem rolagem lateral, sem texto cortado, alvos ≥ 34 px");

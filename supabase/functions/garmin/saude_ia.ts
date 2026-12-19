@@ -87,7 +87,7 @@ export function fatosTreino(a: Ativ, l: LinhaSeries | null, anteriores: { data: 
   let n = 0;
   for (const [nome, r] of ex) {
     if (n++ >= 10) break;
-    out.push("exercicio: " + nome + " | series: " + r.series + " | repeticoes: " + (r.reps.length ? r.reps.join(", ") : "sem dado") + " | peso_max_kg: " + (r.kgMax ?? "sem dado"));
+    out.push("exercicio: " + nome + " | series: " + r.series + " | repeticoes: " + (r.reps.length ? r.reps.join(", ") : "sem dado") + " | repeticoes_total: " + r.reps.reduce((s, v) => s + v, 0) + " | peso_max_kg: " + (r.kgMax ?? "sem dado"));
     if (nome === "Musculação") continue;
     let k = 0;
     for (const p of ant) {

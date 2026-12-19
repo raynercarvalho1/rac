@@ -676,7 +676,15 @@ function saudeNumerosOk(textos: string[], permitidos: Set<number>): string | nul
   const fora = textos.flatMap((t) => numerosDe(t)).filter((n) => !permitidos.has(n));
   return fora.length ? "número fora dos fatos: " + fora.slice(0, 3).join(", ") : null;
 }
-const saudePermitidos = (texto: string, extra = 0) => { const s = new Set(numerosDe(texto)); for (let i = 0; i <= extra; i++) s.add(i); return s; };
+/* aceitos: os números dos fatos, os inteiros de 0 a "extra" e as contas simples entre dois números dos fatos (soma e diferença,
+   com 1 casa decimal), que a IA usa naturalmente ("5 + 6 = 11 repetições", "0.5 h acima da média"); o resto continua recusado */
+const saudePermitidos = (texto: string, extra = 0) => {
+  const base = [...new Set(numerosDe(texto))].filter((n) => n < 1900).slice(0, 200), s = new Set(numerosDe(texto));
+  for (let i = 0; i <= extra; i++) s.add(i);
+  const r1 = (n: number) => Math.round(n * 10) / 10;
+  for (let i = 0; i < base.length; i++) for (let j = i; j < base.length; j++) { s.add(r1(base[i] + base[j])); s.add(r1(Math.abs(base[i] - base[j]))); }
+  return s;
+};
 const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
 const saudeDia: Acao = {
   id: "saude.dia",

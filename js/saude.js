@@ -140,6 +140,12 @@
     if(campo==="vel")cap.textContent="Média "+fmt(media)+" · mais rápido "+fmt(Math.max.apply(null,vs));
     return h("div",{class:"tgwrap"},h("h3",{class:"tgh",text:rot}),box,cap)}
   /* pesos e nomes digitados por série (Lote 2): lê a linha guardada em garmin_series (mesma ordem das séries ativas do .FIT) e grava só os ajustes */
+  function saudeSeriesLer(){var acc={};
+    function pag(f){return Promise.resolve().then(function(){return SB.from("garmin_series").select("id,series,ajustes").order("id").range(f,f+499)}).then(sbOk).then(function(l){l.forEach(function(x){acc[x.id]={series:x.series||[],ajustes:x.ajustes||{}}});return l.length===500?pag(f+500):acc})}
+    return pag(0)}
+  /* o que o dono digita por série (peso e nome do exercício) vai só para a coluna ajustes; as séries do relógio não mudam */
+  function saudeAjusteGravar(id,ajustes){return Promise.resolve().then(function(){return SB.from("garmin_series").update({ajustes:ajustes}).eq("id",id).select("id")}).then(sbOk)
+    .then(function(l){if(!l||!l.length)throw new Error("as séries deste treino ainda não foram guardadas");if(SAUDE.series&&SAUDE.series[id])SAUDE.series[id].ajustes=ajustes;return l})}
   var SAU_EXERC_NOMES=["Supino","Agachamento","Levantamento terra","Remada","Desenvolvimento","Barra fixa","Rosca","Tríceps","Elevação lateral","Crucifixo","Flexora","Avanço","Panturrilha","Abdominal","Prancha","Flexão","Encolhimento","Elevação de quadril"];
   function saudePesosCard(id){var corpo=h("div",{class:"rac-pilha",style:"gap:12px"},rkEstado("carregando","Lendo as séries guardadas…"));
     Promise.resolve().then(function(){return SB.from("garmin_series").select("series,ajustes").eq("id",id).limit(1)}).then(sbOk).then(function(l){corpo.innerHTML="";
@@ -174,12 +180,6 @@
     function pag(f){return Promise.resolve().then(function(){return SB.from("garmin_rotas").select("id,pontos").order("id").range(f,f+499)}).then(sbOk).then(function(l){acc=acc.concat(l);return l.length===500?pag(f+500):acc})}
     return pag(0)}
   /* séries de força (Lote 2, tabela garmin_series, só do dono): {id:{series, ajustes}}; o hub guarda em SAUDE.series (undefined = não lido, null = falhou) */
-  function saudeSeriesLer(){var acc={};
-    function pag(f){return Promise.resolve().then(function(){return SB.from("garmin_series").select("id,series,ajustes").order("id").range(f,f+499)}).then(sbOk).then(function(l){l.forEach(function(x){acc[x.id]={series:x.series||[],ajustes:x.ajustes||{}}});return l.length===500?pag(f+500):acc})}
-    return pag(0)}
-  /* o que o dono digita por série (peso e nome do exercício) vai só para a coluna ajustes; as séries do relógio não mudam */
-  function saudeAjusteGravar(id,ajustes){return Promise.resolve().then(function(){return SB.from("garmin_series").update({ajustes:ajustes}).eq("id",id).select("id")}).then(sbOk)
-    .then(function(l){if(!l||!l.length)throw new Error("as séries deste treino ainda não foram guardadas");if(SAUDE.series&&SAUDE.series[id])SAUDE.series[id].ajustes=ajustes;return l})}
   function saudeRotasBuscar(st){
     function rodada(){return saudeChamar({tipo:"rotas",max:4}).then(function(d){
       if(!d||d.restantes==null)throw new Error("a função garmin publicada ainda é a versão antiga (não conhece as rotas); publique a nova antes");

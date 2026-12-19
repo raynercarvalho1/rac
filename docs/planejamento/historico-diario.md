@@ -3786,9 +3786,10 @@ Família e da Casa.
 
 - **Publicado e conferido (SQL → função → site):** migration 101 aplicada em produção e conferida por leitura (colunas `marcadores` jsonb e `importante` boolean, índice `inbox_ref_importante`, RLS mantido, 595 linhas intactas); PR #304 com CI completo verde e mesclado na `main` (commit `a5e79c2`); `rac-inbox` publicada pelo workflow `funcoes-publicar.yml` (run 50538496687, sucesso) e a versão ativa (v38) traz `rac-inbox@i4.14` e `baixar_eml`; site servindo `2026-12-19.6` (sw.js e app.js conferidos em raynercarvalho.com.br, com `inboxAnexosTela` no inbox.js).
 
+- **Lote 4 validado pelo dono no iPhone real** ("Rodando perfeito").
+
 ### 2. O que estamos fazendo
-- Aguardando a validação do Lote 4 pelo dono no iPhone real.
+- Nada em andamento no Inbox.
 
 ### 3. O que vamos fazer
-- Validação do Lote 4 pelo dono no iPhone real (as mensagens novas já chegam com marcadores e Importante; as recentes ganham na próxima releitura da janela de cada pasta, até 1 hora; as antigas ficam sem até voltarem a ser sincronizadas).
 - Lote 5, depois de revisar com o dono (classificação e prioridade sugerida, busca em linguagem natural, acompanhamento, contexto de outros módulos, importação de contatos).

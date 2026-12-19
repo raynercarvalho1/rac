@@ -405,7 +405,7 @@ async function abrirMsg(a) { await a.abrir(UUID); await assentar(); comClasse(a.
 test("I3 · nova mensagem: só envia com o toque em Enviar, depois de revisar destinatários e assunto; confirma só com a resposta 'enviado'; toque duplo não envia duas vezes", async () => {
   const a = ambiente(REAL({ invoke: (nome, o) => o.body.operacao === "enviar_mensagem" ? OKENVIO : ok({ pastas: [] }) })); await a.abrir(UUID); await assentar();
   const nova = todos(a.raiz).find((n) => n.tag === "button" && /Nova mensagem/.test(texto(n))); assert.equal(nova.attrs["aria-disabled"], undefined, "com conta conectada, Nova mensagem está ativa"); nova.onclick();
-  assert.equal(comClasse(a.raiz, "inb-janela")[0].attrs["data-painel"], "leitura", "no iPhone o editor é tela própria"); assert.match(texto(a.raiz), /De\s+pessoa@icloud\.example/);
+  assert.equal(comClasse(a.raiz, "inb-janela")[0].attrs["data-painel"], "leitura", "no iPhone o editor é tela própria"); assert.match(texto(a.raiz), /De\s+Pessoal\s+pessoa@icloud\.example/);   /* Lote 1 (19/12/2026): o De mostra o nome da conta e o endereço */
   assert.ok(campo(a.raiz, "inb-c-para") && campo(a.raiz, "inb-c-assunto") && campo(a.raiz, "inb-c-texto") && !campo(a.raiz, "inb-c-cc"), "Para, Assunto e Mensagem; Cc/Cco sob demanda");
   botao(a.raiz, "Adicionar Cc/Cco").onclick(); assert.ok(campo(a.raiz, "inb-c-cc") && campo(a.raiz, "inb-c-cco"));
   assert.equal(campo(a.raiz, "inb-c-para").attrs.autocapitalize, "none"); assert.equal(campo(a.raiz, "inb-c-para").attrs.inputmode, "email");

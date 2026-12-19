@@ -3741,3 +3741,16 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Próximo lote a definir com o dono. Acompanhamento normal da Saúde: a análise automática aparece a partir do próximo treino de força; custo do mês em `ia_custos`.
+
+## 19/12/2026 · RAC Inbox: roteiro da evolução e Lote 1 (clareza das contas e gestos, versão 2026-12-19.2)
+
+### 1. O que fizemos
+- **Auditoria do estado real do Inbox em produção:** 4 contas conectadas sincronizando a cada 2 min; aviso instantâneo ativo nas 2 contas Gmail e no Outlook; função `rac-inbox` v36; pastas de Arquivo nunca sincronizadas. Causa da confusão relatada pelo dono: na Caixa unificada a mensagem nova saía pela primeira conta que envia, sem escolha, e as linhas não mostravam a conta.
+- **Entrevista de produto com o dono:** nomes (Pessoal, Profissional, Antigo, Outlook), conta padrão Pessoal, De pela última conversa (nunca a Antigo), resposta pela conta que recebeu, gestos curto e longo, e o roteiro dos Lotes 1 a 5 cobrindo todo o pedido (`docs/inbox.md`, "Evolução 2026-12").
+- **Lote 1 (só site):** nome e cor por conta, marca da conta na Caixa unificada, pílulas de caixa no iPhone, Arquivadas unificada, De inteligente, gestos com Desfazer. Testes: `inbox_contas_gestos` (novo) e todos os `inbox_*` verdes localmente (434); visual no Chromium (iPhone 440 × 956 e 1440, claro e escuro) com `scripts/validacao_visual_inbox_contas.mjs`.
+
+### 2. O que estamos fazendo
+- Publicação do Lote 1 (PR, CI, merge, Pages) e gravação em produção dos nomes e das preferências decididos pelo dono.
+
+### 3. O que vamos fazer
+- Validação do dono no iPhone real; depois o Lote 2 (busca nas 4 contas, histórico por contato, duplicadas e PDF).

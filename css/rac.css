@@ -1135,7 +1135,7 @@ html.logado.rt #barra,.voltarbtn,.topobtn,.capbtn{-webkit-transform:translate3d(
 .inb-subtit{margin:var(--rac-esp-4) var(--rac-esp-2) var(--rac-esp-1);color:var(--rac-texto-2);font-size:var(--rac-fs-texto)}
 .inb-subtit--pastas{margin-top:var(--rac-esp-5);padding-top:var(--rac-esp-3);border-top:1px solid var(--rac-borda)}
 .inb-contas{display:flex;flex-direction:column;gap:2px}
-.inb-unificada .inb-item-nome{font-weight:600}
+.inb-unificada .inb-item-nome,.inb-unificada-arquivo .inb-item-nome{font-weight:600}
 .inb-badge{flex:none;min-width:28px;padding:2px var(--rac-esp-2);border-radius:var(--rac-raio-pilula);background:var(--rac-dodger);color:var(--rac-sobre-fill);font-size:var(--rac-fs-legenda);font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
 .inb-conta--sel{box-shadow:inset 3px 0 0 var(--rac-ok-fill)}
 .inb-conta .inb-badge{margin-left:auto}
@@ -2022,3 +2022,67 @@ html.aj-arrastando,html.aj-arrastando *{-webkit-user-select:none;user-select:non
 .aj-cr-nome{padding:var(--rac-esp-1) 0}
 .aj-cr-sub{flex-basis:100%;color:var(--rac-texto-2)}
 .aj-mn-off .aj-cr-sub{opacity:.7}
+
+/* ===== Inbox · evolução Lote 1 (19/12/2026): marca e cor da conta, De, pílulas de caixa, gestos e desfazer ===== */
+.inb-conta-marca{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;font-size:var(--rac-fs-legenda);font-weight:600;color:var(--rac-texto-2);white-space:nowrap}
+.inb-conta-marca .inb-cat-ponto{flex:none;width:8px;height:8px;border-radius:50%}
+.inb-conta-marca-txt{overflow:hidden;text-overflow:ellipsis}
+.inb-conta-marca--linha{max-width:96px}
+.inb-de-conta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:var(--rac-fs-legenda);color:var(--rac-texto-2)}
+.inb-avatar--c0{background:var(--rac-cat-carreira-bg);color:var(--rac-cat-carreira-fg)}.inb-avatar--c1{background:var(--rac-cat-financas-bg);color:var(--rac-cat-financas-fg)}
+.inb-avatar--c2{background:var(--rac-cat-saude-bg);color:var(--rac-cat-saude-fg)}.inb-avatar--c3{background:var(--rac-cat-compras-bg);color:var(--rac-cat-compras-fg)}
+.inb-avatar--c4{background:var(--rac-cat-familia-bg);color:var(--rac-cat-familia-fg)}.inb-avatar--c5{background:var(--rac-cat-educacao-bg);color:var(--rac-cat-educacao-fg)}
+.inb-avatar--c6{background:var(--rac-cat-agenda-bg);color:var(--rac-cat-agenda-fg)}.inb-avatar--c7{background:var(--rac-cat-esportes-bg);color:var(--rac-cat-esportes-fg)}
+/* De: uma opção por conta que escreve (toque grande), a escolhida destacada */
+.inb-de-escolha{display:flex;flex-direction:column;gap:var(--rac-esp-2);min-width:0}
+.inb-de-rot{font-size:var(--rac-fs-sec);font-weight:600;color:var(--rac-texto-2)}
+.inb-de-opcoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:var(--rac-esp-2)}
+.inb-de-opc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:var(--rac-alvo);min-width:0;padding:var(--rac-esp-2) var(--rac-esp-3);border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-2);background:var(--rac-papel);color:var(--rac-texto);font:inherit;text-align:left;cursor:pointer}
+.inb-de-opc .inb-conta-marca{font-size:var(--rac-fs-sec);color:var(--rac-texto)}
+.inb-de-opc--ativa{border-color:var(--rac-info);box-shadow:0 0 0 2px var(--rac-info) inset;background:var(--rac-azul-suave)}
+.inb-de-end2{max-width:100%;font-size:var(--rac-fs-legenda);color:var(--rac-texto-2);overflow-wrap:anywhere}
+.inb-de-fixo{display:flex;flex-wrap:wrap;align-items:center;gap:var(--rac-esp-2)}
+.inb-de-fixo .inb-conta-marca{font-size:var(--rac-fs-sec);color:var(--rac-texto)}
+/* pílulas de caixa: só no celular (no computador a lateral já mostra as contas) */
+.inb-chips{display:none}
+.inb-chip-conta{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 var(--rac-esp-3);border:1px solid var(--rac-linha-campo);border-radius:var(--rac-raio-pilula);background:var(--rac-papel);color:var(--rac-texto);font:inherit;font-size:var(--rac-fs-sec);font-weight:600;cursor:pointer;white-space:nowrap}
+.inb-chip-conta .inb-cat-ponto{width:9px;height:9px;border-radius:50%}
+.inb-chip-conta--ativa{border-color:var(--rac-info);background:var(--rac-azul-suave);color:var(--rac-info)}
+.inb-chip-n{min-width:20px;padding:0 6px;border-radius:var(--rac-raio-pilula);background:var(--rac-info);color:var(--rac-papel);font-size:var(--rac-fs-legenda);line-height:20px;text-align:center}
+@media(max-width:860px){
+  .inb-chips{display:flex;gap:var(--rac-esp-2);padding:0 0 var(--rac-esp-2);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .inb-chips::-webkit-scrollbar{display:none}
+}
+/* gestos: a linha anda com o dedo sobre um fundo que mostra a ação (← Arquivar/Excluir, → Lida/Estrela) */
+.inb-gesto{position:relative;overflow:hidden}
+.inb-gesto>.inb-linha{touch-action:pan-y;background:var(--rac-papel)}
+.inb-gesto--ativo>.inb-linha{transition:none;z-index:1}
+.inb-gesto:not(.inb-gesto--ativo)>.inb-linha{transition:transform .18s ease}
+.inb-gesto-fundo{position:absolute;inset:0;display:none;align-items:center;padding:0 var(--rac-esp-5);font-weight:700;color:var(--rac-papel)}
+.inb-gesto--ativo>.inb-gesto-fundo{display:flex;background:var(--rac-neutro)}
+.inb-gesto[data-gesto^="esq"]>.inb-gesto-fundo{justify-content:flex-end}
+.inb-gesto[data-gesto="esq-curto"]>.inb-gesto-fundo{background:var(--rac-ok)}
+.inb-gesto[data-gesto="esq-longo"]>.inb-gesto-fundo{background:var(--rac-erro)}
+.inb-gesto[data-gesto="dir-curto"]>.inb-gesto-fundo{background:var(--rac-info)}
+.inb-gesto[data-gesto="dir-longo"]>.inb-gesto-fundo{background:var(--rac-aviso)}
+@media (prefers-reduced-motion:reduce){.inb-gesto:not(.inb-gesto--ativo)>.inb-linha{transition:none}}
+/* desfazer: barra fixa embaixo, acima da área segura */
+.inb-desfazer{position:fixed;left:50%;bottom:calc(var(--rac-esp-5) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:var(--rac-esp-3);max-width:calc(100vw - 2*var(--rac-esp-4));padding:var(--rac-esp-2) var(--rac-esp-2) var(--rac-esp-2) var(--rac-esp-4);border-radius:var(--rac-raio-pilula);background:var(--rac-texto);color:var(--rac-papel);box-shadow:var(--rac-sombra-3)}
+.inb-desfazer-txt{font-weight:600;font-size:var(--rac-fs-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Gerenciar contas: identidade */
+.inb-gc-ident{display:flex;flex-direction:column;gap:var(--rac-esp-2);padding:var(--rac-esp-3) 0 0;border-top:1px solid var(--rac-linha,var(--rac-papel-2));margin-top:var(--rac-esp-3)}
+.inb-gc-nome-linha{display:flex;gap:var(--rac-esp-2);align-items:center}.inb-gc-nome-linha .rac-campo-entrada{flex:1;min-width:0}
+.inb-gc-cores-linha{display:flex;align-items:center;gap:var(--rac-esp-3);flex-wrap:wrap}
+.inb-gc-cores{display:flex;flex-wrap:wrap;gap:2px}
+.inb-gc-cor{display:grid;place-items:center;width:var(--rac-alvo);height:var(--rac-alvo);border:2px solid transparent;border-radius:50%;background:transparent;cursor:pointer}
+.inb-gc-cor .inb-cat-ponto{width:18px;height:18px;border-radius:50%}
+.inb-gc-cor--ativa{border-color:var(--rac-info)}
+.inb-gc-identidades .inb-gc-ident:first-child{border-top:0;margin-top:0;padding-top:0}
+.inb-gc-ident-tit{display:flex;flex-wrap:wrap;align-items:center;gap:var(--rac-esp-2)}.inb-gc-ident-tit .inb-conta-marca{font-size:var(--rac-fs-corpo,1rem);color:var(--rac-texto)}
+.inb-sw{display:flex;align-items:center;gap:var(--rac-esp-3);min-height:var(--rac-alvo);padding:0;border:0;background:transparent;color:var(--rac-texto);font:inherit;font-size:var(--rac-fs-sec);text-align:left;cursor:pointer}
+.inb-sw-trilho{flex:none;position:relative;width:42px;height:26px;border-radius:var(--rac-raio-pilula);background:var(--rac-neutro);transition:background .15s}
+.inb-sw-bola{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--rac-papel);transition:transform .15s}
+.inb-sw--on .inb-sw-trilho{background:var(--rac-info)}.inb-sw--on .inb-sw-bola{transform:translateX(16px)}
+@media (prefers-reduced-motion:reduce){.inb-sw-trilho,.inb-sw-bola{transition:none}}
+.inb-gc-lista{grid-template-columns:minmax(0,1fr)}.inb-gc-lista>*{min-width:0}   /* nenhum cartão (nome ou endereço comprido) alarga a coluna */
+.inb-gc-ident-tit .inb-conta-marca,.inb-de-opc .inb-conta-marca{white-space:normal}.inb-gc-ident-tit .inb-conta-marca-txt,.inb-de-opc .inb-conta-marca-txt{overflow:visible;overflow-wrap:anywhere}

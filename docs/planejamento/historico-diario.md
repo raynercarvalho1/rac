@@ -3756,7 +3756,7 @@ Família e da Casa.
 - **Lote 2 (site `2026-12-19.3`, função `rac-inbox@i4.13`, sem migration nem Worker):** busca em todas as pastas e nas 4 contas (cache na hora; Gmail e Outlook no provedor depois de uma pausa, pela operação nova `buscar_mensagens`, que grava só o cabeçalho dos achados, em silêncio), histórico por contato (tocar no remetente), duplicadas marcadas ("Também em") e PDF da mensagem, da conversa, das selecionadas e do histórico. Testes: `inbox_busca_contato_pdf` (novo), busca no Gmail e no Outlook com Postgres de verdade, todos os `inbox_*`, núcleo, estrutura e segurança verdes localmente (693); visual no Chromium (iPhone 440 × 956 e 1440, claro e escuro) com `scripts/validacao_visual_inbox_busca.mjs`.
 
 ### 2. O que estamos fazendo
-- Publicação do Lote 2: PR, CI, merge, função `rac-inbox` pelo workflow `funcoes-publicar.yml` e Pages.
+- Lote 2 publicado e conferido: PR #301 com CI verde, mesclado (`51c67ec`); função `rac-inbox@i4.13` publicada pelo workflow `funcoes-publicar.yml` (run 50509767953, versão ativa 37, conferida pela leitura da função); Pages servindo `sw.js` e `index.html` em `2026-12-19.3`. Falta a validação do dono no iPhone.
 
 ### 3. O que vamos fazer
 - Validação do Lote 2 no iPhone real; busca no provedor do iCloud (comando novo no Worker, com revisão do dono); depois o Lote 3 (Contatos, modelos, assinatura por conta, IA com teto de US$ 5/mês).

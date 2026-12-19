@@ -3784,8 +3784,10 @@ Família e da Casa.
 - **Lote 4 implementado e testado localmente:** marcadores do Gmail (rótulos e abas), categorias do Outlook e "Importante" guardados na sincronização (migration `101`, colunas `marcadores` e `importante`) e mostrados na lista, na leitura e no filtro, só leitura; "Baixar original (.eml)" no Gmail e no Outlook (operação `baixar_eml`, até 10 MB, entregue no aparelho e não guardada; iCloud explica que ainda não há); Central de anexos nas Ferramentas (filtros por conta, período e busca; arquivos lidos na hora); "O que cada conta faz" em Gerenciar; assinatura formatada (negrito, itálico, link, logotipo por endereço https) enviada como texto + HTML só pelo Gmail e pelo Outlook. Função `rac-inbox@i4.14`; sem mudança no Worker nem na `rac-ia`.
 - **Testes locais:** `tests/inbox_lote4.test.mjs` (9) e os `inbox_*` atualizados (Gmail e Outlook com marcadores, `.eml` e MIME alternativo; HTML nunca vai ao Worker do iCloud); validação visual `scripts/validacao_visual_inbox_lote4.mjs` sem rolagem lateral, sem texto cortado e alvos ≥ 34 px (iPhone 440 × 956 e 1440, claro e escuro). Os testes acharam e corrigiram um caso: assinatura em texto com algo a mais na última linha não pode levar o HTML.
 
+- **Publicado e conferido (SQL → função → site):** migration 101 aplicada em produção e conferida por leitura (colunas `marcadores` jsonb e `importante` boolean, índice `inbox_ref_importante`, RLS mantido, 595 linhas intactas); PR #304 com CI completo verde e mesclado na `main` (commit `a5e79c2`); `rac-inbox` publicada pelo workflow `funcoes-publicar.yml` (run 50538496687, sucesso) e a versão ativa (v38) traz `rac-inbox@i4.14` e `baixar_eml`; site servindo `2026-12-19.6` (sw.js e app.js conferidos em raynercarvalho.com.br, com `inboxAnexosTela` no inbox.js).
+
 ### 2. O que estamos fazendo
-- Publicação na ordem SQL (migration 101) → função (`rac-inbox@i4.14`) → site (`2026-12-19.6`), com a conferência registrada aqui quando concluída.
+- Aguardando a validação do Lote 4 pelo dono no iPhone real.
 
 ### 3. O que vamos fazer
 - Validação do Lote 4 pelo dono no iPhone real (as mensagens novas já chegam com marcadores e Importante; as recentes ganham na próxima releitura da janela de cada pasta, até 1 hora; as antigas ficam sem até voltarem a ser sincronizadas).

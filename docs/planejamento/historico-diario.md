@@ -3711,3 +3711,19 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Conferência do dono no iPhone real; Lote 3 (IA).
+
+## 19/12/2026 · Saúde Lote 3: IA da Saúde (versão 2026-12-19.1)
+
+### 1. O que fizemos
+- **Função `rac-ia`:** ações `saude.dia`, `saude.treino` e `saude.pergunta` (só REAL, só dono), com validação de que todo número da resposta está nos fatos; `saude.dia` e `saude.treino` entram na porta da rotina.
+- **Banco (migration 099):** tabela `saude_ia` (só do dono, mfa, backup para exportar), gatilho que confere `ia_uso` e recusa alteração, poda das perguntas em 10; as três ações liberadas em REAL e teto de US$ 5/mês para `saude`.
+- **Função `garmin`:** na rotina horária dos resumos, o resumo do dia (6h a 12h, assim que o sono chega) com uma linha na notificação da manhã e a análise dos treinos de força recentes (módulo puro `saude_ia.ts`).
+- **Site:** na aba Hoje, **Resumo da manhã** e **Pergunte à IA** (últimas 10); na página do treino de força, **Análise do treino**. Notificações: tipo "Resumo do dia com IA" na Saúde.
+- **Registros:** decisão 33, `docs/saude.md`, `docs/rac-intelligence.md` (quarta exceção do dono) e RAC Knowledge.
+- **Testes:** `saude_ia` (novo, inclui o banco no PGlite), `saude_tela`, `ia`, `newsletter`, `resumos`, `notificacoes`, `seguranca_catalogo`, `central`, `banco_lote3`, `nucleo`, `estrutura` e os de versão verdes localmente. Visual no Chromium (iPhone 440 × 956, tablet e PC, claro e escuro) com `scripts/validacao_visual_saude_lote3.mjs`: sem rolagem lateral, texto cortado ou elemento fora do cartão.
+
+### 2. O que estamos fazendo
+- PR, CI, merge e publicação na ordem banco → `rac-ia` → `garmin` → site, com conferência por leitura.
+
+### 3. O que vamos fazer
+- Conferir no iPhone real o primeiro resumo da manhã e a primeira análise de treino; acompanhar o custo do mês em `ia_custos`.

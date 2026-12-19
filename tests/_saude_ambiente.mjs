@@ -14,8 +14,8 @@ export const agoraMenos = (h) => new Date(Date.now() - h * 3600e3).toISOString()
 
 /* banco falso: tab = { garmin_dia: [...], garmin_ativ: [...] }; erro = { garmin_dia: "mensagem" } faz a tabela falhar; atraso = { garmin_dia: ms } demora a resposta.
    Só entende o que o site usa: select, gte, order (uma coluna), range, limit. Registra cada consulta (tabela, operações e quantas linhas entregou). */
-export function bancoSaude({ garmin_dia = [], garmin_ativ = [], garmin_series = [], erro = {}, atraso = {}, invoke } = {}) {
-  const log = [], tab = { garmin_dia, garmin_ativ, garmin_series }, chamadas = { invoke: [] };
+export function bancoSaude({ garmin_dia = [], garmin_ativ = [], garmin_series = [], saude_ia = [], erro = {}, atraso = {}, invoke } = {}) {
+  const log = [], tab = { garmin_dia, garmin_ativ, garmin_series, saude_ia }, chamadas = { invoke: [] };
   function consulta(t) {
     const st = { t, ops: [], entregues: null }; log.push(st);
     const f = []; let ord = null, rng = null, lim = null;
@@ -31,7 +31,7 @@ export function bancoSaude({ garmin_dia = [], garmin_ativ = [], garmin_series = 
     const q = { select(c) { st.ops.push(["select", c]); return q; }, gte(c, v) { f.push([c, v]); st.ops.push(["gte", c, v]); return q; },
       order(c, o) { ord = { c, asc: !o || o.ascending !== false }; st.ops.push(["order", c, ord.asc]); return q; }, range(a, b) { rng = [a, b]; st.ops.push(["range", a, b]); return q; },
       limit(n) { lim = n; st.ops.push(["limit", n]); return q; }, eq(c, v) { f.push([c, v, "eq"]); st.ops.push(["eq", c, v]); return q; },
-      insert() { st.ops.push(["insert"]); return q; }, update(v) { st.ops.push(["update", v]); return q; }, upsert() { st.ops.push(["upsert"]); return q; }, delete() { st.ops.push(["delete"]); return q; },
+      insert(v) { st.ops.push(["insert", v]); return q; }, update(v) { st.ops.push(["update", v]); return q; }, upsert() { st.ops.push(["upsert"]); return q; }, delete() { st.ops.push(["delete"]); return q; },
       then(a, b) { return rodar().then(a, b); } };
     return q;
   }

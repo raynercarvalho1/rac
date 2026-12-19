@@ -63,12 +63,13 @@ test("ntfStatus: a frase de cada situação do histórico, sem inventar entrega"
 
 test("seções do resumo: desligar a categoria ou o tipo tira a linha; o geral desligado tira tudo", () => {
   const dia = "2026-12-17";
-  const d = { dia, chuva: "☔ Chuva hoje.", agenda: [{ data: dia, t: "Olivia: vacina", casa: true }, { data: dia, t: "MBA: aula" }], acabando: ["Leite"], diasSemTreino: 5, garminDesde: "2026-12-10T09:00:00Z", capturas: 2, sinais: ["Monitor: inbox"] };
+  const d = { dia, chuva: "☔ Chuva hoje.", agenda: [{ data: dia, t: "Olivia: vacina", casa: true }, { data: dia, t: "MBA: aula" }], acabando: ["Leite"], diasSemTreino: 5, garminDesde: "2026-12-10T09:00:00Z", capturas: 2, sinais: ["Monitor: inbox"], saudeIA: "Noite boa: 7.5 h de sono." };
   const tudo = secoesDoResumo({});
   assert.ok(Object.values(tudo).every(Boolean));
   assert.deepEqual(filtrarResumo(d, tudo), d);
   const semSaude = filtrarResumo(d, secoesDoResumo({ cats: { saude: { ativo: false } } }));
-  assert.equal(semSaude.diasSemTreino, null); assert.equal(semSaude.garminDesde, null); assert.equal(semSaude.capturas, 2);
+  assert.equal(semSaude.diasSemTreino, null); assert.equal(semSaude.garminDesde, null); assert.equal(semSaude.saudeIA, null, "Saúde desligada tira também a linha da IA (Lote 3)");
+  assert.equal(filtrarResumo(d, secoesDoResumo({ cats: { saude: { tipos: { ia: false } } } })).saudeIA, null); assert.match(montarManha(filtrarResumo(d, tudo)).corpo, /🧠 Noite boa: 7\.5 h de sono\./); assert.equal(semSaude.capturas, 2);
   const semCasa = filtrarResumo(d, secoesDoResumo({ cats: { casa: { tipos: { eventos: false } } } }));
   assert.deepEqual(semCasa.agenda.map((e) => e.t), ["MBA: aula"]);
   const semChuva = filtrarResumo(d, secoesDoResumo({ cats: { agenda: { tipos: { chuva: false } } } }));

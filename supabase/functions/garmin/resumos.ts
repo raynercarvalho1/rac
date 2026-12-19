@@ -48,6 +48,7 @@ export type DadosResumo = {
   garminDesde?: string | null; /* última gravação da Garmin (ISO) quando está atrasada; null = em dia */
   capturas?: number;           /* itens pendentes na Caixa de entrada */
   sinais?: string[];           /* ocorrências abertas do Monitor (títulos) */
+  saudeIA?: string | null;     /* Saúde Lote 3: a linha do resumo do dia escrito pela IA (só de manhã) */
 };
 
 const dBR = (s: string) => s.slice(8, 10) + "/" + s.slice(5, 7);
@@ -73,13 +74,14 @@ export function montarManha(d: DadosResumo): Aviso | null {
   if (deHoje.length) l.push(`📅 Hoje: ${lista(deHoje.map((e) => e.t), 2)}.`);
   if (atrasados.length) l.push(`⏰ ${plural(atrasados.length, "item atrasado", "itens atrasados")}: ${lista(atrasados.map((e) => e.t), 1)}.`);
   if (d.acabando?.length) l.push(`🛒 Dia de mercado. Possivelmente acabando: ${lista(d.acabando, 5)}.`);
+  if (d.saudeIA) l.push("🧠 " + d.saudeIA);
   if (d.diasSemTreino != null && d.diasSemTreino >= 3) l.push(`🏃 Último treino há ${d.diasSemTreino} dias.`);
   l.push(...pendencias(d));
   if (d.semana?.length) l.push("Sua semana: " + d.semana.join(" · "));
   if (!l.length) return null;
   const domingo = new Date(hoje + "T12:00:00Z").getUTCDay() === 0 && !!d.semana?.length;
   /* o toque abre o conteúdo que gerou o aviso (D-05, decidido em 11/12/2026): Resumo no domingo, Agenda, Lista, Caixa de entrada; sem nada disso, o RAC Hoje */
-  const url = domingo ? "./#resumo" : deHoje.length || atrasados.length ? "./#agenda" : d.acabando?.length ? "./#lista" : d.capturas ? "./#caixa" : "./#rachoje";
+  const url = domingo ? "./#resumo" : deHoje.length || atrasados.length ? "./#agenda" : d.acabando?.length ? "./#lista" : d.capturas ? "./#caixa" : d.saudeIA ? "./#saude" : "./#rachoje";
   return { titulo: domingo ? "Bom dia · resumo da semana" : "Bom dia · seu dia no RAC", corpo: l.join("\n"), url, tag: "resumo-manha", linhas: l.length };
 }
 
@@ -122,7 +124,7 @@ export function fraseChuva(h: { time: string[]; precipitation_probability: numbe
    A casa (Fernanda) não recebe resumo desde 17/12/2026 (decisão do dono): os resumos da casa da Entrega 5 saíram daqui. */
 export const SECOES_RESUMO = {
   compromissos: ["agenda", "compromissos"], chuva: ["agenda", "chuva"], casa: ["casa", "eventos"], acabando: ["compras", "acabando"],
-  treino: ["saude", "treino"], garmin: ["saude", "garmin"], sinais: ["ia", "sinais"], caixa: ["ia", "caixa"],
+  treino: ["saude", "treino"], garmin: ["saude", "garmin"], saudeia: ["saude", "ia"], sinais: ["ia", "sinais"], caixa: ["ia", "caixa"],
 } as const;
 export type Secoes = Record<keyof typeof SECOES_RESUMO, boolean>;
 export function secoesDoResumo(v: unknown): Secoes {
@@ -144,6 +146,7 @@ export function filtrarResumo(d: DadosResumo, s: Secoes): DadosResumo {
     diasSemTreino: s.treino ? d.diasSemTreino ?? null : null,
     garminDesde: s.garmin ? d.garminDesde ?? null : null,
     sinais: s.sinais ? d.sinais ?? [] : [],
+    saudeIA: s.saudeia ? d.saudeIA ?? null : null,
     capturas: s.caixa ? d.capturas ?? 0 : 0,
   };
 }

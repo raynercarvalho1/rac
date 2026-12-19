@@ -34,12 +34,12 @@ const abas = (raiz) => porClasse(raiz, "sh-abas")[0].children.map((a) => ({ href
 
 const MES3 = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 /* monta o site: a fonte, o núcleo e os arquivos da Saúde de verdade; devolve o contexto e o que a tela fez */
-function tela({ dias = [...LEGADO_DIAS, ...gerarDias(120)], ativs = [...LEGADO_ATIVS, ...gerarAtivs(60)], series = [], erro = {}, prefs, semExternos = true, invoke, atuaisPessoal = {} } = {}) {
-  const banco = bancoSaude({ garmin_dia: dias, garmin_ativ: ativs, garmin_series: series, erro, invoke }), root = el("div"), gravados = [], rolagens = [];
+function tela({ dias = [...LEGADO_DIAS, ...gerarDias(120)], ativs = [...LEGADO_ATIVS, ...gerarAtivs(60)], series = [], ia = [], erro = {}, prefs, semExternos = true, invoke, atuaisPessoal = {}, extra = {} } = {}) {
+  const banco = bancoSaude({ garmin_dia: dias, garmin_ativ: ativs, garmin_series: series, saude_ia: ia, erro, invoke }), root = el("div"), gravados = [], rolagens = [];
   const ctx = ambienteBase(banco, { h: el, $: () => root, panel: (t, s) => el("div", { class: "panel" }, el("h2", { text: t }), s ? el("p", { text: s }) : null), MES3, ATU: { semExternos, ultima: {} },
     PESSOAL: { ...(prefs ? { saudePrefs: prefs } : {}), ...atuaisPessoal }, pessoalGravar: (k, v, f) => { ctx.PESSOAL[k] = v; gravados.push([k, v]); if (f) f(); },
     racDica: { ligar: (alvo, f) => { alvo.dica = f; return alvo; }, em() {}, fechar() {} }, vbFim() {}, vbRotulo: (c, b) => el("span", { class: "vbl" }, el("b", { text: c }), el("small", { text: b })),
-    atuModulo() {}, atuLer: (f) => Promise.resolve().then(f), location: { hash: "" }, window: null, document: { querySelector: () => null, head: { appendChild() {} }, createElement: () => ({}) } });
+    atuModulo() {}, atuLer: (f) => Promise.resolve().then(f), location: { hash: "" }, window: null, document: { querySelector: () => null, head: { appendChild() {} }, createElement: () => ({}) }, ...extra });
   ctx.window = Object.assign(ctx, { scrollTo: (x, y) => rolagens.push(y), confirm: () => true });
   for (const f of ["js/kit.js", "js/graficos.js", "js/saude.js", "js/saude-hub.js"]) vm.runInContext(ler(f), ctx, { filename: f });
   return Object.assign(ctx, { banco, root, gravados, rolagens });
@@ -345,3 +345,48 @@ test("Saúde · página do treino: Pesos e exercícios lê a linha guardada, val
   const sem = tela({ semExternos: false, invoke: () => Promise.resolve({ data: detalhe, error: null }) }); await abrir(sem, undefined, "1000"); await pausa(30);
   assert.match(texto(cartao(sem.root, "Pesos e exercícios")), /ainda não foram guardadas/);
 });
+
+/* ---------- IA da Saúde (Lote 3, 18/12/2026): resumo da manhã, perguntas livres e análise do treino ---------- */
+const IA_DIA = (ref, linha = "Noite de 7.5 h e VFC estável: bom dia para treinar.") => ({ tipo: "dia", ref, pergunta: null, resultado: { linha, resumo: "Você dormiu bem e acordou com energia.", foco: "Treino moderado." }, criado: ref + "T09:25:00Z" });
+test("Saúde · Hoje: Resumo da manhã mostra o de hoje (ou o último, com a data), estados vazio e erro, e some com valores ocultos", async () => {
+  const c = tela({ ia: [IA_DIA(HOJE)] }); await abrir(c); await pausa(30);
+  const r = cartao(c.root, "Resumo da manhã"); assert.ok(r, "o cartão aparece no Hoje");
+  assert.match(texto(r), /Noite de 7\.5 h e VFC estável/); assert.match(texto(r), /Para hoje: Treino moderado\./); assert.match(texto(r), /não é orientação médica/); assert.ok(!/Resumo de/.test(texto(r)));
+  const velho = tela({ ia: [IA_DIA(dia(-1))] }); await abrir(velho); await pausa(30);
+  assert.match(texto(cartao(velho.root, "Resumo da manhã")), new RegExp("Resumo de " + dia(-1).slice(8, 10) + "/" + dia(-1).slice(5, 7)));
+  const vazio = tela(); await abrir(vazio); await pausa(30); assert.match(texto(cartao(vazio.root, "Resumo da manhã")), /a partir das 6h/);
+  const falha = tela({ erro: { saude_ia: "fora do ar" } }); await abrir(falha); await pausa(30);
+  assert.ok(botao(cartao(falha.root, "Resumo da manhã"), "Tentar de novo")); assert.equal(falha.banco.lidas("saude_ia"), 1, "uma leitura só por visita");
+  const oculto = tela({ ia: [IA_DIA(HOJE)], prefs: { ocultar: true } }); await abrir(oculto); await pausa(30);
+  assert.equal(cartao(oculto.root, "Resumo da manhã"), undefined); assert.equal(cartao(oculto.root, "Pergunte à IA"), undefined);
+});
+
+test("Saúde · Pergunte à IA: uma chamada por toque, só números vão junto, só resposta REAL é guardada (com a chamada), lista das 10 últimas", async () => {
+  const enviados = [];
+  const racIA = (m, a, e, ctx, k) => { enviados.push({ m, a, e, ctx, k }); return Promise.resolve(enviados.length === 1 ? { ok: true, modo: "REAL", id: "uso-1", resultado: { resposta: "Sua média foi boa." }, consumo: { modelo: "claude-haiku-5-5", estimado_rac_usd: 0.0004 } } : { ok: false, modo: "DEMO", erro: { codigo: "sem_real", mensagem: "IA indisponível." } }); };
+  const antigas = [{ tipo: "pergunta", ref: "k-antiga-1", pergunta: "Dormi bem?", resultado: { resposta: "Sim, na média." }, criado: dia(-2) + "T10:00:00Z" }];
+  const c = tela({ ia: antigas, extra: { racIA, iaNovaChave: () => "chave-teste-0001" } }); await abrir(c); await pausa(30);
+  const p = cartao(c.root, "Pergunte à IA"); assert.ok(p); assert.match(texto(p), /Dormi bem\? Sim, na média\./);
+  const ta = todos(p, (x) => x.tag === "textarea")[0];
+  ta.value = "  "; botao(p, "Perguntar").onclick(); await pausa(30); assert.equal(enviados.length, 0, "pergunta vazia não chama"); assert.match(texto(p), /Escreva a pergunta/);
+  ta.value = "Estou treinando o suficiente?\nresponda"; botao(p, "Perguntar").onclick(); await pausa(30);
+  assert.equal(enviados.length, 1); const e = enviados[0];
+  assert.deepEqual([e.m, e.a, e.ctx.data, e.k], ["saude", "saude.pergunta", HOJE, "chave-teste-0001"]);
+  assert.match(e.e.texto, /^pergunta: Estou treinando o suficiente\? responda\n/, "a pergunta numa linha só, no começo"); assert.match(e.e.texto, /^media_30_dias: /m); assert.deepEqual(js(e.e.imagens), []);
+  assert.ok(!/Treino \d|local|Parque/i.test(e.e.texto), "nenhum nome de treino nem local");
+  const ins = c.banco.escritas().filter((x) => x.t === "saude_ia").map((x) => x.ops.find((o) => o[0] === "insert")[1]);
+  assert.deepEqual(js(ins), [{ tipo: "pergunta", ref: "chave-teste-0001", pergunta: "Estou treinando o suficiente? responda", resultado: { resposta: "Sua média foi boa." }, modelo: "claude-haiku-5-5", ia_uso_id: "uso-1", chave: "chave-teste-0001" }]);
+  const p2 = cartao(c.root, "Pergunte à IA"); assert.match(texto(p2), /Sua média foi boa\./); assert.equal(ta.value, "");
+  ta.value = "E o sono?"; botao(p2, "Perguntar").onclick(); await pausa(30);
+  assert.equal(enviados.length, 2); assert.match(texto(p2), /IA indisponível/); assert.equal(c.banco.escritas().filter((x) => x.t === "saude_ia").length, 1, "DEMO nunca é guardado");
+});
+
+test("Saúde · página do treino: Análise do treino mostra o que a rotina gravou; sem análise, explica quando sai", async () => {
+  const detalhe = { resumo: {}, rota: [], serie: [], voltas: [], series: [{ exercicio: "Supino", reps: 10, tempo: 30 }] };
+  const ia = [{ tipo: "treino", ref: "1000", pergunta: null, resultado: { resumo: "Treino com 12 séries.", destaques: ["Supino subiu de repetições."], proximo: "Mantenha." }, criado: HOJE + "T12:00:00Z" }];
+  const c = tela({ ia, semExternos: false, invoke: () => Promise.resolve({ data: detalhe, error: null }) }); await abrir(c, undefined, "1000"); await pausa(30);
+  const a = cartao(c.root, "Análise do treino"); assert.ok(a); assert.match(texto(a), /Treino com 12 séries\./); assert.match(texto(a), /✓ Supino subiu/); assert.match(texto(a), /Próximo treino: Mantenha\./);
+  const sem = tela({ semExternos: false, invoke: () => Promise.resolve({ data: detalhe, error: null }) }); await abrir(sem, undefined, "1000"); await pausa(30);
+  assert.match(texto(cartao(sem.root, "Análise do treino")), /algumas horas depois do treino/);
+});
+

@@ -1,10 +1,10 @@
 // RAC Intelligence: pedido feito pela rotina do servidor (sem login), puro e testado em tests/newsletter.test.mjs.
-// Só a função rac-newsletter chama por aqui, repassando a senha da rotina (x-rac-rotina, conferida no banco por
+// A função rac-newsletter (e, desde o Lote 3 da Saúde, a garmin) chama por aqui, repassando a senha da rotina (x-rac-rotina, conferida no banco por
 // rac_rotina_ok, a mesma do agendamento): é como o resumo da Newsletter sai às 6h, 12h e 18h sem o dono abrir o site.
 // Só as ações desta lista podem vir da rotina; o resto do caminho é o mesmo do site (papel, modo, liberação por ação,
 // reserva, idempotência, orçamento e validação), em nome do dono informado.
 
-export const ACOES_ROTINA = ["newsletter.resumo"];
+export const ACOES_ROTINA = ["newsletter.resumo", "saude.dia", "saude.treino"];   /* Saúde Lote 3: a função garmin pede o resumo do dia e a análise de cada treino de força */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export type PedidoRotina = { ok: true; dono: string; pedido: Record<string, unknown> } | { ok: false; codigo: string };

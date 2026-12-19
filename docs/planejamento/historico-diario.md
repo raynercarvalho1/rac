@@ -3694,3 +3694,19 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Parte 2b (tela): progressão por exercício, peso digitado por série, mapa de calor das caminhadas e km das caminhadas na Evolução.
+
+## 18/12/2026 · Saúde Lote 2, parte 2b: telas de força, peso digitado, mapa de calor e km das caminhadas (versão 2026-12-18.8)
+
+### 1. O que fizemos
+- **Treinos:** cartão **Exercícios de força** (só o dono), lido de `garmin_series` sob demanda: chips por exercício, sessões, última data, séries, maior peso, gráfico das 12 últimas sessões e tendência (`NUCLEO.sauForca`). O cartão de musculação passou a apontar para ele.
+- **Página do treino de força:** **Pesos e exercícios**, para digitar o peso e corrigir o nome do exercício por série; grava só a coluna `ajustes` (a função nunca a toca).
+- **Mapa geral:** modo **Calor** (`leaflet.heat` 0.2.0 do jsDelivr, versão exata com SRI em `NUCLEO.SRI_LIBS`), além das Linhas.
+- **Evolução:** **Caminhadas: km por semana** (12 semanas; `NUCLEO.sauKmSemanas`).
+- **Registros:** decisão 32 em `19-registro-de-decisoes.md`, `docs/saude.md` e registro no RAC Knowledge.
+- **Testes:** `saude_tela`, `saude_lote2` (novo), `nucleo`, `sri_cdn` (parte estática), `estrutura` e os de versão verdes localmente. Visual no Chromium (iPhone 440 × 956, tablet e PC, claro e escuro) com `scripts/validacao_visual_saude_lote2.mjs`: sem rolagem lateral, texto cortado ou elemento fora do cartão.
+
+### 2. O que estamos fazendo
+- PR, CI e publicação; a recuperação das séries antigas depende da função publicada (parte 2a).
+
+### 3. O que vamos fazer
+- Conferência do dono no iPhone real; Lote 3 (IA).

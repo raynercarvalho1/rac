@@ -783,6 +783,11 @@ a.ag-dest-titulo:hover{text-decoration:underline}
 @media(max-width:760px){.sh .rh-hero-acoes{width:100%}.sh .rh-hero-acoes .rac-btn{flex:1 1 auto}.sh .rh-hero-acoes .sh-engr{flex:none}.sh .ag-hero-desc{display:none}}
 /* redesenho da Saúde (18/12/2026): ⓘ recolhe o texto fixo de explicação de cada quadro; engrenagem dos Ajustes; selo de relógio atrasado */
 .sh-info{position:relative;flex:none}
+/* Saúde Lote 2: pesos por série na página do treino (número, exercício, repetições, kg) e a linha da tendência */
+.sh-peso-linha{display:grid;grid-template-columns:2.2em minmax(0,1fr) 3.2em 6.5em auto;gap:var(--rac-esp-2);align-items:center}
+.sh-peso-linha .rac-campo-entrada{min-width:0;width:100%;min-height:var(--rac-alvo)}
+.sh-tend{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+@media(max-width:480px){.sh-peso-linha{grid-template-columns:1.8em minmax(0,1fr) 3em 5.2em auto;gap:6px}}
 .sh-info>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:var(--rac-alvo);min-height:var(--rac-alvo);font:600 calc(16px + var(--fz)) var(--f-ui);color:var(--rac-texto-2);border-radius:999px}
 .sh-info>summary::-webkit-details-marker{display:none}
 .sh-info>summary:focus-visible{outline:2px solid var(--rac-dodger);outline-offset:2px}

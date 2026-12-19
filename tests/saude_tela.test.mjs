@@ -34,8 +34,8 @@ const abas = (raiz) => porClasse(raiz, "sh-abas")[0].children.map((a) => ({ href
 
 const MES3 = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 /* monta o site: a fonte, o núcleo e os arquivos da Saúde de verdade; devolve o contexto e o que a tela fez */
-function tela({ dias = [...LEGADO_DIAS, ...gerarDias(120)], ativs = [...LEGADO_ATIVS, ...gerarAtivs(60)], erro = {}, prefs, semExternos = true, invoke, atuaisPessoal = {} } = {}) {
-  const banco = bancoSaude({ garmin_dia: dias, garmin_ativ: ativs, erro, invoke }), root = el("div"), gravados = [], rolagens = [];
+function tela({ dias = [...LEGADO_DIAS, ...gerarDias(120)], ativs = [...LEGADO_ATIVS, ...gerarAtivs(60)], series = [], erro = {}, prefs, semExternos = true, invoke, atuaisPessoal = {} } = {}) {
+  const banco = bancoSaude({ garmin_dia: dias, garmin_ativ: ativs, garmin_series: series, erro, invoke }), root = el("div"), gravados = [], rolagens = [];
   const ctx = ambienteBase(banco, { h: el, $: () => root, panel: (t, s) => el("div", { class: "panel" }, el("h2", { text: t }), s ? el("p", { text: s }) : null), MES3, ATU: { semExternos, ultima: {} },
     PESSOAL: { ...(prefs ? { saudePrefs: prefs } : {}), ...atuaisPessoal }, pessoalGravar: (k, v, f) => { ctx.PESSOAL[k] = v; gravados.push([k, v]); if (f) f(); },
     racDica: { ligar: (alvo, f) => { alvo.dica = f; return alvo; }, em() {}, fechar() {} }, vbFim() {}, vbRotulo: (c, b) => el("span", { class: "vbl" }, el("b", { text: c }), el("small", { text: b })),
@@ -139,7 +139,7 @@ test("Saúde · Atividades: todos os tipos (inclusive os que o quadro antigo esc
   const musc = nLista(); botao(c.root, "30 dias").onclick(); await pausa(); assert.ok(nLista() < musc, "o período reduz a lista");
   botao(c.root, "🚴 Bike").onclick(); await pausa(); assert.ok(nLista() > 0, "a bike aparece na aba Atividades");
   botao(c.root, "Todos").onclick(); botao(c.root, "Tudo").onclick(); await pausa(); assert.ok(nLista() > 0);
-  assert.match(texto(cartao(c.root, "Musculação")), /Mediana do intervalo/); assert.match(texto(cartao(c.root, "Musculação")), /não diz o que foi treinado/); assert.ok(!/peito|costas|perna|bíceps|tríceps|quadríceps/i.test(texto(cartao(c.root, "Musculação"))), "sem grupo muscular");
+  assert.match(texto(cartao(c.root, "Musculação")), /Mediana do intervalo/); assert.match(texto(cartao(c.root, "Musculação")), /Exercícios e pesos estão em “Exercícios de força”/); assert.ok(!/peito|costas|perna|bíceps|tríceps|quadríceps/i.test(texto(cartao(c.root, "Musculação"))), "sem grupo muscular");
   assert.match(texto(cartao(c.root, "Carga semanal")), /Soma da carga de exercício da Garmin/); assert.ok(porClasse(cartao(c.root, "Carga semanal"), "vb").length === 8, "8 semanas, cada barra com valor e rótulo");
   assert.equal(c.erros.length, 0);
 });
@@ -303,4 +303,45 @@ test("Saúde: só o dono vê; nenhuma IA, nenhuma leitura própria do banco, nen
 test("Saúde: os nomes globais novos não repetem os de outros arquivos e a prontidão continua exatamente a mesma", () => {
   const nomes = [...ler("js/saude-hub.js").matchAll(/^\s{2}(?:function|var)\s+([A-Za-z_$][\w$]*)/gm)].map((m) => m[1]); assert.ok(nomes.length > 30 && new Set(nomes).size === nomes.length);
   const dias = gerarDias(80); const pr = N.prontidao(dias, HOJE); assert.ok(pr.nota >= 0 && pr.nota <= 100); assert.deepEqual(N.sauIndicadores(dias, HOJE).prontidao.nota, pr.nota);
+});
+
+/* ---------- Lote 2 (18/12/2026): exercícios de força, km das caminhadas e mapa de calor ---------- */
+test("Saúde · Treinos: Exercícios de força lê garmin_series só uma vez, mostra a progressão do exercício escolhido e o estado sem séries", async () => {
+  const series = [];
+  for (let k = 0; k < 60; k += 3) series.push({ id: 1000 + k, series: [{ ex: "Supino", reps: 10, kg: 40 + (k >= 30 ? 5 : 0) }, { ex: "Supino", reps: 8, kg: 40 }, { ex: "Agachamento", reps: 12 }], ajustes: k === 0 ? { 2: { kg: 60 } } : {} });
+  const c = tela({ series }); await abrir(c, "treinos"); await pausa(); await pausa();
+  const f = cartao(c.root, "Exercícios de força"); assert.ok(f, "o cartão aparece"); const t = texto(f);
+  assert.match(t, /Agachamento · 20/); assert.match(t, /Repetições por sessão/, "Agachamento quase sem peso: o gráfico usa as repetições"); assert.match(t, /Maior peso 60 kg/, "o peso digitado conta");
+  botao(f, "Supino · 20").onclick(); const t2 = texto(cartao(c.root, "Exercícios de força"));
+  assert.match(t2, /Maior peso 45 kg/); assert.match(t2, /Maior peso por sessão \(kg\)/); assert.match(t2, /Maior peso em média: 40 kg → 40 kg/, "as 6 sessões mais recentes têm 40 kg"); assert.equal(porClasse(cartao(c.root, "Exercícios de força"), "rac-grafico").length, 1);
+  assert.equal(c.banco.lidas("garmin_series"), 1); await abrir(c, "treinos"); assert.equal(c.banco.lidas("garmin_series"), 1, "não relê ao voltar à aba");
+  assert.ok(!/O histórico não guarda exercício/.test(texto(c.root)), "o texto antigo da musculação saiu");
+  assert.equal(c.banco.escritas().length, 0, "a tela de Treinos não grava nada");
+  const sem = tela(); await abrir(sem, "treinos"); await pausa(); await pausa();
+  assert.match(texto(cartao(sem.root, "Exercícios de força")), /ainda estão sendo buscadas/);
+  const falha = tela({ erro: { garmin_series: "falhou" } }); await abrir(falha, "treinos"); await pausa(); await pausa();
+  assert.match(texto(cartao(falha.root, "Exercícios de força")), /Não consegui ler as séries/); assert.ok(botao(falha.root, "Tentar de novo"));
+});
+test("Saúde · Evolução: Caminhadas com km por semana (12 semanas) e gráfico com racDica; Treinos: mapa com modo Linhas e Calor", async () => {
+  const ativs = [...gerarAtivs(60), ativ(5001, dia(0), "walking", { distancia: 3000 }), ativ(5002, dia(-7), "walking", { distancia: 4500 })];
+  const c = tela({ ativs }); await abrir(c, "evolucao");
+  const k = cartao(c.root, "Caminhadas: km por semana"); assert.ok(k); assert.match(texto(k), /Esta semana 3 km/); assert.match(texto(k), /12 semanas 8 km/);
+  assert.equal(porClasse(k, "rac-grafico").length, 1);
+  await abrir(c, "treinos"); const m = cartao(c.root, "Mapa geral dos percursos"); assert.ok(m);
+  assert.deepEqual(todos(m, (x) => x.tag === "button" && x.attrs["aria-pressed"] != null).map((b) => texto(b)), ["Linhas", "Calor"]);
+  const vazio = tela({ ativs: gerarAtivs(60) }); await abrir(vazio, "evolucao"); assert.match(texto(cartao(vazio.root, "Caminhadas: km por semana")), /Nenhuma caminhada/);
+});
+test("Saúde · página do treino: Pesos e exercícios lê a linha guardada, valida o peso e grava SÓ a coluna ajustes; sem linha guardada, avisa", async () => {
+  const detalhe = { resumo: {}, rota: [], serie: [], voltas: [], series: [{ exercicio: "Supino", reps: 10, peso: 40, tempo: 30 }, { exercicio: "Musculação", reps: 8, tempo: 25 }] };
+  const series = [{ id: 1000, series: [{ ex: "Supino", reps: 10, kg: 40 }, { ex: "Musculação", reps: 8 }], ajustes: {} }];
+  const c = tela({ series, semExternos: false, invoke: () => Promise.resolve({ data: detalhe, error: null }) }); await abrir(c, undefined, "1000"); await pausa(30);
+  const p = cartao(c.root, "Pesos e exercícios"); assert.ok(p, "o cartão aparece no treino de força"); const ins = todos(p, (x) => x.tag === "input");
+  assert.deepEqual(ins.map((i) => i.value), ["Supino", "40", "Musculação", ""], "exercício e peso de cada série");
+  ins[3].value = "900"; botao(p, "Salvar pesos").onclick(); assert.match(texto(p), /entre 0 e 500 kg/); assert.equal(c.banco.escritas().length, 0);
+  ins[3].value = "42,5"; ins[2].value = "Rosca"; botao(p, "Salvar pesos").onclick(); await pausa(30);
+  const up = c.banco.escritas().map((x) => [x.t, x.ops.find((o) => o[0] === "update")[1]]);
+  assert.deepEqual(js(up), [["garmin_series", { ajustes: { 1: { kg: 42.5, ex: "Rosca" } } }]], "grava só os ajustes, e só o que mudou");
+  assert.match(texto(p), /Pesos salvos/);
+  const sem = tela({ semExternos: false, invoke: () => Promise.resolve({ data: detalhe, error: null }) }); await abrir(sem, undefined, "1000"); await pausa(30);
+  assert.match(texto(cartao(sem.root, "Pesos e exercícios")), /ainda não foram guardadas/);
 });

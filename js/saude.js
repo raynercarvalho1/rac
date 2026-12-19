@@ -139,7 +139,15 @@
     /* ritmo/velocidade: paradas puxam o mínimo para valores sem sentido, então mostra só média e o mais rápido */
     if(campo==="vel")cap.textContent="Média "+fmt(media)+" · mais rápido "+fmt(Math.max.apply(null,vs));
     return h("div",{class:"tgwrap"},h("h3",{class:"tgh",text:rot}),box,cap)}
-  /* rota no mapa: Google Maps quando há chave (guardada na conta, em PESSOAL.googleMaps); senão OpenStreetMap */
+  /* pesos e nomes digitados por série (Lote 2): lê a linha guardada em garmin_series (mesma ordem das séries ativas do .FIT) e grava só os ajustes */
+  function saudeSeriesLer(){var acc={};
+    function pag(f){return Promise.resolve().then(function(){return SB.from("garmin_series").select("id,series,ajustes").order("id").range(f,f+499)}).then(sbOk).then(function(l){l.forEach(function(x){acc[x.id]={series:x.series||[],ajustes:x.ajustes||{}}});return l.length===500?pag(f+500):acc})}
+    return pag(0)}
+  /* o que o dono digita por série (peso e nome do exercício) vai só para a coluna ajustes; as séries do relógio não mudam */
+  /* a linha guardada de um treino (para o cartão Pesos e exercícios do hub): [] se ainda não foi guardada */
+  function saudeSerieLer(id){return Promise.resolve().then(function(){return SB.from("garmin_series").select("series,ajustes").eq("id",id).limit(1)}).then(sbOk)}
+  function saudeAjusteGravar(id,ajustes){return Promise.resolve().then(function(){return SB.from("garmin_series").update({ajustes:ajustes}).eq("id",id).select("id")}).then(sbOk)
+    .then(function(l){if(!l||!l.length)throw new Error("as séries deste treino ainda não foram guardadas");if(SAUDE.series&&SAUDE.series[id])SAUDE.series[id].ajustes=ajustes;return l})}
   function rotaCores(rota){var vels=rota.map(function(p){return p[2]||0}).filter(function(v){return v>0}).sort(function(a2,b2){return a2-b2});
     var lo=vels[Math.floor(vels.length*.05)]||0,hi=vels[Math.floor(vels.length*.95)]||1;
     /* trechos seguidos com a mesma cor viram uma linha só */
@@ -152,6 +160,7 @@
   function saudeRotasLer(){var acc=[];
     function pag(f){return Promise.resolve().then(function(){return SB.from("garmin_rotas").select("id,pontos").order("id").range(f,f+499)}).then(sbOk).then(function(l){acc=acc.concat(l);return l.length===500?pag(f+500):acc})}
     return pag(0)}
+  /* séries de força (Lote 2, tabela garmin_series, só do dono): {id:{series, ajustes}}; o hub guarda em SAUDE.series (undefined = não lido, null = falhou) */
   function saudeRotasBuscar(st){
     function rodada(){return saudeChamar({tipo:"rotas",max:4}).then(function(d){
       if(!d||d.restantes==null)throw new Error("a função garmin publicada ainda é a versão antiga (não conhece as rotas); publique a nova antes");
@@ -211,6 +220,16 @@
         L.polyline(pts,{color:r.cor||"#2E6FD8",weight:2,opacity:.28}).addTo(m);
         if(comPartida)L.circleMarker(pts[0],{radius:3,color:"#fff",weight:1,fillColor:r.cor||"#2E6FD8",fillOpacity:.9}).addTo(m)});
       if(todos.length)m.fitBounds(L.latLngBounds(todos),{padding:[18,18]});else m.setView([-23.5,-47.46],11);
+      setTimeout(function(){m.invalidateSize()},200);return m})}
+  /* mapa de calor (Lote 2): plugin leaflet.heat (versão exata, com SRI) por cima do Leaflet; pontos = as rotas simplificadas (NUCLEO.sauCalorPontos) */
+  var LEAFLET_HEAT="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js";
+  function carregarCalor(){return carregarLeaflet().then(function(){if(window.L&&window.L.heatLayer)return;
+    return new Promise(function(ok,erro){var s=document.createElement("script");s.integrity=NUCLEO.SRI_LIBS[LEAFLET_HEAT];s.crossOrigin="anonymous";s.src=LEAFLET_HEAT;s.onload=ok;s.onerror=function(){erro(new Error("mapa de calor indisponível"))};document.head.appendChild(s)})})}
+  function saudeMapaCalor(div,pontos){
+    return carregarCalor().then(function(){var L=window.L,m=L.map(div,{scrollWheelZoom:false});
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);
+      L.heatLayer(pontos,{radius:10,blur:14,maxZoom:16,minOpacity:.35}).addTo(m);
+      if(pontos.length)m.fitBounds(L.latLngBounds(pontos),{padding:[18,18]});else m.setView([-23.5,-47.46],11);
       setTimeout(function(){m.invalidateSize()},200);return m})}
   function carregarGoogle(chave){
     if(window.google&&window.google.maps)return Promise.resolve();
@@ -319,5 +338,7 @@
         tb2.appendChild(h("tbody",null,x.series.map(function(q,i){return h("tr",null,h("td",{text:String(i+1)}),h("td",{text:!q.exercicio||q.exercicio==="Exercício"?"Musculação":q.exercicio}),h("td",{text:q.reps!=null?String(q.reps):"—"}),h("td",{text:q.peso?fmtN(q.peso)+" kg":"—"}),h("td",{text:hms(q.tempo)}))})));
         sp.appendChild(h("div",{class:"famtabw"},tb2));
         sp.appendChild(h("p",{class:"sub",text:"O nome do exercício aparece quando ele é escolhido no relógio durante o treino; senão fica “Musculação”."}));corpo.appendChild(sp)}
+      /* pesos e exercícios digitados (Lote 2): vêm das séries guardadas, então aparecem mesmo se o .FIT não carregar agora */
+      if(isOwner()&&(a.tipo==="strength_training"||a.tipo==="fitness_equipment")&&typeof saudePesosCard==="function")corpo.appendChild(saudePesosCard(a.id));   /* o cartão mora em saude-hub.js (usa o kit) */
     }
   }

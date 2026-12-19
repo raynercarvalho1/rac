@@ -1,8 +1,18 @@
 {
- "coletado": "2026-12-19T21:13:15.446190+00:00",
+ "coletado": "2026-12-19T23:52:58.602674+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Mets To Hire Andreina Salas For Front Office Role",
+   "link": "https://www.mlbtraderumors.com/2026/12/mets-to-hire-andreina-salas-for-front-office-role.html",
+   "data": "2026-12-19T22:21:11+00:00",
+   "resumo": "The Mets are bringing on Andreina Salas as assistant director of baseball operations, reports Daniel Alvarez Montes of El Extra Base. She previously worked in the Twins’ scouting department. Will Sammon of The Athletic adds that Salas will work under assistant GM Eduardo…",
+   "tags": [
+    "New York Mets",
+    "Andreina Salas"
+   ]
+  },
   {
    "t": "Rangers Sign Kazuto Taguchi To Minors Contract",
    "link": "https://www.mlbtraderumors.com/2026/12/rangers-sign-kazuto-taguchi-to-minors-contract.html",
@@ -158,16 +168,6 @@
     "Detroit Tigers",
     "MLBTR Player Chats",
     "Texas Rangers"
-   ]
-  },
-  {
-   "t": "How MLB Could Legally Impose A Salary Cap On The Players",
-   "link": "https://www.mlbtraderumors.com/2026/12/how-mlb-legally-impose-salary-cap.html",
-   "data": "2026-12-18T17:35:44+00:00",
-   "resumo": "This is a guest post from Nathaniel Grow, who is a Professor of Business Law and Ethics and Blanche “Peg” Philpott Faculty Fellow at Indiana University’s Kelley School of Business. He is the author of Baseball on Trial: The Origin of Baseball’s Antitrust Exemption and Contested…",
-   "tags": [
-    "2026-27 Collective Bargaining",
-    "MLBTR Originals"
    ]
   }
  ],

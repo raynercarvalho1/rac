@@ -3749,8 +3749,11 @@ Família e da Casa.
 - **Entrevista de produto com o dono:** nomes (Pessoal, Profissional, Antigo, Outlook), conta padrão Pessoal, De pela última conversa (nunca a Antigo), resposta pela conta que recebeu, gestos curto e longo, e o roteiro dos Lotes 1 a 5 cobrindo todo o pedido (`docs/inbox.md`, "Evolução 2026-12").
 - **Lote 1 (só site):** nome e cor por conta, marca da conta na Caixa unificada, pílulas de caixa no iPhone, Arquivadas unificada, De inteligente, gestos com Desfazer. Testes: `inbox_contas_gestos` (novo) e todos os `inbox_*` verdes localmente (434); visual no Chromium (iPhone 440 × 956 e 1440, claro e escuro) com `scripts/validacao_visual_inbox_contas.mjs`.
 
+- **Publicação confirmada:** PR #300 com CI completo verde (Grupo 1 em 3 partes, Grupo 2 PGlite, Gitleaks), mesclado na `main` (357dd63); Pages servindo `sw.js` com VERSAO 2026-12-19.2 (conferido por leitura).
+- **Produção (dados, conferido por leitura):** apelidos das contas trocados para Profissional (iCloud), Antigo (Gmail antigo) e Pessoal (Gmail); Outlook mantido. Preferência `inboxContas` gravada em `pessoal`: conta padrão Pessoal e Antigo fora da sugestão do De.
+
 ### 2. O que estamos fazendo
-- Publicação do Lote 1 (PR, CI, merge, Pages) e gravação em produção dos nomes e das preferências decididos pelo dono.
+- Aguardando a validação do dono no iPhone real.
 
 ### 3. O que vamos fazer
 - Validação do dono no iPhone real; depois o Lote 2 (busca nas 4 contas, histórico por contato, duplicadas e PDF).

@@ -1,6 +1,90 @@
 {
- "coletado": "2026-12-19T11:57:16.914223+00:00",
+ "coletado": "2026-12-19T16:58:39.806521+00:00",
  "noticias": [
+  {
+   "t": "GCM atende caso de violência doméstica envolvendo mãe e filho",
+   "u": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPYmFkcmozdlN1MDZkNFRYb3gyMW1DOWRNOEZDQTBUV0g4WG5SV2djbVR5OGUxY0RiOThLNjluQWZGMkxKN2NYRzRPOGpQOEMxYS1BY25sVTd5eTk1OEdleDlSSkF5TVhVQW5femt4RFhVTVhNdXIxUk9RWV9sMEl6OXlVbHJSeWwtcUdJZTVWVnduRWlxLWdoX0RQTnpQSGNkRWJPYWZocnk?oc=5",
+   "f": "Policial Padrão",
+   "d": "2026-12-19T16:38:41+00:00"
+  },
+  {
+   "t": "Homem é preso por suspeita de importunação sexual contra adolescente em ponto de ônibus em Cabreúva",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/19/homem-e-preso-por-suspeita-de-importunacao-sexual-contra-adolescente-em-ponto-de-onibus-em-cabreuva.ghtml",
+   "f": "g1",
+   "d": "2026-12-19T15:34:55+00:00"
+  },
+  {
+   "t": "Tempestade com ventos de 60 km/h e granizo em Sorocaba e mais 1 cidade de SP, alerta amarelo do Inmet",
+   "u": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQLXJ0RFEtbVZSal9Td2hEMXI5MklHOVpIYmZhTW4wRjFjYnNFMEhiMDcyRnFBNHRDUlVqMFBnTXU2SVNGdC1mZnV1c05hc2V5MlNpSlpkUG5YLWhsRThsczI2TlhHN2lEeTBPTU1EM3pqNnUwQlBrQ3FpUjFBY2UxbF9Gc1l0bFpzRWVsR2M5Y2djUjJBQ2pmSklCemQ2VzBLUUlVRVdjRkJSQTRIcXQ4TmZsTzAyNkY4RTRXclVNRkxFOXA5VFJ4TkRTRENMeF90TjE4Ukkzdzd3MGM?oc=5",
+   "f": "O Tempo",
+   "d": "2026-12-19T15:19:33+00:00"
+  },
+  {
+   "t": "Sorocaba recebe evento gratuito sobre mercado de games neste fim de semana - PORQUE - O Jornalismo que faltava",
+   "u": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNbjdZLXlKUDFHc0NzeE9feklRUzJFaUdlNTRDUWtVdEtUYUd5R0FETlVEeDNSb1JyMy03dnNmVHNoTWR6eGdQT2VXMUV6UlRyeEJCSUFSNUtmazhRLXo5WnBCQnM2NVNENnB5WXA4OTExTzZjdEdHWG9UUXNpQ1pzLUhRc0FaenJXazA0UnhQODlOS1JRZ0hmcDlNekpvejQ5Z2haWnBMejVqS2ZkRFhPUThKTkltM1hvd1RhVGVUZVg?oc=5",
+   "f": "www.portalporque.com.br",
+   "d": "2026-12-19T15:11:33+00:00"
+  },
+  {
+   "t": "Mpox dispara em Sorocaba e região chega a 33 casos; só uma mulher foi infectada",
+   "u": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOc1NsOUJYdU1EQWlWbURYSFhqUWJQcGR4UVVna1JRd3hlaW9jSE1Pa2hpdVp5QkstTW9YRER0WWNzV2tZaDJJbXVEUzgtR0JFSl80aXhqcklRYm5vMTQ1cFNZUEhyZUxVTU9Xd3JlMEg1SE9ub1BjdzdqVmEwUUNVb2Yyd2dOZWZ0UjlPX1ZEaHZIUUlKbldSajZHbGl0VFVoRzdVOTdvSzZtNmRSLWRVdU51dHpwVEpXa3kzOHdicm5FZGNkcXc?oc=5",
+   "f": "www.portalporque.com.br",
+   "d": "2026-12-19T14:29:24+00:00"
+  },
+  {
+   "t": "Cinco pessoas ficam feridas após serem atropeladas durante briga em adega no interior de SP",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/19/cinco-pessoas-ficam-feridas-apos-serem-atropeladas-durante-briga-em-adega-no-interior-de-sp.ghtml",
+   "f": "g1",
+   "d": "2026-12-19T14:15:54+00:00"
+  },
+  {
+   "t": "GCM atende ocorrência de violência doméstica na Zona Norte de Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOTTRzbmFOQVYyQUhobHJuVzRXWDMwazRwaEFUN0ZObmV0WHdNbVVfSnZxdkRweTVaM3N2bURRNmQ5Y2xXbmpSOUUxMDdwek9rZ0FhVVlQd3A3NXlTSkRQMENpM1E4ZEhKX29ZY2xtdVVZTjlFNHU0MFNlVC1kNXZydFFVdjdLX0tRM1JDa09YUENKZ1B3QURBS1dONGxpTEJoQnYtMVBodFpSWXpmQWxpZS1rRGc?oc=5",
+   "f": "MRNews",
+   "d": "2026-12-19T14:08:13+00:00"
+  },
+  {
+   "t": "Prefeito de Ivinhema é transferido para prisão em Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOWmZYRW5GakxTSGliN09kSjNGUE9Na0k1S05WSGxzTWVtOGpKM3Nnb3NIdHY2UXE1dnR2bGJVdFV0aTBqdXZ4WURaRENvNGFWU0ZmdHNjcEYwR2NwU2RqX1YtVXZfRDFBeU1FNFZEUUE4WURicVhkOU41TTRidU9HUkpGbXl4U1V2U0RsejR2dDFfb1pROGY4d1cydHV4cXA3Tk51SHd4QUTSAbABQVVfeXFMT0liZjF3ZUxHS2JOWS1JZUVVNGxUZWctSUJTUGNrczVqYjNqN1c2U080aEpBdzhnamNSbTF2aXlSZXlnQ1hUcDktckIxc29TOHlEUVRjc3lvTXpOVFlEc0NiVFdQQndYSV9RSEs2NDVBSTJoYXdQY1FqMmRoNGZWWWhvVF9mMmFmX1hKQmhhSk5vUE0wRHNncUZNXzVCOTJVUUt4X0tzLUEyVE1NUGF5WDk?oc=5",
+   "f": "Correio",
+   "d": "2026-12-19T14:03:00+00:00"
+  },
+  {
+   "t": "Delegado André Moron toma posse como vereador na Câmara de Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNbWtjY0FKMDF0RV81MXBSMEh6UVNBNWkzTDBfbW5zTjR6ak1MT2NlZFltN0hKeHB5S1F0ejRXRkE1ZkhidnNWRW15X0tsanpROGNKc3Zob3pQbTRpYTJJT0dsOFdUY3ZDYV9meUktRFJuQlgtdjM1SzlxTXBPU050c3N6T01sbi1Ia2pIY2F4eFNDT2NOcUZYMGZXTGhYTGZXeEJMSlB3Yw?oc=5",
+   "f": "Jornal Z Norte",
+   "d": "2026-12-19T14:01:00+00:00"
+  },
+  {
+   "t": "Bom Prato de Sorocaba oferece almoço especial de Natal por R$ 1 em todas as unidades fixas da região",
+   "u": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNcDZDcldodHlIM1lrSkNXUF81X3dCb1BqRl9iRlphajV2X0RwUTNXSFkxQzNfVC1zRkM0elVjTVNfak1kZUNaeFBjckg5ZC1YZGN5eFRqWnNuZmd0aFBCQ3dIYjZsYVREUTZfSkZjb0p5amg0emFUOHdIZE0wS1hIQmcybF9MRHJUS2UtekhhUFNuSDFEa1R4c1hYcnRsVjVWQmYzTTdsS1FWM29FQ3VlNmZ4YV9uTmFDalRPWlB2N1l0OE5FQ2pPYnc1ZFdTNVJhd3c?oc=5",
+   "f": "Jornal Z Norte",
+   "d": "2026-12-19T13:34:00+00:00"
+  },
+  {
+   "t": "Homem é baleado e preso após agredir esposa e tentar atropelar agentes da GCM em Sorocaba",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/19/homem-e-baleado-e-preso-apos-agredir-esposa-e-tentar-atropelar-agentes-da-gcm-em-sorocaba.ghtml",
+   "f": "g1",
+   "d": "2026-12-19T13:11:29+00:00"
+  },
+  {
+   "t": "Renasce Sorocaba (F) 3 - 0 BNB Fortaleza (F): Detalhes da partida",
+   "u": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOSUF2Q216Mk5rWHZZalJlN1JZbnlnLWZ2aTZZamNBSVI4cmZkWndlZHRSQWFKeWRXYkZNUTJURHBfNmE4Tk82azc2Q3VHUGhRSTg0YUp2bEFKWlNoVVcwQm5pRG5iVGkwNUJnalc2WTVFdWM4cVVPQm1pTTJKLXB4ODczZjlZTHpUTDRtWjhqclk4ZGthU1h0U0dMMm93NTYwZmptOFpreUIwX1hjbkUxVVRTSWFwSi1HR0lob3hDNlRPUHc?oc=5",
+   "f": "365Scores",
+   "d": "2026-12-19T12:46:02+00:00"
+  },
+  {
+   "t": "Rádio Câmara de Sorocaba anuncia estreia nesta segunda-feira (21)",
+   "u": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQNGFYZ21LQ0FUUVJDZGdXMGNqVmgzbjRBTHh4RXZkRUxNeU10QmxRcy1XSGM2TjN2YWFCSXZDWldVSnFGTkZyaHpSYm9rT0pwZW9VdFZ5Uk9OZEdWSE5iTUY1T2lIVWF0OWxaUEpsaWlVVzh2ZVRtWV9ub3REWjZvRTcwTHRuOVFITW5oYTQ0cDZYSlNaNnhNUXpaMzFmMzVOSGhnOXJpSQ?oc=5",
+   "f": "Tudo Rádio",
+   "d": "2026-12-19T12:27:00+00:00"
+  },
+  {
+   "t": "Homem é preso pela GCM após violência doméstica e tiroteio em Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQcnFkZHdkNGdwaWhNOHdNM3c5OV9LcVFVTktwQ0tPdFYzWk9KSGtXVnp6WjEza1Y3M2ppWllFVEFkeGlELUhnTEZuaFk3bHlhRDZKX3BRdlRfZzNGd3NvU09IMEVkY3d2RFpWbFlMUGliMlhQeUhMemt5ZjM4MVNVM1NSVmlQOWItZWxMc2ZVajdzS193Qm9zb0VKTGp0c0gzbGpzSmh1alhLY0U1NGhaLWZFenY?oc=5",
+   "f": "MRNews",
+   "d": "2026-12-19T12:09:13+00:00"
+  },
   {
    "t": "Cidade dos Exageros: humorista que queria atrair turismo e investimentos é responsável por fama de Itu",
    "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/19/cidade-dos-exageros-humorista-que-queria-atrair-turismo-e-investimentos-e-responsavel-por-fama-de-itu.ghtml",
@@ -14,6 +98,18 @@
    "d": "2026-12-19T10:09:11+00:00"
   },
   {
+   "t": "Tecnologia de reconhecimento facial ajuda GCM a prender foragido em Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQQ0NGSzl0aUcxVFFyQjdXXzh3YWZiZUNMWGFtSUV4ZXJnVTJFTGs4b3dJZWVWT1ZsYjFPV29TQ291RTNFMXZGemhHenBvYTg1OGQ4dUQyeHhTVTJZaEFFYXJWd0E3bWxsYUJ3dXRlcXVzTzFoa05VUmhpMWw5SFdvOEpxSnZ5R2E0bnM4OWFsV3IzSVpYM0x2emVpVnNwdkJRV2Z2MlFoRVNKWFpZeVhBUWNzcnJsUEprYTJvdA?oc=5",
+   "f": "MRNews",
+   "d": "2026-12-19T10:09:11+00:00"
+  },
+  {
+   "t": "Suspeito de matar técnica de enfermagem é morto por moradores em Araçoiaba da Serra",
+   "u": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPQ196R3B6U1A1YnRDbWJFV2l2WUdBVWRUNEFsLWUtMmg4SGRjVlk1UWxiaDdSVW10NnZoOG9NcHEzRDVpZ2loQVpQTnlZX1dLeTRTVVhwOUpiOW1Wc1pzNTRlcWJMZnNpVHZ4YkJrZ2VQVmpkTktzRnJiZFFGTDd5RkU0SmFUbER0Q2lFNlFhZ2tCVDBRSDFUaURsWFBHSFNiZGJLaWJ2U3Zmd3pMbUMxN1VYWWE4V2Q1NUVGQUpn?oc=5",
+   "f": "Portal Sorocaba.com",
+   "d": "2026-12-19T08:59:00+00:00"
+  },
+  {
    "t": "Polícia prende suspeito de homicídio após briga em bar em Votorantim",
    "u": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNWkdFMjVXdTRBRzNraVZyZDVCUm1YTXpRaHZkMUVSRHhodi1vX3BQTElwU1ZFWTV1M0FwTzFHaXN2NHctdTZxXzMtYWdwV3lka1U2bF9NZU44d2lMS1V6RGdZcDdORGthRGJxQ1FEcHB2OXRqM3ZQODhYcWRWMEJ2TklPSEZzUDRZYVBwd3VfS0hSSk5USWJ4Y09odTBKTzZKR21WSUxZNVZZQQ?oc=5",
    "f": "Portal Sorocaba.com",
@@ -24,102 +120,6 @@
    "u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNeXhkcGVwUS0ybGkwQWE2VF85SUpHREpWNkgtY18tN01IUkFUN1VyNnBfSXlrSWxZdnNnZ25zb1M4ZGdXUVpnLVM2SHhMWEYzaHd1VzE0elJCa0t5MllGUWZKb2g4b1hLMkNTbFhIdUtEOEFlYzdQOG1zUm5JdnFsU1NpUTVIbTJfQTVjMkYyUy1TSGJacGFqVVpZUUVWVndySlNKc2lNZWk0UTlN?oc=5",
    "f": "Portal Sorocaba.com",
    "d": "2026-12-19T08:55:00+00:00"
-  },
-  {
-   "t": "Magnus garante goleiro Leandro para 2027 após pagar multa rescisória",
-   "u": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNMUNFX3I4NGpUeTJtdHNYYmo2RUdYaHlpZmhRLTJYOHFtckk1WnBmbXFaUFVXOG0ya0l1Mmc2eS1FekRUQjBhVUpLdUpGMFY3WU9YTE9GUV9BZVRoYUx4ZlVSd09rWFhSanYzbHpMUnJKVTRUcVZ4SEhZNm5qOTF6R01ZVUs0bmcxYlhHeXVhSEE3bzYwM1RwNFhHQTR5OEF0b1hkemgwVDlhZw?oc=5",
-   "f": "Portal Sorocaba.com",
-   "d": "2026-12-19T08:54:00+00:00"
-  },
-  {
-   "t": "Ministro entrega 698 veículos para reforçar atendimento do SUS em Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPUUxNZExxWWZxS2tsUkJvZE8xT002Vmo2RUxTX3RpMUNVSXhnOG9kejd2UnkwbkRleDFobzEwOFFvVlE2dGoxc2x5MFdtTWxaNWxSaHNiSmpHdU5JazhTSnVzcExVd3hlYURDeDB2YXlxQzdtbm91ZDZuM2k5OERHU05FbngzLTg3MzdOb3ZnUFNDLWtrXzFJbGxYUTZlT2xaVUl1ZU5yRzNMLTduYmFUcGxB?oc=5",
-   "f": "Portal Sorocaba.com",
-   "d": "2026-12-19T08:51:00+00:00"
-  },
-  {
-   "t": "Jato de luxo dos Emirados faz voo de teste após manutenção em Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQMTM5SHVZbkNDT1hvWE5nOWlUbnZDcXFKYW1leEU2WGJqVzJFdkZMVFVkX2VLRmhaZWVTUEZqT2xHajZlNV9ua3B1bjdNRS10dGhuX3V3cElSZ2V6Rm5MekhzSFN0Z05DSGl6TjVVLUpHeDFqcUFrcFpKd3pvQXA4TGxjaVBnN0dlQTU5alBCbFNhWWYtc213czZSSmhxUGk2VWVDaDhjY2pBN2tK?oc=5",
-   "f": "Portal Sorocaba.com",
-   "d": "2026-12-19T08:48:00+00:00"
-  },
-  {
-   "t": "Sorocaba Ao vivo",
-   "u": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5PbTkyR2lRUHVraHVSTFdaMGxRQnVHVlREeE9FT1k1b0RrLTVDMjJmU2RBU0RScDZKLWhncmRFX3RieHNUQjRNV3RNV3JtUHc2ZFE0UlRuVmxOQkR5enViWg?oc=5",
-   "f": "Clima ao vivo",
-   "d": "2026-12-19T08:14:46+00:00"
-  },
-  {
-   "t": "Tecnologia de reconhecimento facial ajuda GCM a prender foragido em Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQQ0NGSzl0aUcxVFFyQjdXXzh3YWZiZUNMWGFtSUV4ZXJnVTJFTGs4b3dJZWVWT1ZsYjFPV29TQ291RTNFMXZGemhHenBvYTg1OGQ4dUQyeHhTVTJZaEFFYXJWd0E3bWxsYUJ3dXRlcXVzTzFoa05VUmhpMWw5SFdvOEpxSnZ5R2E0bnM4OWFsV3IzSVpYM0x2emVpVnNwdkJRV2Z2MlFoRVNKWFpZeVhBUWNzcnJsUEprYTJvdA?oc=5",
-   "f": "MRNews",
-   "d": "2026-12-19T08:09:08+00:00"
-  },
-  {
-   "t": "Ateliê Mancha recebe mais uma edição da mostra \"Filme Véio\" no sábado (19/12)",
-   "u": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9rRjZmT3lyWkd1dHlYWmdjZnJNUWlsLUtDa2hyd0N0Tm9jSlRFX0ZlOEJ4amJSa3dzMlJQVUpIVXBWSlB4Qm9pLWZPaVB1OC03d2RFVnIxdi1hMlFQU2c?oc=5",
-   "f": "Agenda Sorocaba",
-   "d": "2026-12-19T06:00:00+00:00"
-  },
-  {
-   "t": "Previsão do tempo hoje para Sorocaba (SP): Sol com muitas nuvens e pancadas de chuva à tarde; à noite ocorre temporal",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/previsao-do-tempo/noticia/2026/12/19/previsao-do-tempo-hoje-para-sorocaba-sp-sol-com-muitas-nuvens-e-pancadas-de-chuva-a-tarde-a-noite-ocorre-temporal.ghtml",
-   "f": "g1",
-   "d": "2026-12-19T05:05:52+00:00"
-  },
-  {
-   "t": "Exposição gratuita ‘Croma Trama’ traz arte contemporânea a Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNVjVnX3AxcUhFbldfOWFFVTBEemprLTRTLWdiTjdzbmVWcVpzUWJEMnJVX2FZalJCM0plQUl1cWRYdENoSUZvY1RVNEl0aGxBWTY3UVNPVXRFM2ZKbEtLUjgwbHQwVzFRUE16RXZvZERwQkUyUXBjLWxvNFRxVkNSSXJhaC1HdkxNQUpmekNNc1JEU040ZUlrQ1Zudm5zVU93c2dOTUliNGpnVXJPVEE?oc=5",
-   "f": "MRNews",
-   "d": "2026-12-19T02:08:07+00:00"
-  },
-  {
-   "t": "Concurso Sorocaba SP: SAIU; até R$ 9,8 mil! Veja",
-   "u": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBPbi10Rm95bjgxdHl5UlRCcmdtYnluYXBCTUxORXBQUlRNZWd5T29uNTdGOHUyX19Cbk1jblpHSEJYUmZBN1Q4ZG11ekVvTUxMQ1NxcmFKcVcxdmM1VXhMUjRtT2ZRZDhoR3c?oc=5",
-   "f": "Blog Gran Cursos Online",
-   "d": "2026-12-19T01:50:36+00:00"
-  },
-  {
-   "t": "Necrologia",
-   "u": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNb0E5bHNSSkdmNEFuTThNMGZ6UmZOcmdGdzVkMmFPOS1aVjh0ODJqY05qeC1DZ0RtN19FMHIweXFybWtNU0NwNThiZHJsN1M4UTkzVF9JZmpjbFFDRVJmeDBvSkZwVVpocHNoQl9VNkxCQk1NNVVlQ25wcnFIeGJGUU9vN1ViektmbDk5YdIBkgFBVV95cUxNRlh1WG14a3hfTUtZRFpNS3d4SHdTWmlkWkxhNHF3Qkg4RW84V0NQYWpxMExsUThURm9uV0NHYktvZ0dNdzRfb3N1UXpnV216a1RqRWNMMWV4LVVHdE9DZWhjLXRCSlZpSjFTRXVTWXJnYlBwNDFCRXMwOC1hSS1nN19DeDh2NV9GbUswUEFfMGF6UQ?oc=5",
-   "f": "Jornal Cruzeiro do Sul",
-   "d": "2026-12-19T00:53:00+00:00"
-  },
-  {
-   "t": "Padilha vem para Sorocaba e entrega 698 veículos para reforçar o SUS",
-   "u": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQbVA3UkNVaXpsMjZUUFpldWw1Ymd0R0lMVHo2S1V5a3UzTWU0X05KOE44Qmh1T0l1Mm00V3hFbkRLUTN5ZjU2YnFONGFEaVE1QVA5eHNBU21XOGFaWEhDNzJGUzBYTUwxUnBQcmUySTNGTUQ0SHg0emRPbmNaOGxickl5MENPblNaUllldW92SGVqb1Z1YXdfMXNhZV90cTVHZkhjeG5JRng0NTZ4Nm4wSGZqdFEwek82RG9yamVBRWtfbV9qbFd0ZVZ4eDVkQzI3bEw3QUJIdkVUZ1hoMHU5ddIB5gFBVV95cUxOemlhdGk5ZmZXMlpKMkEtM1pvTi1lV21oSEo0QUs1Y0hjLXd2SlFCRjlRaDkyTS1lU0VCQWtzNlRRcUdUUm8wWHZUOVZSRGdxdUxXWFUwQ2pBZF9jeXlDcWFmOGE4eFR2Qk5uZlF2dXFqRDExNk1wczU1a3FNcGowS2JmVTAtb0twV09PQ3lEaXdWQWt4TjJUbmd1ZGRWd0NtV2xlTzZidUFwSTM0RTV3YnZEWWhaTlEteFdnMkJPU1U4VW9KZEN6a2huT3ljRHZYQkxJSDVHX3pRbWZqRDd6WV9XTmJBQQ?oc=5",
-   "f": "Jornal Cruzeiro do Sul",
-   "d": "2026-12-19T00:34:00+00:00"
-  },
-  {
-   "t": "Concurso ISS Sorocaba: saiu o edital; inscrições abrem em 06/01",
-   "u": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5pVzA4dTQ5VFBiYXJfRV9tMmN0Mm1zWDJRd2tDd3FBbk1IYlhUWS1maEwxZFFVSHVtSFFiUFhxMUd2MmtSZUZFejljaFZrN2tmcGJscWFWUV9tMnhVeXRPOXU1ZndEOFh2Uk5HVTNQYTF3Nk9WNm9nUnR3?oc=5",
-   "f": "Monster Concursos",
-   "d": "2026-12-18T23:15:10+00:00"
-  },
-  {
-   "t": "Concurso Sorocaba SP: saiu o edital; inscrições abrem em 06/01",
-   "u": "https://news.google.com/rss/articles/CBMieEFVX3lxTFBnTzBEZjMwLVAtcHc3U1dLVWE5QUxjMVZ3WFVCNm93S2o4TXlvS3g2YW56OXJYUzhZS2x2djJqR1ZvSEFvZVBNM0FZN09qZmplSjhDaHQwZlJjVzBFdTJqUGttUm04cUtheEdWbmpSRENZU3RWUkhYQw?oc=5",
-   "f": "Monster Concursos",
-   "d": "2026-12-18T23:14:06+00:00"
-  },
-  {
-   "t": "Prefeitura de Sorocaba abre Concurso Público com prova em abril de 2027",
-   "u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQbjlCem15ek1YUWFDd3MtdUhzUUFrckpPclA3M1VVV2pFRG1xNUJLMG9ueHVRMEVRWElyVjB2M19UYzV1M2VEV2N1Q3BMUDBDcWRuaWlwYXQxMmc3RmVuZzFmRlM2ZkhDUGxPQnFIa3RmbmhaWUt5V3VIcVppbnd3cEhLNng4aTh5R1h6QmVqOGlERUxmUkdEMzN2alE2NV83OFVjaFVsLU9JYTBv?oc=5",
-   "f": "Prefeitura de Sorocaba",
-   "d": "2026-12-18T23:03:06+00:00"
-  },
-  {
-   "t": "Concurso Prefeitura de Sorocaba (SP): 37 vagas",
-   "u": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPMzNXNGRRVDR1clJjLTdzX1hFOG1sYzhwNkxIRTE2cTQwLWw3ZnB3a3JlN0FMMGhZdmtubVNEQ29XWm5lalgydWRCRzlyc1h6TzU2dTB2WGh4bWNtQTl3SHJfZjJSa011djJNYmotYWtvYk5DdUw2SHFQQjZOTUtzTTl5QmdrZzA?oc=5",
-   "f": "Monster Concursos",
-   "d": "2026-12-18T22:41:25+00:00"
-  },
-  {
-   "t": "Polícia Civil prende suspeito de matar homem após briga em bar em Votorantim",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/18/policia-civil-prende-suspeito-de-matar-homem-apos-briga-em-bar-em-votorantim.ghtml",
-   "f": "g1",
-   "d": "2026-12-18T22:29:56+00:00"
   }
  ]
 }

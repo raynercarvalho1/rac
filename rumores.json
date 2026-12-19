@@ -1,8 +1,38 @@
 {
- "coletado": "2026-12-19T11:57:22.970683+00:00",
+ "coletado": "2026-12-19T16:58:45.029828+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Mets Re-Sign Cristian Pache To Minor League Deal",
+   "link": "https://www.mlbtraderumors.com/2026/12/mets-re-sign-cristian-pache-to-minor-league-deal.html",
+   "data": "2026-12-19T16:02:28+00:00",
+   "resumo": "The Mets have reunited outfielder Cristian Pache on a new minor league contract, according to the team’s official transactions page. Though not specified, it can be assumed that Pache’s deal includes an invitation to the Mets’ big league Spring Training camp. Pache first landed…",
+   "tags": [
+    "New York Mets",
+    "Transactions"
+   ]
+  },
+  {
+   "t": "Orioles Sign Zach Penrod To Minor League Contract",
+   "link": "https://www.mlbtraderumors.com/2026/12/orioles-sign-zach-penrod-to-minor-league-contract.html",
+   "data": "2026-12-19T14:54:45+00:00",
+   "resumo": "The Orioles have signed left-hander Zach Penrod to a minor league deal, The Athletic’s Will Sammon reports. The 29-year-old Penrod will earn $900K if he makes Baltimore’s active roster. Sammon writes that the O’s intend to use Penrod as a starter, which isn’t an entirely new…",
+   "tags": [
+    "Baltimore Orioles",
+    "Transactions",
+    "Zach Penrod"
+   ]
+  },
+  {
+   "t": "The Opener: Moore, Reds, Astros",
+   "link": "https://www.mlbtraderumors.com/2026/12/the-opener-moore-reds-astros.html",
+   "data": "2026-12-19T14:28:10+00:00",
+   "resumo": "One year ago today, the Pirates, Astros, and Rays swung one of the most impactful trades of the 2025-26 offseason. Pittsburgh’s end of the deal saw the Buccos acquire Brandon Lowe, Mason Montgomery, and Jake Mangum while giving up only right-hander Mike Burrows, who went to…",
+   "tags": [
+    "The Opener"
+   ]
+  },
   {
    "t": "Poll: Approximately How Long Have You Been Reading MLB Trade Rumors?",
    "link": "https://www.mlbtraderumors.com/2026/12/poll-approximately-how-long-have-you-been-reading-mlb-trade-rumors.html",
@@ -16,7 +46,7 @@
    "t": "Reds Sign Three Players To Minor League Deals",
    "link": "https://www.mlbtraderumors.com/2026/12/reds-sign-three-players-to-minor-league-deals.html",
    "data": "2026-12-19T03:13:07+00:00",
-   "resumo": "The Reds have added right-handed Bryse Wilson, outfielder Will Brennan, and infielder Alejo Lopez on minor league deals, per the club’s transaction tracker on MLB.com. Lopez has previous experience in Cincinnati’s system. It’s the first time in the organization for Wilson and…",
+   "resumo": "The Reds have added right-hander Bryse Wilson, outfielder Will Brennan, and infielder Alejo Lopez on minor league deals, per the club’s transaction tracker on MLB.com. Lopez has previous experience in Cincinnati’s system. It’s the first time in the organization for Wilson and…",
    "tags": [
     "Cincinnati Reds",
     "Transactions",
@@ -31,6 +61,7 @@
    "data": "2026-12-19T01:27:08+00:00",
    "resumo": "The Phillies shared a handful of changes in their player development department this week. Former Reds pitching coach Matt Tracy has joined the front office. Three executives have been promoted. Tracy will come aboard as the director of pitching development. He served as…",
    "tags": [
+    "Cincinnati Reds",
     "Philadelphia Phillies",
     "Matt Tracy",
     "Michael Taylor",
@@ -135,39 +166,6 @@
    "tags": [
     "Uncategorized",
     "Miles Mikolas"
-   ]
-  },
-  {
-   "t": "Phillies Sign Johnathan Rodriguez To Minor League Deal",
-   "link": "https://www.mlbtraderumors.com/2026/12/phillies-sign-johnathan-rodriguez-to-minor-league-deal.html",
-   "data": "2026-12-18T01:27:45+00:00",
-   "resumo": "The Phillies signed outfielder Johnathan Rodriguez to a minor league contract, according to the club’s official transactions page. While not specified on the wire, it can be assumed that Rodriguez’s deal includes an invitation to Philadelphia’s Major League spring camp.…",
-   "tags": [
-    "Philadelphia Phillies",
-    "Transactions",
-    "Johnathan Rodriguez"
-   ]
-  },
-  {
-   "t": "KBO League’s KT Wiz Re-Sign Sam Hilliard, Davis Daniel",
-   "link": "https://www.mlbtraderumors.com/2026/12/kbo-leagues-kt-wiz-re-sign-sam-hilliard-davis-daniel.html",
-   "data": "2026-12-18T00:33:56+00:00",
-   "resumo": "The KT Wiz of the Korea Baseball Organization re-signed outfielder Sam Hilliard and right-hander Davis Daniel to new contracts earlier in December. Hilliard’s deal will pay him a $1.15MM salary in 2027 plus a $300K signing bonus for a total guarantee of $1.45MM, plus another…",
-   "tags": [
-    "Korea Baseball Organization",
-    "Transactions",
-    "Davis Daniel",
-    "Sam Hilliard"
-   ]
-  },
-  {
-   "t": "Red Sox To Add Andy Schatzley To Coaching Staff",
-   "link": "https://www.mlbtraderumors.com/2026/12/red-sox-to-add-andy-schatzley-to-coaching-staff.html",
-   "data": "2026-12-17T23:45:31+00:00",
-   "resumo": "The Red Sox are going to add Andy Schatzley to their coaching staff, per a report from Chris Cotillo and Sean McAdam of MassLive. Schatzley’s exact title hasn’t been determined but he will be working with the club’s infielders. Schatzley spent most of the past seven years in…",
-   "tags": [
-    "Boston Red Sox",
-    "Andy Schatzley"
    ]
   }
  ],

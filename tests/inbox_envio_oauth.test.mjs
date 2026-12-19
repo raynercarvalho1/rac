@@ -166,3 +166,30 @@ test("Outlook · anexos: sendMail leva fileAttachment (nome, tipo, base64); resp
   const f = graphEnvio(); f.falha((m, p) => (p === "messages/AAMk-Draft=/attachments" ? { status: 413 } : null));
   assert.equal((await workerMs(f).executar("enviar", { ...RESP, anexos: ANEXOS })).erro, "envio_recusado"); assert.ok(f.ordem().includes("DELETE messages/AAMk-Draft=") && !f.ordem().includes("POST messages/AAMk-Draft=/send"));
 });
+
+/* ---------- Evolução Lote 4: a versão em HTML (assinatura formatada) ---------- */
+const HTML = '<div>Olá,<br>nos vemos amanhã.<br><br><b>Rayner</b><br><img src="https://exemplo.com/logo.png" alt="logo"></div>';
+const partesAlt = (mime, b) => mime.split("--" + b).slice(1, -1).map((p) => { const [cab, ...resto] = p.replace(/^\r\n/, "").split("\r\n\r\n"); return { cab, corpo: Buffer.from(resto.join("\r\n\r\n").replace(/\r\n/g, ""), "base64").toString("utf8") }; });
+test("Lote 4 · montarMime com HTML: multipart/alternative com o texto primeiro e o HTML por último (base64, linhas ≤ 76); com anexos, a alternativa entra dentro do mixed", () => {
+  const m = montarMime({ ...PEDIDO, html: HTML }, "F1"), c = cabecalhos(m);
+  assert.equal(c["content-type"], 'multipart/alternative; boundary="F1_alt"'); assert.ok(!("content-transfer-encoding" in c));
+  const ps = partesAlt(m, "F1_alt"); assert.deepEqual(ps.map((p) => p.cab.split("\r\n")[0]), ["Content-Type: text/plain; charset=UTF-8", "Content-Type: text/html; charset=UTF-8"]);
+  assert.equal(ps[0].corpo, "Olá,\r\nnos vemos amanhã.\r\n"); assert.equal(ps[1].corpo, HTML); assert.ok(m.endsWith("--F1_alt--\r\n"));
+  assert.ok(m.split("\r\n").every((l) => l.length <= 998)); 
+  const comAnexo = montarMime({ ...PEDIDO, html: HTML, anexos: [{ nome: "a.pdf", tipo: "application/pdf", base64: Buffer.from("PDF").toString("base64") }] }, "F2");
+  assert.equal(cabecalhos(comAnexo)["content-type"], 'multipart/mixed; boundary="F2"');
+  assert.ok(comAnexo.includes('--F2\r\nContent-Type: multipart/alternative; boundary="F2_alt"\r\n\r\n--F2_alt\r\nContent-Type: text/plain'), "a alternativa é a 1ª parte do mixed");
+  assert.equal(partesAlt(comAnexo, "F2_alt")[1].corpo, HTML); assert.ok(comAnexo.includes('filename="a.pdf"'));
+  assert.equal(cabecalhos(montarMime(PEDIDO))["content-type"], "text/plain; charset=UTF-8", "sem HTML, igual a antes");
+});
+test("Lote 4 · Gmail enviar com HTML leva a alternativa; rascunho ignora o HTML; HTML perigoso nem chega ao MIME", async () => {
+  const cx = gmailEnvio(), r = await workerGmail(cx).executar("enviar", { ...PEDIDO, html: HTML }); assert.equal(r.ok, true);
+  const mime = decB64u(cx.envios()[0].corpo.raw); assert.match(cabecalhos(mime)["content-type"], /^multipart\/alternative/); assert.ok(mime.includes("text/html"));
+  const cx2 = gmailEnvio(); await workerGmail(cx2).executar("enviar", { ...PEDIDO, html: "<script>x()</script>" }); assert.equal(cabecalhos(decB64u(cx2.envios()[0].corpo.raw))["content-type"], "text/plain; charset=UTF-8", "só o texto");
+});
+test("Lote 4 · Outlook enviar com HTML: corpo HTML no sendMail e no PATCH da resposta; sem HTML, texto puro como antes", async () => {
+  const cx = graphEnvio(); assert.equal((await workerMs(cx).executar("enviar", { ...PEDIDO, html: HTML })).ok, true);
+  assert.deepEqual(cx.chamadas[0].corpo.message.body, { contentType: "HTML", content: HTML });
+  const cr = graphEnvio(); assert.equal((await workerMs(cr).executar("enviar", { ...RESP, html: HTML })).ok, true);
+  assert.deepEqual(cr.chamadas.find((c) => c.metodo === "PATCH").corpo.body, { contentType: "HTML", content: HTML });
+});

@@ -16,6 +16,7 @@ export interface Endereco { nome: string; endereco: string }
 export interface Resumo {
   uid: number; recebida: string | null; tamanho: number | null; lida: boolean; sinalizada: boolean; respondida: boolean;
   de: Endereco | null; para: Endereco[]; assunto: string; message_id: string | null; anexo_provavel: boolean;
+  marcadores?: string[] | null; importante?: boolean | null;   // Evolução Lote 4 (101): o que o provedor marca (Gmail: marcadores e abas; Outlook: categorias) e o "Importante" dele; iCloud não informa (nulo)
   ext?: string;   // identidade da mensagem no provedor quando não é IMAP (Gmail: o ID da mensagem; Outlook: o ID imutável da Graph); sem ela vale uidvalidity:uid
 }
 export interface AplicacaoSync {
@@ -30,6 +31,13 @@ const inteiroOuNulo = (v: unknown): number | null => (typeof v === "number" && N
 const texto = (v: unknown, max: number): string | null => (typeof v === "string" && v.length <= max ? v : null);
 const RE_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 const sempreBool = (v: unknown): boolean => v === true;
+/* Evolução Lote 4: marcadores do provedor (até 20 textos de 1 a 100 caracteres, sem caractere de controle); fora disso, nulo (não invalida a mensagem) */
+export function filtrarMarcadores(v: unknown): string[] | null {
+  if (!Array.isArray(v)) return null;
+  const r: string[] = [];
+  for (const x of v) { if (typeof x !== "string") continue; const t = x.trim(); let ok = t.length >= 1 && t.length <= 100; for (let i = 0; ok && i < t.length; i++) { const c = t.charCodeAt(i); if (c < 32 || c === 127) ok = false; } if (ok && !r.includes(t)) r.push(t); if (r.length >= 20) break; }
+  return r;
+}
 
 /* mesma decisão da P6 (comprovada): compara o que o servidor informa agora com o cursor guardado */
 export function compararSincronizacao(atual: Cursor, anterior: { uidvalidity: number | null; uidnext: number | null } | null): TipoSinc {
@@ -59,6 +67,7 @@ export function filtrarResumo(v: unknown): Resumo | null {
     uid: o.uid, recebida: typeof o.recebida === "string" && RE_ISO.test(o.recebida) ? o.recebida : null, tamanho: inteiroOuNulo(o.tamanho),
     lida: sempreBool(o.lida), sinalizada: sempreBool(o.sinalizada), respondida: sempreBool(o.respondida), de: endereco(o.de), para, assunto,
     message_id: texto(o.message_id ?? null, 255) === "" ? null : texto(o.message_id ?? null, 255), anexo_provavel: sempreBool(o.anexo_provavel),
+    marcadores: filtrarMarcadores(o.marcadores), importante: typeof o.importante === "boolean" ? o.importante : null,
     ...(typeof o.ext === "string" && /^[A-Za-z0-9_=+-]{8,200}$/.test(o.ext) ? { ext: o.ext } : {}),
   };
 }
@@ -113,6 +122,14 @@ export function filtrarAnexo(dados: Record<string, unknown>): Record<string, unk
   const a = dados.anexo && typeof dados.anexo === "object" ? (dados.anexo as Record<string, unknown>) : null;
   if (!a || typeof a.base64 !== "string" || a.base64.length > 4400000 || !RE_BASE64.test(a.base64) || texto(a.tipo, 100) === null || inteiroOuNulo(a.tamanho_bytes) === null || (a.nome !== null && texto(a.nome, 200) === null)) return null;
   return { anexo: { nome: a.nome, tipo: a.tipo, tamanho_bytes: a.tamanho_bytes, base64: a.base64 } };
+}
+
+/* Evolução Lote 4: a mensagem original (.eml) em base64, até EML_MAX_BYTES reais */
+export const EML_MAX_BYTES = 10 * 1024 * 1024;
+export function filtrarEml(dados: Record<string, unknown>): Record<string, unknown> | null {
+  const e = dados.eml && typeof dados.eml === "object" ? (dados.eml as Record<string, unknown>) : null;
+  if (!e || typeof e.base64 !== "string" || !e.base64 || e.base64.length > Math.ceil(EML_MAX_BYTES / 3) * 4 || !RE_BASE64.test(e.base64) || inteiroOuNulo(e.tamanho_bytes) === null || (e.tamanho_bytes as number) > EML_MAX_BYTES) return null;
+  return { eml: { tamanho_bytes: e.tamanho_bytes, base64: e.base64 } };
 }
 
 type Resultado = { ok: true; dados: Record<string, unknown> } | { ok: false; erro: string };

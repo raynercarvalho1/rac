@@ -40,6 +40,8 @@ async function banco() {
   await db.exec(S53);   // reexecutável: roda de novo sem erro
   await db.exec(S54);   // 054 (rotina automática: preferências, controle e deduplicação do aviso)
   await db.exec(S54);
+  await db.exec(fs.readFileSync(new URL("../supabase/101_inbox_marcadores.sql", import.meta.url), "utf8"));   // 101 (Evolução Lote 4: marcadores e Importante do provedor)
+  await db.exec(fs.readFileSync(new URL("../supabase/101_inbox_marcadores.sql", import.meta.url), "utf8"));
   return db;
 }
 const sessaoDe = (q) => ({ exec: async (t, p = []) => (await q.query(t, p)).rows, transacao: (f) => (q.transaction ? q.transaction(async (tx) => f(sessaoDe(tx))) : f(sessaoDe(q))) });
@@ -65,7 +67,7 @@ const contagem = async (db, pasta) => (await db.query("select total, nao_lidas f
 
 test("PGlite · sem migration nova: o gerenciamento usa só as tabelas 051/053/054 (a 063 é só do OAuth)", () => {
   const arqs = fs.readdirSync(new URL("../supabase/", import.meta.url)).filter((f) => /^\d{3}_inbox/.test(f)).sort();
-  assert.deepEqual(arqs, ["051_inbox_fundacao.sql", "052_inbox_cofre.sql", "053_inbox_cabecalhos.sql", "054_inbox_automatico.sql", "056_inbox_envios.sql", "063_inbox_oauth.sql", "080_inbox_sync_2min.sql", "082_inbox_aviso_instantaneo.sql", "100_inbox_ia.sql"]);   // a 100 é o cache da IA (Evolução Lote 3); a 063 (OAuth) é da conexão Gmail/Outlook, a 080 só troca o horário da rotina e a 082 é do aviso instantâneo: nenhuma é do gerenciamento
+  assert.deepEqual(arqs, ["051_inbox_fundacao.sql", "052_inbox_cofre.sql", "053_inbox_cabecalhos.sql", "054_inbox_automatico.sql", "056_inbox_envios.sql", "063_inbox_oauth.sql", "080_inbox_sync_2min.sql", "082_inbox_aviso_instantaneo.sql", "100_inbox_ia.sql", "101_inbox_marcadores.sql"]);   // a 100 é o cache da IA (Evolução Lote 3); a 063 (OAuth) é da conexão Gmail/Outlook, a 080 só troca o horário da rotina e a 082 é do aviso instantâneo: nenhuma é do gerenciamento
 });
 
 test("PGlite · pastaDetalhe e mensagemRef: só do dono e da conta; pasta inativa (não selecionável) e mensagem de outra conta não aparecem", { skip: pular }, async () => {

@@ -31,7 +31,7 @@ export async function prepararEsquema(ddl) {
   await ddl(trecho("supabase/002_casa_compartilhada.sql", "create table if not exists public.membros", "grant execute on function public.dono_da_casa() to authenticated;"));
   await ddl(trecho("supabase/022_seguranca.sql", "create or replace function public.rac_aal_ok()", "grant execute on function public.rac_aal_ok() to authenticated;"));
   await ddl(`insert into public.membros (membro, dono) values ('${F}', '${R}');`);
-  await ddl(ler("supabase/051_inbox_fundacao.sql")); await ddl(ler("supabase/053_inbox_cabecalhos.sql")); await ddl(ler("supabase/054_inbox_automatico.sql"));
+  await ddl(ler("supabase/051_inbox_fundacao.sql")); await ddl(ler("supabase/053_inbox_cabecalhos.sql")); await ddl(ler("supabase/054_inbox_automatico.sql")); await ddl(ler("supabase/101_inbox_marcadores.sql"));
 }
 
 const ASSUNTOS_DIFICEIS = ["Olá, \"aspas\" e \\ barra", "Linha 1\nlinha 2\ttab", "Emoji 😀 e acentuação çãõ", "{\"json\":\"dentro do assunto\"}", "$1 ' ; -- /* */ drop table x", "  espaços  "];

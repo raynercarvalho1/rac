@@ -3776,3 +3776,17 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - O Lote 4 numa sessão nova (central de anexos, EML, assinatura em HTML, marcadores e "Importante" do provedor).
+
+## 19/12/2026 · RAC Inbox: Lote 4 da evolução (central de anexos, original .eml, assinatura formatada, marcadores e Importante do provedor, versão 2026-12-19.6)
+
+### 1. O que fizemos
+- **Lote 3 conferido publicado** antes de começar (PR #303 mesclado, `rac-ia` com as ações `inbox.*`, site servindo `2026-12-19.5`).
+- **Lote 4 implementado e testado localmente:** marcadores do Gmail (rótulos e abas), categorias do Outlook e "Importante" guardados na sincronização (migration `101`, colunas `marcadores` e `importante`) e mostrados na lista, na leitura e no filtro, só leitura; "Baixar original (.eml)" no Gmail e no Outlook (operação `baixar_eml`, até 10 MB, entregue no aparelho e não guardada; iCloud explica que ainda não há); Central de anexos nas Ferramentas (filtros por conta, período e busca; arquivos lidos na hora); "O que cada conta faz" em Gerenciar; assinatura formatada (negrito, itálico, link, logotipo por endereço https) enviada como texto + HTML só pelo Gmail e pelo Outlook. Função `rac-inbox@i4.14`; sem mudança no Worker nem na `rac-ia`.
+- **Testes locais:** `tests/inbox_lote4.test.mjs` (9) e os `inbox_*` atualizados (Gmail e Outlook com marcadores, `.eml` e MIME alternativo; HTML nunca vai ao Worker do iCloud); validação visual `scripts/validacao_visual_inbox_lote4.mjs` sem rolagem lateral, sem texto cortado e alvos ≥ 34 px (iPhone 440 × 956 e 1440, claro e escuro). Os testes acharam e corrigiram um caso: assinatura em texto com algo a mais na última linha não pode levar o HTML.
+
+### 2. O que estamos fazendo
+- Publicação na ordem SQL (migration 101) → função (`rac-inbox@i4.14`) → site (`2026-12-19.6`), com a conferência registrada aqui quando concluída.
+
+### 3. O que vamos fazer
+- Validação do Lote 4 pelo dono no iPhone real (as mensagens novas já chegam com marcadores e Importante; as recentes ganham na próxima releitura da janela de cada pasta, até 1 hora; as antigas ficam sem até voltarem a ser sincronizadas).
+- Lote 5, depois de revisar com o dono (classificação e prioridade sugerida, busca em linguagem natural, acompanhamento, contexto de outros módulos, importação de contatos).

@@ -40,7 +40,7 @@ function caixa() {
       return r(200, { messages: l.map((m) => ({ id: m.id, threadId: m.id })), resultSizeEstimate: tot, ...(tot > max ? { nextPageToken: "x" } : {}) });
     }
     const at = /^messages\/([0-9a-f]+)\/attachments\/(.+)$/.exec(p); if (at) { const m = msgs.get(at[1]); const a = m?.anexos?.[at[2]]; return a ? r(200, { size: a.length, data: b64u(a) }) : r(404, {}); }
-    const mm = /^messages\/([0-9a-f]+)$/.exec(p); if (mm) { const m = msgs.get(mm[1]); if (!m) return r(404, {}); return r(200, u.searchParams.get("format") === "full" ? cheia(m) : meta(m)); }
+    const mm = /^messages\/([0-9a-f]+)$/.exec(p); if (mm) { const m = msgs.get(mm[1]); if (!m) return r(404, {}); if (u.searchParams.get("format") === "raw") return r(200, { id: m.id, sizeEstimate: m.tamanho ?? 1000, raw: b64u(m.raw ?? `From: ${m.de}\r\nSubject: ${m.assunto}\r\n\r\ncorpo original`) }); return r(200, u.searchParams.get("format") === "full" ? cheia(m) : meta(m)); }
     return r(404, {});
   };
   return { msgs, chamadas, http, falha: (f) => { falha = f; },
@@ -74,7 +74,7 @@ async function banco() {
     insert into auth.users values ('${R}'), ('${X}'); create schema storage; create table storage.buckets (id text primary key, name text, public boolean default false);`);
   await db.exec(trecho("supabase/002_casa_compartilhada.sql", "create table if not exists public.membros", "grant execute on function public.dono_da_casa() to authenticated;"));
   await db.exec(trecho("supabase/022_seguranca.sql", "create or replace function public.rac_aal_ok()", "grant execute on function public.rac_aal_ok() to authenticated;"));
-  for (const f of ["051_inbox_fundacao", "053_inbox_cabecalhos", "054_inbox_automatico"]) await db.exec(ler(`supabase/${f}.sql`));
+  for (const f of ["051_inbox_fundacao", "053_inbox_cabecalhos", "054_inbox_automatico", "101_inbox_marcadores"]) await db.exec(ler(`supabase/${f}.sql`));
   return db;
 }
 const sessaoDe = (q) => ({ exec: async (t, p = []) => (await q.query(t, p)).rows, transacao: (f) => (q.transaction ? q.transaction(async (tx) => f(sessaoDe(tx))) : f(sessaoDe(q))) });
@@ -202,4 +202,27 @@ test("busca: conta iCloud responde provedor_sem_operacao sem abrir o cofre (o si
   const db = await banco(), repo = criarRepositorio(sessaoDe(db)), conta = await nova(db, R, "icloud", "eu@icloud.example"), cx = caixa(); let lido = false;
   const s = ctxServico(db, repo, cx, conta); s.c.cofre.ler = async () => { lido = true; return null; }; s.c.worker = { executar: async () => { throw new Error("não deve chamar"); } };
   const r = await atender({ operacao: "buscar_mensagens", conta_id: conta, termo: "contrato" }, s.c); assert.equal(r.corpo.erro, "provedor_sem_operacao"); assert.equal(lido, false);
+});
+
+/* ---------- Evolução Lote 4: marcadores, Importante e o .eml original ---------- */
+test("Lote 4 · sincronização guarda os marcadores do usuário e as abas do Gmail (sem rótulos de sistema) e o Importante; o .eml original vem inteiro, em base64, sem guardar nada", { skip: pular }, async () => {
+  const db = await banco(), repo = criarRepositorio(sessaoDe(db)), conta = await nova(db, R), cx = caixa();
+  cx.add(1, { labelIds: ["INBOX", "UNREAD", "IMPORTANT", "Label_7", "CATEGORY_PROMOTIONS", "CATEGORY_PERSONAL", "STARRED"] }); cx.add(2, { labelIds: ["INBOX"], raw: "From: a@example.com\r\nSubject: Original\r\n\r\nCorpo com acento: é" });
+  const s = ctxServico(db, repo, cx, conta), pedir = (o) => atender({ conta_id: conta, ...o }, s.c);
+  const lp = await pedir({ operacao: "listar_pastas" }), inbox = lp.corpo.pastas.find((p) => p.uso === "entrada").id;
+  await pedir({ operacao: "sincronizar_pasta", pasta_id: inbox });
+  const l = (await db.query("select uid, marcadores, importante from public.inbox_mensagens_ref where pasta_id = $1 order by uid", [inbox])).rows;
+  assert.deepEqual(l.map((x) => [Number(x.uid), x.marcadores, x.importante]), [[1, ["Label_7", "CATEGORY_PROMOTIONS"], true], [2, [], false]], "só marcadores do usuário e abas; IMPORTANT vira o campo");
+  const e = await pedir({ operacao: "baixar_eml", pasta_id: inbox, uid: 2 }); assert.equal(e.status, 200);
+  assert.equal(Buffer.from(e.corpo.eml.base64, "base64").toString("utf8"), "From: a@example.com\r\nSubject: Original\r\n\r\nCorpo com acento: é"); assert.equal(e.corpo.eml.tamanho_bytes, Buffer.byteLength("From: a@example.com\r\nSubject: Original\r\n\r\nCorpo com acento: é"));
+  assert.ok(!JSON.stringify([e, s.logs]).includes(hex(2)), "o ID do Gmail nunca volta");
+  cx.add(3, { labelIds: ["INBOX"], tamanho: 11 * 1024 * 1024 }); await pedir({ operacao: "sincronizar_pasta", pasta_id: inbox });
+  assert.equal((await pedir({ operacao: "baixar_eml", pasta_id: inbox, uid: 3 })).corpo.erro, "eml_grande_demais", "acima de 10 MB: recusa antes de baixar");
+  assert.equal((await pedir({ operacao: "baixar_eml", pasta_id: inbox, uid: 99 })).corpo.erro, "mensagem_inexistente");
+  assert.equal((await db.query("select count(*)::int n from public.inbox_mensagens_ref where pasta_id = $1", [inbox])).rows[0].n, 3, "baixar o original não grava nada");
+});
+test("Lote 4 · .eml: conta iCloud responde provedor_sem_operacao sem abrir o cofre (o Worker ainda não entrega o original)", { skip: pular }, async () => {
+  const db = await banco(), repo = criarRepositorio(sessaoDe(db)), conta = await nova(db, R, "icloud", "eu@icloud.example"), cx = caixa(); let lido = false;
+  const s = ctxServico(db, repo, cx, conta); s.c.cofre.ler = async () => { lido = true; return null; }; s.c.worker = { executar: async () => { throw new Error("não deve chamar"); } };
+  const r = await atender({ operacao: "baixar_eml", conta_id: conta, pasta_id: "bbbbbbbb-0000-4000-8000-000000000001", uid: 1 }, s.c); assert.equal(r.corpo.erro, "provedor_sem_operacao"); assert.equal(lido, false);
 });

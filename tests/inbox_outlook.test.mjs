@@ -25,7 +25,7 @@ const FOLDER = { inbox: "AAMk-PastaEntrada=", sentitems: "AAMk-PastaEnviados=", 
 function caixa() {
   const msgs = new Map(), chamadas = []; let falha = null;
   const dt = (m) => new Date(m.data).toISOString();
-  const resumo = (m) => ({ id: m.id, receivedDateTime: dt(m), isRead: m.lida !== false, flag: { flagStatus: m.sinal ? "flagged" : "notFlagged" }, from: { emailAddress: { name: m.nome, address: m.de } }, toRecipients: [{ emailAddress: { name: "Eu", address: "eu@outlook.example" } }], subject: m.assunto, internetMessageId: `<m${m.n}@mail.example>`, hasAttachments: !!m.anexos });
+  const resumo = (m) => ({ id: m.id, receivedDateTime: dt(m), isRead: m.lida !== false, flag: { flagStatus: m.sinal ? "flagged" : "notFlagged" }, from: { emailAddress: { name: m.nome, address: m.de } }, toRecipients: [{ emailAddress: { name: "Eu", address: "eu@outlook.example" } }], subject: m.assunto, internetMessageId: `<m${m.n}@mail.example>`, hasAttachments: !!m.anexos, ...(m.categorias ? { categories: m.categorias } : {}), importance: m.importancia ?? "normal" });
   const r = (status, corpo) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo });
   const http = async (url, init = {}) => {
     chamadas.push({ url, init });
@@ -45,6 +45,7 @@ function caixa() {
     if (at) { const m = msgs.get(at[1]); if (!m) return r(404, { error: { code: "ErrorItemNotFound" } });
       if (!at[2]) return r(200, { value: Object.entries(m.anexos ?? {}).map(([id, a]) => ({ id, name: a.nome, contentType: a.tipo, size: a.dados.length, isInline: !!a.inline, "@odata.type": a.item ? "#microsoft.graph.itemAttachment" : "#microsoft.graph.fileAttachment" })) });
       const a = m.anexos?.[at[2]]; return a ? r(200, { id: at[2], contentBytes: Buffer.from(a.dados).toString("base64") }) : r(404, { error: { code: "ErrorItemNotFound" } }); }
+    const raw = /^messages\/(.+)\/\$value$/.exec(p); if (raw) { const m = msgs.get(raw[1]); if (!m) return r(404, { error: { code: "ErrorItemNotFound" } }); const b = Buffer.from(m.raw ?? `Subject: ${m.assunto}\r\n\r\noriginal`, "utf8"); return { ...r(200, null), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; }
     const mm = /^messages\/(.+)$/.exec(p); if (mm) { const m = msgs.get(mm[1]); if (!m) return r(404, { error: { code: "ErrorItemNotFound" } }); return r(200, { ...resumo(m), ccRecipients: m.cc ? [{ emailAddress: { name: "Bia", address: m.cc } }] : [], body: { contentType: m.html ? "html" : "text", content: m.texto ?? "texto" } }); }
     return r(404, { error: { code: "ErrorItemNotFound" } });
   };
@@ -62,7 +63,7 @@ async function banco() {
     insert into auth.users values ('${R}'), ('${X}'); create schema storage; create table storage.buckets (id text primary key, name text, public boolean default false);`);
   await db.exec(trecho("supabase/002_casa_compartilhada.sql", "create table if not exists public.membros", "grant execute on function public.dono_da_casa() to authenticated;"));
   await db.exec(trecho("supabase/022_seguranca.sql", "create or replace function public.rac_aal_ok()", "grant execute on function public.rac_aal_ok() to authenticated;"));
-  for (const f of ["051_inbox_fundacao", "053_inbox_cabecalhos", "054_inbox_automatico"]) await db.exec(ler(`supabase/${f}.sql`));
+  for (const f of ["051_inbox_fundacao", "053_inbox_cabecalhos", "054_inbox_automatico", "101_inbox_marcadores"]) await db.exec(ler(`supabase/${f}.sql`));
   return db;
 }
 const sessaoDe = (q) => ({ exec: async (t, p = []) => (await q.query(t, p)).rows, transacao: (f) => (q.transaction ? q.transaction(async (tx) => f(sessaoDe(tx))) : f(sessaoDe(q))) });
@@ -188,4 +189,20 @@ test("busca no Outlook ($search): achados vão ao cache na pasta de origem (Entr
   assert.deepEqual(l.map((x) => [x.assunto, x.nome_externo, x.silencio]), [["Contrato A", "inbox", true], ["Contrato B", "sentitems", true], ["Contrato D", "Pasta-Trabalho_1=", true]]);
   const sy = await pedir({ operacao: "sincronizar_pasta", pasta_id: lp.corpo.pastas.find((p) => p.uso === "entrada").id }); assert.equal(sy.status, 200);
   assert.equal((await db.query("select count(*)::int n from public.inbox_mensagens_ref m join public.inbox_pastas p on p.id = m.pasta_id where p.nome_externo = 'inbox'")).rows[0].n, 2, "a sincronização reconhece o achado sem duplicar");
+});
+
+/* ---------- Evolução Lote 4: categorias, Importante e o .eml original ---------- */
+test("Lote 4 · Outlook: categorias e importância alta vão ao cache; o .eml vem de $value em base64 e nada é guardado", { skip: pular }, async () => {
+  const db = await banco(), repo = criarRepositorio(sessaoDe(db)), conta = await nova(db, R), cx = caixa();
+  cx.add(1, { categorias: ["Cliente", "Urgente", "", "Cliente"], importancia: "high" }); cx.add(2, { raw: "Subject: Olá\r\n\r\nTexto é" });
+  const s = ctxServico(db, repo, cx, conta), pedir = (o) => atender({ conta_id: conta, ...o }, s.c);
+  const lp = await pedir({ operacao: "listar_pastas" }), inbox = lp.corpo.pastas.find((p) => p.uso === "entrada").id;
+  assert.equal((await pedir({ operacao: "sincronizar_pasta", pasta_id: inbox })).status, 200);
+  const l = (await db.query("select uid, marcadores, importante from public.inbox_mensagens_ref where pasta_id = $1 order by uid", [inbox])).rows;
+  assert.deepEqual(l.map((x) => [Number(x.uid), x.marcadores, x.importante]), [[1, ["Cliente", "Urgente"], true], [2, [], false]], "categorias sem vazio nem repetição; high = importante");
+  const uid2 = Number(l[1].uid), e = await pedir({ operacao: "baixar_eml", pasta_id: inbox, uid: uid2 });
+  assert.equal(e.status, 200); assert.equal(Buffer.from(e.corpo.eml.base64, "base64").toString("utf8"), "Subject: Olá\r\n\r\nTexto é");
+  assert.ok(cx.chamadas.some((c) => c.url.endsWith("/$value")), "pediu o MIME à Graph");
+  assert.ok(!JSON.stringify([e, s.logs]).includes(mid(2)), "o ID da Graph nunca volta");
+  assert.equal((await pedir({ operacao: "baixar_eml", pasta_id: inbox, uid: 99 })).corpo.erro, "mensagem_inexistente");
 });

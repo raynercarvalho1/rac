@@ -21,6 +21,7 @@
     if(operacao==="sincronizar_pasta")return NUCLEO.inbRespostaSincronizacao(d);
     if(operacao==="ler_mensagem")return NUCLEO.inbRespostaLeitura(d);
     if(operacao==="baixar_anexo")return NUCLEO.inbRespostaAnexo(d);
+    if(operacao==="baixar_eml")return NUCLEO.inbRespostaEml(d);   /* Evolução Lote 4 */
     if(operacao==="enviar_mensagem")return NUCLEO.inbRespostaEnvio(d);
     if(operacao==="smtp_prova")return NUCLEO.inbRespostaProva(d);
     if(operacao==="organizar_mensagem")return NUCLEO.inbRespostaOrganizacao(d);

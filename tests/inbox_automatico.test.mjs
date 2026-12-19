@@ -251,7 +251,7 @@ async function banco() {
   await db.exec(trecho("supabase/002_casa_compartilhada.sql", "create table if not exists public.membros", "grant execute on function public.dono_da_casa() to authenticated;"));
   await db.exec(trecho("supabase/022_seguranca.sql", "create or replace function public.rac_aal_ok()", "grant execute on function public.rac_aal_ok() to authenticated;"));
   await db.exec(`insert into public.membros (membro, dono) values ('${F}', '${R}');`);
-  await db.exec(ler("supabase/051_inbox_fundacao.sql")); await db.exec(ler("supabase/053_inbox_cabecalhos.sql"));
+  await db.exec(ler("supabase/051_inbox_fundacao.sql")); await db.exec(ler("supabase/053_inbox_cabecalhos.sql")); await db.exec(ler("supabase/101_inbox_marcadores.sql"));
   return db;
 }
 const sessaoDe = (q) => ({ exec: async (t, p = []) => (await q.query(t, p)).rows, transacao: (f) => (q.transaction ? q.transaction(async (tx) => f(sessaoDe(tx))) : f(sessaoDe(q))) });
@@ -379,7 +379,7 @@ test("index.ts: a rotina só entra com a senha da rotina conferida no banco e s�
   assert.ok(t.indexOf("rotinaAutorizada") < t.indexOf("rodarRotina("), "autoriza antes de rodar"); assert.ok(t.indexOf('"x-rac-rotina"') < t.indexOf("auth.getUser"), "a rota da rotina vem antes do JWT e não o dispensa para as demais");
   assert.ok(!/service_role|SERVICE_ROLE/.test(t)); assert.match(t, /resumo }\), \{ status: 200/);
   for (const f of ["rotina.ts", "push.ts"]) { const s = semComent(ler("supabase/functions/rac-inbox/" + f)); assert.ok(!/Deno|service_role|console\./.test(s), f + " é puro"); assert.ok(!/senha|SENHA/.test(s.replace(/credencial|senha: string/g, "")) || f === "rotina.ts", f); }
-  const contrato = ler("supabase/functions/rac-inbox/contrato.ts"); assert.match(contrato, /VERSAO_FUNCAO = "rac-inbox@i4\.13"/);
+  const contrato = ler("supabase/functions/rac-inbox/contrato.ts"); assert.match(contrato, /VERSAO_FUNCAO = "rac-inbox@i4\.14"/);
   assert.ok(!/rotina_sync/.test(contrato.replace(/\/\/.*$/gm, "")), "a rotina não é uma operação do navegador: validarPedido a recusa");
 });
 

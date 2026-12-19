@@ -6,10 +6,14 @@
 //  - O token de acesso vive só na closure desta chamada; nada é registrado. Toda falha vira código fechado ("autenticacao_recusada", "http_NNN", "canal_falhou", …).
 import type { Http } from "./oauth.ts";
 import type { ResultadoWorker, Worker } from "./servico.ts";
+import { htmlEnvioOk } from "./contrato.ts";
 
 const API = "https://gmail.googleapis.com/gmail/v1/users/me/", UPLOAD = "https://gmail.googleapis.com/upload/gmail/v1/users/me/";
 export const UIDVALIDITY_GMAIL = 1;
 export const MAX_ANEXO_BYTES = 3 * 1024 * 1024;
+export const MAX_EML_BYTES = 10 * 1024 * 1024;   // Evolução Lote 4: o .eml original (o mesmo teto de sync.ts, EML_MAX_BYTES)
+/* base64url (sem preenchimento) → base64 comum com preenchimento */
+export const b64urlParaB64 = (u: string): string => { const t = u.replace(/=+$/, "").replace(/-/g, "+").replace(/_/g, "/"); return t + "===".slice((t.length + 3) % 4); };
 export const LIMITE_MULTIPART = 5 * 1024 * 1024;   // acima disto o envio usa a sessão em etapas (resumable)
 export const sessaoGoogleOk = (u: string): boolean => { try { const x = new URL(u); return x.protocol === "https:" && !x.username && !x.password && (x.hostname === "gmail.googleapis.com" || x.hostname === "www.googleapis.com") && x.pathname.startsWith("/upload/"); } catch (_) { return false; } };
 const PASTAS_SISTEMA: Array<{ id: string; exib: string; uso: string }> = [
@@ -104,7 +108,7 @@ export function corpoDaMensagem(ps: Parte[]): { texto: string; formato: "texto" 
 
 /* ---------- montar a mensagem para ENVIAR (RFC 822): o Gmail recebe o MIME inteiro em base64url ---------- */
 export interface AnexoEnvio { nome: string; tipo: string; base64: string }
-export interface PedidoEnvio { de: string; para: string[]; cc: string[]; cco: string[]; assunto: string; texto: string; message_id: string; data: string; em_resposta_a?: string; referencias?: string[]; anexos?: AnexoEnvio[] }
+export interface PedidoEnvio { de: string; para: string[]; cc: string[]; cco: string[]; assunto: string; texto: string; message_id: string; data: string; em_resposta_a?: string; referencias?: string[]; anexos?: AnexoEnvio[]; html?: string }
 const utf8 = new TextEncoder();
 const base64 = (b: Uint8Array): string => { let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
 const base64url = (t: string): string => base64(utf8.encode(t)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -127,7 +131,8 @@ export function lerPedidoEnvio(p: Record<string, unknown>, rascunho = false): Pe
   const anexos = arr(p.anexos).map(obj).filter((x): x is Obj => !!x).map((x) => ({ nome: str(x.nome), tipo: str(x.tipo), base64: str(x.base64) }));   // já conferidos pelo contrato (validarAnexos)
   if (anexos.length !== arr(p.anexos).length || anexos.some((x) => !x.nome || !/^[a-z0-9.+-]+[/][a-z0-9.+-]+$/.test(x.tipo) || !/^[A-Za-z0-9+/]*={0,2}$/.test(x.base64))) return null;
   return { de, para, cc, cco, assunto: str(p.assunto), texto: str(p.texto), message_id: id, data: str(p.data),
-    ...(RE_MSGID_ENVIO.test(orig) ? { em_resposta_a: orig, referencias: arr(p.referencias).map(str).filter((x) => RE_MSGID_ENVIO.test(x)).slice(-10) } : {}), ...(anexos.length ? { anexos } : {}) };
+    ...(RE_MSGID_ENVIO.test(orig) ? { em_resposta_a: orig, referencias: arr(p.referencias).map(str).filter((x) => RE_MSGID_ENVIO.test(x)).slice(-10) } : {}), ...(anexos.length ? { anexos } : {}),
+    ...(!rascunho && htmlEnvioOk(p.html) ? { html: p.html } : {}) };   // Evolução Lote 4: a versão formatada (já conferida pelo contrato); rascunho segue só texto
 }
 /* códigos de erro do envio que o envio.ts entende (falha confirmada x incerto) */
 export const erroDeEnvio = (e: string): string => (e === "autenticacao_recusada" ? "smtp_autenticacao_recusada" : e === "mensagem_inexistente" ? "envio_recusado" : e);
@@ -145,15 +150,20 @@ export function montarMime(p: PedidoEnvio, fronteira?: string): string {
   if (p.cco.length) l.push(`Bcc: ${dobra(p.cco)}`);
   l.push(`Subject: ${assuntoMime(p.assunto)}`, `Date: ${new Date(p.data).toUTCString().replace("GMT", "+0000")}`, `Message-ID: ${p.message_id}`);
   if (p.em_resposta_a) { l.push(`In-Reply-To: ${p.em_resposta_a}`, `References: ${(p.referencias?.length ? p.referencias : [p.em_resposta_a]).join(" ")}`); }   // sem lista de referências, a cadeia começa na mensagem respondida
-  const corpo = (base64(utf8.encode(p.texto.replace(/\r?\n/g, "\r\n"))).match(/.{1,76}/g) ?? []).join("\r\n");
+  const b64l = (t: string) => (base64(utf8.encode(t.replace(/\r?\n/g, "\r\n"))).match(/.{1,76}/g) ?? []).join("\r\n");
+  const corpo = b64l(p.texto), aleat = () => Array.from(crypto.getRandomValues(new Uint8Array(12))).map((x) => x.toString(16).padStart(2, "0")).join("");
+  /* Evolução Lote 4: com a versão em HTML, o corpo vira multipart/alternative (o texto primeiro, o HTML por último: quem lê HTML mostra o formatado; os outros, o texto) */
+  const alt = p.html ? (fronteira ? fronteira + "_alt" : "=_rac_alt_" + aleat()) : "";
+  const parteAlt = p.html ? `Content-Type: multipart/alternative; boundary="${alt}"\r\n\r\n--${alt}\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${corpo}\r\n--${alt}\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${b64l(p.html)}\r\n--${alt}--` : "";
   if (!p.anexos || !p.anexos.length) {
+    if (p.html) { l.push("MIME-Version: 1.0"); return l.join("\r\n") + "\r\n" + parteAlt + "\r\n"; }
     l.push("MIME-Version: 1.0", "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64");
     return l.join("\r\n") + "\r\n\r\n" + corpo;
   }
   /* com anexos (Lote 5): multipart/mixed = o texto e, depois, cada arquivo em base64 com linhas de 76 colunas */
-  const b = fronteira ?? "=_rac_" + Array.from(crypto.getRandomValues(new Uint8Array(12))).map((x) => x.toString(16).padStart(2, "0")).join("");
+  const b = fronteira ?? "=_rac_" + aleat();
   l.push("MIME-Version: 1.0", `Content-Type: multipart/mixed; boundary="${b}"`);
-  const partes = [`--${b}\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${corpo}`];
+  const partes = [p.html ? `--${b}\r\n${parteAlt}` : `--${b}\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${corpo}`];
   for (const a of p.anexos) {
     const nome = nomeArquivoMime(a.nome);
     partes.push(`--${b}\r\nContent-Type: ${a.tipo}; name=${nome}\r\nContent-Disposition: attachment; filename=${nome}\r\nContent-Transfer-Encoding: base64\r\n\r\n${(a.base64.match(/.{1,76}/g) ?? []).join("\r\n")}`);
@@ -166,8 +176,13 @@ const iso = (ms: unknown): string | null => { const n = Number(ms); return Numbe
 function resumoDe(m: Obj, uid: number, ext: string): Obj {
   const p = obj(m.payload), rot = arr(m.labelIds).map(String), de = enderecos(cab(p, "from"))[0] ?? null;
   return { uid, ext, recebida: iso(m.internalDate), tamanho: Number(m.sizeEstimate) >= 0 ? Math.min(Number(m.sizeEstimate), 2147483647) : null, lida: !rot.includes("UNREAD"), sinalizada: rot.includes("STARRED"), respondida: false,
-    de, para: enderecos(cab(p, "to")).slice(0, 20), assunto: cab(p, "subject").slice(0, 500), message_id: cabBruto(p, "message-id").slice(0, 255) || null, anexo_provavel: str(p?.mimeType).toLowerCase().startsWith("multipart/mixed") };
+    de, para: enderecos(cab(p, "to")).slice(0, 20), assunto: cab(p, "subject").slice(0, 500), message_id: cabBruto(p, "message-id").slice(0, 255) || null, anexo_provavel: str(p?.mimeType).toLowerCase().startsWith("multipart/mixed"),
+    marcadores: marcadoresGmail(rot), importante: rot.includes("IMPORTANT") };
 }
+/* Evolução Lote 4: o que o Gmail marca na mensagem e o RAC mostra. Marcadores do usuário ("Label_…", o nome vem da pasta de mesmo ID) e as abas (Social, Promoções, Atualizações, Fóruns);
+   ficam de fora os rótulos de sistema (pastas, lida, estrela, IMPORTANT, que vira o campo "importante") e a aba Principal (é o padrão). */
+export const ABAS_GMAIL = ["CATEGORY_SOCIAL", "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS"];
+export const marcadoresGmail = (rot: string[]): string[] => rot.filter((x) => (/^Label_[A-Za-z0-9_-]{1,90}$/.test(x) || ABAS_GMAIL.includes(x))).slice(0, 20);
 
 export interface DepsGmail { acesso: string; http: Http; banco: BancoGmail; dono: string; conta: string; agora?: () => number }
 type Api = { ok: true; j: Obj } | { ok: false; erro: string };
@@ -299,6 +314,20 @@ export function criarWorkerGmail(d: DepsGmail): Worker {
       const resumo = resumoDe(r.j, uid, id), p = obj(r.j.payload), corpo = corpoDaMensagem(ps), anexos = ps.filter(ehAnexo);
       return { ok: true, dados: { mensagem: { ...resumo, anexo_provavel: anexos.length > 0, cc: enderecos(cab(p, "cc")).slice(0, 20), texto: corpo.texto, formato: corpo.formato, truncado: corpo.truncado, ...(corpo.html ? { html: corpo.html } : {}),
         anexos: anexos.slice(0, 30).map((x) => ({ parte: x.caminho, nome: x.nome, tipo: x.tipo, tamanho: x.tamanho, inline: x.inline })) } } };
+    }
+
+    /* ---- Evolução Lote 4 · a mensagem ORIGINAL (RFC 822, .eml), só leitura: format=raw devolve a mensagem inteira em base64url; vai ao navegador em base64 comum e nada é guardado ---- */
+    if (operacao === "baixar_eml") {
+      const pid = await pastaId(nome), uid = Number(pedido.uid); if (!pid || !Number.isInteger(uid)) return { ok: false, erro: "pasta_inexistente" };
+      if (pedido.uidvalidity_esperado !== undefined && pedido.uidvalidity_esperado !== UIDVALIDITY_GMAIL) return { ok: false, erro: "uidvalidity_mudou" };
+      const id = await d.banco.idExterno(d.dono, d.conta, pid, uid); if (!id || !RE_ID_MSG.test(id)) return { ok: false, erro: "mensagem_inexistente" };
+      const m = await api(`messages/${id}?format=minimal`); if (!m.ok) return m;
+      if (Number(m.j.sizeEstimate) > MAX_EML_BYTES) return { ok: false, erro: "eml_grande_demais" };
+      const r = await api(`messages/${id}?format=raw`); if (!r.ok) return r;
+      const raw = str(r.j.raw).replace(/\s+/g, ""); if (!raw || !/^[A-Za-z0-9_-]+={0,2}$/.test(raw)) return { ok: false, erro: "mensagem_inexistente" };
+      const b64 = b64urlParaB64(raw), bytes = Math.floor((b64.length * 3) / 4) - (b64.endsWith("==") ? 2 : b64.endsWith("=") ? 1 : 0);
+      if (bytes > MAX_EML_BYTES) return { ok: false, erro: "eml_grande_demais" };
+      return { ok: true, dados: { eml: { tamanho_bytes: bytes, base64: b64 } } };
     }
 
     /* ---- Evolução Lote 2 · BUSCA no provedor (só leitura): a consulta do Gmail (q) fora da Lixeira e do Spam; cada achado vai para UMA pasta do RAC

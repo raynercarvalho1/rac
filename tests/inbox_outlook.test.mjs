@@ -40,6 +40,7 @@ function caixa() {
       const max = Number(u.searchParams.get("$top")); let l = [...msgs.values()].filter((m) => m.pasta === ps[1]); l.sort((a, b) => b.data - a.data); const tot = l.length; l = l.slice(0, max);
       return r(200, { value: l.map(resumo), ...(tot > max ? { "@odata.nextLink": "https://graph.microsoft.com/v1.0/proxima" } : {}) });
     }
+    if (p === "messages" && u.searchParams.get("$search")) { const t = u.searchParams.get("$search").replace(/"/g, "").toLowerCase(), max = Number(u.searchParams.get("$top")); return r(200, { value: [...msgs.values()].filter((m) => (m.assunto + " " + m.de).toLowerCase().includes(t)).slice(0, max).map((m) => ({ ...resumo(m), parentFolderId: FOLDER[m.pasta] ?? m.pasta })) }); }
     const at = /^messages\/(.+?)\/attachments(?:\/(.+))?$/.exec(p);
     if (at) { const m = msgs.get(at[1]); if (!m) return r(404, { error: { code: "ErrorItemNotFound" } });
       if (!at[2]) return r(200, { value: Object.entries(m.anexos ?? {}).map(([id, a]) => ({ id, name: a.nome, contentType: a.tipo, size: a.dados.length, isInline: !!a.inline, "@odata.type": a.item ? "#microsoft.graph.itemAttachment" : "#microsoft.graph.fileAttachment" })) });
@@ -174,4 +175,17 @@ test("Outlook · NUNCA mais de uma requisição por vez: a Graph aceita 4 simult
   const w = criarWorkerOutlook({ acesso: ACESSO, http: cx.http, banco: repo, dono: R, conta: R });
   assert.equal((await w.executar("listar_pastas", {})).ok, true); assert.equal((await w.executar("estado_pasta", { pasta: "inbox" })).ok, true); assert.equal((await w.executar("listar_mensagens", { pasta: "inbox" })).ok, true);
   assert.equal(max, 1, "no máximo uma requisição em andamento (máximo visto: " + max + ")");
+});
+
+/* ---------- Evolução Lote 2: busca no provedor ---------- */
+test("busca no Outlook ($search): achados vão ao cache na pasta de origem (Entrada, Enviados, pasta do usuário), em silêncio; Lixeira e Lixo eletrônico ficam de fora; aspas do termo não quebram a consulta", { skip: pular }, async () => {
+  const db = await banco(), repo = criarRepositorio(sessaoDe(db)), conta = await nova(db, R), cx = caixa();
+  cx.add(1, { assunto: "Contrato A" }); cx.add(2, { assunto: "Contrato B", pasta: "sentitems" }); cx.add(3, { assunto: "Contrato C", pasta: "deleteditems" }); cx.add(4, { assunto: "Contrato D", pasta: "Pasta-Trabalho_1=" }); cx.add(5, { assunto: "Outro" });
+  const s = ctxServico(db, repo, cx, conta), pedir = (o) => atender({ conta_id: conta, ...o }, s.c);
+  const lp = await pedir({ operacao: "listar_pastas" }); assert.equal(lp.status, 200);
+  const r = await pedir({ operacao: "buscar_mensagens", termo: 'contrato"' }); assert.equal(r.status, 200); assert.equal(r.corpo.ids.length, 3);
+  const l = (await db.query("select p.nome_externo, m.assunto, m.notificada_em is not null as silencio from public.inbox_mensagens_ref m join public.inbox_pastas p on p.id = m.pasta_id where m.id = any($1::uuid[]) order by m.assunto", [r.corpo.ids])).rows;
+  assert.deepEqual(l.map((x) => [x.assunto, x.nome_externo, x.silencio]), [["Contrato A", "inbox", true], ["Contrato B", "sentitems", true], ["Contrato D", "Pasta-Trabalho_1=", true]]);
+  const sy = await pedir({ operacao: "sincronizar_pasta", pasta_id: lp.corpo.pastas.find((p) => p.uso === "entrada").id }); assert.equal(sy.status, 200);
+  assert.equal((await db.query("select count(*)::int n from public.inbox_mensagens_ref m join public.inbox_pastas p on p.id = m.pasta_id where p.nome_externo = 'inbox'")).rows[0].n, 2, "a sincronização reconhece o achado sem duplicar");
 });

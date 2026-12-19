@@ -35,7 +35,7 @@ function caixa() {
     const lb = /^labels\/(.+)$/.exec(p); if (lb) return r(200, { id: lb[1], messagesTotal: [...msgs.values()].filter((m) => m.labelIds.includes(lb[1])).length });
     if (p === "messages") {
       const rot = u.searchParams.get("labelIds"), q = u.searchParams.get("q"), max = Number(u.searchParams.get("maxResults"));
-      let l = [...msgs.values()].filter((m) => (rot ? m.labelIds.includes(rot) : q ? !m.labelIds.some((x) => ["INBOX", "SENT", "DRAFT", "TRASH", "SPAM"].includes(x)) : true));
+      let l = [...msgs.values()].filter((m) => (rot ? m.labelIds.includes(rot) : q && q.startsWith("-in:inbox") ? !m.labelIds.some((x) => ["INBOX", "SENT", "DRAFT", "TRASH", "SPAM"].includes(x)) : q ? (m.assunto + " " + m.de).toLowerCase().includes(q.toLowerCase()) && !m.labelIds.some((x) => x === "TRASH" || x === "SPAM") : true));
       l.sort((a, b) => b.data - a.data); const tot = l.length; l = l.slice(0, max);
       return r(200, { messages: l.map((m) => ({ id: m.id, threadId: m.id })), resultSizeEstimate: tot, ...(tot > max ? { nextPageToken: "x" } : {}) });
     }
@@ -177,3 +177,29 @@ test("serviço: refresh recusado (invalid_grant) marca a credencial inválida e 
   assert.equal((await atender({ operacao: "testar_conta", conta_id: conta }, { ...ok.c, oauth: {} })).corpo.erro, "oauth_nao_configurado");
 });
 const ERRO_CRED = 422;
+
+/* ---------- Evolução Lote 2: busca no provedor ---------- */
+test("busca no Gmail: achados vão ao cache na pasta certa (Entrada, Enviados, Arquivo), em SILÊNCIO e com uid novo que não repete; Lixeira e Spam ficam de fora; o ID do Gmail nunca volta", { skip: pular }, async () => {
+  const db = await banco(), repo = criarRepositorio(sessaoDe(db)), conta = await nova(db, R), cx = caixa();
+  cx.add(1); cx.add(2, { assunto: "Contrato antigo", labelIds: [] }); cx.add(3, { assunto: "Contrato enviado", labelIds: ["SENT"] }); cx.add(4, { assunto: "Contrato no lixo", labelIds: ["TRASH"] }); cx.add(5, { assunto: "Contrato novo" });
+  const s = ctxServico(db, repo, cx, conta), pedir = (o) => atender({ conta_id: conta, ...o }, s.c);
+  const lp = await pedir({ operacao: "listar_pastas" }), id = (uso) => lp.corpo.pastas.find((p) => p.uso === uso).id;
+  await pedir({ operacao: "sincronizar_pasta", pasta_id: id("entrada") });   // entrada: 1 e 5 (uids 1 e 2)
+  const r = await pedir({ operacao: "buscar_mensagens", termo: "contrato" }); assert.equal(r.status, 200); assert.equal(r.corpo.ids.length, 3);
+  const l = (await db.query("select pasta_id, uid, assunto, notificada_em is not null as silencio from public.inbox_mensagens_ref where id = any($1::uuid[]) order by assunto", [r.corpo.ids])).rows;
+  assert.deepEqual(l.map((x) => [x.assunto, x.pasta_id === id("arquivo") ? "arquivo" : x.pasta_id === id("enviados") ? "enviados" : x.pasta_id === id("entrada") ? "entrada" : "?", x.silencio]),
+    [["Contrato antigo", "arquivo", true], ["Contrato enviado", "enviados", true], ["Contrato novo", "entrada", true]], "Lixeira fora; tudo em silêncio");
+  assert.equal(Number(l.find((x) => x.assunto === "Contrato novo").uid), 2, "a que já estava no cache mantém o uid");
+  assert.equal((await db.query("select count(*)::int n from public.inbox_mensagens_ref where pasta_id = $1", [id("entrada")])).rows[0].n, 2, "não duplica");
+  const sy = await pedir({ operacao: "sincronizar_pasta", pasta_id: id("enviados") }); assert.equal(sy.status, 200);
+  assert.equal((await db.query("select count(*)::int n from public.inbox_mensagens_ref where pasta_id = $1", [id("enviados")])).rows[0].n, 1, "a sincronização reconhece o achado (mesmo id_externo), sem duplicar");
+  assert.ok(!JSON.stringify([r, s.logs]).includes(hex(3)), "o ID do Gmail nunca chega ao navegador");
+  assert.equal((await pedir({ operacao: "buscar_mensagens", termo: "x" })).corpo.erro, "termo_invalido");
+  assert.equal((await pedir({ operacao: "buscar_mensagens", termo: "a\nb" })).corpo.erro, "termo_invalido");
+  const nada = await pedir({ operacao: "buscar_mensagens", termo: "inexistente" }); assert.deepEqual([nada.status, nada.corpo.ids], [200, []]);
+});
+test("busca: conta iCloud responde provedor_sem_operacao sem abrir o cofre (o site busca no que está sincronizado)", { skip: pular }, async () => {
+  const db = await banco(), repo = criarRepositorio(sessaoDe(db)), conta = await nova(db, R, "icloud", "eu@icloud.example"), cx = caixa(); let lido = false;
+  const s = ctxServico(db, repo, cx, conta); s.c.cofre.ler = async () => { lido = true; return null; }; s.c.worker = { executar: async () => { throw new Error("não deve chamar"); } };
+  const r = await atender({ operacao: "buscar_mensagens", conta_id: conta, termo: "contrato" }, s.c); assert.equal(r.corpo.erro, "provedor_sem_operacao"); assert.equal(lido, false);
+});

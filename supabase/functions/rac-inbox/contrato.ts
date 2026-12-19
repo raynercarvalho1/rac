@@ -3,7 +3,7 @@
 // Toda falha vira um CÓDIGO FECHADO de ERROS: nunca texto do banco, do Worker ou do provedor (e nunca o valor recebido).
 
 export const OPERACOES_CREDENCIAL = ["credencial_guardar", "credencial_remover", "credencial_estado"] as const;
-export const VERSAO_FUNCAO = "rac-inbox@i4.12";   // carimbo do código publicado (vem na resposta de testar_canal); mudar a cada alteração publicável
+export const VERSAO_FUNCAO = "rac-inbox@i4.13";   // carimbo do código publicado (vem na resposta de testar_canal); mudar a cada alteração publicável
 export const OPERACOES_OAUTH = ["oauth_iniciar", "oauth_concluir"] as const;   // I4: conexão OAuth do Gmail/Outlook (oauth.ts); o token vai ao Vault, nunca ao navegador
 export const OAUTH_CORPO_MAX = 6144;   // o código do provedor pode ter mais de 2 KiB (Microsoft)
 export const OPERACOES_SAIDA = ["smtp_prova", "enviar_mensagem"] as const;   // SMTP (I3): as ÚNICAS operações que escrevem no mundo; só o dono, só com a ação explícita do navegador
@@ -11,7 +11,7 @@ export const OPERACOES_GESTAO = ["organizar_mensagem"] as const;   // I3.2: alte
 export const OPERACOES_RASCUNHO = ["salvar_rascunho"] as const;   // Lote 7: grava (ou substitui) UM rascunho na pasta Rascunhos da própria conta; só o dono, só com o clique em Salvar rascunho
 export const ACOES_ORGANIZAR = ["marcar_lida", "marcar_nao_lida", "sinalizar", "remover_sinal", "arquivar", "excluir", "spam", "nao_spam", "mover"] as const;   // sinalizar/remover_sinal: estrela (Lote 4, 06/12/2026)
 export type AcaoOrganizar = typeof ACOES_ORGANIZAR[number];
-export const OPERACOES_LEITURA = ["testar_canal", "testar_conta", "listar_pastas", "estado_pasta", "sincronizar_pasta", "ler_mensagem", "baixar_anexo"] as const;   // só LEITURA no provedor (nenhuma escrita na caixa existe aqui); "sincronizar_pasta" grava só o CACHE de cabeçalhos no banco
+export const OPERACOES_LEITURA = ["testar_canal", "testar_conta", "listar_pastas", "estado_pasta", "sincronizar_pasta", "ler_mensagem", "baixar_anexo", "buscar_mensagens"] as const;   // "buscar_mensagens" (Evolução Lote 2): busca no provedor e grava só o CACHE de cabeçalhos dos achados; só LEITURA no provedor (nenhuma escrita na caixa existe aqui); "sincronizar_pasta" grava só o CACHE de cabeçalhos no banco
 
 /* código → HTTP */
 export const ERROS: Record<string, number> = {
@@ -30,6 +30,7 @@ export const ERROS: Record<string, number> = {
   /* I4 (OAuth) */ oauth_nao_configurado: 503, oauth_estado_invalido: 409, oauth_recusado: 422, oauth_conta_divergente: 409, oauth_indisponivel: 502, provedor_invalido: 422, provedor_sem_leitura: 422, provedor_sem_operacao: 422, limite: 429,
   /* Lote 5 (anexos no envio) */ anexo_invalido: 400, anexos_demais: 400, anexos_grandes_demais: 413, anexos_indisponiveis: 422,
   /* Lote 7 (rascunhos) */ rascunho_recusado: 422, rascunho_incerto: 202, rascunhos_indisponiveis: 422,
+  /* Evolução Lote 2 (busca) */ termo_invalido: 400,
   registro_envio_indisponivel: 503, origem_invalida: 400, destinatario_invalido: 400, destinatarios_demais: 400, assunto_invalido: 400, texto_grande_demais: 413, mensagem_grande_demais: 413, modo_invalido: 400,
 };
 
@@ -38,6 +39,7 @@ const RE_USUARIO = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,185}\.[A-Za-z]{2,24}
 const RE_SENHA_APP = /^[a-z]{4}-[a-z]{4}-[a-z]{4}-[a-z]{4}$/;
 const RE_PARTE = /^[1-9]\d{0,2}(?:\.[1-9]\d{0,2}){0,5}$/;   // caminho IMAP da parte MIME ("2", "1.2")
 export const UID_MAX = 4294967295;
+export const BUSCA_TERMO = { min: 2, max: 100 } as const, BUSCA_MAX = 20;   // Evolução Lote 2: o termo da busca no provedor e quantos achados por conta
 const RE_STATE_OAUTH = /^[A-Za-z0-9_-]{43}$/, RE_CODIGO_OAUTH = /^[\x21-\x7e]{10,4096}$/;
 const uidOk = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= UID_MAX;                          // SÓ a senha específica de app da Apple (xxxx-xxxx-xxxx-xxxx); a senha principal nunca bate
 
@@ -49,6 +51,7 @@ export type Pedido =
   | { operacao: "credencial_remover" | "credencial_estado" | "testar_conta" | "listar_pastas"; conta_id: string }
   | { operacao: "estado_pasta" | "sincronizar_pasta"; conta_id: string; pasta_id: string }
   | { operacao: "ler_mensagem"; conta_id: string; pasta_id: string; uid: number }
+  | { operacao: "buscar_mensagens"; conta_id: string; termo: string }
   | { operacao: "baixar_anexo"; conta_id: string; pasta_id: string; uid: number; parte: string }
   | { operacao: "organizar_mensagem"; conta_id: string; pasta_id: string; uid: number; acao: AcaoOrganizar; destino_pasta_id?: string }
   | { operacao: "smtp_prova"; conta_id: string; enviar_teste: boolean }
@@ -76,7 +79,7 @@ const CAMPOS: Record<string, string[]> = {
   smtp_prova: ["conta_id", "enviar_teste"], enviar_mensagem: ["conta_id", "envio_id", "modo", "pasta_id", "uid", "para", "cc", "cco", "assunto", "texto", "anexos"],
   organizar_mensagem: ["conta_id", "pasta_id", "uid", "acao", "destino_pasta_id"],
   salvar_rascunho: ["conta_id", "rascunho_id", "para", "cc", "cco", "assunto", "texto", "substituir_pasta_id", "substituir_uid"],
-  sincronizar_pasta: ["conta_id", "pasta_id"], ler_mensagem: ["conta_id", "pasta_id", "uid"], baixar_anexo: ["conta_id", "pasta_id", "uid", "parte"],
+  sincronizar_pasta: ["conta_id", "pasta_id"], ler_mensagem: ["conta_id", "pasta_id", "uid"], buscar_mensagens: ["conta_id", "termo"], baixar_anexo: ["conta_id", "pasta_id", "uid", "parte"],
 };
 
 /* caractere de controle (inclui quebra de linha, tabulação e DEL): feito por código, sem escape no fonte (o fonte é publicado por uma ferramenta que estraga escapes; ver tests/inbox_fonte_deploy) */
@@ -103,6 +106,7 @@ export function validarPedido(corpo: unknown): { ok: true; pedido: Pedido } | { 
   for (const k of CAMPOS[op]) if (c[k] === undefined) return { ok: false, erro: "campo_ausente" };
   for (const k of CAMPOS[op]) if ((k === "conta_id" || k === "pasta_id") && (typeof c[k] !== "string" || !RE_UUID.test(c[k] as string))) return { ok: false, erro: "id_invalido" };
   if ((op === "ler_mensagem" || op === "baixar_anexo") && !uidOk(c.uid)) return { ok: false, erro: "id_invalido" };
+  if (op === "buscar_mensagens") { const t = typeof c.termo === "string" ? c.termo.trim() : ""; if (t.length < BUSCA_TERMO.min || t.length > BUSCA_TERMO.max || temControle(t)) return { ok: false, erro: "termo_invalido" }; return { ok: true, pedido: { operacao: "buscar_mensagens", conta_id: c.conta_id as string, termo: t } }; }
   if (op === "baixar_anexo" && (typeof c.parte !== "string" || !RE_PARTE.test(c.parte))) return { ok: false, erro: "id_invalido" };
   if (op === "credencial_guardar") {
     if (typeof c.usuario !== "string" || (c.usuario as string).length > 254 || !RE_USUARIO.test(c.usuario as string)) return { ok: false, erro: "usuario_invalido" };

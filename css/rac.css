@@ -912,7 +912,7 @@ a.ag-dest-titulo:hover{text-decoration:underline}
 .inb-busca-limpar{flex:none;display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--rac-texto-2);font-size:22px;line-height:1;cursor:pointer}
 .inb-pilula--sel{margin-left:auto;color:var(--rac-info)}
 .inb-avatar--sel{background:var(--rac-info);color:var(--rac-papel)}
-.inb-avatar--livre{background:transparent;box-shadow:inset 0 0 0 2px var(--rac-linha-forte,var(--rac-texto-2))}
+.inb-avatar--livre{background:transparent;box-shadow:inset 0 0 0 2px var(--rac-linha-campo)}
 .inb-linha--sel,.inb-linha--sel:hover{background:var(--rac-azul-suave)}
 .inb-linha .inb-avatar{cursor:pointer}
 .inb-selbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;display:flex;flex-direction:column;gap:var(--rac-esp-2);margin:0 var(--rac-esp-5) var(--rac-esp-2);padding:var(--rac-esp-2) var(--rac-esp-3);border-radius:var(--rac-raio-2);background:var(--rac-papel);border:1px solid var(--rac-linha);box-shadow:var(--rac-sombra-1)}
@@ -2086,3 +2086,44 @@ html.aj-arrastando,html.aj-arrastando *{-webkit-user-select:none;user-select:non
 @media (prefers-reduced-motion:reduce){.inb-sw-trilho,.inb-sw-bola{transition:none}}
 .inb-gc-lista{grid-template-columns:minmax(0,1fr)}.inb-gc-lista>*{min-width:0}   /* nenhum cartão (nome ou endereço comprido) alarga a coluna */
 .inb-gc-ident-tit .inb-conta-marca,.inb-de-opc .inb-conta-marca{white-space:normal}.inb-gc-ident-tit .inb-conta-marca-txt,.inb-de-opc .inb-conta-marca-txt{overflow:visible;overflow-wrap:anywhere}
+
+/* ===== Inbox · evolução Lote 2 (19/12/2026): busca nas contas, histórico por contato, duplicadas e PDF ===== */
+.inb-busca-estado{margin:var(--rac-esp-1) 0 0;font-size:var(--rac-fs-legenda);color:var(--rac-texto-2);overflow-wrap:anywhere}
+.inb-busca-estado--ativa{color:var(--rac-texto)}
+.inb-dup,.inb-pasta-marca{display:inline-flex;align-items:center;flex-wrap:wrap;gap:var(--rac-esp-1);min-width:0;max-width:100%;margin-top:var(--rac-esp-1);margin-right:var(--rac-esp-2);font-size:var(--rac-fs-legenda);color:var(--rac-texto-2)}
+.inb-pasta-marca .inb-ico{width:14px;height:14px}
+.inb-pasta-marca span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inb-de-nome{display:inline-flex;align-items:center;gap:var(--rac-esp-1);align-self:flex-start;max-width:100%;min-height:34px;padding:0;margin:0;border:0;background:none;color:var(--rac-texto);font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.inb-de-nome b{font-size:var(--rac-fs-cartao);text-decoration:underline;text-decoration-color:var(--rac-linha-campo);text-underline-offset:3px}
+.inb-de-nome:hover b,.inb-de-nome:focus-visible b{text-decoration-color:currentColor}
+.inb-de-nome-ico{flex:none;width:16px;height:16px;color:var(--rac-texto-2)}
+.inb-contato{display:flex;flex-direction:column;gap:var(--rac-esp-2);margin-top:var(--rac-esp-2);padding:var(--rac-esp-3);border:1px solid var(--rac-linha);border-radius:var(--rac-raio-3);background:var(--rac-sup-1);min-width:0}
+.inb-contato-topo{display:flex;align-items:center;gap:var(--rac-esp-3);min-width:0}
+.inb-contato-txt{display:flex;flex-direction:column;flex:1;min-width:0;overflow-wrap:anywhere}
+.inb-contato-txt b{font-size:var(--rac-fs-cartao)}
+.inb-contato-end{font-size:var(--rac-fs-sec);color:var(--rac-texto-2)}
+.inb-contato-fechar{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--rac-texto-2);cursor:pointer}
+.inb-contato-fechar:hover{background:var(--rac-papel-2)}
+.inb-contato-resumo{display:flex;flex-wrap:wrap;align-items:center;gap:var(--rac-esp-2) var(--rac-esp-3);margin:0;font-size:var(--rac-fs-sec);color:var(--rac-texto-2)}
+.inb-contato-contas{display:inline-flex;flex-wrap:wrap;gap:var(--rac-esp-2);min-width:0}
+.inb-contato-acoes{display:flex;flex-wrap:wrap;gap:var(--rac-esp-2)}
+.inb-pdf-prog .rk-btn{flex:none}
+/* a folha do PDF: papel (claro nos dois temas, como a impressão) */
+#impressao.inb-pdf{padding:0}
+.inb-pdf-barra{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:inherit;border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+.inb-pdf-dica{flex:1 1 220px;min-width:0;font-size:13px;line-height:1.4}
+.inb-pdf-botoes{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.inb-pdf-doc{max-width:760px;margin:0 auto;padding:20px 16px 40px;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow-wrap:anywhere}
+.inb-pdf-cab{padding-bottom:12px;border-bottom:2px solid currentColor;margin-bottom:8px}
+.inb-pdf-marca{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,currentColor 72%,transparent)}
+.inb-pdf-cab h1{margin:4px 0;font-size:22px;line-height:1.25}
+.inb-pdf-sub{margin:0;font-size:13px;color:color-mix(in srgb,currentColor 72%,transparent)}
+.inb-pdf-msg{padding:16px 0;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.inb-pdf-msg h2{margin:0 0 8px;font-size:17px;line-height:1.3}
+.inb-pdf-campos{margin:0 0 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font-size:13px}
+.inb-pdf-campo{display:contents}
+.inb-pdf-campos dt{font-weight:600;color:color-mix(in srgb,currentColor 72%,transparent)}
+.inb-pdf-campos dd{margin:0;color:color-mix(in srgb,currentColor 72%,transparent)}
+.inb-pdf-texto{white-space:pre-wrap;font-size:14px}
+.inb-pdf-erro{margin:8px 0 0;font-size:13px;font-weight:600}
+@media print{.inb-pdf-barra{display:none}.inb-pdf-doc{max-width:none;padding:0}.inb-pdf-msg{break-inside:auto}.inb-pdf-campos{break-inside:avoid}}

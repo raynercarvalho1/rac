@@ -87,6 +87,25 @@ export function criarRepositorio(sessao: Sessao): Banco & BancoRotina {
       });
     },
 
+    /* Evolução Lote 2 · os achados da busca no provedor entram no cache como a sincronização os gravaria, SEMPRE em silêncio (notificada_em = now(): nunca viram aviso) e sem tocar
+       no cursor nem nas contagens da pasta; linha que já existe só atualiza o cabeçalho. Devolve o id da linha de cada achado (o site abre e lista por ele). */
+    async guardarBusca(dono, conta, pastaId, uidvalidity, mensagens) {
+      if (!mensagens.length) return [];
+      const lote = JSON.stringify(mensagens.map((m) => ({
+        uid: m.uid, recebida: m.recebida, assunto: m.assunto, remetente_nome: m.de?.nome ?? null, remetente_endereco: m.de?.endereco ?? null, destinatarios: m.para,
+        lida: m.lida, sinalizada: m.sinalizada, respondida: m.respondida, tamanho: m.tamanho, anexo_provavel: m.anexo_provavel, message_id: m.message_id, ext: m.ext ?? null,
+      })));
+      const r = await sessao.exec(
+        `insert into public.inbox_mensagens_ref (dono, conta_id, pasta_id, id_externo, uidvalidity, uid, recebida_em, assunto, remetente_nome, remetente_endereco, destinatarios, lida, sinalizada, respondida, tamanho, anexo_provavel, message_id, sincronizada_em, notificada_em)
+         select $1::uuid, $2::uuid, $3::uuid, coalesce(m.ext, ($4::bigint)::text || ':' || m.uid::text), $4::bigint, m.uid, m.recebida, m.assunto, m.remetente_nome, m.remetente_endereco, m.destinatarios, m.lida, m.sinalizada, m.respondida, m.tamanho, m.anexo_provavel, m.message_id, now(), now()
+         from jsonb_to_recordset($5::text::jsonb) as m(uid bigint, recebida timestamptz, assunto text, remetente_nome text, remetente_endereco text, destinatarios jsonb, lida boolean, sinalizada boolean, respondida boolean, tamanho integer, anexo_provavel boolean, message_id text, ext text)
+         on conflict (conta_id, coalesce(pasta_id, '${SEM_PASTA}'::uuid), id_externo) do update set recebida_em = excluded.recebida_em, assunto = excluded.assunto, remetente_nome = excluded.remetente_nome,
+           remetente_endereco = excluded.remetente_endereco, destinatarios = excluded.destinatarios, lida = excluded.lida, sinalizada = excluded.sinalizada, respondida = excluded.respondida,
+           tamanho = excluded.tamanho, anexo_provavel = excluded.anexo_provavel, message_id = excluded.message_id, sincronizada_em = now()
+         returning id`, [dono, conta, pastaId, uidvalidity, lote]);   // o lote vai como TEXTO (ver aplicarSync)
+      return r.map((x) => String(x.id));
+    },
+
     async falhaSync(dono, conta, pastaId, erro) {
       await sessao.exec(
         `insert into public.inbox_sincronizacao (dono, conta_id, pasta_id, ultima_tentativa_em, falhas_seguidas, erro) values ($1, $2, $3, now(), 1, $4)

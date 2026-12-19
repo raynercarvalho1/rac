@@ -301,6 +301,34 @@ export function criarWorkerGmail(d: DepsGmail): Worker {
         anexos: anexos.slice(0, 30).map((x) => ({ parte: x.caminho, nome: x.nome, tipo: x.tipo, tamanho: x.tamanho, inline: x.inline })) } } };
     }
 
+    /* ---- Evolução Lote 2 · BUSCA no provedor (só leitura): a consulta do Gmail (q) fora da Lixeira e do Spam; cada achado vai para UMA pasta do RAC
+       (Entrada > Enviados > Rascunhos > Arquivo) e ganha o uid sintético daquela pasta (o mesmo esquema da sincronização). Quem grava o cache é o serviço. ---- */
+    if (operacao === "buscar") {
+      const termo = str(pedido.termo).trim(), max = Math.min(20, Math.max(1, Number(pedido.limite) || 20)); if (termo.length < 2 || termo.length > 100) return { ok: false, erro: "termo_invalido" };
+      const r = await api(`messages?maxResults=${max}&q=${enc(termo)}`); if (!r.ok) return r.erro === "mensagem_inexistente" ? { ok: true, dados: { grupos: [], duracao_ms: agora() - t0 } } : r;
+      const lista = arr(r.j.messages).map((x) => str(obj(x)?.id)).filter((x) => RE_ID_MSG.test(x)).slice(0, max);
+      const metas = await emLotes(lista, 8, async (id) => ({ id, r: await buscar(id) }));
+      const porPasta = new Map<string, Obj[]>();
+      for (const x of metas) {
+        if (!x.r.ok) continue;   // sumiu entre a consulta e a leitura: fica de fora
+        const rot = arr(x.r.j.labelIds).map(String);
+        if (rot.includes("TRASH") || rot.includes("SPAM")) continue;
+        const pasta = rot.includes("INBOX") ? "INBOX" : rot.includes("SENT") ? "SENT" : rot.includes("DRAFT") ? "DRAFT" : PASTA_ARQUIVO;
+        if (!porPasta.has(pasta)) porPasta.set(pasta, []);
+        porPasta.get(pasta)!.push(x.r.j);
+      }
+      const grupos: Obj[] = [];
+      for (const [pasta, ms] of porPasta) {
+        const pid = await pastaId(pasta); if (!pid) continue;   // pasta que o RAC ainda não conhece (conta sem "listar pastas"): fica de fora
+        const ids = ms.map((m) => str(m.id)), mapa = await d.banco.idsExternos(d.dono, d.conta, pid, ids);
+        let prox = await d.banco.maiorUid(d.dono, d.conta, pid);
+        for (const i of ids.slice().sort((a, b) => Number(obj(ms.find((m) => str(m.id) === a))?.internalDate ?? 0) - Number(obj(ms.find((m) => str(m.id) === b))?.internalDate ?? 0))) if (!mapa.has(i)) mapa.set(i, ++prox);
+        if (prox > 4294967295) return { ok: false, erro: "resposta_invalida" };
+        grupos.push({ pasta, uidvalidity: UIDVALIDITY_GMAIL, mensagens: ms.map((m) => resumoDe(m, mapa.get(str(m.id))!, str(m.id))) });
+      }
+      return { ok: true, dados: { grupos, duracao_ms: agora() - t0 } };
+    }
+
     /* ---- gerenciar UMA mensagem (os mesmos verbos que organizar.ts usa com o Worker do iCloud) ---- */
     if (operacao === "marcar_lida" || operacao === "marcar_sinal" || operacao === "mover_mensagem" || operacao === "verificar_mensagem") {
       const pid = await pastaId(nome), uid = Number(pedido.uid); if (!pid || !Number.isInteger(uid)) return { ok: false, erro: "pasta_inexistente" };

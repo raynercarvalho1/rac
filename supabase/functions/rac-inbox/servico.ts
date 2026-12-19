@@ -1,14 +1,14 @@
 // RAC Inbox: o serviço da função "rac-inbox" (docs/inbox.md). Puro e testado (tests/inbox_cofre_servico.test.mjs e tests/inbox_sync_servico.test.mjs): o cofre (Vault), o banco, o Worker e o registro entram como
 // dependências, então os testes usam versões de mentira e provam: a credencial nunca sai em resposta, erro ou registro; conta sem credencial nunca chega ao Worker; falha do cofre
 // interrompe a operação sem alternativa; só uma sincronização por conta ao mesmo tempo. SEM estado global: nada é guardado entre chamadas, e o segredo descriptografado vive só em variáveis locais de uma chamada.
-import { aalOk as _aalOk, anexosForaDoLimite, desempacotar, empacotar, ERROS, erroDoCofre, validarPedido, VERSAO_FUNCAO } from "./contrato.ts";
+import { aalOk as _aalOk, anexosForaDoLimite, BUSCA_MAX, desempacotar, empacotar, ERROS, erroDoCofre, validarPedido, VERSAO_FUNCAO } from "./contrato.ts";
 import { envioPuro } from "./envio.ts";
 import { organizarPuro } from "./organizar.ts";
 import { rascunhoPuro } from "./rascunho.ts";
 import { desempacotarOauth, empacotarOauth, hashDoEstado, identidade, novoPkce, renovarAcesso as _renovar, revogar, trocarCodigo, urlAutorizacao, type AmbienteOauth, type Http, type ProvedorOauth } from "./oauth.ts";
 import { criarWorkerGmail, type BancoGmail } from "./gmail.ts";
 import { criarWorkerOutlook } from "./outlook.ts";
-import { filtrarAnexo, filtrarLeitura, filtrarPastas, sincronizarPasta, type AplicacaoSync } from "./sync.ts";
+import { filtrarAnexo, filtrarLeitura, filtrarPastas, filtrarResumos, sincronizarPasta, type AplicacaoSync, type Resumo } from "./sync.ts";
 
 export type EstadoCredencial = "ausente" | "ativa" | "invalida";
 export interface Cofre {
@@ -49,7 +49,8 @@ export interface Banco {
   pastaDetalhe?(dono: string, conta: string, pastaId: string): Promise<{ id: string; nome_externo: string; uso: string } | null>;
   mensagemRef?(dono: string, conta: string, pastaId: string, uid: number): Promise<{ id: string; uid: number; uidvalidity: number | null; message_id: string | null; tamanho: number | null; lida: boolean } | null>;
   aplicarOrganizacao?(dono: string, conta: string, a: AplicacaoOrganizacao): Promise<void>;
-  uidPorMessageId?(dono: string, conta: string, pastaId: string, messageId: string): Promise<number | null>;   /* Lote 7: achar o rascunho recém-salvo no cache */
+  uidPorMessageId?(dono: string, conta: string, pastaId: string, messageId: string): Promise<number | null>;
+  guardarBusca?(dono: string, conta: string, pastaId: string, uidvalidity: number, mensagens: Resumo[]): Promise<string[]>;   /* Evolução Lote 2: achados da busca no provedor, em silêncio */   /* Lote 7: achar o rascunho recém-salvo no cache */
 }
 export type AplicacaoOrganizacao =
   | { tipo: "lida"; mensagemId: string; pastaId: string; lida: boolean }
@@ -69,7 +70,7 @@ export type Resposta = { status: number; corpo: Record<string, unknown> };
 
 /* códigos do Worker (lista fechada) e o que a função faz com cada um */
 export const AUTENTICACAO_RECUSADA = ["autenticacao_recusada", "autenticacao_falhou", "login_recusado", "credencial_recusada"];
-export const REPASSA = ["pasta_inexistente", "mensagem_inexistente", "parte_inexistente", "anexo_grande_demais", "uidvalidity_mudou"];   // informativos e seguros: o navegador sabe lidar
+export const REPASSA = ["termo_invalido", "pasta_inexistente", "mensagem_inexistente", "parte_inexistente", "anexo_grande_demais", "uidvalidity_mudou"];   // informativos e seguros: o navegador sabe lidar
 export const CANAL_RECUSADO = ["assinatura_invalida", "chave_desconhecida", "timestamp_fora_da_janela", "cabecalhos_invalidos", "replay", "canal_nao_configurado", "operacao_divergente"];
 const UID_MAX = 4294967295, RE_COD = /^[a-z][a-z0-9_]{1,40}$/, RE_DETALHE = /^(?:[a-z][a-z0-9_]{1,40}|http_\d{3})$/, RE_VERSAO = /^[a-z0-9@._-]{1,60}$/;   // detalhe = código fechado do Worker ou "http_NNN"
 const uidOk = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= UID_MAX;
@@ -180,7 +181,7 @@ export async function atender(corpo: unknown, ctx: Contexto): Promise<Resposta> 
     /* contas Gmail/Outlook não aceitam senha de app. Gmail e Outlook leem (conta, pastas, sincronização, mensagem, anexo) e, desde o lote 4, enviam e gerenciam pelos MESMOS verbos do iCloud
        (ESCRITA_OAUTH é o interruptor); o teste SMTP não existe para eles. Respostas honestas, antes de ler o Vault ou chamar o Worker */
     let provedorConta = "icloud";
-    const LEITURA_GMAIL = ["testar_conta", "listar_pastas", "estado_pasta", "sincronizar_pasta", "ler_mensagem", "baixar_anexo"];
+    const LEITURA_GMAIL = ["testar_conta", "listar_pastas", "estado_pasta", "sincronizar_pasta", "ler_mensagem", "baixar_anexo", "buscar_mensagens"];
     if (ctx.banco?.contaProvedor && p.operacao !== "credencial_estado" && p.operacao !== "credencial_remover") {
       let c; try { c = await ctx.banco.contaProvedor(dono, (p as { conta_id: string }).conta_id); } catch (_) { return falha("banco_indisponivel"); }
       if (!c) return falha("conta_inexistente");
@@ -222,8 +223,10 @@ export async function atender(corpo: unknown, ctx: Contexto): Promise<Resposta> 
     let worker = ctx.worker as Worker, banco = ctx.banco ?? null, conta = p.conta_id;
     const precisaBanco = p.operacao !== "testar_conta" && p.operacao !== "smtp_prova";   // (a prova só precisa do endereço da conta quando manda o teste: o envio.ts pede ao banco)
     if (precisaBanco && !banco) return falha("banco_indisponivel");
-    if (p.operacao === "sincronizar_pasta") {
-      // só uma sincronização por conta ao mesmo tempo (as duas esperam o mesmo cursor)
+    if (p.operacao === "buscar_mensagens" && !oauthLeitura) return falha("provedor_sem_operacao");   // iCloud: a busca no provedor depende do Worker (ainda não tem); o site busca no cache
+    if (p.operacao === "buscar_mensagens" && !banco!.guardarBusca) return falha("banco_indisponivel");
+    if (p.operacao === "sincronizar_pasta" || p.operacao === "buscar_mensagens") {
+      // só uma sincronização (ou busca, que também dá uids) por conta ao mesmo tempo por conta ao mesmo tempo (as duas esperam o mesmo cursor)
       try { if (!(await banco!.travar(conta))) return falha("sincronizacao_em_andamento"); travada = conta; } catch (_) { return falha("banco_indisponivel"); }
     }
     let bruto: string | null;
@@ -301,6 +304,24 @@ export async function atender(corpo: unknown, ctx: Contexto): Promise<Resposta> 
       try { salvas = await banco!.salvarPastas(dono, conta, lista); } catch (_) { return falha("banco_indisponivel"); }
       await marcarAtiva();
       return sucesso({ pastas: salvas.map((s) => ({ id: s.id, nome: s.nome_exibicao, uso: s.uso })) });
+    }
+
+    if (p.operacao === "buscar_mensagens") {   // Evolução Lote 2: o adaptador acha e dá os uids; aqui só se grava o cache (em silêncio) e se devolve o id das linhas
+      const r = await chamar("buscar", { termo: p.termo, limite: BUSCA_MAX });
+      cred = null;
+      if (!r.ok) return await traduzir(r);
+      const grupos = Array.isArray(r.dados.grupos) ? r.dados.grupos.slice(0, 10) : null;
+      if (!grupos) return falha("servico_indisponivel");
+      const ids: string[] = [];
+      for (const g of grupos) {
+        const o = g && typeof g === "object" ? g as Record<string, unknown> : null, ms = o ? filtrarResumos(o.mensagens) : null;
+        if (!o || typeof o.pasta !== "string" || !ms || typeof o.uidvalidity !== "number") return falha("servico_indisponivel");
+        let pid: string | null; try { pid = await banco!.pastaIdPorNome!(dono, conta, o.pasta); } catch (_) { return falha("banco_indisponivel"); }
+        if (!pid) continue;
+        try { ids.push(...(await banco!.guardarBusca!(dono, conta, pid, o.uidvalidity, ms.slice(0, BUSCA_MAX)))); } catch (_) { return falha("banco_indisponivel"); }
+      }
+      await marcarAtiva();
+      return sucesso({ ids: ids.slice(0, BUSCA_MAX) });
     }
 
     // as demais operações são de UMA pasta (já validada como UUID); o nome da pasta no provedor vem do banco, nunca do navegador

@@ -3665,7 +3665,7 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Lote 2: séries de força por exercício guardadas a partir do .FIT, peso opcional no RAC, progressão por exercício, mapa de calor e km das caminhadas.
 - Lote 3: IA (resumo das 6h30 com uma linha na notificação da manhã, análise de cada treino de força, perguntas livres com as últimas 10 guardadas; teto de US$ 5/mês).
-- Conferência do dono no iPhone real.
+- Conferência do dono no iPhone real. *(Feita: validado pelo dono no iPhone em 19/12/2026.)*
 
 ## 18/12/2026 · Saúde: dois ajustes pós-redesenho (versão 2026-12-18.6)
 
@@ -3710,7 +3710,7 @@ Família e da Casa.
 - **Séries antigas recuperadas:** 166 treinos em `garmin_series` (job temporário `garmin-series-carga` de 1 em 1 minuto, já removido e conferido). O relógio reconheceu o exercício em cerca de 40% das séries (Remada, Tríceps, Elevação lateral, Supino, Agachamento, Rosca, Levantamento terra…); o resto ficou "Musculação". Peso quase nunca veio do relógio (18 séries): os gráficos usam repetições até o dono digitar pesos.
 
 ### 3. O que vamos fazer
-- Conferência do dono no iPhone real; Lote 3 (IA).
+- Conferência do dono no iPhone real; Lote 3 (IA). *(Feitos: Lote 3 publicado e validado pelo dono no iPhone em 19/12/2026.)*
 
 ## 19/12/2026 · Saúde Lote 3: IA da Saúde (versão 2026-12-19.1)
 
@@ -3727,4 +3727,17 @@ Família e da Casa.
 - **Primeira rodada real (7h20):** as duas análises de treino foram feitas e cobradas (cerca de R$ 0,002 cada), mas recusadas pela validação de números (a IA somou repetições) e não guardadas; o resumo do dia não saiu porque o sono de hoje ainda não tinha chegado da Garmin às 6h (sai na rodada seguinte à repescagem). Correção: o validador aceita soma e diferença entre dois números dos fatos, os fatos do treino trazem o total de repetições por exercício e a recusa passa a ficar registrada em `erros` (erro registrado no RAC Knowledge). As duas análises recusadas não são repetidas (regra de nenhuma repetição paga automática). Correção publicada no PR #298 (squash `450e96f`): `rac-ia` v33 e `garmin` v44. Às 8h20 o resumo ainda não saiu: o sono de hoje continuava sem chegar, porque a repescagem não buscava de novo quando a rotina das 6h já tinha gravado o dia; a repescagem passou a buscar os dias de novo enquanto o sono de hoje faltar. Publicado no PR #299 (squash `65912a8`, `garmin` publicada pelo workflow); uma repescagem disparada às 9h30 trouxe o sono (7.4 h) e a rodada do resumo gerou e guardou o **primeiro resumo do dia** (`saude.dia` concluída, cerca de R$ 0,0015), conferido em `saude_ia`, sem erros.
 
 ### 3. O que vamos fazer
-- Conferir o primeiro resumo da manhã e a primeira análise guardada depois da correção; acompanhar o custo do mês em `ia_custos`.
+- Conferir o primeiro resumo da manhã e a primeira análise guardada depois da correção; acompanhar o custo do mês em `ia_custos`. *(Primeiro resumo do dia gerado e conferido em 19/12/2026; a análise automática vem com o próximo treino de força.)*
+
+## 19/12/2026 · Lote Saúde: PRONTO
+
+### 1. O que fizemos
+- **Lote Saúde concluído.** Implementação concluída, publicação concluída e **validação em iPhone real concluída** (o dono: "Conferi no iPhone, ficou bom"). **Status: PRONTO.**
+- Entregas: Lote 1 (PR #294, limpeza e 4 abas), Lote 2 (PRs #295 e #296, séries de força, peso digitado, mapa de calor, km das caminhadas; migration 098), Lote 3 (PR #297, IA da Saúde; migration 099) e os dois ajustes pós-publicação (PRs #298 e #299: validador de números e repescagem do sono). Primeiro resumo do dia com IA gerado e conferido em produção.
+- Documentação atualizada para o estado PRONTO: `docs/mapa.md`, `docs/saude.md`, `06-roadmap.md`, `07-decisoes-e-pendencias.md`, `09-auditoria-saude-garmin.md`, `19-registro-de-decisoes.md` e RAC Knowledge (registro de estado).
+
+### 2. O que estamos fazendo
+- Nada em andamento no módulo.
+
+### 3. O que vamos fazer
+- Próximo lote a definir com o dono. Acompanhamento normal da Saúde: a análise automática aparece a partir do próximo treino de força; custo do mês em `ia_custos`.

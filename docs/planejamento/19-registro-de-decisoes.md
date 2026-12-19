@@ -597,7 +597,7 @@ Plano aprovado pelo dono no redesenho da Saúde (18/12; "Pode começar o Lote 2 
 - **Mapa de calor com o plugin `leaflet.heat` 0.2.0 (jsDelivr, versão exata e SRI) sobre as rotas já guardadas.** **Motivo:** reaproveita as 150 posições por treino de `garmin_rotas` sem buscar nada novo na Garmin; o modo Linhas continua.
 
 ## 33. IA automática da Saúde com teto próprio (Saúde, Lote 3, 19/12/2026)
-Plano aprovado pelo dono no redesenho da Saúde (18/12; "Pode seguir com o lote 3"). Detalhe em `docs/saude.md` e exceção em `docs/rac-intelligence.md`.
+Plano aprovado pelo dono no redesenho da Saúde (18/12; "Pode seguir com o lote 3"). Detalhe em `docs/saude.md` e exceção em `docs/rac-intelligence.md`. **Estado (19/12/2026): Lote Saúde PRONTO** (implementado, publicado e validado pelo dono no iPhone real).
 - **O resumo do dia e a análise dos treinos são feitos pela função `garmin`, na rotina horária dos resumos, e não pelo site.** **Motivo:** a linha do resumo precisa estar pronta antes da notificação da manhã, que sai dessa mesma rodada; o site não está aberto às 6h. A rodada já roda de hora em hora, então nenhum job novo foi criado.
 - **Os resultados ficam numa tabela própria (`saude_ia`, migration 099) que o banco só aceita quando há chamada concluída da mesma ação e chave em `ia_uso`, e que não aceita alteração.** **Motivo:** o mesmo padrão da edição "ia" da Newsletter: a IA não grava nada que não tenha sido realmente pago e validado; as 10 perguntas mais recentes são mantidas por gatilho.
 - **Teto rígido de US$ 5/mês para `saude.*`, no banco (`limites_modulo_usd`).** **Motivo:** decisão do dono; reaproveita a reserva por módulo da 087 em vez de criar contagem nova.

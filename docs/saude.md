@@ -21,6 +21,8 @@ Consumidores que passaram à fonte única, sem mudar contrato nem resultado: RAC
 
 ## As abas (redesenho de 18/12/2026, decisões do dono)
 
+**Estado (19/12/2026): Lote Saúde PRONTO.** Lotes 1 (limpeza e 4 abas), 2 (séries de força, peso digitado, mapa de calor, km das caminhadas) e 3 (IA da Saúde) com implementação, publicação e validação em iPhone real concluídas.
+
 Regras do redesenho: **cada informação aparece uma vez**; **nenhum cartão de alerta** (sinais persistentes, "Atenção neste dia", recomendação do dia, faixas de cobertura e de atraso saíram da tela); os textos fixos de explicação (subtítulo e origem de cada quadro) ficam recolhidos no **ⓘ** do cabeçalho (`shCard`/`shInfo`); o aviso médico fica só no rodapé. As regras dos sinais continuam no núcleo (o RAC Hoje e os widgets ainda as usam), só não aparecem na Saúde.
 
 - **Abertura**: título, data, botão "Atualizar agora", engrenagem ⚙ e **um selo** com a hora do último dado ("Dados de dd/mm, hh:mm"); com mais de 24 h sem sincronizar o selo vira "⚠ Relógio sem sincronizar há X" (`sh-chip-atraso`). A origem dos dados fica no ⓘ.

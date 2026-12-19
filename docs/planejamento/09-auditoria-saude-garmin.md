@@ -819,7 +819,7 @@ Há dois backups no cofre privado `backups`: `2026-11-01.json` e `2026-11-08.jso
 | M4 · Ferramenta de medição/recuperação | Concluída e publicada; uso do backfill opcional |
 | M5 · Documentação e validação | Concluída |
 | R0–R4 · Backfill do legado anterior a 01/11/2025 | Opcional; adiado pelo dono; não bloqueia |
-| S2–S5 · Redesenho da Saúde e sinais | Não iniciado; possível próxima etapa da DS-4 |
+| S2–S5 · Redesenho da Saúde e sinais | Concluído (atualizado em 19/12/2026): DS-4.3 (PR #13) e redesenho em 4 abas, Lotes 1 a 3 (18 e 19/12/2026), **Lote Saúde PRONTO** (`docs/saude.md`) |
 
 **Conclusão:** DS-4.2 encerrada em 13/11/2026 no escopo de proteção, classificação e publicação em produção. A recuperação de legado não é critério de aceite nem pendência do desenvolvimento atual. Qualquer retomada futura será por solicitação do dono.
 

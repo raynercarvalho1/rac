@@ -180,7 +180,7 @@ A DS-4.2 foi concluída no escopo de preservação, classificação e publicaç�
 | M3 · Função `garmin` sem corte nem exclusão | **Concluído e publicado em produção** | Edge Function `garmin`, versão 13, ativa |
 | M4 · Painel e ferramenta de medição/recuperação | **Implementados e publicados** | Medição é somente leitura; recuperação insere apenas ausentes, sem sobrescrever ou apagar |
 | R0–R4 · Recuperação do histórico anterior a 01/11/2025 | **Opcional, não bloqueia o encerramento** | O dono decidiu não executar agora; poderá solicitar se sentir falta de algum registro. Não exigir nova medição ou uso do relógio para considerar a DS-4.2 concluída |
-| S2–S5 · Redesenho da Saúde no Design System e sinais | **Não iniciados; evolução futura** | Próxima etapa possível da DS-4, com escopo próprio |
+| S2–S5 · Redesenho da Saúde no Design System e sinais | **Concluído** (atualizado em 19/12/2026) | S1–S5 na DS-4.3 (PR #13); depois, redesenho em 4 abas com os Lotes 1 a 3 de 18 e 19/12/2026: **Lote Saúde PRONTO** (implementado, publicado e validado no iPhone real; `docs/saude.md`) |
 
 **Conferência de produção em 13/11/2026**
 

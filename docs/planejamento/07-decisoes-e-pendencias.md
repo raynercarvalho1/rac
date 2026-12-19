@@ -574,3 +574,9 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **DS-5 autorizado só para Veículos**; Mercado, Lista e Família continuam dependendo de autorização.
 - **Pendências do dono:** testar no iPhone e com foto real (o custo de cada leitura aparece em `ia_uso`).
 - Detalhe: `docs/veiculos.md` e `19-registro-de-decisoes.md`, seção 22.
+
+## 19/12/2026 · Lote Saúde concluído: PRONTO
+- **Lote Saúde:** concluído. **Implementação:** concluída. **Publicação:** concluída. **Validação em iPhone real:** concluída (o dono, 19/12/2026). **Status: PRONTO.**
+- Escopo: redesenho em 4 abas e Ajustes (Lote 1), séries de força, peso digitado, mapa de calor e km das caminhadas (Lote 2), IA da Saúde com teto de US$ 5/mês (Lote 3).
+- Sem pendência aberta no módulo. Acompanhamento normal: a análise automática aparece a partir do próximo treino de força; custo do mês em `ia_custos`.
+- Detalhe: `docs/saude.md`; decisões em `19-registro-de-decisoes.md`, seções 32 e 33.

@@ -3706,7 +3706,8 @@ Família e da Casa.
 - **Testes:** `saude_tela`, `saude_lote2` (novo), `nucleo`, `sri_cdn` (parte estática), `estrutura` e os de versão verdes localmente. Visual no Chromium (iPhone 440 × 956, tablet e PC, claro e escuro) com `scripts/validacao_visual_saude_lote2.mjs`: sem rolagem lateral, texto cortado ou elemento fora do cartão.
 
 ### 2. O que estamos fazendo
-- PR, CI e publicação; a recuperação das séries antigas depende da função publicada (parte 2a).
+- **Publicado:** parte 2a no PR #295 (squash `15bbc76`); função `garmin` publicada pelo workflow `garmin-publicar` (CLI 3.6.0) e conferida ativa na versão 42. Parte 2b no PR #296, com os 6 jobs do CI verdes (duas correções no caminho: o cartão Pesos e exercícios foi para `saude-hub.js`, porque `saude.js` não pode depender do kit, e a leitura da linha ficou em `saude.js` como `saudeSerieLer`); squash `9be0fc6`, "pages build and deployment" com sucesso. A versão servida pelo domínio não foi lida daqui (a rede da sessão não alcança o domínio).
+- **Séries antigas recuperadas:** 166 treinos em `garmin_series` (job temporário `garmin-series-carga` de 1 em 1 minuto, já removido e conferido). O relógio reconheceu o exercício em cerca de 40% das séries (Remada, Tríceps, Elevação lateral, Supino, Agachamento, Rosca, Levantamento terra…); o resto ficou "Musculação". Peso quase nunca veio do relógio (18 séries): os gráficos usam repetições até o dono digitar pesos.
 
 ### 3. O que vamos fazer
 - Conferência do dono no iPhone real; Lote 3 (IA).

@@ -8,7 +8,7 @@ import { rascunhoPuro } from "./rascunho.ts";
 import { desempacotarOauth, empacotarOauth, hashDoEstado, identidade, novoPkce, renovarAcesso as _renovar, revogar, trocarCodigo, urlAutorizacao, type AmbienteOauth, type Http, type ProvedorOauth } from "./oauth.ts";
 import { criarWorkerGmail, type BancoGmail } from "./gmail.ts";
 import { criarWorkerOutlook } from "./outlook.ts";
-import { filtrarAnexo, filtrarLeitura, filtrarPastas, filtrarResumos, sincronizarPasta, type AplicacaoSync, type Resumo } from "./sync.ts";
+import { filtrarAnexo, filtrarEml, filtrarLeitura, filtrarPastas, filtrarResumos, sincronizarPasta, type AplicacaoSync, type Resumo } from "./sync.ts";
 
 export type EstadoCredencial = "ausente" | "ativa" | "invalida";
 export interface Cofre {
@@ -70,7 +70,7 @@ export type Resposta = { status: number; corpo: Record<string, unknown> };
 
 /* códigos do Worker (lista fechada) e o que a função faz com cada um */
 export const AUTENTICACAO_RECUSADA = ["autenticacao_recusada", "autenticacao_falhou", "login_recusado", "credencial_recusada"];
-export const REPASSA = ["termo_invalido", "pasta_inexistente", "mensagem_inexistente", "parte_inexistente", "anexo_grande_demais", "uidvalidity_mudou"];   // informativos e seguros: o navegador sabe lidar
+export const REPASSA = ["termo_invalido", "pasta_inexistente", "mensagem_inexistente", "parte_inexistente", "anexo_grande_demais", "eml_grande_demais", "uidvalidity_mudou"];   // informativos e seguros: o navegador sabe lidar
 export const CANAL_RECUSADO = ["assinatura_invalida", "chave_desconhecida", "timestamp_fora_da_janela", "cabecalhos_invalidos", "replay", "canal_nao_configurado", "operacao_divergente"];
 const UID_MAX = 4294967295, RE_COD = /^[a-z][a-z0-9_]{1,40}$/, RE_DETALHE = /^(?:[a-z][a-z0-9_]{1,40}|http_\d{3})$/, RE_VERSAO = /^[a-z0-9@._-]{1,60}$/;   // detalhe = código fechado do Worker ou "http_NNN"
 const uidOk = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= UID_MAX;
@@ -85,6 +85,7 @@ export function filtrarResposta(operacao: string, dados: Record<string, unknown>
   }
   if (operacao === "ler_mensagem") return filtrarLeitura(dados);
   if (operacao === "baixar_anexo") return filtrarAnexo(dados);
+  if (operacao === "baixar_eml") return filtrarEml(dados);
   return {};   // testar_conta: só o "ok"
 }
 
@@ -181,7 +182,7 @@ export async function atender(corpo: unknown, ctx: Contexto): Promise<Resposta> 
     /* contas Gmail/Outlook não aceitam senha de app. Gmail e Outlook leem (conta, pastas, sincronização, mensagem, anexo) e, desde o lote 4, enviam e gerenciam pelos MESMOS verbos do iCloud
        (ESCRITA_OAUTH é o interruptor); o teste SMTP não existe para eles. Respostas honestas, antes de ler o Vault ou chamar o Worker */
     let provedorConta = "icloud";
-    const LEITURA_GMAIL = ["testar_conta", "listar_pastas", "estado_pasta", "sincronizar_pasta", "ler_mensagem", "baixar_anexo", "buscar_mensagens"];
+    const LEITURA_GMAIL = ["testar_conta", "listar_pastas", "estado_pasta", "sincronizar_pasta", "ler_mensagem", "baixar_anexo", "buscar_mensagens", "baixar_eml"];
     if (ctx.banco?.contaProvedor && p.operacao !== "credencial_estado" && p.operacao !== "credencial_remover") {
       let c; try { c = await ctx.banco.contaProvedor(dono, (p as { conta_id: string }).conta_id); } catch (_) { return falha("banco_indisponivel"); }
       if (!c) return falha("conta_inexistente");
@@ -225,6 +226,7 @@ export async function atender(corpo: unknown, ctx: Contexto): Promise<Resposta> 
     if (precisaBanco && !banco) return falha("banco_indisponivel");
     if (p.operacao === "buscar_mensagens" && !oauthLeitura) return falha("provedor_sem_operacao");   // iCloud: a busca no provedor depende do Worker (ainda não tem); o site busca no cache
     if (p.operacao === "buscar_mensagens" && !banco!.guardarBusca) return falha("banco_indisponivel");
+    if (p.operacao === "baixar_eml" && !oauthLeitura) return falha("provedor_sem_operacao");   // Evolução Lote 4: iCloud ainda não entrega o original (comando novo no Worker); Gmail e Outlook sim
     if (p.operacao === "sincronizar_pasta" || p.operacao === "buscar_mensagens") {
       // só uma sincronização (ou busca, que também dá uids) por conta ao mesmo tempo por conta ao mesmo tempo (as duas esperam o mesmo cursor)
       try { if (!(await banco!.travar(conta))) return falha("sincronizacao_em_andamento"); travada = conta; } catch (_) { return falha("banco_indisponivel"); }
@@ -264,7 +266,7 @@ export async function atender(corpo: unknown, ctx: Contexto): Promise<Resposta> 
     const pastaDe = async (pastaId: string) => { try { return await banco!.pasta(dono, conta, pastaId); } catch (_) { return undefined; } };
 
     if (p.operacao === "smtp_prova" || p.operacao === "enviar_mensagem") {
-      const rr = await envioPuro({ p, dono, conta, credencial, worker, banco, agora: ctx.agora ?? (() => new Date()), marcarAtiva });
+      const rr = await envioPuro({ p, dono, conta, credencial, worker, banco, agora: ctx.agora ?? (() => new Date()), marcarAtiva, provedor: provedorConta });
       cred = null;
       if (rr.tipo === "sucesso") return sucesso(rr.corpo);
       return falha(rr.codigo, rr.detalhe);
@@ -350,7 +352,7 @@ export async function atender(corpo: unknown, ctx: Contexto): Promise<Resposta> 
     try { est = await banco!.estadoSync(dono, conta, pastaId); } catch (_) { return falha("banco_indisponivel"); }
     const extra: Record<string, unknown> = { pasta: pasta.nome_externo };
     if (est && est.uidvalidity !== null && p.operacao !== "estado_pasta") extra.uidvalidity_esperado = est.uidvalidity;
-    if (p.operacao === "ler_mensagem" || p.operacao === "baixar_anexo") extra.uid = p.uid;
+    if (p.operacao === "ler_mensagem" || p.operacao === "baixar_anexo" || p.operacao === "baixar_eml") extra.uid = p.uid;
     if (p.operacao === "baixar_anexo") extra.parte = p.parte;
     const r = await chamar(p.operacao, extra);
     cred = null;

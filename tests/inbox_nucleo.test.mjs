@@ -44,7 +44,7 @@ test("formulário de conta: provedor ativo + apelido + endereço; Gmail/Outlook 
 });
 
 test("contrato com o serviço: só LEITURA e só IDs; escrita, credencial, campo extra e ID inválido são recusados com código fechado", () => {
-  assert.deepEqual(Object.keys(N.INB_OPERACOES).sort(), ["baixar_anexo", "buscar_mensagens", "credencial_estado", "credencial_guardar", "credencial_remover", "enviar_mensagem", "estado_pasta", "ler_mensagem", "listar_pastas", "oauth_concluir", "oauth_iniciar", "organizar_mensagem", "salvar_rascunho", "sincronizar_pasta", "smtp_prova", "testar_canal", "testar_conta"]);
+  assert.deepEqual(Object.keys(N.INB_OPERACOES).sort(), ["baixar_anexo", "baixar_eml", "buscar_mensagens", "credencial_estado", "credencial_guardar", "credencial_remover", "enviar_mensagem", "estado_pasta", "ler_mensagem", "listar_pastas", "oauth_concluir", "oauth_iniciar", "organizar_mensagem", "salvar_rascunho", "sincronizar_pasta", "smtp_prova", "testar_canal", "testar_conta"]);
   /* custódia: só o "guardar" aceita credencial (e só no formato de senha específica de app); remover e estado levam só o ID */
   const SENHA_APP = "abcd-efgh-ijkl-mnop";
   assert.deepEqual(N.inbPedido("credencial_guardar", { conta_id: UUID_A, usuario: "a@icloud.example", senha_app: SENHA_APP }), { ok: true, pedido: { operacao: "credencial_guardar", conta_id: UUID_A, usuario: "a@icloud.example", senha_app: SENHA_APP } });
@@ -217,7 +217,7 @@ test("I2 · pedidos novos: sincronizar_pasta, ler_mensagem e baixar_anexo levam 
 
 test("I2 · a linha da lista vem do cache (sem prévia) e os normalizadores de resposta são de esquema fechado", () => {
   const r = { id: UUID_A, conta_id: UUID_B, pasta_id: UUID_B, uid: "12", recebida_em: "2026-11-14T10:00:00Z", assunto: " Olá ", remetente_nome: "  ", remetente_endereco: "ana@x.com", destinatarios: [{ nome: "Eu", endereco: "eu@x.com" }, { nome: "", endereco: "b@x.com" }, { endereco: "ruim" }], lida: true, anexo_provavel: true, corpo: "NUNCA", senha: "x" };
-  assert.deepEqual(N.inbLinhaMensagem(r), { id: UUID_A, conta_id: UUID_B, pasta_id: UUID_B, uid: 12, paraEnd: ["eu@x.com", "b@x.com"], remetente: "ana@x.com", endereco: "ana@x.com", assunto: "Olá", previa: "", recebida: "2026-11-14T10:00:00Z", lida: true, sinalizada: false, anexo: true, para: ["Eu", "b@x.com"], mid: null });
+  assert.deepEqual(N.inbLinhaMensagem(r), { id: UUID_A, conta_id: UUID_B, pasta_id: UUID_B, uid: 12, paraEnd: ["eu@x.com", "b@x.com"], remetente: "ana@x.com", endereco: "ana@x.com", assunto: "Olá", previa: "", recebida: "2026-11-14T10:00:00Z", lida: true, sinalizada: false, anexo: true, para: ["Eu", "b@x.com"], mid: null, marcadores: [], importante: false });
   assert.equal(N.inbLinhaMensagem(null), null); assert.equal(N.inbLinhaMensagem({ id: 5 }), null); assert.equal(N.inbLinhaMensagem({ id: UUID_A, assunto: "" }).assunto, "(sem assunto)");
   assert.deepEqual(N.inbRespostaPastas({ ok: true, pastas: [{ id: UUID_A, nome: "INBOX", uso: "entrada", senha: "x" }] }), { ok: true, pastas: [{ id: UUID_A, nome: "INBOX", uso: "entrada" }] });
   for (const ruim of [null, { ok: false }, { ok: true, pastas: "x" }, { ok: true, pastas: [{ id: "x", nome: "a", uso: "entrada" }] }, { ok: true, pastas: [{ id: UUID_A, nome: "a", uso: "inventado" }] }]) assert.equal(N.inbRespostaPastas(ruim).erro, "resposta_invalida");

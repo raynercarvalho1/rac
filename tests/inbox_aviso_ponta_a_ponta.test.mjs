@@ -33,7 +33,7 @@ async function banco() {
     create schema storage; create table storage.buckets (id text primary key, name text, public boolean default false);`);
   await db.exec(trecho("supabase/002_casa_compartilhada.sql", "create table if not exists public.membros", "grant execute on function public.dono_da_casa() to authenticated;"));
   await db.exec(trecho("supabase/022_seguranca.sql", "create or replace function public.rac_aal_ok()", "grant execute on function public.rac_aal_ok() to authenticated;"));
-  for (const f of ["051_inbox_fundacao", "053_inbox_cabecalhos", "054_inbox_automatico"]) await db.exec(ler("supabase/" + f + ".sql"));
+  for (const f of ["051_inbox_fundacao", "053_inbox_cabecalhos", "054_inbox_automatico", "101_inbox_marcadores"]) await db.exec(ler("supabase/" + f + ".sql"));
   await db.exec(`create table public.inbox_credenciais (conta_id uuid primary key, dono uuid not null, estado text not null default 'ativa');
     insert into public.inbox_contas (id, dono, provedor, apelido, endereco, estado) values ('${C}', '${R}', 'icloud', 'Pessoal', 'pessoa@icloud.example', 'conectada');
     insert into public.inbox_credenciais values ('${C}', '${R}', 'ativa');

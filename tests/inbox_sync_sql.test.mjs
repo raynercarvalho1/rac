@@ -52,6 +52,8 @@ async function banco() {
   await db.exec(S53);   // reexecutável: roda de novo sem erro
   await db.exec(S54);   // 054 (rotina automática: preferências, controle e deduplicação do aviso)
   await db.exec(S54);
+  await db.exec(fs.readFileSync(new URL("../supabase/101_inbox_marcadores.sql", import.meta.url), "utf8"));   // 101 (Evolução Lote 4: marcadores e Importante do provedor)
+  await db.exec(fs.readFileSync(new URL("../supabase/101_inbox_marcadores.sql", import.meta.url), "utf8"));
   return db;
 }
 const sessaoDe = (q) => ({ exec: async (t, p = []) => (await q.query(t, p)).rows, transacao: (f) => (q.transaction ? q.transaction(async (tx) => f(sessaoDe(tx))) : f(sessaoDe(q))) });

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { validarPedido, ERROS, empacotar, VERSAO_FUNCAO } from "../supabase/functions/rac-inbox/contrato.ts";
 import { atender } from "../supabase/functions/rac-inbox/servico.ts";
-import { filtrarProva } from "../supabase/functions/rac-inbox/envio.ts";
+import { filtrarProva, envioPuro } from "../supabase/functions/rac-inbox/envio.ts";
 
 const U1 = "11111111-1111-4111-8111-111111111111", U2 = "22222222-2222-4222-8222-222222222222", C1 = "aaaaaaaa-0000-4000-8000-000000000001", C2 = "aaaaaaaa-0000-4000-8000-000000000002";
 const P_IN = "bbbbbbbb-0000-4000-8000-000000000001", P_ENV = "bbbbbbbb-0000-4000-8000-000000000002", E1 = "eeeeeeee-0000-4000-8000-000000000001";
@@ -74,7 +74,7 @@ test("contrato: o pedido de envio é fechado; endereços em minúsculas, sem dup
   assert.equal(v(PED({ texto: undefined })).erro, "campo_ausente"); assert.equal(v({ ...PED(), envio_id: undefined }).erro, "id_invalido");
   assert.deepEqual([v({ operacao: "smtp_prova", conta_id: C1 }).pedido, v({ operacao: "smtp_prova", conta_id: C1, enviar_teste: true }).pedido.enviar_teste, v({ operacao: "smtp_prova", conta_id: C1, enviar_teste: "sim" }).ok], [{ operacao: "smtp_prova", conta_id: C1, enviar_teste: false }, true, false]);
   for (const c of ["envio_recusado", "destinatario_recusado", "smtp_autenticacao_recusada", "registro_envio_indisponivel"]) assert.ok(ERROS[c] >= 400, c); assert.equal(ERROS.envio_incerto, 202, "incerto não é erro HTTP: o navegador lê o código");
-  assert.match(VERSAO_FUNCAO, /^rac-inbox@i4\.13$/);
+  assert.match(VERSAO_FUNCAO, /^rac-inbox@i4\.14$/);
 });
 
 test("ENVIADO: só depois do 'enviado' do Worker; o Worker recebe o endereço da CONTA (não o do navegador), Message-ID derivado do envio_id e o instante do servidor; Enviados é atualizada", async () => {
@@ -196,4 +196,23 @@ test("anexos no envio: o Worker recebe os arquivos; Worker do iCloud antigo (rec
     assert.deepEqual([s.status, s.corpo.erro], [422, "anexos_indisponiveis"]); assert.equal(y.banco.envios.get(E1).estado, "falha", "falha confirmada: tentar de novo (sem anexo) é seguro");
   }
   const z = ctx({ worker: workerFalso({ enviar: { ok: false, erro: "pedido_invalido" } }) }); assert.notEqual((await atender(PED(), z.c)).corpo.erro, "anexos_indisponiveis", "sem anexos o código não muda");
+});
+
+/* ---------- Evolução Lote 4: a versão em HTML (assinatura formatada) ---------- */
+test("Lote 4 · contrato: html é opcional, conferido (sem script, moldura, formulário, evento on… nem javascript:) e até 200 mil caracteres", () => {
+  const v = (html) => validarPedido(PED({ html }));
+  assert.equal(v('<div>Olá<br><b>Rayner</b> <a href="https://exemplo.com">site</a><img src="https://exemplo.com/logo.png" alt="logo" style="max-width:160px"></div>').ok, true);
+  for (const ruim of ["<script>x()</script>", '<img src=x onerror="x()">', '<a href="javascript:alert(1)">a</a>', "<iframe src=x>", "<form>", '<div style="width:expression(1)">', "  ", "x".repeat(200001), 7])
+    assert.equal(v(ruim).erro, "html_invalido", String(ruim).slice(0, 30));
+  assert.equal(validarPedido(PED()).pedido.html, undefined, "sem html, nada muda");
+});
+test("Lote 4 · envio: o HTML vai ao Gmail e ao Outlook; ao Worker do iCloud segue só o texto (o Worker monta só texto)", async () => {
+  const html = "<div>Texto<br><b>Rayner</b></div>";
+  const x = ctx(); const r = await atender(PED({ html }), x.c); assert.equal(r.corpo.resultado, "enviado");
+  assert.equal(envios(x.worker)[0][1].html, undefined, "iCloud (o padrão do teste): sem html no pedido ao Worker");
+  for (const provedor of ["gmail", "outlook", "icloud"]) {
+    const w = workerFalso(), b = bancoFalso(), v = validarPedido(PED({ html, envio_id: E1.slice(0, -1) + (provedor === "gmail" ? "2" : provedor === "outlook" ? "3" : "4") }));
+    const rr = await envioPuro({ p: v.pedido, dono: U1, conta: C1, credencial: { usuario: "", senha: "" }, worker: w, banco: b, agora: () => AGORA, marcarAtiva: async () => {}, provedor });
+    assert.equal(rr.tipo, "sucesso", provedor); assert.equal(envios(w)[0][1].html, provedor === "icloud" ? undefined : html, provedor);
+  }
 });

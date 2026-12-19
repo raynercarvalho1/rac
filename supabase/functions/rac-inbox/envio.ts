@@ -23,7 +23,9 @@ export type ResultadoEnvio = { tipo: "sucesso"; corpo: Record<string, unknown> }
 export interface EntradaEnvio {
   p: Pedido; dono: string; conta: string; credencial: { usuario: string; senha: string };
   worker: Worker; banco: Banco | null; agora: () => Date; marcarAtiva: () => Promise<void>;
+  provedor?: string;   // Evolução Lote 4: o HTML (assinatura formatada) só vai a quem o monta (Gmail e Outlook); o Worker do iCloud recebe só o texto
 }
+export const HTML_PROVEDORES = ["gmail", "outlook"];
 const isoSemMs = (d: Date) => d.toISOString().replace(/\.\d{3}Z$/, "Z");
 const detalheDe = (e: unknown): string => { const m = e instanceof Error ? e.message : ""; return /^(canal_falhou|resposta_invalida|resposta_grande_demais|http_\d{3})$/.test(m) ? m : "servico_indisponivel"; };
 
@@ -99,6 +101,7 @@ export async function envioPuro(a: EntradaEnvio): Promise<ResultadoEnvio> {
   /* ---- a transmissão: UMA tentativa ---- */
   const ped: Record<string, unknown> = { conta_id: conta, de, para, cc, cco, assunto: p.assunto, texto: p.texto, message_id: messageId, data: isoSemMs(a.agora()) };
   const comAnexos = !!(p.anexos && p.anexos.length);
+  if (p.html && HTML_PROVEDORES.includes(a.provedor ?? "")) ped.html = p.html;   // Evolução Lote 4: texto + HTML (multipart/alternative); sem suporte, segue só o texto
   if (comAnexos) ped.anexos = p.anexos;   // Lote 5: o Worker do iCloud (p9.4+) e os adaptadores do Gmail e do Outlook montam a mensagem com os arquivos
   if (emResposta) { ped.em_resposta_a = emResposta; if (referencias.length) ped.referencias = referencias; }
   let r;

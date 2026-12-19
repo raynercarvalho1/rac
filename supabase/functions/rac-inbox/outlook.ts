@@ -7,7 +7,7 @@
 //  - O token de acesso vive só na closure desta chamada; nada é registrado. Toda falha vira código fechado ("autenticacao_recusada", "http_NNN", "canal_falhou", …).
 import type { Http } from "./oauth.ts";
 import type { ResultadoWorker, Worker } from "./servico.ts";
-import { erroDeEnvio, HTML_MAX, htmlParaTexto, lerPedidoEnvio, MAX_ANEXO_BYTES, type BancoGmail, type End } from "./gmail.ts";
+import { erroDeEnvio, HTML_MAX, htmlParaTexto, lerPedidoEnvio, MAX_ANEXO_BYTES, MAX_EML_BYTES, type BancoGmail, type End } from "./gmail.ts";
 
 const API = "https://graph.microsoft.com/v1.0/me/";
 export const UIDVALIDITY_OUTLOOK = 1;
@@ -21,7 +21,7 @@ const RE_ID = /^[A-Za-z0-9_=+-]{1,200}$/;   // IDs da Graph (pasta, mensagem, an
 export const ANEXO_DIRETO_MAX = 3 * 1024 * 1024, PEDACO_UPLOAD = 10 * 327680;   // pedaço de 3,1 MiB (múltiplo de 320 KiB, como a Graph exige)
 const bytesDoB64 = (b: string): number => Math.floor((b.length * 3) / 4) - (b.endsWith("==") ? 2 : b.endsWith("=") ? 1 : 0);
 export const sessaoMicrosoftOk = (u: string): boolean => { try { const x = new URL(u); return x.protocol === "https:" && !x.username && !x.password && ["outlook.office.com", "outlook.office365.com", "graph.microsoft.com"].includes(x.hostname); } catch (_) { return false; } };
-const CAMPOS_RESUMO = "id,receivedDateTime,isRead,flag,from,toRecipients,subject,internetMessageId,hasAttachments";
+const CAMPOS_RESUMO = "id,receivedDateTime,isRead,flag,from,toRecipients,subject,internetMessageId,hasAttachments,categories,importance";   // categorias e importância: Evolução Lote 4
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : null);
@@ -37,7 +37,8 @@ const iso = (v: unknown): string | null => { const t = Date.parse(str(v)); retur
 function resumoDe(m: Obj, uid: number, ext: string): Obj {
   return { uid, ext, recebida: iso(m.receivedDateTime), tamanho: null, lida: m.isRead !== false, sinalizada: str(obj(m.flag)?.flagStatus) === "flagged", respondida: false,
     de: fim(m.from), para: arr(m.toRecipients).map(fim).filter((x): x is End => !!x).slice(0, 20), assunto: str(m.subject).slice(0, 500),
-    message_id: str(m.internetMessageId).slice(0, 255) || null, anexo_provavel: m.hasAttachments === true };
+    message_id: str(m.internetMessageId).slice(0, 255) || null, anexo_provavel: m.hasAttachments === true,
+    marcadores: arr(m.categories).map(str).filter((x) => x.trim()).slice(0, 20), importante: typeof m.importance === "string" ? str(m.importance).toLowerCase() === "high" : null };   // Evolução Lote 4: categorias do Outlook e importância alta
 }
 
 export interface DepsOutlook { acesso: string; http: Http; banco: BancoGmail; dono: string; conta: string; agora?: () => number }
@@ -166,6 +167,26 @@ export function criarWorkerOutlook(d: DepsOutlook): Worker {
       return { ok: true, dados: { exame: { uidvalidity: UIDVALIDITY_OUTLOOK, uidnext: prox + 1 }, mensagens, mensagens_na_pasta: await total(nome, ids.length), mais: comCursor ? false : l.mais, duracao_ms: agora() - t0 } };
     }
 
+    /* ---- Evolução Lote 4 · a mensagem ORIGINAL (MIME, .eml), só leitura: GET messages/{id}/$value devolve os bytes da mensagem; vão ao navegador em base64 e nada é guardado ---- */
+    if (operacao === "baixar_eml") {
+      const pid = await pastaId(nome), uid = Number(pedido.uid); if (!pid || !Number.isInteger(uid)) return { ok: false, erro: "pasta_inexistente" };
+      if (pedido.uidvalidity_esperado !== undefined && pedido.uidvalidity_esperado !== UIDVALIDITY_OUTLOOK) return { ok: false, erro: "uidvalidity_mudou" };
+      const id = await d.banco.idExterno(d.dono, d.conta, pid, uid); if (!id || !RE_ID.test(id)) return { ok: false, erro: "mensagem_inexistente" };
+      let r;
+      try { r = await d.http(API + `messages/${enc(id)}/$value`, { headers: { Authorization: "Bearer " + d.acesso, Accept: "message/rfc822, text/plain, */*", Prefer: PREFER } }); } catch (_) { return { ok: false, erro: "canal_falhou" }; }
+      if (!r.ok) {
+        if (r.status === 404 || r.status === 400) return { ok: false, erro: "mensagem_inexistente" };
+        if (r.status === 401 || r.status === 403) return { ok: false, erro: "autenticacao_recusada" };
+        return { ok: false, erro: "http_" + (r.status >= 100 && r.status <= 599 ? r.status : 502) };
+      }
+      if (typeof r.arrayBuffer !== "function") return { ok: false, erro: "resposta_invalida" };
+      let bytes: Uint8Array; try { bytes = new Uint8Array(await r.arrayBuffer()); } catch (_) { return { ok: false, erro: "canal_falhou" }; }
+      if (!bytes.length) return { ok: false, erro: "mensagem_inexistente" };
+      if (bytes.length > MAX_EML_BYTES) return { ok: false, erro: "eml_grande_demais" };
+      let b = ""; for (let i = 0; i < bytes.length; i += 8192) b += String.fromCharCode(...bytes.subarray(i, i + 8192));
+      return { ok: true, dados: { eml: { tamanho_bytes: bytes.length, base64: btoa(b) } } };
+    }
+
     if (operacao === "ler_mensagem" || operacao === "baixar_anexo") {
       const pid = await pastaId(nome), uid = Number(pedido.uid); if (!pid || !Number.isInteger(uid)) return { ok: false, erro: "pasta_inexistente" };
       if (pedido.uidvalidity_esperado !== undefined && pedido.uidvalidity_esperado !== UIDVALIDITY_OUTLOOK) return { ok: false, erro: "uidvalidity_mudou" };
@@ -235,7 +256,7 @@ export function criarWorkerOutlook(d: DepsOutlook): Worker {
     if (operacao === "enviar") {
       const p = lerPedidoEnvio(pedido); if (!p) return { ok: false, erro: "destinatario_invalido" };
       const dest = (l: string[]) => l.map((a) => ({ emailAddress: { address: a } }));
-      const msg = { subject: p.assunto.replace(/[\r\n]+/g, " "), body: { contentType: "Text", content: p.texto }, toRecipients: dest(p.para), ccRecipients: dest(p.cc), bccRecipients: dest(p.cco) };
+      const msg = { subject: p.assunto.replace(/[\r\n]+/g, " "), body: p.html ? { contentType: "HTML", content: p.html } : { contentType: "Text", content: p.texto }, toRecipients: dest(p.para), ccRecipients: dest(p.cc), bccRecipients: dest(p.cco) };   // Evolução Lote 4: com HTML, o corpo vai formatado (a Graph gera a versão em texto)
       /* anexos: até 3 MB no total vão junto no sendMail (Lote 5); acima disso (Lote 9, até 10 MB) a mensagem vira rascunho e cada arquivo entra antes do send:
          os pequenos num POST e os maiores que 3 MB por sessão de upload (a Graph recusa pedido acima de 4 MB) */
       const lista = p.anexos ?? [], porRascunho = lista.reduce((s, a) => s + bytesDoB64(a.base64), 0) > ANEXO_DIRETO_MAX;

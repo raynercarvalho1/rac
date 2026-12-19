@@ -148,7 +148,7 @@ test("IA (site): texto enviado sem citações nem links longos, da mais antiga �
   assert.ok(N.inbIaTexto([{ texto: "a".repeat(9000) }, { texto: "b".repeat(9000) }]).length <= N.INB_IA_TEXTO_MAX + 10, "teto do texto");
   const id = MSG(1).id; assert.equal(N.inbIaRef([id]), id); assert.match(N.inbIaRef([MSG(2).id, id]), /^c-[0-9a-f]{16}$/); assert.equal(N.inbIaRef([id, MSG(2).id]), N.inbIaRef([MSG(2).id, id]), "a ordem não importa");
   assert.equal(N.inbIaRef([id], "formal"), id + ":formal"); assert.equal(N.inbIaRef([]), null);
-  assert.deepEqual(N.inbIaPrefs(undefined), { resumo: true, extrair: true, resposta: true }); assert.deepEqual(N.inbIaPrefs({ extrair: false }), { resumo: true, extrair: false, resposta: true });
+  assert.deepEqual(N.inbIaPrefs(undefined), { resumo: true, extrair: true, resposta: true, prioridade: true, busca: true }); assert.deepEqual(N.inbIaPrefs({ extrair: false }), { resumo: true, extrair: false, resposta: true, prioridade: true, busca: true });
   assert.equal(N.inbIaResumoOk({ resumo: " " }), null); assert.deepEqual(N.inbIaResumoOk({ resumo: "Pedido de reunião.", pontos: ["a", "", 3] }).pontos, ["a", "3"]);
   const it = N.inbIaExtracaoOk({ itens: [{ tipo: "conta", titulo: "Boleto", data: "2026-12-20", hora: "25:00", valor: 1234.5, codigo: "123", trecho: "vence dia 20", conferido: true }, { tipo: "??", titulo: "x" }, { titulo: "" }] });
   assert.equal(it.length, 2); assert.equal(it[0].hora, null); assert.equal(it[0].conferido, true); assert.equal(it[1].tipo, "outro"); assert.equal(it[1].conferido, false);

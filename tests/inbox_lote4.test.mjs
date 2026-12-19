@@ -225,7 +225,7 @@ test("tela · Gerenciar: capacidade de cada conta à vista; assinatura formatada
 test("código: o Lote 4 não grava no provedor (marcadores só leitura), o .eml não vai ao banco e o iCloud nunca recebe html", () => {
   const ui = ler("js/inbox.js"), envio = ler("supabase/functions/rac-inbox/envio.ts");
   assert.match(envio, /HTML_PROVEDORES\s*=\s*\["gmail",\s*"outlook"\]/);
-  const bloco = ui.slice(ui.indexOf("/* ---- Evolução Lote 4: marcadores"), ui.indexOf("function inboxAbrirVista("));
+  const bloco = ui.slice(ui.indexOf("/* ---- Evolução Lote 4: marcadores"), ui.indexOf("/* ---- Evolução Lote 5:"));
   assert.ok(bloco.length > 1000); assert.ok(!/organizar_mensagem|\.insert\(|\.update\(|\.upsert\(/.test(bloco), "nada grava no provedor nem nas tabelas");
   assert.ok(!/racIA\(/.test(bloco), "sem IA no Lote 4");
 });

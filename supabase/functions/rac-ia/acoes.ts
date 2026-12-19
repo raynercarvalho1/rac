@@ -1200,11 +1200,70 @@ const inboxResposta: Acao = {
   },
 };
 
+/* ---------- RAC Inbox · Evolução Lote 5 (19/12/2026): prioridade e busca em linguagem natural (Haiku 5.5; só dono; só REAL; no clique ou no Enter, nunca sozinho) ----------
+   A prioridade do dia a dia vem de regras gratuitas no site (NUCLEO.inbPrioridade); a IA só analisa quando o dono pede, e o resultado só vale se ele tocar em "Usar esta prioridade".
+   A busca só vem à IA quando as regras do site não entenderam a frase e o dono confirmou: a IA devolve filtros, nunca mensagens (ela não vê o e-mail de ninguém). */
+const INB_PRIOS = ["alta", "normal", "baixa"];
+const inboxPrioridade: Acao = {
+  id: "inbox.prioridade",
+  modulo: "inbox",
+  modelo: "claude-haiku-5-5",
+  papeis: ["dono"],
+  real: true,
+  maxTokens: 300,
+  esforco: "low",
+  imagensMax: 0,
+  textoMax: 6500,
+  contexto: { data: "texto" },
+  sistema: REGRAS_GERAIS + "\n\nVocê recebe um e-mail do dono (em <msg>) e diz qual a prioridade dele para o dono. " + INBOX_BASE +
+    "alta: exige ação ou resposta do dono com prazo, cobrança ou vencimento real, assunto de saúde, família, trabalho ou dinheiro que não pode esperar. " +
+    "baixa: propaganda, newsletter, notificação automática sem ação, rede social. normal: o resto. Prazo ou desconto de propaganda não torna a mensagem alta. " +
+    "prioridade: alta, normal ou baixa. motivo: 1 frase curta explicando, com base no que está escrito (a data de hoje está no contexto).",
+  esquema: { type: "object", properties: { prioridade: { type: "string", enum: INB_PRIOS }, motivo: { type: "string" } }, required: ["prioridade", "motivo"], additionalProperties: false },
+  validar(r, ctx) {
+    if (typeof ctx.data !== "string" || !DATA_ISO.test(ctx.data)) return { ok: false, motivo: "data do contexto inválida" };
+    const o = objeto(r); if (!o) return { ok: false, motivo: "resposta não é um objeto" };
+    if (!INB_PRIOS.includes(o.prioridade as string)) return { ok: false, motivo: "prioridade inválida" };
+    const motivo = semLinks(txt(o.motivo, 240));
+    if (motivo.length < 4) return { ok: false, motivo: "motivo curto demais" };
+    return { ok: true, avisos: [], resultado: { prioridade: o.prioridade, motivo } };
+  },
+};
+const inboxBusca: Acao = {
+  id: "inbox.busca",
+  modulo: "inbox",
+  modelo: "claude-haiku-5-5",
+  papeis: ["dono"],
+  real: true,
+  maxTokens: 300,
+  esforco: "low",
+  imagensMax: 0,
+  textoMax: 400,
+  contexto: { data: "texto", contas: "texto" },
+  sistema: REGRAS_GERAIS + "\n\nVocê transforma um pedido de busca de e-mails do dono, escrito em português (em <dados>), em filtros. Você NÃO vê os e-mails: só traduz o pedido. " +
+    "Responda sempre em português do Brasil. conta: o nome de uma das contas listadas em \"contas\" no contexto, só se o pedido citar a conta; senão null. " +
+    "de: o nome, empresa ou endereço de quem enviou, só se o pedido disser; senão null. assunto: até 4 palavras-chave do assunto ou do conteúdo procurado (sem as palavras de data, conta ou remetente); senão null. " +
+    "data_de e data_ate: o período no formato AAAA-MM-DD (inclusive), calculado a partir da data de hoje do contexto, só se o pedido falar de tempo; senão null. " +
+    "anexo, nao_lida, estrela, importante: true só se o pedido pedir isso; senão null. Não invente filtros que o pedido não pede.",
+  esquema: { type: "object", properties: { conta: nulo("string"), de: nulo("string"), assunto: nulo("string"), data_de: nulo("string"), data_ate: nulo("string"), anexo: nulo("boolean"), nao_lida: nulo("boolean"), estrela: nulo("boolean"), importante: nulo("boolean") },
+    required: ["conta", "de", "assunto", "data_de", "data_ate", "anexo", "nao_lida", "estrela", "importante"], additionalProperties: false },
+  validar(r, ctx) {
+    if (typeof ctx.data !== "string" || !DATA_ISO.test(ctx.data)) return { ok: false, motivo: "data do contexto inválida" };
+    const o = objeto(r); if (!o) return { ok: false, motivo: "resposta não é um objeto" };
+    const contas = String(ctx.contas ?? "").split(",").map((x) => inbNorm(x)).filter(Boolean), avisos: string[] = [];
+    let conta = txtOuNulo(o.conta, 60);
+    if (conta && !contas.includes(inbNorm(conta))) { avisos.push("conta fora da lista; retirada"); conta = null; }
+    const sim = (v: unknown) => (v === true ? true : null);
+    return { ok: true, avisos, resultado: { conta, de: txtOuNulo(o.de, 80), assunto: txtOuNulo(o.assunto, 80), data_de: dataCalendario(o.data_de), data_ate: dataCalendario(o.data_ate),
+      anexo: sim(o.anexo), nao_lida: sim(o.nao_lida), estrela: sim(o.estrela), importante: sim(o.importante) } };
+  },
+};
+
 export const ACOES: Record<string, Acao> = {
   [abastecimento.id]: abastecimento, [mercadoNota.id]: mercadoNota, [newsletterResumo.id]: newsletterResumo,
   [esportesAnalise.id]: esportesAnalise, [esportesGiro.id]: esportesGiro, [alimentacaoPedido.id]: alimentacaoPedido,
   [hojeAnalise.id]: hojeAnalise, [saudeResumo.id]: saudeResumo, [saudeDia.id]: saudeDia, [saudeTreino.id]: saudeTreino, [saudePergunta.id]: saudePergunta, [sinaisExplicar.id]: sinaisExplicar, [comprasExplicar.id]: comprasExplicar, [fiscalNota.id]: fiscalNota, [radarEquivalencia.id]: radarEquivalencia,
-  [inboxResumo.id]: inboxResumo, [inboxExtrair.id]: inboxExtrair, [inboxResposta.id]: inboxResposta,
+  [inboxResumo.id]: inboxResumo, [inboxExtrair.id]: inboxExtrair, [inboxResposta.id]: inboxResposta, [inboxPrioridade.id]: inboxPrioridade, [inboxBusca.id]: inboxBusca,
 };
 
 /* monta o pedido ao provedor: instruções fixas no "system"; imagens e texto do usuário como dados, entre <dados> */

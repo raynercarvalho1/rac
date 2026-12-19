@@ -497,3 +497,25 @@
     S.corpo.appendChild(rkEstado("carregando","Lendo os dados do relógio…"));
     [S.hero,S.abas,S.aviso,S.corpo].forEach(function(x){S.raiz.appendChild(x)});root.appendChild(S.raiz);
     shCarregar(S)}
+  /* Pesos e exercícios da página do treino de força (Lote 2b): mora aqui porque usa o kit; saude.js (carregado também por Painel e Resumo) só o chama */
+  var SAU_EXERC_NOMES=["Supino","Agachamento","Levantamento terra","Remada","Desenvolvimento","Barra fixa","Rosca","Tríceps","Elevação lateral","Crucifixo","Flexora","Avanço","Panturrilha","Abdominal","Prancha","Flexão","Encolhimento","Elevação de quadril"];
+  function saudePesosCard(id){var corpo=h("div",{class:"rac-pilha",style:"gap:12px"},rkEstado("carregando","Lendo as séries guardadas…"));
+    saudeSerieLer(id).then(function(l){corpo.innerHTML="";
+      var lin=l&&l[0];if(!lin||!(lin.series||[]).length){corpo.appendChild(rkEstado("vazio",lin?"O relógio não registrou séries neste treino.":"As séries deste treino ainda não foram guardadas (a rotina diária busca aos poucos). Volte mais tarde para digitar os pesos."));return}
+      var Q=NUCLEO.sauSeriesTreino(lin),aj=JSON.parse(JSON.stringify(lin.ajustes||{})),dl=h("datalist",{id:"sau-ex-"+id},SAU_EXERC_NOMES.map(function(n){return h("option",{value:n})})),st=h("p",{class:"rac-t-sec",role:"status",style:"margin:0"}),linhas=[];
+      Q.forEach(function(q){var s=lin.series[q.i]||{},kg=h("input",{type:"number",class:"rac-campo-entrada",inputmode:"decimal",step:"0.5",min:"0",max:"500","aria-label":"Peso da série "+(q.i+1)+" em kg",placeholder:"kg",value:q.kg!=null?String(q.kg):""}),
+          ex=h("input",{type:"text",class:"rac-campo-entrada",list:"sau-ex-"+id,maxlength:"40","aria-label":"Exercício da série "+(q.i+1),value:q.ex});
+        linhas.push({q:q,kg:kg,ex:ex,exRel:s.ex||"Musculação"});
+        corpo.appendChild(h("div",{class:"sh-peso-linha"},h("span",{class:"rac-t-sec",text:(q.i+1)+"."}),ex,h("span",{class:"rac-t-sec",style:"text-align:right",text:(q.reps!=null?q.reps+" ×":"— ×")}),kg,h("span",{class:"rac-t-sec",text:"kg"})))});
+      var ok=rkBtn("pri","Salvar pesos");
+      ok.onclick=function(){var novo={},ruim=null;
+        linhas.forEach(function(x){var v=String(x.kg.value).trim().replace(",","."),n=v===""?null:parseFloat(v),e=x.ex.value.trim(),o={};
+          if(v!==""&&!(n>0&&n<=500)){ruim=ruim||x.kg;return}
+          if(n!=null&&n!==(lin.series[x.q.i]||{}).kg)o.kg=n;if(e&&e!==x.exRel)o.ex=e;if(Object.keys(o).length)novo[String(x.q.i)]=o});
+        if(ruim){st.textContent="O peso precisa ser um número entre 0 e 500 kg.";ruim.focus();return}
+        ok.disabled=true;st.textContent="Salvando…";
+        saudeAjusteGravar(id,novo).then(function(){ok.disabled=false;aj=novo;st.textContent="✓ Pesos salvos. A progressão em Treinos já usa estes valores."},function(e){ok.disabled=false;logErro("Saúde (pesos)",e);st.textContent="Não consegui salvar: "+(NUCLEO.erroHumano?NUCLEO.erroHumano(e):e.message)})};
+      [dl,h("div",{class:"rac-linha-flex"},ok),st].forEach(function(n){corpo.appendChild(n)})})
+    .catch(function(e){logErro("Saúde (séries guardadas)",e);corpo.innerHTML="";corpo.appendChild(rkEstado("erro","Não consegui ler as séries guardadas ("+e.message+")."))});
+    return rkCard("Pesos e exercícios",corpo,{sub:"Opcional: digite o peso de cada série e corrija o exercício quando o relógio não reconheceu. Fica só na sua conta e alimenta a progressão por exercício.",classe:"sh-pesos"})}
+  /* rota no mapa: Google Maps quando há chave (guardada na conta, em PESSOAL.googleMaps); senão OpenStreetMap */

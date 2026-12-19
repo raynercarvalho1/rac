@@ -159,7 +159,8 @@ test("Mais: spam e 'Não é spam' conforme a pasta; mover para pasta lista SÓ p
 test("código: o navegador só pede ao serviço (organizar_mensagem), nunca grava o cache, nunca monta comando IMAP nem nome de pasta; a lista só muda por releitura do banco depois da confirmação", () => {
   const js = lerArq("js/inbox.js").replace(/\/\*[\s\S]*?\*\//g, ""), srv = lerArq("js/inbox-servico.js");
   assert.ok(!/EXPUNGE|\\Deleted|\bUID\s+(STORE|MOVE|COPY)\b|\bSTORE\b/.test(js + srv.replace(/\/\*[\s\S]*?\*\//g, "")), "nenhum comando IMAP no navegador");
-  assert.deepEqual([...js.matchAll(/\.(insert|update|upsert|delete)\(/g)].map((m) => m[1]).sort(), ["insert", "update"], "só o cadastro da conta (insert) e as preferências (update de inbox_contas): nada de inbox_mensagens_ref nem de inbox_pastas");
+  /* Evolução Lote 3: a única outra escrita é o cache da IA (inbox_ia: guardar e "gerar de novo"), que o banco só aceita com a chamada REAL concluída (migration 100) */
+  assert.deepEqual([...js.replace(/SB\.from\("inbox_ia"\)\.(insert|delete)\(/g, "").matchAll(/\.(insert|update|upsert|delete)\(/g)].map((m) => m[1]).sort(), ["insert", "update"], "só o cadastro da conta (insert) e as preferências (update de inbox_contas): nada de inbox_mensagens_ref nem de inbox_pastas");
   assert.ok(!/from\("inbox_(mensagens_ref|pastas)"\)\.(insert|update|upsert|delete)/.test(js));
   const org = js.slice(js.indexOf("function inboxOrganizar"), js.indexOf("function inboxBtnOrg")); assert.ok(org.indexOf("inboxChamar(\"organizar_mensagem\"") < org.indexOf("inboxLer()"), "primeiro o servidor, depois a releitura");
   assert.ok(!/INBX\.msgs\.(push|splice|filter\(.*=\s*)|\.lida\s*=|\.pasta_id\s*=/.test(org), "a função não altera as mensagens em memória: só relê");

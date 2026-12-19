@@ -3761,3 +3761,16 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Validação do Lote 2 no iPhone real; busca no provedor do iCloud (comando novo no Worker, com revisão do dono); depois o Lote 3 (Contatos, modelos, assinatura por conta, IA com teto de US$ 5/mês).
+
+## 19/12/2026 · RAC Inbox: Lote 3 da evolução (Contatos, modelos de resposta, assinatura por conta e IA, versão 2026-12-19.5)
+
+### 1. O que fizemos
+- **Lote 2 validado pelo dono no iPhone real** depois da correção `2026-12-19.4` ("Deu certo agora").
+- **Lote 3 implementado e testado localmente:** tela de Contatos (das mensagens guardadas; favoritos, grupos, observações, remover da lista; possíveis duplicados só unidos com confirmação), Modelos de resposta com variáveis e inserção no escrever, assinatura por conta (novas e respostas) que acompanha a troca do De, e a IA na leitura (resumo da mensagem ou da conversa, extração com conferência antes de guardar na Caixa de entrada, resposta sugerida com tom que só entra no editor). Preferências na conta do dono (`PESSOAL`); cache da IA na tabela nova `inbox_ia` (migration 100, só do dono, com a trava "mfa"); ações `inbox.resumo`, `inbox.extrair` e `inbox.resposta` na `rac-ia` (Haiku, só REAL, teto de US$ 5/mês do módulo).
+- **Testes locais:** `tests/inbox_lote3.test.mjs` (17, com a migration no PGlite) e todos os `inbox_*` verdes; validação visual `scripts/validacao_visual_inbox_lote3.mjs` sem rolagem lateral, sem texto cortado e alvos ≥ 34 px (iPhone 440 × 956 e 1440, claro e escuro).
+
+### 2. O que estamos fazendo
+- Publicação na ordem SQL → função → site: migration 100, `rac-ia` com as ações do Inbox e o site `2026-12-19.5`, cada passo conferido por leitura.
+
+### 3. O que vamos fazer
+- Validação do Lote 3 pelo dono no iPhone real; depois o Lote 4 (central de anexos, EML, assinatura em HTML, marcadores e "Importante" do provedor).

@@ -5809,9 +5809,9 @@
     if("nota" in mud)at.nota=inbLinhasVarias(mud.nota,INB_NOTA_MAX);if("oculto" in mud)at.oculto=mud.oculto===true;
     if(at.ends.indexOf(id)<0)at.ends.unshift(id);P.contatos[id]=at;return inbContatosPref(P)}
   function inbContatoUnir(pref,a,b){var P=inbContatosPref(pref),ia=inbEndNorm(a&&a.id),ib=inbEndNorm(b&&b.id);if(!ia||!ib||ia===ib)return P;
-    var sa=P.contatos[ia]||{nome:a.nome||"",ends:(a.ends||[ia]).slice(),fav:false,grupo:"",nota:"",oculto:false},sb=P.contatos[ib]||{nome:"",ends:(b.ends||[ib]).slice(),fav:false,grupo:"",nota:"",oculto:false};
-    var u={nome:sa.nome||a.nome||sb.nome||b.nome||"",ends:sa.ends.concat((b.ends||[]).concat(sb.ends)).filter(function(e,i,l){return l.indexOf(e)===i}).slice(0,INB_CONTATO_ENDS),fav:sa.fav||sb.fav,grupo:sa.grupo||sb.grupo,
-      nota:[sa.nota,sb.nota].filter(Boolean).join("\n\n").slice(0,INB_NOTA_MAX),oculto:false};
+    var sA2=P.contatos[ia]||{nome:a.nome||"",ends:(a.ends||[ia]).slice(),fav:false,grupo:"",nota:"",oculto:false},sB2=P.contatos[ib]||{nome:"",ends:(b.ends||[ib]).slice(),fav:false,grupo:"",nota:"",oculto:false};
+    var u={nome:sA2.nome||a.nome||sB2.nome||b.nome||"",ends:sA2.ends.concat((b.ends||[]).concat(sB2.ends)).filter(function(e,i,l){return l.indexOf(e)===i}).slice(0,INB_CONTATO_ENDS),fav:sA2.fav||sB2.fav,grupo:sA2.grupo||sB2.grupo,
+      nota:[sA2.nota,sB2.nota].filter(Boolean).join("\n\n").slice(0,INB_NOTA_MAX),oculto:false};
     delete P.contatos[ib];P.contatos[ia]=u;P.distintos=P.distintos.filter(function(k){return k!==inbParDistinto(ia,ib)});return inbContatosPref(P)}
   function inbContatoSeparar(pref,a,b){var P=inbContatosPref(pref),k=inbParDistinto(inbEndNorm(a&&a.id),inbEndNorm(b&&b.id));if(P.distintos.indexOf(k)<0)P.distintos.push(k);return inbContatosPref(P)}
   function inbContatosGrupos(lista){var g=[];(lista||[]).forEach(function(c){if(c.grupo&&g.indexOf(c.grupo)<0)g.push(c.grupo)});return g.sort(function(a,b){return inbNormalizar(a).localeCompare(inbNormalizar(b))})}

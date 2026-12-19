@@ -3723,7 +3723,8 @@ Família e da Casa.
 - **Testes:** `saude_ia` (novo, inclui o banco no PGlite), `saude_tela`, `ia`, `newsletter`, `resumos`, `notificacoes`, `seguranca_catalogo`, `central`, `banco_lote3`, `nucleo`, `estrutura` e os de versão verdes localmente. Visual no Chromium (iPhone 440 × 956, tablet e PC, claro e escuro) com `scripts/validacao_visual_saude_lote3.mjs`: sem rolagem lateral, texto cortado ou elemento fora do cartão.
 
 ### 2. O que estamos fazendo
-- PR, CI, merge e publicação na ordem banco → `rac-ia` → `garmin` → site, com conferência por leitura.
+- **Publicado:** PR #297 (squash `ca5b1bf`) com o CI verde; migration 099 aplicada e conferida (tabela, RLS, políticas, gatilhos, ações e teto); `rac-ia` v32 e `garmin` v43 publicadas pelos workflows e conferidas ativas; "pages build and deployment" com sucesso. O dono conferiu as telas no iPhone ("ficou bom").
+- **Primeira rodada real (7h20):** as duas análises de treino foram feitas e cobradas (cerca de R$ 0,002 cada), mas recusadas pela validação de números (a IA somou repetições) e não guardadas; o resumo do dia não saiu porque o sono de hoje ainda não tinha chegado da Garmin às 6h (sai na rodada seguinte à repescagem). Correção: o validador aceita soma e diferença entre dois números dos fatos, os fatos do treino trazem o total de repetições por exercício e a recusa passa a ficar registrada em `erros` (erro registrado no RAC Knowledge). As duas análises recusadas não são repetidas (regra de nenhuma repetição paga automática).
 
 ### 3. O que vamos fazer
-- Conferir no iPhone real o primeiro resumo da manhã e a primeira análise de treino; acompanhar o custo do mês em `ia_custos`.
+- Conferir o primeiro resumo da manhã e a primeira análise guardada depois da correção; acompanhar o custo do mês em `ia_custos`.

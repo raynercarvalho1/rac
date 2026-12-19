@@ -794,7 +794,12 @@ async function rotina(req: Request) {
   if (corpoRotina?.tipo === "resumo") {
     /* Saúde Lote 3: de hora em hora, antes do resumo, o resumo do dia com IA (uma vez por dia, quando o sono de hoje chegou) e a análise dos treinos de força novos */
     let linhaIA: string | null = null;
-    try { linhaIA = (await saudeIA(adm, uid, req.headers.get("x-rac-rotina") ?? "")).linha; } catch (e) {
+    try {
+      const r = await saudeIA(adm, uid, req.headers.get("x-rac-rotina") ?? ""); linhaIA = r.linha;
+      /* resposta recusada pela validação fica registrada (sem texto da IA, só o código): antes ela sumia em silêncio */
+      const falhas = [r.dia ?? "", ...(r.treinos ?? [])].filter((x) => x.includes("sem resposta REAL"));
+      if (falhas.length) await adm.from("erros").insert({ user_id: uid, origem: "rotina: saude_ia", mensagem: falhas.join("; ").slice(0, 400), aparelho: "servidor" });
+    } catch (e) {
       await adm.from("erros").insert({ user_id: uid, origem: "rotina: saude_ia", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
     }
     return await resumosAgendados(adm, uid, linhaIA);

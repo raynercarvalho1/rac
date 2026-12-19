@@ -42,7 +42,10 @@ test("saude.dia: aceita só com linha, resumo e foco; todo número precisa estar
 test("saude.treino: sem peso compara repetições; número fora dos fatos é recusado; contexto do treino obrigatório", () => {
   const v = ACOES["saude.treino"].validar, fatos = { texto: "series_total: 12\nexercicio: Supino | series: 3 | repeticoes: 10, 10, 8 | peso_max_kg: 40", imagens: [] };
   assert.equal(v({ resumo: "Treino com 12 séries, com Supino em 3 séries.", destaques: ["Supino com 40 kg."], proximo: "Tente 10 repetições na última série." }, { treino: 25431774163 }, fatos).ok, true);
-  assert.match(v({ resumo: "Treino com 12 séries e 50 kg no supino.", destaques: ["Ótimo."], proximo: "Siga." }, { treino: 1 }, fatos).motivo, /50/);
+  assert.match(v({ resumo: "Treino com 12 séries e 97.5 kg no supino.", destaques: ["Ótimo."], proximo: "Siga." }, { treino: 1 }, fatos).motivo, /97\.5/);
+  /* contas simples entre dois números dos fatos valem (falha real de 19/12/2026: a IA somou as repetições e o validador recusou) */
+  assert.equal(v({ resumo: "Supino com 20 repetições nas duas primeiras séries, 2 a mais que a última com 8 somada a 10.", destaques: ["Supino com 18 repetições em 10 e 8."], proximo: "Siga com 40 kg." }, { treino: 1 }, fatos).ok, true);
+  assert.match(v({ resumo: "Treino com 12 séries e 731 repetições.", destaques: ["a"], proximo: "b" }, { treino: 1 }, fatos).motivo, /731/);
   assert.equal(v({ resumo: "Treino com 12 séries.", destaques: [], proximo: "Siga." }, { treino: 1 }, fatos).ok, false, "sem destaques");
   assert.equal(v({ resumo: "Treino com 12 séries no total.", destaques: ["a"], proximo: "b" }, {}, fatos).ok, false);
 });
@@ -76,7 +79,7 @@ test("fatosTreino: por exercício, o peso digitado vale sobre o relógio, 2 sess
   assert.deepEqual(seriesEfetivas(esta).map((s) => [s.ex, s.kg]), [["Supino", 42], ["Supino", null], ["Remada", null]]);
   const ant = [3, 6, 9].map((n) => ({ data: dia(-n), linha: { id: n, series: [{ ex: "Supino", reps: 10, kg: 40 }, { ex: "Supino", reps: 10, kg: 40 }] } }));
   const f = fatosTreino(A(0, "strength_training"), esta, ant);
-  assert.match(f, /^exercicio: Supino \| series: 2 \| repeticoes: 10, 8 \| peso_max_kg: 42$/m); assert.match(f, /^exercicio: Remada \| series: 1/m);
+  assert.match(f, /^exercicio: Supino \| series: 2 \| repeticoes: 10, 8 \| repeticoes_total: 18 \| peso_max_kg: 42$/m); assert.match(f, /^exercicio: Remada \| series: 1/m);
   assert.equal((f.match(/^anterior: Supino/gm) || []).length, 2, "só as 2 mais recentes"); assert.match(f, new RegExp("anterior: Supino \\| data: " + dia(-3)));
   assert.ok(!/anterior: Remada/.test(f)); assert.match(f, /^series_total: 3$/m); assert.match(f, /^repeticoes_total: 30$/m);
   assert.ok(!/Parque|Rua|local|nome/i.test(f));

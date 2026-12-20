@@ -1,11 +1,23 @@
 {
- "coletado": "2026-12-20T12:06:00.158982+00:00",
+ "coletado": "2026-12-20T14:18:32.802228+00:00",
  "noticias": [
+  {
+   "t": "Morre aos 80 anos Lázaro José Piunti, prefeito de Itu por quatro mandatos",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/20/morre-lazaro-jose-piunti-prefeito-de-itu-por-quatro-mandatos.ghtml",
+   "f": "g1",
+   "d": "2026-12-20T13:31:53+00:00"
+  },
   {
    "t": "Bauru e Sorocaba recebem partidas das Superligas de Vôlei",
    "u": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQYjc2eGx3MDZxX3lFbGs3bUVxZG14bE5abkM2VVNkaUJjQnJ5R0V3WHpqWTZWVUQ0M1hmU2c2blRfdnBUSUh2OERKSk94eHcwclItMmNQcWQ0Q2F3ek5hUEVKbFpGbEVINl80SFE3cGNsT21KckYySk1vdjZvVFN6bjRaNUcwRHZGcWo4MFhsaGRNMUtfbm5ZMW9DWTJZOW5SYW1Sck5zT0pPeFk?oc=5",
    "f": "R7",
    "d": "2026-12-20T11:23:45+00:00"
+  },
+  {
+   "t": "Previsão do tempo em Sorocaba: trovoada com 78% de chuva e máxima de 28.8°C",
+   "u": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPRGpWYVc3TjJFdTkxdTFwRE5IZmpGX3BXdDZjUXAwajBwUFdXcjVGTE02TXd2cVRzME5GZ0JsU2RlXzd3TlN1ZThRa3U3N0ViMUR3RzdVc3hvbU1IQ1R6X0FSWS1QR1hmM3RJOFhOQmM0RHRJanNlREtLOFFOMUxPMXFmMU5kRFdudURHeC1LLWdNNmxSRWZOYlVXSk5OS1NUckFjZnBBT0c2X2F0V0h0aEkxVQ?oc=5",
+   "f": "www.bra1.com.br",
+   "d": "2026-12-20T11:03:19+00:00"
   },
   {
    "t": "Homem é baleado e preso após agredir esposa e tentar atropelar guardas em Sorocaba",
@@ -24,6 +36,12 @@
    "u": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPNmE1eDRacklJZk9teDI2ajBKQ1ItQ2JSSEtrNFFEWXJNMnFEY0c3ZzU0NWIyaktPd1UxdFUwN1RuMEV5UWtjVGFJTl90MGVNRmZlQnYwaF9sSklaZzhyMHRTajhMNVVYTzFJdHNjOGlGWlQ2dUhBRG90X0lLVU1lU0VBUG5PWUllcjJaaFhDNWdNNk5vbllESTJxMA?oc=5",
    "f": "Portal Sorocaba.com",
    "d": "2026-12-20T08:57:00+00:00"
+  },
+  {
+   "t": "Previsão do tempo para sábado em Mairinque indica sol com nuvens e chuva à tarde",
+   "u": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQMTRUV1JPYVRNRFAxckplSnRaR21uN2JwV3J1ZFpWZENtb05rMmxzV2VONDE5LWNGZVhQdVNpSzFNaFpHc2h0ZjRWYkpPYVl5a1FlWVliOUFtb2FJbi1vSmNPUHgzaW1qeGR5T2lkR3FLYmhHU2k0WlRPRUJwV2FwRThpbmhhQ3lSMWlxclJqVjZfb0t6eFNMWHE3dHBoMElxZlV5ZzA4bzNJamhQUFY5LVJZUlhmOVhrVnc?oc=5",
+   "f": "Portal Sorocaba.com",
+   "d": "2026-12-20T08:56:00+00:00"
   },
   {
    "t": "Passeio de Trem Iluminado em Sorocaba é prorrogado até 22 de dezembro",
@@ -102,24 +120,6 @@
    "u": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxQV3FCeVREMFF4Ymo5dzZfa29EQWhuWC1ITXlkQUstRjVRcHR1M29oSndBUkdhaXNOQUxLWHhkZFoyV3R2YTU0dkFZeml5c2VDTHAtRHByQTUzQWNaRHh6NGNScTJPQThjQWU2M08yeXk3NmpSdU5BYjMwdW1wXzNFQ1NmbHkyQUZ4WHMwSG0xNk1HdjV6V0kzX1lwenRMUmp1SEJRQXA3OTZfcXc2LWR1UEl1cDA5ZE5uNHM1V2F1MmZteFFfT2V6ZFRIZWhrY01GRXNESnkzVldBZ9IB3wFBVV95cUxNMzRMbElReXN2Y3NHcVQ2TGtyQzRhUWdKbTlGek1yM05YSjBWN25WbVROWFNvUEFYSnVZb2t6QlFOWUNlUkhUYmtJeEk4N0lLS3dNNkZ0Sk9JV2pEdTVabTlqV19SdEQtNW9BZEdvZHVtbVluSzl3eHdYaVRqQmNISVY3OWw3d0xRZmZnNklPM0EyZ0I2YU9tc0h2Y0VKazlXaFJpWkRSNzdCd1pHRTlfaGsxWU04dlJJdVVXX2xVREd1TzVmNDNkejJiN2NVSnZuU0gwVDNVYmh5ZzJWUlpZ?oc=5",
    "f": "Jornal Cruzeiro do Sul",
    "d": "2026-12-19T22:51:00+00:00"
-  },
-  {
-   "t": "Toyota, Prysmian, Clarios e mais empresas metalúrgicas têm mais de 170 vagas abertas; confira",
-   "u": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxOcWE4VmcySk1pNGdmWDRobExyTXlmRmNpMGtvM0pCWnlYaTMxTWR0Y0JXQ19aWVpXLTRrNlNDc1hKQklURVZsRTFFSFZuOHo3cFY4QTlYWXU1RGpZSDF3UWZmbjZUV0RTNVRmT2xaanZzbC1GQUYzTlZyb3VnV1kxT2FXUGpnR1JVQXZxTTdrSmNBeVRSUkl0WWZBcUJ6d2ZDci1fRDhTdDI0M19SNzdyMzBFX0JRY2RORzBmS1JBb0JzckxEUlZraGdQR2Z5X1BHcWJfbHZB?oc=5",
-   "f": "portalporque.com.br",
-   "d": "2026-12-19T22:48:41+00:00"
-  },
-  {
-   "t": "Sorocaba abre concurso público com 37 vagas e salários de até R$ 9,8 mil - PORQUE - O Jornalismo que faltava",
-   "u": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQNWZTdlNVbEJNN3FxUWNPQXk0czRReld1NDRCQmdXdVN1b0dVVnhoLVJkUF9PblppdWNLTGUtLURrZllpdTI2U2psajBXX2Z3aWQ3WlpnMGdVQk4xejFIbWZDbGVsMlA3NjFvR1o3ZzNGOW5BMjBzTFBOc09GcFlOYWxMSU1qV2wwSTNVU05Oc1RaVkhpZ3pvYW1acVl4d0s2aHh4MjlzSUdvTGMxSVVudWRZbUVfWExWcTY4?oc=5",
-   "f": "portalporque.com.br",
-   "d": "2026-12-19T22:48:10+00:00"
-  },
-  {
-   "t": "Prefeito de MS está no CDP de Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQVW5pYXlwSWRwRDhBSDdnY1dKTHprZktSMmRuVEZQRmE1Wm9JVG8tM3k4bzZpdjZ2VTRzalpoTDBWN2NBYnJtQzhTaG1ZaWVITUpNQVFCS1ZFMW1wZEZGYWpUbEVFVjlnZDBsRHJqQzdrNkIxMjlORlcta2lFblRNS0ozdkNBV1JwTS1NaE1hNzJySkFtWVZuRzY4amt4TTh4cGY3dmVEQVNEZEFYLWVJ0gG0AUFVX3lxTFB3UDYxMXA1V2l0R2pXcXJJdFJYS195ajNkSW9rYU1ubDY1Z2NVeDAxTTdmN1NwdU4tQXhmMV9MNl9na2hMVTl1RXFxY2JMWTE3eFhKS29OU3h4UXZXd18xTWJ4dzVaZ3dTNHBIS2phb2JPaEtGYnRPdUVxSjFRWWs2TVNiYnNMMTh4N29mNTdoMjVsb1ctWnExX2IydThHSDkyUnREcThqT2xEZzQ2WnhXemN1Rw?oc=5",
-   "f": "Jornal Cruzeiro do Sul",
-   "d": "2026-12-19T22:48:00+00:00"
   }
  ]
 }

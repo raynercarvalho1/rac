@@ -3924,8 +3924,10 @@ Família e da Casa.
 - Decisão registrada (`docs/planejamento/19-registro-de-decisoes.md`, seção 36).
 - Testes: novo `tests/experiencia_lote6.test.mjs`; `tests/graficos.test.mjs` declara a Busca sob demanda na paleta. Visual no Chromium a 440 × 956 e 1280 × 800, dono e casa, claro e escuro: sem rolagem lateral e sem erro.
 
+- Publicado: PR #318 (merge dd82892), depois de trocar no CI a cor escrita do véu da paleta pelo token `--rac-veu-janela`. CI completo verde, Pages publicado e site conferido servindo 2026-12-20.7 (`sw.js`, `js/app.js` e `js/comandos.js`).
+
 ### 2. O que estamos fazendo
-- Publicação (PR, CI e conferência do site) e depois a validação do dono no iPhone.
+- Validação do dono no iPhone.
 
 ### 3. O que vamos fazer
 - Lote 7: assinaturas e viagens pelo e-mail, documentos e garantias.

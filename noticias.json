@@ -1,6 +1,42 @@
 {
- "coletado": "2026-12-20T14:18:32.802228+00:00",
+ "coletado": "2026-12-20T17:16:36.265267+00:00",
  "noticias": [
+  {
+   "t": "Jovem morre afogado em córrego que ficou inundado após temporal em Sorocaba",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/20/jovem-morre-afogado-em-corrego-que-ficou-inundado-apos-temporal-em-sorocaba.ghtml",
+   "f": "g1",
+   "d": "2026-12-20T16:26:55+00:00"
+  },
+  {
+   "t": "O que está acontecendo com o zoológico de Sorocaba? Decisões judiciais já retiraram animais históricos",
+   "u": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNaVBObV8zSjdqSTFoVnBGTGt3UE83NE54bG91Wm5vQTAtM3l4SGlSbGFUenY5d1FZTWVoWEtZcFVWSFU4NG9iTnlOdTVEU2ZvX3NYZmV3bVdyeW5mUkNaRzA0UmxKSFJWYWdaRjJyVHY2ekJid0lHYmZRZ2FMb1ZRSTBmdlljY21tVUJfTlpUeldIUFZzVENrNGJNd2x5ZWx4eXctLTZ1LTd2SWtiWVY2WnBrZVU2V2V5cjVkT1hNSk1TSS14NjZvenNnR2s4S0Q4ajlUbllVUkVvS0VJdlE?oc=5",
+   "f": "Rádio Itatiaia",
+   "d": "2026-12-20T16:07:25+00:00"
+  },
+  {
+   "t": "Chegada do verão promete calor intenso e pancadas de chuvas em Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQMi1rSGMwSkZock5falFZLS1vQ3RTeW4zWFh6d2g5UFRXUjRvNWdla1FJekI1bUFQcHRCNkJYMzFtTXp4OVFyMW9BeE5fNlh0TWNTeUpGTkZSUWxBTUFqM1dLMEJOSm9uUGhqV040bVlhaS1McnlqakdTdFpCR2FSd25jV3RUMWNJaU1NbU9nckUwV20yMHN6ZThtUHlPM3BIYnJ5NGctUFVKVThEeG5UeFVmRXZlYTMxRDgwM2VoZ0NWSmwzQ2gtd2JQSjlfMWFOSEZmSW9qOUtKYlXSAeABQVVfeXFMTVgyemJDTEFXaUhsN2Fwb1lQeXo4aFROSHRVT2pTZ3M4MDB4RmhxTlEtX1F2LVhMVXhWczNOVkJTSHJJN2Y3X0VWUFNBaHg2cGRITEloZU9zcVhBMEhibE5Jc3FhVzkwTHJSYzlVUzc0MHd2UDNaUllSR20tMjhzdXlPZVJfdEh2b25ZazE5c2NxUVd3aFdwMU5wNUk0Z0VwN2tGcHdPLXlIc2k4X1NGVWx5UmRUOXNDbW1UYVFoRGdHQXdwNmtaZi0zR0wwbzJXREtlaFV0OS1QYzM1NHNKSlU?oc=5",
+   "f": "Jornal Cruzeiro do Sul",
+   "d": "2026-12-20T15:44:00+00:00"
+  },
+  {
+   "t": "Tempestade com granizo e ventos de até 60 km/h em Sorocaba e região: Inmet emite alerta amarelo",
+   "u": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPX0Yzajg2VmowN0J0Q0ZoUm9TU3VzLVdnUU5ySThlSHBVdElDXzhacFctUHgtNDAyeWxNZWRmbloyS0lHUllaekR4bXJRX2QyamEwMDVQaW1ZQlc1ZG9QV1o4OTB2XzBZWWYxVllwTDlsZHBFR2U1SGR6bWEwLW82YmlHV1NPR0pyc3hBZTFZYTFGamFVdmZUYVgzaktfaFdMWkhjcl9DOGF6cHk4TmlDR3hvVm1sTDA1Vl9JWXY2TDVIYUFYcEZ6T1VKVnRMNGVqQ1Vv?oc=5",
+   "f": "O Tempo",
+   "d": "2026-12-20T15:11:19+00:00"
+  },
+  {
+   "t": "Motorista perde o controle de carro e capota na SP-300 em Jundiaí; uma pessoa morreu",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/20/motorista-perde-o-controle-de-carro-e-capota-na-sp-300-em-jundiai.ghtml",
+   "f": "g1",
+   "d": "2026-12-20T15:01:21+00:00"
+  },
+  {
+   "t": "Sorocaba conquista o tetracampeonato estadual do Jomi",
+   "u": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNZi1GaUJHRk5Na0VqNmd4ZzZtMmxNU05PbVRydnlrT0NpSWpRWUR2ZnF6VWFHQmNkbG1rSUFBSmItZ1FVQ25ydTdEd0ZJSVhqUklEbTk3S1VpV0szVDM5UUs4SFNMVi14TUJvc0FtQ21vbDh3TkNRT2hNZjR3TFlmdXN1Y21rNks5X1ZnR1Nld0VvTmRKNEJBRjdBWFNBY1hHeTNaUENUT2I?oc=5",
+   "f": "O Repórter Regional",
+   "d": "2026-12-20T14:53:21+00:00"
+  },
   {
    "t": "Morre aos 80 anos Lázaro José Piunti, prefeito de Itu por quatro mandatos",
    "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/20/morre-lazaro-jose-piunti-prefeito-de-itu-por-quatro-mandatos.ghtml",
@@ -24,6 +60,12 @@
    "u": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNM1FwZVVQa0l1LU9zdEpPU0VlV0N1TDJuSDRQeXB5WC1WSVZyXzFqc2FIMTd2NW5zNnpCbEIteWhwUkt2empldWg3d1YtY0x5VjZsLWx1cGtrdFRPVlJ0aGxFZGJNY1loRmFBQm5ycDNydmRnVWNzMzNmSUdsWENEZUN1QjlibFZoS0NfM0ltN2NMYl9ySDhwU2RMTjE5SXhob0FsWXlYaWJKMzg4c05BbTdDWWFVZzZ1MHZDYQ?oc=5",
    "f": "Portal Sorocaba.com",
    "d": "2026-12-20T09:00:00+00:00"
+  },
+  {
+   "t": "Lú Ferrari é eleita primeira mulher presidente da Câmara de Votorantim",
+   "u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPbmRMWEI4Rm1mQjJsUm9MNVlMbjZWM1Rnc0FZVEgxY3Nha0p3T1BoX2hOUF9NODZoVmVweVRXZGNZQ3BLSERsRGVrQWZPRGxGRTBWVnlJREVIRmd3cHlSYzVxMmo0QktpZW5FRld3UE12M3IwYWJUYzBjcTctMkpEWDI3VU41MkE1MDhjMXB0cm1jTXlXTU04YXUzbk93b2ZlSUVrcExjYTZ6T3Jt?oc=5",
+   "f": "Portal Sorocaba.com",
+   "d": "2026-12-20T08:59:00+00:00"
   },
   {
    "t": "Técnica de enfermagem é encontrada morta em área de mata em Araçoiaba da Serra",
@@ -74,52 +116,10 @@
    "d": "2026-12-20T08:50:00+00:00"
   },
   {
-   "t": "Por que um dos zoológicos mais tradicionais de SP está perdendo animais históricos após decisões judiciais?",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/20/por-que-um-dos-zoologicos-mais-tradicionais-de-sp-esta-perdendo-animais-historicos-apos-decisoes-judiciais.ghtml",
-   "f": "g1",
-   "d": "2026-12-20T07:00:00+00:00"
-  },
-  {
-   "t": "Sorocaba Ao vivo",
-   "u": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5PbTkyR2lRUHVraHVSTFdaMGxRQnVHVlREeE9FT1k1b0RrLTVDMjJmU2RBU0RScDZKLWhncmRFX3RieHNUQjRNV3RNV3JtUHc2ZFE0UlRuVmxOQkR5enViWg?oc=5",
-   "f": "Clima ao vivo",
-   "d": "2026-12-20T05:45:35+00:00"
-  },
-  {
-   "t": "Previsão do tempo hoje para Sorocaba (SP): Sol o dia todo; muitas nuvens e pancadas de chuva de manhã e à noite",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/previsao-do-tempo/noticia/2026/12/20/previsao-do-tempo-hoje-para-sorocaba-sp-sol-com-muitas-nuvens-pancadas-de-chuva-a-tarde-e-a-noite.ghtml",
-   "f": "g1",
-   "d": "2026-12-20T05:05:40+00:00"
-  },
-  {
-   "t": "Concurso Sorocaba-SP 2027: Sai edital para Agente de Trânsito e mais 17 cargos",
-   "u": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPb0R0OGN6aTYtWWlLWXlDbW1qbUFzZFBZNmpJbFdkNHBpU0xsNzZLVUwxMlBwa2NtbkdvZlpRTWhtemc2dzFXMUFES0ZEcUNWRmx3VHhTaVpEX0g1dnJxMmN0YkdVNlVON3ZxUVQ1N3JFTlZMczVOZlNGcFJnbjlEdEthbkpLNzhwUjlYb0pFU2RnaTJ2b1FTakZpTDNjeGRXUmd5bkpFREU1akdJWDRYa0pJRjdoanJK?oc=5",
-   "f": "Ache Concursos",
-   "d": "2026-12-20T00:49:24+00:00"
-  },
-  {
-   "t": "Saae de Sorocaba normaliza atendimento telefônico neste sábado",
-   "u": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOYTBhYnJOUkJQVTg4NHh3SFpzeGs0MmtkR0pfLVUwMU5LR094bkx4RXZBaW43YW1abVFSYW02YUxLS1owN0hVT1hua01MSWE0NG1XbGFEQnd3UDdYdW9zT1Q4dXNGLVFaSkFzM1pkeWQ3WExQQUNQUmh4NnA5SjlBQUNiVUFWS0dqVmtFT3d3YlNlZ2FuSU5yZ05fZnh4ZnhoNnBFQlhTYlZpZw?oc=5",
-   "f": "MRNews",
-   "d": "2026-12-20T00:08:11+00:00"
-  },
-  {
-   "t": "Atendimento telefônico do Saae/Sorocaba é restabelecido neste sábado (19)",
-   "u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQN3pzNWFxTnNTOVpLaHNVN2N1MVJEdTZhclBHUDI4Q1hUUllmOEs1ZXpwckZ5c1E2X05ZYWlENFVQVDl2N3dGUjJrcmdmZDNVaGxVcFd3dTdPclQwQnVPTFlYX0loa3dMd25FSjZSRTh2NWs5V2V1c2ZPWXJuWTlWSmtyWXl6MElOMXVpQl9JMUZ3NUNkelRUOHg4aXYwMnNoS0o3RE5lWEJ4Y0Fa?oc=5",
-   "f": "Prefeitura de Sorocaba",
-   "d": "2026-12-19T23:50:22+00:00"
-  },
-  {
-   "t": "Hugo Rafael canta de graça na Praça Coronel Fernando Prestes, em Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMingFBVV95cUxObWdyMnZkcXhtMHROa3VseVhqdWpRQUJfTGlNRk5uS3I4N3FvYkw5Z2Z0aldudmx1S3pIZkxfWTQzQzlzVWR1V0RHVWFKMEhIR2hfTXlCcUFwLUhreVFERkdpS0lwQWFENS1SWXFEbFNlTWd5aTFGSFE1a3RlajF4X0s1bmFlTzBBaUZPV0doZzA3OVRidzh2c1AyTUFVdw?oc=5",
-   "f": "Site GLP4",
-   "d": "2026-12-19T23:34:08+00:00"
-  },
-  {
-   "t": "Sorocaba conquista o tetracampeonato estadual dos Jogos da Melhor Idade",
-   "u": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxQV3FCeVREMFF4Ymo5dzZfa29EQWhuWC1ITXlkQUstRjVRcHR1M29oSndBUkdhaXNOQUxLWHhkZFoyV3R2YTU0dkFZeml5c2VDTHAtRHByQTUzQWNaRHh6NGNScTJPQThjQWU2M08yeXk3NmpSdU5BYjMwdW1wXzNFQ1NmbHkyQUZ4WHMwSG0xNk1HdjV6V0kzX1lwenRMUmp1SEJRQXA3OTZfcXc2LWR1UEl1cDA5ZE5uNHM1V2F1MmZteFFfT2V6ZFRIZWhrY01GRXNESnkzVldBZ9IB3wFBVV95cUxNMzRMbElReXN2Y3NHcVQ2TGtyQzRhUWdKbTlGek1yM05YSjBWN25WbVROWFNvUEFYSnVZb2t6QlFOWUNlUkhUYmtJeEk4N0lLS3dNNkZ0Sk9JV2pEdTVabTlqV19SdEQtNW9BZEdvZHVtbVluSzl3eHdYaVRqQmNISVY3OWw3d0xRZmZnNklPM0EyZ0I2YU9tc0h2Y0VKazlXaFJpWkRSNzdCd1pHRTlfaGsxWU04dlJJdVVXX2xVREd1TzVmNDNkejJiN2NVSnZuU0gwVDNVYmh5ZzJWUlpZ?oc=5",
-   "f": "Jornal Cruzeiro do Sul",
-   "d": "2026-12-19T22:51:00+00:00"
+   "t": "Zoológico de Sorocaba enfrenta nova transferência judicial de animais",
+   "u": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQUnVtWGUtNWs2R1dzTTRrWU1ZQWpVcmhIT2JHcktIUWNMbm1rNzRHenBiUzBLRGdIb2J6MGE5ckJpVlAxcG9NTXhJdW92Q2lOTDdtOHpScXF1UnFEN1JEdkhUcVV4czUxVjR2UmJtSDFsNzd5dHlqSFh1ZkJJeFRLSDQ5Z25VZFBXTGItanF2ajUzX183bTZIeWFOeXRPMER5dERidUJsWEF3MGM?oc=5",
+   "f": "Portal Sorocaba.com",
+   "d": "2026-12-20T08:49:00+00:00"
   }
  ]
 }

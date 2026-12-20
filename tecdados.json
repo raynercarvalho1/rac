@@ -1,6 +1,13 @@
 {
-"coletado": "2026-12-20T14:18:34.976785+00:00",
+"coletado": "2026-12-20T17:16:38.709045+00:00",
 "noticias": [
+{
+"t": "ESALQ USP abre inscrições para curso gratuito e totalmente online sobre Python para Análise de Dados e oferece certificado",
+"u": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxPbDltbFIyQm9nQmJnMVNYamhncEZTY1J0RjhlU2dIMGNCbWFCYUM4SW9wU1o2TERDUXUzZnM5UUViSEp5UlZsYmg5RmpDalBBeDdzMjZ1TEN3OVlra1JIZ3ZKR2ZkUFZrWnZEUW5tOW5McnUzTHhmZENmdERscEpHUlE3dmctZGJuNXVRQ1B2NTdZOTBYQmtPT0wtdHRIZ0Q1ZDduQmRfOHZuSkE3d2dkRzBSaTNHd0xVQmt1bWhCSXM0dV9pMkNUQ2tpR255U1VqRnVUQkNfMG9kNXN4NUM5S3BHbFM2SjFCLS1DcWN1aEhIOFE5azN3?oc=5",
+"f": "Hora Brasil",
+"d": "2026-12-20T14:37:47+00:00",
+"b": "análise de dados"
+},
 {
 "t": "4 impactos do uso de inteligência artificial pelos candidatos no currículo e nos processos seletivos de 2027",
 "u": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPaHd1dVNMSzl5MWdtUHdycGdxeGFDblVWWi1WeHdMSkQxd25LTXM3YWhOV1R3d0drWEY2MF9ueUhxRmpwOEI0cFBIRkhFRm81S1VycDBWaFF3UWtSb1RXWXkwQUZONnJWTl9MU3BRUnl2R0NZakl1VS1YbU5rRTNGZUlGYXFGV1Vrd1JPTmNNZWl3UG9tbGczWmZhdWpUcF9wNk1uT2E1MGUtMEJhSUNLajExUQ?oc=5",
@@ -42,13 +49,6 @@
 "f": "Vermelho",
 "d": "2026-12-18T20:50:00+00:00",
 "b": "inteligência artificial generativa"
-},
-{
-"t": "IA auxilia empresas a monitorar sua reputação frente aos diferentes públicos",
-"u": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOc01MZXdWeDRFb3NISHlOa2c0RWc3cjA5TkRrMGpOUnB0clVKMXlPMG9HQ0dRSjVaNFprek96anBUbWtKOE0zaTR4dTJVNXhIZHNOOElydGdXZGRjTmt4SVZVWW5RVjVnYWFBQ1BMbXBjX0RWQ0xPSnoyekpwNkdJVWFsSVNhS3VzdWVzWmswX2dzOWpQalZldG1DdWJMSDZsdWpPUXhXQ1pRWlgzQTVONzNqVQ?oc=5",
-"f": "ESG Inside",
-"d": "2026-12-18T20:25:01+00:00",
-"b": "business intelligence"
 },
 {
 "t": "Web Academy da Ufam já formou mais de 150 desenvolvedores",
@@ -161,6 +161,13 @@
 "f": "UFTM — Universidade Federal do Triângulo Mineiro",
 "d": "2026-12-17T19:37:42+00:00",
 "b": "análise de dados"
+},
+{
+"t": "InovaJus - Laboratório de Inovação do Poder Judiciário Goiano",
+"u": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBVR25IZXVGdkhMS0tQbndmeDN2YzAzUkdLN3IxNGk5Y3NDdHVaSVNPRU4tWmh3SW1iS2ZaOXlhb1pfWDNScGRMMjBwZmVvQVMweW5CMGg2TUp4OGFGaWtLMGFHeFp0cmM?oc=5",
+"f": "Tribunal de Justiça do Estado de Goiás",
+"d": "2026-12-17T18:53:09+00:00",
+"b": "business intelligence"
 },
 {
 "t": "Serpro lança IA generativa especialmente voltada para a administração pública",
@@ -317,6 +324,13 @@
 "b": "business intelligence"
 },
 {
+"t": "📰 ANGRA OFERECE 100 VAGAS GRATUITAS EM CURSO DE IA A Prefeitura de Angra dos Reis, por meio da Secretaria Executiva da Juventude, lança o projeto Geração IA, que oferecerá 100 vagas gratuitas para um curso de Inteligência Artificial voltado à",
+"u": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBuWHl1M05lbTl1c1pBYXFPRWUtSGU3c3FwM2pUUVE3eGdraGMwbjJNU0xGOUx3aXJON01YQWxuMFdqTTFtcVI3dXk5NTAtVzJyZ1E?oc=5",
+"f": "Instagram",
+"d": "2026-12-15T23:00:15+00:00",
+"b": "machine learning"
+},
+{
 "t": "Gerando Falcões e Oracle iniciam turma com 30 alunos em programa de tecnologia",
 "u": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9nNFU0UmdKR29sUThxSHVTbmNHNzVZbFF1bHozN3VDM1VxOW1zZVpPcm4xdEtjN0lRTFdZU3BwYm82azl4MWRaZV9WeGhJVzEzNEFUYjJmcnNMenBPWi1XODRHcWZVLXdta0NENHA4Zzhya0IzQ3ppLXJR0gF_QVVfeXFMTS1qMUhGSkJFbGNudVd2NmRDSkRoa083UVd6cDExcTU5MnZ6N3BKdXM2TldPZEpfb0JMV1VFUG9hQjlNczFRNVRnYmpWbi1UTW1BM0NPNUJIM0dSb1Z6VVFEVlZJdWVnSGpxd1lxVWdXOC1WT2pvMmdDcE5lMlNCRQ?oc=5",
 "f": "IT Forum",
@@ -352,25 +366,11 @@
 "b": "business intelligence"
 },
 {
-"t": "Angra dos Reis: inscrições para curso de Inteligência Artificial gratuito serão abertas na quarta-feira (16)",
-"u": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPTU9ybE5IRzNVaXRIanBURTYtckNIaW9iV1JfRHBsUmJnVlA2d043VWpSblRkXzdsRHZpZXZIVERybnpIdjR4OFhpOC1sWGJVNGFmQUNwUUM5ZzBxSzdiaDFON2hSSVBCbnp3VUhrTjdYbTRMemp3TU5JZmt6ZWh5b2x2SkVpMHhuOUxSR3RpSEl2N2RXUk9yWGo2bE94UTNSZklaYWlxcGJfNS05U3lvakxISDFpRy1ZWXQtUUktWVB1Nnk4?oc=5",
-"f": "Costazul FM",
-"d": "2026-12-15T18:00:00+00:00",
-"b": "machine learning"
-},
-{
 "t": "AMM participa de reunião sobre o Programa Diga Sim ao SIM",
 "u": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNVjg3em1nMlA3WW9PTFJiYmtkbkpCYjYyNWpYVURJY3J2TDVIakh6QjItaGVPVzd5LXBUa1lmUjZXTTBXR25rcTUxdnZZTWFkX0sxMU1jQ19jc3FleEVWLUhEdjkyNUkwS3RLeFRyRnJ1YXVjZm9DZlpGQjc1b2JIOUdlam4wUl9hU1NzUldOY0NEUm1iZmc?oc=5",
 "f": "AMM | Associação Mineira de Municípios",
 "d": "2026-12-15T17:28:24+00:00",
 "b": "Power BI"
-},
-{
-"t": "Dia do Arquiteto: tecnologias na profissão e cursos",
-"u": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNVXdPajFiOHdkM25qZTBzdm1UOE1zNjdETFBEYkRSNkRBZ2p1UHUwcW5hOXZrWWJoYXJqVXBBeWhVaHMydEJIVFB1c1ZfYkRCOUNEV3k5Y1Noa21XWDVMd2hTMHVTNldzWFE1OHY1YXZULWRta3BoV2NrdG5QUTV2akhoaF9NbGFsd25ocg?oc=5",
-"f": "Quero Bolsa",
-"d": "2026-12-15T17:00:09+00:00",
-"b": "análise de dados"
 },
 {
 "t": "O fim das planilhas estáticas: empresas que não transformam dados em decisões enfrentaram custos milionários…",
@@ -469,13 +469,6 @@
 "f": "BBC",
 "d": "2026-12-14T00:15:19+00:00",
 "b": "ciência de dados"
-},
-{
-"t": "Garanhuns vira polo de IA de empresa que desenvolve soluções tecnológicas para a OLX e é a primeira parceira brasileira da criadora do Claude",
-"u": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQakZKdGlYaFJRTEpWOGx4eE5OVjdyOWtVcHZLdHRSZEVsMXpZLUtSMm8zTllScVdPT2RLNjhlNlRrRnd3bEdwYVN1dVkzMEZFM2U3Q0FOY3RWU1NzUzlUYlMxUEFLZlVWSWhoS1pWa0h4bGdBMGViUkVVQnB2cXdlUmt4Uk0?oc=5",
-"f": "V&C Garanhuns",
-"d": "2026-12-13T15:04:01+00:00",
-"b": "computação em nuvem dados"
 }
 ]
 }

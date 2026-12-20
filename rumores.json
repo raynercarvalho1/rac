@@ -1,8 +1,28 @@
 {
- "coletado": "2026-12-20T14:18:38.194250+00:00",
+ "coletado": "2026-12-20T17:16:42.508178+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Astros Sign CD Pelham To Minor League Deal",
+   "link": "https://www.mlbtraderumors.com/2026/12/astros-sign-cd-pelham-to-minor-league-deal.html",
+   "data": "2026-12-20T15:24:37+00:00",
+   "resumo": "The Astros have signed left-hander CD Pelham to a minor league deal, per his transactions page at MLB.com. Pelham reports to Triple-A Sugar Land. The 31-year-old Pelham is a deep cut for any late-2010s Rangers fans. He was a late-round draft pick in 2015 and made it to the…",
+   "tags": [
+    "Houston Astros",
+    "Transactions",
+    "CD Pelham"
+   ]
+  },
+  {
+   "t": "The Opener: Correa, Meyer, U.S. Congress",
+   "link": "https://www.mlbtraderumors.com/2026/12/the-opener-correa-meyer-u-s-congress.html",
+   "data": "2026-12-20T14:20:33+00:00",
+   "resumo": "On this day in 2013, infielder Kevin Youkilis signed a one-year contract with the NPB’s Rakuten Golden Eagles after a decade-long run in the Majors. A long-time member of the Red Sox, Youkilis was at his best from 2007-11, when he batted .294/.395/.517 with 108 home runs and…",
+   "tags": [
+    "The Opener"
+   ]
+  },
   {
    "t": "Carlos Correa Feeling “100 Percent” In Recovery From Ankle Surgery",
    "link": "https://www.mlbtraderumors.com/2026/12/carlos-correa-feeling-100-percent-in-recovery-from-ankle-surgery.html",
@@ -138,33 +158,6 @@
    "resumo": "Cast your vote below!",
    "tags": [
     "MLBTR Polls"
-   ]
-  },
-  {
-   "t": "Reds Sign Three Players To Minor League Deals",
-   "link": "https://www.mlbtraderumors.com/2026/12/reds-sign-three-players-to-minor-league-deals.html",
-   "data": "2026-12-19T03:13:07+00:00",
-   "resumo": "The Reds have added right-hander Bryse Wilson, outfielder Will Brennan, and infielder Alejo Lopez on minor league deals, per the club’s transaction tracker on MLB.com. Lopez has previous experience in Cincinnati’s system. It’s the first time in the organization for Wilson and…",
-   "tags": [
-    "Cincinnati Reds",
-    "Transactions",
-    "Alejo Lopez",
-    "Bryse Wilson",
-    "Will Brennan"
-   ]
-  },
-  {
-   "t": "Phillies Announce Multiple Personnel Moves",
-   "link": "https://www.mlbtraderumors.com/2026/12/phillies-announce-personnel-moves.html",
-   "data": "2026-12-19T01:27:08+00:00",
-   "resumo": "The Phillies shared a handful of changes in their player development department this week. Former Reds pitching coach Matt Tracy has joined the front office. Three executives have been promoted. Tracy will come aboard as the director of pitching development. He served as…",
-   "tags": [
-    "Cincinnati Reds",
-    "Philadelphia Phillies",
-    "Matt Tracy",
-    "Michael Taylor",
-    "Riley McCauley",
-    "Rob Segedin"
    ]
   }
  ],

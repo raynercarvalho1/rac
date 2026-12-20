@@ -3842,4 +3842,4 @@ Família e da Casa.
 - Pendente do dono: validar no iPhone 16 Pro Max (⋯ Mais → Conferir repetidas e inconsistências; Decisões tomadas mostra a Raia arquivada).
 
 ### 3. O que vamos fazer
-- Dono: conferir no cupom em papel se a compra da Raia é de 16 ou 19/12 (se for 19/12: Decisões tomadas → Desfazer e Manter a de 19/12).
+- ~~Conferir a data da Raia no cupom~~: resolvido em 20/12/2026, o dono confirmou 16/12 (a compra mantida está certa).

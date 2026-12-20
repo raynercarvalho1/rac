@@ -3838,7 +3838,8 @@ Família e da Casa.
 - **Testes:** `tests/banco_compras_integridade.test.mjs` (PGlite: o caso real, compras legítimas parecidas, concorrência, arquivar/desfazer com os mesmos ids, nota fiscal repetida) e `tests/central_integridade.test.mjs` (núcleo e tela), mais os de segurança e catálogo atualizados.
 
 ### 2. O que estamos fazendo
-- Publicação do site (PR, CI e conferência da versão servida) e validação no iPhone: ver a atualização abaixo, quando houver.
+- **Publicado:** PR #307 com CI completo verde (Grupo 1 nas 3 partes, Grupo 2 PGlite e Gitleaks), mesclado na `main` (ec9e1bf); GitHub Pages publicou e o site real serve 2026-12-20.2 (`sw.js`, `js/app.js`, `index.html`) com a tela de integridade em `mercado.js`. Suíte completa na nuvem antes do PR: 3454 + 73 testes, 0 falhas. Validação visual no Chromium (440 × 956, claro e escuro, dono e casa): sem rolagem lateral nem texto cortado.
+- Pendente do dono: validar no iPhone 16 Pro Max (⋯ Mais → Conferir repetidas e inconsistências; Decisões tomadas mostra a Raia arquivada).
 
 ### 3. O que vamos fazer
 - Dono: conferir no cupom em papel se a compra da Raia é de 16 ou 19/12 (se for 19/12: Decisões tomadas → Desfazer e Manter a de 19/12).

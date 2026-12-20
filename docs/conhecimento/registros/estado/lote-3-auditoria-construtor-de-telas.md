@@ -3,7 +3,7 @@ titulo: Lote 3 da auditoria de 20/12/2026: construtor de telas na Minha Casa (si
 tipo: estado
 categoria: estado
 tags: estado, workspace, minha-casa, widgets, menu
-estado: ativo
+estado: substituido
 origem: Lote 3 da auditoria
 data: 2026-12-20
 relacionados: estado/lotes-1-e-2-auditoria-2026-12-20-publicados, decisao/roteiro-10-lotes-auditoria-2026-12-20, decisao/paginas-da-minha-casa-no-menu-pelo-pessoal

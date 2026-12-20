@@ -424,7 +424,7 @@
       (r.dupAvisos||[]).forEach(function(a){av.appendChild(h("div",{class:"fxaviso",text:a}))});
       dec.avisos_dup.forEach(function(a){av.appendChild(h("div",{class:"fxaviso",text:a}))});
       if(dec.bloqueios_dup.length){dec.bloqueios_dup.forEach(function(b){av.appendChild(h("div",{class:"fxaviso fxbloq",text:b+" Nada será enviado."}))});
-        var at=ia&&r.dup&&r.dup.atualizar_situacao;if(at)av.appendChild(fxBotaoAtualizarDup(r,at));btn.hidden=true;return}
+        var at=ia&&r.dup&&r.dup.atualizar_situacao;if(at)av.appendChild(fxBotaoAtualizarDup(r,at));btn.hidden=true;if(typeof fxeResolvido==="function")fxeResolvido(r);return}
       if(r.entrada)pv.appendChild(fxResumoEntrada(r.entrada));
       if(r.entradaAviso)av.appendChild(h("div",{class:"fxaviso",text:r.entradaAviso}));
       btn.disabled=false}
@@ -436,10 +436,10 @@
       (ia?fxSalvarDoc(r,entrada):fxSalvar(r,true,entrada)).then(function(x){
         var c=x.confirmar||null;
         if(x.estado==="erro"||x.estado==="invalido"||x.estado==="ocupado"){st.className="qrwarn";st.textContent="⚠ "+x.mensagem;btn.disabled=false;return}
-        if(!c||!c.gravada){st.className="qrwarn";st.textContent="ℹ "+x.mensagem;btn.hidden=true;r.decidido=true;fxRascAvaliar();return}
+        if(!c||!c.gravada){st.className="qrwarn";st.textContent="ℹ "+x.mensagem;btn.hidden=true;r.decidido=true;fxRascAvaliar();if(typeof fxeResolvido==="function")fxeResolvido(r);return}
         r.confirmado={texto:x.mensagem,conf:c,notaId:c.id,nota:{id:c.id,situacao:n.situacao}};fxRascAvaliar();
         if(FX.recarregar)FX.recarregar();
-        var novo=fxResultadoBloco(r.confirmado);bw.hidden=true;btn.hidden=true;st.textContent="";
+        var novo=fxResultadoBloco(r.confirmado);bw.hidden=true;btn.hidden=true;st.textContent="";if(typeof fxePosGravar==="function")fxePosGravar(r,n,novo);
         if(box.parentNode&&box.parentNode.replaceChild)box.parentNode.replaceChild(novo,box);else box.appendChild(novo)})};
     return box}
   /* na lista de notas gravadas: a entrada no Mercado de cada nota (lançada, falta concluir, ou nota antiga que ainda pede o "Estou de acordo" dela) */
@@ -662,5 +662,7 @@
       rasc=RACrascunho.ligar("fiscal:notas",{raiz:topo,campos:{sep:sep},arquivos:arqs,aviso:topo,
         aplicar:function(x,info){if(info&&info.arquivos)st.textContent=info.arquivos+(info.arquivos===1?" arquivo recuperado":" arquivos recuperados")+". Toque em “Ler as notas escolhidas”."}});
       FX.rasc=rasc}
+    /* Lote 4 da auditoria (20/12/2026): as notas do e-mail (só o dono) e a baixa da Lista depois do "Estou de acordo" ficam em js/fiscal-email.js */
     root.appendChild(topo);root.appendChild(fxCardChave());root.appendChild(corpo);
+    if(typeof precisa==="function")precisa(["fiscal-email"]).then(function(){fxeMontar(root,corpo,st)},function(e){if(typeof logErro==="function")logErro("fiscal e-mail",e)});
     if(casa)root.appendChild(fxListaPainel())}

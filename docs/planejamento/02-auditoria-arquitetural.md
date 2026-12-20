@@ -138,7 +138,8 @@ graph LR
 ```
 
 [Fato] Não há ciclo nas dependências declaradas. Há dois ciclos de uso, ambos controlados: `familia` ↔ `bebe` (a Família carrega
-o Bebê sob demanda com `precisa(["bebe"])`) e `app.js` ↔ módulos (a base chama `renderX` de cada módulo pelo nome e os módulos
+o Bebê sob demanda com `precisa(["bebe"])`; o mesmo vale para `fiscal` ↔ `fiscal-email`, carregado com
+`precisa(["fiscal-email"])` depois que a Central Fiscal monta a tela) e `app.js` ↔ módulos (a base chama `renderX` de cada módulo pelo nome e os módulos
 usam as utilidades da base).
 
 [Fato] Efeito colateral das dependências: abrir **Compras online** carrega também Resumo, Saúde, MBA e Família

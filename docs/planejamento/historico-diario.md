@@ -3858,7 +3858,8 @@ Família e da Casa.
 - **Lote 2 (menu enxuto):** Carreira, Rede, Estudos e Conexões entraram na pausa do dono (Ajustes → Módulos), junto com Vagas, Caixa, Finanças e Minha Casa, que já estavam lá. A gravação foi feita em produção e conferida por leitura. Os dados continuam guardados, o menu da casa não muda, e tudo é reversível em Ajustes.
 
 ### 2. O que estamos fazendo
-- PR dos Lotes 1 e 2, publicação da função `garmin` e do site, e validação dos dois juntos no iPhone.
+- **Publicado e conferido:** PR #310 com o CI completo verde (Grupo 1 nas 3 partes, Grupo 2 e Gitleaks), mesclado na `main` (fa5cb6a). A função `garmin` foi publicada pelo workflow `garmin-publicar.yml` (execução 50647117020, CLI 3.6.0, sucesso); a versão ativa é a 46. O site serve 2026-12-20.3 com a CSP no `index.html`, conferido em raynercarvalho.com.br.
+- Pendente do dono: validar os Lotes 1 e 2 juntos no iPhone (abrir as telas de sempre, fazer login, conferir o menu).
 
 ### 3. O que vamos fazer
 - Lote 3: construtor de telas na Minha Casa (widgets de todos os módulos, menos finanças; página própria no menu e como página inicial). A Minha Casa precisa sair da pausa quando o lote for ao ar.

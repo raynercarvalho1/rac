@@ -3904,8 +3904,10 @@ Família e da Casa.
 - Decisão registrada (`docs/planejamento/19-registro-de-decisoes.md`, seção 36): supera o "nada é adicionado sozinho" da Entrega 2 do assistente.
 - Testes: novo `tests/estoque_casa.test.mjs`; `tests/assistente_semana.test.mjs` atualizado para a regra nova. Visual no Chromium a 440 × 956, dono e casa, claro e escuro, sem rolagem lateral e sem erro.
 
+- Publicado: PR #316 (merge 57e06b0), CI completo verde, Pages publicado e site conferido servindo 2026-12-20.6 (`sw.js`, `js/app.js` e `js/lista.js`).
+
 ### 2. O que estamos fazendo
-- Publicação do lote (PR, CI, merge) e conferência do site; depois, a validação do dono no iPhone.
+- Validação do dono no iPhone.
 
 ### 3. O que vamos fazer
 - Lote 6: experiência (⌘K, número no ícone, offline, transições e login RAC Tech).

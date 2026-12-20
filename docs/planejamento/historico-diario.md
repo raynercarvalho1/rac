@@ -3873,7 +3873,8 @@ Família e da Casa.
 - Testes: novo `tests/minha_casa_construtor.test.mjs` (catálogo, privacidade, só leitura, dados reais, menu e abertura no Chromium a 440 × 956); `workspace_casa_nucleo`, `workspace_tela`, `ajustes_menu`, `rotas`, `menu_lateral`, `csp` e os demais da Minha Casa passam. Validação visual no Chromium a 440 × 956, claro e escuro, sem rolagem lateral, e no computador com o atalho no menu.
 
 ### 2. O que estamos fazendo
-- Publicação do lote (PR, CI, merge) e tirar a Minha Casa da pausa do dono; depois, a validação do dono no iPhone.
+- **Publicado e conferido:** PR #312 com o CI completo verde (Grupo 1 nas 3 partes, Grupo 2, Gitleaks e testes), mesclado na `main` (97efd64); GitHub Pages publicou e o site serve 2026-12-20.4 (`sw.js`, `js/app.js` e o novo `wmFeed` em `js/widgets-modulos.js`). A Minha Casa saiu da pausa do dono (gravado em produção e conferido por leitura: seguem pausados Vagas, Caixa, Finanças, Carreira, Rede, Estudos e Conexões).
+- Pendente do dono: validar o Lote 3 no iPhone (adicionar widgets, pôr a página no menu e abrir o RAC nela).
 
 ### 3. O que vamos fazer
 - Lote 4: nota fiscal do e-mail entrando sozinha e a Lista dando baixa.

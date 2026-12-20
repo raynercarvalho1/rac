@@ -3809,3 +3809,16 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Validação do Lote 5 pelo dono no iPhone real; depois decidir o lote seguinte (contexto de outros módulos, importação de contatos).
+
+## 20/12/2026 · RAC Inbox: Lote 6 da evolução (contexto de outros módulos, "No RAC", versão 2026-12-20.1)
+
+### 1. O que fizemos
+- **Lote 5 validado pelo dono no iPhone real** e escopo do Lote 6 decidido com o dono: só o contexto de outros módulos, por regras e sem IA, num cartão na leitura, só mostrando; importação de contatos adiada.
+- **Lote 6 implementado e testado localmente:** cartão "No RAC" abaixo da prioridade, só quando há algo, com o que a Central Fiscal, compras, Agenda, lembretes, Captura, memórias, registros e Biblioteca têm ligado ao e-mail (origem, data e motivo; tocar abre a tela do item). Consultas por regras (números do assunto, remetente, organização do domínio) pela busca global dos provedores, uma vez por mensagem; nada gravado. Só site, sem migration nem função.
+- **Testes locais:** `tests/inbox_lote6.test.mjs` e os `inbox_*` verdes; validação visual `scripts/validacao_visual_inbox_lote6.mjs` sem rolagem lateral, sem texto cortado e itens ≥ 44 px (iPhone 440 × 956 e 1440, claro e escuro).
+
+### 2. O que estamos fazendo
+- Publicação (PR e CI → site).
+
+### 3. O que vamos fazer
+- Validação do Lote 6 pelo dono no iPhone real.

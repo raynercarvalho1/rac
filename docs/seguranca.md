@@ -258,6 +258,10 @@ aviso de preço por push (a rotina trata só o dono) e a função `garmin` (não
 - A 059 **não enfraquece** RLS, MFA, validações nem a proteção do Storage; a gravação fiscal continua sendo a da 034/037/039. Limite conhecido: as funções chamadas por dentro rodam com o dono da função (RLS não se aplica ao que elas gravam; por isso cada gravação filtra a casa explicitamente e a validação de MFA/login é refeita).
 - **Ordem:** 034 → 037 → 038 → 039 → (057, para a Fernanda gravar foto/PDF) → **059** → site. Depois: `supabase/conferencias/059_conferir_producao.sql`. A 040 foi substituída e **não deve ser aplicada**.
 
+### Central de Compras: integridade e a tabela `compras_revisoes` (20/12/2026; migration 103)
+- Tabela nova **`compras_revisoes`** (decisões sobre compras repetidas e a cópia integral do que foi arquivado): RLS ligado; política "casa" **só de leitura**; trava restritiva **"mfa"**; `revoke all` do anon e do authenticated e `grant select` só para quem entrou (**ninguém escreve direto**; só as funções); catálogo da auditoria (050) com backup; `NUCLEO.SEG_TABELAS` (só exportar).
+- Funções `compras_repetida_arquivar`, `compras_repetida_legitima`, `compras_nf_repetida` e `compras_revisao_desfazer`: **SECURITY DEFINER** com `search_path` vazio, exigem login e **MFA (aal2)**, filtram pela casa (`dono_da_casa()`), travam o par (`pg_advisory_xact_lock`) e só arquivam compra do **mesmo estabelecimento e mesmo valor**. `nf_existente_numero` não é executável pelo site (só dentro de `nota_fiscal_confirmar`).
+
 ## Implantação (nesta ordem)
 
 1. `node --test tests/*.test.mjs` passando.

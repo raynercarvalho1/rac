@@ -46,18 +46,21 @@
   function fxJuntar(listas,chave){var m={},o=[];listas.forEach(function(l){(l||[]).forEach(function(x){var k=x&&x[chave];if(k==null)return;if(!m[k]){m[k]={};o.push(m[k])}Object.keys(x).forEach(function(c){m[k][c]=x[c]})})});return o}
   /* notas_fiscais e a conferência do arquivo (SHA-256) são obrigatórias: se falharem, nada é enviado. Compras, Mercado e pedidos são melhor esforço (avisam se não leram). */
   function fxExistentes(n,sha){
-    var chave=n.chave_valida&&n.chave?n.chave:null,cnpj=n.emitente&&n.emitente.cnpj,data=n.data_emissao,av=[],
-      NF="id,chave,modelo,serie,numero,emitente_cnpj,data_emissao,valor_total,situacao";
+    var chave=n.chave_valida&&n.chave?n.chave:null,cnpj=n.emitente&&n.emitente.cnpj,data=n.data_emissao,av=[],num=n.numero!=null&&/^\d{1,9}$/.test(String(n.numero))?String(n.numero):null,
+      NF="id,chave,modelo,serie,numero,emitente_nome,emitente_cnpj,data_emissao,valor_total,situacao";
     function opc(rotulo,p){return Promise.resolve(p).catch(function(){av.push("Não consegui conferir duplicidade com "+rotulo+"; vale a conferência do banco.");return []})}
     return Promise.all([
       chave?fxLer("notas_fiscais",NF,"chave",chave):[],cnpj?fxLer("notas_fiscais",NF,"emitente_cnpj",cnpj):[],sha?fxLer("notas_fiscais_docs","nota_id,sha256","sha256",sha):[],
       chave?opc("Compras online",fxLer("compras_online","id,chave_nfe,data,total_pago,loja,vendedor","chave_nfe",chave)):[],
       data?opc("Compras online",fxLer("compras_online","id,chave_nfe,data,total_pago,loja,vendedor","data",data)):[],
       data?opc("o Mercado",fxLer("notas","id,data,total,mercados(nome)","data",data)):[],
-      data?opc("os pedidos",fxLer("pedidos","id,data,total_pago,estabelecimento","data",data)):[]
+      data?opc("os pedidos",fxLer("pedidos","id,data,total_pago,estabelecimento","data",data)):[],
+      /* 103: a mesma nota pelo número (a foto pode trazer outra data, nenhuma chave e nenhum CNPJ; o iPhone muda os bytes do arquivo a cada escolha) */
+      num?fxLer("notas_fiscais",NF,"numero",num):[],
+      num?opc("o Mercado",fxLer("notas","id,data,numero,total,mercados(nome)","numero",num)):[]
     ]).then(function(r){
       var docs=(r[2]||[]).map(function(d){return {id:d.nota_id,sha256:d.sha256}});
-      return {avisos:av.filter(function(x,i){return av.indexOf(x)===i}),dados:{notas:fxJuntar([r[0],r[1],docs],"id"),compras:fxJuntar([r[3],r[4]],"id"),mercado:r[5],
+      return {avisos:av.filter(function(x,i){return av.indexOf(x)===i}),dados:{notas:fxJuntar([r[0],r[1],r[7],docs],"id"),compras:fxJuntar([r[3],r[4]],"id"),mercado:fxJuntar([r[5],r[8]],"id"),
         despesas:(r[6]||[]).map(function(p){return {id:p.id,data:p.data,valor:p.total_pago,estabelecimento:p.estabelecimento}})}}})}
   /* grava uma nota lida do XML. r = {nota, lido, arquivo}; devolve {estado, mensagem, ...} (nunca lança):
      gravada | ja_existia | duplicada | invalido | erro */

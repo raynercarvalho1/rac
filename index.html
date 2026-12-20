@@ -1200,6 +1200,13 @@ details.kn-item summary{cursor:pointer;min-height:44px;display:flex;align-items:
 #mercado .mkkpi-link,#mercado a.mkkpi{text-decoration:none;color:inherit;cursor:pointer}#mercado a.mkkpi:hover{border-color:var(--accent);box-shadow:var(--shadow)}#mercado .mkkpi .kgo{font-size:calc(12px + var(--fz));color:var(--accent);font-weight:600}
 #mercado .mk-linkcompra{text-decoration:none;color:inherit;cursor:pointer;border-radius:8px}#mercado a.plr:hover,#mercado a.mk-linkcompra:hover{background:var(--hover)}#mercado .mkpc a.mk-linkcompra{display:block;padding:2px 4px;margin:0 -4px}#mercado .mkpc a.mk-inline{display:inline;padding:0;margin:0;color:var(--accent);font-weight:600}
 /* Central de Compras · 4 abas + Mais, Voltar, Resumo e Categorias (07/12/2026) */
+/* Central de Compras · Integridade (20/12/2026): pares de compras lado a lado, botões que quebram no celular (440 pt) sem rolagem lateral */
+#mercado .mk-int-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:var(--rac-esp-3,12px)}#mercado .mk-int-kpis .rac-kpi{min-width:0}
+#mercado .mk-int-achado{display:flex;flex-direction:column;gap:10px;padding:14px 0;border-top:1px solid var(--rac-borda,var(--line))}#mercado .mk-int-achado:first-child{border-top:0;padding-top:0}
+#mercado .mk-int-achado>p{margin:0}#mercado .mk-int-ev{margin:0;padding-left:18px;display:grid;gap:2px}
+#mercado .mk-int-compra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:var(--rac-raio-2,10px);background:var(--rac-papel-2,var(--hover));min-width:0}
+#mercado .mk-int-dados{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px}#mercado .mk-int-dados>*{overflow-wrap:anywhere}
+#mercado .mk-int-compra .rac-btn{flex:0 1 auto;max-width:100%;white-space:normal;text-align:center}#mercado .mk-int-acoes{display:flex;flex-wrap:wrap;gap:8px}
 #mercado .mk-nav{position:relative}#mercado .mk-mais{position:static;display:flex}#mercado .mk-mais>summary{list-style:none;display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:8px 6px;border-radius:10px;color:var(--muted);font:600 calc(14px + var(--fz)) var(--f-ui);cursor:pointer;white-space:nowrap}#mercado .mk-mais>summary::-webkit-details-marker{display:none}
 #mercado .mk-mais>summary:hover{background:var(--hover);color:var(--ink)}#mercado .mk-mais>summary[aria-current="page"]{box-shadow:inset 0 -2px 0 var(--accent);color:var(--ink)}
 #mercado .mk-mais-lista{position:absolute;right:4px;top:calc(100% + 6px);z-index:20;display:grid;min-width:min(300px,calc(100vw - 32px));max-width:calc(100vw - 32px);padding:6px;background:var(--surface);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
@@ -1212,8 +1219,8 @@ details.kn-item summary{cursor:pointer;min-height:44px;display:flex;align-items:
 @media (max-width:760px){#mercado .mk-catcmp>.hb,html.logado.rt #mercado .mk-catcmp>.hb{grid-template-columns:minmax(0,1fr) auto;grid-column:auto;column-gap:8px;row-gap:4px}#mercado .mk-catcmp .hbt{grid-column:1/-1;grid-row:2}#mercado .mk-catcmp.hbars{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){#mercado .mk-nav{grid-template-columns:repeat(5,minmax(0,1fr))}#mercado .mk-nav a,#mercado .mk-mais>summary{padding:8px 2px;font-size:calc(13px + var(--fz))}#mercado .rtd-busca,#radar-view .rtd-busca{grid-template-columns:minmax(0,1fr)}#mercado .rtd-grade,#radar-view .rtd-grade{grid-template-columns:minmax(0,1fr)}}
 </style>
-<link rel="stylesheet" href="css/rac.css?v=2026-12-20.1">
-<link rel="stylesheet" href="css/rac-tech.css?v=2026-12-20.1">
+<link rel="stylesheet" href="css/rac.css?v=2026-12-20.2">
+<link rel="stylesheet" href="css/rac-tech.css?v=2026-12-20.2">
 </head>
 <body>
 

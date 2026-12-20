@@ -2248,6 +2248,18 @@ html.imprimindo.logado.rt .app,html.imprimindo .inb-janela,html.imprimindo .inb-
 .inb-bn-btn{display:inline-flex;align-items:center;gap:var(--rac-esp-2);min-height:36px;padding:0 var(--rac-esp-3);border:1px solid var(--rac-info);border-radius:999px;background:var(--rac-azul-suave);color:var(--rac-info);font:inherit;font-size:var(--rac-fs-sec);font-weight:600;cursor:pointer}
 .inb-bn-btn .inb-ico{width:16px;height:16px}
 .inb-bn .inb-nota{margin:0}
+/* Inbox · Evolução Lote 6: "No RAC" (contexto de outros módulos) na leitura */
+.inb-ctx{display:flex;flex-direction:column;gap:var(--rac-esp-2);margin:var(--rac-esp-2) 0 0;padding:var(--rac-esp-2) var(--rac-esp-3);border:1px solid var(--rac-linha);border-radius:var(--rac-raio-2);background:var(--rac-papel-2);min-width:0}
+.inb-ctx-topo{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--rac-esp-2);min-width:0}
+.inb-ctx-n{font-size:var(--rac-fs-sec);color:var(--rac-texto-2)}
+.inb-ctx-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;min-width:0}
+.inb-ctx-item{display:flex;align-items:flex-start;gap:var(--rac-esp-2);min-height:44px;padding:6px var(--rac-esp-2);border-radius:var(--rac-raio-1);color:inherit;text-decoration:none;min-width:0}
+.inb-ctx-item:hover,.inb-ctx-item:focus-visible{background:var(--rac-papel-3)}
+.inb-ctx-txt{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.inb-ctx-txt b{font-size:var(--rac-fs-sec);overflow-wrap:anywhere}
+.inb-ctx-res,.inb-ctx-meta,.inb-ctx-mot{font-size:var(--rac-fs-legenda);color:var(--rac-texto-2);overflow-wrap:anywhere}
+.inb-ctx-mot{font-style:italic}
+.inb-ctx .inb-nota{margin:0}
 .inb-ia{display:flex;flex-direction:column;gap:var(--rac-esp-2);margin:var(--rac-esp-2) 0;min-width:0}
 .inb-ia-barra{display:flex;flex-wrap:wrap;align-items:center;gap:var(--rac-esp-2)}
 .inb-ia-selo{display:inline-flex;align-items:center;min-height:24px;padding:0 var(--rac-esp-2);border-radius:var(--rac-raio-1);background:var(--rac-azul-suave);color:var(--rac-info);font-size:var(--rac-fs-legenda);font-weight:700;letter-spacing:.04em}

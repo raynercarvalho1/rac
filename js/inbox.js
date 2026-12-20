@@ -761,6 +761,7 @@
       h("span",{class:"inb-de-para",text:"Para: "+(m.para||["você"]).join(", ")}),!INBX.demo&&inboxContaPorId(m.conta_id)?h("span",{class:"inb-de-conta"},h("span",{text:"Na conta "}),inboxMarcaConta(inboxContaPorId(m.conta_id))):null),h("span",{class:"inb-de-data",text:NUCLEO.inbDataCompleta(m.recebida)})));
     var lmc=inboxMarcadoresNaLeitura(m);if(lmc)corpo.appendChild(lmc);   /* Evolução Lote 4 */
     if(!ehRascunho){var plt=inboxPrioLeitura(m);if(plt)corpo.appendChild(plt)}   /* Evolução Lote 5 */
+    if(!ehRascunho){var ctx=inboxContextoCartao(m);if(ctx)corpo.appendChild(ctx)}   /* Evolução Lote 6 */
     if(!INBX.demo&&isOwner())corpo.appendChild(inboxGuardarCaixa(m));
     if(!INBX.demo&&isOwner()&&!ehRascunho&&INBX.leit&&INBX.leit.id===m.id&&INBX.leit.estado==="ok"){var iab=inboxIaBarra(m);if(iab)corpo.appendChild(iab)}   /* Evolução Lote 3: IA só no clique */
     if(!INBX.demo)corpo.appendChild(inboxCorpoReal(m));
@@ -1297,6 +1298,33 @@
       else{S.estado="ok";S.r=r}
       if(INBX.busca===f)inboxBuscaRemotaAgendar();inboxBuscaRedesenhar()},
       function(){S.estado="erro";S.msg="Não consegui falar com a IA; a busca segue pelo texto.";inboxBuscaRedesenhar()})}
+  /* ---- Evolução Lote 6: contexto de outros módulos ("No RAC") na leitura. Regras, sem IA (NUCLEO.inbContextoConsultas): até 3 consultas à busca global dos provedores (js/prov.js, com a
+     sessão do dono, só leitura). O cartão só aparece quando há algo; cada item leva à tela dele. Nada é gravado, nada vai ao provedor de e-mail. Uma vez por mensagem na sessão. ---- */
+  var INB_CTX={},INB_CTX_ESP=null;
+  var INB_CTX_MODS=["prov-agenda","prov-lembretes","prov-fiscal","prov-compras","prov-captura","prov-memorias","prov-registros","prov-biblioteca"];
+  function inboxContextoEspacos(){if(!INB_CTX_ESP)INB_CTX_ESP=Promise.resolve().then(function(){return SB.rpc("rac_iniciar_espacos")}).then(sbOk).then(function(l){return l||[]},function(){INB_CTX_ESP=null;return []});return INB_CTX_ESP}
+  function inboxContextoBuscar(m){   /* o orquestrador (prov) vem com o Inbox (MOD_DEPS); os provedores dos módulos, só na primeira leitura */
+  var id=m.id,qs=NUCLEO.inbContextoConsultas({assunto:m.assunto,remetente:m.remetente,endereco:m.endereco});
+    if(!qs.length){INB_CTX[id]={estado:"ok",itens:[]};return}
+    INB_CTX[id]={estado:"carregando",itens:[]};
+    Promise.resolve().then(function(){return precisa(INB_CTX_MODS)}).then(inboxContextoEspacos).then(function(esp){
+      return Promise.all(qs.map(function(q){return provBuscar({texto:q.texto,limite:5,espacos:esp,tempo:5000,filtros:{dominios:NUCLEO.INB_CTX_DOMINIOS}}).then(function(r){return {consulta:q,itens:r.itens,parcial:r.parcial}},function(){return {consulta:q,itens:[],parcial:true}})}))})
+    .then(function(rs){INB_CTX[id]={estado:"ok",itens:NUCLEO.inbContextoJuntar(rs),parcial:rs.some(function(r){return r.parcial})}},function(e){INB_CTX[id]={estado:"erro",itens:[]};try{logErro("inbox contexto",e)}catch(x){}})
+    .then(function(){if(INBX.msg===id&&INB_CTX[id].itens.length)inboxDesenhar()})}
+  function inboxContextoAbrir(x){if(x.externo){window.open(x.link,"_blank","noopener");return}if(location.hash===x.link)route();else location.hash=x.link}
+  function inboxContextoCartao(m){if(INBX.demo||!isOwner()||!m||!m.id)return null;
+    if(!INB_CTX[m.id])inboxContextoBuscar(m);
+    var c=INB_CTX[m.id];if(!c||c.estado!=="ok"||!c.itens.length)return null;   /* só quando há algo (decisão do dono) */
+    var lista=h("ul",{class:"inb-ctx-lista"});
+    c.itens.forEach(function(x){var a=h("a",{class:"inb-ctx-item",href:x.link,target:x.externo?"_blank":null,rel:x.externo?"noopener":null});
+      try{a.appendChild(RACcat.deMeta({categoria:x.categoria,tipo:x.tipo,dominio:x.dominio}))}catch(e){}
+      var meta=[x.origem];if(x.quando)meta.push(dataBR(NUCLEO.tlDia(x.quando)));
+      a.appendChild(h("span",{class:"inb-ctx-txt"},h("b",{text:x.titulo}),x.resumo?h("span",{class:"inb-ctx-res",text:x.resumo}):null,h("span",{class:"inb-ctx-meta",text:meta.join(" · ")}),h("span",{class:"inb-ctx-mot",text:NUCLEO.inbContextoMotivo(x.motivos)})));
+      a.onclick=function(e){if(e&&(e.metaKey||e.ctrlKey||e.shiftKey))return;if(e&&e.preventDefault)e.preventDefault();inboxContextoAbrir(x)};
+      lista.appendChild(h("li",null,a))});
+    var box=h("section",{class:"inb-ctx","aria-label":"No RAC: o que está ligado a este e-mail"},h("div",{class:"inb-ctx-topo"},h("b",{text:"No RAC"}),h("span",{class:"inb-ctx-n",text:c.itens.length===1?"1 item ligado a este e-mail":c.itens.length+" itens ligados a este e-mail"})),lista);
+    if(c.parcial)box.appendChild(h("p",{class:"inb-nota",text:"Alguma parte do RAC não respondeu; pode haver mais."}));
+    return box}
   function inboxAbrirVista(v){if(INBX.lote)return;inboxSelLimpar();INBX.vista=v;INBX.gerenciar=false;INBX.contato=null;INBX.busca="";INBX.buscaProv=null;INB_BR_T++;INBX.painel="lista";INBX.msg=null;INBX.leit=null;INBX.menuMais=null;INBX.form=false;INBX.ctAberto=null;INBX.mdForm=null;inboxDesenhar()}
   function inboxFecharVista(){INBX.vista=null;INBX.ctAberto=null;INBX.mdForm=null;inboxDesenhar()}
   /* cabeçalho das telas próprias (Contatos e Modelos), no mesmo desenho de Gerenciar contas */

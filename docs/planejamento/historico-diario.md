@@ -3940,9 +3940,10 @@ Família e da Casa.
 - **Garantias nas notas** (Documentos, dono e casa, `js/garantias.js`): eletrônicos e eletrodomésticos das notas da Central Fiscal sem garantia guardada; "Guardar garantia" cria o registro com o fim da garantia (1 ano, ajustável), que entra na Agenda, com Desfazer.
 - Sem migration, sem função nova e sem IA. Decisão registrada (`docs/planejamento/19-registro-de-decisoes.md`, seção 36).
 - Testes: novo `tests/email_documentos_lote7.test.mjs`; `tests/graficos.test.mjs` declara os dois módulos sob demanda. Visual no Chromium a 440 × 956 e 1280 × 900, dono e casa, claro e escuro: sem rolagem lateral e sem erro.
+- Publicado: PR #320 (merge 0e06959). No CI, um teste de navegador estourou o tempo de carregar a página no runner (passa aqui no mesmo commit); uma re-execução passou. CI completo verde, Pages publicado e site conferido servindo 2026-12-20.8 (`sw.js`, `js/app.js`, `js/assinaturas.js` e `js/garantias.js`).
 
 ### 2. O que estamos fazendo
-- Publicação (PR, CI e conferência do site) e depois a validação do dono no iPhone.
+- Validação do dono no iPhone.
 
 ### 3. O que vamos fazer
 - Lote 8: Pergunte ao RAC (teto de US$ 10/mês) e a revisão da semana.

@@ -3,7 +3,7 @@ titulo: Lote 5 da auditoria de 20/12/2026: estoque da casa e remédios na Lista 
 tipo: estado
 categoria: estado
 tags: estado, lista, remedios, estoque
-estado: ativo
+estado: substituido
 origem: Lote 5 da auditoria
 data: 2026-12-20
 relacionados: estado/lote-4-auditoria-notas-do-email-e-baixa-na-lista, decisao/estoque-da-casa-poe-na-lista-com-regra-exata

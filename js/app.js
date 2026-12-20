@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-20.6",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-20.7",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -36,7 +36,7 @@
      o Sistema nem o MBA; a tela da Família, a do Sistema (Agenda) e a da Newsletter usam a mesma fonte do seu domínio. A página Agenda é o módulo próprio "agenda" (DS-4.1): ele declara o Sistema
      (régua da Próxima melhor ação e ações rápidas), o kit e os gráficos. */
   var MOD_DEPS={"esportes-central":["esportes"],conexoes:["mba"],sistema:["familia","mba","saude","fonte-agenda"],saude:["fonte-saude"],"saude-hub":["saude","kit","graficos"],"fonte-saude":["fontes"],agenda:["sistema","kit","graficos"],inbox:["kit","inbox-servico","captura","prov"],carreira:["sistema"],bebe:["familia","oms"],resumo:["graficos","saude","mba","familia"],seguranca:["sistema"],painel:["graficos","sistema","saude","mba","familia"],alimentacao:["graficos","familia"],lista:["kit"],compras:["graficos"],hoje:["fonte-agenda","fonte-newsletter","fonte-mba","fonte-familia","fonte-saude","kit","graficos","prov"],iacustos:["graficos"],financas:["kit"],remedios:["kit","familia"],ajustes:["kit"],"minhas-financas":["kit","graficos"],"radar-precos":["kit","graficos","radar"],componentes:["kit","graficos"],
-    workspace:["kit","fontes","widgets","widgets-base","widgets-modulos","widgets-sinais"],"widgets-base":["widgets","kit"],"widgets-sinais":["widgets","kit","sinais"],sinais:["kit","fontes","fonte-agenda","captura"],"widgets-modulos":["widgets","kit","graficos","fontes","fonte-agenda","fonte-saude","timeline","mapa"],prov:["fontes"],"prov-registros":["prov","fonte-familia"],"prov-saude":["prov","fonte-saude"],"prov-fiscal":["prov"],"prov-compras":["prov"],"prov-inbox":["prov"],"prov-newsletter":["prov"],"prov-lembretes":["prov"],"prov-agenda":["prov","fonte-agenda"],"prov-conteudo":["prov","sistema"],"prov-biblioteca":["prov"],"prov-captura":["prov"],"prov-paginas":["prov"],"prov-memorias":["prov"],"prov-lugares":["prov","fonte-saude","saude"],mapa:["kit","saude","prov-lugares"],arquivos:["kit"],memorias:["kit","fonte-familia","mapa","arquivos","rascunho"],captura:["kit","rascunho"],rascunho:["kit"],fiscal:["rascunho"],"fiscal-email":["fiscal","inbox-servico"],biblioteca:["kit","captura"],timeline:["kit","prov-registros","prov-saude","prov-fiscal","prov-compras","prov-inbox","prov-newsletter","prov-lembretes","prov-agenda"],busca:["timeline","prov-conteudo","prov-biblioteca","prov-captura","prov-paginas","prov-lugares","familia"],widgets:["kit"],familia:["fonte-familia","rascunho","kit","graficos"],newsletter:["fonte-newsletter"],"fonte-familia":["fontes"],"fonte-mba":["fontes"],"fonte-newsletter":["fontes"],"fonte-agenda":["fontes","fonte-familia","fonte-mba"]};
+    workspace:["kit","fontes","widgets","widgets-base","widgets-modulos","widgets-sinais"],"widgets-base":["widgets","kit"],"widgets-sinais":["widgets","kit","sinais"],sinais:["kit","fontes","fonte-agenda","captura"],"widgets-modulos":["widgets","kit","graficos","fontes","fonte-agenda","fonte-saude","timeline","mapa"],prov:["fontes"],"prov-registros":["prov","fonte-familia"],"prov-saude":["prov","fonte-saude"],"prov-fiscal":["prov"],"prov-compras":["prov"],"prov-inbox":["prov"],"prov-newsletter":["prov"],"prov-lembretes":["prov"],"prov-agenda":["prov","fonte-agenda"],"prov-conteudo":["prov","sistema"],"prov-biblioteca":["prov"],"prov-captura":["prov"],"prov-paginas":["prov"],"prov-memorias":["prov"],"prov-lugares":["prov","fonte-saude","saude"],mapa:["kit","saude","prov-lugares"],arquivos:["kit"],memorias:["kit","fonte-familia","mapa","arquivos","rascunho"],captura:["kit","rascunho"],rascunho:["kit"],fiscal:["rascunho"],"fiscal-email":["fiscal","inbox-servico"],comandos:["kit"],biblioteca:["kit","captura"],timeline:["kit","prov-registros","prov-saude","prov-fiscal","prov-compras","prov-inbox","prov-newsletter","prov-lembretes","prov-agenda"],busca:["timeline","prov-conteudo","prov-biblioteca","prov-captura","prov-paginas","prov-lugares","familia"],widgets:["kit"],familia:["fonte-familia","rascunho","kit","graficos"],newsletter:["fonte-newsletter"],"fonte-familia":["fontes"],"fonte-mba":["fontes"],"fonte-newsletter":["fontes"],"fonte-agenda":["fontes","fonte-familia","fonte-mba"]};
   /* Um <script> que não chega NÃO é sempre "sem internet": a hospedagem pode responder erro, a rede pode estar acordando (app aberto por uma notificação com o aparelho parado). Por isso:
      tenta de novo até 2 vezes (com "&t=", que o service worker ignora ao procurar a cópia guardada) e o erro sai identificável: codigo, modulo, tentativas e se o aparelho se diz online. */
   var MOD_TENTATIVAS=3;
@@ -127,6 +127,7 @@
     /* a seção pode faltar quando o index.html guardado é mais velho que o app.js (atualização no meio, erro de 19/12/2026): não quebra; recarrega uma vez para pegar o HTML novo */
     if(!document.getElementById(top)){logErro("página",new Error("seção #"+top+" ausente no HTML (versão misturada)"));try{if(!sessionStorage.getItem("rac-recarga-secao")){sessionStorage.setItem("rac-recarga-secao","1");location.reload();return}}catch(e){}}
     tabs.forEach(function(t){var el=document.getElementById(t);if(el)el.hidden=(t!==top)});
+    rotaEntrar(top);
     document.documentElement.setAttribute("data-sec",top);atuBotao();if(!ATU.rodando)atuAviso("");
     if(top!=="eddie"&&top!=="olivia"&&top!=="veiculos")fundoPagina(null);
     /* voltar à página inicial (o Hoje, para o dono) em todas as páginas (a esposa não tem página inicial) */
@@ -143,6 +144,10 @@
     VOLTAR_LOCAL=null;VOLTAR_LOCAL_TEM=null;   /* cada página registra o seu ao abrir (o Inbox em renderInbox); sem isso, um redesenho do Inbox por trás (atualização automática) criaria camada em outra página */
     var R=ROTAS[top];if(!R.marcaPropria)sideMark(top,top);parts.refresh=ROTA_REFRESH;if(R.abrir)R.abrir(parts)
   }
+  /* a entrada da página (Lote 6): um esmaecer curto só quando a página MUDA; o redesenho automático e quem pede menos movimento não animam (o CSS também respeita) */
+  var ROTA_ANTES="";
+  function rotaEntrar(top){var el=document.getElementById(top);if(!el||!el.classList)return;var mudou=top!==ROTA_ANTES;ROTA_ANTES=top;if(!mudou||ROTA_REFRESH)return;
+    el.classList.remove("rota-entra");void el.offsetWidth;el.classList.add("rota-entra");setTimeout(function(){el.classList.remove("rota-entra")},400)}
   window.addEventListener("hashchange",route);
   /* tocar no nome da tela (item do menu, da barra do celular ou o título da página) volta à tela principal dela, mesmo estando já nela (ex.: lendo um e-mail no Inbox: o endereço não muda, então o roteador é chamado de novo) */
   /* preferência só deste aparelho (ex.: largura da coluna do Inbox): sem valor lê; com texto grava; com null apaga; nunca lança erro */
@@ -445,6 +450,13 @@
       a.addEventListener("click",function(){$("#buscalateral").value="";box.innerHTML=""});
       box.appendChild(a)})}
   $("#buscalateral").addEventListener("input",searchDraw);
+  /* Paleta de comandos (Lote 6 da auditoria, js/comandos.js, sob demanda): ⌘K ou Ctrl+K, e "/" fora de campo de texto; no celular, a lupa do topo abre a paleta em vez de ir à #busca */
+  function cmdChamar(e){if(!PAPEL)return;if(e&&e.preventDefault)e.preventDefault();precisa(["comandos"]).then(function(){cmdAbrir()},function(err){logErro("comandos",err);if(isOwner())location.hash="#busca"})}
+  document.addEventListener("keydown",function(e){if(!PAPEL||e.defaultPrevented||e.altKey)return;var k=String(e.key||"").toLowerCase(),a=e.target,
+      campo=a&&(/^(input|textarea|select)$/i.test(a.tagName||"")||a.isContentEditable);
+    if((e.metaKey||e.ctrlKey)&&k==="k"){cmdChamar(e);return}
+    if(k==="/"&&!campo&&!e.metaKey&&!e.ctrlKey&&!document.documentElement.classList.contains("cmd-aberta"))cmdChamar(e)});
+  $("#buscabtn").addEventListener("click",function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;cmdChamar(e)});
   $("#buscalateral").addEventListener("keydown",function(e){if(e.key==="Enter"){var f=$("#results a");if(f)f.click()}});
 
   /* Tempo em Sorocaba (Open-Meteo, sem chave) */
@@ -696,7 +708,9 @@
   function inboxBarraMostrar(n){var el=$("#cntbarrainbox");if(!el)return;var ok=typeof n==="number"&&n>0,a=el.parentNode;el.hidden=!ok;el.textContent=ok?(n>99?"99+":String(n)):"";if(!a)return;if(ok)a.setAttribute("aria-label","Inbox, "+n+(n===1?" não lida":" não lidas"));else a.removeAttribute("aria-label")}
   function inboxBarraAtualizar(){
     if(!isOwner()||!$("#cntbarrainbox"))return Promise.resolve();   /* papel ainda desconhecido (login/MFA) ou a casa: nem consulta */
-    try{return Promise.resolve(SB.from("inbox_pastas").select("uso,nao_lidas").eq("uso","entrada").eq("ativa",true)).then(sbOk).then(function(l){inboxBarraMostrar(NUCLEO.inbContadorBarra(l))},function(){inboxBarraMostrar(0)})}catch(e){inboxBarraMostrar(0);return Promise.resolve()}}
+    try{return Promise.resolve(SB.from("inbox_pastas").select("uso,nao_lidas").eq("uso","entrada").eq("ativa",true)).then(sbOk).then(function(l){var n=NUCLEO.inbContadorBarra(l);inboxBarraMostrar(n);appSelo(n)},function(){inboxBarraMostrar(0)})}catch(e){inboxBarraMostrar(0);return Promise.resolve()}}
+  /* o número no ícone do app (Lote 6): o mesmo total de não lidas da Entrada, posto no login e a cada volta ao app, não só quando o Inbox abre; erro na leitura não mexe no número (nunca um 0 inventado) */
+  function appSelo(n){try{if(typeof navigator==="undefined")return;var f=n>0?navigator.setAppBadge:navigator.clearAppBadge;if(f)Promise.resolve(f.call(navigator,n)).catch(function(){})}catch(e){}}
   /*FIM-BARRA-INBOX*/
   /* Central de Notificações (096): o sino do topo abre o Histórico (Ajustes) e mostra os avisos não lidos que ficaram no RAC; só o dono (a casa não recebe notificações) */
   function ntfSinoMostrar(n){var a=$(".hd-sinais");if(!a)return;var b=a.querySelector(".hd-cnt");if(!b){b=h("span",{class:"hd-cnt",hidden:""});a.appendChild(b)}
@@ -1408,6 +1422,12 @@
   function filaTentarDe(id){filaGravar(filaLer().map(function(op){return op.dados&&op.dados.id===id?Object.assign({},op,{parada:false,tent:0,erro:null}):op}));processarFila()}
   function filaRemoverDe(id){var sai=filaLer().filter(function(op){return op.dados&&op.dados.id===id});filaGravar(filaLer().filter(function(op){return !(op.dados&&op.dados.id===id)}));return sai}
   window.addEventListener("online",processarFila);setInterval(processarFila,60e3);
+  /* sem internet (Lote 6): um aviso discreto no rodapé enquanto o aparelho estiver fora do ar; o que for salvo nesse tempo vai para a fila e é enviado sozinho na volta */
+  function redeAviso(){var fora=navigator.onLine===false,el=$("#semrede");
+    if(!fora){if(el)el.hidden=true;return}
+    if(!el){el=h("div",{id:"semrede",class:"semrede",role:"status"},h("span",{class:"semrede-ponto","aria-hidden":"true"}),h("span",null,"Sem internet. O que salvar fica guardado e vai na volta."));document.body.appendChild(el)}
+    el.hidden=false}
+  window.addEventListener("online",redeAviso);window.addEventListener("offline",redeAviso);redeAviso();
 
   /* ===== Botão de atualizar (↻ no topo): só os dados da página atual, sem recarregar o site. Etapa A: a base e o caminho padrão
      (o banco responde? então redesenha a página, guardando aba, busca e rolagem); a Etapa B dá a cada módulo o "busca antes, troca

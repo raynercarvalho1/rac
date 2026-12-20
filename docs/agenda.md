@@ -16,10 +16,11 @@ DS-4.1 (13/11/2026): a primeira página migrada para o Design System depois do p
 | Dia escolhido | ao lado do calendário (embaixo no celular): "Hoje · 5 de dezembro" ou o dia por extenso, a contagem e os itens do dia com as mesmas linhas da lista; estado vazio próprio | `NUCLEO.agdDoDia` |
 | Por área | barras com a quantidade por área (kit de gráficos, toque mostra o valor) | `NUCLEO.agdAreas` e `rsBarras` |
 | Novo lembrete | texto e data; grava em `PESSOAL.lembretes` como sempre | `pessoalGravar("lembretes", …)` |
+| Do seu e-mail (Lote 7 da auditoria, 20/12/2026) | **Assinaturas**: recibos do Inbox agrupados por serviço, ritmo (mensal, trimestral, anual), renovação provável, o valor lido do texto do recibo e o aviso quando o preço sobe; "Lembrar 3 dias antes" (lembrete com Desfazer), "Abrir recibo" e "Não é assinatura". **Viagens**: reserva, check-in ou embarque dos últimos 120 dias; "Ler as datas" lê o texto, o dono confirma a data e põe na Agenda ou cria o álbum em Memórias (com Desfazer). Banco, cartão e compra avulsa ficam de fora; sem IA | `js/assinaturas.js` (sob demanda); `NUCLEO.assDetectar`, `assPreco`, `assSubiu`, `viaDetectar`, `viaDatas`; texto pelo `inboxChamar("ler_mensagem")` |
 
 ## Regras preservadas (a conferir se mexer na página)
 
-- **Leitura**: só por `agendaColetarLeitura()` (fonte da Agenda, `js/fonte-agenda.js`). A página não acessa o banco nem a rede por conta própria (há teste).
+- **Leitura**: só por `agendaColetarLeitura()` (fonte da Agenda, `js/fonte-agenda.js`). A página não acessa o banco nem a rede por conta própria (há teste). Exceção isolada (Lote 7): o cartão "Do seu e-mail" é um módulo à parte (`js/assinaturas.js`, só do dono), que lê o cache do Inbox e não entra nos grupos nem nas contagens da Agenda.
 - **Grupos**: os critérios e a ordem de sempre (o teste `tests/nucleo.test.mjs` compara com os de antes, borda a borda). "Sem retorno" (follow-up com mais de 10 dias) **não é atraso**:
   fica no próprio grupo, sem alerta, com a explicação de sempre. O que passa de 120 dias continua fora da página, como antes.
 - **Ações rápidas**: `proximaAcao` e `proximaAcoesDe` (js/sistema.js), os mesmos caminhos do funil e da Agenda. Feito = follow-up feito ou lembrete com `feito`; Adiar 3 dias = "fazer follow-up em" +3 dias;

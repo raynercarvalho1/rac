@@ -451,6 +451,8 @@
         h("div",{class:"vfil famacoes"},abf,add,akm,imp));
       root.appendChild(topo);
       var formBox=h("div");root.appendChild(formBox);
+      /* Lote 7 da auditoria: garantias encontradas nas notas da Central Fiscal (js/garantias.js, sob demanda; dono e casa) */
+      if(F.docs){var garBox=h("div",{class:"gar-box"});root.appendChild(garBox);precisa(["garantias"]).then(function(){garCartao(garBox,regs,function(){renderFamilia(quem)})},function(e){logErro("garantias",e)})}
       add.onclick=function(){abrirForm(null)};
       if(akm)akm.onclick=function(){formBox.innerHTML="";formBox.appendChild(veicKmForm(quem,regs,function(){renderFamilia(quem)},function(){formBox.innerHTML=""}));formBox.scrollIntoView({behavior:"smooth",block:"start"})};
       if(abf)abf.onclick=function(){abrirAb(null)};

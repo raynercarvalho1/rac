@@ -28,6 +28,12 @@
     editar:function(){var a=NUCLEO.wsAcharItem(WK.layout,it.id);if(!a||!wkEditarDireto())return;wkConfigurar({item:WK.layout.secoes[a.si].itens[a.ii],def:WIDGETS[it.tipo]},true)}}}
   function wkAnunciar(t){if(WK.anuncio)WK.anuncio.textContent=t}
   function wkOcultosPessoais(){var p=WK.pagina,r=null;WK.prefs.forEach(function(x){if(p&&x.pagina_id===p.id)r=x});return r?r.ocultos||[]:[]}
+  /* páginas no menu lateral (Lote 3 da auditoria, 20/12/2026): preferência do dono em pessoal.menuPaginas; o menu é desenhado por js/rotas.js (rotasPaginasMenu) */
+  function wkMenuLista(){return rotasPaginasLista()}
+  function wkNoMenu(id){return wkMenuLista().some(function(x){return x.id===id})}
+  function wkMenuPaginas(l){pessoalGravar("menuPaginas",rotasPaginasLista(l));rotasPersonalizar()}
+  /* renomear ou arquivar acerta o atalho do menu */
+  function wkMenuSincronizar(p,saiu){if(!wkNoMenu(p.id))return;wkMenuPaginas(saiu?wkMenuLista().filter(function(x){return x.id!==p.id}):wkMenuLista().map(function(x){return x.id===p.id?{id:x.id,titulo:p.titulo}:x}))}
   function wkFavorita(id){var f=false;WK.prefs.forEach(function(x){if(x.pagina_id===id&&x.favorita)f=true});return f}
   /* ---------- carregar ---------- */
   function renderWorkspace(a){
@@ -44,7 +50,10 @@
     trocar:function(n){WK.espacos=n.espacos.v}});
   function wkCarregar(paginaId){
     return Promise.resolve().then(function(){return SB.rpc("rac_iniciar_espacos")}).then(sbOk).then(function(lista){
-      WK.espacos=lista||[];var id=wkLS(WK_CHAVE_ESPACO+EU.id),achou=null,pess=null;
+      WK.espacos=lista||[];
+      /* o endereço #workspace/<página> (atalho do menu) abre a página no espaço dela, mesmo que o último espaço aberto seja outro */
+      if(!paginaId)return null;return SB.from("workspace_paginas").select("espaco_id").eq("id",paginaId).maybeSingle().then(function(r){var d=r&&r.data;if(Array.isArray(d))d=d[0];return d&&d.espaco_id||null},function(){return null})}).then(function(espPag){
+      var id=espPag||wkLS(WK_CHAVE_ESPACO+EU.id),achou=null,pess=null;
       WK.espacos.forEach(function(e){if(e.id===id)achou=e;if(e.tipo==="pessoal")pess=e});
       WK.espaco=achou||pess||WK.espacos[0]||null;
       if(!WK.espaco)throw new Error("nenhum espaço disponível para esta conta");
@@ -76,8 +85,8 @@
       WK.paginas.push(rows[0]);wkAbrirPagina(rows[0]);return rows[0]})}
   function wkPodeTipo(def){return !!def&&NUCLEO.wsPodeUsarTipo(def,wkCtxTipo()).ok}
   function wkRenomear(p,titulo){var t=NUCLEO.wsTituloOk(titulo,WK.paginas,p.id);if(!t.ok)return Promise.reject(new Error(t.motivo==="repetido"?"Já existe uma página com este nome.":"Nome inválido."));
-    return wkAtualizarPagina(p,{titulo:t.titulo}).then(wkSubstituirPagina)}
-  function wkArquivar(p){return wkAtualizarPagina(p,{arquivada_em:new Date().toISOString()}).then(function(){WK.paginas=WK.paginas.filter(function(x){return x.id!==p.id});wkLS(WK_CHAVE_RASCUNHO+EU.id+":"+p.id,null);wkAbrirPagina(NUCLEO.wsPaginaInicial(WK.paginas,WK.prefs))})}
+    return wkAtualizarPagina(p,{titulo:t.titulo}).then(function(r){wkSubstituirPagina(r);wkMenuSincronizar(r)})}
+  function wkArquivar(p){return wkAtualizarPagina(p,{arquivada_em:new Date().toISOString()}).then(function(){wkMenuSincronizar(p,true);WK.paginas=WK.paginas.filter(function(x){return x.id!==p.id});wkLS(WK_CHAVE_RASCUNHO+EU.id+":"+p.id,null);wkAbrirPagina(NUCLEO.wsPaginaInicial(WK.paginas,WK.prefs))})}
   function wkMoverPagina(p,delta){var ups=NUCLEO.wsMoverPagina(WK.paginas,p.id,delta);if(!ups.length)return Promise.resolve();
     return Promise.all(ups.map(function(u){return SB.from("workspace_paginas").update({ordem:u.ordem}).eq("id",u.id).select("*").then(sbOk).then(function(r){if(r&&r[0])wkSubstituirPagina(r[0])})}))}
   function wkPrefGravar(paginaId,campos){
@@ -247,7 +256,12 @@
   }
   function wkMenuPagina(botao){
     var p=WK.pagina,pode=wkPode("editar");
-    wkMenu(botao,[{rotulo:wkFavorita(p.id)?"✓ É minha página inicial":"Definir como minha página inicial",acao:function(){wkPrefGravar(p.id,{favorita:true}).then(wkDesenhar,function(e){wkAviso(wkMsg(e),"erro")})},desligado:wkFavorita(p.id)},
+    var abre=wkFavorita(p.id)&&PESSOAL.abertura==="workspace",noMenu=wkNoMenu(p.id);
+    wkMenu(botao,[{rotulo:wkFavorita(p.id)?"✓ É a página inicial da Minha Casa":"Definir como página inicial da Minha Casa",acao:function(){wkPrefGravar(p.id,{favorita:true}).then(wkDesenhar,function(e){wkAviso(wkMsg(e),"erro")})},desligado:wkFavorita(p.id)},
+      {rotulo:abre?"✓ O RAC abre nesta página":"Abrir o RAC nesta página",titulo:"Ao entrar no RAC, esta página aparece primeiro (muda também em Ajustes → Hoje e Início).",desligado:abre,
+        acao:function(){wkPrefGravar(p.id,{favorita:true}).then(function(){pessoalGravar("abertura","workspace");wkAviso("Pronto: o RAC passa a abrir em “"+p.titulo+"”.","ok");wkDesenhar()},function(e){wkAviso(wkMsg(e),"erro")})}},
+      {rotulo:noMenu?"Tirar do menu lateral":"Mostrar no menu lateral",titulo:"A página ganha um atalho próprio no menu, logo abaixo da Minha Casa.",
+        acao:function(){wkMenuPaginas(noMenu?wkMenuLista().filter(function(x){return x.id!==p.id}):wkMenuLista().concat([{id:p.id,titulo:p.titulo}]));wkAviso(noMenu?"A página saiu do menu.":"A página está no menu lateral.","ok")},desligado:!noMenu&&wkMenuLista().length>=8},
       {rotulo:"Nova página…",acao:function(){wkNovaPagina("vazia")},desligado:!pode},"-",{rotulo:"Renomear página…",acao:function(){var t=prompt("Novo nome da página:",p.titulo);if(t===null)return;wkRenomear(p,t).then(wkDesenhar,function(e){wkAviso(e.conflito?"A página mudou em outro aparelho. Atualize e tente de novo.":wkMsg(e),"erro")})},desligado:!pode},
       {rotulo:"Mover página para a esquerda",acao:function(){wkMoverPagina(p,-1).then(wkDesenhar,function(e){wkAviso(wkMsg(e),"erro")})},desligado:!pode},
       {rotulo:"Mover página para a direita",acao:function(){wkMoverPagina(p,1).then(wkDesenhar,function(e){wkAviso(wkMsg(e),"erro")})},desligado:!pode},

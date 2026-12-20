@@ -1309,6 +1309,7 @@ body.wk-no-arrasto{user-select:none;-webkit-user-select:none;cursor:grabbing}
 /* ===== Minha Casa (Lote 2 do novo RAC; js/widgets-modulos.js e js/workspace.js): widgets dos módulos e primeira utilização. Só tokens do Design System; nada de cor própria. ===== */
 .wm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:var(--rac-esp-3)}
 .wm-kpis .rac-kpi{min-width:0}
+.wm-kpis--3{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--rac-esp-2)}
 .wm-mais{display:flex;justify-content:flex-end;margin-top:var(--rac-esp-1)}
 .wk-item .rac-lista--leve .rac-linha-item{min-height:var(--rac-alvo)}
 .wk-item .rac-grafico{min-width:0}
@@ -1375,6 +1376,9 @@ body.wk-no-arrasto{user-select:none;-webkit-user-select:none;cursor:grabbing}
   .bg-res{grid-template-columns:30px minmax(0,1fr) auto}
 }
 .wm-tl .tl-lista{margin:0}
+/* widget que embute um cartão antigo (Esportes): o widget já tem título, então some o cabeçalho e a moldura do painel */
+.panel.wm-legado{margin:0;padding:0;border:0;background:none;box-shadow:none}
+.panel.wm-legado>.wh{display:none}
 
 /* ===== Captura universal, Caixa de entrada e Biblioteca (Lote 4 do novo RAC; js/captura.js e js/biblioteca.js). Mesmo Design System: faixa azul, cartões, chips, selos, estados. Só tokens --rac-*. ===== */
 .cap-uni{margin-bottom:var(--rac-esp-3)}

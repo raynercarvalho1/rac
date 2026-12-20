@@ -76,6 +76,12 @@ acoes           [{id, rotulo, rota}]              // "Ver mais" abre o módulo o
 
 Widgets das fases 3 a 7 entram no catálogo quando o módulo existir; o motor não precisa mudar (extensibilidade por registro).
 
+**Construtor de telas (Lote 3 da auditoria de 20/12/2026, implementado).** Pedido do dono: montar as próprias telas na Minha Casa sem pedir desenvolvimento. Entraram 13 widgets, todos só de leitura, em `js/widgets-modulos.js`:
+- pelos **provedores** (`wmFeed`, a mesma leitura da Timeline): `inbox.recentes` e `newsletter.edicoes` (privados), `fiscal.notas`, `compras.pedidos`, `memorias.recentes`, `familia.registros` e `veiculos.registros` (provedor `registros`, filtrados pelo tipo do evento), `lembretes.proximos` (próximos 30 dias, privado), `biblioteca.recentes` (privado);
+- **próprios**: `remedios.validade` (tabela `medicamentos`, contas `NUCLEO.medContagem`/`medLista`; privado por ser saúde), `radar.alertas` (`radar_alertas` + nomes de `radar_itens`), `mba.proximos` (fonte `mba`, privado), `esportes.jogos` (o cartão `wEsportes` do Início, sem o cabeçalho).
+- **Fora por decisão do dono:** Finanças, Minhas Finanças e cartões (nenhum widget).
+- Cada página pode ir para o **menu lateral** (⋯ → "Mostrar no menu lateral"; preferência do dono em `pessoal.menuPaginas`, até 8; o item aparece recuado sob a Minha Casa e some se ela estiver pausada) e virar a **tela de abertura** (⋯ → "Abrir o RAC nesta página": favorita da Minha Casa + `pessoal.abertura = "workspace"`). O endereço `#workspace/<página>` abre a página no espaço dela. Testes: `tests/minha_casa_construtor.test.mjs`.
+
 ### 4.3 Configuração e contrato de filtros
 
 - A configuração de uma instância é um **objeto JSON pequeno** (limite 4 KB), validado pelo `config` do tipo; chaves desconhecidas são preservadas, não descartadas.

@@ -182,3 +182,81 @@
   /* os espaços da pessoa (para o filtro e para dar id real ao "pessoal" e à "casa"); uma leitura por abertura */
   var WM_ESP=null;
   function provEspacosParaWidget(){if(WM_ESP)return WM_ESP;WM_ESP=Promise.resolve().then(function(){return SB.rpc("rac_iniciar_espacos")}).then(sbOk).then(function(l){return l||[]},function(){return []});setTimeout(function(){WM_ESP=null},60e3);return WM_ESP}
+  /* ---------- MÓDULOS PELOS PROVEDORES (Lote 3 da auditoria de 20/12/2026: "construtor de telas") ----------
+     Cada módulo vira um widget pelos MESMOS provedores da Timeline e da Busca (js/prov.js): nenhuma consulta própria, nenhuma cópia, nenhuma escrita.
+     Finanças, Minhas Finanças e cartões ficam de fora por decisão do dono. E-mail e Newsletter são privados (compartilhavel:false). */
+  function wmFeed(o){var ex={modulo:o.modulo};if(o.dono)ex.dono=true;
+    var cfg=[{chave:"limite",rotulo:"Quantos itens",tipo:"numero",min:3,max:10,padrao:o.limite||5}];
+    if(!o.proximos)cfg.push({chave:"periodo",rotulo:"Período",tipo:"periodo",padrao:o.periodo||"30d"});
+    cfg.push({chave:"resumo",rotulo:"Mostrar o resumo",tipo:"booleano",padrao:true});
+    widgetRegistrar({tipo:o.tipo,icone:o.icone,versao:1,titulo:o.titulo,categoria:o.categoria,dominio:o.prov,compartilhavel:!!o.compartilhavel,exige:ex,descricao:o.descricao,
+      tamanhos:{min:[4,0],padrao:[6,0],max:[12,8]},acoes:[{rotulo:"Abrir "+o.nome,rota:o.rota}],config:cfg,
+      renderizar:function(ctx){var hoje=hojeISO(),lim=ctx.config.limite,tipo=ctx.espaco&&ctx.espaco.tipo,per=o.proximos?null:NUCLEO.wsPeriodo(ctx.config.periodo,hoje);
+        return precisa(["prov-"+o.prov]).then(provEspacosParaWidget).then(function(esp){var op={limite:o.filtro?lim*4:lim*2,provedores:[o.prov],tipoEspaco:tipo,espacos:esp,tempo:6000};
+          if(o.proximos){op.ate=NUCLEO.somaDiasISO(hoje,o.dias||30);return provProximos(op)}op.de=per.de;op.ate=hoje;return provJanela(op)}).then(function(r){
+          var l=NUCLEO.tlDeduplicar(r.eventos).filter(o.filtro||function(){return true}).slice(0,lim);
+          if(r.falhas.length&&!l.length)throw new Error(o.nome+" não respondeu");
+          if(!l.length)return {vazio:true,texto:o.vazio+(o.proximos?"":" "+(ctx.config.periodo==="hoje"?"hoje":ctx.config.periodo==="mes"?"neste mês":"nos "+per.rotulo)+".")};
+          var corpo=h("div",{class:"rac-pilha wm-tl"},h("div",{class:"tl-lista"},l.map(function(e){return tlLinha(e,{resumo:ctx.config.resumo,data:true,compacto:true})})));
+          corpo.appendChild(wmMaisLink("Abrir "+o.nome,o.rota));return corpo})}})}
+  function wmTipoDe(pref){return function(e){return String(e.tipo||"").indexOf(pref)===0}}
+  wmFeed({tipo:"inbox.recentes",icone:"✉️",titulo:"E-mail: mensagens recentes",categoria:"Comunicação",prov:"inbox",modulo:"inbox",rota:"#inbox",nome:"o E-mail",dono:true,periodo:"7d",
+    descricao:"As mensagens mais recentes da Inbox, com remetente e assunto. Ler, responder e organizar continua na Inbox. Privado: não entra em espaço compartilhado.",vazio:"Nenhuma mensagem"});
+  wmFeed({tipo:"newsletter.edicoes",icone:"📰",titulo:"Newsletter: últimas edições",categoria:"Comunicação",prov:"newsletter",modulo:"newsletter",rota:"#newsletter",nome:"a Newsletter",dono:true,
+    descricao:"As edições mais recentes da Newsletter, com o resumo. Ler a edição completa continua na Newsletter.",vazio:"Nenhuma edição"});
+  wmFeed({tipo:"fiscal.notas",icone:"🧾",titulo:"Fiscal: notas recentes",categoria:"Compras",prov:"fiscal",modulo:"fiscal",rota:"#fiscal",nome:"a Central Fiscal",compartilhavel:true,
+    descricao:"As notas fiscais que entraram na Central Fiscal, com estabelecimento e valor. Conferir e classificar continua na Central Fiscal.",vazio:"Nenhuma nota"});
+  wmFeed({tipo:"compras.pedidos",icone:"📦",titulo:"Compras: pedidos online",categoria:"Compras",prov:"compras",modulo:"compras",rota:"#compras",nome:"os Pedidos",compartilhavel:true,
+    descricao:"Os pedidos de compra online mais recentes (loja, item e situação). O acompanhamento completo continua em Compras.",vazio:"Nenhum pedido"});
+  wmFeed({tipo:"memorias.recentes",icone:"📸",titulo:"Memórias: momentos recentes",categoria:"Família",prov:"memorias",modulo:"memorias",rota:"#memorias",nome:"as Memórias",compartilhavel:true,periodo:"12m",
+    descricao:"Os momentos registrados nas Memórias da família, do mais novo para o mais antigo. Fotos e álbum completo continuam em Memórias.",vazio:"Nenhum momento"});
+  wmFeed({tipo:"familia.registros",icone:"👨‍👩‍👧",titulo:"Família: registros recentes",categoria:"Família",prov:"registros",modulo:"olivia",rota:"#olivia",nome:"a Família",compartilhavel:true,periodo:"30d",filtro:wmTipoDe("familia."),
+    descricao:"Os registros recentes da família (consultas, vacinas, peso, marcos), com quem e quando. Cada linha abre a página do integrante.",vazio:"Nenhum registro da família"});
+  wmFeed({tipo:"veiculos.registros",icone:"🚗",titulo:"Veículos: manutenções e registros",categoria:"Casa",prov:"registros",modulo:"veiculos",rota:"#veiculos",nome:"os Veículos",compartilhavel:true,periodo:"12m",filtro:wmTipoDe("veiculos."),
+    descricao:"Os registros mais recentes dos veículos (revisões, abastecimentos, documentos). Cada linha abre a página do veículo.",vazio:"Nenhum registro de veículo"});
+  wmFeed({tipo:"lembretes.proximos",icone:"⏰",titulo:"Lembretes: próximos",categoria:"Dia",prov:"lembretes",modulo:"agenda",rota:"#agenda",nome:"a Agenda",dono:true,proximos:true,dias:30,
+    descricao:"Os lembretes dos próximos 30 dias, em ordem. Criar e concluir continua na Agenda.",vazio:"Nenhum lembrete nos próximos 30 dias."});
+  wmFeed({tipo:"biblioteca.recentes",icone:"📚",titulo:"Biblioteca: itens recentes",categoria:"Captura",prov:"biblioteca",modulo:"biblioteca",rota:"#biblioteca",nome:"a Biblioteca",dono:true,periodo:"30d",
+    descricao:"O que entrou por último na Biblioteca (links, notas e arquivos guardados). Organizar continua na Biblioteca.",vazio:"Nada novo na Biblioteca"});
+  /* ---------- WIDGETS PRÓPRIOS (Lote 3 da auditoria): lidos pelas mesmas tabelas e fontes que a tela do módulo já lê, sem escrita ---------- */
+  /* Remédios: os da casa que venceram ou vencem em breve (as contas são do núcleo, as mesmas da tela Remédios) */
+  widgetRegistrar({tipo:"remedios.validade",icone:"💊",versao:1,titulo:"Remédios: validade",categoria:"Saúde",dominio:"remedios",compartilhavel:false,exige:{modulo:"remedios"},
+    descricao:"Quantos remédios há em casa, quantos venceram e quais vencem em breve. Cadastrar, abrir e descartar continua em Remédios.",
+    tamanhos:{min:[4,0],padrao:[6,0],max:[12,6]},acoes:[{rotulo:"Abrir Remédios",rota:"#remedios"}],
+    config:[{chave:"limite",rotulo:"Quantos remédios listar",tipo:"numero",min:1,max:10,padrao:4}],
+    renderizar:function(ctx){var hoje=hojeISO();return Promise.resolve().then(function(){return SB.from("medicamentos").select("id,nome,quem,validade,situacao").order("validade")}).then(sbOk).then(function(itens){
+      var c=NUCLEO.medContagem(itens,hoje),l=NUCLEO.medLista(itens,{vencendo:true},hoje).slice(0,ctx.config.limite);
+      if(!c.total)return {vazio:true,texto:"Nenhum remédio cadastrado em casa."};
+      var corpo=h("div",{class:"rac-pilha"},h("div",{class:"wm-kpis wm-kpis--3"},rkKpi({rotulo:"Em casa",valor:c.total,href:"#remedios"}),rkKpi({rotulo:"Vencidos",valor:c.vencidos,href:"#remedios",destaque:c.vencidos>0}),rkKpi({rotulo:"Vencem logo",valor:c.vencem,href:"#remedios"})));
+      if(l.length)corpo.appendChild(rkLista(l.map(function(x){var q=NUCLEO.medRotulo(NUCLEO.MED_QUEM,x.m.quem);
+        return {titulo:x.m.nome,sub:(x.val.estado==="vencido"?"venceu em ":"vence em ")+dataBR(String(x.m.validade).slice(0,10))+(q&&x.m.quem!=="casa"?" · "+q:""),href:"#remedios"}}),true));
+      else corpo.appendChild(h("p",{class:"rac-t-legenda",text:"Nenhum remédio vencido ou vencendo."}));
+      corpo.appendChild(wmMaisLink("Abrir Remédios","#remedios"));return corpo})}});
+  /* Radar de preços: os alertas mais recentes (queda de preço, oferta) com o nome do item */
+  widgetRegistrar({tipo:"radar.alertas",icone:"📡",versao:1,titulo:"Radar: alertas de preço",categoria:"Compras",dominio:"radar",compartilhavel:true,exige:{modulo:"radar"},
+    descricao:"Os alertas mais recentes do Radar de preços: o item, o preço achado e quanto caiu. Acompanhar e ajustar os itens continua no Radar.",
+    tamanhos:{min:[4,0],padrao:[6,0],max:[12,6]},acoes:[{rotulo:"Abrir o Radar",rota:"#radar"}],
+    config:[{chave:"limite",rotulo:"Quantos alertas",tipo:"numero",min:1,max:10,padrao:4},{chave:"periodo",rotulo:"Período",tipo:"periodo",padrao:"30d"}],
+    renderizar:function(ctx){var hoje=hojeISO(),per=NUCLEO.wsPeriodo(ctx.config.periodo,hoje);
+      return Promise.resolve().then(function(){return SB.from("radar_alertas").select("id,item_id,tipo,motivo,pct,preco,criado_em").gte("criado_em",per.de).order("criado_em",{ascending:false}).limit(ctx.config.limite)}).then(sbOk).then(function(al){
+        if(!al.length)return {vazio:true,texto:"Nenhum alerta de preço nos "+per.rotulo+"."};
+        var ids=al.map(function(a){return a.item_id}).filter(Boolean);
+        return (ids.length?Promise.resolve().then(function(){return SB.from("radar_itens").select("id,nome").in("id",ids)}).then(sbOk):Promise.resolve([])).then(function(its){var nome={};its.forEach(function(i){nome[i.id]=i.nome});
+          return h("div",{class:"rac-pilha"},rkLista(al.map(function(a){var p=a.pct!=null&&isFinite(a.pct)?Math.round(Math.abs(a.pct))+"% abaixo":"";
+            return {titulo:nome[a.item_id]||a.motivo||"Item do Radar",sub:[a.preco!=null?wmReais(a.preco):"",p,wmData(a.criado_em)].filter(Boolean).join(" · "),href:"#radar"}}),true),wmMaisLink("Abrir o Radar","#radar"))})})}});
+  /* MBA: as próximas avaliações e aulas, pela fonte "mba" (a mesma que o RAC Hoje e a Agenda leem) */
+  widgetRegistrar({tipo:"mba.proximos",icone:"🎓",versao:1,titulo:"MBA: próximas aulas e entregas",categoria:"Dia",dominio:"mba",compartilhavel:false,exige:{modulo:"mba",dono:true},
+    descricao:"As próximas avaliações a entregar e as próximas aulas do MBA, com a data. O calendário completo continua no MBA.",
+    tamanhos:{min:[4,0],padrao:[6,0],max:[12,6]},acoes:[{rotulo:"Abrir o MBA",rota:"#mba"}],
+    config:[{chave:"limite",rotulo:"Quantos itens",tipo:"numero",min:2,max:10,padrao:4}],
+    renderizar:function(ctx){var hoje=hojeISO();return precisa(["fonte-mba"]).then(function(){return ctx.ler("mba")}).then(function(c){var d=(c&&c.v)||{aulas:[],avals:[]};
+      var av=(d.avals||[]).filter(function(a){return !a.feita&&a.ate&&a.ate>=hoje}).sort(function(a,b){return a.ate<b.ate?-1:1}).map(function(a){return {titulo:a.t,sub:"entrega até "+dataBR(a.ate)+(a.disc?" · "+a.disc:""),href:"#mba",o:a.ate}}),
+        au=(d.aulas||[]).filter(function(a){return a.data>=hoje}).sort(function(a,b){return (a.data+(a.hora||""))<(b.data+(b.hora||""))?-1:1}).map(function(a){return {titulo:a.t||"Aula",sub:"aula "+dataBR(a.data)+(a.hora?" às "+a.hora:""),href:"#mba",o:a.data}}),
+        l=av.concat(au).sort(function(a,b){return a.o<b.o?-1:a.o>b.o?1:0}).slice(0,ctx.config.limite);
+      if(!l.length)return {vazio:true,texto:"Nenhuma aula nem entrega pela frente."};
+      return h("div",{class:"rac-pilha"},rkLista(l,true),wmMaisLink("Abrir o MBA","#mba"))})}});
+  /* Esportes: o mesmo cartão de jogos do Início (wEsportes, js/app.js), sem o cabeçalho próprio, que o widget já tem */
+  widgetRegistrar({tipo:"esportes.jogos",icone:"⚽",versao:1,titulo:"Esportes: meus times",categoria:"Dia",dominio:"esportes",compartilhavel:true,exige:{modulo:"esportes"},
+    descricao:"Os jogos recentes e os próximos dos seus times e as últimas notícias, como no Início. A central completa continua em Esportes.",
+    tamanhos:{min:[4,0],padrao:[6,0],max:[12,8]},acoes:[{rotulo:"Abrir Esportes",rota:"#esportes"}],config:[],
+    renderizar:function(){return precisa(["esportes"]).then(function(){var p=wEsportes();p.classList.add("wm-legado");return p})}});

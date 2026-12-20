@@ -127,6 +127,9 @@ html.logado.rt #navgrp h4.areat{background:var(--rt-surface-1);font:600 12px/1.3
 html.logado.rt #navgrp h4.areat:first-of-type{padding-top:2px}
 html.logado.rt #navgrp a.it{min-height:44px;padding:9px 12px;border-radius:var(--rt-raio-1);gap:12px;font:500 14px/1.3 var(--f-ui);color:var(--rt-text-muted);margin-bottom:1px}
 html.logado.rt #navgrp a.it .ico{color:var(--rt-text-subtle)}
+/* páginas da Minha Casa no menu (Lote 3 da auditoria): recuadas sob a Minha Casa */
+html.logado.rt #navgrp a.it.it-pg{padding-left:30px;min-height:40px}
+html.logado.rt #navgrp a.it.it-pg .ico svg{width:15px;height:15px}
 html.logado.rt #navgrp a.it .ico svg{width:18px;height:18px}
 html.logado.rt #navgrp a.it:hover{background:var(--rt-surface-3);color:var(--rt-text)}
 html.logado.rt #navgrp a.it:hover .ico{color:var(--rt-text)}

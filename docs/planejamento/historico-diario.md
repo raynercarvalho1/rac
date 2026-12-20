@@ -3863,3 +3863,17 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Lote 3: construtor de telas na Minha Casa (widgets de todos os módulos, menos finanças; página própria no menu e como página inicial). A Minha Casa precisa sair da pausa quando o lote for ao ar.
+
+## 20/12/2026 · Lote 3 da auditoria: construtor de telas na Minha Casa (versão 2026-12-20.4)
+
+### 1. O que fizemos
+- O dono validou os Lotes 1 e 2 no iPhone.
+- **13 widgets novos na Minha Casa**, todos só de leitura (`js/widgets-modulos.js`): E-mail, Newsletter, Fiscal, Pedidos online, Memórias, Família, Veículos, Lembretes e Biblioteca pelos provedores da Timeline (`wmFeed`); Remédios (validade), Radar (alertas de preço), MBA (próximas aulas e entregas) e Esportes (o cartão do Início). Nenhum widget de Finanças, Minhas Finanças ou cartões (decisão do dono). E-mail, Newsletter, Lembretes, Biblioteca, Remédios e MBA são privados.
+- **Página no menu e como abertura:** no ⋯ da página, "Mostrar no menu lateral" (atalho recuado sob a Minha Casa, guardado em `pessoal.menuPaginas`) e "Abrir o RAC nesta página" (página inicial da Minha Casa + abertura do RAC). O endereço `#workspace/<página>` abre a página no espaço dela.
+- Testes: novo `tests/minha_casa_construtor.test.mjs` (catálogo, privacidade, só leitura, dados reais, menu e abertura no Chromium a 440 × 956); `workspace_casa_nucleo`, `workspace_tela`, `ajustes_menu`, `rotas`, `menu_lateral`, `csp` e os demais da Minha Casa passam. Validação visual no Chromium a 440 × 956, claro e escuro, sem rolagem lateral, e no computador com o atalho no menu.
+
+### 2. O que estamos fazendo
+- Publicação do lote (PR, CI, merge) e tirar a Minha Casa da pausa do dono; depois, a validação do dono no iPhone.
+
+### 3. O que vamos fazer
+- Lote 4: nota fiscal do e-mail entrando sozinha e a Lista dando baixa.

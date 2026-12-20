@@ -3817,9 +3817,10 @@ Família e da Casa.
 - **Lote 6 implementado e testado localmente:** cartão "No RAC" abaixo da prioridade, só quando há algo, com o que a Central Fiscal, compras, Agenda, lembretes, Captura, memórias, registros e Biblioteca têm ligado ao e-mail (origem, data e motivo; tocar abre a tela do item). Consultas por regras (números do assunto, remetente, organização do domínio) pela busca global dos provedores, uma vez por mensagem; nada gravado. Só site, sem migration nem função.
 - **Testes locais:** `tests/inbox_lote6.test.mjs` e os `inbox_*` verdes; validação visual `scripts/validacao_visual_inbox_lote6.mjs` sem rolagem lateral, sem texto cortado e itens ≥ 44 px (iPhone 440 × 956 e 1440, claro e escuro).
 - **Publicado e conferido:** PR #306 com CI completo verde e mesclado na `main` (commit `e2020a4`); site servindo `2026-12-20.1` (sw.js, app.js, inbox.js com `inboxContextoCartao` e nucleo.js com `inbContextoConsultas` conferidos em raynercarvalho.com.br). Sem migration nem função.
+- **Lote 6 validado pelo dono no iPhone real** depois da publicação ("Rodando perfeito").
 
 ### 2. O que estamos fazendo
-- Aguardando a validação do Lote 6 pelo dono no iPhone real (o "Rodando perfeito" recebido antes do merge ainda era da versão `2026-12-19.7`).
+- Nada em andamento no Inbox.
 
 ### 3. O que vamos fazer
-- Validação do Lote 6 pelo dono no iPhone real.
+- Próximo lote do Inbox a decidir com o dono (importação de contatos do provedor ficou adiada).

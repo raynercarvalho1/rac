@@ -275,7 +275,7 @@ test("páginas: criar vazia, nome repetido recusado, renomear, mover, página in
     await pag.waitForFunction(() => /Já existe uma página com este nome/.test(document.querySelector(".wk-folha").textContent)); await pag.fill('input[aria-label="Nome da página"]', "Fim de semana"); await pag.click(".wk-folha button:text-is('Criar página')");
     await pag.waitForSelector(".wk-edicao"); assert.match(await pag.textContent(".wk-vazio, .wk-pagina"), /vazia|Adicionar componente/); await barra(pag, "Concluir").click();
     assert.deepEqual(await pag.$$eval(".wk-aba:not(.wk-aba-nova)", (l) => l.map((e) => e.textContent)), ["Minha Casa", "Trabalho", "Fim de semana"]);
-    await pag.click('.wk-aba:has-text("Trabalho")'); await pag.click('button[aria-label="Mais ações da página"]'); await pag.click(".wk-menu-it:has-text('Definir como minha página inicial')");
+    await pag.click('.wk-aba:has-text("Trabalho")'); await pag.click('button[aria-label="Mais ações da página"]'); await pag.click(".wk-menu-it:has-text('Definir como página inicial da Minha Casa')");
     await pag.waitForSelector('.wk-aba:has-text("★ Trabalho")');
     await pag.click('button[aria-label="Mais ações da página"]'); await pag.click(".wk-menu-it:has-text('Mover página para a esquerda')"); await pag.waitForFunction(() => document.querySelector(".wk-aba").textContent.indexOf("Trabalho") >= 0);
     await pag.click('button[aria-label="Mais ações da página"]'); await pag.click(".wk-menu-it:has-text('Renomear')"); await pag.waitForSelector('.wk-aba:has-text("Meus atalhos")');

@@ -1,4 +1,4 @@
--- 104 · Pergunte ao RAC (Lote 8 da auditoria, decisão do dono em 20/12/2026: teto de US$ 10 por mês). PENDENTE de aplicação. Pode rodar de novo sem erro. Requer a 087 e a 102.
+-- 104 · Pergunte ao RAC (Lote 8 da auditoria, decisão do dono em 20/12/2026: teto de US$ 10 por mês). APLICADA em produção em 20/12/2026 (conferida por leitura: rac.pergunta em acoes_reais, fora de acoes_reais_casa, limites_modulo_usd.pergunta = 10, restrição ia_config_pergunta_so_dono). Pode rodar de novo sem erro. Requer a 087 e a 102.
 -- O que muda:
 --   1) ia_config: 'rac.pergunta' entra na lista de ações aceitas em REAL, fica proibida para a casa (a página é só do dono) e é ligada no modo REAL.
 --   2) teto do módulo: limites_modulo_usd.pergunta = 10 (US$ 10/mês para a ação rac.pergunta, conferido em ia_reservar desde a 087).

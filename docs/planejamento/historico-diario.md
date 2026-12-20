@@ -3948,3 +3948,16 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Lote 8: Pergunte ao RAC (teto de US$ 10/mês) e a revisão da semana.
 
+## 20/12/2026 · Lote 8 da auditoria: Pergunte ao RAC e revisão da semana (versão 2026-12-20.9)
+
+### 1. O que fizemos
+- **Pergunte ao RAC** (página `#pergunte`, só o dono, `js/pergunte.js`): a pergunta vira palavras de busca (`NUCLEO.perTermos`), o site procura nos provedores (e-mail, notas, compras, saúde, agenda, lembretes, família e casa, memórias, Caixa de entrada) e nos últimos 14 e próximos 30 dias, e manda à IA só a pergunta e até 60 fatos curtos, sem cartão nem finanças (`NUCLEO.perFatos`). A resposta mostra de onde veio (links para o original) e o que foi enviado; nada é gravado. A paleta (⌘K, "/" ou a lupa) ganhou "Pergunte ao RAC" e "Perguntar ao RAC: “texto”".
+- Ação nova `rac.pergunta` na `rac-ia` (Haiku, só REAL, só dono, sem demonstração): fontes só entre os fatos enviados, sem links, número fora dos fatos recusado. Migration `104_pergunte_ao_rac.sql`: ação aceita e ligada em REAL, proibida para a casa, teto de US$ 10/mês no módulo `pergunta`.
+- **Revisão da semana** (cartão "Sua semana" do RAC Hoje, sem IA): o sono desta semana contra a anterior (`NUCLEO.retroSono`) e os e-mails importantes ou sinalizados, com quantos ainda não foram lidos (o provedor do Inbox passa a marcar prioridade 2 neles).
+- Testes: novo `tests/pergunte_lote8.test.mjs`; listas de ações REAL (`alimentacao`, `newsletter`) e rotas (`rotas`) atualizadas. Visual no Chromium a 440 × 956, claro e escuro: sem rolagem lateral e sem erro.
+
+### 2. O que estamos fazendo
+- Publicação (SQL 104, função `rac-ia`, site) e validação do dono no iPhone.
+
+### 3. O que vamos fazer
+- Lote 9: anomalias, Siri e metas de saúde.

@@ -27,6 +27,8 @@
     {id:"agenda",cat:"agenda",acoes:[CAP_LEMBRETE],area:"hoje",titulo:"Agenda",grupo:"Painel",cor:"c-vagas",mods:["agenda"],abrir:function(){renderAgenda()},ico:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'},
     {id:"inbox",acoes:[CAP_EMAIL],area:"hoje",curto:"Inbox",titulo:"Inbox",grupo:"Painel",cor:"c-inicio",mods:["inbox"],abrir:function(p){renderInbox(p[1],p[2],p[3],p.refresh)},ico:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'},
     {id:"monitor",cat:"sistema",titulo:"Monitor de integrações",grupo:null,mods:["sistema"],abrir:function(){$("#ptitle").textContent="Monitor de integrações";renderMonitor()}},
+    /* Pergunte ao RAC (Lote 8 da auditoria): só o dono, sem item no menu; abre pela paleta (⌘K, "/" ou a lupa) */
+    {id:"pergunte",titulo:"Pergunte ao RAC",grupo:null,mods:["pergunte"],abrir:function(){$("#ptitle").textContent="Pergunte ao RAC";renderPergunte()}},
     {id:"busca",titulo:"Busca",grupo:null,mods:["sistema"],abrir:function(p){var q=decodeURIComponent(p.slice(1).join("/")||"");$("#ptitle").textContent="Busca";
       /* Lote 3: o dono tem a Busca global (provedores dos módulos); a casa (Fernanda) segue com a busca de antes, sem mudança */
       if(isOwner())precisa(["busca"]).then(function(){renderBuscaGlobal(q)},function(e){logErro("busca",e);renderBusca(q)});else renderBusca(q)}},

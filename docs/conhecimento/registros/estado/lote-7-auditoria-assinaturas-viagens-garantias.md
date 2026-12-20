@@ -3,7 +3,7 @@ titulo: Lote 7 da auditoria de 20/12/2026: assinaturas e viagens pelo e-mail, ga
 tipo: estado
 categoria: estado
 tags: estado, assinaturas, viagens, garantias
-estado: ativo
+estado: substituido
 origem: Lote 7 da auditoria
 data: 2026-12-20
 relacionados: estado/lote-6-auditoria-experiencia-paleta-icone-offline-login, decisao/assinaturas-viagens-do-email-e-garantias-das-notas

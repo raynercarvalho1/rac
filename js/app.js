@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-20.2",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-20.3",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -111,7 +111,7 @@
     return ph}
   /* a seção não abriu: mostra o motivo e um botão que tenta de novo (o módulo que falhou é pedido outra vez) */
   function rotaFalhou(top,e){
-    var v=document.querySelector("#"+top+" .stack, #"+top);tabs.forEach(function(t){document.getElementById(t).hidden=(t!==top)});if(!v)return;
+    var v=document.querySelector("#"+top+" .stack, #"+top);tabs.forEach(function(t){var el=document.getElementById(t);if(el)el.hidden=(t!==top)});if(!v)return;
     var bt=h("button",{type:"button",class:"ghostbtn",text:"Tentar de novo"}),p=h("div",{class:"panel"},h("p",{class:"empty",text:"Não consegui abrir esta seção agora ("+e.message+"). Tente de novo."}),bt);
     bt.onclick=function(){if(p.parentNode)p.parentNode.removeChild(p);route()};v.insertBefore(p,v.firstChild)}
   var ROTA_REFRESH=false;   /* true só enquanto a atualização automática (atuPadrao) redesenha a página: a página não deve ser REINICIADA (fechar a leitura aberta, perder o rascunho) */
@@ -124,7 +124,9 @@
     if(PAPEL==="casa"&&DA_CASA.indexOf(top)<0){top="mercado";parts=["mercado"]}
     var faltam=(ROTA_MODS[top]||[]).filter(function(n){return !MOD_OK[n]});
     if(faltam.length){precisa(faltam).then(route,function(e){logErro("módulo",e);rotaFalhou(top,e)});return}
-    tabs.forEach(function(t){document.getElementById(t).hidden=(t!==top)});
+    /* a seção pode faltar quando o index.html guardado é mais velho que o app.js (atualização no meio, erro de 19/12/2026): não quebra; recarrega uma vez para pegar o HTML novo */
+    if(!document.getElementById(top)){logErro("página",new Error("seção #"+top+" ausente no HTML (versão misturada)"));try{if(!sessionStorage.getItem("rac-recarga-secao")){sessionStorage.setItem("rac-recarga-secao","1");location.reload();return}}catch(e){}}
+    tabs.forEach(function(t){var el=document.getElementById(t);if(el)el.hidden=(t!==top)});
     document.documentElement.setAttribute("data-sec",top);atuBotao();if(!ATU.rodando)atuAviso("");
     if(top!=="eddie"&&top!=="olivia"&&top!=="veiculos")fundoPagina(null);
     /* voltar à página inicial (o Hoje, para o dono) em todas as páginas (a esposa não tem página inicial) */

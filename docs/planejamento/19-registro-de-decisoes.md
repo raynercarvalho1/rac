@@ -617,3 +617,11 @@ Pedido do dono (auditoria completa da Central de Compras depois de duas compras 
 - **Duplicata do histórico sai das tabelas vivas com cópia integral em `compras_revisoes` (tabela nova, só leitura para o site), e volta com os mesmos ids em "Desfazer".** **Motivo:** cerca de 20 leitores usam `notas`, `itens` e a view `compras` (Central, Finanças, widgets, Radar, Hoje, Edge Function garmin); marcar a linha exigiria mudar todos e qualquer leitor esquecido voltaria a somar. Arquivar na origem corrige toda agregação de uma vez e preserva o registro original.
 - **Nada é arquivado sozinho: o dono ou a casa decide, com segundo toque.** **Motivo:** pedido do dono (não excluir sem evidência suficiente); a casa tem os mesmos poderes na Central desde 20/11/2026.
 
+
+## 36. Auditoria completa de 20/12/2026: roteiro de 10 lotes, sem MFA e sem finanças nas automações
+Levantamento de segurança, design e funcionalidades pedido pelo dono, seguido de grill (20/12/2026). RAC Knowledge: `decisao/roteiro-10-lotes-auditoria-2026-12-20`, `decisao/sem-mfa-nem-passo-extra-no-login`, `decisao/cartoes-e-financas-fora-das-automacoes`.
+- **Sem segunda etapa nem passo extra no login ou em ações.** **Motivo:** decisão do dono (uso sem fricção). A proteção sem passo extra vem da CSP, da função `garmin` fechada para a casa e das actions fixadas por SHA. O logout não apaga dados do aparelho e os links não são filtrados (o dono recusou as duas coisas).
+- **Menu enxuto pela pausa que já existe (Ajustes → Módulos), não por código.** **Motivo:** é reversível pelo próprio dono e não mexe no menu da casa. Pausados: Carreira, Rede, Estudos, Conexões e Vagas (os dados ficam guardados); MBA e X seguem.
+- **A Minha Casa vira o construtor de telas do dono (Lote 3).** **Motivo:** o dono quer montar as próprias telas sem pedir desenvolvimento; a estrutura (páginas, grade, catálogo) já existe e falta catálogo de widgets.
+- **Cartões, Finanças e Minhas Finanças ficam fora das automações e das ideias novas; as duas telas de dinheiro não são fundidas.** **Motivo:** decisão do dono.
+- **Automação grava direto só quando a regra é exata (com desfazer); com dúvida ou IA, vira sugestão.** **Motivo:** o dono não quer passos a mais, e a regra "a IA nunca grava" continua valendo.

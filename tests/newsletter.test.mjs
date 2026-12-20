@@ -640,7 +640,7 @@ test("robô: o workflow de notícias coleta a Newsletter uma vez por turno (6h, 
   assert.match(w, /- cron: "40 \* \* \* \*"/, "a Newsletter tem várias chances em cada turno");
   assert.match(w, /python scripts\/atualizar_newsletter\.py --se-preciso/, "no agendamento, só coleta o turno que ainda não tem coleta");
   assert.match(w, /if \[ "\$\{\{ github\.event_name \}\}" = "workflow_dispatch" \]; then\n\s+python scripts\/atualizar_newsletter\.py\n/, "na mão, coleta sempre");
-  assert.match(w, /uses: actions\/checkout@v4\n\s+with:\n\s+ref: main/, "a rodada que esperou na fila vê a coleta da anterior");
+  assert.match(w, /uses: actions\/checkout@[0-9a-f]{40} # v4[.\d]*\n\s+with:\n\s+ref: main/, "a rodada que esperou na fila vê a coleta da anterior");
   for (const s of ["atualizar_noticias", "atualizar_tecdados", "atualizar_rumores"])
     assert.match(w, new RegExp(`if: github\\.event\\.schedule != '40 \\* \\* \\* \\*'\\n(\\s+continue-on-error: true.*\\n)?\\s+run: python scripts/${s}\\.py`), s + " fica fora da rodada só da Newsletter");
   assert.match(w, /concurrency:\n\s+group: noticias\n\s+cancel-in-progress: false/, "uma rodada por vez");

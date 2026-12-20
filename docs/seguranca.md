@@ -150,12 +150,14 @@ A Fernanda faz o mesmo no iPhone dela, com a conta dela.
 | Visitante sem login (`anon`) | `revoke all` em todas as tabelas; `tests/seguranca.test.mjs` e `tests/banco.test.mjs` conferem no banco de verdade |
 | Storage | `familia` e `backups` privados; caminho começa pela conta (`<dono>/...`); `backups` só leitura para o dono |
 | Funções `security definer` | `search_path` vazio ou fixo, `execute` revogado de `public`/`anon`; só `ping()` é aberta (não lê dado) |
-| Edge Functions | `garmin` (não alterada), `rac-ia`, `rac-newsletter`: recusam quem não entrou ou não tem a senha da rotina; CORS só para o site |
+| Edge Functions | `garmin` (recusa membros da casa desde 20/12/2026, fora as notificações), `rac-ia`, `rac-newsletter`: recusam quem não entrou ou não tem a senha da rotina; CORS só para o site |
 | Segredos | só a chave pública no código; VAPID em `rac_segredos` (sem acesso pelo site); senha da rotina no Vault |
 | **Corrigido** | restauração que sobrescrevia linhas e anexos sem prévia; restauração que reativava a chave dos atalhos; backup sem `lista`/`bebe` e com a chave do Google Maps |
 | **Novo** | a senha sozinha não bastava mesmo para quem quisesse 2ª etapa → trava `aal2` no banco (022) |
 | Atenção | `pessoal.atalho` guarda só o SHA-256 da chave (a chave nunca é guardada) — fora do backup; `erros` aceita insert do próprio dono (registro de falhas, sem risco a terceiros) |
-| Recomendado ao dono (painel) | Authentication → Policies/Providers: senha mínima de 8+ caracteres; "Leaked password protection" (só no Pro; o projeto está no Free, aviso do linter aceito pelo dono em 11/12/2026, compensado pelo MFA obrigatório); conferir em Authentication → Multi-Factor que o TOTP está "Enabled" |
+| Recomendado ao dono (painel) | Authentication → Policies/Providers: senha mínima de 8+ caracteres; "Leaked password protection" (só no Pro; o projeto está no Free, aviso do linter aceito pelo dono em 11/12/2026). **MFA: decisão do dono em 20/12/2026 de não usar 2ª etapa nem nenhum passo extra no login**; a trava `aal2` (022) só age para quem cadastra fator, então a proteção da conta é a senha. Compensações sem passo extra (auditoria de 20/12/2026): CSP no `index.html` (`tests/csp.test.mjs`), função `garmin` recusa membros da casa, actions dos workflows fixadas por SHA |
+
+**Content-Security-Policy (20/12/2026):** meta no `<head>` do `index.html`. Só roda script do próprio site, de `cdn.jsdelivr.net`, `cdnjs.cloudflare.com`, `unpkg.com` e do Google (login e mapa); o único script embutido (tema) entra pela hash; `object-src 'none'`, `base-uri 'none'`. Biblioteca nova de outro host, ou mudança no script do tema, exige atualizar a política (o `tests/csp.test.mjs` reprova e, no Chromium, abre as telas do dono e da casa sem nenhuma violação). O GitHub Pages não envia cabeçalhos, então `frame-ancestors` não existe.
 
 A conferência viva fica em `seguranca_estado()` (022): tabelas sem RLS, tabelas que `anon` lê, tabelas pessoais sem a trava,
 cofres públicos e funções privilegiadas abertas a `anon`. Só nomes, nenhum dado.

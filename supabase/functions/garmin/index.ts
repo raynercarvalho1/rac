@@ -1059,6 +1059,10 @@ async function atender(req: Request): Promise<Response> {
       /* o teste passa pelo carteiro como "sistema.teste": sai mesmo com a Central desligada (pedido na hora), nunca para a casa (096) */
       return responder({ ok: true, resultado: await pushPara(admin(), u.user.id, { titulo: "Dia a Dia RAC", corpo: "Notificações funcionando neste aparelho ✓", url: "./#ajustes/notificacoes", tag: "teste" }, "sistema", "teste") });
     }
+    /* o token Garmin é do dono: quem é membro da casa (membros) não sincroniza nem lê treinos (saúde não é compartilhável; auditoria 20/12/2026) */
+    const { data: mb, error: mbErr } = await admin().from("membros").select("dono").eq("membro", u.user.id).maybeSingle();
+    if (mbErr) return responder({ erro: "não deu para conferir o acesso" }, 500);
+    if (mb) return responder({ erro: "a Saúde é só do dono" }, 403);
     const tok = await token();
     const hoje = iso(new Date(Date.now() - 3 * 3600e3)); // horário de Brasília
 

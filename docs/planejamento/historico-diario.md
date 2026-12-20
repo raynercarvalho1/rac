@@ -3843,3 +3843,22 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Dono: conferir no cupom em papel se a compra da Raia é de 16 ou 19/12 (se for 19/12: Decisões tomadas → Desfazer e Manter a de 19/12).
+
+## 20/12/2026 · Auditoria completa do site, grill com o dono e Lotes 1 e 2 (segurança invisível e menu enxuto, versão 2026-12-20.3)
+
+### 1. O que fizemos
+- **Levantamento completo** (só leitura) de segurança, design e UX, e funcionalidades módulo a módulo, com linter do Supabase, registro de erros de produção e capturas no Chromium. O relatório ficou fora do repositório, porque é público.
+- **Grill com o dono:** roteiro de 10 lotes aprovado (`docs/planejamento/19-registro-de-decisoes.md`, seção 36). Sem MFA e sem passo extra. Cartões e finanças ficam fora. A Minha Casa vira o construtor de telas.
+- **Lote 1 (segurança invisível):**
+  - **CSP no `index.html`:** script só do site, das CDNs e do Google; o tema entra pela hash. Novo `tests/csp.test.mjs`, com a política, as hashes, nenhum `on*` embutido e as telas do dono e da casa no Chromium sem violação. Conferido à parte que pdf.js, sql.js, Leaflet, Tesseract e o login do Google funcionam, e que um script injetado é bloqueado.
+  - **Função `garmin`:** recusa membros da casa (as notificações seguem).
+  - **Actions dos workflows `noticias`, `vagas`, `testes` e `segredos`:** fixadas por SHA, com teste novo.
+  - **`route()` (`js/app.js`):** não quebra mais quando o HTML guardado é mais velho que o app.js. Era o erro de 19/12, que agora recarrega uma vez.
+  - **Proteção contra senha vazada:** impossível no plano Free do Supabase (só existe no Pro).
+- **Lote 2 (menu enxuto):** Carreira, Rede, Estudos e Conexões entraram na pausa do dono (Ajustes → Módulos), junto com Vagas, Caixa, Finanças e Minha Casa, que já estavam lá. A gravação foi feita em produção e conferida por leitura. Os dados continuam guardados, o menu da casa não muda, e tudo é reversível em Ajustes.
+
+### 2. O que estamos fazendo
+- PR dos Lotes 1 e 2, publicação da função `garmin` e do site, e validação dos dois juntos no iPhone.
+
+### 3. O que vamos fazer
+- Lote 3: construtor de telas na Minha Casa (widgets de todos os módulos, menos finanças; página própria no menu e como página inicial). A Minha Casa precisa sair da pausa quando o lote for ao ar.

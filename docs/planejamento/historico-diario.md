@@ -3878,3 +3878,18 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Lote 4: nota fiscal do e-mail entrando sozinha e a Lista dando baixa.
+
+## 20/12/2026 · Lote 4 da auditoria: notas do e-mail e baixa na Lista (versão 2026-12-20.5)
+
+### 1. O que fizemos
+- O dono validou o Lote 3 no iPhone.
+- **Notas que chegaram por e-mail** (Central Fiscal, só o dono, `js/fiscal-email.js`): o RAC procura no Inbox os e-mails dos últimos 120 dias com cara de nota. O XML anexo é baixado e lido sozinho, e a nota aparece pronta para o "Estou de acordo". O PDF (DANFE) é lido pela IA só com o toque. O e-mail sem anexo vira atalho para a mensagem, e o que foi resolvido sai da lista.
+- **Não grava sozinho:** a nota gravada é imutável (sem desfazer), e a regra aprovada só deixa a automação gravar com desfazer. Decisão registrada (`docs/planejamento/19-registro-de-decisoes.md`, seção 36).
+- **A Lista dá baixa sozinha:** depois do "Estou de acordo", os itens a comprar que a nota comprou são marcados como comprados, com "Desfazer" (`NUCLEO.lstBaixaDaNota`, regra conservadora). Vale para o dono e para a casa.
+- Testes: novo `tests/fiscal_email_lista.test.mjs` (regras puras, quadro do e-mail, baixa e desfazer, escopo). Os testes da Central Fiscal passam. Visual no Chromium a 440 × 956, claro e escuro, sem rolagem lateral.
+
+### 2. O que estamos fazendo
+- Publicação do lote (PR, CI, merge) e conferência do site; depois, a validação do dono no iPhone.
+
+### 3. O que vamos fazer
+- Lote 5: estoque da casa e remédios na Lista.

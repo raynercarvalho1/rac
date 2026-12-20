@@ -2282,3 +2282,11 @@ html.imprimindo.logado.rt .app,html.imprimindo .inb-janela,html.imprimindo .inb-
 .inb-ia-rev{padding:var(--rac-esp-3);border-radius:var(--rac-raio-2);background:var(--rac-papel-2)}
 .inb-ia-rev-linha{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--rac-esp-2)}
 .inb-ia-rascunho{margin:0;padding:var(--rac-esp-3);border-radius:var(--rac-raio-2);background:var(--rac-papel-2);font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Central Fiscal · notas que chegaram por e-mail (Lote 4 da auditoria, 20/12/2026): um cartão por e-mail, em coluna, sem rolagem lateral no celular */
+.fxe-lista{list-style:none;margin:var(--rac-esp-3) 0 0;padding:0;display:grid;gap:var(--rac-esp-2)}
+.fxe-item{display:flex;flex-direction:column;gap:var(--rac-esp-1);padding:var(--rac-esp-3);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-2);min-width:0}
+.fxe-assunto{overflow-wrap:anywhere;line-height:1.35}
+.fxe-item .vfil{display:flex;flex-wrap:wrap;gap:var(--rac-esp-2);margin-top:var(--rac-esp-1)}
+.fxe-item .vfil>*{margin:0}
+.fxe-item a.ghostbtn{text-decoration:none;display:inline-flex;align-items:center}

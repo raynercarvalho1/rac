@@ -533,3 +533,15 @@ Critério aritmético aplicado: soma dos valores brutos dos itens contra `valor_
 As três notas sem entrada no Mercado são: uma nota por imagem em contingência e duas notas XML autorizadas. A ausência de entrada foi registrada como estado do fluxo, não classificada automaticamente como erro: a contingência pode aguardar regularização e as duas notas XML permanecem apenas na Central Fiscal. Não houve alteração de dados.
 
 **Conclusão:** 31/31 notas têm itens e documento registrado; a consistência aritmética interna foi confirmada em 31/31. A qualidade semântica da leitura já aceita é considerada concluída por decisão do proprietário. Não solicitar arquivos originais em auditorias futuras para repetir essa validação.
+
+## Notas do e-mail e baixa na Lista (Lote 4 da auditoria de 20/12/2026; versão 2026-12-20.5)
+
+**Notas do e-mail (só o dono, `js/fiscal-email.js`).** Ao abrir a Central Fiscal, o RAC procura no Inbox (`inbox_mensagens_ref`, últimos 120 dias, até 12 e-mails) os assuntos com cara de nota (`NUCLEO.fxeEhNota`: nota fiscal, NF-e, NFC-e, DANFE, cupom ou documento fiscal, com limite de palavra para não confundir "conferência"). Para cada e-mail:
+- **XML anexo:** baixado pelo `rac-inbox` (`ler_mensagem` + `baixar_anexo`, em memória) e lido no aparelho, sem custo, pela mesma leitura da Central (`fxFila`); a nota aparece pronta para o "Estou de acordo". Se a pessoa já estiver lendo outras notas, aparece o botão "Ver a nota do e-mail" em vez de trocar a tela.
+- **PDF (DANFE):** só com o toque em "Ler o PDF com a IA" (a IA custa e nunca grava).
+- **Sem anexo** (a loja manda o link): aviso e atalho "Abrir o e-mail".
+- Resolvido (gravado, repetido, já existente ou "Já resolvi") sai da lista: `pessoal.fiscalEmail.feitos` (até 300 ids de e-mail).
+
+**Por que não grava sozinho:** a nota fiscal gravada é imutável no banco (`notas_fiscais_docs_imutavel` impede apagar documento registrado), então não existe "desfazer"; pela decisão do roteiro (automação grava direto só com regra exata **e** desfazer), a nota do e-mail chega lida e pronta, e o "Estou de acordo" continua a única confirmação humana (decisão de 16/11/2026).
+
+**Baixa na Lista (dono e casa).** Depois do "Estou de acordo" (XML, PDF ou foto), os itens **a comprar** da Lista que a nota comprou são marcados como comprados (`feito`, `feito_em`), com "Desfazer" na hora. Regra (`NUCLEO.lstBaixaDaNota`): todas as palavras do item da Lista estão na descrição do produto, a primeira palavra do item abre a descrição ("Leite" casa com "LEITE UHT INTEGRAL", não com "DOCE DE LEITE"; "Leite zero" não casa com o integral), plural e acento não importam, cada linha da nota dá baixa em um item só. Falha aqui nunca mexe na nota. Testes: `tests/fiscal_email_lista.test.mjs`.

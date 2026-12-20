@@ -26,7 +26,7 @@
     try{SB.storage.from("familia").createSignedUrls(p,3600).then(function(r){(r.data||[]).forEach(function(x){if(x.signedUrl)RMD.urls[x.path]=x.signedUrl});rmdDesenhar()},function(e){logErro("remedios",e)})}catch(e){logErro("remedios",e)}}
 
   function rmdDesenhar(){var corpo=RMD.raiz&&RMD.raiz.querySelector(".cx-corpo");if(!corpo)return;corpo.innerHTML="";var hoje=hojeISO();
-    if(RMD.msg){corpo.appendChild(rkAlerta(RMD.msg.tipo,RMD.msg.titulo,RMD.msg.texto||"",null));RMD.msg=null}
+    if(RMD.msg){corpo.appendChild(rkAlerta(RMD.msg.tipo,RMD.msg.titulo,RMD.msg.texto||"",RMD.msg.acao||null));RMD.msg=null}
     if(RMD.erro&&RMD.itens==null){var t=rkBtn("sec","Tentar de novo");t.onclick=function(){RMD.erro=null;rmdCarregar()};
       corpo.appendChild(rkEstado("erro","Não consegui ler os remédios agora ("+RMD.erro.slice(0,80)+"). Confira a internet e tente de novo.",t));return}
     if(RMD.itens==null){corpo.appendChild(rkEstado("carregando","Lendo os remédios da casa…"));return}
@@ -83,7 +83,7 @@
       rmdGravar(m,reg,foto.files,status,novo?"Remédio cadastrado: "+reg.nome+".":"Remédio atualizado: "+reg.nome+".",salvar)};
     if(!novo){
       if(NUCLEO.medAtivo(m)){var acab=rkBtn("sec","Acabou"),desc=rkBtn("sec","Descartei");
-        acab.onclick=function(){rmdSituacao(m,"acabou",m.nome+" marcado como acabou: saiu dos avisos.")};
+        acab.onclick=function(){rmdSituacao(m,"acabou",m.nome+" marcado como acabou: saiu dos avisos.",true)};
         desc.onclick=function(){rmdSituacao(m,"descartado",m.nome+" descartado: saiu dos avisos.")};extra.push(acab,desc)}
       else{var vol=rkBtn("sec","Voltou para casa");vol.onclick=function(){rmdSituacao(m,"guardado",m.nome+" de volta à lista.")};extra.push(vol)}
       var ap=rkBtn("perigo","Apagar");ap.onclick=function(){if(!confirm("Apagar "+m.nome+"? Use só para cadastro errado; para o que acabou, use Acabou ou Descartei."))return;rmdApagar(m)};extra.push(ap)}
@@ -105,9 +105,21 @@
       if(m.id)return SB.from("medicamentos").update(reg).eq("id",m.id).then(sbOk);
       if(id)reg.id=id;return SB.from("medicamentos").insert(reg).then(sbOk)})
     .then(function(){RMD.salvando=false;RMD.form=null;RMD.msg={tipo:"ok",titulo:okTexto};rmdCarregar()},function(e){rmdFalhou(e,status,botao)})}
-  function rmdSituacao(m,sit,okTexto){var o={};Object.keys(m).forEach(function(k){o[k]=m[k]});o.situacao=sit;o.descartado_em=null;
+  function rmdSituacao(m,sit,okTexto,repor){var o={};Object.keys(m).forEach(function(k){o[k]=m[k]});o.situacao=sit;o.descartado_em=null;
     var reg=NUCLEO.medRegistro(o);SB.from("medicamentos").update({situacao:reg.situacao,descartado_em:reg.descartado_em}).eq("id",m.id).then(sbOk)
-      .then(function(){RMD.form=null;RMD.msg={tipo:"ok",titulo:okTexto};rmdCarregar()},function(e){logErro("remedios",e);RMD.msg={tipo:"aviso",titulo:"Não salvou",texto:String(e&&e.message||e).slice(0,140)};rmdDesenhar()})}
+      .then(function(){return repor?rmdRepor(m).then(null,function(e){logErro("remedios (lista)",e);return null}):null})
+      .then(function(id){RMD.form=null;RMD.msg={tipo:"ok",titulo:okTexto};if(id)rmdReporAviso(m,id);rmdCarregar()},function(e){logErro("remedios",e);RMD.msg={tipo:"aviso",titulo:"Não salvou",texto:String(e&&e.message||e).slice(0,140)};rmdDesenhar()})}
+  /* Lote 5 da auditoria (20/12/2026): "Acabou" e não sobrou outra caixa boa em casa → o remédio entra na Lista de compras (regra exata, NUCLEO.remediosParaRepor),
+     com Desfazer no aviso. Já aberto na Lista não entra de novo. Dono e casa (a Lista e os remédios são da casa). Devolve o id do item ou null. */
+  function rmdRepor(m){var hoje=hojeISO(),agora=new Date().toISOString(),k=NUCLEO.chaveProduto(m.nome);
+    var meds=(RMD.itens||[]).map(function(x){if(x.id!==m.id)return x;var o={};Object.keys(x).forEach(function(c){o[c]=x[c]});o.situacao="acabou";o.atualizado_em=agora;return o});
+    return SB.from("lista").select("item").eq("tipo","compra").eq("feito",false).then(sbOk).then(function(ab){
+      if(!NUCLEO.remediosParaRepor(meds,hoje,ab||[]).some(function(x){return x.chave===k}))return null;
+      var id=novoId();return SB.from("lista").insert({id:id,tipo:"compra",item:String(m.nome).slice(0,200)}).then(sbOk).then(function(){return id})})}
+  function rmdReporAviso(m,id){var des=rkBtn("sec","Desfazer",{"aria-label":"Tirar "+m.nome+" da Lista de compras"});
+    RMD.msg.texto="Não há outra caixa em casa: entrou na Lista de compras.";RMD.msg.acao=des;
+    des.onclick=function(){des.disabled=true;SB.from("lista").delete().eq("id",id).then(sbOk).then(function(){RMD.msg={tipo:"info",titulo:m.nome+" saiu da Lista de compras."};rmdDesenhar()},
+      function(e){des.disabled=false;logErro("remedios (lista)",e)})}}
   function rmdApagar(m){SB.from("medicamentos").delete().eq("id",m.id).then(sbOk).then(function(){
       var p=(m.arquivos||[]).map(function(a){return a.path}).filter(Boolean);if(p.length)SB.storage.from("familia").remove(p).then(null,function(e){logErro("remedios",e)});
       RMD.form=null;RMD.msg={tipo:"ok",titulo:"Apagado: "+m.nome+"."};rmdCarregar()},function(e){logErro("remedios",e);RMD.msg={tipo:"aviso",titulo:"Não apagou",texto:String(e&&e.message||e).slice(0,140)};rmdDesenhar()})}

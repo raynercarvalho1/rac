@@ -3,7 +3,7 @@ titulo: Lote 4 da auditoria de 20/12/2026: notas do e-mail na Central Fiscal e b
 tipo: estado
 categoria: estado
 tags: estado, fiscal, inbox, lista
-estado: ativo
+estado: substituido
 origem: Lote 4 da auditoria
 data: 2026-12-20
 relacionados: estado/lote-3-auditoria-construtor-de-telas, decisao/nota-do-email-pronta-sem-gravar-sozinha

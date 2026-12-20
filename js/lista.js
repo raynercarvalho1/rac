@@ -34,7 +34,7 @@
     var ta=h("textarea",{rows:"5",placeholder:"Cole aqui a lista do Notas (um item por linha; marcadores e caixinhas são ignorados)"}),imp=h("button",{type:"button",class:"ghostbtn",text:"Adicionar todos"});
     imp.onclick=function(){var linhas=ta.value.split(/\n/).filter(function(l){return l.trim()&&!/^\s*(?:☑|✅|✓|\[[xX]\])/.test(l)});ta.value="";listaAdicionar(linhas,COMPRAS.tipo)};
     root.appendChild(h("details",{class:"panel famvals"},h("summary",{text:"Colar a lista do Notas"}),h("div",{class:"wform"},ta,h("div",{class:"vfil"},imp),h("p",{class:"sub",text:"Itens já marcados no Notas (☑) ficam de fora."}))));
-    if(COMPRAS.tipo==="compra"){var prev=h("div",{class:"stack",id:"listaprev"});root.appendChild(prev);if(isOwner())root.appendChild(listaAtalhos())}
+    if(COMPRAS.tipo==="compra"){COMPRAS.meds=null;COMPRAS.estoqueAviso=null;root.appendChild(h("div",{class:"stack",id:"listaauto"}));root.appendChild(h("div",{class:"stack",id:"listarem"}));var prev=h("div",{class:"stack",id:"listaprev"});root.appendChild(prev);if(isOwner())root.appendChild(listaAtalhos())}
     listaCarregar().then(function(){desenharLista();if(COMPRAS.tipo==="compra")listaPrevisao();return listaSugestoes()}).then(function(s){dl.innerHTML="";s.slice(0,1500).forEach(function(n){dl.appendChild(h("option",{value:n}))})})
       .catch(function(e){box.innerHTML="";box.appendChild(h("p",{class:"empty",text:/lista|relation|schema cache/i.test(e.message)?"Falta rodar o supabase/009_lista.sql no Supabase para ligar a lista.":"Não consegui carregar ("+e.message+")."}));logErro("lista",e)});
     /* tempo real: o que a outra pessoa marcar ou adicionar aparece aqui na hora */
@@ -48,19 +48,49 @@
     function pag(f,acc){return Promise.resolve().then(function(){return SB.from("compras").select("data,produto,quantidade,valor_total").gte("data",ini).order("data").range(f,f+999)}).then(sbOk)
       .then(function(l){acc=acc.concat(l);return l.length===1000?pag(f+1000,acc):acc})}
     return pag(0,[]).then(function(l){COMPRAS.hist=l.map(function(x){return {data:x.data,produto:x.produto,quantidade:+x.quantidade||1,valor:+x.valor_total||0}});return COMPRAS.hist})}
+  /* Estoque da casa (Lote 5 da auditoria, 20/12/2026): o que você compra com ritmo regular e já passou do intervalo de sempre entra sozinho na Lista
+     (NUCLEO.estoqueAutomaticos: regra exata, uma vez por ciclo), com Desfazer. Só na sessão do dono: as marcas ficam em pessoal.estoqueAuto. O resto continua sugestão. */
+  function listaEstoqueAuto(auto){var hoje=hojeISO(),agora=new Date().toISOString();
+    var novos=auto.map(function(x){return {id:novoId(),chave:x.chave,ultima:x.ultima,item:String(x.produto).slice(0,200)}});
+    pessoalGravar("estoqueAuto",NUCLEO.estoqueMarcar(PESSOAL.estoqueAuto,novos,hoje));
+    COMPRAS.itens=COMPRAS.itens.concat(novos.map(function(x){return {id:x.id,tipo:"compra",item:x.item,qtd:null,feito:false,criado:agora}}));desenharLista();
+    listaOp({t:"lista",acao:"insert",dados:novos.map(function(x){return {id:x.id,tipo:"compra",item:x.item,qtd:null}})});
+    var des=rkBtn("sec","Desfazer",{"aria-label":"Desfazer: tirar da Lista o que o RAC pôs"}),
+      al=h("div",{class:"lista-auto"},rkAlerta("ok","O RAC pôs na Lista: "+novos.map(function(x){return x.item}).join(", ")+".",
+        (novos.length===1?"Você compra este item":"Você compra estes itens")+" com regularidade e a última compra já passou do intervalo de sempre. Confira em casa; não volta a pôr até a próxima compra.",des));
+    des.onclick=function(){var ids=novos.map(function(x){return x.id});COMPRAS.itens=COMPRAS.itens.filter(function(x){return ids.indexOf(x.id)<0});desenharLista();
+      ids.forEach(function(id){listaOp({t:"lista",acao:"delete",id:id})});al.innerHTML="";al.appendChild(rkAlerta("info","Desfeito: tirei da Lista.","O RAC não põe de novo até a próxima compra desses itens.",null))};
+    COMPRAS.estoqueAviso=al;return novos}
+  function listaPeloRac(id){var m=PESSOAL.estoqueAuto||{};return isOwner()&&Object.keys(m).some(function(k){return m[k]&&m[k].id===id})}
+  /* Remédios para repor (Lote 5): o que acabou ou venceu na tela Remédios e não tem outra caixa boa em casa (NUCLEO.remediosParaRepor). Só sugere: "+ Lista" por clique.
+     Dono e casa (medicamentos é da casa). Sem nada para repor, o cartão não aparece. */
+  function listaRemedios(){var box=$("#listarem");if(!box)return;
+    var pr=COMPRAS.meds?Promise.resolve(COMPRAS.meds):Promise.resolve().then(function(){return SB.from("medicamentos").select("nome,quem,situacao,validade,atualizado_em").limit(500)}).then(sbOk).then(function(l){COMPRAS.meds=l||[];return COMPRAS.meds});
+    pr.then(function(meds){box.innerHTML="";
+      var abertos=COMPRAS.itens.filter(function(i){return i.tipo==="compra"&&!i.feito}),l=NUCLEO.remediosParaRepor(meds,hojeISO(),abertos);if(!l.length)return;
+      var ul=h("ul",{class:"rac-lista acab-lista"});
+      l.forEach(function(x){var por=rkBtn("sec","+ Lista",{"aria-label":"Adicionar "+x.nome+" à Lista"});
+        por.onclick=function(){por.disabled=true;listaAdicionar([x.nome],"compra");listaRemedios()};
+        ul.appendChild(h("li",null,h("div",{class:"rac-linha-item acab-item"},h("span",{class:"rac-marca rac-marca--"+(x.motivo==="vencido"?"alta":"media"),"aria-hidden":"true"}),
+          h("span",{class:"rac-linha-corpo"},h("b",{class:"rac-t-cartao",text:x.nome}),h("span",{class:"rac-t-sec",text:(x.motivo==="vencido"?"venceu e ainda está em casa":"acabou")+" · para "+NUCLEO.medRotulo(NUCLEO.MED_QUEM,x.quem).replace(" (todos)","")})),
+          h("span",{class:"acab-acoes"},por))))});
+      box.appendChild(rkCard("Remédios para repor",ul,{sub:"Da tela Remédios: o que acabou nos últimos 60 dias ou venceu, sem outra caixa boa em casa.",classe:"acab-card"}))
+    }).catch(function(e){box.innerHTML="";box.appendChild(rkCard("Remédios para repor",rkEstado("erro","Não consegui ler os remédios agora. A Lista continua funcionando."),{classe:"acab-card"}));logErro("lista (remédios)",e)})}
   /* "Possivelmente acabando" (Entrega 2 do assistente, Doc 26): a regra é a de sempre (NUCLEO.previsaoCompras, pelo intervalo entre as compras das notas do Mercado), agora por
      NUCLEO.acabandoSugestoes, que tira o que já está aberto na Lista e explica a falta de sugestão. Nada é comprado nem adicionado sozinho: "+ Lista" só põe o item na Lista;
      "Ainda tem" adia a sugestão (NUCLEO.acabandoAdiar) e grava em pessoal.acabandoAdiado, chave só do dono (a Fernanda vê e adiciona, mas não adia: a permissão é a de antes). */
   function listaPrevisao(){
-    var box=$("#listaprev");if(!box)return;
+    var box=$("#listaprev");if(!box)return;listaRemedios();
     if(!box.firstChild)box.appendChild(rkEstado("carregando","Conferindo o que costuma acabar…"));
     listaHistorico().then(function(hist){
       box.innerHTML="";
       var abertos=COMPRAS.itens.filter(function(i){return i.tipo==="compra"&&!i.feito}),hoje=hojeISO(),
         r=NUCLEO.acabandoSugestoes(hist,hoje,PESSOAL.acabandoAdiado||{},abertos),l=r.itens,corpo=h("div",{class:"rac-pilha"}),MAX=8;
+      var auto=isOwner()?NUCLEO.estoqueAutomaticos(l,PESSOAL.estoqueAuto):[];if(auto.length){listaEstoqueAuto(auto);l=l.filter(function(x){return auto.indexOf(x)<0})}
+      var avBox=$("#listaauto");if(avBox&&COMPRAS.estoqueAviso&&COMPRAS.estoqueAviso.parentNode!==avBox){avBox.innerHTML="";avBox.appendChild(COMPRAS.estoqueAviso)}
       if(r.motivo==="sem_historico")corpo.appendChild(rkEstado("vazio","Ainda não há notas do Mercado para estimar o que está acabando. As sugestões aparecem depois das primeiras compras lançadas."));
       else if(r.motivo==="insuficiente")corpo.appendChild(rkEstado("vazio","Histórico ainda curto: a estimativa precisa de pelo menos 3 compras do mesmo produto."));
-      else if(r.motivo==="nada")corpo.appendChild(rkEstado("vazio","Nada parece estar acabando agora."+(r.naLista?" "+r.naLista+(r.naLista===1?" sugestão já está":" sugestões já estão")+" na Lista.":"")));
+      else if(r.motivo==="nada"||!l.length)corpo.appendChild(rkEstado("vazio","Nada "+(auto.length?"mais ":"")+"parece estar acabando agora."+(r.naLista?" "+r.naLista+(r.naLista===1?" sugestão já está":" sugestões já estão")+" na Lista.":"")));
       var ul=h("ul",{class:"rac-lista acab-lista"});
       l.forEach(function(x,i){
         var por=rkBtn("sec","+ Lista",{"aria-label":"Adicionar "+x.produto+" à Lista"}),tem=isOwner()?rkBtn("ter","Ainda tem",{"aria-label":"Ainda tem "+x.produto+": esconder a sugestão por uns dias"}):null;
@@ -124,7 +154,7 @@
       cb.onchange=function(){i.feito=cb.checked;i.feito_em=cb.checked?new Date().toISOString():null;desenharLista();listaOp({t:"lista",acao:"update",id:i.id,dados:{feito:i.feito,feito_em:i.feito_em}})};
       var rm=h("button",{type:"button",class:"listarm","aria-label":"Tirar "+i.item,text:"×"});
       rm.onclick=function(){COMPRAS.itens=COMPRAS.itens.filter(function(x){return x.id!==i.id});desenharLista();listaOp({t:"lista",acao:"delete",id:i.id})};
-      return h("li",{class:i.feito?"feito":null},h("label",null,cb,h("span",{class:"grow"},h("span",{class:"listat",text:i.item}),i.qtd?h("span",{class:"listaq",text:i.qtd}):null)),rm)}
+      return h("li",{class:i.feito?"feito":null},h("label",null,cb,h("span",{class:"grow"},h("span",{class:"listat",text:i.item}),listaPeloRac(i.id)?h("span",{class:"lista-rac",title:"Posto pelo RAC (estoque da casa)",text:"pelo RAC"}):null,i.qtd?h("span",{class:"listaq",text:i.qtd}):null)),rm)}
     if(!l.length){box.appendChild(h("p",{class:"empty",text:COMPRAS.tipo==="compra"?"Lista vazia. O que está faltando?":"Nenhuma tarefa. 🎉"}));return}
     box.appendChild(h("ul",{class:"listaul"},abertos.map(linha)));
     if(feitos.length){var lim=h("button",{type:"button",class:"ghostbtn",text:"Limpar "+(COMPRAS.tipo==="compra"?"o que já está no carrinho":"as feitas")+" ("+feitos.length+")"});

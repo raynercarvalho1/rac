@@ -52,7 +52,8 @@ test("Lista: título 'Possivelmente acabando', Design System, estados vazio/erro
   assert.match(f, /rkEstado\("erro"/); assert.match(f, /motivo==="insuficiente"/); assert.match(f, /motivo==="sem_historico"/);
   assert.match(f, /tem=isOwner\(\)\?rkBtn\("ter","Ainda tem"/, "Fernanda não adia");
   assert.match(f, /por\.onclick=function\(\)\{por\.disabled=true;listaAdicionar\(\[x\.produto\],"compra"\)/);
-  assert.equal((f.match(/listaAdicionar\(/g) || []).length, 1, "nenhuma adição automática");
+  assert.equal((f.match(/listaAdicionar\(/g) || []).length, 1, "'+ Lista' continua por clique; a única adição sozinha é a do estoque da casa (Lote 5), pela regra exata");
+  assert.match(f, /var auto=isOwner\(\)\?NUCLEO\.estoqueAutomaticos\(l,PESSOAL\.estoqueAuto\):\[\];if\(auto\.length\)\{listaEstoqueAuto\(auto\)/, "o estoque automático só na sessão do dono, pela regra do núcleo");
   assert.ok(!/acabandoAdiado/.test(ler("js/app.js").match(/PESSOAL_CASA\s*=\s*\[[^\]]*\]/)[0]), "permissão da casa não mudou");
   assert.match(t, /listaCarregar\(\)\.then\(function\(\)\{desenharLista\(\);if\(COMPRAS\.tipo==="compra"\)listaPrevisao\(\)\}\)/, "o que a outra pessoa adiciona tira a sugestão em tempo real");
   assert.match(ler("js/app.js"), /lista:\["kit"\]/);

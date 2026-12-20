@@ -18,5 +18,10 @@ Entrega de 12/12/2026 (versão 2026-12-12.5). O estoque de remédios da casa: ca
   - **Resumo da manhã** do dono **e da casa** (`agendaServidor` na função `garmin`, texto em `supabase/functions/garmin/remedios.ts`, marca `casa`, abre `./#remedios`). Lá a janela é a do resumo (vencido há até 7 dias, até 3 dias à frente).
 - Marcar **Acabou** ou **Descartei** tira o remédio de todos os avisos.
 
+## Na Lista de compras (Lote 5 da auditoria, 20/12/2026)
+- **"Acabou" sem outra caixa boa em casa:** o remédio entra sozinho na Lista de compras (`rmdRepor`, regra `NUCLEO.remediosParaRepor`), e o aviso da tela traz **Desfazer**. Se já está aberto na Lista, não entra de novo. "Descartei" não põe na Lista. Se a Lista falhar, o "Acabou" continua salvo.
+- **Cartão "Remédios para repor"** na Lista (dono e casa): o que acabou nos últimos 60 dias ou venceu ainda em casa, sem outra caixa boa do mesmo remédio. Só sugere: o "+ Lista" é por clique. Sem nada para repor, o cartão não aparece.
+- **Estoque da casa** (mesmo lote): na sessão do dono, o que ele compra com regularidade (4 compras ou mais, intervalos entre metade e 1,5 vez a mediana) e já passou do intervalo entra sozinho na Lista, uma vez por ciclo, com o aviso "O RAC pôs na Lista" e **Desfazer**, e a marca "pelo RAC" no item. As marcas ficam em `pessoal.estoqueAuto` (chave do dono). O resto continua em "Possivelmente acabando".
+
 ## Fora do escopo
 - Dose, horários e lembrete de tomar; receitas; IA. Ficam para outra entrega, se o dono pedir.

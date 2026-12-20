@@ -2225,7 +2225,7 @@ html.imprimindo.logado.rt .app,html.imprimindo .inb-janela,html.imprimindo .inb-
 .inb-ash-editor a{color:var(--rac-info)}
 .inb-ash-acoes-url{flex-wrap:wrap;margin-top:var(--rac-esp-2)}
 /* Evolução Lote 5 do Inbox: prioridade sugerida (selo só na alta, motivo e correção na leitura) e chips da busca em linguagem natural */
-.inb-prio{display:inline-flex;align-items:center;flex:none;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:16px;white-space:nowrap}
+.inb-prio{display:inline-flex;align-items:center;flex:none;padding:1px 7px;border-radius:var(--rac-raio-pilula);font-size:11px;font-weight:700;line-height:16px;white-space:nowrap}
 .inb-prio--alta{background:var(--rac-cat-saude-bg);color:var(--rac-cat-saude-fg);cursor:pointer}
 .inb-prio--normal{background:var(--rac-papel-2);color:var(--rac-texto-2)}
 .inb-prio--baixa{background:var(--rac-papel-2);color:var(--rac-texto-2);border:1px dashed var(--rac-linha-campo)}
@@ -2283,6 +2283,11 @@ html.imprimindo.logado.rt .app,html.imprimindo .inb-janela,html.imprimindo .inb-
 .inb-ia-rev-linha{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--rac-esp-2)}
 .inb-ia-rascunho{margin:0;padding:var(--rac-esp-3);border-radius:var(--rac-raio-2);background:var(--rac-papel-2);font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
 
+/* Lote 5 da auditoria: item posto pelo RAC na Lista (estoque da casa) e o aviso com Desfazer */
+.listaul .lista-rac{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:var(--rac-raio-pilula);font-size:11px;line-height:1.5;font-weight:600;vertical-align:1px;
+  background:var(--rac-azul-suave);color:var(--rac-info);white-space:nowrap}
+.lista-auto .rac-alerta{margin:0}
+#listaauto:empty,#listarem:empty{display:none}
 /* Central Fiscal · notas que chegaram por e-mail (Lote 4 da auditoria, 20/12/2026): um cartão por e-mail, em coluna, sem rolagem lateral no celular */
 .fxe-lista{list-style:none;margin:var(--rac-esp-3) 0 0;padding:0;display:grid;gap:var(--rac-esp-2)}
 .fxe-item{display:flex;flex-direction:column;gap:var(--rac-esp-1);padding:var(--rac-esp-3);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-2);min-width:0}

@@ -3891,7 +3891,21 @@ Família e da Casa.
 - Publicado: PR #314 (merge 7a4761a), depois de corrigir no CI as dependências declaradas (`fiscal-email` usa `inbox-servico`; a Central Fiscal carrega as notas do e-mail sob demanda, como a Família faz com o Bebê). CI completo verde, Pages publicado, site conferido servindo 2026-12-20.5 (`sw.js`, `js/app.js` e `js/fiscal-email.js`).
 
 ### 2. O que estamos fazendo
-- Validação do dono no iPhone. O dono decidiu manter o toque em "Estou de acordo" também para as notas XML do e-mail.
+- O dono validou o Lote 4 no iPhone e decidiu manter o toque em "Estou de acordo" também para as notas XML do e-mail.
 
 ### 3. O que vamos fazer
 - Lote 5: estoque da casa e remédios na Lista.
+
+## 20/12/2026 · Lote 5 da auditoria: estoque da casa e remédios na Lista (versão 2026-12-20.6)
+
+### 1. O que fizemos
+- **Estoque da casa** (Lista, sessão do dono): o que o dono compra com ritmo regular (4 compras ou mais, intervalos entre metade e 1,5 vez a mediana) e já passou do intervalo de sempre entra sozinho na Lista, uma vez por ciclo, com o aviso "O RAC pôs na Lista" e **Desfazer**; o item ganha a marca "pelo RAC". O resto continua como sugestão em "Possivelmente acabando" (`NUCLEO.estoqueAutomaticos`, `estoqueMarcar`; marcas em `pessoal.estoqueAuto`).
+- **Remédios na Lista** (dono e casa): o "Acabou" da tela Remédios, quando não sobra outra caixa boa em casa, põe o remédio na Lista com Desfazer; a Lista ganhou o cartão "Remédios para repor" (acabou nos últimos 60 dias ou venceu em casa), com "+ Lista" por clique (`NUCLEO.remediosParaRepor`).
+- Decisão registrada (`docs/planejamento/19-registro-de-decisoes.md`, seção 36): supera o "nada é adicionado sozinho" da Entrega 2 do assistente.
+- Testes: novo `tests/estoque_casa.test.mjs`; `tests/assistente_semana.test.mjs` atualizado para a regra nova. Visual no Chromium a 440 × 956, dono e casa, claro e escuro, sem rolagem lateral e sem erro.
+
+### 2. O que estamos fazendo
+- Publicação do lote (PR, CI, merge) e conferência do site; depois, a validação do dono no iPhone.
+
+### 3. O que vamos fazer
+- Lote 6: experiência (⌘K, número no ícone, offline, transições e login RAC Tech).

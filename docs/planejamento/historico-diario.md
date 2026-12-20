@@ -3802,8 +3802,10 @@ Família e da Casa.
 - **Testes locais:** `tests/inbox_lote5.test.mjs` (núcleo, ações, migration no PGlite, telas, nenhuma chamada automática) e os `inbox_*` verdes; validação visual `scripts/validacao_visual_inbox_lote5.mjs` sem rolagem lateral, sem texto cortado e alvos ≥ 34 px (iPhone 440 × 956 e 1440, claro e escuro). A captura mostrou que "Nada encontrado" repetia a frase inteira com filtros ativos: agora diz para tocar num filtro.
 - **Publicado e conferido (SQL → função → site):** migration 102 aplicada em produção e conferida por leitura (`acoes_reais` com `inbox.prioridade` e `inbox.busca`, casa proibida, `inbox_ia` aceita `prioridade`); PR #305 com CI completo verde e mesclado na `main` (commit `f5e87b3`); `rac-ia` publicada pelo workflow `rac-ia-publicar` (execução 50550262514, sucesso), versão ativa 35 com as duas ações; site servindo `2026-12-19.7` (sw.js, app.js e inbox.js conferidos em raynercarvalho.com.br).
 
+- **Lote 5 validado pelo dono no iPhone real** ("Rodando perfeito").
+
 ### 2. O que estamos fazendo
-- Aguardando a validação do Lote 5 pelo dono no iPhone real.
+- Nada em andamento no Inbox.
 
 ### 3. O que vamos fazer
 - Validação do Lote 5 pelo dono no iPhone real; depois decidir o lote seguinte (contexto de outros módulos, importação de contatos).

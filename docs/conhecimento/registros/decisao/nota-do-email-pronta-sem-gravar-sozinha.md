@@ -13,4 +13,4 @@ A Central Fiscal procura no Inbox do dono os e-mails com cara de nota (120 dias)
 
 ## Motivo
 
-A nota fiscal gravada é imutável no banco (o gatilho notas_fiscais_docs_imutavel impede apagar documento registrado), então gravar sozinho não teria desfazer. A regra aprovada no roteiro deixa a automação gravar direto só com regra exata e desfazer, e o "Estou de acordo" é a única confirmação humana (decisão de 16/11/2026). Para o dono decidir: gravar as notas XML do e-mail sem o toque, aceitando que não há desfazer.
+A nota fiscal gravada é imutável no banco (o gatilho notas_fiscais_docs_imutavel impede apagar documento registrado), então gravar sozinho não teria desfazer. A regra aprovada no roteiro deixa a automação gravar direto só com regra exata e desfazer, e o "Estou de acordo" é a única confirmação humana (decisão de 16/11/2026). Em 20/12/2026 o dono confirmou: prefere manter o "Estou de acordo" também para as notas XML do e-mail (decisão do dono).

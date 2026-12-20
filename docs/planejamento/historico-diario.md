@@ -3888,8 +3888,10 @@ Família e da Casa.
 - **A Lista dá baixa sozinha:** depois do "Estou de acordo", os itens a comprar que a nota comprou são marcados como comprados, com "Desfazer" (`NUCLEO.lstBaixaDaNota`, regra conservadora). Vale para o dono e para a casa.
 - Testes: novo `tests/fiscal_email_lista.test.mjs` (regras puras, quadro do e-mail, baixa e desfazer, escopo). Os testes da Central Fiscal passam. Visual no Chromium a 440 × 956, claro e escuro, sem rolagem lateral.
 
+- Publicado: PR #314 (merge 7a4761a), depois de corrigir no CI as dependências declaradas (`fiscal-email` usa `inbox-servico`; a Central Fiscal carrega as notas do e-mail sob demanda, como a Família faz com o Bebê). CI completo verde, Pages publicado, site conferido servindo 2026-12-20.5 (`sw.js`, `js/app.js` e `js/fiscal-email.js`).
+
 ### 2. O que estamos fazendo
-- Publicação do lote (PR, CI, merge) e conferência do site; depois, a validação do dono no iPhone.
+- Validação do dono no iPhone. O dono decidiu manter o toque em "Estou de acordo" também para as notas XML do e-mail.
 
 ### 3. O que vamos fazer
 - Lote 5: estoque da casa e remédios na Lista.

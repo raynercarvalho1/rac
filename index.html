@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<!-- Segunda barreira contra XSS (auditoria de 20/12/2026): só roda script do próprio site, das CDNs com versão exata e do Google (login e mapa);
+     script embutido só o do tema, pela hash (tests/csp.test.mjs confere). 'unsafe-eval' fica pelo mapa do Google e pelo .wasm do sql.js/Tesseract. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fo9mDrC2jVIrZERqrah/Jh7OlPt1Gk1kkBWf8MXpdCQ=' 'unsafe-eval' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://accounts.google.com https://apis.google.com https://*.googleapis.com https://*.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://*.gstatic.com; font-src 'self' data: https:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: wss: data: blob:; worker-src 'self' blob:; frame-src 'self' blob: data: https://accounts.google.com https://*.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Dia a Dia RAC</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- App instalável: ícone "RAC" na tela inicial, abre em tela cheia -->
@@ -1219,8 +1223,8 @@ details.kn-item summary{cursor:pointer;min-height:44px;display:flex;align-items:
 @media (max-width:760px){#mercado .mk-catcmp>.hb,html.logado.rt #mercado .mk-catcmp>.hb{grid-template-columns:minmax(0,1fr) auto;grid-column:auto;column-gap:8px;row-gap:4px}#mercado .mk-catcmp .hbt{grid-column:1/-1;grid-row:2}#mercado .mk-catcmp.hbars{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){#mercado .mk-nav{grid-template-columns:repeat(5,minmax(0,1fr))}#mercado .mk-nav a,#mercado .mk-mais>summary{padding:8px 2px;font-size:calc(13px + var(--fz))}#mercado .rtd-busca,#radar-view .rtd-busca{grid-template-columns:minmax(0,1fr)}#mercado .rtd-grade,#radar-view .rtd-grade{grid-template-columns:minmax(0,1fr)}}
 </style>
-<link rel="stylesheet" href="css/rac.css?v=2026-12-20.2">
-<link rel="stylesheet" href="css/rac-tech.css?v=2026-12-20.2">
+<link rel="stylesheet" href="css/rac.css?v=2026-12-20.3">
+<link rel="stylesheet" href="css/rac-tech.css?v=2026-12-20.3">
 </head>
 <body>
 

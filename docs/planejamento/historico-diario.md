@@ -3825,3 +3825,20 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Nada planejado no Inbox; melhorias novas entram como pedido novo do dono.
+
+## 20/12/2026 · Central de Compras: auditoria de integridade e prevenção de duplicidade (migration 103, versão 2026-12-20.2)
+
+### 1. O que fizemos
+- **Auditoria completa do histórico** (pedido do dono, motivada por duas compras da Raia Drogasil com R$ 47,78, 1 item e desconto R$ 8,43 em 16 e 19/12): 79 compras do Mercado (813 itens), 41 notas fiscais (285 itens fiscais, 43 documentos, 40 tentativas), 38 entradas e 3 pedidos online lidos no banco.
+- **Causa-raiz do caso Raia (duplicidade confirmada):** a mesma foto (`IMG_8597.jpeg`, mesmo tamanho) confirmada duas vezes com 36 min de intervalo, mesma nota 69655. Passou porque o iPhone muda os bytes da foto a cada escolha (SHA-256 diferente), a leitura não trouxe chave nem CNPJ (a regra pelo número exigia CNPJ), a data saiu diferente (o índice do Mercado inclui a data) e a conferência do site não lia notas fiscais sem chave ou CNPJ. Não foi duplo clique, rede, rascunho, importação nem sincronização (essas portas já eram idempotentes).
+- **Outros achados:** 1 nota fiscal repetida só na Central Fiscal (Tauste 65541, 08/11, duas fotos; só uma virou compra, gasto não dobrou). Nenhum total ≠ soma dos itens, nenhuma compra sem itens, nenhuma nota fiscal com valor ou data diferente da compra, nenhum item impossível, nenhuma data futura; os itens repetidos dentro de uma compra (24 compras) batem 1 a 1 com o cupom. Limite latente documentado: duas compras sem número no mesmo lugar e dia apareceriam como uma (soma certa); nenhum caso hoje.
+- **Migration 103 aplicada em produção e conferida por leitura:** `nf_existente_numero`/`nf_emit_parecido`, `nota_fiscal_confirmar` com a conferência pelo número sob trava por casa + número e a tentativa registrada como `duplicada`, tabela `compras_revisoes` (só leitura para o site, trava mfa, catálogo) e as funções de revisão (`compras_repetida_arquivar`, `compras_repetida_legitima`, `compras_nf_repetida`, `compras_revisao_desfazer`).
+- **Histórico tratado pelas próprias funções:** a compra repetida da Raia (registrada às 21:14) arquivada com cópia, mantida a de 16/12; a nota fiscal repetida da Tauste ligada à mesma compra. Dezembro em itens: R$ 1.474,29 → R$ 1.426,51.
+- **Site 2026-12-20.2:** ⋯ Mais → "Conferir repetidas e inconsistências" (`#mercado/integridade`, Design System, dono e casa), aviso no Resumo, conferência pelo número antes de enviar na Central Fiscal, mensagem nova quando o banco barra pelo número.
+- **Testes:** `tests/banco_compras_integridade.test.mjs` (PGlite: o caso real, compras legítimas parecidas, concorrência, arquivar/desfazer com os mesmos ids, nota fiscal repetida) e `tests/central_integridade.test.mjs` (núcleo e tela), mais os de segurança e catálogo atualizados.
+
+### 2. O que estamos fazendo
+- Publicação do site (PR, CI e conferência da versão servida) e validação no iPhone: ver a atualização abaixo, quando houver.
+
+### 3. O que vamos fazer
+- Dono: conferir no cupom em papel se a compra da Raia é de 16 ou 19/12 (se for 19/12: Decisões tomadas → Desfazer e Manter a de 19/12).

@@ -97,7 +97,7 @@
   function lerLinhas() {
     var out = [];
     function page(from) {
-      var cols = "id,data,mes,mercado,numero,forma_pagamento,categoria,descricao,produto,produto_id,quantidade,unidade,valor_unitario,valor_total,desconto,observacao";
+      var cols = "id,nota_id,data,mes,mercado,numero,forma_pagamento,categoria,descricao,produto,produto_id,quantidade,unidade,valor_unitario,valor_total,desconto,observacao";
       return sb.from("compras").select(mig046 === false ? cols : cols + ",subcategoria")
         .order("data", { ascending: true }).order("id", { ascending: true }).range(from, from + 999)
         .then(function (r) {
@@ -126,7 +126,7 @@
   }
 
   /* ---------- casca: abas internas e sair ---------- */
-  var VIEWS = [["central", "Central"], ["painel", "Painel do Mercado"], ["precos", "Preços"], ["consumo", "Consumo"], ["comparar", "Comparar"], ["alertas", "Alertas"], ["radar", "Radar"], ["notas", "Notas"], ["produtos", "Produtos"], ["importar", "Adicionar nota"], ["categoria", "Categoria"], ["produto", "Produto"], ["estabelecimento", "Estabelecimento"], ["area", "Área de consumo"], ["categorias", "Gestão de categorias"], ["resumo", "Resumo"], ["porcategoria", "Categorias"], ["comparames", "Comparar com o mês anterior"]];   /* rotas válidas; os rótulos da navegação ficam em ABAS e menuMais */
+  var VIEWS = [["central", "Central"], ["painel", "Painel do Mercado"], ["precos", "Preços"], ["consumo", "Consumo"], ["comparar", "Comparar"], ["alertas", "Alertas"], ["radar", "Radar"], ["notas", "Notas"], ["produtos", "Produtos"], ["importar", "Adicionar nota"], ["categoria", "Categoria"], ["produto", "Produto"], ["estabelecimento", "Estabelecimento"], ["area", "Área de consumo"], ["categorias", "Gestão de categorias"], ["resumo", "Resumo"], ["porcategoria", "Categorias"], ["comparames", "Comparar com o mês anterior"], ["integridade", "Conferir integridade"]];   /* rotas válidas; os rótulos da navegação ficam em ABAS e menuMais */
   /* navegação (07/12/2026, pedido do dono): 4 abas fixas + "⋯ Mais"; toda outra tela tem "‹ Voltar" (volta à tela anterior da Central, ou ao Resumo) */
   var ABAS = [["resumo", "Resumo", { resumo: 1, comparames: 1 }], ["porcategoria", "Categorias", { porcategoria: 1, categoria: 1 }], ["precos", "Produtos", { precos: 1, produto: 1 }], ["notas", "Notas", { notas: 1 }]];
   var HIST = [];
@@ -141,6 +141,7 @@
     itens.push(["consumo", "Consumo"], ["comparar", "Comparar períodos"], ["produtos", "Organizar produtos (renomear e juntar)"]);
     if (ehDono()) { var n = alContar(); itens.push(["alertas", "Alertas" + (n ? " (" + n + ")" : "")], ["radar", "Radar de preços"]); }
     if (ehProprietario()) itens.push(["categorias", "⚙ Gestão de categorias"]);
+    itens.push(["integridade", "Conferir repetidas e inconsistências"]);
     var atual = v + (v === "area" ? "/" + arg : ""), ativo = itens.some(function (x) { return x[0] === atual; }) || v === "estabelecimento" || v === "importar" || v === "painel";
     d.appendChild(h("summary", { "aria-current": ativo ? "page" : null }, "⋯ Mais"));
     itens.forEach(function (x) { lista.appendChild(h("a", { href: "#mercado/" + x[0], "aria-current": x[0] === atual ? "page" : null, text: x[1] })); });
@@ -174,7 +175,7 @@
       return;
     }
     ({ resumo: viewResumo, porcategoria: viewPorCategoria, comparames: viewCompararMes, central: viewCentral, painel: viewPainel, precos: viewPrecos, consumo: viewConsumo, comparar: viewComparar, alertas: viewAlertas, radar: viewRadar, notas: viewNotas, produtos: viewProdutos, importar: viewImportar,
-      area: function (b) { viewPainel(b); }, categorias: viewCategorias,
+      area: function (b) { viewPainel(b); }, categorias: viewCategorias, integridade: viewIntegridade,
       categoria: function (b) { viewCategoria(b, arg); }, produto: function (b) { viewProduto(b, arg); }, estabelecimento: function (b) { viewEstabelecimento(b, arg); } })[v](body);
     window.scrollTo(0, y);
   }
@@ -2276,6 +2277,116 @@
     return p.then(function () { return feitas; });
   }
 
+  /* ---------- Integridade (auditoria de 20/12/2026; migration 103; docs/central-compras.md, "Integridade") ----------
+     Lê todo o histórico (só leitura), classifica no núcleo (NUCLEO.cintAuditar) e mostra o que conferir. Nada é apagado nem juntado sozinho:
+     o dono ou a casa escolhe qual compra fica; a outra é ARQUIVADA pelo banco com cópia completa (compras_revisoes) e pode voltar em "Desfazer". */
+  var INT = { rev: null, conf: null, msg: "" };
+  function intData(d) { return d ? dataBR(String(d).slice(0, 10)) : "sem data"; }
+  function intLer(t, cols, ord) {
+    var out = [];
+    function pag(de) { return Promise.resolve(sb.from(t).select(cols).order(ord || "id", { ascending: true }).range(de, de + 999)).then(function (r) {
+      if (r.error) throw new Error(r.error.message); out = out.concat(r.data || []); return (r.data || []).length === 1000 ? pag(de + 1000) : out; }); }
+    return pag(0);
+  }
+  function intDados() {
+    var opc = function (p) { return p.then(null, function () { return null; }); };
+    return Promise.all([intLer("notas", "id,data,numero,total,fonte,created_at,mercado_id,mercados(nome)"), intLer("itens", "id,nota_id,descricao,quantidade,valor_total,desconto"),
+      opc(intLer("notas_fiscais", "id,numero,serie,modelo,chave,emitente_nome,emitente_cnpj,data_emissao,valor_total,valor_a_pagar,criado_em")), opc(intLer("notas_fiscais_entradas", "id,nota_id,estado,mercado_nota_id")),
+      opc(intLer("notas_fiscais_docs", "id,nota_id,nome,tamanho")), opc(intLer("compras_online", "id,chave_nfe")), opc(intLer("compras_revisoes", "id,par,tipo,decisao,repetida_id,mantida_id,motivo,copia,decidido_em", "decidido_em"))])
+      .then(function (r) {
+        INT.rev = r[6];
+        return { compras: r[0].map(function (n) { return { id: n.id, data: n.data, numero: n.numero, total: n.total, fonte: n.fonte, created_at: n.created_at, mercado_id: n.mercado_id, mercado: n.mercados && n.mercados.nome || "" }; }),
+          itens: r[1], fiscais: r[2] || [], entradas: r[3] || [], docs: r[4] || [], online: r[5] || [], revisoes: r[6] || [], parcial: r.slice(2).some(function (x) { return x === null; }) };
+      });
+  }
+  function intRpc(nome, args) { return Promise.resolve(sb.rpc(nome, args)).then(function (r) { if (r.error) throw new Error(r.error.message); return r.data; }); }
+  function intDepois(body, msg) { INT.msg = msg; INT.conf = null; return loadRows(true).then(function () { cuMemo = null; drawApp("integridade"); }, function () { drawApp("integridade"); }); }
+  function intFalhou(el, e) { var t = String(e && e.message || e || ""); el.textContent = /mfa|aal/i.test(t) ? "Confirme o código do app de segurança e tente de novo." : /compras_revisoes|function .* does not exist|schema cache/i.test(t) ? "A revisão ainda não está disponível no banco (migration 103)." : "Não consegui concluir: " + t.replace(/^[a-z_]+: /, "") + ". Nada foi alterado."; }
+  function intCompra(c, outra, a, body, st0) {
+    var linha = h("div", { class: "mk-int-compra" },
+      h("div", { class: "mk-int-dados" }, h("b", { class: "rac-t-cartao", text: c.estabelecimento + " · " + money(c.total) }),
+        h("span", { class: "rac-t-sec", text: intData(c.data) + (c.numero ? " · nota " + c.numero : " · sem número") + " · " + c.itens + (c.itens === 1 ? " item" : " itens") }),
+        h("span", { class: "rac-t-legenda", text: "Registrada em " + (c.registrada ? intData(c.registrada) + " às " + c.registrada.slice(11, 16) : "—") + (c.fonte ? " · " + c.fonte : "") })));
+    if (a.nivel !== "semelhante" || st0.abrir) {
+      var conf = INT.conf === a.par + ":" + c.id, b = rkBtn(conf ? "perigo" : "sec", conf ? "Confirmar: manter esta e arquivar a de " + intData(outra.data) : "Manter esta");
+      b.onclick = function () {
+        if (!conf) { INT.conf = a.par + ":" + c.id; drawApp("integridade"); return; }
+        b.disabled = true; b.setAttribute("aria-busy", "true"); b.textContent = "Arquivando…";
+        intRpc("compras_repetida_arquivar", { p_repetida: outra.id, p_mantida: c.id, p_motivo: "Revisão de integridade: " + a.evidencias.join("; ") })
+          .then(function () { return intDepois(body, "A compra de " + intData(outra.data) + " (" + money(outra.total) + ") foi arquivada e saiu dos totais. Dá para desfazer em “Decisões tomadas”."); },
+            function (e) { b.disabled = false; b.removeAttribute("aria-busy"); b.textContent = "Manter esta"; intFalhou(st0.msg, e); });
+      };
+      linha.appendChild(b);
+    }
+    return linha;
+  }
+  function intAchado(a, body) {
+    var tipo = { confirmada: "erro", provavel: "aviso", semelhante: "neutro", valores: "aviso", datas: "info", incompleta: "info" }[a.nivel], msg = h("p", { class: "rac-t-sec", role: "status" }), st0 = { msg: msg, abrir: false };
+    var box = h("div", { class: "mk-int-achado" }, h("div", { class: "mk-int-cab" }, rkSelo(tipo, a.rotulo)), h("p", { class: "rac-t-texto", text: a.texto }));
+    if (a.evidencias && a.evidencias.length) box.appendChild(h("ul", { class: "mk-int-ev" }, a.evidencias.map(function (t) { return h("li", { class: "rac-t-sec", text: t }); })));
+    if (a.tipo === "compra_repetida") {
+      box.appendChild(intCompra(a.compras[0], a.compras[1], a, body, st0)); box.appendChild(intCompra(a.compras[1], a.compras[0], a, body, st0));
+      var leg = rkBtn("ter", a.nivel === "semelhante" ? "São compras diferentes (tirar da lista)" : "Não é repetida");
+      leg.onclick = function () { leg.disabled = true; intRpc("compras_repetida_legitima", { p_a: a.compras[0].id, p_b: a.compras[1].id }).then(function () { return intDepois(body, "Marcadas como compras diferentes: o par saiu da lista."); }, function (e) { leg.disabled = false; intFalhou(msg, e); }); };
+      box.appendChild(h("div", { class: "mk-int-acoes" }, leg));
+    } else if (a.tipo === "nf_repetida") {
+      a.fiscais.forEach(function (f) { box.appendChild(h("div", { class: "mk-int-compra" }, h("div", { class: "mk-int-dados" }, h("b", { class: "rac-t-cartao", text: (f.emitente || "Nota fiscal") + " · " + money(f.total) }),
+        h("span", { class: "rac-t-sec", text: intData(f.data) + " · nota " + (f.numero || "—") + (f.no_mercado ? " · está no Mercado" : " · fora do Mercado") })))); });
+      var acoes = h("div", { class: "mk-int-acoes" });
+      if (a.pode_ligar) { var lg = rkBtn("sec", "Ligar à mesma compra"); lg.onclick = function () { lg.disabled = true; intRpc("compras_nf_repetida", { p_repetida: a.repetida, p_mantida: a.mantida }).then(function () { return intDepois(body, "A nota fiscal repetida agora aponta para a mesma compra; nada novo entrou nos totais."); }, function (e) { lg.disabled = false; intFalhou(msg, e); }); }; acoes.appendChild(lg); }
+      var nl = rkBtn("ter", "Não é repetida"); nl.onclick = function () { nl.disabled = true; intRpc("compras_repetida_legitima", { p_a: a.fiscais[0].id, p_b: a.fiscais[1].id }).then(function () { return intDepois(body, "Marcadas como notas diferentes."); }, function (e) { nl.disabled = false; intFalhou(msg, e); }); };
+      acoes.appendChild(nl); box.appendChild(acoes);
+    } else if (a.compras) a.compras.forEach(function (c) { box.appendChild(h("div", { class: "mk-int-compra" }, h("div", { class: "mk-int-dados" }, h("b", { class: "rac-t-cartao", text: c.estabelecimento + " · " + money(c.total) }), h("span", { class: "rac-t-sec", text: intData(c.data) + (c.numero ? " · nota " + c.numero : "") })))); });
+    else if (a.fiscais) a.fiscais.forEach(function (f) { box.appendChild(h("div", { class: "mk-int-compra" }, h("div", { class: "mk-int-dados" }, h("b", { class: "rac-t-cartao", text: (f.emitente || "Nota fiscal") + " · " + money(f.total) }), h("span", { class: "rac-t-sec", text: intData(f.data) + " · nota " + (f.numero || "—") })))); });
+    box.appendChild(msg);
+    return box;
+  }
+  function intDecisoes(body) {
+    var l = (INT.rev || []).filter(function (r) { return r.decisao !== "desfeita"; });
+    if (!l.length) return null;
+    var lista = h("div", { class: "stack" });
+    l.slice().reverse().forEach(function (r) {
+      var n = r.copia && r.copia.nota, t = r.decisao === "arquivada" ? "Arquivada: compra de " + (n ? intData(n.data) + " · " + money(+n.total) : "—") : r.decisao === "ligada" ? "Nota fiscal repetida ligada à mesma compra" : "Marcadas como diferentes";
+      var msg = h("span", { class: "rac-t-sec", role: "status" }), d = rkBtn("ter", "Desfazer");
+      d.onclick = function () { d.disabled = true; intRpc("compras_revisao_desfazer", { p_id: r.id }).then(function () { return intDepois(body, r.decisao === "arquivada" ? "A compra voltou, com os mesmos itens, e conta de novo nos totais." : "Decisão desfeita: o caso voltou para a lista."); }, function (e) { d.disabled = false; intFalhou(msg, e); }); };
+      lista.appendChild(h("div", { class: "mk-int-compra" }, h("div", { class: "mk-int-dados" }, h("b", { class: "rac-t-cartao", text: t }), h("span", { class: "rac-t-legenda", text: "Em " + intData(r.decidido_em) + (r.motivo ? " · " + r.motivo : "") }), msg), d));
+    });
+    return rkRecolher("Decisões tomadas", h("span", { class: "rac-t-sec", text: " (" + l.length + ")" }), lista);
+  }
+  function viewIntegridade(body) {
+    if (typeof rkSecao !== "function") {   // o kit (Design System) carrega só quando esta tela abre
+      body.appendChild(h("p", { class: "vfil", text: "Carregando…" }));
+      if (typeof precisa === "function") precisa(["kit"]).then(function () { if (body.isConnected) drawApp("integridade"); }, function () { body.appendChild(h("p", { class: "vfil", text: "Não deu para abrir esta tela agora. Recarregue a página." })); });
+      return;
+    }
+    var sec = h("div", { class: "stack" });
+    body.appendChild(rkSecao("Integridade", "Compras repetidas e inconsistências", sec));
+    if (INT.msg) { sec.appendChild(rkEstado("ok", INT.msg)); INT.msg = ""; }
+    var esp = sec.appendChild(rkEstado("carregando", "Conferindo todo o histórico…"));
+    intDados().then(function (d) {
+      var A = NU().cintAuditar(d), K = A.contagem; esp.remove();
+      sec.appendChild(h("div", { class: "mk-int-kpis" },
+        rkKpi({ rotulo: "Compras analisadas", valor: A.analisados.compras, apoio: A.analisados.itens + " itens · " + A.analisados.fiscais + " notas fiscais" }),
+        rkKpi({ rotulo: "A conferir", valor: A.a_conferir, alerta: A.a_conferir > 0, apoio: A.a_conferir ? "duplicidade confirmada ou provável" : "nenhuma duplicidade" }),
+        rkKpi({ rotulo: "Contado duas vezes", valor: money(A.valor_em_duplicidade), alerta: A.valor_em_duplicidade > 0, apoio: "sai dos totais ao arquivar" })));
+      if (d.parcial) sec.appendChild(rkAlerta("aviso", "Conferência parcial", "Parte das notas fiscais não carregou agora; as compras do Mercado foram conferidas."));
+      if (!A.achados.length) sec.appendChild(rkEstado("ok", "Nada a conferir: nenhuma compra repetida e nenhum valor ou data inconsistente em " + A.analisados.compras + " compras."));
+      NU().CINT_NIVEIS.forEach(function (nv) {
+        var l = A.achados.filter(function (a) { return a.nivel === nv; }); if (!l.length) return;
+        var corpo = h("div", { class: "stack" }); l.forEach(function (a) { corpo.appendChild(intAchado(a, body)); });
+        sec.appendChild(nv === "semelhante" || nv === "datas" || nv === "incompleta" ? rkRecolher(NU().CINT_ROTULO[nv], h("span", { class: "rac-t-sec", text: " (" + l.length + ")" }), corpo) : rkCard(NU().CINT_ROTULO[nv] + " (" + l.length + ")", corpo));
+      });
+      var dc = intDecisoes(body); if (dc) sec.appendChild(dc);
+      sec.appendChild(h("p", { class: "rac-t-legenda", text: "Repetida é a mesma nota contada duas vezes (mesmo número e valor no mesmo lugar, ou a mesma foto). Mesmo lugar, data e valor sozinhos não bastam: aparecem como “parecidas”. Arquivar guarda a cópia completa; nada é apagado de vez." }));
+    }, function (e) { esp.remove(); sec.appendChild(rkEstado("erro", "Não consegui ler as compras agora (" + (e && e.message || e) + "). Nada foi alterado.", (function () { var b = rkBtn("sec", "Tentar de novo"); b.onclick = function () { drawApp("integridade"); }; return b; })())); });
+  }
+  /* Resumo: aviso discreto quando há a mesma nota contada duas vezes (mesmo estabelecimento, número e valor) nas compras já carregadas */
+  function resAvisoRepetidas(body) {
+    var R = NU().cintRepetidas(centralDados().compras, INT.rev || []); if (!R.n) return;
+    var lugar = body.appendChild(h("div"));
+    function pronto() { if (typeof rkAlerta !== "function" || !lugar.parentNode) return; lugar.appendChild(rkAlerta("aviso", R.n === 1 ? "Uma compra parece repetida" : R.n + " compras parecem repetidas", "A mesma nota aparece duas vezes e soma " + money(R.valor) + " a mais nos totais.", rkLink("sec", "Conferir", "#mercado/integridade"))); }
+    if (typeof rkAlerta === "function") pronto(); else if (typeof precisa === "function") precisa(["kit"]).then(pronto, function () {});   // o kit (Design System) carrega sob demanda, sem mudar a rota
+  }
   /* ---------- Central de Compras: visão unificada (docs/central-compras.md) ----------
      Junta as notas do Mercado (view compras) e os pedidos online (compras_online) SEM criar tabela nem regravar nada: as contas são as de NUCLEO.cu* (que usam
      a regra financeira de cada fonte). O canal de uma nota do Mercado informado pelo dono fica em PESSOAL["mercado-canais"] (tabela pessoal, sem migration). */
@@ -2545,6 +2656,7 @@
     if (P.parcial) { var fech = N.cuResumo(N.cuFiltrar(B.base, N.cuPeriodo(P.mesAnterior, hoje))).total;
       if (fech > 0) { var af = top.appendChild(h("a", { class: "mk-res-ant", href: resLinkMes(), text: mAnt.charAt(0).toUpperCase() + mAnt.slice(1) + " fechou em " + money(fech) + " ›" })); af.onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); resAbrirMes(P.mesAnterior); }; } }
     body.appendChild(top);
+    resAvisoRepetidas(body);
     /* o que saiu do normal: no máximo 3, o resto em "ver todos" */
     var Ds = N.ccrDestaques(B.linhas, B.mes, hoje), pd = panel("Destaques do mês", "Calculados sobre as suas compras. Toque para ver de onde vem cada número.");
     if (!Ds.length) pd.appendChild(h("p", { class: "empty", text: "Nada fora do normal em " + MESES[+B.mes.slice(5) - 1] + "." }));

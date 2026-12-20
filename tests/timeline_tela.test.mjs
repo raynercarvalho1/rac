@@ -114,7 +114,7 @@ test("Busca global (página): sem acento, termo parcial e espaços; agrupada por
   } finally { await fechar(); }
 });
 
-test("Busca rápida da barra lateral (computador): até 3 por origem, com 'Ver todos os resultados' que leva à página; o ícone de busca existe só no celular e leva à tela de pesquisa com o campo em foco", { skip: pular, timeout: 120000 }, async () => {
+test("Busca rápida da barra lateral (computador): até 3 por origem, com 'Ver todos os resultados' que leva à página; o ícone de busca existe só no celular e abre a paleta de comandos (Lote 6), que leva à tela de pesquisa", { skip: pular, timeout: 120000 }, async () => {
   const a = await abrir({}, { hash: "#rachoje" });
   try {
     assert.equal(await a.pag.locator("#buscabtn").isVisible(), false, "no computador a busca é a da barra lateral"); await a.pag.fill("#buscalateral", "estrela"); await a.pag.waitForSelector(".bg-rapida .bg-res", { timeout: 8000 });
@@ -122,8 +122,10 @@ test("Busca rápida da barra lateral (computador): até 3 por origem, com 'Ver t
     await aguardarBusca(a.pag); assert.equal(await a.pag.inputValue("#bg-q"), "estrela"); assert.deepEqual(a.erros, []);
   } finally { await a.fechar(); }
   const m = await abrir({}, { largura: 390, altura: 844, hash: "#rachoje" });
-  try { await m.pag.waitForSelector("#buscabtn", { state: "visible", timeout: 15000 }); assert.equal(await m.pag.locator("#buscabtn").isVisible(), true, "ícone de busca no celular"); const b = await m.pag.locator("#buscabtn").boundingBox(); assert.ok(b.width >= 44 && b.height >= 44, "alvo de toque"); await m.pag.click("#buscabtn"); await aguardarBusca(m.pag);
-    await m.pag.waitForFunction(() => document.activeElement && document.activeElement.id === "bg-q", null, { timeout: 5000 }); assert.equal(await m.pag.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, "sem rolagem lateral"); } finally { await m.fechar(); }
+  try { await m.pag.waitForSelector("#buscabtn", { state: "visible", timeout: 15000 }); assert.equal(await m.pag.locator("#buscabtn").isVisible(), true, "ícone de busca no celular"); const b = await m.pag.locator("#buscabtn").boundingBox(); assert.ok(b.width >= 44 && b.height >= 44, "alvo de toque"); await m.pag.click("#buscabtn");
+    /* Lote 6 (20/12/2026): a lupa abre a paleta de comandos, com o campo em foco; "Buscar em tudo" leva à tela de pesquisa */
+    await m.pag.waitForFunction(() => document.activeElement && document.activeElement.classList.contains("cmd-campo"), null, { timeout: 8000 }); await m.pag.keyboard.type("estrela");
+    await m.pag.click('.cmd-op:has-text("em tudo")'); await aguardarBusca(m.pag); assert.equal(await m.pag.inputValue("#bg-q"), "estrela"); assert.equal(await m.pag.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, "sem rolagem lateral"); } finally { await m.fechar(); }
 });
 
 const LAYOUT = (cfg = {}) => ({ schema: 1, secoes: [{ id: "s1", titulo: "Agora", itens: [{ id: "w_000001", tipo: "timeline.recente", v: 1, col: 12, lin: 0, estado: "ativo", config: cfg }] }] });
@@ -155,6 +157,6 @@ test("compatibilidade: a barra do celular (por papel desde 08/12/2026), o menu l
   const { pag, fechar } = await abrir({}, { largura: 390, altura: 844, hash: "#workspace" });
   try {
     const r = await pag.evaluate(() => ({ barra: [...document.querySelectorAll("#barra a")].map((a) => a.getAttribute("data-k")), menu: [...document.querySelectorAll("#navgrp a.it")].map((a) => a.getAttribute("data-k")), amb: ambienteDe("timeline"), inicial: rotaInicial(), v: MOD_VERSAO }));
-    assert.deepEqual(r.barra, ["rachoje", "inbox", "mercado", "mercado", "lista", "olivia", "memorias"], "barras por papel (RAC Mobile Lote 3, 08/12/2026)"); assert.ok(r.menu.includes("timeline") && r.menu.includes("workspace") && r.menu.includes("rachoje")); assert.equal(r.amb, "casa"); assert.equal(r.v, "2026-12-20.6");
+    assert.deepEqual(r.barra, ["rachoje", "inbox", "mercado", "mercado", "lista", "olivia", "memorias"], "barras por papel (RAC Mobile Lote 3, 08/12/2026)"); assert.ok(r.menu.includes("timeline") && r.menu.includes("workspace") && r.menu.includes("rachoje")); assert.equal(r.amb, "casa"); assert.equal(r.v, "2026-12-20.7");
   } finally { await fechar(); }
 });

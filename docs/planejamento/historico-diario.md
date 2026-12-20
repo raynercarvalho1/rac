@@ -3911,3 +3911,22 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Lote 6: experiência (⌘K, número no ícone, offline, transições e login RAC Tech).
+
+## 20/12/2026 · Lote 6 da auditoria: experiência (versão 2026-12-20.7)
+
+### 1. O que fizemos
+- O dono validou o Lote 5 no iPhone.
+- **Paleta de comandos** (`js/comandos.js`, dono e casa): ⌘K ou Ctrl+K e "/" no computador, e a lupa do topo no celular, abrem uma caixa que filtra as páginas do menu (sem acento, por começo de palavra, `NUCLEO.cmdFiltrar`), ações rápidas (Anotar rápido, tema, Atualizar o RAC, "Pôr na Lista de compras") e, só para o dono, a busca no conteúdo pelos provedores. Teclado completo; no celular o gesto de voltar fecha. A única escrita é a Lista, pela fila de sempre; sem IA.
+- **Número no ícone do app:** o total de não lidas da Entrada do Inbox, posto no login e a cada volta ao app (antes só quando o Inbox abria).
+- **Sem internet:** aviso discreto no rodapé enquanto o aparelho está fora do ar; o que for salvo vai para a fila e sobe sozinho.
+- **Entrada da página:** esmaecer curto ao trocar de página (nada no redesenho automático nem com movimento reduzido).
+- **Login RAC Tech:** a marca "rac." no lugar do cadeado, cartão, campos de 48 px e botões nos tokens `--rac-gate-*`, claro e escuro.
+- Decisão registrada (`docs/planejamento/19-registro-de-decisoes.md`, seção 36).
+- Testes: novo `tests/experiencia_lote6.test.mjs`; `tests/graficos.test.mjs` declara a Busca sob demanda na paleta. Visual no Chromium a 440 × 956 e 1280 × 800, dono e casa, claro e escuro: sem rolagem lateral e sem erro.
+
+### 2. O que estamos fazendo
+- Publicação (PR, CI e conferência do site) e depois a validação do dono no iPhone.
+
+### 3. O que vamos fazer
+- Lote 7: assinaturas e viagens pelo e-mail, documentos e garantias.
+

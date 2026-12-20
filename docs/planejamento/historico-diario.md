@@ -3956,8 +3956,11 @@ Família e da Casa.
 - **Revisão da semana** (cartão "Sua semana" do RAC Hoje, sem IA): o sono desta semana contra a anterior (`NUCLEO.retroSono`) e os e-mails importantes ou sinalizados, com quantos ainda não foram lidos (o provedor do Inbox passa a marcar prioridade 2 neles).
 - Testes: novo `tests/pergunte_lote8.test.mjs`; listas de ações REAL (`alimentacao`, `newsletter`) e rotas (`rotas`) atualizadas. Visual no Chromium a 440 × 956, claro e escuro: sem rolagem lateral e sem erro.
 
+- Publicado, nesta ordem e conferido por leitura: migration 104 aplicada (ação ligada, fora da casa, `limites_modulo_usd.pergunta` = 10); PR #322 (merge 2aec5ea) com CI completo verde depois de corrigir dois testes que o lote desatualizou (a 104 é a migration mais recente; um registro novo do RAC Knowledge tirava o procedimento de SQL da busca); função `rac-ia` publicada pelo workflow `rac-ia-publicar.yml` (CLI 3.6.0), versão 36 ativa com os 9 arquivos iguais à `main`; site servindo 2026-12-20.9 (`sw.js`, `js/app.js`, `js/pergunte.js`).
+- Limite geral da IA: o dono decidiu subir de R$ 50 para R$ 110 por mês (teto interno ≈ US$ 14,73), aplicado em `ia_config.limite_brl` e conferido.
+
 ### 2. O que estamos fazendo
-- Publicação (SQL 104, função `rac-ia`, site) e validação do dono no iPhone.
+- Validação do dono no iPhone.
 
 ### 3. O que vamos fazer
 - Lote 9: anomalias, Siri e metas de saúde.

@@ -160,7 +160,7 @@ estado `incerto`), `provedor_indisponivel` (502), `provedor_ocupado` (503), `pro
 ## Orçamento
 
 - **Teto interno:** `limite_brl ÷ (cambio × (1 + margem_impostos)) × (1 − margem_seguranca)` = 50 ÷ (6,00 × 1,12) × 0,90
-  ≈ **US$ 6,70** (configurável em `ia_config`, só o dono altera).
+  ≈ **US$ 6,70** (configurável em `ia_config`, só o dono altera). **Desde 20/12/2026 (decisão do dono, Lote 8 da auditoria): `limite_brl` = R$ 110, teto ≈ US$ 14,73**, para caber o teto de US$ 10 do Pergunte ao RAC.
 - **Na Anthropic:** créditos pré-pagos (US$ 10 comprados, sem recarga automática), compartilhados por
   toda a organização; nenhum limite de gasto específico no Console (veja "Limites: o do RAC e o da Anthropic" abaixo).
 - **Reserva antes de cada chamada:** (tokens de entrada × preço de entrada + saída máxima × preço de saída) ×

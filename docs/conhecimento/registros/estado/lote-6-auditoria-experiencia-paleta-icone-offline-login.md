@@ -3,7 +3,7 @@ titulo: Lote 6 da auditoria de 20/12/2026: experiência (paleta ⌘K, número no
 tipo: estado
 categoria: estado
 tags: estado, paleta, login, offline, experiencia
-estado: ativo
+estado: substituido
 origem: Lote 6 da auditoria
 data: 2026-12-20
 relacionados: estado/lote-5-auditoria-estoque-da-casa-e-remedios-na-lista, decisao/paleta-de-comandos-so-navega-e-poe-na-lista

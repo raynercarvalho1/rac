@@ -3927,8 +3927,23 @@ Família e da Casa.
 - Publicado: PR #318 (merge dd82892), depois de trocar no CI a cor escrita do véu da paleta pelo token `--rac-veu-janela`. CI completo verde, Pages publicado e site conferido servindo 2026-12-20.7 (`sw.js`, `js/app.js` e `js/comandos.js`).
 
 ### 2. O que estamos fazendo
-- Validação do dono no iPhone.
+- O dono validou o Lote 6 no iPhone.
 
 ### 3. O que vamos fazer
 - Lote 7: assinaturas e viagens pelo e-mail, documentos e garantias.
+
+## 20/12/2026 · Lote 7 da auditoria: assinaturas e viagens pelo e-mail, garantias pelas notas (versão 2026-12-20.8)
+
+### 1. O que fizemos
+- **Do seu e-mail** (Agenda, só o dono, `js/assinaturas.js`): as assinaturas saem dos recibos do Inbox (agrupadas por serviço, com ritmo, renovação provável e o valor lido do texto do recibo); o preço que sobe vira aviso. "Lembrar 3 dias antes" põe o lembrete na Agenda com Desfazer. Banco, cartão e compra avulsa ficam de fora.
+- **Viagens:** reserva, check-in ou embarque no e-mail aparece com "Ler as datas"; o dono confirma a data e põe na Agenda ou cria o álbum em Memórias, com Desfazer.
+- **Garantias nas notas** (Documentos, dono e casa, `js/garantias.js`): eletrônicos e eletrodomésticos das notas da Central Fiscal sem garantia guardada; "Guardar garantia" cria o registro com o fim da garantia (1 ano, ajustável), que entra na Agenda, com Desfazer.
+- Sem migration, sem função nova e sem IA. Decisão registrada (`docs/planejamento/19-registro-de-decisoes.md`, seção 36).
+- Testes: novo `tests/email_documentos_lote7.test.mjs`; `tests/graficos.test.mjs` declara os dois módulos sob demanda. Visual no Chromium a 440 × 956 e 1280 × 900, dono e casa, claro e escuro: sem rolagem lateral e sem erro.
+
+### 2. O que estamos fazendo
+- Publicação (PR, CI e conferência do site) e depois a validação do dono no iPhone.
+
+### 3. O que vamos fazer
+- Lote 8: Pergunte ao RAC (teto de US$ 10/mês) e a revisão da semana.
 

@@ -137,6 +137,8 @@
     var S={raiz:h("div",{class:"rh ag"}),hero:h("section",{class:"rh-hero","aria-label":"Resumo da agenda"}),aviso:h("div",{class:"rh-largo"}),kpis:h("section",{class:"rh-kpis","aria-label":"Indicadores da agenda"}),mes:h("section",{class:"rh-largo ag-mes","aria-label":"Calendário do mês e o dia escolhido"}),
       prox:h("div"),lista:h("div",{class:"ag-corpo"}),graf:h("div",{class:"ag-graf"}),campo:null};
     var esq=h("div",{class:"rh-prio ag-col"},S.prox,S.lista),dir=h("div",{class:"rh-lado ag-col"},S.graf,agdFormulario(S,function(){agdCarregar(S)}));
+    /* Lote 7 da auditoria: assinaturas e viagens do e-mail (só o dono; js/assinaturas.js, carregado sob demanda) */
+    if(typeof precisa==="function"&&isOwner()){var mail=h("div",{class:"ag-email"});dir.appendChild(mail);precisa(["assinaturas"]).then(function(){asgCartao(mail)},function(e){logErro("assinaturas",e)})}
     S.hero.appendChild(h("div",null,h("h2",{text:"Agenda"}),h("p",{class:"rh-hero-resumo",text:"Lendo a agenda…"})));
     S.prox.appendChild(rkEstado("carregando","Calculando a próxima ação…"));S.lista.appendChild(rkEstado("carregando","Lendo a agenda…"));
     [S.hero,S.aviso,S.kpis,S.mes,esq,dir].forEach(function(x){S.raiz.appendChild(x)});root.appendChild(S.raiz);

@@ -2378,3 +2378,27 @@ html.cmd-aberta{overflow:hidden}
 .semrede-ponto{flex:none;width:8px;height:8px;border-radius:50%;background:var(--rac-aviso)}
 @media (max-width:860px){html.logado.rt .semrede{bottom:calc(var(--rac-barra-h) + 18px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion: reduce){.rota-entra{animation:none}}
+
+/* ---------- Lote 7: assinaturas e viagens do e-mail (Agenda) e garantias das notas (Documentos) ---------- */
+.ag-email:empty,.gar-box:empty{display:none}
+.ag-email,.gar-box{margin-top:var(--rac-esp-3)}
+.asg{display:flex;flex-direction:column;gap:var(--rac-esp-3)}
+.asg-avisos{display:flex;flex-direction:column;gap:var(--rac-esp-2)}
+.asg-avisos:empty{display:none}
+.asg-bloco{display:flex;flex-direction:column;gap:var(--rac-esp-2);min-width:0}
+.asg-bloco>h4{margin:0}
+.asg-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.asg-item{display:flex;flex-direction:column;gap:var(--rac-esp-1);padding:var(--rac-esp-2) 0;border-top:1px solid var(--rac-linha);min-width:0}
+.asg-item:first-child{border-top:0}
+.asg-item[hidden]{display:none}
+.asg-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--rac-esp-2);min-width:0}
+.asg-txt{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.asg-preco{flex:none;font-weight:600;font-size:var(--rac-fs-secao);font-variant-numeric:tabular-nums;white-space:nowrap}
+.asg-preco:empty{display:none}
+.asg-acoes,.asg-chips{display:flex;flex-wrap:wrap;gap:var(--rac-esp-1)}
+.asg-st{display:flex;flex-wrap:wrap;align-items:center;gap:var(--rac-esp-1)}
+.asg-st:empty{display:none}
+.asg-datas{display:flex;flex-direction:column;gap:var(--rac-esp-2)}
+.asg-datas:empty{display:none}
+.asg-datas p{margin:0}
+.asg-campo{max-width:240px}

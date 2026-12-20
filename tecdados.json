@@ -1,6 +1,27 @@
 {
-"coletado": "2026-12-19T23:52:55.096247+00:00",
+"coletado": "2026-12-20T04:54:20.465238+00:00",
 "noticias": [
+{
+"t": "Aprimorando a otimização de custos de multinuvem",
+"u": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1WN2VLZnZIQ0l3Z2cyT3FIeW5MUnFCT05xMno1RE8zWDNmUEZ1UnVjQTRxOEVBTW80bFlEZE83bkJQWUxsLXpwT1U3UjhjMlBabmhaSWlPSjlaUnpkeTBDWC1DNGE?oc=5",
+"f": "IBM",
+"d": "2026-12-20T01:02:51+00:00",
+"b": "Power BI"
+},
+{
+"t": "Web Academy da Ufam forma mais de 150 desenvolvedores e leva capacitação em tecnologia ao interior do Amazonas",
+"u": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOQ0RZTDBjOFlSQlMtVEVDclZILU1qekxVeVY0TjZ5SnZ4MTZSX0d1S0FqTC0xREh6S2xoU0hDTXhpVS16UDZSZk4yT2w1ZEVGUzRrdC0tVGN3WDU2bl9SMHVQYUpvc1FCYXRCZTFDMDlUV3lJdGZUWWRWZWNUdkZDQWxGZkc1WU1RTjh1aEtVVUtNbkF0VWc?oc=5",
+"f": "Portal do Marcos Santos",
+"d": "2026-12-20T00:31:17+00:00",
+"b": "metodologias ágeis"
+},
+{
+"t": "Servidores estaduais recebem certificados após especialização em Inteligência Artificial e Ciência de Dados",
+"u": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPckU1b0N3cFplTHAtNE5hMzZXVHl0eEdNT0FzZ2ctcFd3RnRlYU1YbHVkbnllM0RLLXpwSS11N0xjR1JxdVhhZ2NWTldlcDg1Mm0wV282TWk1VEh5SXY5a2NDOURpM1dneFJHbFNEOGhraEtFOGxSb0JTWWplbnpYWE1iVGZiWF9iR28yRHhoSHRxSTFVRjNtbTZWLXRSY2lUc1p0RVp4QnNGaWZFQlkzb1BXS2lRV1lZS3NCVVJqS204NGZOUFItcHV2U2hlSVU?oc=5",
+"f": "Jornal Opinião",
+"d": "2026-12-19T12:00:31+00:00",
+"b": "ciência de dados"
+},
 {
 "t": "Câmara e Senado votam marco da inteligência artificial na segunda-feira (21)",
 "u": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPYUY4VjRfM0pNeVZIMXAxeTl1UDBuS0owakZMTHI0WnktdVQwaEZDSktmci1jSUtBSHZlWlpqb2RNdllTUEJ4b3lQdTFZd2lTVEd3VkxxNHdCRExGNU1aOUVzRHMyT09rRXlreW5ISTNkUFJwSzVFd2JOMk9wTk0wRkhoUEpsQlY1NzdobkJUTjdIT1dCWHB4dGJxeFZBSnNnMVpickJfX1dmZjRFaVMw?oc=5",
@@ -28,13 +49,6 @@
 "f": "Gazeta de Toledo",
 "d": "2026-12-18T18:02:34+00:00",
 "b": "metodologias ágeis"
-},
-{
-"t": "Política de viagens corporativas na prática: governança, dados e integração",
-"u": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQLXA2V2hGRkx0aWFGdmdNcTJ1YmxhX2gzTmpSWk5hdWdyOWxOVW1XSHM4cjZOcUxoc3BZZll6Sl9qX0p0d0xkS1hFcTN4ajRiOE1nZjE3ak5tX2c4TFRKdFRnY1Y3VlV5N2xvakxOanFrek95TVotVEdsNnlJWEtwcU5yZWw1a0RYbXE1bVljaEZhQ2s2ZEtGS01QTEpfcVAyZk9sQVJ3dmd4MW5nQUozSw?oc=5",
-"f": "panoramagocomunicacao.com.br",
-"d": "2026-12-18T17:59:06+00:00",
-"b": "Power BI"
 },
 {
 "t": "Inteligência artificial, trabalho e desigualdade social",
@@ -114,6 +128,13 @@
 "b": "inteligência artificial generativa"
 },
 {
+"t": "Orçamento em Números - PLOA 2027",
+"u": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOcnRrTVpnczl6RnBXd0RKNXgyZEREdi1Wb1Fkc3Z3anctUXpDdmVZUjA4eXFVZFdDSEVLaDRqRU41NFVBZ09PZGppNlJhck1QVW10MUNmZHZuam1PbWtzZkFEM0xuUVVFQy01V1phVEs1NjJabjltV3h5RmREUkZuMXl6MHlUVXF0NTM2cGNFVzY5TnhyVkxxZUE4MXQ4bXphZ0dieA?oc=5",
+"f": "www.gov.br",
+"d": "2026-12-17T21:31:01+00:00",
+"b": "Power BI"
+},
+{
 "t": "CPDE abre acesso ao Relatório Anual das Unidades Acadêmicas – 2026",
 "u": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQOU1fMXdVWjd4V2xRYmV6ZUFsNE1vOUM4ZlJ6WVlTZ19kbE5QSm5oOUVfTEtMRWplcTVUcTA3TmdFejAwOFo2T29QUnB4eDJsTFhaTzNqOFhJUk81SF9VQm9mdGlhV1FEb2pIX3R0ODM5bFVNM3B4R1RUOHJ1cGNtYXNMREVUbFFYODMtRXY0OFFsVkRLZ2M2b0NtMHA4WkpEZDJTNWJlczM?oc=5",
 "f": "Comunica UFU",
@@ -163,13 +184,6 @@
 "b": "metodologias ágeis"
 },
 {
-"t": "Férias: 5 aplicativos para ajudar na sua organização após o final do ano",
-"u": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNbnVncmlUN0FQV3kxN1gzSGhRcWFJN205b2JZYVJjMV9mNjkxZFBQcmp6NjBwVjMxZlJOTVRMbnpkTU1SaENERXF6WmRlZjVqTWhuLU52OUg1SmxranJadWU2d1BuM0tHUlhJdzRaTDRKemNLYVM2VmJ0aGx3LXpJRw?oc=5",
-"f": "Quero Bolsa",
-"d": "2026-12-17T13:05:51+00:00",
-"b": "Power BI"
-},
-{
 "t": "Câmara de Afonso Bezerra-RN abre concurso com 11 vagas",
 "u": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPZ2xZcVlsWFVjTnBHWlVabl9CY0haXy1lY3hWYWp2UEdoOXhOVm0xMUtxSk5QQWZreDFiRGQtMjhfbDh5blZJaHRCTXh5clRLRWM2VWluSklKSGxkRzIyYzdPUDN4SHVoNGZEbzBNdi01bS01c1Z6MlNQcUZoMHpkY0V2ZDM1bjNsbWFDdGZqZk1WdWxMTzhhNUZ0TVl3Wk53UGZoYWFGSW9VSEhKcFd2Y2syM1l6cXVveWw4SHNXWGY?oc=5",
 "f": "Ache Concursos",
@@ -189,13 +203,6 @@
 "f": "Congresso em Foco",
 "d": "2026-12-16T23:11:34+00:00",
 "b": "inteligência artificial generativa"
-},
-{
-"t": "Concurso Câmara de Afonso Bezerra (RN): edital e inscrição",
-"u": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQYkJkbnF5QjJYTmVZZnVkZmd4d3F1UlA1bnJXcWlvcmVEUzVvMEk3T1ZYTzRUZHNQaWt5OFdNT0I0ajItclY1ZnlaUGRsRkw2TjdLbWhrMkthSHdKbEhVOUx2Nml4UmM3V21JUm1MSnI3ZmlTY1BCWXZlZEZvOHlVelc3STV2Y3VycWlwcUg1YzE1MzU1QUp3N3BZN3l1WFlkaERqNk5UY1VpZDFIRlVz?oc=5",
-"f": "Concursos no Brasil",
-"d": "2026-12-16T23:02:11+00:00",
-"b": "engenharia de dados"
 },
 {
 "t": "Ambev Tech abre vagas de produto e tecnologia em SP e SC",
@@ -226,7 +233,7 @@
 "b": "ciência de dados"
 },
 {
-"t": "Como uma empresa nascida em Natal transforma dados dispersos em decisões de negócios",
+"t": "beAnalytic transforma dados em decisões a partir de Natal",
 "u": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNc1hFX2EyQ1JkTDNJSjg4cVhUVzZ3TElJR1FzVjU5aTgwMTg3WTc3R09zRlVNNTNNbEdITzVMSGQtTlhHaU42dnQtSkxwSEc2OFJtbUI3NmRUaUhBZE53OEZmSVl0SFp6eHlIc2E1WXBFVXNuQnphUGlKb3lFNU5yUlVDNUhzbTc2T0pfTU1DYzVqT1c5RDlQRkdB?oc=5",
 "f": "Portal N10",
 "d": "2026-12-16T19:50:31+00:00",
@@ -350,13 +357,6 @@
 "f": "AMM | Associação Mineira de Municípios",
 "d": "2026-12-15T17:28:24+00:00",
 "b": "Power BI"
-},
-{
-"t": "Ufam terá investimento de R$ 7,9 milhões para Hub de Inteligência Artificial e integrará rede nacional de computação de alto desempenho",
-"u": "https://news.google.com/rss/articles/CBMigwJBVV95cUxOdkdMU0dSdGlEX0JuWlAtNURUYk0xSEZYZFVnZVUyUktFRnY2N01SWDdrdlU0WGxMakpJSGphajBJY1pLeUYtWExhM1BoMGtEOGZXVlRyT1hHOURFbk1lOWM5T0VydHRWQzZGZWtpNDNSQVdEN1UzU09kb1JDY1Y2aGhrVHVSQVNOQjhFb1F6d05pTUoyYzgxUnhaRncxTDRfZDV5MnNxWGV5WWF0THZLOU9uRWdmNDUxNzAxZE5fLXJRM0FsT2pQUV9teFNPRG5sa3lReUUtY1FpRzFCdmY2eVEtS3AtT1BPUWI4aVNwN0pFYVljRkU1bVdXLTJIdnkyOU9J?oc=5",
-"f": "UFAM",
-"d": "2026-12-15T13:56:00+00:00",
-"b": "ciência de dados"
 },
 {
 "t": "O fim das planilhas estáticas: empresas que não transformam dados em decisões enfrentaram custos milionários…",
@@ -483,13 +483,6 @@
 "f": "Educa Mais Brasil",
 "d": "2026-12-13T08:00:00+00:00",
 "b": "análise de dados"
-},
-{
-"t": "Especialização em IA, dados e segurança deve influenciar contratações de TI em 2027, segundo levantamento",
-"u": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPUHNveFoxT2l4RXNYRUNVc3lsbXMzcVNiWE5YMnNlSGUzbzF4TG1DMFZJZ05RaFhNd21vdEdUaS0wZGJiQWJENXlnbm5HbnQ5cXhDcjltVWpsN1RlS0xCR292dUVVdzNFNlc0SWhHdXYyc3hyZWthMjhkYWhTTzRzbWR0Y00?oc=5",
-"f": "www.guairanews.com",
-"d": "2026-12-13T03:15:18+00:00",
-"b": "metodologias ágeis"
 }
 ]
 }

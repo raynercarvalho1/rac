@@ -531,12 +531,13 @@
   /* Retrospectiva semanal (Entrega 2 do assistente, Doc 26): os últimos 7 dias lidos pelos PROVEDORES da Timeline (js/prov.js, com a sessão de quem vê; o orquestrador corta o privado),
      sem tabela de cópia, sem índice e sem IA. As regras (agrupar, contar, estado parcial) são NUCLEO.retroSemana; cada linha abre o registro original.
      Lido uma vez por abertura da tela, como os blocos do dia (o botão de atualizar do topo relê). Uma fonte que falha deixa o cartão parcial; as outras seguem. */
-  var HJ_RETRO_MODS=["kit","prov-registros","prov-saude","prov-compras","prov-lembretes","prov-agenda","prov-memorias"],HJ_RETRO_DOM=["registros","saude","compras","mercado","lembretes","agenda","memorias"];
+  var HJ_RETRO_MODS=["kit","prov-registros","prov-saude","prov-compras","prov-lembretes","prov-agenda","prov-memorias","prov-inbox"],HJ_RETRO_DOM=["registros","saude","compras","mercado","lembretes","agenda","memorias"];
   function hjRetroLista(itens){return rkLista(itens.map(function(i){return {titulo:i.titulo,sub:[i.origem,i.resumo].filter(Boolean).join(" · "),meta:i.dia,href:i.link,marca:i.pendente?"media":null,cat:i.cat}}),true)}
   function hjRetroPintar(corpo,R){corpo.innerHTML="";
     if(R.estado==="erro"){corpo.appendChild(rkEstado("erro","Nenhuma fonte da semana respondeu ("+R.falhas.join(", ")+"). O resto do RAC Hoje continua valendo; tente de novo pelo botão de atualizar."));return}
     if(R.estado==="parcial")corpo.appendChild(rkAlerta("aviso","Leitura parcial",R.falhas.join(", ")+(R.falhas.length===1?" não respondeu":" não responderam")+". O que veio das outras fontes está abaixo."));
-    if(!R.total){corpo.appendChild(rkEstado("vazio","Nada registrado nos últimos 7 dias. Treinos, compras, memórias, registros da família e pendências aparecem aqui quando forem lançados."));return}
+    if(!R.total){corpo.appendChild(rkEstado("vazio","Nada registrado nos últimos 7 dias. Treinos, sono, compras, memórias, e-mails importantes, registros da família e pendências aparecem aqui quando forem lançados."));return}
+    if(R.sonoTexto)corpo.appendChild(h("p",{class:"rac-t-texto rh-retro-sono"},h("a",{href:"#saude",text:"Sono · "}),R.sonoTexto));
     if(R.destaques.length)corpo.appendChild(h("ul",{class:"rh-retro-dest","aria-label":"Destaques da semana"},R.destaques.map(function(d){
       return h("li",null,h("a",{class:"rh-retro-chip",href:d.href},h("b",{class:"rac-t-num",text:String(d.n)}),h("span",{text:d.texto.replace(/^\d+\s/,"")})))})));
     var g=h("div",{class:"rh-retro-grade"});
@@ -550,8 +551,11 @@
     var c=hjRecolhivel(rkCard("Sua semana",corpo,{sub:"De "+dataBR(de).slice(0,5)+" a "+dataBR(hoje).slice(0,5)+": só o que está registrado no RAC, sem IA. Toque num item para abrir o original.",acao:rkLink("ter","Abrir a Timeline","#timeline")}),"Sua semana");
     c.className+=" rh-largo";c.id="rh-semana";HJ.retro=c;
     precisa(HJ_RETRO_MODS).then(function(){return Promise.all([provJanela({de:de,ate:hoje,limite:200,provedores:HJ_RETRO_DOM}),
-        provProximos({ate:NUCLEO.somaDiasISO(hoje,7),limite:30,provedores:["agenda","lembretes"]}).catch(function(e){logErro("hoje (semana)",e);return {eventos:[],falhas:[{rotulo:"Agenda"}]}})])}).then(function(r){
-      hjRetroPintar(corpo,NUCLEO.retroSemana({hoje:hoje,de:de,eventos:r[0].eventos,proximos:r[1].eventos,falhas:r[0].falhas.concat(r[1].falhas||[]),provedores:r[0].provedores}))
+        provProximos({ate:NUCLEO.somaDiasISO(hoje,7),limite:30,provedores:["agenda","lembretes"]}).catch(function(e){logErro("hoje (semana)",e);return {eventos:[],falhas:[{rotulo:"Agenda"}]}}),
+        /* revisão da semana (Lote 8): os e-mails numa leitura à parte (muitos e-mails não empurram os outros registros para fora do limite); só os importantes ou sinalizados contam */
+        provJanela({de:de,ate:hoje,limite:200,provedores:["inbox"]}).catch(function(e){logErro("hoje (semana, e-mail)",e);return {eventos:[],falhas:[{rotulo:"E-mail"}]}})])}).then(function(r){
+      var sau=hjFonteDoDia("saude"),sono=sau&&sau.dias?NUCLEO.retroSono(sau.dias,hoje):null;
+      hjRetroPintar(corpo,NUCLEO.retroSemana({hoje:hoje,de:de,eventos:r[0].eventos.concat(r[2].eventos||[]),proximos:r[1].eventos,falhas:r[0].falhas.concat(r[1].falhas||[],r[2].falhas||[]),provedores:r[0].provedores,sono:sono}))
     }).catch(function(e){corpo.innerHTML="";corpo.appendChild(rkEstado("erro","Não consegui montar a retrospectiva agora. O resto do RAC Hoje continua valendo."));logErro("hoje (semana)",e)});
     return c}
   function hjDesenhar(){

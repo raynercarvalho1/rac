@@ -3,9 +3,9 @@
    aqui (continuam só sob demanda, no provedor de e-mail); o resumo é só o remetente. Evento: inbox.mensagem. Link: #inbox/<conta>/<pasta>/<id>. Só LÊ. */
   function pvInboxPastas(){return SB.from("inbox_pastas").select("id").eq("uso","entrada").eq("ativa",true).then(sbOk).then(function(l){return l.map(function(p){return p.id})})}
   function pvInboxEvento(m){var quando=NUCLEO.tlQuandoDe(m.recebida_em);if(!quando)return null;
-    return {id:NUCLEO.tlId("inbox","inbox_mensagens_ref",m.id),quando:quando,categoria:"comunicacao",tipo:"inbox.mensagem",titulo:m.assunto||"(sem assunto)",resumo:m.remetente_nome||m.remetente_endereco||"",anexo:!!m.anexo_provavel,pendente:!m.lida,
+    return {id:NUCLEO.tlId("inbox","inbox_mensagens_ref",m.id),quando:quando,categoria:"comunicacao",tipo:"inbox.mensagem",titulo:m.assunto||"(sem assunto)",resumo:m.remetente_nome||m.remetente_endereco||"",anexo:!!m.anexo_provavel,pendente:!m.lida,prioridade:m.importante||m.sinalizada?2:1,
       link:"#inbox/"+m.conta_id+"/"+(m.pasta_id||"")+"/"+m.id}}
-  var PV_INBOX_COLS="id,conta_id,pasta_id,recebida_em,assunto,remetente_nome,remetente_endereco,lida,anexo_provavel";
+  var PV_INBOX_COLS="id,conta_id,pasta_id,recebida_em,assunto,remetente_nome,remetente_endereco,lida,anexo_provavel,importante,sinalizada";   /* importante e sinalizada (101): prioridade 2 no evento (revisão da semana, Lote 8) */
   provRegistrar({dominio:"inbox",rotulo:"E-mail",categoria:"comunicacao",tipos:["inbox.mensagem"],espaco:"pessoal",compartilhavel:false,exige:{dono:true},
     lerJanela:function(op){return pvInboxPastas().then(function(ids){if(!ids.length)return {eventos:[],esgotado:true};
       var q=SB.from("inbox_mensagens_ref").select(PV_INBOX_COLS).in("pasta_id",ids).not("recebida_em","is",null);

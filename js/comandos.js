@@ -15,8 +15,14 @@
     l.push({tipo:"acao",titulo:"Atualizar o RAC",palavras:"recarregar versao nova",fazer:function(){atuAtualizar()}});
     var fixos=[];
     if(t)fixos.push({tipo:"acao",titulo:"Pôr na Lista de compras: “"+t.slice(0,80)+"”",fazer:function(){return cmdLista(t)},fica:true});
+    if(isOwner())l.push({tipo:"acao",titulo:"Pergunte ao RAC",palavras:"perguntar pergunta ia inteligencia resposta",fazer:function(){location.hash="#pergunte"}});
+    /* Pergunte ao RAC (Lote 8): o texto digitado vira a pergunta (uma chamada paga, feita pela página depois do toque aqui); termina em "?" = aparece primeiro */
+    var perg=isOwner()&&t.length>=8?{tipo:"acao",titulo:"Perguntar ao RAC: “"+t.slice(0,80)+"”",fazer:function(){cmdPerguntar(t)}}:null;
+    if(perg&&/\?\s*$/.test(t))fixos.unshift(perg);
     if(isOwner()&&t.length>=2)fixos.push({tipo:"acao",titulo:"Buscar “"+t.slice(0,80)+"” em tudo",fazer:function(){location.hash="#busca/"+encodeURIComponent(t)}});
+    if(perg&&!/\?\s*$/.test(t))fixos.push(perg);
     return {filtraveis:l,fixos:fixos}}
+  function cmdPerguntar(t){try{sessionStorage.setItem("rac-perguntar",String(t).slice(0,500))}catch(e){}if(location.hash==="#pergunte")route();else location.hash="#pergunte"}
   /* "Pôr na Lista": a mesma fila da Lista (sem internet, guarda no aparelho e sobe depois) */
   function cmdLista(t){var item=String(t).replace(/\s+/g," ").trim().slice(0,200);if(!item)return;CMD.status.textContent="Pondo na Lista…";
     return bancoOuFila({t:"lista",acao:"insert",dados:[{id:novoId(),tipo:"compra",item:item}]}).then(function(r){

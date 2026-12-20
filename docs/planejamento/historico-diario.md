@@ -3818,9 +3818,10 @@ Família e da Casa.
 - **Testes locais:** `tests/inbox_lote6.test.mjs` e os `inbox_*` verdes; validação visual `scripts/validacao_visual_inbox_lote6.mjs` sem rolagem lateral, sem texto cortado e itens ≥ 44 px (iPhone 440 × 956 e 1440, claro e escuro).
 - **Publicado e conferido:** PR #306 com CI completo verde e mesclado na `main` (commit `e2020a4`); site servindo `2026-12-20.1` (sw.js, app.js, inbox.js com `inboxContextoCartao` e nucleo.js com `inbContextoConsultas` conferidos em raynercarvalho.com.br). Sem migration nem função.
 - **Lote 6 validado pelo dono no iPhone real** depois da publicação ("Rodando perfeito").
+- **Evolução do Inbox encerrada pelo dono:** a importação de contatos do provedor foi descartada ("não são tão importantes"); os Lotes 1 a 6 estão publicados e validados. Decisão registrada em `docs/inbox.md` e no RAC Knowledge.
 
 ### 2. O que estamos fazendo
 - Nada em andamento no Inbox.
 
 ### 3. O que vamos fazer
-- Próximo lote do Inbox a decidir com o dono (importação de contatos do provedor ficou adiada).
+- Nada planejado no Inbox; melhorias novas entram como pedido novo do dono.

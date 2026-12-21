@@ -3,7 +3,7 @@ titulo: Lote 10 da auditoria de 20/12/2026: telas da casa no Design System (site
 tipo: estado
 categoria: estado
 tags: estado, design-system, casa, visual
-estado: ativo
+estado: substituido
 origem: Lote 10 da auditoria
 data: 2026-12-21
 relacionados: estado/lote-9-auditoria-anomalias-siri-metas, decisao/telas-antigas-viram-rkpainel-sem-tocar-a-central-de-compras

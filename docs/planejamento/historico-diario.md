@@ -3991,7 +3991,19 @@ Família e da Casa.
 - Publicado e conferido: PR #325 mesclado com CI verde (a parte 1 do Grupo 1 estourou os 15 min numa execução lenta do GitHub; rodada de novo, passou, e a mesma parte passou inteira na nuvem: 1250 testes, 0 falhas); o site serve 2026-12-20.11 com o `rkPainel` no `js/kit.js`.
 
 ### 2. O que estamos fazendo
-- Validação do dono no iPhone dos lotes 9 e 10.
+- O dono validou os lotes 9 e 10 no iPhone.
 
 ### 3. O que vamos fazer
-- Roteiro de 10 lotes da auditoria completo depois da validação do dono.
+- Nada pendente do roteiro.
+
+## 21/12/2026 (2) · Roteiro da auditoria de 20/12/2026 concluído
+
+### 1. O que fizemos
+- O dono testou os lotes 9 (anomalias, Siri e metas de saúde, 2026-12-20.10) e 10 (telas da casa no Design System, 2026-12-20.11) no iPhone e deu o roteiro por concluído ("Tudo testado").
+- Os 10 lotes da auditoria estão publicados e validados pelo dono: 1 segurança invisível, 2 menu enxuto, 3 construtor de telas na Minha Casa, 4 notas do e-mail e baixa na Lista, 5 estoque da casa e remédios, 6 experiência, 7 assinaturas, viagens e garantias, 8 Pergunte ao RAC e revisão da semana, 9 anomalias, Siri e metas de saúde, 10 telas da casa no Design System (PRs #310 a #325).
+
+### 2. O que estamos fazendo
+- Nada em andamento.
+
+### 3. O que vamos fazer
+- Fora do roteiro, sem data: telas só do dono ainda no padrão antigo (Sistema, Painel, Newsletter, MBA e as pausadas) na consolidação contínua do Design System; a Central de Compras só se o dono pedir (decisão de 29/11/2026).

@@ -4007,3 +4007,16 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Fora do roteiro, sem data: telas só do dono ainda no padrão antigo (Sistema, Painel, Newsletter, MBA e as pausadas) na consolidação contínua do Design System; a Central de Compras só se o dono pedir (decisão de 29/11/2026).
+
+## 21/12/2026 (3) · Todo quadro de indicador leva ao resultado (versão 2026-12-21.1)
+
+### 1. O que fizemos
+- Pedido do dono: os quadros de indicador de todas as telas viraram clicáveis e levam ao lugar onde o número é detalhado. No kit, `rkKpi` ganhou `alvo` e `acao` além do `href`, e `rkIrPara` rola até o destino e o destaca por um instante; seta no canto, toque e teclado.
+- Ligados: Veículos (gasto do mês → o mês no histórico; último abastecimento → a linha; consumo → o trecho medido; preço médio → o histórico), Agenda (cada quadro → o seu grupo), Contas do mês, Minhas Finanças (visão geral → Contas, Compromissos e Movimentações já filtradas; Movimentações, Compromissos e Relatórios → o cartão certo), Remédios (aplica o filtro), Saúde (sono, prontidão e atividades → o cartão do detalhe), Radar (o que você pagou → o histórico) e os números do Painel de Produtividade (→ módulo ou quadro).
+- Sem SQL e sem função. Teste novo `tests/kpi_destino.test.mjs` (regra estática + clique no Chromium em 440 × 956, temas claro e escuro).
+
+### 2. O que estamos fazendo
+- Publicação pelo PR do lote e conferência da versão servida.
+
+### 3. O que vamos fazer
+- Validação do dono no iPhone.

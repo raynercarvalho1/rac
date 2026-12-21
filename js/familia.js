@@ -818,7 +818,7 @@
     var mes=null,ul=null;
     ab.forEach(function(r){var A=NUCLEO.abLer(r),m=r.data.slice(0,7);
       if(m!==mes){mes=m;var tm=ab.filter(function(x){return x.data.slice(0,7)===m}).reduce(function(s,x){return s+(NUCLEO.abLer(x).total||0)},0);
-        corpo.appendChild(h("h3",{class:"mbag",text:new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"})+(tm?" · "+brl(tm):"")}));ul=h("ul",{class:"wl famagora abhist"});corpo.appendChild(ul)}
+        corpo.appendChild(h("h3",{class:"mbag","data-mes":m,text:new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"})+(tm?" · "+brl(tm):"")}));ul=h("ul",{class:"wl famagora abhist"});corpo.appendChild(ul)}
       var t=porFim[r.id],linha=t?(t.ok?"⛽ "+f1(t.kml)+" km/l em "+fmtKm(t.km)+" desde "+dataBR(t.de.data)+(t.custo!=null?" · "+brl(t.custo/t.km)+"/km":""):"Fora do consumo: "+t.motivo):refs[r.id]?"Referência para o próximo tanque cheio":"";
       var li=h("li",{"data-reg":r.id},h("span",{class:"grow"},
         h("b",{text:dataBR(r.data)+(A.hora?" "+A.hora:"")+(A.km!=null?" · "+fmtKm(A.km):"")}),
@@ -841,12 +841,12 @@
     var hoje=hojeISO(),t=NUCLEO.abTopo(ab,hoje),f1=function(v){return fmtN(Math.round(v*10)/10)},co=t.consumo,u=t.ultimo,M=RS_MESES_AB;
     var mesN=M[+t.mes.slice(5,7)-1],antN=M[+NUCLEO.abMesAnt(t.mes).slice(5,7)-1],pr=NUCLEO.abPrecos(ab.filter(function(r){return r.data>=maisDias(hoje,-365)}));
     var kpis=h("div",{class:"veic-kpis"},
-      rkKpi({rotulo:"Gasto em "+mesN,valor:brl(t.gastoMes),destaque:true,delta:t.delta!=null?rkDelta(t.delta,"alta","vs. "+antN):null,
+      rkKpi({rotulo:"Gasto em "+mesN,valor:brl(t.gastoMes),destaque:true,alvo:[".abhistcard [data-mes='"+t.mes+"']",".abhistcard"],delta:t.delta!=null?rkDelta(t.delta,"alta","vs. "+antN):null,
         apoio:t.nMes?t.nMes+(t.nMes===1?" abastecimento":" abastecimentos")+" · "+fmtLitros(t.litrosMes)+" l"+(t.nAnt?" · "+antN+": "+brl(t.gastoAnt):""):"nenhum neste mês"+(t.nAnt?" · "+antN+": "+brl(t.gastoAnt):"")}),
-      u?rkKpi({rotulo:"Último abastecimento",valor:dataBR(u.data),apoio:[u.litros!=null?fmtLitros(u.litros)+" l":"",u.total!=null?brl(u.total):"",u.km!=null?fmtKm(u.km):"sem km"].filter(Boolean).join(" · ")}):null,
-      co.validos?rkKpi({rotulo:"Consumo médio",valor:f1(co.kml)+" km/l",apoio:"base: "+co.validos+(co.validos===1?" trecho, ":" trechos, ")+fmtKm(co.km)+(co.custoKm?" · "+brl(co.custoKm)+"/km":"")})
-        :rkKpi({rotulo:"Consumo médio",valor:"—",sec:true,apoio:!co.ancoras?"marque “Completei o tanque” e a km para medir":"aparece no próximo tanque cheio com km"}),
-      pr.ponderado?rkKpi({rotulo:"Preço médio (12 meses)",valor:brl(pr.ponderado)+"/l",sec:true,apoio:"total pago ÷ litros"}):null);
+      u?rkKpi({rotulo:"Último abastecimento",valor:dataBR(u.data),alvo:[u.id?".abhistcard [data-reg='"+u.id+"']":".abhistcard",".abhistcard"],apoio:[u.litros!=null?fmtLitros(u.litros)+" l":"",u.total!=null?brl(u.total):"",u.km!=null?fmtKm(u.km):"sem km"].filter(Boolean).join(" · ")}):null,
+      co.validos?rkKpi({rotulo:"Consumo médio",valor:f1(co.kml)+" km/l",alvo:[function(){var c=document.querySelector(".abhistcard .abcons");return c&&c.closest("li")},".abhistcard"],apoio:"base: "+co.validos+(co.validos===1?" trecho, ":" trechos, ")+fmtKm(co.km)+(co.custoKm?" · "+brl(co.custoKm)+"/km":"")})
+        :rkKpi({rotulo:"Consumo médio",valor:"—",sec:true,alvo:".abhistcard",apoio:!co.ancoras?"marque “Completei o tanque” e a km para medir":"aparece no próximo tanque cheio com km"}),
+      pr.ponderado?rkKpi({rotulo:"Preço médio (12 meses)",valor:brl(pr.ponderado)+"/l",sec:true,alvo:".abhistcard",apoio:"total pago ÷ litros"}):null);
     var B=t.meses.map(function(x){return {cima:MES3[+x.m.slice(5,7)-1],baixo:x.m.slice(2,4),nome:M[+x.m.slice(5,7)-1]+" de "+x.m.slice(0,4)}}),vals=t.meses.map(function(x){return x.gasto});
     var curto=function(v){return v>=1000?fmtN(Math.round(v/100)/10)+" mil":String(Math.round(v))};
     var graf=vals.some(function(v){return v})?rsColunas(B,vals,curto,function(i,v){var x=t.meses[i];return [B[i].nome,v?brl(v)+" · "+fmtLitros(x.litros)+" l · "+x.n+(x.n===1?" abastecimento":" abastecimentos"):"sem abastecimento"]}):null;

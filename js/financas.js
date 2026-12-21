@@ -33,9 +33,9 @@
     ant.onclick=function(){location.hash="#financas/"+NUCLEO.ctMesSoma(FNC.mes,-1)};prox.onclick=function(){location.hash="#financas/"+NUCLEO.ctMesSoma(FNC.mes,1)};
     corpo.appendChild(h("div",{class:"fnc-mes"},ant,h("h2",{class:"rac-t-secao",text:fncMesRotulo(FNC.mes)}),prox,FNC.mes!==atual?rkLink("ter","Voltar a este mês","#financas"):null));
     corpo.appendChild(h("div",{class:"rac-grade fnc-kpis"},
-      rkKpi({rotulo:"Contas do mês",valor:fncReais(t.previsto),apoio:t.n?t.n+(t.n===1?" conta":" contas")+(t.semValor?" · "+t.semValor+" sem valor":""):"nenhuma conta"}),
-      rkKpi({rotulo:"Pago",valor:fncReais(t.pago),sec:true,apoio:t.pagas+" de "+t.n}),
-      rkKpi({rotulo:"Em aberto",valor:fncReais(t.aberto),sec:true,alerta:t.atrasadas>0,apoio:t.atrasadas?t.atrasadas+(t.atrasadas===1?" atrasada":" atrasadas"):"nenhuma atrasada"}),
+      rkKpi({rotulo:"Contas do mês",valor:fncReais(t.previsto),alvo:".fnc-lista",apoio:t.n?t.n+(t.n===1?" conta":" contas")+(t.semValor?" · "+t.semValor+" sem valor":""):"nenhuma conta"}),
+      rkKpi({rotulo:"Pago",valor:fncReais(t.pago),sec:true,alvo:['.fnc-lista li[data-situacao="paga"]',".fnc-lista"],apoio:t.pagas+" de "+t.n}),
+      rkKpi({rotulo:"Em aberto",valor:fncReais(t.aberto),sec:true,alvo:['.fnc-lista li[data-situacao="atrasada"]','.fnc-lista li:not([data-situacao="paga"])',".fnc-lista"],alerta:t.atrasadas>0,apoio:t.atrasadas?t.atrasadas+(t.atrasadas===1?" atrasada":" atrasadas"):"nenhuma atrasada"}),
       fncKpiCompras()));
     if(t.atrasadas)corpo.appendChild(rkAlerta("aviso",t.atrasadas===1?"1 conta atrasada":t.atrasadas+" contas atrasadas","Toque em Paguei quando pagar: o aviso sai da Agenda, do RAC Hoje e do resumo da manhã.",null));
     if(!cad.length){var pri=rkBtn("pri","+ Cadastrar a primeira conta");pri.onclick=function(){FNC.form={};fncDesenhar();fncFoco()};

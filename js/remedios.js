@@ -33,15 +33,17 @@
     if(RMD.form)corpo.appendChild(rmdForm(RMD.form));
     var c=NUCLEO.medContagem(RMD.itens,hoje),arq=RMD.itens.filter(function(m){return !NUCLEO.medAtivo(m)}).length;
     corpo.appendChild(h("div",{class:"rac-grade rmd-kpis"},
-      rkKpi({rotulo:"Em casa",valor:String(c.total),apoio:c.total===1?"remédio guardado ou em uso":"remédios guardados ou em uso"}),
-      rkKpi({rotulo:"Vencidos",valor:String(c.vencidos),sec:true,alerta:c.vencidos>0,apoio:c.vencidos?"descarte ou reponha":"nenhum vencido"}),
-      rkKpi({rotulo:"Vencem em 30 dias",valor:String(c.vencem),sec:true,apoio:c.vencem?"veja abaixo":"nenhum perto de vencer"})));
+      rkKpi({rotulo:"Em casa",valor:String(c.total),acao:rmdFiltrarKpi("todos"),alvo:".rmd-filtros",apoio:c.total===1?"remédio guardado ou em uso":"remédios guardados ou em uso"}),
+      rkKpi({rotulo:"Vencidos",valor:String(c.vencidos),sec:true,acao:rmdFiltrarKpi("vencendo"),alvo:['.rmd-lista li[data-estado="vencido"]',".rmd-filtros"],alerta:c.vencidos>0,apoio:c.vencidos?"descarte ou reponha":"nenhum vencido"}),
+      rkKpi({rotulo:"Vencem em 30 dias",valor:String(c.vencem),sec:true,acao:rmdFiltrarKpi("vencendo"),alvo:['.rmd-lista li[data-estado="vence"]',".rmd-filtros"],apoio:c.vencem?"veja abaixo":"nenhum perto de vencer"})));
     if(!RMD.itens.length){var pri=rkBtn("pri","+ Cadastrar o primeiro remédio");pri.onclick=function(){rmdAbrirForm({})};
       corpo.appendChild(rkEstado("vazio","Nenhum remédio cadastrado ainda. Cadastre o que tem em casa, com a validade e uma foto da caixa: o RAC avisa antes de vencer.",pri));return}
     corpo.appendChild(rmdFiltros(c,arq));
     var f=RMD.filtro,l=NUCLEO.medLista(RMD.itens,{quem:/^(casa|rayner|fernanda|olivia|eddie)$/.test(f)?f:null,vencendo:f==="vencendo",arquivados:f==="arquivados"},hoje);
     corpo.appendChild(l.length?rmdLista(l):rkEstado("vazio",f==="vencendo"?"Nenhum remédio vencido ou perto de vencer. Tudo em dia.":f==="arquivados"?"Nada acabou nem foi descartado ainda.":"Nenhum remédio neste filtro."))}
 
+  /* o quadro aplica o filtro dele (o mesmo dos chips) antes de rolar até a lista */
+  function rmdFiltrarKpi(k){return function(){if(RMD.filtro===k)return;RMD.filtro=k;RMD.form=null;history.replaceState(null,"",k==="todos"?"#remedios":"#remedios/"+k);rmdDesenhar()}}
   function rmdFiltros(c,arq){var nav=h("div",{class:"rmd-filtros",role:"group","aria-label":"Filtrar remédios"});
     function chip(k,rot,n){var b=h("button",{type:"button",class:"rac-chip","aria-pressed":RMD.filtro===k?"true":"false"},rot+(n!=null?" ("+n+")":""));
       b.onclick=function(){RMD.filtro=k;RMD.form=null;history.replaceState(null,"",k==="todos"?"#remedios":"#remedios/"+k);rmdDesenhar()};nav.appendChild(b)}

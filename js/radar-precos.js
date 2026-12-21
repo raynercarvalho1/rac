@@ -263,9 +263,9 @@
       h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"rpz-alvo",text:"Preço-alvo (R$, na mesma unidade da compra)"}),inp),err,h("div",{class:"rpz-acoes"},salvar,usar)),{sub:"Abaixo dele, o alerta sempre avisa (push na hora; na prioridade Baixa, só na tela)."})}
   function rpzCartaoPago(it,o,origens){if(!o)return rkCard("O que você pagou",rkEstado("vazio","Nenhuma compra deste produto na Central de Compras."),{});
     var pm=NUCLEO.rdiPagouMais(o),ac=NUCLEO.rdiAcabando(o,hojeISO()),u=rpzUn(o.unidade);
-    var k=h("div",{class:"rac-grade rpz-kpis"},rkKpi({rotulo:"Último pago",valor:rpzR(o.ultimo_preco)+u,destaque:true,apoio:rpzData(o.ultima_compra)+(o.ultimo_local?" · "+NUCLEO.cuSemCidade(o.ultimo_local):"")}),
-      rkKpi({rotulo:"Menor pago",valor:rpzR(o.menor_preco)+u,sec:true,apoio:o.menor_data?rpzData(o.menor_data):null}),rkKpi({rotulo:"Médio",valor:rpzR(o.preco_medio)+u,sec:true}),
-      rkKpi({rotulo:"Maior pago",valor:rpzR(o.maior_preco)+u,sec:true}),rkKpi({rotulo:"Compras",valor:o.compras,sec:true,apoio:o.intervalo_dias?"a cada ~"+o.intervalo_dias+" dias":null}),rkKpi({rotulo:"Gasto total",valor:rpzR(o.gasto_total),sec:true}));
+    var k=h("div",{class:"rac-grade rpz-kpis"},rkKpi({alvo:".rpz-hist",rotulo:"Último pago",valor:rpzR(o.ultimo_preco)+u,destaque:true,apoio:rpzData(o.ultima_compra)+(o.ultimo_local?" · "+NUCLEO.cuSemCidade(o.ultimo_local):"")}),
+      rkKpi({alvo:".rpz-hist",rotulo:"Menor pago",valor:rpzR(o.menor_preco)+u,sec:true,apoio:o.menor_data?rpzData(o.menor_data):null}),rkKpi({alvo:".rpz-hist",rotulo:"Médio",valor:rpzR(o.preco_medio)+u,sec:true}),
+      rkKpi({alvo:".rpz-hist",rotulo:"Maior pago",valor:rpzR(o.maior_preco)+u,sec:true}),rkKpi({alvo:".rpz-hist",rotulo:"Compras",valor:o.compras,sec:true,apoio:o.intervalo_dias?"a cada ~"+o.intervalo_dias+" dias":null}),rkKpi({alvo:".rpz-hist",rotulo:"Gasto total",valor:rpzR(o.gasto_total),sec:true}));
     var p=h("div",{class:"rac-pilha"},k);
     if(pm)p.appendChild(rkAlerta("aviso","Pagou mais caro que o normal","A última compra saiu "+pm.pct+"% acima da média das anteriores ("+rpzR(pm.media)+u+")."));
     if(ac)p.appendChild(rkAlerta("info","Perto da recompra","Você costuma comprar a cada "+ac.intervalo+" dias"+(ac.dias>0?"; faltam uns "+ac.dias+".":".")));

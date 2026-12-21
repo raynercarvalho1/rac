@@ -146,13 +146,15 @@
     var fx=h("div",{class:"humorfx"});for(var i=13;i>=0;i--){var dt=maisDias(hoje,-i),y=di[dt];fx.appendChild(h("span",{title:dataBR(dt)+(y&&y.t?": "+y.t:""),class:y?null:"vazio",text:y?HUMOR[y.h-1]:"·"}))}
     [esc,h("div",{class:"rac-linha-flex"},t,sv),st,fx].forEach(function(n){corpo.appendChild(n)});
     return shCard("Como foi hoje?",corpo,{sub:"Diário de humor: uma linha por dia."})}
+  /* o quadro leva ao cartão que detalha o número (o primeiro título que existir na tela) */
+  function shAlvo(tits){return tits.map(function(t){return function(){return rkCardTit(t)}})}
   /* ---- Recuperação ---- */
   function shRecuperacao(C){var L=[],I=C.ind;
     if(!I){L.push(h("div",{class:"rh-largo"},rkEstado("vazio","Sem dados para a recuperação.")));return L}
     var pr=I.prontidao,esq=h("div",{class:"rh-largo sh-col"});L.push(esq);
     if(pr){var P=pr.partes,itens=[P.vfc?["Variabilidade cardíaca",P.vfc.v+" ms","normal "+Math.round(P.vfc.mediana)+" ms",P.vfc.nota]:null,P.fc?["Batimentos em repouso",P.fc.v+" bpm","normal "+Math.round(P.fc.mediana)+" bpm",P.fc.nota]:null,
         P.sono?["Sono",shHm(P.sono.v),"",P.sono.nota]:null,P.bb?["Body Battery",String(P.bb.v),"",P.bb.nota]:null].filter(Boolean),corpo=h("div",{class:"rac-pilha",style:"gap:12px"});
-      corpo.appendChild(rkKpi({rotulo:"Prontidão "+(I.hoje?"de hoje":"em "+dataBR(I.data)),valor:shV(String(pr.nota)),apoio:pr.rotulo,destaque:true}));
+      var kpr;corpo.appendChild(kpr=rkKpi({alvo:function(){return kpr.nextSibling},rotulo:"Prontidão "+(I.hoje?"de hoje":"em "+dataBR(I.data)),valor:shV(String(pr.nota)),apoio:pr.rotulo,destaque:true}));
       corpo.appendChild(rkLista(itens.map(function(i){return {titulo:i[0],sub:i[2]?shV(i[2]):"",meta:shV(i[1]+" · nota "+i[3]),marca:i[3]>=70?"ok":i[3]>=45?"media":"alta"}})));
       var serie=C.dias.slice(-14).map(function(x){var q=NUCLEO.prontidao(C.dias,x.data);return [x.data,q&&q.nota]}),B=serie.map(function(x){var m=shDiaInfo(x[0]);return {nome:m.nome,cima:m.cima,baixo:m.baixo}});
       corpo.appendChild(h("span",{class:"rac-t-rotulo",text:"Prontidão dos últimos 14 dias"}));
@@ -175,9 +177,9 @@
   function shScoreSono(C){var S=NUCLEO.sauScoreSono(C.dias,C.hoje),oc=C.pr.ocultar;
     if(!S)return shCard("Score do sono",rkEstado("vazio","Sem score do sono: o relógio não mandou a nota das últimas noites."),{origem:"Nota do relógio Garmin."});
     var corpo=h("div",{class:"rac-pilha",style:"gap:12px"}),k=h("section",{class:"rh-kpis","aria-label":"Score do sono"});
-    k.appendChild(rkKpi({rotulo:"Última noite"+(S.hoje?"":" ("+dataBR(S.data).slice(0,5)+")"),valor:shV(String(S.nota)+" /100"),apoio:S.rotulo||"",destaque:true}));
-    k.appendChild(rkKpi({rotulo:"Média de 7 noites",valor:S.media7!=null?shV(String(S.media7)):"—",apoio:S.media7!=null?S.n7+" noites":"menos de 4 noites"}));
-    k.appendChild(rkKpi({rotulo:"Média de 30 noites",valor:S.media30!=null?shV(String(S.media30)):"—",apoio:S.media30!=null?S.n30+" noites":"menos de 10 noites"}));
+    k.appendChild(rkKpi({alvo:shAlvo(["Estágios do sono","Score do sono: tendência"]),rotulo:"Última noite"+(S.hoje?"":" ("+dataBR(S.data).slice(0,5)+")"),valor:shV(String(S.nota)+" /100"),apoio:S.rotulo||"",destaque:true}));
+    k.appendChild(rkKpi({alvo:shAlvo(["Score do sono: tendência"]),rotulo:"Média de 7 noites",valor:S.media7!=null?shV(String(S.media7)):"—",apoio:S.media7!=null?S.n7+" noites":"menos de 4 noites"}));
+    k.appendChild(rkKpi({alvo:shAlvo(["Score do sono: tendência"]),rotulo:"Média de 30 noites",valor:S.media30!=null?shV(String(S.media30)):"—",apoio:S.media30!=null?S.n30+" noites":"menos de 10 noites"}));
     corpo.appendChild(k);
     if(!oc&&S.melhor&&S.pior&&S.melhor.data!==S.pior.data)corpo.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"Nas últimas 14 noites: melhor "+S.melhor.v+" ("+dataBR(S.melhor.data).slice(0,5)+") e pior "+S.pior.v+" ("+dataBR(S.pior.data).slice(0,5)+")."}));
     if(S.escores.length&&!oc)corpo.appendChild(h("div",{class:"rac-linha-flex",style:"flex-wrap:wrap;gap:6px"},S.escores.map(function(e){return rkSelo(/EXCELLENT|GOOD|OPTIMAL|NORMAL/.test(e.chave)?"ok":/FAIR|MODERATE|MILD|LOW/.test(e.chave)?"aviso":"erro",e.nome+": "+e.rotulo)})));
@@ -188,10 +190,10 @@
     if(!noites.length&&!I){L.push(h("div",{class:"rh-largo"},rkEstado("vazio","Sem dados de sono.")));return L}
     var j7=NUCLEO.sauJanela(C.por,C.hoje,7,SAU_C.sono),m7=j7.length>=5?NUCLEO.sauMedia(NUCLEO.sauVals(j7)):null,meta=C.pr.sonoH,reg=NUCLEO.sauRegularidade(C.por,C.hoje,14),ult=noites[noites.length-1],uSono=ult?C.por[ult.data].sono:null;
     var k=h("section",{class:"rh-kpis","aria-label":"Indicadores do sono"});
-    k.appendChild(rkKpi({rotulo:"Última noite",valor:ult?shV(shHm(ult.v)):"—",apoio:ult?(dataBR(ult.data).slice(0,5)+(uSono&&uSono.nota!=null?" · nota "+shV(String(uSono.nota)):"")):"sem registro"}));
-    k.appendChild(rkKpi({rotulo:"Média de 7 dias",valor:m7!=null?shV(shHm(m7)):"—",apoio:m7!=null?"meta "+meta+" h · "+j7.length+" noites":"menos de 5 noites com dado"}));
-    k.appendChild(rkKpi({rotulo:"Dorme em média às",valor:reg.suficiente?shV(reg.dormirMedio):"—",apoio:reg.suficiente?"variação de "+shV(reg.dormirDpMin+" min")+" · "+reg.n+" noites":"menos de 8 noites com horário"}));
-    k.appendChild(rkKpi({rotulo:"Acorda em média às",valor:reg.suficiente&&reg.acordarMedio?shV(reg.acordarMedio):"—",apoio:reg.acordarDpMin!=null?"variação de "+shV(reg.acordarDpMin+" min"):"horário só em parte das noites"}));
+    k.appendChild(rkKpi({alvo:shAlvo(["Estágios do sono","Duração do sono: tendência"]),rotulo:"Última noite",valor:ult?shV(shHm(ult.v)):"—",apoio:ult?(dataBR(ult.data).slice(0,5)+(uSono&&uSono.nota!=null?" · nota "+shV(String(uSono.nota)):"")):"sem registro"}));
+    k.appendChild(rkKpi({alvo:shAlvo(["Meta pessoal de sono","Duração do sono: tendência"]),rotulo:"Média de 7 dias",valor:m7!=null?shV(shHm(m7)):"—",apoio:m7!=null?"meta "+meta+" h · "+j7.length+" noites":"menos de 5 noites com dado"}));
+    k.appendChild(rkKpi({alvo:shAlvo(["Horários e regularidade"]),rotulo:"Dorme em média às",valor:reg.suficiente?shV(reg.dormirMedio):"—",apoio:reg.suficiente?"variação de "+shV(reg.dormirDpMin+" min")+" · "+reg.n+" noites":"menos de 8 noites com horário"}));
+    k.appendChild(rkKpi({alvo:shAlvo(["Horários e regularidade"]),rotulo:"Acorda em média às",valor:reg.suficiente&&reg.acordarMedio?shV(reg.acordarMedio):"—",apoio:reg.acordarDpMin!=null?"variação de "+shV(reg.acordarDpMin+" min"):"horário só em parte das noites"}));
     L.push(k);
     L.push(h("div",{class:"rh-largo"},shScoreSono(C)));
     var esq=h("div",{class:"rh-prio sh-col"}),dir=h("div",{class:"rh-lado sh-col"});L.push(esq,dir);
@@ -246,12 +248,12 @@
     var lu=shLugares(fil,C);if(lu)L.push(h("div",{class:"rh-largo"},lu));
     var cons=NUCLEO.pnConsistencia(fil.map(function(a){return a.inicio}),ini,C.hoje),r=NUCLEO.sauResumoAtiv(fil);
     var k=h("section",{class:"rh-kpis","aria-label":"Indicadores das atividades"});
-    k.appendChild(rkKpi({rotulo:"Atividades",valor:shV(String(r.n)),apoio:cons.diasAtivos+" dias ativos no período"}));
+    k.appendChild(rkKpi({alvo:shAlvo(["Histórico de atividades"]),rotulo:"Atividades",valor:shV(String(r.n)),apoio:cons.diasAtivos+" dias ativos no período"}));
     /* "Por semana" é a conta da meta de treinos: sem caminhada. Com o filtro em caminhada não há o que contar (ela não conta para a meta) */
     var fm=fil.filter(NUCLEO.sauContaTreino),cm=NUCLEO.pnConsistencia(fm.map(function(a){return a.inicio}),ini,C.hoje),soCam=fil.length>0&&!fm.length;
-    k.appendChild(rkKpi({rotulo:"Por semana",valor:soCam?"—":shV(shN(cm.porSemana,1)),apoio:soCam?"caminhada não conta para a meta de treinos":"meta pessoal "+C.pr.treinos+(C.pr.treinos===1?" treino":" treinos")+" por semana (sem caminhada)"}));
-    k.appendChild(rkKpi({rotulo:"Semanas ativas",valor:shV(cons.semanasAtivas+" de "+cons.semanas),apoio:"sequência atual: "+cons.sequenciaAtual+(cons.sequenciaAtual===1?" semana":" semanas")+" · recorde "+cons.maiorSequencia}));
-    k.appendChild(rkKpi({rotulo:"Tempo e distância",valor:shV(durTxt(r.duracaoSeg)),apoio:shV(shN(r.distanciaKm,0)+" km")+(r.fcMedia?" · FC média "+shV(String(Math.round(r.fcMedia))):"")}));
+    k.appendChild(rkKpi({alvo:shAlvo(["Carga semanal","Histórico de atividades"]),rotulo:"Por semana",valor:soCam?"—":shV(shN(cm.porSemana,1)),apoio:soCam?"caminhada não conta para a meta de treinos":"meta pessoal "+C.pr.treinos+(C.pr.treinos===1?" treino":" treinos")+" por semana (sem caminhada)"}));
+    k.appendChild(rkKpi({alvo:shAlvo(["Carga semanal","Histórico de atividades"]),rotulo:"Semanas ativas",valor:shV(cons.semanasAtivas+" de "+cons.semanas),apoio:"sequência atual: "+cons.sequenciaAtual+(cons.sequenciaAtual===1?" semana":" semanas")+" · recorde "+cons.maiorSequencia}));
+    k.appendChild(rkKpi({alvo:shAlvo(["Histórico de atividades"]),rotulo:"Tempo e distância",valor:shV(durTxt(r.duracaoSeg)),apoio:shV(shN(r.distanciaKm,0)+" km")+(r.fcMedia?" · FC média "+shV(String(Math.round(r.fcMedia))):"")}));
     L.push(k);
     var fz=shForca(C,S);if(fz)L.push(h("div",{class:"rh-largo"},fz));
     var esq=h("div",{class:"rh-prio sh-col"}),dir=h("div",{class:"rh-lado sh-col"});L.push(esq,dir);

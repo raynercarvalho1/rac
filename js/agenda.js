@@ -63,10 +63,12 @@
     S.kpis.innerHTML="";
     /* leitura que falhou sem trazer nada: zeros seriam mentira ("nada atrasado"); sem indicadores, só o aviso */
     if(falha)return;
-    S.kpis.appendChild(rkKpi({rotulo:"Atrasados",valor:r.atrasados,alerta:r.atrasados>0,apoio:r.atrasados?"o mais antigo venceu há "+r.maisAntigo+(r.maisAntigo===1?" dia":" dias"):"nada atrasado"}));
-    S.kpis.appendChild(rkKpi({rotulo:"Hoje",valor:r.hoje,apoio:r.hoje?r.primeiroHoje+(r.hoje>1?" e mais "+(r.hoje-1):""):"nada para hoje"}));
-    S.kpis.appendChild(rkKpi({rotulo:"Próximos 7 dias",valor:r.sete,apoio:"até "+dataBR(r.ateSete)}));
-    S.kpis.appendChild(rkKpi({rotulo:"Até 30 dias",valor:r.trinta,apoio:r.depois?r.depois+(r.depois===1?" item":" itens")+" mais adiante":"nada mais adiante"}))}
+    S.kpis.appendChild(rkKpi({rotulo:"Atrasados",valor:r.atrasados,alvo:agdAlvo(S,"atrasados"),alerta:r.atrasados>0,apoio:r.atrasados?"o mais antigo venceu há "+r.maisAntigo+(r.maisAntigo===1?" dia":" dias"):"nada atrasado"}));
+    S.kpis.appendChild(rkKpi({rotulo:"Hoje",valor:r.hoje,alvo:agdAlvo(S,"hoje"),apoio:r.hoje?r.primeiroHoje+(r.hoje>1?" e mais "+(r.hoje-1):""):"nada para hoje"}));
+    S.kpis.appendChild(rkKpi({rotulo:"Próximos 7 dias",valor:r.sete,alvo:agdAlvo(S,"sete"),apoio:"até "+dataBR(r.ateSete)}));
+    S.kpis.appendChild(rkKpi({rotulo:"Até 30 dias",valor:r.trinta,alvo:agdAlvo(S,"trinta"),apoio:r.depois?r.depois+(r.depois===1?" item":" itens")+" mais adiante":"nada mais adiante"}))}
+  /* o quadro leva ao grupo dele na lista (sem filtro de área, para o número bater); sem itens no grupo, à lista */
+  function agdAlvo(S,k){return function(){if(AGD.filtro!=="todos"){AGD.filtro="todos";agdPintarLista(S)}return S.lista.querySelector(".ag-grupo--"+k)||S.lista}}
   /* RAC Tech (Etapa D, 05/12/2026): o calendário do mês da prancha no lugar da faixa de 14 dias. Cada dia mantém a data e a quantidade fixas
      e a dica no toque (racDica); o dia escolhido mostra os itens ao lado. Tudo da leitura já feita: trocar de mês ou de dia não relê nada */
   function agdCardMes(S,ev,hoje){

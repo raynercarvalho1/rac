@@ -51,7 +51,7 @@ Escuro redefine só os tokens por tema (`prefers-color-scheme` e `data-theme="da
 ### Componentes por função (nem todo módulo usa o mesmo cartão)
 | Função | Classe / função do kit |
 |---|---|
-| Indicador principal e secundário | `rac-kpi` (`--sec`, `--alerta`, `--destaque`) · `rkKpi` + `rkDelta` (seta + número, nunca só cor) |
+| Indicador principal e secundário | `rac-kpi` (`--sec`, `--alerta`, `--destaque`, `--link`) · `rkKpi` + `rkDelta` (seta + número, nunca só cor). **Todo quadro leva ao resultado** (21/12/2026): `href` (outra tela), `alvo` (lugar da mesma tela; `rkCardTit(título)` acha o cartão) ou `acao` (troca o filtro antes); `rkIrPara` rola e destaca. Teste: `tests/kpi_destino.test.mjs` |
 | Resumo, informação contextual | `rac-card` · `rkCard`; `rac-info` · `rkInfo` |
 | Alerta | `rac-alerta` (`aviso|erro|ok|info`) · `rkAlerta` |
 | Atalho | `rac-atalho` · `rkAtalho` |

@@ -109,6 +109,8 @@ O envio é **`supabase/functions/radar/push.ts`**: o mesmo mecanismo da Garmin (
 - **Isolamento:** a rotina só trata donos que **não** estão em `membros`; o aviso por push vai só para os aparelhos do dono (a casa vê as oportunidades na aba). Desde 16/11/2026 o site **não** recusa mais membro: a casa chama a função e tudo vale na conta do dono.
 
 ## Publicação da função radar (Lote 4) — roteiro para o dono
+> **Superado:** desde 23/11/2026 o agente publica a função e aplica o SQL (`docs/nuvem.md`, "Operação de produção pelo agente"; workflow `radar-publicar.yml`), e o `.claude/settings.json` não nega mais nada. O texto abaixo fica como registro do Lote 4.
+
 O `.claude/settings.json` nega `supabase functions deploy`, `supabase db`/`migration`, `psql` e a API de gerenciamento, e a CLI nem está instalada na máquina do Claude: a publicação e o SQL são feitos por você (ou pelo painel). Verificações já feitas no código (Lote 4): a função não importa de outra função (cópia própria de `chaves.ts`); DNS com fallback seguro (`dns.ts`); rodada com orçamento de 90 s (a Edge Function tem limite de duração); logs só com o nome do erro; recusa anônimo (401), membro (403) e corpo grande (413).
 1. **Publicar só a `radar`** (projeto `hofnhbxnfebfnncwxrds`; **`--no-verify-jwt` é obrigatório**: a rotina chama sem login, e a própria função confere o login do dono ou a senha da rotina):
    `npx supabase@2.121.0 functions deploy radar --project-ref hofnhbxnfebfnncwxrds --use-api --no-verify-jwt`

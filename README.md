@@ -119,9 +119,9 @@ três páginas e falha se outra página com dados em memória ficar de fora):
 
 1. `node --test tests/*.test.mjs` (tem que passar tudo).
 2. Mudar juntas `VERSAO` em `sw.js` e `MOD_VERSAO` em `js/app.js` (o teste confere).
-3. Se tiver SQL novo: rodar no Supabase (SQL Editor) **antes** de publicar o site.
-4. Se mexeu numa Edge Function: publicar a função **antes** do site (garmin: Edge Functions → garmin → Code → Deploy;
-   `rac-ia` e `rac-newsletter`: pela CLI, como em docs/rac-intelligence.md e docs/newsletter.md).
+3. Se tiver SQL novo: aplicar no Supabase e conferir por leitura **antes** de publicar o site.
+4. Se mexeu numa Edge Function: publicar a função **antes** do site (workflows `*-publicar.yml` ou conector Supabase).
+   O agente faz os passos 1 a 5 sozinho, por PR com CI verde: `docs/nuvem.md`, "Operação de produção pelo agente".
 5. `git push` no `main`. O Pages publica em cerca de 1 minuto; a página Sistema mostra a versão em uso no aparelho.
 
 ## Banco (pasta `supabase/`)

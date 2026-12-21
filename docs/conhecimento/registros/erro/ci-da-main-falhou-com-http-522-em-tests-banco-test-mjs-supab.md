@@ -18,4 +18,4 @@ Conferir o log (get_job_logs), notar que o erro é de rede (522) e que o commit 
 
 ## Prevenção
 
-Ao ver falha em tests/banco.test.mjs com 5xx, comparar com o run seguinte da main antes de culpar o diff; só repetir o workflow com autorização do dono. Mudar esse teste para não depender da rede é decisão do dono.
+Ao ver falha em tests/banco.test.mjs com 5xx, comparar com o run seguinte da main antes de culpar o diff; repetir o workflow, se ajudar, é livre ao agente (política de autonomia).

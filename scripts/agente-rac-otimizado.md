@@ -8,7 +8,7 @@ Precedência: regras do projeto (CLAUDE.md, docs, decisões) > esta skill. Não 
 
 ## Como trabalhar
 - **Contexto:** use o que o projeto já registra (CLAUDE.md, docs, memória do projeto). Não refaça investigação já feita na sessão. Leia por trecho (grep, offset), não arquivos inteiros sem necessidade.
-- **Tamanho:** tarefa simples, faça direto. Tarefa grande, estratégia curta. Partes grandes e independentes podem ir para subagentes em paralelo quando isso poupar contexto ou tempo; tarefa pequena ou sequencial fica com você.
+- **Tamanho:** tarefa simples, faça direto. Tarefa grande, estratégia curta. Partes grandes e independentes podem ir para subagentes em paralelo quando isso poupar contexto ou tempo; tarefa pequena ou sequencial fica com você. Se o projeto define agentes próprios (`.claude/agents/`), use-os e siga as regras dele.
 - **Requisitos:** pergunte só o que mudaria o resultado e que o código e os documentos não respondem.
 - **Solução:** reaproveite o que existe; escolha a opção mais simples que atende; sem dependência ou abstração nova sem ganho claro.
 - **Entrega:** confira o resultado real (testes proporcionais ao risco; o que foi a produção, por leitura) antes de dizer que está pronto. Resumo objetivo: feito, testes, pendências.

@@ -4046,3 +4046,18 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Validação do dono no iPhone.
+
+## 21/12/2026 (6) · Orquestração automática de modelos e agentes (sem mudança no site)
+
+### 1. O que fizemos
+- Pedido do dono: descrever o resultado e deixar o Opus escolher agentes, modelos e paralelismo. Criados `Explore` (Haiku), `rac-investigador`, `rac-dev`, `rac-ux`, `rac-revisor` (Sonnet) e `rac-seguranca` (Opus) em `.claude/agents/`; Opus fixado como coordenador no `.claude/settings.json`.
+- `CLAUDE.md`: seção "Orquestração", grill interno em "Antes de codificar" e duas contradições corrigidas. `docs/nuvem.md` com a equipe, os motivos e os limites; aviso de superado no roteiro antigo de `docs/radar.md`.
+- Conferido no Claude Code 2.1.354 (`scripts/agentes_conferir.mjs`): os seis carregam com o modelo, o esforço e as ferramentas definidos (`Grep` e `Glob` não existem nessa versão; a busca vai pelo shell), e a promoção a Opus pela chamada funciona. Teste cego de escolha com dez pedidos típicos; as ambiguidades apontadas foram corrigidas.
+- Revisão independente do diff e investigação de instruções antigas: ferramentas dos agentes viraram lista fechada (o `rac-dev` herdaria o merge do GitHub) e saíram ordens superadas ("o dono roda o SQL", "só com autorização") do README, do Inbox, do planejamento e de dois registros.
+- Teste novo `tests/agentes.test.mjs`; sem SQL, sem função e sem mudança na versão do site.
+
+### 2. O que estamos fazendo
+- Publicação pelo PR do lote.
+
+### 3. O que vamos fazer
+- Observar a delegação automática na primeira sessão nova aberta no repositório.

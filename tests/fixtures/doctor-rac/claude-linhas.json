@@ -1,5 +1,5 @@
 {
-"descricao": "Linhas (>=60 caracteres) do CLAUDE.md anterior ao Doctor RAC (28/11/2026) que seguem LITERAIS no CLAUDE.md ou nos documentos para onde o detalhe foi movido; hash sha1 (16) da linha com espaços normalizados. Refeito em 09/12/2026 (harness modernizado): saíram as linhas reescritas de propósito (autonomia num lugar só, sem rituais, conector Supabase completo) e entraram as do CLAUDE.md novo",
+"descricao": "Linhas (>=60 caracteres) do CLAUDE.md anterior ao Doctor RAC (28/11/2026) que seguem LITERAIS no CLAUDE.md ou nos documentos para onde o detalhe foi movido; hash sha1 (16) da linha com espaços normalizados. Refeito em 09/12/2026 (harness modernizado): saíram as linhas reescritas de propósito (autonomia num lugar só, sem rituais, conector Supabase completo) e entraram as do CLAUDE.md novo. Em 21/12/2026 (orquestração de agentes) três linhas foram reformuladas de propósito: ANTES de implementar, Antes de codificar e Ferramentas",
 "linhas": [
 {
 "h": "a6fad77729fb530b",
@@ -246,7 +246,7 @@
 "t": "Os agentes leem o conhecimento por arquivos, não pelo banco:"
 },
 {
-"h": "f4d3469bdeac3184",
+"h": "e2002bda421b08f4",
 "t": "- **ANTES de implementar** numa área (código, banco, testes,"
 },
 {
@@ -258,7 +258,7 @@
 "t": "- **DEPOIS de implementar**, registre só o que é novo e reut"
 },
 {
-"h": "7ae3c390f618bcb8",
+"h": "7710f8134a8bdc39",
 "t": "Reaproveite o que existe e serve (`kit.js`, `nucleo.js`, pro"
 },
 {
@@ -290,7 +290,7 @@
 "t": "- Supabase: conector completo do claude.ai (projeto `hofnhbx"
 },
 {
-"h": "3f9e07c08d8b4f45",
+"h": "80d9bce9422aa62c",
 "t": "- Ferramentas: prefira as gerais (shell, `git`, `gh`, conect"
 },
 {

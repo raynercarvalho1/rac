@@ -85,8 +85,8 @@ e, se desejado, "Require status checks to pass" com o check `testes`. Atenção:
 `testes` (paths-ignore) e ficaria travado com essa exigência.
 
 ## Skills, plugins e hooks do agente (revisão de 09/12/2026)
-**Princípio:** ferramentas gerais primeiro (shell, `git`, `gh`, conector Supabase, `scripts/conhecimento.mjs`); skill, plugin ou
-subagente entra quando ajuda a tarefa. Nenhum cria etapa obrigatória, portão de aprovação ou linha fixa no relatório. Base: o artigo
+**Princípio:** ferramentas gerais primeiro (shell, `git`, `gh`, conector Supabase, `scripts/conhecimento.mjs`); skill ou
+plugin entra quando ajuda a tarefa (agentes: "Equipe de agentes e modelos", abaixo). Nenhum cria etapa obrigatória, portão de aprovação ou linha fixa no relatório. Base: o artigo
 da Anthropic "Unhobbling agent harnesses" e a auditoria do harness de 09/12/2026 (`docs/planejamento/19-registro-de-decisoes.md`).
 
 | Peça | Onde mora | Situação no RAC | Por quê |
@@ -108,7 +108,45 @@ da Anthropic "Unhobbling agent harnesses" e a auditoria do harness de 09/12/2026
 - **Hooks da plataforma** (`stop-hook-git-check.sh`, `launcher-settings.json`): são da nuvem do Claude Code, fora do controle do projeto.
 - **Brainstorm e Grill Me:** a rodada obrigatória de 02/12/2026 (com linha fixa no relatório) foi substituída em 09/12/2026 pela seção
   "Antes de codificar" do `CLAUDE.md`: os mesmos casos de risco (dado vazio, erro, Fernanda, tema escuro, celular 440 × 956, rolagem
-  lateral) viram critério de qualidade, sem etapa nem relatório próprio. Skills interativas só se o dono pedir.
+  lateral) viram critério de qualidade, sem etapa nem relatório próprio. Skills interativas só se o dono pedir. Desde 21/12/2026 a mesma
+  seção traz o **grill interno**: o coordenador questiona a própria solução nos casos de risco e, em decisão estrutural, ou de produto difícil de
+  desfazer, o `rac-revisor` questiona o plano; ao dono chega uma rodada única, só com o que é dele decidir.
+
+## Equipe de agentes e modelos (21/12/2026)
+O dono descreve o resultado; a sessão principal coordena. As regras de quando delegar moram no `CLAUDE.md` ("Orquestração") e o papel de
+cada agente, no próprio arquivo em `.claude/agents/`. Aqui ficam a configuração, o motivo e os limites.
+
+| Agente | Modelo · esforço | Papel | Acesso |
+|---|---|---|---|
+| Sessão principal | opus · o da sessão | coordena, decide, integra, publica | tudo |
+| `Explore` | haiku · padrão | localizar código e referências (substitui o nativo de mesmo nome) | leitura |
+| `rac-investigador` | sonnet · medium | causa de defeito, impacto, o que já existe | leitura e web |
+| `rac-dev` | sonnet · medium | implementar parte independente, com lista fechada de arquivos | edição e shell; nenhum conector |
+| `rac-ux` | sonnet · medium | celular 440 × 956, Design System, claro e escuro, com captura | cria roteiro de captura e shell; não edita; nenhum conector |
+| `rac-revisor` | sonnet · high | questionar o plano; revisar o diff | leitura |
+| `rac-seguranca` | opus · high | autenticação, RLS, permissões, segredos, privacidade | leitura, inclusive do Supabase |
+
+**Como a escolha acontece:** o Opus lê a descrição de cada agente e as regras do `CLAUDE.md` e decide; não há roteador nem classificador. O modelo
+sai nesta ordem: o que o coordenador passa na chamada (`model: opus` promove um Sonnet numa parte difícil), depois o do arquivo do agente. O esforço segue a mesma ordem.
+
+**Motivos:**
+- **Opus fixo por apelido** (`"model": "opus"` no `settings.json`): acompanha a versão nova sem edição. O modelo escolhido à mão vale sobre ele naquela sessão; a seguinte volta ao do projeto.
+- **`opusplan` recusado:** troca para Sonnet ao sair do modo de planejamento, e a integração ficaria com o Sonnet.
+- **Haiku só no `Explore`:** achar arquivo é barato de conferir; em causa, impacto e revisão um erro barato custa caro. O `Explore` não recebe o `CLAUDE.md` (`omitClaudeMd`); os outros recebem.
+- **Esforço no arquivo do agente e na chamada:** aprofunda ou alivia uma parte sem mexer na sessão.
+- **Lista fechada de ferramentas em cada agente:** com lista de exclusão, um agente herdaria os conectores liberados no `settings.json`, inclusive o merge do GitHub.
+- **Sem `memory` nos agentes:** criaria uma memória paralela ao RAC Knowledge. **Sem agente chamando agente:** o coordenador vê tudo o que roda.
+
+**Limites:**
+- O Claude Code não troca sozinho o modelo nem o esforço da sessão principal por tarefa. A calibragem vem do raciocínio do próprio modelo, das regras e dos agentes.
+- A delegação é julgamento do modelo, não garantia: pode delegar a menos ou a mais. Para exigir um agente, mencione-o com `@`.
+- A lista fechada bloqueia edição e conectores; o shell (`git`, `gh`) continua disponível a todos, e ali o limite é a instrução.
+- `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` e `CLAUDE_CODE_EFFORT_LEVEL`, se definidas no ambiente, passam por cima dos arquivos dos agentes; o conferidor avisa.
+- Os agentes carregam quando a sessão é aberta no repositório `rac`. Numa conversa que anexa o repositório depois de começar, eles não apareceram (visto em 21/12/2026): use uma sessão de código com o repositório escolhido.
+- Dois `rac-dev` dividem a mesma pasta; o que evita conflito é a lista de arquivos de cada um.
+
+**Conferir:** `node scripts/agentes_conferir.mjs` abre o Claude Code instalado contra uma API falsa local (sem conta e sem custo) e mostra modelo, esforço e
+ferramentas de cada agente; rode depois de mexer neles ou de atualizar o Claude Code. `tests/agentes.test.mjs` confere a grafia no CI.
 
 ## Política de testes (01/12/2026, decisão do dono)
 **Princípio:** a intensidade da validação é proporcional ao risco e ao escopo. O iPhone 16 Pro Max real é a validação visual principal; o Chromium da nuvem complementa com o que for pertinente, não reproduz toda combinação de tela, resolução e cenário. O CI completo do PR continua sendo a proteção antes do merge.
@@ -156,6 +194,7 @@ O `CLAUDE.md` guarda só a regra curta; o procedimento completo está abaixo. Em
 - **Liberado (allow):** `Bash`, `Edit`, `Write`, `WebFetch`, `WebSearch` e os conectores `mcp__Supabase` e `mcp__github`, por inteiro. As antigas listas comando a comando (≈ 130 entradas, até 09/12/2026) foram retiradas: repetiam o que `Bash` já libera.
 - **Negado (deny): vazio.** Nenhum comando, ferramenta ou arquivo é bloqueado pelo projeto; segredos continuam a nunca ser impressos, registrados ou commitados, por responsabilidade do agente.
 - **Pedir (ask): vazio.** Nenhuma operação do projeto fica à espera de aprovação. Se a plataforma (modo de permissão da sessão, confirmação de um conector) ainda interromper, isso é restrição técnica externa: relatar, não simular.
+- **Modelo:** `"model": "opus"` define o coordenador (seção "Equipe de agentes e modelos"); não é permissão.
 - **Plugins:** `enabledPlugins` desliga o `superpowers@synced` só neste projeto (seção "Skills, plugins e hooks do agente").
 - `.claude/settings.local.json` fica ignorado pelo Git; nenhum segredo vai em `settings.json`.
 

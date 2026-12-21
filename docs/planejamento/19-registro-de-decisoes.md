@@ -641,3 +641,15 @@ Pedido do dono, seguido de grill (21/12/2026). Detalhe em `docs/captura-acoes.md
 - **Na tela: até 4 ações em destaque, depois "Mais nesta tela", o campo da Caixa (só o dono) e "Todas as ações". Fora de contexto: 6 ações fixas reordenadas pelo uso no aparelho.** **Motivo:** decisão do dono (poucos toques no iPhone).
 - **A Fernanda também recebe ações da tela, só nas páginas da casa e nunca de finanças.** Substitui a decisão do Lote 3 do RAC Hoje em que a folha da casa não tinha ações da tela. **Motivo:** decisão do dono.
 - **Só fluxos que já existem viram ação; o registro aberto é o alvo, com o nome no rótulo; contexto ambíguo segue o fluxo normal.** O que não tem fluxo fica numa lista de lacunas. As ações de Finanças e Minhas Finanças só abrem os formulários de sempre (não são automação, mantendo a seção 36). **Motivo:** decisão do dono; evita gravar no registro errado.
+
+## 38. Orquestração automática de modelos e agentes (21/12/2026)
+Pedido do dono. Configuração, tabela da equipe e limites em `docs/nuvem.md` ("Equipe de agentes e modelos"). RAC Knowledge: `decisao/orquestracao-automatica-de-modelos-e-agentes`.
+- **Antes:** nenhum agente do projeto (e o `.gitignore` impediria versionar), modelo da sessão sem definição no repositório, uma frase sobre subagentes no `CLAUDE.md`.
+- **Opus coordena; Sonnet investiga, implementa parte independente, avalia tela e revisa; Haiku só localiza; segurança é Opus.** **Motivo:** o custo do erro decide o modelo: achar arquivo se confere num olhar, falha de RLS não.
+- **`opusplan` recusado.** **Motivo:** ao sair do planejamento passa a sessão para o Sonnet, e a integração ficaria com ele.
+- **Cinco papéis e o `Explore` do projeto no lugar do nativo; sem agente de documentação, de testes nem de Git.** **Motivo:** esses passos dependem do contexto do coordenador.
+- **Commit, publicação, versão, histórico e RAC Knowledge são só do coordenador.** **Motivo:** os agentes recebem o `CLAUDE.md`, com a autonomia inteira; sem o limite, dois agentes poderiam publicar ao mesmo tempo.
+- **Grill interno no lugar da entrevista:** o coordenador questiona a própria solução nos casos de risco e o `rac-revisor`, que não participou dela, questiona o plano estrutural. **Motivo:** o olhar de fora acha mais que a autocrítica, e o dono só recebe o que é dele decidir.
+- **Ferramentas em lista fechada, achado da revisão independente deste lote:** com `disallowedTools`, o `rac-dev` herdava o merge do GitHub liberado no `settings.json`. **Motivo:** "só o coordenador publica" não pode depender só de instrução; no shell ainda depende.
+- **Regras ajustadas por contradição:** pedido que já mostra a intenção de mudar uma decisão vale sobre o registro antigo; troca pontual de texto ou estilo dispensa a consulta ao RAC Knowledge.
+- **Como foi testado:** a mecânica, no Claude Code 2.1.354 com `scripts/agentes_conferir.mjs`; a escolha, num teste cego em que um Opus sem contexto recebeu o `CLAUDE.md`, as descrições e dez pedidos típicos. A escolha dentro de uma sessão nova do repositório ainda não foi observada.

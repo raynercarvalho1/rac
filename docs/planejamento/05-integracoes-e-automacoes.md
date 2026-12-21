@@ -318,8 +318,8 @@ que começa ou termina em casa revela o endereço; por isso qualquer evolução 
 | L2 · Histórico de trajetos | Mapa com todos os trajetos de um período, mapa de calor, distância por região | Guardar uma versão **reduzida** da rota (precisão de 4 casas, ≈ 11 m; até 300 pontos) numa tabela própria, só do dono | Liga e desliga pelo dono; **zonas de privacidade** (o trecho dentro de um raio escolhido em volta de lugares sensíveis é cortado antes de gravar); retenção configurável (ex.: 12 meses); botão "apagar todos os trajetos"; fora da casa (RLS só do dono); nunca vai para a IA nem para notificações |
 | L3 · Lugares | "Lugares onde você treina": agrupamento dos pontos de início em lugares que o próprio dono nomeia | Agrupamento por grade aproximada (≈ 1 km), sem endereço | Os mesmos de L2; nomes dados pelo dono; sem buscar endereço em serviço externo |
 
-L2 e L3 exigem mudar a função `garmin` (para gravar a rota reduzida na sincronização) e uma migration: **só com autorização
-expressa do dono**. Um caminho que não toca a `garmin`: gravar a rota reduzida pelo navegador quando o dono abre um treino
+L2 e L3 exigem mudar a função `garmin` (para gravar a rota reduzida na sincronização) e uma migration
+(livre ao agente desde 23/11/2026). Um caminho que não toca a `garmin`: gravar a rota reduzida pelo navegador quando o dono abre um treino
 (guarda só o que ele já viu), com as mesmas proteções.
 
 

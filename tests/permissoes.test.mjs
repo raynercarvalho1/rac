@@ -17,7 +17,7 @@ test("estrutura: JSON válido, listas de texto sem repetição, deny e ask vazio
   for (const [n, l] of [["allow", allow], ["deny", deny], ["ask", ask]]) { assert.ok(Array.isArray(l), n); assert.ok(l.every((x) => typeof x === "string" && x.trim() === x && x), n + ": só texto"); assert.equal(new Set(l).size, l.length, n + ": sem repetição"); }
   assert.deepEqual(deny, [], "decisão do dono (06/12/2026): nada é negado");
   assert.deepEqual(ask, [], "a política de autonomia não deixa nenhuma operação do projeto à espera de aprovação");
-  assert.deepEqual(Object.keys(S).sort(), ["enabledPlugins", "permissions"], "só permissões e plugins; nenhum segredo, variável ou hook no settings do projeto");
+  assert.deepEqual(Object.keys(S).sort(), ["enabledPlugins", "model", "permissions"], "só o modelo do coordenador, permissões e plugins; nenhum segredo, variável ou hook no settings do projeto");
 });
 
 test("autonomia efetiva com permissões amplas: shell, edição, web, Supabase e GitHub por inteiro; nada de lista granular redundante", () => {

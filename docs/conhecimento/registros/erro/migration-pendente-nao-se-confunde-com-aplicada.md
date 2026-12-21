@@ -12,7 +12,7 @@ Considerar aplicada uma migration só porque o arquivo está no repositório.
 
 ## Causa
 
-Arquivo `.sql` no repositório não prova nada sobre o banco real; o dono é quem roda no SQL Editor.
+Arquivo `.sql` no repositório não prova nada sobre o banco real; aplicar é um passo à parte, que o agente faz pelo conector e confere por leitura.
 
 ## Solução
 
@@ -20,4 +20,4 @@ Cabeçalho `-- status: pendente` até a aplicação; `tests/banco.test.mjs` trat
 
 ## Prevenção
 
-Só escrever "aplicada em DD/MM" depois da confirmação do dono ou da conferência só leitura.
+Só escrever "aplicada em DD/MM" depois da conferência só leitura.

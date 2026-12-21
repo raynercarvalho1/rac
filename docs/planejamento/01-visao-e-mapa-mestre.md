@@ -32,8 +32,8 @@ continuam valendo para o detalhe de cada módulo; estes documentos não os subst
   - *Na branch*: só numa branch `claude/*`.
   - *Mesclado = publicado (site)*: o GitHub Pages publica sozinho a cada push na `main` (conferido: a execução
     "pages build and deployment" roda a cada merge; a última, do commit `256edfa`, terminou com sucesso em 13/11/2026).
-  - *SQL aplicado em produção*: só quando o dono roda no SQL Editor; não acontece com o merge.
-  - *Função publicada*: só quando o dono (ou o Claude com autorização) faz o deploy; não acontece com o merge.
+  - *SQL aplicado em produção*: só quando aplicado no Supabase (hoje pelo agente) e conferido por leitura; não acontece com o merge.
+  - *Função publicada*: só depois do deploy (hoje pelo agente), com a versão ativa conferida; não acontece com o merge.
 - Caminhos de arquivo entre crases existem no repositório (há teste). Arquivos ainda não criados aparecem com `NNN` no nome
   (ex.: uma migration futura) ou só pelo nome, sem pasta.
 
@@ -115,7 +115,7 @@ Classificação: **Funciona** (existe e funciona) · **Parcial** · **Corrigir**
 | Termo | O que quer dizer aqui |
 |---|---|
 | **RLS** | Regras do próprio banco que decidem quem lê e grava cada linha. É o que protege os dados, já que a chave do site é pública. |
-| **Migration** | Arquivo `.sql` numerado que muda o banco. Só vale depois que o dono roda no SQL Editor. |
+| **Migration** | Arquivo `.sql` numerado que muda o banco. Só vale depois de aplicado no banco e conferido. |
 | **Edge Function** | Programa que roda no servidor do Supabase (ex.: `garmin`, `rac-ia`). Guarda os segredos; publicar é um passo separado do site. |
 | **pg_cron** | Agendador dentro do banco (ex.: a rotina das 6h). |
 | **Robô** | Script Python que roda no GitHub Actions e grava um `.json` público (notícias, vagas, Newsletter). |

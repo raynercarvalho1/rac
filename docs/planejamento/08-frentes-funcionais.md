@@ -133,7 +133,7 @@ depois do `#` também pode não redesenhar se o destino já for a página aberta
 3. Testar sem esperar as 6h: Sistema → "Notificações neste aparelho" → **Mandar um teste** (a função já envia um push de
    teste que abre `#sistema`).
 4. Qual deve ser o destino é a questão D-05, em aberto. Trocar o destino de `#agenda` (para `#rachoje` ou para o item) exige
-   mudar a `garmin`: **só com autorização**.
+   mudar a `garmin` (livre ao agente desde 23/11/2026).
 
 ### Requisito anterior 2: atualizar ao voltar, sem apagar o que está sendo digitado
 

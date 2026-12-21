@@ -197,10 +197,10 @@ A DS-4.2 foi concluída no escopo de preservação, classificação e publicaç�
 ## 4. Como cada fase é entregue
 
 - Um **lote funcional** por vez: planejar, implementar, rodar o teste do módulo, rodar a suíte inteira, relatório objetivo.
-- Ordem de publicação de sempre: **SQL → função → site**, cada passo só com a autorização do dono.
+- Ordem de publicação de sempre: **SQL → função → site**, pelo agente, cada passo conferido antes do seguinte (política de autonomia, 23/11/2026).
 - Cada lote termina com o registro no [histórico diário](historico-diario.md) (o que fizemos, o que estamos fazendo, o que
   vamos fazer) e, se mudar decisão ou estado, no [Documento 07](07-decisoes-e-pendencias.md).
-- Telas da casa (Fernanda) e a função `garmin` só com autorização expressa.
+- Telas da casa (Fernanda): preservadas por padrão; mudam quando a tarefa pedir, com registro no relatório.
 
 
 ## 3.6 Andamento da DS-4.3 · Saúde S1–S5 (13/11/2026)

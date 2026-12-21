@@ -212,7 +212,15 @@
     return p.then(function(){return cxMudar(it,"classificado",{destino:destino,classificado_em:agora})}).then(function(){
       if(fila)cxItemLocal(it.id,{_local:true});CAPX.aberto=null;delete CAPX.edit[it.id];
       CAPX.msg={tipo:"ok",titulo:"Enviado para "+NUCLEO.cpDestinoRotulo(destino),texto:"Dá para desfazer em Encaminhados."};
-      if(plano.fiscal){location.hash=plano.fiscal.rota;return}cxDesenhar()},function(e){if(botao)botao.disabled=false;if(!CAPX.msg)erro((e&&e.message)||"Não consegui encaminhar.")})}
+      if(plano.fiscal){cxParaFiscal(it,plano.fiscal.rota);return}cxDesenhar()},function(e){if(botao)botao.disabled=false;if(!CAPX.msg)erro((e&&e.message)||"Não consegui encaminhar.")})}
+  /* Central Fiscal: a foto, o PDF ou o XML do item vai JUNTO (antes a pessoa tinha de escolher o arquivo de novo). Vem deste aparelho (se ainda não subiu) ou do armazenamento da Captura;
+     a Central Fiscal recebe pelo pedido do + (capPedir/capTomar) e só lê depois do toque em "Ler" (foto e PDF usam a IA da casa). Falhou ao buscar: abre a Central Fiscal como antes e avisa. */
+  function cxParaFiscal(it,rota){var an=(it.anexos||[]).filter(function(a){return /^(image\/|application\/pdf|text\/xml|application\/xml)/.test(a.tipo||"")||/\.(xml|pdf)$/i.test(a.nome||"")});
+    if(!an.length||typeof File!=="function"){location.hash=rota;return}
+    Promise.all(an.map(function(a){return capArqGet(a.path).then(function(loc){if(loc&&loc.blob)return loc.blob;
+        return Promise.resolve(SB.storage.from("captura").download(a.path)).then(function(r){if(!r||r.error||!r.data)throw new Error(r&&r.error&&r.error.message||"o arquivo não veio");return r.data})})
+      .then(function(b){return new File([b],a.nome||"nota",{type:a.tipo||b.type||""})})}))
+    .then(function(fs){if(typeof capPedir==="function")capPedir(rota,"fiscal","arquivos",{arquivos:fs})},function(e){logErro("captura",e);atuAviso("Não consegui levar o arquivo para a Central Fiscal ("+NUCLEO.erroHumano(e)+"). Escolha o arquivo de novo lá.","aviso");location.hash=rota})}
   /* DESFAZER: remove o que o encaminhamento criou (só o que ele criou) e devolve o item a pendente */
   function cxDesfazer(it,botao){var d=it.destino||{},p=Promise.resolve();if(botao)botao.disabled=true;
     if(d.modulo==="lista")(d.ids||[]).forEach(function(id){p=p.then(function(){return bancoOuFila({t:"lista",acao:"delete",id:id,reter:true})})});

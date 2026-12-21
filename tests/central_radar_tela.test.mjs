@@ -59,7 +59,7 @@ const ITENS = [{ id: ID1, nome: "Pão francês 50 g", ativo: true, origem: "moni
 test("produto (dono, sem vínculo): histórico do que foi PAGO, registrar compra pelo fluxo normal, sugestão do Radar; nada é gravado até o dono clicar", async () => {
   const calls = await abrir("produto", encodeURIComponent("Pão Francês"), { db: { radar_itens: ITENS } }), t = tudo();
   for (const x of ["Pão Francês", "Padaria", "O que você pagou", "R$ 16,50", "R$ 18,00", "Último pago", "Menor pago", "Preço médio", "Comprou? Registre a compra", "Ofertas na internet", "Parecidos no Radar", "Vincular a “Pão francês 50 g”", "Monitorar este produto no Radar"]) assert.ok(t.includes(x), x);
-  assert.equal(links("#mercado/importar").filter((e) => /Registrar compra/.test(texto(e))).length, 1, "registrar compra usa o fluxo normal (adicionar nota)");
+  assert.equal(links("#fiscal").filter((e) => /Registrar compra/.test(texto(e))).length, 1, "registrar compra usa o fluxo normal (adicionar nota na Central Fiscal)");
   assert.match(t, /Nada é gravado automaticamente/, "o aviso de que preço de anúncio não é preço pago");
   assert.deepEqual(calls.filter((c) => c[0] !== "select"), [], "só leitura ao abrir"); assert.deepEqual(gravacoes, []); assert.equal(montarOfertas.length, 0, "sem vínculo, as ofertas não são mostradas");
   assert.ok(links("#mercado/categoria/Padaria").length >= 1, "a trilha leva à categoria");

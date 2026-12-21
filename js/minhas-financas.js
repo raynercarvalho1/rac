@@ -44,7 +44,7 @@
       ["sincs","mf_sincronizacoes",function(q){return q.gte("iniciada_em",d30).order("iniciada_em",{ascending:false})}],
       ["transacoes","mf_transacoes",function(q){return q.is("apagada_em",null).gte("data",desde).order("data",{ascending:false}).order("id")}]];
     Promise.all(lst.map(function(x){return mfiTodas(x[1],x[2])})).then(function(r){var d={desde:desde,em:Date.now()};lst.forEach(function(x,i){d[x[0]]=r[i]||[]});
-      d.config=d.config[0]||null;MFI.d=d;MFI.erro=null;MFI.lendo=false;mfiDesenhar();mfiAuto()},
+      d.config=d.config[0]||null;MFI.d=d;MFI.erro=null;MFI.lendo=false;mfiDesenhar();mfiAuto();mfiPedido()},
       function(e){MFI.lendo=false;mfiLog(e);MFI.erro=mfiTxtErro(e);mfiDesenhar()})}
   function mfiRecarregar(){MFI.lendo=false;mfiCarregar()}
   function mfiCfg(){var c=MFI.d&&MFI.d.config||{};return {alerta_limite_pct:c.alerta_limite_pct||80,dias_desatualizado:c.dias_desatualizado||3,sync_auto_horas:c.sync_auto_horas==null?12:c.sync_auto_horas}}
@@ -61,14 +61,15 @@
   /* ---------- tela ---------- */
   function renderMinhasFinancas(aba,sub){var root=$("#minhas-financas-view");if(!root)return;root.innerHTML="";MFI.raiz=root;
     if(!isOwner()){MFI.d=null;root.appendChild(rkEstado("erro","Minhas Finanças é uma área exclusiva do dono."));return}
-    MFI.aba=MFI_ABAS.some(function(a){return a[0]===aba})?aba:"visao";MFI.sub=sub||null;MFI.form=null;MFI.msg=null;
+    MFI.aba=MFI_ABAS.some(function(a){return a[0]===aba})?aba:"visao";MFI.sub=sub||null;MFI.form=null;MFI.msg=null;MFI.pedido=(typeof capTomar==="function"?capTomar("minhas-financas"):null);   /* Central de Ações do +: Lançamento ou Importar extrato, aberto quando os dados chegam (mfiPedido) */
     var novo=rkBtn("fantasma","+ Lançamento");novo.onclick=function(){if(MFI.d)mfiAbrir({tipo:"tx",t:{}})};
     var nav=h("nav",{class:"mfi-abas","aria-label":"Áreas de Minhas Finanças"},MFI_ABAS.map(function(a){return h("a",{class:"rac-chip",href:"#minhas-financas/"+a[0],"aria-current":a[0]===MFI.aba?"page":null,text:a[1]})}));
     root.appendChild(h("div",{class:"cx mfi"},h("div",{class:"rh-hero wk-hero"},h("div",null,h("h2",{text:"Minhas Finanças"}),
       h("p",{class:"rh-hero-data",text:"Só você vê. Contas, cartões, faturas e planejamento, com Open Finance onde a instituição permite."})),h("div",{class:"wk-barra"},novo)),
       nav,h("div",{class:"cx-corpo stack mfi-corpo"})));
-    if(!MFI.d||Date.now()-MFI.d.em>5*60e3)mfiCarregar();mfiDesenhar();if(!MFI.fn)mfiEstadoFn()}
+    if(!MFI.d||Date.now()-MFI.d.em>5*60e3)mfiCarregar();mfiDesenhar();if(!MFI.fn)mfiEstadoFn();if(!MFI.lendo)mfiPedido()}
   function mfiIr(aba,sub){var hs="#minhas-financas/"+aba+(sub?"/"+sub:"");if(location.hash===hs)renderMinhasFinancas(aba,sub);else location.hash=hs}
+  function mfiPedido(){var p=MFI.pedido;if(!p||!MFI.d)return;MFI.pedido=null;if(p==="lancamento")mfiAbrir({tipo:"tx",t:{}});else if(p==="importar")mfiAbrir({tipo:"importar"})}
   function mfiAbrir(f){MFI.form=f;MFI.msg=null;mfiDesenhar();var c=MFI.raiz&&MFI.raiz.querySelector(".mfi-form-card input:not([disabled]),.mfi-form-card select");
     if(c){c.focus();if(c.scrollIntoView)c.scrollIntoView({block:"center"})}}
   function mfiFechar(){MFI.form=null;mfiDesenhar()}

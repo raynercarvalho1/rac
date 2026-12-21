@@ -201,7 +201,7 @@ test("tela: rota, menu, a casa (Fernanda) vê e lança, service worker, Salvar s
   assert.doesNotMatch(RT.menu, /href="#alimentacao"/, "Alimentação saiu do menu (lote B, 21/11/2026): a rota fica só para o formulário do pedido; o histórico é o painel Delivery"); assert.match(html, /html\.logado\.rt\.casa #navgrp a\.it:not\(\[data-casa\]\)/, "o menu da casa mostra só os itens com data-casa");
   assert.match(ler("sw.js"), /"\.\/js\/alimentacao\.js"/);
   assert.match(js, /salvar\.disabled=!c\.ok\|\|salvando/); assert.match(js, /if\(!navigator\.onLine\)\{falta\.textContent="Sem internet: não salvei/);
-  assert.match(js, /enviarArquivos\("alimentacao",id,fotos\.files/); assert.match(js, /SB\.rpc\("pedido_salvar"/, "versões e gravação ficam no banco (027; tests/alimentacao_banco)");
+  assert.match(js, /var fs=fotosEscolhidas\(\);[\s\S]{0,400}enviarArquivos\("alimentacao",id,fs/); assert.match(js, /SB\.rpc\("pedido_salvar"/, "versões e gravação ficam no banco (027; tests/alimentacao_banco)");
   assert.match(js, /if\(!confirm\("Apagar o pedido de "/, "apagar pede confirmação");
   assert.ok(!/rac-ia|anthropic/i.test(js), "a IA só passa por racIA/iaBotao");
 });

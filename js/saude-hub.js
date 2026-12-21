@@ -138,7 +138,7 @@
     pinta();corpo.appendChild(ta);corpo.appendChild(h("div",{class:"rac-linha-flex"},bt));corpo.appendChild(st);corpo.appendChild(lista);
     return shCard("Pergunte à IA",corpo,info)}
   /* diário de humor (só o dono): uma linha por dia; com algumas semanas dá para cruzar com sono, treino e estresse */
-  function shDiario(){var hoje=hojeISO(),di=PESSOAL.diario||{},x=di[hoje]||{},sel=x.h||0,corpo=h("div",{class:"rac-pilha",style:"gap:12px"});
+  function shDiario(){var hoje=hojeISO(),di=PESSOAL.diario||{},x=di[hoje]||{},sel=x.h||0,corpo=h("div",{class:"rac-pilha sh-diario",style:"gap:12px"});
     var esc=h("div",{class:"humor",role:"group","aria-label":"Humor de hoje"});
     HUMOR.forEach(function(e,i){var b=h("button",{type:"button","aria-pressed":String(sel===i+1),title:["Péssimo","Ruim","Normal","Bom","Ótimo"][i],text:e});b.onclick=function(){sel=i+1;[].forEach.call(esc.children,function(c,j){c.setAttribute("aria-pressed",String(j===i))})};esc.appendChild(b)});
     var t=h("input",{type:"text",class:"rac-campo-entrada",maxlength:"140",placeholder:"Uma linha sobre o dia (opcional)","aria-label":"Uma linha sobre o dia",value:x.t||""}),sv=rkBtn("pri",x.h?"Atualizar":"Salvar"),st=h("span",{class:"rac-t-sec",role:"status"});

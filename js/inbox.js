@@ -740,7 +740,8 @@
     var topo=h("div",{class:"inb-leitura-topo"}),v=h("button",{type:"button",class:"inb-voltar"},"Mensagens");v.onclick=function(){INBX.painel="lista";INBX.msg=null;inboxDesenhar()};topo.appendChild(v);
     var acoes=h("div",{class:"inb-acoes",role:"toolbar","aria-label":"Ações da mensagem"});
     var pronta=!INBX.demo&&m&&INBX.leit&&INBX.leit.id===m.id&&INBX.leit.estado==="ok"&&INBX.cred[m.conta_id]==="ativa"&&INBS.publicado;
-    var ehRascunho=!!(m&&INBX.pastas.some(function(p){return p.id===m.pasta_id&&p.uso==="rascunhos"}));   /* Lote 7: na pasta Rascunhos a ação é continuar o rascunho */
+    var ehRascunho=!!(m&&INBX.pastas.some(function(p){return p.id===m.pasta_id&&p.uso==="rascunhos"}));
+    if(typeof capContexto==="function")capContexto(m&&!ehRascunho&&!INBX.demo?"mensagem":null,m&&m.id,m&&(m.assunto||"(sem assunto)"),"inbox");   /* Central de Ações do +: Responder e Guardar na Caixa desta mensagem */   /* Lote 7: na pasta Rascunhos a ação é continuar o rascunho */
     if(ehRascunho){var bEd=inboxBtnAcao("nova","Editar rascunho",pronta?function(){inboxEditarRascunho(m)}:null);bEd.setAttribute("data-acao","editar_rascunho");acoes.appendChild(bEd)}
     else [["responder","Responder","responder"],["todos","Responder a todos","responder_todos"],["encaminhar","Encaminhar","encaminhar"]].forEach(function(a){acoes.appendChild(inboxBtnAcao(a[0],a[1],pronta?function(){inboxCompor(a[2],m)}:null))});
     var org=!INBX.demo&&m&&INBX.cred[m.conta_id]==="ativa"&&INBS.publicado&&NUCLEO.inbProvedorEscreve((INBX.contas.filter(function(c){return c.id===m.conta_id})[0]||{}).provedor)?NUCLEO.inbAcoesDisponiveis(m,INBX.pastas,!!INBX.semMover[m.conta_id],!!INBX.semSinal[m.conta_id]):null;   /* I3.2: só mensagem real de conta conectada */
@@ -1590,7 +1591,7 @@
       box.appendChild(inboxIaRodape(S,m,"resposta"))}
     return box}
   function inboxDesenhar(){
-    var root=document.getElementById("inbox-view");if(!root)return;root.innerHTML="";if(typeof racPassoLocal==="function")setTimeout(racPassoLocal,0);   /* RAC Mobile · Lote 2: passo interno no histórico (o gesto de voltar desfaz o passo) */
+    var root=document.getElementById("inbox-view");if(!root)return;root.innerHTML="";if(!INBX.msg||INBX.compor)if(typeof capContexto==="function")capContexto(null,null,null,"inbox");if(typeof racPassoLocal==="function")setTimeout(racPassoLocal,0);   /* RAC Mobile · Lote 2: passo interno no histórico (o gesto de voltar desfaz o passo) */
     if(!isOwner()){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"O Inbox é só da conta do dono."})));return}
     $("#ptitle").textContent="Inbox";
     var st=NUCLEO.inbTelaEstado({carregando:INBX.carregando,erro:INBX.erro,contas:INBX.contas}),pg=h("div",{class:"inb"});root.appendChild(pg);
@@ -1665,7 +1666,8 @@
     INBX.gerenciar=false;INBX.form=false;INBX.painel="lista";INBX.msg=null;INBX.leit=null;INBX.credForm=null;INBX.credErros={};   /* entrar no Inbox de novo começa sem formulário aberto */
     if(conta){INBX.conta=conta;INBX.pasta=pasta||null}
     inboxSelLimpar();INBX.busca="";
-    return inboxCarregar().then(function(){if(isOwner()&&!INBX.demo)return inboxOAuthConcluir()}).then(function(){if(abrir&&isOwner()&&!INBX.demo)return inboxAbrirDoAviso(abrir)}).then(function(){inboxAutoAtualizar(false)})}
+    var ped=(typeof capTomar==="function"?capTomar("inbox"):null);   /* Central de Ações do +: "Nova mensagem" abre a composição quando as contas já foram lidas */
+    return inboxCarregar().then(function(){if(isOwner()&&!INBX.demo)return inboxOAuthConcluir()}).then(function(){if(abrir&&isOwner()&&!INBX.demo)return inboxAbrirDoAviso(abrir)}).then(function(){if(ped==="nova")inboxCompor("novo");inboxAutoAtualizar(false)})}
   /* ===== Cartão "E-mail" da tela Início (docs/inbox.md, "Início"). O Início só abre este cartão (app.js, wEmail); TUDO o que ele mostra e faz é do Inbox: lê as mesmas tabelas (inbox_contas, inbox_pastas,
      inbox_sincronizacao, credencial, cache de cabeçalhos), sincroniza pela MESMA função (inboxSincronizarConta → serviço rac-inbox) e abre o Inbox na conta. Não há autenticação, armazenamento nem regra de e-mail própria.
      "gmail" = as identidades antigas do Início (PESSOAL.emails): enquanto o Gmail não tem conexão no Inbox, aparecem como "Fora do Inbox", sem número inventado e com um link para o Gmail. ===== */

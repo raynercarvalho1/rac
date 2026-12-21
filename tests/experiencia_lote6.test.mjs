@@ -37,7 +37,7 @@ test("a paleta só navega e abre telas: a única escrita é a Lista pela fila; s
   assert.match(c, /precisa\(\["busca"\]\)\.then\(function\(\)\{return buscaRapida\(t\)\}\)/);
   assert.match(c, /if\(vez!==CMD\.vez\|\|!CMD\.aberto\)return/, "resposta velha é ignorada");
   assert.match(c, /isOwner\(\)&&t\.length>=2\)fixos\.push\(\{tipo:"acao",titulo:"Buscar/, "'Buscar em tudo' só para o dono");
-  assert.match(c, /isOwner\(\)\)l\.push\(\{tipo:"acao",titulo:"Anotar rápido"/, "Anotar rápido só para o dono");
+  assert.match(c, /isOwner\(\)\)l\.push\(\{tipo:"acao",titulo:"Capturar ou adicionar"/, "Capturar ou adicionar (Central de Ações do +) só para o dono");
   assert.match(c, /#side a\.it\[href\^='#'\]/, "as páginas vêm do menu que a pessoa vê");
   assert.match(c, /camadaAbrir\(/, "o gesto de voltar do celular fecha a paleta");
   assert.match(c, /role:"dialog","aria-modal":"true"/); assert.match(c, /role:"combobox"/); assert.match(c, /role:"listbox"/);

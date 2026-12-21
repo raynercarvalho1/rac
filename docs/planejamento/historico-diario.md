@@ -4020,3 +4020,16 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Validação do dono no iPhone.
+
+## 21/12/2026 (4) · Central de Ações do botão + (versão 2026-12-21.2)
+
+### 1. O que fizemos
+- Pedido do dono, com grill: o + virou uma central que entende a tela. Catálogo único em `js/acoes.js`, escolha por regra pura no núcleo (`acEscolher`, sem IA), registro aberto como alvo com o nome no rótulo (veículo, Olivia/Eddie, pedido online, delivery, momento, mensagem), 6 ações globais reordenadas pelo uso e "Todas as ações" por módulo. A Fernanda passa a ter as ações das páginas da casa, nunca de finanças.
+- Só fluxos que já existiam; entradas novas neles (Remédios, Biblioteca, Minhas Finanças, Finanças, Mapa, Inbox, Família/Veículos). Rascunho em Família/Veículos, Remédios e Delivery. Corrigidos: Caixa → Fiscal sem o arquivo, "Nova mensagem" sem efeito com o Inbox não carregado, link do Radar para `#fiscal`.
+- Testes: `captura_contextual.test.mjs` reescrito (10), `captura_tela.test.mjs` (14), ajustes em `central_radar_tela` e `experiencia_lote6`. Validação no Chromium 440 × 956, claro e escuro, dono e casa (`scripts/validacao_visual_captura_acoes.mjs`) e 11 ações abrindo o formulário certo. Sem SQL e sem função. Documento `docs/captura-acoes.md`.
+
+### 2. O que estamos fazendo
+- Publicação pelo PR do lote e conferência da versão servida.
+
+### 3. O que vamos fazer
+- Validação do dono no iPhone (roteiro curto no relatório). Lacunas listadas em `docs/captura-acoes.md`.

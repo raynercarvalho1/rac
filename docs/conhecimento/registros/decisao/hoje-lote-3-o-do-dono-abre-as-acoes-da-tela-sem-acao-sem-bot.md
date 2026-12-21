@@ -3,7 +3,7 @@ titulo: Hoje, Lote 3: o + do dono abre as ações da tela; sem ação, sem botã
 tipo: decisao
 categoria: codigo
 tags: hoje, botao-mais, captura, reestruturacao
-estado: ativo
+estado: substituido
 origem: reestruturação visual, Lote 3, 22/11/2026
 data: 2026-11-22
 ---

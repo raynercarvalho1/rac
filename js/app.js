@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-21.1",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-21.2",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -142,6 +142,7 @@
     if(VOLTA_Y!=null)rolarPara(VOLTA_Y);else window.scrollTo(0,0);VOLTA_Y=null;ROTA_HASH=location.hash;
     /* a página: o registro (js/rotas.js) diz como desenhar; sem marcaPropria, o item do menu é o da própria página */
     VOLTAR_LOCAL=null;VOLTAR_LOCAL_TEM=null;   /* cada página registra o seu ao abrir (o Inbox em renderInbox); sem isso, um redesenho do Inbox por trás (atualização automática) criaria camada em outra página */
+    if(!ROTA_REFRESH)CAP_CTX=null;   /* o registro aberto (Central de Ações do +) é da página anterior; a página nova avisa o dela */
     var R=ROTAS[top];if(!R.marcaPropria)sideMark(top,top);parts.refresh=ROTA_REFRESH;if(R.abrir)R.abrir(parts)
   }
   /* a entrada da página (Lote 6): um esmaecer curto só quando a página MUDA; o redesenho automático e quem pede menos movimento não animam (o CSS também respeita) */
@@ -1497,85 +1498,113 @@
     function(e){logErro("atualizar",e,{secao:sec});atuAviso("Não consegui atualizar ("+NUCLEO.erroHumano(e)+"). Os dados de antes continuam na tela.","erro");return false})
     .then(function(r){ATU.rodando=false;ATU.fresco=false;ATU.semExternos=false;atuBotao();return r})}
 
-  /* ===== Captura rápida: botão "+" para anotar em segundos (lista, tarefa, lembrete, ideia, link, peso, gasto, km) ===== */
+  /* ===== Captura rápida: Central de Ações do botão + (Captura contextual, 21/12/2026; docs/captura-acoes.md) =====
+     O + abre as ações da tela aberta, com o registro aberto (veículo, pedido, mensagem…) já como destino; sem ação na tela, a captura global (as mais usadas).
+     O catálogo é js/acoes.js (cada módulo declara as suas); a escolha é NUCLEO.acEscolher; aqui só a folha e a execução. Dono e Fernanda usam o mesmo mecanismo:
+     a Fernanda vê só ações da casa (nunca finanças, Inbox ou Caixa) e não tem o campo de Captura universal (a Caixa é só do dono). */
   /* [cap-ctx:ini] */
-  /* Botão + do DONO (Lote 3 da reestruturação visual): abre as ações da tela aberta (campo acoes do registro, js/rotas.js) e some onde não há ação; a Fernanda (casa) mantém
-     a folha "Anotar rápido" completa em todas as telas. A tela aberta é o data-sec que route() grava; um observador atualiza o botão a cada mudança. */
   var CAP_OBS=false,CAP_ROTULO="Capturar",CAP_TITULO="";   /* CAP_ROTULO: o nome do botão + sem o número (capBadge acrescenta os pendentes) */
+  /* o registro aberto: o módulo avisa com capContexto(tipo,id,nome) quando há UM registro na tela (e capContexto(null) ao fechar); vale só na página em que foi dado */
+  var CAP_CTX=null;
   function capSecao(){return document.documentElement.getAttribute("data-sec")||""}
-  function capAcoes(sec){var r=ROTAS[sec];return isOwner()&&r&&r.acoes&&r.acoes.length?r.acoes:null}
-  /* Lote 4 (28/11/2026): o dono tem a Captura universal em QUALQUER tela (o botão não some mais); o que muda por tela é só a lista de atalhos que a folha mostra abaixo do campo de captura.
-     A Fernanda (casa) segue com a folha de antes. O número no botão são os itens pendentes na caixa (js/captura.js, capBadge). */
-  function capAtualizar(){var b=$(".capbtn");if(!b)return;var a=capAcoes(capSecao()),casa=!isOwner();
+  function capContexto(tipo,id,nome,rota){if(rota&&rota!==capSecao())return;CAP_CTX=tipo&&id!=null&&id!==""?{tipo:tipo,id:String(id),nome:String(nome||""),tela:capSecao()}:null}   /* rota: a página que avisa (um desenho atrasado de outra página não vale) */
+  function capCtxAtual(){return CAP_CTX&&CAP_CTX.tela===capSecao()?CAP_CTX:null}
+  function capUsoLer(){try{return JSON.parse(localStorage.getItem("rac-acoes-uso")||"{}")||{}}catch(e){return {}}}
+  function capEscolha(sec){return NUCLEO.acEscolher(typeof RAC_ACOES!=="undefined"?RAC_ACOES:[],{tela:sec,ctx:capCtxAtual(),dono:isOwner(),rotasCasa:typeof DA_CASA!=="undefined"?DA_CASA:[],
+    pausados:isOwner()&&typeof modPausados==="function"?modPausados():[],uso:capUsoLer(),mods:typeof RAC_ACOES_MODS!=="undefined"?RAC_ACOES_MODS:[]})}
+  function capAtualizar(){var b=$(".capbtn");if(!b)return;var e=capEscolha(capSecao()),l=e.destaque.map(function(x){return x.rot.toLowerCase()}).join(", ");
     b.classList.toggle("capoculto",false);
-    CAP_ROTULO=casa?"Anotar rápido":a?"Capturar ou adicionar nesta tela":"Capturar";b.setAttribute("aria-label",CAP_ROTULO);
-    CAP_TITULO=b.title=casa?"Anotar rápido (lista, tarefa, lembrete, ideia, link, peso, gasto, km)":a?"Capturar (texto, link, foto, arquivo) ou adicionar nesta tela ("+a.map(function(x){return x[2].toLowerCase()}).join(", ")+")":"Capturar (texto, link, foto, arquivo, tarefa…)";
+    CAP_ROTULO=e.global?"Capturar":"Capturar ou adicionar nesta tela";b.setAttribute("aria-label",CAP_ROTULO);
+    CAP_TITULO=b.title=(e.global?"Capturar":"Adicionar nesta tela")+(l?" ("+l+")":"");
     if(typeof capBadge==="function")capBadge()}
-  function capClicar(){abrirCaptura(null,null,capAcoes(capSecao()))}
+  function capClicar(){abrirCaptura()}
   /* [cap-ctx:fim] */
-  /* Ícone da ação: o dono vê o ícone SVG do Design System (RACcat); a Fernanda (casa) mantém o emoji de sempre */
-  var CAP_ICO_CAT={compra:"compras",tarefa:"familia",lembrete:"agenda",ideia:"neutro",link:"documentos",peso:"saude",gasto:"financas",km:"veiculos","#veiculos/abastecer":"veiculos"};
-  function capIcone(op){
-    var cat=CAP_ICO_CAT[op[0]];
-    if(isOwner()&&cat&&window.RACcat){var s=h("span",{class:"capico capico-svg","aria-hidden":"true"});s.appendChild(window.RACcat.svg(cat));return s}
-    return h("span",{class:"capico",text:op[1]})}
+  /* o pedido de uso único a uma página ("pedir:#página:ação"): a folha guarda o pedido e vai à página; o módulo lê com capTomar(rota) ao desenhar e abre o PRÓPRIO formulário */
+  var CAP_PEDIDO=null;
+  function capPedir(hash,rota,acao,dados){CAP_PEDIDO={rota:rota,acao:acao,dados:dados||null,t:Date.now()};if(location.hash===hash)route();else location.hash=hash}
+  /* tudo=true devolve {acao,dados} (ex.: os arquivos que a Caixa leva para a Central Fiscal); senão, só o nome da ação */
+  function capTomar(rota,tudo){var p=CAP_PEDIDO;if(!p||p.rota!==rota)return null;CAP_PEDIDO=null;if(Date.now()-p.t>=30000)return null;return tudo?{acao:p.acao,dados:p.dados}:p.acao}
+  /* "foco:#página:css": o formulário já fica na página; vai até ela e põe o foco nele (espera a página desenhar; <details> abre) */
+  function capFocar(hash,rota,sel){var top=(location.hash||"").replace("#","").split("/")[0];if(top!==rota)location.hash=hash;var t0=Date.now();
+    (function tenta(){var sec=document.getElementById(rota),el=sec&&!sec.hidden?sec.querySelector(sel):null;
+      if(!el){if(Date.now()-t0<9000){setTimeout(tenta,150);return}atuAviso("Não achei o formulário nesta página. Ele aparece quando a página termina de carregar.","aviso");return}
+      if(el.tagName==="DETAILS"){el.open=true;el=el.querySelector("input,select,textarea")||el}else if(!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(el.tagName))el=el.querySelector("input,textarea,select,button")||el;
+      if(el.scrollIntoView)el.scrollIntoView({block:"center"});if(el.focus)el.focus()})()}
+  /* "clique:css": o botão do próprio módulo, no registro aberto; tocar agora (no mesmo toque, para o iPhone abrir a câmera ou o seletor) */
+  function capClique(sel){var el=document.querySelector(sel);
+    if(!el||el.disabled||el.getAttribute("aria-disabled")==="true"){atuAviso("Essa ação não está disponível agora (o registro ainda está carregando ou a conta não está conectada).","aviso");return}
+    el.click()}
+  /* Ícone da ação: o SVG da categoria (Design System, js/categorias.js); sem ele, um ponto neutro */
+  function capIcone(cat){var s=h("span",{class:"capico capico-svg","aria-hidden":"true"});if(window.RACcat)s.appendChild(window.RACcat.svg(cat||"neutro"));return s}
   /* os veículos da casa (FAM, js/fonte-familia.js; carregado com o app) */
   function capVeics(){return typeof FAM==="undefined"?[["civic","Civic"],["moto","Moto"]]:Object.keys(FAM).filter(function(k){return FAM[k].veic}).map(function(k){return [k,FAM[k].n]})}
-  function capOpcoes(){
-    var dono=isOwner(),o=[["compra","🛒","Item na lista de compras"],["tarefa","✅","Tarefa da casa"]];
-    if(dono)o.push(["lembrete","📌","Lembrete com data"],["ideia","💡","Ideia ou projeto"],["link","🔗","Guardar um link"]);
-    o.push(["#veiculos/abastecer","⛽","Abastecimento"],["peso","⚖️","Peso (Eddie ou Olivia)"],["gasto","💸","Gasto (família ou veículo)"],["km","🚗","Quilometragem do veículo"]);
-    return o}
   /* RAC Mobile · Lote 4: o iPhone recarregou o app com a câmera ou o seletor da Captura abertos (marca de até 30 min, js/rascunho.js): a folha reabre com o texto guardado */
   function capReabrir(){var m=null;try{m=localStorage.getItem("rac-rasc-reabrir")}catch(e){}if(!m||!isOwner())return;
     precisa(["rascunho"]).then(function(){if(RACrascunho.reabrir(false)!=="captura")return;RACrascunho.reabrir(true);setTimeout(function(){if(!document.getElementById("capfundo"))abrirCaptura()},500)},function(){})}
-  function abrirCaptura(inicial,pre,ops){
+  /* inicial: abre direto um formulário rápido (compartilhar de outro app); pre: valores iniciais ({texto}, {link,titulo}, {quem}) */
+  function abrirCaptura(inicial,pre){
     fecharCaptura();pre=pre||{};
-    var fundo=h("div",{class:"capfundo",id:"capfundo"}),folha=h("div",{class:"capfolha panel",role:"dialog","aria-label":"Captura rápida"});
+    var dono=isOwner(),sec=capSecao(),esc=capEscolha(sec),ctx=capCtxAtual(),R=ROTAS[sec];
+    var fundo=h("div",{class:"capfundo",id:"capfundo"}),folha=h("div",{class:"capfolha panel",role:"dialog","aria-label":dono?"Capturar":"Adicionar"});
     fundo.onclick=function(e){if(e.target===fundo)fecharCaptura()};
-    var corpo=h("div");folha.appendChild(h("div",{class:"caph"},h("b",{text:isOwner()?"Capturar":ops?"Adicionar aqui":"Anotar rápido"}),h("button",{type:"button",class:"ghostbtn",text:"Fechar",onclick:null})));
+    var sub=esc.global?(dono?"As ações mais usadas e o que você quiser guardar":"O que dá para adicionar"):((R&&R.titulo)||"")+(ctx&&ctx.nome&&ctx.nome!==(R&&R.titulo)?" · "+ctx.nome:"");
+    var corpo=h("div");folha.appendChild(h("div",{class:"caph"},h("div",{class:"caph-t"},h("b",{text:esc.global?(dono?"Capturar":"Adicionar"):"Adicionar nesta tela"}),sub?h("span",{class:"caph-sub",text:sub}):null),h("button",{type:"button",class:"ghostbtn",text:"Fechar",onclick:null})));
     folha.querySelector(".caph button").onclick=fecharCaptura;folha.appendChild(corpo);fundo.appendChild(folha);document.body.appendChild(fundo);CAP_CAMADA=camadaAbrir(function(){fecharCaptura()});
+    function botao(it,compacto){var b=h("button",{type:"button",class:"capop"+(compacto?" capop--comp":""),"data-acao":it.id},capIcone(it.ico),h("span",{class:"capop-t"},h("span",{class:"capop-rot",text:it.rot}),it.desc&&!compacto?h("span",{class:"capop-desc",text:it.desc}):null));
+      b.onclick=function(){capRodar(it)};return b}
+    function grade(l,compacto){return h("div",{class:"capgrid"+(compacto?" capgrid--comp":"")},l.map(function(it){return botao(it,compacto)}))}
     function menu(){corpo.innerHTML="";
-      /* o dono: o campo de Captura universal vem primeiro (js/captura.js); os atalhos de antes ficam logo abaixo, intactos */
-      if(isOwner()){var uni=h("div",{class:"cap-uni"});corpo.appendChild(uni);
-        precisa(["captura"]).then(function(){if(document.getElementById("capfundo")===fundo)capCompositor(uni,{fechar:fecharCaptura})},function(e){logErro("captura",e);uni.appendChild(h("p",{class:"sub",role:"alert",text:"Não consegui abrir a captura agora. Os atalhos abaixo continuam funcionando."}))});
-        corpo.appendChild(h("p",{class:"cap-sep",text:ops?"Ou adicione direto nesta tela":"Ou escolha o destino direto"}))}
-      corpo.appendChild(h("div",{class:"capgrid"},(ops||capOpcoes()).map(function(op){var b=h("button",{type:"button",class:"capop"},capIcone(op),h("span",{text:op[2]}));b.onclick=function(){capRodar(op[0])};return b})))}
-    /* o que cada ação faz: endereço de página navega, "inbox-novo" abre a Nova mensagem do Inbox, o resto é um formulário desta folha */
-    function capRodar(id){if(id.charAt(0)==="#"){fecharCaptura();location.hash=id;return}
-      if(id==="inbox-novo"){fecharCaptura();if(typeof inboxCompor==="function")inboxCompor("novo");return}
-      form(id)}
+      if(esc.destaque.length)corpo.appendChild(grade(esc.destaque));
+      if(esc.mais.length){corpo.appendChild(h("p",{class:"cap-sep",text:"Mais nesta tela"}));corpo.appendChild(grade(esc.mais,true))}
+      /* o dono: o campo de Captura universal (texto, foto, arquivo → Caixa de entrada) logo abaixo das ações; o rascunho e a câmera seguem como antes (js/captura.js) */
+      if(dono){corpo.appendChild(h("p",{class:"cap-sep",text:"Anotar, fotografar ou anexar para a Caixa"}));var uni=h("div",{class:"cap-uni"});corpo.appendChild(uni);
+        precisa(["captura"]).then(function(){if(document.getElementById("capfundo")===fundo)capCompositor(uni,{fechar:fecharCaptura})},function(e){logErro("captura",e);uni.appendChild(h("p",{class:"sub",role:"alert",text:"Não consegui abrir a captura agora. As ações acima continuam funcionando."}))})}
+      /* todas as ações que a pessoa pode usar, por módulo, recolhidas: a captura global não vira uma lista enorme */
+      if(esc.grupos.length){var tg=h("button",{type:"button",class:"rac-btn rac-btn--ter cap-todas","aria-expanded":"false"},"Todas as ações"),box=h("div",{class:"cap-grupos",hidden:""});
+        esc.grupos.forEach(function(g){box.appendChild(h("p",{class:"cap-sep",text:g.titulo}));box.appendChild(grade(g.acoes,true))});
+        tg.onclick=function(){var ab=box.hidden;box.hidden=!ab;tg.setAttribute("aria-expanded",ab?"true":"false");if(ab&&box.scrollIntoView)box.scrollIntoView({block:"nearest"})};
+        corpo.appendChild(h("div",{class:"cap-todas-w"},tg));corpo.appendChild(box)}}
+    /* executa: formulário rápido nesta folha; endereço; pedido de uso único à página; foco no formulário da página; toque no botão do registro aberto */
+    function capRodar(it){try{localStorage.setItem("rac-acoes-uso",JSON.stringify(NUCLEO.acUsar(capUsoLer(),it.id)))}catch(e){}
+      var ir=NUCLEO.acIr(it.ir);
+      if(ir.tipo==="form"){form(ir.form,it.quem?{quem:it.quem}:null);return}
+      fecharCaptura();
+      if(ir.tipo==="clique"){capClique(ir.sel);return}
+      if(ir.tipo==="pedir"){capPedir(ir.hash,ir.rota,ir.acao);return}
+      if(ir.tipo==="foco"){capFocar(ir.hash,ir.rota,ir.sel);return}
+      if(ir.tipo==="hash"){location.hash=ir.hash;return}
+      logErro("captura",new Error("ação sem destino: "+it.id))}
     function campo(rot,el){return h("label",null,rot,el)}
-    function pronto(msg){corpo.innerHTML="";corpo.appendChild(h("p",{class:"capok",text:msg}));var mais=h("button",{type:"button",class:"ghostbtn",text:"Anotar outra coisa"});mais.onclick=menu;corpo.appendChild(h("div",{class:"vfil"},mais));setTimeout(function(){if(document.getElementById("capfundo")===fundo&&corpo.querySelector(".capok"))fecharCaptura()},2200)}
+    function pronto(msg){corpo.innerHTML="";corpo.appendChild(h("p",{class:"capok",role:"status",text:msg}));var mais=h("button",{type:"button",class:"ghostbtn",text:"Fazer outra coisa"});mais.onclick=menu;corpo.appendChild(h("div",{class:"vfil"},mais));setTimeout(function(){if(document.getElementById("capfundo")===fundo&&corpo.querySelector(".capok"))fecharCaptura()},2200)}
     function registro(quem,tipo,titulo,valor,dados,detalhes){
       return bancoOuFila({t:"registros",acao:"insert",dados:{id:novoId(),quem:quem,tipo:tipo,data:hojeISO(),titulo:titulo,valor:valor||null,detalhes:detalhes||null,dados:dados||null}})}
-    function form(tipo){
+    function form(tipo,pf){pf=pf||{};
       corpo.innerHTML="";var f=h("div",{class:"wform"}),st=h("p",{class:"sub",role:"status"}),ok=h("button",{type:"button",text:"Salvar"}),volta=h("button",{type:"button",class:"ghostbtn",text:"Voltar"});volta.onclick=menu;
       var a=h("input",{type:"text"}),b=h("input",{type:"text",inputmode:"decimal"}),d=h("input",{type:"date",value:hojeISO()}),sel=h("select");
-      function opcoes(l){sel.innerHTML="";l.forEach(function(x){sel.appendChild(h("option",{value:x[0],text:x[1]}))})}
+      /* o registro aberto já é o destino (o veículo da tela, a Olivia, o Eddie); a lista continua trocável */
+      function opcoes(l){sel.innerHTML="";l.forEach(function(x){sel.appendChild(h("option",{value:x[0],text:x[1]}))});if(pf.quem&&l.some(function(x){return x[0]===pf.quem}))sel.value=pf.quem}
       var fim=function(r,msg){pronto((r&&r.enfileirado?"⏳ Sem internet: guardado neste aparelho, sobe sozinho. ":"✓ ")+msg)};
       if(tipo==="compra"||tipo==="tarefa"){a.placeholder=tipo==="compra"?"Ex.: 2 leite (vírgula separa vários)":"Ex.: trocar a lâmpada da cozinha";a.value=pre.texto||"";f.appendChild(campo(tipo==="compra"?"O que comprar":"O que fazer",a));
         ok.onclick=function(){var v=a.value.trim();if(!v)return a.focus();var itens=v.split(tipo==="compra"?/\s*[,;\n]\s*/:/\s*[;\n]\s*/).filter(Boolean).map(function(t){return {id:novoId(),tipo:tipo,item:t.slice(0,200)}});
           bancoOuFila({t:"lista",acao:"insert",dados:itens}).then(function(r){fim(r,itens.length+(itens.length===1?" item adicionado":" itens adicionados")+(tipo==="compra"?" à lista.":" às tarefas."))}).catch(function(e){st.textContent="Não consegui salvar: "+e.message})}}
       else if(tipo==="lembrete"){a.placeholder="Ex.: pagar o IPVA";f.appendChild(campo("O quê",a));f.appendChild(campo("Quando",d));
         ok.onclick=function(){if(!a.value.trim())return a.focus();pessoalGravar("lembretes",[{id:"l"+Date.now().toString(36),data:d.value||hojeISO(),t:a.value.trim()}].concat(PESSOAL.lembretes||[]));pronto("✓ Lembrete na Agenda para "+dataBR(d.value||hojeISO())+".")}}
-      else if(tipo==="ideia"){var tx=h("textarea",{rows:"3",placeholder:"Detalhes (cite as tecnologias para entrar nas Conexões)"});a.placeholder="Nome da ideia";f.appendChild(campo("Ideia",a));f.appendChild(campo("Detalhes",tx));
-        ok.onclick=function(){if(!a.value.trim())return a.focus();pessoalGravar("projetos",[{id:"p"+Date.now().toString(36),t:a.value.trim(),txt:tx.value.trim(),atualizado:hojeISO()}].concat(PESSOAL.projetos||[]));pronto("✓ Ideia guardada em Conexões do dia → projetos.")}}
       else if(tipo==="link"){var u=h("input",{type:"url",placeholder:"https://…",value:pre.link||""});a.placeholder="Título (opcional)";a.value=pre.titulo||"";f.appendChild(campo("Link",u));f.appendChild(campo("Título",a));
         ok.onclick=function(){var url=urlAbs(u.value);if(!url)return u.focus();var l=(PESSOAL.salvos||[]).slice();if(!l.some(function(x){return x.u===url}))l.unshift({tipo:"link",t:a.value.trim()||url,u:url,f:"",quando:hojeISO()});pessoalGravar("salvos",l);pronto("✓ Link guardado em Conexões do dia → Guardados.")}}
       else if(tipo==="peso"){opcoes([["olivia","Olivia"],["eddie","Eddie"]]);b.placeholder="Ex.: 6,8";f.appendChild(campo("De quem",sel));f.appendChild(campo("Peso (kg)",b));
         ok.onclick=function(){var v=b.value.trim().replace(",",".");if(!(+v>0))return b.focus();registro(sel.value,"peso","Pesagem",String(v).replace(".",","),null).then(function(r){fim(r,"Peso de "+FAM_NOMES[sel.value]+" anotado.")}).catch(function(e){st.textContent="Não consegui salvar: "+e.message})}}
       else if(tipo==="gasto"){opcoes([["olivia","Olivia"],["eddie","Eddie"]].concat(capVeics()));a.placeholder="Ex.: pacote de fraldas";b.placeholder="Ex.: 59,90";f.appendChild(campo("Com quem",sel));f.appendChild(campo("O quê",a));f.appendChild(campo("Valor (R$)",b));
-        f.appendChild(h("p",{class:"sub"},"Compra de mercado com nota? Use ",h("a",{href:"#mercado",class:"link",text:"Mercado → Adicionar nota"}),"."));
+        f.appendChild(h("p",{class:"sub"},"Compra de mercado com nota? Use ",h("a",{href:"#fiscal",class:"link",text:"Central Fiscal → Adicionar nota"}),"."));
         ok.onclick=function(){var v=+b.value.trim().replace(/\./g,"").replace(",",".");if(!a.value.trim())return a.focus();if(!(v>0))return b.focus();
           var veic=capVeics().some(function(x){return x[0]===sel.value}),tp=veic?"manutencao":sel.value==="olivia"?"produto":"outro";
           registro(sel.value,tp,a.value.trim(),null,{custo:Math.round(v*100)/100,itensCusto:[[a.value.trim(),Math.round(v*100)/100]]}).then(function(r){fim(r,"Gasto de "+v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})+" anotado em "+FAM_NOMES[sel.value]+".")}).catch(function(e){st.textContent="Não consegui salvar: "+e.message})}}
       else if(tipo==="km"){opcoes(capVeics());b.placeholder="Ex.: 104308";b.setAttribute("inputmode","numeric");f.appendChild(campo("Veículo",sel));f.appendChild(campo("Quilometragem total do painel",b));
         ok.onclick=function(){var k=parseInt(b.value.replace(/\D/g,""),10);if(!(k>0))return b.focus();registro(sel.value,"outro","Quilometragem",null,{km:k}).then(function(r){fim(r,FAM_NOMES[sel.value]+": "+k.toLocaleString("pt-BR")+" km anotados.")}).catch(function(e){st.textContent="Não consegui salvar: "+e.message})}}
+      else{menu();return}
       f.appendChild(h("div",{class:"vfil"},ok,volta));f.appendChild(st);corpo.appendChild(f);
-      setTimeout(function(){var el=f.querySelector("input,select");if(el)el.focus()},50);
+      setTimeout(function(){var el=f.querySelector("input:not([type=date]),select");if(el)el.focus()},50);
       [a,b].forEach(function(el){el.addEventListener("keydown",function(e){if(e.key==="Enter"&&el.tagName==="INPUT"){e.preventDefault();ok.click()}})})}
-    if(inicial)form(inicial);else menu()}
+    if(inicial)form(inicial,pre);else menu()}
   var FAM_NOMES={eddie:"Eddie",olivia:"Olivia",civic:"Civic",moto:"Moto"};
   var CAP_CAMADA=null;
   function fecharCaptura(){var f=document.getElementById("capfundo");if(f)f.remove();if(CAP_CAMADA){var id=CAP_CAMADA;CAP_CAMADA=null;camadaFechar(id)}}

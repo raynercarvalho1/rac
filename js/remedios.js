@@ -13,7 +13,7 @@
     root.appendChild(h("div",{class:"cx rmd"},h("div",{class:"rh-hero wk-hero"},h("div",null,h("h2",{text:"Remédios em casa"}),
       h("p",{class:"rh-hero-data",text:"O que tem em casa, para quem é, onde está e até quando vale. O RAC avisa 30 dias antes de vencer."})),h("div",{class:"wk-barra"},novo)),
       h("div",{class:"cx-corpo stack"})));
-    rmdCarregar()}
+    rmdCarregar();if((typeof capTomar==="function"?capTomar("remedios"):null)==="novo"||typeof RACrascunho!=="undefined"&&RACrascunho.existe("rmd:novo"))rmdAbrirForm({})}   /* Central de Ações do +: "Novo remédio" */
   function rmdAbrirForm(m){RMD.form=m;RMD.msg=null;rmdDesenhar();var c=RMD.raiz&&RMD.raiz.querySelector(".rmd-form input");if(c){c.focus();if(c.scrollIntoView)c.scrollIntoView({block:"center"})}}
 
   function rmdCarregar(){var corpo=RMD.raiz&&RMD.raiz.querySelector(".cx-corpo");if(!corpo)return;
@@ -76,13 +76,13 @@
     obs.value=m.observacao||"";
     var cN=campo("Nome do remédio",nome,ids.n,null),cV=campo("Validade",val,ids.v,"Está na caixa ou no frasco. Sem validade, o RAC não avisa.");
     var salvar=rkBtn("pri",novo?"Cadastrar remédio":"Salvar"),canc=rkBtn("ter","Cancelar"),extra=[];
-    canc.onclick=function(){RMD.form=null;rmdDesenhar()};
+    canc.onclick=function(){if(rasc)rasc.limpar();RMD.form=null;rmdDesenhar()};
     salvar.onclick=function(){if(RMD.salvando)return;
       if(!nome.value.trim()){cN.classList.add("rac-campo--erro");nome.setAttribute("aria-invalid","true");
         var a=cN.querySelector(".rac-campo-ajuda")||cN.appendChild(h("span",{class:"rac-campo-ajuda",id:ids.n+"-aj"}));a.textContent="✗ Escreva o nome do remédio.";nome.setAttribute("aria-describedby",a.id);nome.focus();return}
       var reg=NUCLEO.medRegistro({nome:nome.value,quem:quem.value,apresentacao:apres.value,concentracao:conc.value,validade:val.value,quantidade:qtd.value,local:local.value,
         observacao:obs.value,situacao:sit.value,aberto_em:m.aberto_em||(sit.value==="em_uso"&&m.situacao!=="em_uso"?hojeISO():null),descartado_em:m.situacao==="descartado"?m.descartado_em:null});
-      rmdGravar(m,reg,foto.files,status,novo?"Remédio cadastrado: "+reg.nome+".":"Remédio atualizado: "+reg.nome+".",salvar)};
+      rmdGravar(m,reg,rasc?rasc.arquivos("foto"):foto.files,status,novo?"Remédio cadastrado: "+reg.nome+".":"Remédio atualizado: "+reg.nome+".",salvar)};
     if(!novo){
       if(NUCLEO.medAtivo(m)){var acab=rkBtn("sec","Acabou"),desc=rkBtn("sec","Descartei");
         acab.onclick=function(){rmdSituacao(m,"acabou",m.nome+" marcado como acabou: saiu dos avisos.",true)};
@@ -96,6 +96,9 @@
       h("div",{class:"rmd-par"},campo("Situação",sit,ids.s,null),campo((m.arquivos||[]).length?"Trocar a foto da caixa":"Foto da caixa (opcional)",foto,ids.f,"Ajuda a achar o remédio e a conferir a validade.")),
       campo("Observação (opcional)",obs,ids.o,null),status,h("div",{class:"rmd-acoes"},salvar,canc,extra));
     f.onsubmit=function(e){e.preventDefault();salvar.click()};
+    /* Central de Ações do + (21/12/2026): remédio NOVO guarda rascunho neste aparelho (js/rascunho.js); a foto da caixa abre a câmera e o iPhone pode recarregar o app */
+    var rasc=novo&&typeof RACrascunho!=="undefined"?RACrascunho.ligar("rmd:novo",{raiz:f,campos:{nome:nome,quem:quem,apres:apres,conc:conc,val:val,qtd:qtd,local:local,sit:sit,obs:obs},arquivos:{foto:foto},aviso:f}):null;
+    RMD.rasc=rasc;
     return rkCard(novo?"Novo remédio":"Editar "+m.nome,f,{classe:"rmd-form-card"})}
 
   function rmdFalhou(e,status,botao){RMD.salvando=false;if(botao)botao.disabled=false;logErro("remedios",e);status.textContent="";
@@ -106,7 +109,7 @@
     pFoto.then(function(arqs){if(arqs)reg.arquivos=arqs;
       if(m.id)return SB.from("medicamentos").update(reg).eq("id",m.id).then(sbOk);
       if(id)reg.id=id;return SB.from("medicamentos").insert(reg).then(sbOk)})
-    .then(function(){RMD.salvando=false;RMD.form=null;RMD.msg={tipo:"ok",titulo:okTexto};rmdCarregar()},function(e){rmdFalhou(e,status,botao)})}
+    .then(function(){RMD.salvando=false;RMD.form=null;if(!m.id&&RMD.rasc){RMD.rasc.limpar();RMD.rasc=null}RMD.msg={tipo:"ok",titulo:okTexto};rmdCarregar()},function(e){rmdFalhou(e,status,botao)})}
   function rmdSituacao(m,sit,okTexto,repor){var o={};Object.keys(m).forEach(function(k){o[k]=m[k]});o.situacao=sit;o.descartado_em=null;
     var reg=NUCLEO.medRegistro(o);SB.from("medicamentos").update({situacao:reg.situacao,descartado_em:reg.descartado_em}).eq("id",m.id).then(sbOk)
       .then(function(){return repor?rmdRepor(m).then(null,function(e){logErro("remedios (lista)",e);return null}):null})

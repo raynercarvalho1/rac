@@ -637,8 +637,8 @@
       cam=casa?h("input",{type:"file",accept:"image/*",capture:"environment","aria-label":"Fotografar a nota"}):null,
       sep=h("input",{type:"checkbox","aria-label":"Cada foto é uma nota separada"}),lerb=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Ler as notas escolhidas"}),
       st=h("p",{class:"sub",role:"status"}),corpo=h("div",{class:"stack"}),ocupado=false;
-    var rasc=null;
-    function arquivos(){var a=[];[[sel,"sel"],[cam,"cam"]].forEach(function(x){var i=x[0];if(!i)return;var l=rasc?rasc.arquivos(x[1]):[].slice.call(i.files||[]);l.forEach(function(f){a.push(f)})});return a}
+    var rasc=null,daCaixa=(typeof capTomar==="function"?capTomar("fiscal",true):null),caixa=daCaixa&&daCaixa.acao==="arquivos"&&daCaixa.dados?(daCaixa.dados.arquivos||[]):[];   /* os arquivos que a Caixa de entrada mandou (js/captura.js, cxParaFiscal) */
+    function arquivos(){var a=caixa.slice();[[sel,"sel"],[cam,"cam"]].forEach(function(x){var i=x[0];if(!i)return;var l=rasc?rasc.arquivos(x[1]):[].slice.call(i.files||[]);l.forEach(function(f){a.push(f)})});return a}
     function ler(){
       if(ocupado)return;var fs=arquivos();if(!fs.length){st.textContent="Escolha ao menos uma nota.";return}
       ocupado=true;lerb.disabled=true;
@@ -665,4 +665,6 @@
     /* Lote 4 da auditoria (20/12/2026): as notas do e-mail (só o dono) e a baixa da Lista depois do "Estou de acordo" ficam em js/fiscal-email.js */
     root.appendChild(topo);root.appendChild(fxCardChave());root.appendChild(corpo);
     if(typeof precisa==="function")precisa(["fiscal-email"]).then(function(){fxeMontar(root,corpo,st)},function(e){if(typeof logErro==="function")logErro("fiscal e-mail",e)});
-    if(casa)root.appendChild(fxListaPainel())}
+    if(casa)root.appendChild(fxListaPainel());
+    if(caixa.length){if(caixa.every(function(f){return fxExtTipo(f)==="xml"}))ler();
+      else st.textContent=caixa.length+(caixa.length===1?" arquivo veio":" arquivos vieram")+" da Caixa de entrada. Toque em “Ler as notas escolhidas”: foto e PDF são lidos pela IA e usam o orçamento de IA da casa."}}

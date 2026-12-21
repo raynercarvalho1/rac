@@ -10,7 +10,7 @@
       out.push({tipo:"pagina",titulo:tit,href:href,ico:a.querySelector(".ico")})});
     return out}
   function cmdAcoes(txt){var l=[],t=String(txt||"").trim();
-    if(isOwner())l.push({tipo:"acao",titulo:"Anotar rápido",palavras:"capturar nota lembrete ideia link gasto peso adicionar",fazer:function(){abrirCaptura()}});
+    if(isOwner())l.push({tipo:"acao",titulo:"Capturar ou adicionar",palavras:"capturar anotar nota fiscal lembrete link gasto peso abastecimento lançamento adicionar",fazer:function(){abrirCaptura()}});
     l.push({tipo:"acao",titulo:temaEscuro()?"Usar o tema claro":"Usar o tema escuro",palavras:"tema escuro claro modo noturno aparencia",fazer:function(){setTheme(temaEscuro()?"light":"dark")}});
     l.push({tipo:"acao",titulo:"Atualizar o RAC",palavras:"recarregar versao nova",fazer:function(){atuAtualizar()}});
     var fixos=[];

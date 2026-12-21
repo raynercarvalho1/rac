@@ -61,14 +61,18 @@ const abrirFolha = async (pag) => { await pag.evaluate(() => { const b = documen
 const idb = (pag) => pag.evaluate(() => capIdbOp("readonly", (s) => s.getAllKeys()));
 const esperar = (pag, fn, arg) => pag.waitForFunction(fn, arg, { timeout: 15000 });
 
-test("o + do dono existe em QUALQUER tela e abre a Captura universal acima dos atalhos de sempre (que continuam todos lá)", { skip: pular, timeout: 120000 }, async () => {
+test("o + do dono existe em QUALQUER tela; sem ação própria abre a captura global (as mais usadas, a Captura universal e 'Todas as ações' recolhida)", { skip: pular, timeout: 120000 }, async () => {
   const { pag, erros, fechar } = await ambiente();
   try {
     for (const hash of ["#saude", "#esportes", "#componentes", "#lista"]) { await pag.evaluate((h) => { location.hash = h; }, hash); await pag.waitForTimeout(150); assert.equal(await pag.locator(".capbtn.capoculto").count(), 0, "botão visível em " + hash); }
-    await pag.evaluate(() => { location.hash = "#saude"; }); await pag.waitForTimeout(150);   /* tela sem atalhos próprios: a folha traz a lista completa de sempre */
+    await pag.evaluate(() => { location.hash = "#esportes"; }); await pag.waitForTimeout(150);   /* tela sem ação própria: a captura global (Central de Ações, 21/12/2026) */
     await abrirFolha(pag);
     assert.match(await pag.textContent("#capfundo .caph b"), /Capturar/); assert.ok(await pag.locator("#capfundo .cap-txt").isVisible());
-    const ops = await pag.$$eval("#capfundo .capgrid .capop", (l) => l.map((b) => b.textContent.trim())); for (const r of ["Item na lista de compras", "Tarefa da casa", "Lembrete com data", "Ideia ou projeto", "Guardar um link", "Peso (Eddie ou Olivia)", "Gasto (família ou veículo)", "Quilometragem do veículo"]) assert.ok(ops.some((o) => o.includes(r)), "atalho preservado: " + r);
+    const ops = await pag.$$eval("#capfundo .capgrid:not(.capgrid--comp) .capop .capop-rot", (l) => l.map((b) => b.textContent.trim()));
+    assert.deepEqual(ops, ["Nota fiscal", "Item na lista", "Lembrete com data", "Abastecimento", "Lançamento", "Nova mensagem"], "as 6 da captura global");
+    assert.equal(await pag.locator("#capfundo .cap-grupos").isVisible(), false, "Todas as ações começa recolhida");
+    await pag.click("#capfundo .cap-todas"); assert.ok(await pag.locator("#capfundo .cap-grupos").isVisible());
+    const todas = await pag.$$eval("#capfundo .cap-grupos .capop-rot", (l) => l.map((b) => b.textContent.trim())); for (const r of ["Tarefa da casa", "Guardar um link", "Peso", "Atualizar km", "Importar extrato", "Novo remédio"]) assert.ok(todas.includes(r), "em Todas as ações: " + r);
     /* atalho de antes: item na lista grava direto no módulo (a Captura universal NÃO o intercepta) */
     await pag.click('#capfundo .capop:has-text("Item na lista")'); await pag.fill("#capfundo input", "2 leite"); await pag.click('#capfundo button:text-is("Salvar")');
     await esperar(pag, () => window.__bd.t.lista.length === 1); const b = await bd(pag); assert.equal(b.t.lista[0].item, "2 leite"); assert.equal(b.t.lista[0].tipo, "compra"); assert.deepEqual(b.t.captura_itens, [], "o atalho não cria item pendente");

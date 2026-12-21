@@ -7841,4 +7841,57 @@
   var CRT_EXPORTA={CRT_HOJE:CRT_HOJE,CRT_INICIO:CRT_INICIO,CRT_TELAS:CRT_TELAS,crtIds:crtIds,crtPadrao:crtPadrao,crtNormalizar:crtNormalizar,crtVisiveis:crtVisiveis,crtPara:crtPara,crtPasso:crtPasso,
     crtOcultar:crtOcultar,crtIgual:crtIgual,crtLer:crtLer,crtGravavel:crtGravavel,crtTrechos:crtTrechos,crtAbertura:crtAbertura};
   for(var crtK in CRT_EXPORTA)raiz.RACnucleo[crtK]=CRT_EXPORTA[crtK];
+  /* ===== Central de Ações do botão + (Captura contextual, 21/12/2026; docs/captura-acoes.md). O catálogo mora em js/acoes.js; aqui só a escolha, pura e testada:
+     o que a folha mostra para uma tela, um registro aberto (ctx) e um papel. Regras determinísticas, sem IA: a ordem é a declarada; só a captura global usa a contagem de uso deste aparelho. ===== */
+  var AC_MAX_TELA=4,AC_MAX_GLOBAL=6,AC_USO_MAX=80,AC_IR_RE=/^(form:[a-z]+|#[a-z{][^\s]*|pedir:#[a-z{][^\s:]*:[a-z]+(=[a-z]+)?|foco:#[a-z-]+:.+|clique:.+)$/;
+  function acComCtx(a,ctx){return !!(a&&ctx&&a.ctx&&ctx.tipo===a.ctx&&ctx.id!=null&&String(ctx.id)!=="")}
+  /* o que a pessoa pode ver: a Fernanda (casa) só ação marcada casa e de página da casa; ação "só com registro aberto" só com esse registro */
+  function acPode(a,o){if(!a||!a.id||!a.rot)return false;if(!o.dono&&(!a.casa||(o.rotasCasa&&o.rotasCasa.indexOf(a.rota)<0)))return false;return !a.soCtx||acComCtx(a,o.ctx)}
+  function acRotulo(a,ctx){var n=acComCtx(a,ctx)&&ctx.nome?String(ctx.nome).replace(/\s+/g," ").trim():"";if(n.length>34)n=n.slice(0,33)+"…";return n&&a.rotCtx?a.rotCtx.replace(/\{nome\}/g,n):a.rot}
+  /* o destino com o registro aberto: {alvo} vira o id; sem registro, "/{alvo}" some (a página abre no padrão dela) */
+  function acDestino(a,ctx){var ir=String(a&&a.ir||""),id=acComCtx(a,ctx)?encodeURIComponent(String(ctx.id)):"";return id?ir.replace(/\{alvo\}/g,id):ir.replace(/\/\{alvo\}/g,"").replace(/\{alvo\}/g,"")}
+  function acItem(a,ctx){return {id:a.id,mod:a.mod,rot:acRotulo(a,ctx),desc:a.desc||"",ico:a.ico||"neutro",ir:acDestino(a,ctx),rota:a.rota,quem:acComCtx(a,ctx)?String(ctx.id):null}}
+  function acOrdem(a,b){return (a.ordem||0)-(b.ordem||0)||String(a.id).localeCompare(String(b.id))}
+  /* o = {tela, ctx:{tipo,id,nome}|null, dono, rotasCasa, pausados, uso:{id:n}, mods:[{mod,titulo}]} → {global, destaque, mais, grupos:[{mod,titulo,acoes}]} */
+  function acEscolher(cat,o){o=o||{};cat=Array.isArray(cat)?cat:[];var ctx=o.ctx||null,paus=o.pausados||[],uso=o.uso&&typeof o.uso==="object"?o.uso:{};
+    var pode=cat.filter(function(a){return acPode(a,o)});
+    var daTela=pode.filter(function(a){return (a.telas||[]).indexOf(o.tela)>=0}).sort(acOrdem);
+    var r={global:!daTela.length,destaque:[],mais:[],grupos:[]};
+    /* destaque da tela: as marcadas para ela (a do registro aberto tem ordem menor e vem primeiro), até AC_MAX_TELA; sem marcação, as primeiras */
+    if(daTela.length){var d=daTela.filter(function(a){return (a.dest||[]).indexOf(o.tela)>=0}).slice(0,AC_MAX_TELA);if(!d.length)d=daTela.slice(0,AC_MAX_TELA);
+      r.destaque=d.map(function(a){return acItem(a,ctx)});r.mais=daTela.filter(function(a){return d.indexOf(a)<0}).map(function(a){return acItem(a,ctx)})}
+    /* global: o mais usado neste aparelho primeiro; empate segue a ordem do catálogo (a de js/acoes.js, que já vem por importância) */
+    else r.destaque=pode.filter(function(a){return (a.dest||[]).indexOf("*")>=0&&!a.soCtx&&paus.indexOf(a.rota)<0}).sort(function(a,b){return (uso[b.id]|0)-(uso[a.id]|0)||cat.indexOf(a)-cat.indexOf(b)})
+      .slice(0,AC_MAX_GLOBAL).map(function(a){return acItem(a,null)});
+    /* "Todas as ações": o catálogo inteiro que a pessoa pode usar, por módulo (sem as de registro aberto e sem as de página pausada) */
+    (o.mods||[]).forEach(function(m){var l=pode.filter(function(a){return a.mod===m.mod&&!a.soCtx&&paus.indexOf(a.rota)<0}).sort(acOrdem);if(l.length)r.grupos.push({mod:m.mod,titulo:m.titulo,acoes:l.map(function(a){return acItem(a,null)})})});
+    return r}
+  /* conta um uso (só para ordenar a captura global neste aparelho); guarda no máximo AC_USO_MAX ids */
+  function acUsar(uso,id){var u={};if(uso&&typeof uso==="object")Object.keys(uso).forEach(function(k){if(typeof uso[k]==="number"&&uso[k]>0)u[k]=Math.min(9999,uso[k]|0)});if(!id)return u;
+    u[id]=(u[id]||0)+1;var ks=Object.keys(u);if(ks.length>AC_USO_MAX)ks.sort(function(a,b){return u[a]-u[b]}).slice(0,ks.length-AC_USO_MAX).forEach(function(k){if(k!==id)delete u[k]});return u}
+  /* o pedido "pedir:#página:ação" → {hash, rota, acao}; os outros tipos → {tipo, valor} */
+  function acIr(ir){ir=String(ir||"");var m;
+    if((m=/^form:([a-z]+)$/.exec(ir)))return {tipo:"form",form:m[1]};
+    if((m=/^pedir:(#([a-z{][a-z{}-]*)[^:]*):([a-z]+(?:=[a-z]+)?)$/.exec(ir)))return {tipo:"pedir",hash:m[1],rota:m[2],acao:m[3]};
+    if((m=/^foco:(#([a-z-]+)[^:]*):(.+)$/.exec(ir)))return {tipo:"foco",hash:m[1],rota:m[2],sel:m[3]};
+    if((m=/^clique:(.+)$/.exec(ir)))return {tipo:"clique",sel:m[1]};
+    if(/^#[a-z]/.test(ir))return {tipo:"hash",hash:ir,rota:ir.slice(1).split("/")[0]};
+    return {tipo:"invalido"}}
+  /* conferência do catálogo (os testes chamam; o site também, no console): ids únicos, páginas que existem, destino bem formado, casa só em página da casa */
+  function acValidar(cat,o){o=o||{};var erros=[],ids={},rotas=o.rotas||[],casa=o.rotasCasa||[],forms=o.forms||[];
+    (cat||[]).forEach(function(a){var q=(a&&a.id)||"?";
+      if(!a||!a.id||!a.rot||!a.mod)erros.push(q+": falta id, rot ou mod");if(ids[q])erros.push(q+": id repetido");ids[q]=1;
+      if(rotas.indexOf(a.rota)<0)erros.push(q+": rota "+a.rota+" não existe");
+      if(!AC_IR_RE.test(String(a.ir||"")))erros.push(q+": ir mal formado ("+a.ir+")");
+      var ir=acIr(a.ir);if(ir.tipo==="form"&&forms.indexOf(ir.form)<0)erros.push(q+": formulário "+ir.form+" não existe na folha");
+      if((ir.tipo==="pedir"||ir.tipo==="foco"||ir.tipo==="hash")&&ir.rota.charAt(0)!=="{"&&rotas.indexOf(ir.rota)<0)erros.push(q+": "+ir.rota+" não é página");
+      if(ir.tipo==="clique"&&!a.soCtx)erros.push(q+": clique só em ação de registro aberto");
+      if(/\{alvo\}/.test(a.ir)&&!a.ctx)erros.push(q+": {alvo} sem ctx");
+      if(a.soCtx&&!a.ctx)erros.push(q+": soCtx sem ctx");if(a.rotCtx&&!a.ctx)erros.push(q+": rotCtx sem ctx");
+      (a.telas||[]).forEach(function(t){if(rotas.indexOf(t)<0)erros.push(q+": tela "+t+" não existe")});
+      (a.dest||[]).forEach(function(t){if(t!=="*"&&(a.telas||[]).indexOf(t)<0)erros.push(q+": destaque em "+t+" fora das telas")});
+      if(a.casa&&casa.indexOf(a.rota)<0)erros.push(q+": casa em página que não é da casa ("+a.rota+")")});
+    return erros}
+  var AC_EXPORTA={AC_MAX_TELA:AC_MAX_TELA,AC_MAX_GLOBAL:AC_MAX_GLOBAL,acComCtx:acComCtx,acPode:acPode,acRotulo:acRotulo,acDestino:acDestino,acEscolher:acEscolher,acUsar:acUsar,acIr:acIr,acValidar:acValidar};
+  for(var acK in AC_EXPORTA)raiz.RACnucleo[acK]=AC_EXPORTA[acK];
 })(typeof window!=="undefined"?window:globalThis);

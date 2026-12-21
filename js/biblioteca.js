@@ -12,6 +12,7 @@
     var novo=rkBtn("fantasma","＋ Guardar"),cx=h("a",{class:"rac-btn rac-btn--fantasma",href:"#caixa"},"📥 Caixa de entrada");novo.onclick=function(){BBL.form={modo:"novo",tipo:"link"};bblDesenhar()};
     root.appendChild(h("div",{class:"bb"},h("div",{class:"rh-hero wk-hero"},h("div",null,h("h2",{text:"Biblioteca"}),h("p",{class:"rh-hero-data",text:"O que você guarda para consultar: links, notas, arquivos e documentos. Cada item aponta para o original, sem cópias."})),h("div",{class:"wk-barra"},novo,cx)),
       h("div",{class:"bb-corpo stack"})));
+    var ped=(typeof capTomar==="function"?capTomar("biblioteca"):null);if(ped==="link"||ped==="nota"||ped==="arquivo")BBL.form={modo:"novo",tipo:ped};   /* Central de Ações do +: Link, Nota ou Arquivo */
     bblCarregar()}
   function bblCarregar(){var seq=++BBL.seq;BBL.carregando=true;BBL.erro=null;bblDesenhar();
     return Promise.all([capEspacos().then(null,function(){return []}),Promise.resolve().then(function(){return SB.from("biblioteca_itens").select("*").order("criado_em",{ascending:false}).limit(500)}).then(sbOk)]).then(function(r){if(seq!==BBL.seq)return;

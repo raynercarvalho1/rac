@@ -27,15 +27,33 @@
     if(pct==null||!isFinite(pct))return null;
     var zero=pct===0,sobe=pct>0,ruim=pior==="alta"?sobe:pior==="queda"?!sobe:false,tipo=zero?"neutro":(pior?(ruim?"aviso":"ok"):"neutro");
     return h("span",{class:"rac-delta rac-delta--"+tipo,title:"Variação"},zero?null:h("span",{"aria-hidden":"true",text:sobe?"▲":"▼"}),(zero?"igual":(sobe?"+":"−")+Math.abs(pct)+"%")+(textoExtra?" "+textoExtra:""))}
-  /* indicador principal/secundário: {rotulo, valor, delta (nó de rkDelta), apoio, href, destaque, sec, alerta, meter (nó)}; com href vira link para o módulo */
+  /* indicador principal/secundário: {rotulo, valor, delta (nó de rkDelta), apoio, href, alvo, acao, destaque, sec, alerta, meter (nó)}.
+     Todo quadro leva ao resultado (pedido do dono, 21/12/2026): href = outra tela; alvo = o lugar da mesma tela (ver rkIrPara); acao = função (troca filtro e depois rola) */
   function rkKpi(o){
-    var el=h(o.href?"a":"div",o.href?{class:"rac-kpi",href:o.href}:{class:"rac-kpi"});
-    el.className="rac-kpi"+(o.destaque?" rac-kpi--destaque":"")+(o.sec?" rac-kpi--sec":"")+(o.alerta?" rac-kpi--alerta":"");
+    var liga=o.href||o.alvo||o.acao,el=h(o.href?"a":"div",o.href?{class:"rac-kpi",href:o.href}:{class:"rac-kpi"});
+    el.className="rac-kpi"+(liga?" rac-kpi--link":"")+(o.destaque?" rac-kpi--destaque":"")+(o.sec?" rac-kpi--sec":"")+(o.alerta?" rac-kpi--alerta":"");
     el.appendChild(h("span",{class:"rac-t-rotulo",text:o.rotulo}));
     el.appendChild(h("div",{class:"rac-kpi-v"},h("b",{class:"rac-t-num",text:String(o.valor)}),o.delta||null));
     if(o.meter)el.appendChild(o.meter);
     if(o.apoio)el.appendChild(h("span",{class:"rac-kpi-apoio",text:o.apoio}));
+    if(!o.href&&liga){el.setAttribute("role","button");el.setAttribute("tabindex","0");el.setAttribute("aria-label",o.rotulo+": "+o.valor+". Ver o detalhe");
+      var ir=function(){if(o.acao)o.acao();if(o.alvo)setTimeout(function(){rkIrPara(o.alvo)},o.acao?60:0)};
+      el.onclick=function(e){if(e&&e.target&&e.target.closest&&e.target.closest("a,button,input,select"))return;ir()};
+      el.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();ir()}}}
     return el}
+  /* o cartão do Design System pelo título (a função é chamada no toque: o cartão pode ser desenhado depois do quadro) */
+  function rkCardTit(t){var l=document.querySelectorAll(".rac-card .rac-card-cab .rac-t-cartao");
+    for(var i=0;i<l.length;i++)if(l[i].textContent===t)return l[i].closest(".rac-card");return null}
+  /* leva ao resultado na mesma tela: alvo = elemento, seletor CSS, função que devolve o elemento, ou lista deles (vale o primeiro que existir).
+     Rola suave até ele e o destaca por um instante; devolve false se nada foi achado */
+  function rkIrPara(alvo){var l=Object.prototype.toString.call(alvo)==="[object Array]"?alvo:[alvo],el=null;
+    for(var i=0;i<l.length&&!el;i++){var a=l[i];el=typeof a==="function"?a():typeof a==="string"?document.querySelector(a):a;if(el&&!el.isConnected)el=null}
+    if(!el)return false;
+    var d=el.closest&&el.closest("details");if(d&&!d.open)d.open=true;
+    var red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.classList.remove("rac-alvo-brilho");void el.offsetWidth;el.classList.add("rac-alvo-brilho");   /* antes de rolar: a classe traz a margem do cabeçalho fixo */
+    el.scrollIntoView({behavior:red?"auto":"smooth",block:"start"});
+    setTimeout(function(){el.classList.remove("rac-alvo-brilho")},2200);return true}
   /* alerta: tipo = aviso, erro, ok ou info; acao = nó opcional (botão ou link) */
   function rkAlerta(tipo,titulo,texto,acao){
     return h("div",{class:"rac-alerta rac-alerta--"+tipo,role:tipo==="erro"?"alert":"status"},h("span",{class:"rac-alerta-ico","aria-hidden":"true",text:RK_ICONE[tipo]||"i"}),

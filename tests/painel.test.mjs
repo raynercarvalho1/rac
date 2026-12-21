@@ -11,7 +11,7 @@ const pn = ler("js/painel.js"), app = ler("js/app.js"), html = ler("index.html")
 
 test("Painel: rota, menu, seção, módulo com as dependências do Resumo e da Agenda, e service worker", () => {
   const RT = registro(); assert.ok(RT.tabs.includes("painel"));
-  assert.deepEqual(RT.ROTA_MODS.painel, ["painel"]); assert.match(app, /painel:\["graficos","sistema","saude","mba","familia"\]/, "reaproveita os gráficos do kit (A2), a Agenda do Sistema e declara o que usa da Saúde, do MBA e da Família");
+  assert.deepEqual(RT.ROTA_MODS.painel, ["painel"]); assert.match(app, /painel:\["kit","graficos","sistema","saude","mba","familia"\]/, "o kit leva os números ao resultado (rkIrPara, 21/12/2026); reaproveita os gráficos do kit (A2), a Agenda do Sistema e declara o que usa da Saúde, do MBA e da Família");
   const rp = rota("painel"); assert.ok(!rp.marcaPropria); assert.match(rp.abrirTexto, /renderPainel\(p\[1\]\)/);
   assert.match(RT.menu, /<a class="it" href="#painel" data-k="painel" data-area="hoje" data-amb="[a-z]+" style="--o:\d+">/); assert.match(html, /<section id="painel" hidden><div id="painel-view" class="stack"><\/div><\/section>/);
   assert.match(sw, /"\.\/js\/painel\.js"/);

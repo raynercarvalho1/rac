@@ -112,6 +112,11 @@
   function mfiProgresso(pct,rotulo,dica){var b=h("button",{type:"button",class:"mfi-prog","aria-label":rotulo+": "+pct+"%"},h("span",{class:"mfi-prog-trilho"},h("span",{class:"mfi-prog-f",style:"width:"+Math.max(0,Math.min(100,pct))+"%"})));
     racDica.ligar(b,function(){return [rotulo+": "+pct+"%",dica]});return b}
 
+  /* quadros que levam ao resultado (21/12/2026): Movimentações já filtradas pelo mês e pelo tipo; nos Relatórios, o primeiro cartão que existir */
+  function mfiIrMovs(ym,tipo){return function(){var F=MFI.f;F.mes=ym;F.tipo=tipo;F.cat="";F.onde="";F.busca="";F.marc=false;F.n=150;location.hash="#minhas-financas/movimentacoes"}}
+  function mfiFiltroTipo(tipo){return function(){if(MFI.f.tipo!==tipo){MFI.f.tipo=tipo;mfiDesenhar()}}}
+  function mfiListaMes(){return rkCardTit(mfiMesLongo(MFI.f.mes))}
+  function mfiRelCard(tits){return tits.map(function(t){return function(){return rkCardTit(t)}})}
   /* ---------- Visão geral ---------- */
   function mfiVisao(corpo,d){var hoje=hojeISO(),ym=hoje.slice(0,7),cfg=mfiCfg();
     if(!d.contas.length&&!d.cartoes.length&&!d.conexoes.length&&!d.transacoes.length){corpo.appendChild(mfiComeco());return}
@@ -122,13 +127,13 @@
     d.cartoes.forEach(function(c){if(!c.arquivado_em)NUCLEO.mfFaturas(c,d,hoje).forEach(function(f){if(f.situacao!=="paga"&&f.aberto>0)nFat++})});
     var temSaldo=pat.contas>0;
     corpo.appendChild(h("div",{class:"rac-grade mfi-kpis"},
-      rkKpi({rotulo:"Patrimônio",valor:temSaldo||div?mfiR(pat.patrimonio):"—",destaque:true,apoio:temSaldo?"saldo das contas menos faturas em aberto; limite de crédito não entra"+(pat.semSaldo?" · "+pat.semSaldo+" conta(s) sem saldo":""):"sem saldo de conta informado"}),
-      rkKpi({rotulo:"Saldo em contas",valor:temSaldo?mfiR(pat.saldo):"—",sec:true,apoio:pat.contas+(pat.contas===1?" conta":" contas")+" com saldo"}),
-      rkKpi({rotulo:"Disponível",valor:temSaldo?mfiR(pat.disponivel):"—",sec:true,apoio:"fora poupança e investimentos"}),
-      rkKpi({rotulo:"Comprometido",valor:mfiR(comp),sec:true,alerta:atr.length>0,apoio:(ag.length+atr.length)+" a pagar em 30 dias"+(atr.length?" · "+atr.length+" atrasado(s)":"")}),
-      rkKpi({rotulo:"Receitas de "+mfiMes(ym),valor:mfiR(res.receitas),sec:true,href:"#minhas-financas/movimentacoes"}),
-      rkKpi({rotulo:"Despesas de "+mfiMes(ym),valor:mfiR(res.despesas),sec:true,href:"#minhas-financas/movimentacoes"}),
-      rkKpi({rotulo:"Resultado do mês",valor:mfiR(res.resultado),sec:true,alerta:res.resultado<0,apoio:"transferências e pagamento de fatura não contam"}),
+      rkKpi({rotulo:"Patrimônio",valor:temSaldo||div?mfiR(pat.patrimonio):"—",destaque:true,href:"#minhas-financas/contas",apoio:temSaldo?"saldo das contas menos faturas em aberto; limite de crédito não entra"+(pat.semSaldo?" · "+pat.semSaldo+" conta(s) sem saldo":""):"sem saldo de conta informado"}),
+      rkKpi({rotulo:"Saldo em contas",valor:temSaldo?mfiR(pat.saldo):"—",sec:true,href:"#minhas-financas/contas",apoio:pat.contas+(pat.contas===1?" conta":" contas")+" com saldo"}),
+      rkKpi({rotulo:"Disponível",valor:temSaldo?mfiR(pat.disponivel):"—",sec:true,href:"#minhas-financas/contas",apoio:"fora poupança e investimentos"}),
+      rkKpi({rotulo:"Comprometido",valor:mfiR(comp),sec:true,href:"#minhas-financas/compromissos",alerta:atr.length>0,apoio:(ag.length+atr.length)+" a pagar em 30 dias"+(atr.length?" · "+atr.length+" atrasado(s)":"")}),
+      rkKpi({rotulo:"Receitas de "+mfiMes(ym),valor:mfiR(res.receitas),sec:true,acao:mfiIrMovs(ym,"receitas")}),
+      rkKpi({rotulo:"Despesas de "+mfiMes(ym),valor:mfiR(res.despesas),sec:true,acao:mfiIrMovs(ym,"despesas")}),
+      rkKpi({rotulo:"Resultado do mês",valor:mfiR(res.resultado),sec:true,acao:mfiIrMovs(ym,"todas"),alerta:res.resultado<0,apoio:"transferências e pagamento de fatura não contam"}),
       rkKpi({rotulo:"Faturas em aberto",valor:mfiR(div),sec:true,apoio:nFat+(nFat===1?" fatura":" faturas"),href:"#minhas-financas/cartoes"})));
     var ins=NUCLEO.mfInsights(d,hoje,cfg),fortes=ins.filter(function(x){return x.tipo!=="info"}),leves=ins.filter(function(x){return x.tipo==="info"});
     fortes.slice(0,6).forEach(function(x){corpo.appendChild(rkAlerta(x.tipo,x.titulo,x.texto,null))});
@@ -247,7 +252,7 @@
       if(F.onde&&(F.onde!==(t.cartao_id?"k:"+t.cartao_id:"c:"+t.conta_id)))return false;if(F.marc&&!t.marcada)return false;
       if(q&&NUCLEO.mfNorm(t.descricao+" "+(t.observacao||"")).indexOf(q)<0)return false;return true});
     var rec=0,desp=0;l.forEach(function(t){var e=NUCLEO.mfEfeito(t,(d.nat[t.id]||{}).natureza||"normal");rec+=e.receita;desp+=e.despesa});
-    corpo.appendChild(h("div",{class:"rac-grade mfi-kpis"},rkKpi({rotulo:"Receitas",valor:mfiR(rec),sec:true}),rkKpi({rotulo:"Despesas",valor:mfiR(desp),sec:true}),rkKpi({rotulo:"Resultado",valor:mfiR(rec-desp),sec:true,alerta:rec-desp<0,apoio:l.length+(l.length===1?" lançamento":" lançamentos")})));
+    corpo.appendChild(h("div",{class:"rac-grade mfi-kpis"},rkKpi({rotulo:"Receitas",valor:mfiR(rec),sec:true,acao:mfiFiltroTipo("receitas"),alvo:mfiListaMes}),rkKpi({rotulo:"Despesas",valor:mfiR(desp),sec:true,acao:mfiFiltroTipo("despesas"),alvo:mfiListaMes}),rkKpi({rotulo:"Resultado",valor:mfiR(rec-desp),sec:true,acao:mfiFiltroTipo("todas"),alvo:mfiListaMes,alerta:rec-desp<0,apoio:l.length+(l.length===1?" lançamento":" lançamentos")})));
     corpo.appendChild(rkCard(mfiMesLongo(F.mes),mfiListaTx(l,d,{dias:true,n:F.n,vazio:d.transacoes.length?"Nenhum lançamento com estes filtros.":"Nenhum lançamento ainda. Conecte uma instituição, importe um extrato ou lance à mão.",mais:function(){F.n+=150;mfiDesenhar()}}),
       {origem:"Toque num lançamento para corrigir a categoria, marcar como transferência, observar ou marcar.",acao:(function(){var b=rkBtn("ter","+ Lançamento");b.onclick=function(){mfiAbrir({tipo:"tx",t:{},onde:F.onde})};return b})()}))}
   function mfiOndes(d,todos){var o=[];d.contas.forEach(function(c){if(todos||!c.arquivada_em)o.push(["c:"+c.id,"Conta · "+c.nome])});d.cartoes.forEach(function(c){if(todos||!c.arquivado_em)o.push(["k:"+c.id,"Cartão · "+c.nome])});return o}
@@ -278,8 +283,8 @@
     var atr=ag.filter(function(x){return x.situacao==="atrasada"}),abe=ag.filter(function(x){return x.situacao==="aberta"}),ok=ag.filter(function(x){return x.situacao==="baixada"||x.situacao==="no_extrato"});
     var d30=NUCLEO.mfSomaDias(hoje,30),pag=abe.filter(function(x){return x.tipo==="pagar"&&x.data<=d30}).reduce(function(s,x){return s+x.valor},0),rcb=abe.filter(function(x){return x.tipo==="receber"&&x.data<=d30}).reduce(function(s,x){return s+x.valor},0);
     var nv=rkBtn("pri","+ Compromisso");nv.onclick=function(){mfiAbrir({tipo:"compromisso",c:{}})};corpo.appendChild(h("div",{class:"mfi-acoes"},nv));
-    corpo.appendChild(h("div",{class:"rac-grade mfi-kpis"},rkKpi({rotulo:"A pagar em 30 dias",valor:mfiR(pag),sec:true}),rkKpi({rotulo:"A receber em 30 dias",valor:mfiR(rcb),sec:true}),
-      rkKpi({rotulo:"Atrasados",valor:String(atr.length),sec:true,alerta:atr.length>0,apoio:atr.length?mfiR(atr.reduce(function(s,x){return s+x.valor},0)):"nada atrasado"})));
+    corpo.appendChild(h("div",{class:"rac-grade mfi-kpis"},rkKpi({rotulo:"A pagar em 30 dias",valor:mfiR(pag),sec:true,alvo:function(){return rkCardTit("Próximos 60 dias")}}),rkKpi({rotulo:"A receber em 30 dias",valor:mfiR(rcb),sec:true,alvo:function(){return rkCardTit("Próximos 60 dias")}}),
+      rkKpi({rotulo:"Atrasados",valor:String(atr.length),sec:true,alvo:[function(){return rkCardTit("Atrasados")},function(){return rkCardTit("Próximos 60 dias")}],alerta:atr.length>0,apoio:atr.length?mfiR(atr.reduce(function(s,x){return s+x.valor},0)):"nada atrasado"})));
     corpo.appendChild(mfiCalendario(ag,hoje));
     if(atr.length)corpo.appendChild(rkCard("Atrasados",mfiAgLista(atr,d)));
     corpo.appendChild(rkCard("Próximos 60 dias",abe.length?mfiAgLista(abe,d):rkEstado("vazio",d.compromissos.length||d.cartoes.length?"Nada a vencer nos próximos 60 dias.":"Nenhum compromisso. Cadastre contas a pagar, a receber e assinaturas; as faturas de cartão aparecem sozinhas."),
@@ -317,8 +322,8 @@
     if(d.contas.some(function(c){return !c.arquivada_em&&c.origem==="manual"}))avisos.push("contas manuais dependem do que você lançou ou importou");
     if(avisos.length)corpo.appendChild(rkAlerta("info","Dados possivelmente incompletos",avisos.join("; ")+".",null));
     if(!A.qtd){corpo.appendChild(rkEstado("vazio","Nenhuma receita ou despesa neste período."));return}
-    corpo.appendChild(h("div",{class:"rac-grade mfi-kpis"},rkKpi({rotulo:"Receitas",valor:mfiR(A.receitas),sec:true}),rkKpi({rotulo:"Despesas",valor:mfiR(A.despesas),sec:true}),
-      rkKpi({rotulo:"Resultado",valor:mfiR(A.receitas-A.despesas),sec:true,alerta:A.receitas<A.despesas}),A.receitas?rkKpi({rotulo:"Comprometimento da renda",valor:NUCLEO.mfPct(A.despesas,A.receitas)+"%",sec:true,alerta:A.despesas>A.receitas,apoio:"das receitas foram para despesas"}):null,meses.length>1?rkKpi({rotulo:"Despesa média por mês",valor:mfiR(Math.round(A.despesas/meses.length)),sec:true}):null));
+    corpo.appendChild(h("div",{class:"rac-grade mfi-kpis"},rkKpi({rotulo:"Receitas",valor:mfiR(A.receitas),sec:true,alvo:mfiRelCard(["Receitas por categoria","Receitas e despesas por mês"])}),rkKpi({rotulo:"Despesas",valor:mfiR(A.despesas),sec:true,alvo:mfiRelCard(["Despesas por categoria"])}),
+      rkKpi({rotulo:"Resultado",valor:mfiR(A.receitas-A.despesas),sec:true,alerta:A.receitas<A.despesas,alvo:mfiRelCard(["Comparado com o mês anterior","Receitas e despesas por mês","Despesas por categoria"])}),A.receitas?rkKpi({rotulo:"Comprometimento da renda",valor:NUCLEO.mfPct(A.despesas,A.receitas)+"%",sec:true,alvo:mfiRelCard(["Despesas por categoria"]),alerta:A.despesas>A.receitas,apoio:"das receitas foram para despesas"}):null,meses.length>1?rkKpi({rotulo:"Despesa média por mês",valor:mfiR(Math.round(A.despesas/meses.length)),sec:true,alvo:mfiRelCard(["Receitas e despesas por mês","Despesas por categoria"])}):null));
     function barras(mapa,nome,tot){var l=NUCLEO.mfRanking(mapa,nome);return l.length?rsBarras(l.slice(0,12).map(function(x){return {nome:x.nome,v:x.v,txt:mfiR(x.v),dica:mfiR(x.v)+" · "+NUCLEO.mfPct(x.v,tot)+"% do total"}})):rkEstado("vazio","Nada no período.")}
     corpo.appendChild(rkCard("Despesas por categoria",barras(A.porCategoria,NUCLEO.mfCatNome,A.despesas)));
     if(meses.length===1){var ant=NUCLEO.mfResumoMes(d,NUCLEO.mfSomaMes(meses[0],-1),hoje),ks={};Object.keys(rs[0].porCategoria).concat(Object.keys(ant.porCategoria)).forEach(function(k){ks[k]=1});

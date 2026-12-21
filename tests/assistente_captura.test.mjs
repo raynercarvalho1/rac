@@ -210,7 +210,7 @@ test("Segurança: nem a Fernanda nem o dono veem painel de notificações ali (a
       await pag.evaluate(async (a) => { if (a === "casa") { window.EU = { id: "u-fer" }; }
         document.documentElement.classList.add("logado"); document.getElementById("gate").hidden = true;
         await precisa(["seguranca"]); tabs.forEach((t) => { document.getElementById(t).hidden = t !== "seguranca"; }); renderSeguranca(); }, papel);
-      await pag.waitForSelector("#seguranca-view h2", { timeout: 15000 }); await pag.waitForTimeout(800);
+      await pag.waitForSelector("#seguranca-view h3", { timeout: 15000 }); await pag.waitForTimeout(800);
       const txt = await pag.textContent("#seguranca-view");
       assert.doesNotMatch(txt, /Notificações neste aparelho|Resumo da manhã/, papel + ": sem painel de notificações na Segurança");
       if (papel === "casa") assert.equal(await pag.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, "sem rolagem lateral no iPhone");

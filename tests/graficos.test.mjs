@@ -25,7 +25,7 @@ test("Compras, Alimentação, Custos de IA e Painel não carregam mais o Resumo;
   }
   /* antes: abrir Compras carregava Resumo, Saúde, MBA e Família (P-05). Agora só o kit */
   assert.deepEqual([...fecho(ANTES, "compras")].sort(), ["familia", "mba", "resumo", "saude"]);
-  assert.deepEqual([...fecho(D, "compras")], ["graficos"]); assert.deepEqual([...fecho(D, "iacustos")], ["graficos"]);
+  assert.deepEqual([...fecho(D, "compras")], ["kit", "graficos"]); assert.deepEqual([...fecho(D, "iacustos")], ["graficos"]);
   /* a Alimentação envia as fotos pela Família (enviarArquivos): a dependência real fica declarada; Saúde e MBA não carregam mais
      (a Família traz a sua fonte leve, js/fonte-familia.js, com a configuração dos integrantes: Fase 2 · A4) */
   assert.deepEqual([...fecho(D, "alimentacao")].sort(), ["familia", "fonte-familia", "fontes", "graficos", "kit", "rascunho"]);   /* a Família traz o rascunho de formulário (RAC Mobile · Lote 4), que usa o kit */
@@ -36,7 +36,8 @@ test("Compras, Alimentação, Custos de IA e Painel não carregam mais o Resumo;
   assert.deepEqual([...fecho(D, "resumo")].filter((m) => !/^fonte/.test(m)).sort(), ["familia", "graficos", "kit", "mba", "rascunho", "saude"]);
   for (const m of ["compras", "alimentacao", "iacustos", "painel", "resumo"]) assert.ok(![...fecho(D, m)].some((x) => x === "resumo"), m);
   /* nada além disto mudou no MOD_DEPS da A2 */
-  for (const m of Object.keys(ANTES)) if (!["compras", "alimentacao", "iacustos", "painel", "resumo", "hoje", "sistema"].includes(m)) assert.deepEqual(D[m], ANTES[m], m);
+  for (const m of Object.keys(ANTES)) if (!["compras", "alimentacao", "iacustos", "painel", "resumo", "hoje", "sistema", "seguranca"].includes(m)) assert.deepEqual(D[m], ANTES[m], m);
+  assert.deepEqual(D.seguranca, ["kit", ...ANTES.seguranca], "a Segurança ganhou só o kit do Design System (Lote 10 da auditoria)");
   assert.deepEqual(D.sistema, [...ANTES.sistema, "fonte-agenda"], "o Sistema ganhou só a fonte da Agenda (A4)");
 });
 

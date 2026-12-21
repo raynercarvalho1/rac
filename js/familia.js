@@ -33,7 +33,7 @@
   function famCiclo(r){return dadosDe(r).cicloVida||{estado:"ativo"}}
   function famPodeFinalizar(r,quem){return !ehVeic(quem)&&!FAM[quem].docs&&["consulta","tratamento","sintoma","exame","pedido","outro"].indexOf(r.tipo)>=0}
   function famCicloAcao(r,quem,pronto){
-    var c=famCiclo(r),b=h("button",{type:"button",class:"ghostbtn",text:c.estado==="resolvido"?"Reabrir":c.estado==="arquivado"?"Reabrir":"Finalizar"});
+    var c=famCiclo(r),b=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:c.estado==="resolvido"?"Reabrir":c.estado==="arquivado"?"Reabrir":"Finalizar"});
     b.onclick=function(){
       var novo,nota="";
       if(c.estado==="ativo"){
@@ -64,7 +64,7 @@
   /* "Como está agora": diagnóstico, peso, último exame comparado ao anterior, remédios em uso e o que venceu */
   /* cada linha leva ao registro de onde a informação saiu (ir), já aberto e detalhado */
   function famAgora(quem,regs,ir){
-    var p=panel("Como "+(quem==="olivia"?"a ":"o ")+FAM[quem].n+" está agora","Toque numa linha para ver o exame ou a receita completa."),ul=h("ul",{class:"wl famagora"}),hoje=hojeISO(),ativosReg=regs.filter(function(r){var e=famCiclo(r).estado;return e!=="resolvido"&&e!=="arquivado"});
+    var p=rkPainel("Como "+(quem==="olivia"?"a ":"o ")+FAM[quem].n+" está agora","Toque numa linha para ver o exame ou a receita completa."),ul=h("ul",{class:"wl famagora"}),hoje=hojeISO(),ativosReg=regs.filter(function(r){var e=famCiclo(r).estado;return e!=="resolvido"&&e!=="arquivado"});
     function item(rot,val,sub,cls,alvo){
       var li=h("li",{class:(cls||"")+(alvo?" clic":""),tabindex:alvo?"0":null,role:alvo?"button":null},h("span",{class:"grow"},h("b",{text:rot}),sub?h("span",{class:"sub",text:sub}):null),val?h("span",{class:"end",text:val}):null);
       if(alvo){li.onclick=function(){ir(alvo)};li.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();ir(alvo)}}}
@@ -114,7 +114,7 @@
     if(!meds.some(function(m){return m[0]===famMedida[quem]}))famMedida[quem]=meds[0][0];
     /* bebê (menos de 2 anos): mostra também o ganho por dia, que é o que o pediatra acompanha */
     var nasc=regs.filter(function(r){return r.tipo==="nascimento"})[0],bebe=nasc&&nasc.data>maisDias(hojeISO(),-730);
-    var p=panel(meds.length>1?"Crescimento":"Peso"),corpo=h("div"),segM=h("div",{class:"seg famseg famper",role:"group","aria-label":"Medida"});
+    var p=rkPainel(meds.length>1?"Crescimento":"Peso"),corpo=h("div"),segM=h("div",{class:"seg famseg famper",role:"group","aria-label":"Medida"});
     var seg=h("div",{class:"seg famseg famper",role:"group","aria-label":"Período"}),PER=[];
     function desenhar(){
       var m=meds.filter(function(x){return x[0]===famMedida[quem]})[0],val=m[3],un=m[2];
@@ -124,7 +124,7 @@
       PER=[["1","Último ano",365],["3","Últimos 3 anos",1095],["tudo","Tudo",0]].filter(function(x){return !x[2]||todos[0].data<maisDias(hojeISO(),-x[2])});
       if(!PER.some(function(x){return x[0]===famPesoPer[quem]}))famPesoPer[quem]="tudo";
       seg.innerHTML="";seg.hidden=PER.length<2;
-      PER.forEach(function(x){var b=h("button",{type:"button",text:x[1],"aria-pressed":String(x[0]===famPesoPer[quem])});b.onclick=function(){famPesoPer[quem]=x[0];desenhar()};seg.appendChild(b)});
+      PER.forEach(function(x){var b=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:x[1],"aria-pressed":String(x[0]===famPesoPer[quem])});b.onclick=function(){famPesoPer[quem]=x[0];desenhar()};seg.appendChild(b)});
       segM.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.k===m[0]))});
       var per=PER.filter(function(x){return x[0]===famPesoPer[quem]})[0],ini=per[2]?maisDias(hojeISO(),-per[2]):"0000";
       var pts=todos.filter(function(r){return r.data>=ini});if(pts.length<2)pts=todos.slice(-2);
@@ -155,9 +155,9 @@
         b.onclick=function(){marcar(i)};b.onmouseenter=function(){marcar(i)};barras.push(b);
         racDica.ligar(b,function(){var d=det(i).split(" · ");return [d[0],d.slice(1).join(" · ")]});return b}));
       corpo.appendChild(vb);corpo.appendChild(cap);marcar(n-1);vbFim(vb);
-      var edM=h("button",{type:"button",class:"ghostbtn",text:"Editar esta medição"});edM.onclick=function(){if(famEditar)famEditar(pts[selI])};corpo.appendChild(h("div",{class:"vfil"},edM));
+      var edM=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Editar esta medição"});edM.onclick=function(){if(famEditar)famEditar(pts[selI])};corpo.appendChild(h("div",{class:"vfil"},edM));
       corpo.appendChild(h("p",{class:"sub",text:pts.length+" medições, de "+dataBR(pts[0].data)+" a "+dataBR(pts[pts.length-1].data)+". Toque numa coluna para ver os detalhes."+(base?" As colunas começam em "+fmt(base)+".":"")}))}
-    meds.forEach(function(m){var b=h("button",{type:"button",text:m[1]});b.dataset.k=m[0];b.onclick=function(){famMedida[quem]=m[0];desenhar()};segM.appendChild(b)});
+    meds.forEach(function(m){var b=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:m[1]});b.dataset.k=m[0];b.onclick=function(){famMedida[quem]=m[0];desenhar()};segM.appendChild(b)});
     if(meds.length>1)p.appendChild(segM);
     p.appendChild(seg);p.appendChild(corpo);desenhar();
     return p}
@@ -167,7 +167,7 @@
     var sg=famSangue(regs);if(!sg.length)return null;
     var ordem=[],por={};
     sg.forEach(function(r){r.dados.laudo.forEach(function(it){if(!por[it.k]){por[it.k]={n:it.n,g:it.g,u:it.u,v:{}};ordem.push(it.k)}por[it.k].v[r.id]=it})});
-    var p=panel("Exames de sangue: como estava × como está",sg.length===1?"Um exame até agora.":"Valores de "+sg.map(function(r){return dataBR(r.data)}).join(", ")+". Vermelho: fora da referência do laboratório.");
+    var p=rkPainel("Exames de sangue: como estava × como está",sg.length===1?"Um exame até agora.":"Valores de "+sg.map(function(r){return dataBR(r.data)}).join(", ")+". Vermelho: fora da referência do laboratório.");
     var tb=h("table",{class:"famtab"}),hd=h("tr",null,h("th",{text:"Indicador"}),sg.map(function(r){return h("th",{text:dataBR(r.data)})}),h("th",{text:"Referência"}),sg.length>1?h("th",{text:"Mudança"}):null);
     tb.appendChild(h("thead",null,hd));var bd=h("tbody");tb.appendChild(bd);var grupo=null;
     ordem.forEach(function(k){var x=por[k];
@@ -185,7 +185,7 @@
     var us=famUS(regs);if(!us.length)return null;
     var ordem=[],por={};
     us.forEach(function(r){r.dados.orgaos.forEach(function(o){if(!por[o.o]){por[o.o]={};ordem.push(o.o)}por[o.o][r.id]=o})});
-    var p=panel("Ultrassons: como estava × como está","⚠ marca o que o laudo apontou como alterado.");
+    var p=rkPainel("Ultrassons: como estava × como está","⚠ marca o que o laudo apontou como alterado.");
     var tb=h("table",{class:"famtab famus"});
     tb.appendChild(h("thead",null,h("tr",null,h("th",{text:"Órgão"}),us.map(function(r){return h("th",{text:dataBR(r.data)})}))));
     var bd=h("tbody");tb.appendChild(bd);
@@ -194,7 +194,7 @@
 
   function famTratamentos(regs){
     var ms=famMeds(regs);if(!ms.length)return null;
-    var p=panel("Remédios e tratamentos",famMedTxt(regs)),ativos=famAtivos(regs);
+    var p=rkPainel("Remédios e tratamentos",famMedTxt(regs)),ativos=famAtivos(regs);
     if(ativos.length){p.appendChild(h("h3",{class:"dayh",text:"Em uso agora"}));p.appendChild(h("ul",{class:"wl fammeds"},ativos.map(medLinha)))}
     var porReg=[],vis={};ms.forEach(function(x){if(!vis[x.r.id]){vis[x.r.id]=1;porReg.push(x.r)}});
     porReg.forEach(function(r){var d=dadosDe(r);
@@ -228,7 +228,7 @@
   function famGastos(regs,ir,quem){
     var cs=regs.filter(function(r){return typeof dadosDe(r).custo==="number"}).sort(function(a,b){return b.data.localeCompare(a.data)});if(!cs.length)return null;
     var anos={};cs.forEach(function(r){var a=r.data.slice(0,4);anos[a]=(anos[a]||0)+r.dados.custo});
-    var p=panel("Gastos","Por ano: "+Object.keys(anos).sort().reverse().map(function(a){return a+": "+brl(anos[a])}).join(" · "));
+    var p=rkPainel("Gastos","Por ano: "+Object.keys(anos).sort().reverse().map(function(a){return a+": "+brl(anos[a])}).join(" · "));
     /* total geral e quanto foi em cada tipo de gasto */
     var grupos=ehVeic(quem)?[["Revisões e manutenção",/^(revisao|oleo|manutencao|bateria|pneu)$/],["Combustível",/^abastecimento$/],["Seguro",/^seguro$/],["Licenciamento e impostos",/^documento$/]]:[[quem==="eddie"?"Veterinário":"Saúde",/^(consulta|exame|tratamento|pedido|sintoma|vacina|medicacao)$/],["Antipulgas e vermífugo",/^preventivo$/],[quem==="eddie"?"Ração":"Alimentação",/^alimentacao$/],["Fraldas, fórmula e produtos",/^produto$/]];var tot={};
     cs.forEach(function(r){var g=(grupos.filter(function(x){return x[1].test(r.tipo)})[0]||["Outros"])[0];tot[g]=(tot[g]||0)+r.dados.custo});
@@ -238,7 +238,7 @@
       function abre(){if(r.merc&&window.RACmercado)window.RACmercado.verProduto(r.titulo.replace(/ \(\S+ un\)$/,""));else ir({r:r,custo:true})}
       if(r.merc)li.title="Compra do Mercado: toque para ver o histórico de preço";
       /* lata de NAN que veio da nota: vira "Lata N de fórmula NAN aberta", com a data em que foi aberta (não a da compra) */
-      if(r.merc&&quem==="olivia"&&/(^|[^a-zà-ú])nan([^a-zà-ú]|$)/i.test(r.titulo)){var ab=h("button",{type:"button",class:"ghostbtn",text:"Abrir como lata"});
+      if(r.merc&&quem==="olivia"&&/(^|[^a-zà-ú])nan([^a-zà-ú]|$)/i.test(r.titulo)){var ab=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Abrir como lata"});
         ab.onclick=function(e){e.stopPropagation();famAbrirLata(quem,regs,r)};li.appendChild(ab)}
       li.onclick=abre;li.onkeydown=function(e){if(e.key==="Enter")abre()};return li})));
     return p}
@@ -283,9 +283,9 @@
   /* Importar histórico: um .json (montado a partir dos laudos) junto com os PDFs e fotos citados nele.
      O que já existe (mesmo tipo, data e título) é pulado, então dá para importar de novo sem duplicar. */
   function famImportar(quem,regs,pronto,fechar){
-    var p=panel("Importar histórico","Escolha de uma vez o arquivo .json do histórico e os PDFs e fotos que ele cita (estão na mesma pasta).");
+    var p=rkPainel("Importar histórico","Escolha de uma vez o arquivo .json do histórico e os PDFs e fotos que ele cita (estão na mesma pasta).");
     var inp=h("input",{type:"file",multiple:"",accept:".json,application/json,image/*,video/*,application/pdf"}),st=h("p",{class:"sub",role:"status"});
-    var ok=h("button",{type:"button",text:"Importar"}),canc=h("button",{type:"button",class:"ghostbtn",text:"Fechar"});canc.onclick=fechar;
+    var ok=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Importar"}),canc=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Fechar"});canc.onclick=fechar;
     ok.onclick=function(){
       var fs=Array.prototype.slice.call(inp.files||[]),js=fs.filter(function(f){return /\.json$/i.test(f.name)})[0];
       if(!js){st.textContent="Inclua o arquivo .json do histórico.";return}
@@ -376,7 +376,7 @@
     regs.forEach(function(r){var c=dadosDe(r).custo;if(typeof c!=="number"||r.data<=rit.de.data||r.data>rit.ate.data)return;tot+=c;if(r.tipo==="abastecimento")comb+=c});
     return {rod:rod,tot:tot,comb:comb,porKm:tot/rod,combKm:comb/rod,consumo:NUCLEO.abConsumo(regs).kml}}
   function veicAgora(quem,regs,ir){
-    var p=panel("Como "+(quem==="moto"?"a ":"o ")+FAM[quem].n+" está","Toque numa linha para ver o registro completo."),ul=h("ul",{class:"wl famagora"}),hoje=hojeISO(),km=veicKm(regs);
+    var p=rkPainel("Como "+(quem==="moto"?"a ":"o ")+FAM[quem].n+" está","Toque numa linha para ver o registro completo."),ul=h("ul",{class:"wl famagora"}),hoje=hojeISO(),km=veicKm(regs);
     function item(rot,val,sub,cls,r){var li=h("li",{class:(cls||"")+(r?" clic":""),tabindex:r?"0":null,role:r?"button":null},h("span",{class:"grow"},h("b",{text:rot}),sub?h("span",{class:"sub",text:sub}):null),val?h("span",{class:"end",text:val}):null);
       if(r){li.onclick=function(){ir({r:r})};li.onkeydown=function(e){if(e.key==="Enter")ir({r:r})}}ul.appendChild(li)}
     var rit=veicRitmo(regs);
@@ -431,9 +431,9 @@
     /* iPhone: o campo com foco sai do DOM no redesenho; tirar o foco antes deixa o teclado e o seletor fecharem normalmente (ver o ajuste da janela em js/app.js) */
     try{var af=document.activeElement;if(af&&af.blur&&af!==document.body)af.blur()}catch(e){}
     if(!pronto&&ATU.rodando&&famPronto[quem])pronto=famPronto[quem];delete famPronto[quem];
-    if(!pronto){root.innerHTML="";root.appendChild(h("div",{class:"panel"},loading()))}
+    if(!pronto){root.innerHTML="";root.appendChild(h("div",{class:"rac-card rac-card--legado"},loading()))}
     (pronto?Promise.resolve(pronto):famLer(quem)).then(function(x){merc=x.merc;desenhar(x.regs,x.urls)
-    }).catch(function(e){logErro("família ("+quem+")",e);root.innerHTML="";root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:/registros|relation|schema cache/i.test(e.message)?"Falta rodar o supabase/004_familia.sql no Supabase para ligar esta área.":"Não consegui carregar ("+e.message+")."})))});
+    }).catch(function(e){logErro("família ("+quem+")",e);root.innerHTML="";root.appendChild(h("div",{class:"rac-card rac-card--legado"},h("p",{class:"empty",text:/registros|relation|schema cache/i.test(e.message)?"Falta rodar o supabase/004_familia.sql no Supabase para ligar esta área.":"Não consegui carregar ("+e.message+")."})))});
 
     function desenhar(regs,urls){
       root.innerHTML="";
@@ -444,8 +444,8 @@
       var nasc=regs.filter(function(r){return r.tipo==="nascimento"})[0],ultPeso=regs.filter(function(r){return r.tipo==="peso"&&r.valor})[0];
       var foto=regs.filter(function(r){return dadosDe(r).perfil&&(r.arquivos||[]).some(function(a){return urls[a.path]&&/^image\//.test(a.tipo)})})[0];
       /* um só botão cheio por cartão (RAC Tech, 05/12/2026): no veículo a ação principal é o abastecimento; "Adicionar registro" fica secundário */
-      var add=h("button",{type:"button",class:ehVeic(quem)?"ghostbtn":"mkadd",text:"+ Adicionar registro"}),imp=h("button",{type:"button",class:"ghostbtn",text:"Importar histórico"}),abf=ehVeic(quem)?h("button",{type:"button",class:"mkadd",text:"⛽ Abastecer"}):null,akm=ehVeic(quem)?h("button",{type:"button",class:"ghostbtn",text:"Atualizar km"}):null;
-      var topo=h("div",{class:"panel famhead"},foto?h("img",{class:"famav",src:urls[foto.arquivos.filter(function(a){return /^image\//.test(a.tipo)})[0].path],alt:F.n}):null,
+      var add=h("button",{type:"button",class:ehVeic(quem)?"rac-btn rac-btn--sec":"rac-btn rac-btn--pri",text:"+ Adicionar registro"}),imp=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Importar histórico"}),abf=ehVeic(quem)?h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"⛽ Abastecer"}):null,akm=ehVeic(quem)?h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Atualizar km"}):null;
+      var topo=h("div",{class:"rac-card rac-card--legado famhead"},foto?h("img",{class:"famav",src:urls[foto.arquivos.filter(function(a){return /^image\//.test(a.tipo)})[0].path],alt:F.n}):null,
         h("div",{class:"grow"},h("h2",{text:F.n}),
         h("p",{class:"sub",text:F.docs?"Documentos, garantias, notas fiscais e contratos da casa. O que tem validade entra na Agenda.":ehVeic(quem)?[(regs.filter(function(r){return dadosDe(r).ficha})[0]||{dados:{ficha:F.desc}}).dados.ficha,(function(){var k=veicKm(regs);return k?fmtKm(k.km)+" em "+dataBR(k.data):""})()].filter(Boolean).join(" · "):[nasc?idadeTxt(nasc.data)+" (nasceu em "+dataBR(nasc.data)+")":"Adicione um registro “Nascimento” para mostrar a idade",ultPeso?"último peso "+ultPeso.valor+" kg em "+dataBR(ultPeso.data):""].filter(Boolean).join(" · ")})),
         h("div",{class:"vfil famacoes"},abf,add,akm,imp));
@@ -464,7 +464,7 @@
       function abrirForm(reg,tipoIni){formBox.innerHTML="";formBox.appendChild(famForm(quem,reg,function(){renderFamilia(quem)},function(){formBox.innerHTML=""},tipoIni));formBox.scrollIntoView({behavior:"smooth",block:"start"})}
       famEditar=abrirForm;
       if(!regs.length&&ehVeic(quem)){root.appendChild(veicTopo(quem,regs));return}
-      if(!regs.length){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:F.docs?"Nada guardado ainda. Toque em “Adicionar registro” para guardar o primeiro documento, garantia ou nota fiscal (com foto ou PDF e a validade).":"Nada registrado ainda. Toque em “Adicionar registro” para lançar o primeiro exame, vacina ou foto, ou em “Importar histórico”."})));return}
+      if(!regs.length){root.appendChild(h("div",{class:"rac-card rac-card--legado"},h("p",{class:"empty",text:F.docs?"Nada guardado ainda. Toque em “Adicionar registro” para guardar o primeiro documento, garantia ou nota fiscal (com foto ou PDF e a validade).":"Nada registrado ainda. Toque em “Adicionar registro” para lançar o primeiro exame, vacina ou foto, ou em “Importar histórico”."})));return}
       /* quatro jeitos de ver: resumo, exames, remédios e a linha do tempo completa */
       var temSaude=ehVeic(quem)||F.bebe||regs.some(function(r){var d=dadosDe(r);return d.laudo||d.orgaos||d.meds});
       var vistas=ehVeic(quem)?[["resumo","Resumo"],["linha","Linha do tempo"]]:F.bebe?[["resumo","Início"],["caderneta","Caderneta"],["diadia","Dia a dia"],["crescimento","Crescimento e vacinas"],["meses","Mês a mês"],["exames","Exames"],["remedios","Remédios"],["linha","Linha do tempo"]]:[["resumo","Resumo"],["exames","Exames"],["remedios","Remédios"],["linha","Linha do tempo"]];
@@ -475,7 +475,7 @@
         var ano=null;
         lista.forEach(function(r){
           var a=r.data.slice(0,4);if(a!==ano){ano=a;box.appendChild(h("h2",{class:"sec",text:a}))}
-          var ti=tipoInfo(r.tipo),ciclo=famCiclo(r),card=h("article",{class:"panel famcard","data-reg":r.id});
+          var ti=tipoInfo(r.tipo),ciclo=famCiclo(r),card=h("article",{class:"rac-card rac-card--legado famcard","data-reg":r.id});
           var pills=[h("span",{class:"vp",text:ti[1]}),h("span",{class:"when",text:dataBR(r.data)+(NUCLEO.famHora(r)?" às "+NUCLEO.famHora(r):"")})];
           if(r.proxima)pills.push(h("span",{class:"sub",text:"próxima: "+dataBR(r.proxima)}));
           if(ciclo.estado==="resolvido")pills.push(h("span",{class:"vp",text:"✓ Resolvido"}));
@@ -494,10 +494,10 @@
               if(/^image\//.test(x.tipo))g.appendChild(h("a",{href:u,target:"_blank",rel:"noopener",title:x.nome},h("img",{src:u,alt:x.nome,loading:"lazy"})));
               else if(/^video\//.test(x.tipo))g.appendChild(h("video",{src:u,controls:"",preload:"metadata",playsinline:""}));
               else if(/pdf/i.test(x.tipo)||/\.pdf$/i.test(x.nome))g.appendChild(pdfMini(u,x.nome));
-              else g.appendChild(ext(u,"📄 Abrir "+x.nome,"ghostbtn"))});
+              else g.appendChild(ext(u,"📄 Abrir "+x.nome,"rac-btn rac-btn--sec"))});
             card.appendChild(g)}
-          var ed=h("button",{type:"button",class:"ghostbtn",text:"Editar"});ed.onclick=function(){if(r.tipo==="abastecimento")abrirAb(r);else abrirForm(r)};
-          var del=h("button",{type:"button",class:"ghostbtn",text:"Apagar"}),armado=false;
+          var ed=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Editar"});ed.onclick=function(){if(r.tipo==="abastecimento")abrirAb(r);else abrirForm(r)};
+          var del=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Apagar"}),armado=false;
           del.onclick=function(){
             if(!armado){armado=true;del.textContent="Toque de novo para apagar";del.classList.add("danger");setTimeout(function(){armado=false;del.textContent="Apagar";del.classList.remove("danger")},5000);return}
             del.disabled=true;
@@ -547,9 +547,9 @@
 
   /* só a quilometragem do painel, sem abastecimento: vira um registro "Quilometragem" com a data */
   function veicKmForm(quem,regs,pronto,fechar){
-    var p=panel("Atualizar a quilometragem","Olhe o total do painel (não o Trip)."),ult=veicKm(regs);
+    var p=rkPainel("Atualizar a quilometragem","Olhe o total do painel (não o Trip)."),ult=veicKm(regs);
     var km=h("input",{type:"text",inputmode:"numeric",placeholder:ult?"Última: "+fmtKm(ult.km):"Ex.: 104308"}),data=h("input",{type:"date",value:hojeISO()});
-    var st=h("p",{class:"sub",role:"status"}),ok=h("button",{type:"button",text:"Salvar"}),canc=h("button",{type:"button",class:"ghostbtn",text:"Cancelar"});
+    var st=h("p",{class:"sub",role:"status"}),ok=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Salvar"}),canc=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Cancelar"});
     canc.onclick=fechar;
     ok.onclick=function(){var K=parseInt(km.value.replace(/\D/g,""),10);
       if(!(K>0)){st.textContent="Escreva a quilometragem, como 104308.";km.focus();return}
@@ -656,9 +656,9 @@
         arquivosAtuais.forEach(function(a){
           var removido=arquivosRemover.indexOf(a.path)>=0,linha=h("div",{class:"vfil ab-anexo-item"}),u=urls[a.path];
           if(u&&/^image\//.test(a.tipo||""))linha.appendChild(h("a",{href:u,target:"_blank",rel:"noopener",class:"ab-anexo-link"},h("img",{src:u,alt:a.nome||"Foto do abastecimento",loading:"lazy"})));
-          else if(u)linha.appendChild(h("a",{href:u,target:"_blank",rel:"noopener",class:"ghostbtn",text:"Abrir "+(a.nome||"comprovante")}));
+          else if(u)linha.appendChild(h("a",{href:u,target:"_blank",rel:"noopener",class:"rac-btn rac-btn--sec",text:"Abrir "+(a.nome||"comprovante")}));
           else linha.appendChild(h("span",{class:"sub",text:(a.nome||"Arquivo")+" · prévia indisponível"}));
-          var b=h("button",{type:"button",class:"ghostbtn",text:removido?"Desfazer":"Remover"});
+          var b=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:removido?"Desfazer":"Remover"});
           b.setAttribute("aria-label",(removido?"Manter ":"Remover ")+(a.nome||"anexo"));
           b.onclick=function(){var i=arquivosRemover.indexOf(a.path);if(i>=0)arquivosRemover.splice(i,1);else arquivosRemover.push(a.path);desenharAnexos()};
           linha.appendChild(h("span",{class:"sub",text:(a.nome||"Arquivo")+(removido?" · será removido ao salvar":"")}));
@@ -905,14 +905,14 @@
     box.appendChild(mais);mais20();return box}
   /* Início da Olivia: só a lista de atividades recentes, sem título nem atalhos (o "+ Adicionar registro" do topo da página já cobre o cadastro) */
   function famInicio(quem,regs,ctx){
-    var atv=NUCLEO.famAtividades(regs,hojeISO()),box=h("div",{class:"stack faminicio"}),pa=h("div",{class:"panel"});
+    var atv=NUCLEO.famAtividades(regs,hojeISO()),box=h("div",{class:"stack faminicio"}),pa=h("div",{class:"rac-card rac-card--legado"});
     pa.appendChild(famAtivLista(atv,regs,ctx,20,"Ainda não há atividades. Use “+ Adicionar registro” para lançar a primeira."));box.appendChild(pa);
     return box}
   /* aba Remédios: administrações (o que foi dado) em cima, receitas e tratamentos (o que foi prescrito) embaixo */
   function famRemedios(quem,regs,ctx){
     var box=h("div",{class:"stack"}),ad=NUCLEO.famAdmins(regs),trat=famTratamentos(regs);
     if(FAM[quem].medicacao){
-      var p=panel("Administrações registradas","Cada dose dada é um registro próprio, com data, hora, quantidade e via.");
+      var p=rkPainel("Administrações registradas","Cada dose dada é um registro próprio, com data, hora, quantidade e via.");
       var novo=famBtn("pri","💊 Registrar medicação");novo.onclick=function(){ctx.novo("medicacao")};p.appendChild(h("div",{class:"vfil oli-rapido"},novo));
       if(ad.length){var pm=NUCLEO.famAdminsPorMed(regs);
         p.appendChild(h("h3",{class:"dayh",text:"Por medicamento"}));
@@ -922,12 +922,12 @@
       else p.appendChild(h("p",{class:"empty",text:"Nenhuma medicação registrada ainda. Toque em “Registrar medicação” a cada dose dada."}));
       box.appendChild(p)}
     if(trat)box.appendChild(trat);
-    else if(!FAM[quem].medicacao)box.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"Nenhuma receita ou tratamento registrado ainda."})));
+    else if(!FAM[quem].medicacao)box.appendChild(h("div",{class:"rac-card rac-card--legado"},h("p",{class:"empty",text:"Nenhuma receita ou tratamento registrado ainda."})));
     return box}
 
   /* Formulário de registro: tipo, data, título, valor, próxima data, detalhes e arquivos */
   function famForm(quem,reg,pronto,cancelar,tipoIni){
-    var p=panel(reg?"Editar registro":"Novo registro "+(ehVeic(quem)?"do ":"de ")+FAM[quem].n),f=h("div",{class:"wform"});
+    var p=rkPainel(reg?"Editar registro":"Novo registro "+(ehVeic(quem)?"do ":"de ")+FAM[quem].n),f=h("div",{class:"wform"});
     var tipo=h("select",{"aria-label":"Tipo"},tiposDe(quem).filter(function(t){return (reg||t[0]!=="abastecimento")&&!(FAM[quem].bebe&&t[0]==="preventivo"&&!(reg&&reg.tipo==="preventivo"))&&(t[0]!=="medicacao"||FAM[quem].medicacao||(reg&&reg.tipo==="medicacao"))}).map(function(t){return h("option",{value:t[0],selected:(reg?reg.tipo:(tipoIni||(ehVeic(quem)?"revisao":"exame")))===t[0]?"":null,text:FAM[quem].bebe&&t[0]==="peso"?"Peso e medidas":t[1]})}));
     var data=h("input",{type:"date",value:reg?reg.data:hojeISO()}),titulo=h("input",{type:"text",value:reg?reg.titulo:""});
     var valor=h("input",{type:"text",value:reg&&reg.valor||""}),prox=h("input",{type:"date",value:reg&&reg.proxima||""});
@@ -987,7 +987,7 @@
     blocoMed.forEach(function(x){f.appendChild(x)});ajustarMedicacao();
     f.appendChild(lDet);
     f.appendChild(h("label",null,reg&&(reg.arquivos||[]).length?"Mais arquivos (fotos, PDFs, vídeos de até 50 MB)":"Arquivos (fotos, PDFs, vídeos de até 50 MB)",arq));
-    var st=h("p",{class:"sub",role:"status"}),salvar=h("button",{type:"button",text:"Salvar"}),canc=h("button",{type:"button",class:"ghostbtn",text:"Cancelar"});
+    var st=h("p",{class:"sub",role:"status"}),salvar=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Salvar"}),canc=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Cancelar"});
     canc.onclick=cancelar;
     salvar.onclick=function(){
       if(!titulo.value.trim()){st.textContent="Escreva um título.";titulo.focus();return}

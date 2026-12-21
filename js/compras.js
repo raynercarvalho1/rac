@@ -59,19 +59,19 @@
     CC.aba=sub==="importar"||sub==="nova"||sub==="editar"?sub:"lista";
     var root=$("#compras-view"),volta=ccNav();root.innerHTML="";
     if(!CC.navLigado){CC.navLigado=true;root.addEventListener("click",function(){var t=CC.nav[CC.nav.length-1];if(t)t.y=window.scrollY},true)}
-    var topo=panel("Pedidos online","Entrada dos pedidos de lojas online, importados dos documentos da própria loja (PDF, nota fiscal, XML, CSV, e-mail ou print). O arquivo original fica guardado junto do pedido. Gráficos e totais estão na Central de Compras."),
+    var topo=rkPainel("Pedidos online","Entrada dos pedidos de lojas online, importados dos documentos da própria loja (PDF, nota fiscal, XML, CSV, e-mail ou print). O arquivo original fica guardado junto do pedido. Gráficos e totais estão na Central de Compras."),
       abas=h("div",{class:"seg famseg ccabas",role:"group","aria-label":"Área"});
     CC_ABAS.forEach(function(a){abas.appendChild(h("a",{href:"#compras/"+a[0],"aria-pressed":String(CC.aba===a[0]),text:a[1]}))});
-    topo.appendChild(abas);topo.appendChild(h("div",{class:"vfil"},h("a",{class:"ghostbtn",href:"#fiscal",text:"‹ Central Fiscal"}),h("a",{class:"ghostbtn",href:"#mercado/central",text:"Central de Compras ›"})));root.appendChild(topo);
-    var corpo=h("div",{class:"stack"},h("div",{class:"panel"},loading()));root.appendChild(corpo);
+    topo.appendChild(abas);topo.appendChild(h("div",{class:"vfil"},h("a",{class:"rac-btn rac-btn--sec",href:"#fiscal",text:"‹ Central Fiscal"}),h("a",{class:"rac-btn rac-btn--sec",href:"#mercado/central",text:"Central de Compras ›"})));root.appendChild(topo);
+    var corpo=h("div",{class:"stack"},h("div",{class:"rac-card rac-card--legado"},loading()));root.appendChild(corpo);
     ccCarregar().then(function(){corpo.innerHTML="";
       if(CC.aba==="importar"){ccImportar(corpo);return}
       if(CC.aba==="nova"){corpo.appendChild(ccConferencia({cand:{loja:"amazon",itens:[{descricao:"",qtd:1,total:null}],docs:[],imagens:[],origem:"manual"},avulso:true}));return}
       if(CC.aba==="editar"){var c=CC.dados.filter(function(x){return x.id===id})[0];
-        corpo.appendChild(c?ccConferencia({existente:c,cand:JSON.parse(JSON.stringify(c)),docs:[],avulso:true}):h("div",{class:"panel"},ccVazio("Essa compra não foi encontrada."),h("a",{class:"ghostbtn",href:"#compras/lista",text:"Ver as compras"})));return}
+        corpo.appendChild(c?ccConferencia({existente:c,cand:JSON.parse(JSON.stringify(c)),docs:[],avulso:true}):h("div",{class:"rac-card rac-card--legado"},ccVazio("Essa compra não foi encontrada."),h("a",{class:"rac-btn rac-btn--sec",href:"#compras/lista",text:"Ver as compras"})));return}
       ccLista().forEach(function(x){if(x)corpo.appendChild(x)});
       if(volta>0)setTimeout(function(){window.scrollTo(0,volta)},0)})
-    .catch(function(e){corpo.innerHTML="";corpo.appendChild(h("div",{class:"panel"},failed(function(){ccEsquecer();renderCompras(CC.aba)},e)));logErro("compras",e)})}
+    .catch(function(e){corpo.innerHTML="";corpo.appendChild(h("div",{class:"rac-card rac-card--legado"},failed(function(){ccEsquecer();renderCompras(CC.aba)},e)));logErro("compras",e)})}
 
   /* pilha das telas de Compras: ao voltar para a tela anterior, a rolagem de antes é devolvida (devolve o y, ou 0) */
   function ccNav(){var k=location.hash==="#compras"?"#compras/lista":location.hash,N=CC.nav;
@@ -79,8 +79,8 @@
     if(!N.length||N[N.length-1].h!==k){N.push({h:k,y:0});if(N.length>40)N.shift()}
     return 0}
   function ccLista(){
-    var p=panel("Compras","Toque numa compra para ver os produtos, os documentos originais e as divergências.");
-    if(!CC.dados.length){p.appendChild(ccVazio("Nenhuma compra ainda."));p.appendChild(h("div",{class:"vfil"},h("a",{class:"ghostbtn pri",href:"#compras/importar",text:"Importar compras"})));return [p]}
+    var p=rkPainel("Compras","Toque numa compra para ver os produtos, os documentos originais e as divergências.");
+    if(!CC.dados.length){p.appendChild(ccVazio("Nenhuma compra ainda."));p.appendChild(h("div",{class:"vfil"},h("a",{class:"rac-btn rac-btn--pri",href:"#compras/importar",text:"Importar compras"})));return [p]}
     var q=h("input",{type:"search",placeholder:"Buscar (produto, loja ou número do pedido)","aria-label":"Buscar compras"}),lista=h("div");p.appendChild(q);p.appendChild(lista);
     function draw(){lista.innerHTML="";var nq=NUCLEO.norm(q.value.trim()),por={};
       var vis=CC.dados.filter(function(c){return !nq||NUCLEO.norm([c.numero,c.vendedor,ccLoja(c),c.itens.map(function(i){return i.descricao}).join(" ")].join(" ")).indexOf(nq)>=0});
@@ -105,7 +105,7 @@
     d.appendChild(h("p",{class:"ccok",text:ccSituacaoTexto(c)}));
     if(c.status==="cancelamento_informado"||c.status==="reembolso_informado"){var cb=h("div",{class:"vfil"}),canc=c.status==="cancelamento_informado";
       d.appendChild(h("div",{class:"ccaviso"},h("b",{text:canc?"⚠ A loja informou um cancelamento":"⚠ A loja informou um reembolso"}),h("p",{class:"sub",text:canc?"Nada saiu das despesas sozinho. Se o pedido inteiro foi cancelado, confirme; se foi só uma parte, edite os valores.":"O valor não muda sozinho. Se o reembolso foi do pedido inteiro, confirme o cancelamento; se foi parcial, edite os valores."}),cb));
-      [["cancelado","Confirmar cancelamento (sai das despesas)"],[null,"Não foi cancelado"]].forEach(function(o){var b=h("button",{type:"button",class:"ghostbtn",text:o[1]});
+      [["cancelado","Confirmar cancelamento (sai das despesas)"],[null,"Não foi cancelado"]].forEach(function(o){var b=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:o[1]});
         b.onclick=function(){b.disabled=true;SB.from("compras_online").update({status:o[0],atualizado_em:new Date().toISOString()}).eq("id",c.id).then(sbOk).then(function(){ccEsquecer();CC.aberto=c.id;renderCompras("lista")},function(e){b.disabled=false;st.textContent="Não consegui salvar ("+e.message+")."})};cb.appendChild(b)})}
     var info=[c.vendedor?"Vendido por "+c.vendedor:"",c.pagamento||"",c.numero_nf?"NF "+c.numero_nf+(c.emitente?" · "+c.emitente:""):"",c.chave_nfe?"chave "+c.chave_nfe.replace(/(\d{4})(?=\d)/g,"$1 "):"",(c.versoes||[]).length?"editada "+c.versoes.length+(c.versoes.length===1?" vez":" vezes"):""].filter(Boolean);
     if(info.length)d.appendChild(h("p",{class:"sub",text:info.join(" · ")}));
@@ -118,17 +118,17 @@
     ccUrls(c.docs.map(function(x){return x.path}).concat(Object.keys(imgs))).then(function(u){
       Object.keys(imgs).forEach(function(p){if(u[p])imgs[p].appendChild(h("img",{src:u[p],alt:"Imagem do produto",loading:"lazy"}))});
       c.docs.forEach(function(x){docs.appendChild(h("li",null,h("span",{class:"grow"},h("b",{text:NUCLEO.CO_DOC_NOME[x.tipo]||x.tipo}),h("span",{class:"sub",text:x.nome+(x.tamanho?" · "+Math.max(1,Math.round(x.tamanho/1024))+" KB":"")})),
-        u[x.path]?h("a",{class:"ghostbtn",href:u[x.path],target:"_blank",rel:"noopener",text:"Abrir"}):h("span",{class:"sub",text:"sem link agora"})))})});
+        u[x.path]?h("a",{class:"rac-btn rac-btn--sec",href:u[x.path],target:"_blank",rel:"noopener",text:"Abrir"}):h("span",{class:"sub",text:"sem link agora"})))})});
     var add=h("input",{type:"file",multiple:"",accept:".pdf,.xml,.csv,.zip,.eml,.txt,image/*","aria-label":"Adicionar documento a esta compra"});
     add.onchange=function(){if(!add.files.length)return;st.textContent="Lendo os arquivos…";ccProcessar([].slice.call(add.files)).then(function(lote){ccAnexarDocs(c,lote.docs,st)}).catch(function(e){st.textContent="Não consegui ler: "+e.message})};
-    var fora=h("button",{type:"button",class:"ghostbtn",text:c.fora_das_contas?"Voltar a contar nas despesas":"Já está contada em outro lugar"});
+    var fora=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:c.fora_das_contas?"Voltar a contar nas despesas":"Já está contada em outro lugar"});
     fora.onclick=function(){var motivo=c.fora_das_contas?null:prompt("Onde esta compra já está contada? (ex.: nota do Mercado de 01/11)","");if(!c.fora_das_contas&&motivo===null)return;fora.disabled=true;
       SB.from("compras_online").update({fora_das_contas:!c.fora_das_contas,motivo_fora:motivo?motivo.slice(0,200):null,atualizado_em:new Date().toISOString()}).eq("id",c.id).then(sbOk).then(function(){ccEsquecer();renderCompras("lista")},function(e){fora.disabled=false;st.textContent="Não consegui salvar ("+e.message+")."})};
-    var ap=h("button",{type:"button",class:"ghostbtn",text:"Apagar"});
+    var ap=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Apagar"});
     ap.onclick=function(){if(!confirm("Apagar a compra "+c.numero+" ("+brl(c.total_pago)+")? Os produtos e os "+c.docs.length+" documentos guardados saem junto."))return;ap.disabled=true;st.textContent="Apagando…";
       var ps=c.docs.map(function(x){return x.path});SB.from("compras_online").delete().eq("id",c.id).then(sbOk).then(function(){return ps.length?SB.storage.from("familia").remove(ps).catch(function(){}):null})
         .then(function(){CC.aberto=null;ccEsquecer();renderCompras("lista")},function(e){ap.disabled=false;st.textContent="Não consegui apagar ("+e.message+")."})};
-    d.appendChild(h("div",{class:"vfil"},h("label",{class:"ghostbtn ccadd"},"📎 Adicionar documento",add),h("a",{class:"ghostbtn pri",href:"#compras/editar/"+c.id,text:"Editar"}),fora,ap));d.appendChild(st);return d}
+    d.appendChild(h("div",{class:"vfil"},h("label",{class:"rac-btn rac-btn--sec ccadd"},"📎 Adicionar documento",add),h("a",{class:"rac-btn rac-btn--pri",href:"#compras/editar/"+c.id,text:"Editar"}),fora,ap));d.appendChild(st);return d}
   /* documentos novos de uma compra que já existe: só os que ainda não estão guardados (mesmo conteúdo = mesmo arquivo) */
   function ccAnexarDocs(c,docs,st){var ja={};c.docs.forEach(function(x){ja[x.sha256]=1});var novos=docs.filter(function(x){return !ja[x.sha]});
     if(!novos.length){st.textContent="Esses arquivos já estão guardados nesta compra.";return}
@@ -272,7 +272,7 @@
       var selC=h("select",{"aria-label":"Conta do Gmail","data-atu-filtro":""},contas.map(function(c){return h("option",{value:c,selected:c===email?"":null,text:c})}));
       var selP=h("select",{"aria-label":"Período","data-atu-filtro":""},CC_GM_PERIODOS.map(function(d){return h("option",{value:String(d),selected:d===CC_GM.dias?"":null,text:"Últimos "+d+" dias"})}));
       selC.onchange=function(){CC_GM.email=selC.value;if(CC_GM.conta&&CC_GM.conta!==selC.value)ccGmSair();desenhar()};selP.onchange=function(){CC_GM.dias=+selP.value};
-      var b=h("button",{type:"button",class:"ghostbtn pri",text:tk?"✉ Buscar e-mails da Amazon":"✉ Conectar ao Gmail e buscar"}),sair=h("button",{type:"button",class:"ghostbtn",text:"Desconectar"});
+      var b=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:tk?"✉ Buscar e-mails da Amazon":"✉ Conectar ao Gmail e buscar"}),sair=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Desconectar"});
       sair.onclick=function(){ccGmSair();desenhar();st.textContent="Gmail desconectado nesta tela (o acesso não fica guardado)."};
       b.onclick=function(){var em=selC.value,fimT=atuTarefa("a leitura do Gmail");CC_GM.email=em;b.disabled=true;st.textContent=ccGmToken()?"Procurando os e-mails da Amazon…":"Abrindo o login do Google…";
         (ccGmToken()&&CC_GM.conta===em?Promise.resolve():ccGmConectar(em)).then(function(){st.textContent="Procurando os e-mails da Amazon…";return ccGmIds(CC_GM.dias,st)})
@@ -288,9 +288,9 @@
     desenhar();return box}
 
   function ccImportar(corpo){CC.lote=null;
-    var p=panel("Importar compras","Escolha vários arquivos de uma vez: PDF do pedido, DANFE, XML da nota, CSV ou ZIP exportado pela loja, e-mail (.eml) ou print. Tudo é lido neste aparelho; nada é gravado antes do Salvar.");
+    var p=rkPainel("Importar compras","Escolha vários arquivos de uma vez: PDF do pedido, DANFE, XML da nota, CSV ou ZIP exportado pela loja, e-mail (.eml) ou print. Tudo é lido neste aparelho; nada é gravado antes do Salvar.");
     var arq=h("input",{type:"file",multiple:"",accept:".pdf,.xml,.csv,.zip,.eml,.txt,image/*","aria-label":"Arquivos das compras"}),txt=h("textarea",{rows:"4",placeholder:"Ou cole aqui o texto do e-mail de confirmação ou do pedido"});
-    var ler=h("button",{type:"button",class:"ghostbtn pri",text:"Ler os arquivos"}),st=h("p",{class:"sub",role:"status"}),saida=h("div",{class:"stack"});
+    var ler=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Ler os arquivos"}),st=h("p",{class:"sub",role:"status"}),saida=h("div",{class:"stack"});
     p.appendChild(h("label",{class:"filebtn"},"📂 Escolher arquivos",arq));arq.onchange=function(){var n=(arq.files||[]).length;st.textContent=n?n+(n===1?" arquivo escolhido.":" arquivos escolhidos."):""};p.appendChild(txt);p.appendChild(h("div",{class:"vfil"},ler));
     if(isOwner()&&typeof gmApi==="function")p.appendChild(ccGmailBloco(saida,st));p.appendChild(st);
     p.appendChild(h("details",{class:"famvals"},h("summary",{text:"Como trazer o histórico da Amazon (oficial, sem senha)"}),h("ol",null,
@@ -307,15 +307,15 @@
     st.textContent=n?n+(n===1?" pedido encontrado":" pedidos encontrados")+" em "+r.docs.filter(function(d){return d.tipo!=="zip"}).length+" documentos. Confira e salve.":"Nenhum pedido foi reconhecido nos documentos.";
     var salvarTodos=function(){return quadros.reduce(function(p,q){return p.then(function(){return q._salvar()}).catch(function(){})},Promise.resolve()).then(function(){st.textContent="Pronto: o que estava completo foi importado (pedidos que já existiam só ganharam os documentos novos). O que pede conferência continua aberto."})};
     var quadros=r.grupos.map(function(g){var dup=NUCLEO.coDuplicata(g.cand,CC.dados,CC.outras||[]);return ccConferencia({cand:g.cand,docs:g.docs,imagens:g.imagens,imagensUrl:g.imagensUrl,dup:dup,existente:dup&&dup.nivel==="confirmada"?dup.compra:null})});
-    if(quadros.length>1){var todos=h("button",{type:"button",class:"ghostbtn pri",text:"Salvar todos os que estão prontos"});
+    if(quadros.length>1){var todos=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Salvar todos os que estão prontos"});
       todos.onclick=function(){todos.disabled=true;salvarTodos().then(function(){todos.disabled=false})};
-      saida.appendChild(h("div",{class:"panel"},h("div",{class:"vfil"},todos)))}
+      saida.appendChild(h("div",{class:"rac-card rac-card--legado"},h("div",{class:"vfil"},todos)))}
     quadros.forEach(function(q){saida.appendChild(q)});
-    if(r.soltos.length)saida.appendChild(h("div",{class:"panel"},h("h2",{text:"Documentos sem pedido reconhecido"}),h("ul",{class:"wl"},r.soltos.map(function(d){
+    if(r.soltos.length)saida.appendChild(h("div",{class:"rac-card rac-card--legado"},h("h3",{class:"rac-t-cartao",text:"Documentos sem pedido reconhecido"}),h("ul",{class:"wl"},r.soltos.map(function(d){
       return h("li",null,h("span",{class:"grow"},h("b",{text:d.nome}),h("span",{class:"sub",text:d.erro?"não consegui ler ("+d.erro+")":d.ocrFalhou?"a leitura do print não carregou neste aparelho":"não achei número de pedido nem total; abra a compra e use “Adicionar documento”, ou lance em ＋ Manual"})))}))));
     return {salvarTodos:salvarTodos}}
   /* quadro de conferência: todos os campos editáveis; Salvar só com a conta fechada */
-  function ccConferencia(o){var c=o.cand||{},ex=o.existente,novo=!ex,sal=false,idNovo=novoId(),p=panel(ex?(o.avulso?"Editar compra":"Pedido já registrado: "+ccLoja(ex)+" "+ex.numero):"Pedido "+(c.numero||"(sem número)"),
+  function ccConferencia(o){var c=o.cand||{},ex=o.existente,novo=!ex,sal=false,idNovo=novoId(),p=rkPainel(ex?(o.avulso?"Editar compra":"Pedido já registrado: "+ccLoja(ex)+" "+ex.numero):"Pedido "+(c.numero||"(sem número)"),
       ex&&!o.avulso?"Este pedido já existe. Só os documentos novos serão guardados nele; os valores registrados não mudam (diferenças viram divergências).":o.dup&&o.dup.nivel==="possivel"?"⚠ Parece repetido: "+o.dup.motivo+". Confira antes de salvar.":"Confira olhando os documentos. Nada é gravado antes do Salvar."),f=h("div",{class:"wform"});
     var campo=function(rot,el){return h("label",null,rot,el)},num=function(v){return h("input",{type:"text",inputmode:"decimal",placeholder:"0,00",value:v==null?"":String(v).replace(".",",")})};
     var loja=h("select",null,Object.keys(NUCLEO.CO_LOJAS).map(function(k){return h("option",{value:k,selected:c.loja===k?"":null,text:NUCLEO.CO_LOJAS[k]})}));
@@ -327,10 +327,10 @@
     var obs=h("textarea",{rows:"2",maxlength:"1000"},c.observacoes||""),itensBox=h("div"),regs=[];
     function linha(i){i=i||{};var r={i:i,d:h("input",{type:"text",maxlength:"200",value:i.descricao||"",placeholder:"Produto"}),q:h("input",{type:"text",inputmode:"decimal",value:i.qtd!=null?String(i.qtd).replace(".",","):"1"}),
         t:num(i.total),ds:num(i.desconto||null),c:h("select",null,NUCLEO.CO_CATEGORIAS.map(function(k){return h("option",{value:k,selected:(i.categoria||NUCLEO.coCategoria(i.descricao||""))===k?"":null,text:k})}))};
-      var x=h("button",{type:"button",class:"ghostbtn",text:"×","aria-label":"Tirar este produto"});r.row=h("div",{class:"ccitemf"},h("div",{class:"two"},campo("Produto",r.d),campo("Qtd",r.q),campo("Total da linha (R$)",r.t),campo("Desconto do item",r.ds),campo("Categoria",r.c)),h("div",{class:"vfil"},x));
+      var x=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"×","aria-label":"Tirar este produto"});r.row=h("div",{class:"ccitemf"},h("div",{class:"two"},campo("Produto",r.d),campo("Qtd",r.q),campo("Total da linha (R$)",r.t),campo("Desconto do item",r.ds),campo("Categoria",r.c)),h("div",{class:"vfil"},x));
       x.onclick=function(){r.row.remove();regs.splice(regs.indexOf(r),1);conf()};[r.d,r.q,r.t,r.ds].forEach(function(e){e.addEventListener("input",conf)});r.d.addEventListener("change",function(){r.c.value=NUCLEO.coCategoria(r.d.value)});return r}
     (c.itens&&c.itens.length?c.itens:[{}]).forEach(function(i){var r=linha(i);regs.push(r);itensBox.appendChild(r.row)});
-    var mais=h("button",{type:"button",class:"ghostbtn",text:"＋ Produto"});mais.onclick=function(){var r=linha();regs.push(r);itensBox.appendChild(r.row);conf()};
+    var mais=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"＋ Produto"});mais.onclick=function(){var r=linha();regs.push(r);itensBox.appendChild(r.row);conf()};
     var editavel=novo||o.avulso;
     if(editavel){f.appendChild(h("div",{class:"two"},campo("Loja",loja),campo("Número do pedido",numero),campo("Data do pedido",data),campo("Vendido por",vend)));
       f.appendChild(h("h3",{class:"mbag",text:"Produtos"}));f.appendChild(itensBox);f.appendChild(h("div",{class:"vfil"},mais));
@@ -341,7 +341,7 @@
     if(divs.length)f.appendChild(h("div",{class:"ccaviso"},h("b",{text:"⚠ Divergências"}),h("ul",{class:"clean"},divs.map(function(x){return h("li",{text:x.texto})}))));
     var ds=o.docs||[],ja={};(ex?ex.docs:[]).forEach(function(x){ja[x.sha256]=1});var docsNovos=ds.filter(function(d){return d.sha&&!ja[d.sha]});
     if(ds.length)f.appendChild(h("p",{class:"sub",text:"Documentos: "+ds.map(function(d){return (NUCLEO.CO_DOC_NOME[d.tipo]||d.tipo)+" ("+d.nome+")"+(ja[d.sha]?" · já guardado":"")}).join(" · ")+((o.imagens||[]).length?" · imagem do produto encontrada no PDF":"")}));
-    var salvar=h("button",{type:"button",text:ex&&!o.avulso?"Guardar "+docsNovos.length+(docsNovos.length===1?" documento":" documentos"):"Salvar compra"}),falta=h("p",{class:"sub",role:"status"});
+    var salvar=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:ex&&!o.avulso?"Guardar "+docsNovos.length+(docsNovos.length===1?" documento":" documentos"):"Salvar compra"}),falta=h("p",{class:"sub",role:"status"});
     f.appendChild(h("div",{class:"qrsave"},salvar,falta));p.appendChild(f);
     [numero,data,vend,pag].concat(Object.keys(V).map(function(k){return V[k]})).forEach(function(e){e.addEventListener("input",conf)});loja.addEventListener("change",conf);
     var dupOk=!(o.dup&&o.dup.nivel==="possivel");
@@ -362,7 +362,7 @@
       return feito.then(function(id){ccEsquecer();CC.aberto=id;
         /* na edição e no manual, volta para a lista; no lote, o quadro vira "Salvo" e os outros continuam na tela */
         if(o.avulso){location.hash="#compras/lista";return}
-        p.innerHTML="";p.classList.add("ccsalvo");p.appendChild(h("p",{class:"qrok",text:"✓ Salvo: "+(x0.numero||ex&&ex.numero||"")+" · "+brl(x0.total_pago!=null?x0.total_pago:ex.total_pago)}),h("a",{class:"ghostbtn",href:"#compras/lista",text:"Ver nas compras"}));
+        p.innerHTML="";p.classList.add("ccsalvo");p.appendChild(h("p",{class:"qrok",text:"✓ Salvo: "+(x0.numero||ex&&ex.numero||"")+" · "+brl(x0.total_pago!=null?x0.total_pago:ex.total_pago)}),h("a",{class:"rac-btn rac-btn--sec",href:"#compras/lista",text:"Ver nas compras"}));
         return ccCarregar(true)},function(e){sal=false;salvar.disabled=false;falta.textContent=ccErroTela(e," Os dados continuam aqui.")})};
     p._salvar=function(){return salvar.disabled?Promise.resolve():salvar.onclick()||Promise.resolve()};return p}
   /* Grava (nova ou edição) com UMA chamada da RPC compras_gravar_com_foto (035, que usa compras_gravar da 030): a compra, os produtos, os documentos e o vínculo da foto

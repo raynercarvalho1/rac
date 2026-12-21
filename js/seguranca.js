@@ -66,7 +66,7 @@
     var casa=!isOwner(),ult=SEG.servidor&&SEG.servidor[0]?SEG.servidor[0].name.slice(0,10):null,pb=segProblemasBanco(SEG.estado);
     var c={senha:true,mfa:SEG.fatores.length>0,reserva:SEG.fatores.length>1,bancoMfa:!!SEG.estado&&!(SEG.estado.sem_trava_mfa||[]).length,
       diasBackup:casa?0:segDias(PESSOAL.ultimoBackup),diasServidor:casa?0:segDias(ult),auditoria:casa?true:!!(pb&&!pb.length)},n=NUCLEO.segNota(c);
-    var p=panel("Proteção da conta",casa?"A sua conta na casa. O backup dos dados da casa é feito pelo dono.":"Quanto a conta e os dados estão protegidos hoje. O que falta se resolve nos quadros abaixo."),
+    var p=rkPainel("Proteção da conta",casa?"A sua conta na casa. O backup dos dados da casa é feito pelo dono.":"Quanto a conta e os dados estão protegidos hoje. O que falta se resolve nos quadros abaixo."),
       cls=n.nivel==="forte"?"forte":n.nivel==="média"?"media":"fraca";
     p.appendChild(h("div",{class:"segnota "+cls},h("b",{class:"n",text:String(n.nota)}),h("div",{class:"grow"},h("b",{text:"Proteção "+n.nivel}),h("div",{class:"sub",text:"de 100 pontos · "+EU.email})),h("div",{class:"barra"},h("i",{style:"width:"+n.nota+"%"}))));
     var ul=h("ul",{class:"wl sissaude"});p.appendChild(ul);
@@ -87,13 +87,13 @@
   /* ---------- 2. entrar com Face ID (passkeys do Supabase Auth) ---------- */
   function segAparelho(){var u=navigator.userAgent||"";return /iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Macintosh/.test(u)?"Mac":/Android/.test(u)?"Android":/Windows/.test(u)?"Windows":"Este aparelho"}
   function segPasskeys(){
-    var p=panel("Entrar com Face ID","Uma passkey guardada nas Chaves do iCloud: o iPhone confirma com o Face ID e o site entra sem digitar a senha. É só desta conta: cada pessoa cadastra a sua, no próprio aparelho. A senha continua valendo como alternativa."),
+    var p=rkPainel("Entrar com Face ID","Uma passkey guardada nas Chaves do iCloud: o iPhone confirma com o Face ID e o site entra sem digitar a senha. É só desta conta: cada pessoa cadastra a sua, no próprio aparelho. A senha continua valendo como alternativa."),
       st=h("p",{class:"sub",role:"status"}),ul=h("ul",{class:"wl"});
     var desligado=SEG.pkErro&&(SEG.pkErro.code==="passkey_disabled"||/passkey/i.test(SEG.pkErro.message||""));
     if(!passkeyOk())p.appendChild(h("p",{class:"sub",text:"Este navegador não aceita passkeys. No iPhone, use o Safari ou o app instalado na tela de início (iOS 16 ou mais novo)."}));
     if(desligado)p.appendChild(h("p",{class:"sub alerta",text:"⚠ Ainda não ligado no Supabase: o dono liga em Authentication → Passkeys (veja docs/seguranca.md). Até lá, entre com a senha."}));
     else if(SEG.pkErro)p.appendChild(h("p",{class:"sub",text:"Não consegui ver as passkeys agora ("+(SEG.pkErro.message||SEG.pkErro)+")."}));
-    (SEG.passkeys||[]).forEach(function(k){var rm=h("button",{type:"button",class:"ghostbtn",text:"Remover"});
+    (SEG.passkeys||[]).forEach(function(k){var rm=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Remover"});
       rm.onclick=function(){if(!confirm("Remover “"+(k.friendly_name||"passkey")+"”? Esse aparelho deixa de entrar com Face ID nesta conta (a senha continua valendo)."))return;
         rm.disabled=true;st.textContent="Removendo…";
         Promise.resolve().then(function(){return SB.auth.passkey.delete({passkeyId:k.id})}).then(function(r){if(r&&r.error)throw r.error;
@@ -103,7 +103,7 @@
     if(SEG.passkeys&&!SEG.passkeys.length)ul.appendChild(h("li",null,h("span",{class:"grow"},h("b",{text:"Nenhuma passkey"}),h("span",{class:"sub",text:"Hoje esta conta entra com e-mail e senha."}))));
     p.appendChild(ul);
     if(SEG.passkeys&&passkeyOk()&&SEG.passkeys.length<10){
-      var cad=h("button",{type:"button",text:"Cadastrar o Face ID deste aparelho"});
+      var cad=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Cadastrar o Face ID deste aparelho"});
       cad.onclick=function(){cad.disabled=true;st.textContent="Esperando o Face ID…";var nome=segAparelho()+" · "+dataBR(hojeISO());
         Promise.resolve().then(function(){return SB.auth.registerPasskey()}).then(function(r){if(r.error)throw r.error;
           /* o nome que o aparelho manda é genérico ("iCloud Keychain"): troca por um que diga qual é */
@@ -117,14 +117,14 @@
 
   /* ---------- 3. verificação em duas etapas (TOTP) ---------- */
   function segMfa(){
-    var p=panel("Verificação em duas etapas","Além da senha, um código de 6 dígitos de um app autenticador (Google Authenticator, Microsoft Authenticator, 1Password, Apple Senhas…). É opcional e vale só para esta conta."),
+    var p=rkPainel("Verificação em duas etapas","Além da senha, um código de 6 dígitos de um app autenticador (Google Authenticator, Microsoft Authenticator, 1Password, Apple Senhas…). É opcional e vale só para esta conta."),
       st=h("p",{class:"sub",role:"status"}),caixa=h("div");
     var ul=h("ul",{class:"wl"});
     if(!SEG.fatores.length)ul.appendChild(h("li",null,h("span",{class:"grow"},h("b",{text:"Desligada"}),h("span",{class:"sub",text:"Hoje a conta entra só com e-mail e senha."}))));
-    SEG.fatores.forEach(function(f){var b=h("button",{type:"button",class:"ghostbtn",text:"Desativar"});b.onclick=function(){segDesativar(f,caixa,st)};
+    SEG.fatores.forEach(function(f){var b=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Desativar"});b.onclick=function(){segDesativar(f,caixa,st)};
       ul.appendChild(h("li",null,h("span",{class:"grow"},h("b",{text:f.friendly_name||"App autenticador"}),h("span",{class:"sub",text:"cadastrado em "+segQuando(f.created_at)})),b))});
     p.appendChild(ul);
-    if(SEG.fatores.length<10){var at=h("button",{type:"button",class:SEG.fatores.length?"ghostbtn":null,text:SEG.fatores.length?"Cadastrar um app reserva":"Ativar a verificação em duas etapas"});
+    if(SEG.fatores.length<10){var at=h("button",{type:"button",class:SEG.fatores.length?"rac-btn rac-btn--sec":null,text:SEG.fatores.length?"Cadastrar um app reserva":"Ativar a verificação em duas etapas"});
       at.onclick=function(){at.disabled=true;segAtivar(caixa,st).then(function(){at.disabled=false},function(){at.disabled=false})};p.appendChild(h("div",{class:"vfil"},at))}
     if(SEG.semSql&&SEG.fatores.length)p.appendChild(h("p",{class:"sub",text:"⚠ O site já pede o código no login. Para o banco também recusar quem não passou pelo código, falta rodar o supabase/022_seguranca.sql."}));
     p.appendChild(caixa);p.appendChild(st);return p}
@@ -136,7 +136,7 @@
     return limpar.then(function(){return SB.auth.mfa.enroll({factorType:"totp",friendlyName:nome,issuer:"Dia a Dia RAC"})}).then(function(r){
       if(r.error)throw r.error;var d=r.data,t=d.totp||{};st.textContent="";
       var cod=h("input",{type:"text",inputmode:"numeric",autocomplete:"one-time-code",maxlength:"6",placeholder:"000000","aria-label":"Código de 6 dígitos"}),
-        ok=h("button",{type:"submit",text:"Confirmar e ativar"}),can=h("button",{type:"button",class:"ghostbtn",text:"Cancelar"}),m=h("p",{class:"sub",role:"status"});
+        ok=h("button",{type:"submit",text:"Confirmar e ativar"}),can=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Cancelar"}),m=h("p",{class:"sub",role:"status"});
       var f=h("form",{class:"iabox"},h("b",{text:"1. No app autenticador, adicione uma conta lendo o QR code"}),
         h("div",{class:"segqr"},t.qr_code?h("img",{src:t.qr_code,alt:"QR code para o app autenticador"}):null,h("span",{class:"sub",text:"Sem câmera? Digite esta chave no app:"}),h("code",{text:t.secret||""})),
         h("b",{text:"2. Digite o código de 6 dígitos que o app mostrar"}),h("div",{class:"vfil"},cod,ok,can),m,
@@ -155,7 +155,7 @@
   function segDesativar(fator,caixa,st){
     caixa.innerHTML="";st.textContent="";
     var ultimo=SEG.fatores.length===1,cod=h("input",{type:"text",inputmode:"numeric",autocomplete:"one-time-code",maxlength:"6",placeholder:"000000","aria-label":"Código atual"}),
-      ok=h("button",{type:"submit",text:"Desativar"}),can=h("button",{type:"button",class:"ghostbtn",text:"Cancelar"}),m=h("p",{class:"sub",role:"status"});
+      ok=h("button",{type:"submit",text:"Desativar"}),can=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Cancelar"}),m=h("p",{class:"sub",role:"status"});
     var f=h("form",{class:"iabox"},h("b",{text:"Desativar “"+(fator.friendly_name||"app")+"”"}),
       h("p",{class:"sub",text:(ultimo?"É o único app: a conta volta a entrar só com a senha. ":"")+"Para confirmar, digite um código atual do app."}),h("div",{class:"vfil"},cod,ok,can),m);
     can.onclick=function(){caixa.innerHTML=""};
@@ -181,8 +181,8 @@
         var cont={};Object.keys(tabs).forEach(function(t){cont[t]=tabs[t].length});
         return segEvento("exportacao",{formato:"json",motivo:motivo||"manual",tabelas:cont,fora:fora.length,falhas:falhas,sha256:arq,tamanho:txt.length}).then(function(){return {tabelas:cont,fora:fora,falhas:falhas,sha256:arq,tamanho:txt.length}})})})}
   function segBackupPainel(){
-    var p=panel("Backup e exportação","Uma cópia de todos os seus dados (Mercado, lista, Eddie, Olivia, veículos, documentos, bebê, saúde, MBA, carreira e o resto do pessoal) para guardar fora do site."),
-      st=h("p",{class:"sub",role:"status"}),js=h("button",{type:"button",text:"Baixar backup (JSON)"}),zp=h("button",{type:"button",class:"ghostbtn",text:"Pacote .zip (JSON + Excel)"}),za=h("button",{type:"button",class:"ghostbtn",text:"Pacote com fotos e PDFs"});
+    var p=rkPainel("Backup e exportação","Uma cópia de todos os seus dados (Mercado, lista, Eddie, Olivia, veículos, documentos, bebê, saúde, MBA, carreira e o resto do pessoal) para guardar fora do site."),
+      st=h("p",{class:"sub",role:"status"}),js=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Baixar backup (JSON)"}),zp=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Pacote .zip (JSON + Excel)"}),za=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Pacote com fotos e PDFs"});
     function trava(v){js.disabled=zp.disabled=za.disabled=v}
     js.onclick=function(){trava(true);segExportar(function(t){st.textContent=t}).then(function(r){trava(false);
       st.textContent="✓ Backup baixado ("+sisKb(r.tamanho)+"): "+Object.keys(r.tabelas).map(function(k){return k+" "+r.tabelas[k]}).join(", ")+"."+(r.fora.length?" Ficaram de fora "+r.fora.length+" segredos (senhas, chaves, tokens).":"")+(r.falhas.length?" ⚠ Não li: "+r.falhas.join("; "):"")})
@@ -199,8 +199,8 @@
 
   /* ---------- 4. restauração: lê, confere, mostra a prévia e só grava depois da confirmação ---------- */
   function segRestaurarPainel(){
-    var p=panel("Restaurar um backup","Escolha um backup (.json ou .zip). Antes de gravar, o site confere o arquivo, compara com o que existe hoje e mostra o que entraria. Nada é apagado."),
-      inp=h("input",{type:"file",accept:".json,.zip,application/json,application/zip",hidden:""}),b=h("button",{type:"button",class:"ghostbtn",text:"Escolher o arquivo do backup"}),
+    var p=rkPainel("Restaurar um backup","Escolha um backup (.json ou .zip). Antes de gravar, o site confere o arquivo, compara com o que existe hoje e mostra o que entraria. Nada é apagado."),
+      inp=h("input",{type:"file",accept:".json,.zip,application/json,application/zip",hidden:""}),b=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Escolher o arquivo do backup"}),
       area=h("div",{class:"segprev"});
     b.onclick=function(){inp.click()};
     inp.onchange=function(){var f=inp.files[0];inp.value="";if(f)segPrevia({nome:f.name,ler:function(){return bkpLerArquivo(f)}},area)};
@@ -250,7 +250,7 @@
       it.invalidas.slice(0,5).forEach(function(x){w.appendChild(h("li",{class:"alerta"},h("span",{class:"grow"},h("b",{text:"Inválida (não entra)"}),h("span",{class:"sub",text:segRot(it.t,x.linha)+" · "+x.motivo}))))});
       area.appendChild(d)});
     var cCopia=h("input",{type:"checkbox",checked:""}),cSub=h("input",{type:"checkbox"}),cConta=h("input",{type:"checkbox"}),
-      grava=h("button",{type:"button"}),can=h("button",{type:"button",class:"ghostbtn segdesc",text:"Descartar a prévia"}),st=h("p",{class:"sub",role:"status"});
+      grava=h("button",{type:"button"}),can=h("button",{type:"button",class:"rac-btn rac-btn--sec segdesc",text:"Descartar a prévia"}),st=h("p",{class:"sub",role:"status"});
     area.appendChild(h("label",null,cCopia,h("span",{text:"Antes de gravar, baixar uma cópia (JSON) do que existe hoje."})));
     if(T.diferentes)area.appendChild(h("label",null,cSub,h("span",{text:"Também trocar "+(T.diferentes===1?"a linha que mudou":"as "+T.diferentes+" linhas que mudaram")+" pelo que está no backup (sem marcar, o que existe hoje fica como está)."})));
     if(plano.outraConta)area.appendChild(h("label",null,cConta,h("span",{class:"alerta",text:"Este backup é de outra conta. Quero trazer os dados dele para esta conta."})));
@@ -268,7 +268,7 @@
       .then(function(){return segAnexos(anexos,B.conta,plano,feito,function(t){st.textContent=t})})
       .then(function(){return segEvento("restauracao",{arquivo:fonte.nome,criado:B.criado,formato:B.versao,outraConta:plano.outraConta,inseridas:feito.inseridas,substituidas:feito.substituidas,conferencias:feito.conferencias||0,anexos:feito.anexos,anexosIgnorados:feito.ignorados||0,congeladas:plano.congeladas||0,docsInvalidos:plano.docsInvalidos||0})})
       .then(function(){fimT();st.textContent="✓ Restaurado: "+segN(feito.inseridas,"linha nova","linhas novas")+(feito.substituidas?", "+segN(feito.substituidas,"trocada","trocadas"):"")+(feito.conferencias?", "+feito.conferencias+(feito.conferencias===1?" conferência restaurada":" conferências restauradas"):"")+(feito.anexos||feito.anexosExistentes?", "+feito.anexos+" anexos enviados ("+feito.anexosExistentes+" já existiam)":"")+(feito.ignorados?"; "+feito.ignorados+(feito.ignorados===1?" anexo fiscal ignorado (sem documento válido)":" anexos fiscais ignorados (sem documento válido)"):"")+".";
-        var r=h("button",{type:"button",text:"Recarregar o site"});r.onclick=function(){location.reload()};area.appendChild(h("div",{class:"vfil"},r))})
+        var r=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Recarregar o site"});r.onclick=function(){location.reload()};area.appendChild(h("div",{class:"vfil"},r))})
       .catch(function(e){fimT();st.textContent="Parou com erro: "+e.message+". Gravado até aqui: "+feito.inseridas+" novas, "+feito.substituidas+" trocadas. Nada foi apagado; pode abrir a prévia de novo (o que já entrou aparece como igual).";
         logErro("restaurar",e);segEvento("restauracao",{arquivo:fonte.nome,erro:String(e.message).slice(0,300),inseridas:feito.inseridas,substituidas:feito.substituidas})})};
     area.appendChild(h("div",{class:"vfil"},grava,can));area.appendChild(st)}
@@ -296,10 +296,10 @@
     if(r.ok!=null)p.push(r.ok?"tudo certo":(r.problemas||[]).length+" problemas");if(r.sha256)p.push("SHA-256 "+r.sha256.slice(0,12)+"…");
     return p.join(" · ")}
   function segHistorico(){
-    var p=panel("Histórico de backups","Os backups automáticos (todo domingo, no cofre privado do servidor; ficam os 8 mais novos) e o registro do que foi feito nesta Central."),st=h("p",{class:"sub",role:"status"});
+    var p=rkPainel("Histórico de backups","Os backups automáticos (todo domingo, no cofre privado do servidor; ficam os 8 mais novos) e o registro do que foi feito nesta Central."),st=h("p",{class:"sub",role:"status"});
     p.appendChild(h("h3",{class:"mbag",text:"No servidor"}));var ul=h("ul",{class:"wl acab"});p.appendChild(ul);
     if(!SEG.servidor||!SEG.servidor.length)ul.appendChild(h("li",null,h("span",{class:"sub",text:SEG.servidor?"Ainda nenhum. O primeiro sai no domingo, com a rotina das 6h.":"Não consegui ver o cofre de backups agora."})));
-    (SEG.servidor||[]).forEach(function(f){var nome=f.name,bx=h("button",{type:"button",class:"ghostbtn",text:"Baixar"}),cf=h("button",{type:"button",class:"ghostbtn",text:"Conferir"}),pv=h("button",{type:"button",class:"ghostbtn",text:"Prévia da restauração"});
+    (SEG.servidor||[]).forEach(function(f){var nome=f.name,bx=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Baixar"}),cf=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Conferir"}),pv=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Prévia da restauração"});
       bx.onclick=function(){SB.storage.from("backups").download(EU.id+"/"+nome).then(function(x){if(x.data)baixarArquivo(x.data,"rac-backup-servidor-"+nome)})};
       cf.onclick=function(){cf.disabled=true;st.textContent="Conferindo "+nome+"…";sisTesteRestauracao(f).then(function(r){cf.disabled=false;st.textContent=r.ok?"✓ "+nome+" restauraria tudo (JSON íntegro, todas as tabelas, sem repetidos).":"⚠ "+nome+": "+r.problemas.join("; ");
         segEvento("teste_restauracao",{arquivo:nome,ok:r.ok,problemas:r.problemas})},function(e){cf.disabled=false;st.textContent="Não consegui conferir: "+e.message})};
@@ -315,7 +315,7 @@
 
   /* ---------- 6. auditoria ---------- */
   function segAuditoria(){
-    var p=panel("Auditoria","O que o banco permite, conferido de dentro dele (só nomes de tabelas e regras, nenhum dado), e o resultado da revisão do código."),ul=h("ul",{class:"wl sissaude"}),st=h("p",{class:"sub",role:"status"});p.appendChild(ul);
+    var p=rkPainel("Auditoria","O que o banco permite, conferido de dentro dele (só nomes de tabelas e regras, nenhum dado), e o resultado da revisão do código."),ul=h("ul",{class:"wl sissaude"}),st=h("p",{class:"sub",role:"status"});p.appendChild(ul);
     function li(ok,rot,txt){ul.appendChild(h("li",{class:ok?null:"alerta"},h("span",{class:"sisdot",text:ok?"✓":"⚠"}),h("span",{class:"grow"},h("b",{text:rot}),h("span",{class:"sub",text:txt}))))}
     var e=SEG.estado;
     if(!e)li(false,"Conferência do banco","Falta rodar o supabase/022_seguranca.sql (cria a conferência, o registro e a trava da 2ª etapa).");
@@ -336,14 +336,14 @@
      "Corrigido: o backup baixado não levava a lista nem o diário do bebê, e levava a chave do Google Maps.",
      "Recomendado: ligar \"Leaked password protection\" e conferir o tamanho mínimo da senha em Authentication (painel do Supabase)."].forEach(function(t){ur.appendChild(h("li",{class:"sub",text:"• "+t}))});
     p.appendChild(rv);
-    if(e){var b=h("button",{type:"button",class:"ghostbtn",text:"Conferir de novo"});b.onclick=function(){b.disabled=true;Promise.resolve().then(function(){return SB.rpc("seguranca_estado")}).then(function(r){if(r.error)throw r.error;SEG.estado=r.data;
+    if(e){var b=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Conferir de novo"});b.onclick=function(){b.disabled=true;Promise.resolve().then(function(){return SB.rpc("seguranca_estado")}).then(function(r){if(r.error)throw r.error;SEG.estado=r.data;
       var pr=segProblemasBanco(r.data);return segEvento("auditoria",{ok:!pr.length,problemas:pr})}).then(function(){renderSeguranca()},function(x){b.disabled=false;st.textContent="Não consegui conferir: "+x.message})};
       p.appendChild(h("div",{class:"vfil"},b))}
     p.appendChild(st);return p}
 
   /* ---------- 7. recuperação ---------- */
   function segRecuperacao(){
-    var p=panel("Se perder o acesso","Guarde estas orientações. Elas valem para a senha e para o app autenticador."),ul=h("ul",{class:"clean"});p.appendChild(ul);
+    var p=rkPainel("Se perder o acesso","Guarde estas orientações. Elas valem para a senha e para o app autenticador."),ul=h("ul",{class:"clean"});p.appendChild(ul);
     ["Face ID: se o aparelho for perdido, remova a passkey dele aqui (de outro aparelho) ou entre com a senha. As passkeys ficam nas Chaves do iCloud e voltam num iPhone novo com o mesmo Apple ID.",
      "Esqueceu a senha: na tela de entrar, digite o e-mail e toque em Esqueci a senha. O link chega por e-mail; com a verificação em duas etapas ligada, o código continua sendo pedido.",
      "Perdeu o celular do app: entre com o app reserva (cadastre um noutro aparelho, como o tablet ou o 1Password) e desative o app perdido aqui.",

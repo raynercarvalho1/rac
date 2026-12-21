@@ -18,6 +18,10 @@
     if(titulo||opc.acao)c.appendChild(h("div",{class:"rac-card-cab"},titulo?h("h3",{class:"rac-t-cartao",text:titulo}):null,opc.acao||null));
     if(opc.sub)c.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:opc.sub}));
     c.appendChild(filhos);if(opc.origem)c.appendChild(h("div",{class:"rac-card-rod rac-t-legenda",text:opc.origem}));return c}
+  /* Lote 10 (21/12/2026): o cartão do Design System no lugar do panel() antigo, com o mesmo uso (devolve o cartão; o conteúdo entra com appendChild) */
+  function rkPainel(titulo,sub,opc){opc=opc||{};var c=h("div",{class:"rac-card rac-card--legado"+(opc.classe?" "+opc.classe:"")});   /* --legado: em bloco, sem o espaço do flex entre os filhos antigos */
+    if(titulo)c.appendChild(h("div",{class:"rac-card-cab"},h("h3",{class:"rac-t-cartao",text:titulo}),opc.acao||null));
+    if(sub)c.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:sub}));return c}
   /* variação com seta: pct positivo ou negativo; pior = "alta" quando subir é ruim (gasto) ou "queda" quando cair é ruim (prontidão) */
   function rkDelta(pct,pior,textoExtra){
     if(pct==null||!isFinite(pct))return null;

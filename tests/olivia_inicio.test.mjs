@@ -33,7 +33,7 @@ function montar() {
   const gravados = [];
   const SB = { from: () => ({ insert: (d) => { gravados.push(["insert", d]); return { select: () => ({ single: () => Promise.resolve({ data: { id: "r1", arquivos: [] }, error: null }) }) }; },
     update: (d) => { gravados.push(["update", d]); return { eq: () => ({ select: () => ({ single: () => Promise.resolve({ data: { id: "r1", arquivos: [] }, error: null }) }) }) }; } }) };
-  const ctx = vm.createContext({ console, Promise, Object, Array, JSON, Date, Math, String, Number, Error, isFinite, parseInt, parseFloat, RegExp, h, panel: (t) => h("div", { class: "panel" }, h("h2", { text: t })), hojeISO: () => "2026-12-02", dataBR: (i) => String(i).split("-").reverse().join("/"), fmtN: (v) => String(v), SB, sbOk: (r) => { if (r.error) throw new Error(r.error.message); return r.data; },
+  const ctx = vm.createContext({ console, Promise, Object, Array, JSON, Date, Math, String, Number, Error, isFinite, parseInt, parseFloat, RegExp, h, panel: (t) => h("div", { class: "panel" }, h("h2", { text: t })), rkPainel: (t) => h("div", { class: "rac-card" }, h("h3", { text: t })), hojeISO: () => "2026-12-02", dataBR: (i) => String(i).split("-").reverse().join("/"), fmtN: (v) => String(v), SB, sbOk: (r) => { if (r.error) throw new Error(r.error.message); return r.data; },
     NUCLEO: N, atuModulo() {}, window: {}, document: {}, location: {}, localStorage: { getItem: () => null, setItem() {} } });
   /* a configuração dos integrantes e dos tipos vem da fonte da Família (js/fonte-familia.js, Fase 2 · A4), que o site carrega antes da tela */
   for (const f of ["js/fontes.js", "js/fonte-familia.js"]) vm.runInContext(ler(f), ctx, { filename: f });

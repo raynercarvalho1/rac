@@ -3973,8 +3973,23 @@ Família e da Casa.
 - **Metas de saúde e hábitos**: quadro "Metas da semana" na Saúde (sono, treinos, minutos de intensidade e passos, este opcional), metas novas nos Ajustes da Saúde e widget `saude.metas` na Minha Casa. Nenhuma meta de dinheiro.
 - Sem migration. Testes: novo `tests/lote9.test.mjs`; `tests/saude_regras.test.mjs` e `tests/saude_tela.test.mjs` com as preferências novas; `financas`, `intelligence_tela` e `mercado_alertas_push` ajustados ao lote.
 
+- Publicado e conferido: PR #324 (merge 68b0839) com CI completo verde; função `garmin` versão 47 pelo workflow, os 10 arquivos iguais à `main`; o atalho com chave inválida responde 401 com a mensagem certa; site servindo 2026-12-20.10.
+
 ### 2. O que estamos fazendo
-- Publicação (função `garmin` e site) e conferência; depois, validação do dono no iPhone.
+- Validação do dono no iPhone (autorizada para depois dos lotes 9 e 10).
 
 ### 3. O que vamos fazer
 - Lote 10: telas antigas no Design System, inclusive as da casa.
+
+## 21/12/2026 · Lote 10 da auditoria: telas da casa no Design System (versão 2026-12-20.11)
+
+### 1. O que fizemos
+- Família (Olivia, Eddie, Veículos, Documentos), Lista, Alimentação, Pedidos online, Central Fiscal (com as notas do e-mail) e Segurança trocaram o `panel()` e o `ghostbtn` pelo cartão do Design System (`rkPainel`, novo em `js/kit.js`) e pelos botões `rac-btn`; os estados antigos de carregando e de erro (`loading()`, `failed()`) de todas as telas passam a ter o desenho do `rkEstado`.
+- Ficaram como estavam, de propósito: a Central de Compras da casa (decisão do dono de 29/11/2026) e o Radar, que aparece dentro dela. As telas só do dono ainda no padrão antigo (Sistema, Painel, Newsletter, MBA e as pausadas) seguem na consolidação contínua.
+- Sem SQL e sem função. Testes: novo `tests/lote10_design_system.test.mjs`; testes que simulavam o `panel()` ou liam as dependências ajustados. Visual (`scripts/validacao_visual_lote10.mjs`) no iPhone 16 Pro Max (440 × 956), casa e dono, claro e escuro: sem rolagem lateral, sem texto cortado e sem cartão antigo.
+
+### 2. O que estamos fazendo
+- Publicação e conferência; depois, a validação do dono no iPhone dos lotes 9 e 10.
+
+### 3. O que vamos fazer
+- Roteiro de 10 lotes da auditoria completo depois da validação do dono.

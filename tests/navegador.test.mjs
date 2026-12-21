@@ -407,8 +407,8 @@ test("Segurança: 375 px, backup sem segredos, restauração com prévia e confi
       document.documentElement.classList.add("logado"); document.getElementById("gate").hidden = true;
       location.hash = "#seguranca";
     });
-    await pag.waitForSelector("#seguranca-view h2", { timeout: 20000 });
-    const paineis = await pag.evaluate(() => [...document.querySelectorAll("#seguranca-view h2")].map((x) => x.textContent));
+    await pag.waitForSelector("#seguranca-view h3", { timeout: 20000 });
+    const paineis = await pag.evaluate(() => [...document.querySelectorAll("#seguranca-view h3.rac-t-cartao")].map((x) => x.textContent));
     assert.deepEqual(paineis, ["Proteção da conta", "Entrar com Face ID", "Verificação em duas etapas", "Backup e exportação", "Restaurar um backup", "Histórico de backups", "Auditoria", "Se perder o acesso"]);
     const largura = await pag.evaluate(() => document.documentElement.scrollWidth);
     assert.ok(largura <= 375, "sem rolagem para o lado no iPhone (" + largura + " px)");
@@ -438,7 +438,7 @@ test("Segurança: 375 px, backup sem segredos, restauração com prévia e confi
 
     /* MFA: cadastrar o app (QR code + código) e, no login, o código antes de entrar */
     await pag.evaluate(() => renderSeguranca());
-    await pag.waitForSelector("#seguranca-view h2");
+    await pag.waitForSelector("#seguranca-view h3");
     await pag.evaluate(() => [...document.querySelectorAll("#seguranca-view button")].find((b) => /Ativar a verificação/.test(b.textContent)).click());
     await pag.waitForSelector(".segqr img");
     await pag.fill("#seguranca-view form.iabox input", "123456");
@@ -501,9 +501,9 @@ test("Face ID: entrar com passkey no login, cadastrar, listar e remover na Centr
     /* Central de quem é da casa: vê o Face ID e cadastra o seu */
     await pag.evaluate(() => { __pk.chamadas.length = 0; SB = __sbFalso; PAPEL = "casa"; EU = { id: "membro-teste", email: "casa@exemplo.invalid" }; PESSOAL = {};
       document.documentElement.classList.add("logado", "casa"); document.getElementById("gate").hidden = true; location.hash = "#seguranca"; });
-    await pag.waitForSelector("#seguranca-view h2", { timeout: 20000 });
-    const tela = await pag.evaluate(() => { const p = [...document.querySelectorAll("#seguranca-view .panel")].find((x) => x.querySelector("h2").textContent === "Entrar com Face ID");
-      return { paineis: [...document.querySelectorAll("#seguranca-view h2")].map((x) => x.textContent), itens: [...p.querySelectorAll("li b")].map((b) => b.textContent),
+    await pag.waitForSelector("#seguranca-view h3", { timeout: 20000 });
+    const tela = await pag.evaluate(() => { const p = [...document.querySelectorAll("#seguranca-view .rac-card")].find((x) => (x.querySelector("h3") || {}).textContent === "Entrar com Face ID");
+      return { paineis: [...document.querySelectorAll("#seguranca-view h3.rac-t-cartao")].map((x) => x.textContent), itens: [...p.querySelectorAll("li b")].map((b) => b.textContent),
         largura: document.documentElement.scrollWidth }; });
     assert.deepEqual(tela.paineis, ["Proteção da conta", "Entrar com Face ID", "Verificação em duas etapas", "Se perder o acesso"]);   // 096: a casa não recebe notificações (o painel da Entrega 5 saiu)
     assert.deepEqual(tela.itens, ["iPhone · 30/10/2026"]); assert.ok(tela.largura <= 375);

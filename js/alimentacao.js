@@ -32,16 +32,16 @@
   function renderAlimentacao(sub,id){
     if(sub!=="novo"&&sub!=="editar"&&sub!=="pedido"){location.replace("#mercado/area/delivery");return}
     var root=$("#alimentacao-view");root.innerHTML="";
-    var topo=panel(sub==="novo"?"Novo pedido":sub==="editar"?"Editar pedido":"Pedido","Pedido de delivery ou restaurante. O histórico e os gráficos estão no painel Delivery da Central de Compras. Supermercado, açougue, padaria e hortifrúti continuam no Mercado.");
-    topo.appendChild(h("div",{class:"vfil"},h("a",{class:"ghostbtn",href:"#mercado/area/delivery",text:"‹ Painel Delivery"})));root.appendChild(topo);
-    var corpo=h("div",{class:"stack"},h("div",{class:"panel"},loading()));root.appendChild(corpo);
+    var topo=rkPainel(sub==="novo"?"Novo pedido":sub==="editar"?"Editar pedido":"Pedido","Pedido de delivery ou restaurante. O histórico e os gráficos estão no painel Delivery da Central de Compras. Supermercado, açougue, padaria e hortifrúti continuam no Mercado.");
+    topo.appendChild(h("div",{class:"vfil"},h("a",{class:"rac-btn rac-btn--sec",href:"#mercado/area/delivery",text:"‹ Painel Delivery"})));root.appendChild(topo);
+    var corpo=h("div",{class:"stack"},h("div",{class:"rac-card rac-card--legado"},loading()));root.appendChild(corpo);
     aliCarregar().then(function(){corpo.innerHTML="";
       if(sub==="novo"){corpo.appendChild(aliForm(null));return}
       var p=ALI.pedidos.ok&&ALI.pedidos.v.filter(function(x){return x.id===id})[0];
-      if(!p){corpo.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"Esse pedido não foi encontrado."}),h("a",{class:"ghostbtn",href:"#mercado/area/delivery",text:"Ver o painel Delivery"})));return}
+      if(!p){corpo.appendChild(h("div",{class:"rac-card rac-card--legado"},h("p",{class:"empty",text:"Esse pedido não foi encontrado."}),h("a",{class:"rac-btn rac-btn--sec",href:"#mercado/area/delivery",text:"Ver o painel Delivery"})));return}
       if(sub==="editar"){corpo.appendChild(aliForm(p));return}
-      var d=panel(p.estabelecimento,aliPlat(p)+" · "+dataBR(p.data));d.appendChild(aliDetalhe(p));corpo.appendChild(d)})
-    .catch(function(e){corpo.innerHTML="";corpo.appendChild(h("div",{class:"panel"},failed(function(){aliEsquecer();renderAlimentacao(sub,id)},e)))})}
+      var d=rkPainel(p.estabelecimento,aliPlat(p)+" · "+dataBR(p.data));d.appendChild(aliDetalhe(p));corpo.appendChild(d)})
+    .catch(function(e){corpo.innerHTML="";corpo.appendChild(h("div",{class:"rac-card rac-card--legado"},failed(function(){aliEsquecer();renderAlimentacao(sub,id)},e)))})}
 
   function aliPlat(p){return NUCLEO.AL_PLATAFORMAS[p.plataforma]||p.plataforma}
 
@@ -59,19 +59,19 @@
     if(x.observacoes)d.appendChild(h("p",{text:x.observacoes}));
     if((x.arquivos||[]).length){var fotos=h("div",{class:"vfil alfotos"},h("span",{class:"sub",text:"Carregando as fotos…"}));d.appendChild(fotos);
       SB.storage.from("familia").createSignedUrls(x.arquivos.map(function(a){return a.path}),3600).then(function(r){fotos.innerHTML="";
-        (r.data||[]).forEach(function(u,i){if(!u.signedUrl)return;var a=x.arquivos[i];fotos.appendChild(/^image\//.test(a.tipo||"")?h("a",{href:u.signedUrl,target:"_blank",rel:"noopener"},h("img",{src:u.signedUrl,alt:a.nome||"Foto do comprovante",loading:"lazy"})):h("a",{class:"ghostbtn",href:u.signedUrl,target:"_blank",rel:"noopener",text:"📎 "+(a.nome||"arquivo")}))})},
+        (r.data||[]).forEach(function(u,i){if(!u.signedUrl)return;var a=x.arquivos[i];fotos.appendChild(/^image\//.test(a.tipo||"")?h("a",{href:u.signedUrl,target:"_blank",rel:"noopener"},h("img",{src:u.signedUrl,alt:a.nome||"Foto do comprovante",loading:"lazy"})):h("a",{class:"rac-btn rac-btn--sec",href:u.signedUrl,target:"_blank",rel:"noopener",text:"📎 "+(a.nome||"arquivo")}))})},
         function(){fotos.innerHTML="";fotos.appendChild(h("span",{class:"sub",text:"Não consegui abrir as fotos agora."}))})}
-    var ap=h("button",{type:"button",class:"ghostbtn",text:"Apagar este pedido"}),st=h("span",{class:"sub",role:"status"});
+    var ap=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Apagar este pedido"}),st=h("span",{class:"sub",role:"status"});
     ap.onclick=function(){if(!confirm("Apagar o pedido de "+brl(x.total_pago)+" em "+x.estabelecimento+" ("+dataBR(x.data)+")? Os itens e as fotos saem junto."))return;
       ap.disabled=true;st.textContent="Apagando…";
       SB.from("pedidos").delete().eq("id",x.id).then(sbOk).then(function(){var ps=(x.arquivos||[]).map(function(a){return a.path}).filter(Boolean);return ps.length?SB.storage.from("familia").remove(ps).catch(function(){}):null})
         .then(function(){ALI.aberto=null;aliEsquecer();location.hash="#mercado/area/delivery"},function(e){ap.disabled=false;st.textContent="Não consegui apagar ("+e.message+")."})};
-    d.appendChild(h("div",{class:"vfil"},h("a",{class:"ghostbtn pri",href:"#alimentacao/editar/"+x.id,text:"Editar"}),ap,st));return d}
+    d.appendChild(h("div",{class:"vfil"},h("a",{class:"rac-btn rac-btn--pri",href:"#alimentacao/editar/"+x.id,text:"Editar"}),ap,st));return d}
 
   /* ---------- Pratos e preços: o histórico de cada item por estabelecimento (pratos não se misturam com o Mercado) ---------- */
   function aliForm(ant){
     var novo=!ant,id=novo?novoId():ant.id,salvando=false,dupOk=false,origem=novo?"manual":ant.origem||"manual";
-    var p=panel(novo?"＋ Novo pedido":"Editar pedido",novo?"Preencha olhando o pedido ou o recibo. As fotos são opcionais e ficam como comprovante. Nada é gravado antes do Salvar.":"Corrija o que precisar. Os valores anteriores ficam guardados no pedido."),f=h("div",{class:"wform"});
+    var p=rkPainel(novo?"＋ Novo pedido":"Editar pedido",novo?"Preencha olhando o pedido ou o recibo. As fotos são opcionais e ficam como comprovante. Nada é gravado antes do Salvar.":"Corrija o que precisar. Os valores anteriores ficam guardados no pedido."),f=h("div",{class:"wform"});
     var campo=function(rot,el){return h("label",null,rot,el)},num=function(v,ph){return h("input",{type:"text",inputmode:"decimal",placeholder:ph||"0,00",value:v==null||v===0?"":String(v).replace(".",",")})};
     var estabs={};(ALI.pedidos.ok?ALI.pedidos.v:[]).forEach(function(x){estabs[x.estabelecimento]=1});
     var est=h("input",{type:"text",list:"ali-estabs",maxlength:"120",placeholder:"Ex.: Pizzaria do bairro",value:ant?ant.estabelecimento:""}),dl=h("datalist",{id:"ali-estabs"},Object.keys(estabs).sort().map(function(e){return h("option",{value:e})}));
@@ -84,13 +84,13 @@
     var itensBox=h("div",{class:"alitens"}),regs=[];
     function linha(it){it=it||{};var r={desc:h("input",{type:"text",maxlength:"160",placeholder:"Item (ex.: Pizza grande)",value:it.descricao||""}),qtd:h("input",{type:"text",inputmode:"decimal",value:it.qtd!=null?String(it.qtd).replace(".",","):"1","aria-label":"Quantidade"}),
         tot:num(it.total!=null?it.total:null),desc2:num(it.desconto||null,"desconto"),obs:h("input",{type:"text",maxlength:"300",placeholder:"Observação (ex.: sem cebola)",value:it.observacao||""}),produto_id:it.produto_id||null};
-      var tira=h("button",{type:"button",class:"ghostbtn",text:"×","aria-label":"Tirar este item"});
+      var tira=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"×","aria-label":"Tirar este item"});
       r.row=h("div",{class:"alitem"},h("div",{class:"two"},campo("Item",r.desc),campo("Qtd",r.qtd),campo("Total da linha (R$)",r.tot),campo("Desconto do item",r.desc2)),h("div",{class:"vfil"},r.obs,tira));
       tira.onclick=function(){r.row.remove();regs.splice(regs.indexOf(r),1);mudou()};
       [r.desc,r.qtd,r.tot,r.desc2].forEach(function(x){x.addEventListener("input",mudou)});return r}
     function addLinha(it){var r=linha(it);regs.push(r);itensBox.appendChild(r.row);return r}
     (ant&&ant.itens.length?ant.itens:[null]).forEach(addLinha);
-    var mais=h("button",{type:"button",class:"ghostbtn",text:"＋ Item"});mais.onclick=function(){addLinha().desc.focus();mudou()};
+    var mais=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"＋ Item"});mais.onclick=function(){addLinha().desc.focus();mudou()};
     if(novo&&typeof iaLigada==="function"&&iaLigada())f.appendChild(iaBotao({modulo:"alimentacao",acao:"alimentacao.pedido",arquivos:function(){return [].slice.call(fotos.files||[])},
       demo:"DEMONSTRAÇÃO: a leitura do pedido com IA ainda não está ligada. Nada foi lido das fotos e nenhum campo foi preenchido. Preencha a conferência abaixo olhando o pedido.",
       real:function(){/* em DEMO nunca chega aqui; a leitura real é de uma próxima etapa (docs/alimentacao.md) */}}));
@@ -103,7 +103,7 @@
     f.appendChild(h("div",{class:"two"},Object.keys(V).map(function(k){return campo(V[k].rot,V[k].el)})));
     var conta=h("ul",{class:"wl alconta"});f.appendChild(conta);
     f.appendChild(h("div",{class:"two"},campo("Total pago (R$)",total)));f.appendChild(campo("Observações",obs));
-    var salvar=h("button",{type:"button",text:"Salvar pedido"}),falta=h("p",{class:"sub",role:"status"}),cancel=h("a",{class:"ghostbtn",href:"#mercado/area/delivery",text:"Cancelar"});
+    var salvar=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Salvar pedido"}),falta=h("p",{class:"sub",role:"status"}),cancel=h("a",{class:"rac-btn rac-btn--sec",href:"#mercado/area/delivery",text:"Cancelar"});
     f.appendChild(h("div",{class:"qrsave"},salvar,cancel,falta));p.appendChild(f);
     [est,data,plat,modo,total,numero].concat(Object.keys(V).map(function(k){return V[k].el})).forEach(function(x){x.addEventListener("input",mudou);x.addEventListener("change",mudou)});
     function coletar(){var o={id:id,estabelecimento:est.value.trim(),data:data.value,hora:hora.value||null,plataforma:plat.value,modo:modo.value,numero:numero.value.trim()||null,pagamento:pag.value.trim()||null,

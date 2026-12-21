@@ -124,7 +124,7 @@ Mais `tests/workspace_tela.test.mjs` (comportamento) e `tests/design_system.test
 
 | Item | Evidência | Lote sugerido |
 |---|---|---|
-| Migrar as telas no padrão antigo (`panel()`, `wCard()`, `ghostbtn`) para `rkCard`, `rkBtn` e `rkEstado`, uma tela por vez, com comparação antes × depois | seção 2 | contínuo, junto de cada módulo (a Lista e a Família primeiro) |
+| Migrar as telas no padrão antigo (`panel()`, `wCard()`, `ghostbtn`) para `rkCard`, `rkBtn` e `rkEstado`, uma tela por vez, com comparação antes × depois | seção 2 | contínuo, junto de cada módulo (a Lista e a Família primeiro) Lote 10 da auditoria (21/12/2026): feitas as telas da casa (Família, Olivia, Lista, Alimentação, Pedidos online, Central Fiscal, Segurança) com `rkPainel`; faltam a Central de Compras e o Radar (só para o dono, decisão de 29/11/2026) e as telas só do dono (Sistema, Painel, Newsletter, MBA e as pausadas). |
 | Unificar as duas cópias de tokens (`index.html` e `css/rac.css`) | seção 2 | Lote 2 (limpeza oportuna) |
 | Janelas e menus: o Workspace tem folha e menu próprios; trocar pelo componente comum quando existir no kit | `js/workspace.js` (`wkFolha`, `wkMenu`) | Lote 2: extrair para `js/kit.js` |
 | Abas: o estilo das abas de página é novo; padronizar com as abas da Lista, Esportes e Saúde | seção 2 | Lote 2 |

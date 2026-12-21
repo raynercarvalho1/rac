@@ -3,7 +3,7 @@ titulo: Lote 9 da auditoria de 20/12/2026: anomalias, briefing pela Siri e metas
 tipo: estado
 categoria: estado
 tags: estado, sinais, siri, saude, metas
-estado: ativo
+estado: substituido
 origem: Lote 9 da auditoria
 data: 2026-12-21
 relacionados: estado/lote-8-auditoria-pergunte-ao-rac-e-revisao-da-semana, decisao/anomalias-siri-metas-sem-ia-e-sem-dinheiro

@@ -24,16 +24,16 @@
     var root=$("#lista-view");root.innerHTML="";
     var seg=h("div",{class:"seg famseg"},h("a",{href:"#lista","aria-pressed":String(COMPRAS.tipo==="compra"),text:"🛒 Compras"}),h("a",{href:"#lista/tarefas","aria-pressed":String(COMPRAS.tipo==="tarefa"),text:"✅ Tarefas da casa"}));
     root.appendChild(seg);
-    var p=panel(null),inp=h("input",{type:"text",class:"listainp",placeholder:COMPRAS.tipo==="compra"?"Adicionar à lista (ex.: 2 leite)":"Nova tarefa (ex.: trocar o filtro da água)",autocomplete:"off",list:"lista-sug",enterkeyhint:"done"});
-    var dl=h("datalist",{id:"lista-sug"}),add=h("button",{type:"button",text:"Adicionar"});listaAvisoEl=h("p",{class:"sub",role:"status"});
+    var p=rkPainel(null),inp=h("input",{type:"text",class:"listainp",placeholder:COMPRAS.tipo==="compra"?"Adicionar à lista (ex.: 2 leite)":"Nova tarefa (ex.: trocar o filtro da água)",autocomplete:"off",list:"lista-sug",enterkeyhint:"done"});
+    var dl=h("datalist",{id:"lista-sug"}),add=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Adicionar"});listaAvisoEl=h("p",{class:"sub",role:"status"});
     function enviar(){var v=inp.value.trim();if(!v){inp.focus();return}inp.value="";listaAdicionar(v.split(/\s*[;\n]\s*/),COMPRAS.tipo);inp.focus()}
     add.onclick=enviar;inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();enviar()}});
     p.appendChild(h("div",{class:"listaadd"},inp,add));p.appendChild(dl);p.appendChild(listaAvisoEl);
     var box=h("div",{class:"listabox",id:"listabox"},h("p",{class:"sub",text:"Carregando…"}));p.appendChild(box);root.appendChild(p);
     /* vinda do Notas: cola a lista inteira de uma vez */
-    var ta=h("textarea",{rows:"5",placeholder:"Cole aqui a lista do Notas (um item por linha; marcadores e caixinhas são ignorados)"}),imp=h("button",{type:"button",class:"ghostbtn",text:"Adicionar todos"});
+    var ta=h("textarea",{rows:"5",placeholder:"Cole aqui a lista do Notas (um item por linha; marcadores e caixinhas são ignorados)"}),imp=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Adicionar todos"});
     imp.onclick=function(){var linhas=ta.value.split(/\n/).filter(function(l){return l.trim()&&!/^\s*(?:☑|✅|✓|\[[xX]\])/.test(l)});ta.value="";listaAdicionar(linhas,COMPRAS.tipo)};
-    root.appendChild(h("details",{class:"panel famvals"},h("summary",{text:"Colar a lista do Notas"}),h("div",{class:"wform"},ta,h("div",{class:"vfil"},imp),h("p",{class:"sub",text:"Itens já marcados no Notas (☑) ficam de fora."}))));
+    root.appendChild(h("details",{class:"rac-card rac-card--legado famvals"},h("summary",{text:"Colar a lista do Notas"}),h("div",{class:"wform"},ta,h("div",{class:"vfil"},imp),h("p",{class:"sub",text:"Itens já marcados no Notas (☑) ficam de fora."}))));
     if(COMPRAS.tipo==="compra"){COMPRAS.meds=null;COMPRAS.estoqueAviso=null;root.appendChild(h("div",{class:"stack",id:"listaauto"}));root.appendChild(h("div",{class:"stack",id:"listarem"}));var prev=h("div",{class:"stack",id:"listaprev"});root.appendChild(prev);if(isOwner())root.appendChild(listaAtalhos())}
     listaCarregar().then(function(){desenharLista();if(COMPRAS.tipo==="compra")listaPrevisao();return listaSugestoes()}).then(function(s){dl.innerHTML="";s.slice(0,1500).forEach(function(n){dl.appendChild(h("option",{value:n}))})})
       .catch(function(e){box.innerHTML="";box.appendChild(h("p",{class:"empty",text:/lista|relation|schema cache/i.test(e.message)?"Falta rodar o supabase/009_lista.sql no Supabase para ligar a lista.":"Não consegui carregar ("+e.message+")."}));logErro("lista",e)});
@@ -106,7 +106,7 @@
       box.appendChild(rkCard("Possivelmente acabando",corpo,{sub:"Estimativa pelo intervalo entre as suas compras de cada produto nas notas do Mercado. Não é estoque: confira em casa antes de comprar.",classe:"acab-card"}));
       if(!hist.length)return;
       /* mais e menos comprados no último ano */
-      var pd=NUCLEO.padraoCompras(hist),d=h("details",{class:"panel famvals"},h("summary",{text:"Mais e menos comprados (último ano)"}));
+      var pd=NUCLEO.padraoCompras(hist),d=h("details",{class:"rac-card rac-card--legado famvals"},h("summary",{text:"Mais e menos comprados (último ano)"}));
       function tab(lista,cols,fn){var t=h("table",{class:"famtab"});t.appendChild(h("thead",null,h("tr",null,cols.map(function(c){return h("th",{text:c})}))));
         t.appendChild(h("tbody",null,lista.map(function(x){return h("tr",null,fn(x).map(function(v){return h("td",{text:v})}))})));return h("div",{class:"famtabw"},t)}
       d.appendChild(h("h3",{class:"mbag",text:"Os que mais aparecem nas suas notas"}));
@@ -116,12 +116,12 @@
     }).catch(function(e){box.innerHTML="";box.appendChild(rkCard("Possivelmente acabando",rkEstado("erro","Não consegui ler as notas do Mercado agora. A Lista continua funcionando."),{classe:"acab-card"}));logErro("lista (previsão)",e)})}
   /* ===== Atalhos do iPhone: a Siri e a nota compartilhada mandam itens direto para esta lista ===== */
   function listaAtalhos(){
-    var d=h("details",{class:"panel famvals"},h("summary",{text:"📱 Siri e a nota do iPhone"}));
+    var d=h("details",{class:"rac-card rac-card--legado famvals"},h("summary",{text:"📱 Siri e a nota do iPhone"}));
     var URL=((window.RACdados||{}).url||"")+"/functions/v1/garmin",PUB=(window.RACdados||{}).chave||"";
     d.appendChild(h("p",{class:"sub",text:"Atalhos no app Atalhos do iPhone: um para falar com a Siri (\"E aí Siri, Lista RAC\" → \"leite, pão e café\"), outro que lê a nota compartilhada \"Lista de compras\" toda vez que o Notas é fechado e traz para cá só o que for novo, o \"RAC anota\", que manda qualquer coisa ditada para a Caixa de entrada, e o \"RAC guarda\", que aparece no Compartilhar de qualquer app e manda uma foto ou um arquivo para a Caixa de entrada. Guia completo: docs/atalhos-iphone.md. A chave abaixo é o que libera os atalhos; ela vale para a casa toda (pode instalar no iPhone da Fernanda também)."}));
-    var st=h("p",{class:"sub",role:"status"}),gerar=h("button",{type:"button",text:PESSOAL.atalho?"Criar uma chave nova":"Criar a chave dos atalhos"}),out=h("div",{class:"stack"});
+    var st=h("p",{class:"sub",role:"status"}),gerar=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:PESSOAL.atalho?"Criar uma chave nova":"Criar a chave dos atalhos"}),out=h("div",{class:"stack"});
     if(PESSOAL.atalho)st.textContent="Chave criada em "+dataBR(String(PESSOAL.atalho.criado).slice(0,10))+". Por segurança ela só aparece na hora de criar; se perdeu, crie uma nova (a antiga para de funcionar).";
-    function campo(rot,val){var b=h("button",{type:"button",class:"ghostbtn",text:"Copiar"});b.onclick=function(){try{navigator.clipboard.writeText(val).then(function(){b.textContent="✓ Copiado"})}catch(e){}};
+    function campo(rot,val){var b=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Copiar"});b.onclick=function(){try{navigator.clipboard.writeText(val).then(function(){b.textContent="✓ Copiado"})}catch(e){}};
       return h("li",null,h("span",{class:"grow"},h("b",{text:rot}),h("code",{class:"atcod",text:val})),b)}
     gerar.onclick=function(){
       if(PESSOAL.atalho&&!confirm("Criar uma chave nova? Os atalhos que usam a antiga param até você trocar a chave neles."))return;
@@ -161,6 +161,6 @@
       return h("li",{class:i.feito?"feito":null},h("label",null,cb,h("span",{class:"grow"},h("span",{class:"listat",text:i.item}),listaPeloRac(i.id)?h("span",{class:"lista-rac",title:"Posto pelo RAC (estoque da casa)",text:"pelo RAC"}):null,i.qtd?h("span",{class:"listaq",text:i.qtd}):null)),rm)}
     if(!l.length){box.appendChild(h("p",{class:"empty",text:COMPRAS.tipo==="compra"?"Lista vazia. O que está faltando?":"Nenhuma tarefa. 🎉"}));return}
     box.appendChild(h("ul",{class:"listaul"},abertos.map(linha)));
-    if(feitos.length){var lim=h("button",{type:"button",class:"ghostbtn",text:"Limpar "+(COMPRAS.tipo==="compra"?"o que já está no carrinho":"as feitas")+" ("+feitos.length+")"});
+    if(feitos.length){var lim=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Limpar "+(COMPRAS.tipo==="compra"?"o que já está no carrinho":"as feitas")+" ("+feitos.length+")"});
       lim.onclick=function(){var ids=feitos.map(function(i){return i.id});COMPRAS.itens=COMPRAS.itens.filter(function(x){return ids.indexOf(x.id)<0});desenharLista();ids.forEach(function(id){listaOp({t:"lista",acao:"delete",id:id})})};
       box.appendChild(h("h3",{class:"mbag",text:(COMPRAS.tipo==="compra"?"No carrinho":"Feitas")+" ("+feitos.length+")"}));box.appendChild(h("ul",{class:"listaul"},feitos.map(linha)));box.appendChild(h("div",{class:"vfil"},lim))}}

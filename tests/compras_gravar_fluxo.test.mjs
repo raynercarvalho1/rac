@@ -281,7 +281,7 @@ test("anexar em compra que não existe mais (P0002), complemento recusado ou fal
 
 // ---------- 6. o código do site ----------
 test("js/compras.js: o quadro de conferência cria o id UMA vez e o passa a toda tentativa; gravar e anexar usam as RPCs da 035 com o complemento", () => {
-  assert.match(CODIGO, /sal=false,idNovo=novoId\(\),p=panel\(/, "id criado quando o quadro nasce");
+  assert.match(CODIGO, /sal=false,idNovo=novoId\(\),p=rkPainel\(/, "id criado quando o quadro nasce");
   assert.match(CODIGO, /divs,function\(t\)\{falta\.textContent=t\},idNovo\)/, "e passado ao ccGravar em toda tentativa");
   assert.match(CODIGO, /ccAnexar\(ex,docsNovos,NUCLEO\.coComplementoAnexo\(ex,\[c\]\.concat\(docsNovos\.map\(function\(x\)\{return x\.ext\}\)\),divs\),function\(t\)\{falta\.textContent=t\}\)/, "no quadro: documentos + complemento");
   assert.match(CODIGO, /ccAnexar\(c,novos,NUCLEO\.coComplementoAnexo\(c,novos\.map\(function\(x\)\{return x\.ext\}\),NUCLEO\.coDivergenciasAnexo\(c,novos\)\),function\(t\)\{st\.textContent=t\}\)/, "na compra aberta: documentos + complemento + divergências");

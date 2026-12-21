@@ -131,7 +131,7 @@
     if(ia&&ia.confianca>=NUCLEO.NF_CONF_MIN&&ia.confianca<NUCLEO.NF_CONF_ALERTA)box.appendChild(h("div",{class:"fxaviso",text:"Leitura com baixa confiança ("+fxPct(ia.confianca)+"): confira os valores com a nota."}));
     return box}
   function fxCartao(r,repetida){
-    var n=r.nota,c=h("div",{class:"panel fxnota"});
+    var n=r.nota,c=h("div",{class:"rac-card rac-card--legado fxnota"});
     if(r.erro){c.appendChild(h("h3",{text:r.nome}));c.appendChild(h("div",{class:"fxaviso",text:r.erro}));return c}
     var em=n.emitente||{},V=n.valores||{},ni=(n.itens||[]).length;
     c.appendChild(h("h3",{text:em.nome||"Estabelecimento não identificado"}));
@@ -272,7 +272,7 @@
       [["descricao","Descrição",i.descricao],["qtd","Quantidade",i.qtd],["unitario","Unitário",i.unitario],["total","Total do item",i.total],["desconto","Desconto do item",i.desconto]].forEach(function(x){
         var e=h("input",{type:"text","aria-label":x[1]+" do item "+(k+1)});e.value=x[2]==null?"":String(x[2]);o[x[0]]=e;linha.appendChild(h("label",{class:"fxcampo"},x[1]+": ",e))});
       o.unidade=i.unidade;o.codigo=i.codigo;itIn.push(o);d.appendChild(linha)});
-    var btn=h("button",{type:"button",class:"ghostbtn pri",text:"Aplicar correção e revalidar"}),st=h("p",{class:"sub",role:"status"});
+    var btn=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Aplicar correção e revalidar"}),st=h("p",{class:"sub",role:"status"});
     d.appendChild(h("p",{class:"sub",text:"Corrija o que estiver errado e aplique: a conta, a situação fiscal, o QR Code e a duplicidade são conferidos de novo e o cartão é atualizado. Campo que a nota não traz pode ficar vazio. Não há outra confirmação além do botão “Estou de acordo”."}));
     d.appendChild(h("div",{class:"vfil"},btn));d.appendChild(st);
     btn.onclick=function(){
@@ -387,10 +387,10 @@
     dec.itens.forEach(function(x){d.appendChild(h("div",{class:"sub",text:txt(x)}))});
     d.appendChild(h("p",{class:"sub",text:"Depois você pode trocar o produto de qualquer item no Mercado: a nota fiscal não muda."}));
     box.appendChild(d);return box}
-  function fxLinkMercado(){return h("a",{href:"#mercado",class:"ghostbtn",style:"display:inline-block;margin-top:8px",text:"Abrir o Mercado"})}
+  function fxLinkMercado(){return h("a",{href:"#mercado",class:"rac-btn rac-btn--sec",style:"display:inline-block;margin-top:8px",text:"Abrir o Mercado"})}
   /* "Tentar de novo": retoma o que já foi confirmado, sem repetir a leitura e sem pedir outra confirmação */
   function fxBotaoTentar(notaId,nota,st,aoFim){
-    var b=h("button",{type:"button",class:"ghostbtn pri",text:"Tentar de novo"});
+    var b=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Tentar de novo"});
     b.onclick=function(){if(b.disabled)return;b.disabled=true;st.className="sub";st.textContent="Concluindo a entrada no Mercado…";
       fxEntradaMercado(notaId,nota).then(function(x){var bom=x.estado==="concluida"||x.estado==="ja_no_mercado";
         st.className=bom?"qrok":"qrwarn";st.textContent=(bom?"✓ ":"⚠ ")+x.texto+(x.confirmacao?" "+x.confirmacao:"");
@@ -413,7 +413,7 @@
   function fxRascAvaliar(){var l=(FX.lote||[]).filter(function(r){return r.nota});if(FX.rasc&&l.length&&l.every(function(r){return r.confirmado||r.decidido}))FX.rasc.limpar()}
   function fxBlocoConfirmar(r){
     var n=r.nota,ia=r.ia,box=h("div",{class:"fxsalvar"}),st=h("p",{class:"sub",role:"status"}),av=h("div"),pv=h("div"),
-      btn=h("button",{type:"button",class:"ghostbtn pri",text:"Estou de acordo"}),bw=h("div",{class:"vfil"},btn),
+      btn=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Estou de acordo"}),bw=h("div",{class:"vfil"},btn),
       opc=fxOpc(r),dec0=NUCLEO.nfDecisaoGravacao(n,r.dup||null,opc);
     if(r.confirmado)return fxResultadoBloco(r.confirmado);
     if(!dec0.pode&&dec0.bloqueios_dup.length<dec0.bloqueios.length)return h("div",{class:"fxsalvar"},h("div",{class:"fxaviso fxbloq",role:"status",text:"Não dá para salvar: "+dec0.bloqueios.join(" ")+" Leia de novo com outra foto"+(ia?" ou use “Corrigir os dados lidos”":"")+". Nada foi gravado."}));
@@ -457,7 +457,7 @@
       box.appendChild(h("div",{class:"vfil"},fxBotaoTentar(n.id,n,st,function(){if(FX.recarregar)FX.recarregar()})));box.appendChild(st);return box}
     if(n.situacao==="cancelada"||n.situacao==="rejeitada"){box.appendChild(h("p",{class:"sub",text:"Nota "+(NUCLEO.NF_SITUACOES[n.situacao]||n.situacao).toLowerCase()+": não vale como compra e não entra no Mercado."}));return box}
     /* nota gravada antes da confirmação única: cada nota pede o seu "Estou de acordo" */
-    var btn=h("button",{type:"button",class:"ghostbtn pri",text:"Estou de acordo"}),pv=h("div"),dec=null;
+    var btn=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Estou de acordo"}),pv=h("div"),dec=null;
     btn.disabled=true;
     box.appendChild(h("p",{class:"sub",text:"Esta nota foi gravada antes da entrada automática e ainda não está no Mercado. Confira e toque em “Estou de acordo” para lançá-la (não cria despesa)."}));
     box.appendChild(pv);box.appendChild(h("div",{class:"vfil"},btn));box.appendChild(st);
@@ -477,7 +477,7 @@
       if(u)box.appendChild(h("div",null,h("a",{href:u,target:"_blank",rel:"noopener",text:"Ver o original: "+(f.name||"arquivo "+(i+1))})))});
     return box}
   function fxBotaoAtualizarDup(r,at){
-    var fonte=r.tipoDoc==="pdf"?"pdf":"foto",btn=h("button",{type:"button",class:"ghostbtn",text:"Atualizar a nota já gravada: "+(NUCLEO.NF_SITUACOES[at.de]||at.de)+" → "+(NUCLEO.NF_SITUACOES[at.para]||at.para)}),st=h("p",{class:"sub",role:"status"});
+    var fonte=r.tipoDoc==="pdf"?"pdf":"foto",btn=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Atualizar a nota já gravada: "+(NUCLEO.NF_SITUACOES[at.de]||at.de)+" → "+(NUCLEO.NF_SITUACOES[at.para]||at.para)}),st=h("p",{class:"sub",role:"status"});
     btn.onclick=function(){if(btn.disabled)return;btn.disabled=true;st.textContent="Atualizando…";
       fxAtualizarSituacao({id:at.id,situacao:at.de},{para:at.para,protocolo:r.nota.protocolo,evidencia:"lido de "+(fonte==="pdf"?"PDF":"foto"),fonte:fonte}).then(function(x){
         st.textContent=x.mensagem;btn.disabled=x.estado==="atualizada"||x.estado==="sem_mudanca"||x.estado==="incerto";if(FX.recarregar&&x.estado==="atualizada")FX.recarregar()})};
@@ -493,7 +493,7 @@
     Promise.resolve(SB.storage.from("familia").createSignedUrl(path,300)).then(function(r){
       if(r&&r.error)throw r.error;var u=r&&r.data&&(r.data.signedUrl||r.data.signedURL);if(!u)throw new Error("sem link");
       st.textContent="Link aberto (vale 5 minutos).";window.open(u,"_blank","noopener")}).then(null,function(e){st.textContent="Não consegui abrir o original: "+(e&&e.message||e)})}
-  function fxLinkOriginal(d,st){var b=h("button",{type:"button",class:"ghostbtn",text:"Abrir original: "+(d.nome||"arquivo")+" ("+Math.round((d.tamanho||0)/1024)+" KB)"});b.onclick=function(){fxAbrirOriginal(d.path,st)};return b}
+  function fxLinkOriginal(d,st){var b=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Abrir original: "+(d.nome||"arquivo")+" ("+Math.round((d.tamanho||0)/1024)+" KB)"});b.onclick=function(){fxAbrirOriginal(d.path,st)};return b}
   function fxLinhaTentativa(t,st){
     var l=h("div",{class:"sub",text:fxFmtDH(t.criado_em)+" · "+t.origem+" · "+String(t.resultado).replace("_"," ")+" · conta "+String(t.classe).replace("_"," ")+" · confiança "+Math.round(t.confianca*100)+"%"+(t.revisada?" (revisada)":"")+(t.situacao_fiscal?" · "+(NUCLEO.NF_SITUACOES[t.situacao_fiscal]||t.situacao_fiscal):"")}),
       w=h("div",null,l);
@@ -504,7 +504,7 @@
   function fxAcoesNota(n,foto,corpo,st){
     var trans=NUCLEO.NF_TRANSICOES[n.situacao]||[];
     if(foto&&n.situacao==="autorizada"&&!n.conferida_em){
-      var cb=h("button",{type:"button",class:"ghostbtn pri",text:"Marcar como conferida"});
+      var cb=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Marcar como conferida"});
       corpo.appendChild(h("h4",{text:"Conferência"}));
       corpo.appendChild(h("p",{class:"sub",text:"A nota já foi confirmada com “Estou de acordo”. Esta marca só registra, com o seu nome e a data, que a nota autorizada foi conferida; depois dela a nota não muda."}));
       corpo.appendChild(h("div",{class:"vfil"},cb));
@@ -512,7 +512,7 @@
         fxConferir(n.id).then(function(x){st.textContent=x.mensagem;cb.disabled=x.estado==="conferida";if(x.estado==="conferida"&&FX.recarregar)FX.recarregar()})}}
     if(trans.length){
       var sel=h("select",{"aria-label":"Nova situação"}),prot=h("input",{type:"text",inputmode:"numeric","aria-label":"Protocolo de autorização (15 dígitos)",placeholder:"Protocolo (15 dígitos, para autorizar)"}),
-        ev=h("input",{type:"text","aria-label":"Evidência",maxlength:"200",placeholder:"Evidência (opcional)"}),ub=h("button",{type:"button",class:"ghostbtn pri",text:"Atualizar situação"});
+        ev=h("input",{type:"text","aria-label":"Evidência",maxlength:"200",placeholder:"Evidência (opcional)"}),ub=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Atualizar situação"});
       trans.forEach(function(s){sel.appendChild(h("option",{value:s,text:NUCLEO.NF_SITUACOES[s]}))});
       corpo.appendChild(h("h4",{text:"Atualizar a situação fiscal"}));
       corpo.appendChild(h("div",null,sel));corpo.appendChild(h("div",null,prot));corpo.appendChild(h("div",null,ev));corpo.appendChild(h("div",{class:"vfil"},ub));
@@ -541,7 +541,7 @@
         var bl=fxBlocoEntradaLista(n,ents&&ents[n.id]||null,ents!==null&&ents!==undefined);if(bl)corpo.appendChild(bl)}})
     .then(null,function(e){st.textContent="Não consegui ler os detalhes: "+(e&&e.message||e)})}
   function fxListaPainel(){
-    var p=h("div",{class:"panel"}),corpo=h("div"),st=h("p",{class:"sub",role:"status"}),dono=typeof isDonoOuCasa==="function"&&isDonoOuCasa();
+    var p=h("div",{class:"rac-card rac-card--legado"}),corpo=h("div"),st=h("p",{class:"sub",role:"status"}),dono=typeof isDonoOuCasa==="function"&&isDonoOuCasa();
     p.appendChild(h("h3",{text:"Notas já gravadas"}));
     
     p.appendChild(st);p.appendChild(corpo);
@@ -599,9 +599,9 @@
   /* "Tenho só a chave": confere a chave colada neste aparelho, mostra o que ela diz e se a nota já está na Central Fiscal (só leitura).
      Não grava nada, não consulta a SEFAZ e não lança compra: a chave não traz itens nem valores, que só vêm do documento. */
   function fxCardChave(){
-    var card=panel("Tenho só a chave da nota","Cole os 44 dígitos da chave de acesso. O RAC confere a chave, mostra o que ela informa e se a nota já está aqui. Nada é gravado."),
+    var card=rkPainel("Tenho só a chave da nota","Cole os 44 dígitos da chave de acesso. O RAC confere a chave, mostra o que ela informa e se a nota já está aqui. Nada é gravado."),
       inp=h("input",{type:"text",inputmode:"numeric",autocomplete:"off",placeholder:"Cole aqui a chave de acesso (44 dígitos)","aria-label":"Chave de acesso da nota (44 dígitos)"}),
-      btn=h("button",{type:"button",class:"ghostbtn pri",text:"Conferir chave"}),res=h("div",{class:"stack",role:"status"});
+      btn=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Conferir chave"}),res=h("div",{class:"stack",role:"status"});
     function msg(cls,t){return h("div",{class:cls,text:t})}
     function conferir(){
       var r=NUCLEO.nfChaveColada(inp.value),s,dup,acoes;res.innerHTML="";
@@ -620,10 +620,10 @@
         dup.textContent=n?"Esta nota JÁ está na Central Fiscal ("+(n.emitente_nome||"emitente não identificado")+" · "+fxMoeda(n.valor_total)+(n.data_emissao?" · "+dataBR(n.data_emissao):"")+"). Não precisa lançar de novo.":"Ainda não está na Central Fiscal."},
         function(){dup.textContent="Não consegui conferir se a nota já existe; o banco confere de novo ao gravar."});
       acoes=h("div",{class:"vfil"});
-      var cp=h("button",{type:"button",class:"ghostbtn",text:"Copiar chave"}),cm=h("span",{class:"sub",role:"status"});
+      var cp=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Copiar chave"}),cm=h("span",{class:"sub",role:"status"});
       cp.onclick=function(){try{navigator.clipboard.writeText(r.chave).then(function(){cm.textContent="Copiada ✓"},function(){cm.textContent="Não consegui copiar: selecione e copie os números acima."})}catch(e){cm.textContent="Não consegui copiar: selecione e copie os números acima."}};
       acoes.appendChild(cp);
-      if(r.consulta)acoes.appendChild(h("a",{href:r.consulta.link,target:"_blank",rel:"noopener noreferrer",class:"ghostbtn",text:"Abrir "+r.consulta.nome}));
+      if(r.consulta)acoes.appendChild(h("a",{href:r.consulta.link,target:"_blank",rel:"noopener noreferrer",class:"rac-btn rac-btn--sec",text:"Abrir "+r.consulta.nome}));
       res.appendChild(acoes);res.appendChild(cm);
       res.appendChild(h("p",{class:"sub",text:"A chave sozinha não traz itens nem valores, então o RAC não lança a compra só com ela. Para lançar: "+(r.consulta?"abra a consulta oficial (a verificação do site é feita por você), ":"procure “consulta de NFC-e” no site da Secretaria da Fazenda do seu estado, ")+"cole a chave, salve a nota em PDF ou tire um print inteiro dela e envie em “Notas”, acima. O RAC não consulta a SEFAZ por você."}))}
     btn.onclick=conferir;inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();conferir()}};
@@ -632,17 +632,17 @@
   function renderFiscal(){
     var root=$("#fiscal-view");root.innerHTML="";
     var casa=typeof isDonoOuCasa==="function"&&isDonoOuCasa(),
-      topo=panel("Central Fiscal","Escolha uma ou várias notas (XML, PDF ou foto). O RAC lê, mostra o que entendeu e, se estiver tudo certo, você clica em “Estou de acordo”: a nota é gravada na Central Fiscal e a compra é lançada no Mercado, sem criar despesa. Nada é gravado antes do seu clique."),
+      topo=rkPainel("Central Fiscal","Escolha uma ou várias notas (XML, PDF ou foto). O RAC lê, mostra o que entendeu e, se estiver tudo certo, você clica em “Estou de acordo”: a nota é gravada na Central Fiscal e a compra é lançada no Mercado, sem criar despesa. Nada é gravado antes do seu clique."),
       sel=h("input",{type:"file",accept:casa?".xml,text/xml,application/xml,image/jpeg,image/png,image/webp,application/pdf,.pdf":".xml,text/xml,application/xml",multiple:"multiple","aria-label":"Escolher notas fiscais (XML, PDF ou foto)"}),
       cam=casa?h("input",{type:"file",accept:"image/*",capture:"environment","aria-label":"Fotografar a nota"}):null,
-      sep=h("input",{type:"checkbox","aria-label":"Cada foto é uma nota separada"}),lerb=h("button",{type:"button",class:"ghostbtn pri",text:"Ler as notas escolhidas"}),
+      sep=h("input",{type:"checkbox","aria-label":"Cada foto é uma nota separada"}),lerb=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Ler as notas escolhidas"}),
       st=h("p",{class:"sub",role:"status"}),corpo=h("div",{class:"stack"}),ocupado=false;
     var rasc=null;
     function arquivos(){var a=[];[[sel,"sel"],[cam,"cam"]].forEach(function(x){var i=x[0];if(!i)return;var l=rasc?rasc.arquivos(x[1]):[].slice.call(i.files||[]);l.forEach(function(f){a.push(f)})});return a}
     function ler(){
       if(ocupado)return;var fs=arquivos();if(!fs.length){st.textContent="Escolha ao menos uma nota.";return}
       ocupado=true;lerb.disabled=true;
-      fxFila(fs,sep.checked,corpo,st).then(function(){ocupado=false;lerb.disabled=false},function(e){ocupado=false;lerb.disabled=false;corpo.innerHTML="";corpo.appendChild(h("div",{class:"panel"},failed(ler,e)));logErro("fiscal",e)})}
+      fxFila(fs,sep.checked,corpo,st).then(function(){ocupado=false;lerb.disabled=false},function(e){ocupado=false;lerb.disabled=false;corpo.innerHTML="";corpo.appendChild(h("div",{class:"rac-card rac-card--legado"},failed(ler,e)));logErro("fiscal",e)})}
     /* só XML: lê na hora (é no próprio aparelho e não custa nada); com foto ou PDF espera o botão, porque a IA usa o orçamento da casa */
     sel.onchange=function(){FX.lote=[];var fs=arquivos();if(!fs.length)return;
       if(fs.every(function(f){return fxExtTipo(f)==="xml"}))ler();

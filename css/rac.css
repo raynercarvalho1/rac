@@ -2422,3 +2422,12 @@ html.cmd-aberta{overflow:hidden}
 .sh-meta--ok{border-color:var(--rac-ok)}
 .sh-meta-cab{display:flex;align-items:center;justify-content:space-between;gap:var(--rac-esp-2);min-width:0}
 .sh-meta-val{font-size:1.25rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+/* Lote 10: cabeçalho da Família e dos Veículos no cartão do Design System continua em linha (foto, nome e ações) */
+.rac-card.famhead{flex-direction:row;flex-wrap:wrap;align-items:center}
+.rac-card.famhead>h2,.rac-card.famhead .grow>h2{font:600 calc(18px + var(--fz))/1.25 var(--f-ui);letter-spacing:-.01em}
+/* Lote 10: cartão do Design System para conteúdo das telas antigas (rkPainel e os cartões convertidos): em bloco, porque os filhos antigos já trazem as margens */
+.rac-card--legado{display:block}
+.rac-card--legado>.rac-card-cab{margin-bottom:var(--rac-esp-2)}
+.rac-card--legado>.rac-card-cab+.rac-t-sec{margin-bottom:var(--rac-esp-3)!important}
+.rac-card--legado>details>summary{min-height:var(--rac-alvo);display:flex;align-items:center}
+.rac-card.famhead{display:flex}

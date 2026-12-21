@@ -52,7 +52,7 @@ const achar = (n, f) => { if (f(n)) return n; for (const k of n.kids || []) { co
 function tela(linhas = []) {
   const ch = { select: [], escrita: 0 };
   const SB = { from: (t) => ({ select: () => ({ eq: (c, v) => { ch.select.push([t, c, v]); return { limit: () => Promise.resolve({ data: linhas }) }; } }), insert: () => { ch.escrita++; }, update: () => { ch.escrita++; }, upsert: () => { ch.escrita++; } }), rpc: () => { ch.escrita++; return Promise.resolve({}); } };
-  const c = vm.createContext({ NUCLEO: N, SB, h: stub, panel: (t, s) => stub("div", { class: "panel", text: t + " " + s }), brl: (v) => "R$ " + Number(v).toFixed(2).replace(".", ","), dataBR: (d) => d, setTimeout });
+  const c = vm.createContext({ NUCLEO: N, SB, h: stub, panel: (t, s) => stub("div", { class: "panel", text: t + " " + s }), rkPainel: (t, s) => stub("div", { class: "rac-card", text: t + " " + s }), brl: (v) => "R$ " + Number(v).toFixed(2).replace(".", ","), dataBR: (d) => d, setTimeout });
   vm.runInContext(ler("js/fiscal.js"), c);
   const card = c.fxCardChave(), inp = achar(card, (n) => n.tag === "input"), btn = achar(card, (n) => n.attrs.text === "Conferir chave"), res = achar(card, (n) => n.attrs.class === "stack");
   return { card, inp, btn, res, ch, espera: () => new Promise((ok) => setImmediate(ok)) };
@@ -72,7 +72,7 @@ test("tela: nota que já existe é avisada (não precisa lançar de novo); falha
   assert.match(texto(t.res), /JÁ está na Central Fiscal \(LOJA EXEMPLO · R\$ 25,25 · 2026-11-06\)\. Não precisa lançar de novo/);
   const f = tela();
   const SBq = { from: () => ({ select: () => ({ eq: () => ({ limit: () => Promise.reject(new Error("falhou")) }) }) }) };
-  const c = vm.createContext({ NUCLEO: N, SB: SBq, h: stub, panel: (tt, s) => stub("div", { text: tt + s }), brl: String, dataBR: String, setTimeout }); vm.runInContext(ler("js/fiscal.js"), c);
+  const c = vm.createContext({ NUCLEO: N, SB: SBq, h: stub, panel: (tt, s) => stub("div", { text: tt + s }), rkPainel: (tt, s) => stub("div", { text: tt + s }), brl: String, dataBR: String, setTimeout }); vm.runInContext(ler("js/fiscal.js"), c);
   const card = c.fxCardChave(), i = achar(card, (n) => n.tag === "input"), b = achar(card, (n) => n.attrs.text === "Conferir chave"), r = achar(card, (n) => n.attrs.class === "stack");
   i.value = SP65; b.onclick(); await f.espera(); assert.match(texto(r), /Não consegui conferir se a nota já existe/);
 });

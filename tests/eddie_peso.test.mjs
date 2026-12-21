@@ -33,7 +33,7 @@ function montar() {
     insert: (d) => { const id = "n" + ++seq; gravados.push(["insert", d, id]); return { select: () => ({ single: () => fim({ id, arquivos: [] }) }) }; },
     update: (d) => ({ eq: (c, v) => { gravados.push(["update", d, v]); const r = fim({ id: v, arquivos: [] }); r.select = () => ({ single: () => fim({ id: v, arquivos: [] }) }); return r; } }),
     delete: () => ({ eq: (c, v) => { gravados.push(["delete", null, v]); return fim(null); } }) }) };
-  const ctx = vm.createContext({ console, Promise, Object, Array, JSON, Date, Math, String, Number, Error, isFinite, parseInt, parseFloat, RegExp, h, panel: (t) => h("div", { class: "panel" }, h("h2", { text: t })), hojeISO: () => "2026-11-24",
+  const ctx = vm.createContext({ console, Promise, Object, Array, JSON, Date, Math, String, Number, Error, isFinite, parseInt, parseFloat, RegExp, h, panel: (t) => h("div", { class: "panel" }, h("h2", { text: t })), rkPainel: (t) => h("div", { class: "rac-card" }, h("h3", { text: t })), hojeISO: () => "2026-11-24",
     SB, sbOk: (r) => { if (r.error) throw r.error; return r.data; }, enviarArquivos: () => Promise.resolve([]), dataBR: (d) => d, fmtN: String, dadosDe: (r) => (r && r.dados) || {},
     atuModulo() {}, window: {}, document: {}, location: {}, localStorage: { getItem: () => null, setItem() {} } });
   for (const f of ["js/fontes.js", "js/fonte-familia.js"]) vm.runInContext(ler(f), ctx, { filename: f });

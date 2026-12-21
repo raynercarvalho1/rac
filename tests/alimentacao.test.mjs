@@ -195,7 +195,7 @@ test("IA: alimentacao.pedido só em DEMO (no código e no banco); a resposta sim
 });
 test("tela: rota, menu, a casa (Fernanda) vê e lança, service worker, Salvar só com a conferência completa", () => {
   const app = ler("js/app.js"), html = ler("index.html"), js = ler("js/alimentacao.js");
-  const RT = registro(); assert.ok(RT.DA_CASA.includes("alimentacao"), "a casa abre o formulário do pedido"); assert.deepEqual(RT.ROTA_MODS.alimentacao, ["alimentacao"]); assert.match(app, /alimentacao:\["graficos","familia"\]/, "gráficos do kit (A2) e a Família, que envia as fotos (enviarArquivos)");
+  const RT = registro(); assert.ok(RT.DA_CASA.includes("alimentacao"), "a casa abre o formulário do pedido"); assert.deepEqual(RT.ROTA_MODS.alimentacao, ["alimentacao"]); assert.match(app, /alimentacao:\["kit","graficos","familia"\]/, "gráficos do kit (A2) e a Família, que envia as fotos (enviarArquivos)");
   const ra = rota("alimentacao"); assert.ok(!ra.marcaPropria); assert.match(ra.abrirTexto, /renderAlimentacao\(p\[1\],p\[2\]\)/);
   assert.match(html, /<section id="alimentacao" hidden><div id="alimentacao-view" class="stack"><\/div><\/section>/);
   assert.doesNotMatch(RT.menu, /href="#alimentacao"/, "Alimentação saiu do menu (lote B, 21/11/2026): a rota fica só para o formulário do pedido; o histórico é o painel Delivery"); assert.match(html, /html\.logado\.rt\.casa #navgrp a\.it:not\(\[data-casa\]\)/, "o menu da casa mostra só os itens com data-casa");

@@ -143,7 +143,7 @@ test("MFA: o login pede o código antes de ler qualquer tabela, e nada liga MFA 
 test("Central: rota, menu, seção, papel casa, service worker e versão", () => {
   const html = ler("index.html"), sw = ler("sw.js");
   const RT = registro(); assert.ok(RT.tabs.includes("seguranca")); assert.ok(RT.DA_CASA.includes("seguranca"));
-  assert.deepEqual(RT.ROTA_MODS.seguranca, ["seguranca"]); assert.match(app, /seguranca:\["sistema"\]/);
+  assert.deepEqual(RT.ROTA_MODS.seguranca, ["seguranca"]); assert.match(app, /seguranca:\["kit","sistema"\]/);
   const rs = rota("seguranca"); assert.ok(!rs.marcaPropria); assert.match(rs.abrirTexto, /renderSeguranca\(p\[1\]\)/);
   assert.match(RT.menu, /<a class="it" href="#seguranca" data-k="seguranca" data-casa="1" data-area="sis" data-amb="sistema" style="--o:\d+">/); assert.match(html, /<section id="seguranca" hidden><div id="seguranca-view" class="stack"><\/div><\/section>/);
   assert.match(html, /html\.logado\.rt\.casa #navgrp a\.it:not\(\[data-casa\]\)/, "quem é da casa vê a Central (só MFA e recuperação): item com data-casa");

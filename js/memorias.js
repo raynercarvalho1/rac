@@ -117,12 +117,13 @@
   function mmMomento(){var d=MMS.d,mo=d.M[MMS.id],c=h("div",{class:"stack"});
     if(MMS.id==="novo"||MMS.form&&MMS.form.momento===MMS.id)return mmFormMomento(MMS.id==="novo"?null:mo);
     if(!mo){c.appendChild(rkEstado("vazio","Este momento não existe mais.",rkLink("sec","Ver a linha do tempo","#memorias/linha")));return c}
+    if(typeof capContexto==="function")capContexto("momento",mo.id,mo.titulo||"este momento","memorias");   /* Central de Ações do +: "Fotos neste momento" */
     var ms=d.midias.filter(function(m){return m.momento_id===mo.id}),capa=ms.filter(function(m){return m.id===mo.capa_arquivo_id})[0]||ms[0];
     if(capa)c.appendChild(h("div",{class:"mm-hero mm-hero--fixo"},mmImg(capa,"leve","mm-hero-img")));
     c.appendChild(h("div",{class:"mm-mom-info"},h("h3",{class:"rac-t-secao",text:mo.titulo}),h("p",{class:"rac-t-sec",text:[mo.data?mmDataTxt(mo.data)+(mo.data_fim&&mo.data_fim!==mo.data?" a "+mmDataTxt(mo.data_fim):""):"Sem data",mo.lugar_nome,[mo.cidade,mo.estado,mo.pais].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}),
       mo.pessoas&&mo.pessoas.length?h("div",{class:"mm-chips"},mo.pessoas.map(function(p){return h("span",{class:"rac-selo rac-selo--info",text:p})})):null,mo.descricao?h("p",{class:"rac-t-texto mm-desc",text:mo.descricao}):null,
       mo.mostrar_no_mapa?h("span",{class:"rac-selo rac-selo--ok",text:"No mapa"}):null));
-    var fav=rkBtn("sec",mo.favorito?"♥ Favorito":"♡ Favoritar",{"aria-pressed":mo.favorito?"true":"false"}),ed=rkBtn("sec","Editar"),ad=rkBtn("sec","＋ Fotos aqui"),ex=rkBtn("perigo","Excluir momento");
+    var fav=rkBtn("sec",mo.favorito?"♥ Favorito":"♡ Favoritar",{"aria-pressed":mo.favorito?"true":"false"}),ed=rkBtn("sec","Editar"),ad=rkBtn("sec","＋ Fotos aqui",{"data-acao":"fotos-aqui"}),ex=rkBtn("perigo","Excluir momento");
     fav.onclick=function(){mmGravar(SB.from("mem_momentos").update({favorito:!mo.favorito}).eq("id",mo.id),"Não consegui favoritar.")};
     ed.onclick=function(){MMS.form={momento:mo.id};mmDesenhar()};ad.onclick=function(){MMS.addMomento=mo.id;mmIr("adicionar")};
     ex.onclick=function(){if(confirm("Excluir o momento “"+mo.titulo+"”? As fotos e vídeos continuam nas Memórias."))mmGravar(SB.from("mem_momentos").delete().eq("id",mo.id),"Não consegui excluir.",function(){mmIr("linha")})};

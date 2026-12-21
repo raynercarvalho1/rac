@@ -75,7 +75,7 @@ CONFIRMAÇÃO do usuário → o item vira registro no módulo destino (usando a 
    o item da Captura guarda destino (módulo + id) e fica "classificado" (não "apagado"); desfazer devolve a pendente
 ```
 
-- **Atalho rápido preservado:** quem já sabe o destino continua usando os formulários atuais (`compra`, `lembrete`, `link`, `peso`, `gasto`, `km`), que gravam direto no módulo (`acoes` em `js/rotas.js`). A Captura universal **acrescenta** a caixa de pendentes; não tira o caminho curto (N-08).
+- **Atalho rápido preservado:** quem já sabe o destino continua usando os formulários atuais (`compra`, `lembrete`, `link`, `peso`, `gasto`, `km`), que gravam direto no módulo (catálogo da Central de Ações em `js/acoes.js` desde 21/12/2026, ver `docs/captura-acoes.md`). A Captura universal **acrescenta** a caixa de pendentes; não tira o caminho curto (N-08).
 - **Armazenamento:** tabela `captura_itens` (id, espaço, criado_por, tipo, conteúdo, anexos, estado `pendente|classificado|arquivado|descartado`, destino, sugestão, origem `app|compartilhar|widget|atalho`, criado_em, classificado_em) e **bucket privado** próprio para fotos e arquivos,
   com a mesma política de pasta por espaço do cofre `familia` (`storage.foldername`). Imagens passam por `encolher()` (já existe). Limite de tamanho do arquivo: 50 MB (limite do plano).
 - **Pendentes:** badge de contagem no botão; lembrete suave **na própria página** (sem push) quando há itens com mais de 3 dias; "Arquivar tudo" com confirmação. Nada expira sozinho.

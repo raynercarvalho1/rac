@@ -44,7 +44,7 @@
     /* o contexto vem do endereço: #mapa/<camada>/<período> (a Saúde abre assim) ou #mapa/lugares/<id> */
     var cam=MP_CAMADAS.filter(function(c){return c.pronta&&c.id===p1})[0];
     if(cam){MAPA.camadas={percursos:false,estabelecimentos:false,lugares:false};MAPA.camadas[cam.id]=true;if(cam.id==="lugares"&&p2&&MP_RE_ID.test(p2))MAPA.focoId=p2;else if(NUCLEO.LUG_PERIODOS.some(function(x){return x[0]===p2}))MAPA.periodo=p2}
-    MAPA.form=null;MAPA.sel=null;MAPA.msg="";MAPA.mais.percursos=15;
+    MAPA.form=null;MAPA.sel=null;MAPA.msg="";MAPA.mais.percursos=15;MAPA.pedido=(typeof capTomar==="function"?capTomar("mapa"):null)==="lugar";   /* Central de Ações do +: "Novo lugar", aberto quando o mapa termina de ler */
     root.appendChild(h("div",{class:"mp"},h("div",{class:"rh-hero wk-hero"},h("div",null,h("h2",{text:"Mapa"}),h("p",{class:"rh-hero-data",text:"Onde aconteceram os treinos, as compras e os lugares que você guardou."})),h("div",{class:"wk-barra"},h("a",{class:"rac-btn rac-btn--sec",href:"#saude"},"🏃 Saúde"),h("a",{class:"rac-btn rac-btn--sec",href:"#mercado"},"🛒 Compras"))),
       h("div",{class:"mp-ctl"}),h("div",{class:"mp-aviso"}),h("div",{class:"mp-grade"},h("div",{class:"mp-mapa-col"}),h("div",{class:"mp-painel"}))));
     mpCarregar()}
@@ -67,7 +67,7 @@
     if(!cam.percursos&&!cam.estabelecimentos&&!cam.lugares){MAPA.dados={percursos:[],estabelecimentos:[],lugares:[],areas:[],mercados:[],falhas:[],semRota:0,semLugar:0,vazio:true};raiz.querySelector(".mp-mapa-col").innerHTML="";raiz.querySelector(".mp-mapa-col").appendChild(rkEstado("aviso","Ligue ao menos uma camada para ver o mapa."));return}
     /* os lugares sempre são lidos (a tela lista e edita); as demais camadas só se estiverem ligadas */
     mpdLer({periodo:MAPA.periodo,camadas:{percursos:cam.percursos,estabelecimentos:cam.estabelecimentos,lugares:true},area:MAPA.area,publico:false}).then(function(d){
-      if(seq!==MAPA.seq)return;MAPA.dados=d;MAPA.erro=null;mpDesenhar()},function(e){if(seq!==MAPA.seq)return;logErro("mapa",e);MAPA.erro=e;mpDesenhar()})}
+      if(seq!==MAPA.seq)return;MAPA.dados=d;MAPA.erro=null;mpDesenhar();if(MAPA.pedido){MAPA.pedido=false;mpNovo({})}},function(e){if(seq!==MAPA.seq)return;logErro("mapa",e);MAPA.erro=e;mpDesenhar()})}
   function mpTentar(){var b=rkBtn("sec","Tentar de novo");b.onclick=function(){mpCarregar()};return b}
   function mpDesenhar(){var raiz=MAPA.raiz,d=MAPA.dados,col=raiz.querySelector(".mp-mapa-col"),av=raiz.querySelector(".mp-aviso");col.innerHTML="";av.innerHTML="";
     if(MAPA.erro||!d){col.appendChild(rkEstado("erro","Não consegui carregar o mapa ("+provMsgErro(MAPA.erro)+").",mpTentar()));return}

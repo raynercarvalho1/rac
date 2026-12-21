@@ -1835,7 +1835,7 @@
     if (ehDono()) body.appendChild(painelJuntar(nome, rp, arg));
     /* 2) registrar uma compra: sempre pelo fluxo normal (nota ou pedido), nunca a partir de um anúncio. Fica DEPOIS das ofertas (o dono vê o que a internet oferece antes de decidir comprar). */
     var reg = panel("Comprou? Registre a compra", "O preço de um anúncio só entra no histórico depois que a compra for registrada pelo fluxo normal da Central de Compras (nota ou pedido). Nada é gravado automaticamente a partir das ofertas.");
-    reg.appendChild(h("p", null, h("a", { class: "mkadd", href: "#mercado/importar", text: "Registrar compra (adicionar nota)" })));
+    reg.appendChild(h("p", null, h("a", { class: "mkadd", href: "#fiscal", text: "Registrar compra (adicionar nota)" })));
     /* 3) ofertas da internet (Radar): dono e casa; separadas do que foi pago, acima do registro de compra */
     if (!ehDono()) { body.appendChild(reg); return; }
     var box = h("div", { class: "stack mkradarbox" }); body.appendChild(box); body.appendChild(reg);

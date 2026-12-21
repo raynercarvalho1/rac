@@ -463,6 +463,11 @@
       imp.onclick=function(){formBox.innerHTML="";formBox.appendChild(famImportar(quem,regs,function(){renderFamilia(quem)},function(){formBox.innerHTML=""}));formBox.scrollIntoView({behavior:"smooth",block:"start"})};
       function abrirForm(reg,tipoIni){formBox.innerHTML="";formBox.appendChild(famForm(quem,reg,function(){renderFamilia(quem)},function(){formBox.innerHTML=""},tipoIni));formBox.scrollIntoView({behavior:"smooth",block:"start"})}
       famEditar=abrirForm;
+      /* Central de Ações do + (docs/captura-acoes.md): o veículo, a Olivia ou o Eddie desta tela é o destino das ações; um pedido do + abre o formulário certo, uma vez */
+      var rotaCap=ehVeic(quem)?"veiculos":F.docs?"documentos":quem,ped=(typeof capTomar==="function"?capTomar(rotaCap):null);
+      if(typeof capContexto==="function")capContexto(F.docs?null:ehVeic(quem)?"veiculo":"pessoa",quem,F.n,rotaCap);
+      if(!ped&&typeof RACrascunho!=="undefined"&&RACrascunho.existe("fam:novo:"+quem))setTimeout(function(){if(formBox.isConnected&&!formBox.firstChild)abrirForm(null)},0);
+      if(ped)setTimeout(function(){if(!formBox.isConnected)return;if(ped==="abastecer"&&abf)abrirAb(null);else if(ped==="km"&&akm)akm.onclick();else if(ped==="novo")abrirForm(null);else if(/^tipo=[a-z]+$/.test(ped))abrirForm(null,ped.slice(5))},0);
       if(!regs.length&&ehVeic(quem)){root.appendChild(veicTopo(quem,regs));return}
       if(!regs.length){root.appendChild(h("div",{class:"rac-card rac-card--legado"},h("p",{class:"empty",text:F.docs?"Nada guardado ainda. Toque em “Adicionar registro” para guardar o primeiro documento, garantia ou nota fiscal (com foto ou PDF e a validade).":"Nada registrado ainda. Toque em “Adicionar registro” para lançar o primeiro exame, vacina ou foto, ou em “Importar histórico”."})));return}
       /* quatro jeitos de ver: resumo, exames, remédios e a linha do tempo completa */
@@ -988,7 +993,12 @@
     f.appendChild(lDet);
     f.appendChild(h("label",null,reg&&(reg.arquivos||[]).length?"Mais arquivos (fotos, PDFs, vídeos de até 50 MB)":"Arquivos (fotos, PDFs, vídeos de até 50 MB)",arq));
     var st=h("p",{class:"sub",role:"status"}),salvar=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Salvar"}),canc=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Cancelar"});
-    canc.onclick=cancelar;
+    /* Central de Ações do + (21/12/2026): registro NOVO guarda rascunho neste aparelho (js/rascunho.js), como o abastecimento: se o iPhone recarregar o app com a câmera ou a galeria abertas,
+       o formulário volta com o que foi preenchido e as fotos escolhidas. Sai com o Salvar confirmado ou com Cancelar. */
+    var rasc=!reg&&typeof RACrascunho!=="undefined"?RACrascunho.ligar("fam:novo:"+quem,{raiz:f,campos:{tipo:tipo,data:data,titulo:titulo,valor:valor,prox:prox,custo:custo,det:det},arquivos:{arq:arq},
+      aplicar:function(){try{tipo.dispatchEvent(new Event("change"))}catch(e){}},aviso:f}):null;
+    function arquivosEscolhidos(){return rasc?rasc.arquivos("arq"):[].slice.call(arq.files||[])}
+    canc.onclick=function(){if(rasc)rasc.limpar();cancelar()};
     salvar.onclick=function(){
       if(!titulo.value.trim()){st.textContent="Escreva um título.";titulo.focus();return}
       if(!data.value){st.textContent="Escolha a data.";return}
@@ -1042,9 +1052,9 @@
         return SB.from("registros").insert(pf).select("id").single().then(sbOk).then(function(c){
           var dl=Object.assign({},dados.dados||{});dl.pesoRegId=c.id;return SB.from("registros").update({dados:dl}).eq("id",row.id).then(sbOk)})}
       passo.then(sbOk).then(function(row){return sincronizarPeso(row).then(function(){return row})}).then(function(row){
-        if(!arq.files.length)return;
-        return enviarArquivos(quem,row.id,arq.files,function(t){st.textContent=t}).then(function(novos){
+        var fs=arquivosEscolhidos();if(!fs.length)return;
+        return enviarArquivos(quem,row.id,fs,function(t){st.textContent=t}).then(function(novos){
           return SB.from("registros").update({arquivos:(row.arquivos||[]).concat(novos)}).eq("id",row.id).then(sbOk)})
-      }).then(pronto).catch(function(e){salvar.disabled=false;st.textContent="Não consegui salvar: "+e.message})};
+      }).then(function(){if(rasc)rasc.limpar();pronto()}).catch(function(e){salvar.disabled=false;st.textContent="Não consegui salvar: "+e.message})};
     f.appendChild(h("div",{class:"vfil"},salvar,canc));f.appendChild(st);
     p.appendChild(f);return p}

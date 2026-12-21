@@ -634,3 +634,10 @@ Levantamento de segurança, design e funcionalidades pedido pelo dono, seguido d
 - **Roteiro concluído em 21/12/2026:** os 10 lotes publicados e validados pelo dono no iPhone. O que sobrou (telas só do dono no padrão antigo) segue na consolidação contínua, fora do roteiro.
 - **Cartões, Finanças e Minhas Finanças ficam fora das automações e das ideias novas; as duas telas de dinheiro não são fundidas.** **Motivo:** decisão do dono.
 - **Automação grava direto só quando a regra é exata (com desfazer); com dúvida ou IA, vira sugestão.** **Motivo:** o dono não quer passos a mais, e a regra "a IA nunca grava" continua valendo.
+
+## 37. Central de Ações do botão + (21/12/2026)
+Pedido do dono, seguido de grill (21/12/2026). Detalhe em `docs/captura-acoes.md`. RAC Knowledge: `decisao/central-de-acoes-do-botao-mais`.
+- **Um catálogo só (`js/acoes.js`), com a escolha das ações em regra pura no núcleo (`acEscolher`), sem IA.** **Motivo:** os módulos declaram o que oferecem num lugar só, sem condicionais espalhadas; a escolha é previsível e testável.
+- **Na tela: até 4 ações em destaque, depois "Mais nesta tela", o campo da Caixa (só o dono) e "Todas as ações". Fora de contexto: 6 ações fixas reordenadas pelo uso no aparelho.** **Motivo:** decisão do dono (poucos toques no iPhone).
+- **A Fernanda também recebe ações da tela, só nas páginas da casa e nunca de finanças.** Substitui a decisão do Lote 3 do RAC Hoje em que a folha da casa não tinha ações da tela. **Motivo:** decisão do dono.
+- **Só fluxos que já existem viram ação; o registro aberto é o alvo, com o nome no rótulo; contexto ambíguo segue o fluxo normal.** O que não tem fluxo fica numa lista de lacunas. As ações de Finanças e Minhas Finanças só abrem os formulários de sempre (não são automação, mantendo a seção 36). **Motivo:** decisão do dono; evita gravar no registro errado.

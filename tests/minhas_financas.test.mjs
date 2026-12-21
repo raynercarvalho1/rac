@@ -214,7 +214,7 @@ test("independência: o módulo só lê e grava mf_*, não usa o Financeiro anti
 });
 
 test("não-vazamento: nenhum outro arquivo do site, provedor, widget, Timeline, Busca, RAC Hoje, sinal, resumo ou função do servidor lê mf_* ou chama a função minhas-financas", () => {
-  const permitidos = new Set(["js/minhas-financas.js", "js/rotas.js", "js/app.js"]);
+  const permitidos = new Set(["js/minhas-financas.js", "js/rotas.js", "js/app.js", "js/acoes.js"]);   /* acoes.js: só o endereço da tela no catálogo do + (21/12/2026) */
   const site = fs.readdirSync(new URL("../js/", import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => "js/" + f).filter((f) => !permitidos.has(f)).concat(["mercado.js"]);
   for (const f of site) { const t = ler(f); assert.ok(!/\bmf_[a-z]/.test(t) && !/minhas-financas|renderMinhasFinancas|\bMFI\b/.test(t), f + " não pode tocar em Minhas Finanças"); }
   assert.doesNotMatch(ler("js/app.js").replace('"minhas-financas":["kit","graficos"],', ""), /mf_|minhas-financas|MFI/, "app.js só declara o módulo");

@@ -40,7 +40,7 @@
       var p=ALI.pedidos.ok&&ALI.pedidos.v.filter(function(x){return x.id===id})[0];
       if(!p){corpo.appendChild(h("div",{class:"rac-card rac-card--legado"},h("p",{class:"empty",text:"Esse pedido não foi encontrado."}),h("a",{class:"rac-btn rac-btn--sec",href:"#mercado/area/delivery",text:"Ver o painel Delivery"})));return}
       if(sub==="editar"){corpo.appendChild(aliForm(p));return}
-      var d=rkPainel(p.estabelecimento,aliPlat(p)+" · "+dataBR(p.data));d.appendChild(aliDetalhe(p));corpo.appendChild(d)})
+      var d=rkPainel(p.estabelecimento,aliPlat(p)+" · "+dataBR(p.data));d.appendChild(aliDetalhe(p));corpo.appendChild(d);if(typeof capContexto==="function")capContexto("delivery",p.id,p.estabelecimento,"alimentacao")})   /* Central de Ações do +: "Editar este pedido" */
     .catch(function(e){corpo.innerHTML="";corpo.appendChild(h("div",{class:"rac-card rac-card--legado"},failed(function(){aliEsquecer();renderAlimentacao(sub,id)},e)))})}
 
   function aliPlat(p){return NUCLEO.AL_PLATAFORMAS[p.plataforma]||p.plataforma}
@@ -114,6 +114,15 @@
     function conferir(){var o=coletar(),c=NUCLEO.alConferir(o,{hoje:hojeISO()}),k=c.conta;conta.innerHTML="";
       if(k.subtotal!=null)[["Itens",k.subtotal],["Taxas",k.taxas],["Gorjeta",k.gorjeta],["Descontos",k.descontos?-k.descontos:0],["A conta dá",k.calculado]].forEach(function(l){if(l[1]||l[0]==="A conta dá")conta.appendChild(h("li",null,h("span",{class:"grow",text:l[0]}),h("span",{text:(l[1]<0?"−":"")+brl(Math.abs(l[1]||0))})))});
       salvar.disabled=!c.ok||salvando;falta.textContent=c.ok?"Tudo certo para salvar.":"Para salvar: "+c.erros.slice(0,3).join(" ");return c}
+    /* Central de Ações do + (21/12/2026): pedido NOVO guarda rascunho neste aparelho (js/rascunho.js): campos, itens, fotos e o id (repetir o Salvar nunca duplica).
+       Se o iPhone recarregar o app com a câmera ou a galeria abertas, o formulário volta com tudo. Sai com o Salvar confirmado ou com Cancelar. */
+    var cpRasc={est:est,data:data,hora:hora,plat:plat,modo:modo,numero:numero,pag:pag,total:total,obs:obs};Object.keys(V).forEach(function(k){cpRasc["v_"+k]=V[k].el});
+    var rasc=novo&&typeof RACrascunho!=="undefined"?RACrascunho.ligar("ali:novo",{raiz:f,campos:cpRasc,arquivos:{fotos:fotos},
+      extra:function(){var l=coletar().itens.filter(function(i){return i.descricao||i.total});return {id:id,itens:l,sujo:l.length>0}},
+      aplicar:function(x){if(x&&x.id)id=x.id;if(x&&x.itens&&x.itens.length){regs.slice().forEach(function(r){r.row.remove()});regs.length=0;
+        x.itens.forEach(function(i){addLinha({descricao:i.descricao,qtd:i.qtd,total:i.total===""?null:String(i.total).replace(",","."),desconto:i.desconto||null,observacao:i.observacao})})}conferir()},aviso:f}):null;
+    function fotosEscolhidas(){return rasc?rasc.arquivos("fotos"):[].slice.call(fotos.files||[])}
+    cancel.onclick=function(){if(rasc)rasc.limpar()};
     conferir();
     salvar.onclick=function(){if(salvando)return;var c=conferir();if(!c.ok)return;
       if(!navigator.onLine){falta.textContent="Sem internet: não salvei. Os dados continuam aqui; tente quando voltar.";return}
@@ -129,8 +138,8 @@
         if(dup&&dup.nivel==="possivel")avisos.push("Parece repetido: "+dup.motivo+" ("+dup.pedido.estabelecimento+", "+brl(+dup.pedido.total_pago)+").");
         if(dupM)avisos.push("Parece já lançado no Mercado: "+dupM.motivo+" ("+(dupM.nota.mercados&&dupM.nota.mercados.nome||"nota")+", "+dataBR(dupM.nota.data)+", "+brl(+dupM.nota.total)+").");
         if(avisos.length&&!dupOk)throw {possivel:avisos.join(" ")+" Se for outro gasto, toque de novo em Salvar."};
-        falta.textContent=(fotos.files||[]).length?"Enviando as fotos…":"Salvando…";
-        return (fotos.files&&fotos.files.length?enviarArquivos("alimentacao",id,fotos.files,function(t){falta.textContent=t}):Promise.resolve([]))})
+        var fs=fotosEscolhidas();falta.textContent=fs.length?"Enviando as fotos…":"Salvando…";
+        return (fs.length?enviarArquivos("alimentacao",id,fs,function(t){falta.textContent=t}):Promise.resolve([]))})
       .then(function(novas){var conta=NUCLEO.alPedidoConta(o);
         var linhaP={id:id,data:o.data,hora:o.hora,estabelecimento:o.estabelecimento,plataforma:o.plataforma,modo:o.modo,numero:o.numero,pagamento:o.pagamento,subtotal:conta.subtotal,
           taxa_entrega:R(o.taxa_entrega),taxa_servico:R(o.taxa_servico),gorjeta:R(o.gorjeta),desconto_loja:R(o.desconto_loja),desconto_plataforma:R(o.desconto_plataforma),total_pago:R(o.total_pago),
@@ -139,10 +148,10 @@
         var itens=o.itens.map(function(i){return {descricao:i.descricao,qtd:+String(i.qtd||"1").replace(",",".")||1,total:R(i.total),desconto:R(i.desconto),observacao:i.observacao,produto_id:i.produto_id}});
         /* uma chamada só (027): o banco grava o pedido e os itens juntos, guarda a versão anterior e desfaz tudo se algo falhar */
         return atuDurante("a gravação do pedido",function(){return SB.rpc("pedido_salvar",{p_pedido:linhaP,p_itens:itens,p_novo:novo})}).then(function(r){if(r.error)throw r.error;return r.data})})
-      .then(function(){aliEsquecer();ALI.aberto=id;location.hash="#mercado/area/delivery"},function(e){salvando=false;
-        if(e&&e.mesmo){aliEsquecer();ALI.aberto=id;location.hash="#mercado/area/delivery";return}
+      .then(function(){if(rasc)rasc.limpar();aliEsquecer();ALI.aberto=id;location.hash="#mercado/area/delivery"},function(e){salvando=false;
+        if(e&&e.mesmo){if(rasc)rasc.limpar();aliEsquecer();ALI.aberto=id;location.hash="#mercado/area/delivery";return}
         /* 23505: o mesmo id (toque duplo que chegou junto) já está gravado; ou o número já existe nessa plataforma */
-        if(e&&e.code==="23505"){if(/pedidos_pkey/.test(e.message||"")){aliEsquecer();ALI.aberto=id;location.hash="#mercado/area/delivery";return}
+        if(e&&e.code==="23505"){if(/pedidos_pkey/.test(e.message||"")){if(rasc)rasc.limpar();aliEsquecer();ALI.aberto=id;location.hash="#mercado/area/delivery";return}
           e={dup:"Já existe um pedido com esse número nessa plataforma. Nada foi gravado."}}
         if(e&&e.possivel){dupOk=true;salvar.disabled=false;salvar.textContent="Salvar mesmo assim";falta.textContent=e.possivel;return}
         salvar.disabled=false;falta.textContent=e&&e.dup?e.dup:"Não consegui salvar ("+(e&&e.message||e)+"). Os dados continuam aqui.";if(!(e&&e.dup))logErro("alimentacao",e)})};

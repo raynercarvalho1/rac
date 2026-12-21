@@ -82,7 +82,7 @@
     var p=rkPainel("Compras","Toque numa compra para ver os produtos, os documentos originais e as divergências.");
     if(!CC.dados.length){p.appendChild(ccVazio("Nenhuma compra ainda."));p.appendChild(h("div",{class:"vfil"},h("a",{class:"rac-btn rac-btn--pri",href:"#compras/importar",text:"Importar compras"})));return [p]}
     var q=h("input",{type:"search",placeholder:"Buscar (produto, loja ou número do pedido)","aria-label":"Buscar compras"}),lista=h("div");p.appendChild(q);p.appendChild(lista);
-    function draw(){lista.innerHTML="";var nq=NUCLEO.norm(q.value.trim()),por={};
+    function draw(){lista.innerHTML="";var nq=NUCLEO.norm(q.value.trim()),por={};if(typeof capContexto==="function")capContexto(null,null,null,"compras");   /* Central de Ações do +: só o pedido aberto e visível é destino */
       var vis=CC.dados.filter(function(c){return !nq||NUCLEO.norm([c.numero,c.vendedor,ccLoja(c),c.itens.map(function(i){return i.descricao}).join(" ")].join(" ")).indexOf(nq)>=0});
       vis.forEach(function(c){(por[c.data.slice(0,7)]=por[c.data.slice(0,7)]||[]).push(c)});
       var M=NUCLEO.coResumo(vis).mensal,ks=Object.keys(por).sort().reverse();if(!ks.length){lista.appendChild(ccVazio("Nada encontrado."));return}
@@ -93,7 +93,7 @@
               h("span",{class:"sub",text:ccLoja(c)+" · "+c.numero+(c.docs.length?" · 📎 "+c.docs.length:"")+((c.divergencias||[]).length?" · ⚠":"")}),
               h("span",{class:"cchips"},chips)),
             h("b",{class:"mkt"+(rot.regra.conta?"":" ccfora"),text:brl(c.total_pago)}));var li=h("li",{class:"ccli"},b);
-          b.onclick=function(){CC.aberto=CC.aberto===c.id?null:c.id;draw()};if(CC.aberto===c.id)li.appendChild(ccDetalhe(c));return li})))})}
+          b.onclick=function(){CC.aberto=CC.aberto===c.id?null:c.id;draw()};if(CC.aberto===c.id){li.appendChild(ccDetalhe(c));if(typeof capContexto==="function")capContexto("pedido-online",c.id,ccLoja(c)+" "+c.numero,"compras")}return li})))})}
     q.addEventListener("input",draw);draw();return [p]}
   function ccDetalhe(c){var d=h("div",{class:"ccdet"}),st=h("p",{class:"sub",role:"status"}),imgs={};
     var tab=h("div",{class:"famtabw"},h("table",{class:"famtab"},h("thead",null,h("tr",null,h("th",{text:""}),h("th",{text:"Produto"}),h("th",{class:"num",text:"Qtd"}),h("th",{class:"num",text:"Total"}))),

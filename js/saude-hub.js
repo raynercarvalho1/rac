@@ -74,6 +74,7 @@
     L.push(k);
     var iad=shIaDia(C,S);if(iad)L.push(h("div",{class:"rh-largo"},iad));   /* Lote 3: resumo da manhã com IA */
     L.push(h("div",{class:"rh-largo"},shResumoSemana(C)));
+    L.push(h("div",{class:"rh-largo"},shMetas(C)));   /* Lote 9: metas de saúde e hábitos */
     /* último treino e a semana */
     var esq=h("div",{class:"rh-prio sh-col"}),dir=h("div",{class:"rh-lado sh-col"});L.push(esq,dir);
     var a=C.ativs[0];
@@ -93,6 +94,13 @@
     dir.appendChild(shDiario());
     var per=shPerguntas(C,S);if(per)L.push(h("div",{class:"rh-largo"},per));   /* Lote 3: perguntas livres */
     return L}
+  /* Lote 9 (20/12/2026): metas de saúde e hábitos da semana, lado a lado, com a barra de progresso; as metas mudam nos Ajustes (⚙). Nenhuma meta de dinheiro. */
+  function shMetas(C){var ms=NUCLEO.sauMetas(C.dias,C.ativs,C.hoje,C.pr),g=h("div",{class:"sh-metas"});
+    ms.forEach(function(m){g.appendChild(h("div",{class:"sh-meta"+(m.ok?" sh-meta--ok":"")},
+      h("div",{class:"sh-meta-cab"},h("span",{class:"rac-t-rot",text:m.rotulo}),m.ok?rkSelo("ok","na meta"):null),
+      h("b",{class:"sh-meta-val",text:shV(m.texto)}),rkMedidor(m.pct,null,m.rotulo,shV(m.texto)),h("span",{class:"rac-t-legenda",text:shV(m.apoio)})))});
+    var corpo=ms.length?g:rkEstado("vazio","Ainda não há dados do relógio suficientes para as metas.");
+    return shCard("Metas da semana",corpo,{sub:"Sono e passos: média dos últimos 7 dias. Treinos e minutos: de segunda a hoje."+(C.pr.passos?"":" A meta de passos fica desligada até você definir uma nos Ajustes ⚙."),origem:"Calculado no seu aparelho a partir de garmin_dia e garmin_ativ; nada é gravado."})}
   /* ---- IA da Saúde (Lote 3, decisão do dono de 18/12/2026): resumo da manhã e análise de cada treino de força (automáticos, gravados pela rotina) e perguntas livres.
      A leitura e a pergunta moram em js/saude.js (saudeIaLer, saudePerguntar); aqui só a tela. Valores ocultos nos Ajustes escondem os cartões (o texto traz números). ---- */
   var SH_IA_LEGENDA="Escrito pela IA (Claude Haiku) a partir de números agregados do relógio; não é orientação médica.";
@@ -371,16 +379,19 @@
     if(isOwner()){var L2=SAUDE.legado||{dias:0,ativs:0};corpo.appendChild(h("span",{class:"rac-t-legenda",text:"Preservados e fora das análises: "+L2.dias+" dias e "+L2.ativs+" treinos anteriores a "+dataBR(NUCLEO.SAU_MARCO.data)+"."}))}
     return shCard("Saúde dos dados",corpo,{sub:"Cobertura nos últimos 14 dias.",origem:"Origem: garmin_dia e garmin_ativ, lidos do banco (o relógio só envia ao Garmin Connect quando sincroniza)."})}
   /* ajustes do dono: metas, ocultar valores e esconder o local (preferências pessoais, PESSOAL.saudePrefs) */
-  function shAjustes(C,S){var P=C.pr,corpo=h("div",{class:"rac-pilha",style:"gap:12px"}),fs=rkCampo("Meta de sono (horas por noite)","sh-meta-sono",{ajuda:"Entre 4 e 12. Padrão: 7."}),ft=rkCampo("Meta de treinos por semana","sh-meta-treino",{ajuda:"Inteiro de 1 a 14. Padrão: 3. Caminhada não conta."}),
-      is=fs.querySelector("input"),it=ft.querySelector("input"),st=h("p",{class:"rac-t-sec",role:"status",style:"margin:0"});
-    is.type="number";it.type="number";is.value=String(P.sonoH);it.value=String(P.treinos);is.step="0.5";
+  function shAjustes(C,S){var P=C.pr,corpo=h("div",{class:"rac-pilha",style:"gap:12px"}),fs=rkCampo("Meta de sono (horas por noite)","sh-meta-sono",{ajuda:"Entre 4 e 12. Padrão: 7."}),ft=rkCampo("Meta de treinos por semana","sh-meta-treino",{ajuda:"Inteiro de 1 a 14. Padrão: 3. Caminhada não conta."}),fm=rkCampo("Meta de minutos de intensidade por semana","sh-meta-min",{ajuda:"Inteiro de 30 a 1500. Padrão: 150 (moderados + 2 × vigorosos)."}),fp=rkCampo("Meta de passos por dia","sh-meta-passos",{ajuda:"De 1.000 a 40.000. Em branco ou 0: sem meta de passos."}),
+      is=fs.querySelector("input"),it=ft.querySelector("input"),im=fm.querySelector("input"),ip=fp.querySelector("input"),st=h("p",{class:"rac-t-sec",role:"status",style:"margin:0"});
+    is.type="number";it.type="number";is.value=String(P.sonoH);it.value=String(P.treinos);is.step="0.5";im.type="number";ip.type="number";im.value=String(P.minutos);ip.value=P.passos?String(P.passos):"";ip.step="500";im.inputMode=ip.inputMode="numeric";
     function chk(id,rot,v){var c=h("input",{type:"checkbox",id:id}),l=h("label",{class:"sh-chk","for":id},c,h("span",{text:rot}));if(v)c.checked=true;return {l:l,c:c}}
     var o1=chk("sh-oculta","Ocultar os valores de saúde na tela (celular compartilhado)",P.ocultar),o2=chk("sh-local","Esconder o local dos treinos (telas e busca global)",P.esconderLocal),ok=rkBtn("pri","Salvar ajustes");
     ok.onclick=function(){var s=parseFloat(String(is.value).replace(",",".")),t=parseInt(it.value,10);
       if(!(s>=4&&s<=12)){st.textContent="A meta de sono precisa ficar entre 4 e 12 horas.";is.focus();return}
       if(!(t>=1&&t<=14)){st.textContent="A meta de treinos precisa ser um número inteiro de 1 a 14.";it.focus();return}
-      pessoalGravar("saudePrefs",{sonoH:s,treinos:t,ocultar:o1.c.checked,esconderLocal:o2.c.checked},function(m){st.textContent=m||"✓ Ajustes salvos."});st.textContent="✓ Ajustes salvos.";shPintar(S)};
-    [fs,ft,o1.l,o2.l,h("div",{class:"rac-linha-flex"},ok),st].forEach(function(n){corpo.appendChild(n)});
+      var mn=parseInt(im.value,10),ps=String(ip.value).trim()===""?0:parseInt(String(ip.value).replace(/\./g,""),10);
+      if(!(mn>=30&&mn<=1500)){st.textContent="A meta de minutos precisa ser um número inteiro de 30 a 1500.";im.focus();return}
+      if(!(ps===0||(ps>=1000&&ps<=40000))){st.textContent="A meta de passos precisa ficar entre 1.000 e 40.000 (ou 0 para nenhuma).";ip.focus();return}
+      pessoalGravar("saudePrefs",{sonoH:s,treinos:t,minutos:mn,passos:ps,ocultar:o1.c.checked,esconderLocal:o2.c.checked},function(m){st.textContent=m||"✓ Ajustes salvos."});st.textContent="✓ Ajustes salvos.";shPintar(S)};
+    [fs,ft,fm,fp,o1.l,o2.l,h("div",{class:"rac-linha-flex"},ok),st].forEach(function(n){corpo.appendChild(n)});
     return shCard("Ajustes de Saúde",corpo,{sub:"Só mudam a apresentação e as metas dos sinais. Os dados e as contas continuam os mesmos.",origem:"Guardado na sua conta (preferências pessoais), sem tabela nova."})}
   /* histórico anterior ao marco de propriedade: preservado e fora das análises; só o dono mede e recupera (saudeRecuperar, em js/saude.js) */
   function shLegado(S){

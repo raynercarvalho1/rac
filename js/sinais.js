@@ -8,7 +8,7 @@
   var SGX={dados:null,t:0,prom:null,raiz:null,aba:"abertos",ia:null,iaConfirma:false,iaEstado:"",iaUso:null,iaUsoLendo:false,iaAutoMotivo:"",iaAutoRodando:false,msg:null,adiando:null,carregando:false,erro:null,seq:0};
   var SGX_TEMPO=9000,SGX_CACHE=60e3,SGX_SAUDE=["saude.sono_curto","saude.fc_elevada","saude.carga_alta","saude.relogio_parado"],SGX_SAUDE_TEND=["saude.sono_tendencia","saude.treino_tendencia"];
   var SGX_SEV_SELO={urgente:"erro",atencao:"aviso",info:"info"};
-  var SGX_AREA_ICO={agenda:"📅",casa:"🏠",captura:"📥",sistema:"🛠️",financas:"💰",saude:"❤️"};
+  var SGX_AREA_ICO={agenda:"📅",casa:"🏠",captura:"📥",sistema:"🛠️",financas:"💰",saude:"❤️",compras:"🛒",inbox:"✉️"};
   function sgxPrefs(){return NUCLEO.sgPrefs(PESSOAL["sinais-prefs"])}
   function sgxSalvar(p){pessoalGravar("sinais-prefs",NUCLEO.sgLimpar(p,hojeISO()))}
   function sgxTempo(p,ms){var tmo;return Promise.race([p,new Promise(function(_,no){tmo=setTimeout(function(){no(new Error("demorou demais"))},ms)})]).then(function(r){clearTimeout(tmo);return r},function(e){clearTimeout(tmo);throw e})}
@@ -22,6 +22,11 @@
     /* com a tendência ligada, a leitura vai até o início do mais antigo dos 4 meses fechados (Entrega 3); só o gasto do mês, até o início do mês passado */
     fonte("compras","Central de Compras",["financas.gasto_anormal","financas.tendencia_mercado"],function(){var de=lig("financas.tendencia_mercado")?NUCLEO.sgTendDesde(hoje):NUCLEO.wsPeriodo("mes",hoje).antDe;
       return dadosPaginar(function(f){return SB.from("compras").select("data,mercado,numero,valor_total").gte("data",de).order("data",{ascending:false}).range(f,f+999)})});
+    /* Lote 9: anomalias do Mercado (itens do último ano, para a mediana de cada produto) e e-mails importantes sem resposta (só cabeçalhos, só do dono) */
+    fonte("mercado","Mercado (notas)",["compras.preco_alto","compras.fora_padrao"],function(){var de=NUCLEO.somaDiasISO(hoje,-365);
+      return dadosPaginar(function(f){return SB.from("compras").select("id,data,mercado,produto,unidade,quantidade,valor_unitario,valor_total").gte("data",de).order("data",{ascending:false}).range(f,f+999)})});
+    if(isOwner())fonte("inbox","Inbox",["inbox.sem_resposta"],function(){var de=NUCLEO.somaDiasISO(hoje,-15);
+      return Promise.resolve(SB.from("inbox_mensagens_ref").select("id,conta_id,pasta_id,recebida_em,assunto,remetente_nome,remetente_endereco,importante,sinalizada,respondida").or("importante.eq.true,sinalizada.eq.true").eq("respondida",false).gte("recebida_em",de+"T00:00:00-03:00").order("recebida_em",{ascending:true}).limit(200)).then(sbOk)});
     fonte("saude","Saúde",SGX_SAUDE.concat(SGX_SAUDE_TEND),function(){var longo=SGX_SAUDE_TEND.some(lig);return precisa(["fonte-saude"]).then(function(){
       return fonteOuErro("saude",{desdeDias:NUCLEO.somaDiasISO(hoje,longo?-95:-40),desdeAtiv:NUCLEO.somaDiasISO(hoje,longo?-90:-35),colsDia:"data,dados,atualizado"})}).then(function(c){return c.v||{dias:[],ativs:[]}})});
     fonte("monitor","Monitor de integrações",["monitor.processo"],function(){return Promise.resolve(SB.from("sinais").select("entidade,estado,severidade,fatos,porque,link,detectado_em").eq("tipo","monitor.processo").eq("estado","aberto").limit(20)).then(sbOk)});
@@ -35,6 +40,9 @@
     r("captura",function(){return N.sgRegraCaptura(d.captura,hoje)},["captura.pendente"]);
     r("compras",function(){return N.sgRegraGasto(d.compras,hoje)},["financas.gasto_anormal"]);
     r("compras",function(){return N.sgRegraTendMercado(d.compras,hoje)},["financas.tendencia_mercado"]);
+    r("mercado",function(){return N.sgRegraPrecoAlto(d.mercado,hoje)},["compras.preco_alto"]);
+    r("mercado",function(){return N.sgRegraForaPadrao(d.mercado,hoje)},["compras.fora_padrao"]);
+    r("inbox",function(){return N.sgRegraEmails(d.inbox,hoje)},["inbox.sem_resposta"]);
     r("saude",function(){return N.sgRegraSaude(d.saude.dias,d.saude.ativs,hoje)},SGX_SAUDE);
     r("saude",function(){return N.sgRegraTendSaude(d.saude.dias,d.saude.ativs,hoje)},SGX_SAUDE_TEND);
     r("monitor",function(){return N.sgRegraMonitor(d.monitor,hoje)},["monitor.processo"]);

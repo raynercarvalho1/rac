@@ -71,7 +71,7 @@ test("servidor: garmin/contas.ts dá os MESMOS vencimentos que o núcleo (resumo
   assert.equal(contaTexto({ id: "x", data: "2026-12-10", t: "Condomínio", valor: 1650, estimado: true }), "Conta: Condomínio (cerca de R$ 1.650,00)");
   const idx = ler("supabase/functions/garmin/index.ts");
   assert.match(idx, /import \{ contasAgenda, contaTexto \} from "\.\/contas\.ts";/);
-  assert.match(idx, /for \(const c of contasAgenda\(P\.contas, hoje\)\) ev\.push\(\{ data: c\.data, t: contaTexto\(c\), href: "\.\/#financas" \}\);/, "na agenda do servidor, sem a marca casa (nunca no resumo da Fernanda)");
+  assert.match(idx, /for \(const c of contasAgenda\(P\.contas, hoje\)\) ev\.push\(\{ data: c\.data, t: contaTexto\(c\), href: "\.\/#financas", financeiro: true \}\);/, "na agenda do servidor, sem a marca casa (nunca no resumo da Fernanda) e marcada financeiro (fora do briefing da Siri, Lote 9)");
 });
 
 test("ligações: rota só do dono com item no menu, módulo com o kit, seção, cache do service worker e a Agenda lendo PESSOAL.contas só para o dono", () => {

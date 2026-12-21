@@ -2416,3 +2416,9 @@ html.cmd-aberta{overflow:hidden}
 .per-fatos{margin:0;padding-left:var(--rac-esp-4);display:flex;flex-direction:column;gap:var(--rac-esp-1);overflow-wrap:anywhere}
 .per-item .rac-t-cartao{overflow-wrap:anywhere}
 .rh-retro-sono{margin:0;overflow-wrap:anywhere}
+/* Saúde · Lote 9: metas da semana (grade que vira uma coluna no celular) */
+.sh-metas{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--rac-esp-4)}
+.sh-meta{display:flex;flex-direction:column;gap:var(--rac-esp-2);min-width:0;padding:var(--rac-esp-3);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-2)}
+.sh-meta--ok{border-color:var(--rac-ok)}
+.sh-meta-cab{display:flex;align-items:center;justify-content:space-between;gap:var(--rac-esp-2);min-width:0}
+.sh-meta-val{font-size:1.25rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

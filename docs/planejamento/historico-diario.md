@@ -3964,3 +3964,17 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Lote 9: anomalias, Siri e metas de saúde.
+
+## 21/12/2026 · Lote 9 da auditoria: anomalias, Siri e metas de saúde (versão 2026-12-20.10)
+
+### 1. O que fizemos
+- **Anomalias nos Sinais** (regra fixa, sem IA, nada gravado): preço acima do habitual e compra fora do padrão (pelas notas do Mercado, contra a mediana das compras anteriores de cada produto) e e-mail importante ou sinalizado sem resposta há 2 a 14 dias (só o dono, remetentes automáticos fora). Ligados por padrão. "Sono caindo" é o sinal de saúde que já existia, desligado até o dono ligar em Sinais → Ajustes.
+- **Briefing pela Siri** (`tipo = briefing` na função `garmin`, Atalho 5 na Lista → Siri): o resumo da manhã em frases para ouvir, sem contas, boletos nem finanças.
+- **Metas de saúde e hábitos**: quadro "Metas da semana" na Saúde (sono, treinos, minutos de intensidade e passos, este opcional), metas novas nos Ajustes da Saúde e widget `saude.metas` na Minha Casa. Nenhuma meta de dinheiro.
+- Sem migration. Testes: novo `tests/lote9.test.mjs`; `tests/saude_regras.test.mjs` e `tests/saude_tela.test.mjs` com as preferências novas; `financas`, `intelligence_tela` e `mercado_alertas_push` ajustados ao lote.
+
+### 2. O que estamos fazendo
+- Publicação (função `garmin` e site) e conferência; depois, validação do dono no iPhone.
+
+### 3. O que vamos fazer
+- Lote 10: telas antigas no Design System, inclusive as da casa.

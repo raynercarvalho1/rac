@@ -63,7 +63,7 @@ test("a página lista os sinais por importância, cada um com o porquê, a orige
     assert.match(await c.textContent(), /Prazo\s*venceu há 1 dia/); assert.ok(await c.locator("button:text-is('Adiar')").isVisible()); assert.ok(await c.locator("button:text-is('Dispensar')").isVisible());
     assert.ok(await pag.locator("#sinais-view button:has-text('Explicar com IA')").isVisible(), "IA é um botão opcional, não o caminho principal");
     const e = await escritas(pag); assert.ok(e.every((x) => x.startsWith("pessoal.")), "a página só LÊ dado de negócio; escreve no máximo a preferência: " + e.join());
-    assert.deepEqual(await lidas(pag).then((l) => l.filter((x) => ["compras", "garmin_dia", "garmin_ativ"].includes(x))), [], "saúde e finanças começam desligados: nem a fonte é lida");
+    assert.deepEqual(await lidas(pag).then((l) => l.filter((x) => ["garmin_dia", "garmin_ativ"].includes(x))), [], "saúde começa desligada: nem a fonte é lida");   /* desde o Lote 9 a visão "compras" é lida por padrão para as anomalias do Mercado (preço e quantidade), pedidas pelo dono; os sinais de finanças continuam desligados */
     assert.deepEqual(erros, []);
   } finally { await fechar(); }
 });
@@ -112,7 +112,7 @@ test("falha isolada: se a Caixa não responde, os sinais da Agenda aparecem e um
     await abrirSinais(pag); assert.match(await pag.textContent("#sinais-view .rac-alerta--aviso"), /Parte das fontes não respondeu[\s\S]*Caixa de entrada \(sem conexão\)/);
     const t = await titulos(pag); assert.ok(t.includes("Pagar o IPVA")); assert.ok(!t.some((x) => /na Caixa/.test(x)));
     await pag.evaluate(() => { window.PESSOAL.lembretes = []; window.PESSOAL.ultimoBackup = new Date().toISOString().slice(0, 10); sgxEsquecer(); }); await pag.click("#sinais-view button:has-text('Atualizar')"); await pag.waitForFunction(() => !document.querySelector("#sinais-view .rac-esqueleto"));
-    assert.match(await pag.textContent("#sinais-view .rac-estado"), /Nada precisa da sua atenção agora\. 5 de 13 tipos de sinal estão ligados; saúde e finanças começam desligados/);
+    assert.match(await pag.textContent("#sinais-view .rac-estado"), /Nada precisa da sua atenção agora\. 8 de 16 tipos de sinal estão ligados; saúde e finanças começam desligados/);
     assert.deepEqual(erros.filter((e) => !/Failed to fetch/.test(e)), []);
   } finally { await fechar(); }
 });

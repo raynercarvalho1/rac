@@ -212,9 +212,9 @@ test("tendência (agrupamento): 30 dias por dia, 90 dias por semana, 365 por mê
 
 /* ---------- preferências ---------- */
 test("preferências: padrões (7 h, 3 treinos, nada oculto) e valores inválidos voltam ao padrão", () => {
-  assert.deepEqual(N.sauPrefs(undefined), { sonoH: 7, treinos: 3, ocultar: false, esconderLocal: false });
-  assert.deepEqual(N.sauPrefs({ sonoH: 8, treinos: 4, ocultar: true, esconderLocal: true }), { sonoH: 8, treinos: 4, ocultar: true, esconderLocal: true });
-  assert.deepEqual(N.sauPrefs({ sonoH: 99, treinos: 2.5, ocultar: "sim", esconderLocal: 1 }), { sonoH: 7, treinos: 3, ocultar: false, esconderLocal: false });
+  assert.deepEqual(N.sauPrefs(undefined), { sonoH: 7, treinos: 3, minutos: 150, passos: 0, ocultar: false, esconderLocal: false });
+  assert.deepEqual(N.sauPrefs({ sonoH: 8, treinos: 4, ocultar: true, esconderLocal: true }), { sonoH: 8, treinos: 4, minutos: 150, passos: 0, ocultar: true, esconderLocal: true });
+  assert.deepEqual(N.sauPrefs({ sonoH: 99, treinos: 2.5, ocultar: "sim", esconderLocal: 1 }), { sonoH: 7, treinos: 3, minutos: 150, passos: 0, ocultar: false, esconderLocal: false });
 });
 
 /* ---------- ausência de mutação e classificação ---------- */

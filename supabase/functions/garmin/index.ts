@@ -651,7 +651,7 @@ async function briefing(adm: Sb, uid: string, hoje: string) {
   };
   const [agenda, chuva, acab, capturas, sinais, treino, ia] = await Promise.all([
     sec.compromissos || sec.casa ? tentar("agenda", () => agendaServidor(adm, uid, hoje), [] as Evento[]) : Promise.resolve([] as Evento[]),
-    sec.chuva ? tentar("chuva", () => chuvaDia(hoje, "hoje"), null as string | null) : Promise.resolve(null),
+    sec.chuva ? tentar("previsao", () => chuvaDia(hoje, "hoje"), null as string | null) : Promise.resolve(null),
     sec.acabando ? tentar("acabando", async () => (await acabando(adm, uid, hoje)).slice(0, 6), [] as string[]) : Promise.resolve([] as string[]),
     sec.caixa ? tentar("caixa", async () => { const { data, error } = await adm.rpc("cap_pendentes", { p_user: uid }); if (error) throw error; return Number(data) || 0; }, 0) : Promise.resolve(0),
     sec.sinais ? tentar("sinais", async () => {

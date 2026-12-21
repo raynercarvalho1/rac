@@ -234,7 +234,7 @@ test("Saúde · ajustes: metas editáveis (sono 7 h e 3 treinos por padrão) com
   sono.value = "13"; botao(a, "Salvar ajustes").onclick(); assert.match(texto(a), /entre 4 e 12 horas/); assert.equal(c.gravados.length, 0, "valor inválido não grava"); assert.ok(sono.focado);
   sono.value = "7,5"; treino.value = "0"; botao(a, "Salvar ajustes").onclick(); assert.match(texto(a), /inteiro de 1 a 14/); assert.equal(c.gravados.length, 0);
   sono.value = "8"; treino.value = "4"; botao(a, "Salvar ajustes").onclick(); await pausa();
-  assert.deepEqual(js(c.gravados.at(-1)), ["saudePrefs", { sonoH: 8, treinos: 4, ocultar: false, esconderLocal: false }]); assert.ok(c.gravados.every((g) => g[0] === "saudePrefs"));
+  assert.deepEqual(js(c.gravados.at(-1)), ["saudePrefs", { sonoH: 8, treinos: 4, minutos: 150, passos: 0, ocultar: false, esconderLocal: false }]); assert.ok(c.gravados.every((g) => g[0] === "saudePrefs"));
   await abrir(c); assert.match(texto(cartao(c.root, "Esta semana")), /Treinos \d+ de 4/); await abrir(c, "sono"); assert.match(kpi(c.root, "Média de 7 dias").apoio, /meta 8 h/); assert.equal(c.banco.escritas().length, 0, "nenhuma escrita nas tabelas do relógio");
 });
 

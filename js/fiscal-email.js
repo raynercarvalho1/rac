@@ -5,8 +5,10 @@
   /* ---------- Lote 4 da auditoria (20/12/2026): a Lista dá baixa sozinha quando a nota entra ----------
      Depois do "Estou de acordo", os itens A COMPRAR da Lista que a nota comprou (NUCLEO.lstBaixaDaNota: regra exata e conservadora) são marcados como comprados,
      com "Desfazer" na hora. Vale para o dono e para a casa (a Lista é da casa). Falha aqui nunca mexe na nota, que já está gravada. */
-  /* o quadro do e-mail é só do dono (o Inbox é dele); entra logo acima das notas lidas */
-  function fxeMontar(root,corpo,st){if(typeof isOwner==="function"&&isOwner()&&corpo.parentNode===root)root.insertBefore(fxEmailPainel(corpo,st),corpo)}
+  /* o quadro do e-mail é só do dono (o Inbox é dele); entra logo acima das "Notas já gravadas" (o último quadro). As notas lidas ficam no alto, junto da escolha do arquivo. */
+  function fxeMontar(root,corpo,st){if(typeof isOwner==="function"&&isOwner()&&corpo.parentNode===root)root.insertBefore(fxEmailPainel(corpo,st),root.lastChild)}
+  /* a leitura pedida neste quadro aparece no alto da tela: leva a pessoa até ela */
+  function fxeMostrar(corpo){if(corpo.children.length&&corpo.scrollIntoView)corpo.scrollIntoView({behavior:"smooth",block:"start"})}
   function fxePosGravar(r,n,novo){fxeResolvido(r);novo.appendChild(fxBaixaLista(n))}
   function fxBaixaLista(n){var box=h("div",{class:"fxdet fx-baixa",role:"status",hidden:""}),desc=((n&&n.itens)||[]).map(function(i){return i&&i.descricao}).filter(Boolean);
     if(!desc.length)return box;
@@ -33,7 +35,7 @@
     var f=new File([b],nome,{type:xml?"text/xml":"application/pdf"});FXE.arq[f.name]=m.id;return f})}
   function fxEmailPainel(corpo,stFila){var box=h("div",{class:"rac-card rac-card--legado fxe",hidden:""}),lista=h("ul",{class:"fxe-lista"}),st=h("p",{class:"sub",role:"status"});
     box.appendChild(h("div",{class:"wh"},h("h2",{text:"Notas que chegaram por e-mail"})));
-    box.appendChild(h("p",{class:"sub",text:"O RAC procura no seu e-mail as notas fiscais dos últimos 120 dias. O XML é lido sozinho e a nota aparece logo abaixo, pronta para o “Estou de acordo”."}));
+    box.appendChild(h("p",{class:"sub",text:"O RAC procura no seu e-mail as notas fiscais dos últimos 120 dias. O XML é lido sozinho e a nota aparece no alto desta tela, pronta para o “Estou de acordo”."}));
     box.appendChild(lista);box.appendChild(st);
     var desde=new Date(Date.now()-120*864e5).toISOString();
     precisa(["inbox-servico"]).then(function(){return SB.from("inbox_mensagens_ref").select("id,conta_id,pasta_id,uid,recebida_em,assunto,remetente_nome,remetente_endereco,anexo_provavel").gte("recebida_em",desde).order("recebida_em",{ascending:false}).limit(400).then(sbOk)}).then(function(ms){
@@ -47,14 +49,14 @@
         if(!m.anexo_provavel){info.textContent="Sem anexo: a loja mandou só o aviso, e a nota fica no site dela.";acoes.appendChild(abrir);acoes.appendChild(feito);return}
         return inboxChamar("ler_mensagem",{conta_id:m.conta_id,pasta_id:m.pasta_id,uid:m.uid}).then(function(r){
           if(!r.ok)throw new Error(NUCLEO.inbErroTexto(r.erro));var ax=NUCLEO.fxeAnexos(r.anexos);
-          if(ax.xml.length)return fxeArquivo(m,ax.xml[0]).then(function(f){xmls.push(f);info.textContent="XML da nota lido: confira abaixo.";acoes.appendChild(abrir)});
+          if(ax.xml.length)return fxeArquivo(m,ax.xml[0]).then(function(f){xmls.push(f);info.textContent="XML da nota lido: confira no alto da tela.";acoes.appendChild(abrir)});
           if(ax.pdf.length){var ler=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Ler o PDF com a IA"});info.textContent="PDF da nota (DANFE): a IA lê com o seu toque.";
-            ler.onclick=function(){ler.disabled=true;info.textContent="Baixando o PDF…";fxeArquivo(m,ax.pdf[0]).then(function(f){info.textContent="PDF enviado para a leitura abaixo.";return fxFila([f],false,corpo,stFila)}).then(null,function(e){ler.disabled=false;info.textContent="⚠ "+(e&&e.message||e)})};
+            ler.onclick=function(){ler.disabled=true;info.textContent="Baixando o PDF…";fxeArquivo(m,ax.pdf[0]).then(function(f){info.textContent="PDF enviado para a leitura: a nota aparece no alto da tela.";return fxFila([f],false,corpo,stFila)}).then(function(){fxeMostrar(corpo)}).then(null,function(e){ler.disabled=false;info.textContent="⚠ "+(e&&e.message||e)})};
             acoes.appendChild(ler);acoes.appendChild(abrir);acoes.appendChild(feito);return}
           info.textContent="Nenhum XML nem PDF anexo: abra o e-mail para ver a nota.";acoes.appendChild(abrir);acoes.appendChild(feito)}).then(null,function(e){
           info.textContent="⚠ Não consegui ler os anexos agora ("+(e&&e.message||e)+").";acoes.appendChild(abrir);acoes.appendChild(feito)})})},Promise.resolve()).then(function(){
         if(!xmls.length)return;
         /* se a pessoa já está lendo outras notas, não atropela: mostra o botão */
-        if(corpo.children.length){var ver=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Ver "+(xmls.length===1?"a nota do e-mail":"as "+xmls.length+" notas do e-mail")});ver.onclick=function(){ver.hidden=true;fxFila(xmls,false,corpo,stFila)};st.textContent="";st.appendChild(ver);return}
+        if(corpo.children.length){var ver=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Ver "+(xmls.length===1?"a nota do e-mail":"as "+xmls.length+" notas do e-mail")});ver.onclick=function(){ver.hidden=true;fxFila(xmls,false,corpo,stFila).then(function(){fxeMostrar(corpo)})};st.textContent="";st.appendChild(ver);return}
         return fxFila(xmls,false,corpo,stFila)})}).then(null,function(e){logErro("fiscal e-mail",e)});
     return box}

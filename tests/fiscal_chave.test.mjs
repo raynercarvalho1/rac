@@ -86,7 +86,7 @@ test("tela: chave inválida mostra o motivo, não mostra link nem consulta o ban
 
 test("ligação: o cartão aparece na Central Fiscal e o campo não envia a chave a lugar nenhum (só leitura por fxLer)", () => {
   const js = ler("js/fiscal.js").replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.match(js, /root\.appendChild\(topo\);root\.appendChild\(fxCardChave\(\)\)/);
+  assert.match(js, /root\.appendChild\(topo\);root\.appendChild\(corpo\);root\.appendChild\(entradas\);root\.appendChild\(fxCardChave\(\)\)/);
   const corpo = js.slice(js.indexOf("function fxCardChave"), js.indexOf("function renderFiscal"));
   assert.ok(corpo.length > 800 && !/fxRpc|racIA|fetch\(|SB\b|localStorage|sessionStorage|window\.open/.test(corpo), "nada de rede, IA, gravação nem armazenamento no cartão");
   assert.deepEqual([...corpo.matchAll(/fxLer\("([a-z_]+)"/g)].map((m) => m[1]), ["notas_fiscais"]);

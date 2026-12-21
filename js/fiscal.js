@@ -130,6 +130,21 @@
     if(v.classe==="divergente"&&dec.pode)box.appendChild(h("div",{class:"fxaviso",text:"Os itens não somam o total da nota ("+(v.diferenca_texto||"diferença")+"). A compra entra com o total da nota."}));
     if(ia&&ia.confianca>=NUCLEO.NF_CONF_MIN&&ia.confianca<NUCLEO.NF_CONF_ALERTA)box.appendChild(h("div",{class:"fxaviso",text:"Leitura com baixa confiança ("+fxPct(ia.confianca)+"): confira os valores com a nota."}));
     return box}
+  /* os itens da nota à vista no cartão (pedido do dono, 21/12/2026): descrição, quantidade × unitário, desconto e total. Nota comprida mostra os primeiros e recolhe o resto, para o "Estou de acordo" não ficar longe. */
+  var FX_ITENS_VISTA=12;
+  function fxItensLista(itens){
+    function linha(i){return h("li",null,h("div",{class:"fxitem"},
+      h("b",{class:"fxnome",text:i.descricao||"(sem descrição)"}),
+      h("span",{class:"fxqtd",text:fxQtd(i.qtd)+" "+(i.unidade&&i.unidade.original||"")+" × "+fxMoeda(i.unitario)}),
+      i.desconto?h("span",{class:"fxdesc",text:"Desconto: − "+fxMoeda(i.desconto)}):null),
+      h("b",{class:"fxtot",text:fxMoeda(i.total)}))}
+    function lista(l){var u=h("ul",{class:"fxitens"});l.forEach(function(i){u.appendChild(linha(i))});return u}
+    var box=h("div",{class:"fxitensbox"}),n=itens.length,corte=n>FX_ITENS_VISTA+3?FX_ITENS_VISTA:n;
+    box.appendChild(h("h4",{text:"Itens da nota"}));
+    if(!n){box.appendChild(h("p",{class:"sub",text:"Nenhum item foi lido nesta nota."}));return box}
+    box.appendChild(lista(itens.slice(0,corte)));
+    if(corte<n)box.appendChild(h("details",{class:"fxmais"},h("summary",{text:"Ver os outros "+(n-corte)+" itens"}),lista(itens.slice(corte))));
+    return box}
   function fxCartao(r,repetida){
     var n=r.nota,c=h("div",{class:"rac-card rac-card--legado fxnota"});
     if(r.erro){c.appendChild(h("h3",{text:r.nome}));c.appendChild(h("div",{class:"fxaviso",text:r.erro}));return c}
@@ -138,6 +153,7 @@
     c.appendChild(h("p",{class:"sub",text:[n.data_emissao?dataBR(n.data_emissao):"sem data",V.total!=null?fxMoeda(V.total):"sem total",ni+(ni===1?" item":" itens")].join(" · ")}));
     c.appendChild(fxAvisosFrente(n,r));
     if(repetida)c.appendChild(h("div",{class:"fxaviso",text:"Esta nota já apareceu neste lote: provável arquivo repetido."}));
+    c.appendChild(fxItensLista(n.itens||[]));
     if(r.arquivo||r.ia)c.appendChild(fxBlocoConfirmar(r));
     if(r.ia)c.appendChild(fxEditor(r,c));
     var d=h("details",{class:"fxdetalhes"});d.appendChild(h("summary",{text:"Detalhes"}));
@@ -145,14 +161,6 @@
     d.appendChild(fxLinha("Emitente",(em.nome||"não identificado")+(em.cnpj?" · "+fxCnpj(em.cnpj):"")+(em.uf?" · "+em.uf:"")));
     d.appendChild(fxLinha("Chave de acesso",n.chave?fxGrupos(n.chave,4):"não identificada"));
     d.appendChild(fxLinha("Chave confere",n.chave_valida?"Sim":"Não (a nota entra sem validação pela chave)"));
-    var it=h("ul",{class:"fxitens"});
-    (n.itens||[]).forEach(function(i){
-      it.appendChild(h("li",null,h("div",{class:"fxitem"},
-        h("b",{class:"fxnome",text:i.descricao||"(sem descrição)"}),
-        h("span",{class:"fxqtd",text:fxQtd(i.qtd)+" "+(i.unidade&&i.unidade.original||"")+" × "+fxMoeda(i.unitario)}),
-        i.desconto?h("span",{class:"fxdesc",text:"Desconto: − "+fxMoeda(i.desconto)}):null),
-        h("b",{class:"fxtot",text:fxMoeda(i.total)})))});
-    d.appendChild(h("h4",{text:ni+(ni===1?" item":" itens")}));d.appendChild(it);
     d.appendChild(fxLinha("Produtos",fxMoeda(V.produtos)));
     if(V.descontos)d.appendChild(fxLinha("Descontos","− "+fxMoeda(V.descontos)));
     if(V.frete)d.appendChild(fxLinha("Frete",fxMoeda(V.frete)));
@@ -383,7 +391,7 @@
     box.appendChild(h("p",{class:"sub",text:"Mercado: "+m.nome+(m.tipo==="cnpj"||m.tipo==="nome"?"":" (novo)")+" · "+rs.existentes+(rs.existentes===1?" item conhecido":" itens conhecidos")+", "+rs.novos+(rs.novos===1?" novo":" novos")}));
     function txt(x){return (x.ordem+1)+". "+(x.descricao||"(sem descrição)")+" → "+(x.tipo==="nova"?"produto novo “"+x.nome+"” · "+x.categoria+(x.revisar?" (categoria a revisar)":"")+(x.ambigua?" · parecido com mais de um produto: não escolhi nenhum":""):"produto “"+x.nome+"” · já existe"+(x.tipo==="aproximada"?" ("+x.pontos+"% parecido)":""))}
     dec.itens.forEach(function(x){if(x.tipo==="nova"&&x.revisar)box.appendChild(h("div",{class:"fxaviso",text:txt(x)}))});
-    var d=h("details",{class:"fxdet"});d.appendChild(h("summary",{text:"Ver os "+dec.itens.length+" itens do Mercado"}));
+    var d=h("details",{class:"fxdet"});d.appendChild(h("summary",{text:"Como os itens entram no Mercado"}));
     dec.itens.forEach(function(x){d.appendChild(h("div",{class:"sub",text:txt(x)}))});
     d.appendChild(h("p",{class:"sub",text:"Depois você pode trocar o produto de qualquer item no Mercado: a nota fiscal não muda."}));
     box.appendChild(d);return box}
@@ -636,7 +644,7 @@
       sel=h("input",{type:"file",accept:casa?".xml,text/xml,application/xml,image/jpeg,image/png,image/webp,application/pdf,.pdf":".xml,text/xml,application/xml",multiple:"multiple","aria-label":"Escolher notas fiscais (XML, PDF ou foto)"}),
       cam=casa?h("input",{type:"file",accept:"image/*",capture:"environment","aria-label":"Fotografar a nota"}):null,
       sep=h("input",{type:"checkbox","aria-label":"Cada foto é uma nota separada"}),lerb=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Ler as notas escolhidas"}),
-      st=h("p",{class:"sub",role:"status"}),corpo=h("div",{class:"stack"}),ocupado=false;
+      st=h("p",{class:"sub",role:"status"}),corpo=h("div",{class:"stack fxlidas"}),ocupado=false;
     var rasc=null,daCaixa=(typeof capTomar==="function"?capTomar("fiscal",true):null),caixa=daCaixa&&daCaixa.acao==="arquivos"&&daCaixa.dados?(daCaixa.dados.arquivos||[]):[];   /* os arquivos que a Caixa de entrada mandou (js/captura.js, cxParaFiscal) */
     function arquivos(){var a=caixa.slice();[[sel,"sel"],[cam,"cam"]].forEach(function(x){var i=x[0];if(!i)return;var l=rasc?rasc.arquivos(x[1]):[].slice.call(i.files||[]);l.forEach(function(f){a.push(f)})});return a}
     function ler(){
@@ -648,14 +656,13 @@
       if(fs.every(function(f){return fxExtTipo(f)==="xml"}))ler();
       else st.textContent=fs.length+(fs.length===1?" arquivo escolhido":" arquivos escolhidos")+". Toque em “Ler as notas escolhidas”: foto e PDF são lidos pela IA e usam o orçamento de IA da casa."};
     lerb.onclick=ler;
+    topo.appendChild(fxComoLer(h("p",{class:"sub",text:(casa?"O XML é lido neste aparelho. Foto e PDF são lidos pela IA (Claude Sonnet) com o orçamento de IA da casa, um documento por vez: nada é enviado antes do clique em ler. Um PDF vale uma nota; JPEG, PNG ou WebP, até 4 fotos por nota. O texto do PDF perde o CPF antes de sair do aparelho; numa foto não dá para apagar o CPF da imagem, então evite enquadrá-lo. ":"Fotos e PDF ainda não são lidos. ")+"O XML original, inclusive com CPF, fica no cofre privado como está; nenhum CPF vai para campo do banco. Se a leitura errar, tire outra foto e leia de novo; se continuar errando, faça a entrada manual dos itens no Mercado."})));
     topo.appendChild(h("label",{class:"fxsel"},"Notas (XML"+(casa?", PDF ou foto":"")+"; uma ou várias):",sel));
     if(cam)topo.appendChild(h("label",{class:"fxsel"},"Ou fotografar agora:",cam));
     if(casa)topo.appendChild(h("label",{class:"fxconf"},sep,h("span",{text:" Cada foto é uma nota separada (por padrão, até 4 fotos formam uma nota só)."})));
     topo.appendChild(h("div",{class:"vfil"},lerb));topo.appendChild(st);
-    topo.appendChild(fxComoLer(h("p",{class:"sub",text:(casa?"O XML é lido neste aparelho. Foto e PDF são lidos pela IA (Claude Sonnet) com o orçamento de IA da casa, um documento por vez: nada é enviado antes do clique em ler. Um PDF vale uma nota; JPEG, PNG ou WebP, até 4 fotos por nota. O texto do PDF perde o CPF antes de sair do aparelho; numa foto não dá para apagar o CPF da imagem, então evite enquadrá-lo. ":"Fotos e PDF ainda não são lidos. ")+"O XML original, inclusive com CPF, fica no cofre privado como está; nenhum CPF vai para campo do banco. Se a leitura errar, tire outra foto e leia de novo; se continuar errando, faça a entrada manual dos itens no Mercado."})));
     /* a Central Fiscal é a ENTRADA de tudo (lote C, 21/11/2026): notas fiscais aqui; pedidos de lojas online e pedido de delivery pelos atalhos */
     var entradas=h("div",{class:"seg famseg seg-quebra",role:"group","aria-label":"Entradas"},h("a",{href:"#fiscal","aria-pressed":"true",text:"Notas fiscais"}),h("a",{href:"#compras/lista","aria-pressed":"false",text:"Pedidos online"}),h("a",{href:"#compras/importar","aria-pressed":"false",text:"Importar pedido online"}),h("a",{href:"#alimentacao/novo","aria-pressed":"false",text:"Pedido de delivery"}));
-    topo.appendChild(entradas);
     /* RAC Mobile · Lote 4: as notas escolhidas ficam guardadas neste aparelho até cada uma lida receber o "Estou de acordo" (ou a pessoa descartar);
        se o iPhone recarregar o app com a câmera aberta, elas voltam e basta tocar em "Ler" (a leitura por IA nunca recomeça sozinha) */
     if(typeof RACrascunho!=="undefined"){var arqs={sel:sel};if(cam)arqs.cam=cam;
@@ -663,7 +670,8 @@
         aplicar:function(x,info){if(info&&info.arquivos)st.textContent=info.arquivos+(info.arquivos===1?" arquivo recuperado":" arquivos recuperados")+". Toque em “Ler as notas escolhidas”."}});
       FX.rasc=rasc}
     /* Lote 4 da auditoria (20/12/2026): as notas do e-mail (só o dono) e a baixa da Lista depois do "Estou de acordo" ficam em js/fiscal-email.js */
-    root.appendChild(topo);root.appendChild(fxCardChave());root.appendChild(corpo);
+    /* a nota lida aparece logo abaixo da escolha do arquivo (pedido do dono, 21/12/2026); o resto da tela vem depois dela */
+    root.appendChild(topo);root.appendChild(corpo);root.appendChild(entradas);root.appendChild(fxCardChave());
     if(typeof precisa==="function")precisa(["fiscal-email"]).then(function(){fxeMontar(root,corpo,st)},function(e){if(typeof logErro==="function")logErro("fiscal e-mail",e)});
     if(casa)root.appendChild(fxListaPainel());
     if(caixa.length){if(caixa.every(function(f){return fxExtTipo(f)==="xml"}))ler();

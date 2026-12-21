@@ -4033,3 +4033,16 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Validação do dono no iPhone (roteiro curto no relatório). Lacunas listadas em `docs/captura-acoes.md`.
+
+## 21/12/2026 (5) · Central Fiscal: nota lida junto do envio, com itens e valores à vista (versão 2026-12-21.3)
+
+### 1. O que fizemos
+- Pedido do dono: a nota lida aparece logo abaixo da escolha do arquivo (antes ficava depois de "Tenho só a chave" e das notas do e-mail), e o cartão mostra os itens sem abrir nada: descrição, quantidade × valor unitário, desconto e total. Nota com mais de 15 itens mostra 12 e recolhe o resto.
+- "Ver os N itens do Mercado" virou "Como os itens entram no Mercado" (só o produto de cada item). Os atalhos de entrada desceram para depois da nota, e o aviso de como a leitura funciona subiu. As abas em duas linhas não cortam mais o item ativo.
+- Sem SQL e sem função. Teste novo `tests/fiscal_nota_no_topo.test.mjs` (Chromium em 440 × 956, dono escuro e casa claro).
+
+### 2. O que estamos fazendo
+- Publicação pelo PR do lote e conferência da versão servida.
+
+### 3. O que vamos fazer
+- Validação do dono no iPhone.

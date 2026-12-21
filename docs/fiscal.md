@@ -19,6 +19,7 @@
 ### O que o usuário vê e faz
 1. Escolhe um ou vários arquivos (XML, PDF ou foto; ou fotografa) e toca em **Ler as notas escolhidas** (só XML lê na hora, no aparelho; foto e PDF vão à IA, que usa o orçamento da casa, um documento por vez).
    Um XML = uma nota; um PDF = uma nota; fotos = **uma** nota (até 4), ou uma por foto se marcar "Cada foto é uma nota separada". Há progresso ("Lendo 2 de 5…") e um cartão por nota.
+   **Onde aparece (21/12/2026, versão 2026-12-21.3):** a nota lida fica logo abaixo da escolha do arquivo, com os **itens à vista** (quantidade × unitário, desconto e total; acima de 15 itens, 12 à vista e o resto recolhido), antes do "Estou de acordo" (`fxItensLista`). As notas lidas a partir do e-mail aparecem no mesmo lugar.
 2. Cada cartão mostra emitente, data, total, itens, validação (conta, situação fiscal, duplicidade, incertezas da IA) e **"Compra no Mercado"**: o estabelecimento e, item a item, o produto que será usado ("já existe" ou "produto novo").
    Possível duplicidade (mesma data e valor, sem chave) aparece como **aviso antes** de decidir e permite prosseguir.
 3. Há **um único botão de confirmação humana: "Estou de acordo"**. Ele só existe se a nota pode ser gravada (conta fecha, nada falta, não é cancelada/rejeitada, não é duplicada). Não existe botão, tela nem estado de recusa:

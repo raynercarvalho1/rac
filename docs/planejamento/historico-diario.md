@@ -3988,8 +3988,10 @@ Família e da Casa.
 - Ficaram como estavam, de propósito: a Central de Compras da casa (decisão do dono de 29/11/2026) e o Radar, que aparece dentro dela. As telas só do dono ainda no padrão antigo (Sistema, Painel, Newsletter, MBA e as pausadas) seguem na consolidação contínua.
 - Sem SQL e sem função. Testes: novo `tests/lote10_design_system.test.mjs`; testes que simulavam o `panel()` ou liam as dependências ajustados. Visual (`scripts/validacao_visual_lote10.mjs`) no iPhone 16 Pro Max (440 × 956), casa e dono, claro e escuro: sem rolagem lateral, sem texto cortado e sem cartão antigo.
 
+- Publicado e conferido: PR #325 mesclado com CI verde (a parte 1 do Grupo 1 estourou os 15 min numa execução lenta do GitHub; rodada de novo, passou, e a mesma parte passou inteira na nuvem: 1250 testes, 0 falhas); o site serve 2026-12-20.11 com o `rkPainel` no `js/kit.js`.
+
 ### 2. O que estamos fazendo
-- Publicação e conferência; depois, a validação do dono no iPhone dos lotes 9 e 10.
+- Validação do dono no iPhone dos lotes 9 e 10.
 
 ### 3. O que vamos fazer
 - Roteiro de 10 lotes da auditoria completo depois da validação do dono.

@@ -6937,8 +6937,12 @@
     /* Entrega 3 do assistente (Doc 26): tendências de VÁRIOS MESES, também por regra determinística; a IA só redige a explicação sobre estes números */
     "financas.tendencia_mercado":{area:"financas",rotulo:"Mercado acima da média dos meses anteriores",peso:22,padrao:false,sensivel:false,fonte:"compras",fonteRotulo:"Central de Compras",versao:1,regra:"Gasto do último mês fechado mais de 20% e mais de R$ 150 acima da média dos 3 meses fechados anteriores (cada um com pelo menos R$ 100)."},
     "saude.sono_tendencia":{area:"saude",rotulo:"Sono caindo nas últimas semanas",peso:12,padrao:false,sensivel:true,fonte:"saude",fonteRotulo:"Saúde (relógio)",versao:1,regra:"Média de sono dos últimos 30 dias pelo menos 30 minutos abaixo da média dos 60 dias anteriores (com pelo menos 20 e 40 noites registradas)."},
+    /* Lote 9 (20/12/2026): anomalias por regra fixa, sem IA; compras e e-mail são do dono e ligadas por padrão (o dono pediu); nenhuma é de dinheiro (cartão e finanças fora, decisão do dono) */
+    "compras.preco_alto":{area:"compras",rotulo:"Preço acima do habitual",peso:18,padrao:true,sensivel:false,fonte:"mercado",fonteRotulo:"Mercado (notas)",versao:1,regra:"Produto comprado nos últimos 14 dias por um preço pelo menos 15% (e R$ 0,30) acima da mediana das compras anteriores dele (com pelo menos 3)."},
+    "compras.fora_padrao":{area:"compras",rotulo:"Compra fora do padrão",peso:14,padrao:true,sensivel:false,fonte:"mercado",fonteRotulo:"Mercado (notas)",versao:1,regra:"Produto comprado nos últimos 14 dias numa quantidade pelo menos 2 vezes a mediana das compras anteriores dele (com pelo menos 4)."},
+    "inbox.sem_resposta":{area:"inbox",rotulo:"E-mail importante sem resposta",peso:28,padrao:true,sensivel:false,fonte:"inbox",fonteRotulo:"Inbox (cabeçalhos)",versao:1,regra:"E-mail importante ou sinalizado, recebido há 2 a 14 dias, ainda sem resposta (remetentes automáticos ficam de fora)."},
     "saude.treino_tendencia":{area:"saude",rotulo:"Menos treinos que o habitual",peso:12,padrao:false,sensivel:true,fonte:"saude",fonteRotulo:"Saúde (treinos)",versao:1,regra:"Treinos dos últimos 28 dias pelo menos 40% abaixo da média por 28 dias dos 56 dias anteriores (que tiveram pelo menos 6 treinos)."}};
-  var SG_AREA_ROTULO={agenda:"Agenda",casa:"Casa",captura:"Caixa",sistema:"Sistema",financas:"Finanças",saude:"Saúde"};
+  var SG_AREA_ROTULO={agenda:"Agenda",casa:"Casa",captura:"Caixa",sistema:"Sistema",financas:"Finanças",saude:"Saúde",compras:"Compras",inbox:"E-mail"};
   /* relações CONHECIDAS entre sinais (hipóteses): só pares que a regra enumera; nunca inferidas por IA nem por texto livre */
   var SG_RELACOES=[
     {id:"sono-carga",a:"saude.sono_curto",b:"saude.carga_alta",texto:"O sono curto coincide com uma semana de carga de treino alta. Pode haver relação; os números sozinhos não provam.",regra:"janelas sobrepostas de 5 noites e 7 dias"},
@@ -7035,6 +7039,64 @@
       titulo:"Mercado em "+SG_MESES[+ms[0].slice(5,7)-1]+" "+pct+"% acima da média dos 3 meses anteriores",
       resumo:sgReais(atual)+" em "+sgMesRotulo(ms[0])+" contra a média de "+sgReais(media)+" de "+SG_MESES[+ms[3].slice(5,7)-1]+" a "+SG_MESES[+ms[1].slice(5,7)-1]+".",periodo:sgMesRotulo(ms[0])+" × 3 meses anteriores",
       fatos:[{r:"Gasto no último mês fechado",v:sgReais(atual)},{r:"Média dos 3 meses anteriores",v:sgReais(media)},{r:"Diferença",v:sgReais(delta)},{r:"Variação",v:pct+"%"},{r:"Notas no mês",v:Object.keys(notas[ms[0]]).length}],link:"#mercado"});
+    return s?[s]:[]}
+  /* ---------- anomalias do Lote 9 (20/12/2026): regra fixa sobre os dados do próprio RAC; nada é gravado e nada passa pela IA ----------
+     Compras: linhas da visão "compras" do Mercado (um item por linha: data, mercado, produto, unidade, quantidade, valor_unitario, valor_total).
+     O id não leva a data de hoje (só a data da compra mais recente envolvida): dispensado continua dispensado. */
+  var SG_ANOM={dias:14,minPreco:3,minQtd:4,pct:.15,difMin:.3,qtdX:2,emailDe:2,emailAte:14};
+  var SG_AUTOMATICO=/(^|[^a-z])(no-?reply|nao-?responda|naoresponda|do-?not-?reply|mailer-daemon|postmaster|notifica[a-z]*|alertas?|news(letter)?)([^a-z]|$)/i;
+  /* junta as linhas do mesmo produto na mesma compra (dia e mercado): quantidade somada e o preço médio pago */
+  function sgAnomCompras(linhas){var g={},o=[];
+    (linhas||[]).forEach(function(x){var d=String(x&&x.data||"").slice(0,10);if(!x||!x.produto||!/^\d{4}-\d{2}-\d{2}$/.test(d))return;
+      var k=mkcChaveProd(x),c=k+"\u0002"+d+"\u0002"+(x.mercado||""),q=+x.quantidade,vt=+x.valor_total,vu=+x.valor_unitario;
+      if(!g[c]){g[c]={chave:k,produto:String(x.produto),unidade:mkcUn(x.unidade),data:d,mercado:String(x.mercado||""),q:0,v:0,u:[]};o.push(g[c])}
+      var e=g[c];if(q>0)e.q+=q;if(vt>0)e.v+=vt;if(vu>0)e.u.push(vu)});
+    var por={};o.forEach(function(e){e.preco=e.q>0&&e.v>0?e.v/e.q:e.u.length?sauMedia(e.u):null;(por[e.chave]=por[e.chave]||[]).push(e)});
+    Object.keys(por).forEach(function(k){por[k].sort(function(a,b){return a.data<b.data?-1:a.data>b.data?1:0})});return por}
+  function sgUnid(u){return u==="kg"?"/kg":u==="l"?"/l":""}
+  function sgQtd(q,u){return sgNum(q,u==="un"?0:2)+(u==="un"?" un":" "+u)}
+  /* o que sobrou da regra em cada produto: só a compra mais recente dele que caiu na regra */
+  function sgAnomAchar(linhas,hoje,teste){var por=sgAnomCompras(linhas),corte=somaDiasISO(hoje,-SG_ANOM.dias),out=[];
+    Object.keys(por).forEach(function(k){var l=por[k],alvo=null;
+      l.forEach(function(e,i){if(e.data<corte||e.data>hoje)return;var r=teste(e,l.slice(0,i).filter(function(x){return x.data<e.data}));if(r)alvo=r});
+      if(alvo)out.push(alvo)});
+    return out}
+  function sgRegraPrecoAlto(linhas,hoje){
+    var ach=sgAnomAchar(linhas,hoje,function(e,ant){if(!(e.preco>0))return null;var ps=ant.filter(function(x){return x.preco>0}).map(function(x){return x.preco});if(ps.length<SG_ANOM.minPreco)return null;
+      var m=mediana(ps),d=e.preco-m;return m>0&&d/m>=SG_ANOM.pct&&d>=SG_ANOM.difMin?{e:e,m:m,pct:Math.round(d/m*100),n:ps.length}:null});
+    if(!ach.length)return [];
+    ach.sort(function(a,b){return b.pct-a.pct||(a.e.produto<b.e.produto?-1:1)});
+    var ult=ach.reduce(function(m,a){return a.e.data>m?a.e.data:m},""),mx=ach[0].pct,n=ach.length,a0=ach[0];
+    var s=sgNovo({tipo:"compras.preco_alto",entidade:"precos-"+ult,hoje:hoje,severidade:mx>=40||n>=4?"atencao":"info",marco:(mx>=40?"40+":"15-39")+"|"+(n>=4?"4+":n),
+      titulo:n===1?a0.e.produto+" "+mx+"% acima do habitual":n+" produtos acima do preço habitual",
+      resumo:ach.slice(0,3).map(function(a){return a.e.produto+": "+sgReais(Math.round(a.e.preco*100)/100)+sgUnid(a.e.unidade)+" (costuma "+sgReais(Math.round(a.m*100)/100)+", +"+a.pct+"%)"}).join(" · ")+(n>3?" · e mais "+(n-3):"")+".",
+      periodo:"compras dos últimos "+SG_ANOM.dias+" dias × as anteriores",
+      fatos:[{r:"Produtos acima do habitual",v:n},{r:"Maior alta",v:mx+"%"},{r:"Compras comparadas (maior alta)",v:a0.n}],link:"#mercado"});
+    return s?[s]:[]}
+  function sgRegraForaPadrao(linhas,hoje){
+    var ach=sgAnomAchar(linhas,hoje,function(e,ant){if(!(e.q>0))return null;var qs=ant.filter(function(x){return x.q>0}).map(function(x){return x.q});if(qs.length<SG_ANOM.minQtd)return null;
+      var m=mediana(qs);return m>0&&e.q>=m*SG_ANOM.qtdX&&e.q-m>=(e.unidade==="un"?2:.5)?{e:e,m:m,x:Math.round(e.q/m*10)/10,n:qs.length}:null});
+    if(!ach.length)return [];
+    ach.sort(function(a,b){return b.x-a.x||(a.e.produto<b.e.produto?-1:1)});
+    var ult=ach.reduce(function(m,a){return a.e.data>m?a.e.data:m},""),n=ach.length,a0=ach[0];
+    var s=sgNovo({tipo:"compras.fora_padrao",entidade:"quantidade-"+ult,hoje:hoje,severidade:"info",marco:n>=4?"4+":String(n),
+      titulo:n===1?a0.e.produto+": "+sgNum(a0.x,1)+" vezes a quantidade de costume":n+" produtos comprados fora do padrão",
+      resumo:ach.slice(0,3).map(function(a){return a.e.produto+": "+sgQtd(a.e.q,a.e.unidade)+" (costuma "+sgQtd(a.m,a.e.unidade)+")"}).join(" · ")+(n>3?" · e mais "+(n-3):"")+". Pode ser estoque de propósito; se for engano, a nota está no Mercado.",
+      periodo:"compras dos últimos "+SG_ANOM.dias+" dias × as anteriores",
+      fatos:[{r:"Produtos fora do padrão",v:n},{r:"Maior diferença",v:sgNum(a0.x,1)+" vezes"},{r:"Compras comparadas (maior diferença)",v:a0.n}],link:"#mercado"});
+    return s?[s]:[]}
+  /* E-mail: cabeçalhos de inbox_mensagens_ref (importante, sinalizada, respondida, recebida_em, remetente). A data é a de Brasília. */
+  function sgDiaBR(ts){var t=Date.parse(String(ts||""));return isNaN(t)?"":new Date(t-108e5).toISOString().slice(0,10)}
+  function sgRegraEmails(msgs,hoje){
+    var l=(msgs||[]).map(function(m){return m&&m.respondida!==true&&(m.importante===true||m.sinalizada===true)&&!SG_AUTOMATICO.test(String(m.remetente_endereco||""))?{m:m,d:sgDiaBR(m.recebida_em)}:null})
+      .filter(function(x){if(!x||!x.d)return false;var n=sgDif(x.d,hoje);return n>=SG_ANOM.emailDe&&n<=SG_ANOM.emailAte}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+    if(!l.length)return [];
+    var n=l.length,velho=sgDif(l[0].d,hoje),m0=l[0].m,dias=function(x){var k=sgDif(x.d,hoje);return k+(k===1?" dia":" dias")};
+    var s=sgNovo({tipo:"inbox.sem_resposta",entidade:"emails-sem-resposta",hoje:hoje,severidade:velho>=7?"atencao":"info",marco:(n>=5?"5+":n>=2?"2-4":"1")+"|"+(velho>=7?"7+":"2-6"),
+      titulo:n===1?"E-mail importante sem resposta há "+dias(l[0]):n+" e-mails importantes sem resposta",
+      resumo:l.slice(0,3).map(function(x){return "“"+String(x.m.assunto||"(sem assunto)").slice(0,60)+"”"+(x.m.remetente_nome||x.m.remetente_endereco?" de "+String(x.m.remetente_nome||x.m.remetente_endereco).slice(0,40):"")+", há "+dias(x)}).join(" · ")+(n>3?" · e mais "+(n-3):"")+".",
+      periodo:"recebidos há "+SG_ANOM.emailDe+" a "+SG_ANOM.emailAte+" dias",
+      fatos:[{r:"Sem resposta",v:n},{r:"Mais antigo",v:velho+" dias"}],link:n===1&&m0.conta_id&&m0.id?"#inbox/"+m0.conta_id+"/"+(m0.pasta_id||"")+"/"+m0.id:"#inbox"});
     return s?[s]:[]}
   function sgRegraTendSaude(dias,ativs,hoje){var out=[];
     var sono=wmSaudeSerie(dias||[],"sono",hoje,90),rec=sono.slice(60).map(function(x){return x.valor}).filter(function(v){return v!=null}),ant=sono.slice(0,60).map(function(x){return x.valor}).filter(function(v){return v!=null});
@@ -7557,7 +7619,7 @@
     AM_CAMPOS_SAIDA:AM_CAMPOS_SAIDA,amLerHistorico:amLerHistorico,amIndicadores:amIndicadores,amSelecionarArquivos:amSelecionarArquivos,amImportar:amImportar,amReconstruirCSV:amReconstruirCSV,amAuditarSanitizado:amAuditarSanitizado,
     CO_REEMB_ESTADOS:CO_REEMB_ESTADOS,coReembChave:coReembChave,coReembVincular:coReembVincular,coReembCreditos:coReembCreditos,
     NF_MODELOS:NF_MODELOS,NF_FORMATOS:NF_FORMATOS,NF_SITUACOES:NF_SITUACOES,NF_TRANSICOES:NF_TRANSICOES,NF_MODULOS:NF_MODULOS,nfDvChave:nfDvChave,nfCnpjValido:nfCnpjValido,nfValidarChave:nfValidarChave,nfSituacao:nfSituacao,nfUnidade:nfUnidade,nfQtdBase:nfQtdBase,
-    nfDec:nfDec,nfNormalizar:nfNormalizar,nfLerXML:nfLerXML,nfTemDadoPessoal:nfTemDadoPessoal,nfCpfDvOk:nfCpfDvOk,nfCpfsValidos:nfCpfsValidos,nfTemCpf:nfTemCpf,nfCaminhoDoc:nfCaminhoDoc,nfRetentar:nfRetentar,nfParaGravarDoc:nfParaGravarDoc,nfResultadoDoc:nfResultadoDoc,nfAtualizarSituacao:nfAtualizarSituacao,nfParaGravar:nfParaGravar,NF_MIMES_XML:NF_MIMES_XML,nfVincular:nfVincular,nfValidarSoma:nfValidarSoma,nfVeredito:nfVeredito,nfDuplicidade:nfDuplicidade,nfEmitParecido:nfEmitParecido,nfMesmoNumero:nfMesmoNumero,nfDecisaoGravacao:nfDecisaoGravacao,nfTipoReal:nfTipoReal,nfArquivoIA:nfArquivoIA,nfLoteIA:nfLoteIA,nfPdfAtivo:nfPdfAtivo,nfMascararCpf:nfMascararCpf,nfLerIA:nfLerIA,nfCorrigir:nfCorrigir,nfConfiancaIA:nfConfiancaIA,NF_CONF_MIN:NF_CONF_MIN,NF_ENTRADA_MAX:NF_ENTRADA_MAX,NF_CONF_ALERTA:NF_CONF_ALERTA,nfQrChave:nfQrChave,nfQrConferir:nfQrConferir,nfConsultaSefaz:nfConsultaSefaz,nfChaveColada:nfChaveColada,nfConsultaChave:nfConsultaChave,nfCamposInfo:nfCamposInfo,NF_IA_MAX_PAG:NF_IA_MAX_PAG,SG_VERSAO:SG_VERSAO,SG_SEV:SG_SEV,SG_SEV_ROTULO:SG_SEV_ROTULO,SG_NATUREZAS:SG_NATUREZAS,SG_NATUREZA_ROTULO:SG_NATUREZA_ROTULO,SG_MAX_VISIVEL:SG_MAX_VISIVEL,SG_MAX_POR_AREA:SG_MAX_POR_AREA,SG_MAX_ESTADOS:SG_MAX_ESTADOS,SG_ADIAR_MAX:SG_ADIAR_MAX,SG_TIPOS:SG_TIPOS,SG_AREA_ROTULO:SG_AREA_ROTULO,SG_RELACOES:SG_RELACOES,sgDif:sgDif,sgNovo:sgNovo,sgPorQue:sgPorQue,sgPontos:sgPontos,sgOrdenar:sgOrdenar,sgRegraAgenda:sgRegraAgenda,sgRegraDocumentos:sgRegraDocumentos,sgRegraRemedios:sgRegraRemedios,sgRegraCaptura:sgRegraCaptura,sgRegraGasto:sgRegraGasto,sgRegraSaude:sgRegraSaude,sgRegraMonitor:sgRegraMonitor,sgRelacoes:sgRelacoes,sgSugestaoCaixa:sgSugestaoCaixa,sgLimitar:sgLimitar,sgPrefs:sgPrefs,sgTipoLigado:sgTipoLigado,sgTipoAlterar:sgTipoAlterar,sgAplicar:sgAplicar,sgDispensar:sgDispensar,sgAdiar:sgAdiar,sgRestaurar:sgRestaurar,sgLimpar:sgLimpar,sgSevMinAlterar:sgSevMinAlterar,sgPacoteIA:sgPacoteIA,sgMesesFechados:sgMesesFechados,sgTendDesde:sgTendDesde,sgRegraTendMercado:sgRegraTendMercado,sgRegraTendSaude:sgRegraTendSaude,SG_IA_TETO_USD:SG_IA_TETO_USD,SG_IA_CACHE_DIAS:SG_IA_CACHE_DIAS,sgIaChave:sgIaChave,sgIaCacheLer:sgIaCacheLer,sgIaCacheGuardar:sgIaCacheGuardar,sgIaAutoPode:sgIaAutoPode,sgIaGastoMes:sgIaGastoMes};
+    nfDec:nfDec,nfNormalizar:nfNormalizar,nfLerXML:nfLerXML,nfTemDadoPessoal:nfTemDadoPessoal,nfCpfDvOk:nfCpfDvOk,nfCpfsValidos:nfCpfsValidos,nfTemCpf:nfTemCpf,nfCaminhoDoc:nfCaminhoDoc,nfRetentar:nfRetentar,nfParaGravarDoc:nfParaGravarDoc,nfResultadoDoc:nfResultadoDoc,nfAtualizarSituacao:nfAtualizarSituacao,nfParaGravar:nfParaGravar,NF_MIMES_XML:NF_MIMES_XML,nfVincular:nfVincular,nfValidarSoma:nfValidarSoma,nfVeredito:nfVeredito,nfDuplicidade:nfDuplicidade,nfEmitParecido:nfEmitParecido,nfMesmoNumero:nfMesmoNumero,nfDecisaoGravacao:nfDecisaoGravacao,nfTipoReal:nfTipoReal,nfArquivoIA:nfArquivoIA,nfLoteIA:nfLoteIA,nfPdfAtivo:nfPdfAtivo,nfMascararCpf:nfMascararCpf,nfLerIA:nfLerIA,nfCorrigir:nfCorrigir,nfConfiancaIA:nfConfiancaIA,NF_CONF_MIN:NF_CONF_MIN,NF_ENTRADA_MAX:NF_ENTRADA_MAX,NF_CONF_ALERTA:NF_CONF_ALERTA,nfQrChave:nfQrChave,nfQrConferir:nfQrConferir,nfConsultaSefaz:nfConsultaSefaz,nfChaveColada:nfChaveColada,nfConsultaChave:nfConsultaChave,nfCamposInfo:nfCamposInfo,NF_IA_MAX_PAG:NF_IA_MAX_PAG,SG_VERSAO:SG_VERSAO,SG_SEV:SG_SEV,SG_SEV_ROTULO:SG_SEV_ROTULO,SG_NATUREZAS:SG_NATUREZAS,SG_NATUREZA_ROTULO:SG_NATUREZA_ROTULO,SG_MAX_VISIVEL:SG_MAX_VISIVEL,SG_MAX_POR_AREA:SG_MAX_POR_AREA,SG_MAX_ESTADOS:SG_MAX_ESTADOS,SG_ADIAR_MAX:SG_ADIAR_MAX,SG_TIPOS:SG_TIPOS,SG_AREA_ROTULO:SG_AREA_ROTULO,SG_RELACOES:SG_RELACOES,sgDif:sgDif,sgNovo:sgNovo,sgPorQue:sgPorQue,sgPontos:sgPontos,sgOrdenar:sgOrdenar,sgRegraAgenda:sgRegraAgenda,sgRegraDocumentos:sgRegraDocumentos,sgRegraRemedios:sgRegraRemedios,sgRegraCaptura:sgRegraCaptura,sgRegraGasto:sgRegraGasto,sgRegraSaude:sgRegraSaude,sgRegraMonitor:sgRegraMonitor,sgRelacoes:sgRelacoes,sgSugestaoCaixa:sgSugestaoCaixa,sgLimitar:sgLimitar,sgPrefs:sgPrefs,sgTipoLigado:sgTipoLigado,sgTipoAlterar:sgTipoAlterar,sgAplicar:sgAplicar,sgDispensar:sgDispensar,sgAdiar:sgAdiar,sgRestaurar:sgRestaurar,sgLimpar:sgLimpar,sgSevMinAlterar:sgSevMinAlterar,sgPacoteIA:sgPacoteIA,sgMesesFechados:sgMesesFechados,sgTendDesde:sgTendDesde,sgRegraTendMercado:sgRegraTendMercado,sgRegraPrecoAlto:sgRegraPrecoAlto,sgRegraForaPadrao:sgRegraForaPadrao,sgRegraEmails:sgRegraEmails,SG_ANOM:SG_ANOM,sgRegraTendSaude:sgRegraTendSaude,SG_IA_TETO_USD:SG_IA_TETO_USD,SG_IA_CACHE_DIAS:SG_IA_CACHE_DIAS,sgIaChave:sgIaChave,sgIaCacheLer:sgIaCacheLer,sgIaCacheGuardar:sgIaCacheGuardar,sgIaAutoPode:sgIaAutoPode,sgIaGastoMes:sgIaGastoMes};
   /* Minhas Finanças: as regras mf* entram no mesmo objeto */
   var MF_EXPORTA={mfCatNome:mfCatNome,mfCatValida:mfCatValida,mfCent:mfCent,mfCentBR:mfCentBR,mfDec:mfDec,mfReais:mfReais,mfPct:mfPct,mfIsoValida:mfIsoValida,mfDias:mfDias,mfSomaDias:mfSomaDias,mfSomaMes:mfSomaMes,mfFimMes:mfFimMes,mfDiaNoMes:mfDiaNoMes,mfDataLocal:mfDataLocal,mfNorm:mfNorm,mfChaveRec:mfChaveRec,mfCategoriaEfetiva:mfCategoriaEfetiva,mfClassificar:mfClassificar,mfEfeito:mfEfeito,mfResumoMes:mfResumoMes,mfSerie:mfSerie,mfRanking:mfRanking,mfPatrimonio:mfPatrimonio,mfCiclo:mfCiclo,mfLimite:mfLimite,mfFaturas:mfFaturas,mfParcelasFuturas:mfParcelasFuturas,mfDividaCartoes:mfDividaCartoes,mfSaldosMensais:mfSaldosMensais,mfFaturasMensais:mfFaturasMensais,mfOcorrencias:mfOcorrencias,mfAgenda:mfAgenda,mfOrcamento:mfOrcamento,mfRecorrencias:mfRecorrencias,mfEstadoConexao:mfEstadoConexao,mfPrecisaSync:mfPrecisaSync,mfInsights:mfInsights,mfProjecao:mfProjecao,mfLerOFX:mfLerOFX,mfLerCSV:mfLerCSV,mfParaImportar:mfParaImportar,mfCatImportada:mfCatImportada,mfLimpo:mfLimpo,mfValidarConta:mfValidarConta,mfValidarCartao:mfValidarCartao,mfValidarTransacao:mfValidarTransacao,mfValidarCompromisso:mfValidarCompromisso,mfMeta:mfMeta,MF_CATEGORIAS:MF_CATEGORIAS,MF_TIPOS_CONTA:MF_TIPOS_CONTA,MF_INSTITUICOES:MF_INSTITUICOES,MF_ERROS:MF_ERROS,MF_RE_PAG_FATURA:MF_RE_PAG_FATURA,MF_PALAVRAS:MF_PALAVRAS};
   for(var mfK in MF_EXPORTA)raiz.RACnucleo[mfK]=MF_EXPORTA[mfK];

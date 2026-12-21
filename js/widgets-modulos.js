@@ -65,6 +65,14 @@
         if(!g.childNodes.length&&!ctx.config.treinos)return {vazio:true,texto:"Escolha ao menos um indicador em Configurar."};
         if(c.v.atualizado)corpo.appendChild(h("p",{class:"rac-t-legenda",text:"Último dia com dados: "+dataBR(c.ultimo||hoje)+(c.parcial?" · leitura parcial":"")}));
         return corpo})}});
+  /* Lote 9: metas de saúde e hábitos da semana (as mesmas do quadro da Saúde, NUCLEO.sauMetas); só leitura, só do dono */
+  widgetRegistrar({tipo:"saude.metas",icone:"🎯",versao:1,titulo:"Saúde: metas da semana",categoria:"Saúde",dominio:"saude",compartilhavel:false,exige:{modulo:"saude",dono:true},
+    descricao:"Sono, treinos, minutos de intensidade e passos contra as suas metas (definidas nos Ajustes da Saúde). Nenhuma meta de dinheiro.",
+    tamanhos:{min:[4,0],padrao:[6,0],max:[12,6]},acoes:[{rotulo:"Abrir a Saúde",rota:"#saude"}],config:[],
+    renderizar:function(ctx){var hoje=hojeISO();
+      return wmSaude(ctx).then(function(c){if(wmSemSaude(c))return {vazio:true,texto:"Ainda não há dados do relógio. Sincronize pela Saúde."};
+        var ms=NUCLEO.sauMetas(c.v.dias||[],c.v.ativs||[],hoje,PESSOAL.saudePrefs),mask=wmMasc();if(!ms.length)return {vazio:true,texto:"Poucos dados do relógio nesta semana."};
+        return rkLista(ms.map(function(m){return {titulo:m.rotulo,sub:mask?"valor oculto nos Ajustes da Saúde":m.texto+" · "+m.apoio,href:"#saude",meta:rkSelo(m.ok?"ok":"neutro",mask?"•••":m.pct+"%"),marca:m.ok?"ok":"media"}}))})}});
   widgetRegistrar({tipo:"saude.atividades",icone:"🏃",versao:1,titulo:"Saúde: atividades recentes",categoria:"Saúde",dominio:"saude",compartilhavel:false,exige:{modulo:"saude",dono:true},
     descricao:"As atividades mais recentes do relógio, com tipo, data, distância e duração (as mesmas do RAC Hoje). Toque para ver o treino e o mapa.",
     tamanhos:{min:[3,0],padrao:[6,0],max:[12,8]},acoes:[{rotulo:"Abrir a Saúde",rota:"#saude"}],

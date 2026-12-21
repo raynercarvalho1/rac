@@ -46,6 +46,11 @@ ciclo de vida (abre, atualiza, fecha sozinho). O Monitor é o primeiro tipo. O n
 | `projetos.parado` | projeto ativo sem movimento em 14 dias | Projetos |
 | `descoberta.novo` | novos itens de interesse desde a última visita | Newsletter, vagas, esportes |
 | `monitor.processo` | robô ou rotina atrasados (existe) | `monitor_processos` |
+| `compras.preco_alto` (Lote 9, 20/12/2026, implementado) | produto comprado nos últimos 14 dias ≥ 15% (e R$ 0,30) acima da mediana de 3+ compras anteriores dele; um sinal só, com os produtos no resumo | visão `compras` do Mercado, `NUCLEO.sgRegraPrecoAlto` |
+| `compras.fora_padrao` (Lote 9, implementado) | quantidade na mesma compra ≥ 2 vezes a mediana de 4+ compras anteriores do produto | visão `compras`, `NUCLEO.sgRegraForaPadrao` |
+| `inbox.sem_resposta` (Lote 9, implementado, só o dono) | e-mail importante ou sinalizado, recebido há 2 a 14 dias (data de Brasília), sem resposta, remetente não automático | `inbox_mensagens_ref`, `NUCLEO.sgRegraEmails` |
+
+Lote 9: os três ficam ligados por padrão (pedido do dono), não são sensíveis, o id leva a data da compra mais recente (nunca a de hoje, senão o dispensado voltaria) e nomes de produto, assunto e remetente ficam só no resumo, fora dos fatos que vão para a IA. "Sono caindo" é o `saude.sono_tendencia` que já existia (sensível, desligado por padrão; liga-se em Sinais → Ajustes).
 
 ### 3.3 Ajustes necessários para suportar espaços (Lote 5)
 

@@ -17,6 +17,7 @@ Em todos: ação **"Obter Conteúdo do URL"** com o Endereço da tela de chave, 
 | Nota para o RAC | automação ao fechar o Notas | `lista_notas` | O que for novo na nota "Lista de compras" entra na Lista |
 | **RAC anota** | "E aí Siri, RAC anota" → "precisamos comprar leite" | `captura` | O texto ditado entra na **Caixa de entrada** como pendente, para organizar depois; resposta "Anotado na Caixa de entrada do RAC." O mesmo texto repetido em 2 minutos não duplica |
 | O que está acabando | sem texto | `acabando` | Responde a lista do que deve estar acabando |
+| **Briefing do RAC** (Lote 9, 20/12/2026) | "E aí Siri, Briefing do RAC" | `briefing` | Responde o dia em frases para ouvir (ação "Falar Texto"): chuva, agenda de hoje e de amanhã, atrasados, o que deve estar acabando, a linha da Saúde da manhã, o último treino, a Caixa de entrada e alertas do Monitor. **Sem contas, boletos nem finanças** (decisão do dono). As seções seguem a Central de Notificações; só leitura, nada gravado. Regra em `montarBriefing` (`supabase/functions/garmin/resumos.ts`) |
 
 Montagem do **RAC anota**: Novo atalho → "Ditar Texto" (Português do Brasil) → "Obter Conteúdo do URL" com `tipo = captura` e `texto = Texto Ditado` → "Mostrar Resultado". A captura vai para a Caixa de **quem criou a chave**; se a Fernanda usar a chave do dono, a anotação cai na Caixa do dono.
 

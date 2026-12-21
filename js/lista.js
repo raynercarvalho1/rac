@@ -143,7 +143,11 @@
       ["Atalho 4 · \"RAC guarda\" (foto ou arquivo pelo Compartilhar)",["Novo atalho com o nome RAC guarda. Toque no ⓘ (Detalhes) e ligue \"Mostrar na Folha de Compartilhamento\" (Show in Share Sheet); em tipos aceitos, deixe Imagens, Arquivos, PDFs e Mídia.",
         "Adicione \"Codificar em Base64\" (Base64 Encode) com a Entrada do Atalho; toque na seta e escolha Quebras de Linha: Nenhuma.",
         "Adicione \"Obter Conteúdo do URL\" igual ao do atalho 1 (Endereço, POST e os dois cabeçalhos), com o Corpo JSON assim: tipo = captura, formato = texto e um campo arquivo do tipo Dicionário. Dentro dele: nome = Entrada do Atalho → Nome, um ponto, e Entrada do Atalho → Extensão do Arquivo (fica algo como IMG_1234.HEIC); base64 = Texto Codificado. Opcional: um campo texto com uma observação.",
-        "Adicione \"Mostrar Resultado\". Pronto: em Fotos, Arquivos, Mail ou Safari, toque em Compartilhar → RAC guarda. A resposta é \"Guardado na Caixa de entrada do RAC: nome-do-arquivo\". Aceita fotos, PDF, texto, CSV, Word, Excel e vídeo até 10 MB, um arquivo por vez; vai para a Caixa de entrada de quem criou a chave."]]];
+        "Adicione \"Mostrar Resultado\". Pronto: em Fotos, Arquivos, Mail ou Safari, toque em Compartilhar → RAC guarda. A resposta é \"Guardado na Caixa de entrada do RAC: nome-do-arquivo\". Aceita fotos, PDF, texto, CSV, Word, Excel e vídeo até 10 MB, um arquivo por vez; vai para a Caixa de entrada de quem criou a chave."]],
+      ["Atalho 5 · \"Briefing do RAC\" (o seu dia, em voz)",["Novo atalho com o nome Briefing do RAC (é o nome que a Siri escuta).",
+        "Adicione \"Obter Conteúdo do URL\" igual ao do atalho 1, com tipo = briefing (sem texto).",
+        "Adicione \"Falar Texto\" (Speak Text) com o Conteúdo do URL; se preferir ler, use \"Mostrar Resultado\".",
+        "Pronto: \"E aí Siri, Briefing do RAC\" responde o seu dia: chuva, agenda de hoje e de amanhã, atrasados, o que deve estar acabando, a saúde da manhã, o último treino e a Caixa de entrada. Contas, boletos e finanças ficam de fora. As seções seguem a Central de Notificações; nada é gravado."]]];
     passos.forEach(function(p){d.appendChild(h("h3",{class:"mbag",text:p[0]}));d.appendChild(h("ol",{class:"how"},p[1].map(function(t){return h("li",{text:t})})))});
     d.appendChild(h("p",{class:"sub",text:"Quando a nota fiscal da compra for lançada no Mercado, o que estiver nesta lista e aparecer na nota é riscado sozinho."}));
     return d}

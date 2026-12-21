@@ -37,7 +37,7 @@ export function resumosDevidos(cfg: ResumoCfg, enviados: unknown, agora: Date): 
 }
 
 /* casa = evento da família e da casa (registros: Olivia, Eddie, veículos, documentos), que a Fernanda também vê; href = a tela do site que mostra o evento */
-export type Evento = { data: string; t: string; casa?: boolean; href?: string };
+export type Evento = { data: string; t: string; casa?: boolean; href?: string; financeiro?: boolean };   /* financeiro: contas e boletos (o briefing da Siri não fala deles) */
 export type DadosResumo = {
   dia: string;                 /* hoje (AAAA-MM-DD, Brasília) */
   chuva?: string | null;       /* frase pronta da previsão (hoje na manhã, amanhã na noite) */
@@ -96,6 +96,25 @@ export function montarNoite(d: DadosResumo): Aviso | null {
   l.push(...pendencias(d).filter((x) => !x.startsWith("⌚")));   /* o atraso da Garmin já vai de manhã; à noite seria repetição */
   if (!l.length) return null;
   return { titulo: "Prévia de amanhã · " + dBR(amanha), corpo: l.join("\n"), url: deAmanha.length || abertos ? "./#agenda" : d.acabando?.length ? "./#lista" : d.capturas ? "./#caixa" : "./#rachoje", tag: "resumo-noite", linhas: l.length };
+}
+
+/* ---------- briefing pela Siri (Lote 9, 20/12/2026) ----------
+   "E aí Siri, briefing do RAC": o mesmo conteúdo do resumo da manhã, em frases para ouvir (sem emoji), e SEM a parte de contas
+   (decisão do dono: contas, boletos e finanças ficam de fora). Sempre responde alguma coisa: dia vazio vira "nada pendente". */
+const semEmoji = (t: string) => t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
+export function montarBriefing(d: DadosResumo): string {
+  const hoje = d.dia, ag = d.agenda.filter((e) => !e.financeiro), l: string[] = [];
+  const deHoje = ag.filter((e) => e.data === hoje), atrasados = ag.filter((e) => e.data < hoje), amanha = ag.filter((e) => e.data === somaDias(hoje, 1));
+  if (d.chuva) l.push(semEmoji(d.chuva));
+  l.push(deHoje.length ? `Hoje: ${lista(deHoje.map((e) => e.t), 3)}.` : "Nada na agenda para hoje.");
+  if (atrasados.length) l.push(`${plural(atrasados.length, "item atrasado", "itens atrasados")}: ${lista(atrasados.map((e) => e.t), 2)}.`);
+  if (amanha.length) l.push(`Amanhã: ${lista(amanha.map((e) => e.t), 2)}.`);
+  if (d.acabando?.length) l.push(`Possivelmente acabando: ${lista(d.acabando, 4)}.`);
+  if (d.saudeIA) l.push(semEmoji(d.saudeIA));
+  if (d.diasSemTreino != null && d.diasSemTreino >= 3) l.push(`Último treino há ${d.diasSemTreino} dias.`);
+  if (d.capturas) l.push(`${plural(d.capturas, "item", "itens")} na Caixa de entrada para organizar.`);
+  if (d.sinais?.length) l.push(`${plural(d.sinais.length, "alerta aberto", "alertas abertos")}: ${lista(d.sinais, 2)}.`);
+  return "Bom dia. " + l.join(" ");
 }
 
 /* dia de mercado: o dia da semana com mais notas nos últimos 120 dias (mesma regra que a rotina das 6h já usava) */

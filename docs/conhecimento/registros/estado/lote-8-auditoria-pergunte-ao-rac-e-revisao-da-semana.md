@@ -3,7 +3,7 @@ titulo: Lote 8 da auditoria de 20/12/2026: Pergunte ao RAC e revisão da semana 
 tipo: estado
 categoria: estado
 tags: estado, ia, pergunta, revisao-da-semana
-estado: ativo
+estado: substituido
 origem: Lote 8 da auditoria
 data: 2026-12-20
 relacionados: estado/lote-7-auditoria-assinaturas-viagens-garantias, decisao/pergunte-ao-rac-pagina-propria-com-fontes

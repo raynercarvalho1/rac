@@ -3,7 +3,7 @@
 // O site chama com { tipo: "dias" } e { tipo: "ativ" } até a resposta trazer mais: false.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { resumoAlertasPreco } from "./alertas_preco.ts";
-import { diaDeMercado, fraseChuva, montarManha, montarNoite, filtrarResumo, secoesDoResumo, rotaDoRegistro, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
+import { diaDeMercado, fraseChuva, montarBriefing, montarManha, montarNoite, filtrarResumo, secoesDoResumo, rotaDoRegistro, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
 import { seriesParaGuardar, TIPOS_FORCA } from "./series.ts";
 import { chaveDia, chaveTreino, fatosDia, fatosTreino, linhaManha, type LinhaSeries } from "./saude_ia.ts";
@@ -642,6 +642,34 @@ async function acabando(adm: Sb, uid: string, hoje: string) {
   return previsaoCompras(linhas, hoje, ((ad as any)?.valor ?? {}) as Record<string, string>)
     .filter((x) => x.status !== "ok" && !ab.some((i) => itemBate(i, x.produto) || chaveProduto(i) === x.chave)).map((x) => x.produto);
 }
+/* Lote 9: briefing pela Siri. Mesmas fontes do resumo da manhã (a Central de Notificações decide as seções), sem contas nem boletos (montarBriefing) */
+async function briefing(adm: Sb, uid: string, hoje: string) {
+  const { data: pn } = await adm.from("pessoal").select("valor").eq("user_id", uid).eq("chave", "notificacoes").maybeSingle();
+  const sec = secoesDoResumo((pn as any)?.valor);
+  const tentar = async <T>(nome: string, f: () => Promise<T>, padrao: T): Promise<T> => {
+    try { return await f(); } catch (e) { await adm.from("erros").insert({ user_id: uid, origem: "briefing: " + nome, mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); return padrao; }
+  };
+  const [agenda, chuva, acab, capturas, sinais, treino, ia] = await Promise.all([
+    sec.compromissos || sec.casa ? tentar("agenda", () => agendaServidor(adm, uid, hoje), [] as Evento[]) : Promise.resolve([] as Evento[]),
+    sec.chuva ? tentar("chuva", () => chuvaDia(hoje, "hoje"), null as string | null) : Promise.resolve(null),
+    sec.acabando ? tentar("acabando", async () => (await acabando(adm, uid, hoje)).slice(0, 6), [] as string[]) : Promise.resolve([] as string[]),
+    sec.caixa ? tentar("caixa", async () => { const { data, error } = await adm.rpc("cap_pendentes", { p_user: uid }); if (error) throw error; return Number(data) || 0; }, 0) : Promise.resolve(0),
+    sec.sinais ? tentar("sinais", async () => {
+      const { data, error } = await adm.from("sinais").select("entidade").eq("dono", uid).eq("estado", "aberto").in("severidade", ["atencao", "urgente"]).limit(5);
+      if (error) throw error; return (data ?? []).map((s: any) => "Monitor: " + s.entidade);
+    }, [] as string[]) : Promise.resolve([] as string[]),
+    sec.treino ? tentar("treino", async () => {
+      const { data } = await adm.from("garmin_ativ").select("tipo,inicio").eq("user_id", uid).gte("inicio", somaDias(hoje, -30)).order("inicio", { ascending: false }).limit(30);
+      const t = (data ?? []).find((a: any) => !/^(walking|casual_walking|speed_walking)$/.test(String(a.tipo ?? "")));
+      return t ? diasEntre(String((t as any).inicio).slice(0, 10), hoje) : null;
+    }, null as number | null) : Promise.resolve(null),
+    sec.saudeia ? tentar("saude", async () => {
+      const { data } = await adm.from("saude_ia").select("resultado").eq("user_id", uid).eq("tipo", "dia").eq("ref", hoje).maybeSingle();
+      return data ? linhaManha((data as any).resultado) : null;
+    }, null as string | null) : Promise.resolve(null),
+  ]);
+  return montarBriefing(filtrarResumo({ dia: hoje, chuva, agenda, acabando: acab, capturas, sinais, diasSemTreino: treino, saudeIA: ia }, sec));
+}
 /* pedidos dos atalhos: cabeçalho x-rac-atalho com a chave criada no site (Lista → Siri e a nota do iPhone) */
 async function sha256hex(t: string) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 async function atalho(req: Request) {
@@ -675,6 +703,8 @@ async function atalho(req: Request) {
     return resp(n.length ? `Novo na lista do site: ${n.join(", ")}.` : "Nada novo na nota.");
   }
   if (corpo.tipo === "acabando") return resp((await acabando(adm, uid, hoje)).join("\n"));
+  /* briefing por voz (Lote 9): o resumo da manhã sem contas, montado na hora; só leitura, nada gravado. Fontes que falham ficam de fora em silêncio para a Siri (vão para erros) */
+  if (corpo.tipo === "briefing") return resp(await briefing(adm, uid, hoje));
   /* captura por voz ("E aí Siri, RAC anota"): o texto vai para a Caixa de entrada de quem criou a chave, como item pendente (085, cap_atalho_criar) */
   /* arquivo ou foto pela folha de compartilhar ("RAC guarda", Entrega 5): grava no bucket privado "captura" na pasta do espaço pessoal e cria o item (088, cap_atalho_arquivo) */
   if (corpo.tipo === "captura" && corpo.arquivo) {
@@ -724,11 +754,11 @@ async function agendaServidor(adm: Sb, uid: string, hoje: string) {
   const P: Record<string, any> = {}; for (const x of pes ?? []) P[x.chave] = x.valor;
   const feito = P.mbaFeito ?? {};
   for (const a of P.mba?.avaliacoes ?? []) if (!feito["av:" + a.id]) ev.push({ data: a.ate, t: `MBA: responder ${a.t}${a.disc ? " (" + a.disc + ")" : ""}` });
-  for (const q of P.mba?.financeiro?.parcelas ?? []) if (!feito["pg:" + q.k]) ev.push({ data: q.venc, t: `MBA: boleto ${q.n} (R$ ${Number(q.v).toFixed(2).replace(".", ",")})` });
+  for (const q of P.mba?.financeiro?.parcelas ?? []) if (!feito["pg:" + q.k]) ev.push({ data: q.venc, t: `MBA: boleto ${q.n} (R$ ${Number(q.v).toFixed(2).replace(".", ",")})`, financeiro: true });
   for (const a of P.mba?.aulas ?? []) ev.push({ data: a.data, t: `MBA: aula ${a.t} às ${a.hora}` });
   for (const l of P.lembretes ?? []) if (!l.feito) ev.push({ data: l.data, t: l.t });
   /* Finanças: contas da casa não pagas (a regra do núcleo, em contas.ts); só do dono, nunca no resumo da casa */
-  for (const c of contasAgenda(P.contas, hoje)) ev.push({ data: c.data, t: contaTexto(c), href: "./#financas" });
+  for (const c of contasAgenda(P.contas, hoje)) ev.push({ data: c.data, t: contaTexto(c), href: "./#financas", financeiro: true });
   for (const c of P.candidaturas ?? []) { const d = c.datas?.candidatei; if (c.coluna === "candidatei" && d && !c.followup) ev.push({ data: c.followupEm ?? somaDias(d, 5), t: `Follow-up da candidatura: ${c.t}${c.e ? " (" + c.e + ")" : ""}` }); }
   const ano = +hoje.slice(0, 4);
   for (const b of P.aniversarios ?? []) {

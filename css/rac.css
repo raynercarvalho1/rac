@@ -350,6 +350,14 @@ details.fxdet.rac-reg>summary>.rac-cat-ico{flex:none}   /* o ícone da categoria
 /* entrada de nota: resumo curto e "Detalhes" recolhido (30/11/2026) */
 .fxfrente{display:grid;gap:6px;margin:6px 0}
 details.fxdetalhes{margin-top:10px}
+/* itens da nota à vista no cartão e nota lida junto da escolha do arquivo (21/12/2026) */
+#fiscal .fxlidas:empty{display:none}
+#fiscal .fxlidas{scroll-margin-top:90px}
+#fiscal .fxitensbox{margin:14px 0}
+#fiscal .fxitensbox h4{margin:0 0 4px}
+#fiscal .fxmais>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+/* as abas em duas linhas cortavam o canto do item ativo na pílula */
+@media (max-width:860px){html.logado.rt .main section:not(#mercado) .seg.famseg.seg-quebra{border-radius:26px;overflow:visible}}
 details.fxdetalhes>summary,details.fxeditor>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 a.kn-item.rac-reg{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:start}
 a.kn-item.rac-reg>.rac-cat-ico{grid-row:1/span 3}

@@ -4114,3 +4114,17 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Lote 3 (Personalizar dentro do RAC Hoje) e os seguintes, na ordem do plano.
 - O dono manda um arquivo Medidas do Napper pelo atalho para confirmar o formato; a Fernanda ativa o aviso no aparelho dela.
+
+## 22/12/2026 · Lotes 1 e 2 em produção e Lote 3 do plano de excelência (versão 2026-12-22.3)
+
+### 1. O que fizemos
+- Lotes 1 e 2 publicados e conferidos: PR #335, 105 e 106 aplicadas, função `garmin` v48, site 2026-12-22.2. O backup novo rodou em produção: 61 tabelas, 8.490 linhas, nenhuma falha, conferido (eram 11 tabelas).
+- Código do Lote 3: "Personalizar esta tela" dentro do RAC Hoje (ordem, ocultar e componentes da Minha Casa com opções), Concluir, Adiar e Desfazer em Itens do dia e a contagem de uso das telas em Ajustes → Módulos.
+- Testes novos em `tests/hoje_personalizar.test.mjs`. Telas conferidas no Chromium em 440 × 956, claro e escuro. Sem SQL e sem função.
+
+### 2. O que estamos fazendo
+- Publicação do Lote 3 pelo PR e conferência da versão servida.
+
+### 3. O que vamos fazer
+- O dono escolhe as opções dos Lotes 4 a 8 numa rodada só; depois eles seguem em lotes grandes.
+- O dono manda um arquivo Medidas do Napper pelo atalho; a Fernanda ativa o aviso no aparelho dela.

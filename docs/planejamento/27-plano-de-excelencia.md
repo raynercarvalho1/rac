@@ -7,22 +7,22 @@ Situação: ⬜ a fazer · 🔨 em andamento · ✅ no ar e conferido.
 ## Faremos
 
 ### Lote 1 · Confiança
-- 🔨 Papel seguro: falha ao ler `membros` nunca vira "dono"; vale o último papel confirmado no aparelho.
-- 🔨 Fila sem internet que nunca descarta em silêncio: o que o banco recusa fica à vista, com Tentar de novo e Descartar.
-- 🔨 Registro finalizado ou arquivado deixa de avisar também no servidor (resumo, Siri, Telegram).
-- 🔨 Backup de domingo com as tabelas do catálogo (eram 11 fixas). Minhas Finanças e Inbox continuam fechadas para o servidor e saem só no backup baixado no site.
-- 🔨 Falhas do aparelho da Fernanda aparecem em Sistema.
-- 🔨 Testes só com dados fictícios da Olivia.
+- ✅ Papel seguro: falha ao ler `membros` nunca vira "dono"; vale o último papel confirmado no aparelho.
+- ✅ Fila sem internet que nunca descarta em silêncio: o que o banco recusa fica à vista, com Tentar de novo e Descartar.
+- ✅ Registro finalizado ou arquivado deixa de avisar também no servidor (resumo, Siri, Telegram).
+- ✅ Backup de domingo com as tabelas do catálogo (eram 11 fixas). Minhas Finanças e Inbox continuam fechadas para o servidor e saem só no backup baixado no site.
+- ✅ Falhas do aparelho da Fernanda aparecem em Sistema.
+- ✅ Testes só com dados fictícios da Olivia.
 
 ### Lote 2 · Olivia e Fernanda
-- 🔨 Arquivo do Napper (Registros ou Medidas) enviado pelo atalho "RAC guarda" entra sozinho, sem duplicar.
-- 🔨 Aba "Dia a dia" sai da tela da Olivia; o histórico continua guardado. Ficam vacinas, medidas mensais, consultas e documentos.
-- 🔨 Fernanda recebe um aviso por semana, aos domingos, com o gasto da Central de Compras. Nenhum outro.
+- ✅ Arquivo do Napper (Registros ou Medidas) enviado pelo atalho "RAC guarda" entra sozinho, sem duplicar.
+- ✅ Aba "Dia a dia" sai da tela da Olivia; o histórico continua guardado. Ficam vacinas, medidas mensais, consultas e documentos.
+- ✅ Fernanda recebe um aviso por semana, aos domingos, com o gasto da Central de Compras. Nenhum outro.
 
 ### Lote 3 · Personalizar sem código
-- ⬜ "Personalizar" dentro do próprio RAC Hoje, com o editor da Minha Casa; Minha Casa sai do menu (os endereços continuam valendo).
-- ⬜ "Agora": no máximo três itens, com concluir, adiar e desfazer.
-- ⬜ Medidor de uso das telas (só a contagem, sem conteúdo), para decidir o que simplificar.
+- 🔨 "Personalizar" dentro do próprio RAC Hoje, com os componentes da Minha Casa. A Minha Casa já estava fora do menu (o dono a pausou); os endereços continuam valendo.
+- 🔨 Itens do dia: três à vista, com concluir, adiar e desfazer.
+- 🔨 Medidor de uso das telas (só a contagem, sem conteúdo), em Ajustes → Módulos.
 
 ### Lote 4 · No mercado e telas mais limpas
 - ⬜ Lista que abre sem internet e Modo Mercado (letras grandes, por corredor, tela acesa).

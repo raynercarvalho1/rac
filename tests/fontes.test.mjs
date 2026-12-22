@@ -23,7 +23,9 @@ test("o RAC Hoje não usa mais nada de dentro de outras telas e não as carrega:
   assert.deepEqual(D.hoje, ["fonte-agenda", "fonte-newsletter", "fonte-mba", "fonte-familia", "fonte-saude", "kit", "graficos", "prov"], "Fase 3 e DS-4.3: o painel do RAC Hoje usa o kit de componentes, o de gráficos e a fonte da Saúde; Entrega 2 do assistente: o orquestrador de provedores (sem tela) para a Sua semana");
   assert.deepEqual([...fecho(D, "hoje")].sort(), ["fonte-agenda", "fonte-familia", "fonte-mba", "fonte-newsletter", "fonte-saude", "fontes", "graficos", "kit", "prov"], "nenhuma tela carrega junto (antes: Sistema, Família, MBA e Saúde); só os dois kits leves, sem tela");
   /* Fase 3: além do contrato de fontes, o painel usa os dois kits leves (js/kit.js e js/graficos.js), sem tela e declarados no MOD_DEPS; de outra TELA, nada */
-  const usos = usosDeOutros("js/hoje.js"), deTela = Object.fromEntries(Object.entries(usos).filter(([, a]) => !["js/kit.js", "js/graficos.js"].includes(a)));
+  /* Lote 3 da excelência (22/12/2026): estes nomes só são usados depois de um precisa() disparado pelo toque do dono ou por um componente que ele escolheu; ao abrir, nada disso carrega (o fecho acima prova) */
+  const SOB_TOQUE = ["ajPersonalizarHoje", "WIDGETS", "widgetCorpo", "proximaAcao", "proximaCopia", "proximaDesfazer"];
+  const usos = usosDeOutros("js/hoje.js"), deTela = Object.fromEntries(Object.entries(usos).filter(([n, a]) => !["js/kit.js", "js/graficos.js"].includes(a) && !SOB_TOQUE.includes(n)));
   assert.deepEqual(deTela, { fonteLer: "js/fontes.js", fonteOuErro: "js/fontes.js", provJanela: "js/prov.js", provProximos: "js/prov.js" }, "de outras telas, só o contrato de fontes e o dos provedores (js/prov.js, sem tela; os provedores vêm por precisa())");
   assert.ok(Object.values(usos).includes("js/kit.js") && Object.values(usos).includes("js/graficos.js"), "e usa de fato os dois kits");
   /* as fontes são leves: consulta e normalização, sem tela */

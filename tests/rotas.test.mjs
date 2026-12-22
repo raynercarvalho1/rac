@@ -86,6 +86,7 @@ function rodar(codigo, { papel, hash, carregados, cru }) {
     document: { getElementById: (id) => el("#" + id), querySelector: (s) => el(s), documentElement: { setAttribute: (k, v) => log.push(["attr", k, v]) } } };
   for (const n of RENDER) ctx[n] = (...a) => { log.push([n, ...a]); };
   ctx.renderBuscaGlobal = (...a) => { log.push(["renderBusca", ...a]); };   // para o dono, a página #busca é a Busca global; para o teste de equivalência conta como a busca de antes
+  ctx.usoTela = () => {};   // o medidor de uso das telas (22/12/2026) só conta a abertura: não muda o que a página faz (tests/hoje_personalizar.test.mjs)
   ctx.window = ctx; vm.createContext(ctx); vm.runInContext(codigo, ctx); ctx.route();
   const saida = juntarSecoes(log, cru); Object.defineProperty(saida, "estado", { value: ctx }); return saida;   // o ambiente fica à parte: não entra no deepEqual
 }

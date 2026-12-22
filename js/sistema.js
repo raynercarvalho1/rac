@@ -421,7 +421,7 @@
     var p=panel("RAC Intelligence","Quanto a IA já usou neste mês e o que precisa da sua atenção."),corpo=h("div",null,h("p",{class:"sub",text:"Carregando…"}));p.appendChild(corpo);
     var usd=NUCLEO.iaUsd;
     /* um indicador: rótulo, valor e, se houver, uma linha menor embaixo (ex.: o valor em reais) */
-    function kpi(rot,val,sub){return h("div",null,h("span",{class:"kl",text:rot}),h("b",{class:"kv",text:val}),sub?h("span",{class:"ksub",text:sub}):null)}
+    function kpi(rot,val,sub){return kLigar(h("div",null,h("span",{class:"kl",text:rot}),h("b",{class:"kv",text:val}),sub?h("span",{class:"ksub",text:sub}):null),"#iacustos")}   /* os números da IA abrem os Custos de IA */
     function iaQuando(iso){return new Date(iso).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}
     /* histórico das chamadas pagas (o DEMO não grava): só leitura de ia_uso. O banco limita o que cada um vê: o dono, a casa
        toda; quem é da casa, só as próprias chamadas. O filtro e a contagem ficam entre um desenho e outro */
@@ -609,9 +609,10 @@
     /* sincronização e conflitos */
     var ps=panel("Sincronização","Os dados pessoais ficam na sua conta e com uma cópia neste aparelho. Se o mesmo dado mudar em dois lugares, você escolhe qual vale.");
     var np=pendentes(),nc=Object.keys(SIS.conflitos);
-    ps.appendChild(h("div",{class:"kgasto"},h("div",null,h("span",{class:"kl",text:"Situação"}),h("b",{class:"kv",text:nc.length?"conflito":SIS.falhaSinc?"sem conexão":np.length?"pendente":"sincronizado"})),
-      h("div",null,h("span",{class:"kl",text:"Última sincronização"}),h("b",{class:"kv",text:SIS.ultimaSinc?new Date(SIS.ultimaSinc).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—"})),
-      h("div",null,h("span",{class:"kl",text:"Alterações pendentes"}),h("b",{class:"kv",text:String(np.length)}))));
+    var sAlvo=function(){return ps.querySelector(".conx")||ps.querySelector(".vfil")};   /* os números levam ao conflito ou ao Sincronizar agora */
+    ps.appendChild(h("div",{class:"kgasto"},kLigar(h("div",null,h("span",{class:"kl",text:"Situação"}),h("b",{class:"kv",text:nc.length?"conflito":SIS.falhaSinc?"sem conexão":np.length?"pendente":"sincronizado"})),sAlvo),
+      kLigar(h("div",null,h("span",{class:"kl",text:"Última sincronização"}),h("b",{class:"kv",text:SIS.ultimaSinc?new Date(SIS.ultimaSinc).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—"})),sAlvo),
+      kLigar(h("div",null,h("span",{class:"kl",text:"Alterações pendentes"}),h("b",{class:"kv",text:String(np.length)})),sAlvo)));
     if(SIS.falhaSinc)ps.appendChild(h("p",{class:"qrwarn",text:"⚠ "+SIS.falhaSinc}));
     if(np.length)ps.appendChild(h("p",{class:"sub",text:"Pendentes: "+np.map(function(k){return NOMES_CHAVE[k]||k}).join(", ")+". Sobem sozinhas quando a conta responder."}));
     nc.forEach(function(ch){var c=SIS.conflitos[ch],b1=h("button",{type:"button",text:"Manter a deste aparelho"}),b2=h("button",{type:"button",class:"ghostbtn",text:"Ficar com a da conta"});

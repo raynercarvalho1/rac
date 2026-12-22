@@ -47,18 +47,20 @@
       var um=ult(function(e){return e.tipo==="peito"||e.tipo==="mamadeira"}),uf=ult(function(e){return e.tipo==="fralda"}),ud=ult(function(e){return e.tipo==="dormir"||e.tipo==="acordar"||e.tipo==="sono"});
       var dias=NUCLEO.bebeDias(evs),hj=dias.filter(function(d){return d.data===hojeISO()})[0],ag=rkPainel("Agora");
       ag.appendChild(h("div",{class:"kgasto"},
-        um?h("div",null,h("span",{class:"kl",text:"Última mamada"}),h("b",{class:"kv",text:"há "+haQuanto(um.fim||um.inicio)}),h("span",{class:"sub",text:um.tipo==="mamadeira"?(um.dados.ml||"?")+" ml de "+(um.dados.leite==="materno"?"leite materno":"fórmula"):"peito"})):null,
-        uf?h("div",null,h("span",{class:"kl",text:"Última fralda"}),h("b",{class:"kv",text:"há "+haQuanto(uf.inicio)}),h("span",{class:"sub",text:uf.dados.conteudo||""})):null,
-        ud?h("div",null,h("span",{class:"kl",text:ud.tipo==="dormir"?"Dormindo desde":ud.tipo==="acordar"?"Acordou há":"Último sono terminou há"}),h("b",{class:"kv",text:ud.tipo==="dormir"?new Date(ud.inicio).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):haQuanto(ud.fim||ud.inicio)})):null,
-        hj?h("div",null,h("span",{class:"kl",text:"Hoje"}),h("b",{class:"kv",text:(hj.peito+hj.mamadeira)+" mamadas"}),h("span",{class:"sub",text:hj.mlFormula+" ml de fórmula · sonecas "+fmtN(Math.round(hj.sonecaMin/6)/10)+" h"})):null));
+        um?kLigar(h("div",null,h("span",{class:"kl",text:"Última mamada"}),h("b",{class:"kv",text:"há "+haQuanto(um.fim||um.inicio)}),h("span",{class:"sub",text:um.tipo==="mamadeira"?(um.dados.ml||"?")+" ml de "+(um.dados.leite==="materno"?"leite materno":"fórmula"):"peito"})),bebeIr("mamadas")):null,
+        uf?kLigar(h("div",null,h("span",{class:"kl",text:"Última fralda"}),h("b",{class:"kv",text:"há "+haQuanto(uf.inicio)}),h("span",{class:"sub",text:uf.dados.conteudo||""})),bebeIr(null)):null,
+        ud?kLigar(h("div",null,h("span",{class:"kl",text:ud.tipo==="dormir"?"Dormindo desde":ud.tipo==="acordar"?"Acordou há":"Último sono terminou há"}),h("b",{class:"kv",text:ud.tipo==="dormir"?new Date(ud.inicio).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):haQuanto(ud.fim||ud.inicio)})),bebeIr("sono")):null,
+        hj?kLigar(h("div",null,h("span",{class:"kl",text:"Hoje"}),h("b",{class:"kv",text:(hj.peito+hj.mamadeira)+" mamadas"}),h("span",{class:"sub",text:hj.mlFormula+" ml de fórmula · sonecas "+fmtN(Math.round(hj.sonecaMin/6)/10)+" h"})),bebeIr("mamadas")):null));
       box.appendChild(ag);
       /* médias: últimos 7 dias contra os 30 anteriores */
       function media(l,f){l=l.filter(function(d){return f(d)>0});return l.length?l.reduce(function(s,d){return s+f(d)},0)/l.length:null}
       var ult7=dias.filter(function(d){return d.data>maisDias(hojeISO(),-8)&&d.data<hojeISO()}),ant=dias.filter(function(d){return d.data<=maisDias(hojeISO(),-8)&&d.data>maisDias(hojeISO(),-38)});
       var pm=rkPainel("Médias","Últimos 7 dias completos, comparados com o mês anterior.");
       pm.appendChild(h("div",{class:"kgasto"},BEBE_MET.map(function(m){var a=media(ult7,m[2]),b=media(ant,m[2]);if(a==null)return null;
-        return h("div",null,h("span",{class:"kl",text:m[1]}),h("b",{class:"kv",text:m[3](a)}),b!=null?h("span",{class:"sub",text:"antes "+m[3](b)}):null)})));
+        return kLigar(h("div",null,h("span",{class:"kl",text:m[1]}),h("b",{class:"kv",text:m[3](a)}),b!=null?h("span",{class:"sub",text:"antes "+m[3](b)}):null),bebeIr(m[0]))})));
       box.appendChild(pm);
+      /* número do Agora e das Médias: abre o gráfico por dia já na métrica dele (22/12/2026) */
+      function bebeIr(met){return function(){if(met&&BEBE.met!==met){BEBE.met=met;desenhar()}return pg}}
       /* gráfico por dia */
       var pg=rkPainel("Por dia"),segM=h("div",{class:"seg famseg famper"}),segP=h("div",{class:"seg famseg famper"}),gbox=h("div");
       function desenhar(){var M=BEBE_MET.filter(function(m){return m[0]===BEBE.met})[0];gbox.innerHTML="";

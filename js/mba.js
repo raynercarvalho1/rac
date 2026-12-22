@@ -147,8 +147,9 @@
     var p=panel("Financeiro",x.pagas+" de "+x.ps.length+" pagas · faltam "+BRL(x.falta)),f=mbaFeito();p.id="mba-financeiro";
     var bol=x.F.link?ext(x.F.link,"Baixar o boleto no portal","ghostbtn pri"):null,pasta=x.F.pasta?ext(x.F.pasta,"Boletos salvos no Drive","ghostbtn"):null;
     if(x.prox){var dd=diasAte(x.prox.venc),cls=dd<0?"qrwarn":dd<=5?"qrwarn":"sub";
-      p.appendChild(h("div",{class:"kgasto"},h("div",null,h("span",{class:"kl",text:"Próximo boleto: "+x.prox.n}),h("b",{class:"kv",text:BRL(x.prox.v)})),
-        h("div",null,h("span",{class:"kl",text:"Vencimento"}),h("b",{class:"kv",text:dataBR(x.prox.venc)})),h("div",null,h("span",{class:"kl",text:"Já pago"}),h("b",{class:"kv",text:BRL(x.pago)}))));
+      var parc=function(){var d=p.querySelector("details.famvals");if(d)d.open=true;return d};   /* os números abrem "Todas as parcelas" */
+      p.appendChild(h("div",{class:"kgasto"},kLigar(h("div",null,h("span",{class:"kl",text:"Próximo boleto: "+x.prox.n}),h("b",{class:"kv",text:BRL(x.prox.v)})),parc),
+        kLigar(h("div",null,h("span",{class:"kl",text:"Vencimento"}),h("b",{class:"kv",text:dataBR(x.prox.venc)})),parc),kLigar(h("div",null,h("span",{class:"kl",text:"Já pago"}),h("b",{class:"kv",text:BRL(x.pago)})),parc)));
       p.appendChild(h("p",{class:cls,text:dd<0?"⚠ Venceu há "+(-dd)+(dd===-1?" dia":" dias")+". Se já pagou, marque abaixo.":dd===0?"⚠ Vence hoje.":"Vence em "+dd+(dd===1?" dia":" dias")+"."}))}
     else p.appendChild(h("p",{class:"sub",text:"Tudo pago 🎉"}));
     if(bol||pasta)p.appendChild(h("div",{class:"vfil"},pasta,bol));

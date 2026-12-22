@@ -38,6 +38,7 @@ function tela({ dias = [...LEGADO_DIAS, ...gerarDias(120)], ativs = [...LEGADO_A
   const banco = bancoSaude({ garmin_dia: dias, garmin_ativ: ativs, garmin_series: series, saude_ia: ia, erro, invoke }), root = el("div"), gravados = [], rolagens = [];
   const ctx = ambienteBase(banco, { h: el, $: () => root, panel: (t, s) => el("div", { class: "panel" }, el("h2", { text: t }), s ? el("p", { text: s }) : null), MES3, ATU: { semExternos, ultima: {} },
     PESSOAL: { ...(prefs ? { saudePrefs: prefs } : {}), ...atuaisPessoal }, pessoalGravar: (k, v, f) => { ctx.PESSOAL[k] = v; gravados.push([k, v]); if (f) f(); },
+    kLigar: (e) => e, kTodos: (L) => L,   /* o ligador dos números mora no app.js (não carregado aqui); kpi_destino.test.mjs confere os destinos */
     racDica: { ligar: (alvo, f) => { alvo.dica = f; return alvo; }, em() {}, fechar() {} }, vbFim() {}, vbRotulo: (c, b) => el("span", { class: "vbl" }, el("b", { text: c }), el("small", { text: b })),
     atuModulo() {}, atuLer: (f) => Promise.resolve().then(f), location: { hash: "" }, window: null, document: { querySelector: () => null, head: { appendChild() {} }, createElement: () => ({}) }, ...extra });
   ctx.window = Object.assign(ctx, { scrollTo: (x, y) => rolagens.push(y), confirm: () => true });

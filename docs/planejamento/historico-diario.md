@@ -4086,3 +4086,16 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Validação do dono no iPhone.
+
+## 22/12/2026 · Números das telas antigas também levam ao resultado (versão 2026-12-22.1)
+
+### 1. O que fizemos
+- Pedido do dono: depois dos quadros do Design System (21/12), os números em linha das telas antigas também viraram clicáveis. O rolar-e-destacar (`rkIrPara`) foi para o app.js, com o ligador comum `kLigar`.
+- Ligados: Resumo (cada número → a seção dele), Saúde (números dos gráficos → o gráfico; semana → Treinos; musculação e esforço → histórico; estatísticas do treino → Gráficos), Painel (Alimentação e Compras online), Olivia (Agora e Médias → o gráfico Por dia já na métrica), medidas de peso e altura → o gráfico, Gastos da família/veículos → a lista, MBA (financeiro → todas as parcelas), Custos de IA, Sistema (IA → Custos de IA; sincronização → conflito ou Sincronizar agora), Vagas (compatibilidade → histórias STAR), Mercado (produto e preço → gráfico ou histórico de compras) e Radar (histórico de preço → a tabela).
+- Sem SQL e sem função. `tests/kpi_destino.test.mjs` passou a reprovar caixa de números antiga sem destino.
+
+### 2. O que estamos fazendo
+- Publicação pelo PR do lote e conferência da versão servida.
+
+### 3. O que vamos fazer
+- Validação do dono no iPhone.

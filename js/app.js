@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-21.4",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-22.1",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -510,6 +510,43 @@
   function img(src,cls){
     var i=h("img",{class:cls,src:src,alt:"",loading:"lazy"});
     i.onerror=function(){i.style.visibility="hidden"};return i}
+  /* o cartão do Design System pelo título (a função é chamada no toque: o cartão pode ser desenhado depois do quadro) */
+  function rkCardTit(t){var l=document.querySelectorAll(".rac-card .rac-card-cab .rac-t-cartao");
+    for(var i=0;i<l.length;i++)if(l[i].textContent===t)return l[i].closest(".rac-card");return null}
+  /* leva ao resultado na mesma tela: alvo = elemento, seletor CSS, função que devolve o elemento, ou lista deles (vale o primeiro que existir).
+     Rola suave até ele e o destaca por um instante; devolve false se nada foi achado */
+  function rkIrPara(alvo){var l=Object.prototype.toString.call(alvo)==="[object Array]"?alvo:[alvo],el=null;
+    for(var i=0;i<l.length&&!el;i++){var a=l[i];el=typeof a==="function"?a():typeof a==="string"?document.querySelector(a):a;if(el&&!el.isConnected)el=null}
+    if(!el)return false;
+    var d=el.closest&&el.closest("details");if(d&&!d.open)d.open=true;
+    var red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.classList.remove("rac-alvo-brilho");void el.offsetWidth;el.classList.add("rac-alvo-brilho");   /* antes de rolar: a classe traz a margem do cabeçalho fixo */
+    el.scrollIntoView({behavior:red?"auto":"smooth",block:"start"});
+    setTimeout(function(){el.classList.remove("rac-alvo-brilho")},2200);return true}
+  /* um quadro de qualquer tela pelo título: cartão do Design System, painel antigo, seção do Resumo ou subtítulo (exato; senão, o que começa assim) */
+  function racQuadroTit(t){var l=document.querySelectorAll(".rac-card-cab .rac-t-cartao,.panel>h2,.rssec>h3,h3.mbag,h3.dayh,.rtbloco>h3"),c=null,i;
+    l=[].filter.call(l,function(x){return x.offsetParent!==null});   /* só o que está na tela (as seções escondidas têm títulos iguais) */
+    for(i=0;i<l.length&&!c;i++)if(l[i].textContent===t)c=l[i];
+    for(i=0;i<l.length&&!c;i++)if(l[i].textContent.indexOf(t)===0)c=l[i];
+    if(!c)return null;return /\b(mbag|dayh)\b/.test(c.className)?c:c.closest(".rac-card,.panel,.rssec,.rtbloco")||c}   /* subtítulo: ele mesmo; título: o quadro todo */
+  /* número das telas antigas (.kgasto) que leva ao resultado (pedido do dono, 22/12/2026). ir = rota (#…), seletor (. ou [), título de quadro,
+     elemento, função ou lista (vale o primeiro que existir). Devolve o próprio elemento, para usar na montagem */
+  /* o gráfico dos números: o primeiro depois da linha de números (um painel pode ter vários); senão, o do quadro, ou o quadro */
+  var K_GRAF=".rac-grafico,.vbars,.hbars,.rac-medidor,svg,table";
+  function kGrafico(el){var x=el.parentNode&&el.parentNode.nextElementSibling;
+    for(;x;x=x.nextElementSibling){if(x.matches(K_GRAF))return x;var y=x.querySelector(K_GRAF);if(y)return y}
+    var q=el.closest(".rac-card,.panel,.rssec,.rtbloco");return q&&q.querySelector(K_GRAF)||q}
+  /* o mesmo destino para todos os números de uma lista do rsKpis que ainda não têm um */
+  function kTodos(L,ir){return (L||[]).map(function(x){return x&&x.length<3?x.concat([ir]):x})}
+  function kAlvo(ir){if(Object.prototype.toString.call(ir)==="[object Array]")return ir.map(kAlvo);
+    return typeof ir==="string"&&!/^[.\[]/.test(ir)?function(){return racQuadroTit(ir)}:ir}
+  function kLigar(el,ir){if(!el||!ir)return el;var rota=typeof ir==="string"&&ir.charAt(0)==="#",kl=el.querySelector(".kl"),kv=el.querySelector(".kv");
+    if(ir==="grafico")ir=function(){return kGrafico(el)};
+    var vai=rota?function(){location.hash=ir}:function(){rkIrPara(kAlvo(ir))};
+    el.classList.add("klink");el.setAttribute("role",rota?"link":"button");el.setAttribute("tabindex","0");
+    el.setAttribute("aria-label",(kl?kl.textContent:"")+(kv?": "+kv.textContent:"")+". Ver o detalhe");
+    el.addEventListener("click",function(e){var x=e.target&&e.target.closest&&e.target.closest("a,button,input,select,textarea");if(x&&x!==el)return;vai()});
+    el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();vai()}});return el}
   function panel(title,sub){
     var p=h("div",{class:"panel"});
     if(title)p.appendChild(h("h2",{text:title}));

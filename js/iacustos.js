@@ -12,7 +12,7 @@
   function icModelo(m){return String(m||"—").replace(/^claude-(\w+)-(\d+)-(\d+)$/,function(_,n,p,q){return "Claude "+n.charAt(0).toUpperCase()+n.slice(1)+" "+p+"."+q})}
   /* valor curto dentro da barra: abaixo de 1 dólar, três casas */
   function icCurto(v){return NUCLEO.iaNum(v,v>=1?2:3)}
-  function icKpi(rot,val,sub){return h("div",null,h("span",{class:"kl",text:rot}),h("b",{class:"kv",text:val}),sub?h("span",{class:"ksub",text:sub}):null)}
+  function icKpi(rot,val,sub,ir){return kLigar(h("div",null,h("span",{class:"kl",text:rot}),h("b",{class:"kv",text:val}),sub?h("span",{class:"ksub",text:sub}):null),ir)}   /* ir: onde o número se abre (kLigar) */
   function icTag(txt,cls){return h("span",{class:"hjtag "+(cls||"")},txt)}
   /* a view inteira do dono, em páginas de 1.000 (o Supabase devolve até isso por consulta); passando de 10 páginas, avisa que é parcial */
   function icLer(){var tudo=[],PAG=1000,MAX=10;
@@ -46,10 +46,10 @@
     /* 1. indicadores */
     var pk=panel("Indicadores","Em dólar, com o valor aproximado em reais. Soma o que é conhecido, estimado e a reserva das incertas (veja as classes abaixo).");
     pk.appendChild(h("div",{class:"kgasto"},
-      icKpi("Hoje",usd(m.hoje.usd),icBrl(m.hoje.usd,cfg)+" · "+m.hoje.chamadas+(m.hoje.chamadas===1?" chamada":" chamadas")),
-      icKpi("Últimos 7 dias",usd(m.semana.usd),icBrl(m.semana.usd,cfg)+" · "+m.semana.chamadas+(m.semana.chamadas===1?" chamada":" chamadas")),
-      icKpi("Mês atual",usd(m.mes.usd),icBrl(m.mes.usd,cfg)+" · "+m.mes.chamadas+(m.mes.chamadas===1?" chamada":" chamadas")),
-      icKpi("Total acumulado",usd(m.total.usd),icBrl(m.total.usd,cfg)+" · "+m.total.chamadas+(m.total.chamadas===1?" chamada":" chamadas"))));
+      icKpi("Hoje",usd(m.hoje.usd),icBrl(m.hoje.usd,cfg)+" · "+m.hoje.chamadas+(m.hoje.chamadas===1?" chamada":" chamadas"),"Histórico de chamadas"),
+      icKpi("Últimos 7 dias",usd(m.semana.usd),icBrl(m.semana.usd,cfg)+" · "+m.semana.chamadas+(m.semana.chamadas===1?" chamada":" chamadas"),"Evolução e comparação"),
+      icKpi("Mês atual",usd(m.mes.usd),icBrl(m.mes.usd,cfg)+" · "+m.mes.chamadas+(m.mes.chamadas===1?" chamada":" chamadas"),"Evolução e comparação"),
+      icKpi("Total acumulado",usd(m.total.usd),icBrl(m.total.usd,cfg)+" · "+m.total.chamadas+(m.total.chamadas===1?" chamada":" chamadas"),"Evolução e comparação")));
     if(m.total.medio!=null)pk.appendChild(h("p",{class:"sub",text:"Custo médio por chamada paga: "+usd(m.total.medio)+"."}));
     if(m.limite)pk.appendChild(h("p",{class:"sub",text:"Limite mensal configurado: R$ "+NUCLEO.iaNum(m.limite.brl,2)+" · usado no mês: "+m.limite.pct+"%"+(m.limite.atingidos.length?" · avisos atingidos: "+m.limite.atingidos.join("%, ")+"%":"")+". Para mudar, use Sistema → RAC Intelligence."}));
     if(m.atipico)pk.appendChild(h("p",{class:"sub",role:"note",text:"⚠ Hoje está em "+usd(m.atipico.hoje)+", mais de "+m.atipico.fator+"× a mediana dos dias anteriores ("+usd(m.atipico.mediana)+")."}));
@@ -83,10 +83,10 @@
   function icTokens(D,m){var p=panel("Tokens","Entrada, saída e cache informados pela API em cada chamada.");
     var temCache=D.linhas.some(function(l){return l.tokens_cache_leitura!=null||l.tokens_cache_escrita!=null});
     p.appendChild(h("div",{class:"kgasto"},
-      icKpi("Entrada · mês",NUCLEO.iaNum(m.mes.tokensEntrada,0),"total "+NUCLEO.iaNum(m.total.tokensEntrada,0)),
-      icKpi("Saída · mês",NUCLEO.iaNum(m.mes.tokensSaida,0),"total "+NUCLEO.iaNum(m.total.tokensSaida,0)),
-      temCache?icKpi("Cache lido · mês",NUCLEO.iaNum(m.mes.cacheLeitura,0),"total "+NUCLEO.iaNum(m.total.cacheLeitura,0)):null,
-      temCache?icKpi("Cache escrito · mês",NUCLEO.iaNum(m.mes.cacheEscrita,0),"total "+NUCLEO.iaNum(m.total.cacheEscrita,0)):null));
+      icKpi("Entrada · mês",NUCLEO.iaNum(m.mes.tokensEntrada,0),"total "+NUCLEO.iaNum(m.total.tokensEntrada,0),"Histórico de chamadas"),
+      icKpi("Saída · mês",NUCLEO.iaNum(m.mes.tokensSaida,0),"total "+NUCLEO.iaNum(m.total.tokensSaida,0),"Histórico de chamadas"),
+      temCache?icKpi("Cache lido · mês",NUCLEO.iaNum(m.mes.cacheLeitura,0),"total "+NUCLEO.iaNum(m.total.cacheLeitura,0),"Histórico de chamadas"):null,
+      temCache?icKpi("Cache escrito · mês",NUCLEO.iaNum(m.mes.cacheEscrita,0),"total "+NUCLEO.iaNum(m.total.cacheEscrita,0),"Histórico de chamadas"):null));
     if(!temCache)p.appendChild(h("p",{class:"sub",text:"Tokens de cache: sem dado. Nenhum registro traz cache (as chamadas atuais não usam cache, ou são anteriores ao 029)."}));
     return p}
 
@@ -108,8 +108,8 @@
 
   function icPrecos(D,m){var p=panel("Preços e câmbio usados","Os valores em dólar vêm da tabela de preços; o valor em reais usa o câmbio e a margem de impostos da configuração.");
     var cfg=D.cfg;
-    if(cfg)p.appendChild(h("div",{class:"kgasto"},icKpi("Câmbio (R$ por US$)",NUCLEO.iaNum(cfg.cambio_brl_usd,2)),icKpi("Margem de impostos",NUCLEO.iaNum((+cfg.margem_impostos||0)*100,0)+"%"),
-      cfg.limite_brl!=null?icKpi("Limite mensal",NUCLEO.iaReais(cfg.limite_brl)):null,cfg.modo?icKpi("Modo da IA",cfg.modo):null));
+    if(cfg)p.appendChild(h("div",{class:"kgasto"},icKpi("Câmbio (R$ por US$)",NUCLEO.iaNum(cfg.cambio_brl_usd,2),null,"grafico"),icKpi("Margem de impostos",NUCLEO.iaNum((+cfg.margem_impostos||0)*100,0)+"%",null,"grafico"),
+      cfg.limite_brl!=null?icKpi("Limite mensal",NUCLEO.iaReais(cfg.limite_brl),null,"Evolução e comparação"):null,cfg.modo?icKpi("Modo da IA",cfg.modo,null,"#ajustes"):null));
     else p.appendChild(h("p",{class:"sub",text:"Sem configuração de IA no banco: o valor em reais usa o câmbio e os impostos padrão do RAC ("+NUCLEO.iaNum(m.cambio,2)+" e "+NUCLEO.iaNum(m.impostos*100,0)+"%)."}));
     if(!D.precos.length)p.appendChild(h("p",{class:"empty",text:"Nenhum preço cadastrado em ia_precos."}));
     else{p.appendChild(h("div",{class:"tblwrap"},h("table",{class:"tbl icprecos"},h("thead",null,h("tr",null,["Modelo","Entrada /M","Saída /M","Cache lido /M","Conferido em"].map(function(t,i){return h("th",{class:i&&i<4?"num":"",text:t})}))),

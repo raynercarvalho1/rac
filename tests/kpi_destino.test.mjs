@@ -23,12 +23,42 @@ test("todo rkKpi das telas tem destino (href, alvo ou acao)", () => {
 });
 
 test("o kit desenha o quadro com destino e leva até o resultado", () => {
-  const kit = ler("js/kit.js"), css = ler("css/rac.css");
-  for (const f of ["function rkKpi(", "function rkIrPara(", "function rkCardTit("]) assert.ok(kit.includes(f), f);
+  const kit = ler("js/kit.js"), css = ler("css/rac.css"), app = ler("js/app.js");
+  assert.ok(kit.includes("function rkKpi("));
+  /* 22/12/2026: o rolar-e-destacar mora no app.js (as telas antigas, sem o kit, também usam) */
+  for (const f of ["function rkIrPara(", "function rkCardTit(", "function racQuadroTit(", "function kLigar(", "function kTodos(", "function kGrafico("]) assert.ok(app.includes(f), f);
+  assert.ok(!kit.includes("function rkIrPara("), "um só rkIrPara");
   assert.match(kit, /rac-kpi--link/); assert.match(kit, /role","button"/); assert.match(kit, /onkeydown/);
-  for (const c of [".rac-kpi--link{", ".rac-kpi--link::after{", ".rac-alvo-brilho{", "@keyframes rac-alvo-brilho", ".kgasto .klink{"]) assert.ok(css.includes(c), c);
-  assert.match(ler("js/painel.js"), /function pnKpi\(rot,val,sub,ir\)/);
+  for (const c of [".rac-kpi--link{", ".rac-kpi--link::after{", ".rac-alvo-brilho{", "@keyframes rac-alvo-brilho", ".kgasto .klink{", "html.logado.rt .klink{"]) assert.ok(css.includes(c), c);
+  assert.match(ler("js/painel.js"), /function pnKpi\(rot,val,sub,ir\)\{return kLigar\(/);
   assert.match(ler("js/app.js"), /painel:\["kit",/, "o Painel carrega o kit (rkIrPara)");
+});
+
+test("telas antigas: todo número em linha (.kgasto, rsKpis, .kpis do Radar) tem destino", () => {
+  const sem = [];
+  const arqs = fs.readdirSync(new URL("../js/", import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => "js/" + f).concat(["mercado.js"]);
+  for (const f of arqs) {
+    const s = ler(f);
+    /* cada caixa de números: o trecho até o fim do appendChild precisa ligar os itens (kLigar/kLig ou funções que ligam) */
+    for (const m of s.matchAll(/class: ?"(kgasto|kpis)[" ]/g)) {
+      if (/function rsKpis/.test(s.slice(Math.max(0, m.index - 60), m.index))) continue;
+      if (/^class: "kpis" \+ \(PN\.cab/.test(s.slice(m.index))) continue;   /* os indicadores da Central já abrem o detalhe (kpi() com abrir(), mercado.js) */
+      const t = s.slice(m.index, m.index + 1400);
+      if (!/kLigar\(|kLig\(|pnKpi\(|icKpi\(|kpi\(|kv\(/.test(t)) sem.push(f + ": " + s.slice(m.index, m.index + 70));
+    }
+    for (const m of s.matchAll(/rsKpis\(/g)) {
+      if (/function $/.test(s.slice(m.index - 9, m.index))) continue;
+      let n = 0, j = m.index + 6; for (; j < s.length; j++) { if (s[j] === "(") n++; else if (s[j] === ")" && --n === 0) break; }
+      const arg = s.slice(m.index + 7, j);
+      if (/^kTodos\(/.test(arg)) continue;
+      /* cada [rótulo, valor] precisa de um terceiro elemento: conta os itens de topo e os que têm 3 */
+      const itens = []; let d = 0, ini = -1;
+      for (let k = 0; k < arg.length; k++) { const c = arg[k];
+        if (c === "[") { d++; if (d === 2) ini = k; } else if (c === "]") { if (d === 2) itens.push(arg.slice(ini, k + 1)); d--; } else if (c === "(" || c === "{") d += 10; else if (c === ")" || c === "}") d -= 10; }
+      for (const it of itens) { let p = 0, v = 0; for (const c of it.slice(1, -1)) { if ("([{".includes(c)) p++; else if (")]}".includes(c)) p--; else if (c === "," && p === 0) v++; } if (v < 2) sem.push(f + ": " + it.slice(0, 60)); }
+    }
+  }
+  assert.deepEqual(sem, [], "número sem destino");
 });
 
 const ABAST = () => {

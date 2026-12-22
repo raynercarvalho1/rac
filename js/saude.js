@@ -329,7 +329,7 @@
         (x.series||[]).length?["Séries",x.series.length+" · "+x.series.reduce(function(s,q){return s+(q.reps||0)},0)+" repetições"]:null].filter(Boolean);
       var EF={RECOVERY:"Recuperação",AEROBIC_BASE:"Base aeróbica",TEMPO:"Ritmo (tempo)",LACTATE_THRESHOLD:"Limiar de lactato",VO2MAX:"Capacidade aeróbica máxima",ANAEROBIC_CAPACITY:"Capacidade anaeróbica",SPEED:"Velocidade"};
       var np=panel("Estatísticas",d.efeito?"Principal benefício: "+(EF[d.efeito]||d.efeito.toLowerCase().replace(/_/g," ")):null);
-      np.appendChild(h("div",{class:"kgasto"},itens.map(function(it){return h("div",null,h("span",{class:"kl",text:it[0]}),h("b",{class:"kv",text:String(it[1])}))})));
+      np.appendChild(h("div",{class:"kgasto"},itens.map(function(it){return kLigar(h("div",null,h("span",{class:"kl",text:it[0]}),h("b",{class:"kv",text:String(it[1])})),["Gráficos","Voltas"])})));   /* cada número leva aos gráficos do treino */
       corpo.appendChild(np);
       /* gráficos */
       var s=x.serie||[],gp=panel("Gráficos","Toque no gráfico para ver o valor naquele momento. A linha tracejada é a média."),gs=[

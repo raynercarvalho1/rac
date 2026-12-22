@@ -63,7 +63,7 @@ const P = (dias, preco, extra = {}) => ({ id: "p" + ++seq, oferta_id: "o1", moda
 function montar({ dono = true, dados = {}, falhas = {}, pessoal = {} } = {}) {
   const banco = bancoFalso({ radar_config: [{ id: "c1", cep_padrao: CEP }], radar_itens: [ITEM], radar_lojas: [LOJA], radar_ofertas: [OFERTA], radar_precos: [], ...dados }, falhas), dicas = [], gravados = [];
   const ctx = vm.createContext({ NUCLEO: N, console, Promise, Object, Array, JSON, Date, Math, String, Number, Error, isFinite, isNaN, h, vbRotulo: (a, b) => h("span", { class: "vbl" }, h("b", { text: a }), h("small", { text: b })), isOwner: () => dono, isDonoOuCasa: () => true,
-    PESSOAL: { ...pessoal }, pessoalGravar: (k, v) => { gravados.push([k, v]); ctx.PESSOAL[k] = v; }, confirm: () => true, window: { racDica: { ligar: (el, f) => { dicas.push([el, f]); } } } });
+    PESSOAL: { ...pessoal }, pessoalGravar: (k, v) => { gravados.push([k, v]); ctx.PESSOAL[k] = v; }, confirm: () => true, kLigar: (e) => e, window: { racDica: { ligar: (el, f) => { dicas.push([el, f]); } } } });
   vm.runInContext(ler("js/radar.js") + "\n;globalThis.RT=RT;", ctx);
   const corpo = new El("div");
   return { ctx, banco, corpo, dicas, gravados, abrir: () => ctx.rtMontar(corpo, banco.SB, { id: "u1" }) };

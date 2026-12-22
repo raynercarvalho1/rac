@@ -36,7 +36,7 @@
   function shCardSerie(titulo,sub,C,get,fmt,base,origem){var vs=NUCLEO.sauJanela(C.por,C.hoje,30,get);
     var corpo=h("div",{class:"rac-pilha",style:"gap:12px"});
     if(vs.length<2)corpo.appendChild(rkEstado("vazio","Poucos dados nos últimos 30 dias."));
-    else{corpo.appendChild(h("div",{class:"rac-grafico"},shColunas(C,get,fmt,30,base)));var r=shResumoSerie(C,get,fmt,30);if(r)corpo.appendChild(rsKpis(r))}
+    else{corpo.appendChild(h("div",{class:"rac-grafico"},shColunas(C,get,fmt,30,base)));var r=shResumoSerie(C,get,fmt,30);if(r)corpo.appendChild(rsKpis(kTodos(r,"grafico")))}
     return shCard(titulo,corpo,{sub:sub,origem:origem||"Últimos 30 dias; a mediana é a do próprio período."})}
   /* ---- Hoje ---- */
   function shKpiItem(rot,v,fmt,ind,pior,href,sufixo){var it=ind.itens[v],val=it&&it.v!=null?shV(fmt(it.v)+(sufixo||"")):"—",delta=it&&it.pct!=null&&it.v!=null?rkDelta(it.pct,pior):null,
@@ -84,7 +84,7 @@
     var sem=NUCLEO.pnSemana(C.hoje),dela=C.ativs.filter(function(x){return x.inicio.slice(0,10)>=sem}),ts=dela.filter(NUCLEO.sauContaTreino),cam=dela.length-ts.length,dsem={};ts.forEach(function(x){dsem[x.inicio.slice(0,10)]=1});
     var meta=C.pr.treinos,pct=Math.min(100,Math.round(ts.length/meta*100)),cw=h("div",{class:"rac-pilha",style:"gap:12px"});
     var kc=NUCLEO.sauKmCaminhada(C.ativs,sem);
-    cw.appendChild(rsKpis([["Treinos",shV(ts.length+" de "+meta)],["Dias ativos",shV(String(Object.keys(dsem).length))],["Caminhada",kc?shV(shN(kc.km,1)+" km"):"—"]]));
+    cw.appendChild(rsKpis(kTodos([["Treinos",shV(ts.length+" de "+meta)],["Dias ativos",shV(String(Object.keys(dsem).length))],["Caminhada",kc?shV(shN(kc.km,1)+" km"):"—"]],"#saude/treinos")));
     cw.appendChild(rkMedidor(pct,null,"Meta da semana",shV(ts.length+" de "+meta)));
     dir.appendChild(shCard("Esta semana",cw,{sub:"De segunda a hoje. Caminhada não conta para a meta de treinos"+(cam?" ("+cam+(cam===1?" caminhada":" caminhadas")+" esta semana)":"")+". A meta é sua e muda na engrenagem ⚙."}));
     /* Atividade da semana (composição RAC Tech, 05/12/2026): minutos de intensidade dos últimos 7 dias, na conta da Garmin (moderados + 2 × vigorosos, a mesma de NUCLEO.sauMinutosSemana) */
@@ -275,12 +275,12 @@
     /* S9: musculação */
     var mu=NUCLEO.sauMusculacao(todas,C.hoje,Math.min(dias,365)),cmu=h("div",{class:"rac-pilha",style:"gap:12px"});
     if(!mu.sessoes)cmu.appendChild(rkEstado("vazio","Nenhuma sessão de musculação no período."));
-    else{cmu.appendChild(rsKpis([["Sessões",shV(String(mu.sessoes))],["Mediana do intervalo",mu.mediana!=null?shV(mu.mediana+(mu.mediana===1?" dia":" dias")):"—"],["Maior intervalo",mu.maior!=null?shV(mu.maior+(mu.maior===1?" dia":" dias")):"—"],["Em dias seguidos",mu.intervalos.length?shV(String(mu.consecutivos)):"—"],
-        ["Séries (total)",mu.comSeries?shV(String(mu.series)):"—"],["Repetições (total)",mu.comRepeticoes?shV(String(mu.repeticoes)):"—"]]));
+    else{cmu.appendChild(rsKpis(kTodos([["Sessões",shV(String(mu.sessoes))],["Mediana do intervalo",mu.mediana!=null?shV(mu.mediana+(mu.mediana===1?" dia":" dias")):"—"],["Maior intervalo",mu.maior!=null?shV(mu.maior+(mu.maior===1?" dia":" dias")):"—"],["Em dias seguidos",mu.intervalos.length?shV(String(mu.consecutivos)):"—"],
+        ["Séries (total)",mu.comSeries?shV(String(mu.series)):"—"],["Repetições (total)",mu.comRepeticoes?shV(String(mu.repeticoes)):"—"]],"Histórico de atividades")));
       cmu.appendChild(h("span",{class:"rac-t-sec",text:(mu.dias<2?"Com uma sessão só não há intervalo. ":"")+"Séries e repetições somam só as sessões em que o relógio registrou ("+mu.comSeries+" de "+mu.sessoes+"). Exercícios e pesos estão em “Exercícios de força”."}))}
     dir.appendChild(shCard("Musculação",cmu,{sub:"Intervalo entre sessões, em dias."}));
     var rs=NUCLEO.sauResumoAtiv(fil);
-    if(rs.n)dir.appendChild(shCard("Esforço no período",rsKpis([["Efeito aeróbico (média)",rs.efeitoAerobico!=null?shV(shN(rs.efeitoAerobico,1)):"—"],["Efeito anaeróbico (média)",rs.efeitoAnaerobico!=null?shV(shN(rs.efeitoAnaerobico,1)):"—"],["FC média",rs.fcMedia!=null?shV(String(Math.round(rs.fcMedia))):"—"]]),
+    if(rs.n)dir.appendChild(shCard("Esforço no período",rsKpis(kTodos([["Efeito aeróbico (média)",rs.efeitoAerobico!=null?shV(shN(rs.efeitoAerobico,1)):"—"],["Efeito anaeróbico (média)",rs.efeitoAnaerobico!=null?shV(shN(rs.efeitoAnaerobico,1)):"—"],["FC média",rs.fcMedia!=null?shV(String(Math.round(rs.fcMedia))):"—"]],"Histórico de atividades")),
       {sub:"Efeito de 0 a 5: de 2 a 3 mantém o condicionamento, de 3 a 4 melhora, acima de 4 é muito puxado.",origem:"Médias só das "+rs.comEfeito+" atividades que têm o dado."}));
     return L}
   /* ---- Condicionamento ---- */
@@ -288,7 +288,7 @@
     var cv=h("div",{class:"rac-pilha",style:"gap:12px"});
     if(!v.n)cv.appendChild(rkEstado("vazio","Nenhuma atividade registrou VO₂ máx. A Garmin só informa esse valor em certos treinos (em geral corrida e bike ao ar livre); o RAC não estima o que não existe."));
     else{var TD={subindo:["ok","Subindo: a mediana de 4 semanas subiu 1 ponto ou mais nas duas comparações seguidas."],caindo:["aviso","Caindo: a mediana de 4 semanas caiu 1 ponto ou mais nas duas comparações seguidas."],estavel:["ok","Estável: sem mudança persistente de 1 ponto ou mais."],insuficiente:["vazio","Ainda sem amostra para dizer a tendência (precisa de pelo menos 2 valores em cada janela de 4 semanas)."]};
-      cv.appendChild(rsKpis([["Mediana das últimas 4 semanas",v.atual!=null?shV(shN(v.atual,1)):"—"],["Último valor",shV(shN(v.ultimo.v,1))+" ("+shData(v.ultimo.data)+")"],["Há 3 meses",v.v3?shV(shN(v.v3.de,1)+" → "+shN(v.v3.para,1)):"sem amostra"],["Há 6 meses",v.v6?shV(shN(v.v6.de,1)+" → "+shN(v.v6.para,1)):"sem amostra"]]));
+      cv.appendChild(rsKpis(kTodos([["Mediana das últimas 4 semanas",v.atual!=null?shV(shN(v.atual,1)):"—"],["Último valor",shV(shN(v.ultimo.v,1))+" ("+shData(v.ultimo.data)+")"],["Há 3 meses",v.v3?shV(shN(v.v3.de,1)+" → "+shN(v.v3.para,1)):"sem amostra"],["Há 6 meses",v.v6?shV(shN(v.v6.de,1)+" → "+shN(v.v6.para,1)):"sem amostra"]],"grafico")));
       cv.appendChild(rkEstado(TD[v.tendencia][0],TD[v.tendencia][1]));
       if(v.movel.length>=2){var B=v.movel.map(function(m){return {nome:"4 semanas até "+dataBR(m.fim),cima:m.fim.slice(8),baixo:MES3[+m.fim.slice(5,7)-1]}}),mn=Math.min.apply(null,v.movel.map(function(m){return m.med}))-2;
         cv.appendChild(h("div",{class:"rac-grafico"},rsColunas(B,v.movel.map(function(m){return Math.max(1,m.med-mn)}),function(s){return shV(shN(s+mn,1))},function(i){return [B[i].nome,shPrefs().ocultar?"valor oculto":"mediana "+shN(v.movel[i].med,1)+" · "+v.movel[i].n+" valores"]})))}}
@@ -307,7 +307,7 @@
       else ce.appendChild(rkEstado("vazio",NT[e.tipo]+": comparação inadequada ("+e.motivo+"). "+e.comparaveis+" de "+e.elegiveis+" atividades elegíveis têm esforço parecido."))});
     if(ef.length)dir.appendChild(shCard("Eficiência aeróbica",ce,{sub:"Metros por batimento em atividades do mesmo tipo, de terreno quase plano e esforço parecido.",origem:"Maior costuma ser melhor, desde que as condições sejam as mesmas."}));
     var fit=(C.dias.slice().reverse().filter(function(q){return q.dados.idadeFitness})[0]);
-    if(fit)dir.appendChild(shCard("Idade do condicionamento",fit?rsKpis([["Valor atual",shV(shN(fit.dados.idadeFitness.fitness,1)+" anos")],["Idade real",shV(String(fit.dados.idadeFitness.real))],["Possível",shV(shN(fit.dados.idadeFitness.possivel,1)+" anos")]]):rkEstado("vazio","Sem valor registrado."),
+    if(fit)dir.appendChild(shCard("Idade do condicionamento",fit?rsKpis(kTodos([["Valor atual",shV(shN(fit.dados.idadeFitness.fitness,1)+" anos")],["Idade real",shV(String(fit.dados.idadeFitness.real))],["Possível",shV(shN(fit.dados.idadeFitness.possivel,1)+" anos")]],"VO₂ máx")):rkEstado("vazio","Sem valor registrado."),
       {sub:fit?"Valor atual, de "+dataBR(fit.data)+".":"",origem:"O relógio só guarda o valor mais recente: não há histórico nem tendência."}));
     return L}
   /* ---- Tendências ---- */
@@ -323,7 +323,7 @@
         else if(SH.per==="90"){x.cima=x.k.slice(8);x.baixo=MES3[+x.k.slice(5,7)-1];x.det="semana de "+dataBR(x.k)+" · média de "+x.vs.length+(x.vs.length===1?" dia":" dias")}
         else{x.cima=MES3[+x.k.slice(5,7)-1];x.baixo=x.k.slice(2,4);x.det=x.cima+"/"+x.baixo+" · média de "+x.vs.length+(x.vs.length===1?" dia":" dias")}});
       var vs=g.map(function(x){return x.v}),media=NUCLEO.sauMedia(vs),mx=Math.max.apply(null,vs),mn=Math.min.apply(null,vs),ult=g[g.length-1].v,dif=ult-media,bom=M[5]?dif>=0:dif<=0,base=M[0]==="passos"||M[0]==="sono"?0:Math.max(0,Math.floor(mn*0.85));
-      ct.appendChild(rsKpis([["Média do período",shV(M[3](media))],["Melhor",shV(M[3](M[5]?mx:mn))],["Pior",shV(M[3](M[5]?mn:mx))],["Último × média",shV((dif>0?"+":"−")+M[3](Math.abs(dif)))+(Math.abs(dif)<media*0.03?"":bom?" ✓":" ⚠")]]));
+      ct.appendChild(rsKpis(kTodos([["Média do período",shV(M[3](media))],["Melhor",shV(M[3](M[5]?mx:mn))],["Pior",shV(M[3](M[5]?mn:mx))],["Último × média",shV((dif>0?"+":"−")+M[3](Math.abs(dif)))+(Math.abs(dif)<media*0.03?"":bom?" ✓":" ⚠")]],"grafico")));
       ct.appendChild(h("div",{class:"rac-grafico"},rsColunas(g.map(function(x){return {nome:x.det,cima:x.cima,baixo:x.baixo}}),vs.map(function(v){return Math.max(1,v-base)}),function(s){return shV(M[0]==="sono"?shHm(s+base).replace(/^(\d+)h(\d+)$/,"$1:$2"):M[0]==="passos"?(s+base>=1000?fmtN(Math.round((s+base)/100)/10)+"k":String(Math.round(s+base))):String(Math.round(s+base)))},function(i){return [g[i].det,shPrefs().ocultar?"valor oculto":M[1]+": "+M[3](vs[i])]})));
       if(base)ct.appendChild(h("span",{class:"rac-t-legenda",text:"As colunas começam perto do menor valor para destacar a variação."}))}
     L.push(h("div",{class:"rh-largo"},shCard("Tendência: "+M[1],ct,{sub:"30 dias = um valor por dia; 3 meses = média por semana; 1 ano = média por mês."})));
@@ -340,7 +340,7 @@
   function shCaminhadas(C){var W=NUCLEO.sauKmSemanas(C.ativs,C.hoje,12),corpo=h("div",{class:"rac-pilha",style:"gap:12px"});
     if(!W.some(function(w){return w.n}))corpo.appendChild(rkEstado("vazio","Nenhuma caminhada nas últimas 12 semanas."));
     else{var com=W.slice(0,-1),tot=W.reduce(function(s,w){return s+w.km},0),med=com.length?com.reduce(function(s,w){return s+w.km},0)/com.length:null,B=W.map(function(w){return {nome:"semana de "+dataBR(w.sem),cima:w.sem.slice(8),baixo:w.sem.slice(5,7)}});
-      corpo.appendChild(rsKpis([["Esta semana",shV(shN(W[W.length-1].km,1)+" km")],["Média por semana",med!=null?shV(shN(med,1)+" km"):"—"],["12 semanas",shV(shN(tot,0)+" km")]]));
+      corpo.appendChild(rsKpis(kTodos([["Esta semana",shV(shN(W[W.length-1].km,1)+" km")],["Média por semana",med!=null?shV(shN(med,1)+" km"):"—"],["12 semanas",shV(shN(tot,0)+" km")]],"grafico")));
       corpo.appendChild(h("div",{class:"rac-grafico"},rsColunas(B,W.map(function(w){return w.km}),function(v){return shV(shN(v,1))},function(i){var w=W[i];return [B[i].nome+(i===W.length-1?" (em andamento)":""),shPrefs().ocultar?"valor oculto":shN(w.km,1)+" km em "+w.n+(w.n===1?" caminhada":" caminhadas")]})))}
     return shCard("Caminhadas: km por semana",corpo,{sub:"Distância caminhada de segunda a domingo. A média não conta a semana em andamento.",origem:"Caminhadas do relógio; não contam para a meta de treinos."})}
   /* ---- Exercícios de força (Lote 2): progressão por exercício a partir das séries guardadas (garmin_series) e dos pesos digitados; só o dono ---- */
@@ -357,7 +357,7 @@
       else{var sel=F.filter(function(x){return x.ex===SH.ex})[0]||F[0];SH.ex=sel.ex;
         corpo.appendChild(shChips(F.slice(0,12).map(function(x){return [x.ex,x.ex+" · "+x.n]}),sel.ex,function(e){SH.ex=e;shPintar(S)},"Exercício"));
         var t=sel.tendencia,un=t.medida==="peso"?" kg":" reps",comKg=sel.sessoes.slice(-12).filter(function(s){return s.kgMax!=null}).length*2>=Math.min(12,sel.n);   /* o gráfico mostra peso quando ao menos metade das sessões tem peso; senão, repetições */
-        corpo.appendChild(rsKpis([["Sessões",shV(String(sel.n))],["Última",dataBR(sel.ultima)],["Séries (total)",shV(String(sel.series))],["Maior peso",sel.melhorKg!=null?shV(shN(sel.melhorKg,1)+" kg"):"—"]]));
+        corpo.appendChild(rsKpis(kTodos([["Sessões",shV(String(sel.n))],["Última",dataBR(sel.ultima)],["Séries (total)",shV(String(sel.series))],["Maior peso",sel.melhorKg!=null?shV(shN(sel.melhorKg,1)+" kg"):"—"]],"grafico")));
         var ult=sel.sessoes.slice(-12),B=ult.map(function(s){return {nome:dataBR(s.data),cima:s.data.slice(8),baixo:s.data.slice(5,7)}}),val=function(s){return comKg?(s.kgMax||0):(s.reps||0)};
         corpo.appendChild(h("span",{class:"rac-t-rotulo",text:comKg?"Maior peso por sessão (kg)":"Repetições por sessão"}));
         corpo.appendChild(h("div",{class:"rac-grafico"},rsColunas(B,ult.map(val),function(v){return shV(comKg?shN(v,1):String(Math.round(v)))},function(i){var s=ult[i];return [B[i].nome,shPrefs().ocultar?"valor oculto":s.series+(s.series===1?" série":" séries")+(s.reps!=null?" · "+s.reps+" repetições":"")+(s.kgMax!=null?" · maior peso "+shN(s.kgMax,1)+" kg":" · sem peso")+(s.volume?" · volume "+s.volume+" kg":"")]})));

@@ -3,7 +3,7 @@ titulo: Menu em cinco lugares publicado (site 2026-12-22.5)
 tipo: estado
 categoria: Site
 tags: publicacao, versao, menu
-estado: ativo
+estado: substituido
 origem: PR #338
 data: 2026-12-22
 ---

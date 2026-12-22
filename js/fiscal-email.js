@@ -9,7 +9,8 @@
   function fxeMontar(root,corpo,st){if(typeof isOwner==="function"&&isOwner()&&corpo.parentNode===root)root.insertBefore(fxEmailPainel(corpo,st),root.lastChild)}
   /* a leitura pedida neste quadro aparece no alto da tela: leva a pessoa até ela */
   function fxeMostrar(corpo){if(corpo.children.length&&corpo.scrollIntoView)corpo.scrollIntoView({behavior:"smooth",block:"start"})}
-  function fxePosGravar(r,n,novo){fxeResolvido(r);novo.appendChild(fxBaixaLista(n))}
+  function fxePosGravar(r,n,novo){fxeResolvido(r);novo.appendChild(fxBaixaLista(n));
+    var id=r&&r.confirmado&&r.confirmado.notaId;if(!id)return;var gar=h("div",{class:"fxdet",hidden:""});novo.appendChild(gar);precisa(["garantias"]).then(function(){garDaNota(gar,id)}).then(null,function(e){logErro("garantias (nota)",e)})}
   function fxBaixaLista(n){var box=h("div",{class:"fxdet fx-baixa",role:"status",hidden:""}),desc=((n&&n.itens)||[]).map(function(i){return i&&i.descricao}).filter(Boolean);
     if(!desc.length)return box;
     Promise.resolve().then(function(){return SB.from("lista").select("id,tipo,item,feito").eq("tipo","compra").eq("feito",false).then(sbOk)}).then(function(l){

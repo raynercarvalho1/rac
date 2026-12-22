@@ -2464,6 +2464,9 @@ html:not(.logado) .filapres{display:none}
 /* ---------- Lote 7: assinaturas e viagens do e-mail (Agenda) e garantias das notas (Documentos) ---------- */
 .ag-email:empty,.gar-box:empty{display:none}
 .ag-email,.gar-box{margin-top:var(--rac-esp-3)}
+.cx-prep:empty,.gar-box:empty,.rh-prep:empty{display:none}
+.cx-prep{display:flex;flex-direction:column;gap:var(--rac-esp-3);margin-bottom:var(--rac-esp-3);min-width:0}
+.prep-hoje{white-space:normal;text-align:left;max-width:100%}
 .asg{display:flex;flex-direction:column;gap:var(--rac-esp-3)}
 .asg-avisos{display:flex;flex-direction:column;gap:var(--rac-esp-2)}
 .asg-avisos:empty{display:none}

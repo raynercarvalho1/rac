@@ -100,7 +100,7 @@ test("código: o quadro do e-mail é só do dono e a baixa da Lista acontece dep
   const fx = ler("js/fiscal.js"), src = ler("js/fiscal-email.js").replace(/\/\*[\s\S]*?\*\//g, "");
   assert.match(fx, /precisa\(\["fiscal-email"\]\)\.then\(function\(\)\{fxeMontar\(root,corpo,st\)\}/); assert.match(src, /function fxeMontar\(root,corpo,st\)\{if\(typeof isOwner==="function"&&isOwner\(\)/, "o quadro do e-mail é só do dono");
   assert.match(fx, /\.then\(function\(x\)\{[\s\S]*?r\.confirmado=[\s\S]*?fxePosGravar\(r,n,novo\)/, "a baixa vem junto do resultado gravado (depois do Estou de acordo)");
-  assert.match(src, /function fxePosGravar\(r,n,novo\)\{fxeResolvido\(r\);novo\.appendChild\(fxBaixaLista\(n\)\)\}/);
+  assert.match(src, /function fxePosGravar\(r,n,novo\)\{fxeResolvido\(r\);novo\.appendChild\(fxBaixaLista\(n\)\);/); assert.match(src, /garDaNota\(gar,id\)/, "Lote 6: a nota confirmada oferece guardar a garantia, só com o toque");
   assert.doesNotMatch(src, /racIA|rac-ia|fxRpc|nota_fiscal_|fxSalvar|\.insert\(|\.delete\(|\.upsert\(/, "o módulo nunca grava nota nem chama IA sozinho");
   assert.deepEqual([...new Set([...src.matchAll(/SB\.from\("([a-z_]+)"\)/g)].map((m) => m[1]))].sort(), ["inbox_mensagens_ref", "lista"], "lê o Inbox e a Lista; escreve só a Lista");
 });

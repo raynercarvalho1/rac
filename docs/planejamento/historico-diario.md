@@ -4162,3 +4162,19 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - Núcleo dividido por assunto, depois de medir o ganho no celular; Lote 6 (itens preparados a partir dos e-mails e prazo de devolução).
+
+## 22/12/2026 · Lote 5 publicado e "Preparado para você" (Lote 6)
+
+### 1. O que fizemos
+
+- PR #339 mesclado com CI verde; função `garmin` v50 ativa e site 2026-12-22.6 conferidos. A conferência diária de segurança rodou em produção: 111 de 111.
+- No CI do #339 um teste travou sem nome e o grupo foi cancelado aos 15 minutos; a repetição passou. Causa não identificada. O CI ganhou limite de 7 minutos por teste, para quem travar aparecer.
+- Lote 6 implementado na branch: "Preparado para você" na Caixa de entrada (devolução, renovação, viagem, notas e garantias), a linha no RAC Hoje e a garantia oferecida junto do "Estou de acordo".
+
+### 2. O que estamos fazendo
+
+- PR do Lote 6 (site 2026-12-22.7, sem SQL e sem função): falta CI, merge e conferência do site.
+
+### 3. O que vamos fazer
+
+- Lote 7: calendário do iPhone por assinatura, preparador de consulta, livro do primeiro ano da Olivia e Pergunte ao RAC que calcula.

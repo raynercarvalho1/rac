@@ -12,11 +12,11 @@
     pessoalGravar("assinaturasEmail",p)}
   function asgDinheiro(v,moeda){try{return Number(v).toLocaleString("pt-BR",{style:"currency",currency:moeda||"BRL"})}catch(e){return (moeda||"")+" "+v}}
   function asgLinkMsg(m){return "#inbox/"+m.conta_id+"/"+m.pasta_id+"/"+m.id}
-  /* lembrete na Agenda com Desfazer: mesmo formato do formulário da Agenda ({id,data,t}); não repete o mesmo id */
-  function asgLembrete(id,data,t,st,depois){var l=PESSOAL.lembretes||[];if(l.some(function(x){return x.id===id})){st.textContent="Esse lembrete já está na Agenda.";return}
-    pessoalGravar("lembretes",[{id:id,data:data,t:t}].concat(l));st.textContent="";
+  /* lembrete na Agenda com Desfazer: mesmo formato do formulário da Agenda (NUCLEO.lembNovo; com hora, o RAC avisa no celular); não repete o mesmo id */
+  function asgLembrete(id,data,t,st,depois,hora){var l=PESSOAL.lembretes||[];if(l.some(function(x){return x.id===id})){st.textContent="Esse lembrete já está na Agenda.";return}
+    pessoalGravar("lembretes",[NUCLEO.lembNovo(id,data,t,hora)].concat(l));st.textContent="";
     var des=rkBtn("ter","Desfazer");des.onclick=function(){pessoalGravar("lembretes",(PESSOAL.lembretes||[]).filter(function(x){return x.id!==id}));st.textContent="Desfeito: o lembrete saiu da Agenda.";if(depois)depois(false)};
-    st.appendChild(h("span",{class:"rac-t-sec",text:"✓ Na Agenda em "+dataBR(data)+". "}));st.appendChild(des);if(depois)depois(true)}
+    st.appendChild(h("span",{class:"rac-t-sec",text:"✓ Na Agenda em "+dataBR(data)+(hora?" às "+hora:"")+". "}));st.appendChild(des);if(depois)depois(true)}
   function asgCartao(alvo){if(!alvo||!isOwner())return;var vez=++ASG.vez;alvo.innerHTML="";
     var corpo=h("div",{class:"asg"});alvo.appendChild(rkCard("Do seu e-mail",corpo,{sub:"Assinaturas e viagens que o RAC encontrou nos e-mails do Inbox. Cartão e banco ficam de fora.",origem:"Fonte: Inbox (assunto, remetente e data; o valor e as datas são lidos do texto do e-mail)"}));
     corpo.appendChild(rkEstado("carregando","Procurando recibos e reservas no e-mail…"));

@@ -22,13 +22,13 @@
     document.querySelectorAll("#barra a[data-k]").forEach(function(b){if(b.dataset.k===key||b.dataset.k===top)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
     var ic=hit&&hit.querySelector(".ico"),n=ic?ic.cloneNode(true):h("span");
     n.id="pico";$("#pico").replaceWith(n);
-    $("#ptitle").textContent=hit?hit.querySelector(".t").textContent:"Dia a Dia RAC"}
+    $("#ptitle").textContent=hit?hit.querySelector(".t").textContent:(ROTAS[top]||{}).titulo||"Dia a Dia RAC"}
   /* ===== Módulos: cada seção grande fica em js/<seção>.js e só carrega quando é aberta ===== */
   /* retorno do OAuth (Gmail/Outlook): o provedor volta para cá com ?state=…&code=…. O código fica SÓ na memória (OAUTH_RETORNO), o endereço é limpo na hora e o Inbox o entrega à função autenticada (uso único). Nada vai a localStorage. */
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-22.4",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-22.5",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -311,7 +311,7 @@
   function shellMetis(dono){
     var sd=$("#side"),lugar=$("#busca-lugar"),busca=sd&&sd.querySelector(".search"),res=$("#results"),hb=$("#hdbusca"),hm=$("#hd-menu"),ob=$("#openside"),pt=$(".ptitle");
     if(!sd||!lugar||!busca||!res||!hb||!hm||!ob||!pt)return;
-    if(dono){hb.appendChild(busca);hb.appendChild(res);hm.appendChild(ob)}
+    if(dono){hb.appendChild(busca);hb.appendChild(res);hm.appendChild(ob);var lp=$("#buscabtn");if(lp)hb.appendChild(lp)}   /* no celular a lupa do topo é a que abre a paleta (e por ela o Pergunte ao RAC); no computador, o campo */
     else{lugar.parentNode.insertBefore(busca,lugar.nextSibling);busca.parentNode.insertBefore(res,busca.nextSibling);pt.insertBefore(ob,pt.firstChild)}
     var mini=false;try{mini=localStorage.getItem("rac-lado-mini")==="1"}catch(e){}
     document.documentElement.classList.toggle("lado-mini",!!dono&&mini);hdTemaAtualiza()}
@@ -564,7 +564,7 @@
   function loading(){return h("div",{class:"rac-estado empty",role:"status","aria-busy":"true"},h("div",{class:"rac-esqueleto","aria-hidden":"true"},h("i"),h("i"),h("i")),h("span",{class:"rac-t-sec",text:"Carregando…"}))}
   function failed(retry,err){
     var b=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Tentar de novo"});b.onclick=retry;
-    return h("div",{class:"rac-estado rac-estado--erro empty",role:"alert"},h("span",{class:"rac-t-texto",text:"✗ Não consegui carregar agora."}),b,err?h("div",{class:"diag rac-t-legenda",text:"Detalhe técnico: "+(err.message||err)}):null)}
+    return h("div",{class:"rac-estado rac-estado--erro empty",role:"alert"},h("span",{class:"rac-t-texto",text:"✗ Não consegui carregar agora."}),b,err?h("div",{class:"diag rac-t-legenda",text:NUCLEO.erroHumano(err)}):null)}
   /* Bloco com título de editoria (verde, caixa alta) que carrega sozinho */
   function section(title,sub,fn){
     var s=h("div",{class:"blk"},h("h2",{class:"sec"},title,sub?h("small",{text:sub}):null)),body=h("div",null,loading());s.appendChild(body);
@@ -1655,6 +1655,11 @@
   function capPedir(hash,rota,acao,dados){CAP_PEDIDO={rota:rota,acao:acao,dados:dados||null,t:Date.now()};if(location.hash===hash)route();else location.hash=hash}
   /* tudo=true devolve {acao,dados} (ex.: os arquivos que a Caixa leva para a Central Fiscal); senão, só o nome da ação */
   function capTomar(rota,tudo){var p=CAP_PEDIDO;if(!p||p.rota!==rota)return null;CAP_PEDIDO=null;if(Date.now()-p.t>=30000)return null;return tudo?{acao:p.acao,dados:p.dados}:p.acao}
+  /* "camera:#página": abre a câmera no mesmo toque (exigência do iPhone) e leva as fotos à página, que as recebe com capTomar(rota,true) */
+  function capCamera(hash,rota){var i=h("input",{type:"file",accept:"image/*",capture:"environment",hidden:"","aria-hidden":"true",tabindex:"-1"}),fim=function(){if(i.parentNode)i.parentNode.removeChild(i)};
+    i.onchange=function(){var fs=[].slice.call(i.files||[]);fim();if(!fs.length)return;
+      /* a folha do + ainda pode estar saindo do histórico (history.back pendente): ir à página antes disso seria desfeito e a foto se perderia */
+      var t0=Date.now();(function ir(){if(CAMADA_IGN&&Date.now()-t0<3000){setTimeout(ir,50);return}capPedir(hash,rota,"arquivos",{arquivos:fs,de:"camera"})})()};i.addEventListener("cancel",fim);document.body.appendChild(i);i.click()}
   /* "foco:#página:css": o formulário já fica na página; vai até ela e põe o foco nele (espera a página desenhar; <details> abre) */
   function capFocar(hash,rota,sel){var top=(location.hash||"").replace("#","").split("/")[0];if(top!==rota)location.hash=hash;var t0=Date.now();
     (function tenta(){var sec=document.getElementById(rota),el=sec&&!sec.hidden?sec.querySelector(sel):null;
@@ -1701,6 +1706,7 @@
       if(ir.tipo==="form"){form(ir.form,it.quem?{quem:it.quem}:null);return}
       fecharCaptura();
       if(ir.tipo==="clique"){capClique(ir.sel);return}
+      if(ir.tipo==="camera"){capCamera(ir.hash,ir.rota);return}
       if(ir.tipo==="pedir"){capPedir(ir.hash,ir.rota,ir.acao);return}
       if(ir.tipo==="foco"){capFocar(ir.hash,ir.rota,ir.sel);return}
       if(ir.tipo==="hash"){location.hash=ir.hash;return}

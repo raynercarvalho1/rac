@@ -640,12 +640,12 @@
   function renderFiscal(){
     var root=$("#fiscal-view");root.innerHTML="";
     var casa=typeof isDonoOuCasa==="function"&&isDonoOuCasa(),
-      topo=rkPainel("Central Fiscal","Escolha uma ou várias notas (XML, PDF ou foto). O RAC lê, mostra o que entendeu e, se estiver tudo certo, você clica em “Estou de acordo”: a nota é gravada na Central Fiscal e a compra é lançada no Mercado, sem criar despesa. Nada é gravado antes do seu clique."),
+      topo=rkPainel("Enviar notas","O RAC lê, você confere e clica em “Estou de acordo”: a nota é gravada e a compra entra na Central de Compras, sem criar despesa. Nada é gravado antes do seu clique."),
       sel=h("input",{type:"file",accept:casa?".xml,text/xml,application/xml,image/jpeg,image/png,image/webp,application/pdf,.pdf":".xml,text/xml,application/xml",multiple:"multiple","aria-label":"Escolher notas fiscais (XML, PDF ou foto)"}),
       cam=casa?h("input",{type:"file",accept:"image/*",capture:"environment","aria-label":"Fotografar a nota"}):null,
       sep=h("input",{type:"checkbox","aria-label":"Cada foto é uma nota separada"}),lerb=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Ler as notas escolhidas"}),
       st=h("p",{class:"sub",role:"status"}),corpo=h("div",{class:"stack fxlidas"}),ocupado=false;
-    var rasc=null,daCaixa=(typeof capTomar==="function"?capTomar("fiscal",true):null),caixa=daCaixa&&daCaixa.acao==="arquivos"&&daCaixa.dados?(daCaixa.dados.arquivos||[]):[];   /* os arquivos que a Caixa de entrada mandou (js/captura.js, cxParaFiscal) */
+    var rasc=null,daCaixa=(typeof capTomar==="function"?capTomar("fiscal",true):null),caixa=daCaixa&&daCaixa.acao==="arquivos"&&daCaixa.dados?(daCaixa.dados.arquivos||[]):[],daCam=!!caixa.length&&daCaixa.dados.de==="camera";   /* os arquivos que a Caixa de entrada mandou (js/captura.js, cxParaFiscal) */
     function arquivos(){var a=caixa.slice();[[sel,"sel"],[cam,"cam"]].forEach(function(x){var i=x[0];if(!i)return;var l=rasc?rasc.arquivos(x[1]):[].slice.call(i.files||[]);l.forEach(function(f){a.push(f)})});return a}
     function ler(){
       if(ocupado)return;var fs=arquivos();if(!fs.length){st.textContent="Escolha ao menos uma nota.";return}
@@ -654,7 +654,7 @@
     /* só XML: lê na hora (é no próprio aparelho e não custa nada); com foto ou PDF espera o botão, porque a IA usa o orçamento da casa */
     sel.onchange=function(){FX.lote=[];var fs=arquivos();if(!fs.length)return;
       if(fs.every(function(f){return fxExtTipo(f)==="xml"}))ler();
-      else st.textContent=fs.length+(fs.length===1?" arquivo escolhido":" arquivos escolhidos")+". Toque em “Ler as notas escolhidas”: foto e PDF são lidos pela IA e usam o orçamento de IA da casa."};
+      else st.textContent=fs.length+(fs.length===1?" arquivo escolhido":" arquivos escolhidos")+". Toque em “Ler as notas escolhidas” (usa a IA da casa)."};
     lerb.onclick=ler;
     topo.appendChild(fxComoLer(h("p",{class:"sub",text:(casa?"O XML é lido neste aparelho. Foto e PDF são lidos pela IA (Claude Sonnet) com o orçamento de IA da casa, um documento por vez: nada é enviado antes do clique em ler. Um PDF vale uma nota; JPEG, PNG ou WebP, até 4 fotos por nota. O texto do PDF perde o CPF antes de sair do aparelho; numa foto não dá para apagar o CPF da imagem, então evite enquadrá-lo. ":"Fotos e PDF ainda não são lidos. ")+"O XML original, inclusive com CPF, fica no cofre privado como está; nenhum CPF vai para campo do banco. Se a leitura errar, tire outra foto e leia de novo; se continuar errando, faça a entrada manual dos itens no Mercado."})));
     topo.appendChild(h("label",{class:"fxsel"},"Notas (XML"+(casa?", PDF ou foto":"")+"; uma ou várias):",sel));
@@ -668,11 +668,13 @@
     if(typeof RACrascunho!=="undefined"){var arqs={sel:sel};if(cam)arqs.cam=cam;
       rasc=RACrascunho.ligar("fiscal:notas",{raiz:topo,campos:{sep:sep},arquivos:arqs,aviso:topo,
         aplicar:function(x,info){if(info&&info.arquivos)st.textContent=info.arquivos+(info.arquivos===1?" arquivo recuperado":" arquivos recuperados")+". Toque em “Ler as notas escolhidas”."}});
-      FX.rasc=rasc}
+      FX.rasc=rasc;
+      /* foto do botão +: entra no campo da câmera e no rascunho, senão um redesenho da página a perderia */
+      if(daCam&&cam){var fotos=caixa;caixa=[];rasc.juntar("cam",fotos).then(function(n){st.textContent=n+(n===1?" foto pronta":" fotos prontas")+". Toque em “Ler as notas escolhidas” (usa a IA da casa)."})}}
     /* Lote 4 da auditoria (20/12/2026): as notas do e-mail (só o dono) e a baixa da Lista depois do "Estou de acordo" ficam em js/fiscal-email.js */
     /* a nota lida aparece logo abaixo da escolha do arquivo (pedido do dono, 21/12/2026); o resto da tela vem depois dela */
     root.appendChild(topo);root.appendChild(corpo);root.appendChild(entradas);root.appendChild(fxCardChave());
     if(typeof precisa==="function")precisa(["fiscal-email"]).then(function(){fxeMontar(root,corpo,st)},function(e){if(typeof logErro==="function")logErro("fiscal e-mail",e)});
     if(casa)root.appendChild(fxListaPainel());
     if(caixa.length){if(caixa.every(function(f){return fxExtTipo(f)==="xml"}))ler();
-      else st.textContent=caixa.length+(caixa.length===1?" arquivo veio":" arquivos vieram")+" da Caixa de entrada. Toque em “Ler as notas escolhidas”: foto e PDF são lidos pela IA e usam o orçamento de IA da casa."}}
+      else st.textContent=caixa.length+(caixa.length===1?" arquivo pronto":" arquivos prontos")+". Toque em “Ler as notas escolhidas” (usa a IA da casa)."}}

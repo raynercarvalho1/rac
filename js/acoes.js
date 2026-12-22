@@ -12,6 +12,7 @@
                 "form:<tipo>"              formulário rápido da folha (js/app.js: compra, tarefa, lembrete, link, peso, gasto, km)
                 "#<endereço>"              página do site que já abre o formulário (ex.: #alimentacao/novo); {alvo} = id do registro aberto
                 "pedir:#<endereço>:<ação>" vai à página e pede a ela, uma vez, para abrir o próprio formulário (o módulo lê com capTomar(rota))
+                "camera:#<endereço>"       abre a câmera e entrega as fotos à página (capTomar(rota,true) → acao "arquivos")
                 "foco:#<endereço>:<css>"   vai à página e põe o foco no formulário que já fica nela (details abre)
                 "clique:<css>"             toca no botão do próprio módulo na tela aberta (só ações de registro aberto: o botão já existe ali)
    Ação nova: uma linha no bloco do módulo (e, se for "pedir", o módulo lê o pedido com capTomar). Não precisa mexer na folha nem no núcleo. */
@@ -19,7 +20,8 @@
   function acaoDeclarar(mod,titulo,lista){RAC_ACOES_MODS.push({mod:mod,titulo:titulo});lista.forEach(function(a){a.mod=mod;RAC_ACOES.push(a)})}
 
   acaoDeclarar("compras","Compras",[
-    {id:"nota-fiscal",rot:"Nota fiscal",desc:"Foto, PDF ou XML",ico:"compras",rota:"fiscal",ir:"#fiscal",telas:["mercado","compras"],dest:["mercado","*"],casa:true,ordem:10},
+    {id:"nota-fiscal",rot:"Fotografar nota",desc:"Abre a câmera",ico:"compras",rota:"fiscal",ir:"camera:#fiscal",telas:["mercado","compras"],dest:["mercado","*"],casa:true,ordem:10},
+    {id:"nota-arquivo",rot:"Nota em PDF, XML ou foto salva",ico:"compras",rota:"fiscal",ir:"#fiscal",telas:["mercado","compras"],casa:true,ordem:15},
     {id:"pedido-importar",rot:"Importar pedidos online",desc:"PDF, e-mail, CSV ou print",ico:"compras",rota:"compras",ir:"#compras/importar",telas:["mercado","compras","fiscal"],dest:["mercado","compras","fiscal"],casa:true,ordem:20},
     {id:"pedido-manual",rot:"Cadastrar pedido online",desc:"Preencher à mão",ico:"compras",rota:"compras",ir:"#compras/nova",telas:["mercado","compras"],dest:["compras"],casa:true,ordem:30},
     {id:"pedido-anexar",rot:"Anexar documento ao pedido",rotCtx:"Anexar documento · {nome}",desc:"PDF, nota, e-mail ou foto",ico:"documentos",rota:"compras",ctx:"pedido-online",soCtx:true,

@@ -221,7 +221,7 @@ test("093 no Postgres: dono e Fernanda leem e gravam o mesmo Radar; estranho e a
 test("rota da casa (#radar), módulo sob demanda, seção, service worker e versão trocada junto", () => {
   const rotas = ler("js/rotas.js"), linha = rotas.split("\n").find((l) => /\{id:"radar",/.test(l));
   assert.ok(linha, "rota registrada"); assert.match(linha, /casa:true/, "a Fernanda vê e mexe"); assert.match(linha, /mods:\["radar-precos"\]/); assert.match(linha, /renderRadarPrecos\(/);
-  assert.match(rotas, /radar:"casa"/);
+  assert.match(rotas, /\{id:"casa",nome:"Casa",itens:\[[^\]]*"radar"/);
   assert.match(ler("index.html"), /<section id="radar" hidden><div id="radar-view" class="stack"><\/div><\/section>/);
   const app = ler("js/app.js"), sw = ler("sw.js");
   assert.match(app, /"radar-precos":\["kit","graficos","radar"\]/); assert.match(sw, /"\.\/js\/radar-precos\.js"/);

@@ -160,12 +160,12 @@ test("Reestruturação visual (Lote 1): o dono abre no RAC Hoje (volta em 05/12/
   assert.match(html, /<a class="logo" href="#rachoje"/); assert.match(html, /id="homebtn" href="#rachoje"/); assert.match(html, /class="hd-marca" href="#rachoje"/);
 });
 
-/* Ordem do menu do dono em Minha Casa (30/11/2026): só o --o muda; o DOM (ordem do registro, que a casa usa) fica como estava */
-test("menu do dono: Minha Casa começa por Hoje, Compras, Fiscal, Casa e Saúde, na ordem pedida; os outros grupos e o menu da casa seguem o registro", () => {
-  const ordem = ["rachoje", "mercado", "radar", "fiscal", "financas", "workspace", "saude", "timeline", "agenda", "caixa", "sinais", "resumo", "painel", "lista", "aniversarios", "memorias"];
+/* Menu em cinco lugares (22/12/2026): só o --o muda; o DOM (ordem do registro, que a casa usa) fica como estava */
+test("menu do dono: Hoje, Casa, Família, Eu e Mais, na ordem pedida; o menu da casa segue o registro", () => {
+  const ordem = { hoje: ["rachoje", "agenda", "inbox", "caixa"], casa: ["mercado", "lista", "fiscal", "veiculos", "documentos", "radar", "mapa", "workspace"], familia: ["olivia", "eddie", "memorias", "aniversarios", "remedios"] };
   const itens = [...R.menu.matchAll(/<a class="it" href="#(\S+)" data-k="[^"]+"[^>]*? data-amb="([a-z]+)" style="--o:(\d+)">/g)].map((m) => ({ id: m[1], amb: m[2], o: Number(m[3]) }));
-  assert.deepEqual(itens.filter((i) => i.amb === "casa").sort((a, b) => a.o - b.o).map((i) => i.id), ordem, "grupo Minha Casa na ordem pedida");
-  for (const amb of ["biblioteca", "descobrir"]) assert.ok(itens.some((i) => i.amb === amb), amb);
+  for (const [amb, l] of Object.entries(ordem)) assert.deepEqual(itens.filter((i) => i.amb === amb).sort((a, b) => a.o - b.o).map((i) => i.id), l, amb);
+  assert.deepEqual([...new Set([...itens].sort((a, b) => a.o - b.o).map((i) => i.amb))], ["hoje", "casa", "familia", "eu", "mais"]);
   const ids = itens.map((i) => i.id); assert.equal(new Set(ids).size, ids.length, "nenhum item duplicado");
   assert.deepEqual(ids, R.rotas.filter((r) => r.grupo && r.menu !== false).map((r) => r.id), "o DOM segue a ordem do registro");
 });

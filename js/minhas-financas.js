@@ -62,9 +62,9 @@
   function renderMinhasFinancas(aba,sub){var root=$("#minhas-financas-view");if(!root)return;root.innerHTML="";MFI.raiz=root;
     if(!isOwner()){MFI.d=null;root.appendChild(rkEstado("erro","Minhas Finanças é uma área exclusiva do dono."));return}
     MFI.aba=MFI_ABAS.some(function(a){return a[0]===aba})?aba:"visao";MFI.sub=sub||null;MFI.form=null;MFI.msg=null;MFI.pedido=(typeof capTomar==="function"?capTomar("minhas-financas"):null);   /* Central de Ações do +: Lançamento ou Importar extrato, aberto quando os dados chegam (mfiPedido) */
-    var novo=rkBtn("fantasma","+ Lançamento");novo.onclick=function(){if(MFI.d)mfiAbrir({tipo:"tx",t:{}})};
+    var novo=rkBtn("pri","+ Lançamento");novo.onclick=function(){if(MFI.d)mfiAbrir({tipo:"tx",t:{}})};
     var nav=h("nav",{class:"mfi-abas","aria-label":"Áreas de Minhas Finanças"},MFI_ABAS.map(function(a){return h("a",{class:"rac-chip",href:"#minhas-financas/"+a[0],"aria-current":a[0]===MFI.aba?"page":null,text:a[1]})}));
-    root.appendChild(h("div",{class:"cx mfi"},h("div",{class:"rh-hero wk-hero"},h("div",null,h("h2",{text:"Minhas Finanças"}),
+    root.appendChild(h("div",{class:"cx mfi"},h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Minhas Finanças"}),
       h("p",{class:"rh-hero-data",text:"Só você vê. Contas, cartões, faturas e planejamento, com Open Finance onde a instituição permite."})),h("div",{class:"wk-barra"},novo)),
       nav,h("div",{class:"cx-corpo stack mfi-corpo"})));
     if(!MFI.d||Date.now()-MFI.d.em>5*60e3)mfiCarregar();mfiDesenhar();if(!MFI.fn)mfiEstadoFn();if(!MFI.lendo)mfiPedido()}
@@ -431,9 +431,9 @@
       h("div",{class:"mfi-par"},cp.limite_total,mfiCampo("Limite usado agora (opcional)",uso)),h("div",{class:"mfi-par"},cp.dia_fechamento,cp.dia_vencimento)],[sv,mfiCancelar()],"Nunca informe o número completo, a validade nem o código de segurança.")}
 
   function mfiFormTx(f,d){var t=f.t||{},novo=!t.id,sinc=t.origem==="sincronizada",P="mfi-tx-",hoje=hojeISO(),cat=t.id?NUCLEO.mfCategoriaEfetiva(t,d.regras):"outros";
-    var onde0=t.id?(t.cartao_id?"k:"+t.cartao_id:"c:"+t.conta_id):(f.onde||"");
+    var ondes=mfiOndes(d,!!t.id),onde0=t.id?(t.cartao_id?"k:"+t.cartao_id:"c:"+t.conta_id):NUCLEO.mfOndePadrao(ondes,f.onde,racPrefLocal("rac-mfi-onde"));
     var desc=mfiInp(P+"desc","text",t.descricao,{max:"200",ph:"Ex.: Padaria",off:sinc}),val=mfiInp(P+"val","text",mfiValorBR(t.valor),{modo:"decimal",ph:"0,00",off:sinc}),dt=mfiInp(P+"data","date",t.data||hoje,{off:sinc}),
-      sen=mfiSel(P+"sen",[["saida","Saída (gasto)"],["entrada","Entrada (receita)"]],t.sentido||"saida"),onde=mfiSel(P+"onde",mfiOndes(d,!!t.id),onde0,"Escolha"),
+      sen=mfiSel(P+"sen",[["saida","Saída (gasto)"],["entrada","Entrada (receita)"]],t.sentido||"saida"),onde=mfiSel(P+"onde",ondes,onde0,"Escolha"),
       sit=mfiSel(P+"sit",[["efetivada","Efetivada"],["pendente","Pendente"]],t.situacao||"efetivada"),pn=mfiInp(P+"pn","number",t.parcela_numero,{modo:"numeric",off:sinc}),pt=mfiInp(P+"pt","number",t.parcela_total,{modo:"numeric",off:sinc}),
       ca=mfiSel(P+"cat",NUCLEO.MF_CATEGORIAS.map(function(c){return [c[0],c[1]]}),cat),na=mfiSel(P+"nat",[["","Automática"],["normal","Receita ou despesa"],["transferencia","Transferência entre minhas contas"],["pagamento_fatura","Pagamento de fatura"],["estorno","Estorno"]],t.natureza||""),
       td=mfiSel(P+"td",[["","Não classificar"],["fixa","Fixa"],["variavel","Variável"]],t.tipo_despesa||""),obs=mfiArea(P+"obs",t.observacao,500),mc=mfiCheck(P+"marc","Marcar (★)",t.marcada),rc=mfiCheck(P+"rec","É recorrente",t.recorrente),
@@ -446,13 +446,20 @@
       if(sinc){campos=Object.assign({categoria:ca.value,categoria_manual:t.categoria_manual||ca.value!==cat,tipo_despesa:td.value||null},extra);p=SB.from("mf_transacoes").update(campos).eq("id",t.id).then(sbOk);ok="Lançamento atualizado."}
       else{var o=onde.value||"",v=NUCLEO.mfValidarTransacao({descricao:desc.value,valor:val.value,data:dt.value,sentido:sen.value,conta_id:o.charAt(0)==="c"?o.slice(2):null,cartao_id:o.charAt(0)==="k"?o.slice(2):null,
           situacao:sit.value,parcela_numero:pn.value,parcela_total:pt.value,categoria:ca.value,observacao:obs.value,tipo_despesa:td.value,recorrente:extra.recorrente});
-        if(!mfiErros(cp,v.erros))return;campos=Object.assign(v.reg,{natureza:extra.natureza,marcada:extra.marcada});
+        if(mais&&(v.erros.data||v.erros.parcela||(v.erros.onde&&onde0)))mais.open=true;   /* o erro nunca fica escondido */
+        if(!mfiErros(cp,v.erros))return;if(novo)racPrefLocal("rac-mfi-onde",o)   /* só o id interno, neste aparelho */;campos=Object.assign(v.reg,{natureza:extra.natureza,marcada:extra.marcada});
         p=novo?SB.from("mf_transacoes").insert(Object.assign({origem:"manual"},campos)).then(sbOk):SB.from("mf_transacoes").update(campos).eq("id",t.id).then(sbOk);ok=novo?"Lançado: "+campos.descricao+".":"Lançamento atualizado."}
       var rgOk=rg.querySelector("input").checked,padrao=String(pad.value||"").toLowerCase().replace(/\s+/g," ").trim().slice(0,80);
       if(rgOk&&padrao.length>=3)p=p.then(function(){return SB.from("mf_regras").upsert({padrao:padrao,categoria:ca.value},{onConflict:"dono,padrao"}).then(sbOk)});
       mfiGravar(p,ok,sv)};
     if(t.id&&!sinc){var ap=rkBtn("perigo","Apagar");ap.onclick=function(){if(!confirm("Apagar o lançamento "+t.descricao+"?"))return;mfiGravar(SB.from("mf_transacoes").update({apagada_em:mfiAgora()}).eq("id",t.id).then(sbOk),"Lançamento apagado.",ap)};bts.push(ap)}
-    var filhos=[];
+    var filhos=[],mais=null;
+    /* lançamento novo em três campos (22/12/2026): valor, descrição e categoria. Data (hoje) e conta (a última usada) já vêm prontas e aparecem no resumo do "Mais opções" */
+    if(novo){var res=h("span",{class:"rac-t-sec"}),resumo=function(){var o=onde.options[onde.selectedIndex];res.textContent=[sen.value==="entrada"?"Entrada":"Saída",dt.value===hoje?"hoje":mfiData(dt.value),onde.value&&o?o.text:""].filter(Boolean).join(" · ")};
+      [sen,dt,onde].forEach(function(e){e.addEventListener("change",resumo)});resumo();
+      mais=rkRecolher("Mais opções",res,[onde0?h("div",{class:"mfi-par"},cp.onde,cp.data):cp.data,h("div",{class:"mfi-par"},mfiCampo("Tipo",sen),mfiCampo("Situação",sit)),h("div",{class:"mfi-par"},cp.parcela,mfiCampo("Despesa fixa ou variável",td)),
+        mfiCampo("Natureza",na,"Transferência entre suas contas e pagamento de fatura não contam como receita nem despesa."),h("div",{class:"mfi-regra"},rg,pad),h("div",{class:"stack mfi-checks"},mc,rc),mfiCampo("Observação (opcional)",obs)]);mais.classList.add("mfi-mais");
+      return mfiFormCard("Novo lançamento",[cp.valor,cp.descricao,mfiCampo("Categoria",ca),onde0?null:cp.onde,mais],bts)}
     if(sinc)filhos.push(h("p",{class:"rac-t-sec",text:"Veio da instituição em "+mfiData(t.data)+" ("+mfiOnde(t,d)+", "+(t.sentido==="entrada"?"entrada":"saída")+" de "+mfiR(mfiC(t.valor))+(t.situacao==="pendente"?", pendente":"")+"). Valor, data e conta não mudam aqui; categoria, natureza e observação sim."+(t.descricao_original&&t.descricao_original!==t.descricao?" Descrição original: "+t.descricao_original:"")}));
     else filhos.push(cp.descricao,h("div",{class:"mfi-par"},cp.valor,cp.data),h("div",{class:"mfi-par"},mfiCampo("Tipo",sen),cp.onde),h("div",{class:"mfi-par"},mfiCampo("Situação",sit),cp.parcela));
     filhos.push(h("div",{class:"mfi-par"},mfiCampo("Categoria",ca),mfiCampo("Natureza",na,"Transferência entre suas contas e pagamento de fatura não contam como receita nem despesa.")),h("div",{class:"mfi-regra"},rg,pad),

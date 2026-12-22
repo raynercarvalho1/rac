@@ -9,8 +9,8 @@
 
   function renderRemedios(filtro){var root=$("#remedios-view");root.innerHTML="";RMD.raiz=root;RMD.form=null;RMD.msg=null;
     RMD.filtro=/^(todos|vencendo|arquivados|casa|rayner|fernanda|olivia|eddie)$/.test(filtro||"")?filtro:"todos";
-    var novo=rkBtn("fantasma","+ Novo remédio");novo.onclick=function(){rmdAbrirForm({})};
-    root.appendChild(h("div",{class:"cx rmd"},h("div",{class:"rh-hero wk-hero"},h("div",null,h("h2",{text:"Remédios em casa"}),
+    var novo=rkBtn("pri","+ Novo remédio");novo.onclick=function(){rmdAbrirForm({})};
+    root.appendChild(h("div",{class:"cx rmd"},h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Remédios em casa"}),
       h("p",{class:"rh-hero-data",text:"O que tem em casa, para quem é, onde está e até quando vale. O RAC avisa 30 dias antes de vencer."})),h("div",{class:"wk-barra"},novo)),
       h("div",{class:"cx-corpo stack"})));
     rmdCarregar();if((typeof capTomar==="function"?capTomar("remedios"):null)==="novo"||typeof RACrascunho!=="undefined"&&RACrascunho.existe("rmd:novo"))rmdAbrirForm({})}   /* Central de Ações do +: "Novo remédio" */

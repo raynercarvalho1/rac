@@ -15,7 +15,7 @@ function renderPergunte(){var root=$("#pergunte-view");if(!root)return;root.inne
   campo.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();perPerguntar(campo.value)}});
   PER.campo=campo;PER.btn=btn;PER.st=st;PER.saida=saida;PER.orc=orc;
   root.appendChild(h("div",{class:"cx"},
-    h("div",{class:"rh-hero wk-hero"},h("div",null,h("h2",{text:"Pergunte ao RAC"}),h("p",{class:"rh-hero-data",text:"Pergunte sobre e-mails, notas, compras, saúde, agenda, família e memórias. O RAC procura nos seus registros e a IA responde só com o que encontrou, mostrando de onde veio. Cartões e finanças ficam de fora."}))),
+    h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Pergunte ao RAC"}),h("p",{class:"rh-hero-data",text:"Pergunte sobre e-mails, notas, compras, saúde, agenda, família e memórias. O RAC procura nos seus registros e a IA responde só com o que encontrou, mostrando de onde veio. Cartões e finanças ficam de fora."}))),
     h("div",{class:"cx-corpo stack"},
       rkCard("Sua pergunta",h("div",{class:"rac-pilha"},
         h("label",{class:"rac-campo-rotulo","for":"per-q",text:"O que você quer saber?"}),campo,

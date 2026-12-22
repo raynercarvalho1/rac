@@ -72,7 +72,7 @@
   function nlFalha(e){var p=panel("Newsletter");
     p.appendChild(h("p",{class:"empty",text:navigator.onLine===false?"Sem internet e sem edição guardada neste aparelho. Abra a Newsletter uma vez com internet para ela ficar disponível offline.":"A edição ainda não foi coletada. O robô coleta às 6h, 12h e 18h (horário de Brasília)."}));
     var b=h("button",{type:"button",class:"ghostbtn",text:"Tentar de novo"});b.onclick=function(){NLS.dados=null;nlFonteGuardar(null);renderNewsletter("")};p.appendChild(b);
-    if(e&&e.message)p.appendChild(h("p",{class:"diag",text:"Detalhe técnico: "+e.message}));
+    if(e&&e.message)p.appendChild(h("p",{class:"diag",text:NUCLEO.erroHumano(e)}));
     return p}
 
   function renderNewsletter(sub,arg){
@@ -165,7 +165,7 @@
           de.onclick=function(){if(!confirm("Isto faz uma NOVA chamada paga à IA para a mesma edição. Continuar?"))return;var t=nlLer(NL_IA_TENT,{});t[base]=(t[base]||0)+1;nlGuardarLocal(NL_IA_TENT,t);b.click()};
           mais.appendChild(de)}
       }).catch(function(er){b.disabled=false;st.textContent="Não consegui resumir: "+er.message;logErro("rac-ia",er)})};
-    return h("div",{class:"iabox"},h("p",{class:"sub",text:"Resumo com IA (RAC Intelligence): o Claude escreve o resumo do dia, os destaques e uma síntese por categoria, só com o que as fontes publicaram. Com a IA liberada, o servidor faz isso sozinho depois das coletas das 6h, 12h e 18h e a edição já aparece aqui com o resumo. Este botão é para pedir na hora: o modo é decidido pelo servidor; DEMONSTRAÇÃO é simulada, não custa nada e não pode ser salva; REAL usa o orçamento de IA da casa (o custo aparece no painel do Sistema e em Edições) e você confere antes de salvar. A mesma edição nunca é paga duas vezes."}),
+    return h("div",{class:"iabox"},h("p",{class:"sub",text:"O Claude resume o dia só com o que as fontes publicaram. Normalmente isso já vem pronto depois das 6h, 12h e 18h; o botão é para pedir agora. Usa o orçamento de IA da casa e você confere antes de salvar."}),
       h("div",{class:"vfil"},b),st,mais,prev)}
   function nlPreviaIA(c,demo,salvar,descartar){
     var box=h("div",{class:demo?"iaprevia nlprevia":"nlprevia",role:"region","aria-label":"Prévia do resumo"});

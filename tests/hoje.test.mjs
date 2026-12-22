@@ -2012,5 +2012,5 @@ test("Para hoje (08/12/2026): só conta o que tem prazo hoje e aparece na Agenda
 test("Voltar flutuante (08/12/2026): volta no celular do dono, pequeno e acima da barra", () => {
   const css = fs.readFileSync(new URL("../css/rac.css", import.meta.url), "utf8");
   assert.ok(!/html\.logado\.rt \.voltarbtn\{display:none!important\}/.test(css), "não some mais no celular");
-  assert.match(css, /html\.logado\.rt \.voltarbtn\{width:40px;height:40px;[^}]*bottom:calc\(var\(--rac-barra-h\) \+ 14px/);
+  assert.match(css, /html\.logado\.rt \.voltarbtn\{width:44px;height:44px;[^}]*bottom:calc\(var\(--rac-barra-h\) \+ 14px/);
 });

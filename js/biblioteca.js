@@ -9,8 +9,8 @@
   function bblEspNome(id){var n="";(BBL.espacos||[]).forEach(function(e){if(e.id===id)n=(e.tipo==="pessoal"?"🔒 ":"👥 ")+e.nome});return n}
   function renderBiblioteca(){var root=$("#biblioteca-view");root.innerHTML="";BBL.raiz=root;
     if(!isOwner()){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"A Biblioteca ainda não está liberada para esta conta."})));return}
-    var novo=rkBtn("fantasma","＋ Guardar"),cx=h("a",{class:"rac-btn rac-btn--fantasma",href:"#caixa"},"📥 Caixa de entrada");novo.onclick=function(){BBL.form={modo:"novo",tipo:"link"};bblDesenhar()};
-    root.appendChild(h("div",{class:"bb"},h("div",{class:"rh-hero wk-hero"},h("div",null,h("h2",{text:"Biblioteca"}),h("p",{class:"rh-hero-data",text:"O que você guarda para consultar: links, notas, arquivos e documentos. Cada item aponta para o original, sem cópias."})),h("div",{class:"wk-barra"},novo,cx)),
+    var novo=rkBtn("pri","＋ Guardar"),cx=h("a",{class:"rac-btn rac-btn--fantasma",href:"#caixa"},"📥 Caixa de entrada");novo.onclick=function(){BBL.form={modo:"novo",tipo:"link"};bblDesenhar()};
+    root.appendChild(h("div",{class:"bb"},h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Biblioteca"}),h("p",{class:"rh-hero-data",text:"O que você guarda para consultar: links, notas, arquivos e documentos. Cada item aponta para o original, sem cópias."})),h("div",{class:"wk-barra"},novo,cx)),
       h("div",{class:"bb-corpo stack"})));
     var ped=(typeof capTomar==="function"?capTomar("biblioteca"):null);if(ped==="link"||ped==="nota"||ped==="arquivo")BBL.form={modo:"novo",tipo:ped};   /* Central de Ações do +: Link, Nota ou Arquivo */
     bblCarregar()}

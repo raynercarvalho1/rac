@@ -59,7 +59,7 @@
     CC.aba=sub==="importar"||sub==="nova"||sub==="editar"?sub:"lista";
     var root=$("#compras-view"),volta=ccNav();root.innerHTML="";
     if(!CC.navLigado){CC.navLigado=true;root.addEventListener("click",function(){var t=CC.nav[CC.nav.length-1];if(t)t.y=window.scrollY},true)}
-    var topo=rkPainel("Pedidos online","Entrada dos pedidos de lojas online, importados dos documentos da própria loja (PDF, nota fiscal, XML, CSV, e-mail ou print). O arquivo original fica guardado junto do pedido. Gráficos e totais estão na Central de Compras."),
+    var topo=rkPainel("Entrada de pedidos","Importe os documentos da própria loja (PDF, nota fiscal, XML, CSV, e-mail ou print). O arquivo original fica guardado junto do pedido. Gráficos e totais estão na Central de Compras."),
       abas=h("div",{class:"seg famseg ccabas",role:"group","aria-label":"Área"});
     CC_ABAS.forEach(function(a){abas.appendChild(h("a",{href:"#compras/"+a[0],"aria-pressed":String(CC.aba===a[0]),text:a[1]}))});
     topo.appendChild(abas);topo.appendChild(h("div",{class:"vfil"},h("a",{class:"rac-btn rac-btn--sec",href:"#fiscal",text:"‹ Central Fiscal"}),h("a",{class:"rac-btn rac-btn--sec",href:"#mercado/central",text:"Central de Compras ›"})));root.appendChild(topo);

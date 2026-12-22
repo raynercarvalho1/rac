@@ -153,10 +153,10 @@ test("widget timeline.recente na Minha Casa: usa os provedores da Timeline (pess
   try { await f.pag.waitForFunction(() => { const i = document.querySelector(".wk-item"); return !!i && /Não consegui carregar este componente/.test(i.textContent); }, null, { timeout: 20000 }); assert.ok(await f.pag.locator('.wk-item button:has-text("Tentar de novo")').count() >= 1); } finally { await f.fechar(); }
 });
 
-test("compatibilidade: a barra do celular (por papel desde 08/12/2026), o menu lateral e a Minha Casa continuam; a Timeline entra no menu (área Hoje) e nos ambientes da Casa", { skip: pular, timeout: 120000 }, async () => {
+test("compatibilidade: a barra do celular (por papel desde 08/12/2026), o menu lateral e a Minha Casa continuam; a Timeline entra no menu, no lugar Mais", { skip: pular, timeout: 120000 }, async () => {
   const { pag, fechar } = await abrir({}, { largura: 390, altura: 844, hash: "#workspace" });
   try {
-    const r = await pag.evaluate(() => ({ barra: [...document.querySelectorAll("#barra a")].map((a) => a.getAttribute("data-k")), menu: [...document.querySelectorAll("#navgrp a.it")].map((a) => a.getAttribute("data-k")), amb: ambienteDe("timeline"), inicial: rotaInicial(), v: MOD_VERSAO }));
-    assert.deepEqual(r.barra, ["rachoje", "inbox", "mercado", "mercado", "lista", "olivia", "memorias"], "barras por papel (RAC Mobile Lote 3, 08/12/2026)"); assert.ok(r.menu.includes("timeline") && r.menu.includes("workspace") && r.menu.includes("rachoje")); assert.equal(r.amb, "casa"); assert.equal(r.v, "2026-12-22.4");
+    const r = await pag.evaluate(() => ({ barra: [...document.querySelectorAll("#barra a")].map((a) => a.getAttribute("data-k")), menu: [...document.querySelectorAll("#navgrp a.it")].map((a) => a.getAttribute("data-k")), amb: ROTAS.timeline.lugar, inicial: rotaInicial(), v: MOD_VERSAO }));
+    assert.deepEqual(r.barra, ["rachoje", "inbox", "mercado", "mercado", "lista", "olivia", "memorias"], "barras por papel (RAC Mobile Lote 3, 08/12/2026)"); assert.ok(r.menu.includes("timeline") && r.menu.includes("workspace") && r.menu.includes("rachoje")); assert.equal(r.amb, "mais"); assert.equal(r.v, "2026-12-22.5");
   } finally { await fechar(); }
 });

@@ -36,8 +36,8 @@
       RASC_VIVOS[k]=1;return rascLs(k,{t:Date.now(),v:v,x:x,a:Object.keys(arqs).filter(function(n){return arquivosDe(n).length})})}
     function adiar(){if(!ativo)return;clearTimeout(pend);pend=setTimeout(salvar,400)}
     /* foto escolhida: vai já para o IndexedDB (até o limite somado; vídeo grande fica de fora e o aviso pede para escolher de novo) */
-    function guardarArquivos(n){var l=arquivosDe(n),ok=NUCLEO.rascCabem(l.map(function(f){return f.size}),NUCLEO.RASC_MAX_ARQ),vai=ok.map(function(i){return {blob:l[i],nome:l[i].name||"foto.jpg",tipo:l[i].type||""}});
-      rec[n]=null;salvar();
+    function guardarArquivos(n,fica){var l=arquivosDe(n),ok=NUCLEO.rascCabem(l.map(function(f){return f.size}),NUCLEO.RASC_MAX_ARQ),vai=ok.map(function(i){return {blob:l[i],nome:l[i].name||"foto.jpg",tipo:l[i].type||""}});
+      rec[n]=fica||null;salvar();
       return rascIdbOp("readwrite",function(s){return vai.length?s.put({k:k+"|"+n,itens:vai,fora:l.length-vai.length}):s["delete"](k+"|"+n)}).then(function(){return true},function(){return false})}
     function desligar(){ativo=false;clearTimeout(pend);document.removeEventListener("visibilitychange",fora);window.removeEventListener("pagehide",fora);if(RASC_ATIVOS[chave]===ctl)delete RASC_ATIVOS[chave]}
     /* depois de salvo (ou descartado): apaga o rascunho; a tela continua ligada para a próxima entrada, com o estado de agora como ponto de partida */
@@ -46,7 +46,10 @@
       Object.keys(arqs).forEach(function(n){if(arqs[n])try{arqs[n].value=""}catch(e){}rascIdbOp("readwrite",function(s){return s["delete"](k+"|"+n)}).catch(function(){})});
       inicial=valores();baseX=extraJ();return true}
     function marcar(){salvar();rascLs(RASC_MARCA,{u:rascUsuario(),c:chave,t:Date.now(),h:location.hash})}
-    var aviso=null,ctl={chave:chave,salvar:salvar,limpar:limpar,desligar:desligar,arquivos:arquivosDe,marcar:marcar,sujo:function(){var x=o.extra?o.extra():null;return NUCLEO.rascSujo(inicial,valores(),nArq())||!!(x&&x.sujo&&JSON.stringify(x)!==baseX)}};
+    /* arquivos que chegaram por fora do formulário (a câmera do botão +): entram no campo junto dos que já estavam e ficam guardados como se tivessem sido escolhidos nele */
+    function juntar(n,novos){return ctl.restaurado.then(function(){var l=arquivosDe(n).concat(novos||[]),fica=rascRepor(arqs[n],l)?null:l;rec[n]=fica;
+      return ativo?guardarArquivos(n,fica).then(function(){return l.length}):l.length})}
+    var aviso=null,ctl={chave:chave,salvar:salvar,limpar:limpar,juntar:juntar,desligar:desligar,arquivos:arquivosDe,marcar:marcar,sujo:function(){var x=o.extra?o.extra():null;return NUCLEO.rascSujo(inicial,valores(),nArq())||!!(x&&x.sujo&&JSON.stringify(x)!==baseX)}};
     if(!k){ctl.restaurado=Promise.resolve(null);return ctl}
     RASC_ATIVOS[chave]=ctl;
     Object.keys(campos).forEach(function(n){var el=campos[n];if(!el)return;el.addEventListener("input",adiar);el.addEventListener("change",adiar)});

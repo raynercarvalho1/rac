@@ -29,7 +29,7 @@
       if(!ul.children.length)corpo.appendChild(h("p",{class:"sub",text:"Nada pendente no MBA agora."}));else corpo.appendChild(ul)}
     desenhar();return p}
   function wMba(){
-    var p=wCard("MBA","mba","#5B5BD6",location.hash.indexOf("#mba")===0?null:["#mba","página do MBA"]),m=PESSOAL.mba;
+    var p=wCard(location.hash.indexOf("#mba")===0?"Curso":"MBA","mba","#5B5BD6",location.hash.indexOf("#mba")===0?null:["#mba","página do MBA"]),m=PESSOAL.mba;
     function form(){
       var v=m||{},f=h("div",{class:"wform"});
       function campo(rot,k,tipo,ph){var i=h("input",{type:tipo||"text",value:v[k]!=null?v[k]:"",placeholder:ph||""});i.dataset.k=k;return h("label",null,rot,i)}

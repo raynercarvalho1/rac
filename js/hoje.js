@@ -859,7 +859,7 @@
     caixa.appendChild(b);return caixa}
   function hjCarregar(forcar){var corpo=HJ.corpo;corpo.innerHTML="";if(forcar||(typeof ATU!=="undefined"&&ATU.fresco)){HJ.feitos={}}if(forcar){HJ.cart={};HJ.retro=null;HJ.treino=undefined;HJ.extras={}}corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("carregando","Lendo as fontes do dia…")));
     return hjConfig().then(function(){return hojeMontar(forcar)}).then(function(x){HJ.x=x;hjDesenhar();hjAutoTentar()})
-      .catch(function(e){corpo.innerHTML="";corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("erro","Não consegui carregar agora.",h("div",{class:"rac-linha-flex"},rkBtn("sec","tentar de novo",{onclick:null}),e?h("span",{class:"rac-t-mono",text:"Detalhe técnico: "+(e.message||e)}):null))));
+      .catch(function(e){corpo.innerHTML="";corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("erro","Não consegui carregar agora.",h("div",{class:"rac-linha-flex"},rkBtn("sec","tentar de novo",{onclick:null}),e?h("span",{class:"rac-t-mono",text:NUCLEO.erroHumano(e)}):null))));
         var b=corpo.querySelector("button");if(b)b.onclick=function(){hjCarregar(forcar)};logErro("hoje",e)})}
   function renderHoje(){var root=$("#rachoje-view");
     if(HJ.editando&&isOwner()&&!HOJE.suspenso&&typeof AJ!=="undefined"&&AJ.crtTela&&HJ.corpo&&HJ.corpo.isConnected)return;   /* a atualização automática não apaga o que está sendo personalizado */

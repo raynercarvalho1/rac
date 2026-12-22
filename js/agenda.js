@@ -6,7 +6,7 @@
   /* o que sobrevive a um novo desenho da página: o filtro de área escolhido; seq descarta a resposta de uma leitura que já foi substituída por outra */
   var AGD={filtro:"todos",seq:0,ult:null,mes:null,sel:null,abertos:{atrasados:true,sete:true},S:null};   /* S: a página que está na tela */
   /* uma coluna só (celular e tablet, a mesma largura em que o CSS empilha a página): a próxima ação vem antes do calendário, os grupos da lista
-     recolhem e o lembrete novo abre na folha do + (js/app.js), sem rolar até o fim da página */
+     recolhem e o compromisso novo abre na folha do + (js/app.js), sem rolar até o fim da página */
   function agdEstreita(){return !!(window.matchMedia&&window.matchMedia("(max-width:1100px)").matches)}
   /* aviso das ações rápidas, com Desfazer por 8 s (fecha sozinho, ao trocar de página ou na próxima ação) */
   var AGD_AVISO=null;
@@ -45,7 +45,8 @@
       corpo=[h("span",{class:"rac-marca "+(tom?"rac-marca--"+tom:"ag-marca-vazia"),"aria-hidden":"true"}),agdIcoCat(e,agendaIco(e)),
         h("span",{class:"rac-linha-corpo"},h("b",{class:"rac-t-cartao",text:e.t}),e.sub?h("span",{class:"rac-t-sec",text:e.sub}):null),
         h("span",{class:"rac-linha-meta"},rkSelo(agdTomSelo(tom),NUCLEO.agdQuando(e.data,hoje)))],
-      main=l?h("a",{class:"rac-linha-item ag-main",href:l.href,target:l.ext?"_blank":null,rel:l.ext?"noopener":null},corpo):h("div",{class:"rac-linha-item ag-main"},corpo);
+      main=l?h("a",{class:"rac-linha-item ag-main",href:l.href,target:l.ext?"_blank":null,rel:l.ext?"noopener":null},corpo):e.lembrete&&e.lembrete.id?h("button",{type:"button",class:"rac-linha-item ag-main ag-editar","aria-label":"Editar: "+e.t,onclick:null},corpo):h("div",{class:"rac-linha-item ag-main"},corpo);
+    if(!l&&e.lembrete&&e.lembrete.id)main.onclick=function(){agdEditar(e.lembrete)};   /* compromisso do dono: tocar abre para editar ou excluir */
     return h("li",{class:"ag-item"},main,agdBotoes({cid:e.cid||null,lid:e.lembrete&&e.lembrete.id||null},proximaAcoesDe(e),depois,!!e.semRetorno,e.t,false))}
   /* um grupo da página (Atrasados, Hoje…) num cartão; o de "sem retorno" explica por que não é atraso */
   function agdCardGrupo(g,hoje,depois){
@@ -79,7 +80,7 @@
     grupos.forEach(function(g){box.appendChild(agdCardGrupo(g,hoje,depois))})}
   /* a abertura azul: o dia e uma frase só com contagens que existem; a ação leva ao formulário */
   function agdPintarAbertura(S,lei){var hoje=hojeISO(),r=NUCLEO.agdResumo(lei.eventos,hoje),hero=S.hero,falha=lei.estado==="falha";hero.innerHTML="";
-    var novo=rkBtn("pri","+ Novo lembrete");novo.onclick=function(){agdNovo(S,hoje)};
+    var novo=rkBtn("pri","+ Novo compromisso");novo.onclick=function(){agdNovo(hoje)};
     hero.appendChild(h("div",null,h("h2",{text:"Agenda"}),h("p",{class:"rh-hero-data",text:new Date(hoje+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}),
       h("p",{class:"rh-hero-resumo",text:falha?"A leitura da agenda falhou: não dá para dizer o que está vencendo.":(lei.falhas.length?"Leitura parcial. ":"")+NUCLEO.agdFrase(r)}),
       h("p",{class:"rh-hero-resumo ag-hero-desc",text:"Tudo que tem data no site num lugar só: retornos e vacinas, seguros e garantias, aulas, avaliações e boletos do MBA, aniversários e seus lembretes."})));
@@ -94,9 +95,9 @@
     S.kpis.appendChild(rkKpi({rotulo:"Hoje",valor:r.hoje,alvo:agdAlvo(S,"hoje"),apoio:r.hoje?r.primeiroHoje+(r.hoje>1?" e mais "+(r.hoje-1):""):parte||"nada para hoje"}));
     S.kpis.appendChild(rkKpi({rotulo:"Próximos 7 dias",valor:r.sete,alvo:agdAlvo(S,"sete"),apoio:"até "+dataBR(r.ateSete)}));
     S.kpis.appendChild(rkKpi({rotulo:"Até 30 dias",valor:r.trinta,alvo:agdAlvo(S,"trinta"),apoio:r.depois?r.depois+(r.depois===1?" item":" itens")+" mais adiante":"nada mais adiante"}))}
-  /* lembrete novo com a data já posta: na folha do + (uma coluna só) ou no formulário da página */
-  function agdNovo(S,data){if(!S.campo){abrirCaptura("lembrete",{data:data});return}
-    S.campoData.value=data;S.campo.scrollIntoView({block:"center"});S.campo.focus()}
+  /* compromisso novo com o dia já posto, ou o de sempre para editar: a folha do + (js/compromisso.js) */
+  function agdNovo(data){abrirCaptura("lembrete",{data:data})}
+  function agdEditar(l){abrirCaptura("lembrete",{lembrete:l})}
   /* o quadro leva ao grupo dele na lista (sem filtro de área, para o número bater); sem itens no grupo, à lista */
   function agdAlvo(S,k){return function(){if(AGD.filtro!=="todos"){AGD.filtro="todos";agdPintarLista(S)}return S.lista.querySelector(".ag-grupo--"+k)||S.lista}}
   /* RAC Tech (Etapa D, 05/12/2026): o calendário do mês da prancha no lugar da faixa de 14 dias. Cada dia mantém a data e a quantidade fixas
@@ -115,13 +116,14 @@
     ant.onclick=function(){AGD.mes=NUCLEO.agdMesMover(AGD.mes,-1);agdPintarMes(S,".ag-cal-nav")};seg.onclick=function(){AGD.mes=NUCLEO.agdMesMover(AGD.mes,1);agdPintarMes(S,".ag-cal-nav:last-child")};
     var noMes=AGD.mes.ano===+hoje.slice(0,4)&&AGD.mes.mes===+hoje.slice(5,7),volta=null;
     if(!noMes||AGD.sel!==hoje){volta=rkBtn("ter","Hoje");volta.onclick=function(){AGD.mes=NUCLEO.agdMesRef(hoje);AGD.sel=hoje;agdPintarMes(S,'.ag-cal-dia[aria-pressed="true"]')}}
-    return rkCard("Calendário",h("div",{class:"ag-cal"},h("div",{class:"ag-cal-cab"},ant,h("b",{class:"ag-cal-titulo","aria-live":"polite",text:m.titulo}),seg),grade),
+    /* criar fica junto do calendário, sempre no dia escolhido */
+    var pd=AGD.sel.split("-"),novo=rkBtn("pri","+ Novo compromisso "+(AGD.sel===hoje?"hoje":"em "+pd[2]+"/"+pd[1]));novo.onclick=function(){agdNovo(AGD.sel)};
+    return rkCard("Calendário",h("div",{class:"ag-cal"},h("div",{class:"ag-cal-cab"},ant,h("b",{class:"ag-cal-titulo","aria-live":"polite",text:m.titulo}),seg),grade,h("div",{class:"ag-cal-novo"},novo)),
       {classe:"ag-cal-card",acao:volta,origem:"O número é a quantidade de itens no dia; quanto mais azul, mais itens. Não conta o que está sem retorno."})}
   /* o dia escolhido no calendário: as mesmas linhas da lista (com as ações rápidas), ou o vazio dito com clareza */
   function agdCardDia(S,ev,hoje){var d=AGD.sel,itens=NUCLEO.agdDoDia(ev,d),dt=new Date(d+"T12:00:00"),
       tit=d===hoje?"Hoje · "+dt.toLocaleDateString("pt-BR",{day:"numeric",month:"long"}):dt.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}),
       corpo=itens.length?h("ul",{class:"rac-lista ag-lista"},itens.map(function(e){return agdLinha(e,hoje,function(){agdCarregar(S)})})):rkEstado("vazio",d<hoje?"Nada pendente neste dia.":"Nada neste dia.");
-    if(d>=hoje){var mais=rkBtn("ter","+ Lembrete neste dia");mais.onclick=function(){agdNovo(S,d)};corpo=h("div",{class:"rac-pilha ag-dia-corpo"},corpo,h("div",null,mais))}
     return rkCard(tit.charAt(0).toUpperCase()+tit.slice(1),corpo,{classe:"ag-dia-card",acao:h("span",{class:"rac-t-legenda",text:itens.length+(itens.length===1?" item":" itens")})})}
   /* o calendário e o dia só aparecem quando a leitura trouxe algo confiável: leitura que falhou de vez não vira um mês "vazio" */
   function agdPintarMes(S,foco){if(!S.mes)return;   /* foco: seletor do que foi tocado, que o redesenho troca (teclado e VoiceOver não perdem o lugar) */
@@ -160,23 +162,16 @@
       AGD.ult=null;S.hero.innerHTML="";S.kpis.innerHTML="";S.aviso.innerHTML="";S.graf.innerHTML="";S.lista.innerHTML="";if(S.mes)S.mes.innerHTML="";
       S.lista.appendChild(rkEstado("erro","Não consegui montar a agenda ("+NUCLEO.erroHumano(e)+")."));logErro("agenda",e)});
     proximasSelecao().then(function(s){if(vale())agdPintarProxima(S,s,false)},function(e){if(!vale())return;agdPintarProxima(S,null,true);logErro("próxima ação",e)})}
-  /* o formulário de lembrete avulso (tarefa com data): grava como sempre, em PESSOAL.lembretes, pelo pessoalGravar */
-  function agdFormulario(S,depois){
-    var t=rkCampo("O quê","agd-lem-t"),d=rkCampo("Quando","agd-lem-d",{valor:hojeISO()}),hr=rkCampo("Hora (opcional)","agd-lem-h"),st=h("p",{class:"rac-t-sec",role:"status",style:"margin:0"}),ok=rkBtn("pri","Adicionar");
-    var ti=t.querySelector("input"),di=d.querySelector("input"),hi=hr.querySelector("input");hi.type="time";ti.placeholder="Ex.: ativar a conta paga do Google Cloud";di.type="date";S.campo=ti;S.campoData=di;
-    ok.onclick=function(){if(!ti.value.trim()){st.textContent="Escreva o que precisa lembrar.";ti.focus();return}
-      var n=NUCLEO.lembNovo("l"+Date.now().toString(36),di.value||hojeISO(),ti.value,hi.value);pessoalGravar("lembretes",[n].concat(PESSOAL.lembretes||[]));ti.value="";hi.value="";st.textContent=n.hora?"Lembrete adicionado. O RAC avisa às "+n.hora+".":"Lembrete adicionado.";depois()};
-    return rkCard("Novo lembrete",h("div",{class:"rac-pilha",style:"gap:12px"},t,h("div",{class:"cx-duplo"},d,hr),h("div",{class:"rac-linha-flex"},ok),st),{sub:"Entra na Agenda e na Próxima melhor ação. Com hora, o RAC avisa no celular."})}
   function renderAgenda(){
     var root=$("#agenda-view");root.innerHTML="";
     var S={raiz:h("div",{class:"rh ag"}),hero:h("section",{class:"rh-hero","aria-label":"Resumo da agenda"}),aviso:h("div",{class:"rh-largo"}),kpis:h("section",{class:"rh-kpis","aria-label":"Indicadores da agenda"}),mes:h("section",{class:"rh-largo ag-mes","aria-label":"Calendário do mês e o dia escolhido"}),
-      prox:h("div"),lista:h("div",{class:"ag-corpo"}),graf:h("div",{class:"ag-graf"}),campo:null,campoData:null};
-    var uma=agdEstreita(),esq=h("div",{class:"rh-prio ag-col"},uma?null:S.prox,S.lista),dir=h("div",{class:"rh-lado ag-col"},S.graf,uma?null:agdFormulario(S,function(){agdCarregar(S)}));
+      prox:h("div"),lista:h("div",{class:"ag-corpo"}),graf:h("div",{class:"ag-graf"}),iphone:h("div",{class:"rh-largo ag-iphone"})};
+    var uma=agdEstreita(),esq=h("div",{class:"rh-prio ag-col"},uma?null:S.prox,S.lista),dir=h("div",{class:"rh-lado ag-col"},S.graf);
     if(uma)S.prox.className="rh-largo";
     /* Lote 7 da auditoria: assinaturas e viagens do e-mail (só o dono; js/assinaturas.js, carregado sob demanda) */
     if(typeof precisa==="function"&&isOwner()){var mail=h("div",{class:"ag-email"});dir.appendChild(mail);precisa(["assinaturas"]).then(function(){asgCartao(mail)},function(e){logErro("assinaturas",e)});
-      var cal=h("div",{class:"ag-iphone"});dir.appendChild(cal);precisa(["calendario"]).then(function(){calCartao(cal)},function(e){logErro("calendário",e)})}
+      precisa(["calendario"]).then(function(){calCartao(S.iphone)},function(e){logErro("calendário",e)})}
     S.hero.appendChild(h("div",null,h("h2",{text:"Agenda"}),h("p",{class:"rh-hero-resumo",text:"Lendo a agenda…"})));
     S.prox.appendChild(rkEstado("carregando","Calculando a próxima ação…"));S.lista.appendChild(rkEstado("carregando","Lendo a agenda…"));
-    [S.hero,S.aviso,S.kpis,uma?S.prox:null,S.mes,esq,dir].forEach(function(x){if(x)S.raiz.appendChild(x)});root.appendChild(S.raiz);
+    [S.hero,S.aviso,S.kpis,uma?S.prox:null,S.mes,S.iphone,esq,dir].forEach(function(x){if(x)S.raiz.appendChild(x)});root.appendChild(S.raiz);
     AGD.S=S;agdCarregar(S)}

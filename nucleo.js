@@ -4290,7 +4290,20 @@
     else if(tipo==="arquivo"||tipo==="documento"){if(a)r.ref={tabela:"storage",bucket:"captura",path:a.path,nome:a.nome,mime:cpMimeDe(a.nome,a.tipo),tamanho:a.tamanho||0};r.descricao=txt.slice(0,2000)||null}
     return r}
   /* lembrete (pessoal.lembretes): {id, data, t, hora?}. A hora é opcional e, com ela, o RAC avisa no celular (107). Hora inválida é ignorada: o lembrete não se perde. */
-  function lembNovo(id,data,t,hora){var l={id:id,data:data,t:String(t||"").trim()};if(/^([01]\d|2[0-3]):[0-5]\d$/.test(String(hora||"")))l.hora=hora;return l}
+  function lembNovo(id,data,t,hora,ex){var l={id:id,data:data,t:String(t||"").trim()};if(/^([01]\d|2[0-3]):[0-5]\d$/.test(String(hora||"")))l.hora=hora;
+    /* compromisso (110): duração em minutos, anotação e alerta (minutos antes; "sem" não avisa). O padrão de sempre (com hora, na hora; sem hora, nada) não é gravado */
+    if(ex){var d=parseInt(ex.dur,10),o=String(ex.obs||"").trim().slice(0,500),a=String(ex.alerta==null?"":ex.alerta);if(l.hora&&d>0&&d<=1440)l.dur=d;if(o)l.obs=o;if(/^(sem|-?\d{1,5})$/.test(a)&&a!==(l.hora?"0":"sem"))l.alerta=a}
+    return l}
+  var LEMB_DURACOES=[[0,"Sem duração"],[15,"15 minutos"],[30,"30 minutos"],[45,"45 minutos"],[60,"1 hora"],[90,"1 h 30"],[120,"2 horas"],[180,"3 horas"],[240,"4 horas"],[480,"8 horas"]];
+  var LEMB_ALERTAS=[["0","Na hora"],["5","5 minutos antes"],["10","10 minutos antes"],["15","15 minutos antes"],["30","30 minutos antes"],["60","1 hora antes"],["120","2 horas antes"],["1440","1 dia antes"],["10080","1 semana antes"],["sem","Sem alerta"]];
+  var LEMB_ALERTAS_DIA=[["-540","No dia, às 9h"],["900","1 dia antes, às 9h"],["2340","2 dias antes, às 9h"],["9540","1 semana antes, às 9h"],["sem","Sem alerta"]];
+  function lembAlerta(l){return l.alerta!=null?String(l.alerta):l.hora?"0":"sem"}
+  /* o momento do alerta no horário de Brasília ("AAAA-MM-DDTHH:MM"), ou null; a mesma conta da lembretes_devidos (110) */
+  function lembQuandoAvisa(l){var a=lembAlerta(l),t=Date.parse(l.data+"T"+(l.hora||"00:00")+":00Z");return a==="sem"||isNaN(t)?null:new Date(t-a*6e4).toISOString().slice(0,16)}
+  function lembFim(l){if(!l.hora||!l.dur)return "";var m=(+l.hora.slice(0,2)*60+ +l.hora.slice(3)+l.dur)%1440;return ("0"+Math.floor(m/60)).slice(-2)+":"+("0"+m%60).slice(-2)}
+  function lembSub(l){return "lembrete"+(l.hora?" · "+(lembFim(l)?l.hora+" às "+lembFim(l):"às "+l.hora):"")+(l.obs?" · "+String(l.obs).replace(/\s+/g," ").slice(0,80):"")}
+  /* o corpo da notificação: "Hoje às 14:30", "Amanhã", "05/01 às 09:00" */
+  function lembAvisoCorpo(l,hoje){var n=hojeDias(hoje,l.data);return (n===0?"Hoje":n===1?"Amanhã":dataBRDe(l.data).slice(0,5))+(l.hora?" às "+l.hora:"")}
   function cpPlano(it,escolha,novoId){escolha=escolha||{};var d=escolha.dados||{},des=escolha.destino;
     if(["lista","lembrete","biblioteca","projeto","fiscal"].indexOf(des)<0)return {ok:false,erro:"Escolha um destino."};
     if(des==="lista"){var tipo=d.tipo==="tarefa"?"tarefa":"compra",itens=(Array.isArray(d.itens)?d.itens:cpLinhas(d.texto!==undefined?d.texto:it.conteudo)).map(function(x){return String(x||"").trim().slice(0,200)}).filter(Boolean);
@@ -5207,7 +5220,7 @@
       /* Remédios em casa: validade nos próximos 30 dias ou vencida (NUCLEO.medAgenda; dono e casa) */
       (e.remedios||[]).forEach(function(m){add(m.data,m.t,m.sub,"remedio","#remedios",{id:m.id,pre:"Validade",ico:"💊"})});
       (e.aniversarios||[]).forEach(function(x){if(e.niverTodos||x.dias<=7||(x.fav&&x.dias<=30))add(maisDiasLocal(hoje,x.dias),x.nome,"aniversário"+(x.fav?" · marcado":""), "niver","#aniversarios",{pre:"Aniversário de"})});
-      (e.lembretes||[]).forEach(function(l){if(!l.feito)add(l.data,l.t,"lembrete"+(l.hora?" · às "+l.hora:""),"lembrete","",{lembrete:l})});
+      (e.lembretes||[]).forEach(function(l){if(!l.feito)add(l.data,l.t,lembSub(l),"lembrete","",{lembrete:l})});
       /* carreira: 5 dias depois de se candidatar sem resposta, hora do follow-up. É um prazo CALCULADO (priFollowup): vale até 10 dias depois de vencer;
          depois vira "sem retorno" (só apresentação: o resultado real da candidatura não é tocado). Resultado preenchido ou follow-up feito: nada. */
       (e.candidaturas||[]).forEach(function(c){var f=priFollowup(c,hoje);if(f.estado==="nenhum")return;
@@ -5217,7 +5230,8 @@
       if(!e.ultimoBackup||e.ultimoBackup<maisDiasLocal(hoje,-30))add(hoje,"Baixar um backup do site",e.ultimoBackup?"o último foi em "+dataBRDe(e.ultimoBackup):"nunca foi feito","sistema","#sistema",{prazo:"calculado"});
       /* o backup automático de domingo (no cofre privado do servidor): se o mais novo tiver mais de 9 dias, alguma coisa parou */
       if(e.backup&&e.backup.lido){var ult=e.backup.ultimo;if(!ult||ult<maisDiasLocal(hoje,-9))add(hoje,"O backup automático de domingo não rodou",ult?"o último é de "+dataBRDe(ult):"ainda não há nenhum no servidor","sistema","#sistema",{prazo:"calculado"})}}
-    return ev.sort(function(a,b){return a.data.localeCompare(b.data)})}
+    /* no mesmo dia, os compromissos com hora em ordem de hora, depois do que é do dia inteiro */
+    function hh(x){return x.lembrete&&x.lembrete.hora||""}return ev.sort(function(a,b){return a.data.localeCompare(b.data)||hh(a).localeCompare(hh(b))})}
   /* Agenda dos avisos (resumo da manhã e da noite, resumo da casa, briefing, Telegram): os MESMOS eventos de agendaItens, montados do que está no banco, com o texto do aviso.
      O servidor usa esta função pela cópia gerada (garmin/nucleo_agenda.js, scripts/nucleo_servidor.mjs). o = {hoje, regs (do mais novo ao mais antigo), meds, pessoal {chave: valor}}.
      Janela: até 7 dias atrasado e os próximos 3. De fora: contatos da rede (cairia todo dia) e candidatura sem retorno. Aniversário só na véspera e no dia.
@@ -5244,7 +5258,7 @@
   function agendaAviso(o){o=o||{};return agendaDoBanco(o,maisDiasLocal(o.hoje,-7),maisDiasLocal(o.hoje,3),1).map(function(e){
         var r={data:e.data,t:agendaAvisoTexto(e).replace(/\u00a0/g," ")},h=e.ext?"#agenda":e.href;if(h)r.href="./"+h;if(e.reg||e.tipo==="remedio")r.casa=true;if(agendaFinanceiro(e))r.financeiro=true;return r})}
   /* Calendário do iPhone (Lote 7 da excelência, 22/12/2026): a mesma Agenda num arquivo de calendário (iCalendar, RFC 5545), dos últimos 30 dias ao próximo ano. Só leitura.
-     Fora: conta e boleto (decisão do dono: finanças não saem do site), validade de remédio, aviso do sistema e data impossível. Lembrete com hora vira evento de 30 minutos no horário de Brasília; o resto, dia inteiro. */
+     Fora: conta e boleto (decisão do dono: finanças não saem do site), validade de remédio, aviso do sistema e data impossível. Lembrete com hora vira evento no horário de Brasília, com a duração escolhida (ou 30 minutos); o resto, dia inteiro. */
   function icsTexto(t){return String(t==null?"":t).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g,"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
   /* linha com mais de 75 bytes é dobrada (continua na próxima, começando com um espaço), sem cortar uma letra acentuada no meio */
   function icsDobrar(l){var out=[],atual="",n=0,max=75;Array.from(l).forEach(function(c){var p=c.codePointAt(0),b=p<128?1:p<2048?2:p<65536?3:4;if(n+b>max){out.push(atual);atual=" ";n=1}atual+=c;n+=b});out.push(atual);return out.join("\r\n")}
@@ -5252,10 +5266,11 @@
   function agendaCalendario(o){o=o||{};var agora=new Date(o.agora).toISOString().replace(/[-:]|\.\d{3}/g,""),vistos={};
     var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//RAC//Agenda//PT-BR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:RAC","X-WR-TIMEZONE:America/Sao_Paulo","REFRESH-INTERVAL;VALUE=DURATION:PT1H","X-PUBLISHED-TTL:PT1H"];
     agendaDoBanco(o,maisDiasLocal(o.hoje,-30),maisDiasLocal(o.hoje,365),365).forEach(function(e){if(agendaFinanceiro(e)||e.tipo==="sistema"||e.tipo==="remedio"||!/^\d{4}-\d{2}-\d{2}$/.test(e.data)||isNaN(Date.parse(e.data)))return;
-      var hora=e.lembrete&&/^([01]\d|2[0-3]):[0-5]\d$/.test(String(e.lembrete.hora||""))?e.lembrete.hora:"",t=hora?String(e.t):agendaAvisoTexto(e).replace(/\u00a0/g," "),id=icsId(e.data+"|"+hora+"|"+t);
+      var hora=e.lembrete&&/^([01]\d|2[0-3]):[0-5]\d$/.test(String(e.lembrete.hora||""))?e.lembrete.hora:"",t=hora?String(e.t):agendaAvisoTexto(e).replace(/\u00a0/g," "),id=icsId(e.lembrete&&e.lembrete.id?"lembrete|"+e.lembrete.id:e.data+"|"+hora+"|"+t);   /* pelo id, mudar o compromisso move o evento em vez de criar outro */
       if(vistos[id])return;vistos[id]=1;L.push("BEGIN:VEVENT","UID:"+id+"@rac","DTSTAMP:"+agora);
-      if(hora){var ini=Date.parse(e.data+"T"+hora+":00-03:00"),z=function(x){return new Date(x).toISOString().replace(/[-:]|\.\d{3}/g,"")};L.push("DTSTART:"+z(ini),"DTEND:"+z(ini+18e5))}
+      if(hora){var ini=Date.parse(e.data+"T"+hora+":00-03:00"),z=function(x){return new Date(x).toISOString().replace(/[-:]|\.\d{3}/g,"")};L.push("DTSTART:"+z(ini),"DTEND:"+z(ini+(e.lembrete.dur||30)*6e4))}
       else L.push("DTSTART;VALUE=DATE:"+e.data.replace(/-/g,""),"DTEND;VALUE=DATE:"+maisDiasLocal(e.data,1).replace(/-/g,""));
+      if(e.lembrete&&e.lembrete.obs)L.push("DESCRIPTION:"+icsTexto(e.lembrete.obs));
       L.push("SUMMARY:"+icsTexto(t),"TRANSP:TRANSPARENT","END:VEVENT")});
     L.push("END:VCALENDAR");return L.map(icsDobrar).join("\r\n")+"\r\n"}
   /* ===== Preparar consulta (Lote 7 da excelência, 22/12/2026). Regras puras: os registros de UMA pessoa e o dia de hoje; devolve {ultima, desde, secoes:[{t, linhas}]}, só com o que existe.
@@ -7882,7 +7897,7 @@
     MON_PROCESSOS:MON_PROCESSOS,MON_JANELA_MS:MON_JANELA_MS,monCron:monCron,monCronProxima:monCronProxima,monCronAnterior:monCronAnterior,monDeRotina:monDeRotina,monDeNewsletter:monDeNewsletter,
     monDeRadar:monDeRadar,monDeFiscal:monDeFiscal,monDeInbox:monDeInbox,monDeGithub:monDeGithub,MON_RODANDO_MAX:MON_RODANDO_MAX,MON_CAT:MON_CAT,monPainel:monPainel,monFiltro:monFiltro,monRobos:monRobos,monAvaliar:monAvaliar,monResumo:monResumo,
     TREINO_OCULTOS:TREINO_OCULTOS,sauNomeTipo:sauNomeTipo,sauNomeAtiv:sauNomeAtiv,HOJE_FONTES:HOJE_FONTES,hojeReais:hojeReais,hojeEstadoFontes:hojeEstadoFontes,hojePrioridade:hojePrioridade,hojeNivel:hojeNivel,PRI_VALIDADE_CALC:PRI_VALIDADE_CALC,priPontos:priPontos,priNivel:priNivel,priId:priId,priFollowup:priFollowup,priItem:priItem,priOportunidade:priOportunidade,priOrdenar:priOrdenar,priSelecionar:priSelecionar,priSaude:priSaude,hojeItem:hojeItem,hojeDedup:hojeDedup,hojeOrdenar:hojeOrdenar,
-    hojeFinancas:hojeFinancas,hojeSaude:hojeSaude,hojeVagas:hojeVagas,hojeItens:hojeItens,hojePrazoHoje:hojePrazoHoje,hojeChaveItem:hojeChaveItem,hojeAdiadosLer:hojeAdiadosLer,lembNovo:lembNovo,hojeAdiar:hojeAdiar,hojeSepararAdiados:hojeSepararAdiados,hojeMudancas:hojeMudancas,hojeLimpar:hojeLimpar,hojeContexto:hojeContexto,hojeChave:hojeChave,hojeTextoChave:hojeTextoChave,hojeRuido:hojeRuido,hojeSemHoras:hojeSemHoras,hojeFontesUteis:hojeFontesUteis,hojeQualidadeFontes:hojeQualidadeFontes,HOJE_PESSOAIS:HOJE_PESSOAIS,
+    hojeFinancas:hojeFinancas,hojeSaude:hojeSaude,hojeVagas:hojeVagas,hojeItens:hojeItens,hojePrazoHoje:hojePrazoHoje,hojeChaveItem:hojeChaveItem,hojeAdiadosLer:hojeAdiadosLer,lembNovo:lembNovo,LEMB_DURACOES:LEMB_DURACOES,LEMB_ALERTAS:LEMB_ALERTAS,LEMB_ALERTAS_DIA:LEMB_ALERTAS_DIA,lembAlerta:lembAlerta,lembQuandoAvisa:lembQuandoAvisa,lembAvisoCorpo:lembAvisoCorpo,hojeAdiar:hojeAdiar,hojeSepararAdiados:hojeSepararAdiados,hojeMudancas:hojeMudancas,hojeLimpar:hojeLimpar,hojeContexto:hojeContexto,hojeChave:hojeChave,hojeTextoChave:hojeTextoChave,hojeRuido:hojeRuido,hojeSemHoras:hojeSemHoras,hojeFontesUteis:hojeFontesUteis,hojeQualidadeFontes:hojeQualidadeFontes,HOJE_PESSOAIS:HOJE_PESSOAIS,
     IA_AVISOS_PADRAO:IA_AVISOS_PADRAO,iaCustoChamada:iaCustoChamada,iaUsdFino:iaUsdFino,iaDiaBR:iaDiaBR,iaMonitor:iaMonitor,iaClasse:iaClasse,iaInformadoProvedor:iaInformadoProvedor,iaStatusCustos:iaStatusCustos,iaOpcoes:iaOpcoes,iaHistorico:iaHistorico,IA_CLASSES:IA_CLASSES,hojeDefasagem:hojeDefasagem,hojeCitados:hojeCitados,
     CO_LOJAS:CO_LOJAS,CO_CATEGORIAS:CO_CATEGORIAS,CO_DOC_NOME:CO_DOC_NOME,coCategoria:coCategoria,coNum:coNum,coData:coData,coPagamento:coPagamento,coRecorrencia:coRecorrencia,coLerTexto:coLerTexto,
     coLerNFe:coLerNFe,coLerCSV:coLerCSV,coConferir:coConferir,coNumeroPedido:coNumeroPedido,coDuplicata:coDuplicata,coLimparTexto:coLimparTexto,coLimparExtraido:coLimparExtraido,coMesclar:coMesclar,coDespesas:coDespesas,coRegra:coRegra,coValorDespesa:coValorDespesa,coResumo:coResumo,coRotulo:coRotulo,coDeBanco:coDeBanco,coPrecoLiquido:coPrecoLiquido,coMultipack:coMultipack,coDescontos:coDescontos,coSegmentoDe:coSegmentoDe,coPedidoNoPreco:coPedidoNoPreco,coItemNoPreco:coItemNoPreco,coRecorrencias:coRecorrencias,coPrecos:coPrecos,CO_GRAVAR_CAMPOS:CO_GRAVAR_CAMPOS,CO_GRAVAR_ITEM:CO_GRAVAR_ITEM,CO_GRAVAR_DOC:CO_GRAVAR_DOC,CO_DOC_TIPOS:CO_DOC_TIPOS,CO_GRAVAR_PROTEGIDOS:CO_GRAVAR_PROTEGIDOS,coOrigemDe:coOrigemDe,coItemGravar:coItemGravar,coPayloadGravar:coPayloadGravar,coDocPayload:coDocPayload,coPayloadSoDocs:coPayloadSoDocs,CO_COMPLEMENTO_CAMPOS:CO_COMPLEMENTO_CAMPOS,coComplementoAnexo:coComplementoAnexo,coDivergenciasAnexo:coDivergenciasAnexo,coPayloadAnexar:coPayloadAnexar,coErroGravar:coErroGravar,coLojaDe:coLojaDe,coItemTotal:coItemTotal,coItemHist:coItemHist,coNatureza:coNatureza,coProdutoResumo:coProdutoResumo,coDetalhe:coDetalhe,coCategoriaItem:coCategoriaItem,coPedidoPartes:coPedidoPartes,coDetalheLoja:coDetalheLoja,coDetalheCategoria:coDetalheCategoria,

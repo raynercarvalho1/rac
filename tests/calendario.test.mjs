@@ -26,6 +26,11 @@ test("arquivo: válido, com lembrete no horário de Brasília, dia inteiro no re
   assert.equal(new Set(a.match(/^UID:.*$/gm)).size, a.match(/^UID:.*$/gm).length); assert.deepEqual(a.match(/^UID:.*$/gm), abertas(agendaCalendario(BASE())).match(/^UID:.*$/gm), "o mesmo evento mantém o mesmo número");
 });
 
+test("compromisso: duração e anotação vão para o iPhone; mudar a hora move o mesmo evento", () => {
+  const com = (l) => { const b = BASE(); b.pessoal.lembretes = [{ id: "c1", data: "2026-12-23", t: "Consulta", hora: "14:00", dur: 90, obs: "Sala 2; térreo", ...l }]; return abertas(agendaCalendario(b)); }, a = com({}), b = com({ hora: "16:00", t: "Consulta nova" });
+  assert.match(a, /DTSTART:20261223T170000Z\r\nDTEND:20261223T183000Z\r\nDESCRIPTION:Sala 2\\; térreo\r\nSUMMARY:Consulta\r\n/); const uid = (t) => t.match(/UID:(\S+)\r\nDTSTAMP:\S+\r\nDTSTART:20261223/)[1]; assert.equal(uid(a), uid(b));
+});
+
 /* a função calendario() de verdade, recortada do index.ts, com banco falso */
 function endpoint({ linhas = [], erro = null, base = async () => ({ regs: [], meds: [], pessoal: {} }) } = {}) {
   const T = ler("supabase/functions/garmin/index.ts"), i = T.indexOf("async function calendario("), j = T.indexOf("/* pedidos dos atalhos", i), logs = [], pedidos = [];
@@ -56,7 +61,7 @@ test("travas: GET só serve o calendário; o site guarda só a impressão digita
 for (const tema of ["light", "dark"]) test(`cartão da Agenda no iPhone (${tema}): criar mostra o endereço uma vez, com a impressão certa guardada; desligar apaga; falha ao desligar avisa`, { skip: pular, timeout: 90000 }, async () => {
   const { pag, erros, fechar } = await abrirApp({ tema, largura: 440, altura: 956, hash: "#agenda", tabelas: { pessoal: [] }, contexto: { isMobile: true, hasTouch: true } });
   try {
-    pag.on("dialog", (d) => d.accept()); const c = pag.locator(".ag-iphone"); await c.getByRole("button", { name: "Criar o endereço" }).waitFor({ timeout: 20000 });
+    pag.on("dialog", (d) => d.accept()); const c = pag.locator(".ag-iphone"); await c.locator("summary").tap({ timeout: 20000 }); await c.getByRole("button", { name: "Criar o endereço" }).waitFor({ timeout: 20000 });
     await pag.evaluate(() => { window.__falha = null; window.pessoalGravar = (k, v, p) => { window.PESSOAL[k] = v; setTimeout(() => p && p(window.__falha), 0); }; });
     await c.getByRole("button", { name: "Criar o endereço" }).tap(); const a = c.getByRole("link", { name: "Assinar no Calendário" }); await a.waitFor();
     const url = await a.getAttribute("href"), tok = url.split("?cal=")[1]; assert.match(url, /^webcal:\/\/[^/]+\/functions\/v1\/garmin\?cal=[\w-]{43}$/);

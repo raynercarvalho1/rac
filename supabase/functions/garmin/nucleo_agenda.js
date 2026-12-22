@@ -56,6 +56,9 @@
     var d=String((c.datas||{}).candidatei||"").slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return nada;
     var data=String(c.followupEm||"").slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(data))data=somaDiasISO(d,5);
     var dias=hojeDias(hoje,data);return {estado:dias<-PRI_VALIDADE_CALC?"sem_retorno":"ativo",data:data,dias:dias,desde:d}}
+  function lembFim(l){if(!l.hora||!l.dur)return "";var m=(+l.hora.slice(0,2)*60+ +l.hora.slice(3)+l.dur)%1440;return ("0"+Math.floor(m/60)).slice(-2)+":"+("0"+m%60).slice(-2)}
+  function lembSub(l){return "lembrete"+(l.hora?" · "+(lembFim(l)?l.hora+" às "+lembFim(l):"às "+l.hora):"")+(l.obs?" · "+String(l.obs).replace(/\s+/g," ").slice(0,80):"")}
+  function lembAvisoCorpo(l,hoje){var n=hojeDias(hoje,l.data);return (n===0?"Hoje":n===1?"Amanhã":dataBRDe(l.data).slice(0,5))+(l.hora?" às "+l.hora:"")}
   function maisDiasLocal(iso,n){var d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
   function dataBRDe(iso){var p=String(iso).split("-");return p[2]+"/"+p[1]+"/"+p[0]}
   function reaisDe(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
@@ -95,7 +98,7 @@
       /* Remédios em casa: validade nos próximos 30 dias ou vencida (NUCLEO.medAgenda; dono e casa) */
       (e.remedios||[]).forEach(function(m){add(m.data,m.t,m.sub,"remedio","#remedios",{id:m.id,pre:"Validade",ico:"💊"})});
       (e.aniversarios||[]).forEach(function(x){if(e.niverTodos||x.dias<=7||(x.fav&&x.dias<=30))add(maisDiasLocal(hoje,x.dias),x.nome,"aniversário"+(x.fav?" · marcado":""), "niver","#aniversarios",{pre:"Aniversário de"})});
-      (e.lembretes||[]).forEach(function(l){if(!l.feito)add(l.data,l.t,"lembrete"+(l.hora?" · às "+l.hora:""),"lembrete","",{lembrete:l})});
+      (e.lembretes||[]).forEach(function(l){if(!l.feito)add(l.data,l.t,lembSub(l),"lembrete","",{lembrete:l})});
       /* carreira: 5 dias depois de se candidatar sem resposta, hora do follow-up. É um prazo CALCULADO (priFollowup): vale até 10 dias depois de vencer;
          depois vira "sem retorno" (só apresentação: o resultado real da candidatura não é tocado). Resultado preenchido ou follow-up feito: nada. */
       (e.candidaturas||[]).forEach(function(c){var f=priFollowup(c,hoje);if(f.estado==="nenhum")return;
@@ -105,7 +108,8 @@
       if(!e.ultimoBackup||e.ultimoBackup<maisDiasLocal(hoje,-30))add(hoje,"Baixar um backup do site",e.ultimoBackup?"o último foi em "+dataBRDe(e.ultimoBackup):"nunca foi feito","sistema","#sistema",{prazo:"calculado"});
       /* o backup automático de domingo (no cofre privado do servidor): se o mais novo tiver mais de 9 dias, alguma coisa parou */
       if(e.backup&&e.backup.lido){var ult=e.backup.ultimo;if(!ult||ult<maisDiasLocal(hoje,-9))add(hoje,"O backup automático de domingo não rodou",ult?"o último é de "+dataBRDe(ult):"ainda não há nenhum no servidor","sistema","#sistema",{prazo:"calculado"})}}
-    return ev.sort(function(a,b){return a.data.localeCompare(b.data)})}
+    /* no mesmo dia, os compromissos com hora em ordem de hora, depois do que é do dia inteiro */
+    function hh(x){return x.lembrete&&x.lembrete.hora||""}return ev.sort(function(a,b){return a.data.localeCompare(b.data)||hh(a).localeCompare(hh(b))})}
   var AGA_FAM={eddie:{n:"Eddie"},olivia:{n:"Olivia"},civic:{n:"Civic",veic:true},moto:{n:"Moto",veic:true},docs:{n:"Documentos",docs:true}};   /* igual a FAM (js/fonte-familia.js); há teste */
   function agendaAvisoTexto(e){var p=String(e.sub||"").split(" · "),x=e.pre||"";
     if(e.tipo==="familia"||e.tipo==="veiculo"||e.tipo==="docs")return x+": "+String(e.t).replace(/^Fim d/,"fim d");
@@ -132,10 +136,11 @@
   function agendaCalendario(o){o=o||{};var agora=new Date(o.agora).toISOString().replace(/[-:]|\.\d{3}/g,""),vistos={};
     var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//RAC//Agenda//PT-BR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:RAC","X-WR-TIMEZONE:America/Sao_Paulo","REFRESH-INTERVAL;VALUE=DURATION:PT1H","X-PUBLISHED-TTL:PT1H"];
     agendaDoBanco(o,maisDiasLocal(o.hoje,-30),maisDiasLocal(o.hoje,365),365).forEach(function(e){if(agendaFinanceiro(e)||e.tipo==="sistema"||e.tipo==="remedio"||!/^\d{4}-\d{2}-\d{2}$/.test(e.data)||isNaN(Date.parse(e.data)))return;
-      var hora=e.lembrete&&/^([01]\d|2[0-3]):[0-5]\d$/.test(String(e.lembrete.hora||""))?e.lembrete.hora:"",t=hora?String(e.t):agendaAvisoTexto(e).replace(/\u00a0/g," "),id=icsId(e.data+"|"+hora+"|"+t);
+      var hora=e.lembrete&&/^([01]\d|2[0-3]):[0-5]\d$/.test(String(e.lembrete.hora||""))?e.lembrete.hora:"",t=hora?String(e.t):agendaAvisoTexto(e).replace(/\u00a0/g," "),id=icsId(e.lembrete&&e.lembrete.id?"lembrete|"+e.lembrete.id:e.data+"|"+hora+"|"+t);   /* pelo id, mudar o compromisso move o evento em vez de criar outro */
       if(vistos[id])return;vistos[id]=1;L.push("BEGIN:VEVENT","UID:"+id+"@rac","DTSTAMP:"+agora);
-      if(hora){var ini=Date.parse(e.data+"T"+hora+":00-03:00"),z=function(x){return new Date(x).toISOString().replace(/[-:]|\.\d{3}/g,"")};L.push("DTSTART:"+z(ini),"DTEND:"+z(ini+18e5))}
+      if(hora){var ini=Date.parse(e.data+"T"+hora+":00-03:00"),z=function(x){return new Date(x).toISOString().replace(/[-:]|\.\d{3}/g,"")};L.push("DTSTART:"+z(ini),"DTEND:"+z(ini+(e.lembrete.dur||30)*6e4))}
       else L.push("DTSTART;VALUE=DATE:"+e.data.replace(/-/g,""),"DTEND;VALUE=DATE:"+maisDiasLocal(e.data,1).replace(/-/g,""));
+      if(e.lembrete&&e.lembrete.obs)L.push("DESCRIPTION:"+icsTexto(e.lembrete.obs));
       L.push("SUMMARY:"+icsTexto(t),"TRANSP:TRANSPARENT","END:VEVENT")});
     L.push("END:VCALENDAR");return L.map(icsDobrar).join("\r\n")+"\r\n"}
-export { agendaAviso, agendaCalendario };
+export { agendaAviso, agendaCalendario, lembAvisoCorpo };

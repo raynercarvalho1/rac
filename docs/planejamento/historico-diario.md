@@ -4212,3 +4212,19 @@ Família e da Casa.
 
 - Primeira cópia real e ensaio com o arquivo da chave.
 - Lista de compras: espelho da nota do Notas ou retirada, conforme o teste no iPhone do dono.
+
+## 22/12/2026 · Compromisso na Agenda (pedido do dono)
+
+### 1. O que fizemos
+
+- O dono assinou o calendário no iPhone real: a prévia trouxe os eventos, então o endereço funciona. Mas a ferramenta não se explicava: ele queria criar compromissos com título, hora e alerta, e o cartão ficava no fim da página.
+- A Agenda ganhou "+ Novo compromisso" dentro do calendário, no dia escolhido, com hora, duração, alerta e anotação; tocar num compromisso edita ou exclui. A assinatura do iPhone foi para logo abaixo do calendário, recolhida e explicada.
+- CI: os testes de tela buscavam fontes, escudos e o script do Google na internet; um site lento lá prendia a abertura da página e reprovava um teste ao acaso (PR #342). Agora esses endereços nem são procurados nos testes.
+
+### 2. O que estamos fazendo
+
+- PR do compromisso (site 2026-12-22.10, migration 110 e função `garmin`): falta CI, merge, aplicar a 110, publicar e conferir.
+
+### 3. O que vamos fazer
+
+- Conferir com o dono o primeiro alerta real no iPhone.

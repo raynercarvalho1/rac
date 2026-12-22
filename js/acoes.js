@@ -35,7 +35,7 @@
     {id:"lista-tarefa",rot:"Tarefa da casa",ico:"familia",rota:"lista",ir:"form:tarefa",telas:["lista","workspace"],dest:["lista","workspace"],casa:true,ordem:20}]);
 
   acaoDeclarar("agenda","Agenda",[
-    {id:"lembrete",rot:"Lembrete com data",desc:"Entra na Agenda",ico:"agenda",rota:"agenda",ir:"form:lembrete",telas:["agenda","workspace","mba","carreira","estudos","vagas"],dest:["agenda","*"],ordem:10},
+    {id:"lembrete",rot:"Compromisso",desc:"Com hora e alerta",ico:"agenda",rota:"agenda",ir:"form:lembrete",telas:["agenda","workspace","mba","carreira","estudos","vagas"],dest:["agenda","*"],ordem:10},
     {id:"aniversario",rot:"Aniversário",ico:"agenda",rota:"aniversarios",ir:"foco:#aniversarios:#f-nome",telas:["aniversarios"],dest:["aniversarios"],ordem:20}]);
 
   acaoDeclarar("veiculos","Veículos",[

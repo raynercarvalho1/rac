@@ -4,7 +4,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { resumoAlertasPreco } from "./alertas_preco.ts";
 import { cuCanaisValidos, cuDeNotas, cuDeOnline, cuDeDelivery, cuUnificar, cuSemanaAviso, coDeBanco } from "./nucleo_compras.js";
-import { agendaAviso, agendaCalendario } from "./nucleo_agenda.js";
+import { agendaAviso, agendaCalendario, lembAvisoCorpo } from "./nucleo_agenda.js";
 import { napperArquivo } from "./nucleo_napper.js";
 import { lembreteTentaDeNovo, diaDeMercado, fraseChuva, montarBriefing, montarManha, montarNoite, filtrarResumo, secoesDoResumo, naHoraDaSemana, servicoDePush, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
@@ -717,7 +717,7 @@ const TIPOS_ROTINA = ["rotina", "garmin_repescagem", "backup", "lembretes", "res
 async function lembretesComHora(adm: Sb, uid: string): Promise<string[]> {
   const { data, error } = await adm.rpc("lembretes_devidos", { p_uid: uid });
   if (error) throw error;
-  const devidos = (data ?? []) as { chave: string; t: string; hora: string }[], res: string[] = [];
+  const devidos = (data ?? []) as { chave: string; t: string; data: string; hora: string }[], res: string[] = [];
   if (!devidos.length) return res;
   const { data: m, error: e1 } = await adm.from("pessoal").select("valor").eq("user_id", uid).eq("chave", "lembretesAvisados").maybeSingle();
   if (e1) throw e1;
@@ -727,7 +727,7 @@ async function lembretesComHora(adm: Sb, uid: string): Promise<string[]> {
   for (const k of Object.keys(tentativas)) if (!devidos.some((l) => l.chave === k)) delete tentativas[k];
   for (const l of devidos) {
     let r = "falhou";
-    try { r = await pushPara(adm, uid, { titulo: l.t, corpo: "Lembrete das " + l.hora, url: "./#agenda", tag: "lembrete-" + l.chave }, "agenda", "lembrete"); } catch (e) {   /* um que falha não segura os outros */
+    try { r = await pushPara(adm, uid, { titulo: l.t, corpo: lembAvisoCorpo(l, agoraBrasilia(new Date()).dia), url: "./#agenda", tag: "lembrete-" + l.chave }, "agenda", "lembrete"); } catch (e) {   /* um que falha não segura os outros */
       await adm.from("erros").insert({ user_id: uid, origem: "rotina: lembrete com hora", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
     }
     res.push(r);

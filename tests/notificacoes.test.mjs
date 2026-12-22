@@ -15,6 +15,7 @@ const N = globalThis.RACnucleo;
 const ler = (a) => fs.readFileSync(new URL("../" + a, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const S96 = ler("supabase/096_central_notificacoes.sql"), S106 = ler("supabase/106_aviso_da_casa_e_napper.sql"), S107 = ler("supabase/107_lembrete_com_hora.sql");
 
+const S110 = ler("supabase/110_compromisso_alerta.sql");
 const S108 = ler("supabase/108_lembrete_agendamento.sql");
 
 /* ---------- o catálogo ---------- */
@@ -288,6 +289,24 @@ test("107: só o lembrete com hora vencido há menos de 1 hora, aberto, do dono 
   for (const [c, t] of [["agenda", "lembrete"], ["casa", "napper"]]) { assert.equal((await destinos(db, R, c, t)).status, "enviado"); assert.equal((await destinos(db, FE, c, t)).status, "bloqueado", "a Fernanda não recebe"); }
 });
 
+test("110: o alerta sai na antecedência escolhida, igual à conta do site; o que já existia continua igual", { skip: !PGlite }, async () => {
+  const db = await banco(); await db.exec("create table if not exists public.compras (id int); create table if not exists public.bebe (id int); create table if not exists public.registros (id int);");
+  await db.exec(S106); await db.exec(S107); await db.exec(S110); await db.exec(S110);
+  const br = (min) => { const d = new Date(Date.now() - 3 * 3600e3 + min * 60e3).toISOString(); return { data: d.slice(0, 10), hora: d.slice(11, 16) }; };
+  const devidos = async () => (await como(db, null, "select public.lembretes_devidos(null) as d", [], "service_role"))[0].d;
+  const gravar = (chave, v) => db.query("insert into public.pessoal (user_id, chave, valor) values ($1, $2, $3) on conflict (user_id, chave) do update set valor = excluded.valor", [R, chave, JSON.stringify(v)]);
+  const agora = new Date(Date.now() - 3 * 3600e3), noDia = -(agora.getUTCHours() * 60 + agora.getUTCMinutes()) + 2;   /* dia inteiro com o alerta há 2 minutos */
+  const L = [N.lembNovo("velho", br(-3).data, "Na hora", br(-3).hora), N.lembNovo("antes", br(28).data, "30 antes", br(28).hora, { alerta: "30", dur: 60 }), N.lembNovo("cedo", br(40).data, "Ainda não", br(40).hora, { alerta: "30" }),
+    N.lembNovo("sem", br(-3).data, "Sem alerta", br(-3).hora, { alerta: "sem" }), N.lembNovo("semana", br(10078).data, "1 semana", br(10078).hora, { alerta: "10080" }), { id: "dia", data: br(0).data, t: "Dia inteiro", alerta: String(noDia) },
+    N.lembNovo("diaMudo", br(0).data, "Dia sem alerta", "", { alerta: "sem" }), { id: "ruim", data: br(0).data, t: "x", hora: br(0).hora, alerta: "abc" }, { id: "ruim2", data: br(0).data, t: "x", alerta: "1; drop" }];
+  await gravar("lembretes", L); const d = await devidos();
+  const esperado = L.filter((l) => { const q = /^(sem|-?\d+)$/.test(l.alerta ?? "0") && N.lembQuandoAvisa(l), t = q && Date.parse(q + ":00Z") + 3 * 3600e3; return q && t <= Date.now() && t > Date.now() - 3600e3; }).map((l) => l.id);
+  assert.deepEqual(d.map((x) => x.id), ["velho", "antes", "semana", "dia"].filter((x) => esperado.includes(x))); assert.deepEqual(esperado.sort(), ["antes", "dia", "semana", "velho"], "o site faz a mesma conta");
+  assert.equal(d[0].chave, `velho|${L[0].data}T${L[0].hora}`, "a chave antiga não muda: nada repete"); assert.match(d[1].chave, /\|30$/);
+  await gravar("lembretesAvisados", { feitos: Object.fromEntries(d.map((x) => [x.chave, "2026-12-22"])) }); assert.deepEqual(await devidos(), []);
+  await gravar("lembretes", [{ ...L[1], ...br(-1), alerta: undefined }]); assert.equal((await devidos()).length, 1, "trocou o alerta: avisa de novo"); await falha(como(db, R, "select public.lembretes_devidos(null)"));
+});
+
 test("107: o servidor marca só depois de enviar, a rotina tem o seu tipo e o aviso do Napper não leva os números para a tela bloqueada", () => {
   const G = ler("supabase/functions/garmin/index.ts"), f = G.slice(G.indexOf("async function lembretesComHora"), G.indexOf("/* pedidos dos atalhos"));
   assert.ok(f.indexOf("pushPara(") < f.indexOf("feitos[l.chave] =")); assert.match(G, /corpoRotina\?\.tipo === "lembretes"/); assert.match(G, /!TIPOS_ROTINA\.includes\(corpoRotina\.tipo\)\) return responder/);
@@ -300,6 +319,10 @@ test("107: o servidor marca só depois de enviar, a rotina tem o seu tipo e o av
 
 test("lembNovo: a hora é opcional e a inválida é ignorada; a Agenda mostra a hora", () => {
   assert.deepEqual(N.lembNovo("l1", "2026-12-23", " Dentista ", "14:30"), { id: "l1", data: "2026-12-23", t: "Dentista", hora: "14:30" });
+  assert.deepEqual(N.lembNovo("a", "2026-12-23", "X", "14:30", { dur: "60", alerta: "30", obs: " Sala 2 " }), { id: "a", data: "2026-12-23", t: "X", hora: "14:30", dur: 60, obs: "Sala 2", alerta: "30" });
+  assert.deepEqual(N.lembNovo("a", "2026-12-23", "X", "", { dur: "60", alerta: "sem", obs: "" }), { id: "a", data: "2026-12-23", t: "X" }, "o padrão não é gravado; dia inteiro não tem duração"); assert.equal("alerta" in N.lembNovo("a", "2026-12-23", "X", "10:00", { alerta: "1;x" }), false);
+  assert.equal(N.lembQuandoAvisa({ data: "2026-12-23", hora: "00:10", alerta: "30" }), "2026-12-22T23:40"); assert.equal(N.lembQuandoAvisa({ data: "2026-12-23", alerta: "-540" }), "2026-12-23T09:00"); assert.equal(N.lembQuandoAvisa({ data: "2026-12-23", alerta: "900" }), "2026-12-22T09:00"); assert.equal(N.lembQuandoAvisa({ data: "2026-12-23" }), null);
+  assert.deepEqual([["2026-12-22", "14:30"], ["2026-12-23", "14:30"], ["2026-12-29", ""]].map(([data, hora]) => N.lembAvisoCorpo({ data, hora }, "2026-12-22")), ["Hoje às 14:30", "Amanhã às 14:30", "29/12"]);
   for (const x of ["", null, undefined, "24:00", "9:00"]) assert.equal("hora" in N.lembNovo("l1", "2026-12-23", "A", x), false);
 });
 

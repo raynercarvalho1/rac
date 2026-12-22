@@ -22,7 +22,7 @@ function montar({ papel, linhas: base }) {
       then(ok, er) { const d = linhas.filter((l) => f.every(([k, c, v]) => k === "eq" ? l[c] === v : v.includes(l[c]))); return Promise.resolve({ data: d, error: null }).then(ok, er); },
       upsert(o) { upserts.push(o); return Promise.resolve({ error: null }); },
     }; return b; } };
-  const ctx = vm.createContext({ SB, console, Promise, Object, Array, JSON, Date, Math, String, Number, Error, isFinite, parseInt, setTimeout: (f) => { f(); return 1; }, clearTimeout() {},
+  const ctx = vm.createContext({ SB, console, Promise, Object, Array, JSON, Date, Math, String, Number, Error, isFinite, parseInt, setTimeout: (f, ms) => { if (ms < 20000) f(); return 1; }, clearTimeout() {},   /* o prazo de rede de 20 s (GRAV_PRAZO) nunca vence aqui */
     localStorage: { get length() { return Object.keys(ls).length; }, key: (i) => Object.keys(ls)[i], getItem: (k) => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = String(v); }, removeItem: (k) => { delete ls[k]; } },
     SIS: { erros: [], conflitos: {}, falhaSinc: null, ultimaSinc: null, versao: {} }, syncSelo() {}, logErro() {}, hojeAoEntrar() {} });
   vm.runInContext(TRECHO + "\n;globalThis.__t={set:function(p,eu,dono,sb){PAPEL=p;EU=eu;DONO=dono;SB=sb;SEM_TABELA=false},P:function(){return PESSOAL}};", ctx);

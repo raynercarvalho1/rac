@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-21.3",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-21.4",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -612,30 +612,48 @@
       SIS.ultimaSinc=Date.now();SIS.falhaSinc=null;syncSelo()})}
   /* sem a conta (falha de rede ou tabela), usa o que este aparelho guardou */
   function pessoalDaCopia(){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("rac-p-")===0&&podePessoal(k.slice(6))){var cp=copiaLer(k.slice(6));if(cp)PESSOAL[k.slice(6)]=cp.v}}}
-  var gravando={};
+  /* GRAV: por chave, a vez da última gravação pedida (n), a que está no ar (voo), a data da última enviada (env) e quem espera o resultado (avisos). Uma gravação só começa quando a
+     anterior da mesma chave terminou, e a já substituída desiste: sem isso, "Feito" seguido de Desfazer em rede ruim regravava o "Feito" por cima, ou virava conflito consigo mesmo.
+     Todos os que esperam recebem o desfecho da última; rede pendurada é cancelada em 20 s (senão a chave ficaria presa) */
+  var gravando={},GRAV={},GRAV_PRAZO=20000;
+  function gravPrazo(fazer){var ctl=typeof AbortController!=="undefined"?new AbortController():null,t,
+      prazo=new Promise(function(_,nao){t=setTimeout(function(){if(ctl)ctl.abort();nao(new Error("sem resposta em 20 s"))},GRAV_PRAZO)});
+    function sinal(q){return ctl&&q.abortSignal?q.abortSignal(ctl.signal):q}
+    return Promise.race([fazer(sinal),prazo]).then(function(r){clearTimeout(t);return r},function(e){clearTimeout(t);throw e})}
   /* grava na conta sem sobrescrever às cegas: se a conta mudou desde a versão que este aparelho conhece, vira conflito */
   function pessoalGravar(chave,valor,pronto){
     PESSOAL[chave]=valor;copiaGravar(chave,valor,false);syncSelo();
     if(!SB||!podePessoal(chave)||SEM_TABELA){if(pronto)pronto("Guardado só neste aparelho (a conta não respondeu).");return}
     clearTimeout(gravando[chave]);
+    var g=GRAV[chave]||(GRAV[chave]={n:0,voo:null,env:0,avisos:[]}),vez=++g.n;if(pronto)g.avisos.push(pronto);
+    function velha(){return g.n!==vez}
+    function avisar(m){var l=g.avisos;g.avisos=[];l.forEach(function(f){try{f(m)}catch(e){logErro("sincronização",e,{chave:chave})}})}
     gravando[chave]=setTimeout(function tentar(n){
-      SB.from("pessoal").select("valor,atualizado").eq("user_id",pessoalDono()).eq("chave",chave).then(function(r){
+      if(velha())return;
+      if(g.voo){g.voo.then(function(){tentar(n)});return}
+      function livre(){g.voo=null}
+      g.voo=gravPrazo(function(sinal){return sinal(SB.from("pessoal").select("valor,atualizado").eq("user_id",pessoalDono()).eq("chave",chave)).then(function(r){
         if(r.error)throw new Error(r.error.message);
+        if(velha())return;   /* a mais nova lê e decide */
         var cc=(r.data||[])[0],base=SIS.versao[chave];
+        if(cc&&Date.parse(cc.atualizado)===g.env)base=SIS.versao[chave]=cc.atualizado;   /* foi este aparelho que gravou (a resposta se perdeu) */
         if(cc&&base&&Date.parse(cc.atualizado)>Date.parse(base)&&JSON.stringify(cc.valor)!==JSON.stringify(valor)){
           /* a casa não tem a página Sistema para escolher: vale a versão que está na conta (outra pessoa da casa mudou há pouco) */
           if(!isOwner()){PESSOAL[chave]=cc.valor;SIS.versao[chave]=cc.atualizado;copiaGravar(chave,cc.valor,true,cc.atualizado);syncSelo();
-            if(pronto)pronto("Esse dado foi alterado por outra pessoa da casa agora há pouco. Veja a versão atual e refaça a alteração.");return}
+            avisar("Esse dado foi alterado por outra pessoa da casa agora há pouco. Veja a versão atual e refaça a alteração.");return}
           SIS.conflitos[chave]={local:valor,conta:cc.valor,tLocal:Date.now(),tConta:cc.atualizado};syncSelo();
-          if(pronto)pronto("Esse dado mudou em outro aparelho. Escolha qual versão vale em Sistema.");return}
-        var agora=new Date().toISOString();
-        return SB.from("pessoal").upsert({user_id:pessoalDono(),chave:chave,valor:valor,atualizado:agora}).then(function(r2){
+          avisar("Esse dado mudou em outro aparelho. Escolha qual versão vale em Sistema.");return}
+        var agora=new Date().toISOString();g.env=Date.parse(agora);
+        return sinal(SB.from("pessoal").upsert({user_id:pessoalDono(),chave:chave,valor:valor,atualizado:agora})).then(function(r2){
           if(r2.error)throw new Error(r2.error.message);
-          SIS.versao[chave]=agora;copiaGravar(chave,valor,true,agora);SIS.ultimaSinc=Date.now();SIS.falhaSinc=null;syncSelo();if(pronto)pronto("")})
-      }).catch(function(e){
+          SIS.versao[chave]=agora;SIS.ultimaSinc=Date.now();SIS.falhaSinc=null;
+          if(velha()){copiaGravar(chave,PESSOAL[chave],false,agora);syncSelo();return}   /* a mais nova ainda vai subir; a cópia já sabe a versão da conta */
+          copiaGravar(chave,valor,true,agora);syncSelo();avisar("")})
+      })}).catch(function(e){
+        if(velha())return;
         if((n||0)<2){setTimeout(function(){tentar((n||0)+1)},3000);return}
         SIS.falhaSinc="A conta não respondeu ("+e.message+"). O que mudou ficou neste aparelho e sobe sozinho.";logErro("sincronização",e,{chave:chave});
-        if(pronto)pronto("Não salvou na conta ("+e.message+"). Ficou guardado neste aparelho e sobe sozinho na próxima vez.")})},400)}
+        avisar("Não salvou na conta ("+e.message+"). Ficou guardado neste aparelho e sobe sozinho na próxima vez.")}).then(livre,livre)},400)}
   /* O que estava guardado só no navegador (aniversários, amigos do X) sobe uma vez para a conta */
   function migrarDoNavegador(){
     if(SEM_TABELA)return;
@@ -1541,9 +1559,9 @@
   /* RAC Mobile · Lote 4: o iPhone recarregou o app com a câmera ou o seletor da Captura abertos (marca de até 30 min, js/rascunho.js): a folha reabre com o texto guardado */
   function capReabrir(){var m=null;try{m=localStorage.getItem("rac-rasc-reabrir")}catch(e){}if(!m||!isOwner())return;
     precisa(["rascunho"]).then(function(){if(RACrascunho.reabrir(false)!=="captura")return;RACrascunho.reabrir(true);setTimeout(function(){if(!document.getElementById("capfundo"))abrirCaptura()},500)},function(){})}
-  /* inicial: abre direto um formulário rápido (compartilhar de outro app); pre: valores iniciais ({texto}, {link,titulo}, {quem}) */
+  /* inicial: abre direto um formulário rápido (compartilhar de outro app, "+ Novo lembrete" da Agenda); pre: valores iniciais ({texto}, {link,titulo}, {quem}, {data} do lembrete) */
   function abrirCaptura(inicial,pre){
-    fecharCaptura();pre=pre||{};
+    fecharCaptura();pre=pre||{};document.dispatchEvent(new Event("rac-captura"));   /* quem tem aviso na tela (Agenda) fecha: ele ficaria por cima da folha */
     var dono=isOwner(),sec=capSecao(),esc=capEscolha(sec),ctx=capCtxAtual(),R=ROTAS[sec];
     var fundo=h("div",{class:"capfundo",id:"capfundo"}),folha=h("div",{class:"capfolha panel",role:"dialog","aria-label":dono?"Capturar":"Adicionar"});
     fundo.onclick=function(e){if(e.target===fundo)fecharCaptura()};
@@ -1587,8 +1605,8 @@
       if(tipo==="compra"||tipo==="tarefa"){a.placeholder=tipo==="compra"?"Ex.: 2 leite (vírgula separa vários)":"Ex.: trocar a lâmpada da cozinha";a.value=pre.texto||"";f.appendChild(campo(tipo==="compra"?"O que comprar":"O que fazer",a));
         ok.onclick=function(){var v=a.value.trim();if(!v)return a.focus();var itens=v.split(tipo==="compra"?/\s*[,;\n]\s*/:/\s*[;\n]\s*/).filter(Boolean).map(function(t){return {id:novoId(),tipo:tipo,item:t.slice(0,200)}});
           bancoOuFila({t:"lista",acao:"insert",dados:itens}).then(function(r){fim(r,itens.length+(itens.length===1?" item adicionado":" itens adicionados")+(tipo==="compra"?" à lista.":" às tarefas."))}).catch(function(e){st.textContent="Não consegui salvar: "+e.message})}}
-      else if(tipo==="lembrete"){a.placeholder="Ex.: pagar o IPVA";f.appendChild(campo("O quê",a));f.appendChild(campo("Quando",d));
-        ok.onclick=function(){if(!a.value.trim())return a.focus();pessoalGravar("lembretes",[{id:"l"+Date.now().toString(36),data:d.value||hojeISO(),t:a.value.trim()}].concat(PESSOAL.lembretes||[]));pronto("✓ Lembrete na Agenda para "+dataBR(d.value||hojeISO())+".")}}
+      else if(tipo==="lembrete"){a.placeholder="Ex.: pagar o IPVA";if(pre.data)d.value=pre.data;f.appendChild(campo("O quê",a));f.appendChild(campo("Quando",d));
+        ok.onclick=function(){if(!a.value.trim())return a.focus();pessoalGravar("lembretes",[{id:"l"+Date.now().toString(36),data:d.value||hojeISO(),t:a.value.trim()}].concat(PESSOAL.lembretes||[]));pronto("✓ Lembrete na Agenda para "+dataBR(d.value||hojeISO())+".");document.dispatchEvent(new Event("rac-lembrete"))}}   /* a Agenda aberta por baixo se atualiza (js/agenda.js) */
       else if(tipo==="link"){var u=h("input",{type:"url",placeholder:"https://…",value:pre.link||""});a.placeholder="Título (opcional)";a.value=pre.titulo||"";f.appendChild(campo("Link",u));f.appendChild(campo("Título",a));
         ok.onclick=function(){var url=urlAbs(u.value);if(!url)return u.focus();var l=(PESSOAL.salvos||[]).slice();if(!l.some(function(x){return x.u===url}))l.unshift({tipo:"link",t:a.value.trim()||url,u:url,f:"",quando:hojeISO()});pessoalGravar("salvos",l);pronto("✓ Link guardado em Conexões do dia → Guardados.")}}
       else if(tipo==="peso"){opcoes([["olivia","Olivia"],["eddie","Eddie"]]);b.placeholder="Ex.: 6,8";f.appendChild(campo("De quem",sel));f.appendChild(campo("Peso (kg)",b));

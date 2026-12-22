@@ -4137,7 +4137,7 @@ Família e da Casa.
 - **Conferido em produção (só leitura)**: um arquivo de Registros do Napper chegou pelo atalho e entrou; o de Medidas ainda não foi testado. O atalho da nota "Lista de compras" nunca tinha rodado.
 
 ### 2. O que estamos fazendo
-- **Lembrete com hora e confirmação do Napper** (site 2026-12-22.4, migration 107 e função `garmin`): código e testes prontos na branch; publicação ainda não feita.
+- **Lembrete com hora e confirmação do Napper** (site 2026-12-22.4, migrations 107 e 108 e função `garmin`): código e testes prontos na branch; publicação ainda não feita.
 - **Lista de compras pela nota do iPhone**: depende do teste do dono no iPhone, para saber se o atalho entrega o que está marcado.
 
 ### 3. O que vamos fazer

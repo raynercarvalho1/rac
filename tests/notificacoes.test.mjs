@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import { SECOES_RESUMO, secoesDoResumo, filtrarResumo, montarManha } from "../supabase/functions/garmin/resumos.ts";
+import { lembreteTentaDeNovo, SECOES_RESUMO, secoesDoResumo, filtrarResumo, montarManha } from "../supabase/functions/garmin/resumos.ts";
 import { pushPara } from "../supabase/functions/radar/push.ts";
 import { entregar } from "../supabase/functions/rac-inbox/push.ts";
 
@@ -15,7 +15,7 @@ const N = globalThis.RACnucleo;
 const ler = (a) => fs.readFileSync(new URL("../" + a, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const S96 = ler("supabase/096_central_notificacoes.sql"), S106 = ler("supabase/106_aviso_da_casa_e_napper.sql"), S107 = ler("supabase/107_lembrete_com_hora.sql");
 
-const SQL107 = S107.slice(0, S107.lastIndexOf("select cron.unschedule"));   // sem o agendamento: o PGlite não tem pg_cron
+const S108 = ler("supabase/108_lembrete_agendamento.sql");
 
 /* ---------- o catálogo ---------- */
 test("os tipos que mandam push são os mesmos no site (NUCLEO) e no banco (notif_tipo_valido da 107)", () => {
@@ -249,7 +249,7 @@ test("096: só o servidor usa o carteiro; o dono só lê, marca como lido e apag
 test("106: a casa recebe só compras.semana_casa, sem registro; o dono não recebe esse e é ele quem desliga; igual ao site", { skip: !PGlite }, async () => {
   const db = await banco();
   await db.exec("create table if not exists public.compras (id int); create table if not exists public.bebe (id int); create table if not exists public.registros (id int);");
-  await db.exec(S106); await db.exec(S106); await db.exec(SQL107);
+  await db.exec(S106); await db.exec(S106); await db.exec(S107);
   await como(db, FE, "insert into public.push_inscricoes (user_id, endpoint, p256dh, auth) values ($1, 'https://push.exemplo.net/f2', 'p', 'a')", [FE]);
   await falha(como(db, FE, "insert into public.push_inscricoes (user_id, endpoint, p256dh, auth) values ($1, 'https://push.exemplo.net/f3', 'p', 'a')", [R]));
   let d = await destinos(db, FE, "compras", "semana_casa");
@@ -270,7 +270,7 @@ test("106: a casa recebe só compras.semana_casa, sem registro; o dono não rece
 test("107: só o lembrete com hora vencido há menos de 1 hora, aberto, do dono e ainda não avisado é devido; dado estragado não derruba os outros", { skip: !PGlite }, async () => {
   const db = await banco();
   await db.exec("create table if not exists public.compras (id int); create table if not exists public.bebe (id int); create table if not exists public.registros (id int);");
-  await db.exec(S106); await db.exec(SQL107); await db.exec(SQL107);
+  await db.exec(S106); await db.exec(S107); await db.exec(S107);
   const br = (min) => { const d = new Date(Date.now() - 3 * 3600e3 + min * 60e3).toISOString(); return { data: d.slice(0, 10), hora: d.slice(11, 16) }; };
   const devidos = async (u = null) => (await como(db, null, "select public.lembretes_devidos($1) as d", [u], "service_role"))[0].d;
   const gravar = (u, chave, v) => db.query("insert into public.pessoal (user_id, chave, valor) values ($1, $2, $3) on conflict (user_id, chave) do update set valor = excluded.valor", [u, chave, JSON.stringify(v)]);
@@ -290,8 +290,10 @@ test("107: só o lembrete com hora vencido há menos de 1 hora, aberto, do dono 
 
 test("107: o servidor marca só depois de enviar, a rotina tem o seu tipo e o aviso do Napper não leva os números para a tela bloqueada", () => {
   const G = ler("supabase/functions/garmin/index.ts"), f = G.slice(G.indexOf("async function lembretesComHora"), G.indexOf("/* pedidos dos atalhos"));
-  assert.ok(f.indexOf("pushPara(") < f.indexOf("feitos[l.chave] =")); assert.match(G, /corpoRotina\?\.tipo === "lembretes"/);
-  assert.match(S107, /'\{"tipo":"lembretes"\}'/); assert.match(S107, /where public\.lembretes_devidos\(\) <> '\[\]'::jsonb/);
+  assert.ok(f.indexOf("pushPara(") < f.indexOf("feitos[l.chave] =")); assert.match(G, /corpoRotina\?\.tipo === "lembretes"/); assert.match(G, /!TIPOS_ROTINA\.includes\(corpoRotina\.tipo\)\) return responder/);
+  const usados = new Set([...G.matchAll(/corpoRotina\?\.tipo === "([a-z_]+)"/g)].map((x) => x[1])); usados.add("rotina"); assert.deepEqual(JSON.parse(G.match(/const TIPOS_ROTINA = (\[[^\]]+\])/)[1]).sort(), [...usados].sort(), "todo tipo tratado está na lista");
+  assert.deepEqual([["falhou", 0], ["0 de 2 aparelhos", 1], ["0 de 2 aparelhos", 2], ["1 de 2 aparelhos", 0], ["nenhum aparelho com notificações ativas", 0], ["bloqueado (x)", 0]].map((x) => lembreteTentaDeNovo(...x)), [true, true, false, false, false, false]);
+  assert.doesNotMatch(S107, /cron\.schedule/, "o agendamento só na 108, depois da função"); assert.match(S108, /'\{"tipo":"lembretes"\}'/); assert.match(S108, /where public\.lembretes_devidos\(\) <> '\[\]'::jsonb/);
   const m = "Napper: 2 medidas novas da Olivia. A mais recente, de 14/12: 7,5 kg.";
   assert.match(G, /texto\.replace\(\/\^Napper: \/, ""\)\.replace\(\/ A mais recente, de \.\*\$\/, ""\)/); assert.equal(m.replace(/^Napper: /, "").replace(/ A mais recente, de .*$/, ""), "2 medidas novas da Olivia.");
 });

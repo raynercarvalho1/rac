@@ -1,11 +1,9 @@
--- 107 · Lembrete com hora e confirmação do arquivo do Napper (decisões do dono, 22/12/2026). PENDENTE de aplicação. Pode rodar de novo sem erro. Requer a 106 e a função garmin com o tipo "lembretes".
--- ORDEM: a função garmin com o tipo "lembretes" vem ANTES do bloco 3 (o agendamento); a versão anterior trataria {"tipo":"lembretes"} como a rotina das 6h inteira.
+-- 107 · Lembrete com hora e confirmação do arquivo do Napper (decisões do dono, 22/12/2026). PENDENTE de aplicação. Pode rodar de novo sem erro. Requer a 106. O agendamento fica na 108, que só entra depois da função garmin com o tipo "lembretes".
 -- O que muda:
 --   1) o catálogo de avisos ganha agenda.lembrete e casa.napper, os dois só do dono (a casa segue com um único aviso, o da 106);
---   2) lembretes_devidos(): os lembretes com hora que venceram na última hora e ainda não foram avisados (só leitura, só o servidor);
---   3) o job rac-lembretes confere de 5 em 5 minutos e só chama a função quando há algo a avisar.
+--   2) lembretes_devidos(): os lembretes com hora que venceram na última hora e ainda não foram avisados (só leitura, só o servidor).
 -- Sem tabela nova: o lembrete é o mesmo de pessoal.lembretes, com o campo opcional "hora"; a marca do que já foi avisado fica em pessoal.lembretesAvisados.
--- Rollback: select cron.unschedule('rac-lembretes'); drop function public.lembretes_devidos(uuid); e o bloco 1 da 106 de novo.
+-- Rollback: a 108 primeiro; depois drop function public.lembretes_devidos(uuid); e o bloco 1 da 106 de novo.
 begin;
 
 create or replace function public.notif_tipo_valido(p_cat text, p_tipo text) returns boolean
@@ -51,17 +49,6 @@ grant execute on function public.lembretes_devidos(uuid) to service_role;
 commit;
 notify pgrst, 'reload schema';
 
-select cron.unschedule('rac-lembretes') where exists (select 1 from cron.job where jobname = 'rac-lembretes');
-select cron.schedule('rac-lembretes', '*/5 * * * *', $cmd$
-  select net.http_post(
-    url := 'https://hofnhbxnfebfnncwxrds.supabase.co/functions/v1/garmin',
-    headers := jsonb_build_object('Content-Type', 'application/json',
-      'x-rac-rotina', (select decrypted_secret from vault.decrypted_secrets where name = 'rac_rotina')),
-    body := '{"tipo":"lembretes"}'::jsonb,
-    timeout_milliseconds := 60000)
-  where public.lembretes_devidos() <> '[]'::jsonb
-$cmd$);
-
 -- conferir depois (só leitura):
---   select jobname, schedule, active from cron.job where jobname = 'rac-lembretes';
 --   select public.notif_tipo_valido('agenda', 'lembrete'), public.lembretes_devidos();
+--   select has_function_privilege('anon', 'public.lembretes_devidos(uuid)', 'execute'), has_function_privilege('authenticated', 'public.lembretes_devidos(uuid)', 'execute');   -- false, false

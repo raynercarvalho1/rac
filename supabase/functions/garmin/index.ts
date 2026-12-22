@@ -5,7 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { resumoAlertasPreco } from "./alertas_preco.ts";
 import { cuCanaisValidos, cuDeNotas, cuDeOnline, cuDeDelivery, cuUnificar, cuSemanaAviso, coDeBanco } from "./nucleo_compras.js";
 import { napperArquivo } from "./nucleo_napper.js";
-import { diaDeMercado, fraseChuva, montarBriefing, montarManha, montarNoite, filtrarResumo, secoesDoResumo, rotaDoRegistro, registroFechado, naHoraDaSemana, servicoDePush, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
+import { lembreteTentaDeNovo, diaDeMercado, fraseChuva, montarBriefing, montarManha, montarNoite, filtrarResumo, secoesDoResumo, rotaDoRegistro, registroFechado, naHoraDaSemana, servicoDePush, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
 import { seriesParaGuardar, TIPOS_FORCA } from "./series.ts";
 import { chaveDia, chaveTreino, fatosDia, fatosTreino, linhaManha, type LinhaSeries } from "./saude_ia.ts";
@@ -712,7 +712,8 @@ async function napperAvisar(adm: Sb, uid: string, texto: string, ok: boolean) {
     await pushPara(adm, uid, { titulo: ok ? "Napper: arquivo recebido" : "Napper: confira o arquivo", corpo: texto.replace(/^Napper: /, "").replace(/ A mais recente, de .*$/, ""), url: ok ? "./#olivia" : "./#captura", tag: "napper" }, "casa", "napper");
   } catch (e) { await adm.from("erros").insert({ user_id: uid, origem: "atalho: aviso do Napper", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); }
 }
-/* lembretes com hora (107): o job rac-lembretes só chama quando há algum devido. A marca vem depois do envio: se o envio falhar, a próxima volta (5 minutos) tenta de novo por até uma hora. */
+/* lembretes com hora (107): o job rac-lembretes só chama quando há algum devido. A marca vem depois do envio. */
+const TIPOS_ROTINA = ["rotina", "garmin_repescagem", "backup", "lembretes", "resumo", "garmin_series"];
 async function lembretesComHora(adm: Sb, uid: string): Promise<string[]> {
   const { data, error } = await adm.rpc("lembretes_devidos", { p_uid: uid });
   if (error) throw error;
@@ -722,10 +723,18 @@ async function lembretesComHora(adm: Sb, uid: string): Promise<string[]> {
   if (e1) throw e1;
   const limite = iso(new Date(Date.now() - 7 * 864e5)), feitos: Record<string, string> = {};
   for (const [k, v] of Object.entries(((m as any)?.valor?.feitos ?? {}) as Record<string, string>)) if (String(v) >= limite) feitos[k] = v;   /* a marca só precisa durar mais que a janela */
+  const tentativas: Record<string, number> = { ...((m as any)?.valor?.tentativas ?? {}) };
+  for (const k of Object.keys(tentativas)) if (!devidos.some((l) => l.chave === k)) delete tentativas[k];
   for (const l of devidos) {
-    res.push(await pushPara(adm, uid, { titulo: l.t, corpo: "Lembrete das " + l.hora, url: "./#agenda", tag: "lembrete-" + l.chave }, "agenda", "lembrete"));
-    feitos[l.chave] = new Date().toISOString();
-    const { error: e2 } = await adm.from("pessoal").upsert({ user_id: uid, chave: "lembretesAvisados", valor: { feitos }, atualizado: new Date().toISOString() }, { onConflict: "user_id,chave" });
+    let r = "falhou";
+    try { r = await pushPara(adm, uid, { titulo: l.t, corpo: "Lembrete das " + l.hora, url: "./#agenda", tag: "lembrete-" + l.chave }, "agenda", "lembrete"); } catch (e) {   /* um que falha não segura os outros */
+      await adm.from("erros").insert({ user_id: uid, origem: "rotina: lembrete com hora", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
+    }
+    res.push(r);
+    /* não chegou a nenhum aparelho: tenta de novo nas próximas voltas, até 3 vezes no total */
+    if (lembreteTentaDeNovo(r, tentativas[l.chave] ?? 0)) tentativas[l.chave] = (tentativas[l.chave] ?? 0) + 1;
+    else { feitos[l.chave] = new Date().toISOString(); delete tentativas[l.chave]; }
+    const { error: e2 } = await adm.from("pessoal").upsert({ user_id: uid, chave: "lembretesAvisados", valor: { feitos, tentativas }, atualizado: new Date().toISOString() }, { onConflict: "user_id,chave" });
     if (e2) throw e2;
   }
   return res;
@@ -912,6 +921,8 @@ async function rotina(req: Request) {
   if (!uid) return responder({ erro: "dono não encontrado" }, 404);
   const hoje = iso(new Date(Date.now() - 3 * 3600e3)), res: Record<string, unknown> = {};
   const corpoRotina = await req.json().catch(() => ({})) as { tipo?: string };
+  /* tipo que esta versão não conhece é recusado: antes caía na rotina das 6h inteira */
+  if (corpoRotina?.tipo && !TIPOS_ROTINA.includes(corpoRotina.tipo)) return responder({ ok: false, erro: "tipo desconhecido" }, 400);
   if (corpoRotina?.tipo === "garmin_repescagem") return await repescagemGarmin(adm, uid, hoje);
   /* só o backup, sem o resto da rotina (conferência depois de publicar ou recuperação de um domingo que falhou) */
   if (corpoRotina?.tipo === "backup") {

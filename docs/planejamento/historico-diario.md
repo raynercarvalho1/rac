@@ -4072,3 +4072,17 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Lacunas da Central de Ações (`docs/captura-acoes.md`) só quando o dono pedir o fluxo correspondente.
+
+## 22/12/2026 (2) · Agenda no iPhone: urgente primeiro, grupos que recolhem e Desfazer (versão 2026-12-21.4)
+
+### 1. O que fizemos
+- Pedido do dono: analisar a Agenda no iPhone e corrigir. Medida no Chromium em 440 × 956 com dados fictícios: página de 7742 px, próxima ação só em 1618 px, três ações sem confirmação nem Desfazer, marca de prioridade atrás do ícone, formulário a 6800 px do topo e abertura direta rolada 136 px.
+- Agora: próxima ação antes do calendário, grupos que recolhem, item e botões num bloco só, aviso com Desfazer, lembrete na folha do + (com a data do dia escolhido) e página que relê ao salvar, leitura parcial sem "nada atrasado", abertura no topo (vale para todas as páginas).
+- A revisão independente achou uma falha antiga em `pessoalGravar`: em rede ruim, uma gravação já substituída voltava pela nova tentativa. Corrigida para todas as páginas.
+- Testes novos `tests/agenda_iphone.test.mjs` e `tests/pessoal_gravar.test.mjs`. Sem SQL e sem função.
+
+### 2. O que estamos fazendo
+- Publicação pelo PR do lote e conferência da versão servida.
+
+### 3. O que vamos fazer
+- Validação do dono no iPhone.

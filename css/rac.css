@@ -792,9 +792,34 @@ a.ag-dest-titulo:hover{text-decoration:underline}
 .ag-dia--hoje{border-color:var(--rac-info)}
 .ag-dia:focus-visible{outline:2px solid var(--rac-foco);outline-offset:2px}
 .ag-dia.dicaon{filter:brightness(.92)}
+/* abrir o app direto numa página (#agenda, notificação tocada): o navegador rola até a <section> de mesmo id e o topo ficava sob o cabeçalho fixo (136 px); a margem leva essa âncora ao topo */
+.main>section{scroll-margin-top:240px}
+/* aviso com Desfazer: o visual do aviso da Minha Casa (.wk-toast); acima dos botões flutuantes (voltar e topo) no celular */
+.ag-aviso .wk-toast-txt{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.ag-aviso .rac-btn{flex:none}
+@media(max-width:860px){.wk-toast.ag-aviso{bottom:calc(var(--rac-barra-h,64px) + 68px + env(safe-area-inset-bottom,0px))}}
+/* grupo que recolhe (uma coluna só): a linha do título inteira é o toque */
+.ag-rec:not([open]){gap:0}
+.ag-rec>summary{min-height:var(--rac-alvo);margin:-8px 0;cursor:pointer;list-style:none;border-radius:var(--rac-raio-1)}
+.ag-rec>summary::-webkit-details-marker{display:none}
+.ag-rec>summary>.rac-t-legenda{margin-left:auto}
+.ag-rec>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 4px;border-right:2px solid var(--rac-texto-2);border-bottom:2px solid var(--rac-texto-2);transform:rotate(45deg)}
+.ag-rec[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.ag-rec>summary:focus-visible{outline:2px solid var(--rac-foco);outline-offset:2px}
+html.logado.rt .ag .rac-marca--alta{background:var(--rac-erro)}html.logado.rt .ag .rac-marca--media{background:var(--rac-aviso)}   /* a cor da urgência: o cinza neutro do RAC Tech (.rac-marca) passava por cima */
+.ag-rec>.rac-t-sec+.ag-lista{margin-top:var(--rac-esp-3)}
+.ag-dia-corpo{gap:var(--rac-esp-3)}
 @media(max-width:760px){
-  .ag-acoes{flex:1 1 100%;padding:0 var(--rac-esp-2) var(--rac-esp-3) 68px}
   .ag-hero-desc{display:none}
+  .ag .rh-kpis .rac-kpi-apoio{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  /* no celular o item e as ações são um bloco só (antes os botões ficavam soltos embaixo do bloco, com recuo de 68 px, e o terceiro caía de linha) */
+  .ag-lista>.ag-item{position:relative;background:var(--rac-papel-2);border:1px solid var(--rac-borda);border-radius:var(--rac-raio-1);overflow:hidden}
+  html.logado.rt .ag-lista>.ag-item .rac-linha-item{background:transparent;border:0}
+  html.logado.rt .ag-lista>.ag-item .rac-linha-item:focus-visible{outline-offset:-2px}
+  .ag-acoes{flex:1 1 100%;padding:0 var(--rac-esp-3) var(--rac-esp-3)}
+  .ag-acoes .rac-btn{flex:0 1 auto;padding:0 var(--rac-esp-3)}
+  /* a marca de prioridade é a borda esquerda do bloco (ficava escondida atrás do ícone, na mesma coluna) */
+  .ag-lista>.ag-item .rac-linha-item>.rac-marca{position:absolute;left:0;top:0;bottom:0;margin:0;border-radius:0}
 }
 
 /* ---------- 6. SAÚDE (#saude; DS-4.3) ---------- */

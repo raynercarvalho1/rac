@@ -107,6 +107,10 @@
       else if(tipo==="semretorno")proxCand(it.cid,function(c){return c.resultado?{}:{resultado:"sem retorno",interacoes:(c.interacoes||[]).concat([{d:hj,tipo:"Outro",t:"Marcada como sem retorno"}])}})}
     else if(it.lid&&tipo==="feito")pessoalGravar("lembretes",(PESSOAL.lembretes||[]).map(function(l){return l.id===it.lid?Object.assign({},l,{feito:hj}):l}));
     document.dispatchEvent(new Event("rac-proxima"));if(depois)depois()}
+  /* Desfazer de uma ação rápida: a cópia do item (candidatura ou lembrete) tirada antes da ação volta inteira para o lugar dela; os outros itens não são tocados */
+  function proximaCopia(it){var id=it.cid||it.lid,l=(it.cid?PESSOAL.candidaturas:PESSOAL.lembretes)||[];return id?l.filter(function(x){return x.id===id})[0]||null:null}
+  function proximaDesfazer(it,antes,depois){if(!antes)return;var k=it.cid?"candidaturas":"lembretes";
+    pessoalGravar(k,(PESSOAL[k]||[]).map(function(x){return x.id===antes.id?antes:x}));document.dispatchEvent(new Event("rac-proxima"));if(depois)depois()}
   /* as ações de um evento da Agenda (a "sem retorno" só oferece encerrar) */
   function proximaAcoesDe(e){return e.semRetorno?["semretorno"]:e.acao==="followup"?["feito","adiar","semretorno"]:e.lembrete?["feito"]:[]}
   function proximaBotoes(it,acoes,depois,encerrar){if(!acoes.length)return null;

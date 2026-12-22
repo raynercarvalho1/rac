@@ -45,12 +45,6 @@ export function naHoraDaSemana(dia: string, hora: number): boolean {
   return new Date(dia + "T12:00:00Z").getUTCDay() === 0 && hora >= 19 && hora <= 19 + RESUMO_TOLERANCIA_H;
 }
 
-/* registro finalizado ou arquivado na tela da família (dados.cicloVida): não gera mais aviso */
-export function registroFechado(dados: unknown): boolean {
-  const e = (dados as any)?.cicloVida?.estado;
-  return e === "resolvido" || e === "arquivado";
-}
-
 /* casa = evento da família e da casa (registros: Olivia, Eddie, veículos, documentos), que a Fernanda também vê; href = a tela do site que mostra o evento */
 export type Evento = { data: string; t: string; casa?: boolean; href?: string; financeiro?: boolean };   /* financeiro: contas e boletos (o briefing da Siri não fala deles) */
 export type DadosResumo = {
@@ -183,10 +177,6 @@ export function filtrarResumo(d: DadosResumo, s: Secoes): DadosResumo {
     saudeIA: s.saudeia ? d.saudeIA ?? null : null,
     capturas: s.caixa ? d.capturas ?? 0 : 0,
   };
-}
-/* de quem é cada registro → a tela da casa que o mostra */
-export function rotaDoRegistro(quem: string): string | undefined {
-  return quem === "olivia" ? "./#olivia" : quem === "eddie" ? "./#eddie" : quem === "docs" ? "./#documentos" : /^(civic|moto|c3)$/.test(quem) ? "./#veiculos" : undefined;
 }
 /* lembrete com hora: repete só quando havia aparelho e nenhum recebeu (ou o envio deu erro), no máximo 3 vezes; desligado ou sem aparelho não repete */
 export const lembreteTentaDeNovo = (resultado: string, feitas: number) => feitas < 2 && (resultado === "falhou" || /^0 de [1-9]/.test(resultado));

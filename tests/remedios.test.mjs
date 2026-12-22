@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import { pular, abrirApp } from "./_app_simulado.mjs";
-import { remedioTexto } from "../supabase/functions/garmin/remedios.ts";
+import { agendaAviso } from "../supabase/functions/garmin/nucleo_agenda.js";
 import { filtrarResumo, secoesDoResumo } from "../supabase/functions/garmin/resumos.ts";
 
 const ctx = { window: {}, console };
@@ -68,15 +68,15 @@ test("banco: 090 é da casa (RLS, trava mfa), sem anon, servidor só lê, no cat
 });
 
 test("servidor: o aviso entra no resumo da manhã do dono (seção casa.eventos), com a tela de Remédios como destino", () => {
-  assert.equal(remedioTexto({ nome: "Dipirona", quem: "casa" }), "Validade do remédio Dipirona");
-  assert.equal(remedioTexto({ nome: "Amoxicilina", quem: "olivia" }), "Validade do remédio Amoxicilina (Olivia)");
+  const med = (id, nome, quem, validade, situacao = "guardado") => ({ id, nome, quem, validade, situacao });
+  assert.deepEqual(agendaAviso({ hoje: "2026-12-12", pessoal: { ultimoBackup: "2026-12-12" }, meds: [med("a", "Dipirona", "casa", "2026-12-12"), med("b", "Amoxicilina", "olivia", "2026-12-13"), med("c", "Longe", "casa", "2027-01-05"), med("d", "Jogado fora", "casa", "2026-12-12", "descartado")] }),
+    [{ data: "2026-12-12", t: "Validade do remédio Dipirona", href: "./#remedios", casa: true }, { data: "2026-12-13", t: "Validade do remédio Amoxicilina (Olivia)", href: "./#remedios", casa: true }]);
   /* a casa (Fernanda) não recebe resumo desde 17/12/2026 (096); o remédio é evento da casa: some só se o dono desligar "Família e Minha Casa" na Central */
   const ag = { dia: "2026-12-12", agenda: [{ data: "2026-12-12", t: "Validade do remédio X", casa: true, href: "./#remedios" }, { data: "2026-12-12", t: "Conta: Água", href: "./#financas" }] };
   assert.deepEqual(filtrarResumo(ag, secoesDoResumo({})).agenda.map((e) => e.t), ["Validade do remédio X", "Conta: Água"]);
   assert.deepEqual(filtrarResumo(ag, secoesDoResumo({ cats: { casa: { ativo: false } } })).agenda.map((e) => e.t), ["Conta: Água"]);
   const idx = ler("supabase/functions/garmin/index.ts");
-  assert.match(idx, /from\("medicamentos"\)\.select\("nome,quem,validade"\)\.eq\("user_id", uid\)\.in\("situacao", \["guardado", "em_uso"\]\)/);
-  assert.match(idx, /t: remedioTexto\(m\), casa: true, href: "\.\/#remedios"/);
+  assert.match(idx, /from\("medicamentos"\)\.select\("id,nome,quem,validade,situacao"\)\.eq\("user_id", uid\)\.in\("situacao", \["guardado", "em_uso"\]\)/);
 });
 
 test("ligações: rota da casa no menu, módulo com kit e familia, seção, cache, Agenda e Sinais", () => {

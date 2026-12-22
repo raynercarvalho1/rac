@@ -6,6 +6,7 @@ import fs from "node:fs";
 
 export const SAIDAS = {
   "supabase/functions/garmin/nucleo_compras.js": ["cuCanaisValidos", "cuDeNotas", "cuDeOnline", "cuDeDelivery", "cuUnificar", "cuSemanaAviso", "coDeBanco"],
+  "supabase/functions/garmin/nucleo_agenda.js": ["agendaAviso"],
   "supabase/functions/garmin/nucleo_napper.js": ["napperArquivo"],
 };
 const raiz = new URL("../", import.meta.url);

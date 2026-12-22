@@ -4,14 +4,13 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { resumoAlertasPreco } from "./alertas_preco.ts";
 import { cuCanaisValidos, cuDeNotas, cuDeOnline, cuDeDelivery, cuUnificar, cuSemanaAviso, coDeBanco } from "./nucleo_compras.js";
+import { agendaAviso } from "./nucleo_agenda.js";
 import { napperArquivo } from "./nucleo_napper.js";
-import { lembreteTentaDeNovo, diaDeMercado, fraseChuva, montarBriefing, montarManha, montarNoite, filtrarResumo, secoesDoResumo, rotaDoRegistro, registroFechado, naHoraDaSemana, servicoDePush, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
+import { lembreteTentaDeNovo, diaDeMercado, fraseChuva, montarBriefing, montarManha, montarNoite, filtrarResumo, secoesDoResumo, naHoraDaSemana, servicoDePush, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
 import { seriesParaGuardar, TIPOS_FORCA } from "./series.ts";
 import { chaveDia, chaveTreino, fatosDia, fatosTreino, linhaManha, type LinhaSeries } from "./saude_ia.ts";
 import { arquivoAtalho, CAP_ARQ_MSG } from "./captura.ts";
-import { contasAgenda, contaTexto } from "./contas.ts";
-import { remedioTexto } from "./remedios.ts";
 import { CAMINHOS, INDISPONIVEIS, JANELA_DIAS, formato, lerBodyBatteryIntervalo, lerEstresseIntervalo, lerFcDia, lerPeso, lerSonoIntervalo, lerSpo2Dia } from "./extras.ts";
 
 const BASE = "https://personal.connectapi.garmin.com";
@@ -813,7 +812,6 @@ async function atalho(req: Request) {
 }
 
 /* ---------- rotina diária (chamada pelo agendamento do banco, sem ninguém com o site aberto) ---------- */
-const NOMES: Record<string, string> = { eddie: "Eddie", olivia: "Olivia", civic: "Civic", moto: "Moto", c3: "C3" };
 const dBR = (s: string) => s.slice(8, 10) + "/" + s.slice(5, 7);
 /* o que vence (ou passou) perto de hoje, nas mesmas fontes da página Agenda */
 /* leitura em páginas de 1000 (o limite do banco por resposta): sem isso, o que passasse da primeira página sumiria em silêncio. A ordem precisa terminar numa coluna única */
@@ -825,42 +823,15 @@ async function todasAsLinhas(ler: (de: number, ate: number) => PromiseLike<{ dat
     out.push(...(data ?? [])); if ((data ?? []).length < 1000) return out;
   }
 }
-async function agendaServidor(adm: Sb, uid: string, hoje: string) {
-  const ev: Evento[] = [];
-  const regs = await todasAsLinhas((de, ate) => adm.from("registros").select("id,quem,tipo,data,titulo,proxima,dados").eq("user_id", uid).order("data", { ascending: false }).order("id").range(de, ate));
-  const visto: Record<string, boolean> = {};
-  for (const r of regs ?? []) {
-    const k = r.quem + "|" + r.tipo, quem = NOMES[r.quem] ?? r.quem;
-    /* vale só o registro mais novo de cada tipo (um mais novo sem "próxima" substitui o aviso do anterior) */
-    /* registros são da família e da casa (a Fernanda também vê): marcados casa, com a tela que os mostra (resumo da casa, Entrega 5) */
-    const href = rotaDoRegistro(String(r.quem));
-    /* finalizado ou arquivado na tela da família não avisa mais, mas segue valendo como o mais novo do tipo (a mesma regra do site, NUCLEO.agendaItens) */
-    if (registroFechado(r.dados)) { visto[k + "|p"] = visto[k + "|v"] = true; continue; }
-    if (!visto[k + "|p"]) { visto[k + "|p"] = true; if (r.proxima) ev.push({ data: r.proxima, t: `${quem}: ${r.titulo}`, casa: true, href }); }
-    const d = (r.dados ?? {}) as Record<string, any>;
-    if (d.vigenciaFim && !visto[k + "|v"]) { visto[k + "|v"] = true; ev.push({ data: d.vigenciaFim, t: `${quem}: fim da vigência de ${r.titulo}`, casa: true, href }); }
-  }
-  /* Remédios em casa (090): validade dos que ainda estão em casa; são da casa (a Fernanda vê e cadastra), então entram também no resumo dela */
-  const { data: meds } = await adm.from("medicamentos").select("nome,quem,validade").eq("user_id", uid).in("situacao", ["guardado", "em_uso"]).not("validade", "is", null);
-  for (const m of meds ?? []) ev.push({ data: String(m.validade).slice(0, 10), t: remedioTexto(m), casa: true, href: "./#remedios" });
-  const { data: pes } = await adm.from("pessoal").select("chave,valor").eq("user_id", uid);
-  const P: Record<string, any> = {}; for (const x of pes ?? []) P[x.chave] = x.valor;
-  const feito = P.mbaFeito ?? {};
-  for (const a of P.mba?.avaliacoes ?? []) if (!feito["av:" + a.id]) ev.push({ data: a.ate, t: `MBA: responder ${a.t}${a.disc ? " (" + a.disc + ")" : ""}` });
-  for (const q of P.mba?.financeiro?.parcelas ?? []) if (!feito["pg:" + q.k]) ev.push({ data: q.venc, t: `MBA: boleto ${q.n} (R$ ${Number(q.v).toFixed(2).replace(".", ",")})`, financeiro: true });
-  for (const a of P.mba?.aulas ?? []) ev.push({ data: a.data, t: `MBA: aula ${a.t} às ${a.hora}` });
-  for (const l of P.lembretes ?? []) if (!l.feito) ev.push({ data: l.data, t: l.t + (l.hora ? " às " + l.hora : "") });
-  /* Finanças: contas da casa não pagas (a regra do núcleo, em contas.ts); só do dono, nunca no resumo da casa */
-  for (const c of contasAgenda(P.contas, hoje)) ev.push({ data: c.data, t: contaTexto(c), href: "./#financas", financeiro: true });
-  for (const c of P.candidaturas ?? []) { const d = c.datas?.candidatei; if (c.coluna === "candidatei" && d && !c.followup) ev.push({ data: c.followupEm ?? somaDias(d, 5), t: `Follow-up da candidatura: ${c.t}${c.e ? " (" + c.e + ")" : ""}` }); }
-  const ano = +hoje.slice(0, 4);
-  for (const b of P.aniversarios ?? []) {
-    let d = `${ano}-${String(b.mes).padStart(2, "0")}-${String(b.dia).padStart(2, "0")}`; if (d < hoje) d = `${ano + 1}` + d.slice(4);
-    if (d <= somaDias(hoje, 1)) ev.push({ data: d, t: `Aniversário de ${b.nome}` });
-  }
-  if (!P.ultimoBackup || P.ultimoBackup < somaDias(hoje, -30)) ev.push({ data: hoje, t: "Baixar um backup do site (Sistema → Exportar tudo)" });
-  /* janela do aviso: até 7 dias atrasado e os próximos 3 dias */
-  return ev.filter((e) => e.data && e.data >= somaDias(hoje, -7) && e.data <= somaDias(hoje, 3)).sort((a, b) => a.data.localeCompare(b.data));
+/* a regra é a do site: NUCLEO.agendaAviso, na cópia gerada nucleo_agenda.js (scripts/nucleo_servidor.mjs). Aqui só a leitura; falha de leitura estoura, nunca vira agenda vazia */
+async function agendaServidor(adm: Sb, uid: string, hoje: string): Promise<Evento[]> {
+  const regs = await todasAsLinhas((de, ate) => adm.from("registros").select("id,quem,tipo,data,titulo,valor,proxima,dados").eq("user_id", uid).order("data", { ascending: false }).order("id").range(de, ate));
+  const { data: meds, error: eMed } = await adm.from("medicamentos").select("id,nome,quem,validade,situacao").eq("user_id", uid).in("situacao", ["guardado", "em_uso"]).not("validade", "is", null);
+  if (eMed) throw new Error(eMed.message);
+  const { data: pes, error: ePes } = await adm.from("pessoal").select("chave,valor").eq("user_id", uid).in("chave", ["mba", "mbaLinks", "mbaFeito", "contas", "aniversarios", "lembretes", "candidaturas", "ultimoBackup"]);
+  if (ePes) throw new Error(ePes.message);
+  const pessoal: Record<string, any> = {}; for (const x of pes ?? []) pessoal[x.chave] = x.valor;
+  return agendaAviso({ hoje, regs, meds: meds ?? [], pessoal }) as Evento[];
 }
 async function telegram(texto: string) {
   const bot = Deno.env.get("TELEGRAM_BOT_TOKEN"), chat = Deno.env.get("TELEGRAM_CHAT_ID");

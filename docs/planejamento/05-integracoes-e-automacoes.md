@@ -66,6 +66,7 @@ Supabase limita arquivos a 50 MB.
 | Atualizar notícias | GitHub (`noticias.yml`) | `15 */3 * * *` e `40 * * * *` | a cada 3 h (+ Newsletter de hora em hora, só se preciso) | Notícias, tecnologia, rumores e Newsletter; commit na `main` |
 | Atualizar vagas | GitHub (`vagas.yml`) | `0 10 * * *` | 7h | `vagas.json`; commit na `main` |
 | Testes | GitHub (`testes.yml`) | push e PR na `main` (exceto os `.json` dos robôs) e `30 10 * * 1` | segunda, 7h30 | Grupo 1 e Grupo 2 |
+| Segurança em produção | GitHub (`seguranca-diaria.yml`) | `23 9 * * *` | 6h23 | Todo dia: sem login nada pessoal é lido nem gravado e as funções recusam quem não entrou |
 | Publicação | GitHub Pages | a cada push na `main` | — | Publica o site (inclusive a cada commit dos robôs) |
 
 [Fato, 13/11/2026] O GitHub atrasa e pula agendamentos: o robô de Vagas (agendado para 10h UTC) começou entre 15h57 e 20h16 UTC em
@@ -197,6 +198,7 @@ Estado: **concluído, mesclado (PR #105, `b3a140e`) e publicado** em 26/11/2026;
 | Robô de notícias | GitHub `noticias.yml` | `15 */3 * * *` e `40 * * * *` | execuções da `main` + JSON | sim | cota de 60 consultas/h por IP; as 30 execuções lidas cobrem cerca de 1 dia |
 | Robô de vagas | GitHub `vagas.yml` | `0 10 * * *` | execuções da `main` + `vagas.json` | sim | o GitHub atrasa e pula rodadas |
 | Testes | GitHub `testes.yml` | `30 10 * * 1` (+ push e PR) | execuções da `main` | sim | só as execuções da `main` |
+| Segurança em produção | GitHub `seguranca-diaria.yml` | `23 9 * * *` | execuções da `main` | sim | falha também chega ao dono por e-mail do GitHub |
 
 Fora do catálogo, de propósito: backup (passo da rotina; vale o resumo em `rotina_log`, o arquivo no Storage não prova o sucesso), último dado da Garmin (sub-linha da rotina), `ia_uso` (registra chamadas, não é rotina agendada), push (passo da rotina), publicação do Pages (mecanismo nativo, sem arquivo no repositório), `garmin-publicar.yml`, `rac-inbox-worker-publicar.yml` e `icloud-auth-probe.yml` (manuais, sem cron) e `fiscal-validacao` (não existe em produção).
 

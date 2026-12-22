@@ -998,8 +998,8 @@ function agendaReal({ registros, owner = true, backup, aulas = true, lembretes =
     FAM: { civic: { n: "Civic", veic }, eddie: { n: "Eddie" } }, AGENDA_ICO: {}, withDates: () => [],
     fonteMbaDados: () => ({ aulas: aulas ? [{ data: "2026-11-12", hora: "19:00", t: "Python II" }] : [], avals: [], fin: null }),
     NUCLEO: N, PESSOAL: { ultimoBackup: HOJE, candidaturas, lembretes: lembretes ? [{ id: "l1", data: "2026-11-11", t: "Ligar para o seguro" }] : [] }, EU: { id: "dono-1" },
-    SB: { from: () => ({ select: () => ({ order: () => pronto(registros) }) }), storage: { from: () => ({ list: () => pronto(backup || { data: [{ name: "2026-11-08.zip" }], error: null }) }) } } };
-  vm.createContext(ctx); for (const f of ["js/fontes.js", "js/fonte-agenda.js"]) vm.runInContext(ler(f), ctx, { filename: f });
+    SB: { from: (t) => ({ select: () => ({ order: () => { const p = pronto(t === "medicamentos" ? { data: [], error: null } : registros); p.order = () => ({ range: () => p }); return p; } }) }), storage: { from: () => ({ list: () => pronto(backup || { data: [{ name: "2026-11-08.zip" }], error: null }) }) } } };
+  vm.createContext(ctx); vm.runInContext("var DADOS_PAGINA=1000;" + /function dadosPaginar\(consulta\)\{[\s\S]*?return pag\(0\)\}/.exec(ler("js/dados.js"))[0], ctx, { filename: "dados.js (dadosPaginar)" }); for (const f of ["js/fontes.js", "js/fonte-agenda.js"]) vm.runInContext(ler(f), ctx, { filename: f });
   vm.runInContext(src.slice(i, j), ctx, { filename: "sistema.js (agenda)" });
   return ctx;
 }
@@ -1646,7 +1646,7 @@ function inicioReal({ registros = { data: [], error: null }, candidaturas = [], 
     wCard: (t, ic, cor, more, cls) => { const e = elFalso("div", { class: "panel " + cls }); e.titulo = t; return e; },
     pessoalGravar: (k, v) => { ctx.PESSOAL[k] = v; gravados.push(k); },
     /* a Saúde vem da fonte única (js/fonte-saude.js, DS-4.3): a consulta pode ter qualquer sequência de filtros e termina na resposta */
-    SB: { from: (t) => (t === "registros" ? { select: () => ({ order: () => Promise.resolve(registros) }) } : { select: () => cadeiaFalsa(t === "garmin_dia" ? dias : ativs) }),
+    SB: { from: (t) => (t === "registros" ? { select: () => ({ order: () => ({ order: () => ({ range: () => Promise.resolve(registros) }) }) }) } : { select: () => cadeiaFalsa(t === "garmin_dia" ? dias : ativs) }),
       storage: { from: () => ({ list: () => ok([{ name: HOJE + ".zip" }]) }) } } };
   vm.createContext(ctx); vm.runInContext("var DADOS_PAGINA=1000;" + /function dadosPaginar\(consulta\)\{[\s\S]*?return pag\(0\)\}/.exec(ler("js/dados.js"))[0], ctx, { filename: "dados.js (dadosPaginar)" });
   for (const f of ["js/fontes.js", "js/fonte-agenda.js", "js/fonte-saude.js"]) vm.runInContext(ler(f), ctx, { filename: f });

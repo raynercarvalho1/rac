@@ -1,7 +1,7 @@
 /* Dia a Dia RAC — Remédios em casa (12/12/2026; docs/remedios.md). Dono e casa: a Fernanda vê e cadastra (decisão do dono). Estoque de remédios
    com validade, para quem é, onde está guardado e foto da caixa. Tabela medicamentos (supabase/090_medicamentos.sql, RLS da casa), fotos no balde
    "familia" (pasta medicamentos/<id>, mesmo envio da Família: enviarArquivos), regras em NUCLEO.med*. As validades entram na Agenda
-   (NUCLEO.medAgenda), nos Sinais (casa.remedio_vence) e no resumo da manhã do dono e da casa (supabase/functions/garmin/remedios.ts). */
+   (NUCLEO.medAgenda), nos Sinais (casa.remedio_vence) e no resumo da manhã do dono e da casa (NUCLEO.agendaAviso). */
   var RMD={raiz:null,itens:null,erro:null,filtro:"todos",form:null,msg:null,urls:{},salvando:false};
   var RMD_SELO={vencido:["erro","Vencido"],vence:["aviso",""],ok:["ok","Na validade"],sem:["neutro","Sem validade"]};
   function rmdQuem(k){return NUCLEO.medRotulo(NUCLEO.MED_QUEM,k)||"Casa (todos)"}

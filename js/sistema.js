@@ -178,7 +178,7 @@
     function tenta(nome,f){var p;try{p=Promise.resolve(f())}catch(e){p=Promise.reject(e)}
       return p.then(function(){fontes[nome]={ok:true}},function(e){logErro("busca",e);fontes[nome]={ok:false,erro:e&&e.message||String(e)}})}
     if(isOwner()){
-      if(!semBanco)ps.push(tenta("registros",function(){return SB.from("registros").select("id,quem,tipo,data,titulo,detalhes,valor,proxima").then(sbOk).then(function(l){l.forEach(function(r){var F=FAM[r.quem];if(!F)return;
+      if(!semBanco)ps.push(tenta("registros",function(){return dadosPaginar(function(f){return SB.from("registros").select("id,quem,tipo,data,titulo,detalhes,valor,proxima").order("id").range(f,f+999)}).then(function(l){l.forEach(function(r){var F=FAM[r.quem];if(!F)return;
         add(F.n,r.titulo,tipoInfo(r.tipo)[1]+" · "+dataBR(r.data),[r.detalhes,r.valor,datas(r.data),datas(r.proxima)].join(" "),{reg:r})})})}));
       if(!semBanco)ps.push(tenta("treinos",function(){return fonteOuErro("saude",{semDias:true,limiteAtiv:1000}).then(function(c){var esc=NUCLEO.sauPrefs(PESSOAL.saudePrefs).esconderLocal;c.v.ativs.forEach(function(a){var T=ativTipo(a.tipo);   /* só treinos seus; o dono pode esconder o local */
         add("Treino",a.dados.nome||T[0],T[0]+" · "+dataBR(a.inicio.slice(0,10)),[T[0],esc?"":a.dados.local,datas(a.inicio)].join(" "),{href:"#saude/treino/"+a.id})})})}));
@@ -197,7 +197,7 @@
       /* Newsletter: cada acontecimento uma vez (com a categoria e quantos veículos cobriram), link original */
       ps.push(tenta("newsletter",function(){return getJson("newsletter.json").then(function(v){(v.grupos||[]).forEach(function(x){add("Notícia",x.t,x.f+" · "+NUCLEO.nlCat(x.c).n+(x.n>1?" · "+x.n+" veículos":""),[x.r,datas(x.d)].join(" "),{href:x.u,ext:true})})})}))}
     /* Mercado: produtos (todo mundo da casa vê) */
-    if(!semBanco)ps.push(tenta("produtos",function(){return SB.from("produtos").select("nome,categoria").then(sbOk).then(function(l){l.forEach(function(p){add("Mercado",p.nome,p.categoria||"produto","",{produto:p.nome})})})}));
+    if(!semBanco)ps.push(tenta("produtos",function(){return dadosPaginar(function(f){return SB.from("produtos").select("nome,categoria").order("id").range(f,f+999)}).then(function(l){l.forEach(function(p){add("Mercado",p.nome,p.categoria||"produto","",{produto:p.nome})})})}));
     return Promise.all(ps).then(function(){return {idx:idx,fontes:fontes}})}
   /* botão de atualizar: o índice inteiro de novo; troca só se nenhuma fonte que respondia passou a falhar, e a busca digitada roda nele */
   atuModulo("busca",{
@@ -266,16 +266,16 @@
         " · teste de restauração: "+(tr?dataBR(tr.quando.slice(0,10))+(tr.ok?" ✓ ok":" ⚠ "+(tr.problemas||[]).join("; ")):"nunca feito"),ult?h("div",{class:"vfil"},bt):null)},function(e){l5("aviso","Não consegui ver os backups ("+NUCLEO.erroHumano(e)+").")});
     /* 6. espaço */
     var l6=linha("Espaço utilizado");
-    Promise.all([Promise.all(SIS_TABS.map(sisContar)),sisQ(function(){return SB.from("registros").select("arquivos")}).then(sbOk).catch(function(){return []})]).then(function(r){
+    Promise.all([Promise.all(SIS_TABS.map(sisContar)),dadosPaginar(function(f){return SB.from("registros").select("arquivos").order("id").range(f,f+999)}).catch(function(){return []})]).then(function(r){
       var tot=r[0].reduce(function(s,n){return s+(n||0)},0),arq=0,bytes=0;r[1].forEach(function(x){(x.arquivos||[]).forEach(function(a){arq++;bytes+=a.tamanho||0})});
       var maiores=SIS_TABS.map(function(t,i){return [t,r[0][i]]}).filter(function(x){return x[1]}).sort(function(a,b){return b[1]-a[1]}).slice(0,4);
       l6(bytes>800*1048576?"aviso":"ok",fmtN(tot)+" registros no banco ("+maiores.map(function(x){return x[0]+" "+fmtN(x[1])}).join(", ")+") · "+arq+" arquivos no cofre ("+sisKb(bytes)+" de 1 GB do plano grátis)")});
     /* 7. dados incompletos */
     var l7=linha("Dados incompletos");
-    Promise.all([sisQ(function(){return SB.from("registros").select("quem,tipo,titulo,dados,valor")}).then(sbOk).catch(function(){return []}),
-      Promise.resolve().then(function(){return SB.from("notas").select("id,data,total")}).then(sbOk).catch(function(){return []}),
+    Promise.all([dadosPaginar(function(f){return SB.from("registros").select("quem,tipo,titulo,dados,valor").order("id").range(f,f+999)}).catch(function(){return []}),
+      dadosPaginar(function(f){return SB.from("notas").select("id,data,total").order("id").range(f,f+999)}).catch(function(){return []}),
       Promise.resolve().then(function(){return SB.from("compras").select("nota_id,valor_total").range(0,9999)}).then(sbOk).catch(function(){return []}),
-      Promise.resolve().then(function(){return SB.from("produtos").select("categoria")}).then(sbOk).catch(function(){return []})]).then(function(r){
+      dadosPaginar(function(f){return SB.from("produtos").select("categoria").order("id").range(f,f+999)}).catch(function(){return []})]).then(function(r){
       var regs=r[0],soma={};r[2].forEach(function(x){soma[x.nota_id]=(soma[x.nota_id]||0)+(+x.valor_total||0)});
       var achados=[],c=(PESSOAL.candidaturas||[]);
       function add(n,txt,href){if(n)achados.push(h("li",null,h("a",{href:href,class:"link",text:n+" "+txt})))}

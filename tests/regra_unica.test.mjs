@@ -48,3 +48,36 @@ test("Napper · Registros: mesma leitura do site; o servidor não altera medida 
   const s = G.slice(G.indexOf("async function semanaDaCasa"), G.indexOf("/* ---------- resumos da manhã e da noite (Assistente"));
   assert.match(s, /"compras", "semana_casa"/); assert.doesNotMatch(s, /mf_|cartoes/);
 });
+
+/* ---------- Lote 5: a Agenda dos avisos é a do site ---------- */
+test("agenda do servidor: os mesmos eventos da página Agenda na janela do aviso, com texto para notificação", async () => {
+  const { agendaAviso } = await import("../supabase/functions/garmin/nucleo_agenda.js"), hoje = "2027-01-08";
+  const pessoal = { ultimoBackup: "2027-01-01", mbaFeito: { "av:a2": 1, "pg:p2": 1 }, aniversarios: [{ nome: "Ana", dia: 9, mes: 1 }, { nome: "Beto", dia: 12, mes: 1 }], lembretes: [{ data: hoje, t: "Ligar", hora: "18:00" }, { data: hoje, t: "Feito", feito: true }],
+    mba: { aulas: [{ id: 1, t: "Finanças", data: "2027-01-09", hora: "19:00" }, { id: 2, t: "Passada", data: "2027-01-05", hora: "19:00" }], avaliacoes: [{ id: "a1", t: "Quiz", ate: "2027-01-10" }, { id: "a2", t: "Respondida", ate: "2027-01-10" }], financeiro: { parcelas: [{ k: "p1", n: "3ª parcela", v: 500, venc: "2027-01-10" }, { k: "p2", n: "paga", v: 1, venc: "2027-01-10" }] } },
+    candidaturas: [{ id: "c", t: "Analista", e: "ACME", coluna: "candidatei", datas: { candidatei: "2027-01-04" } }, { id: "d", t: "Com resposta", coluna: "candidatei", resultado: "nao", datas: { candidatei: "2027-01-04" } }] };
+  const regs = [{ id: 3, quem: "civic", tipo: "seguro", data: "2026-01-10", titulo: "Seguro", dados: { vigenciaFim: "2027-01-10" } }, { id: 2, quem: "docs", tipo: "garantia", data: "2026-01-11", titulo: "Geladeira", dados: { garantiaAte: "2027-01-11" } }];
+  const ev = agendaAviso({ hoje, regs, meds: [], pessoal }), t = ev.map((e) => e.data.slice(8) + " " + e.t);
+  assert.deepEqual(t, ["08 Ligar às 18:00", "09 Civic: IPVA 2027", "09 Moto: IPVA 2027", "09 MBA: aula Finanças às 19:00", "09 Aniversário de Ana", "09 Follow-up da candidatura: Analista · ACME", "10 Civic: fim do Seguro", "10 MBA: responder Quiz", "10 MBA: boleto 3ª parcela (R$ 500,00)", "11 Documentos: fim da garantia de Geladeira"]);
+  assert.ok(!t.some((x) => /Passada|Respondida|paga|Beto|Feito|Com resposta/.test(x)), "aula que passou não é atraso; respondida, paga e com resultado não avisam");
+  assert.deepEqual(ev.filter((e) => e.financeiro).map((e) => e.t), ["MBA: boleto 3ª parcela (R$ 500,00)"]); assert.deepEqual(ev, JSON.parse(JSON.stringify(N.agendaAviso({ hoje, regs, meds: [], pessoal }))));
+  assert.deepEqual(agendaAviso({ hoje, pessoal: { ultimoBackup: "2026-01-01" } }).map((e) => e.t), ["Civic: IPVA 2027", "Moto: IPVA 2027", "Baixar um backup do site (Sistema → Exportar tudo)"].sort((a, b) => (/^Baixar/.test(a) ? -1 : 1)));
+});
+test("quem é da família no aviso é quem é da família no site", () => {
+  const fam = new Function(ler("js/fonte-familia.js").split("var TIPOS_DOCS")[0] + ";return FAM")(), lim = (F) => Object.fromEntries(Object.entries(F).map(([k, v]) => [k, [v.n, !!v.veic, !!v.docs]]));
+  assert.deepEqual(lim(JSON.parse(JSON.stringify(N.AGA_FAM))), lim(fam));
+});
+test("tabela que só cresce é lida em páginas: sem isso, o que passasse de 1.000 linhas sumiria em silêncio", () => {
+  const GRANDES = "bebe|compras|garmin_ativ|garmin_dia|garmin_rotas|itens|mf_transacoes|notas|produtos|registros", ruins = [];
+  for (const a of fs.readdirSync(new URL("../js", import.meta.url)).filter((x) => x.endsWith(".js")).map((x) => "js/" + x).concat("mercado.js")) {
+    const s = ler(a);
+    for (const m of s.matchAll(new RegExp('(?:SB|sb)\\.from\\("(' + GRANDES + ')"\\)\\s*\\.select\\(', "g"))) {
+      const antes = s.slice(Math.max(0, m.index - 140), m.index), q = s.slice(m.index, m.index + 700).split(/\.then\(/)[0]; if (/aginar\([^;]*$/.test(antes)) continue;
+      /* tem limite, página, contagem ou filtro que já devolve poucas linhas */
+      if (!/\.range\(|\.limit\(|ingle\(|head: ?true|\.eq\("(id|data|nota_id|produto_id)"|\.in\("|\.or\(|"rede"|"quem,tipo,data,dados"/.test(q)) ruins.push(a + ": " + q.slice(0, 120));
+    }
+  }
+  assert.deepEqual(ruins, []);
+});
+test("a conferência de segurança em produção roda todo dia, sem secret", () => {
+  const y = ler(".github/workflows/seguranca-diaria.yml"); assert.match(y, /cron: "\d+ \d+ \* \* \*"/); assert.match(y, /tests\/seguranca\.test\.mjs/); assert.match(y, /contents: read/); assert.doesNotMatch(y, /secrets\./);
+});

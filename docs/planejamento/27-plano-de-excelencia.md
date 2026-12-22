@@ -27,12 +27,13 @@ Situação: ⬜ a fazer · 🔨 em andamento · ✅ no ar e conferido.
 ### Lote 4 · No mercado e telas mais limpas
 - 🔨 Lista de compras: vira um espelho da nota "Lista de compras" do Notas (o dono e a Fernanda usam só a nota). Depende de um teste no iPhone do dono: se o atalho não entregar o que está marcado, a Lista sai do site. O Modo Mercado saiu do plano.
 - ✅ Lembrete com hora, com aviso no celular do dono, e confirmação do arquivo do Napper (aviso e linha na tela da Olivia): migrations 107 e 108.
-- 🔨 Limpeza: um cabeçalho e uma busca por tela, lançamento em três campos (valor, descrição, categoria), "Fotografar nota" abre a câmera, textos de bastidor e erros crus fora, notícias sem marcação vazada.
+- ✅ Limpeza: um cabeçalho e uma busca por tela, lançamento em três campos (valor, descrição, categoria), "Fotografar nota" abre a câmera, textos de bastidor e erros crus fora, notícias sem marcação vazada.
 
 ### Lote 5 · Estrutura
-- 🔨 Menu em cinco lugares: Hoje, Casa, Família, Eu e Mais (`RAC_LUGARES` em `js/rotas.js`).
-- ⬜ Núcleo dividido por assunto e regra única da Agenda entre site e servidor (a de gasto de Compras entrou no Lote 2: `scripts/nucleo_servidor.mjs`).
-- ⬜ Leituras em páginas onde o limite do banco cortaria; teste de segurança em produção uma vez por dia.
+- ✅ Menu em cinco lugares: Hoje, Casa, Família, Eu e Mais (`RAC_LUGARES` em `js/rotas.js`).
+- 🔨 Regra única da Agenda entre site e servidor (`NUCLEO.agendaAviso`, gerada por `scripts/nucleo_servidor.mjs`; a de gasto de Compras entrou no Lote 2).
+- 🔨 Leituras em páginas nas tabelas que só crescem (registros, produtos e notas; as maiores já eram) e teste de segurança em produção todo dia (`seguranca-diaria.yml`).
+- ⬜ Núcleo dividido por assunto: lote próprio, depois de medir o ganho de abertura no celular.
 
 ### Lote 6 · O RAC prepara, você confirma
 - ⬜ Assinatura, viagem, garantia e nota fiscal preparadas no servidor, sempre com conferência antes de gravar.

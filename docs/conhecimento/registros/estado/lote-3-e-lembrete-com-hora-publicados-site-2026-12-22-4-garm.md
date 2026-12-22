@@ -3,7 +3,7 @@ titulo: Lote 3 e lembrete com hora publicados (site 2026-12-22.4, garmin v49)
 tipo: estado
 categoria: Projeto
 tags: excelencia, estado, lembrete, napper
-estado: ativo
+estado: substituido
 origem: docs/planejamento/27-plano-de-excelencia.md
 data: 2026-12-22
 ---

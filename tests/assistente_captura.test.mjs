@@ -1,5 +1,6 @@
 // Assistente, Entrega 5 (12/12/2026): resumos da Fernanda (papel casa), arquivos pelo Atalhos e e-mail para a Caixa de entrada.
 // Regras puras (resumos.ts, captura.ts, nucleo.js), os pontos de ligação na função garmin e no site, e a migration 088 no Postgres de verdade (PGlite, dados fictícios).
+import { agendaAviso } from "../supabase/functions/garmin/nucleo_agenda.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -7,7 +8,6 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import * as RESUMOS from "../supabase/functions/garmin/resumos.ts";
-const { rotaDoRegistro } = RESUMOS;
 import { CAP_ARQ_MAX, CAP_ARQ_MSG, arquivoAtalho, nomeSeguro } from "../supabase/functions/garmin/captura.ts";
 
 createRequire(import.meta.url)("../nucleo.js");
@@ -36,10 +36,10 @@ test("a casa não tem mais resumo próprio: resumos.ts não monta e a garmin nã
   assert.ok(dados.agenda.some((e) => e.casa), "os eventos da casa continuam marcados (entram no resumo do dono pela seção casa.eventos)");
 });
 
-test("rota de cada registro: só rotas da casa", () => {
-  assert.equal(rotaDoRegistro("olivia"), "./#olivia"); assert.equal(rotaDoRegistro("eddie"), "./#eddie"); assert.equal(rotaDoRegistro("docs"), "./#documentos");
-  for (const v of ["civic", "moto", "c3"]) assert.equal(rotaDoRegistro(v), "./#veiculos");
-  assert.equal(rotaDoRegistro("outro"), undefined);
+test("cada registro abre a tela da casa que o mostra, e é marcado casa", () => {
+  const regs = ["olivia", "eddie", "docs", "civic", "moto", "rede", "outro"].map((quem, i) => ({ id: i, quem, tipo: "outro", data: "2026-12-01", titulo: "X", valor: "", proxima: "2026-12-12", dados: {} }));
+  const ev = agendaAviso({ hoje: "2026-12-12", regs, pessoal: { ultimoBackup: "2026-12-12" } });
+  assert.deepEqual(ev.map((e) => e.href), ["./#olivia", "./#eddie", "./#documentos", "./#veiculos/civic", "./#veiculos/moto"], "rede e desconhecido ficam fora"); assert.ok(ev.every((e) => e.casa === true));
 });
 
 /* ---------- arquivo pelo Atalhos ---------- */
@@ -69,7 +69,6 @@ test("nome seguro: sem caminho, sem acento, sem caractere estranho, com a extens
 /* ---------- ligações na função, no site e na documentação ---------- */
 test("função garmin: resumos da casa num laço próprio, marcas separadas, e o arquivo do atalho pela função estreita", () => {
   assert.doesNotMatch(F, /resumos-casa|resumosEnviados-casa|montarCasa\(/, "a casa não recebe resumo (096)");
-  assert.match(F, /const href = rotaDoRegistro\(String\(r\.quem\)\)/); assert.match(F, /casa: true, href \}/, "só os registros da casa marcam casa");
   assert.match(F, /storage\.from\("captura"\)\.upload\(/); assert.match(F, /cap_atalho_arquivo/); assert.match(F, /cap_atalho_espaco/);
   assert.match(F, /storage\.from\("captura"\)\.remove\(\[path\]\)/, "falhou ao criar o item: o arquivo enviado sai do bucket");
 });

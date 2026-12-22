@@ -4144,3 +4144,21 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Seguir com o resto do Lote 5 (núcleo por assunto, regra única da Agenda, leituras em páginas, teste diário de segurança).
+
+## 22/12/2026 · Agenda única, leituras em páginas e segurança diária (Lote 5)
+
+### 1. O que fizemos
+
+- PR #338 (menu em cinco lugares e limpeza das telas) com CI verde, mesclado e publicado; site conferido na versão 2026-12-22.5.
+- Lote novo implementado na branch: `NUCLEO.agendaAviso` é a regra da Agenda dos avisos e a função `garmin` usa a cópia gerada (`nucleo_agenda.js`). Diferenças corrigidas: aula do MBA que já
+  passou não conta mais como atraso; candidatura com resultado não pede follow-up; fim de garantia e IPVA entram no resumo; falha de leitura estoura em vez de virar agenda vazia.
+- Registros, produtos e notas passam a ser lidos em páginas de 1.000; há teste para as tabelas que só crescem.
+- Workflow `seguranca-diaria.yml`: as conferências de produção sem login todo dia, às 6h23, com linha no Monitor.
+
+### 2. O que estamos fazendo
+
+- PR do lote (site 2026-12-22.6, sem SQL): falta CI, merge, publicar a função `garmin` e conferir.
+
+### 3. O que vamos fazer
+
+- Núcleo dividido por assunto, depois de medir o ganho no celular; Lote 6 (itens preparados a partir dos e-mails e prazo de devolução).

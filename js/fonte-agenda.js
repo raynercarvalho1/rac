@@ -17,7 +17,7 @@
   function agendaLer(){
     var hoje=hojeISO(),falhas=[],dono=isOwner();
     function falhou(fonte,e){falhas.push({fonte:fonte,erro:String(e&&e.message||e).slice(0,100)})}
-    var pReg=dono?SB.from("registros").select("id,quem,tipo,data,titulo,proxima,dados").order("data",{ascending:false}).then(sbOk).catch(function(e){logErro("agenda",e);falhou("registros",e);return []}):Promise.resolve([]);
+    var pReg=dono?dadosPaginar(function(f){return SB.from("registros").select("id,quem,tipo,data,titulo,valor,proxima,dados").order("data",{ascending:false}).order("id").range(f,f+999)}).catch(function(e){logErro("agenda",e);falhou("registros",e);return []}):Promise.resolve([]);
     /* Remédios em casa (090): medAgenda escolhe os que ainda estão em casa e vencem em 30 dias; falha vira item de "falhas", como os registros */
     var pMed=dono?SB.from("medicamentos").select("id,nome,quem,validade,situacao").order("validade").then(sbOk).catch(function(e){logErro("agenda",e);falhou("remédios",e);return []}):Promise.resolve([]);
     return Promise.all([pReg,pMed]).then(function(rr){var regs=rr[0],meds=rr[1];

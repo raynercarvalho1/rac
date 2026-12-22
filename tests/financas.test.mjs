@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import { pular, abrirApp } from "./_app_simulado.mjs";
-import { contasAgenda, contaTexto, ctValor as ctValorTs } from "../supabase/functions/garmin/contas.ts";
+import { agendaAviso } from "../supabase/functions/garmin/nucleo_agenda.js";
 
 const ctx = { window: {}, console };
 vm.createContext(ctx);
@@ -60,18 +60,16 @@ test("núcleo: gravações puras (pagar, desfazer, guardar, apagar só sem pagam
   const sg = N.sgRegraAgenda(it, "2026-12-12"); assert.ok(sg.some((s) => s.titulo === "Água" && s.severidade === "urgente"), "conta atrasada vira sinal urgente (Sinais e RAC Hoje)");
 });
 
-test("servidor: garmin/contas.ts dá os MESMOS vencimentos que o núcleo (resumo da manhã) e o texto do aviso", () => {
+test("servidor: as contas do resumo da manhã são as do núcleo (na janela de 7 dias atrás a 3 à frente), com o valor e fora do resumo da casa", () => {
   for (const hoje of ["2026-12-12", "2026-01-31", "2027-02-28", "2026-03-01"]) {
-    const nu = N.ctAgenda(BASE(), hoje).map((e) => [e.id, e.data, e.t, e.valor]), sv = contasAgenda(BASE(), hoje).map((e) => [e.id, e.data, e.t, e.valor]);
-    assert.deepEqual(sv, JSON.parse(JSON.stringify(nu)), hoje);
+    const de = N.somaDiasISO(hoje, -7), ate = N.somaDiasISO(hoje, 3);
+    const nu = N.ctAgenda(BASE(), hoje).filter((e) => e.data >= de && e.data <= ate).map((e) => e.data + "|" + e.t).sort();
+    const sv = agendaAviso({ hoje, regs: [], meds: [], pessoal: { contas: BASE(), ultimoBackup: hoje } });
+    assert.deepEqual(sv.map((e) => e.data + "|" + e.t.replace(/^Conta: /, "").replace(/ \(cerca de .*\)$/, "")).sort(), JSON.parse(JSON.stringify(nu)), hoje);
+    for (const e of sv) { assert.equal(e.financeiro, true, "fora do briefing falado"); assert.equal(e.casa, undefined, "nunca no resumo da casa"); assert.equal(e.href, "./#financas"); }
   }
-  for (const v of ["1.234,56", "150.5", "", "x", 42, -1]) assert.equal(ctValorTs(v), N.ctValor(v), String(v));
-  assert.deepEqual(contasAgenda(null, "2026-12-12"), []);
-  assert.equal(contaTexto({ id: "x", data: "2026-12-10", t: "Água", valor: null, estimado: false }), "Conta: Água");
-  assert.equal(contaTexto({ id: "x", data: "2026-12-10", t: "Condomínio", valor: 1650, estimado: true }), "Conta: Condomínio (cerca de R$ 1.650,00)");
-  const idx = ler("supabase/functions/garmin/index.ts");
-  assert.match(idx, /import \{ contasAgenda, contaTexto \} from "\.\/contas\.ts";/);
-  assert.match(idx, /for \(const c of contasAgenda\(P\.contas, hoje\)\) ev\.push\(\{ data: c\.data, t: contaTexto\(c\), href: "\.\/#financas", financeiro: true \}\);/, "na agenda do servidor, sem a marca casa (nunca no resumo da Fernanda) e marcada financeiro (fora do briefing da Siri, Lote 9)");
+  const t = agendaAviso({ hoje: "2026-12-12", pessoal: { ultimoBackup: "2026-12-12", contas: { contas: [{ id: "a", nome: "Condomínio", dia: 12, valor: 1650, desde: "2026-12" }, { id: "b", nome: "Água", dia: 12, valor: null, desde: "2026-12" }], pag: {} } } }).map((e) => e.t);
+  assert.deepEqual(t.sort(), ["Conta: Condomínio (cerca de R$ 1.650,00)", "Conta: Água"]);
 });
 
 test("ligações: rota só do dono com item no menu, módulo com o kit, seção, cache do service worker e a Agenda lendo PESSOAL.contas só para o dono", () => {

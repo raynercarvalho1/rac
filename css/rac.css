@@ -2544,3 +2544,11 @@ html.imprimindo body:has(>.imp-folha){background:none}html.imprimindo body:has(>
 .livro-fotos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}.livro-fotos img{width:100%;height:220px;object-fit:cover;border-radius:6px;display:block}
 .livro-carta{border-left:3px solid GrayText;padding:4px 0 4px 12px;margin:12px 0;break-inside:avoid}.livro-mom li{margin-bottom:6px}
 @media print{.livro-capa{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;break-after:page}.livro-mes h2,.livro-mes figure{break-inside:avoid;break-after:avoid}.livro-mes{border-top:0}.livro *,.cons-doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* Lote 8 da excelência: cópia fora do RAC e folha de continuidade */
+.cop-passos{margin:0;padding-left:20px}.cop-passos li{margin-bottom:4px}.cop-campo{display:grid;gap:6px}
+/* compromisso (22/12/2026): botão junto do calendário, linha que abre para editar e o formulário na folha do + */
+.ag-cal-novo{margin-top:var(--rac-esp-3)}.ag-cal-novo>button{width:100%}
+button.ag-editar{appearance:none;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+button.ag-editar:focus-visible{outline:2px solid var(--rac-foco);outline-offset:2px}
+.comp-campos{display:grid;gap:10px}.cx-duplo.comp-hora{grid-template-columns:repeat(2,minmax(0,1fr))}.cx-duplo.comp-hora[hidden]{display:none}.wform label.comp-dia{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:var(--rac-alvo)}.wform label.comp-dia input{width:22px;height:22px;flex:none;margin:0}
+.capfolha .wform input:not([type=checkbox]),.capfolha .wform select,.capfolha .wform button{min-height:var(--rac-alvo)}

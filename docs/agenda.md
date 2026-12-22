@@ -7,7 +7,7 @@ DS-4.1 (13/11/2026): a primeira página migrada para o Design System depois do p
 
 | Bloco | O que é | De onde vem |
 |---|---|---|
-| Abertura azul | "Agenda", a data de hoje, **uma frase só com contagens que existem** ("1 item atrasado · 3 para hoje · 5 nos próximos 7 dias.") e o atalho "+ Novo lembrete" | `NUCLEO.agdResumo` e `NUCLEO.agdFrase` |
+| Abertura azul | "Agenda", a data de hoje, **uma frase só com contagens que existem** ("1 item atrasado · 3 para hoje · 5 nos próximos 7 dias.") e o atalho "+ Novo compromisso" | `NUCLEO.agdResumo` e `NUCLEO.agdFrase` |
 | Indicadores | Atrasados (com "o mais antigo venceu há N dias"), Hoje, Próximos 7 dias, Até 30 dias | os mesmos grupos da lista (`NUCLEO.agdGrupos`); sem indicadores quando a leitura falhou sem trazer nada |
 | Próxima melhor ação | 1 destaque (só se urgente ou importante) com as ações rápidas, até 3 linhas secundárias e "e mais N na lista abaixo" | `proximasSelecao()` (a régua de sempre, `NUCLEO.pri*`; a mesma do cartão do Início e do resumo falado) |
 | Filtro por área | chips com a contagem (Todas, Família, Veículos, MBA…); só aparece se há mais de uma área | `NUCLEO.agdAreas` e `NUCLEO.agdFiltrar`; o filtro só mexe na lista e sobrevive a redesenhar a página |
@@ -15,7 +15,7 @@ DS-4.1 (13/11/2026): a primeira página migrada para o Design System depois do p
 | Calendário do mês (RAC Tech, 05/12/2026) | mês inteiro em semanas começando no domingo, com ‹ › para trocar de mês sem reler as fontes; cada dia mostra a quantidade (mais azul = mais itens), hoje com contorno, o dia escolhido preenchido; toque escolhe o dia; dias de fora do mês levam ao mês deles; botão "Hoje" volta | `NUCLEO.agdMes`, `agdMesRef`, `agdMesMover` |
 | Dia escolhido | ao lado do calendário (embaixo no celular): "Hoje · 5 de dezembro" ou o dia por extenso, a contagem e os itens do dia com as mesmas linhas da lista; estado vazio próprio | `NUCLEO.agdDoDia` |
 | Por área | barras com a quantidade por área (kit de gráficos, toque mostra o valor) | `NUCLEO.agdAreas` e `rsBarras` |
-| Novo lembrete | texto e data; grava em `PESSOAL.lembretes` como sempre. Numa coluna só (até 1100 px) abre na folha do + (`abrirCaptura("lembrete",{data})`) em vez do cartão no fim da página; "+ Lembrete neste dia" no dia escolhido já traz a data | `pessoalGravar("lembretes", …)` |
+| Compromisso (22/12/2026, pedido do dono) | "+ Novo compromisso" na abertura e dentro do calendário, já no dia escolhido; tocar num compromisso abre para editar ou excluir. Título, dia, dia inteiro ou hora, duração, alerta (na hora até 1 semana antes) e anotação. Um formulário só, na folha do +, em qualquer tela. O alerta é a notificação do RAC (`lembretes_devidos`, 110; conferida a cada 5 minutos) | `js/compromisso.js`, `NUCLEO.lembNovo`, `lembAlerta`, `lembQuandoAvisa`; grava em `PESSOAL.lembretes` (`dur`, `obs`, `alerta` opcionais) |
 | Do seu e-mail (Lote 7 da auditoria, 20/12/2026) | **Assinaturas**: recibos do Inbox agrupados por serviço, ritmo (mensal, trimestral, anual), renovação provável, o valor lido do texto do recibo e o aviso quando o preço sobe; "Lembrar 3 dias antes" (lembrete com Desfazer), "Abrir recibo" e "Não é assinatura". **Viagens**: reserva, check-in ou embarque dos últimos 120 dias; "Ler as datas" lê o texto, o dono confirma a data e põe na Agenda ou cria o álbum em Memórias (com Desfazer). Banco, cartão e compra avulsa ficam de fora; sem IA | `js/assinaturas.js` (sob demanda); `NUCLEO.assDetectar`, `assPreco`, `assSubiu`, `viaDetectar`, `viaDatas`; texto pelo `inboxChamar("ler_mensagem")` |
 
 ## No iPhone (uma coluna, até 1100 px; 21/12/2026)
@@ -63,7 +63,7 @@ DS-4.1 (13/11/2026): a primeira página migrada para o Design System depois do p
 
 ## Calendário do iPhone (22/12/2026)
 
-O cartão **No Calendário do iPhone** cria um endereço secreto que o app Calendário assina. Ele mostra a Agenda dos últimos 30 dias ao próximo ano, só para ver, e o iPhone relê sozinho de tempos em tempos
+O item recolhido **Ver também no Calendário do iPhone**, logo abaixo do calendário, cria um endereço secreto que o app Calendário assina. Ele mostra a Agenda dos últimos 30 dias ao próximo ano, só para ver, e o iPhone relê sozinho de tempos em tempos
 (quem decide quando é o iOS). Lembrete com hora vira evento de 30 minutos no horário de Brasília; o resto ocupa o dia inteiro. Ficam de fora: contas, boletos, validade de remédio e avisos do sistema.
 
 - O endereço funciona como uma senha: quem o tem vê a agenda sem login. Aparece uma vez só; o banco guarda apenas o SHA-256 (`pessoal.calendario`), que não entra em nenhum backup.

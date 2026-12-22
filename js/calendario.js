@@ -6,7 +6,8 @@
     return crypto.subtle.digest("SHA-256",new TextEncoder().encode(tok)).then(function(d){return {tok:tok,hash:Array.prototype.map.call(new Uint8Array(d),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")}})}
   function calLigado(){var c=PESSOAL.calendario;return c&&c.hash?c:null}
   function calCartao(alvo){if(!alvo||!isOwner())return;var corpo=h("div",{class:"rac-pilha"});alvo.innerHTML="";
-    alvo.appendChild(rkCard("No Calendário do iPhone",corpo,{sub:"Seus compromissos do RAC aparecem no app Calendário, só para ver. Contas e boletos ficam de fora."}));calDesenhar(corpo,null)}
+    corpo.appendChild(h("p",{class:"rac-t-sec",text:"Uma cópia da sua agenda dentro do app Calendário, só para ver. Para criar, mudar ou pôr alerta, use + Novo compromisso aqui no RAC; o iPhone copia sozinho, às vezes só depois de algumas horas. Contas e boletos ficam de fora."}));
+    var dentro=h("div");corpo.appendChild(dentro);alvo.appendChild(rkRecolher("Ver também no Calendário do iPhone",calLigado()?rkSelo("ok","Ligado"):null,corpo));calDesenhar(dentro,null)}
   function calDesenhar(corpo,novo){var c=calLigado(),st=h("p",{class:"rac-t-sec",role:"status"}),ac=h("div",{class:"asg-acoes"});corpo.innerHTML="";
     function criar(){var antes=c;b.disabled=true;calSegredo().then(function(s){pessoalGravar("calendario",{hash:s.hash,criado:new Date().toISOString()},function(erro){
       if(erro){PESSOAL.calendario=antes||{};b.disabled=false;st.textContent="⚠ O endereço não ficou pronto: "+erro+" Toque em Criar de novo quando a conexão voltar; se já havia um calendário, ele pode ter parado.";return}calDesenhar(corpo,s.tok)})},function(e){b.disabled=false;logErro("calendário",e);st.textContent="⚠ Não consegui criar o endereço agora."})}

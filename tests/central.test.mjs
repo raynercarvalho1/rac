@@ -110,7 +110,7 @@ test("backup: as tabelas do site são as do núcleo e cobrem o backup do servido
   const g = ler("supabase/functions/garmin/index.ts");
   assert.match(g, /adm\.rpc\("rac_backup_tabelas"/); assert.ok(!/for \(const t of \["/.test(g), "nenhuma lista fixa de tabelas");
   for (const t of ["push_inscricoes", "rac_segredos", "membros", "erros", "rotina_log", "ia_uso", "ia_config", "ia_cobranca", "newsletter_avisos", "seguranca_eventos"]) assert.ok(!nomes.includes(t), `${t} não entra no backup`);
-  assert.deepEqual(Object.keys(N.SEG_CHAVES_FORA).sort(), ["atalho", "calendario", "googleMaps"]);
+  assert.deepEqual(Object.keys(N.SEG_CHAVES_FORA).sort(), ["atalho", "backupChave", "calendario", "googleMaps"]);
   assert.match(sis, /NUCLEO\.segLimpar\(t,l0\)/, "o .zip também sai sem segredos");
 });
 

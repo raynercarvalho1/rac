@@ -48,7 +48,7 @@ test("Agenda no iPhone: Feito e Sem retorno mostram o aviso e o Desfazer devolve
     await pag.waitForFunction(() => [...document.querySelectorAll(".ag-grupo--sete .ag-item")].some((li) => li.textContent.includes("Comprar fraldas")), null, { timeout: 5000 }); await pag.waitForTimeout(300);
     /* a folha do + fecha o aviso, que ficaria por cima dela */
     await pag.locator(".ag-grupo--sete .ag-item", { hasText: "Comprar fraldas" }).getByRole("button", { name: "Feito" }).tap(); await pag.locator(".ag-aviso").waitFor();
-    await pag.getByRole("button", { name: "+ Novo lembrete" }).evaluate((b) => b.click()); await pag.waitForFunction(() => document.getElementById("capfundo") && !document.querySelector(".ag-aviso")); await pag.locator("#capfundo .caph button").tap(); await pag.waitForTimeout(300);
+    await pag.getByRole("button", { name: "+ Novo compromisso", exact: true }).evaluate((b) => b.click()); await pag.waitForFunction(() => document.getElementById("capfundo") && !document.querySelector(".ag-aviso")); await pag.locator("#capfundo .caph button").tap(); await pag.waitForTimeout(300);
     await pag.locator(".ag-grupo--sete .ag-item", { hasText: "Assistente de BI" }).getByRole("button", { name: "Feito" }).tap(); await pag.locator(".ag-aviso").waitFor();
     await pag.evaluate(() => { location.hash = "#lista"; }); await pag.waitForFunction(() => !document.querySelector(".ag-aviso"));
     assert.deepEqual(erros, []);
@@ -58,11 +58,11 @@ test("Agenda no iPhone: Feito e Sem retorno mostram o aviso e o Desfazer devolve
 test("Agenda no iPhone: o lembrete abre na folha do + com a data do dia escolhido e aparece na página ao salvar", { skip: pular }, async () => {
   const { pag, erros, fechar } = await abrir();
   try {
-    await pag.getByRole("button", { name: "+ Novo lembrete" }).tap(); assert.equal(await pag.locator("#capfundo input[type=date]").inputValue(), iso(0)); await pag.locator("#capfundo .caph button").tap();
+    await pag.getByRole("button", { name: "+ Novo compromisso", exact: true }).tap(); assert.equal(await pag.locator("#capfundo input[type=date]").inputValue(), iso(0)); await pag.locator("#capfundo .caph button").tap();
     await pag.waitForFunction(() => !document.getElementById("capfundo")); await pag.waitForTimeout(300);
     const [, mm, dd] = iso(1).split("-"); await pag.locator(`.ag-cal-dia[aria-label^="${dd}/${mm}"]`).tap();
     assert.ok(await pag.evaluate(() => document.activeElement.matches('.ag-cal-dia[aria-pressed="true"]')), "o foco continua no dia tocado");
-    await pag.getByRole("button", { name: "+ Lembrete neste dia" }).tap(); assert.equal(await pag.locator("#capfundo input[type=date]").inputValue(), iso(1));
+    await pag.locator(".ag-cal-novo button").tap(); assert.equal(await pag.locator("#capfundo input[type=date]").inputValue(), iso(1));
     await pag.locator("#capfundo input[type=text]").first().fill("Buscar a encomenda"); await pag.locator("#capfundo .wform button", { hasText: "Salvar" }).tap();
     await pag.waitForFunction(() => /Buscar a encomenda/.test(document.querySelector(".ag-dia-card").textContent), null, { timeout: 5000 });
     assert.deepEqual(erros, []);

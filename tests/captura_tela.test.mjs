@@ -69,7 +69,7 @@ test("o + do dono existe em QUALQUER tela; sem ação própria abre a captura gl
     await abrirFolha(pag);
     assert.match(await pag.textContent("#capfundo .caph b"), /Capturar/); assert.ok(await pag.locator("#capfundo .cap-txt").isVisible());
     const ops = await pag.$$eval("#capfundo .capgrid:not(.capgrid--comp) .capop .capop-rot", (l) => l.map((b) => b.textContent.trim()));
-    assert.deepEqual(ops, ["Fotografar nota", "Item na lista", "Lembrete com data", "Abastecimento", "Lançamento", "Nova mensagem"], "as 6 da captura global");
+    assert.deepEqual(ops, ["Fotografar nota", "Item na lista", "Compromisso", "Abastecimento", "Lançamento", "Nova mensagem"], "as 6 da captura global");
     assert.equal(await pag.locator("#capfundo .cap-grupos").isVisible(), false, "Todas as ações começa recolhida");
     await pag.click("#capfundo .cap-todas"); assert.ok(await pag.locator("#capfundo .cap-grupos").isVisible());
     const todas = await pag.$$eval("#capfundo .cap-grupos .capop-rot", (l) => l.map((b) => b.textContent.trim())); for (const r of ["Tarefa da casa", "Guardar um link", "Peso", "Atualizar km", "Importar extrato", "Novo remédio"]) assert.ok(todas.includes(r), "em Todas as ações: " + r);

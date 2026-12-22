@@ -40,12 +40,12 @@ Situação: ⬜ a fazer · 🔨 em andamento · ✅ no ar e conferido.
 - ✅ Nota que se distribui (compra, baixa na Lista e, agora, garantia) e prazo de devolução das compras pela internet.
 
 ### Lote 7 · Integrações e memória
-- 🔨 Calendário do iPhone: assinatura só de leitura por endereço secreto (Agenda → No Calendário do iPhone). Contas, boletos e validade de remédio ficam de fora.
-- 🔨 Preparador de consulta (Olivia, Eddie e, na Saúde, o do dono), livro do primeiro ano (Olivia → Mês a mês) e Pergunte ao RAC que calcula: o RAC soma e a IA só escreve.
+- ✅ Calendário do iPhone: assinatura só de leitura por endereço secreto (Agenda → No Calendário do iPhone). Contas, boletos e validade de remédio ficam de fora.
+- ✅ Preparador de consulta (Olivia, Eddie e, na Saúde, o do dono), livro do primeiro ano (Olivia → Mês a mês) e Pergunte ao RAC que calcula: o RAC soma e a IA só escreve.
 
 ### Lote 8 · Continuidade
-- ⬜ Cópia cifrada fora do Supabase e ensaio de restauração (depende do destino que o dono escolher).
-- ⬜ Plano de continuidade: como a família acessa o essencial sem o dono.
+- 🔨 Cópia cifrada no Cloudflare R2 todo domingo e ensaio de restauração em Segurança. Depende do dono criar o balde, os dois segredos e a chave de recuperação.
+- 🔨 Folha de continuidade impressa: como a família acessa o essencial sem o dono, sem senhas.
 
 ## Escolhas do dono para os Lotes 5 a 8 (22/12/2026)
 - **Menu:** Hoje (Agenda, Inbox, Caixa de entrada), Casa (Compras, Lista, Fiscal, Veículos, Documentos), Família (Olivia, Eddie, Memórias, Aniversários, Remédios), Eu (Saúde, MBA, Finanças, Carreira) e Mais (Newsletter, Esportes, Biblioteca, Sistema). Pausas mantidas; menu da Fernanda igual.

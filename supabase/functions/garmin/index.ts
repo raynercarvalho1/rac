@@ -4,12 +4,13 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { resumoAlertasPreco } from "./alertas_preco.ts";
 import { cuCanaisValidos, cuDeNotas, cuDeOnline, cuDeDelivery, cuUnificar, cuSemanaAviso, coDeBanco } from "./nucleo_compras.js";
-import { agendaAviso, agendaCalendario } from "./nucleo_agenda.js";
+import { agendaAviso, agendaCalendario, lembAvisoCorpo } from "./nucleo_agenda.js";
 import { napperArquivo } from "./nucleo_napper.js";
 import { lembreteTentaDeNovo, diaDeMercado, fraseChuva, montarBriefing, montarManha, montarNoite, filtrarResumo, secoesDoResumo, naHoraDaSemana, servicoDePush, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
 import { seriesParaGuardar, TIPOS_FORCA } from "./series.ts";
 import { chaveDia, chaveTreino, fatosDia, fatosTreino, linhaManha, type LinhaSeries } from "./saude_ia.ts";
+import { baixarR2, chaveValida, configR2, copiar, listarR2, NOME_COPIA } from "./copia.ts";
 import { arquivoAtalho, CAP_ARQ_MSG } from "./captura.ts";
 import { CAMINHOS, INDISPONIVEIS, JANELA_DIAS, formato, lerBodyBatteryIntervalo, lerEstresseIntervalo, lerFcDia, lerPeso, lerSonoIntervalo, lerSpo2Dia } from "./extras.ts";
 
@@ -716,7 +717,7 @@ const TIPOS_ROTINA = ["rotina", "garmin_repescagem", "backup", "lembretes", "res
 async function lembretesComHora(adm: Sb, uid: string): Promise<string[]> {
   const { data, error } = await adm.rpc("lembretes_devidos", { p_uid: uid });
   if (error) throw error;
-  const devidos = (data ?? []) as { chave: string; t: string; hora: string }[], res: string[] = [];
+  const devidos = (data ?? []) as { chave: string; t: string; data: string; hora: string }[], res: string[] = [];
   if (!devidos.length) return res;
   const { data: m, error: e1 } = await adm.from("pessoal").select("valor").eq("user_id", uid).eq("chave", "lembretesAvisados").maybeSingle();
   if (e1) throw e1;
@@ -726,7 +727,7 @@ async function lembretesComHora(adm: Sb, uid: string): Promise<string[]> {
   for (const k of Object.keys(tentativas)) if (!devidos.some((l) => l.chave === k)) delete tentativas[k];
   for (const l of devidos) {
     let r = "falhou";
-    try { r = await pushPara(adm, uid, { titulo: l.t, corpo: "Lembrete das " + l.hora, url: "./#agenda", tag: "lembrete-" + l.chave }, "agenda", "lembrete"); } catch (e) {   /* um que falha não segura os outros */
+    try { r = await pushPara(adm, uid, { titulo: l.t, corpo: lembAvisoCorpo(l, agoraBrasilia(new Date()).dia), url: "./#agenda", tag: "lembrete-" + l.chave }, "agenda", "lembrete"); } catch (e) {   /* um que falha não segura os outros */
       await adm.from("erros").insert({ user_id: uid, origem: "rotina: lembrete com hora", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
     }
     res.push(r);
@@ -858,6 +859,37 @@ async function telegram(texto: string) {
 /* backup semanal (domingo): as tabelas pessoais num JSON, no cofre privado "backups"; ficam os 8 mais novos.
    A lista vem do catálogo de segurança (seguranca_catalogo.backup, 105), então tabela nova entra sozinha; antes era uma lista fixa de 11. Quem lê é rac_backup_ler, que só
    responde com a senha da rotina: a função garmin continua sem acesso direto às tabelas fechadas para o servidor, e Minhas Finanças e Inbox nem por aqui saem (091 e 051). */
+/* Cópia cifrada no Cloudflare R2 (copia.ts). Sem os segredos COPIA_R2_* ou sem a chave do dono: não faz nada e diz por quê */
+async function copiaExterna(adm: Sb, uid: string, dia: string, texto: string, falhas: string[]) {
+  const c = configR2((k) => Deno.env.get(k));
+  const { data, error } = await adm.from("pessoal").select("valor").eq("user_id", uid).eq("chave", "backupChave").maybeSingle(); if (error) throw new Error("leitura da chave da cópia: " + error.message);
+  const ch = await chaveValida((data as any)?.valor); if (!ch) { if ((data as any)?.valor) throw new Error("a chave da cópia guardada não é válida; crie outra em Segurança"); return { feita: false, motivo: "chave de recuperação ainda não criada" }; }
+  /* com a chave criada, o dono conta com a cópia: não sair é falha, e aparece em Sistema */
+  if (!c) throw new Error("faltam os segredos COPIA_R2_* ou estão errados");
+  if (falhas.length) throw new Error("o backup de hoje saiu incompleto e não foi copiado");
+  return { feita: true, ...(await copiar(c, ch, uid, dia, texto)) };
+}
+/* pedidos do site (Segurança → Cópia fora do RAC). A porta é o RLS: só passa quem lê a própria linha "backupChave" (o dono; a casa não lê) e cada conta só alcança a própria pasta */
+async function copiaPedido(sb: Sb, uid: string, corpo: Record<string, unknown>): Promise<Response> {
+  const { data, error } = await sb.from("pessoal").select("valor").eq("user_id", uid).eq("chave", "backupChave").maybeSingle();
+  if (error) return responder({ erro: "não consegui conferir a chave da cópia" }, 503);
+  const c = configR2((k) => Deno.env.get(k)), ch = await chaveValida((data as any)?.valor);
+  if (!ch) return responder({ ok: false, erro: "crie a chave de recuperação primeiro" }, 409);
+  if (!c) return corpo.tipo === "copia_estado" ? responder({ ok: true, configurado: false, copias: [] }) : responder({ ok: false, erro: "o R2 ainda não está configurado" }, 409);
+  try {
+    if (corpo.tipo === "copia_estado") return responder({ ok: true, configurado: true, copias: await listarR2(c, uid) });
+    if (corpo.tipo === "copia_baixar") {
+      const nome = String(corpo.nome ?? ""); if (!NOME_COPIA.test(nome)) return responder({ ok: false, erro: "nome de cópia inválido" }, 400);
+      return new Response(await baixarR2(c, uid, nome) as BodyInit, { status: 200, headers: { ...CORS, "Content-Type": "application/octet-stream", "Cache-Control": "no-store" } });
+    }
+    /* copia_agora: o backup de domingo mais novo que já está no cofre */
+    const adm = admin(), { data: l, error: eL } = await adm.storage.from("backups").list(uid, { sortBy: { column: "name", order: "desc" }, limit: 5 }); if (eL) throw eL;
+    const arq = (l ?? []).find((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f.name)); if (!arq) return responder({ ok: false, erro: "ainda não há backup no servidor" }, 409);
+    const { data: b, error: eB } = await adm.storage.from("backups").download(`${uid}/${arq.name}`); if (eB || !b) throw new Error("não consegui ler o backup do servidor");
+    const texto = await b.text(); if (JSON.parse(texto).falhas?.length) return responder({ ok: false, erro: "o último backup do servidor está incompleto; espere o de domingo" }, 409);
+    return responder({ ok: true, copia: await copiar(c, ch, uid, arq.name.slice(0, 10), texto) });
+  } catch (e) { return responder({ ok: false, erro: (e as Error).message ?? "falha na cópia" }, 502); }
+}
 async function backupSemanal(adm: Sb, uid: string, hoje: string, senha: string) {
   const out: Record<string, unknown[]> = {};
   const falhas: string[] = [];
@@ -877,7 +909,8 @@ async function backupSemanal(adm: Sb, uid: string, hoje: string, senha: string) 
     const { data: jaHoje } = await adm.storage.from("backups").list(uid, { search: `${hoje}.json` });
     if ((jaHoje ?? []).some((f) => f.name === `${hoje}.json`)) throw new Error("backup incompleto; o de hoje, já guardado, ficou como estava");
   }
-  const corpo = new Blob([JSON.stringify({ versao: 1, criado: new Date().toISOString(), dono: uid, tabelas: out, falhas })], { type: "application/json" });
+  const texto = JSON.stringify({ versao: 1, criado: new Date().toISOString(), dono: uid, tabelas: out, falhas });
+  const corpo = new Blob([texto], { type: "application/json" });
   const { error } = await adm.storage.from("backups").upload(`${uid}/${hoje}.json`, corpo, { upsert: true, contentType: "application/json" });
   if (error) throw error;
   /* confere o que acabou de gravar: baixa de volta e compara tabela por tabela */
@@ -892,7 +925,13 @@ async function backupSemanal(adm: Sb, uid: string, hoje: string, senha: string) 
   const velhos = (l ?? []).slice(8).map((f) => `${uid}/${f.name}`);
   if (velhos.length) await adm.storage.from("backups").remove(velhos);
   const linhas = Object.values(out).reduce((s, v) => s + v.length, 0);
-  return { tabelas: Object.keys(out).length, linhas, falhas: falhas.length, verificado };
+  /* a cópia de fora só sai de um backup inteiro e conferido; falhar aqui não derruba o backup, mas aparece em Sistema */
+  let copia: Record<string, unknown> = { feita: false, motivo: "backup não conferido" };
+  if (verificado) try { copia = await copiaExterna(adm, uid, hoje, texto, falhas); } catch (e) {
+    copia = { feita: false, motivo: "falha" };
+    await adm.from("erros").insert({ user_id: uid, origem: "rotina: cópia externa", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
+  }
+  return { tabelas: Object.keys(out).length, linhas, falhas: falhas.length, verificado, copia };
 }
 async function rotina(req: Request) {
   const url = Deno.env.get("SUPABASE_URL")!, chave = chaveServidor();
@@ -1220,6 +1259,7 @@ async function atender(req: Request): Promise<Response> {
     const { data: u } = await sb.auth.getUser();
     if (!u?.user) return responder({ erro: "faça login no site" }, 401);
     const corpo = await req.json().catch(() => ({}));
+    if (typeof corpo.tipo === "string" && ["copia_estado", "copia_agora", "copia_baixar"].includes(corpo.tipo)) return await copiaPedido(sb, u.user.id, corpo);
     /* notificações: a chave pública para o aparelho se inscrever, e um teste para os aparelhos de quem chamou */
     if (corpo.tipo === "push_chave") return responder({ ok: true, publica: (await chavesVapid(admin())).publica });
     if (corpo.tipo === "push_teste") {

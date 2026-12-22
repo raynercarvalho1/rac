@@ -4195,3 +4195,36 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - Lote 8: cópia cifrada no Cloudflare R2, ensaio de restauração e folha de continuidade sem senhas.
+
+## 22/12/2026 · Lote 7 publicado e continuidade (Lote 8)
+
+### 1. O que fizemos
+
+- PR #341 mesclado com CI verde; site 2026-12-22.8 e função `garmin` conferidos no ar (endereço de calendário errado responde 404).
+- Lote 8 implementado na branch: cópia cifrada do backup no Cloudflare R2, chave de recuperação criada no aparelho, ensaio de restauração em Segurança e a folha "Se eu não puder ajudar".
+- Os nomes de segredo pensados primeiro (`R2_*`) já são das Memórias; a cópia passou a usar `COPIA_R2_*` para não desviar as fotos.
+
+### 2. O que estamos fazendo
+
+- PR do Lote 8 (site 2026-12-22.9 e função `garmin`, sem SQL): falta CI, merge, publicar a função e conferir. A cópia real só sai depois de o dono criar o balde, os dois segredos e a chave.
+
+### 3. O que vamos fazer
+
+- Primeira cópia real e ensaio com o arquivo da chave.
+- Lista de compras: espelho da nota do Notas ou retirada, conforme o teste no iPhone do dono.
+
+## 22/12/2026 · Compromisso na Agenda (pedido do dono)
+
+### 1. O que fizemos
+
+- O dono assinou o calendário no iPhone real: a prévia trouxe os eventos, então o endereço funciona. Mas a ferramenta não se explicava: ele queria criar compromissos com título, hora e alerta, e o cartão ficava no fim da página.
+- A Agenda ganhou "+ Novo compromisso" dentro do calendário, no dia escolhido, com hora, duração, alerta e anotação; tocar num compromisso edita ou exclui. A assinatura do iPhone foi para logo abaixo do calendário, recolhida e explicada.
+- CI: os testes de tela buscavam fontes, escudos e o script do Google na internet; um site lento lá prendia a abertura da página e reprovava um teste ao acaso (PR #342). Agora esses endereços nem são procurados nos testes.
+
+### 2. O que estamos fazendo
+
+- PR do compromisso (site 2026-12-22.10, migration 110 e função `garmin`): a 110 já está aplicada e conferida; falta CI, merge, publicar e conferir.
+
+### 3. O que vamos fazer
+
+- Conferir com o dono o primeiro alerta real no iPhone.

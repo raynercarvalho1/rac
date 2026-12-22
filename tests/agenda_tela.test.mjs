@@ -168,16 +168,12 @@ test("Agenda (RAC Tech, 05/12/2026): o calendário do mês tem data e quantidade
   assert.equal(porClasse(f.root, "ag-cal-card").length, 0, "sem leitura confiável, sem calendário");
 });
 
-test("Agenda: o formulário de lembrete grava como sempre (id, data, texto, no começo da lista) e não grava vazio", async () => {
-  const c = telaAgenda({ ...CENARIO, aulas: [] }); c.renderAgenda(); await pausa(); await pausa();
-  const campos = todos(c.root, (x) => x.tag === "input"), t = campos[0], d = campos[1], status = todos(c.root, (x) => x.tag === "p" && x.attrs.role === "status")[0], ad = botao(c.root, "Adicionar");
-  assert.equal(d.type, "date"); assert.equal(d.value, HOJE, "a data começa em hoje"); assert.match(t.placeholder, /Google Cloud/);
-  ad.onclick(); assert.equal(c.gravados.length, 0, "vazio não grava"); assert.equal(t.focado, true); assert.match(status.textContent, /Escreva o que precisa lembrar/);
-  t.value = "  Pagar o IPTU  "; d.value = dia(4); const antes = c.PESSOAL.lembretes.length; ad.onclick();
-  assert.deepEqual(c.gravados, ["lembretes"]); assert.equal(c.PESSOAL.lembretes.length, antes + 1); const n = c.PESSOAL.lembretes[0];
-  assert.deepEqual([n.t, n.data, /^l[0-9a-z]+$/.test(n.id)], ["Pagar o IPTU", dia(4), true], "texto aparado, a data escolhida e o id de sempre, no começo"); assert.equal(t.value, "", "o campo é limpo"); assert.match(status.textContent, /Lembrete adicionado/);
-  await pausa(); await pausa(); assert.match(texto(c.root), /Pagar o IPTU/, "o novo lembrete aparece na lista");
-  const novo = c.root; assert.ok(botao(novo, "+ Novo lembrete"), "a abertura tem o atalho do formulário"); botao(novo, "+ Novo lembrete").onclick(); assert.equal(t.focado, true);
+test("Agenda: criar fica junto do calendário, no dia escolhido; tocar num compromisso abre para editar", async () => {
+  const c = telaAgenda({ ...CENARIO, aulas: [] }), abriu = []; c.abrirCaptura = (t, p) => abriu.push([t, p]); c.renderAgenda(); await pausa(); await pausa();
+  botao(c.root, "+ Novo compromisso").onclick(); const novo = () => porClasse(c.root, "ag-cal-novo")[0]; assert.equal(texto(novo()), "+ Novo compromisso hoje"); novo().children[0].onclick();
+  todos(c.root, (x) => x.tag === "button" && String(x.attrs["aria-label"]).startsWith("16/11"))[0].onclick(); assert.equal(texto(novo()), "+ Novo compromisso em 16/11"); novo().children[0].onclick();
+  assert.deepEqual(JSON.parse(JSON.stringify(abriu.splice(0))), [["lembrete", { data: HOJE }], ["lembrete", { data: HOJE }], ["lembrete", { data: "2026-11-16" }]]);
+  const ed = todos(c.root, (x) => x.attrs && classe(x, "ag-editar"))[0]; assert.match(ed.attrs["aria-label"], /^Editar: Ligar para o seguro/); ed.onclick(); assert.equal(abriu[0][1].lembrete.id, "l1"); assert.equal(c.gravados.length, 0, "abrir não grava");
 });
 
 test("Agenda: leitura parcial, vazia e com falha total dizem a verdade (nunca 'nada' quando a leitura falhou)", async () => {
@@ -192,7 +188,7 @@ test("Agenda: leitura parcial, vazia e com falha total dizem a verdade (nunca 'n
   assert.match(texto(c.root), /Nenhum item na parte que foi lida \(a leitura falhou: não dá para dizer que não há nada\)\./); assert.doesNotMatch(texto(c.root), /Nada com data por enquanto/);
   /* erro inesperado ao montar: mensagem e registro do erro, o resto da página (formulário) continua */
   c = telaAgenda({ nuvemFalha: true }); c.renderAgenda(); await pausa(); await pausa();
-  assert.match(texto(c.root), /Não consegui montar a agenda \(banco fora do ar\)\./); assert.deepEqual(c.erros[0], ["agenda", "banco fora do ar"]); assert.ok(botao(c.root, "Adicionar"), "o formulário continua");
+  assert.match(texto(c.root), /Não consegui montar a agenda \(banco fora do ar\)\./); assert.deepEqual(c.erros[0], ["agenda", "banco fora do ar"]); assert.equal(c.erros.length, 1);
 });
 
 test("Agenda: a leitura que chega atrasada não apaga a que veio depois (descarta a resposta de um desenho já substituído)", async () => {
@@ -204,7 +200,7 @@ test("Agenda: a leitura que chega atrasada não apaga a que veio depois (descart
 test("Agenda: a página não acessa o banco nem a rede por conta própria, não grava fora do pessoalGravar e não é da casa", () => {
   const js = ler("js/agenda.js"), limpo = js.replace(/\/\*[\s\S]*?\*\//g, "");
   assert.ok(!/\bSB\b|supabase|fetch\(|XMLHttpRequest|localStorage|sessionStorage|\.storage\b|createClient/.test(limpo), "só usa a fonte da Agenda, a régua e o pessoalGravar");
-  assert.deepEqual([...new Set(limpo.match(/pessoalGravar\(/g))], ["pessoalGravar("], "a única gravação direta é a do formulário de lembrete"); assert.equal((limpo.match(/pessoalGravar\(/g) || []).length, 1);
+  assert.doesNotMatch(limpo, /pessoalGravar\(/, "quem grava é o formulário (js/compromisso.js)");
   assert.match(limpo, /agendaColetarLeitura\(\)/); assert.match(limpo, /proximasSelecao\(\)/); assert.match(limpo, /proximaAcao\(/);
   assert.ok(!/\bwindow\.open\(|innerHTML\s*=\s*[^"'\s]/.test(limpo.replace(/innerHTML\s*=\s*""/g, "")), "nada de HTML montado de texto");
   const R = registro(), ag = R.rotas.find((r) => r.id === "agenda"); assert.deepEqual(ag.mods, ["agenda"]); assert.ok(!ag.casa && !R.DA_CASA.includes("agenda"), "a casa (Fernanda) não vê a Agenda");

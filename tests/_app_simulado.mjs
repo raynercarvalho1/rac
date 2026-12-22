@@ -11,7 +11,9 @@ let pw = null;
 try { pw = await import("playwright"); } catch (_) { /* sem Playwright: os testes pulam */ }
 export const pular = !pw ? "Playwright não instalado (roda no GitHub)" : false;
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml" };
-const abrirNavegador = () => pw.chromium.launch(process.env.RAC_CHROMIUM ? { executablePath: process.env.RAC_CHROMIUM } : {});
+/* as fontes, os escudos e o script do Google vêm de fora e seguravam o carregamento da página: um site lento lá reprovava um teste qualquer aqui (30 s no goto, PR #342). Aqui eles nem são procurados, e o texto usa a fonte reserva */
+const FORA = ["fonts.googleapis.com", "fonts.gstatic.com", "www.mlbstatic.com", "a.espncdn.com", "accounts.google.com"].map((h) => `MAP ${h} ~NOTFOUND`).join(", ");
+const abrirNavegador = () => pw.chromium.launch({ args: ["--host-resolver-rules=" + FORA], ...(process.env.RAC_CHROMIUM ? { executablePath: process.env.RAC_CHROMIUM } : {}) });
 
 export function falso(papel) {
   const CATS = ["Mercearia", "Padaria", "Açougue/Frios", "Hortifruti", "Chocolates/Doces", "Bebidas", "Limpeza", "Higiene Pessoal", "Casa/Utilidades", "Farmácia"];

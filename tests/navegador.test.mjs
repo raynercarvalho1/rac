@@ -168,7 +168,7 @@ test("Newsletter: 375 px, destaques com link original, guardar, busca, IA DEMO s
     /* banco e IA de mentira, dentro da página (o site chama SB.from(...) e SB.functions.invoke) */
     const preparar = () => pag.evaluate(() => {
       const reg = (window.__nl = window.__nl || { chamadas: [], gravacoes: [], modo: "DEMO" });
-      const tabela = (nome) => { const q = { _op: "select", select: () => q, eq: () => q, order: () => q, limit: () => q, gte: () => q, lte: () => q,
+      const tabela = (nome) => { const q = { _op: "select", select: () => q, eq: () => q, order: () => q, limit: () => q, range: () => q, gte: () => q, lte: () => q,
         maybeSingle: () => q, insert: (v) => { q._op = "insert"; reg.gravacoes.push({ nome, op: "insert", v }); return q; },
         update: (v) => { q._op = "update"; reg.gravacoes.push({ nome, op: "update", v }); return q; },
         upsert: (v, o) => { q._op = "upsert"; reg.gravacoes.push({ nome, op: "upsert", v, o }); return q; },
@@ -490,7 +490,7 @@ test("Face ID: entrar com passkey no login, cadastrar, listar e remover na Centr
           update: (o) => { reg.chamadas.push("update " + o.passkeyId + " " + o.friendlyName.split(" ·")[0]); return Promise.resolve({ data: {}, error: null }); },
           delete: (o) => { reg.chamadas.push("delete " + o.passkeyId); reg.lista = reg.lista.filter((x) => x.id !== o.passkeyId); return Promise.resolve({ data: {}, error: null }); } },
         mfa: { listFactors: () => Promise.resolve({ data: { all: [], totp: [] } }), getAuthenticatorAssuranceLevel: () => Promise.resolve({ data: { currentLevel: "aal1", nextLevel: "aal1" } }) } };
-      const tabela = () => { const q = { select: () => q, order: () => q, limit: () => q, insert: () => q, then: (ok, no) => Promise.resolve({ data: [], error: null }).then(ok, no) }; return q; };
+      const tabela = () => { const q = { select: () => q, order: () => q, limit: () => q, range: () => q, insert: () => q, then: (ok, no) => Promise.resolve({ data: [], error: null }).then(ok, no) }; return q; };
       window.__sbFalso = { auth, from: tabela, rpc: () => Promise.resolve({ data: null, error: { message: "Could not find the function" } }), storage: { from: () => ({ list: () => Promise.resolve({ data: [], error: null }) }) } };
       window.RACdados.cliente = () => Promise.resolve(window.__sbFalso);   // o cliente único do site (js/dados.js, Fase 2 · A1)
       entrar = () => { reg.chamadas.push("entrar"); };
@@ -893,7 +893,7 @@ test("Inbox: o aviso de e-mail novo abre direto a leitura da mensagem (app abert
     await pag.evaluate(([C, P]) => {
       const msg = (n) => ({ id: "dddddddd-0000-4000-8000-00000000000" + n, conta_id: C, pasta_id: P, uid: n, uidvalidity: 7, recebida_em: new Date().toISOString(), assunto: "Assunto " + n, remetente_nome: "Ana " + n, remetente_endereco: "a" + n + "@x.co", destinatarios: [], lida: false, sinalizada: false, respondida: false, tamanho: 1, anexo_provavel: false });
       const dados = { inbox_contas: [{ id: C, apelido: "Pessoal", endereco: "p@icloud.example", estado: "conectada", provedor: "icloud" }], inbox_pastas: [{ id: P, conta_id: C, nome_externo: "INBOX", nome_exibicao: "INBOX", uso: "entrada", total: 3, nao_lidas: 3 }], inbox_credenciais: [{ conta_id: C, estado: "ativa" }], inbox_sincronizacao: [], inbox_mensagens_ref: [msg(1), msg(2), msg(3)] };
-      const tabela = (t) => { const q = { select: () => q, order: () => q, limit: () => q, eq: () => q, then: (ok, no) => Promise.resolve({ data: dados[t] || [], error: null }).then(ok, no) }; return q; };
+      const tabela = (t) => { const q = { select: () => q, order: () => q, limit: () => q, range: () => q, eq: () => q, then: (ok, no) => Promise.resolve({ data: dados[t] || [], error: null }).then(ok, no) }; return q; };
       window.__chamadas = []; window.__acks = [];
       SB = { auth: { getSession: () => Promise.resolve({ data: { session: null } }), mfa: {} }, from: tabela, rpc: () => Promise.resolve({ data: null, error: { message: "x" } }), storage: { from: () => ({ list: () => Promise.resolve({ data: [], error: null }) }) },
         functions: { invoke: (n, o) => { __chamadas.push(o.body); return Promise.resolve({ data: { ok: true, mensagem: { texto: "Corpo do e-mail", formato: "texto", truncado: false, anexos: [] } }, error: null }); } } };
@@ -945,7 +945,7 @@ test("Inbox: Adicionar conta abre um formulário VISÍVEL (390 px e 1440 px), ma
       await pag.evaluate(() => {
         const C = "aaaaaaaa-0000-4000-8000-000000000001", P = "bbbbbbbb-0000-4000-8000-000000000001", ins = [];
         const dados = { inbox_contas: [{ id: C, apelido: "Pessoal", endereco: "p@icloud.example", estado: "conectada", provedor: "icloud" }], inbox_pastas: [{ id: P, conta_id: C, nome_externo: "INBOX", nome_exibicao: "INBOX", uso: "entrada", total: 0, nao_lidas: 0 }], inbox_credenciais: [{ conta_id: C, estado: "ativa" }] };
-        const tabela = (t) => { const q = { select: () => q, order: () => q, limit: () => q, eq: () => q, insert: (l) => { ins.push([t, l]); return q; }, then: (ok, no) => Promise.resolve({ data: dados[t] || [], error: null }).then(ok, no) }; return q; };
+        const tabela = (t) => { const q = { select: () => q, order: () => q, limit: () => q, range: () => q, eq: () => q, insert: (l) => { ins.push([t, l]); return q; }, then: (ok, no) => Promise.resolve({ data: dados[t] || [], error: null }).then(ok, no) }; return q; };
         window.__inseridos = ins;
         SB = { auth: { getSession: () => Promise.resolve({ data: { session: null } }), mfa: {} }, from: tabela, rpc: () => Promise.resolve({ data: null, error: { message: "x" } }), storage: { from: () => ({ list: () => Promise.resolve({ data: [], error: null }) }) }, functions: { invoke: () => Promise.resolve({ data: { ok: true }, error: null }) } };
         PAPEL = "dono"; EU = { id: "u1", email: "dono@exemplo.invalid" }; PESSOAL = {};
@@ -1001,7 +1001,7 @@ test("Inbox: os ← do app voltam DENTRO do Inbox (leitura → lista, caixas →
       const C = "aaaaaaaa-0000-4000-8000-000000000001", P = "bbbbbbbb-0000-4000-8000-000000000001";
       const msg = (n) => ({ id: "dddddddd-0000-4000-8000-00000000000" + n, conta_id: C, pasta_id: P, uid: n, uidvalidity: 7, recebida_em: new Date().toISOString(), assunto: "Assunto " + n, remetente_nome: "Ana " + n, remetente_endereco: "a" + n + "@x.co", destinatarios: [], lida: false, sinalizada: false, respondida: false, tamanho: 1, anexo_provavel: false });
       const dados = { inbox_contas: [{ id: C, apelido: "Pessoal", endereco: "p@icloud.example", estado: "conectada", provedor: "icloud" }], inbox_pastas: [{ id: P, conta_id: C, nome_externo: "INBOX", nome_exibicao: "INBOX", uso: "entrada", total: 2, nao_lidas: 2 }], inbox_credenciais: [{ conta_id: C, estado: "ativa" }], inbox_mensagens_ref: [msg(1), msg(2)] };
-      const tabela = (t) => { const q = { select: () => q, order: () => q, limit: () => q, eq: () => q, then: (ok, no) => Promise.resolve({ data: dados[t] || [], error: null }).then(ok, no) }; return q; };
+      const tabela = (t) => { const q = { select: () => q, order: () => q, limit: () => q, range: () => q, eq: () => q, then: (ok, no) => Promise.resolve({ data: dados[t] || [], error: null }).then(ok, no) }; return q; };
       SB = { auth: { getSession: () => Promise.resolve({ data: { session: null } }), mfa: {} }, from: tabela, rpc: () => Promise.resolve({ data: null, error: { message: "x" } }), storage: { from: () => ({ list: () => Promise.resolve({ data: [], error: null }) }) },
         functions: { invoke: () => Promise.resolve({ data: { ok: true, mensagem: { texto: "Corpo do e-mail", formato: "texto", truncado: false, anexos: [] } }, error: null }) } };
       PAPEL = "dono"; EU = { id: "u1", email: "dono@exemplo.invalid" }; PESSOAL = {};
@@ -1082,7 +1082,7 @@ test("Início: cartão E-mail integrado ao Inbox (390, 820 e 1440 px), duas cont
         const dados = { inbox_contas: [{ id: A, apelido: "Pessoal com um nome bem comprido para testar o corte", endereco: "pessoa.com.endereco.bem.comprido@icloud.example", estado: "conectada", provedor: "icloud" }, { id: B, apelido: "Trabalho", endereco: "trab@icloud.example", estado: "conectada", provedor: "icloud" }],
           inbox_pastas: [{ id: PA, conta_id: A, nome_externo: "INBOX", nome_exibicao: "INBOX", uso: "entrada", total: 9, nao_lidas: 3 }, { id: PB, conta_id: B, nome_externo: "INBOX", nome_exibicao: "INBOX", uso: "entrada", total: 2, nao_lidas: 0 }],
           inbox_credenciais: [{ conta_id: A, estado: "ativa" }, { conta_id: B, estado: "ativa" }], inbox_sincronizacao: [{ pasta_id: PA, ultima_ok_em: new Date().toISOString(), erro: null }], inbox_mensagens_ref: [] };
-        const tabela = (t) => { const q = { select: () => q, order: () => q, limit: () => q, eq: () => q, then: (ok, no) => Promise.resolve({ data: dados[t] || [], error: null }).then(ok, no) }; return q; };
+        const tabela = (t) => { const q = { select: () => q, order: () => q, limit: () => q, range: () => q, eq: () => q, then: (ok, no) => Promise.resolve({ data: dados[t] || [], error: null }).then(ok, no) }; return q; };
         window.__chamadas = chamadas;
         SB = { auth: { getSession: () => Promise.resolve({ data: { session: null } }), mfa: {} }, from: tabela, rpc: () => Promise.resolve({ data: null, error: { message: "x" } }), storage: { from: () => ({ list: () => Promise.resolve({ data: [], error: null }) }) },
           functions: { invoke: (n, o) => { chamadas.push(o.body); return Promise.resolve({ data: { ok: true, sincronizacao: { tipo: "sem_mudanca", novas: 0, atualizadas: 0, removidas: 0 }, mensagens_na_pasta: 9, mais: false }, error: null }); } } };
@@ -1142,7 +1142,7 @@ test("Inbox: menu do protótipo (390, 820 e 1440 px): uma conta expandida por ve
         const dados = { inbox_contas: [{ id: A, apelido: "iCloud", endereco: "eu@icloud.example", estado: "conectada", provedor: "icloud" }, { id: B, apelido: "Rayner Carvalho com um nome bem comprido", endereco: "rayner.com.endereco.bem.comprido@gmail.example", estado: "conectada", provedor: "gmail" }, { id: C, apelido: "Raynim", endereco: "raynim@gmail.example", estado: "conectada", provedor: "gmail" }],
           inbox_pastas: [pt(PA, A, "Caixa de entrada", "entrada", 4), pt(PA2, A, "Enviados", "enviados", 0), pt(PB, B, "Caixa de entrada", "entrada", 2), pt(PC, C, "Caixa de entrada", "entrada", 0)],
           inbox_credenciais: [A, B, C].map((c) => ({ conta_id: c, estado: "ativa" })), inbox_sincronizacao: [], inbox_mensagens_ref: [] };
-        const tabela = (t) => { const q = { select: () => q, order: () => q, limit: () => q, eq: () => q, then: (ok, no) => Promise.resolve({ data: dados[t] || [], error: null }).then(ok, no) }; return q; };
+        const tabela = (t) => { const q = { select: () => q, order: () => q, limit: () => q, range: () => q, eq: () => q, then: (ok, no) => Promise.resolve({ data: dados[t] || [], error: null }).then(ok, no) }; return q; };
         SB = { auth: { getSession: () => Promise.resolve({ data: { session: null } }), mfa: {} }, from: tabela, rpc: () => Promise.resolve({ data: null, error: { message: "x" } }), storage: { from: () => ({ list: () => Promise.resolve({ data: [], error: null }) }) }, functions: { invoke: () => Promise.resolve({ data: { ok: true }, error: null }) } };
         PAPEL = "dono"; EU = { id: "u1", email: "dono@exemplo.invalid" }; PESSOAL = {};
         document.documentElement.classList.add("logado"); document.getElementById("gate").hidden = true; location.hash = "#inbox"; route();

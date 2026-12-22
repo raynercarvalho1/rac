@@ -29,7 +29,7 @@ test("o RAC Hoje não usa mais nada de dentro de outras telas e não as carrega:
   assert.deepEqual(deTela, { fonteLer: "js/fontes.js", fonteOuErro: "js/fontes.js", provJanela: "js/prov.js", provProximos: "js/prov.js" }, "de outras telas, só o contrato de fontes e o dos provedores (js/prov.js, sem tela; os provedores vêm por precisa())");
   assert.ok(Object.values(usos).includes("js/kit.js") && Object.values(usos).includes("js/graficos.js"), "e usa de fato os dois kits");
   /* as fontes são leves: consulta e normalização, sem tela */
-  for (const f of ["fontes", "fonte-familia", "fonte-mba", "fonte-newsletter", "fonte-agenda"]) {
+  for (const f of ["fontes", "fonte-familia", "fonte-mba", "fonte-newsletter", "fonte-agenda", "fonte-preparado"]) {
     const t = ler("js/" + f + ".js"); assert.ok(!/\bh\(|panel\(|document\.|innerHTML|appendChild/.test(t.replace(/\/\*[\s\S]*?\*\//g, "")), f + " não desenha nada");
     assert.match(ler("sw.js"), new RegExp(`"\\./js/${f}\\.js"`), f + " funciona sem internet");
   }

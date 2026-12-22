@@ -22,7 +22,7 @@ function instalarBanco(cfg) {
     const q = { op: "select", f: [], ord: null, lim: null, payload: null, opt: null, head: false, count: false };
     const api = {
       select: (c, o) => { if (o && o.count) q.count = true; if (o && o.head) q.head = true; return api; }, eq: (c, v) => { q.f.push((r) => r[c] === v); return api; }, in: (c, v) => { q.f.push((r) => v.includes(r[c])); return api; },
-      is: (c, v) => { q.f.push((r) => (v === null ? r[c] == null : r[c] === v)); return api; }, not: () => api, or: () => api,
+      gte: (c, v) => { q.f.push((r) => r[c] >= v); return api; }, is: (c, v) => { q.f.push((r) => (v === null ? r[c] == null : r[c] === v)); return api; }, not: () => api, or: () => api,
       order: (c, o) => { q.ord = [c, o && o.ascending === false ? -1 : 1]; return api; }, limit: (n) => { q.lim = n; return api; },
       insert: (p) => { q.op = "insert"; q.payload = p; return api; }, upsert: (p, o) => { q.op = "upsert"; q.payload = p; q.opt = o; return api; }, update: (p) => { q.op = "update"; q.payload = p; return api; }, delete: () => { q.op = "delete"; return api; },
       then: (ok, no) => {

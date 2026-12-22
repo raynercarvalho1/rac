@@ -46,7 +46,7 @@ test("nenhuma dependência escondida: todo módulo declara (MOD_DEPS) os módulo
      e Esportes e a Central Esportiva abrem sempre juntos pela rota (ROTA_MODS esportes: ["esportes", "esportes-central"]);
      a página de componentes carrega os protótipos RAC Tech só na subpágina (precisa(["rac-tech"]), 04/12/2026);
      a Central Fiscal carrega as notas do e-mail depois de montar a tela (precisa(["fiscal-email"]), 20/12/2026); a paleta ⌘K carrega a Busca quando o dono digita (Lote 6); a Agenda carrega as assinaturas do e-mail e os Documentos as garantias das notas (Lote 7) */
-  const SOB_DEMANDA = { esportes: ["esportes-central"], componentes: ["rac-tech"], fiscal: ["fiscal-email"], comandos: ["busca"], agenda: ["assinaturas"], familia: ["bebe", "garantias"],
+  const SOB_DEMANDA = { esportes: ["esportes-central"], componentes: ["rac-tech"], fiscal: ["fiscal-email"], comandos: ["busca"], agenda: ["assinaturas"], captura: ["preparado"], familia: ["bebe", "garantias"],
     /* Lote 3 da excelência (22/12/2026): o RAC Hoje só carrega o editor, o catálogo e as ações da Agenda quando o dono toca (Personalizar, Concluir, Adiar) ou escolheu um componente */
     hoje: ["ajustes", "agenda", "sistema", "widgets"], ajustes: ["widgets"] };
   const faltas = [];
@@ -59,6 +59,7 @@ test("nenhuma dependência escondida: todo módulo declara (MOD_DEPS) os módulo
   assert.match(ler("js/componentes.js"), /precisa\(\["rac-tech"\]\)/, "os protótipos RAC Tech continuam sob demanda dentro da página de componentes");
   assert.match(ler("js/fiscal.js"), /precisa\(\["fiscal-email"\]\)/, "as notas do e-mail continuam sob demanda dentro da Central Fiscal");
   assert.match(ler("js/comandos.js"), /precisa\(\["busca"\]\)/, "a paleta (Lote 6) só carrega a Busca quando o dono digita");
+  assert.match(ler("js/captura.js"), /precisa\(\["preparado"\]\)/, "o Preparado para você só carrega quando o dono abre a Caixa de entrada (Lote 6 da excelência)");
   assert.match(ler("js/agenda.js"), /precisa\(\["assinaturas"\]\)/, "assinaturas do e-mail sob demanda na Agenda (Lote 7)");
   assert.match(ler("js/familia.js"), /precisa\(\["garantias"\]\)/, "garantias das notas sob demanda nos Documentos (Lote 7)");
   const hj = ler("js/hoje.js"), aj = ler("js/ajustes.js");

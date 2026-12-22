@@ -6,16 +6,21 @@
   var GAR={vez:0};
   function garIgnorados(){try{return JSON.parse(localStorage.getItem("rac-garantias-ignorar")||"[]")}catch(e){return []}}
   function garIgnorar(id,sai){var l=garIgnorados().filter(function(x){return x!==id});if(sai)l.push(id);try{localStorage.setItem("rac-garantias-ignorar",JSON.stringify(l.slice(-300)))}catch(e){}}
-  function garCartao(alvo,regs,depois){if(!alvo)return;var vez=++GAR.vez;alvo.innerHTML="";
-    var desde=NUCLEO.somaDiasISO(hojeISO(),-400);
-    Promise.resolve().then(function(){return SB.from("notas_fiscais").select("id,data_emissao,emitente_nome").gte("data_emissao",desde).limit(500).then(sbOk)}).then(function(ns){
+  /* os candidatos: das notas do último ano ou, com notaId, só daquela nota */
+  function garBuscar(regs,notaId){var desde=NUCLEO.somaDiasISO(hojeISO(),-400);
+    return Promise.resolve().then(function(){var q=SB.from("notas_fiscais").select("id,data_emissao,emitente_nome");return (notaId?q.eq("id",notaId):q.gte("data_emissao",desde)).limit(500).then(sbOk)}).then(function(ns){
       if(!ns.length)return [];var por={};ns.forEach(function(n){por[n.id]=n});
       return SB.from("notas_fiscais_itens").select("id,nota_id,descricao,unitario").in("nota_id",ns.map(function(n){return n.id})).limit(5000).then(sbOk).then(function(its){
         return its.map(function(i){var n=por[i.nota_id]||{};return {id:i.id,nota_id:i.nota_id,descricao:i.descricao,unitario:i.unitario,data:n.data_emissao,loja:n.emitente_nome}})})})
-      .then(function(itens){if(vez!==GAR.vez)return;var c=NUCLEO.garCandidatos(itens,regs,hojeISO(),garIgnorados()).slice(0,8);if(!c.length)return;
-        var ul=h("ul",{class:"asg-lista"});c.forEach(function(x){ul.appendChild(garLinha(x,depois))});
-        alvo.appendChild(rkCard("Garantias nas suas notas",ul,{sub:"Produtos das notas da Central Fiscal que costumam ter garantia. Guarde aqui e o fim da garantia entra na Agenda.",origem:"Fonte: Central Fiscal (itens das notas do último ano)"}))},
+      .then(function(itens){return NUCLEO.garCandidatos(itens,regs,hojeISO(),garIgnorados()).slice(0,8)})}
+  function garLista(c,depois){var ul=h("ul",{class:"asg-lista"});c.forEach(function(x){ul.appendChild(garLinha(x,depois))});return ul}
+  function garCartao(alvo,regs,depois){if(!alvo)return;var vez=++GAR.vez;alvo.innerHTML="";
+    garBuscar(regs).then(function(c){if(vez!==GAR.vez||!c.length)return;
+        alvo.appendChild(rkCard("Garantias nas suas notas",garLista(c,depois),{sub:"Produtos das notas da Central Fiscal que costumam ter garantia. Guarde aqui e o fim da garantia entra na Agenda.",origem:"Fonte: Central Fiscal (itens das notas do último ano)"}))},
         function(e){logErro("garantias",e)})}   /* sem notas ou com erro, o cartão simplesmente não aparece: Documentos segue igual */
+  /* Lote 6 da excelência: logo depois do "Estou de acordo", a mesma confirmação já oferece guardar a garantia dos produtos daquela nota */
+  function garDaNota(alvo,notaId){if(!alvo||!notaId)return;garBuscar([],notaId).then(function(c){c=c.filter(function(x){return !x.vencida});if(!c.length)return;
+    alvo.appendChild(h("h4",{text:"Garantia dos produtos desta nota"}));alvo.appendChild(garLista(c,null));alvo.hidden=false},function(e){logErro("garantias (nota)",e)})}
   function garLinha(x,depois){var st=h("div",{class:"asg-st",role:"status"}),gua=rkBtn("pri","Guardar garantia"),nao=rkBtn("ter","Não precisa");
     var sub=[x.loja,"nota de "+dataBR(x.data),x.vencida?"garantia de 1 ano já passou":"garantia provável até "+dataBR(x.garantiaAte)].filter(Boolean).join(" · ");
     var li=h("li",{class:"asg-item"},h("div",{class:"asg-txt"},h("b",{class:"rac-t-cartao",text:x.titulo}),h("span",{class:"rac-t-sec",text:sub})),h("div",{class:"asg-acoes"},gua,nao),st);

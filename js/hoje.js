@@ -468,6 +468,9 @@
       if(itens.length>3){var mais=rkBtn("ter","ver todos ("+itens.length+")",{"aria-expanded":"false"}),aberto=false;
         mais.onclick=function(){aberto=!aberto;lista.innerHTML="";lista.appendChild(pintar(aberto?itens:itens.slice(0,3)));mais.textContent=aberto?"mostrar menos":"ver todos ("+itens.length+")";mais.setAttribute("aria-expanded",aberto?"true":"false")};
         corpo.appendChild(mais)}}
+    if(HJ.x&&HJ.x.hoje&&isOwner()){var pr=h("div",{class:"rh-prep"});corpo.appendChild(pr);precisa(["fonte-preparado"]).then(function(){return fonteLer("preparado")}).then(function(f){
+      if(!f.ok){logErro("hoje",new Error(f.erro));return}var l=f.v;if(!l.length)return;   /* compra que ainda dá para devolver (Lote 6): uma linha que leva à Caixa */
+      pr.appendChild(h("a",{class:"rac-btn rac-btn--ter prep-hoje",href:"#caixa",text:l.length===1?"Dá para devolver até "+dataBR(l[0].ate)+": "+l[0].loja:l.length+" compras ainda podem ser devolvidas"}))}).then(null,function(e){logErro("hoje",e)})}
     var ad=x.adiados||[];if(ad.length){var volta=rkBtn("ter",ad.length===1?"1 adiado para depois · mostrar":ad.length+" adiados para depois · mostrar");
       volta.onclick=function(){pessoalGravar("hojeAdiados",{});hjDesenhar()};corpo.appendChild(volta)}
     var c=hjRecolhivel(rkCard("Itens do dia",corpo,{sub:"Pelas regras do RAC (atraso, prazo e área), sem IA. Toque num item para abrir.",classe:"rh-largo"}),"Itens do dia");c.id="rh-itens";return c}

@@ -4252,6 +4252,8 @@
     else if(tipo==="referencia"){r.url=d.url||cpUrls(it.conteudo)[0]||null;r.texto=txt||null}
     else if(tipo==="arquivo"||tipo==="documento"){if(a)r.ref={tabela:"storage",bucket:"captura",path:a.path,nome:a.nome,mime:cpMimeDe(a.nome,a.tipo),tamanho:a.tamanho||0};r.descricao=txt.slice(0,2000)||null}
     return r}
+  /* lembrete (pessoal.lembretes): {id, data, t, hora?}. A hora é opcional e, com ela, o RAC avisa no celular (107). Hora inválida é ignorada: o lembrete não se perde. */
+  function lembNovo(id,data,t,hora){var l={id:id,data:data,t:String(t||"").trim()};if(/^([01]\d|2[0-3]):[0-5]\d$/.test(String(hora||"")))l.hora=hora;return l}
   function cpPlano(it,escolha,novoId){escolha=escolha||{};var d=escolha.dados||{},des=escolha.destino;
     if(["lista","lembrete","biblioteca","projeto","fiscal"].indexOf(des)<0)return {ok:false,erro:"Escolha um destino."};
     if(des==="lista"){var tipo=d.tipo==="tarefa"?"tarefa":"compra",itens=(Array.isArray(d.itens)?d.itens:cpLinhas(d.texto!==undefined?d.texto:it.conteudo)).map(function(x){return String(x||"").trim().slice(0,200)}).filter(Boolean);
@@ -4259,7 +4261,7 @@
       var ids=itens.map(function(){return novoId()});return {ok:true,lista:{tipo:tipo,linhas:itens.map(function(x,i){return {id:ids[i],tipo:tipo,item:x}})},destino:{modulo:"lista",tipo:tipo,ids:ids}}}
     if(des==="lembrete"){var titulo=String(d.titulo||"").trim().slice(0,200);if(!titulo)return {ok:false,erro:"Dê um nome ao lembrete."};
       if(!/^\d{4}-\d{2}-\d{2}$/.test(String(d.data||""))||!cpDiaValido(+d.data.slice(0,4),+d.data.slice(5,7),+d.data.slice(8,10)))return {ok:false,erro:"Escolha uma data válida."};
-      var id=novoId();return {ok:true,lembrete:{id:id,data:d.data,t:titulo+(d.hora?" às "+d.hora:"")},destino:{modulo:"lembretes",id:id,data:d.data}}}
+      var id=novoId();return {ok:true,lembrete:lembNovo(id,d.data,titulo,d.hora),destino:{modulo:"lembretes",id:id,data:d.data}}}
     if(des==="fiscal")return {ok:true,fiscal:{rota:"#fiscal"},destino:{modulo:"fiscal",rota:"#fiscal"}};
     var base=des==="projeto"?{tipo:"nota",titulo:d.titulo,etiquetas:[d.tag].concat(d.etiquetas||[])}:d,row=cpBibDeCaptura(it,base);
     var v=bibValidar(row);if(!v.ok)return {ok:false,erro:v.erros[0]};
@@ -5168,7 +5170,7 @@
       /* Remédios em casa: validade nos próximos 30 dias ou vencida (NUCLEO.medAgenda; dono e casa) */
       (e.remedios||[]).forEach(function(m){add(m.data,m.t,m.sub,"remedio","#remedios",{id:m.id,pre:"Validade",ico:"💊"})});
       (e.aniversarios||[]).forEach(function(x){if(x.dias<=7||(x.fav&&x.dias<=30))add(maisDiasLocal(hoje,x.dias),x.nome,"aniversário"+(x.fav?" · marcado":""), "niver","#aniversarios",{pre:"Aniversário de"})});
-      (e.lembretes||[]).forEach(function(l){if(!l.feito)add(l.data,l.t,"lembrete","lembrete","",{lembrete:l})});
+      (e.lembretes||[]).forEach(function(l){if(!l.feito)add(l.data,l.t,"lembrete"+(l.hora?" · às "+l.hora:""),"lembrete","",{lembrete:l})});
       /* carreira: 5 dias depois de se candidatar sem resposta, hora do follow-up. É um prazo CALCULADO (priFollowup): vale até 10 dias depois de vencer;
          depois vira "sem retorno" (só apresentação: o resultado real da candidatura não é tocado). Resultado preenchido ou follow-up feito: nada. */
       (e.candidaturas||[]).forEach(function(c){var f=priFollowup(c,hoje);if(f.estado==="nenhum")return;
@@ -7698,7 +7700,7 @@
     MON_PROCESSOS:MON_PROCESSOS,MON_JANELA_MS:MON_JANELA_MS,monCron:monCron,monCronProxima:monCronProxima,monCronAnterior:monCronAnterior,monDeRotina:monDeRotina,monDeNewsletter:monDeNewsletter,
     monDeRadar:monDeRadar,monDeFiscal:monDeFiscal,monDeInbox:monDeInbox,monDeGithub:monDeGithub,MON_RODANDO_MAX:MON_RODANDO_MAX,MON_CAT:MON_CAT,monPainel:monPainel,monFiltro:monFiltro,monRobos:monRobos,monAvaliar:monAvaliar,monResumo:monResumo,
     TREINO_OCULTOS:TREINO_OCULTOS,sauNomeTipo:sauNomeTipo,sauNomeAtiv:sauNomeAtiv,HOJE_FONTES:HOJE_FONTES,hojeReais:hojeReais,hojeEstadoFontes:hojeEstadoFontes,hojePrioridade:hojePrioridade,hojeNivel:hojeNivel,PRI_VALIDADE_CALC:PRI_VALIDADE_CALC,priPontos:priPontos,priNivel:priNivel,priId:priId,priFollowup:priFollowup,priItem:priItem,priOportunidade:priOportunidade,priOrdenar:priOrdenar,priSelecionar:priSelecionar,priSaude:priSaude,hojeItem:hojeItem,hojeDedup:hojeDedup,hojeOrdenar:hojeOrdenar,
-    hojeFinancas:hojeFinancas,hojeSaude:hojeSaude,hojeVagas:hojeVagas,hojeItens:hojeItens,hojePrazoHoje:hojePrazoHoje,hojeChaveItem:hojeChaveItem,hojeAdiadosLer:hojeAdiadosLer,hojeAdiar:hojeAdiar,hojeSepararAdiados:hojeSepararAdiados,hojeMudancas:hojeMudancas,hojeLimpar:hojeLimpar,hojeContexto:hojeContexto,hojeChave:hojeChave,hojeTextoChave:hojeTextoChave,hojeRuido:hojeRuido,hojeSemHoras:hojeSemHoras,hojeFontesUteis:hojeFontesUteis,hojeQualidadeFontes:hojeQualidadeFontes,HOJE_PESSOAIS:HOJE_PESSOAIS,
+    hojeFinancas:hojeFinancas,hojeSaude:hojeSaude,hojeVagas:hojeVagas,hojeItens:hojeItens,hojePrazoHoje:hojePrazoHoje,hojeChaveItem:hojeChaveItem,hojeAdiadosLer:hojeAdiadosLer,lembNovo:lembNovo,hojeAdiar:hojeAdiar,hojeSepararAdiados:hojeSepararAdiados,hojeMudancas:hojeMudancas,hojeLimpar:hojeLimpar,hojeContexto:hojeContexto,hojeChave:hojeChave,hojeTextoChave:hojeTextoChave,hojeRuido:hojeRuido,hojeSemHoras:hojeSemHoras,hojeFontesUteis:hojeFontesUteis,hojeQualidadeFontes:hojeQualidadeFontes,HOJE_PESSOAIS:HOJE_PESSOAIS,
     IA_AVISOS_PADRAO:IA_AVISOS_PADRAO,iaCustoChamada:iaCustoChamada,iaUsdFino:iaUsdFino,iaDiaBR:iaDiaBR,iaMonitor:iaMonitor,iaClasse:iaClasse,iaInformadoProvedor:iaInformadoProvedor,iaStatusCustos:iaStatusCustos,iaOpcoes:iaOpcoes,iaHistorico:iaHistorico,IA_CLASSES:IA_CLASSES,hojeDefasagem:hojeDefasagem,hojeCitados:hojeCitados,
     CO_LOJAS:CO_LOJAS,CO_CATEGORIAS:CO_CATEGORIAS,CO_DOC_NOME:CO_DOC_NOME,coCategoria:coCategoria,coNum:coNum,coData:coData,coPagamento:coPagamento,coRecorrencia:coRecorrencia,coLerTexto:coLerTexto,
     coLerNFe:coLerNFe,coLerCSV:coLerCSV,coConferir:coConferir,coNumeroPedido:coNumeroPedido,coDuplicata:coDuplicata,coLimparTexto:coLimparTexto,coLimparExtraido:coLimparExtraido,coMesclar:coMesclar,coDespesas:coDespesas,coRegra:coRegra,coValorDespesa:coValorDespesa,coResumo:coResumo,coRotulo:coRotulo,coDeBanco:coDeBanco,coPrecoLiquido:coPrecoLiquido,coMultipack:coMultipack,coDescontos:coDescontos,coSegmentoDe:coSegmentoDe,coPedidoNoPreco:coPedidoNoPreco,coItemNoPreco:coItemNoPreco,coRecorrencias:coRecorrencias,coPrecos:coPrecos,CO_GRAVAR_CAMPOS:CO_GRAVAR_CAMPOS,CO_GRAVAR_ITEM:CO_GRAVAR_ITEM,CO_GRAVAR_DOC:CO_GRAVAR_DOC,CO_DOC_TIPOS:CO_DOC_TIPOS,CO_GRAVAR_PROTEGIDOS:CO_GRAVAR_PROTEGIDOS,coOrigemDe:coOrigemDe,coItemGravar:coItemGravar,coPayloadGravar:coPayloadGravar,coDocPayload:coDocPayload,coPayloadSoDocs:coPayloadSoDocs,CO_COMPLEMENTO_CAMPOS:CO_COMPLEMENTO_CAMPOS,coComplementoAnexo:coComplementoAnexo,coDivergenciasAnexo:coDivergenciasAnexo,coPayloadAnexar:coPayloadAnexar,coErroGravar:coErroGravar,coLojaDe:coLojaDe,coItemTotal:coItemTotal,coItemHist:coItemHist,coNatureza:coNatureza,coProdutoResumo:coProdutoResumo,coDetalhe:coDetalhe,coCategoriaItem:coCategoriaItem,coPedidoPartes:coPedidoPartes,coDetalheLoja:coDetalheLoja,coDetalheCategoria:coDetalheCategoria,
@@ -7712,15 +7714,15 @@
   for(var mfK in MF_EXPORTA)raiz.RACnucleo[mfK]=MF_EXPORTA[mfK];
   /* ===== Central de Notificações (096, 17/12/2026; docs/notificacoes.md) =====
      O catálogo: cada categoria, seus tipos e por onde o tipo chega. canal "push" = notificação própria (passa pelo carteiro notif_destinos; a lista push é a mesma
-     de notif_tipo_valido da 096, conferida em tests/notificacoes.test.mjs; hoje a versão da 106); canal "resumo" = linha do resumo da manhã e da noite (garmin/resumos.ts, SECOES_RESUMO).
+     de notif_tipo_valido da 096, conferida em tests/notificacoes.test.mjs; hoje a versão da 107); canal "resumo" = linha do resumo da manhã e da noite (garmin/resumos.ts, SECOES_RESUMO).
      fonte = o interruptor que já existia no módulo e continua valendo na origem (lido e gravado pela Central, nunca duplicado). casa:true = vai só para a Fernanda: um aviso por semana, o único que ela recebe (decisão de 22/12/2026). */
   var NTF_CATALOGO=[
     {k:"resumos",nome:"Resumos da manhã e da noite",desc:"Seu dia de manhã e a prévia de amanhã à noite. Só sai quando há algo útil.",rota:"rachoje",
       tipos:[{k:"manha",nome:"Resumo da manhã",canal:"push",fonte:"resumos"},{k:"noite",nome:"Prévia de amanhã",canal:"push",fonte:"resumos"}]},
-    {k:"agenda",nome:"Agenda e lembretes",desc:"Compromissos, atrasados e a chuva entram nos resumos.",rota:"agenda",
-      tipos:[{k:"compromissos",nome:"Compromissos e atrasados",canal:"resumo"},{k:"chuva",nome:"Chuva em Sorocaba",canal:"resumo"}]},
+    {k:"agenda",nome:"Agenda e lembretes",desc:"O lembrete com hora avisa no horário; compromissos, atrasados e a chuva entram nos resumos.",rota:"agenda",
+      tipos:[{k:"lembrete",nome:"Lembrete com hora (na hora marcada)",canal:"push"},{k:"compromissos",nome:"Compromissos e atrasados",canal:"resumo"},{k:"chuva",nome:"Chuva em Sorocaba",canal:"resumo"}]},
     {k:"casa",nome:"Família e Minha Casa",desc:"Olivia, Eddie, veículos, documentos e remédios nos seus resumos.",rota:"workspace",
-      tipos:[{k:"eventos",nome:"Eventos da família e da casa",canal:"resumo"}]},
+      tipos:[{k:"napper",nome:"Arquivo do Napper recebido",canal:"push"},{k:"eventos",nome:"Eventos da família e da casa",canal:"resumo"}]},
     {k:"compras",nome:"Central de Compras",desc:"O resumo de preços de domingo e o que pode estar acabando no dia de mercado.",rota:"mercado",
       tipos:[{k:"precos",nome:"Resumo semanal de preços (domingo)",canal:"push",fonte:"mercado-alertas"},{k:"acabando",nome:"Possivelmente acabando (dia de mercado)",canal:"resumo"},{k:"semana_casa",nome:"Gasto da semana para a Fernanda (domingo à noite)",canal:"push",casa:true}]},
     {k:"radar",nome:"Radar de Preços",desc:"Ofertas confirmadas e oportunidades dos produtos que você acompanha.",rota:"radar",

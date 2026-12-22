@@ -20,13 +20,14 @@ Situação: ⬜ a fazer · 🔨 em andamento · ✅ no ar e conferido.
 - ✅ Fernanda recebe um aviso por semana, aos domingos, com o gasto da Central de Compras. Nenhum outro.
 
 ### Lote 3 · Personalizar sem código
-- 🔨 "Personalizar" dentro do próprio RAC Hoje, com os componentes da Minha Casa. A Minha Casa já estava fora do menu (o dono a pausou); os endereços continuam valendo.
-- 🔨 Itens do dia: três à vista, com concluir, adiar e desfazer.
-- 🔨 Medidor de uso das telas (só a contagem, sem conteúdo), em Ajustes → Módulos.
+- ✅ "Personalizar" dentro do próprio RAC Hoje, com os componentes da Minha Casa. A Minha Casa já estava fora do menu (o dono a pausou); os endereços continuam valendo.
+- ✅ Itens do dia: três à vista, com concluir, adiar e desfazer.
+- ✅ Medidor de uso das telas (só a contagem, sem conteúdo), em Ajustes → Módulos.
 
 ### Lote 4 · No mercado e telas mais limpas
-- ⬜ Lista que abre sem internet e Modo Mercado (letras grandes, por corredor, tela acesa).
-- ⬜ Limpeza: um cabeçalho por tela, gasto em três campos, lembrete com hora, câmera direta, textos de bastidor fora, contraste.
+- 🔨 Lista de compras: vira um espelho da nota "Lista de compras" do Notas (o dono e a Fernanda usam só a nota). Depende de um teste no iPhone do dono: se o atalho não entregar o que está marcado, a Lista sai do site. O Modo Mercado saiu do plano.
+- 🔨 Lembrete com hora, com aviso no celular do dono, e confirmação do arquivo do Napper (aviso e linha na tela da Olivia): migration 107.
+- ⬜ Limpeza: um cabeçalho por tela, gasto em três campos, câmera direta, textos de bastidor fora, contraste.
 
 ### Lote 5 · Estrutura
 - ⬜ Menu em cinco lugares.
@@ -44,6 +45,16 @@ Situação: ⬜ a fazer · 🔨 em andamento · ✅ no ar e conferido.
 ### Lote 8 · Continuidade
 - ⬜ Cópia cifrada fora do Supabase e ensaio de restauração (depende do destino que o dono escolher).
 - ⬜ Plano de continuidade: como a família acessa o essencial sem o dono.
+
+## Escolhas do dono para os Lotes 5 a 8 (22/12/2026)
+- **Menu:** Hoje (Agenda, Inbox, Caixa de entrada), Casa (Compras, Lista, Fiscal, Veículos, Documentos), Família (Olivia, Eddie, Memórias, Aniversários, Remédios), Eu (Saúde, MBA, Finanças, Carreira) e Mais (Newsletter, Esportes, Biblioteca, Sistema). Pausas mantidas; menu da Fernanda igual.
+- **Itens preparados:** regras fixas sobre os e-mails primeiro; IA só quando a regra não entender, no limite de gasto atual. Nada é gravado sem Salvar.
+- **Prazo de devolução:** compra online acima de R$ 100, 7 dias do recebimento, aviso 2 dias antes.
+- **Calendário do iPhone:** assinatura só de leitura por endereço secreto, sem senha da Apple.
+- **Livro do primeiro ano:** página no RAC com botão de imprimir.
+- **Preparador de consulta:** Olivia, Eddie e o dono (o do dono só para ele).
+- **Cópia externa:** cifrada, automática, no Cloudflare R2.
+- **Continuidade:** folha impressa com o essencial e onde está cada coisa, sem senhas.
 
 ## Não faremos
 Decisões do dono ou custo maior que o ganho. Não reabrir sem pedido novo.

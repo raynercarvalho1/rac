@@ -162,11 +162,11 @@
     proximasSelecao().then(function(s){if(vale())agdPintarProxima(S,s,false)},function(e){if(!vale())return;agdPintarProxima(S,null,true);logErro("próxima ação",e)})}
   /* o formulário de lembrete avulso (tarefa com data): grava como sempre, em PESSOAL.lembretes, pelo pessoalGravar */
   function agdFormulario(S,depois){
-    var t=rkCampo("O quê","agd-lem-t"),d=rkCampo("Quando","agd-lem-d",{valor:hojeISO()}),st=h("p",{class:"rac-t-sec",role:"status",style:"margin:0"}),ok=rkBtn("pri","Adicionar");
-    var ti=t.querySelector("input"),di=d.querySelector("input");ti.placeholder="Ex.: ativar a conta paga do Google Cloud";di.type="date";S.campo=ti;S.campoData=di;
+    var t=rkCampo("O quê","agd-lem-t"),d=rkCampo("Quando","agd-lem-d",{valor:hojeISO()}),hr=rkCampo("Hora (opcional)","agd-lem-h"),st=h("p",{class:"rac-t-sec",role:"status",style:"margin:0"}),ok=rkBtn("pri","Adicionar");
+    var ti=t.querySelector("input"),di=d.querySelector("input"),hi=hr.querySelector("input");hi.type="time";ti.placeholder="Ex.: ativar a conta paga do Google Cloud";di.type="date";S.campo=ti;S.campoData=di;
     ok.onclick=function(){if(!ti.value.trim()){st.textContent="Escreva o que precisa lembrar.";ti.focus();return}
-      pessoalGravar("lembretes",[{id:"l"+Date.now().toString(36),data:di.value||hojeISO(),t:ti.value.trim()}].concat(PESSOAL.lembretes||[]));ti.value="";st.textContent="Lembrete adicionado.";depois()};
-    return rkCard("Novo lembrete",h("div",{class:"rac-pilha",style:"gap:12px"},t,d,h("div",{class:"rac-linha-flex"},ok),st),{sub:"Uma tarefa com data: ela entra na lista, aqui e na Próxima melhor ação."})}
+      var n=NUCLEO.lembNovo("l"+Date.now().toString(36),di.value||hojeISO(),ti.value,hi.value);pessoalGravar("lembretes",[n].concat(PESSOAL.lembretes||[]));ti.value="";hi.value="";st.textContent=n.hora?"Lembrete adicionado. O RAC avisa às "+n.hora+".":"Lembrete adicionado.";depois()};
+    return rkCard("Novo lembrete",h("div",{class:"rac-pilha",style:"gap:12px"},t,h("div",{class:"cx-duplo"},d,hr),h("div",{class:"rac-linha-flex"},ok),st),{sub:"Entra na Agenda e na Próxima melhor ação. Com hora, o RAC avisa no celular."})}
   function renderAgenda(){
     var root=$("#agenda-view");root.innerHTML="";
     var S={raiz:h("div",{class:"rh ag"}),hero:h("section",{class:"rh-hero","aria-label":"Resumo da agenda"}),aviso:h("div",{class:"rh-largo"}),kpis:h("section",{class:"rh-kpis","aria-label":"Indicadores da agenda"}),mes:h("section",{class:"rh-largo ag-mes","aria-label":"Calendário do mês e o dia escolhido"}),

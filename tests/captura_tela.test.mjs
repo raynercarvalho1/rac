@@ -184,7 +184,7 @@ test("a Caixa: sugestão com 1 toque, conferência com edição, confirmar cria 
     /* conferência com edição: muda o texto do lembrete antes de confirmar */
     await pag.click('#caixa-view .cx-item[data-id="c2"] button:text-is("Alterar e conferir")'); await pag.fill('#caixa-view .cx-painel input[type=text]', "Dentista (limpeza)"); await pag.fill('#caixa-view .cx-painel input[type=date]', dia);
     await pag.click('#caixa-view .cx-painel button:text-is("Confirmar e enviar")'); await esperar(pag, () => window.PESSOAL.lembretes.length === 1);
-    const lem = await pag.evaluate(() => PESSOAL.lembretes[0]); assert.equal(lem.t, "Dentista (limpeza) às 09:00"); assert.equal(lem.data, dia); const c2 = (await bd(pag)).t.captura_itens.find((x) => x.id === "c2"); assert.deepEqual([c2.estado, c2.destino.modulo, c2.destino.id], ["classificado", "lembretes", lem.id]);
+    const lem = await pag.evaluate(() => PESSOAL.lembretes[0]); assert.equal(lem.t, "Dentista (limpeza)"); assert.equal(lem.hora, "09:00"); assert.equal(lem.data, dia); const c2 = (await bd(pag)).t.captura_itens.find((x) => x.id === "c2"); assert.deepEqual([c2.estado, c2.destino.modulo, c2.destino.id], ["classificado", "lembretes", lem.id]);
     await pag.click('#caixa-view .rac-chip:has-text("Encaminhados")'); await pag.click('#caixa-view .cx-item[data-id="c2"] button:text-is("Desfazer")'); await esperar(pag, () => window.PESSOAL.lembretes.length === 0);
     /* Biblioteca: o link vira item da Biblioteca com o MESMO id da captura (um por captura); desfazer o apaga */
     await pag.click('#caixa-view .rac-chip:has-text("Pendentes")'); await pag.click('#caixa-view .cx-item[data-id="c3"] button:has-text("✓ Guardar")'); await esperar(pag, () => window.__bd.t.biblioteca_itens.length === 1);

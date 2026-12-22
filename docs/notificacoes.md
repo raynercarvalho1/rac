@@ -23,6 +23,8 @@ Desligar um aviso impede o envio na origem: as funções perguntam ao carteiro a
 | `rac-inbox` | `inbox` · `email` | `inbox_contas.notificar` (por conta) |
 | `monitor-alerta` | `sistema` · `monitor` | — |
 | `garmin` rotina de hora em hora (`semanaDaCasa`) | `compras` · `semana_casa` (só a casa) | — |
+| `garmin` lembrete com hora (`lembretesComHora`, job `rac-lembretes`) | `agenda` · `lembrete` | — |
+| `garmin` arquivo do Napper pelo atalho (`napperAvisar`) | `casa` · `napper` | — |
 | `garmin` push de teste | `sistema` · `teste` | sempre push, nunca entra no histórico |
 
 As seções dos resumos (agenda, chuva, casa, acabando, treino, Garmin, sinais, caixa) obedecem às categorias da Central: seção desligada não é nem lida (`secoesDoResumo` e `filtrarResumo` em `garmin/resumos.ts`).

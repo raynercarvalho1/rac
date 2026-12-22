@@ -188,4 +188,5 @@ export function filtrarResumo(d: DadosResumo, s: Secoes): DadosResumo {
 export function rotaDoRegistro(quem: string): string | undefined {
   return quem === "olivia" ? "./#olivia" : quem === "eddie" ? "./#eddie" : quem === "docs" ? "./#documentos" : /^(civic|moto|c3)$/.test(quem) ? "./#veiculos" : undefined;
 }
-
+/* lembrete com hora: repete só quando havia aparelho e nenhum recebeu (ou o envio deu erro), no máximo 3 vezes; desligado ou sem aparelho não repete */
+export const lembreteTentaDeNovo = (resultado: string, feitas: number) => feitas < 2 && (resultado === "falhou" || /^0 de [1-9]/.test(resultado));

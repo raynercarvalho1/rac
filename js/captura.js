@@ -207,7 +207,7 @@
     if(botao)botao.disabled=true;var agora=new Date().toISOString(),destino=Object.assign({em:agora},plano.destino),p=Promise.resolve(),fila=false;
     function nota(r){if(r&&r.enfileirado)fila=true}
     if(plano.lista)p=p.then(function(){return bancoOuFila({t:"lista",acao:"upsert",dados:plano.lista.linhas,reter:true}).then(nota)});
-    if(plano.lembrete)p=p.then(function(){pessoalGravar("lembretes",[{id:plano.lembrete.id,data:plano.lembrete.data,t:plano.lembrete.t}].concat(PESSOAL.lembretes||[]))});
+    if(plano.lembrete)p=p.then(function(){pessoalGravar("lembretes",[plano.lembrete].concat(PESSOAL.lembretes||[]))});
     if(plano.biblioteca)p=p.then(function(){return bancoOuFila({t:"biblioteca_itens",acao:"upsert",dados:plano.biblioteca,reter:true}).then(nota)});
     return p.then(function(){return cxMudar(it,"classificado",{destino:destino,classificado_em:agora})}).then(function(){
       if(fila)cxItemLocal(it.id,{_local:true});CAPX.aberto=null;delete CAPX.edit[it.id];

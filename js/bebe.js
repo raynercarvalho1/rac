@@ -54,6 +54,8 @@
       p.appendChild(h("details",{class:"famvals"},h("summary",{text:"Todas as medidas e percentis"}),h("ul",{class:"wl"},pts.slice().reverse().map(function(x){return h("li",null,h("span",{class:"grow",text:dataBR(x.data)+" · "+Math.floor(x.dia/30.4375)+" meses"}),h("span",{class:"end",text:fmtN(x.v)+" "+m[2]+" · P"+fmtN(Math.round(x.p))}),bebeEd(x.reg))}))));
       box.appendChild(p)});
     var pi=rkPainel("Medidas do Napper","No Napper: Conta → Exportar → Medidas. No iPhone, compartilhe o arquivo com o atalho “RAC guarda” e ele entra sozinho; por aqui, escolha o arquivo. Dia que já tem medida não muda.");
+    /* o resultado do último arquivo que chegou pelo atalho (garmin, napperAvisar): a confirmação que o iPhone não mostra. Só o dono tem a chave. */
+    var nu=PESSOAL.napperUltimo;if(nu&&nu.quando&&nu.texto){var nq=NUCLEO.tlQuandoDe(nu.quando);pi.appendChild(h("p",{class:"rac-t-sec",text:"Último arquivo pelo atalho, em "+dataBR(nq.slice(0,10))+" às "+nq.slice(11,16)+": "+String(nu.texto).replace(/^Napper: /,"")}))}
     pi.appendChild(bebeImportar(quem,function(){if($("#"+(FAM[quem].root||quem+"-view")))renderFamilia(quem)}));box.appendChild(pi);
     /* vacinas: o que já foi (registros "Vacina" e anotações de remédio do Napper) e o que vem */
     var pv=rkPainel("Vacinas (calendário do SUS)","Datas pela idade. Dá como tomada quando o nome aparece num registro de vacina ou numa anotação do Napper; confira com a carteirinha."),ul=h("ul",{class:"wl"});pv.appendChild(ul);box.appendChild(pv);

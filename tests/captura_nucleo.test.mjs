@@ -114,7 +114,7 @@ test("o plano de encaminhar: Lista, Lembrete, Biblioteca e Projeto criam registr
   assert.equal(N.cpPlano(it, { destino: "lista", dados: { itens: [] } }, novoId).ok, false); assert.equal(N.cpPlano(it, { destino: "lista", dados: { itens: Array(26).fill("x") } }, novoId).ok, false);
   assert.equal(N.cpPlano(it, { destino: "lista", dados: { tipo: "tarefa", itens: ["x"] } }, novoId).lista.linhas[0].tipo, "tarefa");
   const lem = N.cpPlano(it, { destino: "lembrete", dados: { titulo: "Pagar luz", data: "2026-12-10", hora: "09:00" } }, novoId);
-  assert.equal(lem.ok, true); assert.equal(lem.lembrete.t, "Pagar luz às 09:00"); assert.equal(lem.lembrete.data, "2026-12-10"); assert.equal(lem.destino.modulo, "lembretes"); assert.equal(lem.destino.id, lem.lembrete.id);
+  assert.equal(lem.ok, true); assert.equal(lem.lembrete.t, "Pagar luz"); assert.equal(lem.lembrete.hora, "09:00"); assert.equal(lem.lembrete.data, "2026-12-10"); assert.equal(lem.destino.modulo, "lembretes"); assert.equal(lem.destino.id, lem.lembrete.id);
   assert.equal(N.cpPlano(it, { destino: "lembrete", dados: { titulo: "", data: "2026-12-10" } }, novoId).ok, false); assert.equal(N.cpPlano(it, { destino: "lembrete", dados: { titulo: "x", data: "2026-02-30" } }, novoId).ok, false);
   /* Biblioteca: a linha usa o MESMO id da captura (um item por captura; reenviar não duplica) */
   const nota = N.cpPlano(it, { destino: "biblioteca", dados: { tipo: "nota", titulo: "Compras", etiquetas: "casa, #mercado" } }, novoId);

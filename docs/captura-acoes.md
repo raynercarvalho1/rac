@@ -25,4 +25,4 @@ Desde a versão `2026-12-21.2` o botão **+** da barra inferior (e o "Capturar" 
 Medição manual na Saúde, evento com horário na Agenda, contato/nota no Inbox, mamada/fralda manual do bebê, anexar arquivo a nota fiscal já salva, comprovante em movimentação financeira.
 
 ## Validação
-Chromium 440 × 956, claro e escuro, dono e casa: `scripts/validacao_visual_captura_acoes.mjs`. iPhone real: pendente da conferência do dono.
+Chromium 440 × 956, claro e escuro, dono e casa: `scripts/validacao_visual_captura_acoes.mjs`. iPhone real: validado pelo dono em 22/12/2026.

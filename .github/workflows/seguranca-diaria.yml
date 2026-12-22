@@ -1,0 +1,31 @@
+# Uma vez por dia: confere no Supabase de verdade que, sem login, nada pessoal é lido nem gravado e que as funções recusam quem não entrou.
+# Só leitura e só com a chave pública (a mesma do site); nenhum secret. Falhou: o GitHub avisa o dono por e-mail. A suíte completa continua em testes.yml.
+name: Segurança em produção
+
+on:
+  schedule:
+    - cron: "23 9 * * *"   # 6h23 de Brasília
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  producao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+      - name: Sem login, nada pessoal
+        shell: bash
+        run: |
+          set +e
+          node --test --test-reporter=spec tests/seguranca.test.mjs > saida.txt 2>&1; ST=$?
+          set -e
+          cat saida.txt
+          N=$(grep -E '^ℹ pass' saida.txt | awk '{print $3}')
+          if [ -z "$N" ] || [ "$N" -lt 60 ]; then echo "::error::Só ${N:-0} conferências rodaram; o esperado são mais de 60."; exit 1; fi
+          exit $ST

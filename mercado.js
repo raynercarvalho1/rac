@@ -1956,7 +1956,7 @@
     var stats = groupBy(rows, function (x) { return x.produto_id || ""; });
     function carregar() {
       info.textContent = "Carregando…";
-      return sb.from("produtos").select("id,nome,categoria,unidade").order("nome").then(ok).then(function (d) {
+      return window.RACdados.paginar(function (f) { return sb.from("produtos").select("id,nome,categoria,unidade").order("nome").order("id").range(f, f + 999); }).then(function (d) {
         d.forEach(function (x) { x.categoria = catOf(x.categoria); }); prods = d; cats = listaCats(rows.concat(d)); info.textContent = d.length + " produtos"; draw(true);
       }).catch(function (e) { info.textContent = "Não consegui carregar os produtos: " + e.message; });
     }
@@ -2222,10 +2222,10 @@
         item: String(r[C.item]).trim(), qtd: num(r[C.qtd]) || 1, un: u, vu: num(r[C.vu]), vt: num(r[C.vt]), pag: r[C.pag] ? String(r[C.pag]).trim() : null, obs: r[C.obs] ? String(r[C.obs]).trim() : null });
     });
     var notas = Object.values(groupBy(itens, function (x) { return x.data + "|" + x.mercado + "|" + (x.nf || ""); }));
-    return Promise.all([sb.from("mercados").select("id,nome"), sb.from("notas").select("id,mercado_id,numero,data")]).then(function (r) {
-      if (r[0].error) throw new Error(r[0].error.message); if (r[1].error) throw new Error(r[1].error.message);
+    return Promise.all([sb.from("mercados").select("id,nome"), window.RACdados.paginar(function (f) { return sb.from("notas").select("id,mercado_id,numero,data").order("id").range(f, f + 999); })]).then(function (r) {
+      if (r[0].error) throw new Error(r[0].error.message);
       var mercs = {}; r[0].data.forEach(function (m) { mercs[m.nome] = m.id; });
-      var existe = {}; r[1].data.forEach(function (n) { existe[n.mercado_id + "|" + (n.numero || "") + "|" + n.data] = 1; });
+      var existe = {}; r[1].forEach(function (n) { existe[n.mercado_id + "|" + (n.numero || "") + "|" + n.data] = 1; });
       var novas = notas.filter(function (l) { var id = mercs[l[0].mercado]; return !id || !existe[id + "|" + (l[0].nf || "") + "|" + l[0].data]; });
       return { itens: itens, notas: notas, novas: novas, mercs: mercs };
     });
@@ -2258,7 +2258,7 @@
         .then(function (d) { d.forEach(function (m) { plano.mercs[m.nome] = m.id; }); });
     });
     var prods = {};
-    p = p.then(function () { return sb.from("produtos").select("id,nome").then(ok); }).then(function (d) {
+    p = p.then(function () { return window.RACdados.paginar(function (f) { return sb.from("produtos").select("id,nome").order("id").range(f, f + 999); }); }).then(function (d) {
       d.forEach(function (x) { prods[x.nome] = x.id; });
       var faltam = {}; plano.novas.forEach(function (l) { l.forEach(function (x) { if (!prods[x.item] && !faltam[x.item]) faltam[x.item] = { nome: x.item, categoria: x.categoria, unidade: x.un }; }); });
       var lista = Object.values(faltam);

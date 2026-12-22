@@ -15,7 +15,7 @@ Entrega de 12/12/2026 (versão 2026-12-12.5). O estoque de remédios da casa: ca
 - Validade nos próximos **30 dias** ou vencida há até 30 dias, só para o que ainda está em casa (guardado ou em uso):
   - **Agenda e RAC Hoje** do dono (`NUCLEO.medAgenda` em `agendaItens`, tipo `remedio`, abre `#remedios`);
   - **Sinais**: tipo `casa.remedio_vence` (`sgRegraRemedios`), urgente se vencido, atenção até 7 dias;
-  - **Resumo da manhã** do dono **e da casa** (`agendaServidor` na função `garmin`, texto em `supabase/functions/garmin/remedios.ts`, marca `casa`, abre `./#remedios`). Lá a janela é a do resumo (vencido há até 7 dias, até 3 dias à frente).
+  - **Resumo da manhã** do dono **e da casa** (`agendaServidor` na função `garmin`, texto em `NUCLEO.agendaAviso`, na cópia gerada `supabase/functions/garmin/nucleo_agenda.js`, marca `casa`, abre `./#remedios`). Lá a janela é a do resumo (vencido há até 7 dias, até 3 dias à frente).
 - Marcar **Acabou** ou **Descartei** tira o remédio de todos os avisos.
 
 ## Na Lista de compras (Lote 5 da auditoria, 20/12/2026)

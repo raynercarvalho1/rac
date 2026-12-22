@@ -1,7 +1,7 @@
 /* Dia a Dia RAC — Finanças (12/12/2026; docs/financas.md). Só o dono. Contas da casa do mês (vencimento, previsto, pago, em aberto) e o atalho para as
    compras do mês na Central de Compras. Dado em PESSOAL.contas (gravado com pessoalGravar), regras em NUCLEO.ct*. Só despesas registradas: sem saldo e sem entradas
    (decisão do dono, docs/planejamento/26-assistente-pessoal-e-familiar.md, seção 3). Os vencimentos entram na Agenda (NUCLEO.ctAgenda) e, por ela,
-   no RAC Hoje, nos Sinais e no resumo da manhã (supabase/functions/garmin/contas.ts). */
+   no RAC Hoje, nos Sinais e no resumo da manhã (NUCLEO.agendaAviso). */
   var FNC={mes:null,raiz:null,form:null,pagando:null,msg:null};
   var FNC_SELO={paga:["ok","Paga"],atrasada:["erro","Atrasada"],hoje:["aviso","Vence hoje"],perto:["aviso","Vence logo"],aberta:["neutro","Em aberto"],debito:["info","Débito automático"]};
   function fncReais(v){return NUCLEO.hojeReais(v)}

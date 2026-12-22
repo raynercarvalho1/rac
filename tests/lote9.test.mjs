@@ -70,7 +70,7 @@ test("briefing pela Siri: frases sem emoji, sem contas nem boletos, e sempre res
   assert.equal(montarBriefing({ dia: HOJE, agenda: [] }), "Bom dia. Nada na agenda para hoje.");
   const F = ler("supabase/functions/garmin/index.ts");
   assert.match(F, /if \(corpo\.tipo === "briefing"\) return resp\(await briefing\(adm, uid, hoje\)\)/);
-  assert.match(F, /contaTexto\(c\), href: "\.\/#financas", financeiro: true/); assert.match(F, /boleto \$\{q\.n\}[^\n]*financeiro: true/);
+  assert.match(F, /return agendaAviso\(\{ hoje, regs, meds/, "contas e boletos saem marcados financeiro pela regra do núcleo (tests/regra_unica.test.mjs)");
   assert.match(ler("js/lista.js"), /tipo = briefing/); assert.match(ler("docs/atalhos-iphone.md"), /`briefing`/);
 });
 

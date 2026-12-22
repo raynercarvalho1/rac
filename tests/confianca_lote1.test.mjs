@@ -7,7 +7,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import { registroFechado } from "../supabase/functions/garmin/resumos.ts";
+import { agendaAviso } from "../supabase/functions/garmin/nucleo_agenda.js";
 
 createRequire(import.meta.url)("../nucleo.js");
 const N = globalThis.RACnucleo;
@@ -91,9 +91,9 @@ test("fila: a descrição diz o que era, em português", () => {
 
 /* ---------- servidor ---------- */
 test("registro finalizado ou arquivado não avisa no servidor, com a mesma regra do site", () => {
-  for (const e of ["resolvido", "arquivado"]) assert.equal(registroFechado({ cicloVida: { estado: e } }), true);
-  for (const d of [null, {}, { cicloVida: {} }, { cicloVida: { estado: "ativo" } }, "x"]) assert.equal(registroFechado(d), false);
-  assert.match(G, /if \(registroFechado\(r\.dados\)\) \{ visto\[k \+ "\|p"\] = visto\[k \+ "\|v"\] = true; continue; \}/);
+  const av = (dados) => agendaAviso({ hoje: "2026-12-12", pessoal: { ultimoBackup: "2026-12-12" }, regs: [{ id: 2, quem: "eddie", tipo: "consulta", data: "2026-12-01", titulo: "Retorno", proxima: "2026-12-13", dados }, { id: 1, quem: "eddie", tipo: "consulta", data: "2026-06-01", titulo: "Antiga", proxima: "2026-12-13", dados: {} }] }).map((e) => e.t);
+  for (const e of ["resolvido", "arquivado"]) assert.deepEqual(av({ cicloVida: { estado: e } }), [], "fechado não avisa, nem ressuscita o anterior do mesmo tipo");
+  for (const d of [null, {}, { cicloVida: {} }, { cicloVida: { estado: "ativo" } }]) assert.deepEqual(av(d), ["Eddie: Retorno"]);
   assert.match(G, /todasAsLinhas\(\(de, ate\) => adm\.from\("registros"\)/, "a agenda lê todas as páginas");
 });
 

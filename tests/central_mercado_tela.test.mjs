@@ -24,6 +24,7 @@ const ROOT = new El("div");
 globalThis.document = { createElement: (t) => new El(t), createElementNS: (n, t) => new El(t), createTextNode: (t) => ({ text: t }), querySelector: () => null, getElementById: (i) => (i === "mercado-view" ? ROOT : null), body: new El("body") };
 globalThis.window = globalThis.window || {};
 globalThis.window.scrollTo = () => {}; globalThis.window.scrollY = 0; globalThis.window.racDica = { ligar: (el, f) => { el.dica = f; return el; } };
+globalThis.window.RACdados = { paginar: (f) => Promise.resolve(f(0)).then((r) => { if (r.error) throw new Error(r.error.message); return r.data; }) };   /* o banco falso cabe numa página */
 globalThis.location = { hash: "" };
 globalThis.PESSOAL = {}; let DONO = true;
 globalThis.isOwner = () => DONO;

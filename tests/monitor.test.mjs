@@ -74,7 +74,7 @@ test("divergência: todo processo agendado (pg_cron e GitHub) aparece no monitor
   assert.ok(Object.keys(real.jobs).length >= 3 && Object.keys(real.workflows).length >= 3, "achou os agendamentos");
   assert.deepEqual(divergencias(N.MON_PROCESSOS, real), []);
   assert.deepEqual(Object.keys(real.jobs).sort(), ["fiscal-entradas", "garmin-repescagem", "inbox-sync", "monitor-alerta", "rac-lembretes", "rac-newsletter", "rac-resumos", "rac-rotina", "radar-resumo", "radar-rotina"]);
-  assert.deepEqual(Object.keys(real.workflows).sort(), ["noticias.yml", "segredos.yml", "testes.yml", "vagas.yml"]);
+  assert.deepEqual(Object.keys(real.workflows).sort(), ["noticias.yml", "segredos.yml", "seguranca-diaria.yml", "testes.yml", "vagas.yml"]);
 });
 
 test("o teste de divergência pega horário trocado, agendamento esquecido, processo inventado e arquivo velho", () => {
@@ -362,21 +362,21 @@ function dadosBons() {
     "json:noticias.json": { coletado: iso(agora - H), noticias: [1, 2] }, "json:tecdados.json": { coletado: iso(agora - H), noticias: [1] },
     "json:rumores.json": { coletado: iso(agora - H), liga: [1] }, "json:newsletter.json": { coletado: iso(agora - H), grupos: [1], fontes: [{ n: "A", ok: true }] },
     "json:vagas.json": { coletado: iso(agora - 5 * H), vagas: [1, 2, 3] },
-    "gh:workflows": [{ path: ".github/workflows/noticias.yml", state: "active" }, { path: ".github/workflows/vagas.yml", state: "active" }, { path: ".github/workflows/testes.yml", state: "active" }],
-    "gh:noticias.yml": [run(agora - H, 20)], "gh:vagas.yml": [run(agora - 5 * H, 47)], "gh:testes.yml": [run(agora - 2 * 24 * H, 200)],
+    "gh:workflows": [{ path: ".github/workflows/noticias.yml", state: "active" }, { path: ".github/workflows/vagas.yml", state: "active" }, { path: ".github/workflows/testes.yml", state: "active" }, { path: ".github/workflows/seguranca-diaria.yml", state: "active" }],
+    "gh:noticias.yml": [run(agora - H, 20)], "gh:vagas.yml": [run(agora - 5 * H, 47)], "gh:testes.yml": [run(agora - 2 * 24 * H, 200)], "gh:seguranca-diaria.yml": [run(agora - 6 * H, 15)],
   };
 }
-const NOMES8 = ["Rotina das 6h", "Newsletter (edições)", "Radar de Preços (coleta)", "Robô de notícias", "Robô de vagas", "Testes automáticos", "Central Fiscal (entrada no Mercado)", "Inbox (sincronização)"];
+const NOMES9 = ["Rotina das 6h", "Newsletter (edições)", "Radar de Preços (coleta)", "Robô de notícias", "Robô de vagas", "Testes automáticos", "Segurança em produção", "Central Fiscal (entrada no Mercado)", "Inbox (sincronização)"];
 
-test("tela (dono): 8 processos, 4 cartões, estado, última e próxima execução, duração, registros, fonte e o agendamento real", async () => {
+test("tela (dono): 9 processos, 4 cartões, estado, última e próxima execução, duração, registros, fonte e o agendamento real", async () => {
   const t = tela({ resp: dadosBons() });
   await espera();
-  assert.deepEqual(t.cartoes().map((c) => c.children[1].textContent), ["8", "8", "0", "0"]);
+  assert.deepEqual(t.cartoes().map((c) => c.children[1].textContent), ["9", "9", "0", "0"]);
   assert.deepEqual(t.cartoes().map((c) => c.children[0].textContent), ["Monitoradas", "Normais", "Exigem atenção", "Sem verificação"]);
   assert.equal(t.alertas().length, 0, "tudo normal: sem bloco de alertas");
   assert.match(t.barra(), /Consultado em \d\d\/\d\d,? \d\d:\d\d · GitHub: consulta nova/);
   const l = t.linhas();
-  assert.deepEqual(l.map((x) => x.nome), NOMES8.map((n) => n + " · ok"));
+  assert.deepEqual(l.map((x) => x.nome), NOMES9.map((n) => n + " · ok"));
   for (const x of l) {
     assert.equal(x.dot, "✓");
     assert.match(x.txt, /Último sucesso: \d\d\/\d\d,? \d\d:\d\d · falhas (em 7 dias|nas últimas \d+ execuções \(desde [^)]+\)): (\d+|não registradas)/);
@@ -388,7 +388,7 @@ test("tela (dono): 8 processos, 4 cartões, estado, última e próxima execuçã
   assert.match(l[0].txt, /fonte da informação: rotina_log/); assert.doesNotMatch(l[0].txt, /duração/, "a rotina não registra o início: sem duração");
   assert.match(l[4].txt, /duração 47\u00a0s · vagas: 3 itens/); assert.match(l[3].txt, /Agendamento: 15 \*\/3 \* \* \* e 40 \* \* \* \* \(UTC\) · \.github\/workflows\/noticias\.yml/);
   assert.match(l[1].txt, /Última edição gravada: .*edição da manhã/); assert.match(l[1].txt, /falhas em 7 dias: não registradas/);
-  assert.match(l[7].txt, /Última sincronização: .*duração 1,8\u00a0s · 2 pastas sincronizadas/); assert.match(l[7].txt, /Agendamento: \*\/2 \* \* \* \* \(UTC\) · supabase\/080_inbox_sync_2min\.sql/);
+  assert.match(l[8].txt, /Última sincronização: .*duração 1,8\u00a0s · 2 pastas sincronizadas/); assert.match(l[8].txt, /Agendamento: \*\/2 \* \* \* \* \(UTC\) · supabase\/080_inbox_sync_2min\.sql/);
   assert.match(l[4].txt, /Ver este robô no GitHub/); assert.doesNotMatch(l[0].txt, /Ver este robô/, "link só dos robôs do GitHub");
   assert.match(l[3].txt, /falhas nas últimas 1 execuções|falhas em 7 dias: 0/);
 });
@@ -398,8 +398,8 @@ test("tela: só lê (nenhuma gravação), o GitHub é a API pública sem login, 
   await espera();
   assert.deepEqual(t.ops.map((o) => o.t).sort(), ["garmin_dia", "inbox_contas", "inbox_sincronizacao", "newsletter_edicoes", "notas_fiscais_entradas", "radar_coletas", "rotina_log", "sinais"]);
   for (const o of t.ops) for (const k of o.ops) assert.ok(["select", "order", "limit", "eq"].includes(k), o.t + ": " + k);
-  assert.equal(t.buscas.length, 4, "workflows + 3 listas de execuções");
-  assert.equal(t.buscas.filter((b) => /\/runs\?branch=main&per_page=30$/.test(b.u)).length, 3, "só as execuções da main: um PR com teste falhando não vira falha do processo");
+  assert.equal(t.buscas.length, 5, "workflows + 4 listas de execuções");
+  assert.equal(t.buscas.filter((b) => /\/runs\?branch=main&per_page=30$/.test(b.u)).length, 4, "só as execuções da main: um PR com teste falhando não vira falha do processo");
   for (const b of t.buscas) { assert.match(b.u, /^https:\/\/api\.github\.com\/repos\/raynercarvalho1\/rac\/actions\/workflows/); assert.equal(b.o, undefined, "sem cabeçalho, sem credencial"); }
   const salvo = JSON.parse(t.guardado["rac-monitor-gh"]);
   const t2 = tela({ resp: d, cache: salvo });
@@ -418,7 +418,7 @@ test("tela: sem a API do GitHub (limite de consultas), os robôs usam a data do 
   assert.equal(l[3].nome, "Robô de notícias · ok"); assert.match(l[3].txt, /sem as execuções do GitHub agora: vale a data do arquivo do robô/);
   assert.equal(l[5].nome, "Testes automáticos · sem informação"); assert.match(l[5].txt, /execuções do GitHub indisponíveis: limite de consultas do GitHub/);
   assert.equal(l[5].dot, "?"); assert.equal(l[5].cls, "alerta"); assert.match(t.barra(), /GitHub: indisponível \(limite de consultas do GitHub\)/);
-  assert.deepEqual(t.cartoes().map((c) => c.children[1].textContent), ["8", "7", "0", "1"], "ausência de informação não é falha");
+  assert.deepEqual(t.cartoes().map((c) => c.children[1].textContent), ["9", "7", "0", "2"], "ausência de informação não é falha");
 });
 
 test("tela: falha, Radar sem registro, robô parado e tabela ilegível aparecem como tal; alertas, cartões e a recuperação", async () => {
@@ -434,7 +434,7 @@ test("tela: falha, Radar sem registro, robô parado e tabela ilegível aparecem 
   assert.equal(l[1].nome, "Newsletter (edições) · sem informação"); assert.match(l[1].txt, /não consegui ler \(permission denied\)/);
   assert.equal(l[2].nome, "Radar de Preços (coleta) · sem informação"); assert.match(l[2].txt, /só registra quando há o que ler/);
   assert.equal(l[3].nome, "Robô de notícias · atrasado"); assert.match(l[3].txt, /rumores da MLB parado/); assert.equal(l[4].nome, "Robô de vagas · ok");
-  assert.deepEqual(t.cartoes().map((c) => c.children[1].textContent), ["8", "4", "2", "2"]);
+  assert.deepEqual(t.cartoes().map((c) => c.children[1].textContent), ["9", "5", "2", "2"]);
   const al = t.alertas(); assert.equal(al.length, 4); assert.match(al[0], /Rotina das 6h.*Falhou em .*Onde: Supabase · fonte: rotina_log/); assert.match(al[1], /Robô de notícias.*Onde: GitHub Actions/);
   assert.match(al[1], /Investigar no GitHub/); assert.doesNotMatch(al[0], /Investigar/, "a rotina roda no banco: sem link do GitHub");
   assert.match(al[2] + al[3], /Radar de Preços/);
@@ -459,7 +459,7 @@ test("tela: o filtro dos cartões, a fita de execuções com dica fixa e o rótu
   const [titulo, linha] = t.dicas[0][1](); assert.match(titulo, /\d\d\/\d\d,? \d\d:\d\d/); assert.match(linha, /execução com (sucesso|falha)|em execução/);
   t.cartoes()[2].onclick(); await espera();
   assert.deepEqual(t.linhas().map((x) => x.nome), ["Robô de vagas · atrasado"]); assert.match(t.cartoes()[2].className, /\bon\b/); assert.equal(t.cartoes()[2].attrs["aria-pressed"], "true");
-  t.cartoes()[2].onclick(); await espera(); assert.equal(t.linhas().length, 8, "tocar de novo volta a todos");
+  t.cartoes()[2].onclick(); await espera(); assert.equal(t.linhas().length, 9, "tocar de novo volta a todos");
   t.cartoes()[3].onclick(); await espera(); assert.equal(t.cartoes()[3].children[1].textContent, "0"); assert.match(comClasse(t.p, "monint")[0].textContent, /Nenhum processo nesta categoria/, "categoria vazia diz que está vazia");
 });
 
@@ -482,13 +482,13 @@ test("tela (dono): Ocorrências recentes: incidentes de sinais, se já foi avisa
   /* sem ocorrência: diz que está vazio; tabela ilegível (migration ainda não aplicada): o bloco some, sem erro na tela */
   const v = tela({ resp: dadosBons() }); await espera(); assert.match(comClasse(v.p, "monocor")[0].textContent, /Nenhuma ocorrência registrada pelo vigia/);
   const e = dadosBons(); e.sinais = { erro: "relation \"public.sinais\" does not exist" }; const x = tela({ resp: e }); await espera();
-  assert.equal(comClasse(x.p, "monocor")[0].children.length, 0); assert.equal(x.linhas().length, 8, "o resto do Monitor segue normal");
+  assert.equal(comClasse(x.p, "monocor")[0].children.length, 0); assert.equal(x.linhas().length, 9, "o resto do Monitor segue normal");
 });
 
-test("tela (casa): sem o Inbox (só do dono): 7 processos e nenhuma leitura do Inbox", async () => {
+test("tela (casa): sem o Inbox (só do dono): 8 processos e nenhuma leitura do Inbox", async () => {
   const t = tela({ resp: dadosBons(), dono: false });
   await espera();
-  assert.deepEqual(t.linhas().map((x) => x.nome), NOMES8.slice(0, 7).map((n) => n + " · ok"));
+  assert.deepEqual(t.linhas().map((x) => x.nome), NOMES9.slice(0, 8).map((n) => n + " · ok"));
   assert.ok(!t.ops.some((o) => /inbox|sinais/.test(o.t)), "nem consulta (o Inbox e os sinais são só do dono)");
   assert.equal(comClasse(t.p, "monocor")[0].children.length, 0, "a casa não vê o bloco de ocorrências");
 });
@@ -499,7 +499,7 @@ test("resumo no Sistema e página #monitor: a mesma coleta (sem ler de novo) e s
   const antes = t.ops.length, r = t.ctx.sisMonitorResumo();
   await espera();
   assert.equal(t.ops.length, antes, "usa a coleta guardada por 60 s");
-  assert.equal(r.children[2].textContent, "8 processos: 8 normais, 0 exigem atenção, 0 sem verificação.");
+  assert.equal(r.children[2].textContent, "9 processos: 9 normais, 0 exigem atenção, 0 sem verificação.");
   assert.equal(r.children[3].children[0].attrs.href, "#monitor");
   t.ctx.renderMonitor(); await espera();
   assert.equal(t.raiz.children[0].attrs.href, "#sistema"); assert.ok(comClasse(t.raiz, "monint").length === 1);

@@ -293,7 +293,7 @@
       var porNome={};fs.forEach(function(f){porNome[norm(f.name.normalize("NFC"))]=f});
       ok.disabled=true;st.textContent="Lendo o histórico…";
       /* compara com o que está na conta agora (não com a tela, que pode estar desatualizada) */
-      Promise.all([js.text(),SB.from("registros").select("*").eq("quem",quem).then(sbOk)]).then(function(rr){
+      Promise.all([js.text(),dadosPaginar(function(f){return SB.from("registros").select("*").eq("quem",quem).order("id").range(f,f+999)})]).then(function(rr){
         var t=rr[0];regs=rr[1];
         var j=JSON.parse(t),lista=(j.registros||[]).filter(function(r){return r.tipo&&r.data&&r.titulo});
         if(j.quem&&j.quem!==quem)throw new Error("esse histórico é de "+j.quem);
@@ -412,7 +412,7 @@
   /* só lê (não mexe na tela): os registros, os links das fotos e os gastos do Mercado. estrito: o que falhar derruba a leitura toda
      (o botão de atualizar não troca o que está na tela por uma leitura com buraco) */
   function famLer(quem,estrito){
-    return Promise.resolve().then(function(){return SB.from("registros").select("*").eq("quem",quem).order("data",{ascending:false}).order("criado_em",{ascending:false})}).then(sbOk).then(function(regs){
+    return dadosPaginar(function(f){return SB.from("registros").select("*").eq("quem",quem).order("data",{ascending:false}).order("criado_em",{ascending:false}).order("id").range(f,f+999)}).then(function(regs){
       var paths=[];regs.forEach(function(r){(r.arquivos||[]).forEach(function(a){paths.push(a.path)})});
       var urls={};
       return Promise.all([paths.length?SB.storage.from("familia").createSignedUrls(paths,3600).then(function(r){if(estrito&&r.error)throw new Error(r.error.message);(r.data||[]).forEach(function(x){if(x.signedUrl)urls[x.path]=x.signedUrl})}):null,famMercado(quem,regs,estrito)])

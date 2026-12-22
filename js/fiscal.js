@@ -640,12 +640,12 @@
   function renderFiscal(){
     var root=$("#fiscal-view");root.innerHTML="";
     var casa=typeof isDonoOuCasa==="function"&&isDonoOuCasa(),
-      topo=rkPainel("Enviar notas","O RAC lê, você confere e confirma. Nada é gravado antes disso."),
+      topo=rkPainel("Enviar notas","O RAC lê, você confere e clica em “Estou de acordo”: a nota é gravada e a compra entra na Central de Compras, sem criar despesa. Nada é gravado antes do seu clique."),
       sel=h("input",{type:"file",accept:casa?".xml,text/xml,application/xml,image/jpeg,image/png,image/webp,application/pdf,.pdf":".xml,text/xml,application/xml",multiple:"multiple","aria-label":"Escolher notas fiscais (XML, PDF ou foto)"}),
       cam=casa?h("input",{type:"file",accept:"image/*",capture:"environment","aria-label":"Fotografar a nota"}):null,
       sep=h("input",{type:"checkbox","aria-label":"Cada foto é uma nota separada"}),lerb=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Ler as notas escolhidas"}),
       st=h("p",{class:"sub",role:"status"}),corpo=h("div",{class:"stack fxlidas"}),ocupado=false;
-    var rasc=null,daCaixa=(typeof capTomar==="function"?capTomar("fiscal",true):null),caixa=daCaixa&&daCaixa.acao==="arquivos"&&daCaixa.dados?(daCaixa.dados.arquivos||[]):[];   /* os arquivos que a Caixa de entrada mandou (js/captura.js, cxParaFiscal) */
+    var rasc=null,daCaixa=(typeof capTomar==="function"?capTomar("fiscal",true):null),caixa=daCaixa&&daCaixa.acao==="arquivos"&&daCaixa.dados?(daCaixa.dados.arquivos||[]):[],daCam=!!caixa.length&&daCaixa.dados.de==="camera";   /* os arquivos que a Caixa de entrada mandou (js/captura.js, cxParaFiscal) */
     function arquivos(){var a=caixa.slice();[[sel,"sel"],[cam,"cam"]].forEach(function(x){var i=x[0];if(!i)return;var l=rasc?rasc.arquivos(x[1]):[].slice.call(i.files||[]);l.forEach(function(f){a.push(f)})});return a}
     function ler(){
       if(ocupado)return;var fs=arquivos();if(!fs.length){st.textContent="Escolha ao menos uma nota.";return}
@@ -668,7 +668,9 @@
     if(typeof RACrascunho!=="undefined"){var arqs={sel:sel};if(cam)arqs.cam=cam;
       rasc=RACrascunho.ligar("fiscal:notas",{raiz:topo,campos:{sep:sep},arquivos:arqs,aviso:topo,
         aplicar:function(x,info){if(info&&info.arquivos)st.textContent=info.arquivos+(info.arquivos===1?" arquivo recuperado":" arquivos recuperados")+". Toque em “Ler as notas escolhidas”."}});
-      FX.rasc=rasc}
+      FX.rasc=rasc;
+      /* foto do botão +: entra no campo da câmera e no rascunho, senão um redesenho da página a perderia */
+      if(daCam&&cam){var fotos=caixa;caixa=[];rasc.juntar("cam",fotos).then(function(n){st.textContent=n+(n===1?" foto pronta":" fotos prontas")+". Toque em “Ler as notas escolhidas” (usa a IA da casa)."})}}
     /* Lote 4 da auditoria (20/12/2026): as notas do e-mail (só o dono) e a baixa da Lista depois do "Estou de acordo" ficam em js/fiscal-email.js */
     /* a nota lida aparece logo abaixo da escolha do arquivo (pedido do dono, 21/12/2026); o resto da tela vem depois dela */
     root.appendChild(topo);root.appendChild(corpo);root.appendChild(entradas);root.appendChild(fxCardChave());

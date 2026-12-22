@@ -1657,7 +1657,9 @@
   function capTomar(rota,tudo){var p=CAP_PEDIDO;if(!p||p.rota!==rota)return null;CAP_PEDIDO=null;if(Date.now()-p.t>=30000)return null;return tudo?{acao:p.acao,dados:p.dados}:p.acao}
   /* "camera:#página": abre a câmera no mesmo toque (exigência do iPhone) e leva as fotos à página, que as recebe com capTomar(rota,true) */
   function capCamera(hash,rota){var i=h("input",{type:"file",accept:"image/*",capture:"environment",hidden:"","aria-hidden":"true",tabindex:"-1"}),fim=function(){if(i.parentNode)i.parentNode.removeChild(i)};
-    i.onchange=function(){var fs=[].slice.call(i.files||[]);fim();if(fs.length)capPedir(hash,rota,"arquivos",{arquivos:fs,de:"camera"})};i.addEventListener("cancel",fim);document.body.appendChild(i);i.click()}
+    i.onchange=function(){var fs=[].slice.call(i.files||[]);fim();if(!fs.length)return;
+      /* a folha do + ainda pode estar saindo do histórico (history.back pendente): ir à página antes disso seria desfeito e a foto se perderia */
+      var t0=Date.now();(function ir(){if(CAMADA_IGN&&Date.now()-t0<3000){setTimeout(ir,50);return}capPedir(hash,rota,"arquivos",{arquivos:fs,de:"camera"})})()};i.addEventListener("cancel",fim);document.body.appendChild(i);i.click()}
   /* "foco:#página:css": o formulário já fica na página; vai até ela e põe o foco nele (espera a página desenhar; <details> abre) */
   function capFocar(hash,rota,sel){var top=(location.hash||"").replace("#","").split("/")[0];if(top!==rota)location.hash=hash;var t0=Date.now();
     (function tenta(){var sec=document.getElementById(rota),el=sec&&!sec.hidden?sec.querySelector(sel):null;

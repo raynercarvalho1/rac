@@ -12,8 +12,8 @@ test("ação de câmera: bem formada, e a nota fiscal abre a câmera direto; PDF
   assert.deepEqual(JSON.parse(JSON.stringify(N.acIr("camera:#fiscal"))), { tipo: "camera", hash: "#fiscal", rota: "fiscal" }); assert.match(ler("js/acoes.js"), /id:"nota-fiscal"[^\n]*ir:"camera:#fiscal"/); assert.match(ler("js/acoes.js"), /id:"nota-arquivo"[^\n]*ir:"#fiscal"/);
 });
 test("notícias: marcação dentro de atributo não vaza no resumo", () => {
-  const py = "import sys;sys.path.insert(0,'scripts')\nimport atualizar_newsletter as a\nprint(a.limpar('<p>Oi <img src=\"x\" data-image-caption=\"&lt;p&gt;Leg&lt;/p&gt;\" alt=\"a\">texto &amp; mais</p>'))\nprint(a.limpar('&lt;img data-image-caption=\"<p>x</p>\" /&gt; fim'))\nprint(a.limpar('5 < 6 e 7 > 2'))";
-  assert.deepEqual(execFileSync("python3", ["-B", "-c", py], { cwd: RAIZ, encoding: "utf8" }).trim().split("\n"), ["Oi texto & mais", "fim", "5 < 6 e 7 > 2"]);
+  const py = "import sys;sys.path.insert(0,'scripts')\nimport atualizar_newsletter as a\nprint(a.limpar('<p>Oi <img src=\"x\" data-image-caption=\"&lt;p&gt;Leg&lt;/p&gt;\" alt=\"a\">texto &amp; mais</p>'))\nprint(a.limpar('&lt;img data-image-caption=\"<p>x</p>\" /&gt; fim'))\nprint(a.limpar('5 < 6 e 7 > 2'))\nimport time;t=time.time();[a.limpar(x) for x in ('<a'*20000,'<a'+'x'*40000,'<a \"'*5000)];print('ok' if time.time()-t<5 else 'lento')";
+  assert.deepEqual(execFileSync("python3", ["-B", "-c", py], { cwd: RAIZ, encoding: "utf8" }).trim().split("\n"), ["Oi texto & mais", "fim", "5 < 6 e 7 > 2", "ok"]);
 });
 test("textos de bastidor não aparecem nas telas", () => {
   assert.doesNotMatch(ler("js/ajustes.js"), /decisão sua/); assert.doesNotMatch(ler("js/newsletter.js") + ler("js/app.js") + ler("js/hoje.js"), /text:"Detalhe técnico/); assert.doesNotMatch(ler("js/newsletter.js"), /modo é decidido pelo servidor/);
@@ -27,6 +27,12 @@ test("celular do dono: um cabeçalho por tela, uma busca só e a foto da nota ch
     await pag.evaluate(() => { location.hash = "#compras"; }); await pag.waitForFunction(() => document.getElementById("ptitle").textContent === "Pedidos online");
     await pag.click("#barracap"); const escolha = pag.waitForEvent("filechooser"); await pag.click('#capfundo [data-acao="nota-fiscal"] >> nth=0');
     await (await escolha).setFiles({ name: "nota.jpg", mimeType: "image/jpeg", buffer: Buffer.from([255, 216, 255, 217]) });
-    await pag.waitForFunction(() => location.hash === "#fiscal" && /1 arquivo pronto/.test(document.getElementById("fiscal-view").textContent)); assert.deepEqual(erros, []);
+    await pag.waitForFunction(() => location.hash === "#fiscal" && /1 foto pronta/.test(document.getElementById("fiscal-view").textContent));
+    /* a segunda foto soma, e um redesenho da página não perde nenhuma */
+    await pag.evaluate(() => { location.hash = "#compras"; }); await pag.waitForFunction(() => document.getElementById("ptitle").textContent === "Pedidos online");
+    await pag.click("#barracap"); const outra = pag.waitForEvent("filechooser"); await pag.click('#capfundo [data-acao="nota-fiscal"] >> nth=0'); const fc = await outra;
+    await fc.setFiles({ name: "nota2.jpg", mimeType: "image/jpeg", buffer: Buffer.from([255, 216, 255, 217]) });
+    await pag.waitForFunction(() => /2 fotos prontas/.test(document.getElementById("fiscal-view").textContent));
+    await pag.evaluate(() => renderFiscal()); await pag.waitForFunction(() => /2 arquivos recuperados/.test(document.getElementById("fiscal-view").textContent)); assert.deepEqual(erros, []);
   } finally { await fechar(); }
 });

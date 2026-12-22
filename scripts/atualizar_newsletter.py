@@ -179,7 +179,7 @@ def chave_url(u):
     return host + (p.path.rstrip("/") or "/") + ("?" + p.query if p.query else "")
 
 
-TAG = re.compile(r"""</?[a-zA-Z][^\s>"'/]*(?:[^>"']|"[^"]*"|'[^']*')*>""")
+TAG = re.compile(r"""</?[a-zA-Z](?:[^<>"']|"[^"]*"|'[^']*')*>""")
 
 
 def limpar(t, n=TRECHO_MAX):

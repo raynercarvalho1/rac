@@ -524,7 +524,7 @@ async function chavesVapid(adm: Sb): Promise<Vapid> {
 }
 /* manda para os aparelhos inscritos de uma pessoa, SEMPRE pelo carteiro (notif_destinos, 096: preferência da Central de Notificações, registro no sino e casa bloqueada);
    apaga os que o serviço de push diz que não existem mais. "só no RAC" e "bloqueado" = tratado na origem (não repetir). */
-type CatNotif = "resumos" | "compras" | "sistema";
+type CatNotif = "resumos" | "agenda" | "casa" | "compras" | "sistema";
 async function pushPara(adm: Sb, uid: string, msg: { titulo: string; corpo: string; url?: string; tag?: string }, cat: CatNotif, tipo: string) {
   const { data: d, error } = await adm.rpc("notif_destinos", { p_uid: uid, p_cat: cat, p_tipo: tipo, p_titulo: msg.titulo, p_corpo: msg.corpo, p_url: msg.url ?? null });
   if (error) throw error;
@@ -703,6 +703,33 @@ async function napperGuardar(adm: Sb, uid: string, nap: { tipo: string; eventos?
   const u = novas[novas.length - 1], br = (v: number, s: string) => String(v).replace(".", ",") + " " + s;
   return `Napper: ${novas.length} medida${novas.length > 1 ? "s novas" : " nova"} da Olivia. A mais recente, de ${dBR(u.data)}: ${[u.peso && br(u.peso, "kg"), u.altura && br(u.altura, "cm"), u.cabeca && "cabeça " + br(u.cabeca, "cm")].filter(Boolean).join(", ")}.`;
 }
+/* a confirmação que o iPhone não mostra (dono, 22/12/2026): um aviso no celular, sem os números na tela bloqueada, e o resultado do último arquivo na tela da Olivia
+   (pessoal.napperUltimo). O arquivo já foi guardado: falhar aqui só vai para o registro de erros. */
+async function napperAvisar(adm: Sb, uid: string, texto: string, ok: boolean) {
+  try {
+    const { error } = await adm.from("pessoal").upsert({ user_id: uid, chave: "napperUltimo", valor: { quando: new Date().toISOString(), texto, ok }, atualizado: new Date().toISOString() }, { onConflict: "user_id,chave" });
+    if (error) throw error;
+    await pushPara(adm, uid, { titulo: ok ? "Napper: arquivo recebido" : "Napper: confira o arquivo", corpo: texto.replace(/^Napper: /, "").replace(/ A mais recente, de .*$/, ""), url: ok ? "./#olivia" : "./#captura", tag: "napper" }, "casa", "napper");
+  } catch (e) { await adm.from("erros").insert({ user_id: uid, origem: "atalho: aviso do Napper", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); }
+}
+/* lembretes com hora (107): o job rac-lembretes só chama quando há algum devido. A marca vem depois do envio: se o envio falhar, a próxima volta (5 minutos) tenta de novo por até uma hora. */
+async function lembretesComHora(adm: Sb, uid: string): Promise<string[]> {
+  const { data, error } = await adm.rpc("lembretes_devidos", { p_uid: uid });
+  if (error) throw error;
+  const devidos = (data ?? []) as { chave: string; t: string; hora: string }[], res: string[] = [];
+  if (!devidos.length) return res;
+  const { data: m, error: e1 } = await adm.from("pessoal").select("valor").eq("user_id", uid).eq("chave", "lembretesAvisados").maybeSingle();
+  if (e1) throw e1;
+  const limite = iso(new Date(Date.now() - 7 * 864e5)), feitos: Record<string, string> = {};
+  for (const [k, v] of Object.entries(((m as any)?.valor?.feitos ?? {}) as Record<string, string>)) if (String(v) >= limite) feitos[k] = v;   /* a marca só precisa durar mais que a janela */
+  for (const l of devidos) {
+    res.push(await pushPara(adm, uid, { titulo: l.t, corpo: "Lembrete das " + l.hora, url: "./#agenda", tag: "lembrete-" + l.chave }, "agenda", "lembrete"));
+    feitos[l.chave] = new Date().toISOString();
+    const { error: e2 } = await adm.from("pessoal").upsert({ user_id: uid, chave: "lembretesAvisados", valor: { feitos }, atualizado: new Date().toISOString() }, { onConflict: "user_id,chave" });
+    if (e2) throw e2;
+  }
+  return res;
+}
 /* pedidos dos atalhos: cabeçalho x-rac-atalho com a chave criada no site (Lista → Siri e a nota do iPhone) */
 async function sha256hex(t: string) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 async function atalho(req: Request) {
@@ -746,11 +773,13 @@ async function atalho(req: Request) {
     const { data: esp } = await adm.rpc("cap_atalho_espaco", { p_user: uid });
     if (!esp) return resp("A Caixa de entrada desta conta ainda não existe: abra o RAC uma vez e tente de novo.", 400);
     /* arquivo do Napper (Conta → Exportar → Registros ou Medidas): entra direto na Olivia, sem passar pela Caixa. Formato que não dá para ler com certeza segue para a Caixa, como qualquer outro */
+    let eraNapper = false;
     if (a.tipo === "text/csv" || a.tipo === "text/plain") {
       let nap: any = null;
       try { nap = napperArquivo(new TextDecoder().decode(a.bytes)); } catch (_) { nap = null; }
+      eraNapper = !!nap;
       if (nap && await napperConfere(adm, uid, nap)) {
-        try { return resp(await napperGuardar(adm, uid, nap)); } catch (e) {   /* não gravou: o arquivo não se perde, segue para a Caixa */
+        try { const m = await napperGuardar(adm, uid, nap); await napperAvisar(adm, uid, m, true); return resp(m); } catch (e) {   /* não gravou: o arquivo não se perde, segue para a Caixa */
           await adm.from("erros").insert({ user_id: uid, origem: "atalho: Napper", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
         }
       }
@@ -761,6 +790,7 @@ async function atalho(req: Request) {
     const { data: r, error } = await adm.rpc("cap_atalho_arquivo", { p_user: uid, p_id: id, p_texto: String(corpo.texto ?? "").slice(0, 2000), p_anexo: { path, nome: a.nome, tipo: a.tipo, tamanho: a.bytes.length } });
     const x = (r ?? {}) as { ok?: boolean; erro?: string };
     if (error || !x.ok) { await adm.storage.from("captura").remove([path]); if (error) throw error; return resp("Não consegui guardar o arquivo (" + (x.erro ?? "erro") + ").", 400); }
+    if (eraNapper) await napperAvisar(adm, uid, "Napper: não consegui ler o arquivo com certeza. Ele ficou na Caixa de entrada para você conferir.", false);
     return resp("Guardado na Caixa de entrada do RAC: " + a.nome);
   }
   if (corpo.tipo === "captura") {
@@ -810,7 +840,7 @@ async function agendaServidor(adm: Sb, uid: string, hoje: string) {
   for (const a of P.mba?.avaliacoes ?? []) if (!feito["av:" + a.id]) ev.push({ data: a.ate, t: `MBA: responder ${a.t}${a.disc ? " (" + a.disc + ")" : ""}` });
   for (const q of P.mba?.financeiro?.parcelas ?? []) if (!feito["pg:" + q.k]) ev.push({ data: q.venc, t: `MBA: boleto ${q.n} (R$ ${Number(q.v).toFixed(2).replace(".", ",")})`, financeiro: true });
   for (const a of P.mba?.aulas ?? []) ev.push({ data: a.data, t: `MBA: aula ${a.t} às ${a.hora}` });
-  for (const l of P.lembretes ?? []) if (!l.feito) ev.push({ data: l.data, t: l.t });
+  for (const l of P.lembretes ?? []) if (!l.feito) ev.push({ data: l.data, t: l.t + (l.hora ? " às " + l.hora : "") });
   /* Finanças: contas da casa não pagas (a regra do núcleo, em contas.ts); só do dono, nunca no resumo da casa */
   for (const c of contasAgenda(P.contas, hoje)) ev.push({ data: c.data, t: contaTexto(c), href: "./#financas", financeiro: true });
   for (const c of P.candidaturas ?? []) { const d = c.datas?.candidatei; if (c.coluna === "candidatei" && d && !c.followup) ev.push({ data: c.followupEm ?? somaDias(d, 5), t: `Follow-up da candidatura: ${c.t}${c.e ? " (" + c.e + ")" : ""}` }); }
@@ -888,6 +918,12 @@ async function rotina(req: Request) {
     try { return responder({ ok: true, backup: await backupSemanal(adm, uid, hoje, req.headers.get("x-rac-rotina") ?? "") }); } catch (e) {
       await adm.from("erros").insert({ user_id: uid, origem: "rotina: backup (avulso)", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
       return responder({ ok: false, erro: (e as Error).message ?? String(e) }, 500);
+    }
+  }
+  if (corpoRotina?.tipo === "lembretes") {
+    try { return responder({ ok: true, avisos: await lembretesComHora(adm, uid) }); } catch (e) {
+      await adm.from("erros").insert({ user_id: uid, origem: "rotina: lembrete com hora", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
+      return responder({ ok: false, erro: "lembretes" }, 500);
     }
   }
   if (corpoRotina?.tipo === "resumo") {

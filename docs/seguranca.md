@@ -55,6 +55,15 @@ Escolha: manter o backup semanal do servidor (8 semanas de retenção, conferido
 todo mês (a Central e a agenda avisam depois de 30 dias; o automático parado há mais de 9 dias também vira aviso). Nada pago foi ligado.
 Os backups do Supabase não incluem os arquivos do Storage: as fotos e PDFs só ficam guardados fora pelo "Pacote com fotos e PDFs".
 
+## Cópia fora do RAC (Lote 8 da excelência, 22/12/2026)
+- **O que faz:** depois do backup de domingo ser lido de volta sem falhas, a função `garmin` (`copia.ts`) cifra o mesmo JSON e manda para o balde privado `rac-backup` do Cloudflare R2, lê de volta, compara e guarda as 26 mais novas. O nome leva a data e a hora do envio, então repetir o dia nunca passa por cima de uma cópia boa. Com a chave já criada, qualquer motivo para a cópia não sair (segredo faltando, backup incompleto, R2 fora) vai para `erros` ("rotina: cópia externa") e aparece em Sistema, sem derrubar o backup. Recomendado no balde: uma trava (Bucket lock) de 90 dias, para que nem um token vazado apague as cópias recentes.
+- **Quem abre:** só quem tem o arquivo da chave de recuperação. O par RSA de 3072 bits nasce no navegador do dono; a parte pública fica em `pessoal.backupChave` e a privada só no arquivo baixado. A chave passa a valer depois de o dono provar que o arquivo guardado abre. **Arquivo perdido = cópias antigas inúteis** (basta criar outra chave; as próximas usam a nova). A chave pública não volta por restauração, senão um backup antigo ressuscitaria uma chave perdida.
+- **Formato `.racbkp`:** uma linha JSON (`rac, v, chave, criado, ek, iv`) + bytes de AES-256-GCM sobre o JSON em gzip, com a linha autenticada (AAD); `ek` é a chave do arquivo em RSA-OAEP-SHA-256. Dá para abrir fora do RAC com qualquer biblioteca de criptografia.
+- **Segredos (Edge Functions → Secrets):** `COPIA_R2_ACCESS_KEY_ID` e `COPIA_R2_SECRET_ACCESS_KEY`, de um token só do balde `rac-backup`. **Nunca reutilizar os nomes `R2_*`:** são das Memórias e valem para todas as funções. A conta vem do `R2_ENDPOINT` (ou `COPIA_R2_ACCOUNT_ID`); outro balde, `COPIA_R2_BUCKET`.
+- **Ensaio:** Segurança → Cópia fora do RAC → Ensaiar: baixa, abre com o arquivo da chave neste aparelho e mostra a prévia da restauração, sem gravar. **Sem o RAC:** o botão "Baixar o abridor" entrega `rac-abrir-copia.html`, uma página sozinha que abre a cópia com a chave, sem internet e sem login; guarde junto da chave.
+- **Fora da cópia:** fotos, PDFs, Inbox e Minhas Finanças.
+- **Folha "Se eu não puder ajudar"** (`pessoal.continuidade`): só o dono preenche; recusa o que parece senha, CPF ou cartão; a impressão usa `js/imprimir.js`.
+
 ## Restauração
 
 1. **Estrutura** (`NUCLEO.segLer`): é um backup do RAC, versão conhecida, cada tabela é uma lista, toda linha tem o identificador,

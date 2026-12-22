@@ -1135,7 +1135,7 @@
     {t:"mf_metas",pk:["id"],dono:"dono",fk:{conta_id:"mf_contas"},opc:{conta_id:1},so:"exportar",dep:"091"},{t:"mf_regras",pk:["id"],dono:"dono",so:"exportar",dep:"091"},
     {t:"mf_sincronizacoes",pk:["id"],dono:"dono",fk:{conexao_id:"mf_conexoes"},so:"exportar",dep:"091"},{t:"mf_alteracoes",pk:["id"],dono:"dono",so:"exportar",dep:"091"}];
   /* nunca saem nem voltam: a chave dos atalhos e a do calendário (restaurar reativaria uma chave já trocada) e a chave do Google Maps */
-  var SEG_CHAVES_FORA={atalho:"chave dos atalhos do iPhone",googleMaps:"chave do Google Maps",calendario:"endereço do calendário do iPhone"};
+  var SEG_CHAVES_FORA={atalho:"chave dos atalhos do iPhone",googleMaps:"chave do Google Maps",calendario:"endereço do calendário do iPhone",backupChave:"chave pública da cópia externa"};
   var SEG_SEGREDO=/senha|password|passwd|token|secret|segredo|api_?key|apikey|chave_?api|private_?key|access_?key|p256dh|vapid/i;
   /* não comparam: dono e carimbos de hora que mudam sozinhos */
   var SEG_IGNORA={user_id:1,dono:1,atualizado:1,atualizado_em:1};

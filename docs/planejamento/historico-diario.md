@@ -4195,3 +4195,20 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - Lote 8: cópia cifrada no Cloudflare R2, ensaio de restauração e folha de continuidade sem senhas.
+
+## 22/12/2026 · Lote 7 publicado e continuidade (Lote 8)
+
+### 1. O que fizemos
+
+- PR #341 mesclado com CI verde; site 2026-12-22.8 e função `garmin` conferidos no ar (endereço de calendário errado responde 404).
+- Lote 8 implementado na branch: cópia cifrada do backup no Cloudflare R2, chave de recuperação criada no aparelho, ensaio de restauração em Segurança e a folha "Se eu não puder ajudar".
+- Os nomes de segredo pensados primeiro (`R2_*`) já são das Memórias; a cópia passou a usar `COPIA_R2_*` para não desviar as fotos.
+
+### 2. O que estamos fazendo
+
+- PR do Lote 8 (site 2026-12-22.9 e função `garmin`, sem SQL): falta CI, merge, publicar a função e conferir. A cópia real só sai depois de o dono criar o balde, os dois segredos e a chave.
+
+### 3. O que vamos fazer
+
+- Primeira cópia real e ensaio com o arquivo da chave.
+- Lista de compras: espelho da nota do Notas ou retirada, conforme o teste no iPhone do dono.

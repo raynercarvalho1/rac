@@ -46,6 +46,8 @@
     (ATU.rodando&&SEG.fontes?Promise.resolve():segCarregar()).then(function(){root.innerHTML="";
       root.appendChild(segProtecao());root.appendChild(segPasskeys());root.appendChild(segMfa());
       if(isOwner()){root.appendChild(segBackupPainel());var pr=segRestaurarPainel();root.appendChild(pr);root.appendChild(segHistorico());root.appendChild(segAuditoria());
+        /* Lote 8 da excelência: cópia cifrada no R2 e folha de continuidade (js/copia.js) */
+        var cp=h("div",{class:"stack seg-copia"});root.appendChild(cp);precisa(["copia"]).then(function(){cp.appendChild(copPainel(SEG.areaRestaurar));cp.appendChild(cntPainel())},function(e){logErro("cópia externa",e)});
         if(sub==="restaurar")setTimeout(function(){pr.scrollIntoView({behavior:"auto",block:"start"})},80)}
       /* a casa (Fernanda) não recebe notificações do RAC desde 17/12/2026 (decisão do dono; 096): o painel da Entrega 5 saiu daqui */
       root.appendChild(segRecuperacao())})

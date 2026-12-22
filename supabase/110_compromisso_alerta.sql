@@ -1,4 +1,4 @@
--- 110 · Alerta do compromisso (pedido do dono, 22/12/2026). Ordem: depois do merge, antes da função e do site. Pode rodar de novo sem erro. Requer a 107.
+-- 110 · Alerta do compromisso (pedido do dono, 22/12/2026). APLICADA em produção em 22/12/2026. Pode rodar de novo sem erro. Requer a 107.
 -- O lembrete ganhou campos opcionais: dur (minutos), obs e alerta. "alerta" = minutos ANTES do início; no dia inteiro conta da meia-noite, então -540 é às 9h do próprio dia. "sem" = não avisar.
 -- Sem "alerta": com hora, avisa na hora (como antes); sem hora, não avisa (como antes). A chave do que já foi avisado só muda quando o alerta não é na hora: nada antigo repete.
 -- Só leitura, só o servidor. Rollback: rodar de novo a função da 107.

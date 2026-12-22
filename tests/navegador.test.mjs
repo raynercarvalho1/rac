@@ -409,7 +409,7 @@ test("Segurança: 375 px, backup sem segredos, restauração com prévia e confi
     });
     await pag.waitForSelector("#seguranca-view h3", { timeout: 20000 });
     const paineis = await pag.evaluate(() => [...document.querySelectorAll("#seguranca-view h3.rac-t-cartao")].map((x) => x.textContent));
-    assert.deepEqual(paineis, ["Proteção da conta", "Entrar com Face ID", "Verificação em duas etapas", "Backup e exportação", "Restaurar um backup", "Histórico de backups", "Auditoria", "Se perder o acesso"]);
+    assert.deepEqual(paineis, ["Proteção da conta", "Entrar com Face ID", "Verificação em duas etapas", "Backup e exportação", "Restaurar um backup", "Histórico de backups", "Auditoria", "Cópia fora do RAC", "Se eu não puder ajudar", "Se perder o acesso"]);
     const largura = await pag.evaluate(() => document.documentElement.scrollWidth);
     assert.ok(largura <= 375, "sem rolagem para o lado no iPhone (" + largura + " px)");
 

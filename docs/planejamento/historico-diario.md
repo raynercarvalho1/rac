@@ -4223,7 +4223,7 @@ Família e da Casa.
 
 ### 2. O que estamos fazendo
 
-- PR do compromisso (site 2026-12-22.10, migration 110 e função `garmin`): falta CI, merge, aplicar a 110, publicar e conferir.
+- PR do compromisso (site 2026-12-22.10, migration 110 e função `garmin`): a 110 já está aplicada e conferida; falta CI, merge, publicar e conferir.
 
 ### 3. O que vamos fazer
 

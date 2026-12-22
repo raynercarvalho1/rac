@@ -1,8 +1,54 @@
 {
- "coletado": "2026-12-22T16:42:21.990202+00:00",
+ "coletado": "2026-12-22T23:00:12.843347+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Phillies Hire Joey Wendle For Player Development Role",
+   "link": "https://www.mlbtraderumors.com/2026/12/phillies-hire-joey-wendle-for-player-development-role.html",
+   "data": "2026-12-22T21:35:14+00:00",
+   "resumo": "The Phillies have hired infielder Joey Wendle as director of defense in their player development department, reports Charlotte Varnes of The Athletic. That would seem to suggest he is moving into the post-playing portion of his career. Wendle was drafted by Cleveland in 2012,…",
+   "tags": [
+    "Athletics",
+    "Miami Marlins",
+    "New York Mets",
+    "Philadelphia Phillies",
+    "Tampa Bay Rays",
+    "Joey Wendle"
+   ]
+  },
+  {
+   "t": "Poll: Do You Use The Trade Rumors App?",
+   "link": "https://www.mlbtraderumors.com/2026/12/poll-do-you-use-the-trade-rumors-app.html",
+   "data": "2026-12-22T19:42:07+00:00",
+   "resumo": "Answer below:",
+   "tags": [
+    "MLBTR Polls"
+   ]
+  },
+  {
+   "t": "Read The Transcript Of Our Live Chat With Former MLB Pitcher Stephen Fife",
+   "link": "https://www.mlbtraderumors.com/2026/12/live-chat-with-former-mlb-pitcher-stephen-fife.html",
+   "data": "2026-12-22T17:55:08+00:00",
+   "resumo": "Stephen Fife had a professional baseball career that lasted a decade, pitching as a ground ball specialist. Going way back, he was born in 1986 and grew up in Boise, Idaho. In 1999, he was part of the first team from Idaho to participate in the Little League World Series. With…",
+   "tags": [
+    "Los Angeles Dodgers",
+    "MLBTR Player Chats",
+    "Nippon Professional Baseball"
+   ]
+  },
+  {
+   "t": "NPB’s Hanshin Tigers Sign Matt Wallner",
+   "link": "https://www.mlbtraderumors.com/2026/12/matt-wallner-twins-signs-npb-japan-hanshin-tigers.html",
+   "data": "2026-12-22T17:46:15+00:00",
+   "resumo": "The Hanshin Tigers of Japan’s Nippon Professional Baseball announced this week that they’ve signed outfielder Matt Wallner for the 2027 season. The former Twins slugger, a client of Excel Sports Management, was non-tendered by Minnesota last month. Wallner, 29, is a Twin Cities…",
+   "tags": [
+    "Minnesota Twins",
+    "Nippon Professional Baseball",
+    "Transactions",
+    "Matt Wallner"
+   ]
+  },
   {
    "t": "Michael Lorenzen Signs With KBO’s KT Wiz",
    "link": "https://www.mlbtraderumors.com/2026/12/michael-lorenzen-signs-kbo-korea-kt-wiz.html",
@@ -125,51 +171,20 @@
     "Edouard Julien",
     "Jason Alexander"
    ]
-  },
-  {
-   "t": "The Opener: Angels GM Search, Player Chat, Correa",
-   "link": "https://www.mlbtraderumors.com/2026/12/the-opener-angels-gm-search-player-chat-correa.html",
-   "data": "2026-12-21T15:05:06+00:00",
-   "resumo": "Free agent outfielder Lourdes Gurriel Jr. is off to a sizzling start in LIDOM. He’s 15-for-30 with three doubles and a homer so far with Licey. Gurriel battled injuries and poor performance in his final year with the Diamondbacks. He’s part of a decent-sized group of…",
-   "tags": [
-    "The Opener"
-   ]
-  },
-  {
-   "t": "Angels Interested In Dodgers AGM Billy Gasparino For Front Office Vacancy",
-   "link": "https://www.mlbtraderumors.com/2026/12/angels-interested-in-dodgers-agm-billy-gasparino-for-front-office-vacancy.html",
-   "data": "2026-12-21T04:59:21+00:00",
-   "resumo": "After weeks of radio silence about the Angels’ search for a new front office leader, quite of a bit of information is now emerging about the team’s plans. Jeff Fletcher of the Orange County Register reports that Dodgers assistant general manager and VP of baseball operations…",
-   "tags": [
-    "Atlanta Braves",
-    "Cleveland Guardians",
-    "Los Angeles Angels",
-    "Los Angeles Dodgers",
-    "Ben Sestanovich",
-    "Billy Gasparino"
-   ]
-  },
-  {
-   "t": "Red Sox Add Andy Schatzley To Coaching Staff",
-   "link": "https://www.mlbtraderumors.com/2026/12/red-sox-to-add-andy-schatzley-to-coaching-staff.html",
-   "data": "2026-12-21T03:57:31+00:00",
-   "resumo": "TODAY: Schatzley will coach first base and Duncan will coach third base, WEEI.com’s Rob Bradford reports. Bell will be the field coordinator, according to president of baseball operations Craig Breslow (as per the Boston Globe’s Alex Speier.) DECEMBER 17: The Red Sox are going…",
-   "tags": [
-    "Boston Red Sox",
-    "Andy Schatzley"
-   ]
-  },
-  {
-   "t": "MLBTR Chat Transcript",
-   "link": "https://www.mlbtraderumors.com/2026/12/mlbtr-live-chat-931.html",
-   "data": "2026-12-21T03:09:10+00:00",
-   "resumo": "Mark P Another weekend, another chat! We’ll get underway once a few questions start to pile up in the queue… Red Sox Enjoyer Do you think the Red Sox make another big trade before the season starts whenever that may be? Mark P Boston’s roster seems pretty set, so maybe the…",
-   "tags": [
-    "MLBTR Chats"
-   ]
   }
  ],
  "dodgers": [
+  {
+   "t": "Read The Transcript Of Our Live Chat With Former MLB Pitcher Stephen Fife",
+   "link": "https://www.mlbtraderumors.com/2026/12/live-chat-with-former-mlb-pitcher-stephen-fife.html",
+   "data": "2026-12-22T17:55:08+00:00",
+   "resumo": "Stephen Fife had a professional baseball career that lasted a decade, pitching as a ground ball specialist. Going way back, he was born in 1986 and grew up in Boise, Idaho. In 1999, he was part of the first team from Idaho to participate in the Little League World Series. With…",
+   "tags": [
+    "Los Angeles Dodgers",
+    "MLBTR Player Chats",
+    "Nippon Professional Baseball"
+   ]
+  },
   {
    "t": "This Date In Transactions History: Dodgers Trade Matt Kemp To Reds",
    "link": "https://www.mlbtraderumors.com/2026/12/this-date-in-transactions-history-dodgers-trade-matt-kemp-to-reds.html",
@@ -289,20 +304,6 @@
     "Newsstand",
     "Transactions",
     "Clay Holmes"
-   ]
-  },
-  {
-   "t": "Multiple Teams Interested In Sean Newcomb",
-   "link": "https://www.mlbtraderumors.com/2026/12/multiple-teams-interested-in-sean-newcomb.html",
-   "data": "2026-12-01T21:15:44+00:00",
-   "resumo": "All four left-handed relief pitchers (and five of the six righties) on MLBTR’s Top 50 Free Agents list have come off the board. That leaves Sean Newcomb as arguably the best southpaw reliever still available, though he has company in the likes of Gregory Soto, José Alvarado,…",
-   "tags": [
-    "Baltimore Orioles",
-    "Cleveland Guardians",
-    "Los Angeles Dodgers",
-    "Miami Marlins",
-    "Minnesota Twins",
-    "New York Yankees"
    ]
   }
  ]

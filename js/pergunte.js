@@ -4,7 +4,7 @@
    Haiku, só REAL), nunca repetida sozinha. A IA nunca grava: a resposta só aparece na tela, com as fontes para abrir o original. Fica fora do RAC Hoje (decisão "Hoje sem perguntas à IA"). */
 var PER={raiz:null,historico:[],ocupado:false,gasto:null,teto:10,disp:null,seq:0};
 var PER_DOM=["inbox","fiscal","compras","mercado","saude","agenda","lembretes","registros","memorias","captura"];
-var PER_EXEMPLOS=["Quando comprei café pela última vez?","Quais e-mails importantes chegaram esta semana?","Como foram meus treinos nos últimos dias?","O que tenho na agenda nos próximos dias?"];
+var PER_EXEMPLOS=["Quanto gastei de café este ano?","Quando comprei café pela última vez?","Quais e-mails importantes chegaram esta semana?","Como foram meus treinos nos últimos dias?","O que tenho na agenda nos próximos dias?"];
 function renderPergunte(){var root=$("#pergunte-view");if(!root)return;root.innerHTML="";PER.raiz=root;
   if(!isOwner()){root.appendChild(rkEstado("vazio","Pergunte ao RAC é só da conta do dono."));return}
   var campo=h("textarea",{id:"per-q",class:"rac-campo-entrada per-campo",rows:"3",maxlength:"500",placeholder:"Ex.: quando foi a última vez que comprei café?","aria-describedby":"per-q-aj",enterkeyhint:"send"});
@@ -42,8 +42,16 @@ function perColetar(q){var termos=NUCLEO.perTermos(q),hoje=hojeISO(),falhas=0,na
   var buscas=[];if(termos.length>1)buscas.push(seg(provBuscar({texto:termos.join(" "),limite:8,filtros:{dominios:PER_DOM},tempo:6000})));
   termos.forEach(function(t){buscas.push(seg(provBuscar({texto:t,limite:6,filtros:{dominios:PER_DOM},tempo:6000})))});
   var janela=seg(provJanela({de:NUCLEO.somaDiasISO(hoje,-14),ate:hoje,limite:40,provedores:PER_DOM})),prox=seg(provProximos({ate:NUCLEO.somaDiasISO(hoje,30),limite:20,provedores:["agenda","lembretes"]}));
-  return Promise.all(buscas.concat([janela,prox])).then(function(r){var grupos=r.map(function(x){return x.itens||x.eventos||[]});
+  /* perguntas de conta (quanto, total, média): o RAC soma e manda o resultado como fato, na frente dos outros */
+  var ct=NUCLEO.perConta(q,hoje),contas=ct?perLerContas(ct).then(function(D){return NUCLEO.perContar(ct,D)}).catch(function(e){falhas++;logErro("pergunte (contas)",e);return []}):Promise.resolve([]);
+  return Promise.all([contas,Promise.all(buscas.concat([janela,prox]))]).then(function(z){var r=z[1],grupos=[z[0]].concat(r.map(function(x){return x.itens||x.eventos||[]}));
     return {pacote:NUCLEO.perFatos(grupos,60),termos:termos,falhas:falhas}})}
+/* só as linhas do período da pergunta e só as fontes que a conta usa; falha de leitura não vira conta com zero */
+function perLerContas(c){var P=c.periodo,D={},ps=[];function pag(f){return Promise.resolve().then(function(){return RACdados.paginar(f)})}
+  if(c.compras){ps.push(pag(function(f){return SB.from("compras").select("id,data,mercado,produto,descricao,categoria,quantidade,unidade,valor_total").gte("data",P.de).lte("data",P.ate).order("data").order("id").range(f,f+999)}).then(function(l){D.compras=l}));
+    ps.push(pag(function(f){return SB.from("compras_online").select("id,data,loja,vendedor,total_pago,categoria,fora_das_contas,status,canal,natureza,historico,origem,impostos_info,compras_online_itens(descricao,total,desconto,categoria,natureza,total_linha,situacao)").gte("data",P.de).lte("data",P.ate).order("data").order("id").range(f,f+999)}).then(function(l){D.online=l}))}
+  if(c.treino||c.sono||c.passos)ps.push(saudeColetarLeitura({desdeDias:P.de,desdeAtiv:P.de,semDias:!(c.sono||c.passos),semAtiv:!c.treino}).then(function(r){if(r.estado==="falha"||r.estado==="parcial")throw new Error("leitura da saúde: "+r.falhas.join("; "));D.dias=r.dias;D.ativs=r.ativs}));
+  return Promise.all(ps).then(function(){return D})}
 function perPerguntar(texto){if(PER.ocupado)return;var e=NUCLEO.perEntrada(texto,null);
   if(!e.ok){perStatus("aviso",e.msg);return}
   var q=String(texto).replace(/\s+/g," ").trim(),seq=++PER.seq;PER.ocupado=true;PER.btn.disabled=true;PER.btn.setAttribute("aria-busy","true");

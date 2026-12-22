@@ -4178,3 +4178,20 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - Lote 7: calendário do iPhone por assinatura, preparador de consulta, livro do primeiro ano da Olivia e Pergunte ao RAC que calcula.
+
+## 22/12/2026 · Lote 6 publicado e integrações e memória (Lote 7)
+
+### 1. O que fizemos
+
+- PR #340 mesclado com CI verde; site 2026-12-22.7 conferido no ar.
+- Lote 7 implementado na branch: calendário do iPhone (`NUCLEO.agendaCalendario`, `GET ?cal=` na função `garmin`, cartão na Agenda), Preparar consulta, livro do primeiro ano e contas no Pergunte ao RAC.
+- Revisão de segurança do calendário: a impressão digital do endereço entraria no backup e poderia ressuscitar um endereço desligado; corrigido no site e no servidor (migration 109, aplicada e conferida).
+- Conferindo com as notas reais, "leite" somaria bolo de leite; agora só conta o produto que começa com a palavra e o resto é dito à parte.
+
+### 2. O que estamos fazendo
+
+- PR do Lote 7 (site 2026-12-22.8 e função `garmin`): falta CI, merge, publicar a função e conferir. A assinatura no Calendário do iPhone real ainda não foi testada.
+
+### 3. O que vamos fazer
+
+- Lote 8: cópia cifrada no Cloudflare R2, ensaio de restauração e folha de continuidade sem senhas.

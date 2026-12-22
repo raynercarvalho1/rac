@@ -446,15 +446,17 @@
       var foto=regs.filter(function(r){return dadosDe(r).perfil&&(r.arquivos||[]).some(function(a){return urls[a.path]&&/^image\//.test(a.tipo)})})[0];
       /* um só botão cheio por cartão (RAC Tech, 05/12/2026): no veículo a ação principal é o abastecimento; "Adicionar registro" fica secundário */
       var add=h("button",{type:"button",class:ehVeic(quem)?"rac-btn rac-btn--sec":"rac-btn rac-btn--pri",text:"+ Adicionar registro"}),imp=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Importar histórico"}),abf=ehVeic(quem)?h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"⛽ Abastecer"}):null,akm=ehVeic(quem)?h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Atualizar km"}):null;
+      var cons=!ehVeic(quem)&&!F.docs&&regs.length?h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Preparar consulta"}):null;
       var topo=h("div",{class:"rac-card rac-card--legado famhead"},foto?h("img",{class:"famav",src:urls[foto.arquivos.filter(function(a){return /^image\//.test(a.tipo)})[0].path],alt:F.n}):null,
         h("div",{class:"grow"},ehVeic(quem)?h("h2",{text:F.n}):null,
         h("p",{class:"sub",text:F.docs?"Documentos, garantias, notas fiscais e contratos da casa. O que tem validade entra na Agenda.":ehVeic(quem)?[(regs.filter(function(r){return dadosDe(r).ficha})[0]||{dados:{ficha:F.desc}}).dados.ficha,(function(){var k=veicKm(regs);return k?fmtKm(k.km)+" em "+dataBR(k.data):""})()].filter(Boolean).join(" · "):[nasc?idadeTxt(nasc.data)+" (nasceu em "+dataBR(nasc.data)+")":"Adicione um registro “Nascimento” para mostrar a idade",ultPeso?"último peso "+ultPeso.valor+" kg em "+dataBR(ultPeso.data):""].filter(Boolean).join(" · ")})),
-        h("div",{class:"vfil famacoes"},abf,add,akm,imp));
+        h("div",{class:"vfil famacoes"},abf,add,akm,imp,cons));
       root.appendChild(topo);
       var formBox=h("div");root.appendChild(formBox);
       /* Lote 7 da auditoria: garantias encontradas nas notas da Central Fiscal (js/garantias.js, sob demanda; dono e casa) */
       if(F.docs){var garBox=h("div",{class:"gar-box"});root.appendChild(garBox);precisa(["garantias"]).then(function(){garCartao(garBox,regs,function(){renderFamilia(quem)})},function(e){logErro("garantias",e)})}
       add.onclick=function(){abrirForm(null)};
+      if(cons)cons.onclick=function(){precisa(["consulta"]).then(function(){consFamilia(formBox,quem,F.n,regs);formBox.scrollIntoView({behavior:"smooth",block:"start"})},function(e){logErro("consulta",e)})};
       if(akm)akm.onclick=function(){formBox.innerHTML="";formBox.appendChild(veicKmForm(quem,regs,function(){renderFamilia(quem)},function(){formBox.innerHTML=""}));formBox.scrollIntoView({behavior:"smooth",block:"start"})};
       if(abf)abf.onclick=function(){abrirAb(null)};
       /* RAC Mobile · Lote 4: abastecimento começado e não salvo (o iPhone pode ter recarregado o app com a câmera aberta) reabre com o que foi preenchido */

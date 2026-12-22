@@ -94,7 +94,7 @@
       (e.contas||[]).forEach(function(c){add(c.data,c.t,c.sub,"financas","#financas",{id:c.id,pre:"Conta",ico:"💳"})});
       /* Remédios em casa: validade nos próximos 30 dias ou vencida (NUCLEO.medAgenda; dono e casa) */
       (e.remedios||[]).forEach(function(m){add(m.data,m.t,m.sub,"remedio","#remedios",{id:m.id,pre:"Validade",ico:"💊"})});
-      (e.aniversarios||[]).forEach(function(x){if(x.dias<=7||(x.fav&&x.dias<=30))add(maisDiasLocal(hoje,x.dias),x.nome,"aniversário"+(x.fav?" · marcado":""), "niver","#aniversarios",{pre:"Aniversário de"})});
+      (e.aniversarios||[]).forEach(function(x){if(e.niverTodos||x.dias<=7||(x.fav&&x.dias<=30))add(maisDiasLocal(hoje,x.dias),x.nome,"aniversário"+(x.fav?" · marcado":""), "niver","#aniversarios",{pre:"Aniversário de"})});
       (e.lembretes||[]).forEach(function(l){if(!l.feito)add(l.data,l.t,"lembrete"+(l.hora?" · às "+l.hora:""),"lembrete","",{lembrete:l})});
       /* carreira: 5 dias depois de se candidatar sem resposta, hora do follow-up. É um prazo CALCULADO (priFollowup): vale até 10 dias depois de vencer;
          depois vira "sem retorno" (só apresentação: o resultado real da candidatura não é tocado). Resultado preenchido ou follow-up feito: nada. */
@@ -119,10 +119,23 @@
     if(e.acao==="followup")return "Follow-up da candidatura: "+e.t;
     if(e.tipo==="sistema")return e.t+" (Sistema → Exportar tudo)";
     return e.t}
-  function agendaAviso(o){o=o||{};var P=o.pessoal||{},hoje=o.hoje,f=P.mbaFeito||{},ano=+hoje.slice(0,4);
-    var niver=(Array.isArray(P.aniversarios)?P.aniversarios:[]).map(function(b){var fim="-"+String(b.mes).padStart(2,"0")+"-"+String(b.dia).padStart(2,"0"),d=ano+fim;if(d<hoje)d=(ano+1)+fim;return {nome:b.nome,fav:b.fav,dias:hojeDias(hoje,d)}}).filter(function(b){return b.dias>=0&&b.dias<=1});
-    var de=maisDiasLocal(hoje,-7),ate=maisDiasLocal(hoje,3);
+  function agendaDoBanco(o,de,ate,nivDias){var P=o.pessoal||{},hoje=o.hoje,f=P.mbaFeito||{},ano=+hoje.slice(0,4);
+    var niver=(Array.isArray(P.aniversarios)?P.aniversarios:[]).map(function(b){var fim="-"+String(b.mes).padStart(2,"0")+"-"+String(b.dia).padStart(2,"0"),d=ano+fim;if(d<hoje)d=(ano+1)+fim;return {nome:b.nome,fav:b.fav,dias:hojeDias(hoje,d)}}).filter(function(b){return b.dias>=0&&b.dias<=nivDias});
     return agendaItens({hoje:hoje,dono:true,regs:(o.regs||[]).filter(function(r){return r.quem!=="rede"}),fam:AGA_FAM,tipoInfo:function(){return ["",""]},aulas:mbaAulasDe(P.mba,P.mbaLinks),avals:mbaAvalsDe(P.mba,f,hoje),fin:mbaFinDe(P.mba,f,hoje),
-      contas:ctAgenda(P.contas,hoje),remedios:medAgenda(o.meds,hoje),aniversarios:niver,lembretes:P.lembretes,candidaturas:P.candidaturas,ultimoBackup:P.ultimoBackup}).filter(function(e){return !e.semRetorno&&e.data>=de&&e.data<=ate}).map(function(e){
-        var r={data:e.data,t:agendaAvisoTexto(e).replace(/\u00a0/g," ")},h=e.ext?"#agenda":e.href;if(h)r.href="./"+h;if(e.reg||e.tipo==="remedio")r.casa=true;if(e.tipo==="financas"||e.pre==="Boleto")r.financeiro=true;return r})}
-export { agendaAviso };
+      contas:ctAgenda(P.contas,hoje),remedios:medAgenda(o.meds,hoje),aniversarios:niver,niverTodos:true,lembretes:P.lembretes,candidaturas:P.candidaturas,ultimoBackup:P.ultimoBackup}).filter(function(e){return !e.semRetorno&&e.data>=de&&e.data<=ate})}
+  function agendaFinanceiro(e){return e.tipo==="financas"||e.pre==="Boleto"}
+  function agendaAviso(o){o=o||{};return agendaDoBanco(o,maisDiasLocal(o.hoje,-7),maisDiasLocal(o.hoje,3),1).map(function(e){
+        var r={data:e.data,t:agendaAvisoTexto(e).replace(/\u00a0/g," ")},h=e.ext?"#agenda":e.href;if(h)r.href="./"+h;if(e.reg||e.tipo==="remedio")r.casa=true;if(agendaFinanceiro(e))r.financeiro=true;return r})}
+  function icsTexto(t){return String(t==null?"":t).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g,"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
+  function icsDobrar(l){var out=[],atual="",n=0,max=75;Array.from(l).forEach(function(c){var p=c.codePointAt(0),b=p<128?1:p<2048?2:p<65536?3:4;if(n+b>max){out.push(atual);atual=" ";n=1}atual+=c;n+=b});out.push(atual);return out.join("\r\n")}
+  function icsId(t){var a=5381,b=52711;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31^c)>>>0}return a.toString(36)+b.toString(36)}
+  function agendaCalendario(o){o=o||{};var agora=new Date(o.agora).toISOString().replace(/[-:]|\.\d{3}/g,""),vistos={};
+    var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//RAC//Agenda//PT-BR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:RAC","X-WR-TIMEZONE:America/Sao_Paulo","REFRESH-INTERVAL;VALUE=DURATION:PT1H","X-PUBLISHED-TTL:PT1H"];
+    agendaDoBanco(o,maisDiasLocal(o.hoje,-30),maisDiasLocal(o.hoje,365),365).forEach(function(e){if(agendaFinanceiro(e)||e.tipo==="sistema"||e.tipo==="remedio"||!/^\d{4}-\d{2}-\d{2}$/.test(e.data)||isNaN(Date.parse(e.data)))return;
+      var hora=e.lembrete&&/^([01]\d|2[0-3]):[0-5]\d$/.test(String(e.lembrete.hora||""))?e.lembrete.hora:"",t=hora?String(e.t):agendaAvisoTexto(e).replace(/\u00a0/g," "),id=icsId(e.data+"|"+hora+"|"+t);
+      if(vistos[id])return;vistos[id]=1;L.push("BEGIN:VEVENT","UID:"+id+"@rac","DTSTAMP:"+agora);
+      if(hora){var ini=Date.parse(e.data+"T"+hora+":00-03:00"),z=function(x){return new Date(x).toISOString().replace(/[-:]|\.\d{3}/g,"")};L.push("DTSTART:"+z(ini),"DTEND:"+z(ini+18e5))}
+      else L.push("DTSTART;VALUE=DATE:"+e.data.replace(/-/g,""),"DTEND;VALUE=DATE:"+maisDiasLocal(e.data,1).replace(/-/g,""));
+      L.push("SUMMARY:"+icsTexto(t),"TRANSP:TRANSPARENT","END:VEVENT")});
+    L.push("END:VCALENDAR");return L.map(icsDobrar).join("\r\n")+"\r\n"}
+export { agendaAviso, agendaCalendario };

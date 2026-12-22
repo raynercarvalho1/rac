@@ -36,12 +36,12 @@ Situação: ⬜ a fazer · 🔨 em andamento · ✅ no ar e conferido.
 - ⏸️ Núcleo dividido por assunto: não recomendado. Medido em 22/12/2026 no Chromium: 23 ms para carregar (113 ms com a CPU 4x mais lenta) e 361 KB no download, só quando muda a versão. O ganho não paga o risco; refazer a conta se o arquivo dobrar.
 
 ### Lote 6 · O RAC prepara, você confirma
-- 🔨 "Preparado para você" no alto da Caixa de entrada: assinatura que renova, viagem, nota e garantia, sempre com conferência antes de gravar. Montado ao abrir a tela, sobre a lista de e-mails que o servidor já guarda: sem tabela nem função nova, e sem IA (as regras bastaram).
-- 🔨 Nota que se distribui (compra, baixa na Lista e, agora, garantia) e prazo de devolução das compras pela internet.
+- ✅ "Preparado para você" no alto da Caixa de entrada: assinatura que renova, viagem, nota e garantia, sempre com conferência antes de gravar. Montado ao abrir a tela, sobre a lista de e-mails que o servidor já guarda: sem tabela nem função nova, e sem IA (as regras bastaram).
+- ✅ Nota que se distribui (compra, baixa na Lista e, agora, garantia) e prazo de devolução das compras pela internet.
 
 ### Lote 7 · Integrações e memória
-- ⬜ Calendário do iPhone (primeiro uma prova isolada; depende de autorização do dono na Apple).
-- ⬜ Preparador de consulta, livro do primeiro ano da Olivia e Pergunte ao RAC que calcula.
+- 🔨 Calendário do iPhone: assinatura só de leitura por endereço secreto (Agenda → No Calendário do iPhone). Contas, boletos e validade de remédio ficam de fora.
+- 🔨 Preparador de consulta (Olivia, Eddie e, na Saúde, o do dono), livro do primeiro ano (Olivia → Mês a mês) e Pergunte ao RAC que calcula: o RAC soma e a IA só escreve.
 
 ### Lote 8 · Continuidade
 - ⬜ Cópia cifrada fora do Supabase e ensaio de restauração (depende do destino que o dono escolher).

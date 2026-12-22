@@ -77,6 +77,7 @@
       return h("li",null,det)})));
     else cp.appendChild(h("p",{class:"sub",text:"Nenhuma carta ainda."}));
     box.appendChild(cp);
+    var lv=h("div");box.appendChild(lv);precisa(["livro"]).then(function(){livroPainel(lv,quem,regs,urls)},function(e){logErro("livro",e)});
     var G={};regs.forEach(function(r){if(r.tipo==="carta")return;var m=mesDe(r.data);(G[m]=G[m]||[]).push(r)});
     var porDia=BEBE.evs?NUCLEO.bebeDias(BEBE.evs):[];
     Object.keys(G).map(Number).sort(function(a,b){return b-a}).forEach(function(m){

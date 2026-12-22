@@ -4,7 +4,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { resumoAlertasPreco } from "./alertas_preco.ts";
 import { cuCanaisValidos, cuDeNotas, cuDeOnline, cuDeDelivery, cuUnificar, cuSemanaAviso, coDeBanco } from "./nucleo_compras.js";
-import { agendaAviso } from "./nucleo_agenda.js";
+import { agendaAviso, agendaCalendario } from "./nucleo_agenda.js";
 import { napperArquivo } from "./nucleo_napper.js";
 import { lembreteTentaDeNovo, diaDeMercado, fraseChuva, montarBriefing, montarManha, montarNoite, filtrarResumo, secoesDoResumo, naHoraDaSemana, servicoDePush, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
@@ -738,6 +738,20 @@ async function lembretesComHora(adm: Sb, uid: string): Promise<string[]> {
   }
   return res;
 }
+/* Calendário do iPhone (Lote 7 da excelência): GET ?cal=<segredo>, sem login, porque o app Calendário só sabe abrir um endereço. O segredo tem 256 bits, é comparado pela impressão
+   digital guardada em pessoal.calendario e o código nunca o põe em log nem na resposta (o registro de acessos da plataforma guarda a URL: não compartilhe esse registro; trocar o endereço invalida o antigo). Só leitura; contas e boletos não saem (agendaCalendario). Segredo errado ou desligado: 404 igual para todos. */
+async function calendario(tok: string): Promise<Response> {
+  const nao = () => new Response("não encontrado", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+  if (!/^[A-Za-z0-9_-]{43}$/.test(tok)) return nao();
+  const adm = admin(), hash = await sha256hex(tok);
+  const { data, error } = await adm.from("pessoal").select("user_id").eq("chave", "calendario").eq("valor->>hash", hash).limit(2);
+  if (error) { console.error("calendario: leitura da chave falhou"); return new Response("indisponível", { status: 503, headers: { "Cache-Control": "no-store" } }); }
+  if (!data || data.length !== 1) return nao();
+  try {
+    const agora = new Date(), base = await agendaBase(adm, (data[0] as any).user_id);
+    return new Response(agendaCalendario({ hoje: agoraBrasilia(agora).dia, agora: agora.getTime(), ...base }), { status: 200, headers: { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'inline; filename="rac.ics"', "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" } });
+  } catch (_) { console.error("calendario: leitura da agenda falhou"); return new Response("indisponível", { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "900" } }); }   /* 503: o iPhone mantém o que já tinha, em vez de esvaziar */
+}
 /* pedidos dos atalhos: cabeçalho x-rac-atalho com a chave criada no site (Lista → Siri e a nota do iPhone) */
 async function sha256hex(t: string) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 async function atalho(req: Request) {
@@ -824,15 +838,16 @@ async function todasAsLinhas(ler: (de: number, ate: number) => PromiseLike<{ dat
   }
 }
 /* a regra é a do site: NUCLEO.agendaAviso, na cópia gerada nucleo_agenda.js (scripts/nucleo_servidor.mjs). Aqui só a leitura; falha de leitura estoura, nunca vira agenda vazia */
-async function agendaServidor(adm: Sb, uid: string, hoje: string): Promise<Evento[]> {
+async function agendaBase(adm: Sb, uid: string) {
   const regs = await todasAsLinhas((de, ate) => adm.from("registros").select("id,quem,tipo,data,titulo,valor,proxima,dados").eq("user_id", uid).order("data", { ascending: false }).order("id").range(de, ate));
   const { data: meds, error: eMed } = await adm.from("medicamentos").select("id,nome,quem,validade,situacao").eq("user_id", uid).in("situacao", ["guardado", "em_uso"]).not("validade", "is", null);
   if (eMed) throw new Error(eMed.message);
   const { data: pes, error: ePes } = await adm.from("pessoal").select("chave,valor").eq("user_id", uid).in("chave", ["mba", "mbaLinks", "mbaFeito", "contas", "aniversarios", "lembretes", "candidaturas", "ultimoBackup"]);
   if (ePes) throw new Error(ePes.message);
   const pessoal: Record<string, any> = {}; for (const x of pes ?? []) pessoal[x.chave] = x.valor;
-  return agendaAviso({ hoje, regs, meds: meds ?? [], pessoal }) as Evento[];
+  return { regs, meds: meds ?? [], pessoal };
 }
+async function agendaServidor(adm: Sb, uid: string, hoje: string): Promise<Evento[]> { return agendaAviso({ hoje, ...(await agendaBase(adm, uid)) }) as Evento[]; }
 async function telegram(texto: string) {
   const bot = Deno.env.get("TELEGRAM_BOT_TOKEN"), chat = Deno.env.get("TELEGRAM_CHAT_ID");
   if (!bot || !chat) return "sem Telegram configurado";
@@ -1196,6 +1211,7 @@ Deno.serve(async (req) => {
 async function atender(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
+    if (req.method === "GET") { const cal = new URL(req.url).searchParams.get("cal"); return cal === null ? responder({ erro: "método não aceito" }, 405) : await calendario(cal); }
     if (req.headers.get("x-rac-rotina")) return await rotina(req);
     if (req.headers.get("x-rac-atalho")) return await atalho(req);
     const sb = createClient(Deno.env.get("SUPABASE_URL")!, chavePublica(), {

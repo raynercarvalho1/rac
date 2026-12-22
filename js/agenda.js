@@ -174,7 +174,8 @@
     var uma=agdEstreita(),esq=h("div",{class:"rh-prio ag-col"},uma?null:S.prox,S.lista),dir=h("div",{class:"rh-lado ag-col"},S.graf,uma?null:agdFormulario(S,function(){agdCarregar(S)}));
     if(uma)S.prox.className="rh-largo";
     /* Lote 7 da auditoria: assinaturas e viagens do e-mail (só o dono; js/assinaturas.js, carregado sob demanda) */
-    if(typeof precisa==="function"&&isOwner()){var mail=h("div",{class:"ag-email"});dir.appendChild(mail);precisa(["assinaturas"]).then(function(){asgCartao(mail)},function(e){logErro("assinaturas",e)})}
+    if(typeof precisa==="function"&&isOwner()){var mail=h("div",{class:"ag-email"});dir.appendChild(mail);precisa(["assinaturas"]).then(function(){asgCartao(mail)},function(e){logErro("assinaturas",e)});
+      var cal=h("div",{class:"ag-iphone"});dir.appendChild(cal);precisa(["calendario"]).then(function(){calCartao(cal)},function(e){logErro("calendário",e)})}
     S.hero.appendChild(h("div",null,h("h2",{text:"Agenda"}),h("p",{class:"rh-hero-resumo",text:"Lendo a agenda…"})));
     S.prox.appendChild(rkEstado("carregando","Calculando a próxima ação…"));S.lista.appendChild(rkEstado("carregando","Lendo a agenda…"));
     [S.hero,S.aviso,S.kpis,uma?S.prox:null,S.mes,esq,dir].forEach(function(x){if(x)S.raiz.appendChild(x)});root.appendChild(S.raiz);

@@ -1,11 +1,18 @@
 {
-"coletado": "2026-12-21T22:36:04.680474+00:00",
+"coletado": "2026-12-22T06:39:29.736461+00:00",
 "noticias": [
+{
+"t": "Inteligência artificial generativa na otimização de pátios portuários",
+"u": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPSF8xM0k3Mm8wVHlnMkhVU2dFOWtvN2NKZGVCWlBrVmhlNDBZa2dLdmtKYUFOX3Nxd0tzcmllOTNMU1pGYVM2dmNUYlo2dXVlZ2hFYWlqNTY4am51SGxZcS1PUEk2eVltbmFtYjBhMmNMaHVkVW1WaGJPdW8tNk5FSld6Y2xSaURJcElNcEN1eXVZQWlkOW5VLXFFbF8tSUN5V1J6amxQZ2EwQ3FteWc?oc=5",
+"f": "Jornal Portuário",
+"d": "2026-12-22T01:30:31+00:00",
+"b": "inteligência artificial generativa"
+},
 {
 "t": "Brasil supera EUA e China no uso frequente de IA no trabalho, aponta estudo",
 "u": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPdS1XTldxdjhGV0VQdFlFUU9wWmNVZDNpX0VZdGgyTUZZSnpzN3NpMXhFdDYtMkVrSDAxbDZlQ3FnMlpFME9xZTRqVzE2bEdtVEdrN3J2T0JaWVVYVnZILTNfNktZY0J3MXd3c0tKVGFIVnZudUFIRTJjU2VlVXRkWDA5cWk1Y0NYU2llelBRZXV5ZUVpZlJTUmlyclJOOGdtZ2NFWi0wb21YUjlyc0M3WW90bTFNT2ZPT1hZSS1YWnVNaFk2S2RvZi0teUpvQ2xsc3NtOGdoRjh1RkU?oc=5",
 "f": "CNN Brasil",
-"d": "2026-12-21T22:18:24+00:00",
+"d": "2026-12-22T01:21:34+00:00",
 "b": "inteligência artificial generativa"
 },
 {
@@ -14,6 +21,13 @@
 "f": "UEL",
 "d": "2026-12-21T19:28:00+00:00",
 "b": "machine learning"
+},
+{
+"t": "Syngenta Digital lança Cropwise IA para unificar análise de dados operacionais no campo",
+"u": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQa0Voc2FvdFdUNnFSeUU3MmNYb3dBMHVURzV6YjZxbVRPVU94b3REN25EaUpJeFdNUE1KcVR1SWt1QjF3ZUp6RDdxMGJKUEZ3VmE5UDZSelVwdHZDX1ZLU2tZQWliRmxRQjRMTFRMdllFaVkxZHR6SmhZSHZsQUJEdFQtWTNmSjZ4Qk9VU1luTUFjbnNUZmpsdEJnd1ZTQnpidlE3cFRWNXRVM2VKZVpYbGVwUWxjaV91S0E?oc=5",
+"f": "Brasil Inovador",
+"d": "2026-12-21T18:25:06+00:00",
+"b": "análise de dados"
 },
 {
 "t": "SEBRAE SE promove processo seletivo com 33 vagas",
@@ -56,6 +70,13 @@
 "f": "NOVO Notícias",
 "d": "2026-12-20T20:00:00+00:00",
 "b": "inteligência artificial generativa"
+},
+{
+"t": "Google lança novo modelo de IA para análise de dados médicos",
+"u": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNMDQ2SXd0ZFFvQ3Y0S1ZfcWlUSk5fVF9oRFlibXh1Y0Q5OTVuQUZmMHpxcXZfcWlvYTBHVVUxYWNVTldwMlBGbGhjX28yQy1GOGZraWg3RFBYWm5FMXU1OE9NaW82aHNuV01qSjZocjBCNU5NUHZheWJYVW81cjRDRm1VRlVrRFUxRUZscGFZWXZkbHR0aXpWd2lMeTFvZ2x5dHNBbHVVQ2VTU0V6b0YtQ3U5SzlPQ0FtN1ZIZkZqTDRxdHdhNXd3ZQ?oc=5",
+"f": "Estadão",
+"d": "2026-12-20T16:22:42+00:00",
+"b": "análise de dados"
 },
 {
 "t": "Power International case study",
@@ -156,13 +177,6 @@
 "b": "metodologias ágeis"
 },
 {
-"t": "Google lança novo modelo de IA para análise de dados médicos",
-"u": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNMDQ2SXd0ZFFvQ3Y0S1ZfcWlUSk5fVF9oRFlibXh1Y0Q5OTVuQUZmMHpxcXZfcWlvYTBHVVUxYWNVTldwMlBGbGhjX28yQy1GOGZraWg3RFBYWm5FMXU1OE9NaW82aHNuV01qSjZocjBCNU5NUHZheWJYVW81cjRDRm1VRlVrRFUxRUZscGFZWXZkbHR0aXpWd2lMeTFvZ2x5dHNBbHVVQ2VTU0V6b0YtQ3U5SzlPQ0FtN1ZIZkZqTDRxdHdhNXd3ZQ?oc=5",
-"f": "Estadão",
-"d": "2026-12-18T15:06:31+00:00",
-"b": "análise de dados"
-},
-{
 "t": "Muito além dos códigos: por que a Ciência de Dados é a carreira do futuro",
 "u": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE1lc3lnbGZjZFJNc2tjOUtXX2lvTUFDNDlWdzhsUThhYVh1aTQzUjE3ZkJWeHlQTGZDTG9FRzYzb3pTWlB2emZnaGdR?oc=5",
 "f": "Adufepe",
@@ -198,16 +212,9 @@
 "b": "computação em nuvem dados"
 },
 {
-"t": "Avanço do uso de inteligência artificial orienta novas ações do Judiciário",
-"u": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOWWljZmk1ZmdNamJXWXZINkduUk1jTlUxRlZxOTBkUzU5SXdReFM4emtXckNEYXVLSTJPSVBJWDZHeU9remQ2eV9mR2pwQzlVdFJDZVhnVzZUdHZfU1dlZ2xOTDVwVTJLQWVCSUhmMDFjek0ycWlOV0FwU2N5aDlLR1Y3UkpIY08xVW9VaFIyY00zMm5VZFJNenJNTXE0U1U?oc=5",
-"f": "Portal CNJ",
-"d": "2026-12-17T21:39:25+00:00",
-"b": "inteligência artificial generativa"
-},
-{
 "t": "Orçamento em Números - PLOA 2027",
 "u": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOcnRrTVpnczl6RnBXd0RKNXgyZEREdi1Wb1Fkc3Z3anctUXpDdmVZUjA4eXFVZFdDSEVLaDRqRU41NFVBZ09PZGppNlJhck1QVW10MUNmZHZuam1PbWtzZkFEM0xuUVVFQy01V1phVEs1NjJabjltV3h5RmREUkZuMXl6MHlUVXF0NTM2cGNFVzY5TnhyVkxxZUE4MXQ4bXphZ0dieA?oc=5",
-"f": "GOV.BR",
+"f": "www.gov.br",
 "d": "2026-12-17T21:31:01+00:00",
 "b": "Power BI"
 },
@@ -324,6 +331,13 @@
 "b": "machine learning"
 },
 {
+"t": "Gov.br: 7 tecnologias que estão por trás da transformação digital dos serviços públicos",
+"u": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1TRzZsSENqbDVGX2FncXduTld1VExsUm9sbEo3Y0tqT0drZmJoU1kyWFEzRUdhQmlIN2ZYa3NQeGlRaWEtd0xVZGI4UGs2dEVSNlZWenVXZ05GU09DTHU5RXd2RXJoYnhKTDZUNTUwRmZRdHhCbVNfRlRuVTlQa0E?oc=5",
+"f": "Quero Bolsa",
+"d": "2026-12-16T14:45:47+00:00",
+"b": "engenharia de dados"
+},
+{
 "t": "USP abre 5 mil vagas em curso gratuito online de inteligência artificial generativa",
 "u": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQRU1rVFlJNnRXYXl5MEdUR0VKYmFCWV9vMENaTHdobENNZ3ZaYkc2WGRmN09yMG02NW0za3dJZDQxRG5wNlNNenBVNU53aE5CREN1TlNIZ1NobEdEb1FJbkE2d0pHaFVTZ3V1OVJOeFlLNldnVWV6N05tNFp6OTRvRGZ1a2RfV3dFbkJpTG9fTF9Jc0paYUtyX2d3b3hXMVZCaXRmRmkzNm1CcmNJXzJkSVQ3M2dKcEdMNTdTX244UnB6LXM?oc=5",
 "f": "Hora Brasil",
@@ -350,13 +364,6 @@
 "f": "Seu Dinheiro",
 "d": "2026-12-16T12:01:00+00:00",
 "b": "business intelligence"
-},
-{
-"t": "Fala AI: Tetris pode atrapalhar IAs que tentam invadir sistemas",
-"u": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNbHUtaVI2STNheEYtbG94aUpuczBBQVo4U0pUWUJ4SjhleG1hd1JTYlBlOFlDZ2FGM2RSNXN6WXZ4QWU5QzBQN2J0THdqUDlfZ1J6MUtyaldxdEFSNG5YeXJhb3F3dWZXbHZFTl9LM0tYWVo4VVFjdDRQTGxfbVpyWUMtUFd3TlIzWk9CbVFIYUJPOG5kSkx6ajV0SFJqWnIxdmdCNDBHZDRnM21QTjhaYl95MA?oc=5",
-"f": "Olhar Digital",
-"d": "2026-12-16T02:03:00+00:00",
-"b": "machine learning"
 },
 {
 "t": "WhatsApp Image 2025-05-13 at 16.24.46.jpeg — Polícia Federal",
@@ -394,6 +401,13 @@
 "b": "business intelligence"
 },
 {
+"t": "Angra dos Reis: inscrições para curso de Inteligência Artificial gratuito serão abertas na quarta-feira (16)",
+"u": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPTU9ybE5IRzNVaXRIanBURTYtckNIaW9iV1JfRHBsUmJnVlA2d043VWpSblRkXzdsRHZpZXZIVERybnpIdjR4OFhpOC1sWGJVNGFmQUNwUUM5ZzBxSzdiaDFON2hSSVBCbnp3VUhrTjdYbTRMemp3TU5JZmt6ZWh5b2x2SkVpMHhuOUxSR3RpSEl2N2RXUk9yWGo2bE94UTNSZklaYWlxcGJfNS05U3lvakxISDFpRy1ZWXQtUUktWVB1Nnk4?oc=5",
+"f": "Costazul FM",
+"d": "2026-12-15T18:00:00+00:00",
+"b": "machine learning"
+},
+{
 "t": "AMM participa de reunião sobre o Programa Diga Sim ao SIM",
 "u": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNVjg3em1nMlA3WW9PTFJiYmtkbkpCYjYyNWpYVURJY3J2TDVIakh6QjItaGVPVzd5LXBUa1lmUjZXTTBXR25rcTUxdnZZTWFkX0sxMU1jQ19jc3FleEVWLUhEdjkyNUkwS3RLeFRyRnJ1YXVjZm9DZlpGQjc1b2JIOUdlam4wUl9hU1NzUldOY0NEUm1iZmc?oc=5",
 "f": "AMM | Associação Mineira de Municípios",
@@ -401,18 +415,18 @@
 "b": "Power BI"
 },
 {
-"t": "Polícia Civil vence prêmio nacional com plataforma de apoio à investigação digital",
-"u": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQd2RvNTN2QUwtY3V2d3BiUTR2aEQtazFHVEk1SHVNZFBDaUxTMEpVVjd4UHgwOVUwbnJoMXhrY2RRZTQ1LXNCdTdpT1hOMDRIZFhpREEySllEM2NDd2l4Rms4LXM0cTQteUJGTU1UQmZwdElndV9Mc2QzcHA1X3Q1LU96S3hfVWtvLUxudTl5RDNrOE1vVDRubjBrOEZaazI5a3YxQ3VjSmFZZkRqbE1MelZXdEFDbnJRang2Zk1tRDNqcGlIOUxCWg?oc=5",
-"f": "Polícia Civil",
-"d": "2026-12-15T17:09:00+00:00",
-"b": "análise de dados"
-},
-{
 "t": "Dia do Arquiteto: tecnologias na profissão e cursos",
 "u": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNVXdPajFiOHdkM25qZTBzdm1UOE1zNjdETFBEYkRSNkRBZ2p1UHUwcW5hOXZrWWJoYXJqVXBBeWhVaHMydEJIVFB1c1ZfYkRCOUNEV3k5Y1Noa21XWDVMd2hTMHVTNldzWFE1OHY1YXZULWRta3BoV2NrdG5QUTV2akhoaF9NbGFsd25ocg?oc=5",
 "f": "Quero Bolsa",
 "d": "2026-12-15T17:00:09+00:00",
 "b": "análise de dados"
+},
+{
+"t": "Por que profissionais de tecnologia estão voltando à universidade?",
+"u": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOTjJCMzg4aXI3cDV3VXJoU0p5ZHJDUFZ6LUVwTzBTelA4bmhNaFdUV3phTXBpd1VPY0xIZ3JzWS13TV9HN1YyTG9IdTY1clJzV1E1c3NjRkdTYTNrTm1MdzdHUmx3emNjQXpLd0ZZMDRlSVV4WUNzckMya3E3U2RTSGdWMlVxSWNiMVNHWnBjWEZjYlNWQWhnaVU3cE5CcThWNGc1X3B4SGJWeW5sZlU0ZGVwWGhOMXJjNGlr0gHAAUFVX3lxTFBYR0xxOFFWemthdnRkZHNzSGhwOF9RNXFhQXk5Wko5eGJNNndIc0dNWFRkR1NpZG1ZNmh6TGlDU3lOT2p0UFJNdS1XQVU3TlFFeV9DMkZPcmh6YVBndl82OXBxWEIwUWJrZ3Z0ZVV2RjZHZFZudVZrM0N3T3BCai1tREhPa05uWVdmc2FYYjg2cmNoclpxOXQtWjVOVkpudWd3N3dXLVl0OGxrLU1KXzZVTlZ5bXlqekpZRXFQTjk0TQ?oc=5",
+"f": "Estadão",
+"d": "2026-12-15T12:00:00+00:00",
+"b": "engenharia de dados"
 },
 {
 "t": "Governança e ética no uso de dados são desafios para empresas que adotam inteligência artificial",

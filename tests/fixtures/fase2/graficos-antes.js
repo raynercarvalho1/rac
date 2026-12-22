@@ -12,7 +12,8 @@
     return h("div",{class:"hbars"},L.map(function(x){var b=h(x.href?"a":"button",x.href?{class:"hb",href:x.href}:{type:"button",class:"hb"},
       h("span",{class:"hbl"},x.nome,x.sub?h("small",{text:x.sub}):null),h("span",{class:"hbt"},h("span",{class:"hbf",style:"width:"+Math.max(2,x.v/mx*100).toFixed(1)+"%"})),h("span",{class:"hbv",text:x.txt}));
       racDica.ligar(b,function(){return [x.nome,x.dica||x.txt]});return b}))}
-  function rsKpis(L){return h("div",{class:"kgasto"},L.filter(function(x){return x&&x[1]!=null&&x[1]!==""}).map(function(x){return h("div",null,h("span",{class:"kl",text:x[0]}),h("b",{class:"kv",text:String(x[1])}))}))}
+  /* números em linha: [rótulo, valor, destino]; o destino (rota, título do quadro, seletor ou função) leva ao resultado (kLigar, app.js) */
+  function rsKpis(L){return h("div",{class:"kgasto"},L.filter(function(x){return x&&x[1]!=null&&x[1]!==""}).map(function(x){return kLigar(h("div",null,h("span",{class:"kl",text:x[0]}),h("b",{class:"kv",text:String(x[1])})),x[2])}))}
   /* tabela em que a linha inteira leva a outra tela */
   function rsTabela(cols,linhas){var tb=h("table",{class:"famtab rstab"});tb.appendChild(h("thead",null,h("tr",null,cols.map(function(c){return h("th",{text:c})}))));
     var bd=h("tbody");linhas.forEach(function(l){var tr=h("tr",l.href?{class:"clic",tabindex:"0"}:null,l.c.map(function(c){return h("td",null,c==null?"":c)}));

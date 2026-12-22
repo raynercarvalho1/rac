@@ -443,6 +443,7 @@ class El {
   get innerHTML() { return ""; }
   appendChild(c) { c.parentNode = this; this.children.push(c); return c; }
   replaceChild(n, o) { const i = this.children.indexOf(o); n.parentNode = this; this.children[i] = n; return o; }
+  get classList() { const el = this; return { add(c) { el.className = (el.className + " " + c).trim(); }, remove() {}, toggle() {}, contains: (c) => el.className.split(" ").includes(c) }; }   /* kLigar (app.js) marca o número com .klink */
   querySelector() { return null; }
   addEventListener() {}
   removeAttribute() {}

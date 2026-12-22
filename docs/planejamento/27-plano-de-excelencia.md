@@ -26,7 +26,7 @@ Situação: ⬜ a fazer · 🔨 em andamento · ✅ no ar e conferido.
 
 ### Lote 4 · No mercado e telas mais limpas
 - 🔨 Lista de compras: vira um espelho da nota "Lista de compras" do Notas (o dono e a Fernanda usam só a nota). Depende de um teste no iPhone do dono: se o atalho não entregar o que está marcado, a Lista sai do site. O Modo Mercado saiu do plano.
-- 🔨 Lembrete com hora, com aviso no celular do dono, e confirmação do arquivo do Napper (aviso e linha na tela da Olivia): migration 107.
+- ✅ Lembrete com hora, com aviso no celular do dono, e confirmação do arquivo do Napper (aviso e linha na tela da Olivia): migrations 107 e 108.
 - ⬜ Limpeza: um cabeçalho por tela, gasto em três campos, câmera direta, textos de bastidor fora, contraste.
 
 ### Lote 5 · Estrutura

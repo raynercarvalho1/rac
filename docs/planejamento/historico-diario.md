@@ -4135,11 +4135,10 @@ Família e da Casa.
 - **Lote 3 publicado**: PR #336 mesclado com o CI verde; site 2026-12-22.3 conferido no ar.
 - **Escolhas do dono** para os Lotes 4 a 8 registradas em `docs/planejamento/27-plano-de-excelencia.md`.
 - **Conferido em produção (só leitura)**: um arquivo de Registros do Napper chegou pelo atalho e entrou; o de Medidas ainda não foi testado. O atalho da nota "Lista de compras" nunca tinha rodado.
+- **Lembrete com hora e confirmação do Napper publicados**: PR #337 mesclado com o CI verde; migrations 107 e 108 aplicadas, função `garmin` v49 e site 2026-12-22.4, conferidos por leitura. Falta ver o primeiro aviso real no iPhone.
 
 ### 2. O que estamos fazendo
-- **Lembrete com hora e confirmação do Napper** (site 2026-12-22.4, migrations 107 e 108 e função `garmin`): código e testes prontos na branch; publicação ainda não feita.
 - **Lista de compras pela nota do iPhone**: depende do teste do dono no iPhone, para saber se o atalho entrega o que está marcado.
 
 ### 3. O que vamos fazer
-- Publicar na ordem catálogo e função SQL → função `garmin` → agendamento → site, conferindo cada parte.
 - Seguir com a limpeza das telas (Lote 4) e o menu em cinco lugares (Lote 5).

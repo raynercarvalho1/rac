@@ -48,7 +48,8 @@ test("prepItens: por urgência; some o que já virou aviso, foi dispensado, pass
 test("travas: só o dono, sem IA, sem gravar no banco; e o módulo está no aplicativo", () => {
   const c = ler("js/preparado.js");
   assert.doesNotMatch(c, /racIA|\.insert\(|\.update\(|\.upsert\(|bancoOuFila/);
-  assert.equal((c.match(/!isOwner\(\)/g) || []).length, 2); assert.match(ler("sw.js"), /"\.\/js\/preparado\.js"/); assert.match(ler("js/app.js"), /preparado:\["kit","assinaturas"\]/);
+  assert.equal((c.match(/!isOwner\(\)/g) || []).length, 1); assert.match(ler("sw.js"), /"\.\/js\/preparado\.js","\.\/js\/fonte-preparado\.js"/);
+  const f = ler("js/fonte-preparado.js"); assert.match(f, /if\(!isOwner\(\)\)return \{v:\[\]/); assert.doesNotMatch(f.replace(/\/\*[\s\S]*?\*\//g, ""), /inboxChamar|racIA|\.insert\(|\.update\(|document\.|\bh\(/, "a fonte é leve: não abre e-mail, não desenha, não grava");
   assert.match(ler("js/fiscal-email.js"), /garDaNota\(gar,id\)/, "a nota confirmada já oferece a garantia");
 });
 
@@ -77,8 +78,8 @@ for (const tema of ["light", "dark"]) test(`Caixa no iPhone (${tema}): devoluç�
   } finally { await fechar(); }
 });
 
-test("RAC Hoje: a devolução com prazo correndo vira uma linha que leva à Caixa; a casa não abre nada disso", { skip: pular, timeout: 90000 }, async () => {
+test("RAC Hoje: a devolução com prazo correndo vira uma linha que leva à Caixa, sem abrir nenhum e-mail (o valor ainda não foi lido)", { skip: pular, timeout: 90000 }, async () => {
   const { pag, erros, fechar } = await abrirCaixa({ tema: "dark", hash: "#rachoje" });
-  try { const a = pag.locator(".prep-hoje").first(); await a.waitFor({ timeout: 20000 }); assert.match(await a.textContent(), /2 compras ainda podem ser devolvidas/); assert.equal(await a.getAttribute("href"), "#caixa"); await a.scrollIntoViewIfNeeded();
+  try { const a = pag.locator(".prep-hoje").first(); await a.waitFor({ timeout: 20000 }); assert.match(await a.textContent(), /3 compras ainda podem ser devolvidas/); assert.equal(await a.getAttribute("href"), "#caixa"); await a.scrollIntoViewIfNeeded();
     if (process.env.RAC_FOTO) await pag.screenshot({ path: `${process.env.RAC_FOTO}/hoje.png` }); assert.deepEqual(erros, []); } finally { await fechar(); }
 });

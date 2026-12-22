@@ -35,6 +35,8 @@
     if (sub) p.appendChild(h("p", { class: "sub", style: "margin:-6px 0 12px", text: sub }));
     return p;
   }
+  /* número que leva ao resultado (kLigar, app.js); sem ele, fica como antes */
+  function kLig(el, ir) { return typeof kLigar === "function" ? kLigar(el, ir) : el; }
   function norm(t) { return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
   function money(v) { return BRL.format(v || 0); }
   function mesKey(iso) { return iso.slice(0, 7); }
@@ -712,10 +714,10 @@
       if (!p) return;
       var d = panel(p.nome + " · " + unRot(p.u), p.cat + " · " + p.compras.length + (p.compras.length === 1 ? " compra" : " compras") + " · preço " + (p.u === "kg" ? "por kg" : p.u === "l" ? "por litro" : p.u === "un" ? "por unidade" : "por " + p.u) + " (outras unidades deste produto têm histórico próprio)");
       d.appendChild(h("div", { class: "kgasto" },
-        h("div", null, h("span", { class: "kl", text: "Total gasto desde " + dataBR(p.pri.data) }), h("b", { class: "kv", text: money(p.gasto) })),
-        h("div", null, h("span", { class: "kl", text: "Quantidade comprada" }), h("b", { class: "kv", text: fmtQtd(p.qtd, p.u) })),
-        h("div", null, h("span", { class: "kl", text: "Média por compra" }), h("b", { class: "kv", text: money(p.gasto / p.compras.length) })),
-        st.pmes ? h("div", null, h("span", { class: "kl", text: "Gasto em " + mesNome(st.pmes) }), h("b", { class: "kv", text: money(sum(p.compras.filter(function (x) { return x.mk === st.pmes; }), function (x) { return x.valor_total; })) })) : null));
+        kLig(h("div", null, h("span", { class: "kl", text: "Total gasto desde " + dataBR(p.pri.data) }), h("b", { class: "kv", text: money(p.gasto) })), "grafico"),
+        kLig(h("div", null, h("span", { class: "kl", text: "Quantidade comprada" }), h("b", { class: "kv", text: fmtQtd(p.qtd, p.u) })), "grafico"),
+        kLig(h("div", null, h("span", { class: "kl", text: "Média por compra" }), h("b", { class: "kv", text: money(p.gasto / p.compras.length) })), "grafico"),
+        st.pmes ? kLig(h("div", null, h("span", { class: "kl", text: "Gasto em " + mesNome(st.pmes) }), h("b", { class: "kv", text: money(sum(p.compras.filter(function (x) { return x.mk === st.pmes; }), function (x) { return x.valor_total; })) })), "grafico") : null));
       d.appendChild(lineChart(p));
       var porMerc = Object.entries(groupBy(p.compras, function (x) { return x.mercado; })).map(function (e) {
         var l = e[1].slice().sort(function (a, b) { return a.data.localeCompare(b.data); }), u = l[l.length - 1];
@@ -934,17 +936,19 @@
     d.unidades.forEach(function (u) {
       var nomeU = u.unidade === "kg" ? "por kg" : u.unidade === "l" ? "por litro" : "por unidade";
       p.appendChild(h("h3", { class: "dayh", text: "Preço " + nomeU + " · " + u.compras + (u.compras === 1 ? " compra" : " compras") }));
-      function kv(l, v, s) { return h("div", null, h("span", { class: "kl", text: l }), h("b", { class: "kv", text: v }), s ? h("span", { class: "sub", text: s }) : null); }
+      /* preço: os números levam ao gráfico da unidade; quantidade e total abrem o histórico de compras (22/12/2026) */
+      var verHist = function () { if (hist) hist.open = true; return hist; };
+      function kv(l, v, s, ir) { return kLig(h("div", null, h("span", { class: "kl", text: l }), h("b", { class: "kv", text: v }), s ? h("span", { class: "sub", text: s }) : null), ir || "grafico"); }
       function onde(x) { return x ? dataBR(x.data) + " · " + semCidade(x.mercado) : ""; }
       p.appendChild(h("div", { class: "kgasto" },
         kv("Último preço", precoTxt(u.ultimo.preco, u.unidade), onde(u.ultimo)),
-        h("div", null, h("span", { class: "kl", text: "Contra a compra anterior" }), u.suficiente ? h("b", { class: "kv" }, varTag(u.variacaoUltimo)) : h("b", { class: "kv", text: "—" }),
-          h("span", { class: "sub", text: u.suficiente ? "era " + precoTxt(u.anterior.preco, u.unidade) + " em " + dataBR(u.anterior.data) : "só 1 compra: sem comparação" })),
+        kLig(h("div", null, h("span", { class: "kl", text: "Contra a compra anterior" }), u.suficiente ? h("b", { class: "kv" }, varTag(u.variacaoUltimo)) : h("b", { class: "kv", text: "—" }),
+          h("span", { class: "sub", text: u.suficiente ? "era " + precoTxt(u.anterior.preco, u.unidade) + " em " + dataBR(u.anterior.data) : "só 1 compra: sem comparação" })), verHist),
         kv("Menor preço", precoTxt(u.menor.preco, u.unidade), onde(u.menor)),
         kv("Maior preço", precoTxt(u.maior.preco, u.unidade), onde(u.maior)),
         kv("Preço médio", u.precoMedio === null ? "—" : precoTxt(u.precoMedio, u.unidade), "média ponderada pela quantidade"),
-        kv("Quantidade comprada", fmtQtd(u.qtd, u.unidade)),
-        kv("Total gasto", money(u.total), "já com os descontos")));
+        kv("Quantidade comprada", fmtQtd(u.qtd, u.unidade), null, verHist),
+        kv("Total gasto", money(u.total), "já com os descontos", verHist)));
       if (u.suficiente) {
         p.appendChild(graficoLinha(u.serie.map(function (x) { return { data: x.data, v: x.v, det: precoTxt(x.v, u.unidade) + " · " + semCidade(x.mercado) }; }), { fmt: money, aria: "Preço de " + d.nome + " " + nomeU + " ao longo do tempo" }));
       } else p.appendChild(h("p", { class: "sub", text: "Há uma compra só nesta unidade: ainda não dá para mostrar a evolução do preço." }));

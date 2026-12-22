@@ -103,39 +103,39 @@
     var at=(o.at||[]).slice().sort(porData),ds=(o.ds||[]).slice().sort(function(a,b){return b.data.localeCompare(a.data)}),dd=function(d){return d.dados||{}};
     if(k==="treinos"){
       var at=(o.atT||[]).slice().sort(porData);   /* só os treinos (sem caminhada) */
-      box.appendChild(rsKpis([["Treinos",o.treinos],["Distância",o.km?km(o.km):""],["Tempo",hmDur(o.seg)],["Dias com treino",o.diasTreino+" de "+o.dias]]));
+      box.appendChild(rsKpis([["Treinos",o.treinos,"Treinos"],["Distância",o.km?km(o.km):"","Todos os treinos"],["Tempo",hmDur(o.seg),"Por esporte"],["Dias com treino",o.diasTreino+" de "+o.dias,"Treinos"]]));
       sec("Treinos"+porQ).appendChild(rsColunas(B,serie(at,diaA,function(){return 1}),String,function(i,v){var L=noBalde(at,diaA,i),s=L.reduce(function(t,a){return t+(a.dados.duracao||0)},0),m=L.reduce(function(t,a){return t+(a.dados.distancia||0)},0);
         return [B[i].nome,v?v+(v===1?" treino":" treinos")+" · "+hmDur(s)+(m>=1000?" · "+km(m/1000):"")+(v<=3?" · "+L.map(function(a){return T(a.tipo)[0]}).join(", "):""):"sem treino"]}));
       sec("Por esporte").appendChild(porEsporte(at));
       sec("Todos os treinos","Toque num treino para abrir o mapa, os batimentos e as voltas.").appendChild(treinosTab(at))}
     else if(k==="esporte"){
       var fav=o.fav,af=at.filter(function(a){return a.tipo===fav});
-      box.appendChild(rsKpis([["Mais frequente",fav?T(fav)[0]:"—"],["Vezes",af.length],["Tempo",hmDur(af.reduce(function(t,a){return t+(a.dados.duracao||0)},0))],["Esportes diferentes",Object.keys(at.reduce(function(g,a){g[a.tipo]=1;return g},{})).length]]));
+      box.appendChild(rsKpis([["Mais frequente",fav?T(fav)[0]:"—","Todos os esportes"],["Vezes",af.length,fav?"Cada "+T(fav)[0].toLowerCase():"Todos os esportes"],["Tempo",hmDur(af.reduce(function(t,a){return t+(a.dados.duracao||0)},0)),"Todos os esportes"],["Esportes diferentes",Object.keys(at.reduce(function(g,a){g[a.tipo]=1;return g},{})).length,"Todos os esportes"]]));
       sec("Todos os esportes").appendChild(porEsporte(at));
       if(fav){sec(T(fav)[0]+porQ).appendChild(rsColunas(B,serie(af,diaA,function(){return 1}),String,function(i,v){var L=noBalde(af,diaA,i);return [B[i].nome,v?v+"× "+T(fav)[0].toLowerCase()+" · "+hmDur(L.reduce(function(t,a){return t+(a.dados.duracao||0)},0)):"nenhuma vez"]}));
         sec("Cada "+T(fav)[0].toLowerCase()).appendChild(treinosTab(af))}}
     else if(k==="distancia"){
       var ad=at.filter(function(a){return a.dados.distancia}).sort(function(a,b){return b.dados.distancia-a.dados.distancia});
-      box.appendChild(rsKpis([["Maior",ad[0]?kmA(ad[0]):"—"],["Total",km(o.km)],["Média por treino",ad.length?km(o.km/ad.length):"—"],["Treinos com distância",ad.length]]));
+      box.appendChild(rsKpis([["Maior",ad[0]?kmA(ad[0]):"—","As maiores distâncias"],["Total",km(o.km),"Quilômetros"],["Média por treino",ad.length?km(o.km/ad.length):"—","Quilômetros"],["Treinos com distância",ad.length,"As maiores distâncias"]]));
       sec("Quilômetros"+porQ).appendChild(rsColunas(B,serie(ad,diaA,function(a){return a.dados.distancia/1000}),function(v){return fmtN(Math.round(v*10)/10)},function(i,v){var L=noBalde(ad,diaA,i);return [B[i].nome,v?km(v)+" em "+L.length+(L.length===1?" treino":" treinos"):"sem distância"]}));
       sec("As maiores distâncias","Toque para abrir o treino.").appendChild(rsTabela(["#","Data","Esporte","Nome","Distância","Tempo"],ad.slice(0,25).map(function(a,i){return {href:"#saude/treino/"+a.id,c:[String(i+1),dataBR(diaA(a)),T(a.tipo)[0],NUCLEO.sauNomeAtiv(a.dados.nome)||"",kmA(a),hmDur(a.dados.duracao)]}})))}
     else if(k==="passos"){
       var dp=ds.filter(function(d){return dd(d).passos}),rec=dp.slice().sort(function(a,b){return dd(b).passos-dd(a).passos});
-      box.appendChild(rsKpis([["Por dia",o.passosDia?n(o.passosDia):"—"],["Total",n(o.passos)],["Recorde",rec[0]?n(dd(rec[0]).passos)+" em "+dataBR(rec[0].data).slice(0,5):""],["Dias com 10 mil ou mais",dp.filter(function(d){return dd(d).passos>=1e4}).length+" de "+dp.length]]));
+      box.appendChild(rsKpis([["Por dia",o.passosDia?n(o.passosDia):"—",["Passos por dia","Média de passos"]],["Total",n(o.passos),["Passos por dia","Média de passos"]],["Recorde",rec[0]?n(dd(rec[0]).passos)+" em "+dataBR(rec[0].data).slice(0,5):"","Os dias com mais passos"],["Dias com 10 mil ou mais",dp.filter(function(d){return dd(d).passos>=1e4}).length+" de "+dp.length,["Passos por dia","Média de passos"]]]));
       sec(mes?"Média de passos por dia, mês a mês":"Passos por dia").appendChild(rsColunas(B,media(dp,function(d){return d.data},function(d){return dd(d).passos}),mil,function(i,v){var x=noBalde(dp,function(d){return d.data},i)[0];
         return [B[i].nome,v?n(v)+(mes?" passos por dia, em média":" passos")+(!mes&&x&&dd(x).distancia?" · "+km(dd(x).distancia/1000):""):"sem registro"]}));
       sec("Os dias com mais passos").appendChild(rsTabela(["#","Data","Passos"],rec.slice(0,10).map(function(d,i){return {href:"#saude",c:[String(i+1),dataBR(d.data),n(dd(d).passos)]}})));
       box.appendChild(link("#saude","Abrir Saúde e treinos ›"))}
     else if(k==="sono"){
       var dn=ds.filter(function(d){return dd(d).sono&&dd(d).sono.total}),pn=dn.filter(function(d){return dd(d).sono.nota}).sort(function(a,b){return dd(b).sono.nota-dd(a).sono.nota});
-      box.appendChild(rsKpis([["Por noite",hmDur(o.sono)],["Nota média",o.notaSono?Math.round(o.notaSono):""],["Melhor noite",pn[0]?dataBR(pn[0].data).slice(0,5)+" ("+dd(pn[0]).sono.nota+")":""],["Pior noite",pn.length>1?dataBR(pn[pn.length-1].data).slice(0,5)+" ("+dd(pn[pn.length-1]).sono.nota+")":""],["Noites com 7h ou mais",dn.filter(function(d){return dd(d).sono.total>=25200}).length+" de "+dn.length]]));
+      box.appendChild(rsKpis([["Por noite",hmDur(o.sono),"Sono por noite"],["Nota média",o.notaSono?Math.round(o.notaSono):"","Noite a noite"],["Melhor noite",pn[0]?dataBR(pn[0].data).slice(0,5)+" ("+dd(pn[0]).sono.nota+")":"","Noite a noite"],["Pior noite",pn.length>1?dataBR(pn[pn.length-1].data).slice(0,5)+" ("+dd(pn[pn.length-1]).sono.nota+")":"","Noite a noite"],["Noites com 7h ou mais",dn.filter(function(d){return dd(d).sono.total>=25200}).length+" de "+dn.length,"Sono por noite"]]));
       sec(mes?"Sono por noite, média do mês":"Sono por noite").appendChild(rsColunas(B,media(dn,function(d){return d.data},function(d){return dd(d).sono.total}),function(v){return hmDur(v)},function(i,v){var x=noBalde(dn,function(d){return d.data},i)[0];
         return [B[i].nome,v?hmDur(v)+(mes?" por noite, em média":"")+(!mes&&x&&dd(x).sono.nota?" · nota "+dd(x).sono.nota:""):"sem registro"]}));
       sec("Noite a noite").appendChild(rsTabela(["Data","Sono","Nota"],dn.slice(0,62).map(function(d){return {href:"#saude",c:[dataBR(d.data),hmDur(dd(d).sono.total),dd(d).sono.nota?String(dd(d).sono.nota):"—"]}})));
       box.appendChild(link("#saude","Abrir Saúde e treinos ›"))}
     else if(k==="vfc"){
       var dv=ds.filter(function(d){return dd(d).vfc&&dd(d).vfc.noite}),vv=dv.map(function(d){return dd(d).vfc.noite});
-      box.appendChild(rsKpis([["Variabilidade média",o.vfc?Math.round(o.vfc)+" ms":""],["Menor",vv.length?Math.min.apply(null,vv)+" ms":""],["Maior",vv.length?Math.max.apply(null,vv)+" ms":""],["Batimentos em repouso",o.fcRep?Math.round(o.fcRep)+" por minuto":""]]));
+      box.appendChild(rsKpis([["Variabilidade média",o.vfc?Math.round(o.vfc)+" ms":"","Variabilidade cardíaca"],["Menor",vv.length?Math.min.apply(null,vv)+" ms":"","Variabilidade cardíaca"],["Maior",vv.length?Math.max.apply(null,vv)+" ms":"","Variabilidade cardíaca"],["Batimentos em repouso",o.fcRep?Math.round(o.fcRep)+" por minuto":"","Batimentos em repouso"]]));
       sec("Variabilidade cardíaca à noite"+(mes?", média do mês":""),"Quanto maior, mais descansado o corpo costuma estar.").appendChild(rsColunas(B,media(dv,function(d){return d.data},function(d){return dd(d).vfc.noite}),function(v){return String(Math.round(v))},function(i,v){var x=noBalde(dv,function(d){return d.data},i)[0];
         return [B[i].nome,v?Math.round(v)+" ms"+(!mes&&x&&dd(x).fcRepouso?" · repouso "+dd(x).fcRepouso+" bpm":""):"sem registro"]}));
       var df=ds.filter(function(d){return dd(d).fcRepouso});
@@ -143,19 +143,19 @@
       box.appendChild(link("#saude","Abrir Saúde e treinos ›"))}
     else if(k==="mercado"){
       var ns=(o.notas||[]).slice().sort(function(a,b){return b.data.localeCompare(a.data)}),dN=function(x){return x.data};
-      box.appendChild(rsKpis([["Total",brl(o.gasto||0)],["Compras",o.compras],["Média por compra",o.compras?brl(o.gasto/o.compras):""],["Maior compra",o.maiorCompra?brl(o.maiorCompra.t):""]]));
+      box.appendChild(rsKpis([["Total",brl(o.gasto||0),"Gasto"],["Compras",o.compras,"Cada compra"],["Média por compra",o.compras?brl(o.gasto/o.compras):"","Cada compra"],["Maior compra",o.maiorCompra?brl(o.maiorCompra.t):"","Cada compra"]]));
       sec("Gasto"+porQ).appendChild(rsColunas(B,serie(ns,dN,function(x){return x.t}),mil,function(i,v){var L=noBalde(ns,dN,i);return [B[i].nome,v?brl(v)+" · "+(L.length<=2?L.map(function(x){return x.mercado.replace(/\s*\(.*\)$/,"")}).join(" e "):L.length+" compras"):"sem compra"]}));
       var mt=o.mercT||{};sec("Por mercado").appendChild(rsBarras(Object.keys(mt).sort(function(a,b){return mt[b]-mt[a]}).map(function(m){var vis=Object.keys(o.merc[m]).length;return {nome:m.replace(/\s*\(.*\)$/,""),sub:vis+(vis===1?" visita":" visitas"),v:mt[m],txt:brl(mt[m]),dica:brl(mt[m])+" em "+vis+(vis===1?" visita":" visitas")}})));
       var pv=o.prodV||{};sec("Onde mais foi dinheiro").appendChild(rsBarras(Object.keys(pv).sort(function(a,b){return pv[b]-pv[a]}).slice(0,12).map(function(p){return {nome:p,sub:o.prod[p]+"×",v:pv[p],txt:brl(pv[p]),dica:brl(pv[p])+" em "+o.prod[p]+(o.prod[p]===1?" compra":" compras")}})));
       sec("Cada compra","Toque para abrir as notas do Mercado.").appendChild(rsTabela(["Data","Mercado","Itens","Total"],ns.map(function(x){return {href:"#mercado/notas",c:[dataBR(x.data),x.mercado.replace(/\s*\(.*\)$/,""),String(x.n),brl(x.t)]}})))}
     else if(k==="mercados"){
-      var mv=o.merc||{};box.appendChild(rsKpis([["Favorito",o.mercado?o.mercado.replace(/\s*\(.*\)$/,""):"—"],["Mercados diferentes",Object.keys(mv).length],["Produtos diferentes",Object.keys(o.prod||{}).length]]));
+      var mv=o.merc||{};box.appendChild(rsKpis([["Favorito",o.mercado?o.mercado.replace(/\s*\(.*\)$/,""):"—","Visitas por mercado"],["Mercados diferentes",Object.keys(mv).length,"Visitas por mercado"],["Produtos diferentes",Object.keys(o.prod||{}).length,"Os mais comprados"]]));
       sec("Visitas por mercado").appendChild(rsBarras(Object.keys(mv).sort(function(a,b){return Object.keys(mv[b]).length-Object.keys(mv[a]).length}).map(function(m){var vis=Object.keys(mv[m]).length;return {nome:m.replace(/\s*\(.*\)$/,""),sub:brl((o.mercT||{})[m]||0),v:vis,txt:vis+"×",dica:vis+(vis===1?" visita":" visitas")+" · "+brl((o.mercT||{})[m]||0)}})));
       var pr=o.prod||{};sec("Os mais comprados").appendChild(rsBarras(Object.keys(pr).sort(function(a,b){return pr[b]-pr[a]||(o.prodV[b]-o.prodV[a])}).slice(0,15).map(function(p){return {nome:p,sub:brl(o.prodV[p]),v:pr[p],txt:pr[p]+"×",dica:pr[p]+(pr[p]===1?" vez":" vezes")+" · "+brl(o.prodV[p])}})));
       box.appendChild(link("#mercado","Abrir o Mercado ›"))}
     else if(k==="civic"||k==="moto"){
       var v=(o.veic||[]).filter(function(x){return x.q===k})[0]||{km:0,comb:0,regs:[]},rg=v.regs.slice().sort(function(a,b){return b.data.localeCompare(a.data)}),dR=function(x){return x.data};
-      box.appendChild(rsKpis([["Rodados",v.km?n(v.km)+" km":"—"],["Combustível",brl(v.comb)],["Custo por km",v.km&&v.comb?brl(v.comb/v.km):""],["Registros",rg.length]]));
+      box.appendChild(rsKpis([["Rodados",v.km?n(v.km)+" km":"—","O que foi anotado"],["Combustível",brl(v.comb),["Combustível","O que foi anotado"]],["Custo por km",v.km&&v.comb?brl(v.comb/v.km):"",["Combustível","O que foi anotado"]],["Registros",rg.length,"O que foi anotado"]]));
       var ab=rg.filter(function(x){return x.tipo==="abastecimento"});
       if(ab.length)sec("Combustível"+porQ).appendChild(rsColunas(B,serie(ab,dR,function(x){return (x.dados||{}).custo||0}),mil,function(i,val){var L=noBalde(ab,dR,i);return [B[i].nome,val?brl(val)+" em "+L.length+(L.length===1?" abastecimento":" abastecimentos"):"sem abastecimento"]}));
       sec("O que foi anotado").appendChild(rsTabela(["Data","O quê","km","Custo"],rg.map(function(x){var d=x.dados||{};return {href:"#veiculos/"+k,c:[dataBR(x.data),x.tipo,typeof d.km==="number"?n(d.km):"",d.custo?brl(d.custo):""]}})));
@@ -165,14 +165,14 @@
       (function pag(from,acc){return Promise.resolve().then(function(){return SB.from("bebe").select("tipo,inicio").gte("inicio",o.ini).lte("inicio",o.fim+"T23:59:59").order("inicio").range(from,from+999)}).then(sbOk).then(function(l){acc=acc.concat(l);return l.length===1000?pag(from+1000,acc):acc})})(0,[])
         .then(function(L){esp.remove();var dB=function(x){return rsDiaLocal(x.inicio)},c=function(t){return L.filter(function(x){return x.tipo===t})};
           var pe=c("peito"),ma=c("mamadeira"),fr=c("fralda"),de=c("despertar"),mm=pe.concat(ma);
-          box.appendChild(rsKpis([["Mamadas",n(mm.length)],["No peito",n(pe.length)],["Na mamadeira",n(ma.length)],["Fraldas",n(fr.length)],["Despertares à noite",n(de.length)],["Mamadas por dia",n(mm.length/o.dias)]]));
+          box.appendChild(rsKpis([["Mamadas",n(mm.length),"Mamadas"],["No peito",n(pe.length),"Mamadas"],["Na mamadeira",n(ma.length),"Mamadas"],["Fraldas",n(fr.length),"Fraldas"],["Despertares à noite",n(de.length),"Despertares à noite"],["Mamadas por dia",n(mm.length/o.dias),"Mamadas"]]));
           sec("Mamadas"+porQ).appendChild(rsColunas(B,serie(mm,dB,function(){return 1}),String,function(i,v){var p=noBalde(pe,dB,i).length,m=noBalde(ma,dB,i).length;return [B[i].nome,v?v+" mamadas · "+p+" no peito, "+m+" na mamadeira":"nada anotado"]}));
           if(fr.length)sec("Fraldas"+porQ).appendChild(rsColunas(B,serie(fr,dB,function(){return 1}),String,function(i,v){return [B[i].nome,v?v+(v===1?" fralda":" fraldas"):"nada anotado"]}));
           if(de.length)sec("Despertares à noite"+porQ).appendChild(rsColunas(B,serie(de,dB,function(){return 1}),String,function(i,v){return [B[i].nome,v?v+(v===1?" despertar":" despertares"):"nenhum"]}));
           box.appendChild(link("#olivia","Abrir a página da Olivia ›"))})
         .catch(function(e){esp.textContent="Não consegui buscar o dia a dia ("+e.message+")."})}
     else if(k==="mba"){
-      var al=(o.aulasL||[]).slice().reverse();box.appendChild(rsKpis([["Aulas no período",al.length],["Aulas no curso",typeof mbaAulas==="function"?mbaAulas().length:""]]));
+      var al=(o.aulasL||[]).slice().reverse();box.appendChild(rsKpis([["Aulas no período",al.length,"As aulas"],["Aulas no curso",typeof mbaAulas==="function"?mbaAulas().length:"","#mba/aulas"]]));
       sec("As aulas","Toque para abrir as aulas no MBA.").appendChild(rsTabela(["Data","Hora","Aula"],al.map(function(a){return {href:"#mba/aulas",c:[dataBR(a.data),a.hora||"",a.t||""]}})));
       box.appendChild(link("#mba/aulas","Abrir o MBA ›"))}
   }

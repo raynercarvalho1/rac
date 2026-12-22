@@ -132,12 +132,12 @@
       corpo.innerHTML="";
       var dias=Math.max(1,(new Date(pts[pts.length-1].data)-new Date(pts[0].data))/864e5);
       corpo.appendChild(h("div",{class:"kgasto"},
-        h("div",null,h("span",{class:"kl",text:"Agora"}),h("b",{class:"kv",text:fmt(ult)})),
-        h("div",null,h("span",{class:"kl",text:"Menor"}),h("b",{class:"kv",text:fmt(Math.min.apply(null,vs))})),
-        h("div",null,h("span",{class:"kl",text:"Maior"}),h("b",{class:"kv",text:fmt(Math.max.apply(null,vs))})),
-        h("div",null,h("span",{class:"kl",text:"Desde "+dataBR(pts[0].data)}),h("b",{class:"kv",text:(d>0?"+":"")+fmt(d)})),
-        bebe&&m[0]==="peso"?h("div",null,h("span",{class:"kl",text:"Ganho por dia"}),h("b",{class:"kv",text:fmtN(Math.round(d*1000/dias))+" g"})):null,
-        bebe&&m[0]!=="peso"?h("div",null,h("span",{class:"kl",text:"Por mês"}),h("b",{class:"kv",text:(d>0?"+":"")+fmtN(Math.round(d/dias*30.4*10)/10)+" cm"})):null));
+        kLigar(h("div",null,h("span",{class:"kl",text:"Agora"}),h("b",{class:"kv",text:fmt(ult)})),"grafico"),
+        kLigar(h("div",null,h("span",{class:"kl",text:"Menor"}),h("b",{class:"kv",text:fmt(Math.min.apply(null,vs))})),"grafico"),
+        kLigar(h("div",null,h("span",{class:"kl",text:"Maior"}),h("b",{class:"kv",text:fmt(Math.max.apply(null,vs))})),"grafico"),
+        kLigar(h("div",null,h("span",{class:"kl",text:"Desde "+dataBR(pts[0].data)}),h("b",{class:"kv",text:(d>0?"+":"")+fmt(d)})),"grafico"),
+        bebe&&m[0]==="peso"?kLigar(h("div",null,h("span",{class:"kl",text:"Ganho por dia"}),h("b",{class:"kv",text:fmtN(Math.round(d*1000/dias))+" g"})),"grafico"):null,
+        bebe&&m[0]!=="peso"?kLigar(h("div",null,h("span",{class:"kl",text:"Por mês"}),h("b",{class:"kv",text:(d>0?"+":"")+fmtN(Math.round(d/dias*30.4*10)/10)+" cm"})),"grafico"):null));
       /* colunas, uma por medição (mesmo estilo do "Mês a mês" do Mercado); tocar ou passar o mouse mostra o detalhe embaixo */
       var n=pts.length,maxv=Math.max.apply(null,vs),minv=Math.min.apply(null,vs),cap=h("p",{class:"vbcap",role:"status"}),barras=[];
       function det(i){var r=pts[i],ant=pts[i-1],dd=ant?val(r)-val(ant):0;
@@ -232,8 +232,9 @@
     /* total geral e quanto foi em cada tipo de gasto */
     var grupos=ehVeic(quem)?[["Revisões e manutenção",/^(revisao|oleo|manutencao|bateria|pneu)$/],["Combustível",/^abastecimento$/],["Seguro",/^seguro$/],["Licenciamento e impostos",/^documento$/]]:[[quem==="eddie"?"Veterinário":"Saúde",/^(consulta|exame|tratamento|pedido|sintoma|vacina|medicacao)$/],["Antipulgas e vermífugo",/^preventivo$/],[quem==="eddie"?"Ração":"Alimentação",/^alimentacao$/],["Fraldas, fórmula e produtos",/^produto$/]];var tot={};
     cs.forEach(function(r){var g=(grupos.filter(function(x){return x[1].test(r.tipo)})[0]||["Outros"])[0];tot[g]=(tot[g]||0)+r.dados.custo});
-    p.appendChild(h("div",{class:"kgasto"},h("div",null,h("span",{class:"kl",text:"Total desde "+dataBR(cs[cs.length-1].data)}),h("b",{class:"kv",text:brl(cs.reduce(function(s,r){return s+r.dados.custo},0))})),
-      grupos.map(function(x){return x[0]}).concat(["Outros"]).filter(function(g){return tot[g]}).map(function(g){return h("div",null,h("span",{class:"kl",text:g}),h("b",{class:"kv",text:brl(tot[g])}))})));
+    var gLista=function(){return p.querySelector("ul.famagora")};   /* total e tipos de gasto: a lista logo abaixo */
+    p.appendChild(h("div",{class:"kgasto"},kLigar(h("div",null,h("span",{class:"kl",text:"Total desde "+dataBR(cs[cs.length-1].data)}),h("b",{class:"kv",text:brl(cs.reduce(function(s,r){return s+r.dados.custo},0))})),gLista),
+      grupos.map(function(x){return x[0]}).concat(["Outros"]).filter(function(g){return tot[g]}).map(function(g){return kLigar(h("div",null,h("span",{class:"kl",text:g}),h("b",{class:"kv",text:brl(tot[g])})),gLista)})));
     p.appendChild(h("ul",{class:"wl famagora"},cs.map(function(r){var li=h("li",{class:"clic",tabindex:"0",role:"button"},h("span",{class:"grow"},h("b",{text:r.titulo}),h("span",{class:"sub",text:dataBR(r.data)+(r.dados.clinica?" · "+r.dados.clinica:"")+(r.merc?" · nota do Mercado":"")})),h("span",{class:"end",text:brl(r.dados.custo)}));
       function abre(){if(r.merc&&window.RACmercado)window.RACmercado.verProduto(r.titulo.replace(/ \(\S+ un\)$/,""));else ir({r:r,custo:true})}
       if(r.merc)li.title="Compra do Mercado: toque para ver o histórico de preço";

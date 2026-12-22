@@ -153,8 +153,9 @@
     f.appendChild(h("label",null,"Anotações da entrevista",anot));f.appendChild(h("label",null,"Perguntas recebidas",perg));f.appendChild(h("label",null,"Próximos passos",prox));f.appendChild(h("label",null,"Notas",notas));
     function atualizaCompat(){var cp=NUCLEO.compatVaga([t.value,desc.value].join(" "),carMeus());cpBox.innerHTML="";
       if(cp.nota==null){cpBox.appendChild(h("p",{class:"sub",text:"Cole a descrição para ver a compatibilidade."}));return}
-      cpBox.appendChild(h("div",{class:"kgasto"},h("div",null,h("span",{class:"kl",text:"Compatibilidade"}),h("b",{class:"kv "+(cp.nota>=70?"bom":cp.nota<40?"ruim":""),text:cp.nota+"%"})),
-        h("div",null,h("span",{class:"kl",text:"Você tem"}),h("b",{class:"kv",text:cp.tem.map(carSkillNome).join(", ")||"—"})),h("div",null,h("span",{class:"kl",text:"Falta"}),h("b",{class:"kv",text:cp.falta.map(carSkillNome).join(", ")||"nada 🎉"}))));
+      var cpIr=function(){return cpBox.querySelector("details")||desc};   /* as histórias STAR desta vaga; sem elas, a descrição */
+      cpBox.appendChild(h("div",{class:"kgasto"},kLigar(h("div",null,h("span",{class:"kl",text:"Compatibilidade"}),h("b",{class:"kv "+(cp.nota>=70?"bom":cp.nota<40?"ruim":""),text:cp.nota+"%"})),cpIr),
+        kLigar(h("div",null,h("span",{class:"kl",text:"Você tem"}),h("b",{class:"kv",text:cp.tem.map(carSkillNome).join(", ")||"—"})),cpIr),kLigar(h("div",null,h("span",{class:"kl",text:"Falta"}),h("b",{class:"kv",text:cp.falta.map(carSkillNome).join(", ")||"nada 🎉"})),cpIr)));
       /* histórias STAR que usam o que a vaga pede: para preparar a entrevista com a vaga ao lado */
       var hs=(PESSOAL.historias||[]).filter(function(s){var sk=NUCLEO.compatVaga([s.titulo,s.s,s.t,s.a,s.r,s.tags].join(" "),cp.pede).tem;return sk.length});
       if(hs.length)cpBox.appendChild(h("details",{class:"famvals",open:""},h("summary",{text:"Histórias STAR para esta vaga ("+hs.length+")"}),h("ul",{class:"wl"},hs.map(function(s){return h("li",null,h("span",{class:"grow"},h("b",{text:s.titulo}),h("span",{class:"sub",text:"R: "+(s.r||"")})))}))))}

@@ -14,13 +14,8 @@
   function pnVazio(txt){return h("p",{class:"empty",text:txt})}
   function pnDif(v,va,fmt,inverso){var x=NUCLEO.pnVariacao(v,va);if(!x)return "sem base para comparar";if(Math.abs(x.dif)<1e-9)return "igual ao anterior";
     var bom=inverso?x.dif<0:x.dif>0;return (bom?"▲ ":"▼ ")+(x.dif>0?"+":"−")+fmt(Math.abs(x.dif))+" ("+(x.pct>0?"+":"")+Math.round(x.pct)+"%)"}
-  /* número do painel; ir = rota (#…) ou título do quadro desta tela onde o número se abre (21/12/2026: todo quadro leva ao resultado) */
-  function pnKpi(rot,val,sub,ir){var f=[h("span",{class:"kl",text:rot}),h("b",{class:"kv",text:val}),sub?h("span",{class:"ksub",text:sub}):null];
-    if(!ir)return h("div",null,f);
-    if(ir.charAt(0)==="#")return h("a",{class:"klink",href:ir},f);
-    var el=h("div",{class:"klink",role:"button",tabindex:"0","aria-label":rot+": "+val+". Ver o detalhe"},f),vai=function(){rkIrPara(function(){return pnQuadro(ir)})};
-    el.onclick=vai;el.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();vai()}};return el}
-  function pnQuadro(t){var l=document.querySelectorAll("#painel-view .panel>h2");for(var i=0;i<l.length;i++)if(l[i].textContent===t)return l[i].parentNode;return null}
+  /* número do painel; ir = rota (#…) ou título do quadro desta tela onde o número se abre (kLigar, app.js) */
+  function pnKpi(rot,val,sub,ir){return kLigar(h("div",null,h("span",{class:"kl",text:rot}),h("b",{class:"kv",text:val}),sub?h("span",{class:"ksub",text:sub}):null),ir)}
   function pnPag(q){var acc=[];function pag(f){return Promise.resolve().then(function(){return q(f)}).then(sbOk).then(function(l){acc=acc.concat(l);return l.length===1000?pag(f+1000):acc})}return pag(0)}
   function pnFonteReg(q){var F=typeof FAM!=="undefined"&&FAM[q];return F?(F.veic?"Veículos":F.docs?"Documentos":F.n):q}
 
@@ -199,7 +194,7 @@
     (D.pedidos&&D.pedidos.ok?D.pedidos.v:[]).forEach(function(x){ped=ped.concat(NUCLEO.alPedidoDespesas(x))});
     var todas=merc.concat(ped).filter(function(x){return x.d>=D.ini}),pm=NUCLEO.pnPorMes(todas,D.meses),S=NUCLEO.alSomar(todas),fonte=function(f){return NUCLEO.alSomar(todas.filter(function(x){return x.f===f})).total};
     if(!todas.length){p.appendChild(pnVazio("Nenhum gasto com alimentação no período."));p.appendChild(pnFonte("Mercado (comida) e pedidos",D.ini,D.hoje));return p}
-    p.appendChild(rsKpis([["No período",brl(S.total)],["Mercado (comida)",brl(fonte("Mercado"))],["Pedidos",brl(fonte("Delivery")+fonte("Restaurante"))],["Taxas e gorjetas",brl((S.por[NUCLEO.AL_CAT.taxas]||0)+(S.por[NUCLEO.AL_CAT.gorjeta]||0))]]));
+    p.appendChild(rsKpis([["No período",brl(S.total),"grafico"],["Mercado (comida)",brl(fonte("Mercado")),"#mercado"],["Pedidos",brl(fonte("Delivery")+fonte("Restaurante")),"#mercado/area/delivery"],["Taxas e gorjetas",brl((S.por[NUCLEO.AL_CAT.taxas]||0)+(S.por[NUCLEO.AL_CAT.gorjeta]||0)),"#mercado/area/delivery"]]));
     p.appendChild(rsColunas(B,D.meses.map(function(m){return pm[m].total}),pnCurto,function(i,v){var o=pm[D.meses[i]].por;return [B[i].nome,v?brl(v)+" · Mercado "+brl(o.Mercado||0)+" · Delivery "+brl(o.Delivery||0)+" · Restaurante "+brl(o.Restaurante||0):"sem gastos com alimentação"]}));
     p.appendChild(h("div",{class:"vfil"},h("a",{class:"ghostbtn",href:"#mercado/area/delivery",text:"Abrir o painel Delivery"})));
     p.appendChild(pnFonte("Mercado (itens de comida) e pedidos de delivery e restaurante",D.ini,D.hoje));return p}
@@ -209,7 +204,7 @@
     var L=NUCLEO.coResumo(D.online?D.online.v:[]).despesas.filter(function(x){return x.d>=D.ini}),pm=NUCLEO.pnPorMes(L,D.meses);
     if(!L.length){p.appendChild(pnVazio("Nenhuma compra online no período."));p.appendChild(h("div",{class:"vfil"},h("a",{class:"ghostbtn",href:"#compras/importar",text:"Importar compras"})));p.appendChild(pnFonte("Central de Compras",D.ini,D.hoje));return p}
     var tot=L.reduce(function(s,x){return s+x.v},0),cat={};L.forEach(function(x){cat[x.cat]=(cat[x.cat]||0)+x.v});
-    p.appendChild(rsKpis([["No período",brl(tot)],["Pedidos",L.length],["Ticket médio",brl(tot/L.length)]]));
+    p.appendChild(rsKpis([["No período",brl(tot),"grafico"],["Pedidos",L.length,"#compras"],["Ticket médio",brl(tot/L.length),"#compras"]]));
     p.appendChild(rsColunas(B,D.meses.map(function(m){return pm[m].total}),pnCurto,function(i,v){return [B[i].nome,v?brl(v)+" · "+pm[D.meses[i]].n+(pm[D.meses[i]].n===1?" pedido":" pedidos"):"sem compras online"]}));
     var ks=Object.keys(cat).sort(function(a,b){return cat[b]-cat[a]});p.appendChild(h("h3",{class:"mbag",text:"Por categoria"}));
     p.appendChild(rsBarras(ks.map(function(k){return {nome:k,v:cat[k],txt:brl(cat[k]),dica:brl(cat[k])+" · "+Math.round(cat[k]/(tot||1)*100)+"% das compras online"}})));

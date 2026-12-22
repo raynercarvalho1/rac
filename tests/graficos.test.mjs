@@ -70,7 +70,7 @@ test("moeda: BRL e brl são a mesma função (eram duas cópias idênticas em js
 test("os gráficos do kit funcionam sozinhos (só a base): barra com valor fixo, rótulo e a dica padrão (racDica)", () => {
   class El { constructor(t) { this.tag = t; this.filhos = []; this.attrs = {}; this.text = ""; } appendChild(c) { this.filhos.push(c); return c; } setAttribute(k, v) { this.attrs[k] = v; } }
   const ligados = [];
-  const ctx = { Math, Object, Array, String, setTimeout, location: {},
+  const ctx = { Math, Object, Array, String, setTimeout, location: {}, kLigar: (e) => e,   /* o ligador dos números mora no app.js */
     h: (tag, attrs, ...f) => { const e = new El(tag); for (const [k, v] of Object.entries(attrs || {})) if (k === "text") e.text = v; else if (k === "class") e.className = v; else e.attrs[k] = v; const add = (c) => { if (c == null || c === false) return; if (Array.isArray(c)) c.forEach(add); else e.appendChild(typeof c === "object" ? c : { text: String(c) }); }; f.forEach(add); return e; },
     racDica: { ligar: (el, f) => { ligados.push([el, f]); return el; } }, vbFim: () => {}, vbRotulo: (a, b) => ({ rot: [a, b] }) };
   vm.createContext(ctx); vm.runInContext(ler("js/graficos.js"), ctx, { filename: "js/graficos.js" });

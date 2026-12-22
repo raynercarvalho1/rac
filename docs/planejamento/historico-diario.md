@@ -4061,3 +4061,14 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Observar a delegação automática na primeira sessão nova aberta no repositório.
+
+## 22/12/2026 · Central de Ações validada no iPhone (versão 2026-12-21.2)
+
+### 1. O que fizemos
+- A Central de Ações do + (PR #329, mesclado com CI verde em 21/12/2026; site servindo `2026-12-21.2`, conferido) foi validada pelo dono no iPhone: tudo funcionando.
+
+### 2. O que estamos fazendo
+- Nada pendente deste lote.
+
+### 3. O que vamos fazer
+- Lacunas da Central de Ações (`docs/captura-acoes.md`) só quando o dono pedir o fluxo correspondente.

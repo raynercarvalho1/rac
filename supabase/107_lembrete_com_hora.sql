@@ -1,4 +1,4 @@
--- 107 · Lembrete com hora e confirmação do arquivo do Napper (decisões do dono, 22/12/2026). PENDENTE de aplicação. Pode rodar de novo sem erro. Requer a 106. O agendamento fica na 108, que só entra depois da função garmin com o tipo "lembretes".
+-- 107 · Lembrete com hora e confirmação do arquivo do Napper (decisões do dono, 22/12/2026). APLICADA em produção em 22/12/2026. Pode rodar de novo sem erro. Requer a 106. O agendamento fica na 108, que só entra depois da função garmin com o tipo "lembretes".
 -- O que muda:
 --   1) o catálogo de avisos ganha agenda.lembrete e casa.napper, os dois só do dono (a casa segue com um único aviso, o da 106);
 --   2) lembretes_devidos(): os lembretes com hora que venceram na última hora e ainda não foram avisados (só leitura, só o servidor).

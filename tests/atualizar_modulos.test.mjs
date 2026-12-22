@@ -191,11 +191,11 @@ test("Saúde: relê dias e treinos do banco sem chamar o Garmin; falha mantém; 
 test("Olivia: registros, fotos, Mercado e eventos do bebê de novo, tudo ou nada; vista e filtro ficam", async () => {
   const resp = { registros: [{ id: "r1", quem: "olivia", tipo: "peso", data: "2026-11-01", titulo: "Peso", arquivos: [{ path: "a/b.jpg" }] }], "urls:familia": [{ path: "a/b.jpg", signedUrl: "https://x/b.jpg" }], compras: [], bebe: [{ tipo: "sono", inicio: "2026-11-01T01:00" }] };
   const s = montar({ sec: "olivia", modulos: ["familia", "bebe"], resp });
-  s.ctx.BEBE.evs = [{ velho: 1 }]; s.ctx.BEBE.quem = "olivia"; s.ctx.famVista.olivia = "diadia"; s.ctx.famFiltro.olivia = "peso";
+  s.ctx.BEBE.evs = [{ velho: 1 }]; s.ctx.BEBE.quem = "olivia"; s.ctx.famVista.olivia = "crescimento"; s.ctx.famFiltro.olivia = "peso";
   await s.mod().atualizar();
   assert.equal(s.banco.lidas("registros"), 1); assert.equal(s.banco.lidas("bebe"), 1, "os eventos do bebê que estavam na memória são relidos");
   assert.equal(s.ctx.BEBE.evs[0].tipo, "sono"); assert.equal(s.ctx.famPronto.olivia.urls["a/b.jpg"], "https://x/b.jpg", "o redesenho recebe o que foi lido");
-  assert.equal(s.ctx.famVista.olivia, "diadia"); assert.equal(s.ctx.famFiltro.olivia, "peso");
+  assert.equal(s.ctx.famVista.olivia, "crescimento"); assert.equal(s.ctx.famFiltro.olivia, "peso");
   for (const [nome, falha] of [["bebê", { bebe: { erro: "caiu" } }], ["Mercado", { compras: { erro: "caiu" } }], ["fotos", { "urls:familia": { erro: "caiu" } }]]) {
     const s2 = montar({ sec: "olivia", modulos: ["familia", "bebe"], resp: { ...resp, ...falha } });
     s2.ctx.BEBE.evs = [{ velho: 1 }]; s2.ctx.BEBE.quem = "olivia";

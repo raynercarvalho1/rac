@@ -13,11 +13,11 @@ import { entregar } from "../supabase/functions/rac-inbox/push.ts";
 createRequire(import.meta.url)("../nucleo.js");
 const N = globalThis.RACnucleo;
 const ler = (a) => fs.readFileSync(new URL("../" + a, import.meta.url), "utf8").replace(/\r\n/g, "\n");
-const S96 = ler("supabase/096_central_notificacoes.sql");
+const S96 = ler("supabase/096_central_notificacoes.sql"), S106 = ler("supabase/106_aviso_da_casa_e_napper.sql");
 
 /* ---------- o catálogo ---------- */
-test("os tipos que mandam push são os mesmos no site (NUCLEO) e no banco (notif_tipo_valido da 096)", () => {
-  const corpo = S96.slice(S96.indexOf("create or replace function public.notif_tipo_valido"), S96.indexOf("revoke all on function public.notif_tipo_valido"));
+test("os tipos que mandam push são os mesmos no site (NUCLEO) e no banco (notif_tipo_valido da 106)", () => {
+  const corpo = S106.slice(S106.indexOf("create or replace function public.notif_tipo_valido"), S106.indexOf("revoke all on function public.notif_tipo_valido"));
   const sql = [...corpo.matchAll(/\('([a-z_]+)', '([a-z_]+)'\)/g)].map((m) => m[1] + "." + m[2]).sort();
   assert.deepEqual(sql, N.ntfTiposPush().sort());
 });
@@ -241,6 +241,27 @@ test("096: só o servidor usa o carteiro; o dono só lê, marca como lido e apag
   assert.equal((await db.query("select count(*)::int n from public.notif_registro")).rows[0].n, 0);
   const cat = (await db.query("select trava_mfa, backup from public.seguranca_catalogo where tabela = 'notif_registro'")).rows[0];
   assert.deepEqual(cat, { trava_mfa: true, backup: false });
+});
+
+/* ---------- 106: o único aviso da Fernanda ---------- */
+test("106: a casa recebe só compras.semana_casa, sem registro; o dono não recebe esse e é ele quem desliga; igual ao site", { skip: !PGlite }, async () => {
+  const db = await banco();
+  await db.exec("create table if not exists public.compras (id int); create table if not exists public.bebe (id int); create table if not exists public.registros (id int);");
+  await db.exec(S106); await db.exec(S106);
+  await como(db, FE, "insert into public.push_inscricoes (user_id, endpoint, p256dh, auth) values ($1, 'https://push.exemplo.net/f2', 'p', 'a')", [FE]);
+  await falha(como(db, FE, "insert into public.push_inscricoes (user_id, endpoint, p256dh, auth) values ($1, 'https://push.exemplo.net/f3', 'p', 'a')", [R]));
+  let d = await destinos(db, FE, "compras", "semana_casa");
+  assert.equal(d.status, "enviado"); assert.equal(d.aparelhos.length, 1); assert.equal(d.registro, null);
+  for (const t of N.ntfTiposPush().filter((x) => x !== "compras.semana_casa")) assert.equal((await destinos(db, FE, ...t.split("."))).status, "bloqueado", t);
+  d = await destinos(db, R, "compras", "semana_casa"); assert.equal(d.status, "bloqueado"); assert.deepEqual(d.aparelhos, []);
+  assert.equal((await db.query("select count(*)::int n from public.notif_registro")).rows[0].n, 0);
+  assert.equal((await destinos(db, R, "radar", "alertas")).status, "enviado", "os avisos do dono seguem iguais");
+  for (const v of [{}, { ativo: false }, { cats: { compras: { ativo: false } } }, { cats: { compras: { tipos: { semana_casa: false } } } }]) {
+    await pref(db, v);
+    for (const [u, casa] of [[FE, true], [R, false]]) for (const t of ["semana_casa", "precos"]) 
+      assert.deepEqual((await como(db, null, "select public.notif_permitido($1, 'compras', $2) as d", [u, t], "service_role"))[0].d, N.ntfDecidir(v, "compras", t, casa), JSON.stringify([v, casa, t]));
+  }
+  assert.equal((await destinos(db, FE, "compras", "semana_casa")).status, "bloqueado");
 });
 
 /* ---------- Chromium: a página Ajustes de verdade (dados fictícios) ---------- */

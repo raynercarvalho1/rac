@@ -2678,6 +2678,7 @@
       E.forEach(function (e) { var ae = pe.appendChild(h("a", { class: "mk-dest", href: linkEst(e.nome) }, h("b", { text: semCidade(e.nome) + " · " + money(e.total) }), h("span", { class: "sub", text: e.n + (e.n === 1 ? " compra" : " compras") + " · " + PCT.format(K.atual.total ? e.total / K.atual.total : 0) + " do mês" }))); ae.onclick = function () { CU.per = B.mes; }; });
       body.appendChild(pe); }
     body.appendChild(h("a", { class: "panel mk-dest", href: "#mercado/central" }, h("b", { text: "Análise detalhada ›" }), h("span", { class: "sub", text: "Gráficos do mês, canal, mês a mês, comparar períodos livres e a conferência dos totais." })));
+    if (typeof PAPEL !== "undefined" && PAPEL === "casa" && typeof avisoSemanaCasa === "function") body.appendChild(avisoSemanaCasa());   /* o aviso de domingo da Fernanda (106) */
   }
   /* abre a compra de uma lista: nota do Mercado na tela Notas; pedido online ou delivery na Análise detalhada */
   function resAbrirCompra(c) { if (c.fonte === "nota") abrirNota(c.nota_abre || c.chave); else abrirCompraCentral(c.id, c.data); }

@@ -216,7 +216,7 @@ test("integração na rotina (index.ts): só o dono já identificado, só pushPa
   /* ordem dos passos e o que já existia */
   const ordem = ["garmin_token", "garmin_dias", "garmin_treinos", '"chuva"', '"resumo_semana"', 'passo("acabando"', 'passo("alertas"', 'passo("alertas_preco"', 'passo("backup"', 'from("rotina_log").insert'].map((s) => g.indexOf(s));
   assert.ok(ordem.every((i) => i > 0) && ordem.every((v, i) => i === 0 || v > ordem[i - 1]), "o passo novo fica entre os avisos da agenda e o backup");
-  for (const s of ["async function pushPara(", "async function enviarPush(", "async function chavesVapid(", "corpo: \"Notificações funcionando neste aparelho ✓\"", "sincDias(adm, tok!, uid, {}, hoje, 13)", "sincAtiv(adm, tok!, uid, {})", "backupSemanal(adm, uid, hoje)"]) assert.ok(g.includes(s), s);
+  for (const s of ["async function pushPara(", "async function enviarPush(", "async function chavesVapid(", "corpo: \"Notificações funcionando neste aparelho ✓\"", "sincDias(adm, tok!, uid, {}, hoje, 13)", "sincAtiv(adm, tok!, uid, {})", "backupSemanal(adm, uid, hoje, "]) assert.ok(g.includes(s), s);
   assert.ok(!/mercado-alertas|mkal|PREFIXO_DIA/.test(g), "a lógica dos alertas fica no arquivo próprio");
   assert.ok(!/anthropic/i.test(g)); assert.ok(!/notas_fiscais|compras_reembolsos|compras_importacoes/.test(g));
   assert.ok(!/cron\.|schedule\(|jobname/.test(g), "a função não mexe no agendamento (a rotina continua a do banco, uma vez por dia)");

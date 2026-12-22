@@ -22,13 +22,14 @@ Desligar um aviso impede o envio na origem: as funções perguntam ao carteiro a
 | `rac-newsletter` | `ia` · `newsletter` | `newsletter.avisos` |
 | `rac-inbox` | `inbox` · `email` | `inbox_contas.notificar` (por conta) |
 | `monitor-alerta` | `sistema` · `monitor` | — |
+| `garmin` rotina de hora em hora (`semanaDaCasa`) | `compras` · `semana_casa` (só a casa) | — |
 | `garmin` push de teste | `sistema` · `teste` | sempre push, nunca entra no histórico |
 
 As seções dos resumos (agenda, chuva, casa, acabando, treino, Garmin, sinais, caixa) obedecem às categorias da Central: seção desligada não é nem lida (`secoesDoResumo` e `filtrarResumo` em `garmin/resumos.ts`).
 
 ## Onde está
 
-- Banco: `supabase/096_central_notificacoes.sql` (tabela `notif_registro`, funções `notif_tipo_valido`, `notif_permitido`, `notif_destinos`, `notif_entregue`; limpeza das inscrições e chaves da casa; política "casa sem push").
+- Banco: `supabase/096_central_notificacoes.sql` (tabela `notif_registro`, funções `notif_tipo_valido`, `notif_permitido`, `notif_destinos`, `notif_entregue`; limpeza das inscrições e chaves da casa; política "casa sem push", retirada na 106) e `supabase/106_aviso_da_casa_e_napper.sql` (o único aviso da casa).
 - Catálogo e regras puras: `nucleo.js` (`NTF_CATALOGO`, `ntfDecidir`, `ntfAlterar`, `ntfEstadoCat`, `ntfStatus`). O catálogo do banco e o do núcleo são conferidos entre si por teste.
 - Tela: `js/ajustes.js` (abas Notificações e Histórico), CSS no bloco "Ajustes · Central de Notificações" de `css/rac.css`; sino em `js/app.js` (`ntfSinoContar`).
 - Testes: `tests/notificacoes.test.mjs` (catálogo, núcleo, carteiro no PGlite, funções e tela).
@@ -39,4 +40,4 @@ Push (aparelhos do dono), Aviso no RAC (sino e histórico), E-mail do RAC (**nã
 
 ## Privacidade
 
-Minhas Finanças não tem aviso próprio; a categoria aparece só para deixar isso claro. Nada vai para a Fernanda: o carteiro recusa qualquer membro, as inscrições dela foram apagadas e a política "casa sem push" impede inscrever de novo. O histórico guarda 90 dias.
+Minhas Finanças não tem aviso próprio; a categoria aparece só para deixar isso claro. A Fernanda recebe um único aviso (106, decisão de 22/12/2026): `compras` · `semana_casa`, aos domingos às 19h, com o gasto da Central de Compras. Ela ativa no aparelho dela em Compras → Resumo; o interruptor fica com o dono, em Ajustes. O carteiro recusa todos os outros tipos para qualquer membro, e esse aviso não entra no histórico. O histórico guarda 90 dias.

@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-22.1",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-22.2",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -732,13 +732,22 @@
       if(RECUPERAR){novaSenha();return}
       /* 2ª etapa: quem cadastrou um app autenticador digita o código antes de qualquer leitura (o banco, com o 022, exige isso) */
       return mfaPrecisa().then(function(falta){if(falta){mfaPedir();return}
-      return SB.from("membros").select("dono").eq("membro",EU.id).then(function(m){
-        PAPEL=m.data&&m.data.length?"casa":"dono";
-        DONO=PAPEL==="casa"?m.data[0].dono:EU.id;
+      return papelLer(EU.id).then(function(pp){
+        PAPEL=pp.papel;DONO=pp.dono;
         if(PAPEL!=="dono"){hojeLimparLocal();return pessoalCarregar().catch(function(e){SEM_TABELA=true;SIS.falhaSinc="Não consegui ler a conta ("+e.message+").";logErro("sincronização",e);pessoalDaCopia()})}
         return pessoalCarregar().catch(function(e){SEM_TABELA=true;SIS.falhaSinc="Não consegui ler a conta ("+e.message+").";logErro("sincronização",e);pessoalDaCopia()}).then(migrarDoNavegador)
       }).then(iniciar)})
-    }).catch(function(e){mostrarGate("Não consegui conectar agora ("+(e.message||e)+"). Tente de novo.")})}
+    }).catch(function(e){mostrarGate("Não consegui conectar agora ("+(e.message||e)+").");gateTentar()})}
+  /* quem é a pessoa (dono ou casa). A leitura que FALHA nunca vira "dono" (Lote 1 da excelência): vale o último papel confirmado neste aparelho para esta conta; sem ele, a entrada espera e oferece tentar de novo */
+  function papelLer(id){var ch="rac-papel:"+id;
+    return Promise.resolve(SB.from("membros").select("dono").eq("membro",id)).then(function(m){return m||{}},function(e){return {error:e}}).then(function(m){
+      var pp=NUCLEO.papelDe(m,id,lerLS(ch));if(!pp)throw new Error("não deu para confirmar quem está entrando");
+      if(pp.confirmado)gravarLS(ch,JSON.stringify({papel:pp.papel,dono:pp.dono}));
+      return pp})}
+  function lerLS(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function gravarLS(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+  /* o login já existe e só faltou a conexão: um botão para tentar de novo, sem digitar a senha */
+  function gateTentar(){var m=$("#gate-msg"),b=h("button",{type:"button",class:"linkbtn",id:"gate-tentar",text:"Tentar de novo"});b.onclick=function(){m.textContent="Conectando…";entrar()};m.appendChild(document.createTextNode(" "));m.appendChild(b)}
   /* a sessão tem fator confirmado e ainda não passou pelo código? (sem MFA cadastrado, responde não e nada muda) */
   function mfaPrecisa(){return Promise.resolve().then(function(){return SB.auth.mfa.getAuthenticatorAssuranceLevel()}).then(function(r){
     var d=r&&r.data;return !!(d&&d.nextLevel==="aal2"&&d.currentLevel!=="aal2")},function(){return false})}
@@ -772,9 +781,37 @@
   /* Central de Notificações (096): o sino do topo abre o Histórico (Ajustes) e mostra os avisos não lidos que ficaram no RAC; só o dono (a casa não recebe notificações) */
   function ntfSinoMostrar(n){var a=$(".hd-sinais");if(!a)return;var b=a.querySelector(".hd-cnt");if(!b){b=h("span",{class:"hd-cnt",hidden:""});a.appendChild(b)}
     var ok=typeof n==="number"&&n>0;b.hidden=!ok;b.textContent=ok?(n>99?"99+":String(n)):"";a.setAttribute("aria-label",ok?"Notificações, "+n+(n===1?" não lida":" não lidas"):"Notificações")}
-  /* a casa não recebe notificações (096): se este aparelho ainda tinha a inscrição da Entrega 5, ela é desfeita em silêncio (o banco já apagou a linha e recusa nova) */
-  function ntfCasaLimpar(){try{if(PAPEL!=="casa"||!("serviceWorker" in navigator)||!("PushManager" in window))return;
-    navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(s)return s.unsubscribe()}).catch(function(){})}catch(e){}}
+  /* a inscrição deste aparelho nas notificações (Ajustes do dono e o aviso de domingo da Fernanda em Compras): um lugar só.
+     estado() → "sem_suporte" | "ligado" | "bloqueado" | "desligado"; ativar() precisa sair direto do toque (exigência do iPhone) */
+  var pushAp={
+    pode:function(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window},
+    reg:function(){return Promise.race([navigator.serviceWorker.ready,new Promise(function(_,n){setTimeout(function(){n(new Error("o app ainda está se instalando; recarregue a página"))},5000)})])},
+    chamar:function(corpo){return SB.functions.invoke("garmin",{body:corpo}).then(function(r){
+      if(r.error){var c=r.error.context;return (c&&c.json?c.json().catch(function(){return {}}):Promise.resolve({})).then(function(j){throw new Error(j.erro||r.error.message)})}
+      if(r.data&&r.data.erro)throw new Error(r.data.erro);return r.data})},
+    bytes:function(b64){var s=atob(b64.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((b64.length+3)%4)),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u},
+    estado:function(){if(!pushAp.pode())return Promise.resolve("sem_suporte");
+      return pushAp.minha().then(function(m){return m.minha?"ligado":Notification.permission==="denied"?"bloqueado":"desligado"})},
+    /* a inscrição do aparelho e se ela é desta conta (o celular pode ter sido ligado por outra pessoa, que continuaria recebendo os avisos dela aqui) */
+    minha:function(){return pushAp.reg().then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(!s)return {s:null,minha:false};
+      return Promise.resolve(SB.from("push_inscricoes").select("id").eq("endpoint",s.endpoint).limit(1)).then(sbOk).then(function(l){return {s:s,minha:!!l.length}})})},
+    ativar:function(){return Notification.requestPermission().then(function(perm){if(perm!=="granted")throw new Error("a permissão não foi dada");return pushAp.minha()}).then(function(m){if(m.s&&!m.minha)return m.s.unsubscribe()}).then(function(){return Promise.all([pushAp.reg(),pushAp.chamar({tipo:"push_chave"})])})
+      .then(function(r){return r[0].pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushAp.bytes(r[1].publica)})})
+      .then(function(s){var j=s.toJSON();return SB.from("push_inscricoes").upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,aparelho:navigator.userAgent.slice(0,160)},{onConflict:"endpoint"}).then(sbOk)})},
+    desativar:function(){return pushAp.reg().then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(!s)return;return SB.from("push_inscricoes").delete().eq("endpoint",s.endpoint).then(sbOk).then(function(){return s.unsubscribe()})})}};
+  /* a casa entrou num aparelho com a inscrição de outra conta: ela é desfeita em silêncio, para os avisos do dono não chegarem aqui */
+  function pushCasaLimpar(){if(PAPEL!=="casa"||!pushAp.pode())return;pushAp.minha().then(function(m){if(m.s&&!m.minha)return m.s.unsubscribe()}).catch(function(){})}
+  var PUSH_IPHONE=" No iPhone, instale o site na tela de início (Compartilhar → Adicionar à Tela de Início) e abra por lá.";
+  /* Compras → Resumo, só na conta da casa: ligar o aviso de domingo (106), o único que a Fernanda recebe */
+  function avisoSemanaCasa(){var lugar=h("div");precisa(["kit"]).then(function(){lugar.appendChild(avisoSemanaCartao())}).catch(function(e){logErro("aviso da semana",e)});return lugar}   /* o kit não vem carregado em Compras */
+  function avisoSemanaCartao(){
+    var st=h("p",{class:"rac-t-sec",role:"status",text:"Conferindo este aparelho…"}),b=rkBtn("sec","Ativar neste aparelho",{hidden:""}),ligado=false;
+    function ver(){return pushAp.estado().then(function(e){ligado=e==="ligado";b.hidden=e==="sem_suporte"||e==="bloqueado";b.disabled=false;b.textContent=ligado?"Desativar neste aparelho":"Ativar neste aparelho";
+      st.textContent=ligado?"✓ Este aparelho recebe o aviso.":e==="bloqueado"?"As notificações estão bloqueadas nas configurações do aparelho. Libere lá e volte aqui.":e==="sem_suporte"?"Este navegador não recebe avisos."+(/iPhone|iPad/.test(navigator.userAgent)?PUSH_IPHONE:""):"Um aviso por semana, e nenhum outro."})
+      .catch(function(e){st.textContent="Não consegui conferir ("+e.message+")."})}
+    b.onclick=function(){b.disabled=true;var p=ligado?pushAp.desativar():pushAp.ativar();st.textContent=ligado?"Desativando…":"Pedindo permissão…";
+      p.then(ver,function(e){b.disabled=false;logErro("aviso da semana",e);st.textContent="Não consegui: "+e.message})};
+    ver();return rkCard("Gasto da semana, aos domingos",h("div",{class:"stack"},st,h("div",{class:"aj-botoes"},b)),{variante:"plano"})}
   function ntfSinoContar(){if(!isOwner())return Promise.resolve();var a=$(".hd-sinais");if(a){a.setAttribute("href","#ajustes/historico");a.title="Notificações"}
     try{return Promise.resolve(SB.from("notif_registro").select("id",{count:"exact",head:true}).eq("lido",false).eq("interno",true)).then(function(r){ntfSinoMostrar(r.error?0:r.count)},function(){ntfSinoMostrar(0)})}catch(e){ntfSinoMostrar(0);return Promise.resolve()}}
   
@@ -784,7 +821,7 @@
     html.classList.add("logado");html.classList.toggle("casa",PAPEL==="casa");
     var avt=$(".hd-perfil .rt-avatar");if(avt)avt.textContent=PAPEL==="casa"?"F":"R";
     shellMetis(true);
-    $("#gate").hidden=true;$("#quem").textContent=EU.email;syncSelo();ntfCasaLimpar();if(PAPEL!=="casa")inboxBarraAtualizar();if(PAPEL!=="casa")ntfSinoContar();
+    $("#gate").hidden=true;$("#quem").textContent=EU.email;syncSelo();filaAviso();pushCasaLimpar();if(PAPEL!=="casa")inboxBarraAtualizar();if(PAPEL!=="casa")ntfSinoContar();
     /* Ajustes (Etapa B): o menu, os módulos pausados e a barra do celular do dono, como ele deixou (a casa nunca muda) */
     if(PAPEL!=="casa"&&typeof rotasAjustesAplicar==="function")rotasAjustesAplicar();
     if(!$(".capbtn")){var cb=h("button",{type:"button",class:"capbtn","aria-label":"Anotar rápido",title:"Anotar rápido (lista, tarefa, lembrete, ideia, link, peso, gasto, km)",text:"+"});cb.onclick=function(){capClicar()};document.body.appendChild(cb);
@@ -1431,6 +1468,9 @@
     var msg=String((e&&e.message)||e||"").slice(0,500);if(!msg||/ResizeObserver|^Script error/.test(msg))return;
     SIS.erros.unshift({quando:new Date().toISOString(),origem:origem,mensagem:msg});SIS.erros=SIS.erros.slice(0,40);
     try{localStorage.setItem("rac-erros",JSON.stringify(SIS.erros))}catch(x){}
+    /* o aparelho da Fernanda também avisa (105): só a origem e a mensagem técnica, sem o detalhe; cai na mesma página Sistema do dono */
+    if(SB&&EU&&PAPEL==="casa"&&!SIS.semTabelaErros&&++SIS.n<=20)
+      Promise.resolve(SB.rpc("erro_da_casa",{p_origem:origem,p_mensagem:msg,p_aparelho:navigator.userAgent.slice(0,140)})).then(function(r){if(r&&r.error)SIS.semTabelaErros=true},function(){});
     if(SB&&EU&&isOwner()&&!SIS.semTabelaErros&&++SIS.n<=20)
       SB.from("erros").insert({origem:origem,mensagem:msg,detalhe:detalhe||null,aparelho:navigator.userAgent.slice(0,140)}).then(function(r){if(r.error)SIS.semTabelaErros=true});
     syncSelo()}
@@ -1457,27 +1497,55 @@
   var FILA_LS="rac-fila";
   function novoId(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,function(c){return (c^Math.random()*16>>c/4).toString(16)})}
   function filaLer(){try{return JSON.parse(localStorage.getItem(FILA_LS)||"[]")}catch(e){return []}}
-  function filaGravar(l){try{localStorage.setItem(FILA_LS,JSON.stringify(l))}catch(e){}syncSelo()}
+  function filaGravar(l){var ok=gravarLS(FILA_LS,JSON.stringify(l));syncSelo();filaAviso();return ok}
   function semRede(e){return !navigator.onLine||/Failed to fetch|NetworkError|Load failed|network|fetch/i.test(String(e&&e.message||e))}
   /* acao "upsert" = gravar de novo é inofensivo (o id nasce no aparelho; se a linha já subiu, o banco ignora): é o que torna o reenvio da Captura idempotente */
   function executarOpBanco(op){var q=SB.from(op.t),p=op.acao==="insert"?q.insert(op.dados):op.acao==="upsert"?q.upsert(op.dados,{onConflict:"id",ignoreDuplicates:true}):op.acao==="update"?q.update(op.dados).eq("id",op.id):q.delete().eq("id",op.id);
-    return p.then(function(r){if(r.error)throw new Error(r.error.message);return r})}
+    /* inserção reenviada cuja primeira resposta se perdeu: a linha já está lá (mesmo id, gerado no aparelho), então está salvo */
+    return p.then(function(r){if(r.error){if(NUCLEO.filaJaSalvo(op,r.error))return r;throw new Error(r.error.message)}return r})}
   /* operação com arquivos guardados NESTE aparelho (foto e arquivo da Captura): sobe os arquivos (de novo é inofensivo) e só então grava a linha, na mesma fila */
   function executarOp(op){if(!op.arquivos||!op.arquivos.length)return executarOpBanco(op);
     return precisa(["captura"]).then(function(){return capSubirArquivos(op.arquivos)}).then(function(){return executarOpBanco(op)})}
   /* tenta gravar agora; se for falta de rede, guarda na fila deste aparelho e manda quando a internet voltar */
+  function filaPor(op){if(filaGravar(filaLer().concat([Object.assign({quando:Date.now(),fid:novoId(),conta:EU?EU.id:null},op)])))return {enfileirado:true};
+    throw new Error("este aparelho está sem espaço para guardar a alteração; ela não foi salva")}
   function bancoOuFila(op){
-    if(!navigator.onLine){filaGravar(filaLer().concat([Object.assign({quando:Date.now()},op)]));return Promise.resolve({enfileirado:true})}
-    return executarOp(op).catch(function(e){if(semRede(e)){filaGravar(filaLer().concat([Object.assign({quando:Date.now()},op)]));return {enfileirado:true}}throw e})}
+    if(!navigator.onLine)return Promise.resolve().then(function(){return filaPor(op)});
+    /* já há algo desta linha esperando: entra atrás, senão passaria na frente e se perderia (ou seria desfeito depois) */
+    var ks=NUCLEO.filaLinhas(op);if(filaLer().some(function(x){return NUCLEO.filaLinhas(x).some(function(k){return ks.indexOf(k)>=0})}))return Promise.resolve().then(function(){var r=filaPor(op);setTimeout(processarFila,0);return r});
+    return executarOp(op).catch(function(e){if(semRede(e))return filaPor(op);throw e})}
   var filaRodando=false;
+  /* nada some da fila sem a pessoa saber (Lote 1 da excelência): o que o banco recusa fica retido com o motivo, para tentar de novo ou descartar. A fila é relida a cada operação,
+     para uma alteração feita durante o envio (ou o app fechado no meio) não ser perdida nem mandada duas vezes; a operação de outra conta espera por ela */
   function processarFila(){
-    var l=filaLer();if(!l.length||!SB||!navigator.onLine||filaRodando)return;filaRodando=true;var resto=[];
-    l.reduce(function(p,op){return p.then(function(){if(op.parada){resto.push(op);return}   /* parou depois de 3 erros: só volta com "Tentar novamente" */
-      return executarOp(op).catch(function(e){if(semRede(e))resto.push(op);else if(op.reter){resto.push(NUCLEO.cpErroFila(op,e&&e.message));logErro("fila",e,{t:op.t,acao:op.acao})}else logErro("fila",e,{t:op.t,acao:op.acao})})})},Promise.resolve())
-      .then(function(){filaGravar(resto.concat(filaLer().slice(l.length)));filaRodando=false})}
+    if(!SB||!EU||!navigator.onLine||filaRodando)return;
+    var l=filaLer(),mudou=false;l.forEach(function(op){if(!op.fid){op.fid=novoId();mudou=true}});if(!l.length)return;if(mudou)filaGravar(l);
+    l=l.filter(function(op){return !op.parada&&(!op.conta||op.conta===EU.id)});if(!l.length)return;
+    /* o que mexe numa linha cuja operação anterior ainda não subiu espera por ela (senão alteraria uma linha que não existe e sumiria) */
+    filaRodando=true;var fora=false,presas={};function prender(op){NUCLEO.filaLinhas(op).forEach(function(k){presas[k]=1})}filaLer().forEach(function(op){if(op.parada)prender(op)});
+    l.reduce(function(p,op){return p.then(function(){
+      if(fora||!filaLer().some(function(x){return x.fid===op.fid}))return;
+      if(NUCLEO.filaLinhas(op).some(function(k){return presas[k]})){prender(op);return}
+      return executarOp(op).then(function(){filaGravar(NUCLEO.filaSem(filaLer(),op.fid))},function(e){
+        prender(op);if(semRede(e)){fora=!navigator.onLine;return}
+        logErro("fila",e,{t:op.t,acao:op.acao});filaGravar(NUCLEO.filaErro(filaLer(),op.fid,e&&e.message))})})},Promise.resolve())
+      .then(function(){filaRodando=false},function(e){filaRodando=false;logErro("fila",e)})}
+  function filaRetomar(teste){filaGravar(filaLer().map(function(op){return teste(op)?Object.assign({},op,{parada:false,tent:0,erro:null}):op}));processarFila()}
   /* a caixa da Captura pede para tentar de novo (id do item) ou descarta da fila a operação que não vai subir; os arquivos guardados no aparelho saem junto */
-  function filaTentarDe(id){filaGravar(filaLer().map(function(op){return op.dados&&op.dados.id===id?Object.assign({},op,{parada:false,tent:0,erro:null}):op}));processarFila()}
+  function filaTentarDe(id){filaRetomar(function(op){return op.dados&&op.dados.id===id})}
   function filaRemoverDe(id){var sai=filaLer().filter(function(op){return op.dados&&op.dados.id===id});filaGravar(filaLer().filter(function(op){return !(op.dados&&op.dados.id===id)}));return sai}
+  /* o que ficou retido aparece numa faixa no rodapé, para o dono e para a casa, até alguém resolver */
+  function filaRetidas(){return filaLer().filter(function(op){return op.parada&&(!op.conta||(EU&&op.conta===EU.id))})}
+  function filaAviso(){var el=$("#filapres"),l=PAPEL?filaRetidas():[];
+    if(!l.length){if(el)el.remove();return}
+    if(el&&el.getAttribute("data-n")===String(l.length))return;if(el)el.remove();
+    var de=h("details",{id:"filapres",class:"filapres","data-n":String(l.length)},h("summary",{text:l.length===1?"1 alteração não foi salva":l.length+" alterações não foram salvas"})),ul=h("ul");
+    l.forEach(function(op){var d=NUCLEO.filaDescreve(op),t=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Tentar de novo"}),x=h("button",{type:"button",class:"rac-btn rac-btn--ter",text:"Descartar"});
+      t.onclick=function(){filaRetomar(function(o){return o.fid===op.fid})};
+      x.onclick=function(){if(x.getAttribute("data-certeza")!=="1"){x.setAttribute("data-certeza","1");x.textContent="Descartar mesmo?";return}
+        filaGravar(NUCLEO.filaSem(filaLer(),op.fid));if((op.arquivos||[]).length)precisa(["captura"]).then(function(){op.arquivos.forEach(capArqDel)},function(){})};
+      ul.appendChild(h("li",null,h("b",{text:d.titulo}),h("span",{class:"sub",text:d.motivo}),h("span",{class:"filapres-acoes"},t,x)))});
+    de.appendChild(ul);document.body.appendChild(de)}
   window.addEventListener("online",processarFila);setInterval(processarFila,60e3);
   /* sem internet (Lote 6): um aviso discreto no rodapé enquanto o aparelho estiver fora do ar; o que for salvo nesse tempo vai para a fila e é enviado sozinho na volta */
   function redeAviso(){var fora=navigator.onLine===false,el=$("#semrede");

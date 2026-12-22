@@ -4099,3 +4099,18 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - Validação do dono no iPhone.
+
+## 22/12/2026 · Plano de excelência: lotes 1 e 2 (versão 2026-12-22.2)
+
+### 1. O que fizemos
+- O dono decidiu o que fazer e o que não fazer; o plano ficou em `27-plano-de-excelencia.md`.
+- Código do Lote 1: papel seguro sem rede, fila que não descarta em silêncio, registro arquivado que não avisa mais no servidor, backup pelo catálogo (105), falhas do aparelho da casa em Sistema e testes só com dados fictícios.
+- Código do Lote 2: arquivo do Napper pelo atalho, aba Dia a dia fora da Olivia, aviso de domingo da Fernanda (106) e a regra de gasto do servidor gerada do núcleo.
+- Revisão de segurança independente dos dois lotes, com os achados corrigidos.
+
+### 2. O que estamos fazendo
+- Publicação na ordem PR → 105 e 106 → função `garmin` → conferência do site e do backup.
+
+### 3. O que vamos fazer
+- Lote 3 (Personalizar dentro do RAC Hoje) e os seguintes, na ordem do plano.
+- O dono manda um arquivo Medidas do Napper pelo atalho para confirmar o formato; a Fernanda ativa o aviso no aparelho dela.

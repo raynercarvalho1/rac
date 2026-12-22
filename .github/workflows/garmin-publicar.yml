@@ -43,7 +43,7 @@ jobs:
       - name: Testes da função (sem segredo)
         run: |
           npm install --no-save --no-package-lock @electric-sql/pglite@0.5.10
-          node --test tests/garmin_extras.test.mjs tests/garmin_rotas.test.mjs tests/garmin_series.test.mjs tests/fit.test.mjs tests/saude_ia.test.mjs tests/resumos.test.mjs
+          node --test tests/garmin_extras.test.mjs tests/garmin_rotas.test.mjs tests/garmin_series.test.mjs tests/fit.test.mjs tests/saude_ia.test.mjs tests/resumos.test.mjs tests/confianca_lote1.test.mjs tests/regra_unica.test.mjs
 
   publicar:
     needs: verificar

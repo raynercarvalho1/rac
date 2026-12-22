@@ -37,7 +37,7 @@ test("048 (texto): aplicada (em supabase/, fora de propostas/), só cria, RLS + 
   assert.ok(N.segTabelaAusente('relation "public.radar_candidatos" does not exist') && N.segTabelaAusente("42P01") && N.segTabelaAusente("Could not find the table 'public.x' in the schema cache") && !N.segTabelaAusente("permission denied for table radar_candidatos") && !N.segTabelaAusente("Failed to fetch"), "só a tabela ausente é ignorada; permissão e rede continuam sendo falha");
   const limpo = N.segLimpar("radar_candidatos", [{ id: "1", titulo: "x", page_token: "SEGREDO-DO-GOOGLE", token_observado_em: "2026-11-11T00:00:00Z", preco: 10 }]); assert.ok(!JSON.stringify(limpo.linhas).includes("SEGREDO-DO-GOOGLE") && limpo.fora.length >= 1, "o token do Google nunca sai no backup");
   assert.match(ler("js/seguranca.js"), /d\.dep&&NUCLEO\.segTabelaAusente\(e\.message\)\)return/, "a exportação JSON ignora a tabela ausente"); assert.match(ler("js/sistema.js"), /ainda não existe \(migration "\+d\.dep/, "o .zip registra que ela ainda não existe");
-  assert.match(ler("supabase/functions/garmin/index.ts"), /for \(const t of \[/, "o backup semanal do servidor (função garmin, intocável) tem a própria lista e não inclui estas tabelas");
+  assert.match(ler("supabase/105_backup_completo_e_erros_da_casa.sql"), /page_token/, "desde a 105 o backup do servidor segue o catálogo e também tira o token do Google");
 });
 
 /* ---------- Postgres de verdade ---------- */

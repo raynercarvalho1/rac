@@ -3,7 +3,9 @@
 // O site chama com { tipo: "dias" } e { tipo: "ativ" } até a resposta trazer mais: false.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { resumoAlertasPreco } from "./alertas_preco.ts";
-import { diaDeMercado, fraseChuva, montarBriefing, montarManha, montarNoite, filtrarResumo, secoesDoResumo, rotaDoRegistro, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
+import { cuCanaisValidos, cuDeNotas, cuDeOnline, cuDeDelivery, cuUnificar, cuSemanaAviso, coDeBanco } from "./nucleo_compras.js";
+import { napperArquivo } from "./nucleo_napper.js";
+import { diaDeMercado, fraseChuva, montarBriefing, montarManha, montarNoite, filtrarResumo, secoesDoResumo, rotaDoRegistro, registroFechado, naHoraDaSemana, servicoDePush, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
 import { seriesParaGuardar, TIPOS_FORCA } from "./series.ts";
 import { chaveDia, chaveTreino, fatosDia, fatosTreino, linhaManha, type LinhaSeries } from "./saude_ia.ts";
@@ -505,9 +507,10 @@ async function vapid(endpoint: string, ch: Vapid) {
 }
 /* manda para uma inscrição; devolve o status (404/410 = inscrição morta) */
 async function enviarPush(insc: { endpoint: string; p256dh: string; auth: string }, msg: unknown, ch: Vapid) {
+  if (!servicoDePush(insc.endpoint)) return 0;   /* o endereço vem do aparelho: só vale o dos serviços de push */
   const corpo = await cifrar(JSON.stringify(msg), insc.p256dh, insc.auth);
   const r = await fetch(insc.endpoint, { method: "POST", body: corpo, headers: {
-    Authorization: await vapid(insc.endpoint, ch), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "86400", Urgency: "normal" } });
+    Authorization: await vapid(insc.endpoint, ch), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "86400", Urgency: "normal" }, redirect: "manual", signal: AbortSignal.timeout(15000) });
   return r.status;
 }
 /* as chaves VAPID são criadas na primeira vez e ficam na tabela privada rac_segredos (só o servidor lê) */
@@ -670,6 +673,36 @@ async function briefing(adm: Sb, uid: string, hoje: string) {
   ]);
   return montarBriefing(filtrarResumo({ dia: hoje, chuva, agenda, acabando: acab, capturas, sinais, diasSemTreino: treino, saudeIA: ia }, sec));
 }
+/* o que veio do Napper: registros em "bebe" (a chave evita duplicar) e medidas como registro "peso" da Olivia. Dia que já tem uma medida guardada não é tocado: o que a pessoa digitou vale mais */
+/* medidas só entram sozinhas quando o arquivo tem cara de bebê (dois tipos de medida) e todas as datas ficam entre o nascimento e hoje; senão, Caixa, e a pessoa importa na tela da Olivia */
+async function napperConfere(adm: Sb, uid: string, nap: { tipo: string; medidas?: any[]; certo?: boolean }): Promise<boolean> {
+  if (nap.tipo === "registros") return true;
+  if (!nap.certo) return false;
+  const { data } = await adm.from("registros").select("data").eq("user_id", uid).eq("quem", "olivia").eq("tipo", "nascimento").order("data").limit(1).maybeSingle();
+  const nasc = data ? String((data as any).data).slice(0, 10) : null, hoje = agoraBrasilia(new Date()).dia;
+  return !!nasc && (nap.medidas ?? []).every((m) => m.data >= nasc && m.data <= hoje);
+}
+async function napperGuardar(adm: Sb, uid: string, nap: { tipo: string; eventos?: any[]; medidas?: any[] }): Promise<string> {
+  if (nap.tipo === "registros") {
+    const ev = (nap.eventos ?? []).map((e) => ({ user_id: uid, quem: "olivia", tipo: e.tipo, inicio: e.inicio, fim: e.fim, dados: e.dados, origem: "napper", chave: e.chave }));
+    const unicos = [...new Map(ev.map((e) => [e.chave, e])).values()]; let novos = 0;
+    for (let i = 0; i < unicos.length; i += 500) {
+      const { data, error } = await adm.from("bebe").upsert(unicos.slice(i, i + 500), { onConflict: "user_id,chave", ignoreDuplicates: true }).select("id");
+      if (error) throw error; novos += (data ?? []).length;
+    }
+    return novos ? `Napper: ${novos} registro${novos > 1 ? "s novos guardados" : " novo guardado"} na Olivia.` : "Napper: nada novo, tudo já estava no RAC.";
+  }
+  const med = nap.medidas ?? [];
+  const { data: ja, error } = await adm.from("registros").select("data").eq("user_id", uid).eq("quem", "olivia").eq("tipo", "peso").in("data", med.map((m) => m.data));
+  if (error) throw error;
+  const tem = new Set((ja ?? []).map((x: any) => String(x.data).slice(0, 10))), novas = med.filter((m) => !tem.has(m.data));
+  if (!novas.length) return "Napper: nenhuma medida nova, todas já estavam no RAC.";
+  const { error: e2 } = await adm.from("registros").insert(novas.map((m) => ({ user_id: uid, criado_por: uid, quem: "olivia", tipo: "peso", data: m.data, titulo: "Peso e medidas",
+    valor: m.peso ? String(m.peso).replace(".", ",") : null, dados: { ...(m.altura ? { altura: m.altura } : {}), ...(m.cabeca ? { cabeca: m.cabeca } : {}), origem: "napper" } })));
+  if (e2) throw e2;
+  const u = novas[novas.length - 1], br = (v: number, s: string) => String(v).replace(".", ",") + " " + s;
+  return `Napper: ${novas.length} medida${novas.length > 1 ? "s novas" : " nova"} da Olivia. A mais recente, de ${dBR(u.data)}: ${[u.peso && br(u.peso, "kg"), u.altura && br(u.altura, "cm"), u.cabeca && "cabeça " + br(u.cabeca, "cm")].filter(Boolean).join(", ")}.`;
+}
 /* pedidos dos atalhos: cabeçalho x-rac-atalho com a chave criada no site (Lista → Siri e a nota do iPhone) */
 async function sha256hex(t: string) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 async function atalho(req: Request) {
@@ -712,6 +745,16 @@ async function atalho(req: Request) {
     if (!a.ok) return resp(CAP_ARQ_MSG[a.erro], a.erro === "grande" ? 413 : 400);
     const { data: esp } = await adm.rpc("cap_atalho_espaco", { p_user: uid });
     if (!esp) return resp("A Caixa de entrada desta conta ainda não existe: abra o RAC uma vez e tente de novo.", 400);
+    /* arquivo do Napper (Conta → Exportar → Registros ou Medidas): entra direto na Olivia, sem passar pela Caixa. Formato que não dá para ler com certeza segue para a Caixa, como qualquer outro */
+    if (a.tipo === "text/csv" || a.tipo === "text/plain") {
+      let nap: any = null;
+      try { nap = napperArquivo(new TextDecoder().decode(a.bytes)); } catch (_) { nap = null; }
+      if (nap && await napperConfere(adm, uid, nap)) {
+        try { return resp(await napperGuardar(adm, uid, nap)); } catch (e) {   /* não gravou: o arquivo não se perde, segue para a Caixa */
+          await adm.from("erros").insert({ user_id: uid, origem: "atalho: Napper", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
+        }
+      }
+    }
     const id = crypto.randomUUID(), path = `${esp}/${uid}/${id}/${a.nome}`;
     const up = await adm.storage.from("captura").upload(path, a.bytes, { contentType: a.tipo, upsert: false });
     if (up.error) throw up.error;
@@ -734,17 +777,28 @@ async function atalho(req: Request) {
 const NOMES: Record<string, string> = { eddie: "Eddie", olivia: "Olivia", civic: "Civic", moto: "Moto", c3: "C3" };
 const dBR = (s: string) => s.slice(8, 10) + "/" + s.slice(5, 7);
 /* o que vence (ou passou) perto de hoje, nas mesmas fontes da página Agenda */
+/* leitura em páginas de 1000 (o limite do banco por resposta): sem isso, o que passasse da primeira página sumiria em silêncio. A ordem precisa terminar numa coluna única */
+async function todasAsLinhas(ler: (de: number, ate: number) => PromiseLike<{ data: any[] | null; error: { message: string } | null }>): Promise<any[]> {
+  const out: any[] = [];
+  for (let de = 0; ; de += 1000) {
+    const { data, error } = await ler(de, de + 999);
+    if (error) throw new Error(error.message);
+    out.push(...(data ?? [])); if ((data ?? []).length < 1000) return out;
+  }
+}
 async function agendaServidor(adm: Sb, uid: string, hoje: string) {
   const ev: Evento[] = [];
-  const { data: regs } = await adm.from("registros").select("quem,tipo,data,titulo,proxima,dados").eq("user_id", uid).order("data", { ascending: false });
+  const regs = await todasAsLinhas((de, ate) => adm.from("registros").select("id,quem,tipo,data,titulo,proxima,dados").eq("user_id", uid).order("data", { ascending: false }).order("id").range(de, ate));
   const visto: Record<string, boolean> = {};
   for (const r of regs ?? []) {
     const k = r.quem + "|" + r.tipo, quem = NOMES[r.quem] ?? r.quem;
     /* vale só o registro mais novo de cada tipo (um mais novo sem "próxima" substitui o aviso do anterior) */
     /* registros são da família e da casa (a Fernanda também vê): marcados casa, com a tela que os mostra (resumo da casa, Entrega 5) */
     const href = rotaDoRegistro(String(r.quem));
+    /* finalizado ou arquivado na tela da família não avisa mais, mas segue valendo como o mais novo do tipo (a mesma regra do site, NUCLEO.agendaItens) */
+    if (registroFechado(r.dados)) { visto[k + "|p"] = visto[k + "|v"] = true; continue; }
     if (!visto[k + "|p"]) { visto[k + "|p"] = true; if (r.proxima) ev.push({ data: r.proxima, t: `${quem}: ${r.titulo}`, casa: true, href }); }
-    const d = (r.dados ?? {}) as Record<string, string>;
+    const d = (r.dados ?? {}) as Record<string, any>;
     if (d.vigenciaFim && !visto[k + "|v"]) { visto[k + "|v"] = true; ev.push({ data: d.vigenciaFim, t: `${quem}: fim da vigência de ${r.titulo}`, casa: true, href }); }
   }
   /* Remédios em casa (090): validade dos que ainda estão em casa; são da casa (a Fernanda vê e cadastra), então entram também no resumo dela */
@@ -776,22 +830,29 @@ async function telegram(texto: string) {
     body: JSON.stringify({ chat_id: chat, text: texto, disable_web_page_preview: true }) });
   return r.ok ? "enviado" : "Telegram respondeu " + r.status;
 }
-/* backup semanal (domingo): todas as tabelas da conta num JSON, no cofre privado "backups"; ficam os 8 mais novos */
-async function backupSemanal(adm: Sb, uid: string, hoje: string) {
+/* backup semanal (domingo): as tabelas pessoais num JSON, no cofre privado "backups"; ficam os 8 mais novos.
+   A lista vem do catálogo de segurança (seguranca_catalogo.backup, 105), então tabela nova entra sozinha; antes era uma lista fixa de 11. Quem lê é rac_backup_ler, que só
+   responde com a senha da rotina: a função garmin continua sem acesso direto às tabelas fechadas para o servidor, e Minhas Finanças e Inbox nem por aqui saem (091 e 051). */
+async function backupSemanal(adm: Sb, uid: string, hoje: string, senha: string) {
   const out: Record<string, unknown[]> = {};
   const falhas: string[] = [];
-  for (const t of ["pessoal", "registros", "garmin_dia", "garmin_ativ", "mercados", "produtos", "notas", "itens", "orcamentos", "lista", "bebe"]) {
-    const linhas: unknown[] = [];
-    for (let de = 0; ; de += 1000) {
-      const { data, error } = await adm.from(t).select("*").eq("user_id", uid).range(de, de + 999);
-      if (error) { falhas.push(t + ": " + error.message); break; }
-      linhas.push(...(data ?? [])); if ((data ?? []).length < 1000) break;
-    }
-    out[t] = linhas;
+  const { data: lista, error: eLista } = await adm.rpc("rac_backup_tabelas", { p_segredo: senha });
+  if (eLista) throw new Error("lista de tabelas do backup: " + eLista.message);
+  const tabelas = (lista ?? []) as string[];
+  if (!tabelas.length) throw new Error("lista de tabelas do backup vazia");
+  for (const t of tabelas) {
+    const { data, error } = await adm.rpc("rac_backup_ler", { p_segredo: senha, p_uid: uid, p_tabela: t });
+    if (error || !Array.isArray(data)) { falhas.push(t + ": " + (error?.message ?? "resposta inesperada")); continue; }
+    out[t] = data;
   }
   /* uma tabela que não abriu não pode passar em silêncio: o backup sai, mas a rotina fica marcada com falha */
   if (falhas.length) await adm.from("erros").insert({ user_id: uid, origem: "rotina: backup", mensagem: "Tabelas fora do backup: " + falhas.join("; "), aparelho: "servidor" });
-  const corpo = new Blob([JSON.stringify({ versao: 1, criado: new Date().toISOString(), dono: uid, tabelas: out })], { type: "application/json" });
+  /* um backup com falha não toma o lugar do que já saiu hoje */
+  if (falhas.length) {
+    const { data: jaHoje } = await adm.storage.from("backups").list(uid, { search: `${hoje}.json` });
+    if ((jaHoje ?? []).some((f) => f.name === `${hoje}.json`)) throw new Error("backup incompleto; o de hoje, já guardado, ficou como estava");
+  }
+  const corpo = new Blob([JSON.stringify({ versao: 1, criado: new Date().toISOString(), dono: uid, tabelas: out, falhas })], { type: "application/json" });
   const { error } = await adm.storage.from("backups").upload(`${uid}/${hoje}.json`, corpo, { upsert: true, contentType: "application/json" });
   if (error) throw error;
   /* confere o que acabou de gravar: baixa de volta e compara tabela por tabela */
@@ -805,7 +866,8 @@ async function backupSemanal(adm: Sb, uid: string, hoje: string) {
   const { data: l } = await adm.storage.from("backups").list(uid, { sortBy: { column: "name", order: "desc" } });
   const velhos = (l ?? []).slice(8).map((f) => `${uid}/${f.name}`);
   if (velhos.length) await adm.storage.from("backups").remove(velhos);
-  return { ...Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.length])), verificado };
+  const linhas = Object.values(out).reduce((s, v) => s + v.length, 0);
+  return { tabelas: Object.keys(out).length, linhas, falhas: falhas.length, verificado };
 }
 async function rotina(req: Request) {
   const url = Deno.env.get("SUPABASE_URL")!, chave = chaveServidor();
@@ -821,6 +883,13 @@ async function rotina(req: Request) {
   const hoje = iso(new Date(Date.now() - 3 * 3600e3)), res: Record<string, unknown> = {};
   const corpoRotina = await req.json().catch(() => ({})) as { tipo?: string };
   if (corpoRotina?.tipo === "garmin_repescagem") return await repescagemGarmin(adm, uid, hoje);
+  /* só o backup, sem o resto da rotina (conferência depois de publicar ou recuperação de um domingo que falhou) */
+  if (corpoRotina?.tipo === "backup") {
+    try { return responder({ ok: true, backup: await backupSemanal(adm, uid, hoje, req.headers.get("x-rac-rotina") ?? "") }); } catch (e) {
+      await adm.from("erros").insert({ user_id: uid, origem: "rotina: backup (avulso)", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
+      return responder({ ok: false, erro: (e as Error).message ?? String(e) }, 500);
+    }
+  }
   if (corpoRotina?.tipo === "resumo") {
     /* Saúde Lote 3: de hora em hora, antes do resumo, o resumo do dia com IA (uma vez por dia, quando o sono de hoje chegou) e a análise dos treinos de força novos */
     let linhaIA: string | null = null;
@@ -831,6 +900,9 @@ async function rotina(req: Request) {
       if (falhas.length) await adm.from("erros").insert({ user_id: uid, origem: "rotina: saude_ia", mensagem: falhas.join("; ").slice(0, 400), aparelho: "servidor" });
     } catch (e) {
       await adm.from("erros").insert({ user_id: uid, origem: "rotina: saude_ia", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
+    }
+    try { const c = await semanaDaCasa(adm, uid); if (c) console.log("semana da casa: " + c); } catch (e) {
+      await adm.from("erros").insert({ user_id: uid, origem: "rotina: aviso semanal da casa", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
     }
     return await resumosAgendados(adm, uid, linhaIA);
   }
@@ -875,7 +947,7 @@ async function rotina(req: Request) {
   });
   /* resumo diário dos alertas de preço do Mercado: só para o dono (uid acima), em passo próprio; não mexe em nada do relógio (alertas_preco.ts) */
   await passo("alertas_preco", async () => (await notifPermitido(adm, uid, "compras", "precos")) ? resumoAlertasPreco(adm, uid, hoje, (msg) => pushPara(adm, uid, msg, "compras", "precos")) : { enviado: false, motivo: "desligado na Central de Notificações" });
-  if (domingo) await passo("backup", () => backupSemanal(adm, uid, hoje));
+  if (domingo) await passo("backup", () => backupSemanal(adm, uid, hoje, req.headers.get("x-rac-rotina") ?? ""));
   await adm.from("rotina_log").insert({ user_id: uid, ok: tudoOk, resumo: res });
   return responder({ ok: tudoOk, ...res });
 }
@@ -966,6 +1038,37 @@ async function saudeIA(adm: Sb, uid: string, senha: string): Promise<{ linha: st
     }
   }
   return out;
+}
+
+/* ---------- o gasto da semana para a Fernanda (106, decisão do dono de 22/12/2026) ----------
+   Um aviso por semana, no domingo às 19h (com tolerância até as 21h), com o gasto da Central de Compras. É a mesma regra da tela: nucleo_compras.js é gerado do núcleo do site
+   (scripts/nucleo_servidor.mjs), com notas do Mercado, pedidos online e delivery, sem contar duas vezes. Uma leitura que falha = nenhum aviso (nunca um total pela metade). */
+async function semanaDaCasa(adm: Sb, uid: string): Promise<string | null> {
+  const { dia: hoje, hora } = agoraBrasilia(new Date());
+  if (!naHoraDaSemana(hoje, hora)) return null;
+  const { data: casa, error: e0 } = await adm.from("membros").select("membro").eq("dono", uid);
+  if (e0) throw e0;
+  const { data: marca, error: e1 } = await adm.from("pessoal").select("chave,valor").eq("user_id", uid).in("chave", ["semanaCasaEnviada", "mercado-canais"]);
+  if (e1) throw e1;
+  const P: Record<string, any> = {}; for (const x of marca ?? []) P[(x as any).chave] = (x as any).valor;
+  if (P.semanaCasaEnviada?.dia === hoje) return "já enviado";
+  const para: string[] = [];
+  for (const m of casa ?? []) if (await notifPermitido(adm, (m as any).membro, "compras", "semana_casa")) para.push((m as any).membro);
+  if (!para.length) return "ninguém para avisar";
+  /* 45 dias cobrem as duas semanas e o mês até hoje */
+  const de = somaDias(hoje, -45);
+  const [linhas, online, pedidos] = await Promise.all([
+    todasAsLinhas((a, b) => adm.from("compras").select("id,data,mercado,numero,forma_pagamento,categoria,descricao,produto,quantidade,unidade,valor_unitario,valor_total,desconto,nota_id").eq("user_id", uid).gte("data", de).lte("data", hoje).order("id").range(a, b)),
+    todasAsLinhas((a, b) => adm.from("compras_online").select("*,compras_online_itens(*)").eq("user_id", uid).gte("data", de).lte("data", hoje).order("id").range(a, b)),
+    todasAsLinhas((a, b) => adm.from("pedidos").select("*,pedido_itens(*)").eq("user_id", uid).gte("data", de).lte("data", hoje).order("id").range(a, b)),
+  ]);
+  const on = cuDeOnline(online.map((x) => coDeBanco(x))), dl = cuDeDelivery(pedidos.map((p) => ({ ...p, itens: p.pedido_itens ?? [] })));
+  const aviso = cuSemanaAviso(cuUnificar(cuDeNotas(linhas, cuCanaisValidos(P["mercado-canais"])), { compras: on.compras.concat(dl.compras), fora: on.fora }).compras, hoje);
+  let res = "sem compras na semana";
+  if (aviso) { const r: string[] = []; for (const u of para) r.push(await pushPara(adm, u, { titulo: aviso.titulo, corpo: aviso.corpo, url: "./#mercado", tag: "semana-casa" }, "compras", "semana_casa")); res = r.join("; "); }
+  const { error } = await adm.from("pessoal").upsert({ user_id: uid, chave: "semanaCasaEnviada", valor: { dia: hoje, resultado: res }, atualizado: new Date().toISOString() }, { onConflict: "user_id,chave" });
+  if (error) throw error;
+  return res;
 }
 
 /* ---------- resumos da manhã e da noite (Assistente, Entrega 1, 11/12/2026) ----------

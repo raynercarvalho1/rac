@@ -101,7 +101,7 @@ const R = (id, tipo, data, titulo, extra = {}) => ({ id, quem: "olivia", tipo, d
 const HOJE = "2026-12-02";
 test("Início: quatro vacinas do mesmo dia aparecem como quatro atividades, ordenadas do mais recente para o mais antigo", () => {
   const regs = [R("v1", "vacina", HOJE, "Pentavalente", { criado_em: HOJE + "T10:00:00Z" }), R("v2", "vacina", HOJE, "Pneumocócica", { criado_em: HOJE + "T10:01:00Z" }), R("v3", "vacina", HOJE, "Rotavírus", { criado_em: HOJE + "T10:02:00Z" }), R("v4", "vacina", HOJE, "VIP", { criado_em: HOJE + "T10:03:00Z" }),
-    R("c1", "consulta", "2026-12-01", "Pediatra"), R("p1", "peso", "2026-11-20", "Pesagem", { valor: "6,8" }), R("n1", "nascimento", "2026-05-30", "Nascimento")];
+    R("c1", "consulta", "2026-12-01", "Pediatra"), R("p1", "peso", "2026-11-20", "Pesagem", { valor: "6,8" }), R("n1", "nascimento", "2026-05-10", "Nascimento")];
   const a = N.famAtividades(regs, HOJE); assert.equal(a.length, 7); igual(a.slice(0, 4).map((r) => r.titulo), ["VIP", "Rotavírus", "Pneumocócica", "Pentavalente"]); igual(a.slice(4).map((r) => r.id), ["c1", "p1", "n1"]);
   assert.equal(a.filter((r) => r.data === HOJE && r.tipo === "vacina").length, 4, "as quatro vacinas do dia continuam individuais");
 });
@@ -168,10 +168,10 @@ test("barra inferior do iPhone: continua fixa, com camada própria e área segur
 });
 test("telas e integração: Início e Remédios desenhados pela Família, Eddie e veículos sem mudança, provedor da linha do tempo leva a hora", () => {
   const f = ler("js/familia.js"), p = ler("js/prov-registros.js"), fonte = ler("js/fonte-familia.js");
-  assert.match(f, /\["resumo","Início"\],\["caderneta","Caderneta"\],\["diadia","Dia a dia"\],\["crescimento","Crescimento e vacinas"\],\["meses","Mês a mês"\],\["exames","Exames"\],\["remedios","Remédios"\],\["linha","Linha do tempo"\]/);
+  assert.match(f, /\["resumo","Início"\],\["caderneta","Caderneta"\],\["crescimento","Crescimento e vacinas"\],\["meses","Mês a mês"\],\["exames","Exames"\],\["remedios","Remédios"\],\["linha","Linha do tempo"\]/);
   assert.match(f, /\[\["resumo","Resumo"\],\["exames","Exames"\],\["remedios","Remédios"\],\["linha","Linha do tempo"\]\]/, "Eddie mantém as abas");
   assert.match(f, /F\.bebe\?famInicio\(quem,regs,atvCtx\):null,famAgora/); assert.match(f, /famRemedios\(quem,regs,atvCtx\)/);
   assert.match(fonte, /olivia:\{n:"Olivia",peso:true,bebe:true,medicacao:true/); assert.ok(!/eddie:\{[^}]*medicacao/.test(fonte));
   assert.match(p, /hora:dados->>hora/); assert.match(p, /tlQuandoDe\(r\.data,r\.hora\),diaInteiro:!r\.hora/);
-  assert.ok(ler("js/bebe.js").includes('"Dia a dia"') && ler("js/bebe.js").includes("function bebeDiaDia"), "o diário do Napper segue na aba Dia a dia");
+  const b = ler("js/bebe.js"); assert.ok(!b.includes("bebeDiaDia") && b.includes("bebeImportar(quem"), "o diário saiu (decisão de 22/12/2026); a importação do Napper fica em Crescimento e vacinas");
 });

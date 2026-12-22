@@ -93,12 +93,12 @@ test("editar vacina da caderneta: Onde e Lote aparecem preenchidos, são corrigi
   assert.equal(campo(ctx.__f.famForm("eddie", null, () => {}, () => {}), "Ex.: ABXF46AB"), undefined, "o Eddie não ganha Onde/Lote de bebê");
 });
 test("editar dados do nascimento e a ficha importados da caderneta: números continuam números, texto continua texto, erro de digitação não grava", async () => {
-  const { ctx, gravados } = montar(), reg = { id: "n1", tipo: "nascimento", data: "2026-05-30", titulo: "Nascimento", valor: "Hospital Santa Lucinda", dados: { nasc: { hora: "10:30", hospital: "Hospital Santa Lucinda", peso: 3100, comprimento: 49.5, apgar: "9/10", alta: "2026-06-02" }, outro: "fica" }, arquivos: [] };
+  const { ctx, gravados } = montar(), reg = { id: "n1", tipo: "nascimento", data: "2026-05-10", titulo: "Nascimento", valor: "Maternidade Exemplo", dados: { nasc: { hora: "08:15", hospital: "Maternidade Exemplo", peso: 3000, comprimento: 48.5, apgar: "9/10", alta: "2026-05-12" }, outro: "fica" }, arquivos: [] };
   const f = marcar(ctx.__f.famForm("olivia", reg, () => {}, () => {})), st = todos(f, (e) => e.tag === "p" && e.attrs.role === "status")[0];
-  assert.equal(porRot(f, "Peso ao nascer (g)").value, "3100"); assert.equal(porRot(f, "Comprimento ao nascer (cm)").value, "49,5"); assert.equal(porRot(f, "Hospital").value, "Hospital Santa Lucinda");
+  assert.equal(porRot(f, "Peso ao nascer (g)").value, "3000"); assert.equal(porRot(f, "Comprimento ao nascer (cm)").value, "48,5"); assert.equal(porRot(f, "Hospital").value, "Maternidade Exemplo");
   porRot(f, "Peso ao nascer (g)").value = "tres mil"; await salvarForm(f); assert.match(st.attrs.text, /“Peso ao nascer \(g\)” precisa ser um número/); assert.equal(gravados.length, 0);
-  porRot(f, "Peso ao nascer (g)").value = "3150"; porRot(f, "Comprimento ao nascer (cm)").value = "50,5"; porRot(f, "Hospital").value = "Santa Lucinda"; porRot(f, "Apgar").value = ""; await salvarForm(f);
-  const d = gravados[0][1].dados; igual([d.nasc.peso, d.nasc.comprimento, d.nasc.hospital, "apgar" in d.nasc, d.nasc.hora, d.nasc.alta, d.outro], [3150, 50.5, "Santa Lucinda", false, "10:30", "2026-06-02", "fica"]);
+  porRot(f, "Peso ao nascer (g)").value = "3150"; porRot(f, "Comprimento ao nascer (cm)").value = "50,5"; porRot(f, "Hospital").value = "Outra Maternidade"; porRot(f, "Apgar").value = ""; await salvarForm(f);
+  const d = gravados[0][1].dados; igual([d.nasc.peso, d.nasc.comprimento, d.nasc.hospital, "apgar" in d.nasc, d.nasc.hora, d.nasc.alta, d.outro], [3150, 50.5, "Outra Maternidade", false, "08:15", "2026-05-12", "fica"]);
   /* a ficha: só texto */
   const fi = marcar(ctx.__f.famForm("olivia", { id: "c1", tipo: "outro", data: "2026-06-01", titulo: "Caderneta", dados: { caderneta: true, ficha: { "Nome completo": "Olivia X" } } }, () => {}, () => {}));
   porRot(fi, "Nome completo").value = "Olívia Y"; await salvarForm(fi); igual(gravados[1][1].dados.ficha, { "Nome completo": "Olívia Y" }); assert.equal(gravados[1][1].dados.caderneta, true);

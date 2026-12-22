@@ -36,6 +36,21 @@ export function resumosDevidos(cfg: ResumoCfg, enviados: unknown, agora: Date): 
   });
 }
 
+/* os serviços de push dos navegadores (Apple, Google, Mozilla, Microsoft): nenhum outro endereço recebe envio */
+export function servicoDePush(e: string): boolean {
+  try { const u = new URL(e); return u.protocol === "https:" && !u.port && !u.username && /^(fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com)$/.test(u.hostname); } catch (_) { return false; }
+}
+/* o aviso semanal da casa: domingo, das 19h às 21h de Brasília (a hora certa e a tolerância do agendamento de hora em hora) */
+export function naHoraDaSemana(dia: string, hora: number): boolean {
+  return new Date(dia + "T12:00:00Z").getUTCDay() === 0 && hora >= 19 && hora <= 19 + RESUMO_TOLERANCIA_H;
+}
+
+/* registro finalizado ou arquivado na tela da família (dados.cicloVida): não gera mais aviso */
+export function registroFechado(dados: unknown): boolean {
+  const e = (dados as any)?.cicloVida?.estado;
+  return e === "resolvido" || e === "arquivado";
+}
+
 /* casa = evento da família e da casa (registros: Olivia, Eddie, veículos, documentos), que a Fernanda também vê; href = a tela do site que mostra o evento */
 export type Evento = { data: string; t: string; casa?: boolean; href?: string; financeiro?: boolean };   /* financeiro: contas e boletos (o briefing da Siri não fala deles) */
 export type DadosResumo = {

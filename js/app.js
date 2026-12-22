@@ -311,7 +311,7 @@
   function shellMetis(dono){
     var sd=$("#side"),lugar=$("#busca-lugar"),busca=sd&&sd.querySelector(".search"),res=$("#results"),hb=$("#hdbusca"),hm=$("#hd-menu"),ob=$("#openside"),pt=$(".ptitle");
     if(!sd||!lugar||!busca||!res||!hb||!hm||!ob||!pt)return;
-    if(dono){hb.appendChild(busca);hb.appendChild(res);hm.appendChild(ob)}
+    if(dono){hb.appendChild(busca);hb.appendChild(res);hm.appendChild(ob);var lp=$("#buscabtn");if(lp)hb.appendChild(lp)}   /* no celular a lupa do topo é a que abre a paleta (e por ela o Pergunte ao RAC); no computador, o campo */
     else{lugar.parentNode.insertBefore(busca,lugar.nextSibling);busca.parentNode.insertBefore(res,busca.nextSibling);pt.insertBefore(ob,pt.firstChild)}
     var mini=false;try{mini=localStorage.getItem("rac-lado-mini")==="1"}catch(e){}
     document.documentElement.classList.toggle("lado-mini",!!dono&&mini);hdTemaAtualiza()}

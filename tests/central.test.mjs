@@ -106,8 +106,9 @@ test("022: o histórico de segurança só acrescenta, só a própria conta lê, 
 test("backup: as tabelas do site são as do núcleo e cobrem o backup do servidor; o que é segredo ou interno fica fora", () => {
   const nomes = N.SEG_TABELAS.map((d) => d.t);
   assert.match(sis, /var BKP_TABELAS=NUCLEO\.SEG_TABELAS\.map/);
-  const servidor = JSON.parse(/for \(const t of (\[[^\]]+\])\)/.exec(ler("supabase/functions/garmin/index.ts"))[1].replace(/'/g, '"'));
-  for (const t of servidor) assert.ok(nomes.includes(t), `${t} está no backup do servidor e falta no do site`);
+  /* desde a 105 o servidor não tem lista própria: segue seguranca_catalogo.backup (o mesmo de SEG_TABELAS, conferido em seguranca_catalogo), menos mf_* e inbox_* */
+  const g = ler("supabase/functions/garmin/index.ts");
+  assert.match(g, /adm\.rpc\("rac_backup_tabelas"/); assert.ok(!/for \(const t of \["/.test(g), "nenhuma lista fixa de tabelas");
   for (const t of ["push_inscricoes", "rac_segredos", "membros", "erros", "rotina_log", "ia_uso", "ia_config", "ia_cobranca", "newsletter_avisos", "seguranca_eventos"]) assert.ok(!nomes.includes(t), `${t} não entra no backup`);
   assert.deepEqual(Object.keys(N.SEG_CHAVES_FORA).sort(), ["atalho", "googleMaps"]);
   assert.match(sis, /NUCLEO\.segLimpar\(t,l0\)/, "o .zip também sai sem segredos");

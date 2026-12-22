@@ -40,3 +40,10 @@ No Inbox do RAC, ao ler uma mensagem, **"Guardar na Caixa de entrada"** cria uma
 - A chave é longa e aleatória; o RAC guarda só o hash (`pessoal.atalho`). Perdeu o iPhone: crie uma chave nova (a antiga para na hora).
 - O atalho nunca recebe dados de volta além da frase de confirmação.
 - Validação de cada atalho é no iPhone real; nada aqui foi provado só no Chromium.
+
+## Napper pelo atalho (22/12/2026)
+O Napper não tem API, atalho nem envio automático: o toque em Exportar continua sendo da pessoa. Depois dele, tudo é automático: Napper → Conta → Exportar → **Medidas** (ou Registros) → Compartilhar → **RAC guarda**.
+- **Medidas** viram registros de peso e medidas da Olivia; dia que já tem medida guardada não muda.
+- **Registros** entram no histórico (`bebe`), sem duplicar.
+- Se o RAC não reconhecer o arquivo com certeza (só um tipo de medida, unidade em libras, data ambígua ou fora da vida da Olivia, coluna desconhecida), ele vai para a Caixa de entrada, como qualquer outro. Também dá para importar em Olivia → Crescimento e vacinas.
+- Leitura: `NUCLEO.napperArquivo` (`nucleo.js`), a mesma no servidor por `scripts/nucleo_servidor.mjs`.

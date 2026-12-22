@@ -84,25 +84,15 @@
   /* este aparelho: inscrição de push (a mesma de antes, que ficava em Sistema) */
   function ajAparelho(){
     var st=h("p",{class:"rac-t-sec",role:"status",text:"Conferindo este aparelho…"}),at=rkBtn("pri","Ativar neste aparelho",{hidden:""}),te=rkBtn("sec","Mandar um teste",{hidden:""}),de=rkBtn("ter","Desativar neste aparelho",{hidden:""});
-    var pode="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
-    function reg(){return Promise.race([navigator.serviceWorker.ready,new Promise(function(_,n){setTimeout(function(){n(new Error("o app ainda está se instalando; recarregue a página"))},5000)})])}
-    function chamar(corpo){return SB.functions.invoke("garmin",{body:corpo}).then(function(r){
-      if(r.error){var c=r.error.context;return (c&&c.json?c.json().catch(function(){return {}}):Promise.resolve({})).then(function(j){throw new Error(j.erro||r.error.message)})}
-      if(r.data&&r.data.erro)throw new Error(r.data.erro);return r.data})}
-    function bytes(b64){var s=atob(b64.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((b64.length+3)%4)),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
-    function estado(){
-      if(!pode){st.textContent="Este navegador não recebe notificações do site."+(/iPhone|iPad/.test(navigator.userAgent)?" No iPhone, instale o site na tela de início (Compartilhar → Adicionar à Tela de Início) e abra por lá.":"");return}
-      reg().then(function(r){return r.pushManager.getSubscription()}).then(function(s){at.hidden=!!s;te.hidden=de.hidden=!s;at.disabled=false;
-        st.textContent=s?"✓ Este aparelho recebe as notificações.":Notification.permission==="denied"?"As notificações do site estão bloqueadas nas configurações do navegador. Libere lá e volte aqui.":"Este aparelho não recebe notificações."})
+    function estado(){pushAp.estado().then(function(e){
+        if(e==="sem_suporte"){st.textContent="Este navegador não recebe notificações do site."+(/iPhone|iPad/.test(navigator.userAgent)?PUSH_IPHONE:"");return}
+        var on=e==="ligado";at.hidden=on;te.hidden=de.hidden=!on;at.disabled=false;
+        st.textContent=on?"✓ Este aparelho recebe as notificações.":e==="bloqueado"?"As notificações do site estão bloqueadas nas configurações do navegador. Libere lá e volte aqui.":"Este aparelho não recebe notificações."})
         .catch(function(e){st.textContent="Não consegui conferir ("+e.message+")."})}
     at.onclick=function(){at.disabled=true;st.textContent="Pedindo permissão…";
-      /* o pedido de permissão precisa sair direto do toque (exigência do iPhone) */
-      Notification.requestPermission().then(function(perm){if(perm!=="granted")throw new Error("a permissão não foi dada");return Promise.all([reg(),chamar({tipo:"push_chave"})])})
-        .then(function(r){return r[0].pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(r[1].publica)})})
-        .then(function(s){var j=s.toJSON();return SB.from("push_inscricoes").upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,aparelho:navigator.userAgent.slice(0,160)},{onConflict:"endpoint"}).then(sbOk)})
-        .then(function(){estado();AJ.aparelhos=null;ajCarregarAparelhos()},function(e){at.disabled=false;logErro("notificações",e);st.textContent="Não consegui ativar: "+e.message})};
-    te.onclick=function(){te.disabled=true;st.textContent="Mandando…";chamar({tipo:"push_teste"}).then(function(d){st.textContent="Teste: "+d.resultado+". Deve chegar em alguns segundos."},function(e){st.textContent="Não consegui mandar: "+e.message}).then(function(){te.disabled=false})};
-    de.onclick=function(){reg().then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(!s)return;return SB.from("push_inscricoes").delete().eq("endpoint",s.endpoint).then(function(){return s.unsubscribe()})})
+      pushAp.ativar().then(function(){estado();AJ.aparelhos=null;ajCarregarAparelhos()},function(e){at.disabled=false;logErro("notificações",e);st.textContent="Não consegui ativar: "+e.message})};
+    te.onclick=function(){te.disabled=true;st.textContent="Mandando…";pushAp.chamar({tipo:"push_teste"}).then(function(d){st.textContent="Teste: "+d.resultado+". Deve chegar em alguns segundos."},function(e){st.textContent="Não consegui mandar: "+e.message}).then(function(){te.disabled=false})};
+    de.onclick=function(){pushAp.desativar()
       .then(function(){estado();AJ.aparelhos=null;ajCarregarAparelhos()},function(e){st.textContent="Não consegui desativar: "+e.message})};
     estado();return rkCard("Este aparelho",h("div",{class:"stack"},st,h("div",{class:"aj-botoes"},at,te,de)),{variante:"plano"})}
   function ajCarregarAparelhos(){if(AJ.aparelhos!=null&&AJ.telegram!=null)return;
@@ -127,7 +117,7 @@
     var tipos=h("div",{class:"aj-tipos"});
     c.tipos.forEach(function(t){tipos.appendChild(ajTipo(c,t,cp))});
     card.appendChild(tipos);return card}
-  function ajTipo(c,t,cp){var via=t.canal==="push"?"Notificação própria":"Linha do resumo";
+  function ajTipo(c,t,cp){var via=t.casa?"Notificação própria, só no aparelho da Fernanda; ela ativa em Compras → Resumo":t.canal==="push"?"Notificação própria":"Linha do resumo";
     if(t.fonte&&t.fonte!=="inbox"){var lig=ajFonteLigada(t.fonte,t.k);
       var ch=ajChave(t.nome,lig,function(v){ajFonteGravar(t.fonte,t.k,v);setTimeout(ajNotificacoes,0)},{id:c.k+"-"+t.k,sub:via+(t.fonte==="resumos"?"":" · o mesmo ajuste da tela do módulo")});
       if(t.fonte!=="resumos")return ch;

@@ -46,7 +46,7 @@ O painel "Backup e portabilidade" do Sistema virou um atalho para cá (nada dupl
 
 | Opção | Custo | Situação |
 |---|---|---|
-| Backup do RAC no servidor (função `garmin`, todo domingo às 6h, cofre privado `backups`, guarda os 8 mais novos, lê de volta para conferir) | grátis | **já existe**, não foi alterado |
+| Backup do RAC no servidor (função `garmin`, todo domingo às 6h, cofre privado `backups`, guarda os 8 mais novos, lê de volta para conferir) | grátis | **já existe**; desde a 105 copia as tabelas do catálogo (`seguranca_catalogo.backup`), menos `mf_*` e `inbox_*`, que o servidor não lê e só saem no backup baixado no site; as que faltarem vão em `falhas` e aparecem na prévia da restauração |
 | Backup diário do Supabase (Database → Backups) | só no Pro (US$ 25/mês): 7 dias; Team: 14 | o projeto está no grátis: **não há** backup nativo |
 | Point-in-Time Recovery | add-on do Pro: ~US$ 100/mês (7 dias), 200 (14), 400 (28) | não contratado |
 | `supabase db dump` (CLI) | grátis | recomendação do Supabase para o plano grátis; precisa da senha do banco, então fica com o dono |

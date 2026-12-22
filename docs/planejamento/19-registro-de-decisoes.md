@@ -653,3 +653,12 @@ Pedido do dono. Configuração, tabela da equipe e limites em `docs/nuvem.md` ("
 - **Ferramentas em lista fechada, achado da revisão independente deste lote:** com `disallowedTools`, o `rac-dev` herdava o merge do GitHub liberado no `settings.json`. **Motivo:** "só o coordenador publica" não pode depender só de instrução; no shell ainda depende.
 - **Regras ajustadas por contradição:** pedido que já mostra a intenção de mudar uma decisão vale sobre o registro antigo; troca pontual de texto ou estilo dispensa a consulta ao RAC Knowledge.
 - **Como foi testado:** a mecânica, no Claude Code 2.1.354 com `scripts/agentes_conferir.mjs`; a escolha, num teste cego em que um Opus sem contexto recebeu o `CLAUDE.md`, as descrições e dez pedidos típicos. A escolha dentro de uma sessão nova do repositório ainda não foi observada.
+
+## 39. Plano de excelência, lotes 1 e 2 (22/12/2026)
+Plano e situação em `27-plano-de-excelencia.md`.
+- **O papel (dono ou casa) sai do último confirmado no aparelho quando a leitura falha; sem nenhum, não abre.** **Motivo:** uma falha de rede não pode mostrar as telas do dono à Fernanda.
+- **O que o banco recusa fica na fila, à vista, e a mesma linha espera a sua vez.** **Motivo:** a fila descartava em silêncio depois de tentar.
+- **O backup do servidor segue o catálogo por funções do banco com a senha das rotinas, sem Minhas Finanças nem Inbox.** **Motivo:** a lista fixa envelheceu; e copiar `mf_*` para o cofre daria à `service_role` o que a 091 fechou.
+- **A Fernanda recebe um único aviso, semanal, do gasto em Compras** (106). Substitui a decisão de 17/12/2026 só nesse ponto. **Motivo:** decisão do dono.
+- **A regra que o servidor usa é gerada do núcleo do site** (`scripts/nucleo_servidor.mjs`, conferida por teste). **Motivo:** duas cópias escritas à mão acabam dando totais diferentes.
+- **O diário da Olivia saiu da tela; o histórico fica guardado. O arquivo do Napper entra pelo atalho.** **Motivo:** decisão do dono; o Napper não oferece exportação automática.

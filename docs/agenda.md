@@ -60,3 +60,12 @@ DS-4.1 (13/11/2026): a primeira página migrada para o Design System depois do p
 - O Início (`#inicio`) continua com os cartões antigos "Próxima melhor ação" e "Agenda" (questão D-12, Início × RAC Hoje, em aberto): migrar o Início é outra etapa.
 - As classes `.rh-*` (abertura, indicadores, colunas 7/5) nasceram no piloto e foram **reaproveitadas** aqui; renomeá-las para um prefixo neutro é tarefa futura, sem mudança visual.
 - Próxima área da DS-4: **Saúde** (não iniciada).
+
+## Calendário do iPhone (22/12/2026)
+
+O cartão **No Calendário do iPhone** cria um endereço secreto que o app Calendário assina. Ele mostra a Agenda dos últimos 30 dias ao próximo ano, só para ver, e o iPhone relê sozinho de tempos em tempos
+(quem decide quando é o iOS). Lembrete com hora vira evento de 30 minutos no horário de Brasília; o resto ocupa o dia inteiro. Ficam de fora: contas, boletos, validade de remédio e avisos do sistema.
+
+- O endereço funciona como uma senha: quem o tem vê a agenda sem login. Aparece uma vez só; o banco guarda apenas o SHA-256 (`pessoal.calendario`), que não entra em nenhum backup.
+- **Criar outro endereço** ou **Desligar** corta o anterior na leitura seguinte (o iPhone pode manter o que já tinha baixado até a assinatura ser apagada nele).
+- Endereço errado ou desligado: 404. Falha de leitura: 503, e o iPhone mantém o que já tinha em vez de esvaziar.

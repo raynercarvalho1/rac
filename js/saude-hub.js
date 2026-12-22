@@ -524,6 +524,7 @@
       var bt=rkBtn("fantasma","Atualizar agora");bt.onclick=function(){shSincronizar(S)};S.bt=bt;S.hero.appendChild(h("div",{class:"rh-hero-acoes"},bt));S.aviso.innerHTML="";b.appendChild(h("div",{class:"rh-largo"},rkEstado("vazio","Nenhum registro seu do relógio (a partir de "+dataBR(NUCLEO.SAU_MARCO.data)+").")));return}
     var C=shContexto();shAbertura(S,C);shAviso(S,C);S.raiz.classList.toggle("sh-oculto",C.pr.ocultar);
     try{SH_ABA_FN[SH.aba](C,S).forEach(function(n){if(n)b.appendChild(n)})}catch(e){logErro("saúde (aba "+SH.aba+")",e);b.appendChild(h("div",{class:"rh-largo"},rkEstado("erro","Não consegui montar esta área ("+e.message+").")))}
+    if(SH.aba==="evolucao"&&!C.pr.ocultar&&typeof precisa==="function"){var cs=h("div",{class:"rh-largo"});b.appendChild(cs);precisa(["consulta"]).then(function(){consSaude(cs,D.dias,D.ativs)},function(e){logErro("consulta",e)})}
     b.appendChild(h("p",{class:"rh-largo rac-t-legenda",text:NUCLEO.SAU_LIMITE}))}
   /* "Atualizar agora": o mesmo pedido de sempre à função garmin (dias e treinos); depois relê o banco */
   function shSincronizar(S){if(SAUDE.sinc)return;if(S.bt)S.bt.disabled=true;

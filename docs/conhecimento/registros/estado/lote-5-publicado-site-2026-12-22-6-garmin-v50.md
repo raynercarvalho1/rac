@@ -3,7 +3,7 @@ titulo: Lote 5 publicado (site 2026-12-22.6, garmin v50)
 tipo: estado
 categoria: Site
 tags: publicacao, versao, agenda
-estado: ativo
+estado: substituido
 origem: PR #339
 data: 2026-12-22
 ---

@@ -1,5 +1,5 @@
 ---
-titulo: Lembrete com hora: push só do dono, sem tabela nova
+titulo: Lembrete com hora: aviso só do dono
 tipo: decisao
 categoria: Arquitetura
 tags: lembrete, notificacao, agenda, cron

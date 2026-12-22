@@ -343,7 +343,7 @@
   /* ===== Tela do RAC Hoje (#rachoje). Abrir a tela só LÊ (coletor, regras do núcleo, cache deste aparelho e o histórico em ia_custos):
      a IA só é chamada pelos botões "Analisar" e "Perguntar", depois de uma confirmação explícita, e nunca no lugar de um erro
      aparece uma análise simulada. Só do dono. ===== */
-  var HJ={x:null,corpo:null,sel:null,ocupado:false,erro:null,aviso:"",cfg:undefined,exibida:null,slotHist:null,slotPend:null,slotAviso:null,tmr:null,cart:{},retro:null,treino:undefined,extras:{},slotMudou:null,auto:false,autoVerificando:false,autoMotivo:"",vis:false};
+  var HJ={x:null,corpo:null,sel:null,ocupado:false,erro:null,aviso:"",cfg:undefined,exibida:null,slotHist:null,slotPend:null,slotAviso:null,tmr:null,cart:{},retro:null,treino:undefined,extras:{},feitos:{},editando:false,slotMudou:null,auto:false,autoVerificando:false,autoMotivo:"",vis:false};
   /* "Dados recentes" só com data conferida (ou registro de hoje); "Leitura realizada" é só leitura concluída, o dado pode ser antigo */
   var HJ_ESTADOS={ok:"Dados recentes",lida:"Leitura realizada",parcial:"Leitura parcial",vazia:"Sem dados",falhou:"Falhou",desatualizada:"Desatualizada",ausente:"Não lida"};
   var HJ_PRIO={alta:"Alta",media:"Média","média":"Média",baixa:"Baixa"};
@@ -438,15 +438,38 @@
   /* prioridades: as mesmas regras do núcleo (x.itens), cada linha leva ao módulo do dado; as 5 primeiras, o resto sob demanda */
   /* Itens do dia (Lote 4): os 3 mais importantes pelas regras do núcleo (x.itens), cada um tocável e levando ao módulo; "ver todos" abre o resto no mesmo lugar.
      Substituiu o cartão Prioridades do dia (as regras de prioridade são as mesmas). */
+  /* Resolver sem sair do Hoje (Lote 3 da excelência, 22/12/2026). Concluir: tarefa da casa, lembrete e follow-up (os mesmos caminhos da Lista e da Agenda). Adiar: qualquer item some
+     do Hoje até amanhã (pessoal.hojeAdiados), sem mudar prazo nem registro. Os dois têm Desfazer (o aviso da Agenda, agdAviso). HJ.feitos segura o concluído enquanto a leitura guardada é a antiga. */
+  function hjFiltrar(x){if(!x)return x;if(!x.todos)x.todos=x.itens||[];
+    var s=NUCLEO.hojeSepararAdiados(x.todos.filter(function(it){return !HJ.feitos[NUCLEO.hojeChaveItem(it)]}),typeof PESSOAL!=="undefined"&&PESSOAL?PESSOAL.hojeAdiados:null,x.hoje);x.itens=s.itens;x.adiados=s.adiados;return x}
+  function hjConcluir(it){var k=NUCLEO.hojeChaveItem(it),nome=it.titulo;
+    return precisa(["agenda"]).then(function(){
+      if(it.tid){var marcar=function(sim){return bancoOuFila({t:"lista",acao:"update",id:it.tid,dados:{feito:sim,feito_em:sim?new Date().toISOString():null}})};
+        return marcar(true).then(function(){return function(){return marcar(false)}})}
+      var ref=it.cid?{cid:it.cid}:{lid:it.lid},antes=proximaCopia(ref);if(!antes)throw new Error("o registro não está mais aqui");
+      proximaAcao("feito",ref);return function(){proximaDesfazer(ref,antes);return Promise.resolve()}})
+      .then(function(voltar){HJ.feitos[k]=1;hjDesenhar();
+        agdAviso("Feito: "+nome,function(){voltar().then(function(){delete HJ.feitos[k];hjDesenhar();agdAviso("Desfeito: "+nome)},function(e){hjAcaoFalhou(e)})})})
+      .catch(function(e){hjDesenhar();hjAcaoFalhou(e)})}
+  function hjAcaoFalhou(e){logErro("hoje",e);if(typeof agdAviso==="function")agdAviso("Não consegui salvar ("+NUCLEO.erroHumano(e)+").")}
+  function hjAdiar(it,ate){var hoje=HJ.x.hoje;pessoalGravar("hojeAdiados",NUCLEO.hojeAdiar(PESSOAL.hojeAdiados,it,hoje,ate));hjDesenhar();
+    if(ate)precisa(["agenda"]).then(function(){agdAviso("Adiado para amanhã: "+it.titulo,function(){hjAdiar(it,null)})},function(e){logErro("hoje",e)})}
+  function hjAcoes(li,it){var cx=h("span",{class:"rh-acoes"}),feito=it.tid||it.lid||it.cid;
+    function bt(rot,txt,fn){var b=rkBtn(rot==="Concluir"?"sec":"ter",rot,{"aria-label":txt+": "+it.titulo});b.onclick=function(){[].forEach.call(cx.querySelectorAll("button"),function(y){y.disabled=true});fn()};cx.appendChild(b)}
+    if(feito)bt("Concluir","Concluir",function(){hjConcluir(it)});
+    bt("Adiar","Adiar para amanhã",function(){hjAdiar(it,maisDias(HJ.x.hoje,1))});li.className=(li.className?li.className+" ":"")+"rh-it";li.appendChild(cx)}
   function hjCardItens(x){var itens=x.itens||[],corpo=h("div",{class:"rac-pilha",style:"gap:8px"});
     function linha(it){var d=hjPrazoTxt(it),nv=String(it.nivel).replace("é","e");
       return {titulo:it.titulo,sub:[d,it.sub].filter(Boolean).join(" · "),href:hjDestino(it),cat:NUCLEO.catDe({area:it.area}),marca:nv==="alta"?"alta":nv==="media"?"media":null,
         meta:rkSelo(nv==="alta"?"erro":nv==="media"?"aviso":"neutro",HJ_PRIO[it.nivel]||it.nivel)}}
-    if(!itens.length)corpo.appendChild(rkEstado("vazio","Nada pedindo atenção nas fontes lidas."));
-    else{var lista=h("div",null,rkLista(itens.slice(0,3).map(linha)));corpo.appendChild(lista);
+    function pintar(l){var ul=rkLista(l.map(linha));if(HJ.x&&HJ.x.hoje)l.forEach(function(it,i){hjAcoes(ul.children[i],it)});return ul}
+    if(!itens.length)corpo.appendChild(rkEstado("vazio",(x.adiados||[]).length?"Tudo resolvido por hoje.":"Nada pedindo atenção nas fontes lidas."));
+    else{var lista=h("div",null,pintar(itens.slice(0,3)));corpo.appendChild(lista);
       if(itens.length>3){var mais=rkBtn("ter","ver todos ("+itens.length+")",{"aria-expanded":"false"}),aberto=false;
-        mais.onclick=function(){aberto=!aberto;lista.innerHTML="";lista.appendChild(rkLista((aberto?itens:itens.slice(0,3)).map(linha)));mais.textContent=aberto?"mostrar menos":"ver todos ("+itens.length+")";mais.setAttribute("aria-expanded",aberto?"true":"false")};
+        mais.onclick=function(){aberto=!aberto;lista.innerHTML="";lista.appendChild(pintar(aberto?itens:itens.slice(0,3)));mais.textContent=aberto?"mostrar menos":"ver todos ("+itens.length+")";mais.setAttribute("aria-expanded",aberto?"true":"false")};
         corpo.appendChild(mais)}}
+    var ad=x.adiados||[];if(ad.length){var volta=rkBtn("ter",ad.length===1?"1 adiado para depois · mostrar":ad.length+" adiados para depois · mostrar");
+      volta.onclick=function(){pessoalGravar("hojeAdiados",{});hjDesenhar()};corpo.appendChild(volta)}
     var c=hjRecolhivel(rkCard("Itens do dia",corpo,{sub:"Pelas regras do RAC (atraso, prazo e área), sem IA. Toque num item para abrir.",classe:"rh-largo"}),"Itens do dia");c.id="rh-itens";return c}
   /* O que mudou desde ontem (Lote 4): subiu para logo abaixo dos itens. Linhas por regra (x.mudancas) mais as das fontes que chegam depois (HJ.extras, por hjMudouAdd): prontidão, treino de
      ontem, compras de ontem, MBA e esportes. São só de exibição: nunca entram no pacote de fatos da IA. 5 à vista e "ver mais"; toda linha leva ao módulo. */
@@ -497,7 +520,22 @@
     noticias:function(){return typeof wNoticias==="function"?wNoticias():null},
     /* Atividades recentes (vieram do Painel de Produtividade, 22/11/2026): só do dono */
     atividades:function(){return typeof wLazy==="function"?wLazy(["painel"],"wAtividadesRecentes"):null}};
-  function hjBloco(k){if(HJ.cart[k]!==undefined)return HJ.cart[k];var el=null;try{el=HJ_BLOCOS[k]?HJ_BLOCOS[k]():null}catch(e){logErro("hoje",e)}HJ.cart[k]=el||null;return HJ.cart[k]}
+  /* componente do catálogo da Minha Casa que o dono acrescentou pelo Personalizar (id "w:tipo"): só leitura, pelo mesmo contêiner (carregando, vazio, erro) */
+  function hjWidget(tipo){var c=h("div",{class:"rac-card rh-wid"},rkEstado("carregando","Carregando…"));
+    precisa(["widgets","widgets-base","widgets-modulos","widgets-sinais"]).then(function(){var def=WIDGETS[tipo];c.innerHTML="";
+      if(!def){c.appendChild(rkEstado("aviso","Este componente não existe mais. Retire-o em Personalizar."));return}
+      var cfg=NUCLEO.wsConfigNormalizar(def,(hjCartoes().widgets||{})[tipo]||{}).config,it={tipo:tipo,col:6,lin:0,config:cfg};
+      c.appendChild(h("div",{class:"rac-card-cab"},h("h3",{class:"rac-t-cartao",text:def.titulo})));
+      c.appendChild(widgetCorpo(def,it,{config:cfg,tamanho:{col:6,lin:0},edicao:false,usuario:{id:EU&&EU.id},espaco:null,ler:function(n,o){return fonteOuErro(n,o||{})},acessivel:function(){return true},abrir:function(a){location.hash=a}}));
+      hjRecolhivel(c,def.titulo)},
+      function(e){logErro("hoje",e);c.innerHTML="";c.appendChild(rkEstado("erro","Não consegui carregar este componente."))});
+    return c}
+  /* Personalizar sem sair do Hoje: o editor mora em js/ajustes.js (o mesmo de Ajustes → Hoje e Início) */
+  function hjPersonalizar(){var corpo=HJ.corpo;if(!corpo)return;HJ.editando=true;corpo.innerHTML="";corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("carregando","Abrindo…")));scrollTo(0,0);
+    precisa(["ajustes","widgets","widgets-base","widgets-modulos","widgets-sinais"]).then(function(){if(HJ.corpo!==corpo||!corpo.isConnected){HJ.editando=false;return}
+      ajPersonalizarHoje(corpo,function(){HJ.editando=false;Object.keys(HJ.cart).forEach(function(k){if(NUCLEO.crtWid(k))delete HJ.cart[k]});hjDesenhar();scrollTo(0,0)})},
+      function(e){HJ.editando=false;logErro("hoje",e);hjDesenhar()})}
+  function hjBloco(k){if(HJ.cart[k]!==undefined)return HJ.cart[k];var el=null,wt=NUCLEO.crtWid(k);try{el=wt?hjWidget(wt):HJ_BLOCOS[k]?HJ_BLOCOS[k]():null}catch(e){logErro("hoje",e)}HJ.cart[k]=el||null;return HJ.cart[k]}
   /* a configuração do dono (Ajustes → Hoje e Início): ordem e ocultos, sempre conferidos pelo núcleo */
   function hjCartoes(){return NUCLEO.crtLer(typeof PESSOAL!=="undefined"&&PESSOAL?PESSOAL.cartoes:null).hoje}
   function hjCartaoVisivel(k){return NUCLEO.crtVisiveis(hjCartoes()).indexOf(k)>=0}
@@ -559,7 +597,7 @@
     }).catch(function(e){corpo.innerHTML="";corpo.appendChild(rkEstado("erro","Não consegui montar a retrospectiva agora. O resto do RAC Hoje continua valendo."));logErro("hoje (semana)",e)});
     return c}
   function hjDesenhar(){
-    var x=HJ.x,corpo=HJ.corpo;if(!x||!corpo)return;corpo.innerHTML="";
+    var x=HJ.x,corpo=HJ.corpo;if(!x||!corpo||HJ.editando)return;corpo.innerHTML="";hjFiltrar(x);
     var hist=hojeHistorico(),a=hist.filter(function(y){return y.chave===HJ.sel})[0]||hist[0]||null,pacote=hojePacote(x),def=a?NUCLEO.hojeDefasagem(a,pacote,x.hoje,Date.now()):null,
       uteis=NUCLEO.hojeFontesUteis(x.estados),qual=NUCLEO.hojeQualidadeFontes(x.estados),prev=hojePrever(x,"",false);
     /* 0. abertura: saudação, o dia numa frase, contexto e as duas ações de sempre (reler as fontes, custos de IA) */
@@ -580,9 +618,10 @@
     var cx={a:a,def:def,prev:prev,hist:hist,pacote:pacote,uteis:uteis,qual:qual},vis=NUCLEO.crtVisiveis(hjCartoes()),nomes={};
     NUCLEO.CRT_HOJE.forEach(function(c){nomes[c.id]=c.nome});
     NUCLEO.crtTrechos(vis,NUCLEO.CRT_HOJE).forEach(function(t){
-      if(t.blocos){var g=h("section",{class:"rh-blocos","aria-label":t.blocos.map(function(k){return nomes[k]}).join(", ")});
+      if(t.blocos){var g=h("section",{class:"rh-blocos","aria-label":t.blocos.map(function(k){return nomes[k]||"Componente"}).join(", ")});
         t.blocos.forEach(function(k){var el=hjBloco(k);if(el)g.appendChild(el)});if(g.children.length)corpo.appendChild(g);return}
       try{var el=HJ_LARGOS[t.id](x,cx);if(el)corpo.appendChild(el)}catch(e){logErro("hoje",e)}});
+    var pers=rkBtn("ter","✎ Personalizar esta tela");pers.onclick=hjPersonalizar;corpo.appendChild(h("div",{class:"rh-largo rh-pers"},pers));
     hjPintarAviso();   /* o aviso das chamadas em curso mora no cartão da análise (se ele estiver na tela) */
     if(!vis.length)corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("vazio","Todos os cartões do RAC Hoje estão ocultos.",rkLink("sec","Escolher os cartões","#ajustes/inicio"))))}
   /* Nota (18/12/2026, pedido do dono): a nota fixa saiu da Minha Casa e mora aqui, logo abaixo do tempo. Guardada em pessoal["nota-hoje"] ({titulo, texto}), só do dono;
@@ -818,11 +857,13 @@
       var sim=h("button",{type:"button",class:"ghostbtn pri",text:"Confirmar e ligar"}),nao=h("button",{type:"button",class:"ghostbtn",text:"Cancelar"});
       sim.onclick=function(){pessoalGravar("hojeIaAuto",true);hjDesenhar();hjAutoTentar()};nao.onclick=function(){hjDesenhar()};caixa.appendChild(h("div",{class:"vfil"},sim,nao))};
     caixa.appendChild(b);return caixa}
-  function hjCarregar(forcar){var corpo=HJ.corpo;corpo.innerHTML="";if(forcar){HJ.cart={};HJ.retro=null;HJ.treino=undefined;HJ.extras={}}corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("carregando","Lendo as fontes do dia…")));
+  function hjCarregar(forcar){var corpo=HJ.corpo;corpo.innerHTML="";if(forcar||(typeof ATU!=="undefined"&&ATU.fresco)){HJ.feitos={}}if(forcar){HJ.cart={};HJ.retro=null;HJ.treino=undefined;HJ.extras={}}corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("carregando","Lendo as fontes do dia…")));
     return hjConfig().then(function(){return hojeMontar(forcar)}).then(function(x){HJ.x=x;hjDesenhar();hjAutoTentar()})
       .catch(function(e){corpo.innerHTML="";corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("erro","Não consegui carregar agora.",h("div",{class:"rac-linha-flex"},rkBtn("sec","tentar de novo",{onclick:null}),e?h("span",{class:"rac-t-mono",text:"Detalhe técnico: "+(e.message||e)}):null))));
         var b=corpo.querySelector("button");if(b)b.onclick=function(){hjCarregar(forcar)};logErro("hoje",e)})}
-  function renderHoje(){var root=$("#rachoje-view");root.innerHTML="";
+  function renderHoje(){var root=$("#rachoje-view");
+    if(HJ.editando&&isOwner()&&!HOJE.suspenso&&typeof AJ!=="undefined"&&AJ.crtTela&&HJ.corpo&&HJ.corpo.isConnected)return;   /* a atualização automática não apaga o que está sendo personalizado */
+    HJ.editando=false;root.innerHTML="";
     if(!isOwner()){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"O RAC Hoje é só da conta do dono."})));return}
     if(HOJE.suspenso){hojeOuvir();hjSessaoAviso(root);return}/* sessão mudou em outra aba: nada é lido nem mostrado */
     if(!HJ.ocupado){HJ.erro=null;HJ.aviso="";HJ.sel=null}

@@ -20,3 +20,21 @@
     tmo=setTimeout(function(){if(!fim)erro(new Error("demorou demais"))},15000);
     try{Promise.resolve(def.renderizar(ctx)).then(resolver,erro)}catch(e){erro(e)}
     return caixa}
+  /* o formulário da configuração de um widget (usado pela Minha Casa e pelo Personalizar do RAC Hoje): põe os campos em corpo; ler() devolve a configuração escolhida */
+  function widgetForm(def,config,corpo){var campos={},it={config:config};
+    def.config.forEach(function(c){var v=it.config[c.chave],el,rot=h("label",null,c.rotulo);
+      if(c.tipo==="periodo"){el=h("select");[["hoje","Hoje"],["7d","7 dias"],["30d","30 dias"],["mes","Este mês"],["12m","12 meses"]].forEach(function(o){el.appendChild(h("option",{value:o[0],text:o[1],selected:o[0]===v?"":null}))})}
+      else if(c.tipo==="selecao"&&c.multiplo){el=h("div",{class:"wk-checks",role:"group","aria-label":c.rotulo});(c.opcoes||[]).forEach(function(o){var val=o.valor!==undefined?o.valor:o,ck=h("input",{type:"checkbox",value:val,checked:(v||[]).indexOf(val)>=0?"":null});el.appendChild(h("label",{class:"wk-check"},ck,o.rotulo||val))})}
+      else if(c.tipo==="selecao"){el=h("select");(c.opcoes||[]).forEach(function(o){var val=o.valor!==undefined?o.valor:o;el.appendChild(h("option",{value:val,text:o.rotulo||val,selected:val===v?"":null}))})}
+      else if(c.tipo==="numero"){el=h("input",{type:"number",min:c.min,max:c.max,value:v})}
+      else if(c.tipo==="booleano"){el=h("input",{type:"checkbox",checked:v?"":null})}
+      else if(c.longo){el=h("textarea",{rows:"4",maxlength:String(c.max||500)});el.value=v||""}
+      else{el=h("input",{type:"text",maxlength:String(c.max||120),value:v||""})}
+      campos[c.chave]={el:el,c:c};rot.appendChild(el);corpo.appendChild(rot);if(c.ajuda)corpo.appendChild(h("p",{class:"sub",text:c.ajuda}))});
+    return {ler:function(){var cfg=NUCLEO.wsClonar(config);
+      Object.keys(campos).forEach(function(k){var c=campos[k].c,el=campos[k].el;
+        if(c.tipo==="numero")cfg[k]=el.value===""?undefined:Number(el.value);else if(c.tipo==="booleano")cfg[k]=el.checked;
+        else if(c.tipo==="selecao"&&c.multiplo)cfg[k]=[].slice.call(el.querySelectorAll("input:checked")).map(function(i){return i.value});
+        else if(c.tipo==="selecao"){var o=(c.opcoes||[]).filter(function(o){return String(o.valor!==undefined?o.valor:o)===el.value})[0];cfg[k]=o?(o.valor!==undefined?o.valor:o):el.value}
+        else cfg[k]=el.value});
+      return cfg}}}

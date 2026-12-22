@@ -2166,7 +2166,10 @@
   /* prioridade: atrasado > hoje > amanhã > 3 dias > semana > sem data, com peso por área; vale só para o prazo real (os outros: priPontos) */
   function hojePrioridade(it){return priPontos(it.prazo||"real",it.dias,it.area,it.extra)}
   function hojeNivel(p){return p>=90?"alta":p>=45?"média":"baixa"}
+  /* o registro por trás do item, para o RAC Hoje concluir sem abrir o módulo: cid = candidatura (follow-up), lid = lembrete, tid = tarefa da casa */
+  var HOJE_IDS=["cid","lid","tid"];
   function hojeItem(o,hoje){var it={area:o.area,titulo:String(o.titulo||"").trim(),data:o.data||null,sub:o.sub||"",fonte:o.fonte,extra:o.extra||0,href:o.href||"",prazo:o.prazo||"real"};
+    HOJE_IDS.forEach(function(k){if(o[k])it[k]=o[k]});
     it.dias=it.data?hojeDias(hoje,String(it.data).slice(0,10)):null;it.p=hojePrioridade(it);it.nivel=PRI_NIVEL_HOJE[priNivel(it.prazo,it.dias,it.p)];it.fontes=[o.fonte];return it}
   /* follow-up de uma candidatura do funil: "nenhum" (nada a fazer), "ativo" (vence até 10 dias atrás ou ainda vai vencer) ou "sem_retorno" (venceu há mais de 10 dias).
      Só a coluna "candidatei" gera follow-up; qualquer resultado preenchido (aprovado, recusado, sem retorno, vaga cancelada, desisti) ou o follow-up já feito encerra.
@@ -2208,8 +2211,15 @@
       if(!achou)ordem.forEach(function(o){var a=hojeChaveItem(o).split("|"),b=k.split("|");if(!achou&&a[1]===b[1]&&a[0]&&b[0]&&(a[0].indexOf(b[0])>=0||b[0].indexOf(a[0])>=0))achou=o});
       if(!achou){var c={};Object.keys(it).forEach(function(x){c[x]=it[x]});c.fontes=it.fontes.slice();por[k]=c;ordem.push(c);return}
       it.fontes.forEach(function(f){if(achou.fontes.indexOf(f)<0)achou.fontes.push(f)});
-      if(it.p>achou.p){achou.p=it.p;achou.nivel=it.nivel}if(it.titulo.length>achou.titulo.length)achou.titulo=it.titulo;if(!achou.sub&&it.sub)achou.sub=it.sub});
+      if(it.p>achou.p){achou.p=it.p;achou.nivel=it.nivel}if(it.titulo.length>achou.titulo.length)achou.titulo=it.titulo;if(!achou.sub&&it.sub)achou.sub=it.sub;
+      HOJE_IDS.forEach(function(x){if(!achou[x]&&it[x])achou[x]=it[x]})});
     return ordem}
+  /* "Adiar" no RAC Hoje (Lote 3 da excelência): o item some da tela até o dia escolhido; o prazo e o registro dele NÃO mudam. mapa = pessoal.hojeAdiados {chave:"AAAA-MM-DD"};
+     a chave leva título e data: se o prazo mudar, o item volta na hora. O que já venceu sai do mapa na próxima gravação (no máximo 60 guardados). */
+  function hojeAdiadosLer(mapa,hoje){var r={};if(mapa&&typeof mapa==="object"&&!Array.isArray(mapa))Object.keys(mapa).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(mapa[k])&&mapa[k]>hoje)r[k]=mapa[k]});return r}
+  function hojeAdiar(mapa,it,hoje,ate){var r=hojeAdiadosLer(mapa,hoje),k=hojeChaveItem(it);delete r[k];if(ate&&ate>hoje)r[k]=ate;
+    Object.keys(r).slice(0,-60).forEach(function(x){delete r[x]});return r}
+  function hojeSepararAdiados(itens,mapa,hoje){var m=hojeAdiadosLer(mapa,hoje),r={itens:[],adiados:[]};(itens||[]).forEach(function(it){(m[hojeChaveItem(it)]?r.adiados:r.itens).push(it)});return r}
   /* "Para hoje": só o que tem prazo hoje E aparece na Agenda (fonte agenda ou MBA, prazo real). Sugestão de treino, alerta de orçamento etc. têm data de hoje
      mas não são compromisso: contá-las fazia o Hoje dizer "1" enquanto a Agenda mostrava 0. */
   function hojePrazoHoje(itens){return (itens||[]).filter(function(i){return i&&i.dias===0&&i.prazo!=="informativo"&&(i.fontes||[i.fonte]).some(function(f){return f==="agenda"||f==="mba"})})}
@@ -2247,11 +2257,11 @@
   function hojeItens(f,hoje,extras){f=f||{};var l=[];
     /* "sem retorno" é só informação da Agenda; o prazo calculado (follow-up) já vem com a validade aplicada e nunca passa de um prazo real */
     if(f.agenda&&f.agenda.ok)(f.agenda.v||[]).forEach(function(e){if(e.semRetorno)return;var d=hojeDias(hoje,e.data);if(d<-30||d>14)return;
-      l.push(hojeItem({area:e.tipo,titulo:(e.pre&&!/^(Aula|Boleto|Responder|Aniversário de)$/.test(e.pre)?e.pre+": ":"")+e.t,data:e.data,sub:e.sub,fonte:"agenda",href:e.href,prazo:e.prazo},hoje))});
+      l.push(hojeItem({area:e.tipo,titulo:(e.pre&&!/^(Aula|Boleto|Responder|Aniversário de)$/.test(e.pre)?e.pre+": ":"")+e.t,data:e.data,sub:e.sub,fonte:"agenda",href:e.href,prazo:e.prazo,cid:e.acao==="followup"?e.cid:null,lid:e.lembrete&&e.lembrete.id},hoje))});
     if(f.mba&&f.mba.ok){var M=f.mba.v||{};(M.avals||[]).forEach(function(a){if(!a.feita)l.push(hojeItem({area:"mba",titulo:a.t+(a.disc?" ("+a.disc+")":""),data:a.ate,sub:"responder a avaliação do MBA",fonte:"mba"},hoje))});
       (M.aulas||[]).filter(function(a){return a.data>=hoje}).slice(0,2).forEach(function(a){l.push(hojeItem({area:"mba",titulo:a.t,data:a.data,sub:"aula às "+a.hora,fonte:"mba"},hoje))})}
     if(f.tarefas&&f.tarefas.ok)(f.tarefas.v||[]).forEach(function(t){var idade=t.criado?hojeDias(String(t.criado).slice(0,10),hoje):0;
-      l.push(hojeItem({area:"tarefa",titulo:"Tarefa: "+t.item,sub:idade>=7?"aberta há "+idade+" dias":"",fonte:"tarefas",extra:Math.min(idade,20)},hoje))});
+      l.push(hojeItem({area:"tarefa",titulo:"Tarefa: "+t.item,sub:idade>=7?"aberta há "+idade+" dias":"",fonte:"tarefas",tid:t.id,extra:Math.min(idade,20)},hoje))});
     if(f.compras&&f.compras.ok){var rec=(f.compras.v||[]).filter(function(c){return c.recorrencia_status==="a_confirmar"&&c.status!=="cancelado"});
       if(rec.length)l.push(hojeItem({area:"financas",titulo:"Confirmar "+rec.length+(rec.length===1?" recorrência":" recorrências")+" nas compras online",sub:rec.slice(0,3).map(function(c){return c.recorrencia_texto||c.loja}).join(", "),fonte:"compras",extra:10,href:"#compras"},hoje))}
     extras=extras||{};
@@ -7688,7 +7698,7 @@
     MON_PROCESSOS:MON_PROCESSOS,MON_JANELA_MS:MON_JANELA_MS,monCron:monCron,monCronProxima:monCronProxima,monCronAnterior:monCronAnterior,monDeRotina:monDeRotina,monDeNewsletter:monDeNewsletter,
     monDeRadar:monDeRadar,monDeFiscal:monDeFiscal,monDeInbox:monDeInbox,monDeGithub:monDeGithub,MON_RODANDO_MAX:MON_RODANDO_MAX,MON_CAT:MON_CAT,monPainel:monPainel,monFiltro:monFiltro,monRobos:monRobos,monAvaliar:monAvaliar,monResumo:monResumo,
     TREINO_OCULTOS:TREINO_OCULTOS,sauNomeTipo:sauNomeTipo,sauNomeAtiv:sauNomeAtiv,HOJE_FONTES:HOJE_FONTES,hojeReais:hojeReais,hojeEstadoFontes:hojeEstadoFontes,hojePrioridade:hojePrioridade,hojeNivel:hojeNivel,PRI_VALIDADE_CALC:PRI_VALIDADE_CALC,priPontos:priPontos,priNivel:priNivel,priId:priId,priFollowup:priFollowup,priItem:priItem,priOportunidade:priOportunidade,priOrdenar:priOrdenar,priSelecionar:priSelecionar,priSaude:priSaude,hojeItem:hojeItem,hojeDedup:hojeDedup,hojeOrdenar:hojeOrdenar,
-    hojeFinancas:hojeFinancas,hojeSaude:hojeSaude,hojeVagas:hojeVagas,hojeItens:hojeItens,hojePrazoHoje:hojePrazoHoje,hojeMudancas:hojeMudancas,hojeLimpar:hojeLimpar,hojeContexto:hojeContexto,hojeChave:hojeChave,hojeTextoChave:hojeTextoChave,hojeRuido:hojeRuido,hojeSemHoras:hojeSemHoras,hojeFontesUteis:hojeFontesUteis,hojeQualidadeFontes:hojeQualidadeFontes,HOJE_PESSOAIS:HOJE_PESSOAIS,
+    hojeFinancas:hojeFinancas,hojeSaude:hojeSaude,hojeVagas:hojeVagas,hojeItens:hojeItens,hojePrazoHoje:hojePrazoHoje,hojeChaveItem:hojeChaveItem,hojeAdiadosLer:hojeAdiadosLer,hojeAdiar:hojeAdiar,hojeSepararAdiados:hojeSepararAdiados,hojeMudancas:hojeMudancas,hojeLimpar:hojeLimpar,hojeContexto:hojeContexto,hojeChave:hojeChave,hojeTextoChave:hojeTextoChave,hojeRuido:hojeRuido,hojeSemHoras:hojeSemHoras,hojeFontesUteis:hojeFontesUteis,hojeQualidadeFontes:hojeQualidadeFontes,HOJE_PESSOAIS:HOJE_PESSOAIS,
     IA_AVISOS_PADRAO:IA_AVISOS_PADRAO,iaCustoChamada:iaCustoChamada,iaUsdFino:iaUsdFino,iaDiaBR:iaDiaBR,iaMonitor:iaMonitor,iaClasse:iaClasse,iaInformadoProvedor:iaInformadoProvedor,iaStatusCustos:iaStatusCustos,iaOpcoes:iaOpcoes,iaHistorico:iaHistorico,IA_CLASSES:IA_CLASSES,hojeDefasagem:hojeDefasagem,hojeCitados:hojeCitados,
     CO_LOJAS:CO_LOJAS,CO_CATEGORIAS:CO_CATEGORIAS,CO_DOC_NOME:CO_DOC_NOME,coCategoria:coCategoria,coNum:coNum,coData:coData,coPagamento:coPagamento,coRecorrencia:coRecorrencia,coLerTexto:coLerTexto,
     coLerNFe:coLerNFe,coLerCSV:coLerCSV,coConferir:coConferir,coNumeroPedido:coNumeroPedido,coDuplicata:coDuplicata,coLimparTexto:coLimparTexto,coLimparExtraido:coLimparExtraido,coMesclar:coMesclar,coDespesas:coDespesas,coRegra:coRegra,coValorDespesa:coValorDespesa,coResumo:coResumo,coRotulo:coRotulo,coDeBanco:coDeBanco,coPrecoLiquido:coPrecoLiquido,coMultipack:coMultipack,coDescontos:coDescontos,coSegmentoDe:coSegmentoDe,coPedidoNoPreco:coPedidoNoPreco,coItemNoPreco:coItemNoPreco,coRecorrencias:coRecorrencias,coPrecos:coPrecos,CO_GRAVAR_CAMPOS:CO_GRAVAR_CAMPOS,CO_GRAVAR_ITEM:CO_GRAVAR_ITEM,CO_GRAVAR_DOC:CO_GRAVAR_DOC,CO_DOC_TIPOS:CO_DOC_TIPOS,CO_GRAVAR_PROTEGIDOS:CO_GRAVAR_PROTEGIDOS,coOrigemDe:coOrigemDe,coItemGravar:coItemGravar,coPayloadGravar:coPayloadGravar,coDocPayload:coDocPayload,coPayloadSoDocs:coPayloadSoDocs,CO_COMPLEMENTO_CAMPOS:CO_COMPLEMENTO_CAMPOS,coComplementoAnexo:coComplementoAnexo,coDivergenciasAnexo:coDivergenciasAnexo,coPayloadAnexar:coPayloadAnexar,coErroGravar:coErroGravar,coLojaDe:coLojaDe,coItemTotal:coItemTotal,coItemHist:coItemHist,coNatureza:coNatureza,coProdutoResumo:coProdutoResumo,coDetalhe:coDetalhe,coCategoriaItem:coCategoriaItem,coPedidoPartes:coPedidoPartes,coDetalheLoja:coDetalheLoja,coDetalheCategoria:coDetalheCategoria,
@@ -7877,28 +7887,43 @@
   function crtIds(cat){return (cat||[]).map(function(c){return c.id})}
   function crtPadrao(cat){return {ordem:crtIds(cat),ocultos:[]}}
   /* ocultos sempre na ordem da lista: duas escolhas iguais dão o mesmo texto (o "sujo" da tela compara o texto) */
-  function crtArrumar(ordem,ocultos){return {ordem:ordem,ocultos:ordem.filter(function(k){return ocultos.indexOf(k)>=0})}}
-  function crtNormalizar(salvo,cat){var ids=crtIds(cat),s=salvo&&typeof salvo==="object"&&!Array.isArray(salvo)?salvo:{},ord=[];
-    (Array.isArray(s.ordem)?s.ordem:[]).forEach(function(k){if(ids.indexOf(k)>=0&&ord.indexOf(k)<0)ord.push(k)});
+  /* componentes que o dono acrescentou ao RAC Hoje (Lote 3 da excelência): id "w:"+tipo do catálogo de widgets (js/widgets.js), um de cada tipo; a configuração vai em cfg.widgets {tipo:{...}}.
+     Quem confere se o tipo existe e a configuração é a tela (o catálogo não mora no núcleo); tipo que sumir só não é desenhado. */
+  var CRT_WID_MAX=12;
+  function crtWid(id){var m=/^w:([a-z][a-z0-9._-]{1,40})$/.exec(String(id));return m?m[1]:null}
+  function crtArrumar(ordem,ocultos,widgets){var r={ordem:ordem,ocultos:ordem.filter(function(k){return ocultos.indexOf(k)>=0})},w={},n=0;
+    ordem.forEach(function(k){var t=crtWid(k),c=t&&widgets&&widgets[t];if(c&&typeof c==="object"&&!Array.isArray(c)){w[t]=c;n++}});if(n)r.widgets=w;return r}
+  function crtIncluir(cfg,tipo){var id="w:"+tipo;if(!crtWid(id)||cfg.ordem.indexOf(id)>=0||cfg.ordem.filter(crtWid).length>=CRT_WID_MAX)return cfg;return crtArrumar([id].concat(cfg.ordem),cfg.ocultos,cfg.widgets)}
+  function crtRetirar(cfg,id){if(!crtWid(id))return cfg;return crtArrumar(cfg.ordem.filter(function(k){return k!==id}),cfg.ocultos,cfg.widgets)}
+  function crtConfigurar(cfg,tipo,conf){var w={};Object.keys(cfg.widgets||{}).forEach(function(k){w[k]=cfg.widgets[k]});w[tipo]=conf;return crtArrumar(cfg.ordem.slice(),cfg.ocultos,w)}
+  function crtNormalizar(salvo,cat,livre){var ids=crtIds(cat),s=salvo&&typeof salvo==="object"&&!Array.isArray(salvo)?salvo:{},ord=[];
+    var nw=0;(Array.isArray(s.ordem)?s.ordem:[]).forEach(function(k){var w=livre&&crtWid(k);if(w&&nw>=CRT_WID_MAX)return;if((w||ids.indexOf(k)>=0)&&ord.indexOf(k)<0){ord.push(k);if(w)nw++}});
     /* cartão que o salvo não conhece (novo no catálogo): entra logo depois do vizinho de cima do padrão */
     ids.forEach(function(k,i){if(ord.indexOf(k)>=0)return;ord.splice(i?ord.indexOf(ids[i-1])+1:0,0,k)});
-    return crtArrumar(ord,Array.isArray(s.ocultos)?s.ocultos:[])}
+    return crtArrumar(ord,Array.isArray(s.ocultos)?s.ocultos:[],livre?s.widgets:null)}
   function crtVisiveis(cfg){return cfg.ordem.filter(function(k){return cfg.ocultos.indexOf(k)<0})}
-  function crtPara(cfg,id,pos){var o=cfg.ordem.filter(function(k){return k!==id});if(o.length===cfg.ordem.length)return cfg;pos=Math.max(0,Math.min(o.length,pos|0));o.splice(pos,0,id);return crtArrumar(o,cfg.ocultos)}
+  function crtPara(cfg,id,pos){var o=cfg.ordem.filter(function(k){return k!==id});if(o.length===cfg.ordem.length)return cfg;pos=Math.max(0,Math.min(o.length,pos|0));o.splice(pos,0,id);return crtArrumar(o,cfg.ocultos,cfg.widgets)}
   function crtPasso(cfg,id,d){var i=cfg.ordem.indexOf(id),j=i+d;if(i<0||j<0||j>=cfg.ordem.length)return cfg;return crtPara(cfg,id,j)}
-  function crtOcultar(cfg,id,sim){if(cfg.ordem.indexOf(id)<0)return cfg;var oc=cfg.ocultos.filter(function(k){return k!==id});if(sim)oc.push(id);return crtArrumar(cfg.ordem.slice(),oc)}
+  function crtOcultar(cfg,id,sim){if(cfg.ordem.indexOf(id)<0)return cfg;var oc=cfg.ocultos.filter(function(k){return k!==id});if(sim)oc.push(id);return crtArrumar(cfg.ordem.slice(),oc,cfg.widgets)}
   function crtIgual(a,b){return JSON.stringify(a)===JSON.stringify(b)}
   /* pessoal.cartoes → {hoje,inicio} conferidos */
-  function crtLer(salvo){var s=salvo&&typeof salvo==="object"?salvo:{},r={};Object.keys(CRT_TELAS).forEach(function(t){r[t]=crtNormalizar(s[t],CRT_TELAS[t])});return r}
+  function crtLer(salvo){var s=salvo&&typeof salvo==="object"?salvo:{},r={};Object.keys(CRT_TELAS).forEach(function(t){r[t]=crtNormalizar(s[t],CRT_TELAS[t],t==="hoje")});return r}
   /* o que gravar: só as telas fora do padrão ({} = tudo como veio) */
-  function crtGravavel(cfgs){var r={};Object.keys(CRT_TELAS).forEach(function(t){var c=cfgs&&cfgs[t];if(c&&!crtIgual(crtNormalizar(c,CRT_TELAS[t]),crtPadrao(CRT_TELAS[t])))r[t]=crtNormalizar(c,CRT_TELAS[t])});return r}
+  function crtGravavel(cfgs){var r={};Object.keys(CRT_TELAS).forEach(function(t){var c=cfgs&&cfgs[t];if(!c)return;c=crtNormalizar(c,CRT_TELAS[t],t==="hoje");if(!crtIgual(c,crtPadrao(CRT_TELAS[t])))r[t]=c});return r}
   /* a ordem visível em trechos: cartão largo sozinho; cartões "bloco" vizinhos juntos numa grade */
   function crtTrechos(vis,cat){var por={},r=[],run=null;(cat||[]).forEach(function(c){por[c.id]=c});
-    (vis||[]).forEach(function(k){if(!por[k])return;if(por[k].bloco){if(!run){run={blocos:[]};r.push(run)}run.blocos.push(k)}else{run=null;r.push({id:k})}});return r}
+    (vis||[]).forEach(function(k){var w=crtWid(k);if(!por[k]&&!w)return;if(w||por[k].bloco){if(!run){run={blocos:[]};r.push(run)}run.blocos.push(k)}else{run=null;r.push({id:k})}});return r}
   /* tela de abertura do dono: só uma das opções (páginas que existem e não estão pausadas); qualquer outra coisa é o padrão */
   function crtAbertura(salvo,opcoes,padrao){return typeof salvo==="string"&&(opcoes||[]).indexOf(salvo)>=0?salvo:padrao}
+  /* Medidor de uso das telas (Lote 3 da excelência): só quantas vezes cada página do dono foi aberta, por mês, sem conteúdo nem endereço. Guarda 3 meses por aparelho
+     (pessoal["uso-"+aparelho]: um aparelho nunca escreve no do outro, então não há conflito). */
+  function usoContar(m,mes,rota){var r={};if(m&&typeof m==="object")Object.keys(m).filter(function(k){return /^\d{4}-\d{2}$/.test(k)&&k!==mes}).sort().slice(-2).forEach(function(k){r[k]=m[k]});
+    var a={},b=m&&m[mes]||{};Object.keys(b).forEach(function(k){a[k]=b[k]});if(rota)a[rota]=(a[rota]||0)+1;r[mes]=a;return r}
+  /* soma os aparelhos: ids = páginas a mostrar (as sem nenhuma abertura aparecem com 0), da mais usada para a menos */
+  function usoResumo(aparelhos,ids){var s={};(aparelhos||[]).forEach(function(m){if(m&&typeof m==="object")Object.keys(m).forEach(function(k){var l=m[k];if(l&&typeof l==="object")Object.keys(l).forEach(function(r){if(typeof l[r]==="number")s[r]=(s[r]||0)+l[r]})})});
+    return (ids||[]).map(function(id){return {id:id,n:s[id]||0}}).sort(function(a,b){return b.n-a.n||a.id.localeCompare(b.id)})}
   var CRT_EXPORTA={CRT_HOJE:CRT_HOJE,CRT_INICIO:CRT_INICIO,CRT_TELAS:CRT_TELAS,crtIds:crtIds,crtPadrao:crtPadrao,crtNormalizar:crtNormalizar,crtVisiveis:crtVisiveis,crtPara:crtPara,crtPasso:crtPasso,
-    crtOcultar:crtOcultar,crtIgual:crtIgual,crtLer:crtLer,crtGravavel:crtGravavel,crtTrechos:crtTrechos,crtAbertura:crtAbertura};
+    crtOcultar:crtOcultar,crtIgual:crtIgual,crtLer:crtLer,crtGravavel:crtGravavel,crtTrechos:crtTrechos,crtAbertura:crtAbertura,crtWid:crtWid,crtIncluir:crtIncluir,crtRetirar:crtRetirar,crtConfigurar:crtConfigurar,CRT_WID_MAX:CRT_WID_MAX,usoContar:usoContar,usoResumo:usoResumo};
   for(var crtK in CRT_EXPORTA)raiz.RACnucleo[crtK]=CRT_EXPORTA[crtK];
   /* ===== Central de Ações do botão + (Captura contextual, 21/12/2026; docs/captura-acoes.md). O catálogo mora em js/acoes.js; aqui só a escolha, pura e testada:
      o que a folha mostra para uma tela, um registro aberto (ctx) e um papel. Regras determinísticas, sem IA: a ordem é a declarada; só a captura global usa a contagem de uso deste aparelho. ===== */

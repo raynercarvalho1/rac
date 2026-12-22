@@ -708,6 +708,19 @@ html.logado.rt .hbl{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 .rh-faixa-it--alerta .rh-faixa-v{color:var(--rac-erro)}
 .rh-blocos{grid-column:1/-1;display:grid;gap:var(--rac-esp-4);grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .rh-blocos>.panel{min-width:0}
+/* Lote 3 da excelência (22/12/2026): concluir e adiar em Itens do dia, componentes do catálogo e Personalizar */
+.rh-blocos>.rh-wid{min-width:0}
+.rh-it{display:flex;flex-wrap:wrap;align-items:center}
+.rh-it>.rac-linha-item{flex:1 1 280px;min-width:0}
+.rh-acoes{display:flex;gap:var(--rac-esp-1);flex:none;margin-left:auto}
+@media(max-width:860px){.rh-it>.rac-linha-item{flex-basis:100%}.rh-acoes{padding:var(--rac-esp-1) 0 var(--rac-esp-2)}}
+.rh-pers{display:flex;justify-content:center}
+.aj-ph{display:grid;gap:var(--rac-esp-4)}.aj-ph>h2,.aj-ph>p{margin:0}
+.aj-wid-it{display:flex;align-items:center;gap:var(--rac-esp-3);padding:var(--rac-esp-2) 0}
+.aj-wid-txt{display:grid;gap:2px;flex:1 1 auto;min-width:0}.aj-wid-it .rac-btn{flex:none}
+.aj-mn-item.aj-cr-item>.aj-wid-cfg{grid-column:1/-1;padding:var(--rac-esp-3);border-top:1px solid var(--rac-linha)}
+.aj-wid-cfg label{display:grid;gap:var(--rac-esp-1)}.aj-wid-cfg label.wk-check{display:flex;align-items:center;gap:var(--rac-esp-2)}
+.aj-uso-it{display:flex;justify-content:space-between;gap:var(--rac-esp-3);padding:var(--rac-esp-2) 0}
 .rh-blocos .cat:first-of-type{margin-top:0}
 .rh-icone{width:var(--rac-alvo);height:var(--rac-alvo);min-width:36px;min-height:36px;border-radius:50%;display:grid;place-items:center;padding:0;font-size:18px;line-height:1;background:rgba(255,255,255,.16);color:var(--rac-sobre-fill);border:0;cursor:pointer}
 .rh-icone:hover{background:rgba(255,255,255,.26)}

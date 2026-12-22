@@ -32,7 +32,7 @@
     inp.onchange=function(){inp.setAttribute("aria-checked",inp.checked?"true":"false");aoMudar(inp.checked,inp)};
     return h("label",{class:"aj-chave"+(opc.forte?" aj-chave--forte":""),"for":id},h("span",{class:"aj-chave-rot"},h("b",{class:"rac-t-cartao",text:rotulo}),opc.sub?h("span",{class:"rac-t-sec",text:opc.sub}):null),
       inp,h("span",{class:"aj-chave-trilho","aria-hidden":"true"},h("span",{class:"aj-chave-bola"})))}
-  function ajStatus(msg){var s=$("#ajustes-view .aj-status");if(s)s.textContent=msg}
+  function ajStatus(msg){var s=AJ.crtTela?AJ.crtRaiz.querySelector(".aj-status"):$("#ajustes-view .aj-status");if(s)s.textContent=msg}
   function ajGravar(chave,valor){ajStatus("Salvando…");pessoalGravar(chave,valor,function(m){ajStatus(m||"✓ Salvo. Vale a partir do próximo aviso.")})}
   function ajPrefs(){return NUCLEO.ntfPrefs(PESSOAL.notificacoes)}
   function ajMudar(caminho,valor){var nv=NUCLEO.ntfAlterar(PESSOAL.notificacoes,caminho,valor);ajGravar("notificacoes",nv);ajNotificacoes()}
@@ -201,7 +201,7 @@
   /* ---------- aba Menu: rascunho (AJ.mnu) × salvo (AJ.mnuBase); a prévia vai para o menu lateral de verdade ---------- */
   function ajMenuDescartar(){if(!AJ.mnu)return;var sujo=!NUCLEO.mnuIgual(AJ.mnu,AJ.mnuBase);AJ.mnu=AJ.mnuBase=null;if(sujo)rotasPersonalizar()}
   /* saiu dos Ajustes (ou da aba Menu) sem salvar: o menu volta ao salvo */
-  window.addEventListener("hashchange",function(){if(!/^#ajustes\/menu/.test(location.hash))ajMenuDescartar();if(!/^#ajustes\/barra/.test(location.hash))AJ.bar=null;if(!/^#ajustes\/inicio/.test(location.hash))AJ.crt=null});
+  window.addEventListener("hashchange",function(){if(!/^#ajustes\/menu/.test(location.hash))ajMenuDescartar();if(!/^#ajustes\/barra/.test(location.hash))AJ.bar=null;if(!/^#ajustes\/inicio/.test(location.hash)||AJ.crtTela)AJ.crt=null;AJ.crtTela=null});
   function ajMenuMudou(msg){rotasPersonalizar(AJ.mnu);ajMenu();if(msg)ajStatus(msg)}
   function ajMenu(){var corpo=ajCorpo();if(!corpo)return;var rolar=scrollY;corpo.innerHTML="";
     if(!AJ.mnu){AJ.mnuBase=rotasMenuLayout();AJ.mnu=ajCopia(AJ.mnuBase)}
@@ -282,7 +282,14 @@
       box.appendChild(ajChave(x.titulo,!p,function(v){var nv=paus.filter(function(k){return k!==x.id});if(!v)nv.push(x.id);ajModulosGravar(nv,x.titulo+(v?" voltou ao menu.":" pausado: saiu do menu e da barra."))},
         {id:"mod-"+x.id,sub:p?"Pausado: fora do menu e da barra":x.casa?"Ativo · a Fernanda também usa (para ela nada muda)":"Ativo"}))});
       grade.appendChild(rkCard(por[a].nome,box,{classe:"aj-mod-grupo"}))});
-    corpo.appendChild(grade)}
+    corpo.appendChild(grade);corpo.appendChild(ajUso(itens))}
+  /* medidor de uso (Lote 3 da excelência): quantas vezes cada tela foi aberta pelo dono, somando os aparelhos; ajuda a decidir o que pausar */
+  function ajUso(itens){var nomes={},ap=[];itens.forEach(function(x){nomes[x.id]=x.titulo});var meu=typeof usoLer==="function"?usoLer():null;
+    Object.keys(PESSOAL).forEach(function(k){if(k.indexOf("uso-")===0&&(!meu||k!=="uso-"+meu.id))ap.push(PESSOAL[k])});if(meu)ap.push(meu.m);
+    var l=NUCLEO.usoResumo(ap,Object.keys(nomes)),max=l.length?l[0].n:0;
+    return rkRecolher("Uso das telas",h("span",{class:"rac-t-legenda",text:max?"a mais aberta: "+nomes[l[0].id]:"começa a contar agora"}),h("div",{class:"stack"},
+      h("p",{class:"rac-t-sec",text:"Quantas vezes você abriu cada tela neste mês e nos dois anteriores, somando os seus aparelhos. Guarda só a contagem: nada do conteúdo, e nada da Fernanda."}),
+      h("ul",{class:"rac-lista aj-uso"},l.map(function(x){return h("li",{class:"aj-uso-it"},h("span",{text:nomes[x.id]}),h("b",{text:x.n===1?"1 vez":x.n+" vezes"}))}))))}
   function ajModulosGravar(l,msg){pessoalGravar("modulos",{pausados:l},function(m){ajStatus(m||"✓ "+msg)});rotasAjustesAplicar();AJ.bar=null;ajModulos();ajStatus("Salvando…")}
 
   /* ---------- aba Barra do celular: 4 atalhos (pessoal.barra = [ids], "+" = Capturar); sem o Capturar, o + volta a flutuar ---------- */
@@ -317,7 +324,8 @@
      (pessoal.cartoes = {hoje,inicio}; rascunho AJ.crt × salvo AJ.crtBase, vale com Salvar). Regras puras: NUCLEO.crt*; quem monta as telas é js/hoje.js e js/app.js. ---------- */
   var AJ_CRT_TELAS=[["hoje","RAC Hoje","A saudação e o contexto do dia ficam sempre no topo. No computador, cartões de meia largura vizinhos dividem a linha.","#rachoje"],
     ["inicio","Início","A página antiga de cartões: abre pelo endereço #inicio ou como tela de abertura.","#inicio"]];
-  function ajInicio(){var corpo=ajCorpo();if(!corpo)return;var rolar=scrollY;corpo.innerHTML="";
+  function ajInicio(){if(AJ.crtTela){AJ.crtTela();return}
+    var corpo=ajCorpo();if(!corpo)return;var rolar=scrollY;corpo.innerHTML="";
     if(!AJ.crt){AJ.crtBase=NUCLEO.crtLer(PESSOAL.cartoes);AJ.crt=ajCopia(AJ.crtBase)}
     var sujo=!NUCLEO.crtIgual(AJ.crt,AJ.crtBase);
     corpo.appendChild(h("p",{class:"rac-t-sec aj-status",role:"status","aria-live":"polite"}));
@@ -336,10 +344,40 @@
     return rkCard("Tela de abertura",h("div",{class:"stack"},h("label",{class:"aj-bar-slot","for":"aj-abertura"},h("span",{class:"rac-t-rotulo",text:"O RAC abre em"}),sel),
       h("p",{class:"rac-t-legenda",text:"Vale ao abrir o app e no botão de início do topo. Páginas pausadas em Módulos não aparecem aqui; se a escolhida for pausada depois, o RAC volta a abrir no RAC Hoje."})),
       {sub:"Vale na hora, em todos os aparelhos.",classe:"aj-cr-abertura"})}
+  /* ---------- Personalizar dentro do próprio RAC Hoje (Lote 3 da excelência, 22/12/2026): o mesmo editor, na página do Hoje, com "Adicionar à tela" (o catálogo de componentes da
+     Minha Casa: um de cada tipo, com a configuração dele). aoFechar(salvou) devolve a tela ao Hoje. ---------- */
+  var AJ_WID_MODS=["widgets","widgets-base","widgets-modulos","widgets-sinais"],AJ_WID_FORA=["nota.fixa","hoje.resumo"];   /* a Nota e o resumo do dia já são do RAC Hoje */
+  function ajWidDef(id){var t=NUCLEO.crtWid(id);return t&&typeof WIDGETS!=="undefined"&&WIDGETS[t]||null}
+  function ajWidLista(){return widgetLista().filter(function(d){return AJ_WID_FORA.indexOf(d.tipo)<0&&!d.config.some(function(c){return c.longo})&&NUCLEO.wsPodeUsarTipo(d,{tipoEspaco:"pessoal",papel:"proprietario",modulos:tabs,dono:isOwner()}).ok})}
+  function ajPersonalizarHoje(raizEl,aoFechar){
+    AJ.crtBase=NUCLEO.crtLer(PESSOAL.cartoes);AJ.crt=ajCopia(AJ.crtBase);AJ.crtRaiz=raizEl;AJ.crtCfg=null;var st=h("p",{class:"rac-t-sec aj-status",role:"status","aria-live":"polite"});
+    AJ.crtTela=function(){if(!AJ.crt||!raizEl.isConnected)return;var rolar=scrollY,sujo=!NUCLEO.crtIgual(AJ.crt,AJ.crtBase);raizEl.innerHTML="";
+      var salvar=rkBtn("pri","Salvar"),cancelar=rkBtn("sec",sujo?"Cancelar":"Fechar"),restaurar=rkBtn("ter","Restaurar original");salvar.disabled=!sujo;
+      function sair(ok){AJ.crtTela=null;AJ.crt=null;AJ.crtRaiz=null;aoFechar(ok)}
+      salvar.onclick=function(){pessoalGravar("cartoes",NUCLEO.crtGravavel(AJ.crt));sair(true)};
+      cancelar.onclick=function(){sair(false)};
+      restaurar.onclick=function(){AJ.crt.hoje=NUCLEO.crtLer({}).hoje;ajInicio();ajStatus("Ordem original e todos os cartões visíveis. Salve para valer.")};
+      raizEl.appendChild(h("div",{class:"rh-largo aj-ph"},h("h2",{class:"rac-t-secao",text:"Personalizar o RAC Hoje"}),h("p",{class:"rac-t-sec",text:"Escolha o que aparece, a ordem e o que mais quer ver aqui. Vale em todos os seus aparelhos depois de Salvar."}),
+        h("div",{class:"aj-mn-barra"+(sujo?" aj-mn-sujo":"")},rkSelo(sujo?"aviso":"ok",sujo?"Mudanças ainda não salvas":"Tela salva"),h("div",{class:"aj-botoes"},salvar,cancelar,restaurar)),st,
+        ajCrtLista(["hoje","Na tela","Arraste, ou use as setas. O olho esconde sem apagar."]),ajWidAdicionar()));
+      if(rolar)scrollTo(0,rolar)};
+    AJ.crtTela()}
+  function ajWidAdicionar(){var ord=AJ.crt.hoje.ordem,cheio=ord.filter(NUCLEO.crtWid).length>=NUCLEO.CRT_WID_MAX,l=ajWidLista().filter(function(d){return ord.indexOf("w:"+d.tipo)<0});
+    var ul=h("ul",{class:"rac-lista aj-wid"},l.map(function(d){var b=rkBtn("sec","Adicionar",{"aria-label":"Adicionar "+d.titulo});b.disabled=cheio;
+      b.onclick=function(){ajCrtMudar("hoje",NUCLEO.crtIncluir(AJ.crt.hoje,d.tipo),d.titulo+" entrou no topo da lista. Mova para onde quiser e salve.","w:"+d.tipo)};
+      return h("li",{class:"aj-wid-it"},h("span",{class:"aj-wid-txt"},h("b",{class:"rac-t-cartao",text:d.titulo}),h("span",{class:"rac-t-legenda",text:d.descricao})),b)}));
+    return rkCard("Adicionar à tela",l.length?ul:rkEstado("vazio","Você já adicionou tudo o que existe."),{sub:cheio?"Você chegou a "+NUCLEO.CRT_WID_MAX+" componentes. Retire um para adicionar outro.":"Componentes só de leitura, com os seus dados."})}
+  /* a configuração de um componente, na própria linha da lista */
+  function ajWidConfig(def){var cfg=NUCLEO.wsConfigNormalizar(def,(AJ.crt.hoje.widgets||{})[def.tipo]||{}).config,corpo=h("div",{class:"stack aj-wid-cfg"}),form=widgetForm(def,cfg,corpo),ok=rkBtn("sec","Aplicar");
+    ok.onclick=function(){AJ.crtCfg=null;ajCrtMudar("hoje",NUCLEO.crtConfigurar(AJ.crt.hoje,def.tipo,NUCLEO.wsConfigNormalizar(def,form.ler()).config),def.titulo+": configuração aplicada. Salve para valer.","w:"+def.tipo)};
+    corpo.appendChild(ok);return corpo}
   function ajCrtLista(t){var tela=t[0],cfg=AJ.crt[tela],por={};NUCLEO.CRT_TELAS[tela].forEach(function(c){por[c.id]=c});
+    /* componentes acrescentados pelo Personalizar: o nome vem do catálogo, carregado só quando há algum */
+    var wid=cfg.ordem.filter(NUCLEO.crtWid);if(wid.length&&typeof WIDGETS==="undefined")precisa(AJ_WID_MODS).then(function(){if(AJ.crt)ajInicio()},function(e){logErro("ajustes",e)});
+    wid.forEach(function(k){var d=ajWidDef(k);por[k]={id:k,nome:d?d.titulo:"Componente",sub:d?d.descricao:null,def:d}});
     var n=cfg.ordem.length,vis=NUCLEO.crtVisiveis(cfg).length,ul=h("ul",{class:"aj-mn-lista aj-cr-lista","data-tela":tela,"aria-label":"Cartões do "+t[1]});
     cfg.ordem.forEach(function(k,i){ul.appendChild(ajCrtItem(tela,por[k],i,n,cfg.ocultos.indexOf(k)>=0))});
-    return rkCard(t[1],h("div",{class:"stack"},h("p",{class:"rac-t-legenda",text:t[2]}),ul),{sub:vis+" de "+n+" cartões aparecem",acao:rkLink("ter","Abrir o "+t[1],t[3]),classe:"aj-cr"})}
+    return rkCard(t[1],h("div",{class:"stack"},h("p",{class:"rac-t-legenda",text:t[2]}),ul),{sub:vis+" de "+n+" cartões aparecem",acao:t[3]?rkLink("ter","Abrir o "+t[1],t[3]):null,classe:"aj-cr"})}
   function ajCrtItem(tela,c,i,n,oc){var li;
     var al=h("button",{type:"button",class:"aj-mn-alca","aria-label":"Mover "+c.nome+": arraste, ou use as setas para cima e para baixo",title:"Arraste para mudar de lugar"});al.appendChild(ajSvg("arrastar"));
     var nome=h("span",{class:"aj-mn-nome aj-cr-nome"},h("b",{class:"rac-t-cartao",text:c.nome}),oc?rkSelo("neutro","Oculto"):null,c.sub?h("span",{class:"rac-t-legenda aj-cr-sub",text:c.sub}):null);
@@ -348,10 +386,13 @@
     var olho=ajIcoBtn(oc?"olhoNao":"olho",(oc?"Mostrar ":"Ocultar ")+c.nome,function(){ajCrtMudar(tela,NUCLEO.crtOcultar(AJ.crt[tela],c.id,!oc),c.nome+(oc?" volta a aparecer.":" fica oculto: nem é carregado."),c.id,oc?"Ocultar":"Mostrar")},{"aria-pressed":oc?"true":"false"});
     al.onkeydown=function(e){var d=e.key==="ArrowUp"?-1:e.key==="ArrowDown"?1:0;if(!d)return;e.preventDefault();ajCrtMudar(tela,NUCLEO.crtPasso(AJ.crt[tela],c.id,d),null,c.id,"Mover")};
     al.onpointerdown=function(e){ajArrastarLista(e,li,function(pos){ajCrtMudar(tela,NUCLEO.crtPara(AJ.crt[tela],c.id,pos))})};
-    li=h("li",{class:"aj-mn-item aj-cr-item"+(oc?" aj-mn-off":""),"data-id":c.id},al,nome,sobe,desce,olho);return li}
+    if(NUCLEO.crtWid(c.id)){olho=ajIcoBtn("lixo","Retirar "+c.nome,function(){ajCrtMudar(tela,NUCLEO.crtRetirar(AJ.crt[tela],c.id),c.nome+" saiu da tela.")});
+      if(c.def&&c.def.config.length){var aberto=AJ.crtCfg===c.id,bc=rkBtn("ter",aberto?"Fechar opções":"Opções",{"aria-expanded":aberto?"true":"false","aria-label":(aberto?"Fechar opções de ":"Opções de ")+c.nome});
+        bc.onclick=function(){AJ.crtCfg=aberto?null:c.id;ajInicio()};nome.appendChild(bc)}}
+    li=h("li",{class:"aj-mn-item aj-cr-item"+(oc?" aj-mn-off":""),"data-id":c.id},al,nome,sobe,desce,olho,c.def&&AJ.crtCfg===c.id?ajWidConfig(c.def):null);return li}
   /* muda o rascunho, redesenha e devolve o foco ao mesmo controle (o botão pode ter ficado desabilitado no fim da lista: aí vai para a alça) */
   function ajCrtMudar(tela,cfg,msg,id,foco){AJ.crt[tela]=cfg;ajInicio();if(msg)ajStatus(msg);if(!id)return;
-    var item=document.querySelector('#ajustes-view .aj-cr-lista[data-tela="'+tela+'"] .aj-mn-item[data-id="'+id+'"]');if(!item)return;
+    var item=(AJ.crtTela?AJ.crtRaiz:document.getElementById("ajustes-view")).querySelector('.aj-cr-lista[data-tela="'+tela+'"] .aj-mn-item[data-id="'+id+'"]');if(!item)return;
     var b=foco&&item.querySelector('button[aria-label^="'+foco+'"]');if(!b||b.disabled)b=item.querySelector(".aj-mn-alca");if(b)b.focus()}
   /* arrastar dentro de uma lista só (mouse ou dedo, Pointer Events); ouvintes no documento, como no Menu (mover a linha no DOM solta a captura do ponteiro) */
   function ajArrastarLista(e,li,aoSoltar){if(e.button>0)return;e.preventDefault();var pid=e.pointerId,ul=li.parentNode,antes=Array.prototype.indexOf.call(ul.children,li);

@@ -40,3 +40,6 @@ Os cartões valem com **Salvar** (Cancelar e Restaurar original como no Menu); s
 
 **Testes:** `tests/ajustes_cartoes.test.mjs` (regras puras; código; Chromium do dono: ocultar, teclado, arrastar com o mouse, salvar e o RAC Hoje na ordem nova, Restaurar original; tela de abertura e pausa; Início salvo e todos ocultos; a casa sem mudança; iPhone 440 × 956 claro e escuro na aba e no RAC Hoje reordenado) e `tests/hoje.test.mjs` (a ordem padrão).
 
+**Personalizar dentro do próprio RAC Hoje (22/12/2026, Lote 3 da excelência):** o botão "Personalizar esta tela", no fim do RAC Hoje, abre o mesmo editor sem sair da página (`ajPersonalizarHoje`, `js/ajustes.js`) e acrescenta "Adicionar à tela": os componentes só de leitura do catálogo (`js/widgets*.js`), um de cada tipo, até 12, com as opções de cada um. Guardado em `pessoal.cartoes.hoje`: o id é `w:<tipo>` na `ordem` e a configuração fica em `widgets`. A Minha Casa (pausada pelo dono) segue abrindo pelo endereço.
+
+**Uso das telas (Ajustes → Módulos, 22/12/2026):** quantas vezes o dono abriu cada página, só a contagem por mês (3 meses), em `pessoal["uso-<aparelho>"]`, uma chave por aparelho. A Fernanda não é medida.

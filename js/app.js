@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-22.2",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-22.3",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -115,6 +115,14 @@
     var bt=h("button",{type:"button",class:"ghostbtn",text:"Tentar de novo"}),p=h("div",{class:"panel"},h("p",{class:"empty",text:"Não consegui abrir esta seção agora ("+e.message+"). Tente de novo."}),bt);
     bt.onclick=function(){if(p.parentNode)p.parentNode.removeChild(p);route()};v.insertBefore(p,v.firstChild)}
   var ROTA_REFRESH=false;   /* true só enquanto a atualização automática (atuPadrao) redesenha a página: a página não deve ser REINICIADA (fechar a leitura aberta, perder o rascunho) */
+  /* Medidor de uso das telas (Lote 3 da excelência, 22/12/2026; docs/ajustes.md): conta quantas vezes o dono abriu cada página, só o id dela e só dele (a casa não é medida).
+     Vive neste aparelho e sobe uma vez por dia numa chave só dele (pessoal["uso-"+aparelho]), depois que a conta foi lida. Regras puras: NUCLEO.uso*. */
+  var USO_CHAVE="rac-uso",USO_ULT=null;
+  function usoLer(){try{var u=JSON.parse(localStorage.getItem(USO_CHAVE)||"null");if(u&&u.id&&EU&&u.conta===EU.id)return u}catch(e){}return EU&&EU.id?{id:novoId().slice(0,8),conta:EU.id,m:{},subiu:""}:null}
+  function usoTela(top){if(!isOwner()||top===USO_ULT)return;USO_ULT=top;
+    try{var u=usoLer(),hj=hojeISO();if(!u)return;u.m=NUCLEO.usoContar(u.m,hj.slice(0,7),top);
+      if(u.subiu!==hj&&SIS.ultimaSinc&&!SIS.falhaSinc){u.subiu=hj;pessoalGravar("uso-"+u.id,u.m)}
+      localStorage.setItem(USO_CHAVE,JSON.stringify(u))}catch(e){}}
   function route(){
     if(!PAPEL)return;   /* roteador ainda sem sessão/papel: não navega; o destino (#hash) fica no endereço e iniciar() chama route() quando o papel existe */
     var parts=(location.hash||"").replace("#","").split("/");
@@ -127,7 +135,7 @@
     /* a seção pode faltar quando o index.html guardado é mais velho que o app.js (atualização no meio, erro de 19/12/2026): não quebra; recarrega uma vez para pegar o HTML novo */
     if(!document.getElementById(top)){logErro("página",new Error("seção #"+top+" ausente no HTML (versão misturada)"));try{if(!sessionStorage.getItem("rac-recarga-secao")){sessionStorage.setItem("rac-recarga-secao","1");location.reload();return}}catch(e){}}
     tabs.forEach(function(t){var el=document.getElementById(t);if(el)el.hidden=(t!==top)});
-    rotaEntrar(top);
+    rotaEntrar(top);usoTela(top);
     document.documentElement.setAttribute("data-sec",top);atuBotao();if(!ATU.rodando)atuAviso("");
     if(top!=="eddie"&&top!=="olivia"&&top!=="veiculos")fundoPagina(null);
     /* voltar à página inicial (o Hoje, para o dono) em todas as páginas (a esposa não tem página inicial) */
@@ -1489,7 +1497,7 @@
   /* o que ficou pendente sobe quando a internet volta e a cada 5 minutos */
   function reenviarPendentes(){processarFila();if(!SB||!isOwner()||SEM_TABELA)return;pendentes().forEach(function(ch){if(ch.indexOf("fila: ")===0)return;var cp=copiaLer(ch);if(cp)pessoalGravar(ch,cp.v)})}
   window.addEventListener("online",reenviarPendentes);setInterval(reenviarPendentes,5*60e3);
-  var NOMES_CHAVE={notificacoes:"Central de Notificações",menu:"Menu lateral (Ajustes)",modulos:"Módulos pausados (Ajustes)",barra:"Barra do celular (Ajustes)",cartoes:"Cartões do RAC Hoje e do Início (Ajustes)","nota-hoje":"Nota do RAC Hoje",abertura:"Tela de abertura (Ajustes)",menuPaginas:"Páginas da Minha Casa no menu",fiscalEmail:"Notas do e-mail já resolvidas (Central Fiscal)",estoqueAuto:"O que o RAC já pôs na Lista (estoque da casa)",mba:"MBA",mbaFeito:"MBA (o que já foi feito)",mbaLinks:"Links das aulas",aniversarios:"Aniversários","x-amigos":"Amigos do X","x-perfis":"Perfis no X","x-listas":"Listas do X",projetos:"Projetos",salvos:"Guardados",lembretes:"Lembretes",exercicios:"Estudos",emails:"E-mails",googleMaps:"Chave do Google Maps",ultimoBackup:"Último backup"};
+  var NOMES_CHAVE={notificacoes:"Central de Notificações",menu:"Menu lateral (Ajustes)",modulos:"Módulos pausados (Ajustes)",barra:"Barra do celular (Ajustes)",cartoes:"Cartões do RAC Hoje e do Início (Ajustes)","nota-hoje":"Nota do RAC Hoje",abertura:"Tela de abertura (Ajustes)",hojeAdiados:"Itens adiados no RAC Hoje",menuPaginas:"Páginas da Minha Casa no menu",fiscalEmail:"Notas do e-mail já resolvidas (Central Fiscal)",estoqueAuto:"O que o RAC já pôs na Lista (estoque da casa)",mba:"MBA",mbaFeito:"MBA (o que já foi feito)",mbaLinks:"Links das aulas",aniversarios:"Aniversários","x-amigos":"Amigos do X","x-perfis":"Perfis no X","x-listas":"Listas do X",projetos:"Projetos",salvos:"Guardados",lembretes:"Lembretes",exercicios:"Estudos",emails:"E-mails",googleMaps:"Chave do Google Maps",ultimoBackup:"Último backup"};
   function resumoValor(v){if(Array.isArray(v))return v.length+(v.length===1?" item":" itens");if(v&&typeof v==="object")return Object.keys(v).length+" campos";return String(v).slice(0,40)}
 
 

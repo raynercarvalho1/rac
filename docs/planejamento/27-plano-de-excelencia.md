@@ -20,9 +20,9 @@ Situação: ⬜ a fazer · 🔨 em andamento · ✅ no ar e conferido.
 - 🔨 Fernanda recebe um aviso por semana, aos domingos, com o gasto da Central de Compras. Nenhum outro.
 
 ### Lote 3 · Personalizar sem código
-- ⬜ "Personalizar" dentro do próprio RAC Hoje, com o editor da Minha Casa; Minha Casa sai do menu (os endereços continuam valendo).
-- ⬜ "Agora": no máximo três itens, com concluir, adiar e desfazer.
-- ⬜ Medidor de uso das telas (só a contagem, sem conteúdo), para decidir o que simplificar.
+- 🔨 "Personalizar" dentro do próprio RAC Hoje, com os componentes da Minha Casa. A Minha Casa já estava fora do menu (o dono a pausou); os endereços continuam valendo.
+- 🔨 Itens do dia: três à vista, com concluir, adiar e desfazer.
+- 🔨 Medidor de uso das telas (só a contagem, sem conteúdo), em Ajustes → Módulos.
 
 ### Lote 4 · No mercado e telas mais limpas
 - ⬜ Lista que abre sem internet e Modo Mercado (letras grandes, por corredor, tela acesa).

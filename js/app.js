@@ -616,7 +616,7 @@
      anterior da mesma chave terminou, e a já substituída desiste: sem isso, "Feito" seguido de Desfazer em rede ruim regravava o "Feito" por cima, ou virava conflito consigo mesmo.
      Todos os que esperam recebem o desfecho da última; rede pendurada é cancelada em 20 s (senão a chave ficaria presa) */
   var gravando={},GRAV={},GRAV_PRAZO=20000;
-  function gravPrazo(fazer){var ctl=window.AbortController?new AbortController():null,t,
+  function gravPrazo(fazer){var ctl=typeof AbortController!=="undefined"?new AbortController():null,t,
       prazo=new Promise(function(_,nao){t=setTimeout(function(){if(ctl)ctl.abort();nao(new Error("sem resposta em 20 s"))},GRAV_PRAZO)});
     function sinal(q){return ctl&&q.abortSignal?q.abortSignal(ctl.signal):q}
     return Promise.race([fazer(sinal),prazo]).then(function(r){clearTimeout(t);return r},function(e){clearTimeout(t);throw e})}

@@ -79,17 +79,15 @@
   var ROTAS={},tabs=[],DA_CASA=[],ROTA_MODS={};
   RAC_ROTAS.forEach(function(r){ROTAS[r.id]=r;tabs.push(r.id);if(r.casa)DA_CASA.push(r.id);if(r.mods&&r.mods.length)ROTA_MODS[r.id]=r.mods});
 
-  /* Novo RAC · os ambientes (Lote 2): o registro de rotas continua único; cada rota ganha o campo "ambiente" (mapa do Documento 13, seção 3.1). Só a Minha Casa existe como ambiente pronto neste lote;
-     os outros nomes já estão aqui para o menu crescer sem mexer nas rotas: quando "pronto" virar true e houver "rota", o item aparece sozinho em rotasAmbientes(). Nenhum endereço, área, permissão (casa) ou módulo mudou. */
-  var RAC_AMBIENTES=[{id:"casa",nome:"Minha Casa",rota:"workspace",pronto:true},{id:"biblioteca",nome:"Minha Biblioteca",rota:"biblioteca",pronto:true},{id:"projetos",nome:"Meus Projetos",rota:null,pronto:false},
-    {id:"descobrir",nome:"Descobrir",rota:null,pronto:false},{id:"vida",nome:"Minha Vida",rota:null,pronto:false},{id:"sistema",nome:"Sistema",rota:"sistema",pronto:true,fora:true}];
-  var RAC_AMBIENTE_DE={inicio:"casa",rachoje:"casa",workspace:"casa",timeline:"casa",caixa:"casa",biblioteca:"biblioteca",agenda:"casa",aniversarios:"casa",lista:"casa",resumo:"casa",painel:"casa",
-    mapa:"vida",olivia:"vida",eddie:"vida",documentos:"vida",remedios:"vida",veiculos:"vida",saude:"casa",mercado:"casa",radar:"casa",fiscal:"casa",financas:"casa","minhas-financas":"vida",compras:"vida",alimentacao:"vida",inbox:"vida",mba:"vida",carreira:"vida",estudos:"vida",conexoes:"vida",rede:"vida",
-    vagas:"descobrir",newsletter:"descobrir",esportes:"descobrir",x:"descobrir",sistema:"sistema",ajustes:"sistema",monitor:"sistema",seguranca:"sistema",iacustos:"sistema",conhecimento:"sistema",componentes:"sistema","em-breve":"sistema",busca:"casa"};
-  RAC_ROTAS.forEach(function(r){r.ambiente=RAC_AMBIENTE_DE[r.id]||"casa"});
-  function ambienteDe(id){return ROTAS[id]?ROTAS[id].ambiente:"casa"}
-  /* os ambientes que já podem aparecer na navegação (hoje só a Minha Casa; o Sistema fica no menu de configuração) */
-  function rotasAmbientes(){return RAC_AMBIENTES.filter(function(a){return a.pronto&&a.rota&&!a.fora})}
+  /* O menu do dono tem cinco lugares (decisão do dono, 22/12/2026; docs/planejamento/27-plano-de-excelencia.md): cada lista é a ordem do menu. Página nova sem lugar aqui cai em "Mais".
+     Endereços, permissões (casa) e a ordem do registro não mudam: o menu da Fernanda não tem grupos e segue o registro. */
+  var RAC_LUGARES=[
+    {id:"hoje",nome:"Hoje",itens:["rachoje","agenda","inbox","caixa"]},
+    {id:"casa",nome:"Casa",itens:["mercado","lista","fiscal","veiculos","documentos","radar","mapa","workspace"]},
+    {id:"familia",nome:"Família",itens:["olivia","eddie","memorias","aniversarios","remedios"]},
+    {id:"eu",nome:"Eu",itens:["saude","mba","minhas-financas","financas","carreira","estudos","conexoes","rede","vagas"]},
+    {id:"mais",nome:"Mais",itens:["newsletter","esportes","biblioteca","timeline","sinais","resumo","painel","x","sistema","ajustes","seguranca","iacustos","conhecimento","em-breve"]}];
+  RAC_ROTAS.forEach(function(r){r.lugar="mais";RAC_LUGARES.forEach(function(l){if(l.itens.indexOf(r.id)>=0)r.lugar=l.id})});
   /* Fase 3 · as áreas do menu do dono (a ordem aqui é a ordem dos grupos). O registro de rotas continua na MESMA ordem de antes: o menu da casa (que não tem
      grupos) segue por ela; o do dono é agrupado só por CSS (order), a partir de data-area e --o (area*100 + posição no registro). Um registro só, nenhum menu paralelo. */
   /* a página em que o app abre: o dono abre no RAC Hoje (volta a pedido do dono em 05/12/2026; de 27/11 a 05/12 abria na Minha Casa, que segue no menu e pelo endereço #workspace); a casa não tem o Início nem o Hoje e route() a leva ao Mercado */
@@ -101,18 +99,13 @@
     return rotasMenuItens().filter(function(x){return !x.fora&&RAC_MOD_FIXOS.indexOf(x.id)<0&&paus.indexOf(x.id)<0}).sort(function(a,b){return a.o-b.o}).map(function(x){return x.id}).concat(["inicio"])}
   var RAC_AREAS=[["hoje","Hoje"],["vida","Vida e família"],["fin","Finanças e compras"],["carreira","Carreira e estudos"],["info","Informação"],["sis","Sistema"]];
   /* o menu lateral: os itens com grupo, na ordem do registro (o mesmo HTML que estava no index.html; data-casa marca o que a casa vê) */
-  /* Metis 3.6.0 (Etapa 1): o menu do dono é agrupado pelos ambientes aprovados (Documento 13, seção 3); Meus Projetos só aparece quando tiver rota (nenhuma página sem função). A área de cada rota (data-area) segue no HTML. */
-  function rotasMenuGrupos(){return RAC_AMBIENTES.filter(function(a){return RAC_ROTAS.some(function(r){return r.grupo&&r.ambiente===a.id})})}
-  /* ordem do menu do dono dentro de Minha Casa (30/11/2026): só o --o muda; o menu da casa (Fernanda) segue a ordem do registro, sem grupos */
-  var RAC_MENU_ORDEM=["rachoje","mercado","radar","fiscal","financas","minhas-financas","workspace","saude","timeline","agenda","caixa","sinais","resumo","painel","lista","aniversarios"];
-  function rotasMenuItemHtml(r,o){return "\n      <a class=\"it\" href=\"#"+r.id+"\" data-k=\""+r.id+"\""+(r.casa?" data-casa=\"1\"":"")+" data-area=\""+r.area+"\" data-amb=\""+r.ambiente+"\" style=\"--o:"+o+"\"><span class=\"ico\" style=\"--ic:var(--"+r.cor+")"+(r.icoEstilo||"")+"\">"+r.ico+"</span><span class=\"t\">"+r.titulo+"</span>"+
+  function rotasMenuItemHtml(r,o){return "\n      <a class=\"it\" href=\"#"+r.id+"\" data-k=\""+r.id+"\""+(r.casa?" data-casa=\"1\"":"")+" data-area=\""+r.area+"\" data-amb=\""+r.lugar+"\" style=\"--o:"+o+"\"><span class=\"ico\" style=\"--ic:var(--"+r.cor+")"+(r.icoEstilo||"")+"\">"+r.ico+"</span><span class=\"t\">"+r.titulo+"</span>"+
       (r.cnt?"<span class=\"cnt\" id=\""+r.cnt+"\"></span>":"")+"</a>"}
   /* a posição (--o) de cada módulo no menu padrão do dono: grupo*100 + ordem; quem nasce fora do menu (Vagas, em pausa) fica no fim do seu grupo */
-  function rotasMenuItens(){var pos=0,gr=rotasMenuGrupos(),fora=0;return RAC_ROTAS.filter(function(r){return r.grupo}).map(function(r){
-    var ai=0,nome=r.ambiente;gr.forEach(function(a,i){if(a.id===r.ambiente){ai=i;nome=a.nome}});var o;
-    if(r.menu!==false){pos++;var oi=RAC_MENU_ORDEM.indexOf(r.id);o=ai*100+(oi<0?pos:oi+1)}else o=ai*100+90+(fora++);
-    return {id:r.id,amb:r.ambiente,ambNome:nome,o:o,fora:r.menu===false,titulo:r.titulo,casa:!!r.casa}})}
-  function rotasMenuHtml(){var gr=rotasMenuGrupos(),it={};rotasMenuItens().forEach(function(x){it[x.id]=x});return gr.map(function(a,i){return "\n      <h4 class=\"areat\" data-area=\""+a.id+"\" style=\"--o:"+(i*100)+"\">"+a.nome+"</h4>"}).join("")+RAC_ROTAS.filter(function(r){return r.grupo&&r.menu!==false}).map(function(r){
+  function rotasMenuItens(){var fora=0;return RAC_ROTAS.filter(function(r){return r.grupo}).map(function(r){
+    var gi=0,oi=-1;RAC_LUGARES.forEach(function(l,i){if(l.id===r.lugar){gi=i;oi=l.itens.indexOf(r.id)}});
+    return {id:r.id,amb:r.lugar,ambNome:RAC_LUGARES[gi].nome,o:gi*100+(r.menu===false?90+(fora++):oi<0?80:oi+1),fora:r.menu===false,titulo:r.titulo,casa:!!r.casa}})}
+  function rotasMenuHtml(){var it={};rotasMenuItens().forEach(function(x){it[x.id]=x});return RAC_LUGARES.map(function(a,i){return "\n      <h4 class=\"areat\" data-area=\""+a.id+"\" style=\"--o:"+(i*100)+"\">"+a.nome+"</h4>"}).join("")+RAC_ROTAS.filter(function(r){return r.grupo&&r.menu!==false}).map(function(r){
     return rotasMenuItemHtml(r,it[r.id].o)}).join("")+"\n    "}
   /* a barra inferior do celular (só até 860 px, por CSS). RAC Mobile · Lote 3 (decisão do dono, 08/12/2026; fecha a N-24): uma barra por papel, a lista é esta (fonte única).
      Dono: Hoje · Inbox · + (Captura) · Compras · Mais. Casa (Fernanda): Compras · Lista · Olivia · Memórias · Mais. "Mais" abre o menu com todos os módulos; Saúde, Esportes e o resto ficam lá.

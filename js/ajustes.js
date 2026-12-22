@@ -19,8 +19,7 @@
     AJ.aba=AJ_ABAS.some(function(a){return a[0]===aba})?aba:"notificacoes";$("#ptitle").textContent="Ajustes";
     var abas=h("div",{class:"aj-abas",role:"tablist","aria-label":"Ajustes"},AJ_ABAS.map(function(a){
       return h("a",{class:"rac-chip",role:"tab",href:"#ajustes/"+a[0],"aria-selected":AJ.aba===a[0]?"true":"false",text:a[1]})}));
-    root.appendChild(h("div",{class:"cx aj"},h("div",{class:"rh-hero"},h("div",null,h("p",{class:"rh-hero-data",text:"Sistema"}),h("h2",{text:"Ajustes"}),
-      h("p",{class:"rac-t-sec aj-sub",text:AJ_SUB[AJ.aba]}))),
+    root.appendChild(h("div",{class:"cx aj"},h("p",{class:"rac-t-sec aj-sub",text:AJ_SUB[AJ.aba]}),
       abas,h("div",{class:"cx-corpo stack aj-corpo"})));
     if(AJ.aba!=="menu")ajMenuDescartar();if(AJ.aba!=="barra")AJ.bar=null;if(AJ.aba!=="inicio")AJ.crt=null;
     if(AJ.aba==="historico")ajHistorico();else if(AJ.aba==="menu")ajMenu();else if(AJ.aba==="modulos")ajModulos();else if(AJ.aba==="barra")ajBarra();else if(AJ.aba==="inicio")ajInicio();else if(AJ.aba==="pedidos")ajPedidos(extra);else ajNotificacoes()}
@@ -56,7 +55,7 @@
     /* 1. geral */
     var geral=ajChave("Notificações do RAC",p.ativo,function(v){ajMudar("ativo",v)},{id:"geral",forte:true,sub:p.ativo?"Ligadas. Cada categoria abaixo pode ser ajustada.":"Tudo desligado: nenhum aviso é montado nem enviado (nem push, nem no RAC)."});
     corpo.appendChild(rkCard(null,h("div",{class:"stack"},geral,
-      h("div",{class:"aj-linha-info"},rkSelo(p.ativo?"ok":"neutro",p.ativo?"Ativas":"Desligadas"),h("span",{class:"rac-t-legenda",text:"A Fernanda não recebe notificações do RAC (decisão sua, 17/12/2026)."}))),{classe:"aj-geral"}));
+      h("div",{class:"aj-linha-info"},rkSelo(p.ativo?"ok":"neutro",p.ativo?"Ativas":"Desligadas"),h("span",{class:"rac-t-legenda",text:"A Fernanda recebe só o aviso semanal de Compras."}))),{classe:"aj-geral"}));
     /* 2. este aparelho e os canais */
     corpo.appendChild(ajCanais());
     /* 3. categorias */

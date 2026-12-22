@@ -307,7 +307,7 @@ test("tela (dono): indicadores iguais ao núcleo, sem número inventado, as 8 á
     await pag.waitForSelector(".mfi-form-card");
     await pag.click(".mfi-form .rac-btn--pri");
     assert.equal(await pag.getAttribute("#mfi-tx-desc", "aria-invalid"), "true");
-    await pag.fill("#mfi-tx-desc", "Padaria"); await pag.fill("#mfi-tx-val", "59,90"); await pag.selectOption("#mfi-tx-onde", "c:c2"); await pag.selectOption("#mfi-tx-cat", "alimentacao");
+    assert.equal(await pag.evaluate(() => document.querySelector(".mfi-mais").open), false, "o resto do formulário fica recolhido"); await pag.fill("#mfi-tx-desc", "Padaria"); await pag.fill("#mfi-tx-val", "59,90"); await pag.selectOption("#mfi-tx-onde", "c:c2"); await pag.selectOption("#mfi-tx-cat", "alimentacao");
     await pag.click(".mfi-form .rac-btn--pri");
     await pag.waitForSelector(".rac-alerta--ok");
     const ins = (await pag.evaluate(() => window.__grav)).find((x) => x.op === "insert");

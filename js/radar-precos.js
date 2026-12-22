@@ -35,9 +35,9 @@
     if(!isDonoOuCasa()){RPZ.d=null;root.appendChild(rkEstado("erro","Entre na sua conta para usar o Radar de Preços."));return}
     RPZ.aba=aba==="produto"||aba==="novo"||aba==="confirmar"?aba:(RPZ_ABAS.some(function(a){return a[0]===aba})?aba:"hoje");RPZ.sub=sub||null;RPZ.form=null;
     if(RPZ.aba==="novo"){RPZ.novo={nome:"",link:sub?rpzDecod(sub):""};RPZ.aba="produtos"}
-    var novo=rkBtn("fantasma","+ Produto");novo.onclick=function(){RPZ.novo={nome:"",link:""};if(RPZ.aba!=="produtos")rpzIr("produtos");else rpzDesenhar()};
+    var novo=rkBtn("pri","+ Produto");novo.onclick=function(){RPZ.novo={nome:"",link:""};if(RPZ.aba!=="produtos")rpzIr("produtos");else rpzDesenhar()};
     var nav=h("nav",{class:"rpz-abas","aria-label":"Áreas do Radar de Preços"},RPZ_ABAS.map(function(a){return h("a",{class:"rac-chip",href:"#radar/"+a[0],"aria-current":a[0]===RPZ.aba||(a[0]==="produtos"&&RPZ.aba==="produto")?"page":null,text:a[1]})}));
-    root.appendChild(h("div",{class:"cx rpz"},h("div",{class:"rh-hero wk-hero"},h("div",null,h("h2",{text:"Radar de Preços"}),
+    root.appendChild(h("div",{class:"cx rpz"},h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Radar de Preços"}),
       h("p",{class:"rh-hero-data",text:"Os produtos que você já comprou, o que pagou e as ofertas das lojas aprovadas, pela prioridade de cada um."})),h("div",{class:"wk-barra"},novo)),
       nav,h("div",{class:"cx-corpo stack rpz-corpo"})));
     if(!RPZ.d||Date.now()-RPZ.d.em>5*60e3)rpzCarregar();else rpzAuto();rpzDesenhar()}

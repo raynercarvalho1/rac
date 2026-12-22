@@ -2,7 +2,7 @@
 titulo: Ordem do menu do dono: Minha Casa abre com Hoje, Compras, Fiscal, Casa e Saúde
 tipo: decisao
 tags: menu, rotas
-estado: ativo
+estado: substituido
 origem: 30/11/2026
 data: 2026-11-30
 relacionados: decisao/hoje-e-a-tela-inicial-do-dono-o-inicio-sai-do-menu-e-a-ferna

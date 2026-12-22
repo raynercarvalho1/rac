@@ -28,7 +28,7 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["computador 1
       assert.deepEqual(await t.pag.evaluate(cortados), [], "Timeline: nenhum texto cortado");
       assert.deepEqual(await t.pag.evaluate(medir.alvos, [".tl-controles .rac-chip", ".tl-controles .rac-btn", ".tl-agr", ".tl-ev", ".tl-agendado-cab", ".tl-mais .rac-btn", ".wk-barra .rac-btn"]), [], "Timeline: alvos de toque ≥ 44 px");
       const f1 = (await t.pag.evaluate(medir.contraste, CONTRASTE)).filter((x) => x.r < x.minimo); assert.deepEqual(f1, [], "Timeline: contraste do texto");
-      assert.match(await t.pag.evaluate(() => getComputedStyle(document.querySelector(".wk-hero h2")).color), /rgb\(255, 255, 255\)|rgba\(255, 255, 255/, "a faixa azul tem texto branco");
+      assert.equal(await t.pag.evaluate(() => getComputedStyle(document.querySelector(".wk-hero--pag")).backgroundImage), "none", "um cabeçalho por tela: sem a faixa azul que repetia o título (22/12/2026)");
       await captura(t.pag, "lote3-timeline-" + tag);
       await t.pag.click(".tl-filtros-btn"); await t.pag.waitForSelector(".tl-filtros"); await t.pag.waitForTimeout(150);
       assert.ok(await t.pag.evaluate(semRolagem), "filtros abertos: sem rolagem lateral"); assert.deepEqual(await t.pag.evaluate(medir.alvos, [".tl-filtros .rac-chip", ".tl-filtros input", ".tl-filtros .rac-btn"]), [], "filtros: alvos ≥ 44 px");

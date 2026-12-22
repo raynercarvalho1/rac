@@ -179,8 +179,13 @@ def chave_url(u):
     return host + (p.path.rstrip("/") or "/") + ("?" + p.query if p.query else "")
 
 
+TAG = re.compile(r"""</?[a-zA-Z][^\s>"'/]*(?:[^>"']|"[^"]*"|'[^']*')*>""")
+
+
 def limpar(t, n=TRECHO_MAX):
-    t = html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(t or "")))
+    # atributo com marcação dentro (data-image-caption="<p>…</p>"): a etiqueta termina no ">" fora das aspas; roda antes e depois de desfazer as entidades
+    for _ in range(2):
+        t = html.unescape(re.sub(r"</?[a-zA-Z!][^>]*>", " ", TAG.sub(" ", t or "")))
     t = re.sub(r"\s+", " ", t).strip()
     t = re.sub(r"\s*(The post .* appeared first on .*|Continue reading.*|Leia mais.*|Read more.*|\[(…|\.\.\.)\])$", "", t, flags=re.I).strip()
     return t if len(t) <= n else t[: n - 1].rsplit(" ", 1)[0].rstrip(",.;:") + "…"

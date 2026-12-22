@@ -640,7 +640,7 @@
   function renderFiscal(){
     var root=$("#fiscal-view");root.innerHTML="";
     var casa=typeof isDonoOuCasa==="function"&&isDonoOuCasa(),
-      topo=rkPainel("Central Fiscal","Escolha uma ou várias notas (XML, PDF ou foto). O RAC lê, mostra o que entendeu e, se estiver tudo certo, você clica em “Estou de acordo”: a nota é gravada na Central Fiscal e a compra é lançada no Mercado, sem criar despesa. Nada é gravado antes do seu clique."),
+      topo=rkPainel("Enviar notas","O RAC lê, você confere e confirma. Nada é gravado antes disso."),
       sel=h("input",{type:"file",accept:casa?".xml,text/xml,application/xml,image/jpeg,image/png,image/webp,application/pdf,.pdf":".xml,text/xml,application/xml",multiple:"multiple","aria-label":"Escolher notas fiscais (XML, PDF ou foto)"}),
       cam=casa?h("input",{type:"file",accept:"image/*",capture:"environment","aria-label":"Fotografar a nota"}):null,
       sep=h("input",{type:"checkbox","aria-label":"Cada foto é uma nota separada"}),lerb=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Ler as notas escolhidas"}),
@@ -654,7 +654,7 @@
     /* só XML: lê na hora (é no próprio aparelho e não custa nada); com foto ou PDF espera o botão, porque a IA usa o orçamento da casa */
     sel.onchange=function(){FX.lote=[];var fs=arquivos();if(!fs.length)return;
       if(fs.every(function(f){return fxExtTipo(f)==="xml"}))ler();
-      else st.textContent=fs.length+(fs.length===1?" arquivo escolhido":" arquivos escolhidos")+". Toque em “Ler as notas escolhidas”: foto e PDF são lidos pela IA e usam o orçamento de IA da casa."};
+      else st.textContent=fs.length+(fs.length===1?" arquivo escolhido":" arquivos escolhidos")+". Toque em “Ler as notas escolhidas” (usa a IA da casa)."};
     lerb.onclick=ler;
     topo.appendChild(fxComoLer(h("p",{class:"sub",text:(casa?"O XML é lido neste aparelho. Foto e PDF são lidos pela IA (Claude Sonnet) com o orçamento de IA da casa, um documento por vez: nada é enviado antes do clique em ler. Um PDF vale uma nota; JPEG, PNG ou WebP, até 4 fotos por nota. O texto do PDF perde o CPF antes de sair do aparelho; numa foto não dá para apagar o CPF da imagem, então evite enquadrá-lo. ":"Fotos e PDF ainda não são lidos. ")+"O XML original, inclusive com CPF, fica no cofre privado como está; nenhum CPF vai para campo do banco. Se a leitura errar, tire outra foto e leia de novo; se continuar errando, faça a entrada manual dos itens no Mercado."})));
     topo.appendChild(h("label",{class:"fxsel"},"Notas (XML"+(casa?", PDF ou foto":"")+"; uma ou várias):",sel));
@@ -675,4 +675,4 @@
     if(typeof precisa==="function")precisa(["fiscal-email"]).then(function(){fxeMontar(root,corpo,st)},function(e){if(typeof logErro==="function")logErro("fiscal e-mail",e)});
     if(casa)root.appendChild(fxListaPainel());
     if(caixa.length){if(caixa.every(function(f){return fxExtTipo(f)==="xml"}))ler();
-      else st.textContent=caixa.length+(caixa.length===1?" arquivo veio":" arquivos vieram")+" da Caixa de entrada. Toque em “Ler as notas escolhidas”: foto e PDF são lidos pela IA e usam o orçamento de IA da casa."}}
+      else st.textContent=caixa.length+(caixa.length===1?" arquivo pronto":" arquivos prontos")+". Toque em “Ler as notas escolhidas” (usa a IA da casa)."}}

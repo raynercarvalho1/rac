@@ -4140,5 +4140,7 @@ Família e da Casa.
 ### 2. O que estamos fazendo
 - **Lista de compras pela nota do iPhone**: depende do teste do dono no iPhone, para saber se o atalho entrega o que está marcado.
 
+- **Menu em cinco lugares e limpeza das telas** (site 2026-12-22.5, sem SQL e sem função): código e testes prontos na branch; publicação pelo PR.
+
 ### 3. O que vamos fazer
-- Seguir com a limpeza das telas (Lote 4) e o menu em cinco lugares (Lote 5).
+- Seguir com o resto do Lote 5 (núcleo por assunto, regra única da Agenda, leituras em páginas, teste diário de segurança).

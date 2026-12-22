@@ -96,8 +96,8 @@
   function cxChip(texto,ativo,fn){var b=h("button",{type:"button",class:"rac-chip","aria-pressed":ativo?"true":"false",text:texto});b.onclick=fn;return b}
   function renderCaixa(foco){var root=$("#caixa-view");root.innerHTML="";CAPX.raiz=root;CAPX.foco=foco||null;
     if(!isOwner()){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"A Caixa de entrada ainda não está liberada para esta conta."})));return}
-    var novo=rkBtn("fantasma","＋ Capturar"),bib=h("a",{class:"rac-btn rac-btn--fantasma",href:"#biblioteca"},"📚 Biblioteca");novo.onclick=function(){abrirCaptura()};
-    root.appendChild(h("div",{class:"cx"},h("div",{class:"rh-hero wk-hero"},h("div",null,h("h2",{text:"Caixa de entrada"}),h("p",{class:"rh-hero-data",text:"Tudo o que você capturou e ainda não decidiu onde guardar. Nada vai a lugar nenhum sem a sua confirmação."})),h("div",{class:"wk-barra"},novo,bib)),
+    var novo=rkBtn("pri","＋ Capturar"),bib=h("a",{class:"rac-btn rac-btn--fantasma",href:"#biblioteca"},"📚 Biblioteca");novo.onclick=function(){abrirCaptura()};
+    root.appendChild(h("div",{class:"cx"},h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Caixa de entrada"}),h("p",{class:"rh-hero-data",text:"Tudo o que você capturou e ainda não decidiu onde guardar. Nada vai a lugar nenhum sem a sua confirmação."})),h("div",{class:"wk-barra"},novo,bib)),
       h("div",{class:"cx-corpo stack"})));
     cxCarregar()}
   function cxCarregar(){var seq=++CAPX.seq;CAPX.carregando=true;CAPX.erro=null;cxDesenhar();

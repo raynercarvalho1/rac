@@ -18,8 +18,8 @@
   function renderFinancas(mes){var root=$("#financas-view");root.innerHTML="";FNC.raiz=root;
     if(!isOwner()){root.appendChild(rkEstado("vazio","Finanças é só do dono do RAC."));return}
     FNC.mes=/^\d{4}-(0[1-9]|1[0-2])$/.test(mes||"")?mes:hojeISO().slice(0,7);FNC.form=(typeof capTomar==="function"?capTomar("financas"):null)==="conta"?{}:null;FNC.pagando=null;   /* Central de Ações do +: "Conta a pagar" abre o formulário */
-    var nova=rkBtn("fantasma","+ Nova conta");nova.onclick=function(){FNC.form={};FNC.pagando=null;fncDesenhar();fncFoco()};
-    root.appendChild(h("div",{class:"cx fnc"},h("div",{class:"rh-hero wk-hero"},h("div",null,h("h2",{text:"Finanças"}),
+    var nova=rkBtn("pri","+ Nova conta");nova.onclick=function(){FNC.form={};FNC.pagando=null;fncDesenhar();fncFoco()};
+    root.appendChild(h("div",{class:"cx fnc"},h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Finanças"}),
       h("p",{class:"rh-hero-data",text:"Contas da casa e o que já saiu no mês. Só o que você registra: o RAC não calcula saldo nem entradas."})),h("div",{class:"wk-barra"},nova)),
       h("div",{class:"cx-corpo stack"})));
     fncDesenhar()}

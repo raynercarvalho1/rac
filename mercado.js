@@ -162,9 +162,7 @@
     nav1.appendChild(menuMais(v, arg));
     var add = h("a", { class: "mkadd", href: "#fiscal" }, h("span", { "aria-hidden": "true", text: "+" }), " Adicionar nota"),   /* a leitura de nota que funciona é a da Central Fiscal (XML, PDF ou foto; "Estou de acordo" lança no Mercado) */
       addPed = h("a", { class: "mkadd", href: "#alimentacao/novo" }, h("span", { "aria-hidden": "true", text: "+" }), " Adicionar pedido");
-    var out = h("button", { type: "button", class: "ghostbtn", text: "Sair" });
-    out.onclick = function () { sb.auth.signOut().then(function () { location.reload(); }); };
-    var cab = h("div", { class: "mk-cab" }, h("div", { class: "mk-tit" }, h("div", null, h("h1", { text: "Central de Compras" }), h("span", { class: "sub", text: user.email })), out), h("div", { class: "mk-acoes" }, add, addPed));
+    var cab = h("div", { class: "mk-cab" }, h("div", { class: "mk-tit" }, h("h1", { text: "Central de Compras" })), h("div", { class: "mk-acoes" }, add, addPed));
     r.appendChild(cab); r.appendChild(nav1);
     if (!ABAS.some(function (x) { return x[0] === v; })) { var vb = h("button", { type: "button", class: "ghostbtn mk-voltar", text: "‹ Voltar" }); vb.onclick = voltar; r.appendChild(vb); }
     var body = h("div", { class: "stack" }); r.appendChild(body);

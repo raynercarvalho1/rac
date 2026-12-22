@@ -658,8 +658,8 @@ html.logado.rt .rh-hero h2{font-size:calc(26px + var(--fz))}
 html.logado.rt .rh-hero-data{font-size:calc(13px + var(--fz));opacity:.88}
 html.logado.rt .rh-hero{box-shadow:none}
 html.logado.rt .rh-hero::after{background:radial-gradient(closest-side,rgba(255,255,255,.07),rgba(255,255,255,0))}
-html.logado.rt .rh-hero .rac-btn--sec,html.logado.rt .rh-hero .rac-btn--fantasma{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:var(--rac-sobre-fill)}
-html.logado.rt .rh-hero .rac-btn--sec:hover,html.logado.rt .rh-hero .rac-btn--fantasma:hover{background:rgba(255,255,255,.2)}
+html.logado.rt .rh-hero:not(.wk-hero--pag) .rac-btn--sec,html.logado.rt .rh-hero:not(.wk-hero--pag) .rac-btn--fantasma{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:var(--rac-sobre-fill)}
+html.logado.rt .rh-hero:not(.wk-hero--pag) .rac-btn--sec:hover,html.logado.rt .rh-hero:not(.wk-hero--pag) .rac-btn--fantasma:hover{background:rgba(255,255,255,.2)}
 html.logado.rt .rh-faixa-v{font-size:calc(17px + var(--fz))}
 html.logado.rt .kpi .kv,html.logado.rt .moncard .kv{font-size:calc(22px + var(--fz))}
 html.logado.rt .kgasto .kv{font-size:calc(19px + var(--fz))}
@@ -1713,7 +1713,7 @@ html.logado.rt .hjtag,html.logado.rt .hjat .hjtag{font-size:calc(12px + var(--fz
 /* Auditoria visual (04/12/2026), Lote 2 · celular do dono: um só "voltar" (o do cabeçalho; o ← flutuante some) e folga no fim da página para o botão "+" e a barra não cobrirem o último conteúdo. */
 @media(max-width:860px){
   /* 08/12/2026 (pedido do dono): o voltar volta como botão pequeno no canto inferior esquerdo, acima da barra, para usar com a página rolada; o do cabeçalho continua */
-  html.logado.rt .voltarbtn{width:40px;height:40px;font-size:20px;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(var(--rac-barra-h) + 14px + env(safe-area-inset-bottom,0px))}
+  html.logado.rt .voltarbtn{width:44px;height:44px;font-size:20px;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(var(--rac-barra-h) + 14px + env(safe-area-inset-bottom,0px))}
   html.logado.rt .main{padding-bottom:calc(var(--rac-barra-h) + 92px + env(safe-area-inset-bottom,0px))}
 }
 
@@ -1721,7 +1721,7 @@ html.logado.rt .hjtag,html.logado.rt .hjat .hjtag{font-size:calc(12px + var(--fz
 html.logado.rt .rac-card-cab>.rac-t-cartao{font-size:calc(16px + var(--fz));line-height:1.3}
 html.logado.rt .rac-t-secao{font-size:calc(18px + var(--fz))}
 /* Agenda: a faixa repetia o título "Agenda" que o cabeçalho da página já mostra; o título fica só para leitor de tela e a faixa abre com a data e o resumo. Botão "Novo lembrete" sai do canto no celular (batia na data) e a frase de apresentação some no celular. */
-html.logado.rt .ag .rh-hero>div:first-child>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
+html.logado.rt .ag .rh-hero>div:first-child>h2,html.logado.rt .sh .rh-hero>div:first-child>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
 html.logado.rt .ag .rh-hero-data{margin-top:0;font-size:calc(14px + var(--fz));opacity:.92}
 @media(max-width:760px){
   html.logado.rt .ag .rh-hero-acoes{position:static;grid-column:1/-1;justify-content:flex-start}
@@ -2513,3 +2513,16 @@ html:not(.logado) .filapres{display:none}
 .rac-card--legado>.rac-card-cab+.rac-t-sec{margin-bottom:var(--rac-esp-3)!important}
 .rac-card--legado>details>summary{min-height:var(--rac-alvo);display:flex;align-items:center}
 .rac-card.famhead{display:flex}
+
+/* ===== Um cabeçalho por tela (22/12/2026, Lote 4 do plano de excelência) ===== */
+/* a página já tem o título no topo: a faixa azul que o repetia vira uma linha de apoio com os botões da tela */
+html.logado.rt .wk-hero.wk-hero--pag{background:none;color:var(--rac-texto);box-shadow:none;border-radius:0;padding:0;margin-bottom:var(--rac-esp-3);overflow:visible;gap:var(--rac-esp-3) var(--rac-esp-5)}
+html.logado.rt .wk-hero--pag::after{display:none}
+html.logado.rt .wk-hero--pag h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
+html.logado.rt .wk-hero--pag .rh-hero-data{margin:0;color:var(--rac-texto-2);opacity:1;max-width:62ch}
+html.logado.rt .wk-hero--pag .rac-btn--fantasma{background:var(--rac-papel);border-color:var(--rac-linha-campo);color:var(--rac-texto)}
+html.logado.rt .wk-hero--pag .rac-btn--fantasma:hover{background:var(--rac-papel-2)}
+/* a busca já está no topo do dono no celular */
+@media(max-width:860px){html.logado.rt:not(.casa) .ptitle .buscabtn{display:none}}
+/* despesa em três campos (js/minhas-financas.js): o resto fica recolhido */
+.mfi-mais>summary .rac-t-sec{font-weight:400}

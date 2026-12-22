@@ -61,7 +61,7 @@
   function renderSinais(){var root=$("#sinais-view");root.innerHTML="";SGX.raiz=root;
     if(!isOwner()){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"Os sinais ainda não estão liberados para esta conta."})));return}
     var at=rkBtn("fantasma","↻ Atualizar"),aj=h("a",{class:"rac-btn rac-btn--fantasma",href:"#sinais/ajustes"},"⚙ Ajustes");at.onclick=function(){sgxEsquecer();SGX.ia=null;SGX.iaConfirma=false;sgxCarregar(true)};
-    root.appendChild(h("div",{class:"cx"},h("div",{class:"rh-hero wk-hero"},h("div",null,h("h2",{text:"Sinais"}),h("p",{class:"rh-hero-data",text:"O que o RAC percebeu nos seus dados, por regras objetivas. Cada sinal diz o que foi achado, por quê e de onde veio. Nada é feito sem você."})),h("div",{class:"wk-barra"},at,aj)),
+    root.appendChild(h("div",{class:"cx"},h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Sinais"}),h("p",{class:"rh-hero-data",text:"O que o RAC percebeu nos seus dados, por regras objetivas. Cada sinal diz o que foi achado, por quê e de onde veio. Nada é feito sem você."})),h("div",{class:"wk-barra"},at,aj)),
       h("div",{class:"cx-corpo stack"})));
     sgxCarregar(false)}
   function sgxCarregar(forcar){var seq=++SGX.seq;SGX.carregando=true;SGX.erro=null;sgxDesenhar();

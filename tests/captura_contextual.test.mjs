@@ -56,7 +56,7 @@ test("cada tela do dono mostra as próprias ações em destaque (até 4) e o res
     const e = escolher(tela); assert.equal(e.global, false, tela + " tem ações próprias"); assert.deepEqual(ids(e.destaque), d, tela);
     assert.ok(e.destaque.length <= N.AC_MAX_TELA, tela + ": no máximo " + N.AC_MAX_TELA + " em destaque");
   }
-  assert.deepEqual(ids(escolher("mercado").mais), ["lista-item", "pedido-manual", "delivery-novo", "radar-produto"], "o resto da Central de Compras fica em 'Mais nesta tela'");
+  assert.deepEqual(ids(escolher("mercado").mais), ["lista-item", "nota-arquivo", "pedido-manual", "delivery-novo", "radar-produto"], "o resto da Central de Compras fica em 'Mais nesta tela'");
   assert.deepEqual(ids(escolher("olivia").destaque), ["fam-peso"], "Olivia sem registro aberto: as ações 'de quem' só aparecem com a pessoa da tela");
 });
 
@@ -149,7 +149,7 @@ test("o botão +: existe em toda tela, para os dois papéis; o nome diz se há a
   for (const papel of ["dono", "casa"]) for (const sec of ["mercado", "veiculos", "saude", "rachoje", ""]) {
     const a = ambiente(papel, sec); a.ctx.capAtualizar(); assert.ok(!a.b.classList.contains("capoculto"), papel + " em " + sec);
   }
-  const m = ambiente("dono", "mercado"); m.ctx.capAtualizar(); assert.equal(m.b.attrs["aria-label"], "Capturar ou adicionar nesta tela"); assert.match(m.b.title, /nota fiscal/);
+  const m = ambiente("dono", "mercado"); m.ctx.capAtualizar(); assert.equal(m.b.attrs["aria-label"], "Capturar ou adicionar nesta tela"); assert.match(m.b.title, /fotografar nota/i);
   const h = ambiente("dono", "rachoje"); h.ctx.capAtualizar(); assert.equal(h.b.attrs["aria-label"], "Capturar");
   const v = ambiente("casa", "veiculos"); v.ctx.capContexto("veiculo", "civic", "Civic", "veiculos"); assert.equal(v.ctx.capCtxAtual().id, "civic");
   v.ctx.capContexto("veiculo", "moto", "Moto", "olivia"); assert.equal(v.ctx.capCtxAtual().id, "civic", "um desenho atrasado de outra página não troca o destino");

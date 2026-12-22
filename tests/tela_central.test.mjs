@@ -65,10 +65,10 @@ test("blocos recolhidos: O que mais pesou, Explorar, Oportunidades, Preços que 
   const dentro = (t) => achar(b, (e) => e.tag === "details").some((d) => texto(achar(d, (x) => x.tag === "summary")[0]).includes(t));
   for (const x of ["Por mercado", "Mês a mês", "Por categoria", "Por área de consumo"]) assert.ok(!dentro(x), x + " fica aberto"); assert.match(ler("index.html"), /#mercado \.mk-rec-um>\.panel>h2:first-child\{display:none\}/);
 });
-test("cabeçalho curto: dois botões de adicionar lado a lado, Sair na linha do título, faixa Outras áreas sem rótulo; + Adicionar nota abre a Central Fiscal", () => {
+test("cabeçalho curto: dois botões de adicionar lado a lado, sem e-mail nem Sair (ficam no menu), faixa Outras áreas sem rótulo; + Adicionar nota abre a Central Fiscal", () => {
   ambiente(); T.drawApp("central"); const cab = achar(RAIZ, (e) => /\bmk-cab\b/.test(e.className))[0];
   const tit = achar(cab, (e) => /\bmk-tit\b/.test(e.className))[0], acoes = achar(cab, (e) => /\bmk-acoes\b/.test(e.className))[0];
-  assert.ok(/Sair/.test(texto(tit)) && !/Sair/.test(texto(acoes)), "Sair fica na linha do título"); const bot = achar(acoes, (e) => e.tag === "a");
+  assert.ok(!/Sair|@/.test(texto(cab)), "o e-mail e o Sair ficam só no menu lateral"); assert.ok(/Central de Compras/.test(texto(tit))); const bot = achar(acoes, (e) => e.tag === "a");
   assert.deepEqual(bot.map((a) => a.attrs.href), ["#fiscal", "#alimentacao/novo"]); assert.ok(/Adicionar nota/.test(texto(bot[0])) && /Adicionar pedido/.test(texto(bot[1])));
   assert.ok(!/Outras áreas/.test(texto(RAIZ)), "sem o rótulo da faixa"); assert.match(ler("index.html"), /@media \(max-width:640px\)\{#mercado \.mk-acoes \.mkadd\{flex:1 1 calc\(50% - 6px\)/);
   const m = ler("mercado.js"); assert.ok(!/painelFoto\(body\);/.test(m), "a página antiga \"Nota pela foto\" (demonstração) não é mais aberta"); T.drawApp("importar"); const i = texto(RAIZ); assert.ok(/Abrir a Central Fiscal/.test(i) && !/Nota pela foto/.test(i));

@@ -45,7 +45,7 @@
     var cam=MP_CAMADAS.filter(function(c){return c.pronta&&c.id===p1})[0];
     if(cam){MAPA.camadas={percursos:false,estabelecimentos:false,lugares:false};MAPA.camadas[cam.id]=true;if(cam.id==="lugares"&&p2&&MP_RE_ID.test(p2))MAPA.focoId=p2;else if(NUCLEO.LUG_PERIODOS.some(function(x){return x[0]===p2}))MAPA.periodo=p2}
     MAPA.form=null;MAPA.sel=null;MAPA.msg="";MAPA.mais.percursos=15;MAPA.pedido=(typeof capTomar==="function"?capTomar("mapa"):null)==="lugar";   /* Central de Ações do +: "Novo lugar", aberto quando o mapa termina de ler */
-    root.appendChild(h("div",{class:"mp"},h("div",{class:"rh-hero wk-hero"},h("div",null,h("h2",{text:"Mapa"}),h("p",{class:"rh-hero-data",text:"Onde aconteceram os treinos, as compras e os lugares que você guardou."})),h("div",{class:"wk-barra"},h("a",{class:"rac-btn rac-btn--sec",href:"#saude"},"🏃 Saúde"),h("a",{class:"rac-btn rac-btn--sec",href:"#mercado"},"🛒 Compras"))),
+    root.appendChild(h("div",{class:"mp"},h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Mapa"}),h("p",{class:"rh-hero-data",text:"Onde aconteceram os treinos, as compras e os lugares que você guardou."})),h("div",{class:"wk-barra"},h("a",{class:"rac-btn rac-btn--sec",href:"#saude"},"🏃 Saúde"),h("a",{class:"rac-btn rac-btn--sec",href:"#mercado"},"🛒 Compras"))),
       h("div",{class:"mp-ctl"}),h("div",{class:"mp-aviso"}),h("div",{class:"mp-grade"},h("div",{class:"mp-mapa-col"}),h("div",{class:"mp-painel"}))));
     mpCarregar()}
   function mpControles(){var box=h("section",{class:"rac-card mp-controles","aria-label":"Período e camadas"});

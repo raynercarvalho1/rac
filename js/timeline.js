@@ -98,6 +98,6 @@
   function renderTimeline(){var root=$("#timeline-view");root.innerHTML="";TLN.raiz=root;
     if(!isOwner()){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"A Timeline ainda não está liberada para esta conta."})));return}
     tlnPrefs(false);var busca=h("a",{class:"rac-btn rac-btn--sec tl-busca",href:"#busca"},"🔎 Buscar");
-    root.appendChild(h("div",{class:"tl"},h("div",{class:"rh-hero wk-hero"},h("div",null,h("h2",{text:"Timeline"}),h("p",{class:"rh-hero-data",text:"O que aconteceu e o que está marcado, de todos os módulos, em um lugar só."})),h("div",{class:"wk-barra"},busca)),
+    root.appendChild(h("div",{class:"tl"},h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Timeline"}),h("p",{class:"rh-hero-data",text:"O que aconteceu e o que está marcado, de todos os módulos, em um lugar só."})),h("div",{class:"wk-barra"},busca)),
       h("div",{class:"tl-ctl"}),h("div",{class:"tl-corpo-pagina stack"})));
     tlnEspacos().then(function(){tlnReiniciar()})}

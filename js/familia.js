@@ -447,7 +447,7 @@
       /* um só botão cheio por cartão (RAC Tech, 05/12/2026): no veículo a ação principal é o abastecimento; "Adicionar registro" fica secundário */
       var add=h("button",{type:"button",class:ehVeic(quem)?"rac-btn rac-btn--sec":"rac-btn rac-btn--pri",text:"+ Adicionar registro"}),imp=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Importar histórico"}),abf=ehVeic(quem)?h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"⛽ Abastecer"}):null,akm=ehVeic(quem)?h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Atualizar km"}):null;
       var topo=h("div",{class:"rac-card rac-card--legado famhead"},foto?h("img",{class:"famav",src:urls[foto.arquivos.filter(function(a){return /^image\//.test(a.tipo)})[0].path],alt:F.n}):null,
-        h("div",{class:"grow"},h("h2",{text:F.n}),
+        h("div",{class:"grow"},ehVeic(quem)?h("h2",{text:F.n}):null,
         h("p",{class:"sub",text:F.docs?"Documentos, garantias, notas fiscais e contratos da casa. O que tem validade entra na Agenda.":ehVeic(quem)?[(regs.filter(function(r){return dadosDe(r).ficha})[0]||{dados:{ficha:F.desc}}).dados.ficha,(function(){var k=veicKm(regs);return k?fmtKm(k.km)+" em "+dataBR(k.data):""})()].filter(Boolean).join(" · "):[nasc?idadeTxt(nasc.data)+" (nasceu em "+dataBR(nasc.data)+")":"Adicione um registro “Nascimento” para mostrar a idade",ultPeso?"último peso "+ultPeso.valor+" kg em "+dataBR(ultPeso.data):""].filter(Boolean).join(" · ")})),
         h("div",{class:"vfil famacoes"},abf,add,akm,imp));
       root.appendChild(topo);

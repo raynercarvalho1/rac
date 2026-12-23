@@ -4223,8 +4223,23 @@ Família e da Casa.
 
 ### 2. O que estamos fazendo
 
-- PR do compromisso (site 2026-12-22.10, migration 110 e função `garmin`): a 110 já está aplicada e conferida; falta CI, merge, publicar e conferir.
+- Publicado no mesmo dia pelo PR #342, com o Lote 8: site 2026-12-22.10, migration 110 e função `garmin` conferidos. Falta o primeiro alerta real no iPhone.
 
 ### 3. O que vamos fazer
 
 - Conferir com o dono o primeiro alerta real no iPhone.
+
+## 23/12/2026 · Lista de compras espelha a nota do iPhone
+
+### 1. O que fizemos
+
+- O dono provou no iPhone que o Atalhos entrega a nota com o que está marcado; a Lista fica no site. Ele também cadastrou os segredos da cópia externa e criou a chave de recuperação.
+- O que já existia só acrescentava itens e poria na Lista linhas que não são compra. Agora a nota manda: entra, marca, desmarca e sai conforme ela, por seção; o que é só do RAC fica à parte.
+
+### 2. O que estamos fazendo
+
+- PR da Lista (site 2026-12-23.1, migration 111 e função `garmin`): falta CI, merge, aplicar a 111, publicar e conferir.
+
+### 3. O que vamos fazer
+
+- O dono liga o atalho e a automação "Notas está Fechado". Conferir a primeira cópia externa, o ensaio e o primeiro alerta de compromisso.

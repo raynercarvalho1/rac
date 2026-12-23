@@ -148,7 +148,7 @@
     descricao:"Os itens que ainda faltam na Lista de compras da casa. Marcar como comprado continua na Lista.",
     tamanhos:{min:[3,0],padrao:[6,0],max:[12,8]},acoes:[{rotulo:"Abrir a Lista de compras",rota:"#lista"}],
     config:[{chave:"limite",rotulo:"No máximo quantos itens",tipo:"numero",min:1,max:15,padrao:6}],
-    renderizar:function(ctx){return Promise.resolve().then(function(){return SB.from("lista").select("id,item,qtd,criado").eq("tipo","compra").eq("feito",false).order("criado",{ascending:true}).limit(ctx.config.limite)}).then(sbOk).then(function(l){
+    renderizar:function(ctx){return Promise.resolve().then(function(){return SB.from("lista").select("id,item,qtd,criado").eq("tipo","compra").eq("feito",false).order("criado",{ascending:true}).order("ordem",{ascending:true}).limit(ctx.config.limite)}).then(sbOk).then(function(l){
       if(!l.length)return {vazio:true,texto:"A lista de compras está vazia."};
       return h("div",{class:"rac-pilha"},rkLista(l.map(function(x){return {titulo:x.item,meta:x.qtd?h("span",{class:"rac-t-sec",text:String(x.qtd)}):null,href:"#lista"}}),true),wmMaisLink("Abrir a Lista de compras","#lista"))})}});
 

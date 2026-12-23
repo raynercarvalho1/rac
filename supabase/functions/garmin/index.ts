@@ -5,6 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { resumoAlertasPreco } from "./alertas_preco.ts";
 import { cuCanaisValidos, cuDeNotas, cuDeOnline, cuDeDelivery, cuUnificar, cuSemanaAviso, coDeBanco } from "./nucleo_compras.js";
 import { agendaAviso, agendaCalendario, lembAvisoCorpo } from "./nucleo_agenda.js";
+import { notaLista } from "./nucleo_lista.js";
 import { napperArquivo } from "./nucleo_napper.js";
 import { lembreteTentaDeNovo, diaDeMercado, fraseChuva, montarBriefing, montarManha, montarNoite, filtrarResumo, secoesDoResumo, naHoraDaSemana, servicoDePush, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
@@ -580,7 +581,7 @@ async function resumoSemana(adm: Sb, uid: string, hoje: string) {
 }
 
 /* ---------- lista de compras: atalhos do iPhone (Siri e a nota compartilhada) e o que deve estar acabando ----------
-   Mesmas regras de nucleo.js (previsaoCompras, notaItens, dividirItens, chaveProduto), em TypeScript. */
+   Mesmas regras de nucleo.js (previsaoCompras, dividirItens, chaveProduto); a leitura da nota é a cópia gerada nucleo_lista.js, em TypeScript. */
 const semAcento = (t: string) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const chaveProduto = (t: string) => semAcento(t).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 const mediana = (l: number[]) => { const a = [...l].sort((x, y) => x - y), n = a.length; return n ? (n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2) : 0; };
@@ -604,20 +605,6 @@ const itemBate = (item: string, produto: string) => {
   const w = chaveProduto(item).split(" ").filter((x) => x.length >= 3 && !/^(de|da|do|das|dos|com|para)$/.test(x)), alvo = " " + chaveProduto(produto) + " ";
   return !!w.length && w.every((x) => alvo.includes(" " + x));
 };
-function notaItens(texto: string) {
-  const out: string[] = []; let primeira = true;
-  for (const l of String(texto ?? "").replace(/\r/g, "").split("\n")) {
-    let t = l.replace(/\u00a0/g, " ").trim(); if (!t) continue;
-    const marcado = /^(?:- )?(?:☑|✅|✓|✔|\[[xX]\])/.test(t), marca = marcado || /^(?:- )?(?:[-*•·◦○◯⚪☐]|\[ ?\])/.test(t);
-    t = t.replace(/^(?:- )?(?:\[[ xX]?\]|[-*•·◦○◯⚪☐☑✅✓✔])\s*/, "").trim(); if (!t) continue;
-    const era1 = primeira; primeira = false;
-    if (era1 && !marca && /\b(lista|compras|mercado)\b/.test(semAcento(t))) continue;
-    if (!marca && (/:$/.test(t) || /^(demais itens|outros|outros itens|outras coisas)$/.test(semAcento(t)))) continue;
-    if (marcado) continue;
-    out.push(t.slice(0, 200));
-  }
-  return out;
-}
 const dividirItens = (texto: string) => String(texto ?? "").split(/\s*(?:\n|;|,|\s+e\s+(?=\S))\s*/i)
   .map((x) => x.replace(/^(?:- )?(?:\[[ xX]?\]|[-*•·◦○◯⚪☐])\s*/, "").replace(/[.!]+$/, "").trim()).filter(Boolean)
   .map((x) => x.charAt(0).toUpperCase() + x.slice(1));
@@ -777,13 +764,21 @@ async function atalho(req: Request) {
     return resp(n.length ? "Na lista: " + n.join(", ") + "." : "Já estava tudo na lista.");
   }
   if (corpo.tipo === "lista_notas") {
-    /* só o que apareceu na nota desde a última leitura: o que vocês já riscaram no site não volta */
-    const itens = notaItens(String(corpo.texto ?? ""));
-    const { data: pv } = await adm.from("pessoal").select("valor").eq("user_id", uid).eq("chave", "notaVista").maybeSingle();
-    const vistos = new Set<string>(((pv as any)?.valor?.linhas ?? []) as string[]);
-    const n = await inserir(itens.filter((i) => !vistos.has(chaveProduto(i))));
-    await adm.from("pessoal").upsert({ user_id: uid, chave: "notaVista", valor: { linhas: itens.map(chaveProduto), quando: new Date().toISOString() }, atualizado: new Date().toISOString() }, { onConflict: "user_id,chave" });
-    return resp(n.length ? `Novo na lista do site: ${n.join(", ")}.` : "Nada novo na nota.");
+    /* a nota manda (111): entra, marca, desmarca e sai conforme ela. Texto vazio, de outra nota ou grande demais não muda nada */
+    const texto = String(corpo.texto ?? ""), nota = notaLista(texto) as { valida: boolean; itens: { chave: string; item: string; secao: string; feito: boolean; ordem: number }[] };
+    if (!nota.valida || texto.length > 60000 || nota.itens.length > 500) return resp(nota.valida ? "A nota é grande demais para eu ler. A Lista do RAC ficou como estava." : "Não achei a lista nessa nota. A Lista do RAC ficou como estava.", 400);
+    const { data: soltos, error: eS } = await adm.from("lista").select("id,item,qtd").eq("user_id", uid).eq("tipo", "compra").eq("feito", false).is("nota_chave", null);
+    if (eS) throw eS;
+    /* o mesmo item posto pelo RAC vira o da nota; "Leite" com quantidade 2 volta da nota como "Leite 2" (Copiar para colar) */
+    const adota = new Map<string, { adota: string; sem_qtd?: boolean }>();
+    for (const x of (soltos ?? []) as any[]) { adota.set(chaveProduto(x.item), { adota: x.id }); if (x.qtd) adota.set(chaveProduto(x.item + " " + x.qtd), { adota: x.id, sem_qtd: true }); }
+    const { data: r, error } = await adm.rpc("lista_nota_sincronizar", { p_user: uid, p_itens: nota.itens.map((i) => ({ ...i, ...(adota.get(i.chave) ?? {}) })) });
+    if (error) throw error;
+    const x = r as { novos: number; mudaram: number; sairam: number; abertos: number }, quando = new Date().toISOString();
+    const { error: eP } = await adm.from("pessoal").upsert({ user_id: uid, chave: "notaLista", valor: { quando, itens: nota.itens.length, abertos: x.abertos }, atualizado: quando }, { onConflict: "user_id,chave" });
+    if (eP) throw eP;
+    const p = [x.novos ? `${x.novos} novo${x.novos > 1 ? "s" : ""}` : "", x.mudaram ? `${x.mudaram} com a marca trocada` : "", x.sairam ? `${x.sairam} fora da nota` : ""].filter(Boolean);
+    return resp(`Lista do RAC igual à nota: ${x.abertos} a comprar${p.length ? " (" + p.join(", ") + ")" : ", nada mudou"}.`);
   }
   if (corpo.tipo === "acabando") return resp((await acabando(adm, uid, hoje)).join("\n"));
   /* briefing por voz (Lote 9): o resumo da manhã sem contas, montado na hora; só leitura, nada gravado. Fontes que falham ficam de fora em silêncio para a Siri (vão para erros) */

@@ -7,7 +7,7 @@
     var m=/^(\d+(?:[.,]\d+)?\s*(?:x|un|kg|g|l|ml|pct|cx)?)\s+(.+)$/i.exec(txt)||null,q=null,t=txt;
     if(m){q=m[1];t=m[2]}else{m=/^(.+?)\s+(?:x\s*)?(\d+(?:[.,]\d+)?\s*(?:un|kg|g|l|ml|pct|cx)?)$/i.exec(txt);if(m&&!/\d$/.test(m[1])){t=m[1];q=m[2]}}
     return {item:t.slice(0,200),qtd:q}}
-  function listaCarregar(){return SB.from("lista").select("id,tipo,item,qtd,feito,feito_em,criado").order("criado",{ascending:true}).then(sbOk).then(function(l){COMPRAS.itens=l;COMPRAS.carregou=true;return l})}
+  function listaCarregar(){return SB.from("lista").select("id,tipo,item,qtd,feito,feito_em,criado,nota_chave,nota_feito,secao,ordem").order("criado",{ascending:true}).then(sbOk).then(function(l){COMPRAS.itens=l;COMPRAS.carregou=true;return l})}
   /* sugestões: produtos do Mercado (mais comprados primeiro) e o que já entrou na lista antes */
   function listaSugestoes(){
     if(COMPRAS.sugestoes)return Promise.resolve(COMPRAS.sugestoes);
@@ -33,7 +33,7 @@
     /* vinda do Notas: cola a lista inteira de uma vez */
     var ta=h("textarea",{rows:"5",placeholder:"Cole aqui a lista do Notas (um item por linha; marcadores e caixinhas são ignorados)"}),imp=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Adicionar todos"});
     imp.onclick=function(){var linhas=ta.value.split(/\n/).filter(function(l){return l.trim()&&!/^\s*(?:☑|✅|✓|\[[xX]\])/.test(l)});ta.value="";listaAdicionar(linhas,COMPRAS.tipo)};
-    root.appendChild(h("details",{class:"rac-card rac-card--legado famvals"},h("summary",{text:"Colar a lista do Notas"}),h("div",{class:"wform"},ta,h("div",{class:"vfil"},imp),h("p",{class:"sub",text:"Itens já marcados no Notas (☑) ficam de fora."}))));
+    root.appendChild(h("details",{class:"rac-card rac-card--legado famvals",id:"listacolar"},h("summary",{text:"Colar a lista do Notas"}),h("div",{class:"wform"},ta,h("div",{class:"vfil"},imp),h("p",{class:"sub",text:"Itens já marcados no Notas (☑) ficam de fora."}))));
     if(COMPRAS.tipo==="compra"){COMPRAS.meds=null;COMPRAS.estoqueAviso=null;root.appendChild(h("div",{class:"stack",id:"listaauto"}));root.appendChild(h("div",{class:"stack",id:"listarem"}));var prev=h("div",{class:"stack",id:"listaprev"});root.appendChild(prev);if(isOwner())root.appendChild(listaAtalhos())}
     listaCarregar().then(function(){desenharLista();if(COMPRAS.tipo==="compra")listaPrevisao();return listaSugestoes()}).then(function(s){dl.innerHTML="";s.slice(0,1500).forEach(function(n){dl.appendChild(h("option",{value:n}))})})
       .catch(function(e){box.innerHTML="";box.appendChild(h("p",{class:"empty",text:/lista|relation|schema cache/i.test(e.message)?"Falta rodar o supabase/009_lista.sql no Supabase para ligar a lista.":"Não consegui carregar ("+e.message+")."}));logErro("lista",e)});
@@ -118,7 +118,7 @@
   function listaAtalhos(){
     var d=h("details",{class:"rac-card rac-card--legado famvals"},h("summary",{text:"📱 Siri e a nota do iPhone"}));
     var URL=((window.RACdados||{}).url||"")+"/functions/v1/garmin",PUB=(window.RACdados||{}).chave||"";
-    d.appendChild(h("p",{class:"sub",text:"Atalhos no app Atalhos do iPhone: um para falar com a Siri (\"E aí Siri, Lista RAC\" → \"leite, pão e café\"), outro que lê a nota compartilhada \"Lista de compras\" toda vez que o Notas é fechado e traz para cá só o que for novo, o \"RAC anota\", que manda qualquer coisa ditada para a Caixa de entrada, e o \"RAC guarda\", que aparece no Compartilhar de qualquer app e manda uma foto ou um arquivo para a Caixa de entrada. Guia completo: docs/atalhos-iphone.md. A chave abaixo é o que libera os atalhos; ela vale para a casa toda (pode instalar no iPhone da Fernanda também)."}));
+    d.appendChild(h("p",{class:"sub",text:"Atalhos no app Atalhos do iPhone: um para falar com a Siri (\"E aí Siri, Lista RAC\" → \"leite, pão e café\"), outro que lê a nota compartilhada \"Lista de compras\" toda vez que o Notas é fechado e deixa esta lista igual a ela, o \"RAC anota\", que manda qualquer coisa ditada para a Caixa de entrada, e o \"RAC guarda\", que aparece no Compartilhar de qualquer app e manda uma foto ou um arquivo para a Caixa de entrada. Guia completo: docs/atalhos-iphone.md. A chave abaixo é o que libera os atalhos; ela vale para a casa toda (pode instalar no iPhone da Fernanda também)."}));
     var st=h("p",{class:"sub",role:"status"}),gerar=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:PESSOAL.atalho?"Criar uma chave nova":"Criar a chave dos atalhos"}),out=h("div",{class:"stack"});
     if(PESSOAL.atalho)st.textContent="Chave criada em "+dataBR(String(PESSOAL.atalho.criado).slice(0,10))+". Por segurança ela só aparece na hora de criar; se perdeu, crie uma nova (a antiga para de funcionar).";
     function campo(rot,val){var b=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Copiar"});b.onclick=function(){try{navigator.clipboard.writeText(val).then(function(){b.textContent="✓ Copiado"})}catch(e){}};
@@ -134,9 +134,9 @@
     var passos=[["Atalho 1 · \"Lista RAC\" (Siri)",["No app Atalhos, toque em + e dê o nome Lista RAC.","Adicione \"Pedir Entrada\" (Ask for Input): tipo Texto, pergunta \"O que precisa comprar?\".",
         "Adicione \"Obter Conteúdo do URL\" (Get Contents of URL) com o Endereço acima. Toque na seta: Método POST; em Cabeçalhos, adicione apikey e x-rac-atalho com os valores acima; Corpo da Solicitação: JSON, com três campos de texto: tipo = lista_add, texto = Entrada Fornecida, formato = texto.",
         "Adicione \"Mostrar Resultado\" (Show Result). Pronto: \"E aí Siri, Lista RAC\" e fale os itens."]],
-      ["Atalho 2 · \"Nota para o RAC\" (a nota compartilhada)",["Novo atalho com o nome Nota para o RAC.","Adicione \"Encontrar Notas\" (Find Notes): filtro Nome é Lista de compras, limite 1.",
-        "Adicione \"Obter Detalhes das Notas\" (Get Details of Notes) → Corpo (Body).","Adicione \"Obter Conteúdo do URL\" igual ao do atalho 1, mas com tipo = lista_notas e texto = Corpo.",
-        "Na aba Automação, toque em +, escolha App → Notas → \"Está Fechado\" → \"Executar Imediatamente\", e como ação \"Executar Atalho\" → Nota para o RAC. Toda vez que vocês fecharem o Notas, o que for novo na nota entra aqui (título, seções como Farmácia: e o que já foi marcado ficam de fora)."]],
+      ["Atalho 2 · \"Nota para o RAC\" (a nota compartilhada)",["Novo atalho com o nome Nota para o RAC.","Adicione \"Buscar Notas\" (Find Notes): Nome contém Lista de compras, limite 1.",
+        "Adicione \"Obter Texto da Entrada\" (Get Text from Input) com a Nota.","Adicione \"Obter Conteúdo do URL\" igual ao do atalho 1, mas com tipo = lista_notas e texto = Texto.",
+        "Na aba Automação, toque em +, escolha App → Notas → \"Está Fechado\" → \"Executar Imediatamente\", e como ação \"Executar Atalho\" → Nota para o RAC. Toda vez que o Notas for fechado, esta lista fica igual à nota: o que entrou, o que foi marcado, o que saiu e as seções (Farmácia, Casa). Linha sem caixinha não entra. Nada do RAC muda a nota."]],
       ["Atalho 3 · \"RAC anota\" (captura por voz)",["Novo atalho com o nome RAC anota (é o nome que a Siri escuta).","Adicione \"Ditar Texto\" (Dictate Text), idioma Português (Brasil).",
         "Adicione \"Obter Conteúdo do URL\" igual ao do atalho 1, mas com tipo = captura e texto = Texto Ditado.",
         "Adicione \"Mostrar Resultado\". Pronto: \"E aí Siri, RAC anota\" → \"precisamos comprar leite\". O texto entra na Caixa de entrada de quem criou a chave (Captura → Caixa de entrada), para você organizar depois; a resposta confirma. O mesmo texto repetido em 2 minutos não duplica."]],
@@ -158,9 +158,24 @@
       cb.onchange=function(){i.feito=cb.checked;i.feito_em=cb.checked?new Date().toISOString():null;desenharLista();listaOp({t:"lista",acao:"update",id:i.id,dados:{feito:i.feito,feito_em:i.feito_em}})};
       var rm=h("button",{type:"button",class:"listarm","aria-label":"Tirar "+i.item,text:"×"});
       rm.onclick=function(){COMPRAS.itens=COMPRAS.itens.filter(function(x){return x.id!==i.id});desenharLista();listaOp({t:"lista",acao:"delete",id:i.id})};
-      return h("li",{class:i.feito?"feito":null},h("label",null,cb,h("span",{class:"grow"},h("span",{class:"listat",text:i.item}),listaPeloRac(i.id)?h("span",{class:"lista-rac",title:"Posto pelo RAC (estoque da casa)",text:"pelo RAC"}):null,i.qtd?h("span",{class:"listaq",text:i.qtd}):null)),rm)}
+      return h("li",{class:i.feito?"feito":null},h("label",null,cb,h("span",{class:"grow"},h("span",{class:"listat",text:i.item}),listaPeloRac(i.id)?h("span",{class:"lista-rac",title:"Posto pelo RAC (estoque da casa)",text:"pelo RAC"}):null,i.nota_chave&&i.nota_feito!==i.feito?h("span",{class:"lista-rac",title:"Na nota do iPhone ainda está "+(i.nota_feito?"marcado":"sem marcar"),text:i.feito?"marcado só aqui":"desmarcado só aqui"}):null,i.qtd?h("span",{class:"listaq",text:i.qtd}):null)),i.nota_chave?null:rm)}
     if(!l.length){box.appendChild(h("p",{class:"empty",text:COMPRAS.tipo==="compra"?"Lista vazia. O que está faltando?":"Nenhuma tarefa. 🎉"}));return}
+    var g=NUCLEO.lstGrupos(l),colar=$("#listacolar");if(colar)colar.hidden=g.temNota;
+    if(COMPRAS.tipo==="compra"&&g.temNota){listaDaNota(box,g,linha);return}
     box.appendChild(h("ul",{class:"listaul"},abertos.map(linha)));
     if(feitos.length){var lim=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Limpar "+(COMPRAS.tipo==="compra"?"o que já está no carrinho":"as feitas")+" ("+feitos.length+")"});
       lim.onclick=function(){var ids=feitos.map(function(i){return i.id});COMPRAS.itens=COMPRAS.itens.filter(function(x){return ids.indexOf(x.id)<0});desenharLista();ids.forEach(function(id){listaOp({t:"lista",acao:"delete",id:id})})};
       box.appendChild(h("h3",{class:"mbag",text:(COMPRAS.tipo==="compra"?"No carrinho":"Feitas")+" ("+feitos.length+")"}));box.appendChild(h("ul",{class:"listaul"},feitos.map(linha)));box.appendChild(h("div",{class:"vfil"},lim))}}
+  /* a nota do iPhone manda (111): o que falta, por seção; o que só existe aqui (com copiar, para colar na nota); e o já marcado, recolhido */
+  function listaDaNota(box,g,linha){
+    var q=(PESSOAL.notaLista||{}).quando,d=q?new Date(q):null,dois=function(n){return ("0"+n).slice(-2)},falta=g.nota.reduce(function(s,x){return s+x.itens.length},0),
+      ul=function(l){return h("ul",{class:"listaul"},l.map(linha))};
+    box.appendChild(h("p",{class:"rac-t-sec",text:"Igual à nota \"Lista de compras\" do iPhone"+(d?", lida em "+dois(d.getDate())+"/"+dois(d.getMonth()+1)+" às "+dois(d.getHours())+":"+dois(d.getMinutes()):"")+". Para acrescentar ou tirar, use a nota: o que você adiciona aqui fica só no RAC."}));
+    if(!falta)box.appendChild(rkEstado("vazio","Nada a comprar na nota."));
+    g.nota.forEach(function(x){if(x.secao)box.appendChild(h("h3",{class:"mbag",text:x.secao+" ("+x.itens.length+")"}));box.appendChild(ul(x.itens))});
+    if(g.rac.length){
+      var cp=rkBtn("sec","Copiar para colar na nota");
+      cp.onclick=function(){var t=g.rac.map(function(i){return i.item+(i.qtd?" "+i.qtd:"")}).join("\n");
+        Promise.resolve().then(function(){return navigator.clipboard.writeText(t)}).then(function(){cp.textContent="✓ Copiado"},function(){listaAviso("Não consegui copiar neste aparelho.")})};
+      box.appendChild(h("h3",{class:"mbag",text:"Só no RAC ("+g.rac.length+")"}));box.appendChild(h("p",{class:"rac-t-legenda",text:"Isto não está na nota: veio daqui, da Siri ou do estoque da casa."}));box.appendChild(ul(g.rac));box.appendChild(h("div",{class:"vfil"},cp))}
+    if(g.feitos.length)box.appendChild(h("details",{class:"lista-feitos"},h("summary",{text:"Já marcados ("+g.feitos.length+")"}),ul(g.feitos)))}

@@ -3,7 +3,7 @@ titulo: Lote 7 publicado (site 2026-12-22.8) e Lote 8 em PR
 tipo: estado
 categoria: projeto
 tags: estado, excelencia
-estado: ativo
+estado: substituido
 origem: PR #341, 22/12/2026
 data: 2026-12-22
 ---

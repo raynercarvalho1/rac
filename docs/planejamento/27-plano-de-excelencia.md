@@ -25,7 +25,7 @@ Situação: ⬜ a fazer · 🔨 em andamento · ✅ no ar e conferido.
 - ✅ Medidor de uso das telas (só a contagem, sem conteúdo), em Ajustes → Módulos.
 
 ### Lote 4 · No mercado e telas mais limpas
-- 🔨 Lista de compras: vira um espelho da nota "Lista de compras" do Notas (o dono e a Fernanda usam só a nota). Depende de um teste no iPhone do dono: se o atalho não entregar o que está marcado, a Lista sai do site. O Modo Mercado saiu do plano.
+- 🔨 Lista de compras: espelho da nota "Lista de compras" do Notas (o dono e a Fernanda usam só a nota). O teste no iPhone confirmou que o atalho entrega o que está marcado. Falta publicar (migration 111, função e site 2026-12-23.1) e o dono ligar o atalho. O Modo Mercado saiu do plano.
 - ✅ Lembrete com hora, com aviso no celular do dono, e confirmação do arquivo do Napper (aviso e linha na tela da Olivia): migrations 107 e 108.
 - ✅ Limpeza: um cabeçalho e uma busca por tela, lançamento em três campos (valor, descrição, categoria), "Fotografar nota" abre a câmera, textos de bastidor e erros crus fora, notícias sem marcação vazada.
 

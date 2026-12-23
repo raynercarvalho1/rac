@@ -14,7 +14,7 @@ Em todos: ação **"Obter Conteúdo do URL"** com o Endereço da tela de chave, 
 | Atalho | Como falar | `tipo` | O que acontece |
 |---|---|---|---|
 | Lista RAC | "E aí Siri, Lista RAC" → "leite, pão e café" | `lista_add` | Itens entram na Lista de compras (sem repetir o que já está aberto) |
-| Nota para o RAC | automação ao fechar o Notas | `lista_notas` | O que for novo na nota "Lista de compras" entra na Lista |
+| Nota para o RAC | automação ao fechar o Notas | `lista_notas` | A Lista fica **igual à nota** (23/12/2026): entra, marca, desmarca e sai conforme ela, com as seções; o que é só do RAC não é tocado |
 | **RAC anota** | "E aí Siri, RAC anota" → "precisamos comprar leite" | `captura` | O texto ditado entra na **Caixa de entrada** como pendente, para organizar depois; resposta "Anotado na Caixa de entrada do RAC." O mesmo texto repetido em 2 minutos não duplica |
 | O que está acabando | sem texto | `acabando` | Responde a lista do que deve estar acabando |
 | **Briefing do RAC** (Lote 9, 20/12/2026) | "E aí Siri, Briefing do RAC" | `briefing` | Responde o dia em frases para ouvir (ação "Falar Texto"): chuva, agenda de hoje e de amanhã, atrasados, o que deve estar acabando, a linha da Saúde da manhã, o último treino, a Caixa de entrada e alertas do Monitor. **Sem contas, boletos nem finanças** (decisão do dono). As seções seguem a Central de Notificações; só leitura, nada gravado. Regra em `montarBriefing` (`supabase/functions/garmin/resumos.ts`) |
@@ -47,3 +47,9 @@ O Napper não tem API, atalho nem envio automático: o toque em Exportar continu
 - **Registros** entram no histórico (`bebe`), sem duplicar.
 - Se o RAC não reconhecer o arquivo com certeza (só um tipo de medida, unidade em libras, data ambígua ou fora da vida da Olivia, coluna desconhecida), ele vai para a Caixa de entrada, como qualquer outro. Também dá para importar em Olivia → Crescimento e vacinas.
 - Leitura: `NUCLEO.napperArquivo` (`nucleo.js`), a mesma no servidor por `scripts/nucleo_servidor.mjs`.
+
+## Nota para o RAC: a Lista espelha a nota (23/12/2026)
+Testado pelo dono no iPhone em 22/12/2026: o Atalhos entrega a nota com `- [ ]` e `- [x]`. Montagem: "Buscar Notas" (Nome contém Lista de compras, limite 1) → "Obter Texto da Entrada" (Nota) → "Obter Conteúdo do URL" com `tipo = lista_notas`, `formato = texto` e `texto` = Texto → automação "Notas está Fechado". O caminho mais curto é duplicar o "RAC guarda", que já tem o endereço e os cabeçalhos.
+- **A nota manda** (`NUCLEO.notaLista`, `lista_nota_sincronizar`, migration 111). Só caixinhas viram item; a linha logo antes de uma caixinha é a seção; o resto da nota é ignorado e não é gravado. Item repetido vale como falta comprar.
+- **Nada do RAC muda a nota.** O que foi posto no site, pela Siri ou pelo estoque da casa aparece em "Só no RAC", com botão para copiar. Marcar no site vale até a marca mudar na nota ("marcado só aqui").
+- **Leitura ruim não apaga:** texto vazio, só o título, de outra nota ou grande demais responde erro e a Lista fica como estava.

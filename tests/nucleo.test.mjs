@@ -159,10 +159,10 @@ test("compras: prevê o que está acabando e respeita o 'ainda tem'", () => {
 });
 test("nota do iPhone e o que é ditado viram itens da lista", () => {
   const nota = "Lista de compras\nDiabo verde\nPão de forma\nFiltro café\n\nDemais itens\n\nFarmácia:\nAnti inflamatório: ibuprofeno ou naproxeno\n✓ Sabonete";
-  const it = N.notaItens(nota);
+  const it = N.notaLista(nota).itens.filter((x) => !x.feito);
   assert.deepEqual(it.map((x) => x.item), ["Diabo verde", "Pão de forma", "Filtro café", "Anti inflamatório: ibuprofeno ou naproxeno"]);
   assert.equal(it[3].secao, "Farmácia");
-  assert.deepEqual(N.notaItens("◦ Leite\n☑ Ovos\n- [ ] Café").map((x) => x.item), ["Leite", "Café"]);
+  assert.deepEqual(N.notaLista("Lista de compras\n◦ Leite\n☑ Ovos\n- [ ] Café").itens.map((x) => [x.item, x.feito]), [["Leite", false], ["Ovos", true], ["Café", false]]);
   assert.deepEqual(N.dividirItens("leite, pão de forma e café."), ["Leite", "Pão de forma", "Café"]);
 });
 

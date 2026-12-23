@@ -4238,7 +4238,7 @@ Família e da Casa.
 
 ### 2. O que estamos fazendo
 
-- CI: a parte 3 travou 15 minutos na `main` depois do merge (nada reprovou). O limite por teste não encerra o arquivo quando o navegador fica preso ao fechar; agora encerra (`--test-force-exit`) e o nome do teste aparece.
+- CI: a parte 3 travou 15 minutos na `main` depois do merge (nada reprovou). O limite por teste não encerra o arquivo quando o navegador fica preso ao fechar; agora um vigia encerra só o arquivo preso aos 10 minutos e diz o nome dele.
 - Publicado pelo PR #343 (site 2026-12-23.1, migration 111 e função `garmin`, conferidos) e provado no iPhone do dono: o atalho deixou a Lista igual à nota.
 - Duplicar o "RAC guarda" para montar o atalho não funcionou para o dono: nenhum pedido chegou ao servidor. Montar a partir da leitura da nota funcionou, só com o cabeçalho da chave.
 

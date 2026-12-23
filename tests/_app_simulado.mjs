@@ -1,5 +1,6 @@
 // Auxiliar dos testes de navegador (Chromium) que precisam do app COMPLETO: sobe o site de verdade, troca o Supabase por um simulado (window.supabase) e entra pelo fluxo de login real do app,
 // como dono ou como casa (Fernanda). Não é um teste. Usado por mercado_visual, registros_visual e menu_lateral.
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -53,7 +54,8 @@ export async function abrirApp({ papel = "dono", tema = "light", largura = 1280,
   const fechar = async () => {
     if (fechado) return;
     fechado = true;
-    const ate15s = (p) => Promise.race([p, new Promise((ok) => setTimeout(ok, 15000).unref())]);   /* o navegador já travou ao fechar no CI: o teste terminou, não espera para sempre */
+    /* o navegador já travou ao fechar no CI: passados 15 s, encerra os processos que este arquivo abriu (só os filhos dele), senão o arquivo nunca termina */
+    const ate15s = (p) => { let t; return Promise.race([p, new Promise((ok) => { t = setTimeout(() => { try { execFileSync("pkill", ["-KILL", "-P", String(process.pid)]); } catch (e) {} ok(); }, 15000); })]).finally(() => clearTimeout(t)); };
     try { if (ctx) await ate15s(ctx.close()); } finally { try { if (nav) await ate15s(nav.close()); } finally { await fecharServidor(); } }
   };
   try {

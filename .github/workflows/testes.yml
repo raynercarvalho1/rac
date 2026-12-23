@@ -81,9 +81,15 @@ jobs:
           echo "Parte $PARTE de 3: $(echo "$ARQS" | wc -w) arquivos"
           SECONDS=0
           set +e
-          # limite por teste (7 min): em 22/12/2026 um arquivo travou sem nome e o grupo inteiro foi cancelado aos 15 min; com o limite, quem travou falha e aparece nas anotações. --test-force-exit encerra o arquivo quando os testes dele acabam: sem isso, um navegador preso ao fechar segurava o grupo mesmo depois do limite (23/12/2026)
-          node --test --test-force-exit --test-timeout=420000 $ARQS > grupo1.txt 2>&1
+          # limite por teste (7 min): em 22/12/2026 um arquivo travou sem nome e o grupo inteiro foi cancelado aos 15 min; com o limite, quem travou falha e aparece nas anotações.
+          # vigia (23/12/2026): o limite por teste não encerra um arquivo com navegador preso ao fechar. Aos 10 min (o normal é 4), diz qual arquivo ficou e encerra só ele: o grupo termina, falha e mostra o resto
+          node --test --test-timeout=420000 $ARQS > grupo1.txt 2>&1 &
+          P=$!
+          ( sleep 600; pgrep -P $P -a | grep -o 'tests/[a-z0-9_]*\.test\.mjs' | sed 's/^/::error::G1 arquivo preso: /'; pkill -KILL -P $P ) &
+          V=$!
+          wait $P
           ST=$?
+          kill $V 2>/dev/null
           set -e
           cat grupo1.txt
           { echo "### Grupo 1 · parte $PARTE de 3 (${SECONDS}s)"; echo '```'; grep -E '^ℹ (tests|pass|fail|skipped)' grupo1.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

@@ -81,8 +81,8 @@ jobs:
           echo "Parte $PARTE de 3: $(echo "$ARQS" | wc -w) arquivos"
           SECONDS=0
           set +e
-          # limite por teste (7 min): em 22/12/2026 um arquivo travou sem nome e o grupo inteiro foi cancelado aos 15 min; com o limite, quem travou falha e aparece nas anotações
-          node --test --test-timeout=420000 $ARQS > grupo1.txt 2>&1
+          # limite por teste (7 min): em 22/12/2026 um arquivo travou sem nome e o grupo inteiro foi cancelado aos 15 min; com o limite, quem travou falha e aparece nas anotações. --test-force-exit encerra o arquivo quando os testes dele acabam: sem isso, um navegador preso ao fechar segurava o grupo mesmo depois do limite (23/12/2026)
+          node --test --test-force-exit --test-timeout=420000 $ARQS > grupo1.txt 2>&1
           ST=$?
           set -e
           cat grupo1.txt

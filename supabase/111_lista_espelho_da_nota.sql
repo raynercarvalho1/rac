@@ -1,4 +1,4 @@
--- 111 · A Lista de compras é o espelho da nota "Lista de compras" do iPhone (decisão do dono, 22/12/2026). Ordem: antes da função garmin e do site. Pode rodar de novo sem erro. Requer a 009.
+-- 111 · A Lista de compras é o espelho da nota "Lista de compras" do iPhone (decisão do dono, 22/12/2026). APLICADA em produção em 23/12/2026. Pode rodar de novo sem erro. Requer a 009.
 -- A nota manda: o que entra, o que está marcado, a seção e a ordem. O que foi posto pelo site, pela Siri ou pelo RAC (nota_chave nula) nunca é apagado por aqui; o mesmo item em aberto nos dois lugares vira um só.
 alter table public.lista add column if not exists nota_chave text, add column if not exists nota_feito boolean, add column if not exists secao text, add column if not exists ordem integer;
 comment on column public.lista.nota_chave is 'Item que veio da nota do iPhone (nome normalizado); nula = posto pelo RAC.';

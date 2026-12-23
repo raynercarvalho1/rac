@@ -49,7 +49,7 @@ O Napper não tem API, atalho nem envio automático: o toque em Exportar continu
 - Leitura: `NUCLEO.napperArquivo` (`nucleo.js`), a mesma no servidor por `scripts/nucleo_servidor.mjs`.
 
 ## Nota para o RAC: a Lista espelha a nota (23/12/2026)
-Testado pelo dono no iPhone em 22/12/2026: o Atalhos entrega a nota com `- [ ]` e `- [x]`. Montagem: "Buscar Notas" (Nome contém Lista de compras, limite 1) → "Obter Texto da Entrada" (Nota) → "Obter Conteúdo do URL" com `tipo = lista_notas`, `formato = texto` e `texto` = Texto → automação "Notas está Fechado". O caminho mais curto é duplicar o "RAC guarda", que já tem o endereço e os cabeçalhos.
+Testado pelo dono no iPhone em 22/12/2026: o Atalhos entrega a nota com `- [ ]` e `- [x]`. Montagem: "Buscar Notas" (Nome contém Lista de compras, limite 1) → "Obter Texto da Entrada" (Nota) → "Obter Conteúdo do URL" com `tipo = lista_notas`, `formato = texto` e `texto` = Texto → automação "Notas está Fechado". Monte a partir da leitura da nota, não duplicando o "RAC guarda" (não funcionou para o dono). Basta o cabeçalho `x-rac-atalho`; `apikey` é dispensável nesta função. A chave atual pode ser copiada dos cabeçalhos do "RAC guarda".
 - **A nota manda** (`NUCLEO.notaLista`, `lista_nota_sincronizar`, migration 111). Só caixinhas viram item; a linha logo antes de uma caixinha é a seção; o resto da nota é ignorado e não é gravado. Item repetido vale como falta comprar.
 - **Nada do RAC muda a nota.** O que foi posto no site, pela Siri ou pelo estoque da casa aparece em "Só no RAC", com botão para copiar. Marcar no site vale até a marca mudar na nota ("marcado só aqui").
 - **Leitura ruim não apaga:** texto vazio, só o título, de outra nota ou grande demais responde erro e a Lista fica como estava.

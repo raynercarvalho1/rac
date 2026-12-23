@@ -53,7 +53,8 @@ export async function abrirApp({ papel = "dono", tema = "light", largura = 1280,
   const fechar = async () => {
     if (fechado) return;
     fechado = true;
-    try { if (ctx) await ctx.close(); } finally { try { if (nav) await nav.close(); } finally { await fecharServidor(); } }
+    const ate15s = (p) => Promise.race([p, new Promise((ok) => setTimeout(ok, 15000).unref())]);   /* o navegador já travou ao fechar no CI: o teste terminou, não espera para sempre */
+    try { if (ctx) await ate15s(ctx.close()); } finally { try { if (nav) await ate15s(nav.close()); } finally { await fecharServidor(); } }
   };
   try {
     await new Promise((ok) => servidor.listen(0, "127.0.0.1", ok));

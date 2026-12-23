@@ -3,7 +3,7 @@ titulo: Lote 8 e compromisso publicados (site 2026-12-22.10); Lista espelho da n
 tipo: estado
 categoria: projeto
 tags: estado
-estado: ativo
+estado: substituido
 origem: PR #342, 22/12/2026
 data: 2026-12-23
 ---

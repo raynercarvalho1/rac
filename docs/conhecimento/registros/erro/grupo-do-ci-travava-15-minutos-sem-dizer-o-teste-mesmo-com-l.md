@@ -16,7 +16,7 @@ O --test-timeout do Node marca o teste, mas não encerra o arquivo se sobra proc
 
 ## Solução
 
-1
+Vigia no workflow: aos 10 minutos mostra e encerra só o arquivo preso. Em tests/_app_simulado.mjs, 15 s para fechar o navegador. Não usar a opção force-exit do Node: ela encerra cedo o arquivo com await de topo entre os testes (ajustes_cartoes perdeu 6).
 
 ## Prevenção
 

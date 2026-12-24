@@ -12,7 +12,7 @@ import { simplificarRota } from "./rotas.ts";
 import { seriesParaGuardar, TIPOS_FORCA } from "./series.ts";
 import { chaveDia, chaveTreino, fatosDia, fatosTreino, linhaManha, type LinhaSeries } from "./saude_ia.ts";
 import { baixarR2, chaveValida, configR2, copiar, listarR2, NOME_COPIA } from "./copia.ts";
-import { arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, fraseGuardado, leituraFoto } from "./captura.ts";
+import { arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, CAP_ARQ_TOTAL, CAP_ARQ_VARIOS, fraseGuardado, fraseVarios, leituraFoto, separarArquivos } from "./captura.ts";
 import { memExif } from "./nucleo_exif.js";
 import { CAMINHOS, INDISPONIVEIS, JANELA_DIAS, formato, lerBodyBatteryIntervalo, lerEstresseIntervalo, lerFcDia, lerPeso, lerSonoIntervalo, lerSpo2Dia } from "./extras.ts";
 
@@ -787,10 +787,35 @@ async function atalho(req: Request) {
   /* captura por voz ("E aí Siri, RAC anota"): o texto vai para a Caixa de entrada de quem criou a chave, como item pendente (085, cap_atalho_criar) */
   /* arquivo ou foto pela folha de compartilhar ("RAC guarda", Entrega 5): grava no bucket privado "captura" na pasta do espaço pessoal e cria o item (088, cap_atalho_arquivo) */
   if (corpo.tipo === "captura" && corpo.arquivo) {
-    const a = arquivoAtalho(corpo.arquivo);
-    if (!a.ok) return resp(CAP_ARQ_MSG[a.erro], a.erro === "grande" ? 413 : 400);
+    const partes = separarArquivos(corpo.arquivo), texto = String(corpo.texto ?? "").slice(0, 2000);
+    if (partes.length > CAP_ARQ_VARIOS || partes.reduce((n, p) => n + String(p.base64 ?? "").length * 0.75, 0) > CAP_ARQ_TOTAL) return resp("São arquivos demais de uma vez (até " + CAP_ARQ_VARIOS + ", 40 MB no total). Mande em partes.", 413);
+    const a = partes.length === 1 ? arquivoAtalho(partes[0]) : null;
+    if (a && !a.ok) return resp(CAP_ARQ_MSG[a.erro], a.erro === "grande" ? 413 : 400);
     const { data: esp } = await adm.rpc("cap_atalho_espaco", { p_user: uid });
     if (!esp) return resp("A Caixa de entrada desta conta ainda não existe: abra o RAC uma vez e tente de novo.", 400);
+    /* guarda um arquivo: sobe ao bucket privado e cria o item; devolve o que leu da foto ou o motivo */
+    const guardar = async (f: { nome: string; tipo: string; bytes: Uint8Array }) => {
+      const id = crypto.randomUUID(), path = `${esp}/${uid}/${id}/${f.nome}`;
+      const up = await adm.storage.from("captura").upload(path, f.bytes, { contentType: f.tipo, upsert: false });
+      if (up.error) throw up.error;
+      const leitura = leituraFoto(f.tipo, f.bytes, memExif);
+      const { data: r, error } = await adm.rpc("cap_atalho_arquivo", { p_user: uid, p_id: id, p_texto: texto, p_anexo: { path, nome: f.nome, tipo: f.tipo, tamanho: f.bytes.length, leitura } });
+      const x = (r ?? {}) as { ok?: boolean; erro?: string; recentes?: number };
+      if (error || !x.ok) { await adm.storage.from("captura").remove([path]); if (error) throw error; }
+      return { id, leitura, ok: !!x.ok, erro: x.erro ?? "erro", recentes: x.recentes ?? 1 };
+    };
+    /* o aviso que abre no item (categoria casa, tipo guarda); falhar aqui não desfaz nada: o arquivo já está guardado */
+    const avisar = async (g: { id: string; leitura: Record<string, unknown> | null; recentes: number }) => { try { await pushPara(adm, uid, avisoGuardado(g.id, !!g.leitura, g.recentes), "casa", "guarda"); } catch (e) { await adm.from("erros").insert({ user_id: uid, origem: "atalho: aviso da Caixa", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); } };
+    if (!a) {   /* vários de uma vez: um arquivo com problema não derruba os outros */
+      const feitos: Awaited<ReturnType<typeof guardar>>[] = [], falhas: string[] = [];
+      for (const p of partes) {
+        const f = arquivoAtalho(p); if (!f.ok) { falhas.push(CAP_ARQ_MSG[f.erro]); continue; }
+        try { const g = await guardar(f); if (g.ok) feitos.push(g); else falhas.push("não consegui guardar (" + g.erro + ")."); }
+        catch (e) { falhas.push("não consegui guardar."); await adm.from("erros").insert({ user_id: uid, origem: "atalho: vários arquivos", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); }
+      }
+      if (feitos.length) await avisar(feitos[feitos.length - 1]);
+      return resp(fraseVarios(feitos.map((g) => g.leitura), falhas), feitos.length ? 200 : 400);
+    }
     /* arquivo do Napper (Conta → Exportar → Registros ou Medidas): entra direto na Olivia, sem passar pela Caixa. Formato que não dá para ler com certeza segue para a Caixa, como qualquer outro */
     let eraNapper = false;
     if (a.tipo === "text/csv" || a.tipo === "text/plain") {
@@ -803,17 +828,11 @@ async function atalho(req: Request) {
         }
       }
     }
-    const id = crypto.randomUUID(), path = `${esp}/${uid}/${id}/${a.nome}`;
-    const up = await adm.storage.from("captura").upload(path, a.bytes, { contentType: a.tipo, upsert: false });
-    if (up.error) throw up.error;
-    const leitura = leituraFoto(a.tipo, a.bytes, memExif);
-    const { data: r, error } = await adm.rpc("cap_atalho_arquivo", { p_user: uid, p_id: id, p_texto: String(corpo.texto ?? "").slice(0, 2000), p_anexo: { path, nome: a.nome, tipo: a.tipo, tamanho: a.bytes.length, leitura } });
-    const x = (r ?? {}) as { ok?: boolean; erro?: string; recentes?: number };
-    if (error || !x.ok) { await adm.storage.from("captura").remove([path]); if (error) throw error; return resp("Não consegui guardar o arquivo (" + (x.erro ?? "erro") + ").", 400); }
+    const g = await guardar(a);
+    if (!g.ok) return resp("Não consegui guardar o arquivo (" + g.erro + ").", 400);
     if (eraNapper) await napperAvisar(adm, uid, "Napper: não consegui ler o arquivo com certeza. Ele ficou na Caixa de entrada para você conferir.", false);
-    /* o aviso que abre no item (categoria casa, tipo guarda); falhar aqui não desfaz nada: o arquivo já está guardado */
-    else { try { await pushPara(adm, uid, avisoGuardado(id, !!leitura, x.recentes ?? 1), "casa", "guarda"); } catch (e) { await adm.from("erros").insert({ user_id: uid, origem: "atalho: aviso da Caixa", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); } }
-    return resp(fraseGuardado(a.nome, leitura));
+    else await avisar(g);
+    return resp(fraseGuardado(a.nome, g.leitura));
   }
   if (corpo.tipo === "captura") {
     const { data: r, error } = await adm.rpc("cap_atalho_criar", { p_user: uid, p_texto: String(corpo.texto ?? "").slice(0, 2000) });

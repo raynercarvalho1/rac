@@ -112,7 +112,9 @@
     if(!CXI.momentos||CXI.momentos.lista.length>(s?1:0))ac.appendChild(esc);
     var ident=null;if(g.length===1){ident=rkBtn("sec","Identificar documento");ident.onclick=function(){cxiIdentificar(it,false)}}
     var duv=l.doc==="duvida"&&ident;if(duv)ac.appendChild(ident);
-    var m=cxiMais(g,padrao,duv?null:ident);ac.appendChild(m[0]);c.appendChild(ac);if(m[1])c.appendChild(m[1]);return c}
+    /* bomba e painel costumam vir juntos: as fotos do grupo vão todas para o formulário de abastecimento */
+    var ab=rkBtn("sec","É um abastecimento");ab.onclick=function(){ab.disabled=true;cxiAbastecer(g)};
+    var m=cxiMais(g,padrao,[duv?null:ident,ab]);ac.appendChild(m[0]);c.appendChild(ac);if(m[1])c.appendChild(m[1]);return c}
   function cxiCampo(id,rot,el,ajuda){el.id=id;el.classList.add("rac-campo-entrada");return h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":id,text:rot}),el,ajuda?h("span",{class:"rac-campo-ajuda",text:ajuda}):null)}
   function cxiChips(rotulo,opcoes,sel,um){var box=h("div",{class:"mm-chips",role:"group","aria-label":rotulo}),des=function(){box.innerHTML="";opcoes.forEach(function(o){var v=o[0],on=sel.indexOf(v)>=0,b=h("button",{type:"button",class:"mm-chip"+(on?" mm-chip--on":""),"aria-pressed":String(on),text:o[1]});
       b.onclick=function(){if(um){sel.length=0;sel.push(v)}else if(on)sel.splice(sel.indexOf(v),1);else sel.push(v);des();if(box.mudou)box.mudou()};box.appendChild(b)})};des();
@@ -170,7 +172,7 @@
     var ac=h("div",{class:"cx-acoes"}),extra=null;
     if(r){if(r.resumo)c.appendChild(h("p",{class:"rac-t-sec cx-texto",text:r.resumo}));
       var rot={fiscal:"Lançar na Central Fiscal",abastecimento:"Lançar o abastecimento",registro:"Conferir e salvar",biblioteca:"Guardar na Biblioteca"}[des.rota],ok=rkBtn("pri",rot);
-      ok.onclick=function(){if(des.rota==="fiscal")cxConfirmar(it,{destino:"fiscal",dados:{}},ok);else if(des.rota==="abastecimento")cxiAbastecer(it);
+      ok.onclick=function(){if(des.rota==="fiscal")cxConfirmar(it,{destino:"fiscal",dados:{}},ok);else if(des.rota==="abastecimento")cxiAbastecer([it]);
         else if(des.rota==="biblioteca")cxConfirmar(it,{destino:"biblioteca",dados:{tipo:"arquivo",titulo:r.titulo||a.nome,texto:it.conteudo||r.resumo||"",etiquetas:""}},ok);else{CXI.form[it.id]="doc";cxDesenhar()}};
       ac.appendChild(ok);if(des.rota==="fiscal")c.appendChild(h("p",{class:"rac-t-legenda",text:"Depois da nota, a Central oferece guardar a garantia dos produtos."}));
       if(des.rota!=="biblioteca")extra=null}
@@ -178,7 +180,8 @@
     if(cxiEhFoto(it)){extra=rkBtn("sec","É uma foto para Memórias");extra.onclick=function(){delete CXI.form[it.id];CXI.mais[it.id]=false;cxiGuardar(it,{foto:true,ia:null}).then(cxDesenhar);cxDesenhar()}}
     var m=cxiMais([it],padrao,extra);ac.appendChild(m[0]);c.appendChild(ac);if(m[1])c.appendChild(m[1]);return c}
   /* abastecimento: o arquivo vai para o formulário de Veículos (que lê as fotos com um toque); quem salva é ele */
-  function cxiAbastecer(it){cxiArquivo(it).then(function(f){var agora=new Date().toISOString();return cxMudar(it,"classificado",{destino:{modulo:"veiculos",em:agora},classificado_em:agora}).then(function(){capPedir("#veiculos","veiculos:arquivos","arquivos",{arquivos:[f]})})})
+  function cxiAbastecer(g){var it=g[0];return Promise.all(g.map(cxiArquivo)).then(function(fs){var agora=new Date().toISOString();
+      return g.reduce(function(p,i){return p.then(function(){return cxMudar(i,"classificado",{destino:{modulo:"veiculos",em:agora},classificado_em:agora})})},Promise.resolve()).then(function(){capPedir("#veiculos","veiculos:arquivos","arquivos",{arquivos:fs})})})
     .then(null,function(e){logErro("caixa",e);CXI.msg[it.id]="Não consegui levar o arquivo ("+NUCLEO.erroHumano(e)+").";cxDesenhar()})}
   /* conferência e gravação de um registro (Documentos, Olivia ou Eddie): os campos vêm preenchidos; nada foi gravado até o Salvar */
   function cxiFormDoc(it,r,des){var E=CXI.form2[it.id]||(CXI.form2[it.id]={id:novoId(),f:NUCLEO.cpDocForm(r,hojeISO()),quem:des.quem?[des.quem]:[]}),F=E.f,id=it.id,docs=des.quem==="docs",rec=des.tipo==="tratamento";

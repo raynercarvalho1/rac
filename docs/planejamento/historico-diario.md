@@ -4261,4 +4261,4 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 
-- O dono ajusta o atalho para várias fotos, liga a Localização nas opções de compartilhar, marca a casa e confere no iPhone.
+- O dono manda várias fotos de novo pelo atalho, liga a Localização nas opções de compartilhar, marca a casa e confere no iPhone.

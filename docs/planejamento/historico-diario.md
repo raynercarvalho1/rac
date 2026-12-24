@@ -4256,7 +4256,8 @@ Família e da Casa.
 
 ### 2. O que estamos fazendo
 
-- Publicação na ordem banco, funções e site; depois, a leitura do local das fotos que já estavam em Memórias.
+- Publicado no mesmo dia pelo PR #345 e conferido: migration 112, funções `rac-ia` v39, `garmin` v56 e `rac-arquivos` v10, site 2026-12-24.1.
+- Local das fotos que já estavam em Memórias: a rotina leu os arquivos sem falha, e quase todos vieram sem GPS (2 com local). O local só existe quando o iPhone o envia.
 
 ### 3. O que vamos fazer
 

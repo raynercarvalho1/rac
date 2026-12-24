@@ -79,10 +79,22 @@ export function fraseGuardado(nome: string, l: Record<string, unknown> | null): 
   if (l.lat != null) return "Foto guardada na Caixa de entrada, com data e local.";
   return "Foto guardada na Caixa de entrada" + (l.data ? ", com data e sem local." : ", sem data nem local.") + " Para levar o local, toque em Opções na folha de compartilhar e ligue Localização.";
 }
-/* a frase de um envio com vários arquivos: quantos entraram, quantos com local e o que ficou de fora */
-export function fraseVarios(leituras: (Record<string, unknown> | null)[], falhas: string[]): string {
+/* a identidade do arquivo pelo CONTEÚDO, igual à de Memórias (js/arquivos.js: SHA-256 da lista de SHA-256 das partes de 10 MiB; aqui nunca passa de uma parte) */
+export async function hashArquivo(bytes: Uint8Array): Promise<string> {
+  const sha = async (b: Uint8Array) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b as BufferSource))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  return await sha(new TextEncoder().encode(await sha(bytes)));
+}
+/* o arquivo já estava no RAC (113, cap_repetido): nada foi guardado de novo, e a frase diz onde está */
+export type JaGuardado = { onde?: string; id?: string; estado?: string };
+export function fraseRepetido(foto: boolean, r: JaGuardado, texto: string): string {
+  const onde = r.onde === "memorias" ? "em Memórias" : r.estado === "classificado" ? "na Caixa de entrada, em Encaminhados" : r.estado === "arquivado" ? "na Caixa de entrada, em Arquivados" : "na Caixa de entrada";
+  return `${foto ? "Esta foto" : "Este arquivo"} já está ${onde}. Não guardei de novo.` + (texto.trim() ? " A observação não foi guardada." : "");
+}
+/* a frase de um envio com vários arquivos: quantos entraram, quantos com local, quantos já estavam no RAC e o que ficou de fora */
+export function fraseVarios(leituras: (Record<string, unknown> | null)[], falhas: string[], repetidos = 0): string {
   const n = leituras.length, fotos = leituras.filter(Boolean), local = fotos.filter((l) => l!.lat != null).length, nome = fotos.length === n ? "foto" : "arquivo";
   const p = [n ? `${n} ${nome}${n > 1 ? "s" : ""} na Caixa de entrada` + (fotos.length ? local === fotos.length ? ", com local." : local ? `, ${local} com local.` : ", sem local. Para levar o local, toque em Opções na folha de compartilhar e ligue Localização." : ".") : ""];
+  if (repetidos) p.push(`${repetidos} já ${repetidos > 1 ? "estavam" : "estava"} no RAC e não ${repetidos > 1 ? "entraram" : "entrou"} de novo.`);
   if (falhas.length) p.push(`${falhas.length} não ${falhas.length > 1 ? "entraram" : "entrou"}: ${falhas[0]}`);
   return p.filter(Boolean).join(" ");
 }

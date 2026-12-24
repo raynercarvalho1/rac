@@ -38,8 +38,15 @@
       return Promise.all([ex,l.doc?l.doc:cxiMedir(b)]).then(function(r){var m={data:r[0].data||null,lat:r[0].lat==null?null:r[0].lat,lon:r[0].lon==null?null:r[0].lon};if(r[1])m.doc=r[1];
         if(m.lat===null)return m;
         return precisa(["prov-lugares"]).then(function(){return mpdRegiao(m)}).then(function(t){m.local=t;return m},function(){return m})})}).then(function(m){return cxiGuardar(it,m)})}
+  /* fotos que podem ser repetidas (NUCLEO.cpParecidas): as datas iguais em Memórias são pedidas uma vez por conjunto de datas */
+  function cxiMemDatas(){var ds=CAPX.itens.filter(function(i){return cxiCuida(i)&&cxiEhFoto(i)&&cxiLeit(i).data}).map(function(i){return cxiLeit(i).data}).slice(0,100),k=ds.join("|");if(!ds.length||CXI.datasK===k)return;CXI.datasK=k;
+    Promise.resolve().then(function(){return SB.from("arquivos").select("capturado_em").eq("estado","pronto").is("excluido_em",null).in("capturado_em",ds).limit(500)}).then(sbOk).then(function(l){CXI.datas=(l||[]).map(function(x){return x.capturado_em});if(CXI.datas.length)cxiDes()}).then(null,function(e){CXI.datasK=null;logErro("caixa",e)})}
+  function cxiRepetidas(g){var r=NUCLEO.cpParecidas(CAPX.itens.filter(function(i){return cxiCuida(i)&&cxiEhFoto(i)}).map(function(i){var l=cxiLeit(i);return {id:i.id,data:l.data,lat:l.lat,hash:(cxiAnexo(i)||{}).hash,em:i.criado_em}}),CXI.datas);return g.filter(function(i){return r.indexOf(i.id)>=0})}
+  function cxiAvisoRepetidas(g){var rep=cxiRepetidas(g);if(!rep.length)return null;var n=rep.length,b=rkBtn("sec",n>1?"Descartar as "+n+" repetidas":"Descartar a repetida");
+    b.onclick=function(){b.disabled=true;rep.reduce(function(p,i){return p.then(function(){return cxMudar(i,"descartado")})},Promise.resolve()).then(cxDesenhar,cxDesenhar)};
+    return h("div",{class:"cx-painel cxi-rep"},h("span",null,rkSelo("aviso",n>1?n+" podem ser repetidas":"Pode ser repetida")),h("p",{class:"rac-t-legenda",text:"Mesma data e hora de outra foto que já está no RAC. Confira: fotos em sequência também aparecem aqui."}),g.length>1?h("div",{class:"cxi-fotos"},rep.slice(0,CXI_MINI).map(function(i){return cxMiniatura(cxiAnexo(i))})):null,h("div",{class:"cx-acoes"},b))}
   function cxiProcessar(){if(CXI.lendo)return;var it=CAPX.itens.filter(function(i){return cxiPrecisaLer(i)&&!CXI.ocup["ler:"+i.id]})[0];
-    if(!it){cxiAuto();return}
+    if(!it){cxiMemDatas();cxiAuto();return}
     CXI.ocup["ler:"+it.id]=1;CXI.lendo=it.id;   /* uma tentativa por abertura: falhou, tenta de novo na próxima vez */
     cxiLerItem(it).then(null,function(e){logErro("caixa",e)}).then(function(){CXI.lendo=null;cxiDes();cxiProcessar()})}
 
@@ -101,6 +108,7 @@
     c.appendChild(h("div",{class:"cx-corpo-item"},h("b",{class:"rac-t-cartao",text:l.data?cxiDiaTxt(l.data):g.length>1?g.length+" fotos":"Foto recebida "+cxQuando(it.criado_em)}),
       h("span",{class:"rac-t-legenda",text:[g.length>1?g.length+" fotos":"",l.data?(hs[0]!==hs[1]?hs[0]+" a "+hs[1]:hora):lendo?"":"sem a data da captura",local?"📍 "+local.texto:l.lat!=null?"📍 com local":lendo?"":"sem local no arquivo"].filter(Boolean).join(" · ")||"Lendo a foto…"})));
     var tx=cxiTexto(it);if(tx)c.appendChild(tx);var st=cxiStatus(it.id);if(st)c.appendChild(st);
+    var rp=!ocup&&!aberto?cxiAvisoRepetidas(g):null;if(rp)c.appendChild(rp);
     if(ocup){c.appendChild(rkEstado("carregando",typeof ocup==="string"?ocup:"Guardando em Memórias…"));return c}
     if(aberto==="novo"){c.appendChild(cxiFormMemoria(g,l,local));return c}
     if(aberto==="escolher"){c.appendChild(cxiFormEscolher(g));return c}

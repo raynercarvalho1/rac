@@ -30,6 +30,9 @@ Montagem: Novo atalho → nos detalhes, ligar **"Mostrar na Folha de Compartilha
 
 **Local da foto:** na folha de compartilhar, toque em **Opções**, no alto, e deixe **Localização** ligada. A resposta do atalho diz se a foto chegou com data e local. O RAC manda um aviso que abre direto no item (várias fotos em 5 minutos viram um aviso só).
 
+**Repetidos não entram (24/12/2026, migration 113):** o RAC compara o conteúdo do arquivo, não o nome. Se ele já está na Caixa ou em Memórias, o atalho responde "Esta foto já está em Memórias. Não guardei de novo." O mesmo vale para o botão + do site. Volta a entrar o que foi descartado na Caixa ou está na lixeira de Memórias.
+A mesma foto em outra versão (reenviada com o local, editada ou convertida) tem outro conteúdo: ela entra, e a Caixa avisa **"Pode ser repetida"** quando a data e a hora são iguais às de outra foto pendente ou de Memórias, com o botão para descartar. Nada é descartado sozinho, porque fotos em sequência também caem no mesmo segundo. Vídeo e documento só são barrados quando o conteúdo é idêntico. Sem internet, o site confere só a fila do aparelho.
+
 Aceitos: fotos (JPG, PNG, HEIC, WebP, GIF), PDF, texto, CSV, Word, Excel, MP4 e MOV, até **10 MB** por arquivo. Foto vira item "foto"; o resto, "arquivo". Nome com caminho, acento ou caractere estranho é limpo antes de gravar. Na Caixa, a foto oferece criar uma memória ou entrar numa existente; o documento vem identificado e preenchido para conferir.
 
 ## E-mail para a Caixa de entrada

@@ -1,8 +1,42 @@
 {
- "coletado": "2026-12-24T10:14:19.548332+00:00",
+ "coletado": "2026-12-24T18:42:11.501200+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Tomoyuki Sugano Signs With NPB’s Yomiuri Giants",
+   "link": "https://www.mlbtraderumors.com/2026/12/tomoyuki-sugano-signs-with-npbs-yomiuri-giants.html",
+   "data": "2026-12-24T18:25:31+00:00",
+   "resumo": "Veteran right-hander Tomoyuki Sugano is heading back to Japan after two seasons in the big leagues. Sugano will return to the Yomiuri Giants, per a team announcement. He spent the first 12 years of his pro career with the club. Sugano made the jump from NPB to the majors in…",
+   "tags": [
+    "Nippon Professional Baseball",
+    "Transactions",
+    "Tomoyuki Sugano"
+   ]
+  },
+  {
+   "t": "Cardinals Sign James Outman To Minors Deal",
+   "link": "https://www.mlbtraderumors.com/2026/12/cardinals-sign-james-outman-to-minors-deal.html",
+   "data": "2026-12-24T16:55:22+00:00",
+   "resumo": "Outfielder James Outman has inked a minor league deal with the Cardinals, per a team announcement. He’ll also receive an invitation to MLB Spring Training. Outman split last season between the Twins and Tigers. The Dodgers sent Outman to Minnesota at the 2025 trade deadline for…",
+   "tags": [
+    "St. Louis Cardinals",
+    "Transactions",
+    "James Outman"
+   ]
+  },
+  {
+   "t": "How Players Signing Overseas Can Sidestep The Arbitration Process",
+   "link": "https://www.mlbtraderumors.com/2026/12/how-players-signing-overseas-can-sidestep-the-arbitration-process.html",
+   "data": "2026-12-24T14:30:13+00:00",
+   "resumo": "As the 2026-27 offseason remains largely on hold due to the league’s lockout, readers are undoubtedly taking note of the many overseas signings taking place this winter. We tend to cover former big leaguers and prospects of note signing in Japan’s Nippon Professional Baseball…",
+   "tags": [
+    "Korea Baseball Organization",
+    "MLBTR Originals",
+    "Nippon Professional Baseball",
+    "Uncategorized"
+   ]
+  },
   {
    "t": "Poll: Which City Should MLB Expand To Next?",
    "link": "https://www.mlbtraderumors.com/2026/12/poll-which-city-should-mlb-expand-to-next.html",
@@ -132,40 +166,6 @@
     "Transactions",
     "Austin Cox"
    ]
-  },
-  {
-   "t": "Cubs Sign Cody Bolton To Minor League Deal",
-   "link": "https://www.mlbtraderumors.com/2026/12/cubs-sign-cody-bolton-to-minor-league-deal.html",
-   "data": "2026-12-22T23:28:14+00:00",
-   "resumo": "Right-hander Cody Bolton has signed a minor league deal with the Cubs, according to his transactions tracker at MLB.com. He will presumably receive an invite to big league camp in spring training, though if the lockout really drags on, Bolton might already be pitching in minor…",
-   "tags": [
-    "Chicago Cubs",
-    "Transactions",
-    "Cody Bolton"
-   ]
-  },
-  {
-   "t": "Phillies Hire Joey Wendle For Player Development Role",
-   "link": "https://www.mlbtraderumors.com/2026/12/phillies-hire-joey-wendle-for-player-development-role.html",
-   "data": "2026-12-22T21:35:14+00:00",
-   "resumo": "The Phillies have hired infielder Joey Wendle as director of defense in their player development department, reports Charlotte Varnes of The Athletic. That would seem to suggest he is moving into the post-playing portion of his career. Wendle was drafted by Cleveland in 2012,…",
-   "tags": [
-    "Athletics",
-    "Miami Marlins",
-    "New York Mets",
-    "Philadelphia Phillies",
-    "Tampa Bay Rays",
-    "Joey Wendle"
-   ]
-  },
-  {
-   "t": "Poll: Do You Use The Trade Rumors App?",
-   "link": "https://www.mlbtraderumors.com/2026/12/poll-do-you-use-the-trade-rumors-app.html",
-   "data": "2026-12-22T19:42:07+00:00",
-   "resumo": "Answer below:",
-   "tags": [
-    "MLBTR Polls"
-   ]
   }
  ],
  "dodgers": [
@@ -273,20 +273,6 @@
     "Brian Whatley",
     "Enrique Hernandez",
     "Hyeseong Kim"
-   ]
-  },
-  {
-   "t": "MLBTR Podcast: The Pre-Lockout Scramble",
-   "link": "https://www.mlbtraderumors.com/2026/12/mlbtr-podcast-the-pre-lockout-scramble.html",
-   "data": "2026-12-03T16:42:35+00:00",
-   "resumo": "The latest episode of the MLB Trade Rumors Podcast is now live on Spotify, Apple Podcasts, and wherever you get your podcasts! Make sure you subscribe as well! You can also use the player at this link to listen, if you don’t use Spotify or Apple for podcasts. This week, host…",
-   "tags": [
-    "Cleveland Guardians",
-    "Colorado Rockies",
-    "Los Angeles Dodgers",
-    "MLB Trade Rumors Podcast",
-    "New York Yankees",
-    "Philadelphia Phillies"
    ]
   }
  ]

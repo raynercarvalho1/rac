@@ -1,10 +1,51 @@
 {
- "coletado": "2026-12-23T20:38:37.704156+00:00",
+ "coletado": "2026-12-24T01:24:39.863253+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
   {
-   "t": "Live Chat With Former MLB Pitcher Pat Ahearne",
+   "t": "Dodgers To Sign Heston Kjerstad To Minor League Deal",
+   "link": "https://www.mlbtraderumors.com/2026/12/dodgers-to-sign-heston-kjerstad-to-minor-league-deal.html",
+   "data": "2026-12-24T01:21:21+00:00",
+   "resumo": "The Dodgers are adding outfielder Heston Kjerstad on a minor league deal, per Robert Murray of FanSided. The agreement includes an invitation to MLB Spring Training. Fabian Ardaya of The Athletic adds that Kjerstad will make $1MM if he’s in the big leagues. Kjerstad’s contract…",
+   "tags": [
+    "Los Angeles Dodgers",
+    "Transactions",
+    "Heston Kjerstad"
+   ]
+  },
+  {
+   "t": "Manfred To Congress: MLB Has Been Operating At A Loss For Seven Years",
+   "link": "https://www.mlbtraderumors.com/2026/12/manfred-to-congress-mlb-has-been-operating-at-a-loss-for-seven-years.html",
+   "data": "2026-12-23T23:34:23+00:00",
+   "resumo": "A couple of weeks ago, several members of Congress sent a letter to MLB commissioner Rob Manfred with various concerns related to the ongoing lockout. They asked Manfred to respond by December 23 and he did. His full 25-page response is available here. Arguably, the most…",
+   "tags": [
+    "2026-27 Collective Bargaining",
+    "Rob Manfred"
+   ]
+  },
+  {
+   "t": "Liam Hicks Can Break the Mold for the Rays",
+   "link": "https://www.mlbtraderumors.com/2026/12/liam-hicks-can-break-the-mold-for-the-rays.html",
+   "data": "2026-12-23T22:45:04+00:00",
+   "resumo": "The Rays have never had a catcher quite like Liam Hicks. In 2026, the compact Canadian hit .284 with 18 home runs, an .801 OPS, and a 123 wRC+. He didn’t join the Rays until the day of the trade deadline, but if he had played a full season with those numbers in Tampa Bay, […]",
+   "tags": [
+    "Front Office Originals",
+    "Tampa Bay Rays",
+    "Liam Hicks"
+   ]
+  },
+  {
+   "t": "Poll: Which City Should MLB Expand To Next?",
+   "link": "https://www.mlbtraderumors.com/2026/12/poll-which-city-should-mlb-expand-to-next.html",
+   "data": "2026-12-23T20:50:15+00:00",
+   "resumo": "We are currently working on a project for a mock expansion draft this winter. Loyal readers might remember a similar exercise during the 2020 pandemic shutdown. We’re currently in the process of building out the draft board and narrowing down the protected lists for the 30…",
+   "tags": [
+    "MLBTR Polls"
+   ]
+  },
+  {
+   "t": "Read The Transcript Of Our Live Chat With Former MLB Pitcher Pat Ahearne",
    "link": "https://www.mlbtraderumors.com/2026/12/live-chat-with-former-mlb-pitcher-pat-ahearne.html",
    "data": "2026-12-23T18:55:43+00:00",
    "resumo": "Pat Ahearne has a very short résumé if you look only at MLB action, but his overall track is far more robust and is about as international as it gets. He was born in California in 1969. He played high school ball in that state and also college ball, first at Los Angeles Harbor…",
@@ -124,53 +165,20 @@
     "MLBTR Player Chats",
     "Nippon Professional Baseball"
    ]
-  },
-  {
-   "t": "NPB’s Hanshin Tigers Sign Matt Wallner",
-   "link": "https://www.mlbtraderumors.com/2026/12/matt-wallner-twins-signs-npb-japan-hanshin-tigers.html",
-   "data": "2026-12-22T17:46:15+00:00",
-   "resumo": "The Hanshin Tigers of Japan’s Nippon Professional Baseball announced this week that they’ve signed outfielder Matt Wallner for the 2027 season. The former Twins slugger, a client of agent Matt Laird, was non-tendered by Minnesota last month. Wallner, 29, is a Twin Cities native…",
-   "tags": [
-    "Minnesota Twins",
-    "Nippon Professional Baseball",
-    "Transactions",
-    "Matt Wallner"
-   ]
-  },
-  {
-   "t": "The Opener: Labor Negotiations, Player Chat, Ozuna",
-   "link": "https://www.mlbtraderumors.com/2026/12/the-opener-labor-negotiations-player-chat-ozuna.html",
-   "data": "2026-12-22T14:46:18+00:00",
-   "resumo": "Brewers reliever Abner Uribe made his debut for Licey last night. It was his first LIDOM appearance since 2022 with Estrellas. Uribe allowed an unearned run (on his own throwing error) in an inning of work. He’ll be a name to watch this offseason with Milwaukee closer Trevor…",
-   "tags": [
-    "The Opener"
-   ]
-  },
-  {
-   "t": "Poll: Does MLB Have A Competitive Balance Problem?",
-   "link": "https://www.mlbtraderumors.com/2026/12/poll-does-mlb-have-competitive-balance-problem.html",
-   "data": "2026-12-22T03:59:33+00:00",
-   "resumo": "Cast your vote below!",
-   "tags": [
-    "MLBTR Polls"
-   ]
-  },
-  {
-   "t": "This Date In Transactions History: Dodgers Trade Matt Kemp To Reds",
-   "link": "https://www.mlbtraderumors.com/2026/12/this-date-in-transactions-history-dodgers-trade-matt-kemp-to-reds.html",
-   "data": "2026-12-22T03:19:12+00:00",
-   "resumo": "It’s been eight years since the Dodgers sent Matt Kemp, Yasiel Puig, Alex Wood, Kyle Farmer, and cash to the Reds for Homer Bailey, Josiah Gray, and Jeter Downs. Los Angeles moved two everyday outfielders and a reliable starter to save some cash and bring down its luxury tax…",
-   "tags": [
-    "Cincinnati Reds",
-    "Los Angeles Dodgers",
-    "This Date In Transactions History",
-    "Alex Wood",
-    "Homer Bailey",
-    "Jeter Downs"
-   ]
   }
  ],
  "dodgers": [
+  {
+   "t": "Dodgers To Sign Heston Kjerstad To Minor League Deal",
+   "link": "https://www.mlbtraderumors.com/2026/12/dodgers-to-sign-heston-kjerstad-to-minor-league-deal.html",
+   "data": "2026-12-24T01:21:21+00:00",
+   "resumo": "The Dodgers are adding outfielder Heston Kjerstad on a minor league deal, per Robert Murray of FanSided. The agreement includes an invitation to MLB Spring Training. Fabian Ardaya of The Athletic adds that Kjerstad will make $1MM if he’s in the big leagues. Kjerstad’s contract…",
+   "tags": [
+    "Los Angeles Dodgers",
+    "Transactions",
+    "Heston Kjerstad"
+   ]
+  },
   {
    "t": "Read The Transcript Of Our Live Chat With Former MLB Pitcher Stephen Fife",
    "link": "https://www.mlbtraderumors.com/2026/12/live-chat-with-former-mlb-pitcher-stephen-fife.html",

@@ -307,7 +307,9 @@ Não há Edge Function nova nem alterada. Desfazer o 022: `drop policy "mfa" on 
 - Fotos e vídeos ficam no bucket **privado** `rac-arquivos` do Cloudflare R2; as chaves (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`) só nos Secrets da função `rac-arquivos`, nunca no site, no repositório ou em resposta. O site recebe só URLs temporárias (envio 15 min, leitura 2 h).
 - Tabelas `arquivos`, `mem_momentos`, `mem_midias`, `mem_albuns`, `mem_album_itens`: RLS por espaço (Casa), trava "mfa", nada para anon, catálogo da auditoria. O site só **lê** `arquivos`; criar, concluir e apagar passam pelas funções `arq_*`, executáveis só pelo servidor, que conferem login, 2ª etapa e papel no espaço com os claims do usuário.
 - **Backup:** o backup do site exporta só os metadados (só-exportar, `dep:"074"`); **os objetos do R2 não entram no backup do site**. A cópia dos originais continua sendo responsabilidade do dono (ex.: biblioteca do iPhone/iCloud) até haver uma rotina de cópia do R2.
-- O GPS das fotos não é gravado no banco; o mapa só mostra momentos marcados pelo dono ou pela casa.
+- **GPS das fotos (112, autorização expressa do dono em 24/12/2026):** o ponto exato é gravado em `mem_midias` (lê o espaço Casa) e, enquanto a foto está na Caixa de entrada, em `captura_itens.leitura` (só o autor). `mem_pontos` não devolve foto perto de casa ou trabalho, nem ponto algum sem casa cadastrada. Ao OpenStreetMap vai só o ponto arredondado (~1 km). Coordenada não vai a log, aviso, URL nem fila do aparelho (só a foto que o aparelho precisou recodificar leva a leitura na fila).
+- **Limite aceito:** quem edita o espaço Casa lê `mem_midias` direto e, testando pontos, conseguiria deduzir onde ficam a casa e o trabalho; o espaço é só do casal.
+- **Caixa de entrada inteligente:** só do dono. A cópia da foto que virou memória é apagada 30 dias depois, com a memória intacta e a observação já copiada (`cap_memorias_vencidas`/`cap_memorias_apagar`, só `service_role`).
 - Diagnóstico do R2 sem login de usuário: só com a senha da rotina (Vault), testa um objeto temporário fora dos espaços (`docs/memorias.md`).
 
 

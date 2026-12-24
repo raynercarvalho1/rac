@@ -458,7 +458,7 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 ## 02/12/2026 · RAC Memórias (entrega 1, etapas 1 a 3)
 
 - **Decisões do dono:** Memórias é espaço familiar compartilhado (a Fernanda vê, edita e os dois podem excluir de vez); armazenamento no Cloudflare R2 (bucket privado `rac-arquivos`); originais sempre preservados com versões leves à parte; mapa só com momentos escolhidos; entrega única das etapas 1 a 3 (opção C); envio direto do aparelho ao R2 por autorização temporária (caminho A); execução nativa com revisão independente no fim. Fora: IA de rostos e migração dos arquivos antigos.
-- **Decisões técnicas:** espaço Casa (070) como permissão; GPS das fotos não gravado; lugar do momento do mesmo espaço e nunca casa/trabalho; tabela `arquivos` compartilhada para a migração futura dos outros módulos; conclusão do multipart pela lista de partes do próprio R2; limite de 10 GiB por arquivo; lixeira de 30 dias limpa ao abrir a tela (sem cron); diagnóstico do R2 pela senha da rotina.
+- **Decisões técnicas:** espaço Casa (070) como permissão; GPS das fotos não gravado (**substituída em 24/12/2026**: o ponto exato é gravado); lugar do momento do mesmo espaço e nunca casa/trabalho; tabela `arquivos` compartilhada para a migração futura dos outros módulos; conclusão do multipart pela lista de partes do próprio R2; limite de 10 GiB por arquivo; lixeira de 30 dias limpa ao abrir a tela (sem cron); diagnóstico do R2 pela senha da rotina.
 - **Revisão independente (02/12):** corrigidos no lote: exclusão no R2 só com papel de editor, envio concluído no R2 e não no banco, leitura paginada (limite de 1000), URLs vencidas no app aberto, erro 5xx do R2, repetido sem momento/pessoas, envios abandonados, lista de envios, extensão na retomada, data de vídeo (mvhd), capa de vídeo no iOS. **Pendente (migration futura 075):** `criado_por` de momentos e álbuns aceita o valor do cliente no INSERT (só dentro do mesmo espaço; precisa de gatilho). Prévia que falhar no envio não é refeita.
 - **Validação no iPhone concluída pelo dono em 04/12/2026:** fotos, vídeos 4K, retomada de upload, Neste dia e localidades. Não há mais pendência de validação real para esses fluxos. **Pendências restantes:** cópia dos originais do R2 fora do backup do site; plano de migração dos outros arquivos (backups → Família/Compras/Captura → notas fiscais).
 
@@ -587,3 +587,10 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Substitui** a orientação de 09/12/2026 de usar subagente só em partes grandes. **Mantido:** autonomia, segurança, política de testes, CI verde antes do merge, e nenhuma skill com portão de aprovação.
 - **Limite conhecido:** o Claude Code não troca sozinho o modelo da sessão principal por tarefa; o que varia é o modelo e o esforço dos agentes.
 - Detalhe: `docs/nuvem.md` ("Equipe de agentes e modelos") e `19-registro-de-decisoes.md`, seção 38.
+
+## 24/12/2026 · Caixa de entrada inteligente e local das fotos (decisões do dono)
+- **O RAC guarda o GPS exato das fotos** (autorização expressa; substitui a decisão de 02/12/2026). Fotos de casa e do trabalho guardam o ponto, mas não aparecem no mapa.
+- **Foto comum** oferece criar memória ou pôr numa existente; **documento** é identificado e preenchido por IA, e a pessoa confere e salva. Nada é gravado sozinho.
+- **Terceira exceção de IA automática:** só quando o aparelho acha que a imagem é papel com texto (ou é PDF), uma vez por item, dentro do limite mensal que já existe.
+- **A Caixa continua só do dono.** Receita não oferece pôr remédio na lista de compras. A cópia da Caixa sai 30 dias depois de virar memória.
+- Detalhe: `19-registro-de-decisoes.md`, seção 40; `docs/memorias.md`; `docs/rac-intelligence.md`.

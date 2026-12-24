@@ -662,3 +662,12 @@ Plano e situação em `27-plano-de-excelencia.md`.
 - **A Fernanda recebe um único aviso, semanal, do gasto em Compras** (106). Substitui a decisão de 17/12/2026 só nesse ponto. **Motivo:** decisão do dono.
 - **A regra que o servidor usa é gerada do núcleo do site** (`scripts/nucleo_servidor.mjs`, conferida por teste). **Motivo:** duas cópias escritas à mão acabam dando totais diferentes.
 - **O diário da Olivia saiu da tela; o histórico fica guardado. O arquivo do Napper entra pelo atalho.** **Motivo:** decisão do dono; o Napper não oferece exportação automática.
+
+## 40. Caixa de entrada inteligente e ponto exato das fotos (24/12/2026)
+Migration 112; `js/caixa.js`, `js/captura.js`, `js/memorias.js`, `nucleo.js`, funções `garmin`, `rac-arquivos` e `rac-ia`.
+- **O ponto exato fica em `mem_midias`, e o mapa pede a `mem_pontos`, que esconde casa e trabalho no banco.** **Motivo:** o dono quer o dado preciso; esconder só na tela deixaria o endereço na resposta. Sem casa cadastrada nada sai, porque o banco não teria o que esconder.
+- **Quem decide se é documento é o aparelho, sem IA** (`cpPareceDocumento`); a dúvida vira botão. **Motivo:** foto de família não vai à IA, e o custo fica só no papel.
+- **Uma leitura automática por item, com a marca gravada antes da chamada.** **Motivo:** fechar o app no meio não pode cobrar duas vezes.
+- **`caixa.identificar` usa o Sonnet.** **Motivo:** dose de remédio manuscrita não admite o erro do modelo menor; custa cerca de um centavo de dólar por leitura.
+- **Várias fotos = o atalho repete o envio.** **Motivo:** cada arquivo tem o próprio item e o próprio limite de 10 MB; uma falha não derruba as outras.
+- **A observação escrita com a foto vira a legenda,** e a limpeza de 30 dias só apaga o que já foi copiado.

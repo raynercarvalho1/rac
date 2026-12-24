@@ -3,7 +3,7 @@
 A camada de IA do RAC: um serviço único (`supabase/functions/rac-ia`) que todos os módulos usam pela mesma porta
 (`racIA()` em `js/app.js`). Provedor atual: Anthropic (Claude). Plano aprovado em 30/10/2026 (v2 com os ajustes finais).
 
-**Chamadas automáticas (só duas exceções, ambas autorizadas pelo dono):** o resumo da Newsletter, pela rotina do servidor (31/10/2026), e a análise do RAC Hoje, pedida pela própria tela, no máximo 2 por dia (a partir das 6h e das 14h, com o app aberto), só com o interruptor ligado pelo dono e pelo mesmo caminho do botão (22/11/2026; ver `docs/hoje.md`, "Lote 4"). Fora isso, nenhuma IA roda sozinha.
+**Chamadas automáticas (só as exceções autorizadas pelo dono, abaixo e em "Regras de produto da IA e exceções do dono"):** o resumo da Newsletter, pela rotina do servidor (31/10/2026), e a análise do RAC Hoje, pedida pela própria tela, no máximo 2 por dia (a partir das 6h e das 14h, com o app aberto), só com o interruptor ligado pelo dono e pelo mesmo caminho do botão (22/11/2026; ver `docs/hoje.md`, "Lote 4"). Desde 24/12/2026, também a identificação de documento na Caixa de entrada (`caixa.identificar`): só quando o aparelho acha que a imagem é papel com texto, ou é PDF, uma vez por item e no máximo 8 por abertura. Fora das exceções escritas neste documento, nenhuma IA roda sozinha.
 
 ## Estado atual (31/10/2026)
 
@@ -443,6 +443,8 @@ O `CLAUDE.md` guarda só as regras essenciais (tudo passa por `racIA()` e pela f
   (`ia_config.limites_modulo_usd.inbox`, migration 100). Só no clique; o resultado REAL validado fica em `inbox_ia` para não pagar de novo (o banco confere a chamada; "Gerar de novo" pede confirmação). A extração passa pela conferência e só o Guardar cria o item na Caixa de entrada; a resposta sugerida só entra no editor e só o Enviar envia (docs/inbox.md, "Lote 3 da evolução"). A prioridade analisada só vale com "Usar esta prioridade"; a busca (só a frase, sem e-mails) roda só no Enter e não é guardada ("Lote 5 da evolução").
 - Pergunte ao RAC (`rac.pergunta`; Haiku, só REAL, só dono; Lote 8 da auditoria, decisão do dono em 20/12/2026). Teto de **US$ 10/mês** no módulo `pergunta` (`ia_config.limites_modulo_usd.pergunta`, migration 104), dentro do limite geral do mês.
   Só no clique em "Perguntar" (ou na paleta, que leva à página e pergunta uma vez), na página `#pergunte`, nunca no RAC Hoje. O site manda a pergunta e até 60 fatos curtos dos provedores (`NUCLEO.perFatos`, sem cartão, fatura, senha, Pix, extrato nem boleto); a resposta cita os ids dos fatos (o servidor tira os que não foram enviados), número fora dos fatos é recusado e nada é guardado nem gravado.
+- Caixa de entrada (`caixa.identificar`; Sonnet, só REAL, só dono; decisão do dono em 24/12/2026, migration 112). Diz o que é o documento e lê os campos do formulário do destino. **Automática** só com "parece documento" decidido no aparelho (`NUCLEO.cpPareceDocumento`) ou PDF, uma vez por item (a marca vai ao banco antes da chamada);
+  na dúvida, é o botão "Identificar documento". Falha não se repete sozinha. Foto comum nunca vai à IA. O resultado só preenche; quem grava é o Salvar. Campo ilegível volta vazio, dose nunca é adivinhada. Dentro do limite geral do mês, sem teto próprio.
 - Nada de repetição paga automática, de troca de modelo na recusa nem de liberar reserva incerta por prazo.
 - Preços só em `ia_precos` (com fonte e data), nunca no código.
 

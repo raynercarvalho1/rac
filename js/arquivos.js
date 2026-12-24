@@ -56,10 +56,13 @@
     function preparar(f){
       if(C.preparar)return C.preparar(f);
       var tipo=tipoDe(f),video=/^video\//.test(tipo),data=f.lastModified?{em:dataLocal(f.lastModified),origem:"arquivo"}:{em:null,origem:"arquivo"};
-      var exif=video?movData(f).then(function(ms){return ms?dataLocal(ms):null}):lerFatia(f,0,Math.min(f.size,131072)).then(function(b){return nucleo().memExifData(b)},function(){return null});
+      var ponto=null,exif=video?movData(f).then(function(ms){return ms?dataLocal(ms):null}):lerFatia(f,0,Math.min(f.size,262144)).then(function(b){return nucleo().memExif(b)},function(){return null}).then(function(x){ponto=x&&x.lat!==null?{lat:x.lat,lon:x.lon}:null;return x&&x.data});
       var prev=(video?prevVideo(f):prevImagem(f)).then(null,function(){return {}});
       return Promise.all([exif,prev]).then(function(r){var p=r[1]||{};
-        return {tipo:tipo,ext:extDe(f),largura:p.largura||null,altura:p.altura||null,duracao:p.duracao||null,capturado_em:r[0]||data.em,origem_data:r[0]?"exif":data.origem,mini:p.mini||null,leve:p.leve||null,capa:p.capa||null}})}
+        return {tipo:tipo,ext:extDe(f),largura:p.largura||null,altura:p.altura||null,duracao:p.duracao||null,capturado_em:r[0]||data.em,origem_data:r[0]?"exif":data.origem,mini:p.mini||null,leve:p.leve||null,capa:p.capa||null,ponto:ponto}})}
+    /* o ponto exato da foto (autorização do dono, 24/12/2026) fica em mem_midias; falhar aqui não desfaz o envio (a rotina gps_fotos preenche depois) */
+    function guardarPonto(id,info,extra){var p=extra.lat!=null&&extra.lon!=null?extra:info.ponto;if(!p||p.lat==null||!raiz.SB||!raiz.SB.from)return Promise.resolve();var d={lat:p.lat,lon:p.lon};if(extra.local_texto)d.local_texto=extra.local_texto;
+      return Promise.resolve().then(function(){return raiz.SB.from("mem_midias").update(d).eq("arquivo_id",id)}).then(function(){},function(){})}
 
     /* pendentes (só metadados) */
     function pendentes(){try{var l=JSON.parse(arm().getItem(CHAVE)||"[]");return Array.isArray(l)?l:[]}catch(e){return []}}
@@ -82,13 +85,13 @@
       var ts=[];for(var i=0;i<PARALELO;i++)ts.push(trabalhador());
       return Promise.all(ts).then(function(){if(erroFinal)throw erroFinal})}
 
-    /* envia UM arquivo. extra = {espaco_id, pessoas, momento_id}. aoProgresso({fase, fracao}). Resolve {ok, id, existente} ou {ok:false, erro, id?} (nunca lança) */
+    /* envia UM arquivo. extra = {espaco_id, pessoas, momento_id} e, vindos da Caixa, {lat, lon, local_texto, capturado_em}. aoProgresso({fase, fracao}). Resolve {ok, id, existente} ou {ok:false, erro, id?} (nunca lança) */
     function enviar(f,extra,aoProgresso){var prog=aoProgresso||function(){},id=null;extra=extra||{};
       if(!f||!f.size)return Promise.resolve({ok:false,erro:"arquivo_vazio"});
       if(!tipoDe(f))return Promise.resolve({ok:false,erro:"tipo_nao_aceito"});
       prog({fase:"preparando",fracao:0});
       var info=null;
-      return preparar(f).then(function(i){info=i;prog({fase:"conferindo",fracao:0});return hashArquivo(f,function(x){prog({fase:"conferindo",fracao:x})})}).then(function(hash){
+      return preparar(f).then(function(i){info=i;if(extra.capturado_em&&info.origem_data!=="exif"){info.capturado_em=extra.capturado_em;info.origem_data="exif"}prog({fase:"conferindo",fracao:0});return hashArquivo(f,function(x){prog({fase:"conferindo",fracao:x})})}).then(function(hash){
         return invocar({operacao:"iniciar_envio",espaco_id:extra.espaco_id,modulo:"memorias",ext:info.ext,tipo:info.tipo,tamanho:f.size,hash:hash,capturado_em:info.capturado_em,origem_data:info.origem_data,largura:info.largura,altura:info.altura,duracao:info.duracao})})
       .then(function(r){if(!r||!r.ok)throw new Error(r&&r.erro||"rede");id=r.id;if(r.existente)return {ok:true,id:id,existente:true};
         marcar({id:id,nome:f.name||"",tamanho:f.size,modificado:f.lastModified||0,espaco_id:extra.espaco_id,pessoas:extra.pessoas||[],momento_id:extra.momento_id||null,em:Date.now()});
@@ -101,7 +104,7 @@
         prog({fase:"enviando",fracao:feitos/f.size});
         return Promise.all(ds).then(function(){return subirPartes(f,id,urls,function(b){feitos+=b;prog({fase:"enviando",fracao:Math.min(1,feitos/f.size)})})})
           .then(function(){prog({fase:"concluindo",fracao:1});return invocar({operacao:"concluir_envio",id:id,pessoas:extra.pessoas||[],momento_id:extra.momento_id||null})})
-          .then(function(c){if(!c||!c.ok)throw new Error(c&&c.erro||"rede");tirar(id);prog({fase:"pronto",fracao:1});return {ok:true,id:id,existente:false}})})
+          .then(function(c){if(!c||!c.ok)throw new Error(c&&c.erro||"rede");tirar(id);return guardarPonto(id,info,extra)}).then(function(){prog({fase:"pronto",fracao:1});return {ok:true,id:id,existente:false}})})
       .then(null,function(e){prog({fase:"erro",fracao:0});return {ok:false,erro:String(e&&e.message||"rede"),id:id}})}
 
     /* retomar depois de fechar a página: o MESMO arquivo (nome, tamanho e data) escolhido de novo; só o que falta sobe */

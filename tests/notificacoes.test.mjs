@@ -14,13 +14,15 @@ createRequire(import.meta.url)("../nucleo.js");
 const N = globalThis.RACnucleo;
 const ler = (a) => fs.readFileSync(new URL("../" + a, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const S96 = ler("supabase/096_central_notificacoes.sql"), S106 = ler("supabase/106_aviso_da_casa_e_napper.sql"), S107 = ler("supabase/107_lembrete_com_hora.sql");
+/* a lista de tipos vigente é a da 112 (casa.guarda) */
+const S112 = ler("supabase/112_caixa_inteligente_e_gps.sql"), TIPOS112 = S112.slice(S112.indexOf("create or replace function public.notif_tipo_valido"), S112.indexOf("revoke all on function public.notif_tipo_valido"));
 
 const S110 = ler("supabase/110_compromisso_alerta.sql");
 const S108 = ler("supabase/108_lembrete_agendamento.sql");
 
 /* ---------- o catálogo ---------- */
-test("os tipos que mandam push são os mesmos no site (NUCLEO) e no banco (notif_tipo_valido da 107)", () => {
-  const corpo = S107.slice(S107.indexOf("create or replace function public.notif_tipo_valido"), S107.indexOf("revoke all on function public.notif_tipo_valido"));
+test("os tipos que mandam push são os mesmos no site (NUCLEO) e no banco (notif_tipo_valido da 112)", () => {
+  const corpo = TIPOS112;
   const sql = [...corpo.matchAll(/\('([a-z_]+)', '([a-z_]+)'\)/g)].map((m) => m[1] + "." + m[2]).sort();
   assert.deepEqual(sql, N.ntfTiposPush().sort());
 });
@@ -250,7 +252,7 @@ test("096: só o servidor usa o carteiro; o dono só lê, marca como lido e apag
 test("106: a casa recebe só compras.semana_casa, sem registro; o dono não recebe esse e é ele quem desliga; igual ao site", { skip: !PGlite }, async () => {
   const db = await banco();
   await db.exec("create table if not exists public.compras (id int); create table if not exists public.bebe (id int); create table if not exists public.registros (id int);");
-  await db.exec(S106); await db.exec(S106); await db.exec(S107);
+  await db.exec(S106); await db.exec(S106); await db.exec(S107); await db.exec(TIPOS112);
   await como(db, FE, "insert into public.push_inscricoes (user_id, endpoint, p256dh, auth) values ($1, 'https://push.exemplo.net/f2', 'p', 'a')", [FE]);
   await falha(como(db, FE, "insert into public.push_inscricoes (user_id, endpoint, p256dh, auth) values ($1, 'https://push.exemplo.net/f3', 'p', 'a')", [R]));
   let d = await destinos(db, FE, "compras", "semana_casa");
@@ -387,6 +389,7 @@ test("publicação das funções sem workflow próprio: manual, só main, lista 
   const verificar = w.slice(w.indexOf("  verificar:"), w.indexOf("  publicar:"));
   assert.ok(!/secrets\.|environment:/.test(verificar), "o job de testes não tem segredo");
   assert.match(w, /functions deploy rac-inbox --project-ref hofnhbxnfebfnncwxrds --yes/, "rac-inbox com o JWT ligado, como em produção");
+  assert.match(w, /functions deploy rac-arquivos --project-ref hofnhbxnfebfnncwxrds --yes/, "rac-arquivos com o JWT ligado");
   assert.match(w, /functions deploy rac-newsletter --project-ref hofnhbxnfebfnncwxrds --no-verify-jwt --yes/);
   assert.match(w, /functions deploy monitor-alerta --project-ref hofnhbxnfebfnncwxrds --no-verify-jwt --yes/);
   assert.ok(!/\$\{\{ inputs\.funcao \}\}[^\n]*functions deploy|deploy "\$F"|deploy \$F/.test(w), "a função nunca vai direto do clique para o comando");

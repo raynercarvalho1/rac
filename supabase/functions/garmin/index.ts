@@ -12,7 +12,8 @@ import { simplificarRota } from "./rotas.ts";
 import { seriesParaGuardar, TIPOS_FORCA } from "./series.ts";
 import { chaveDia, chaveTreino, fatosDia, fatosTreino, linhaManha, type LinhaSeries } from "./saude_ia.ts";
 import { baixarR2, chaveValida, configR2, copiar, listarR2, NOME_COPIA } from "./copia.ts";
-import { arquivoAtalho, CAP_ARQ_MSG } from "./captura.ts";
+import { arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, fraseGuardado, leituraFoto } from "./captura.ts";
+import { memExif } from "./nucleo_exif.js";
 import { CAMINHOS, INDISPONIVEIS, JANELA_DIAS, formato, lerBodyBatteryIntervalo, lerEstresseIntervalo, lerFcDia, lerPeso, lerSonoIntervalo, lerSpo2Dia } from "./extras.ts";
 
 const BASE = "https://personal.connectapi.garmin.com";
@@ -805,11 +806,14 @@ async function atalho(req: Request) {
     const id = crypto.randomUUID(), path = `${esp}/${uid}/${id}/${a.nome}`;
     const up = await adm.storage.from("captura").upload(path, a.bytes, { contentType: a.tipo, upsert: false });
     if (up.error) throw up.error;
-    const { data: r, error } = await adm.rpc("cap_atalho_arquivo", { p_user: uid, p_id: id, p_texto: String(corpo.texto ?? "").slice(0, 2000), p_anexo: { path, nome: a.nome, tipo: a.tipo, tamanho: a.bytes.length } });
-    const x = (r ?? {}) as { ok?: boolean; erro?: string };
+    const leitura = leituraFoto(a.tipo, a.bytes, memExif);
+    const { data: r, error } = await adm.rpc("cap_atalho_arquivo", { p_user: uid, p_id: id, p_texto: String(corpo.texto ?? "").slice(0, 2000), p_anexo: { path, nome: a.nome, tipo: a.tipo, tamanho: a.bytes.length, leitura } });
+    const x = (r ?? {}) as { ok?: boolean; erro?: string; recentes?: number };
     if (error || !x.ok) { await adm.storage.from("captura").remove([path]); if (error) throw error; return resp("Não consegui guardar o arquivo (" + (x.erro ?? "erro") + ").", 400); }
     if (eraNapper) await napperAvisar(adm, uid, "Napper: não consegui ler o arquivo com certeza. Ele ficou na Caixa de entrada para você conferir.", false);
-    return resp("Guardado na Caixa de entrada do RAC: " + a.nome);
+    /* o aviso que abre no item (categoria casa, tipo guarda); falhar aqui não desfaz nada: o arquivo já está guardado */
+    else { try { await pushPara(adm, uid, avisoGuardado(id, !!leitura, x.recentes ?? 1), "casa", "guarda"); } catch (e) { await adm.from("erros").insert({ user_id: uid, origem: "atalho: aviso da Caixa", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); } }
+    return resp(fraseGuardado(a.nome, leitura));
   }
   if (corpo.tipo === "captura") {
     const { data: r, error } = await adm.rpc("cap_atalho_criar", { p_user: uid, p_texto: String(corpo.texto ?? "").slice(0, 2000) });
@@ -1014,6 +1018,18 @@ async function rotina(req: Request) {
   });
   /* resumo diário dos alertas de preço do Mercado: só para o dono (uid acima), em passo próprio; não mexe em nada do relógio (alertas_preco.ts) */
   await passo("alertas_preco", async () => (await notifPermitido(adm, uid, "compras", "precos")) ? resumoAlertasPreco(adm, uid, hoje, (msg) => pushPara(adm, uid, msg, "compras", "precos")) : { enviado: false, motivo: "desligado na Central de Notificações" });
+  /* a foto que virou memória sai da Caixa 30 dias depois (112): primeiro o arquivo, depois o item; o banco só devolve o que tem a memória intacta */
+  await passo("caixa_limpeza", async () => {
+    const { data, error } = await adm.rpc("cap_memorias_vencidas", { p_user: uid });
+    if (error) throw error;
+    const l = (data ?? []) as { id: string; caminhos: string[] }[];
+    if (!l.length) return { apagadas: 0 };
+    const cam = l.flatMap((x) => x.caminhos), rm = cam.length ? await adm.storage.from("captura").remove(cam) : { error: null };
+    if (rm.error) throw rm.error;
+    const { data: n, error: e2 } = await adm.rpc("cap_memorias_apagar", { p_user: uid, p_ids: l.map((x) => x.id) });
+    if (e2) throw e2;
+    return { apagadas: n };
+  });
   if (domingo) await passo("backup", () => backupSemanal(adm, uid, hoje, req.headers.get("x-rac-rotina") ?? ""));
   await adm.from("rotina_log").insert({ user_id: uid, ok: tudoOk, resumo: res });
   return responder({ ok: tudoOk, ...res });

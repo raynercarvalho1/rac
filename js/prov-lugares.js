@@ -62,6 +62,14 @@
       var espera=NUCLEO.lugGeoAguardar(MPD.ultimaGeo,Date.now());
       return new Promise(function(ok2){setTimeout(ok2,espera)}).then(function(){MPD.ultimaGeo=Date.now();return saudeGeocodificar(texto)}).then(function(r){mpdGeoCacheGravar(chave,r,false);return {lat:r.lat,lon:r.lon,nome:r.nome,doCache:false}},function(e){
         if(/^(Não achei|CEP não encontrado)/.test(String(e&&e.message)))mpdGeoCacheGravar(chave,null,true);throw e})})}
+  /* o nome da REGIÃO de um ponto (fotos da Caixa e de Memórias): "região|cidade|estado|país" (NUCLEO.memLocalLer) ou null se não achou. Só o ponto ARREDONDADO (2 casas, cerca de 1 km) sai do navegador,
+     para o Nominatim; o resultado e a falha ficam no mesmo cache. Lança só quando a rede falha (quem chama tenta outra vez depois). */
+  function mpdRegiao(p){var r=NUCLEO.memPontoRedondo(p);if(!r)return Promise.resolve(null);
+    return mpdGeoCacheLer(r.chave).then(function(c){if(c&&!c.falhou)return c.texto;if(c&&NUCLEO.lugGeoCache(c,hojeISO(),false))return null;
+      return new Promise(function(ok){setTimeout(ok,NUCLEO.lugGeoAguardar(MPD.ultimaGeo,Date.now()))}).then(function(){MPD.ultimaGeo=Date.now();
+        return fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&addressdetails=1&accept-language=pt-BR&lat="+r.lat+"&lon="+r.lon)}).then(function(x){if(!x.ok)throw new Error("O OpenStreetMap não respondeu ("+x.status+").");return x.json()}).then(function(j){
+        var t=j&&!j.error?NUCLEO.memLocalDe(j.address):null,o=t?{chave:r.chave,falhou:false,lat:+r.lat,lon:+r.lon,texto:t,fonte:"nominatim"}:{chave:r.chave,falhou:true,fonte:"nominatim"};
+        return Promise.resolve().then(function(){return SB.from("lugares_geocache").upsert(o,{onConflict:"user_id,chave"})}).then(function(){return t},function(){return t})})})}
   /* marcações novas da Saúde (PESSOAL.saudeLugares.mercados) que ainda não viraram lugar: o dono importa com um botão; nunca sozinho */
   function mpdPendentesSaude(lugares){var m=(typeof PESSOAL!=="undefined"&&PESSOAL.saudeLugares&&PESSOAL.saudeLugares.mercados)||{},ja={};lugares.forEach(function(l){if(l.origem_ref)ja[l.origem_ref]=1});
     return Object.keys(m).filter(function(n){return NUCLEO.lugValida(m[n])&&!ja["saudeLugares:mercados:"+n]}).map(function(n){return {nome:n,lat:m[n].lat,lon:m[n].lon}})}

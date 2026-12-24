@@ -1,0 +1,124 @@
+// Caixa de entrada inteligente na tela (24/12/2026; js/caixa.js), no Chromium, com banco, armazenamento, IA e R2 simulados. Fotos desenhadas aqui e coordenadas inventadas.
+// Cobre: foto com data e região, sugestão de memória, criar memória preenchida, grupo de fotos, desfazer; documento identificado sozinho UMA vez, receita com dose e dias conferidos, gravação só no Salvar,
+// falha da IA sem repetição, abastecimento e nota levando o arquivo; 440 × 956 sem rolagem lateral, claro e escuro. Sem Playwright, é pulado.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { pular, abrir } from "./_timeline_comum.mjs";
+import { exifJpeg } from "./_exif.mjs";
+
+const ESP = "aaaaaaaa-0000-4000-8000-0000000000e1", CASA = "aaaaaaaa-0000-4000-8000-0000000000e2", USR = "bbbbbbbb-0000-4000-8000-0000000000d1", id = (n) => "cccccccc-0000-4000-8000-" + String(n).padStart(12, "0");
+const P = { lat: -10.123456, lon: -20.654321 };
+function instalarBanco(cfg) {
+  const db = window.__bd = { t: Object.assign({ captura_itens: [], mem_momentos: [], mem_midias: [], lugares: [], registros: [], lugares_geocache: [], ia_config: [{ modo: "REAL", acoes_reais: ["caixa.identificar"], acoes_casa: [], acoes_reais_casa: [] }] }, cfg.t), ops: [], ia: [], iaResp: cfg.ia || {}, rpc: [], obj: {}, busca: [] };
+  const clone = (x) => JSON.parse(JSON.stringify(x)), res = (data, error) => Promise.resolve({ data: data === undefined ? null : data, error: error || null, count: Array.isArray(data) ? data.length : 0 });
+  function B(t) { const q = { op: "select", f: [], um: false, sel: false }; const tab = () => db.t[t] || (db.t[t] = []);
+    const api = { select: (c, o) => { q.sel = true; q.head = o && o.head; return api; }, eq: (c, v) => (q.f.push((r) => r[c] === v), api), neq: (c, v) => (q.f.push((r) => r[c] !== v), api), in: (c, v) => (q.f.push((r) => v.includes(r[c])), api), not: (c) => (q.f.push((r) => r[c] != null), api),
+      or: () => api, is: () => api, gte: () => api, lte: () => api, order: () => api, limit: () => api, range: () => api, single: () => (q.um = true, api), maybeSingle: () => (q.um = true, api),
+      insert: (p) => (q.op = "insert", q.p = p, api), upsert: (p) => (q.op = "insert", q.p = p, api), update: (p) => (q.op = "update", q.p = p, api), delete: () => (q.op = "delete", api),
+      then: (ok, no) => { const casa = (r) => q.f.every((f) => f(r)); let l; if (q.op !== "select") db.ops.push(t + "." + q.op);
+        if (q.op === "insert") { l = [].concat(q.p).map((r) => Object.assign({ id: crypto.randomUUID() }, clone(r))); if (l.some((r) => tab().some((x) => x.id === r.id))) return res(null, { code: "23505", message: "duplicate key" }).then(ok, no); tab().push(...l); }
+        else { l = tab().filter(casa); if (q.op === "update") l.forEach((r) => Object.assign(r, clone(q.p))); if (q.op === "delete") db.t[t] = tab().filter((r) => !casa(r)); }
+        return res(q.um ? clone(l)[0] || null : clone(l)).then(ok, no); } }; return api; }
+  window.SB = { from: B, rpc: (n, p) => { db.rpc.push([n, p]); if (n === "arq_lixeira") db.t.arquivos = (db.t.arquivos || []).filter((a) => a.id !== p.p_id); return res(n === "rac_iniciar_espacos" ? [{ id: cfg.esp, tipo: "pessoal", nome: "Pessoal", papel: "proprietario" }] : n === "mem_espaco_casa" ? cfg.casa : true); },
+    storage: { from: (b) => ({ createSignedUrl: (p) => res({ signedUrl: db.obj[b + "/" + p] ? URL.createObjectURL(db.obj[b + "/" + p]) : "x" }), download: (p) => res(db.obj[b + "/" + p], db.obj[b + "/" + p] ? null : { message: "sem arquivo" }), createSignedUrls: () => res([]),
+      upload: (p, f) => { db.obj[b + "/" + p] = f; return res({ path: p }); }, remove: (ps) => { ps.forEach((p) => delete db.obj[b + "/" + p]); return res([]); } }) },
+    functions: { invoke: (n, o) => { if (n === "rac-ia") { db.ia.push(o.body); return res(db.iaResp); } return res(null); } } };
+  window.EU = { id: cfg.usr, email: "dono@teste" }; window.DONO = cfg.usr;
+  const f0 = window.fetch; window.fetch = (u, o) => { if (/nominatim/.test(String(u))) { db.busca.push(String(u)); return Promise.resolve(new Response(JSON.stringify({ address: { suburb: "Centro", city: "Cidade Exemplo", state: "Estado", country: "Brasil" } }))); } return f0(u, o); };
+}
+/* desenha na página: "cena" (foto comum) ou "papel" (cupom sobre a mesa, levemente torto) */
+const desenhar = (pag, tipo) => pag.evaluate(async (tipo) => { const c = document.createElement("canvas"); c.width = 900; c.height = 1200; const x = c.getContext("2d");
+  if (tipo === "cena") { const g = x.createLinearGradient(0, 0, 0, 1200); g.addColorStop(0, "#3f8fd6"); g.addColorStop(.55, "#cfe6f5"); g.addColorStop(.56, "#d8b26a"); g.addColorStop(1, "#8f6a30"); x.fillStyle = g; x.fillRect(0, 0, 900, 1200); for (let i = 0; i < 60; i++) { x.fillStyle = `hsl(${i * 37 % 360} 60% 45%)`; x.beginPath(); x.arc((i * 131) % 900, 650 + (i * 71) % 500, 20 + i % 30, 0, 7); x.fill(); } }
+  else { x.fillStyle = "#6b4a2f"; x.fillRect(0, 0, 900, 1200); x.translate(450, 600); x.rotate(.04); x.fillStyle = "#efece4"; x.fillRect(-340, -560, 680, 1120); x.fillStyle = "#33322f"; x.font = "26px monospace"; for (let i = 0; i < 30; i++) x.fillText("ITEM " + i + " ARROZ TIPO 1 5KG  2 UN  " + (i * 3.7).toFixed(2), -310, -510 + i * 36); }
+  const b = await new Promise((ok) => c.toBlob(ok, "image/jpeg", .85)), u = new Uint8Array(await b.arrayBuffer()); let s = ""; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }, tipo);
+const item = (n, extra = {}) => ({ id: id(n), espaco_id: ESP, criado_por: USR, criado_em: new Date(Date.now() - n * 1000).toISOString(), tipo: "foto", conteudo: "", anexos: [{ path: `${ESP}/${USR}/${id(n)}/f${n}.jpg`, nome: `f${n}.jpg`, tipo: "image/jpeg", tamanho: 9 }], estado: "pendente", origem: "atalho", destino: null, leitura: null, ...extra });
+/* fotos = [{n, tipo, data, lat, lon}] */
+async function ambiente(fotos, t = {}, ia = null, opc = {}) {
+  const a = await abrir({}, { hash: "#componentes", largura: 440, altura: 956, ...opc }), { pag } = a;
+  await pag.evaluate(instalarBanco, { esp: ESP, casa: CASA, usr: USR, ia, t: { captura_itens: fotos.map((f) => item(f.n, f.item)), ...t } });
+  for (const f of fotos) { const corpo = Buffer.from(await desenhar(pag, f.tipo || "cena"), "base64"), jpg = f.data ? exifJpeg({ data: f.data, lat: f.lat, lon: f.lon, corpo }) : corpo;
+    await pag.evaluate(([p, b]) => { window.__bd.obj["captura/" + p] = new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))], { type: "image/jpeg" }); }, [item(f.n).anexos[0].path, jpg.toString("base64")]); }
+  await pag.evaluate(async () => { localStorage.removeItem("rac-fila"); await precisa(["arquivos"]); let n = 0; window.__env = []; RACarquivos.config.fetch = () => Promise.resolve({ status: 200 });
+    RACarquivos.config.invocar = (c) => { window.__env.push(c); if (window.__r2erro) return Promise.resolve({ ok: false, erro: "rede" }); if (c.operacao === "iniciar_envio") { const i = "dddddddd-0000-4000-8000-" + String(++n).padStart(12, "0"); window.__bd.t.mem_midias.push({ arquivo_id: i, momento_id: null }); (window.__bd.t.arquivos = window.__bd.t.arquivos || []).push({ id: i }); return Promise.resolve({ ok: true, id: i, partes: [{ n: 1, url: "https://r2" }] }); }
+      if (c.operacao === "concluir_envio") Object.assign(window.__bd.t.mem_midias.find((x) => x.arquivo_id === c.id), { momento_id: c.momento_id }); return Promise.resolve({ ok: true }); }; });
+  await pag.evaluate(() => { location.hash = "#caixa"; }); await pag.waitForSelector(".cxi"); return a;
+}
+const bd = (pag) => pag.evaluate(() => JSON.parse(JSON.stringify({ t: window.__bd.t, ops: window.__bd.ops, ia: window.__bd.ia, rpc: window.__bd.rpc, busca: window.__bd.busca, obj: Object.keys(window.__bd.obj), env: window.__env })));
+const esp = (pag, fn, arg) => pag.waitForFunction(fn, arg, { timeout: 15000 });
+const semSobra = async (pag, nome) => { const r = await pag.evaluate(() => ({ l: document.documentElement.scrollWidth - innerWidth, p: [...document.querySelectorAll("#caixa-view button, #caixa-view input:not([type=checkbox]), #caixa-view select")].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43.5).map((e) => e.textContent || e.id) })); assert.ok(r.l <= 0, nome + ": rolagem lateral de " + r.l); assert.deepEqual(r.p, [], nome + ": alvos menores que 44"); };
+const foto = async (pag, nome) => { if (process.env.RAC_FOTOS) { fs.mkdirSync(process.env.RAC_FOTOS, { recursive: true }); await pag.screenshot({ path: `${process.env.RAC_FOTOS}/${nome}.png`, fullPage: true }); } };
+const REC = { ok: true, versao: 1, modo: "REAL", avisos: [], resultado: { tipo: "receita", quem: "olivia", titulo: "Receita de exemplo", data: "2026-12-20", validade: "", profissional: "Dra. Exemplo", estabelecimento: "", valor_total: 0, resumo: "Tomar com água.", medicamentos: [{ nome: "Remédio X 100 mg/ml", dose: "5 ml", como: "de 8 em 8 horas", dias: 0, continuo: false }] } };
+
+test("foto com data e local: mostra a região, cria a memória preenchida, guarda o ponto exato, sai de Pendentes e desfaz", { skip: pular, timeout: 120000 }, async () => {
+  const { pag, erros, fechar } = await ambiente([{ n: 1, data: "2026:12:24 10:09:33", ...P }, { n: 2, data: "2026:12:24 10:30:00", ...P }]);
+  try {
+    await esp(pag, () => /região de Centro, Cidade Exemplo/.test(document.querySelector(".cxi").textContent)); assert.equal(await pag.locator(".cxi").count(), 1, "as duas fotos do mesmo passeio num cartão só");
+    const tx = await pag.textContent(".cxi"); assert.match(tx, /24 de dezembro de 2026/); assert.match(tx, /2 fotos · 10:09 a 10:30/);
+    let b = await bd(pag); assert.equal(b.busca.length, 1, "a segunda foto usa o cache"); assert.match(b.busca[0], /lat=-10\.12&lon=-20\.65$/); assert.deepEqual(b.ia, [], "foto comum não chama IA"); assert.deepEqual(b.t.mem_momentos, []);
+    await semSobra(pag, "foto"); await foto(pag, "foto");
+    await pag.click('.cxi button:text-is("Criar memória")'); assert.equal(await pag.inputValue(`#cxi-t-${id(1)}`), "Cidade Exemplo, 24 de dezembro"); assert.equal(await pag.inputValue(`#cxi-d-${id(1)}`), "2026-12-24"); assert.equal(await pag.inputValue(`#cxi-c-${id(1)}`), "Cidade Exemplo");
+    await pag.click('.cxi .mm-chip:text-is("Olivia")'); await semSobra(pag, "criar"); await foto(pag, "criar"); await pag.click('.cxi button:text-is("Criar memória")');
+    await esp(pag, () => window.__bd.t.captura_itens.every((i) => i.estado === "classificado")); b = await bd(pag);
+    assert.equal(b.t.mem_momentos.length, 1); assert.equal(b.t.mem_momentos[0].espaco_id, CASA); assert.deepEqual(b.t.mem_momentos[0].pessoas, ["Olivia"]); assert.equal(b.t.mem_momentos[0].estado, "Estado"); assert.equal(b.t.mem_midias.length, 2);
+    for (const m of b.t.mem_midias) { assert.ok(Math.abs(m.lat - P.lat) < 2e-6); assert.match(m.local_texto, /^Centro\|/); assert.equal(m.momento_id, b.t.mem_momentos[0].id); }
+    assert.equal(b.env[0].capturado_em, "2026-12-24T10:09:33"); assert.equal(b.t.captura_itens[0].destino.modulo, "memorias");
+    await pag.click('.cx-chips button:has-text("Encaminhados")'); assert.equal(await pag.getAttribute('.cx-item a:text-is("Abrir")', "href"), "#memorias/momento/" + b.t.mem_momentos[0].id);
+    await pag.locator('.cx-item button:text-is("Desfazer")').first().click(); await esp(pag, () => window.__bd.t.captura_itens.some((i) => i.estado === "pendente")); b = await bd(pag);
+    assert.ok(b.rpc.some((r) => r[0] === "arq_lixeira" && r[1].p_sim === true)); assert.equal(b.t.mem_momentos.length, 1, "a outra foto ainda usa a memória"); assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});
+test("memória da mesma data é sugerida em primeiro; falha no envio deixa a foto pendente e tentar de novo não duplica", { skip: pular, timeout: 120000 }, async () => {
+  const { pag, erros, fechar } = await ambiente([{ n: 1, data: "2026:12:24 10:09:33" }], { mem_momentos: [{ id: id(90), titulo: "Natal em família", data: "2026-12-24", data_fim: null, criado_em: "2026-12-24" }, { id: id(91), titulo: "Outra", data: "2020-01-01" }] }, null, { tema: "dark" });
+  try {
+    const b1 = '.cxi .rac-btn--pri:has-text("Pôr em “Natal em família”")'; await pag.waitForSelector(b1); await esp(pag, () => /sem local no arquivo/.test(document.querySelector(".cxi").textContent)); await semSobra(pag, "sugestão"); await foto(pag, "sugestao-escuro");
+    await pag.evaluate(() => { window.__r2erro = true; }); await pag.click(b1); await esp(pag, () => /Não consegui guardar/.test(document.querySelector(".cxi").textContent)); assert.equal((await bd(pag)).t.captura_itens[0].estado, "pendente");
+    await pag.evaluate(() => { window.__r2erro = false; }); await pag.waitForSelector(b1); await pag.click(b1); await esp(pag, () => window.__bd.t.captura_itens[0].estado === "classificado");
+    const b = await bd(pag); assert.equal(b.t.mem_midias.length, 1); assert.equal(b.t.mem_midias[0].momento_id, id(90)); assert.equal(b.t.mem_momentos.length, 2); assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});
+test("papel com texto: a IA identifica sozinha uma única vez; a receita só grava no Salvar, com os dias conferidos; Desfazer apaga", { skip: pular, timeout: 120000 }, async () => {
+  const { pag, erros, fechar } = await ambiente([{ n: 1, tipo: "papel", data: "2026:12:24 10:09:33" }], {}, REC);
+  try {
+    await pag.waitForSelector('.cxi button:text-is("Conferir e salvar")'); let b = await bd(pag); assert.equal(b.ia.length, 1); assert.equal(b.ia[0].acao, "caixa.identificar"); assert.equal(b.ia[0].idempotencia, "caixa-" + id(1)); assert.equal(b.ia[0].entrada.imagens.length, 1); assert.deepEqual(b.t.registros, [], "a IA não grava");
+    await foto(pag, "receita-cartao"); await pag.click('.cxi button:text-is("Conferir e salvar")'); await semSobra(pag, "receita"); await foto(pag, "receita-form");
+    await pag.click('.cxi button:text-is("Salvar em Olivia")'); assert.match(await pag.textContent(".cxi"), /Diga por quantos dias é “Remédio X/); assert.deepEqual((await bd(pag)).t.registros, []);
+    await pag.fill(`#cxi-med-0-${id(1)}-q`, "7"); await pag.click('.cxi button:text-is("Salvar em Olivia")'); await esp(pag, () => window.__bd.t.captura_itens[0].estado === "classificado"); b = await bd(pag);
+    const r = b.t.registros[0]; assert.equal(b.t.registros.length, 1); assert.deepEqual([r.quem, r.tipo, r.data, r.valor], ["olivia", "tratamento", "2026-12-20", "Dra. Exemplo"]); assert.deepEqual(r.dados.meds, [{ nome: "Remédio X 100 mg/ml", dose: "5 ml", como: "de 8 em 8 horas", inicio: "2026-12-20", dias: 7 }]); assert.equal(r.arquivos.length, 1);
+    await pag.evaluate(() => { location.hash = "#componentes"; }); await pag.waitForTimeout(200); await pag.evaluate(() => { location.hash = "#caixa"; }); await pag.waitForTimeout(600); assert.equal((await bd(pag)).ia.length, 1, "abrir de novo não chama a IA");
+    await pag.click('.cx-chips button:has-text("Encaminhados")'); await pag.click('.cx-item button:text-is("Desfazer")'); await esp(pag, () => window.__bd.t.registros.length === 0); assert.equal((await bd(pag)).obj.filter((x) => x.startsWith("familia/")).length, 0); assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});
+test("falha da IA não se repete sozinha, DEMO não preenche, e o papel pode virar memória; nota e abastecimento levam o arquivo", { skip: pular, timeout: 120000 }, async () => {
+  const { pag, erros, fechar } = await ambiente([{ n: 1, tipo: "papel" }], {}, { ok: true, versao: 1, modo: "DEMO", resultado: { ...REC.resultado, _demo: true }, avisos: [] });
+  try {
+    await pag.waitForSelector('.cxi button:text-is("Tentar de novo")'); assert.equal((await bd(pag)).ia.length, 1); await pag.evaluate(() => { cxiAbrir(); }); await pag.waitForTimeout(300); assert.equal((await bd(pag)).ia.length, 1);
+    await pag.evaluate((r) => { window.__bd.iaResp = r; }, { ...REC, resultado: { ...REC.resultado, tipo: "abastecimento", medicamentos: [] } });
+    await pag.click('.cxi button:text-is("Tentar de novo")'); await pag.waitForSelector('.cxi button:text-is("Lançar o abastecimento")'); assert.equal((await bd(pag)).ia.length, 2);
+    await pag.click('.cxi button:text-is("Mais opções")'); await semSobra(pag, "mais"); await foto(pag, "mais"); await pag.click('.cxi button:text-is("É uma foto para Memórias")'); await pag.waitForSelector('.cxi button:text-is("Criar memória")');
+    await pag.click('.cxi button:text-is("Mais opções")'); await pag.click('.cxi button:text-is("Identificar documento")'); await pag.click('.cxi button:text-is("Lançar o abastecimento")');
+    await pag.waitForSelector(".abform"); assert.match(await pag.textContent(".abform"), /1 foto veio da Caixa de entrada/); assert.deepEqual((await bd(pag)).t.registros, []); assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});
+
+test("grupo travado do começo ao fim, digitação preservada no redesenho, dois toques = uma memória, observação vira legenda, e desfazer o grupo inteiro tira a memória", { skip: pular, timeout: 120000 }, async () => {
+  const { pag, erros, fechar } = await ambiente([{ n: 1, data: "2026:12:24 10:09:33", item: { conteudo: "No parque" } }, { n: 2, data: "2026:12:24 10:30:00" }]);
+  try {
+    await esp(pag, () => document.querySelectorAll(".cxi").length === 1 && /2 fotos/.test(document.querySelector(".cxi").textContent)); await pag.click('.cxi button:text-is("Criar memória")');
+    await pag.fill(`#cxi-t-${id(1)}`, "Título meu"); await pag.click('.cxi .mm-chip:text-is("Eddie")'); await pag.evaluate(() => cxDesenhar()); assert.equal(await pag.inputValue(`#cxi-t-${id(1)}`), "Título meu"); assert.equal(await pag.getAttribute('.cxi .mm-chip:text-is("Eddie")', "aria-pressed"), "true");
+    await pag.focus(`#cxi-t-${id(1)}`); await pag.evaluate(() => { document.activeElement.dataset.eu = "1"; cxiDes(); }); assert.equal(await pag.evaluate(() => document.activeElement.dataset.eu), "1", "o redesenho de fundo espera quem está digitando");
+    /* segura o segundo envio no meio: nenhum botão ativo no cartão */
+    await pag.evaluate(() => { const f = RACarquivos.config.invocar; let n = 0; window.__solta = null; RACarquivos.config.invocar = (c) => (c.operacao === "iniciar_envio" && ++n === 2 ? new Promise((ok) => { window.__solta = () => ok(f(c)); }) : f(c)); });
+    await pag.evaluate(() => { const b = [...document.querySelectorAll(".cxi button")].find((x) => x.textContent === "Criar memória"); b.click(); b.click(); });
+    await esp(pag, () => !!window.__solta); await pag.evaluate(() => cxDesenhar()); assert.equal(await pag.locator(".cxi .cx-acoes button").count(), 0, "travado"); assert.match(await pag.textContent(".cxi"), /2 de 2/); await pag.evaluate(() => window.__solta());
+    await esp(pag, () => window.__bd.t.captura_itens.every((i) => i.estado === "classificado")); const b = await bd(pag); assert.equal(b.t.mem_momentos.length, 1); assert.equal(b.t.mem_momentos[0].titulo, "Título meu"); assert.deepEqual(b.t.mem_midias.map((m) => m.legenda || ""), ["No parque", ""]); assert.equal(b.t.captura_itens[0].destino.legenda, true);
+    /* na lixeira simulada o arquivo sai da lista (é o que o filtro excluido_em faz); a segunda responde "não encontrado" (apagada de vez) */
+    await pag.evaluate(() => { const r0 = SB.rpc; SB.rpc = (n, p) => (n === "arq_lixeira" && p.p_id.endsWith("2") ? Promise.resolve({ data: null, error: { message: "nao_encontrado" } }) : r0(n, p)); });
+    await pag.click('.cx-chips button:has-text("Encaminhados")'); await pag.locator('.cx-item button:text-is("Desfazer")').first().click(); await esp(pag, () => window.__bd.t.captura_itens.filter((i) => i.estado === "pendente").length === 1); assert.equal((await bd(pag)).t.mem_momentos.length, 1);
+    await pag.evaluate(() => { window.__bd.t.arquivos = []; }); await pag.click('.cx-chips button:has-text("Encaminhados")'); await pag.locator('.cx-item button:text-is("Desfazer")').first().click(); await esp(pag, () => window.__bd.t.mem_momentos.length === 0 && window.__bd.t.captura_itens.every((i) => i.estado === "pendente")); assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});
+test("arquivo ilegível não gasta a vez dos outros documentos", { skip: pular, timeout: 120000 }, async () => {
+  const { pag, fechar } = await ambiente([{ n: 1, tipo: "papel", item: { leitura: { v: 1, data: null, lat: null, lon: null, doc: "sim" }, anexos: [{ path: "nao/existe.jpg", nome: "x.jpg", tipo: "image/jpeg", tamanho: 1 }] } }, { n: 2, tipo: "papel" }], {}, REC);
+  try { await pag.waitForSelector('.cxi button:text-is("Conferir e salvar")'); const b = await bd(pag); assert.equal(b.ia.length, 1); assert.equal(b.ia[0].idempotencia, "caixa-" + id(2)); assert.equal(await pag.locator('.cxi button:text-is("Tentar de novo")').count(), 1); } finally { await fechar(); }
+});

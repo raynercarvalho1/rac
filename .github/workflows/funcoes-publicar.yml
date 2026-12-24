@@ -1,12 +1,12 @@
-# Publicação manual (só main) das Edge Functions que não têm workflow próprio: rac-inbox, rac-newsletter e monitor-alerta.
+# Publicação manual (só main) das Edge Functions que não têm workflow próprio: rac-inbox, rac-newsletter, monitor-alerta e rac-arquivos (24/12/2026).
 # Criado em 17/12/2026 (Central de Notificações), no mesmo modelo de radar-publicar.yml e garmin-publicar.yml. Princípios:
 #   - só roda a partir da main e só por clique ou pela API (workflow_dispatch); nada publica sozinho a cada merge;
 #   - o Environment "supabase-producao" guarda o segredo SUPABASE_ACCESS_TOKEN e aceita SÓ a main;
-#   - a função vem de uma lista fechada; o JWT de cada uma fica como já está em produção (rac-inbox ligado; as outras conferem por conta própria);
+#   - a função vem de uma lista fechada; o JWT de cada uma fica como já está em produção (rac-inbox e rac-arquivos ligado; as outras conferem por conta própria);
 #   - os testes da função rodam ANTES, sem o segredo; só depois o job que tem o segredo publica;
 #   - a CLI do Supabase vem por versão EXATA informada no clique ("latest" e intervalos são recusados);
 #   - não mexe em secrets, banco nem em outras funções; nenhum valor secreto vai a log.
-name: Publicar uma função (rac-inbox, rac-newsletter, monitor-alerta; manual, só main)
+name: Publicar uma função (rac-inbox, rac-newsletter, monitor-alerta, rac-arquivos; manual, só main)
 
 on:
   workflow_dispatch:
@@ -19,6 +19,7 @@ on:
           - rac-inbox
           - rac-newsletter
           - monitor-alerta
+          - rac-arquivos
       versao_cli:
         description: "Versão EXATA da CLI do Supabase (por exemplo 3.6.0). Não aceita latest."
         required: true
@@ -57,6 +58,7 @@ jobs:
             rac-inbox) node --test tests/inbox_automatico.test.mjs tests/notificacoes.test.mjs ;;
             rac-newsletter) node --test tests/newsletter*.test.mjs tests/notificacoes.test.mjs ;;
             monitor-alerta) node --test tests/monitor_alerta.test.mjs tests/notificacoes.test.mjs ;;
+            rac-arquivos) node --test tests/arquivos_r2.test.mjs tests/arquivos_servico.test.mjs tests/caixa_inteligente.test.mjs ;;
             *) echo "função fora da lista"; exit 1 ;;
           esac
 
@@ -81,6 +83,7 @@ jobs:
           case "$F" in
             rac-inbox) npx --yes "supabase@${V}" functions deploy rac-inbox --project-ref hofnhbxnfebfnncwxrds --yes ;;
             rac-newsletter) npx --yes "supabase@${V}" functions deploy rac-newsletter --project-ref hofnhbxnfebfnncwxrds --no-verify-jwt --yes ;;
+            rac-arquivos) npx --yes "supabase@${V}" functions deploy rac-arquivos --project-ref hofnhbxnfebfnncwxrds --yes ;;
             monitor-alerta) npx --yes "supabase@${V}" functions deploy monitor-alerta --project-ref hofnhbxnfebfnncwxrds --no-verify-jwt --yes ;;
             *) echo "função fora da lista"; exit 1 ;;
           esac

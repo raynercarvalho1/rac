@@ -9,6 +9,8 @@ export const SAIDAS = {
   "supabase/functions/garmin/nucleo_agenda.js": ["agendaAviso", "agendaCalendario", "lembAvisoCorpo"],
   "supabase/functions/garmin/nucleo_lista.js": ["notaLista"],
   "supabase/functions/garmin/nucleo_napper.js": ["napperArquivo"],
+  "supabase/functions/garmin/nucleo_exif.js": ["memExif"],
+  "supabase/functions/rac-arquivos/nucleo_exif.js": ["memExif"],
 };
 const raiz = new URL("../", import.meta.url);
 

@@ -4245,3 +4245,19 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - O dono liga a automação "Notas está Fechado". Conferir a primeira cópia externa, o ensaio e o primeiro alerta de compromisso.
+
+## 24/12/2026 · Caixa de entrada inteligente e local das fotos
+
+### 1. O que fizemos
+
+- O dono provou o "RAC guarda" no iPhone e aprovou o desenho: a foto que chega já oferece criar uma memória ou entrar numa existente, com data, hora e local; o documento vem identificado e preenchido para conferir.
+- O dono autorizou guardar o GPS exato das fotos; a regra antiga foi trocada nos documentos. Foto de casa ou do trabalho não aparece no mapa.
+- Código, migration 112, testes e revisões de segurança e de defeitos feitos na branch `claude/vigilant-cerf-p8mq7x`.
+
+### 2. O que estamos fazendo
+
+- Publicação na ordem banco, funções e site; depois, a leitura do local das fotos que já estavam em Memórias.
+
+### 3. O que vamos fazer
+
+- O dono ajusta o atalho para várias fotos, liga a Localização nas opções de compartilhar, marca a casa e confere no iPhone.

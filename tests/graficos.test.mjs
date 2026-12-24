@@ -46,7 +46,7 @@ test("nenhuma dependência escondida: todo módulo declara (MOD_DEPS) os módulo
      e Esportes e a Central Esportiva abrem sempre juntos pela rota (ROTA_MODS esportes: ["esportes", "esportes-central"]);
      a página de componentes carrega os protótipos RAC Tech só na subpágina (precisa(["rac-tech"]), 04/12/2026);
      a Central Fiscal carrega as notas do e-mail depois de montar a tela (precisa(["fiscal-email"]), 20/12/2026); a paleta ⌘K carrega a Busca quando o dono digita (Lote 6); a Agenda carrega as assinaturas do e-mail e os Documentos as garantias das notas (Lote 7); consulta, livro e folha de impressão abrem no toque (Lote 7 da excelência) */
-  const SOB_DEMANDA = { esportes: ["esportes-central"], componentes: ["rac-tech"], fiscal: ["fiscal-email"], comandos: ["busca"], agenda: ["assinaturas", "calendario"], captura: ["preparado"], "saude-hub": ["consulta"], bebe: ["livro"], seguranca: ["copia"], copia: ["imprimir"], livro: ["imprimir"], consulta: ["imprimir"], familia: ["bebe", "garantias", "consulta"],
+  const SOB_DEMANDA = { esportes: ["esportes-central"], componentes: ["rac-tech"], fiscal: ["fiscal-email"], comandos: ["busca"], agenda: ["assinaturas", "calendario"], captura: ["preparado", "caixa"], caixa: ["familia", "fiscal", "prov-lugares"], "saude-hub": ["consulta"], bebe: ["livro"], seguranca: ["copia"], copia: ["imprimir"], livro: ["imprimir"], consulta: ["imprimir"], familia: ["bebe", "garantias", "consulta"],
     /* Lote 3 da excelência (22/12/2026): o RAC Hoje só carrega o editor, o catálogo e as ações da Agenda quando o dono toca (Personalizar, Concluir, Adiar) ou escolheu um componente */
     hoje: ["ajustes", "agenda", "sistema", "widgets"], ajustes: ["widgets"] };
   const faltas = [];

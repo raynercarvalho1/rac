@@ -1299,12 +1299,64 @@ const racPergunta: Acao = {
   },
 };
 
+/* ---------- Caixa de entrada: identificar um documento (24/12/2026, decisão do dono) ----------
+   Diz o que é o papel fotografado (ou o PDF) e lê o suficiente para preencher o formulário do destino. Só o dono, só REAL. É a terceira ação que o site pode chamar sozinho (docs/rac-intelligence.md):
+   só quando o aparelho já viu que a imagem parece papel com texto, uma vez por item. Nada é gravado: a pessoa confere e salva. Vazio = não deu para ler (sem null, como fiscal.nota). */
+const CAIXA_TIPOS = ["nota_fiscal", "garantia", "receita", "exame", "vacina", "abastecimento", "identidade", "contrato", "apolice", "imposto", "outro", "nao_documento"];
+const caixaIdentificar: Acao = {
+  id: "caixa.identificar",
+  modulo: "caixa",
+  modelo: "claude-sonnet-5-5",
+  papeis: ["dono"],
+  real: true,
+  maxTokens: 2500,
+  esforco: "low",
+  imagensMax: 2,
+  textoMax: 6000,
+  contexto: { data: "texto" },
+  sistema: REGRAS_GERAIS + "\n\n" +
+    "Identifique o documento brasileiro da imagem (ou do PDF, com o texto extraído quando houver) e leia os dados principais. FORMATO DESTA RESPOSTA: não existe null. O que não aparece ou não dá para ler com certeza vai como texto vazio \"\" (valor_total e dias: 0). " +
+    "Nunca transcreva número de documento, CPF, RG, CNH, endereço, telefone nem dado de cartão.\n" +
+    "tipo: nota_fiscal (cupom, NFC-e, NF-e ou DANFE de compra); abastecimento (cupom de posto ou visor da bomba de combustível); garantia (certificado ou termo de garantia); receita (receita ou prescrição de remédio, médica ou veterinária); " +
+    "exame (resultado ou pedido de exame); vacina (cartão ou comprovante de vacina); identidade (documento pessoal); contrato; apolice (seguro ou plano); imposto (IPTU, IPVA, taxa ou guia); outro (documento que não é nenhum desses); nao_documento (foto comum, sem documento).\n" +
+    "quem: \"olivia\" se for de uma criança chamada Olivia; \"eddie\" se for de um animal chamado Eddie ou de veterinário; senão vazio. " +
+    "titulo: curto, em português, dizendo o que é (ex.: \"Receita de antialérgico\", \"Garantia da geladeira\"), sem nome de pessoa. data: a do documento, AAAA-MM-DD. validade: até quando vale ou quando vence, AAAA-MM-DD, só se estiver escrita. " +
+    "profissional: nome de quem assina (médico, veterinário). estabelecimento: loja, clínica, laboratório ou empresa. valor_total: o total pago, só se estiver escrito. " +
+    "resumo: até 2 frases com o que está escrito de útil; não dê conselho nem interpretação médica.\n" +
+    "medicamentos (só em receita; senão lista vazia): um por remédio prescrito, na ordem. nome com a concentração, dose por tomada e como tomar exatamente como estão escritos. dias: número de dias de uso, só se estiver escrito. continuo: true só se estiver escrito uso contínuo. " +
+    "Letra que não dá para ler com certeza: deixe o campo vazio e nunca adivinhe dose.",
+  esquema: {
+    type: "object",
+    properties: {
+      tipo: { type: "string", enum: CAIXA_TIPOS }, quem: { type: "string", enum: ["olivia", "eddie", ""] }, titulo: { type: "string" }, data: { type: "string" }, validade: { type: "string" },
+      profissional: { type: "string" }, estabelecimento: { type: "string" }, valor_total: { type: "number" }, resumo: { type: "string" },
+      medicamentos: { type: "array", items: { type: "object", properties: { nome: { type: "string" }, dose: { type: "string" }, como: { type: "string" }, dias: { type: "integer" }, continuo: { type: "boolean" } }, required: ["nome", "dose", "como", "dias", "continuo"], additionalProperties: false } },
+    },
+    required: ["tipo", "quem", "titulo", "data", "validade", "profissional", "estabelecimento", "valor_total", "resumo", "medicamentos"],
+    additionalProperties: false,
+  },
+  validar(r, _ctx, entrada) {
+    if (!(entrada?.imagens ?? []).length && !(entrada?.texto ?? "")) return { ok: false, motivo: "sem documento" };
+    const o = objeto(r); if (!o) return { ok: false, motivo: "resposta não é um objeto" };
+    if (typeof o.tipo !== "string" || !CAIXA_TIPOS.includes(o.tipo)) return { ok: false, motivo: "tipo desconhecido" };
+    const avisos: string[] = [], limpo = (v: unknown, max: number) => txt(v, max).replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, "").replace(/\s+/g, " ").trim();
+    const total = typeof o.valor_total === "number" && isFinite(o.valor_total) && o.valor_total > 0 && o.valor_total <= 1e6 ? Math.round(o.valor_total * 100) / 100 : 0;
+    const medicamentos = (o.tipo === "receita" && Array.isArray(o.medicamentos) ? o.medicamentos : []).slice(0, 20).map((m) => {
+      const x = objeto(m) ?? {}, dias = typeof x.dias === "number" && Number.isInteger(x.dias) && x.dias >= 1 && x.dias <= 365 ? x.dias : 0;
+      return { nome: limpo(x.nome, 120), dose: limpo(x.dose, 120), como: limpo(x.como, 200), dias, continuo: x.continuo === true };
+    }).filter((m) => m.nome);
+    if (o.tipo === "receita" && !medicamentos.length) avisos.push("Não deu para ler os remédios da receita.");
+    return { ok: true, avisos, dados: { tipo: o.tipo, quem: o.quem === "olivia" || o.quem === "eddie" ? o.quem : "", titulo: limpo(o.titulo, 160), data: dataISO(o.data) ?? "", validade: dataCalendario(o.validade) ?? "",
+      profissional: limpo(o.profissional, 120), estabelecimento: limpo(o.estabelecimento, 120), valor_total: total, resumo: limpo(o.resumo, 600), medicamentos } };
+  },
+};
+
 export const ACOES: Record<string, Acao> = {
   [abastecimento.id]: abastecimento, [mercadoNota.id]: mercadoNota, [newsletterResumo.id]: newsletterResumo,
   [esportesAnalise.id]: esportesAnalise, [esportesGiro.id]: esportesGiro, [alimentacaoPedido.id]: alimentacaoPedido,
   [hojeAnalise.id]: hojeAnalise, [saudeResumo.id]: saudeResumo, [saudeDia.id]: saudeDia, [saudeTreino.id]: saudeTreino, [saudePergunta.id]: saudePergunta, [sinaisExplicar.id]: sinaisExplicar, [comprasExplicar.id]: comprasExplicar, [fiscalNota.id]: fiscalNota, [radarEquivalencia.id]: radarEquivalencia,
   [inboxResumo.id]: inboxResumo, [inboxExtrair.id]: inboxExtrair, [inboxResposta.id]: inboxResposta, [inboxPrioridade.id]: inboxPrioridade, [inboxBusca.id]: inboxBusca,
-  [racPergunta.id]: racPergunta,
+  [racPergunta.id]: racPergunta, [caixaIdentificar.id]: caixaIdentificar,
 };
 
 /* monta o pedido ao provedor: instruções fixas no "system"; imagens e texto do usuário como dados, entre <dados> */

@@ -178,6 +178,26 @@ export async function atender(corpo: unknown, ctx: Ctx): Promise<Resp> {
 }
 
 /* diagnóstico real do R2 (só pela rotina do servidor): secrets presentes, CORS do bucket para o site, e escrita, leitura e exclusão de UM objeto temporário fora de qualquer espaço */
+/* o ponto (GPS) das fotos que já estavam em Memórias (24/12/2026): lê só o começo do original no R2 e grava lat/lon onde faltam. Rotina do servidor, em lotes; devolve só contagens, nunca coordenadas. */
+export const GPS_LEITURA = 262144;
+export type FotoSemPonto = { id: string; espaco_id: string; ext: string };
+export async function gpsDasFotos(o: { cfg: R2Cfg | null; http: (url: string, init?: RequestInit) => Promise<Response>; agora: () => Date; fotos: FotoSemPonto[]; exif: (b: ArrayBuffer) => { lat: number | null; lon: number | null } | null; gravar: (id: string, lat: number, lon: number) => Promise<void> }) {
+  const r = { lidas: 0, com_ponto: 0, falhas: 0, ultimo: null as string | null };
+  if (!o.cfg) return { ...r, erro: "r2_nao_configurado" };
+  for (const f of o.fotos) {
+    r.ultimo = f.id;
+    try {
+      const extras = { range: `bytes=0-${GPS_LEITURA - 1}` };
+      const p = await pedidoAssinado({ metodo: "GET", endpoint: o.cfg.endpoint, bucket: o.cfg.bucket, chave: chave(f, `original.${f.ext}`), extras, agora: o.agora(), cred: o.cfg.cred });
+      const x = await o.http(p.url, { method: "GET", headers: { ...p.headers, ...extras } });
+      if (!x.ok) { r.falhas++; continue; }
+      const e = o.exif(await x.arrayBuffer()); r.lidas++;
+      if (e && e.lat !== null && e.lon !== null) { await o.gravar(f.id, e.lat, e.lon); r.com_ponto++; }
+    } catch (_) { r.falhas++; }
+  }
+  return r;
+}
+
 export async function diagnosticoR2(env: (k: string) => string | undefined, http: Http, agora: () => Date, origem = "https://raynercarvalho.com.br") {
   const secrets = { R2_ACCESS_KEY_ID: !!env("R2_ACCESS_KEY_ID"), R2_SECRET_ACCESS_KEY: !!env("R2_SECRET_ACCESS_KEY"), R2_ENDPOINT: !!env("R2_ENDPOINT") };
   const cfg = r2DoAmbiente(env);

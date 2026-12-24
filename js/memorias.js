@@ -33,12 +33,22 @@
     var vivas=[],lixo=[];
     midias.forEach(function(x){var a=A[x.arquivo_id];if(!a||a.estado!=="pronto")return;
       var m={id:a.id,tipo:a.tipo,video:/^video\//.test(a.tipo),ext:a.ext,duracao:a.duracao,capturado_em:a.capturado_em,origem_data:a.origem_data,criado_por:a.criado_por,criado_em:a.criado_em,excluido_em:a.excluido_em,
-        momento_id:x.momento_id,favorito:x.favorito,legenda:x.legenda||"",titulo:x.titulo||"",descricao:x.descricao||"",memoria_em:x.memoria_em||null,pessoas:x.pessoas||[],albuns:porArq[a.id]||[]};
+        momento_id:x.momento_id,favorito:x.favorito,legenda:x.legenda||"",titulo:x.titulo||"",descricao:x.descricao||"",memoria_em:x.memoria_em||null,pessoas:x.pessoas||[],albuns:porArq[a.id]||[],lat:x.lat==null?null:Number(x.lat),lon:x.lon==null?null:Number(x.lon),local_texto:x.local_texto||null};
       (a.excluido_em?lixo:vivas).push(m)});
     var ord=function(a,b){var x=NUCLEO.memDataItem(a,M[a.momento_id])||"",y=NUCLEO.memDataItem(b,M[b.momento_id])||"";return x<y?1:x>y?-1:(a.capturado_em||"")<(b.capturado_em||"")?1:-1};
     vivas.sort(ord);
     return {midias:vivas,lixo:lixo,momentos:momentos,M:M,albuns:albuns.sort(function(a,b){return (a.ordem-b.ordem)||(a.nome<b.nome?-1:1)}),AL:AL,lugares:lugares,L:L}}
   function mmRecarregar(){MMS.d=null;mmCarregar()}
+  /* ---------- local das fotos (24/12/2026): o ponto exato fica no banco; o mapa só recebe os pontos que o banco libera (mem_pontos: nada perto de casa ou do trabalho; sem casa cadastrada, nenhum) ---------- */
+  function mmPontos(){if(MMS.pontos||MMS.pontosPed||!MMS.esp)return;MMS.pontosPed=true;Promise.resolve().then(function(){return SB.rpc("mem_pontos",{p_espaco:MMS.esp})}).then(sbOk).then(function(r){MMS.pontosPed=false;MMS.pontos=r&&r.pontos?r:{casa:true,ocultas:0,pontos:[]};if((MMS.pontos.pontos.length||(MMS.pontos.casa===false&&MMS.pontos.ocultas))&&(MMS.sub==="mapa"||MMS.sub==="ver"))mmDesenhar()},
+    function(e){MMS.pontosPed=false;MMS.pontos={casa:true,ocultas:0,pontos:[],erro:true};logErro("memorias mapa",e);if(MMS.sub==="mapa")mmDesenhar()})}
+  function mmLocal(m){if(m.lat===null)return null;var p=h("p",{class:"rac-t-sec"}),pinta=function(){var l=NUCLEO.memLocalLer(m.local_texto);p.textContent="📍 "+(l?l.texto+(l.estado&&l.estado!==l.cidade?", "+l.estado:""):"Local guardado")};pinta();
+    /* o nome da região é buscado uma vez (ponto arredondado) e fica guardado com a foto */
+    if(!m.local_texto&&!m.localPed){m.localPed=true;mpdRegiao(m).then(function(t){if(!t)return;m.local_texto=t;pinta();return SB.from("mem_midias").update({local_texto:t}).eq("arquivo_id",m.id)}).then(null,function(){})}
+    var box=h("div",{class:"mm-local"},p);mmPontos();
+    if(MMS.pontos&&MMS.pontos.casa===false){var b=rkBtn("ter","Esta foto é na minha casa");b.onclick=function(){if(!confirm("Marcar o local desta foto como a sua casa? As fotos tiradas perto dali nunca aparecem no mapa; as de outros lugares passam a aparecer."))return;b.disabled=true;mpdSalvar({nome:"Casa",tipo:"casa",lat:m.lat,lon:m.lon,precisao:"exata",origem:"manual"}).then(function(){MMS.pontos=null;MMS.msg={tipo:"ok",titulo:"Casa marcada",texto:"As fotos tiradas ali não aparecem no mapa; as outras passam a aparecer. Dá para corrigir em Mapa → Lugares."};mmDesenhar()},function(e){b.disabled=false;MMS.msg={tipo:"erro",titulo:"Não consegui marcar a casa.",texto:NUCLEO.erroHumano(e)};mmDesenhar()})};box.appendChild(b)}
+    else if(MMS.pontos&&MMS.pontos.pontos.some(function(x){return x.id===m.id}))box.appendChild(h("a",{class:"mm-link",href:"#memorias/mapa",text:"Ver no mapa"}));
+    return box}
   /* as URLs temporárias valem 1 a 2 h: passados 50 min, pede de novo (app aberto por muito tempo no iPhone) */
   function mmUrlsValidas(){if(!MMS.urlsT||Date.now()-MMS.urlsT>3e6){MMS.urls={mini:{},leve:{},original:{}};MMS.urlsT=Date.now()}}
   function mmPurgar(){if(MMS.purgado||!MMS.esp||!window.RACarquivos)return;MMS.purgado=true;
@@ -224,6 +234,7 @@
     var capa=mo?rkBtn("ter","Usar como capa do momento"):null;if(capa)capa.onclick=function(){mmGravar(SB.from("mem_momentos").update({capa_arquivo_id:m.id}).eq("id",mo.id),"Não consegui mudar a capa.")};
     c.appendChild(rkCard(null,h("div",{class:"stack mm-ver-info"},
       h("p",{class:"rac-t-sec",text:(m.capturado_em?"Captura original: "+mmDataTxt(m.capturado_em)+" · "+String(m.capturado_em).slice(11,16):"Captura original: sem data")+(m.origem_data==="exif"?" · EXIF":" · arquivo")}),
+      mmLocal(m),
       h("p",{class:"rac-t-sec",text:"Data efetiva da memória: "+(NUCLEO.memDataItem(m,mo)?mmDataTxt(NUCLEO.memDataItem(m,mo)):"Sem data")+(m.memoria_em?" · definida nesta memória":mo&&mo.data?" · herdada do momento":" · captura original")}),
       mo?h("p",{class:"rac-t-sec"},"Momento: ",h("a",{class:"mm-link",href:"#memorias/momento/"+mo.id,text:mo.titulo})):null,m.albuns.length?h("p",{class:"rac-t-sec",text:"Álbuns: "+m.albuns.join(", ")}):null,
       h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-v-titulo",text:"Título da memória"}),tituloMem),
@@ -268,14 +279,19 @@
     var ok=rkBtn("pri","Adicionar 0"),cn=rkBtn("ter","Cancelar");cn.onclick=function(){MMS.escolher=null;mmDesenhar()};
     ok.onclick=function(){var l=Object.keys(e.sel);if(!l.length)return;MMS.escolher=null;mmGravar(SB.from("mem_album_itens").insert(l.map(function(id,i){return {album_id:a.id,arquivo_id:id,espaco_id:MMS.esp,ordem:a.itens.length+i}})),"Não consegui pôr no álbum.")};
     return rkCard("Escolher fotos e vídeos",h("div",{class:"stack"},livres.length?g:rkEstado("vazio","Tudo já está neste álbum."),h("div",{class:"mm-acoes"},ok,cn)))}
-  /* ---------- Mapa (só momentos marcados) ---------- */
+  /* ---------- Mapa (momentos marcados e fotos com local) ---------- */
   function mmMapa(){var d=MMS.d,c=h("div",{class:"stack"}),anos={},ano=MMS.anoMapa||"";
     var marcados=d.momentos.filter(function(m){return m.mostrar_no_mapa&&m.lugar_id&&d.L[m.lugar_id]});
     marcados.forEach(function(m){if(m.data)anos[m.data.slice(0,4)]=1});
+    mmPontos();var P=MMS.pontos,idx={};d.midias.forEach(function(m){idx[m.id]=m});
+    var anoFoto=function(m){return (NUCLEO.memDataItem(m,d.M[m.momento_id])||"").slice(0,4)},fotos=(P?P.pontos:[]).filter(function(x){return idx[x.id]});fotos.forEach(function(x){var a=anoFoto(idx[x.id]);if(a)anos[a]=1});
+    if(P&&P.casa===false&&P.ocultas)c.appendChild(rkAlerta("info","Falta dizer onde é a sua casa",P.ocultas+(P.ocultas===1?" foto tem":" fotos têm")+" o local guardado, mas nenhuma aparece no mapa até você marcar a casa (o que é de lá nunca aparece). Abra uma foto tirada em casa e toque em “Esta foto é na minha casa”, ou marque no Mapa.",rkLink("sec","Marcar no Mapa","#mapa/lugares")));
     var sel=h("select",{class:"rac-campo-entrada","aria-label":"Período"},h("option",{value:"",text:"Todos os anos"}),Object.keys(anos).sort().reverse().map(function(a){return h("option",{value:a,text:a})}));sel.value=ano;
     sel.onchange=function(){MMS.anoMapa=sel.value;mmDesenhar()};c.appendChild(sel);
     var lista=marcados.filter(function(m){return !ano||(m.data||"").slice(0,4)===ano});
-    if(!lista.length){c.appendChild(rkEstado("vazio","Nenhum momento no mapa. Num momento, escolha um lugar e marque “Mostrar no mapa”."));return c}
+    fotos=fotos.filter(function(x){return !ano||anoFoto(idx[x.id])===ano});
+    if(!P&&!lista.length){c.appendChild(rkEstado("carregando","Lendo os locais das fotos…"));return c}
+    if(!lista.length&&!fotos.length){c.appendChild(rkEstado("vazio","Nada no mapa ainda. Entram as fotos com local (fora de casa e do trabalho) e os momentos com lugar marcados com “Mostrar no mapa”."));return c}
     var div=h("div",{class:"mm-mapa",role:"region","aria-label":"Mapa das memórias"});c.appendChild(div);
     var porLugar={};lista.forEach(function(m){(porLugar[m.lugar_id]=porLugar[m.lugar_id]||[]).push(m)});
     setTimeout(function(){carregarLeaflet().then(function(){var L=window.L,mp=L.map(div,{scrollWheelZoom:false}),b=[];
@@ -283,8 +299,14 @@
       Object.keys(porLugar).forEach(function(id){var l=d.L[id],ms=porLugar[id];b.push([l.lat,l.lon]);
         var pop=h("div",null,h("b",{text:l.nome}),h("br"),ms.map(function(m){return h("div",null,h("a",{href:"#memorias/momento/"+m.id,text:m.titulo}))}));
         L.marker([l.lat,l.lon],{title:l.nome+" ("+ms.length+")"}).addTo(mp).bindPopup(pop)});
+      /* fotos: um círculo por lugar (cerca de 100 m), com o número de fotos; tocar abre a grade */
+      var gs={};fotos.forEach(function(x){var k=Number(x.lat).toFixed(3)+","+Number(x.lon).toFixed(3);(gs[k]=gs[k]||[]).push(x)});
+      Object.keys(gs).forEach(function(k){var g=gs[k],pt=[Number(g[0].lat),Number(g[0].lon)],ms=g.map(function(x){return idx[x.id]});b.push(pt);
+        var pop=h("div",{class:"mm-mapa-fotos"},h("b",{text:g.length+(g.length===1?" foto":" fotos")}),h("div",{class:"mm-grade"},ms.slice(0,6).map(function(m){return mmThumb(m,ms)})));
+        L.circleMarker(pt,{radius:Math.min(16,8+g.length),weight:2,color:"#fff",fillColor:"#0b6bcb",fillOpacity:.9}).addTo(mp).bindPopup(pop,{minWidth:200})});
       if(b.length===1)mp.setView(b[0],11);else mp.fitBounds(L.latLngBounds(b),{padding:[30,30]})},function(){div.appendChild(rkEstado("erro","Não consegui carregar o mapa."))})},0);
     var grupos={};lista.forEach(function(m){var k=[m.pais||"Sem país",m.estado||"",m.cidade||d.L[m.lugar_id].nome].join(" · ");(grupos[k]=grupos[k]||[]).push(m)});
+    if(!lista.length)return c;
     c.appendChild(rkLista(Object.keys(grupos).sort().map(function(k){return {titulo:k,sub:grupos[k].map(function(m){return m.titulo}).join(", "),href:"#memorias/momento/"+grupos[k][0].id}})));return c}
   /* ---------- Crescimento da Olivia ---------- */
   function mmOlivia(){var d=MMS.d,c=h("div",{class:"stack"});

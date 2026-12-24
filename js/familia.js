@@ -462,13 +462,15 @@
       /* RAC Mobile · Lote 4: abastecimento começado e não salvo (o iPhone pode ter recarregado o app com a câmera aberta) reabre com o que foi preenchido */
       if(abf&&(veicAbastecer||typeof RACrascunho!=="undefined"&&RACrascunho.existe("abast:novo:"+quem))){veicAbastecer=false;setTimeout(function(){if(formBox.isConnected&&!formBox.firstChild)abrirAb(null)},0)}
       /* abastecimento novo ou editado: depois de salvar, abre o veículo em que ficou */
-      function abrirAb(reg){formBox.innerHTML="";formBox.appendChild(abForm(quem,regs,reg,function(q){try{localStorage.setItem("rac-veic",q)}catch(e){}if(q===quem)renderFamilia(quem);else if(location.hash!=="#veiculos/"+q)location.hash="#veiculos/"+q;else renderVeiculos(q)},function(){formBox.innerHTML=""}));formBox.scrollIntoView({behavior:"smooth",block:"start"})}
+      function abrirAb(reg,fotosIni){formBox.innerHTML="";formBox.appendChild(abForm(quem,regs,reg,function(q){try{localStorage.setItem("rac-veic",q)}catch(e){}if(q===quem)renderFamilia(quem);else if(location.hash!=="#veiculos/"+q)location.hash="#veiculos/"+q;else renderVeiculos(q)},function(){formBox.innerHTML=""},fotosIni));formBox.scrollIntoView({behavior:"smooth",block:"start"})}
       imp.onclick=function(){formBox.innerHTML="";formBox.appendChild(famImportar(quem,regs,function(){renderFamilia(quem)},function(){formBox.innerHTML=""}));formBox.scrollIntoView({behavior:"smooth",block:"start"})};
       function abrirForm(reg,tipoIni){formBox.innerHTML="";formBox.appendChild(famForm(quem,reg,function(){renderFamilia(quem)},function(){formBox.innerHTML=""},tipoIni));formBox.scrollIntoView({behavior:"smooth",block:"start"})}
       famEditar=abrirForm;
       /* Central de Ações do + (docs/captura-acoes.md): o veículo, a Olivia ou o Eddie desta tela é o destino das ações; um pedido do + abre o formulário certo, uma vez */
       var rotaCap=ehVeic(quem)?"veiculos":F.docs?"documentos":quem,ped=(typeof capTomar==="function"?capTomar(rotaCap):null);
       if(typeof capContexto==="function")capContexto(F.docs?null:ehVeic(quem)?"veiculo":"pessoa",quem,F.n,rotaCap);
+      /* a Caixa de entrada mandou a foto do cupom, da bomba ou do painel (js/caixa.js): abre o abastecimento com ela */
+      var pedArq=abf&&typeof capTomar==="function"?capTomar("veiculos:arquivos",true):null;if(pedArq&&pedArq.dados)setTimeout(function(){if(formBox.isConnected)abrirAb(null,pedArq.dados.arquivos)},0);
       if(!ped&&typeof RACrascunho!=="undefined"&&RACrascunho.existe("fam:novo:"+quem))setTimeout(function(){if(formBox.isConnected&&!formBox.firstChild)abrirForm(null)},0);
       if(ped)setTimeout(function(){if(!formBox.isConnected)return;if(ped==="abastecer"&&abf)abrirAb(null);else if(ped==="km"&&akm)akm.onclick();else if(ped==="novo")abrirForm(null);else if(/^tipo=[a-z]+$/.test(ped))abrirForm(null,ped.slice(5))},0);
       if(!regs.length&&ehVeic(quem)){root.appendChild(veicTopo(quem,regs));return}
@@ -590,7 +592,7 @@
      leitura é real: preenche só o que está vazio, mostra as diferenças e pergunta antes de trocar o veículo; só o Salvar grava.
      O id nasce aqui, um por tela: toque duplo ou nova tentativa depois de falha de rede não criam outro registro (o banco recusa o mesmo id),
      e antes de gravar o banco é consultado (NUCLEO.abDuplicado): mesma km = é o mesmo (não grava); só o mesmo valor = pergunta. */
-  function abForm(quem,regs,reg,pronto,fechar){
+  function abForm(quem,regs,reg,pronto,fechar,fotosIni){
     var A=reg?NUCLEO.abLer(reg):null,novo=!reg,id=reg?reg.id:abNovoId(),origem=novo?"manual":A.origem||"manual",alertas=reg&&dadosDe(reg).alertas||[],salvando=false,gravado=null,mesmoAssim=false;
     var hoje=hojeISO(),veics=Object.keys(FAM).filter(ehVeic);
     /* o último combustível usado neste veículo (visível e editável; nada de km presumida) */
@@ -695,7 +697,8 @@
       if(!salvando)salvar.disabled=!gravado&&r.erros.length>0}
     [data,km,lit,pre,tot,comb,hora].forEach(function(x){x.addEventListener("change",conferir);x.addEventListener("input",conferir)});
     /* as fotos vêm do input ou, se o iPhone recarregou o app com a câmera aberta, do rascunho guardado neste aparelho */
-    function fotosTodas(){return (rasc?rasc.arquivos("fotos"):[].slice.call(fFotos.files||[])).filter(Boolean)}
+    function fotosTodas(){return (fotosIni||[]).concat(rasc?rasc.arquivos("fotos"):[].slice.call(fFotos.files||[])).filter(Boolean)}
+    if(fotosIni&&fotosIni.length)fotosTxt.textContent=fotosIni.length+(fotosIni.length===1?" foto veio":" fotos vieram")+" da Caixa de entrada.";
     /* ----- leitura por IA: só preenche o formulário (nunca grava) ----- */
     function num(el){return abNumBR(el.value)}
     function iguais(a,b){return a!=null&&b!=null&&Math.abs(a-b)<0.005}

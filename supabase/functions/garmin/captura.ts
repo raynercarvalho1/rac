@@ -37,6 +37,25 @@ export function arquivoAtalho(a: unknown): ArquivoAtalho {
   const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return { ok: true, nome: nomeSeguro(o.nome, tipo), tipo, bytes };
 }
+/* o que o servidor já lê da foto ao chegar (data e ponto do EXIF): vai em captura_itens.leitura, para a Caixa abrir com tudo pronto. exif = memExif do núcleo (nucleo_exif.js) */
+type Exif = { data: string | null; lat: number | null; lon: number | null } | null;
+export function leituraFoto(tipo: string, bytes: Uint8Array, exif: (b: ArrayBuffer) => Exif): Record<string, unknown> | null {
+  if (!tipo.startsWith("image/")) return null;
+  let e: Exif = null; try { e = exif(bytes.slice(0, 262144).buffer as ArrayBuffer); } catch (_) { /* sem EXIF */ }
+  return { v: 1, data: e?.data ?? null, lat: e?.lat ?? null, lon: e?.lon ?? null };
+}
+/* a frase que o atalho mostra: diz se a foto veio com data e local (o iPhone tira o local quando "Opções → Localização" está desligado ao compartilhar) */
+export function fraseGuardado(nome: string, l: Record<string, unknown> | null): string {
+  if (!l) return "Guardado na Caixa de entrada do RAC: " + nome;
+  if (l.lat != null) return "Foto guardada na Caixa de entrada, com data e local.";
+  return "Foto guardada na Caixa de entrada" + (l.data ? ", com data e sem local." : ", sem data nem local.") + " Para levar o local, toque em Opções na folha de compartilhar e ligue Localização.";
+}
+/* o aviso: nada do conteúdo aparece na tela bloqueada. Uma foto abre no item; várias abrem na Caixa (o aviso novo substitui o anterior pela tag) */
+export function avisoGuardado(id: string, foto: boolean, recentes: number): { titulo: string; corpo: string; url: string; tag: string } {
+  if (!foto) return { titulo: "Arquivo recebido", corpo: "Toque para ver o que fazer com ele.", url: "./#caixa/" + id, tag: "caixa-" + id };
+  const varias = recentes > 1;
+  return { titulo: varias ? recentes + " fotos recebidas" : "Foto recebida", corpo: "Toque para ver as opções.", url: varias ? "./#caixa" : "./#caixa/" + id, tag: "caixa-fotos" };
+}
 export const CAP_ARQ_MSG: Record<string, string> = {
   sem_arquivo: "Não recebi nenhum arquivo. No atalho, use \"Codificar em Base64\" na Entrada do atalho.",
   tipo: "Este tipo de arquivo não entra na Caixa (aceitos: fotos, PDF, texto, planilha, documento e vídeo).",

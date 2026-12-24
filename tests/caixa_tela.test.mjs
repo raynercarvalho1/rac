@@ -122,3 +122,11 @@ test("arquivo ilegível não gasta a vez dos outros documentos", { skip: pular, 
   const { pag, fechar } = await ambiente([{ n: 1, tipo: "papel", item: { leitura: { v: 1, data: null, lat: null, lon: null, doc: "sim" }, anexos: [{ path: "nao/existe.jpg", nome: "x.jpg", tipo: "image/jpeg", tamanho: 1 }] } }, { n: 2, tipo: "papel" }], {}, REC);
   try { await pag.waitForSelector('.cxi button:text-is("Conferir e salvar")'); const b = await bd(pag); assert.equal(b.ia.length, 1); assert.equal(b.ia[0].idempotencia, "caixa-" + id(2)); assert.equal(await pag.locator('.cxi button:text-is("Tentar de novo")').count(), 1); } finally { await fechar(); }
 });
+
+test("bomba e painel juntos: o grupo inteiro vai para o formulário de abastecimento, sem gravar nada", { skip: pular, timeout: 120000 }, async () => {
+  const { pag, erros, fechar } = await ambiente([{ n: 1, data: "2026:12:24 10:09:33" }, { n: 2, data: "2026:12:24 10:10:00" }]);
+  try {
+    await esp(pag, () => /2 fotos/.test(document.querySelector(".cxi").textContent) && document.querySelectorAll(".cxi").length === 1); await pag.click('.cxi button:text-is("Mais opções")'); await semSobra(pag, "grupo"); await pag.click('.cxi button:text-is("É um abastecimento")');
+    await pag.waitForSelector(".abform"); assert.match(await pag.textContent(".abform"), /2 fotos vieram da Caixa de entrada/); const b = await bd(pag); assert.deepEqual(b.t.registros, []); assert.ok(b.t.captura_itens.every((i) => i.destino.modulo === "veiculos")); assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});

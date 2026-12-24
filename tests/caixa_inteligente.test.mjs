@@ -7,7 +7,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { exifJpeg } from "./_exif.mjs";
 import { memExif as memExifServidor } from "../supabase/functions/garmin/nucleo_exif.js";
-import { avisoGuardado, fraseGuardado, leituraFoto } from "../supabase/functions/garmin/captura.ts";
+import { arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, fraseGuardado, fraseVarios, leituraFoto, separarArquivos, tipoPeloConteudo } from "../supabase/functions/garmin/captura.ts";
 import { gpsDasFotos } from "../supabase/functions/rac-arquivos/servico.ts";
 import { ACOES } from "../supabase/functions/rac-ia/acoes.ts";
 import { temDemo } from "../supabase/functions/rac-ia/demo.ts";
@@ -81,6 +81,20 @@ test("atalho: a leitura vai junto do anexo, a resposta diz se o local chegou e o
   const ix = ler("supabase/functions/garmin/index.ts"); assert.match(ix, /avisoGuardado\([^;]+"casa", "guarda"\)/); assert.match(ix, /cap_memorias_vencidas[\s\S]{0,700}cap_memorias_apagar/);
 });
 
+test("atalho sem Repetir com Cada: duas fotos num campo só (um Base64 e um nome por linha) viram dois arquivos; o tipo vem do conteúdo", () => {
+  const j = exifJpeg({ data: "2026:12:24 10:09:33", ...P }), h = exifJpeg({ data: "2026:12:24 10:10:00", heic: true }), b = (x) => x.toString("base64");
+  /* exatamente o que o iPhone mandou em 24/12/2026: nome "A\\nB.JPG\\nJPG", que não tem extensão reconhecível */
+  const l = separarArquivos({ nome: "IMG_1\nIMG_2.jpeg\nheic", base64: b(j) + "\n" + b(h) }).map(arquivoAtalho);
+  assert.deepEqual(l.map((x) => [x.ok, x.nome, x.tipo, x.bytes.length]), [[true, "IMG_1.jpg", "image/jpeg", j.length], [true, "IMG_2.heic", "image/heic", h.length]]);
+  /* um arquivo só, com o Base64 quebrado a cada 76, continua um; nome embolado não atrapalha */
+  const um = separarArquivos({ nome: "IMG_1\nIMG_2.jpg\njpg", base64: b(j).replace(/(.{76})/g, "$1\r\n") }); assert.equal(um.length, 1); assert.deepEqual([...arquivoAtalho(um[0]).bytes], [...j]);
+  const q = (x) => b(x).replace(/(.{76})/g, "$1\r\n"), dois = separarArquivos({ nome: "IMG_1\nIMG_2.jpg\njpg", base64: q(j) + "\n" + q(h) }).map(arquivoAtalho);
+  assert.deepEqual(dois.map((x) => [...x.bytes]), [[...j], [...h]], "cada foto quebrada em linhas curtas também separa");
+  assert.equal(separarArquivos({ nome: "a.pdf", base64: "%%%" }).length, 1); assert.equal(separarArquivos(null).length, 1);
+  assert.equal(arquivoAtalho({ nome: "sem extensao", base64: Buffer.from("%PDF-1.4 x").toString("base64") }).tipo, "application/pdf"); assert.equal(tipoPeloConteudo(new Uint8Array()), null);
+  assert.equal(arquivoAtalho({ nome: "x", base64: Buffer.from("MZ").toString("base64") }).erro, "tipo", "o que não é aceito continua de fora");
+  assert.match(fraseVarios([{ lat: 1 }, { lat: null }], []), /^2 fotos na Caixa de entrada, 1 com local\.$/); assert.match(fraseVarios([{ lat: 1 }], [CAP_ARQ_MSG.grande]), /1 não entrou: O arquivo passa/); assert.match(fraseVarios([null, { lat: null }], []), /^2 arquivos/);
+});
 test("GPS das fotos antigas: lê só o começo do original, grava o que tem ponto e responde só contagens", async () => {
   const gravados = [], pedidos = [];
   const r = await gpsDasFotos({ cfg: { endpoint: "https://r2.exemplo", bucket: "b", cred: { id: "i", segredo: "s" } }, agora: () => new Date("2026-12-24T12:00:00Z"), exif: memExifServidor, gravar: async (id, lat, lon) => { gravados.push([id, lat, lon]); },

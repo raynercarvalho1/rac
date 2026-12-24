@@ -4258,7 +4258,8 @@ Família e da Casa.
 
 - Publicado no mesmo dia pelo PR #345 e conferido: migration 112, funções `rac-ia` v39, `garmin` v56 e `rac-arquivos` v10, site 2026-12-24.1.
 - Local das fotos que já estavam em Memórias: a rotina leu os arquivos sem falha, e quase todos vieram sem GPS (2 com local). O local só existe quando o iPhone o envia.
+- O dono mandou duas fotos juntas e o atalho recusou: sem "Repetir com Cada", o Atalhos junta os arquivos e os nomes num campo só. O servidor passa a separar e a reconhecer o tipo pelo conteúdo, sem mudar o atalho; o grupo de fotos também ganha "É um abastecimento" (site 2026-12-24.2, função `garmin`).
 
 ### 3. O que vamos fazer
 
-- O dono ajusta o atalho para várias fotos, liga a Localização nas opções de compartilhar, marca a casa e confere no iPhone.
+- O dono manda várias fotos de novo pelo atalho, liga a Localização nas opções de compartilhar, marca a casa e confere no iPhone.

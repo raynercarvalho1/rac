@@ -1,25 +1,36 @@
 {
- "coletado": "2026-12-25T01:17:20.244655+00:00",
+ "coletado": "2026-12-25T10:23:56.989287+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
   {
-   "t": "MLBTR Live Chat",
-   "link": "https://www.mlbtraderumors.com/2026/12/mlbtr-live-chat-932.html",
-   "data": "2026-12-25T00:44:24+00:00",
-   "resumo": "Click here to submit questions and follow along with tonight’s live baseball chat…..",
-   "tags": [
-    "MLBTR Chats"
-   ]
-  },
-  {
    "t": "Shohei Ohtani Discusses 2026 Season, Plans To Remain As Two-Way Player",
    "link": "https://www.mlbtraderumors.com/2026/12/shohei-ohtani-discusses-2026-season-plans-to-remain-as-two-way-player.html",
-   "data": "2026-12-24T23:58:04+00:00",
+   "data": "2026-12-25T04:06:04+00:00",
    "resumo": "Shohei Ohtani didn’t pitch after July 3 due to a knee injury and then some biceps inflammation, and these issues also contributed to a severe downturn in the superstar’s performance down the stretch, as Ohtani had only a .503 OPS in his last 83 plate appearances of the season.…",
    "tags": [
     "Los Angeles Dodgers",
     "Shohei Ohtani"
+   ]
+  },
+  {
+   "t": "KBO’s Hanwha Eagles Sign Stuart Fairchild",
+   "link": "https://www.mlbtraderumors.com/2026/12/kbos-hanwha-eagles-sign-stuart-fairchild.html",
+   "data": "2026-12-25T03:08:23+00:00",
+   "resumo": "The Hanwha Eagles of the Korea Baseball Organization announced that outfielder Stuart Fairchild has been signed to a one-year deal. Fairchild will receive $500K in guaranteed money ($400K salary, $100K signing bonus) and up for $300K more in incentive bonuses. As he enters his…",
+   "tags": [
+    "Korea Baseball Organization",
+    "Transactions",
+    "Stuart Fairchild"
+   ]
+  },
+  {
+   "t": "MLBTR Chat Transcript",
+   "link": "https://www.mlbtraderumors.com/2026/12/mlbtr-live-chat-932.html",
+   "data": "2026-12-25T02:27:24+00:00",
+   "resumo": "Mark P People just kept putting out milk and cookies for me, so who am I to deny a Christmas Eve chat? Let’s get to some questions… Guest Are the White Sox done with adding starters? Mark P I’d argue they probably shouldn’t be, to give some flexibility if Taylor doesn’t work as…",
+   "tags": [
+    "MLBTR Chats"
    ]
   },
   {
@@ -152,24 +163,13 @@
     "Detroit Tigers",
     "MLBTR Player Chats"
    ]
-  },
-  {
-   "t": "Red Sox Sign Aaron Civale",
-   "link": "https://www.mlbtraderumors.com/2026/12/red-sox-to-sign-aaron-civale.html",
-   "data": "2026-12-23T18:45:01+00:00",
-   "resumo": "December 23: Chris Cotillo of MassLive has the details of the incentives, which actually total $2.1MM annually. Civale would get an extra $100K for pitching 80 innings in a given year, then would get $500K for 100, 120, 140 and 160 frames. December 1: The Sox have officially…",
-   "tags": [
-    "Boston Red Sox",
-    "Transactions",
-    "Aaron Civale"
-   ]
   }
  ],
  "dodgers": [
   {
    "t": "Shohei Ohtani Discusses 2026 Season, Plans To Remain As Two-Way Player",
    "link": "https://www.mlbtraderumors.com/2026/12/shohei-ohtani-discusses-2026-season-plans-to-remain-as-two-way-player.html",
-   "data": "2026-12-24T23:58:04+00:00",
+   "data": "2026-12-25T04:06:04+00:00",
    "resumo": "Shohei Ohtani didn’t pitch after July 3 due to a knee injury and then some biceps inflammation, and these issues also contributed to a severe downturn in the superstar’s performance down the stretch, as Ohtani had only a .503 OPS in his last 83 plate appearances of the season.…",
    "tags": [
     "Los Angeles Dodgers",

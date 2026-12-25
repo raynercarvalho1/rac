@@ -12,7 +12,7 @@ import { simplificarRota } from "./rotas.ts";
 import { seriesParaGuardar, TIPOS_FORCA } from "./series.ts";
 import { chaveDia, chaveTreino, fatosDia, fatosTreino, linhaManha, type LinhaSeries } from "./saude_ia.ts";
 import { baixarR2, chaveValida, configR2, copiar, listarR2, NOME_COPIA } from "./copia.ts";
-import { arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, CAP_ARQ_TOTAL, CAP_ARQ_VARIOS, fraseGuardado, fraseVarios, leituraFoto, separarArquivos } from "./captura.ts";
+import { arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, CAP_ARQ_TOTAL, CAP_ARQ_VARIOS, fraseGuardado, fraseRepetido, fraseVarios, hashArquivo, type JaGuardado, leituraFoto, separarArquivos } from "./captura.ts";
 import { memExif } from "./nucleo_exif.js";
 import { CAMINHOS, INDISPONIVEIS, JANELA_DIAS, formato, lerBodyBatteryIntervalo, lerEstresseIntervalo, lerFcDia, lerPeso, lerSonoIntervalo, lerSpo2Dia } from "./extras.ts";
 
@@ -799,22 +799,23 @@ async function atalho(req: Request) {
       const up = await adm.storage.from("captura").upload(path, f.bytes, { contentType: f.tipo, upsert: false });
       if (up.error) throw up.error;
       const leitura = leituraFoto(f.tipo, f.bytes, memExif);
-      const { data: r, error } = await adm.rpc("cap_atalho_arquivo", { p_user: uid, p_id: id, p_texto: texto, p_anexo: { path, nome: f.nome, tipo: f.tipo, tamanho: f.bytes.length, leitura } });
-      const x = (r ?? {}) as { ok?: boolean; erro?: string; recentes?: number };
-      if (error || !x.ok) { await adm.storage.from("captura").remove([path]); if (error) throw error; }
-      return { id, leitura, ok: !!x.ok, erro: x.erro ?? "erro", recentes: x.recentes ?? 1 };
+      const { data: r, error } = await adm.rpc("cap_atalho_arquivo", { p_user: uid, p_id: id, p_texto: texto, p_anexo: { path, nome: f.nome, tipo: f.tipo, tamanho: f.bytes.length, hash: await hashArquivo(f.bytes), leitura } });
+      const x = (r ?? {}) as { ok?: boolean; erro?: string; recentes?: number; ja_guardado?: JaGuardado };
+      if (error || !x.ok || x.ja_guardado) {   /* o mesmo conteúdo já está no RAC (113): a cópia que acabou de subir sai */
+        await adm.storage.from("captura").remove([path]); if (error) throw error; }
+      return { id, leitura, ok: !!x.ok, erro: x.erro ?? "erro", recentes: x.recentes ?? 1, ja: x.ja_guardado ?? null };
     };
     /* o aviso que abre no item (categoria casa, tipo guarda); falhar aqui não desfaz nada: o arquivo já está guardado */
     const avisar = async (g: { id: string; leitura: Record<string, unknown> | null; recentes: number }) => { try { await pushPara(adm, uid, avisoGuardado(g.id, !!g.leitura, g.recentes), "casa", "guarda"); } catch (e) { await adm.from("erros").insert({ user_id: uid, origem: "atalho: aviso da Caixa", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); } };
     if (!a) {   /* vários de uma vez: um arquivo com problema não derruba os outros */
-      const feitos: Awaited<ReturnType<typeof guardar>>[] = [], falhas: string[] = [];
+      const feitos: Awaited<ReturnType<typeof guardar>>[] = [], falhas: string[] = []; let repetidos = 0;
       for (const p of partes) {
         const f = arquivoAtalho(p); if (!f.ok) { falhas.push(CAP_ARQ_MSG[f.erro]); continue; }
-        try { const g = await guardar(f); if (g.ok) feitos.push(g); else falhas.push("não consegui guardar (" + g.erro + ")."); }
+        try { const g = await guardar(f); if (g.ja) repetidos++; else if (g.ok) feitos.push(g); else falhas.push("não consegui guardar (" + g.erro + ")."); }
         catch (e) { falhas.push("não consegui guardar."); await adm.from("erros").insert({ user_id: uid, origem: "atalho: vários arquivos", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); }
       }
       if (feitos.length) await avisar(feitos[feitos.length - 1]);
-      return resp(fraseVarios(feitos.map((g) => g.leitura), falhas), feitos.length ? 200 : 400);
+      return resp(fraseVarios(feitos.map((g) => g.leitura), falhas, repetidos, texto), feitos.length || repetidos ? 200 : 400);
     }
     /* arquivo do Napper (Conta → Exportar → Registros ou Medidas): entra direto na Olivia, sem passar pela Caixa. Formato que não dá para ler com certeza segue para a Caixa, como qualquer outro */
     let eraNapper = false;
@@ -830,6 +831,7 @@ async function atalho(req: Request) {
     }
     const g = await guardar(a);
     if (!g.ok) return resp("Não consegui guardar o arquivo (" + g.erro + ").", 400);
+    if (g.ja) return resp(fraseRepetido(a.tipo.startsWith("image/"), g.ja, texto));   /* sem aviso no celular: nada novo chegou */
     if (eraNapper) await napperAvisar(adm, uid, "Napper: não consegui ler o arquivo com certeza. Ele ficou na Caixa de entrada para você conferir.", false);
     else await avisar(g);
     return resp(fraseGuardado(a.nome, g.leitura));

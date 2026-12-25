@@ -671,3 +671,10 @@ Migration 112; `js/caixa.js`, `js/captura.js`, `js/memorias.js`, `nucleo.js`, fu
 - **`caixa.identificar` usa o Sonnet.** **Motivo:** dose de remédio manuscrita não admite o erro do modelo menor; custa cerca de um centavo de dólar por leitura.
 - **Várias fotos = o atalho repete o envio.** **Motivo:** cada arquivo tem o próprio item e o próprio limite de 10 MB; uma falha não derruba as outras.
 - **A observação escrita com a foto vira a legenda,** e a limpeza de 30 dias só apaga o que já foi copiado.
+
+## 41. Caixa de entrada sem arquivo repetido (24/12/2026)
+- **Igual é o conteúdo, com o mesmo hash de Memórias.** **Motivo:** o iPhone muda nome e data do arquivo; o mesmo hash deixa conferir na Caixa e em Memórias de uma vez, inclusive depois que a cópia da Caixa sai.
+- **Conteúdo igual é recusado; foto parecida só é avisada.** **Motivo:** a mesma data e hora também acontece em fotos em sequência, e descartar sozinho perderia foto.
+- **Quem decide é o banco, com trava por pessoa** (`cap_repetido`, 113). **Motivo:** dois envios ao mesmo tempo passariam por uma conferência feita fora dele.
+- **Descartado e lixeira não contam.** **Motivo:** quem envia de novo quer o arquivo de volta.
+- **Item sem o arquivo no armazenamento não conta.** **Motivo:** se o envio falhou no meio, recusar o reenvio perderia o arquivo.

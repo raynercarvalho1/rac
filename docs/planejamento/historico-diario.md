@@ -4263,3 +4263,34 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - O dono manda várias fotos de novo pelo atalho, liga a Localização nas opções de compartilhar, marca a casa e confere no iPhone.
+
+## 24/12/2026 · Caixa de entrada sem arquivo repetido
+
+### 1. O que fizemos
+
+- Pedido do dono pela fila do site: garantir que fotos e arquivos enviados do celular não fiquem duplicados. Memórias já recusava o mesmo arquivo; a Caixa de entrada não.
+- Código, migration 113 e testes: o mesmo conteúdo não entra de novo pelo atalho nem pelo botão +, e a foto com a mesma data e hora de outra aparece como "Pode ser repetida".
+
+### 2. O que estamos fazendo
+
+- Site 2026-12-24.3, migration 113 e função `garmin`: revisão e publicação em andamento.
+
+### 3. O que vamos fazer
+
+- O dono envia as fotos pelo atalho e confere no iPhone a resposta de foto já guardada.
+
+## 25/12/2026 · Caixa de entrada sem arquivo repetido: revisão e banco
+
+### 1. O que fizemos
+
+- Lote de 24/12 retomado (o PR anterior tinha parado com o CI reprovado). As revisões acharam uma perda possível: item cujo arquivo não chegou ao armazenamento fazia o reenvio ser recusado. A 113 passou a exigir que o arquivo exista.
+- A Caixa também avisa documento repetido e o que foi guardado sem internet; o aviso se atualiza ao reabrir; no envio de vários, um arquivo com problema não segura os outros.
+- Migration 113 aplicada e conferida em produção.
+
+### 2. O que estamos fazendo
+
+- Merge, função `garmin` e site 2026-12-24.3, nesta ordem.
+
+### 3. O que vamos fazer
+
+- O dono envia as fotos pelo atalho e confere no iPhone a resposta de foto já guardada.

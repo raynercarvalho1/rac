@@ -68,6 +68,28 @@ test("foto com data e local: mostra a região, cria a memória preenchida, guard
     assert.ok(b.rpc.some((r) => r[0] === "arq_lixeira" && r[1].p_sim === true)); assert.equal(b.t.mem_momentos.length, 1, "a outra foto ainda usa a memória"); assert.deepEqual(erros, []);
   } finally { await fechar(); }
 });
+test("foto que pode ser repetida: avisa, mostra qual, e descartar tira só ela (a que tem local fica); a que já está em Memórias também avisa", { skip: pular, timeout: 120000 }, async () => {
+  for (const tema of ["claro", "escuro"]) {
+    const { pag, erros, fechar } = await ambiente([{ n: 1, data: "2026:12:24 10:09:33", ...P }, { n: 2, data: "2026:12:24 10:09:33" }, { n: 3, data: "2026:12:20 08:00:00" }, { n: 4, data: "2026:12:19 08:00:00" }], { arquivos: [{ id: "x", estado: "pronto", capturado_em: "2026-12-20T08:00:00", excluido_em: null }] });
+    try {
+      if (tema === "escuro") await pag.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+      await esp(pag, () => document.querySelectorAll(".cxi-rep").length === 2); await semSobra(pag, "repetida"); await foto(pag, "repetida-" + tema);
+      assert.equal(await pag.locator(`.cxi:has([data-id="${id(4)}"]) .cxi-rep, .cxi[data-id="${id(4)}"] .cxi-rep`).count(), 0);
+      await pag.locator(".cxi-rep button", { hasText: "Descartar" }).first().click(); await esp(pag, () => window.__bd.t.captura_itens.filter((i) => i.estado === "descartado").length === 1);
+      assert.deepEqual((await bd(pag)).t.captura_itens.filter((i) => i.estado === "descartado").map((i) => i.id), [id(2)]); assert.deepEqual(erros, []);
+    } finally { await fechar(); }
+  }
+});
+test("mesmo conteúdo guardado sem conferir (sem internet): documento e foto sem data avisam; o aviso some quando a cópia de Memórias sai", { skip: pular, timeout: 120000 }, async () => {
+  const h = (c) => c.repeat(64), pdf = (n, hash) => ({ n, item: { tipo: "arquivo", anexos: [{ path: `${ESP}/${USR}/${id(n)}/f${n}.jpg`, nome: `f${n}.pdf`, tipo: "application/pdf", tamanho: 9, hash }] } });
+  const { pag, erros, fechar } = await ambiente([pdf(1, h("a")), pdf(2, h("a")), { n: 3, item: { anexos: [{ ...item(3).anexos[0], hash: h("b") }] } }, pdf(4, h("c"))], { arquivos: [{ id: "x", estado: "pronto", hash: h("b"), excluido_em: null }] });
+  const marcados = () => pag.evaluate(() => [...document.querySelectorAll(".cxi-rep")].map((e) => e.closest(".cx-item").dataset.id).sort());
+  try {
+    await esp(pag, () => document.querySelectorAll(".cxi-rep").length === 2); assert.deepEqual(await marcados(), [id(1), id(3)], "entre pendentes iguais fica a mais antiga"); await semSobra(pag, "documento repetido"); await foto(pag, "repetido-documento");
+    assert.match(await pag.locator(".cxi-rep").first().textContent(), /O mesmo conteúdo já está no RAC/);
+    await pag.evaluate(() => { window.__bd.t.arquivos = []; cxiAbrir(); }); await esp(pag, () => document.querySelectorAll(".cxi-rep").length === 1); assert.deepEqual(await marcados(), [id(1)]); assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});
 test("memória da mesma data é sugerida em primeiro; falha no envio deixa a foto pendente e tentar de novo não duplica", { skip: pular, timeout: 120000 }, async () => {
   const { pag, erros, fechar } = await ambiente([{ n: 1, data: "2026:12:24 10:09:33" }], { mem_momentos: [{ id: id(90), titulo: "Natal em família", data: "2026-12-24", data_fim: null, criado_em: "2026-12-24" }, { id: id(91), titulo: "Outra", data: "2020-01-01" }] }, null, { tema: "dark" });
   try {

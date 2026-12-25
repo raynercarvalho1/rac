@@ -111,6 +111,16 @@ test("envio grande (25/12/2026): sem limite de quantidade; o que passa do total 
   assert.deepEqual(await lim(25 * 1048576), [null, 25 * 1048576], "o limite é exato"); assert.equal((await lim(25 * 1048576 + 1))[0], "grande");
   assert.deepEqual((await lerPedido(pedido({ tipo: "lista_add", texto: "leite, \"pão\"" }), async () => {})).corpo, { tipo: "lista_add", texto: "leite, \"pão\"" }); assert.deepEqual((await lerPedido(new Blob(["x"]).stream(), async () => {})).corpo, {});
 });
+test("Base64 quebrado a cada 76: foto cuja última linha fecha certinho também separa, e a miniatura de dentro não vira arquivo", async () => {
+  const q = (x) => x.toString("base64").replace(/(.{76})(?=.)/g, "$1\r\n"), foto = (n, i) => { const b = Buffer.alloc(n, i); Buffer.from([0xff, 0xd8, 0xff, 0xe1, 0, 9, 0x45, 0x78, 0x69, 0x66]).copy(b); b[n - 2] = 0xff; b[n - 1] = 0xd9; return b; };
+  for (const n of [570, 569, 568, 567, 590]) { const l = [foto(n, 1), foto(n, 2), foto(n + 57, 3)], r = await ler2({ tipo: "captura", arquivo: { base64: l.map(q).join("\n") } }, 13); assert.equal(r.varios, 3, String(n)); assert.ok(r.l.every((x, i) => x.bytes.equals(l[i])), String(n)); }
+  const m = foto(1140, 4); foto(114, 5).copy(m, 570); const r = await ler2({ arquivo: { base64: q(m) } }, 13); assert.equal(r.varios, 1); assert.ok(Buffer.concat(r.unico.pedacos).equals(m));
+});
+test("rede parada: o prazo encerra a leitura, entrega o que terminou e aproveita os nomes que já tinham vindo", async () => {
+  const f = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(300, 1)]).toString("base64"), l = []; let k = 0;
+  const r = await lerPedido(new ReadableStream({ pull(c) { if (k++) return new Promise(() => {}); c.enqueue(new TextEncoder().encode('{"tipo":"captura","texto":"obs","arquivo":{"nome":"A\\nB","base64":"' + f + "\\n" + f + "\\n" + f.slice(0, 200))); } }), async (a) => { l.push(a); }, { total: 1e6, prazo: 200 });
+  assert.deepEqual([r.incompleto, l.length, r.corpo.texto, r.corpo.arquivo.nome], [true, 2, "obs", "A\nB"]);
+});
 test("GPS das fotos antigas: lê só o começo do original, grava o que tem ponto e responde só contagens", async () => {
   const gravados = [], pedidos = [];
   const r = await gpsDasFotos({ cfg: { endpoint: "https://r2.exemplo", bucket: "b", cred: { id: "i", segredo: "s" } }, agora: () => new Date("2026-12-24T12:00:00Z"), exif: memExifServidor, gravar: async (id, lat, lon) => { gravados.push([id, lat, lon]); },

@@ -681,6 +681,6 @@ Migration 112; `js/caixa.js`, `js/captura.js`, `js/memorias.js`, `nucleo.js`, fu
 
 ## 42. Atalho RAC guarda: envio lido em fluxo (25/12/2026)
 - **O pedido é lido aos poucos e cada arquivo sobe ao terminar** (`lerPedido`, `garmin/captura.ts`). **Motivo:** o Atalhos junta tudo num JSON só; lido inteiro, um envio de 95 a 100 MB derrubava a função por memória.
-- **Sem limite de quantidade; 150 MB por envio e 25 MB por arquivo.** **Motivo:** a plataforma encerra a função com 256 MB de memória ou 2 s de processamento; medido no Deno local, 150 MB ficam com folga. O que passa do total é pulado e a resposta diz quantos foram lidos.
+- **Sem limite de quantidade; 150 MB por envio e 25 MB por arquivo.** **Motivo:** a plataforma encerra a função com 256 MB de memória ou 2 s de processamento; medido no Deno local, 150 MB ficam com folga (100 MB quando o Base64 vem quebrado em linhas, que custa mais). O que passa do total é pulado e a resposta diz quantos foram lidos.
 - **O item nasce só no fim do envio.** **Motivo:** o nome e a observação podem vir depois dos arquivos no JSON. Se a conexão cai, o que já terminou é guardado.
 - **A chave é conferida antes de ler o corpo.** **Motivo:** quem não tem a chave não gasta o processamento da função.

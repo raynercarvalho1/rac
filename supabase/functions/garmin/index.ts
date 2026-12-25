@@ -850,7 +850,7 @@ async function atalho(req: Request) {
     let eraNapper = false;
     if (a.tipo === "text/csv" || a.tipo === "text/plain") {
       let nap: any = null;
-      try { nap = napperArquivo(new TextDecoder().decode(a.pedacos[0])); } catch (_) { nap = null; }
+      try { nap = napperArquivo(await new Blob(a.pedacos as BlobPart[]).text()); } catch (_) { nap = null; }
       eraNapper = !!nap;
       if (nap && await napperConfere(adm, uid, nap)) {
         try { const m = await napperGuardar(adm, uid, nap); await napperAvisar(adm, uid, m, true); return resp(m); } catch (e) {   /* não gravou: o arquivo não se perde, segue para a Caixa */

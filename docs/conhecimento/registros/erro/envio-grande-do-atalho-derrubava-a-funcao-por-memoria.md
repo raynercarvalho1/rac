@@ -15,7 +15,7 @@ A função lia o JSON inteiro (req.json) com todos os arquivos em Base64. Acima 
 
 ## Solução
 
-lerPedido (garmin/captura.ts) lê o corpo em fluxo e entrega cada arquivo ao terminar; limites em CAP_ARQ_TOTAL (150 MB por envio) e CAP_ARQ_MAX (25 MB por arquivo).
+lerPedido (garmin/captura.ts) lê o corpo em fluxo e entrega cada arquivo ao terminar; limites em CAP_ARQ_TOTAL (150 MB por envio; 100 MB com o Base64 quebrado em linhas) e CAP_ARQ_MAX (25 MB por arquivo).
 
 ## Prevenção
 

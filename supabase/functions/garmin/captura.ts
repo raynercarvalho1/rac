@@ -41,20 +41,33 @@ const TAB = new Int8Array(256).fill(RUIM);
 "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".split("").forEach((c, i) => { TAB[c.charCodeAt(0)] = i; });
 TAB[45] = 62; TAB[95] = 63; TAB[61] = IGUAL; TAB[92] = BARRA; for (const c of [9, 10, 12, 13, 32]) TAB[c] = ESPACO;
 
+const INICIOS = ["/9j/", "iVBO", "R0lG", "JVBE", "UklG", "AAAA"];   /* o Base64 das assinaturas de tipoPeloConteudo */
+const LETRAS = new Set(INICIOS.map((x) => x.charCodeAt(0)));
+/* o começo de linha "l" é um arquivo novo, sendo "fim" os últimos bytes do anterior? */
+function emenda(l: string, fim: Uint8Array, tipo: string | null): boolean {
+  try {
+    const b = bytesDe(l.slice(0, 32)), novo = tipoPeloConteudo(b), txt = (x: Uint8Array) => String.fromCharCode(...x); if (!novo) return false;
+    if (novo === "image/jpeg" && !/^(Exif|JFIF)/.test(txt(b.subarray(6, 10)))) return false;
+    return tipo === "image/jpeg" ? fim[fim.length - 2] === 0xff && fim[fim.length - 1] === 0xd9 : tipo === "application/pdf" ? txt(fim).includes("%%EOF") : true;
+  } catch (_) { return false; }
+}
+
 /* tira os arquivos do texto Base64 que chega em partes (com as fugas do JSON: \/ e \n). Várias fotos sem "Repetir com Cada": o Atalhos junta tudo num campo só, um Base64 depois do outro.
-   Um arquivo novo começa onde há assinatura conhecida E o anterior terminou: linha única longa, ou última linha mais curta que as outras (Base64 quebrado a cada 76).
+   Um arquivo novo começa onde há assinatura conhecida E o anterior terminou: linha única longa, "=", ou última linha mais curta que as outras (Base64 quebrado a cada 76).
+   Se a última linha fechou certinho nas 76, decide o conteúdo (emenda): miniatura dentro de uma foto não pode virar arquivo.
    Se o primeiro não tem assinatura (texto, planilha), nada se separa: é um arquivo só */
 class Separador {
   prontos: ArquivoLido[] = [];
   private atual: ArquivoLido | null = null; private separa = false;
   private buf = new Uint8Array(0); private o = 0; private acc = 0; private q = 0; private fim = false;
   private linha = 0; private anterior = 0; private primeira = 0;   /* tamanho da linha corrente, da última e da primeira do arquivo */
+  private tipoAtual: string | null = null; private duvida = false;   /* a linha anterior veio cheia: só separa com prova */
   private cab: string | null = null;   /* começo de linha que pode ser um arquivo novo: junta até 128 letras antes de decidir */
-  private fuga = "";
+  private fuga = ""; private segue = false;
   escrever(b: Uint8Array, i: number, n: number) {
     while (i < n) {
       if (this.fuga) { i = this.escape(b, i, n); continue; }
-      if (this.cab !== null || !this.linha || !this.atual || this.atual.erro || this.fim) {
+      if (this.cab !== null || (!this.linha && !this.segue) || !this.atual || this.atual.erro || this.fim) {
         const c = b[i++]; if (TAB[c] === BARRA) this.fuga = "\\"; else this.letra(c); continue;
       }
       /* o caminho rápido: o miolo de uma linha */
@@ -67,7 +80,14 @@ class Separador {
           acc = 0; q = 0;
         }
       }
-      this.acc = acc; this.q = q; this.o = o; this.linha += i - de;
+      this.acc = acc; this.q = q; this.o = o; this.linha += i - de; this.segue = false;
+      if (i + 12 < n && b[i] === 92 && !this.atual.erro) {   /* atalhos para o comum: a barra com fuga e a quebra de uma linha cheia que não começa como arquivo novo */
+        if (b[i + 1] === 47) { this.valor(47); this.linha++; i += 2; continue; }
+        if (this.linha === this.primeira) {
+          let j = i; while (j < i + 4 && b[j] === 92 && (b[j + 1] === 114 || b[j + 1] === 110)) j += 2;
+          if (j > i && TAB[b[j]] >= 0 && !LETRAS.has(b[j])) { this.anterior = this.linha; this.linha = 0; this.segue = true; i = j; continue; }
+        }
+      }
       if (i < n && !this.atual.erro) { const c = b[i++]; if (TAB[c] === BARRA) this.fuga = "\\"; else this.letra(c); }
     }
   }
@@ -78,15 +98,15 @@ class Separador {
   }
   private letra(c: number) {
     if (TAB[c] === ESPACO) { if (this.cab !== null) this.decidir(); if (this.linha) { if (!this.primeira) this.primeira = this.linha; this.anterior = this.linha; this.linha = 0; } return; }
-    if (!this.linha++ && (!this.atual || (this.separa && (this.anterior > 100 || this.anterior < this.primeira)))) this.cab = "";
+    if (!this.linha++ && (!this.atual || this.separa)) { this.cab = ""; this.duvida = !!this.atual && !this.fim && this.anterior <= 100 && this.anterior >= this.primeira; }
     if (this.cab === null) { this.valor(c); return; }
-    this.cab += String.fromCharCode(c); if (this.cab.length === 128) this.decidir();
+    this.cab += String.fromCharCode(c); if (this.cab.length === 128 || (this.duvida && this.cab.length === 4 && !INICIOS.includes(this.cab))) this.decidir();
   }
   private decidir() {
     let l = this.cab!, tipo = ""; this.cab = null;
     if (!this.atual) { const m = /^data:([^;,]+);base64,/.exec(l); if (m) { tipo = m[1]; l = l.slice(m[0].length); } }
-    const novo = comeca(l);
-    if (!this.atual || novo) { if (this.atual) this.fechar(); else this.separa = novo; this.atual = { pedacos: [], tamanho: 0, tipo, erro: null }; this.primeira = 0; }
+    const novo = this.duvida ? !this.q && emenda(l, this.buf.subarray(Math.max(0, this.o - 16), this.o), this.tipoAtual) : comeca(l);
+    if (!this.atual || novo) { if (this.atual) this.fechar(); else this.separa = novo; this.atual = { pedacos: [], tamanho: 0, tipo, erro: null }; this.primeira = 0; this.duvida = false; try { this.tipoAtual = tipoPeloConteudo(bytesDe(l.slice(0, 32))); } catch (_) { this.tipoAtual = null; } }
     for (let k = 0; k < l.length; k++) this.valor(l.charCodeAt(k));
   }
   private valor(c: number) {
@@ -112,6 +132,8 @@ class Separador {
     if (this.o) { a.pedacos.push(this.buf.subarray(0, this.o)); a.tamanho += this.o; }
     this.buf = new Uint8Array(0); this.o = this.acc = this.q = 0; this.fim = false; this.atual = null; this.prontos.push(a);
   }
+  /* Base64 em linhas curtas custa mais processamento: cabe dois terços do total */
+  get quebrado() { return this.primeira > 0 && this.primeira <= 100; }
   terminar() { if (this.cab !== null) this.decidir(); if (this.atual) this.fechar(); }
 }
 
@@ -127,14 +149,17 @@ export async function lerPedido(fluxo: ReadableStream<Uint8Array> | null, aoArqu
   const entregar = async () => { for (const a of sep.prontos.splice(0)) { r.varios++; if (r.varios === 1) { guardado = a; continue; } if (guardado) { const g = guardado; guardado = null; await aoArquivo(g); } await aoArquivo(a); } };
   try {
     for (;;) {
-      if (Date.now() - t0 > lim.prazo) { r.incompleto = true; await leitor.cancel().catch(() => {}); break; }
-      const { done, value: b } = await leitor.read(); if (done) break;
+      /* o prazo vale também com a rede parada: a leitura disputa com o relógio */
+      let relogio: ReturnType<typeof setTimeout> | undefined;
+      const x = await Promise.race([leitor.read(), new Promise<null>((ok) => { relogio = setTimeout(() => ok(null), Math.max(0, t0 + lim.prazo - Date.now())); })]).finally(() => clearTimeout(relogio));
+      if (!x) { r.incompleto = true; leitor.cancel().catch(() => {}); break; }
+      const { done, value: b } = x; if (done) break;
       let i = 0; const n = b.length;
       while (i < n) {
         if (dentro) {
           let f = b.indexOf(34, i); if (f < 0) f = n;
           lidos += f - i;
-          if (!cortado) { if (lidos * 0.75 > lim.total) { cortado = r.incompleto = true; } else sep.escrever(b, i, f); }   /* passou do total: o resto é só pulado, para o atalho receber a resposta */
+          if (!cortado) { if (lidos * 0.75 * (sep.quebrado ? 1.5 : 1) > lim.total) { cortado = r.incompleto = true; } else sep.escrever(b, i, f); }   /* passou do total: o resto é só pulado, para o atalho receber a resposta */
           if (f < n) { dentro = false; por(34); f++; if (!cortado) sep.terminar(); }
           i = f; if (sep.prontos.length) await entregar(); continue;
         }
@@ -147,9 +172,10 @@ export async function lerPedido(fluxo: ReadableStream<Uint8Array> | null, aoArqu
         else if (c === 125 || c === 93) { nivel--; valor = false; }
       }
     }
-    if (dentro) r.incompleto = true;
-    else { const x = JSON.parse(dec.decode(resto.subarray(0, m))); if (x && typeof x === "object") r.corpo = x; }
-  } catch (_) { r.incompleto = r.incompleto || dentro || r.varios > 0; }
+  } catch (_) { r.incompleto = true; }
+  if (dentro) r.incompleto = true;
+  /* interrompido dentro dos arquivos: o que veio antes deles (nomes, observação) ainda se aproveita */
+  try { const x = JSON.parse(dec.decode(resto.subarray(0, m)) + (dentro ? '"}}' : "")); if (x && typeof x === "object") r.corpo = x; } catch (_) { r.incompleto = r.incompleto || r.varios > 0; }
   if (r.incompleto && guardado) { const g = guardado; guardado = null; await aoArquivo(g); } else r.unico = guardado;
   return r;
 }

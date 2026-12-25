@@ -12,7 +12,7 @@ import { simplificarRota } from "./rotas.ts";
 import { seriesParaGuardar, TIPOS_FORCA } from "./series.ts";
 import { chaveDia, chaveTreino, fatosDia, fatosTreino, linhaManha, type LinhaSeries } from "./saude_ia.ts";
 import { baixarR2, chaveValida, configR2, copiar, listarR2, NOME_COPIA } from "./copia.ts";
-import { arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, CAP_ARQ_TOTAL, CAP_ARQ_VARIOS, fraseGuardado, fraseRepetido, fraseVarios, hashArquivo, type JaGuardado, leituraFoto, separarArquivos } from "./captura.ts";
+import { type ArquivoLido, arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, fraseGuardado, fraseRepetido, fraseVarios, hashArquivo, type JaGuardado, leituraFoto, lerPedido, nomeSeguro, nomesDe } from "./captura.ts";
 import { memExif } from "./nucleo_exif.js";
 import { CAMINHOS, INDISPONIVEIS, JANELA_DIAS, formato, lerBodyBatteryIntervalo, lerEstresseIntervalo, lerFcDia, lerPeso, lerSonoIntervalo, lerSpo2Dia } from "./extras.ts";
 
@@ -743,8 +743,55 @@ async function calendario(tok: string): Promise<Response> {
 }
 /* pedidos dos atalhos: cabeçalho x-rac-atalho com a chave criada no site (Lista → Siri e a nota do iPhone) */
 async function sha256hex(t: string) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+/* ---------- arquivos do atalho "RAC guarda": sobe ao bucket privado, depois cria o item (088/113) ---------- */
+const CAP_SEM_ESPACO = "A Caixa de entrada desta conta ainda não existe: abra o RAC uma vez e tente de novo.";
+type ArquivoOk = Extract<ReturnType<typeof arquivoAtalho>, { ok: true }>;
+type CapSubido = { id: string; path: string; tipo: string; tamanho: number; hash: string; leitura: Record<string, unknown> | null };
+async function capEspaco(adm: Sb, uid: string): Promise<string | null> { const { data, error } = await adm.rpc("cap_atalho_espaco", { p_user: uid }); if (error) throw error; return data as string | null; }
+async function capSubir(adm: Sb, uid: string, esp: string, f: ArquivoOk): Promise<CapSubido> {
+  const id = crypto.randomUUID(), path = `${esp}/${uid}/${id}/${f.nome}`, hash = await hashArquivo(f.pedacos), leitura = leituraFoto(f.tipo, f.pedacos[0], memExif);
+  const up = await adm.storage.from("captura").upload(path, f.pedacos.length === 1 ? f.pedacos[0] : new Blob(f.pedacos as BlobPart[], { type: f.tipo }), { contentType: f.tipo, upsert: false });
+  if (up.error) throw up.error;
+  return { id, path, tipo: f.tipo, tamanho: f.tamanho, hash, leitura };
+}
+async function capCriarItem(adm: Sb, uid: string, s: CapSubido, nome: string, texto: string) {
+  const { data: r, error } = await adm.rpc("cap_atalho_arquivo", { p_user: uid, p_id: s.id, p_texto: texto, p_anexo: { path: s.path, nome, tipo: s.tipo, tamanho: s.tamanho, hash: s.hash, leitura: s.leitura } });
+  const x = (r ?? {}) as { ok?: boolean; erro?: string; recentes?: number; ja_guardado?: JaGuardado };
+  if (error || !x.ok || x.ja_guardado) {   /* o mesmo conteúdo já está no RAC (113): a cópia que acabou de subir sai */
+    await adm.storage.from("captura").remove([s.path]); if (error) throw error; }
+  return { id: s.id, leitura: s.leitura, ok: !!x.ok, erro: x.erro ?? "erro", recentes: x.recentes ?? 1, ja: x.ja_guardado ?? null };
+}
+/* o aviso que abre no item (categoria casa, tipo guarda); falhar aqui não desfaz nada: o arquivo já está guardado */
+async function capAvisar(adm: Sb, uid: string, g: { id: string; leitura: Record<string, unknown> | null; recentes: number }) {
+  try { await pushPara(adm, uid, avisoGuardado(g.id, !!g.leitura, g.recentes), "casa", "guarda"); } catch (e) { await adm.from("erros").insert({ user_id: uid, origem: "atalho: aviso da Caixa", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); }
+}
+/* vários de uma vez: até 3 sobem juntos (e no máximo 30 MB, pela memória); um arquivo com problema não derruba os outros */
+function envioDeArquivos(adm: Sb, uid: string) {
+  const subidos: (CapSubido & { ordem: number })[] = [], falhas: string[] = [], indo = new Map<Promise<void>, number>(); let n = 0, esp: Promise<string | null> | null = null;
+  const errou = async (e: unknown) => { falhas.push("não consegui guardar."); await adm.from("erros").insert({ user_id: uid, origem: "atalho: vários arquivos", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); };
+  const peso = () => [...indo.values()].reduce((s, x) => s + x, 0);
+  return {
+    receber: async (l: ArquivoLido) => {
+      const ordem = n++, f = arquivoAtalho(l, "arquivo-" + (ordem + 1)); if (!f.ok) { falhas.push(CAP_ARQ_MSG[f.erro]); return; }
+      while (indo.size && (indo.size >= 3 || peso() + f.tamanho > 30 * 1024 * 1024)) await Promise.race(indo.keys());
+      const p: Promise<void> = (async () => { const e = await (esp ??= capEspaco(adm, uid)); if (!e) { falhas.push(CAP_SEM_ESPACO); return; } subidos.push({ ...await capSubir(adm, uid, e, f), ordem }); })().catch(errou).finally(() => { indo.delete(p); });
+      indo.set(p, f.tamanho);
+    },
+    desfazer: async () => { await Promise.all(indo.keys()); if (subidos.length) await adm.storage.from("captura").remove(subidos.map((s) => s.path)); },
+    concluir: async (corpo: Record<string, unknown>) => {
+      await Promise.all(indo.keys());
+      const nomes = nomesDe((corpo.arquivo as Record<string, unknown> | undefined)?.nome), texto = String(corpo.texto ?? "").slice(0, 2000), feitos: Awaited<ReturnType<typeof capCriarItem>>[] = []; let repetidos = 0;
+      subidos.sort((a, b) => a.ordem - b.ordem);
+      for (let i = 0; i < subidos.length; i += 5) await Promise.all(subidos.slice(i, i + 5).map(async (s) => {
+        try { const g = await capCriarItem(adm, uid, s, nomeSeguro(nomes[s.ordem] ?? "arquivo-" + (s.ordem + 1), s.tipo), texto); if (g.ja) repetidos++; else if (g.ok) feitos.push(g); else falhas.push("não consegui guardar (" + g.erro + ")."); } catch (e) { await errou(e); }
+      }));
+      if (feitos.length) await capAvisar(adm, uid, feitos.reduce((a, b) => b.recentes > a.recentes ? b : a));
+      return { leituras: feitos.map((g) => g.leitura), falhas, repetidos, texto };
+    },
+  };
+}
 async function atalho(req: Request) {
-  const adm = admin(), corpo = await req.json().catch(() => ({})) as Record<string, unknown>;
+  const adm = admin(); let corpo: Record<string, unknown> = {};
   const resp = (m: string, st = 200) => corpo.formato === "json" ? responder({ ok: st < 300, mensagem: m }, st)
     : new Response(m, { status: st, headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
   const tok = (req.headers.get("x-rac-atalho") ?? "").trim(), hash = await sha256hex(tok);
@@ -752,6 +799,14 @@ async function atalho(req: Request) {
   const dono = tok.length >= 20 ? (ps ?? []).find((x: any) => x.valor?.hash === hash) as { user_id: string } | undefined : undefined;
   if (!dono) return resp("Chave do atalho inválida. Crie outra no site: Lista → Siri e a nota do iPhone.", 401);
   const uid = dono.user_id, hoje = iso(new Date(Date.now() - 3 * 3600e3));
+  /* a chave é conferida antes de ler o corpo. Com vários arquivos, cada um sobe ao bucket enquanto os seguintes ainda chegam; o item só nasce no fim, quando se sabe o nome e a observação */
+  const envio = envioDeArquivos(adm, uid), lido = await lerPedido(req.body, envio.receber);
+  corpo = lido.corpo;
+  if (lido.varios > 1 || (lido.varios && lido.incompleto)) {
+    if (!lido.incompleto && corpo.tipo !== "captura") { await envio.desfazer(); return resp("Pedido desconhecido.", 400); }
+    const x = await envio.concluir(corpo); return resp(fraseVarios(x.leituras, x.falhas, x.repetidos, x.texto, lido.incompleto ? lido.varios : 0), x.leituras.length || x.repetidos ? 200 : 400);
+  }
+  if (lido.incompleto) return resp("O envio não chegou inteiro. Tente de novo; cada arquivo pode ter até 50 MB.", 400);
   const { data: abertos } = await adm.from("lista").select("item").eq("user_id", uid).eq("tipo", "compra").eq("feito", false);
   const ja = new Set((abertos ?? []).map((x: any) => chaveProduto(x.item)));
   const inserir = async (itens: string[]) => {
@@ -787,41 +842,15 @@ async function atalho(req: Request) {
   /* captura por voz ("E aí Siri, RAC anota"): o texto vai para a Caixa de entrada de quem criou a chave, como item pendente (085, cap_atalho_criar) */
   /* arquivo ou foto pela folha de compartilhar ("RAC guarda", Entrega 5): grava no bucket privado "captura" na pasta do espaço pessoal e cria o item (088, cap_atalho_arquivo) */
   if (corpo.tipo === "captura" && corpo.arquivo) {
-    const partes = separarArquivos(corpo.arquivo), texto = String(corpo.texto ?? "").slice(0, 2000);
-    if (partes.length > CAP_ARQ_VARIOS || partes.reduce((n, p) => n + String(p.base64 ?? "").length * 0.75, 0) > CAP_ARQ_TOTAL) return resp("São arquivos demais de uma vez (até " + CAP_ARQ_VARIOS + ", 40 MB no total). Mande em partes.", 413);
-    const a = partes.length === 1 ? arquivoAtalho(partes[0]) : null;
-    if (a && !a.ok) return resp(CAP_ARQ_MSG[a.erro], a.erro === "grande" ? 413 : 400);
-    const { data: esp } = await adm.rpc("cap_atalho_espaco", { p_user: uid });
-    if (!esp) return resp("A Caixa de entrada desta conta ainda não existe: abra o RAC uma vez e tente de novo.", 400);
-    /* guarda um arquivo: sobe ao bucket privado e cria o item; devolve o que leu da foto ou o motivo */
-    const guardar = async (f: { nome: string; tipo: string; bytes: Uint8Array }) => {
-      const id = crypto.randomUUID(), path = `${esp}/${uid}/${id}/${f.nome}`;
-      const up = await adm.storage.from("captura").upload(path, f.bytes, { contentType: f.tipo, upsert: false });
-      if (up.error) throw up.error;
-      const leitura = leituraFoto(f.tipo, f.bytes, memExif);
-      const { data: r, error } = await adm.rpc("cap_atalho_arquivo", { p_user: uid, p_id: id, p_texto: texto, p_anexo: { path, nome: f.nome, tipo: f.tipo, tamanho: f.bytes.length, hash: await hashArquivo(f.bytes), leitura } });
-      const x = (r ?? {}) as { ok?: boolean; erro?: string; recentes?: number; ja_guardado?: JaGuardado };
-      if (error || !x.ok || x.ja_guardado) {   /* o mesmo conteúdo já está no RAC (113): a cópia que acabou de subir sai */
-        await adm.storage.from("captura").remove([path]); if (error) throw error; }
-      return { id, leitura, ok: !!x.ok, erro: x.erro ?? "erro", recentes: x.recentes ?? 1, ja: x.ja_guardado ?? null };
-    };
-    /* o aviso que abre no item (categoria casa, tipo guarda); falhar aqui não desfaz nada: o arquivo já está guardado */
-    const avisar = async (g: { id: string; leitura: Record<string, unknown> | null; recentes: number }) => { try { await pushPara(adm, uid, avisoGuardado(g.id, !!g.leitura, g.recentes), "casa", "guarda"); } catch (e) { await adm.from("erros").insert({ user_id: uid, origem: "atalho: aviso da Caixa", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); } };
-    if (!a) {   /* vários de uma vez: um arquivo com problema não derruba os outros */
-      const feitos: Awaited<ReturnType<typeof guardar>>[] = [], falhas: string[] = []; let repetidos = 0;
-      for (const p of partes) {
-        const f = arquivoAtalho(p); if (!f.ok) { falhas.push(CAP_ARQ_MSG[f.erro]); continue; }
-        try { const g = await guardar(f); if (g.ja) repetidos++; else if (g.ok) feitos.push(g); else falhas.push("não consegui guardar (" + g.erro + ")."); }
-        catch (e) { falhas.push("não consegui guardar."); await adm.from("erros").insert({ user_id: uid, origem: "atalho: vários arquivos", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); }
-      }
-      if (feitos.length) await avisar(feitos[feitos.length - 1]);
-      return resp(fraseVarios(feitos.map((g) => g.leitura), falhas, repetidos, texto), feitos.length || repetidos ? 200 : 400);
-    }
+    const arq = corpo.arquivo as Record<string, unknown>, texto = String(corpo.texto ?? "").slice(0, 2000), nomes = nomesDe(arq.nome), a = arquivoAtalho(lido.unico, nomes[0], arq.tipo);
+    if (!a.ok) return resp(CAP_ARQ_MSG[a.erro], a.erro === "grande" ? 413 : 400);
+    const esp = await capEspaco(adm, uid);
+    if (!esp) return resp(CAP_SEM_ESPACO, 400);
     /* arquivo do Napper (Conta → Exportar → Registros ou Medidas): entra direto na Olivia, sem passar pela Caixa. Formato que não dá para ler com certeza segue para a Caixa, como qualquer outro */
     let eraNapper = false;
     if (a.tipo === "text/csv" || a.tipo === "text/plain") {
       let nap: any = null;
-      try { nap = napperArquivo(new TextDecoder().decode(a.bytes)); } catch (_) { nap = null; }
+      try { nap = napperArquivo(new TextDecoder().decode(a.pedacos[0])); } catch (_) { nap = null; }
       eraNapper = !!nap;
       if (nap && await napperConfere(adm, uid, nap)) {
         try { const m = await napperGuardar(adm, uid, nap); await napperAvisar(adm, uid, m, true); return resp(m); } catch (e) {   /* não gravou: o arquivo não se perde, segue para a Caixa */
@@ -829,11 +858,11 @@ async function atalho(req: Request) {
         }
       }
     }
-    const g = await guardar(a);
+    const g = await capCriarItem(adm, uid, await capSubir(adm, uid, esp, a), a.nome, texto);
     if (!g.ok) return resp("Não consegui guardar o arquivo (" + g.erro + ").", 400);
     if (g.ja) return resp(fraseRepetido(a.tipo.startsWith("image/"), g.ja, texto));   /* sem aviso no celular: nada novo chegou */
     if (eraNapper) await napperAvisar(adm, uid, "Napper: não consegui ler o arquivo com certeza. Ele ficou na Caixa de entrada para você conferir.", false);
-    else await avisar(g);
+    else await capAvisar(adm, uid, g);
     return resp(fraseGuardado(a.nome, g.leitura));
   }
   if (corpo.tipo === "captura") {

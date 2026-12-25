@@ -12,7 +12,8 @@ const N = globalThis.RACnucleo, ler = (a) => fs.readFileSync(new URL("../" + a, 
 const sha = (x) => createHash("sha256").update(x).digest("hex");
 
 test("a identidade é a do conteúdo e igual à de Memórias (SHA-256 da lista de SHA-256 das partes)", async () => {
-  assert.equal(await hashArquivo(new TextEncoder().encode("foto")), sha(sha("foto")));
+  assert.equal(await hashArquivo([new TextEncoder().encode("foto")]), sha(sha("foto")));
+  assert.equal(await hashArquivo([Buffer.from("a"), Buffer.from("b")]), sha(sha("a") + sha("b")), "mais de 10 MiB: um hash por pedaço");
   assert.match(ler("js/arquivos.js"), /digest\("SHA-256",new TextEncoder\(\)\.encode\(hs\.join\(""\)\)\)/, "se a de Memórias mudar, a do atalho muda junto");
 });
 test("as frases dizem onde está e que nada foi guardado de novo", () => {
@@ -30,8 +31,8 @@ test("foto parecida: mesmo segundo de outra pendente ou de Memórias; a que tem 
   assert.deepEqual(N.cpParecidas([{ id: "1", hash: "a", em: "1" }, { id: "2", hash: "a", em: "2" }], null), ["2"]); assert.deepEqual(N.cpParecidas([{ id: "1", hash: "a", em: "1" }, { id: "2", em: "2" }], null, ["a"]), ["1"]);
 });
 test("a função apaga a cópia que subiu e não manda aviso quando o arquivo já existe", () => {
-  const G = ler("supabase/functions/garmin/index.ts"); assert.match(G, /hash: await hashArquivo\(f\.bytes\)/); assert.match(G, /if \(error \|\| !x\.ok \|\| x\.ja_guardado\) \{[^\n]*\n\s*await adm\.storage\.from\("captura"\)\.remove\(\[path\]\)/);
-  assert.ok(G.indexOf("if (g.ja) return resp(fraseRepetido(") < G.indexOf("else await avisar(g);"));
+  const G = ler("supabase/functions/garmin/index.ts"); assert.match(G, /hash = await hashArquivo\(f\.pedacos\)/); assert.match(G, /if \(error \|\| !x\.ok \|\| x\.ja_guardado\) \{[^\n]*\n\s*await adm\.storage\.from\("captura"\)\.remove\(\[s\.path\]\)/);
+  assert.ok(G.indexOf("if (g.ja) return resp(fraseRepetido(") < G.indexOf("else await capAvisar(adm, uid, g);"));
 });
 
 /* ---------- banco ---------- */

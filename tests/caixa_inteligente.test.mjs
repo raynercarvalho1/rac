@@ -7,7 +7,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { exifJpeg } from "./_exif.mjs";
 import { memExif as memExifServidor } from "../supabase/functions/garmin/nucleo_exif.js";
-import { arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, fraseGuardado, fraseVarios, leituraFoto, separarArquivos, tipoPeloConteudo } from "../supabase/functions/garmin/captura.ts";
+import { arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, fraseGuardado, fraseVarios, leituraFoto, lerPedido, nomesDe, tipoPeloConteudo } from "../supabase/functions/garmin/captura.ts";
 import { gpsDasFotos } from "../supabase/functions/rac-arquivos/servico.ts";
 import { ACOES } from "../supabase/functions/rac-ia/acoes.ts";
 import { temDemo } from "../supabase/functions/rac-ia/demo.ts";
@@ -81,19 +81,33 @@ test("atalho: a leitura vai junto do anexo, a resposta diz se o local chegou e o
   const ix = ler("supabase/functions/garmin/index.ts"); assert.match(ix, /avisoGuardado\([^;]+"casa", "guarda"\)/); assert.match(ix, /cap_memorias_vencidas[\s\S]{0,700}cap_memorias_apagar/);
 });
 
-test("atalho sem Repetir com Cada: duas fotos num campo só (um Base64 e um nome por linha) viram dois arquivos; o tipo vem do conteúdo", () => {
-  const j = exifJpeg({ data: "2026:12:24 10:09:33", ...P }), h = exifJpeg({ data: "2026:12:24 10:10:00", heic: true }), b = (x) => x.toString("base64");
-  /* exatamente o que o iPhone mandou em 24/12/2026: nome "A\\nB.JPG\\nJPG", que não tem extensão reconhecível */
-  const l = separarArquivos({ nome: "IMG_1\nIMG_2.jpeg\nheic", base64: b(j) + "\n" + b(h) }).map(arquivoAtalho);
-  assert.deepEqual(l.map((x) => [x.ok, x.nome, x.tipo, x.bytes.length]), [[true, "IMG_1.jpg", "image/jpeg", j.length], [true, "IMG_2.heic", "image/heic", h.length]]);
-  /* um arquivo só, com o Base64 quebrado a cada 76, continua um; nome embolado não atrapalha */
-  const um = separarArquivos({ nome: "IMG_1\nIMG_2.jpg\njpg", base64: b(j).replace(/(.{76})/g, "$1\r\n") }); assert.equal(um.length, 1); assert.deepEqual([...arquivoAtalho(um[0]).bytes], [...j]);
-  const q = (x) => b(x).replace(/(.{76})/g, "$1\r\n"), dois = separarArquivos({ nome: "IMG_1\nIMG_2.jpg\njpg", base64: q(j) + "\n" + q(h) }).map(arquivoAtalho);
-  assert.deepEqual(dois.map((x) => [...x.bytes]), [[...j], [...h]], "cada foto quebrada em linhas curtas também separa");
-  assert.equal(separarArquivos({ nome: "a.pdf", base64: "%%%" }).length, 1); assert.equal(separarArquivos(null).length, 1);
-  assert.equal(arquivoAtalho({ nome: "sem extensao", base64: Buffer.from("%PDF-1.4 x").toString("base64") }).tipo, "application/pdf"); assert.equal(tipoPeloConteudo(new Uint8Array()), null);
-  assert.equal(arquivoAtalho({ nome: "x", base64: Buffer.from("MZ").toString("base64") }).erro, "tipo", "o que não é aceito continua de fora");
+/* o pedido como o iPhone manda (barra com fuga: \/), entregue em partes de "corte" bytes */
+const pedido = (o, corte = 7) => { const b = Buffer.from(JSON.stringify(o).replace(/\//g, "\\/")); let i = 0; return new ReadableStream({ pull(c) { if (i >= b.length) return c.close(); c.enqueue(new Uint8Array(b.subarray(i, i += corte))); } }); };
+const ler2 = async (o, corte, lim) => { const l = [], r = await lerPedido(pedido(o, corte), async (a) => { l.push(a); }, lim); return { ...r, l: l.map((a) => ({ erro: a.erro, bytes: Buffer.concat(a.pedacos) })) }; };
+test("atalho sem Repetir com Cada: duas fotos num campo só (um Base64 e um nome por linha) viram dois arquivos; o tipo vem do conteúdo", async () => {
+  const j = exifJpeg({ data: "2026:12:24 10:09:33", ...P }), h = exifJpeg({ data: "2026:12:24 10:10:00", heic: true }), b = (x) => x.toString("base64"), q = (x) => b(x).replace(/(.{76})/g, "$1\r\n");
+  for (const corte of [1, 7, 4096]) for (const f of [b, q]) {   /* em linha única e quebrado a cada 76, com o corte da rede em qualquer lugar */
+    const r = await ler2({ arquivo: { base64: f(j) + "\n" + f(h), nome: "IMG_1\nIMG_2.jpeg\nheic" }, texto: "obs / \"x\"", tipo: "captura" }, corte);
+    assert.deepEqual([r.varios, r.incompleto, r.unico, r.corpo.texto, r.corpo.tipo], [2, false, null, "obs / \"x\"", "captura"]); assert.deepEqual(nomesDe(r.corpo.arquivo.nome), ["IMG_1", "IMG_2.jpeg", "heic"]);
+    assert.ok(r.l[0].bytes.equals(j) && r.l[1].bytes.equals(h));
+    const um = await ler2({ tipo: "captura", arquivo: { nome: "IMG_1", base64: f(j) } }, corte); assert.equal(um.varios, 1); assert.ok(Buffer.concat(um.unico.pedacos).equals(j)); assert.equal(arquivoAtalho(um.unico, "IMG_1").nome, "IMG_1.jpg");
+  }
+  const so = async (nome, s) => arquivoAtalho((await ler2({ arquivo: { nome, base64: s } })).unico, nome);
+  assert.equal((await so("a.pdf", "%%%")).erro, "base64"); assert.equal((await so("sem extensao", b(Buffer.from("%PDF-1.4 x")))).tipo, "application/pdf"); assert.equal(tipoPeloConteudo(new Uint8Array()), null);
+  assert.equal((await so("x", b(Buffer.from("MZ")))).erro, "tipo", "o que não é aceito continua de fora");
   assert.match(fraseVarios([{ lat: 1 }, { lat: null }], []), /^2 fotos na Caixa de entrada, 1 com local\.$/); assert.match(fraseVarios([{ lat: 1 }], [CAP_ARQ_MSG.grande]), /1 não entrou: O arquivo passa/); assert.match(fraseVarios([null, { lat: null }], []), /^2 arquivos/);
+});
+test("envio grande (26/12/2026): sem limite de quantidade; o que passa do total ou se perde no caminho não derruba o que já chegou", async () => {
+  const f = (i, n = 300) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(n, i)]), l = Array.from({ length: 60 }, (_, i) => f(i)), junto = l.map((x) => x.toString("base64")).join("\n");
+  const r = await ler2({ tipo: "captura", arquivo: { nome: "x", base64: junto } }, 1000); assert.equal(r.varios, 60); assert.ok(r.l.every((x, i) => x.bytes.equals(l[i])));
+  const c = await ler2({ tipo: "captura", arquivo: { base64: junto, nome: "x" } }, 1000, { total: 3100, prazo: 1e6 }); assert.equal(c.incompleto, true); assert.ok(c.varios >= 8 && c.varios <= 10); assert.equal(c.l.length, c.varios); assert.equal(c.corpo.tipo, "captura", "o resto é pulado, mas o pedido é lido até o fim");
+  assert.match(fraseVarios([{ lat: 1 }], [], 0, "", 9), /só os 9 primeiros foram lidos\. Mande os que vieram depois\.$/);
+  let k = 0; const s = Buffer.from('{"arquivo":{"base64":"' + junto.slice(0, 1500)), caiu = [];
+  const q = await lerPedido(new ReadableStream({ pull(x) { if (k++) return x.error(new Error("caiu")); x.enqueue(new Uint8Array(s)); } }), async (a) => { caiu.push(a); }); assert.equal(q.incompleto, true); assert.equal(caiu.length, 3, "só os que terminaram"); assert.ok(caiu.every((a, i) => Buffer.concat(a.pedacos).equals(l[i])));
+  /* mais de 10 MiB vira pedaços (as partes do hash) e mais de 50 MB é recusado sem derrubar o vizinho */
+  const v = f(7, 21 * 1048576), g = f(8, 51 * 1048576), t = await ler2({ arquivo: { base64: [v, g, l[1]].map((x) => x.toString("base64")).join("\n") } }, 1048576);
+  assert.deepEqual(t.l.map((x) => x.erro), [null, "grande", null]); assert.ok(t.l[0].bytes.equals(v) && t.l[2].bytes.equals(l[1]));
+  assert.deepEqual((await lerPedido(pedido({ tipo: "lista_add", texto: "leite, \"pão\"" }), async () => {})).corpo, { tipo: "lista_add", texto: "leite, \"pão\"" }); assert.deepEqual((await lerPedido(new Blob(["x"]).stream(), async () => {})).corpo, {});
 });
 test("GPS das fotos antigas: lê só o começo do original, grava o que tem ponto e responde só contagens", async () => {
   const gravados = [], pedidos = [];

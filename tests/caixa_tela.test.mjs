@@ -53,7 +53,8 @@ const REC = { ok: true, versao: 1, modo: "REAL", avisos: [], resultado: { tipo: 
 test("foto com data e local: mostra a região, cria a memória preenchida, guarda o ponto exato, sai de Pendentes e desfaz", { skip: pular, timeout: 120000 }, async () => {
   const { pag, erros, fechar } = await ambiente([{ n: 1, data: "2026:12:24 10:09:33", ...P }, { n: 2, data: "2026:12:24 10:30:00", ...P }]);
   try {
-    await esp(pag, () => /região de Centro, Cidade Exemplo/.test(document.querySelector(".cxi").textContent)); assert.equal(await pag.locator(".cxi").count(), 1, "as duas fotos do mesmo passeio num cartão só");
+    await esp(pag, () => { const c = document.querySelectorAll(".cxi"); return c.length === 1 && /região de Centro, Cidade Exemplo/.test(c[0].textContent); });   /* o grupo se forma quando a segunda foto termina de ser lida */
+    assert.equal(await pag.locator(".cxi").count(), 1, "as duas fotos do mesmo passeio num cartão só");
     const tx = await pag.textContent(".cxi"); assert.match(tx, /24 de dezembro de 2026/); assert.match(tx, /2 fotos · 10:09 a 10:30/);
     let b = await bd(pag); assert.equal(b.busca.length, 1, "a segunda foto usa o cache"); assert.match(b.busca[0], /lat=-10\.12&lon=-20\.65$/); assert.deepEqual(b.ia, [], "foto comum não chama IA"); assert.deepEqual(b.t.mem_momentos, []);
     await semSobra(pag, "foto"); await foto(pag, "foto");

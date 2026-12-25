@@ -4304,7 +4304,7 @@ Família e da Casa.
 
 ### 2. O que estamos fazendo
 
-- PR, CI, merge, função `garmin` e site 2026-12-25.1, nesta ordem.
+- Site 2026-12-25.1 e função `garmin` v59 publicados (PR #350). A conferência em produção achou um defeito com chave inválida (envio pendurado); correção em publicação.
 
 ### 3. O que vamos fazer
 

@@ -39,7 +39,7 @@ function instalarBanco(cfg) {
     return api;
   }
   const obj = {};
-  window.SB = { from: B, rpc: (n) => (db.rede ? res(n === "rac_iniciar_espacos" ? clone(cfg.espacos) : true) : falhaRede()),
+  window.SB = { from: B, rpc: (n, p) => (db.rede ? res(n === "rac_iniciar_espacos" ? clone(cfg.espacos) : n === "cap_repetido_meu" ? db.t.captura_itens.filter((i) => i.id !== p.p_ignorar && i.estado !== "descartado" && (i.anexos || []).some((a) => a.hash && p.p_hashes.includes(a.hash))).map((i) => ({ onde: "caixa", id: i.id, estado: i.estado }))[0] : true) : falhaRede()),
     storage: { from: (b) => ({
       upload: (path, blob, o) => { if (!db.rede) return falhaRede(); if (db.recusar && db.recusar.t === "storage") return res(null, { message: db.recusar.msg }); obj[b + "/" + path] = { tipo: o && o.contentType, tamanho: blob.size }; db.st.push("storage.upload:" + path); return res({ path }); },
       createSignedUrl: (path, s) => { db.assinadas.push({ b, path, s }); return res({ signedUrl: "https://arquivo.exemplo/" + encodeURIComponent(path) + "?token=t" }); },
@@ -114,6 +114,21 @@ test("foto e arquivo em 2 toques: + e Foto/Arquivo (a seleção já guarda); sob
   } finally { await fechar(); }
 });
 
+test("arquivo repetido (113): o mesmo conteúdo, com outro nome, não entra de novo; o texto digitado fica; em lote só os novos entram; sem internet a fila também confere", { skip: pular, timeout: 120000 }, async () => {
+  const { pag, erros, fechar } = await ambiente({}, { largura: 440, altura: 956 }), SEL = "#capfundo input[type=file]:not([capture])", pdf = (n, c) => ({ name: n, mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 " + c) });
+  try {
+    await abrirFolha(pag); await pag.setInputFiles(SEL, pdf("a.pdf", "um")); await esperar(pag, () => window.__bd.t.captura_itens.length === 1); await pag.waitForSelector("#capfundo .rac-estado--ok");
+    assert.match((await bd(pag)).t.captura_itens[0].anexos[0].hash, /^[0-9a-f]{64}$/);
+    await pag.fill("#capfundo .cap-txt", "observação"); await pag.setInputFiles(SEL, pdf("copia.pdf", "um")); await esperar(pag, () => /Já está guardado na Caixa de entrada\. Não guardei de novo/.test(document.querySelector("#capfundo .cap-st").textContent));
+    assert.equal((await bd(pag)).t.captura_itens.length, 1); assert.equal(await pag.inputValue("#capfundo .cap-txt"), "observação"); assert.deepEqual(await idb(pag), []); assert.equal(await pag.locator("#capfundo .cap-st a").getAttribute("href"), "#caixa/" + (await bd(pag)).t.captura_itens[0].id);
+    assert.ok(await pag.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); if (process.env.RAC_FOTOS) await pag.screenshot({ path: process.env.RAC_FOTOS + "/captura-repetido.png" });
+    await pag.setInputFiles(SEL, [pdf("a2.pdf", "um"), pdf("b.pdf", "dois"), pdf("b2.pdf", "dois"), pdf("c.pdf", "tres")]); await esperar(pag, () => /2 arquivos guardados na Caixa de entrada\. 2 já estavam no RAC/.test(document.querySelector("#capfundo .cap-st").textContent));
+    const l = (await bd(pag)).t.captura_itens; assert.equal(l.length, 3); assert.equal(l[1].conteudo, "observação", "o texto vai no primeiro que entrou"); assert.equal(l[2].conteudo, "");
+    await pag.evaluate(() => { window.__bd.rede = false; }); await pag.setInputFiles(SEL, pdf("d.pdf", "quatro")); await esperar(pag, () => JSON.parse(localStorage.getItem("rac-fila") || "[]").length === 1);
+    await pag.waitForSelector("#capfundo .rac-estado--ok"); await pag.setInputFiles(SEL, pdf("d2.pdf", "quatro")); await esperar(pag, () => /neste aparelho, esperando a internet\. Não guardei/.test(document.querySelector("#capfundo .cap-st").textContent)); assert.equal((await fila(pag)).length, 1);
+    assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});
 test("SEM INTERNET: texto e foto entram na MESMA fila (com a foto guardada no aparelho); aparecem como 'aguardando'; ao voltar a conexão sobem UMA vez cada (idempotente), mesmo com a fila rodando duas vezes", { skip: pular, timeout: 120000 }, async () => {
   const { pag, erros, fechar } = await ambiente();
   try {

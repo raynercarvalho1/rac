@@ -4294,3 +4294,18 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - O dono envia as fotos pelo atalho e confere no iPhone a resposta de foto já guardada.
+
+## 25/12/2026 · Atalho RAC guarda sem limite de quantidade
+
+### 1. O que fizemos
+
+- Pedido do dono pela fila do site. Os registros da função mostraram a causa: acima de 40 MB o envio era recusado, e perto de 100 MB a função caía por memória.
+- A função `garmin` passa a ler o envio em fluxo: qualquer quantidade de arquivos, até 150 MB por vez e 25 MB por arquivo, sem mudar o atalho do iPhone. Medido no Deno local, com o conteúdo conferido por hash.
+
+### 2. O que estamos fazendo
+
+- PR, CI, merge, função `garmin` e site 2026-12-25.1, nesta ordem.
+
+### 3. O que vamos fazer
+
+- O dono manda um grupo grande de fotos pelo atalho e confere a resposta no iPhone.

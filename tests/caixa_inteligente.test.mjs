@@ -97,16 +97,18 @@ test("atalho sem Repetir com Cada: duas fotos num campo só (um Base64 e um nome
   assert.equal((await so("x", b(Buffer.from("MZ")))).erro, "tipo", "o que não é aceito continua de fora");
   assert.match(fraseVarios([{ lat: 1 }, { lat: null }], []), /^2 fotos na Caixa de entrada, 1 com local\.$/); assert.match(fraseVarios([{ lat: 1 }], [CAP_ARQ_MSG.grande]), /1 não entrou: O arquivo passa/); assert.match(fraseVarios([null, { lat: null }], []), /^2 arquivos/);
 });
-test("envio grande (26/12/2026): sem limite de quantidade; o que passa do total ou se perde no caminho não derruba o que já chegou", async () => {
+test("envio grande (25/12/2026): sem limite de quantidade; o que passa do total ou se perde no caminho não derruba o que já chegou", async () => {
   const f = (i, n = 300) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(n, i)]), l = Array.from({ length: 60 }, (_, i) => f(i)), junto = l.map((x) => x.toString("base64")).join("\n");
   const r = await ler2({ tipo: "captura", arquivo: { nome: "x", base64: junto } }, 1000); assert.equal(r.varios, 60); assert.ok(r.l.every((x, i) => x.bytes.equals(l[i])));
   const c = await ler2({ tipo: "captura", arquivo: { base64: junto, nome: "x" } }, 1000, { total: 3100, prazo: 1e6 }); assert.equal(c.incompleto, true); assert.ok(c.varios >= 8 && c.varios <= 10); assert.equal(c.l.length, c.varios); assert.equal(c.corpo.tipo, "captura", "o resto é pulado, mas o pedido é lido até o fim");
   assert.match(fraseVarios([{ lat: 1 }], [], 0, "", 9), /só os 9 primeiros foram lidos\. Mande os que vieram depois\.$/);
   let k = 0; const s = Buffer.from('{"arquivo":{"base64":"' + junto.slice(0, 1500)), caiu = [];
   const q = await lerPedido(new ReadableStream({ pull(x) { if (k++) return x.error(new Error("caiu")); x.enqueue(new Uint8Array(s)); } }), async (a) => { caiu.push(a); }); assert.equal(q.incompleto, true); assert.equal(caiu.length, 3, "só os que terminaram"); assert.ok(caiu.every((a, i) => Buffer.concat(a.pedacos).equals(l[i])));
-  /* mais de 10 MiB vira pedaços (as partes do hash) e mais de 50 MB é recusado sem derrubar o vizinho */
-  const v = f(7, 21 * 1048576), g = f(8, 51 * 1048576), t = await ler2({ arquivo: { base64: [v, g, l[1]].map((x) => x.toString("base64")).join("\n") } }, 1048576);
+  /* mais de 10 MiB vira pedaços (as partes do hash) e mais de 25 MB é recusado sem derrubar o vizinho */
+  const v = f(7, 21 * 1048576), g = f(8, 26 * 1048576), t = await ler2({ arquivo: { base64: [v, g, l[1]].map((x) => x.toString("base64")).join("\n") } }, 1048576);
   assert.deepEqual(t.l.map((x) => x.erro), [null, "grande", null]); assert.ok(t.l[0].bytes.equals(v) && t.l[2].bytes.equals(l[1]));
+  const lim = async (n) => { const u = (await ler2({ arquivo: { base64: Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(n - 3)]).toString("base64") } }, 1048576)).unico; return [u.erro, u.tamanho]; };
+  assert.deepEqual(await lim(25 * 1048576), [null, 25 * 1048576], "o limite é exato"); assert.equal((await lim(25 * 1048576 + 1))[0], "grande");
   assert.deepEqual((await lerPedido(pedido({ tipo: "lista_add", texto: "leite, \"pão\"" }), async () => {})).corpo, { tipo: "lista_add", texto: "leite, \"pão\"" }); assert.deepEqual((await lerPedido(new Blob(["x"]).stream(), async () => {})).corpo, {});
 });
 test("GPS das fotos antigas: lê só o começo do original, grava o que tem ponto e responde só contagens", async () => {

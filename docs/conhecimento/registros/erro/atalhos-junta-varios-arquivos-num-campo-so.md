@@ -14,7 +14,7 @@ Sem Repetir com Cada, Base64, nome e extensão de cada foto chegam concatenados;
 
 ## Solução
 
-separarArquivos e tipoPeloConteudo (garmin/captura.ts): separa pelos arquivos reconhecidos e decide o tipo pelos primeiros bytes.
+lerPedido e tipoPeloConteudo (garmin/captura.ts; até 25/12/2026, separarArquivos): separa pelos arquivos reconhecidos e decide o tipo pelos primeiros bytes.
 
 ## Prevenção
 

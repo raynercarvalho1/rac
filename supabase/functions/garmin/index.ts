@@ -765,7 +765,7 @@ async function capCriarItem(adm: Sb, uid: string, s: CapSubido, nome: string, te
 async function capAvisar(adm: Sb, uid: string, g: { id: string; leitura: Record<string, unknown> | null; recentes: number }) {
   try { await pushPara(adm, uid, avisoGuardado(g.id, !!g.leitura, g.recentes), "casa", "guarda"); } catch (e) { await adm.from("erros").insert({ user_id: uid, origem: "atalho: aviso da Caixa", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); }
 }
-/* vários de uma vez: até 3 sobem juntos (e no máximo 30 MB, pela memória); um arquivo com problema não derruba os outros */
+/* vários de uma vez: até 3 sobem juntos (e no máximo 20 MB, pela memória); um arquivo com problema não derruba os outros */
 function envioDeArquivos(adm: Sb, uid: string) {
   const subidos: (CapSubido & { ordem: number })[] = [], falhas: string[] = [], indo = new Map<Promise<void>, number>(); let n = 0, esp: Promise<string | null> | null = null;
   const errou = async (e: unknown) => { falhas.push("não consegui guardar."); await adm.from("erros").insert({ user_id: uid, origem: "atalho: vários arquivos", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); };
@@ -773,7 +773,7 @@ function envioDeArquivos(adm: Sb, uid: string) {
   return {
     receber: async (l: ArquivoLido) => {
       const ordem = n++, f = arquivoAtalho(l, "arquivo-" + (ordem + 1)); if (!f.ok) { falhas.push(CAP_ARQ_MSG[f.erro]); return; }
-      while (indo.size && (indo.size >= 3 || peso() + f.tamanho > 30 * 1024 * 1024)) await Promise.race(indo.keys());
+      while (indo.size && (indo.size >= 3 || peso() + f.tamanho > 20 * 1024 * 1024)) await Promise.race(indo.keys());
       const p: Promise<void> = (async () => { const e = await (esp ??= capEspaco(adm, uid)); if (!e) { falhas.push(CAP_SEM_ESPACO); return; } subidos.push({ ...await capSubir(adm, uid, e, f), ordem }); })().catch(errou).finally(() => { indo.delete(p); });
       indo.set(p, f.tamanho);
     },
@@ -806,7 +806,7 @@ async function atalho(req: Request) {
     if (!lido.incompleto && corpo.tipo !== "captura") { await envio.desfazer(); return resp("Pedido desconhecido.", 400); }
     const x = await envio.concluir(corpo); return resp(fraseVarios(x.leituras, x.falhas, x.repetidos, x.texto, lido.incompleto ? lido.varios : 0), x.leituras.length || x.repetidos ? 200 : 400);
   }
-  if (lido.incompleto) return resp("O envio não chegou inteiro. Tente de novo; cada arquivo pode ter até 50 MB.", 400);
+  if (lido.incompleto) return resp("O envio não chegou inteiro. Tente de novo; cada arquivo pode ter até 25 MB.", 400);
   const { data: abertos } = await adm.from("lista").select("item").eq("user_id", uid).eq("tipo", "compra").eq("feito", false);
   const ja = new Set((abertos ?? []).map((x: any) => chaveProduto(x.item)));
   const inserir = async (itens: string[]) => {

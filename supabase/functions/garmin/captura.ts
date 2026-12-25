@@ -1,9 +1,9 @@
 /* Arquivos pelo Atalhos do iPhone para a Caixa de entrada (Assistente, Entrega 5, 12/12/2026). Regras PURAS, testadas em tests/assistente_captura.test.mjs.
    O iOS não oferece "compartilhar com o site" (sem Web Share Target): o atalho "RAC guarda" recebe a foto ou o arquivo na folha de compartilhar, codifica em Base64
    e manda para a função garmin (x-rac-atalho, tipo captura, arquivo: {nome, tipo, base64}). Aqui só se confere: formato aceito pelo bucket "captura", tamanho e nome seguro.
-   O envio é lido AOS POUCOS (26/12/2026): cada arquivo sai do Base64 e é guardado assim que termina, sem o pedido inteiro na memória da função (256 MB). */
-export const CAP_ARQ_MAX = 50 * 1024 * 1024;   /* por arquivo: o limite do bucket "captura" */
-export const CAP_ARQ_TOTAL = 200 * 1024 * 1024, CAP_ARQ_PRAZO = 110e3;   /* por envio, sem limite de quantidade: a plataforma encerra a função com 2 s de processamento ou 150 s de relógio; aqui se para antes, com o que já chegou guardado */
+   O envio é lido AOS POUCOS (25/12/2026): cada arquivo sai do Base64 e é guardado assim que termina, sem o pedido inteiro na memória da função (256 MB). */
+export const CAP_ARQ_MAX = 25 * 1024 * 1024;   /* por arquivo, pela memória da função (o bucket aceita 50) */
+export const CAP_ARQ_TOTAL = 150 * 1024 * 1024, CAP_ARQ_PRAZO = 110e3;   /* por envio, sem limite de quantidade: a plataforma encerra a função com 2 s de processamento ou 150 s de relógio; aqui se para antes, com o que já chegou guardado */
 export const CAP_ARQ_TIPOS: Record<string, string> = {
   "image/jpeg": "jpg", "image/png": "png", "image/heic": "heic", "image/heif": "heif", "image/webp": "webp", "image/gif": "gif",
   "application/pdf": "pdf", "text/plain": "txt", "text/csv": "csv", "video/mp4": "mp4", "video/quicktime": "mov",
@@ -100,7 +100,7 @@ class Separador {
     if (this.o === this.buf.length) {
       if (this.o === PEDACO) { a.pedacos.push(this.buf); a.tamanho += this.o; this.buf = new Uint8Array(0); this.o = 0; }
       if (a.tamanho + this.o >= CAP_ARQ_MAX) { a.erro = "grande"; this.soltar(); return; }
-      const m = new Uint8Array(Math.min(PEDACO, Math.max(262144, this.buf.length * 2))); m.set(this.buf); this.buf = m;
+      const m = new Uint8Array(Math.min(PEDACO, CAP_ARQ_MAX - a.tamanho, Math.max(262144, this.buf.length * 2))); m.set(this.buf); this.buf = m;
     }
     this.buf[this.o++] = x;
   }
@@ -209,6 +209,6 @@ export function avisoGuardado(id: string, foto: boolean, recentes: number): { ti
 export const CAP_ARQ_MSG: Record<string, string> = {
   sem_arquivo: "Não recebi nenhum arquivo. No atalho, use \"Codificar em Base64\" na Entrada do atalho.",
   tipo: "Este tipo de arquivo não entra na Caixa (aceitos: fotos, PDF, texto, planilha, documento e vídeo).",
-  grande: "O arquivo passa de 50 MB, o limite da Caixa. Vídeo longo entra por Memórias, no site.",
+  grande: "O arquivo passa de 25 MB. Vídeo maior entra por Memórias, no site.",
   base64: "O arquivo chegou corrompido. Confira se o atalho usa \"Codificar em Base64\".",
 };

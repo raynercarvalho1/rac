@@ -19,4 +19,4 @@ lerPedido (garmin/captura.ts) lê o corpo em fluxo e entrega cada arquivo ao ter
 
 ## Prevenção
 
-Corpo grande em Edge Function se lê em fluxo, nunca com req.json. Antes de subir os limites, medir processamento e memória com o código real.
+Corpo grande em Edge Function se lê em fluxo, nunca com req.json. Nunca responder sem consumir o corpo (descartar): a plataforma segura a conexão até dar 502. Antes de subir os limites, medir processamento e memória com o código real.

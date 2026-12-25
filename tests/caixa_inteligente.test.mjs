@@ -7,7 +7,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { exifJpeg } from "./_exif.mjs";
 import { memExif as memExifServidor } from "../supabase/functions/garmin/nucleo_exif.js";
-import { arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, fraseGuardado, fraseVarios, leituraFoto, lerPedido, nomesDe, tipoPeloConteudo } from "../supabase/functions/garmin/captura.ts";
+import { arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, descartar, fraseGuardado, fraseVarios, leituraFoto, lerPedido, nomesDe, tipoPeloConteudo } from "../supabase/functions/garmin/captura.ts";
 import { gpsDasFotos } from "../supabase/functions/rac-arquivos/servico.ts";
 import { ACOES } from "../supabase/functions/rac-ia/acoes.ts";
 import { temDemo } from "../supabase/functions/rac-ia/demo.ts";
@@ -120,6 +120,10 @@ test("rede parada: o prazo encerra a leitura, entrega o que terminou e aproveita
   const f = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(300, 1)]).toString("base64"), l = []; let k = 0;
   const r = await lerPedido(new ReadableStream({ pull(c) { if (k++) return new Promise(() => {}); c.enqueue(new TextEncoder().encode('{"tipo":"captura","texto":"obs","arquivo":{"nome":"A\\nB","base64":"' + f + "\\n" + f + "\\n" + f.slice(0, 200))); } }), async (a) => { l.push(a); }, { total: 1e6, prazo: 200 });
   assert.deepEqual([r.incompleto, l.length, r.corpo.texto, r.corpo.arquivo.nome], [true, 2, "obs", "A\nB"]);
+});
+test("chave inválida: o corpo é lido e descartado antes de recusar (sem isso a plataforma responde 502)", async () => {
+  let lidos = 0; await descartar(new ReadableStream({ pull(c) { if (lidos === 5) return c.close(); lidos++; c.enqueue(new Uint8Array(1000)); } })); assert.equal(lidos, 5); await descartar(null);
+  assert.match(ler("supabase/functions/garmin/index.ts"), /if \(!dono\) \{ await descartar\(req\.body\); return resp\(/);
 });
 test("GPS das fotos antigas: lê só o começo do original, grava o que tem ponto e responde só contagens", async () => {
   const gravados = [], pedidos = [];

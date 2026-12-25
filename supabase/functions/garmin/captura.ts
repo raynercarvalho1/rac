@@ -180,6 +180,10 @@ export async function lerPedido(fluxo: ReadableStream<Uint8Array> | null, aoArqu
   return r;
 }
 
+/* lê e joga fora: responder sem ler o corpo deixa o envio pendurado na plataforma até dar 502, e o iPhone nunca vê a resposta */
+export async function descartar(fluxo: ReadableStream<Uint8Array> | null): Promise<void> {
+  try { const l = fluxo?.getReader(); while (l && !(await l.read()).done) { /* nada fica na memória */ } } catch (_) { /* a conexão caiu */ }
+}
 export const nomesDe = (nome: unknown) => String(nome ?? "").split(/[\r\n]+/).map((x) => x.trim()).filter(Boolean);
 export type ArquivoAtalho = { ok: true; nome: string; tipo: string; pedacos: Uint8Array[]; tamanho: number } | { ok: false; erro: "sem_arquivo" | "tipo" | "grande" | "base64" };
 /* confere um arquivo lido: o tipo vem do conteúdo, depois do nome, depois do que foi declarado */

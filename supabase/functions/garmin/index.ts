@@ -12,7 +12,7 @@ import { simplificarRota } from "./rotas.ts";
 import { seriesParaGuardar, TIPOS_FORCA } from "./series.ts";
 import { chaveDia, chaveTreino, fatosDia, fatosTreino, linhaManha, type LinhaSeries } from "./saude_ia.ts";
 import { baixarR2, chaveValida, configR2, copiar, listarR2, NOME_COPIA } from "./copia.ts";
-import { type ArquivoLido, arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, fraseGuardado, fraseRepetido, fraseVarios, hashArquivo, type JaGuardado, leituraFoto, lerPedido, nomeSeguro, nomesDe } from "./captura.ts";
+import { type ArquivoLido, arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, descartar, fraseGuardado, fraseRepetido, fraseVarios, hashArquivo, type JaGuardado, leituraFoto, lerPedido, nomeSeguro, nomesDe } from "./captura.ts";
 import { memExif } from "./nucleo_exif.js";
 import { CAMINHOS, INDISPONIVEIS, JANELA_DIAS, formato, lerBodyBatteryIntervalo, lerEstresseIntervalo, lerFcDia, lerPeso, lerSonoIntervalo, lerSpo2Dia } from "./extras.ts";
 
@@ -797,7 +797,7 @@ async function atalho(req: Request) {
   const tok = (req.headers.get("x-rac-atalho") ?? "").trim(), hash = await sha256hex(tok);
   const { data: ps } = await adm.from("pessoal").select("user_id,valor").eq("chave", "atalho");
   const dono = tok.length >= 20 ? (ps ?? []).find((x: any) => x.valor?.hash === hash) as { user_id: string } | undefined : undefined;
-  if (!dono) return resp("Chave do atalho inválida. Crie outra no site: Lista → Siri e a nota do iPhone.", 401);
+  if (!dono) { await descartar(req.body); return resp("Chave do atalho inválida. Crie outra no site: Lista → Siri e a nota do iPhone.", 401); }
   const uid = dono.user_id, hoje = iso(new Date(Date.now() - 3 * 3600e3));
   /* a chave é conferida antes de ler o corpo. Com vários arquivos, cada um sobe ao bucket enquanto os seguintes ainda chegam; o item só nasce no fim, quando se sabe o nome e a observação */
   const envio = envioDeArquivos(adm, uid), lido = await lerPedido(req.body, envio.receber);

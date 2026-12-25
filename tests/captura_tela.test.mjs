@@ -126,6 +126,9 @@ test("arquivo repetido (113): o mesmo conteúdo, com outro nome, não entra de n
     const l = (await bd(pag)).t.captura_itens; assert.equal(l.length, 3); assert.equal(l[1].conteudo, "observação", "o texto vai no primeiro que entrou"); assert.equal(l[2].conteudo, "");
     await pag.evaluate(() => { window.__bd.rede = false; }); await pag.setInputFiles(SEL, pdf("d.pdf", "quatro")); await esperar(pag, () => JSON.parse(localStorage.getItem("rac-fila") || "[]").length === 1);
     await pag.waitForSelector("#capfundo .rac-estado--ok"); await pag.setInputFiles(SEL, pdf("d2.pdf", "quatro")); await esperar(pag, () => /neste aparelho, esperando a internet\. Não guardei/.test(document.querySelector("#capfundo .cap-st").textContent)); assert.equal((await fila(pag)).length, 1);
+    /* o arquivo sumiu do aparelho: escolher de novo recupera */
+    await pag.evaluate(() => capIdbOp("readwrite", (s) => s.clear())); await pag.setInputFiles(SEL, pdf("d3.pdf", "quatro")); await esperar(pag, () => JSON.parse(localStorage.getItem("rac-fila") || "[]").length === 2);
+    await pag.waitForSelector("#capfundo .rac-estado--ok"); await pag.setInputFiles(SEL, [pdf("e.pdf", "cinco"), { name: "x.html", mimeType: "text/html", buffer: Buffer.from("<b>") }, pdf("f.pdf", "seis")]); await esperar(pag, () => /2 de 3 guardados\. Não entrou: x\.html/.test(document.querySelector("#capfundo .cap-st").textContent)); assert.equal((await fila(pag)).length, 4, "um com problema não impede os outros");
     assert.deepEqual(erros, []);
   } finally { await fechar(); }
 });

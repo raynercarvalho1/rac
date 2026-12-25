@@ -802,7 +802,10 @@ async function atalho(req: Request) {
       const { data: r, error } = await adm.rpc("cap_atalho_arquivo", { p_user: uid, p_id: id, p_texto: texto, p_anexo: { path, nome: f.nome, tipo: f.tipo, tamanho: f.bytes.length, hash: await hashArquivo(f.bytes), leitura } });
       const x = (r ?? {}) as { ok?: boolean; erro?: string; recentes?: number; ja_guardado?: JaGuardado };
       if (error || !x.ok || x.ja_guardado) {   /* o mesmo conteúdo já está no RAC (113): a cópia que acabou de subir sai */
-        await adm.storage.from("captura").remove([path]); if (error) throw error; }
+        /* resposta perdida: se o item chegou a ser criado, o arquivo é dele e fica */
+        if (error) { const { data: it, error: e2 } = await adm.from("captura_itens").select("id").eq("id", id).maybeSingle(); if (it || e2) throw error; }
+        const rm = await adm.storage.from("captura").remove([path]); if (error) throw error;
+        if (rm.error) await adm.from("erros").insert({ user_id: uid, origem: "atalho: cópia repetida não saiu", mensagem: rm.error.message, aparelho: "servidor" }); }
       return { id, leitura, ok: !!x.ok, erro: x.erro ?? "erro", recentes: x.recentes ?? 1, ja: x.ja_guardado ?? null };
     };
     /* o aviso que abre no item (categoria casa, tipo guarda); falhar aqui não desfaz nada: o arquivo já está guardado */
@@ -815,7 +818,7 @@ async function atalho(req: Request) {
         catch (e) { falhas.push("não consegui guardar."); await adm.from("erros").insert({ user_id: uid, origem: "atalho: vários arquivos", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); }
       }
       if (feitos.length) await avisar(feitos[feitos.length - 1]);
-      return resp(fraseVarios(feitos.map((g) => g.leitura), falhas, repetidos), feitos.length || repetidos ? 200 : 400);
+      return resp(fraseVarios(feitos.map((g) => g.leitura), falhas, repetidos, texto), feitos.length || repetidos ? 200 : 400);
     }
     /* arquivo do Napper (Conta → Exportar → Registros ou Medidas): entra direto na Olivia, sem passar pela Caixa. Formato que não dá para ler com certeza segue para a Caixa, como qualquer outro */
     let eraNapper = false;

@@ -43,7 +43,7 @@
     Promise.resolve().then(function(){return SB.from("arquivos").select("capturado_em").eq("estado","pronto").is("excluido_em",null).in("capturado_em",ds).limit(500)}).then(sbOk).then(function(l){CXI.datas=(l||[]).map(function(x){return x.capturado_em});if(CXI.datas.length)cxiDes()}).then(null,function(e){CXI.datasK=null;logErro("caixa",e)})}
   function cxiRepetidas(g){var r=NUCLEO.cpParecidas(CAPX.itens.filter(function(i){return cxiCuida(i)&&cxiEhFoto(i)}).map(function(i){var l=cxiLeit(i);return {id:i.id,data:l.data,lat:l.lat,hash:(cxiAnexo(i)||{}).hash,em:i.criado_em}}),CXI.datas);return g.filter(function(i){return r.indexOf(i.id)>=0})}
   function cxiAvisoRepetidas(g){var rep=cxiRepetidas(g);if(!rep.length)return null;var n=rep.length,b=rkBtn("sec",n>1?"Descartar as "+n+" repetidas":"Descartar a repetida");
-    b.onclick=function(){b.disabled=true;rep.reduce(function(p,i){return p.then(function(){return cxMudar(i,"descartado")})},Promise.resolve()).then(cxDesenhar,cxDesenhar)};
+    b.onclick=function(){b.disabled=true;rep.reduce(function(p,i){return p.then(function(){return cxMudar(i,"descartado")})},Promise.resolve()).then(cxDesenhar,function(){})};
     return h("div",{class:"cx-painel cxi-rep"},h("span",null,rkSelo("aviso",n>1?n+" podem ser repetidas":"Pode ser repetida")),h("p",{class:"rac-t-legenda",text:"Mesma data e hora de outra foto que já está no RAC. Confira: fotos em sequência também aparecem aqui."}),g.length>1?h("div",{class:"cxi-fotos"},rep.slice(0,CXI_MINI).map(function(i){return cxMiniatura(cxiAnexo(i))})):null,h("div",{class:"cx-acoes"},b))}
   function cxiProcessar(){if(CXI.lendo)return;var it=CAPX.itens.filter(function(i){return cxiPrecisaLer(i)&&!CXI.ocup["ler:"+i.id]})[0];
     if(!it){cxiMemDatas();cxiAuto();return}

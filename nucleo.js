@@ -4280,7 +4280,7 @@
     if(!String(it.conteudo||"").trim()&&!(Array.isArray(an)&&an.length))er.push("sem conteúdo");
     return {ok:!er.length,erros:er}}
   /* arquivo repetido (113): a frase de quando o mesmo conteúdo já está no RAC. r = {onde, estado, naFila} */
-  function cpRepetidoTexto(r){r=r||{};return "Já está guardado "+(r.naFila?"neste aparelho, esperando a internet":r.onde==="memorias"?"em Memórias":r.estado==="classificado"?"na Caixa de entrada, em Encaminhados":r.estado==="arquivado"?"na Caixa de entrada, em Arquivados":"na Caixa de entrada")+". Não guardei de novo."}
+  function cpRepetidoTexto(r){r=r||{};return "Já está guardado "+(r.naFila?(r.erro?"neste aparelho, com erro de envio (veja na Caixa de entrada)":"neste aparelho, esperando a internet"):r.onde==="memorias"?"em Memórias":r.estado==="classificado"?"na Caixa de entrada, em Encaminhados":r.estado==="arquivado"?"na Caixa de entrada, em Arquivados":"na Caixa de entrada")+". Não guardei de novo."}
   /* fotos pendentes que PODEM ser repetidas: mesmo conteúdo, ou a mesma data e hora (com segundos) de outra pendente ou de uma foto de Memórias. É o caso da mesma foto reenviada com o local, ou em outro formato.
      Só indica, nunca apaga: fotos em sequência também caem no mesmo segundo. Entre pendentes iguais fica de fora a que tem local e, no empate, a mais antiga. fotos = [{id, data, lat, hash, em}], datas = datas das fotos de Memórias */
   function cpParecidas(fotos,datas){var seg=function(d){return String(d||"").replace(" ","T").slice(0,19)},mem={},r=[],ord=(fotos||[]).slice().sort(function(a,b){return (a.lat==null)-(b.lat==null)||String(a.em||"").localeCompare(String(b.em||""))||(a.id<b.id?-1:1)}),vD={},vH={};

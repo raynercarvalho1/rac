@@ -676,4 +676,6 @@ Migration 112; `js/caixa.js`, `js/captura.js`, `js/memorias.js`, `nucleo.js`, fu
 - **Igual é o conteúdo, com o mesmo hash de Memórias.** **Motivo:** o iPhone muda nome e data do arquivo; o mesmo hash deixa conferir na Caixa e em Memórias de uma vez, inclusive depois que a cópia da Caixa sai.
 - **Conteúdo igual é recusado; foto parecida só é avisada.** **Motivo:** a mesma data e hora também acontece em fotos em sequência, e descartar sozinho perderia foto.
 - **Quem decide é o banco, com trava por pessoa** (`cap_repetido`, 113). **Motivo:** dois envios ao mesmo tempo passariam por uma conferência feita fora dele.
+- **Só recusa se o arquivo está mesmo guardado** (o item existe e o objeto está no cofre). **Motivo:** uma gravação interrompida deixaria a pessoa sem a foto e sem poder reenviar.
+- **Foto reduzida pelo site não vale como o original.** **Motivo:** recusar o original deixaria só a versão menor; ele entra de novo pelo atalho.
 - **Descartado e lixeira não contam.** **Motivo:** quem envia de novo quer o arquivo de volta.

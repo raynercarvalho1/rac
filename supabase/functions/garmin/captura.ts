@@ -85,16 +85,17 @@ export async function hashArquivo(bytes: Uint8Array): Promise<string> {
   return await sha(new TextEncoder().encode(await sha(bytes)));
 }
 /* o arquivo já estava no RAC (113, cap_repetido): nada foi guardado de novo, e a frase diz onde está */
+const OBS_FORA = " A observação deste envio não foi acrescentada.";
 export type JaGuardado = { onde?: string; id?: string; estado?: string };
 export function fraseRepetido(foto: boolean, r: JaGuardado, texto: string): string {
   const onde = r.onde === "memorias" ? "em Memórias" : r.estado === "classificado" ? "na Caixa de entrada, em Encaminhados" : r.estado === "arquivado" ? "na Caixa de entrada, em Arquivados" : "na Caixa de entrada";
-  return `${foto ? "Esta foto" : "Este arquivo"} já está ${onde}. Não guardei de novo.` + (texto.trim() ? " A observação não foi guardada." : "");
+  return `${foto ? "Esta foto" : "Este arquivo"} já está ${onde}. Não guardei de novo.` + (texto.trim() ? OBS_FORA : "");
 }
 /* a frase de um envio com vários arquivos: quantos entraram, quantos com local, quantos já estavam no RAC e o que ficou de fora */
-export function fraseVarios(leituras: (Record<string, unknown> | null)[], falhas: string[], repetidos = 0): string {
+export function fraseVarios(leituras: (Record<string, unknown> | null)[], falhas: string[], repetidos = 0, texto = ""): string {
   const n = leituras.length, fotos = leituras.filter(Boolean), local = fotos.filter((l) => l!.lat != null).length, nome = fotos.length === n ? "foto" : "arquivo";
   const p = [n ? `${n} ${nome}${n > 1 ? "s" : ""} na Caixa de entrada` + (fotos.length ? local === fotos.length ? ", com local." : local ? `, ${local} com local.` : ", sem local. Para levar o local, toque em Opções na folha de compartilhar e ligue Localização." : ".") : ""];
-  if (repetidos) p.push(`${repetidos} já ${repetidos > 1 ? "estavam" : "estava"} no RAC e não ${repetidos > 1 ? "entraram" : "entrou"} de novo.`);
+  if (repetidos) p.push(`${repetidos} já ${repetidos > 1 ? "estavam" : "estava"} no RAC e não ${repetidos > 1 ? "entraram" : "entrou"} de novo.` + (!n && texto.trim() ? OBS_FORA : ""));
   if (falhas.length) p.push(`${falhas.length} não ${falhas.length > 1 ? "entraram" : "entrou"}: ${falhas[0]}`);
   return p.filter(Boolean).join(" ");
 }

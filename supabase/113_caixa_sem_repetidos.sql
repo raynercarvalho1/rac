@@ -1,7 +1,8 @@
 -- 113 · Caixa de entrada sem arquivo repetido (pedido do dono, 24/12/2026). ESCRITA, ainda não aplicada. Pode rodar de novo sem erro. Requer a 070, a 071, a 074 e a 112.
 -- O que muda (só funções: nenhuma tabela e nenhuma linha existente muda):
 --   1) cap_repetido: o arquivo já está em Memórias ou na Caixa de quem envia? Compara o CONTEÚDO (o mesmo hash de public.arquivos, js/arquivos.js), não o nome. Só service_role e as funções abaixo.
---      Não conta: o que foi descartado na Caixa e a foto que está na lixeira de Memórias (quem envia de novo quer de volta). Anexo guardado antes desta migration não tem hash: vale nome e tamanho exato, só acima de 100 KB.
+--      Não conta: o que foi descartado na Caixa e a foto que está na lixeira de Memórias (quem envia de novo quer de volta). Anexo guardado antes desta migration não tem hash: vale nome e tamanho exato, só em foto e vídeo acima de 100 KB.
+--      Item cujo arquivo não está mais no cofre também não conta: a recusa só vale com o arquivo guardado de fato.
 --   2) cap_atalho_arquivo: confere antes de criar o item, com trava por pessoa (dois envios ao mesmo tempo não passam juntos). Sem o hash (função garmin antiga) funciona como na 112.
 --   3) cap_repetido_meu: a mesma conferência para o site, sempre de quem está conectado.
 -- Rollback: rodar de novo o bloco 4 da 112; drop function public.cap_repetido_meu(uuid, text[], text, bigint); drop function public.cap_repetido(uuid, uuid, text[], text, bigint);
@@ -9,20 +10,24 @@ begin;
 
 create or replace function public.cap_repetido(p_user uuid, p_ignorar uuid, p_hashes text[], p_nome text, p_tamanho bigint) returns jsonb
   language plpgsql stable security definer set search_path = '' as $$
-declare r record;
+declare r record; v_esp uuid[];
 begin
-  select a.id, m.momento_id into r from public.arquivos a join public.espacos e on e.id = a.espaco_id left join public.mem_midias m on m.arquivo_id = a.id
-   where a.hash = any (p_hashes) and a.estado = 'pronto' and a.excluido_em is null
-     and (e.dono = p_user or exists (select 1 from public.membros b where b.membro = p_user and b.dono = e.casa_de))
+  -- só os espaços em uso onde a pessoa pode editar (as mesmas regras de rac_pode_no_espaco, que depende de quem está conectado): nada de outro espaço influencia a resposta, e o que está num espaço arquivado não impede guardar
+  select array_agg(e.id) into v_esp from public.espacos e where e.arquivado_em is null
+     and (e.dono = p_user or exists (select 1 from public.membros b where b.membro = p_user and b.dono = e.casa_de)
+          or exists (select 1 from public.espaco_membros m where m.espaco_id = e.id and m.user_id = p_user and m.papel in ('administrador', 'editor')));
+  select a.id, m.momento_id into r from public.arquivos a left join public.mem_midias m on m.arquivo_id = a.id
+   where a.hash = any (p_hashes) and a.estado = 'pronto' and a.excluido_em is null and a.espaco_id = any (v_esp)
    order by a.criado_em limit 1;
   if found then return jsonb_build_object('onde', 'memorias', 'id', r.id, 'momento_id', r.momento_id); end if;
   select c.id, c.estado into r from public.captura_itens c
-   where c.criado_por = p_user and c.id is distinct from p_ignorar and c.estado <> 'descartado'
+   where c.criado_por = p_user and c.espaco_id = any (v_esp) and c.id is distinct from p_ignorar and c.estado <> 'descartado'
      and exists (select 1 from jsonb_array_elements(c.anexos) x
-                  where x ->> 'hash' = any (p_hashes)
-                     or (x ->> 'hash' is null and p_tamanho > 102400 and x ->> 'tamanho' = p_tamanho::text and x ->> 'nome' = p_nome))
+                  where (x ->> 'hash' = any (p_hashes)
+                         or (x ->> 'hash' is null and x ->> 'tipo' ~ '^(image|video)/' and p_tamanho > 102400 and x ->> 'tamanho' = p_tamanho::text and x ->> 'nome' = p_nome))
+                    and exists (select 1 from storage.objects o where o.bucket_id = 'captura' and o.name = x ->> 'path'))
      and (c.destino ->> 'modulo' is distinct from 'memorias'
-          or exists (select 1 from public.arquivos a where a.id::text = c.destino ->> 'arquivo_id' and a.estado = 'pronto' and a.excluido_em is null))
+          or exists (select 1 from public.arquivos a where a.id::text = c.destino ->> 'arquivo_id' and a.estado = 'pronto' and a.excluido_em is null and a.espaco_id = any (v_esp)))
    order by (c.estado = 'pendente') desc, c.criado_em limit 1;
   if found then return jsonb_build_object('onde', 'caixa', 'id', r.id, 'estado', r.estado); end if;
   return null;

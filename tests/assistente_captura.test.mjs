@@ -8,7 +8,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import * as RESUMOS from "../supabase/functions/garmin/resumos.ts";
-import { CAP_ARQ_MAX, CAP_ARQ_MSG, arquivoAtalho, nomeSeguro } from "../supabase/functions/garmin/captura.ts";
+import { CAP_ARQ_MAX, CAP_ARQ_MSG, arquivoAtalho as conferir, lerPedido, nomeSeguro } from "../supabase/functions/garmin/captura.ts";
 
 createRequire(import.meta.url)("../nucleo.js");
 const N = globalThis.RACnucleo;
@@ -44,17 +44,19 @@ test("cada registro abre a tela da casa que o mostra, e é marcado casa", () => 
 
 /* ---------- arquivo pelo Atalhos ---------- */
 const b64 = (s) => Buffer.from(s).toString("base64");
-test("arquivo do atalho: tipo aceito, nome seguro, data: e base64url; recusa vazio, tipo estranho, corrompido e grande", () => {
-  const ok = arquivoAtalho({ nome: "Nota fiscal.pdf", tipo: "application/pdf", base64: b64("%PDF-1.4 teste") });
+/* o caminho inteiro de um arquivo: JSON em fluxo, Base64 e conferência */
+const arquivoAtalho = async (arquivo) => { const r = await lerPedido(new Blob([JSON.stringify({ tipo: "captura", arquivo })]).stream(), async () => {}), f = conferir(r.unico, arquivo?.nome, arquivo?.tipo); if (f.ok) f.bytes = Buffer.concat(f.pedacos); return f; };
+test("arquivo do atalho: tipo aceito, nome seguro, data: e base64url; recusa vazio, tipo estranho, corrompido e grande", async () => {
+  const ok = await arquivoAtalho({ nome: "Nota fiscal.pdf", tipo: "application/pdf", base64: b64("%PDF-1.4 teste") });
   assert.equal(ok.ok, true); assert.equal(ok.nome, "Nota-fiscal.pdf"); assert.equal(ok.tipo, "application/pdf"); assert.equal(Buffer.from(ok.bytes).toString(), "%PDF-1.4 teste");
-  const foto = arquivoAtalho({ nome: "IMG_0001.HEIC", base64: "data:image/heic;base64," + b64("abc") });
+  const foto = await arquivoAtalho({ nome: "IMG_0001.HEIC", base64: "data:image/heic;base64," + b64("abc") });
   assert.equal(foto.ok, true); assert.equal(foto.tipo, "image/heic"); assert.equal(foto.nome, "IMG_0001.heic");
-  assert.equal(arquivoAtalho({ nome: "planilha.xlsx", base64: b64("x") }).tipo, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "tipo pela extensão");
-  assert.equal(arquivoAtalho({ nome: "a.txt", tipo: "text/plain", base64: Buffer.from([250, 251]).toString("base64url") }).ok, true);
-  assert.deepEqual(arquivoAtalho(null), { ok: false, erro: "sem_arquivo" });
-  assert.deepEqual(arquivoAtalho({ nome: "x.exe", tipo: "application/x-msdownload", base64: b64("MZ") }), { ok: false, erro: "tipo" });
-  assert.deepEqual(arquivoAtalho({ nome: "a.pdf", base64: "%%%não é base64" }), { ok: false, erro: "base64" });
-  assert.deepEqual(arquivoAtalho({ nome: "a.pdf", base64: "A".repeat(Math.ceil(CAP_ARQ_MAX / 3) * 4 + 12) }), { ok: false, erro: "grande" });
+  assert.equal((await arquivoAtalho({ nome: "planilha.xlsx", base64: b64("x") })).tipo, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "tipo pela extensão");
+  assert.equal((await arquivoAtalho({ nome: "a.txt", tipo: "text/plain", base64: Buffer.from([250, 251]).toString("base64url") })).ok, true);
+  assert.deepEqual(await arquivoAtalho(null), { ok: false, erro: "sem_arquivo" });
+  assert.deepEqual(await arquivoAtalho({ nome: "x.exe", tipo: "application/x-msdownload", base64: b64("MZ") }), { ok: false, erro: "tipo" });
+  assert.deepEqual(await arquivoAtalho({ nome: "a.pdf", base64: "%%%não é base64" }), { ok: false, erro: "base64" });
+  assert.deepEqual(await arquivoAtalho({ nome: "a.pdf", base64: "A".repeat(Math.ceil(CAP_ARQ_MAX / 3) * 4 + 12) }), { ok: false, erro: "grande" });
   for (const e of ["sem_arquivo", "tipo", "grande", "base64"]) assert.ok(CAP_ARQ_MSG[e].length > 10);
 });
 
@@ -70,7 +72,7 @@ test("nome seguro: sem caminho, sem acento, sem caractere estranho, com a extens
 test("função garmin: resumos da casa num laço próprio, marcas separadas, e o arquivo do atalho pela função estreita", () => {
   assert.doesNotMatch(F, /resumos-casa|resumosEnviados-casa|montarCasa\(/, "a casa não recebe resumo (096)");
   assert.match(F, /storage\.from\("captura"\)\.upload\(/); assert.match(F, /cap_atalho_arquivo/); assert.match(F, /cap_atalho_espaco/);
-  assert.match(F, /storage\.from\("captura"\)\.remove\(\[path\]\)/, "falhou ao criar o item: o arquivo enviado sai do bucket");
+  assert.match(F, /storage\.from\("captura"\)\.remove\(\[s\.path\]\)/, "falhou ao criar o item: o arquivo enviado sai do bucket");
 });
 
 test("site: a Fernanda não tem painel de notificações; o dono guarda e-mail na Caixa sem copiar o corpo", () => {

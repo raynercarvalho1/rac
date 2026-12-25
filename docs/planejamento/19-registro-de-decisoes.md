@@ -669,7 +669,7 @@ Migration 112; `js/caixa.js`, `js/captura.js`, `js/memorias.js`, `nucleo.js`, fu
 - **Quem decide se é documento é o aparelho, sem IA** (`cpPareceDocumento`); a dúvida vira botão. **Motivo:** foto de família não vai à IA, e o custo fica só no papel.
 - **Uma leitura automática por item, com a marca gravada antes da chamada.** **Motivo:** fechar o app no meio não pode cobrar duas vezes.
 - **`caixa.identificar` usa o Sonnet.** **Motivo:** dose de remédio manuscrita não admite o erro do modelo menor; custa cerca de um centavo de dólar por leitura.
-- **Várias fotos = o atalho repete o envio.** **Motivo:** cada arquivo tem o próprio item e o próprio limite de 10 MB; uma falha não derruba as outras.
+- **Várias fotos = o atalho repete o envio.** **Motivo:** cada arquivo tem o próprio item e o próprio limite (25 MB desde 25/12/2026, seção 42); uma falha não derruba as outras.
 - **A observação escrita com a foto vira a legenda,** e a limpeza de 30 dias só apaga o que já foi copiado.
 
 ## 41. Caixa de entrada sem arquivo repetido (24/12/2026)
@@ -678,3 +678,9 @@ Migration 112; `js/caixa.js`, `js/captura.js`, `js/memorias.js`, `nucleo.js`, fu
 - **Quem decide é o banco, com trava por pessoa** (`cap_repetido`, 113). **Motivo:** dois envios ao mesmo tempo passariam por uma conferência feita fora dele.
 - **Descartado e lixeira não contam.** **Motivo:** quem envia de novo quer o arquivo de volta.
 - **Item sem o arquivo no armazenamento não conta.** **Motivo:** se o envio falhou no meio, recusar o reenvio perderia o arquivo.
+
+## 42. Atalho RAC guarda: envio lido em fluxo (25/12/2026)
+- **O pedido é lido aos poucos e cada arquivo sobe ao terminar** (`lerPedido`, `garmin/captura.ts`). **Motivo:** o Atalhos junta tudo num JSON só; lido inteiro, um envio de 95 a 100 MB derrubava a função por memória.
+- **Sem limite de quantidade; 150 MB por envio e 25 MB por arquivo.** **Motivo:** a plataforma encerra a função com 256 MB de memória ou 2 s de processamento; medido no Deno local, 150 MB ficam com folga (100 MB quando o Base64 vem quebrado em linhas, que custa mais). O que passa do total é pulado e a resposta diz quantos foram lidos.
+- **O item nasce só no fim do envio.** **Motivo:** o nome e a observação podem vir depois dos arquivos no JSON. Se a conexão cai, o que já terminou é guardado.
+- **A chave é conferida antes de ler o corpo.** **Motivo:** quem não tem a chave não gasta o processamento da função.

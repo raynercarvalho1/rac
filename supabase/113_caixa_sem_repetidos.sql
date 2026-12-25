@@ -1,7 +1,7 @@
--- 113 · Caixa de entrada sem arquivo repetido (pedido do dono, 24/12/2026). ESCRITA, ainda não aplicada. Pode rodar de novo sem erro. Requer a 070, a 071, a 074 e a 112.
+-- 113 · Caixa de entrada sem arquivo repetido (pedido do dono, 24/12/2026). APLICADA em 25/12/2026. Pode rodar de novo sem erro. Requer a 070, a 071, a 074 e a 112.
 -- O que muda (só funções: nenhuma tabela e nenhuma linha existente muda):
 --   1) cap_repetido: o arquivo já está em Memórias ou na Caixa de quem envia? Compara o CONTEÚDO (o mesmo hash de public.arquivos, js/arquivos.js), não o nome. Só service_role e as funções abaixo.
---      Não conta: o que foi descartado na Caixa e a foto que está na lixeira de Memórias (quem envia de novo quer de volta). Anexo guardado antes desta migration não tem hash: vale nome e tamanho exato, só acima de 100 KB.
+--      Não conta: o que foi descartado na Caixa e a foto que está na lixeira de Memórias (quem envia de novo quer de volta). Também não conta o item cujo arquivo não está no bucket (o envio falhou no meio): recusar o reenvio perderia o arquivo. Anexo guardado antes desta migration não tem hash: vale nome e tamanho exato, só acima de 100 KB.
 --   2) cap_atalho_arquivo: confere antes de criar o item, com trava por pessoa (dois envios ao mesmo tempo não passam juntos). Sem o hash (função garmin antiga) funciona como na 112.
 --   3) cap_repetido_meu: a mesma conferência para o site, sempre de quem está conectado.
 -- Rollback: rodar de novo o bloco 4 da 112; drop function public.cap_repetido_meu(uuid, text[], text, bigint); drop function public.cap_repetido(uuid, uuid, text[], text, bigint);
@@ -19,8 +19,9 @@ begin
   select c.id, c.estado into r from public.captura_itens c
    where c.criado_por = p_user and c.id is distinct from p_ignorar and c.estado <> 'descartado'
      and exists (select 1 from jsonb_array_elements(c.anexos) x
-                  where x ->> 'hash' = any (p_hashes)
+                  where (x ->> 'hash' = any (p_hashes)
                      or (x ->> 'hash' is null and p_tamanho > 102400 and x ->> 'tamanho' = p_tamanho::text and x ->> 'nome' = p_nome))
+                    and exists (select 1 from storage.objects o where o.bucket_id = 'captura' and o.name = x ->> 'path'))
      and (c.destino ->> 'modulo' is distinct from 'memorias'
           or exists (select 1 from public.arquivos a where a.id::text = c.destino ->> 'arquivo_id' and a.estado = 'pronto' and a.excluido_em is null))
    order by (c.estado = 'pendente') desc, c.criado_em limit 1;

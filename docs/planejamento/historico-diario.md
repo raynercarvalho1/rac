@@ -4278,3 +4278,19 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - O dono envia as fotos pelo atalho e confere no iPhone a resposta de foto já guardada.
+
+## 25/12/2026 · Caixa de entrada sem arquivo repetido: revisão e banco
+
+### 1. O que fizemos
+
+- Lote de 24/12 retomado (o PR anterior tinha parado com o CI reprovado). As revisões acharam uma perda possível: item cujo arquivo não chegou ao armazenamento fazia o reenvio ser recusado. A 113 passou a exigir que o arquivo exista.
+- A Caixa também avisa documento repetido e o que foi guardado sem internet; o aviso se atualiza ao reabrir; no envio de vários, um arquivo com problema não segura os outros.
+- Migration 113 aplicada e conferida em produção.
+
+### 2. O que estamos fazendo
+
+- Merge, função `garmin` e site 2026-12-24.3, nesta ordem.
+
+### 3. O que vamos fazer
+
+- O dono envia as fotos pelo atalho e confere no iPhone a resposta de foto já guardada.

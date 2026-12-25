@@ -91,10 +91,10 @@ export function fraseRepetido(foto: boolean, r: JaGuardado, texto: string): stri
   return `${foto ? "Esta foto" : "Este arquivo"} já está ${onde}. Não guardei de novo.` + (texto.trim() ? " A observação não foi guardada." : "");
 }
 /* a frase de um envio com vários arquivos: quantos entraram, quantos com local, quantos já estavam no RAC e o que ficou de fora */
-export function fraseVarios(leituras: (Record<string, unknown> | null)[], falhas: string[], repetidos = 0): string {
+export function fraseVarios(leituras: (Record<string, unknown> | null)[], falhas: string[], repetidos = 0, texto = ""): string {
   const n = leituras.length, fotos = leituras.filter(Boolean), local = fotos.filter((l) => l!.lat != null).length, nome = fotos.length === n ? "foto" : "arquivo";
   const p = [n ? `${n} ${nome}${n > 1 ? "s" : ""} na Caixa de entrada` + (fotos.length ? local === fotos.length ? ", com local." : local ? `, ${local} com local.` : ", sem local. Para levar o local, toque em Opções na folha de compartilhar e ligue Localização." : ".") : ""];
-  if (repetidos) p.push(`${repetidos} já ${repetidos > 1 ? "estavam" : "estava"} no RAC e não ${repetidos > 1 ? "entraram" : "entrou"} de novo.`);
+  if (repetidos) p.push(`${repetidos} já ${repetidos > 1 ? "estavam" : "estava"} no RAC e não ${repetidos > 1 ? "entraram" : "entrou"} de novo.` + (!n && texto.trim() ? " A observação não foi guardada." : ""));
   if (falhas.length) p.push(`${falhas.length} não ${falhas.length > 1 ? "entraram" : "entrou"}: ${falhas[0]}`);
   return p.filter(Boolean).join(" ");
 }

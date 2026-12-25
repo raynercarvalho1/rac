@@ -677,3 +677,4 @@ Migration 112; `js/caixa.js`, `js/captura.js`, `js/memorias.js`, `nucleo.js`, fu
 - **Conteúdo igual é recusado; foto parecida só é avisada.** **Motivo:** a mesma data e hora também acontece em fotos em sequência, e descartar sozinho perderia foto.
 - **Quem decide é o banco, com trava por pessoa** (`cap_repetido`, 113). **Motivo:** dois envios ao mesmo tempo passariam por uma conferência feita fora dele.
 - **Descartado e lixeira não contam.** **Motivo:** quem envia de novo quer o arquivo de volta.
+- **Item sem o arquivo no armazenamento não conta.** **Motivo:** se o envio falhou no meio, recusar o reenvio perderia o arquivo.

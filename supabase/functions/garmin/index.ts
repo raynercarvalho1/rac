@@ -815,7 +815,7 @@ async function atalho(req: Request) {
         catch (e) { falhas.push("não consegui guardar."); await adm.from("erros").insert({ user_id: uid, origem: "atalho: vários arquivos", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); }
       }
       if (feitos.length) await avisar(feitos[feitos.length - 1]);
-      return resp(fraseVarios(feitos.map((g) => g.leitura), falhas, repetidos), feitos.length || repetidos ? 200 : 400);
+      return resp(fraseVarios(feitos.map((g) => g.leitura), falhas, repetidos, texto), feitos.length || repetidos ? 200 : 400);
     }
     /* arquivo do Napper (Conta → Exportar → Registros ou Medidas): entra direto na Olivia, sem passar pela Caixa. Formato que não dá para ler com certeza segue para a Caixa, como qualquer outro */
     let eraNapper = false;

@@ -4280,11 +4280,11 @@
     if(!String(it.conteudo||"").trim()&&!(Array.isArray(an)&&an.length))er.push("sem conteúdo");
     return {ok:!er.length,erros:er}}
   /* arquivo repetido (113): a frase de quando o mesmo conteúdo já está no RAC. r = {onde, estado, naFila} */
-  function cpRepetidoTexto(r){r=r||{};return "Já está guardado "+(r.naFila?"neste aparelho, esperando a internet":r.onde==="memorias"?"em Memórias":r.estado==="classificado"?"na Caixa de entrada, em Encaminhados":r.estado==="arquivado"?"na Caixa de entrada, em Arquivados":"na Caixa de entrada")+". Não guardei de novo."}
+  function cpRepetidoTexto(r){r=r||{};return "Já está guardado "+(r.naFila?r.erro?"neste aparelho, mas não subiu: abra a Caixa de entrada e tente de novo":"neste aparelho, esperando a internet":r.onde==="memorias"?"em Memórias":r.estado==="classificado"?"na Caixa de entrada, em Encaminhados":r.estado==="arquivado"?"na Caixa de entrada, em Arquivados":"na Caixa de entrada")+". Não guardei de novo."}
   /* fotos pendentes que PODEM ser repetidas: mesmo conteúdo, ou a mesma data e hora (com segundos) de outra pendente ou de uma foto de Memórias. É o caso da mesma foto reenviada com o local, ou em outro formato.
-     Só indica, nunca apaga: fotos em sequência também caem no mesmo segundo. Entre pendentes iguais fica de fora a que tem local e, no empate, a mais antiga. fotos = [{id, data, lat, hash, em}], datas = datas das fotos de Memórias */
-  function cpParecidas(fotos,datas){var seg=function(d){return String(d||"").replace(" ","T").slice(0,19)},mem={},r=[],ord=(fotos||[]).slice().sort(function(a,b){return (a.lat==null)-(b.lat==null)||String(a.em||"").localeCompare(String(b.em||""))||(a.id<b.id?-1:1)}),vD={},vH={};
-    (datas||[]).forEach(function(d){if(seg(d).length===19)mem[seg(d)]=1});
+     Só indica, nunca apaga: fotos em sequência também caem no mesmo segundo. Entre pendentes iguais fica de fora a que tem local e, no empate, a mais antiga. fotos = [{id, data, lat, hash, em}], datas = datas das fotos de Memórias, hashes = conteúdos que já estão em Memórias ou em itens já resolvidos da Caixa */
+  function cpParecidas(fotos,datas,hashes){var seg=function(d){return String(d||"").replace(" ","T").slice(0,19)},mem={},r=[],ord=(fotos||[]).slice().sort(function(a,b){return (a.lat==null)-(b.lat==null)||String(a.em||"").localeCompare(String(b.em||""))||(a.id<b.id?-1:1)}),vD={},vH={};
+    (datas||[]).forEach(function(d){if(seg(d).length===19)mem[seg(d)]=1});(hashes||[]).forEach(function(x){if(x)vH[x]=1});
     ord.forEach(function(f){var d=seg(f.data);if(d.length!==19)d="";if((d&&(mem[d]||vD[d]))||(f.hash&&vH[f.hash]))r.push(f.id);if(d)vD[d]=1;if(f.hash)vH[f.hash]=1});return r}
   /* a caixa: do mais novo ao mais antigo, e quantos pendentes já passaram de 3 dias (o lembrete suave da própria página) */
   function cpOrdenar(l){return (l||[]).slice().sort(function(a,b){return String(b.criado_em||"").localeCompare(String(a.criado_em||""))||(a.id<b.id?-1:1)})}

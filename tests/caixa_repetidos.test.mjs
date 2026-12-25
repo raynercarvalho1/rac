@@ -20,13 +20,14 @@ test("as frases dizem onde está e que nada foi guardado de novo", () => {
   assert.match(fraseRepetido(false, { onde: "caixa", estado: "classificado" }, "obs"), /^Este arquivo já está na Caixa de entrada, em Encaminhados\. Não guardei de novo\. A observação não foi guardada\.$/);
   assert.equal(fraseVarios([{ lat: 1 }, { lat: 1 }], [], 1), "2 fotos na Caixa de entrada, com local. 1 já estava no RAC e não entrou de novo.");
   assert.equal(fraseVarios([], [], 3), "3 já estavam no RAC e não entraram de novo.");
+  assert.match(fraseVarios([], [], 2, "obs"), /A observação não foi guardada\.$/); assert.doesNotMatch(fraseVarios([null], [], 1, "obs"), /observação/); assert.match(N.cpRepetidoTexto({ naFila: true, erro: true }), /não subiu/);
   assert.match(N.cpRepetidoTexto({ onde: "memorias" }), /em Memórias\. Não guardei/); assert.match(N.cpRepetidoTexto({ naFila: true }), /neste aparelho/);
 });
 test("foto parecida: mesmo segundo de outra pendente ou de Memórias; a que tem local fica; sem data não acusa", () => {
   const f = (id, data, lat = null, em = id) => ({ id, data, lat, em });
   assert.deepEqual(N.cpParecidas([f("1", "2026-12-24T10:00:00"), f("2", "2026-12-24T10:00:00", -10), f("3", "2026-12-24T10:00:01")], []), ["1"]);
   assert.deepEqual(N.cpParecidas([f("1", "2026-12-24T10:00:00")], ["2026-12-24T10:00:00"]), ["1"]); assert.deepEqual(N.cpParecidas([f("1", null), f("2", null)], [null]), []);
-  assert.deepEqual(N.cpParecidas([{ id: "1", hash: "a", em: "1" }, { id: "2", hash: "a", em: "2" }], null), ["2"]);
+  assert.deepEqual(N.cpParecidas([{ id: "1", hash: "a", em: "1" }, { id: "2", hash: "a", em: "2" }], null), ["2"]); assert.deepEqual(N.cpParecidas([{ id: "1", hash: "a", em: "1" }, { id: "2", em: "2" }], null, ["a"]), ["1"]);
 });
 test("a função apaga a cópia que subiu e não manda aviso quando o arquivo já existe", () => {
   const G = ler("supabase/functions/garmin/index.ts"); assert.match(G, /hash: await hashArquivo\(f\.bytes\)/); assert.match(G, /if \(error \|\| !x\.ok \|\| x\.ja_guardado\) \{[^\n]*\n\s*await adm\.storage\.from\("captura"\)\.remove\(\[path\]\)/);
@@ -48,7 +49,8 @@ const com = async (db, uid, sql, params = [], papel = "authenticated") => { awai
 test("113: conteúdo igual não cria item; descartado e lixeira voltam a entrar; antigo sem hash vale nome e tamanho; ninguém consulta o de outro", { skip: !PGlite, timeout: 120000 }, async () => {
   const db = await banco(), pess = (await db.query("select id from public.espacos where dono = $1 and tipo = 'pessoal'", [R])).rows[0].id, casa = (await db.query("select id from public.espacos where casa_de = $1", [R])).rows[0].id;
   const A = "a".repeat(64), B = "b".repeat(64), C = "c".repeat(64);
-  const guarda = async (n, hash, o = {}) => (await com(db, R, "select public.cap_atalho_arquivo($1,$2,'',$3) as r", [R, u(n), { path: `${pess}/${R}/${u(n)}/f.jpg`, nome: "f.jpg", tipo: "image/jpeg", tamanho: 9, ...(hash ? { hash } : {}), ...o }], "service_role"))[0].r;
+  const guarda = async (n, hash, o = {}) => { const cam = `${pess}/${R}/${u(n)}/f.jpg`; await db.query("insert into storage.objects (bucket_id, name) values ('captura', $1)", [cam]);   /* a função sobe o arquivo antes de criar o item, e apaga a cópia recusada */
+    const r = (await com(db, R, "select public.cap_atalho_arquivo($1,$2,'',$3) as r", [R, u(n), { path: cam, nome: "f.jpg", tipo: "image/jpeg", tamanho: 9, ...(hash ? { hash } : {}), ...o }], "service_role"))[0].r; if (!r.ok || r.ja_guardado) await db.query("delete from storage.objects where name = $1", [cam]); return r; };
   const total = async () => (await db.query("select count(*)::int n from public.captura_itens")).rows[0].n;
   assert.equal((await guarda(1, A)).repetido, false); assert.equal((await db.query("select anexos -> 0 ->> 'hash' h from public.captura_itens")).rows[0].h, A);
   assert.deepEqual((await guarda(2, A, { nome: "outro-nome.jpg" })).ja_guardado, { onde: "caixa", id: u(1), estado: "pendente" }); assert.equal(await total(), 1);
@@ -61,6 +63,8 @@ test("113: conteúdo igual não cria item; descartado e lixeira voltam a entrar;
   await db.query("update public.arquivos set excluido_em = now(), excluido_por = $2 where id = $1", [u(11), R]); assert.equal((await guarda(6, C)).repetido, false, "na lixeira de Memórias não conta");
   /* anexo antigo, sem hash */
   await guarda(7, null, { nome: "IMG_7.heic", tamanho: 2000001 }); assert.equal((await guarda(8, "d".repeat(64), { nome: "IMG_7.heic", tamanho: 2000001 })).ja_guardado.id, u(7)); assert.equal((await guarda(8, "d".repeat(64), { nome: "IMG_7.heic", tamanho: 2000002 })).repetido, false);
+  /* item sem o arquivo no bucket (o envio falhou no meio): o reenvio entra, senão o arquivo se perderia */
+  const E = "e".repeat(64); await guarda(9, E); await db.query("delete from storage.objects where name like $1", ["%" + u(9) + "%"]); assert.equal((await guarda(10, E)).repetido, false);
   /* o site */
   const meu = (uid, ig, h) => com(db, uid, "select public.cap_repetido_meu($1,$2,'x.jpg',5) as r", [ig, [h]]).then((l) => l[0].r);
   assert.equal((await meu(R, null, B)).id, u(3)); assert.equal(await meu(R, u(3), B), null, "a própria tentativa não se acusa"); assert.equal(await meu(F, null, B), null, "a Caixa é só do autor"); assert.equal(await meu(X, null, C), null);

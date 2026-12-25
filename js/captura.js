@@ -34,11 +34,11 @@
   function capPreparar(f){return capExif(f).then(function(ex){return (ex&&ex.data&&f.size<=10485760?Promise.resolve(f):encolher(f)).then(function(b){var nome=(b.name||f.name||"").trim()||("foto-"+Date.now()+".jpg");if(!/\.[A-Za-z0-9]{1,5}$/.test(nome))nome+=/^image\//.test(b.type||"")?".jpg":"";
       var tipo=NUCLEO.cpMimeDe(nome,b.type||f.type),v=NUCLEO.cpArquivoOk({nome:nome,tipo:tipo,tamanho:b.size});if(!v.ok)throw new Error(v.motivo);var r={blob:b,nome:nome,tipo:v.mime,leitura:ex&&b!==f?{v:1,data:ex.data,lat:ex.lat,lon:ex.lon}:null};
       return capHash(f).then(function(x){r.hash=x;return b===f?x:capHash(b)}).then(function(x){r.hashFinal=x;return r})})})}
-  /* ---------- arquivo repetido (113) ---------- o mesmo CONTEÚDO já está na fila deste aparelho, na Caixa ou em Memórias? null = não, ou não deu para conferir (sem internet): aí guarda, e a Caixa avisa depois */
+  /* ---------- arquivo repetido (113) ---------- o mesmo CONTEÚDO já está na fila deste aparelho, na Caixa ou em Memórias? null = não, ou não deu para conferir (sem internet): aí guarda, e a Caixa avisa depois (cxiAvisoRepetidas) */
   function capHash(b){return precisa(["arquivos"]).then(function(){return RACarquivos.hashArquivo(b)}).then(null,function(){return null})}
   function capRepetido(id,p){var hs=[p.hash,p.hashFinal].filter(Boolean);if(!hs.length)return Promise.resolve(null);
     var f=NUCLEO.cpFilaItens(filaLer()).filter(function(i){return i.id!==id&&(i.dados.anexos||[]).some(function(a){return a.hash&&hs.indexOf(a.hash)>=0})})[0];
-    if(f)return Promise.resolve({onde:"caixa",id:f.id,naFila:true});if(navigator.onLine===false)return Promise.resolve(null);
+    if(f)return Promise.resolve({onde:"caixa",id:f.id,naFila:true,erro:!!f.erro});if(navigator.onLine===false)return Promise.resolve(null);
     return Promise.resolve().then(function(){return SB.rpc("cap_repetido_meu",{p_ignorar:id,p_hashes:hs,p_nome:p.nome,p_tamanho:p.blob.size})}).then(sbOk).then(function(r){return r&&r.onde?r:null},function(){return null})}
   /* ---------- criar um item pendente: o ponto único de entrada (campo, foto, arquivo e compartilhar) ---------- */
   function capCriar(o){o=o||{};var texto=String(o.texto||"").trim(),files=(o.arquivos||[]).slice(0,1);
@@ -80,16 +80,17 @@
     function ocupado(sim){[txt,tipo,bFoto,bArq,bOk].forEach(function(e){e.disabled=!!sim})}
     function mostrar(no){st.innerHTML="";if(no)st.appendChild(no)}
     /* várias fotos ou arquivos de uma vez: um item para cada (a Caixa junta as fotos do mesmo passeio); o texto vai no primeiro */
-    function enviarVarios(fs){if(enviando)return;var n=0,rep=0,usou=false,t=txt.value;enviando=true;ocupado(true);
-      fs.reduce(function(p,f){return p.then(function(){mostrar(rkEstado("carregando","Guardando "+(n+rep+1)+" de "+fs.length+"…"));return capCriar({texto:usou?"":t,tipo:tipo.value,arquivos:[f],origem:opc.origem||"app"}).then(function(r){if(r&&r.repetido)rep++;else{n++;usou=true}})})},Promise.resolve()).then(null,function(e){return e||new Error("falhou")}).then(function(e){enviando=false;ocupado(false);
+    function enviarVarios(fs){if(enviando)return;var n=0,rep=0,ruins=[],usou=false,t=txt.value;enviando=true;ocupado(true);
+      fs.reduce(function(p,f){return p.then(function(){mostrar(rkEstado("carregando","Guardando "+(n+rep+ruins.length+1)+" de "+fs.length+"…"));return capCriar({texto:usou?"":t,tipo:tipo.value,arquivos:[f],origem:opc.origem||"app"}).then(function(r){if(r&&r.repetido)rep++;else{n++;usou=true}},function(e){ruins.push((f.name||"arquivo")+": "+(e&&e.message||"falhou"))})})},Promise.resolve()).then(function(){   /* um arquivo com problema não segura os outros */
+        enviando=false;ocupado(false);
         if(n){txt.value="";tipo.value="";if(rasc)rasc.limpar()}
         var ir=h("a",{class:"rac-btn rac-btn--pri",href:"#caixa"},"Abrir a Caixa"),jaTem=rep?(rep===1?" 1 já estava no RAC e não entrou de novo.":" "+rep+" já estavam no RAC e não entraram de novo."):"";ir.onclick=function(){if(opc.fechar)opc.fechar()};
-        mostrar(e instanceof Error?rkEstado("erro",n+" de "+fs.length+" guardados."+jaTem+" O seguinte falhou: "+e.message+" Pode escolher todos de novo: os que já entraram não se repetem.",n?ir:null):n?rkEstado("ok",(n===1?"1 arquivo guardado":n+" arquivos guardados")+" na Caixa de entrada."+jaTem+" Falta você decidir o destino.",ir):rkEstado("ok","Nada novo: os "+rep+" arquivos já estavam no RAC e não entraram de novo.",ir))})}
+        mostrar(ruins.length?rkEstado("erro",n+" de "+fs.length+" guardados."+jaTem+" "+(ruins.length===1?"Não entrou: ":ruins.length+" não entraram. O primeiro: ")+ruins[0],n?ir:null):n?rkEstado("ok",(n===1?"1 arquivo guardado":n+" arquivos guardados")+" na Caixa de entrada."+jaTem+" Falta você decidir o destino.",ir):rkEstado("ok","Nada novo: os "+rep+" arquivos já estavam no RAC e não entraram de novo.",ir))})}
     function enviar(arquivos){if(arquivos.length>1){enviarVarios(arquivos);return}var t=txt.value;if(enviando)return;if(!t.trim()&&!arquivos.length){txt.focus();return}
       enviando=true;if(!tentativa)tentativa=novoId();ocupado(true);mostrar(rkEstado("carregando","Guardando…"));
       if(rasc)rasc.salvar();
       capCriar({id:tentativa,texto:t,tipo:tipo.value,arquivos:arquivos,origem:opc.origem||"app"}).then(function(r){
-        if(r.repetido){var x=r.repetido,ver=x.naFila?null:h("a",{class:"rac-btn rac-btn--pri",href:x.onde==="memorias"?"#memorias/"+(x.momento_id?"momento/"+x.momento_id:"ver/"+x.id):"#caixa/"+x.id},"Ver onde está");if(ver)ver.onclick=function(){if(opc.fechar)opc.fechar()};
+        if(r.repetido){var x=r.repetido,ver=x.naFila&&!x.erro?null:h("a",{class:"rac-btn rac-btn--pri",href:x.onde==="memorias"?"#memorias/"+(x.momento_id?"momento/"+x.momento_id:"ver/"+x.id):"#caixa/"+x.id},"Ver onde está");if(ver)ver.onclick=function(){if(opc.fechar)opc.fechar()};
           tentativa=null;enviando=false;ocupado(false);mostrar(rkEstado("ok",NUCLEO.cpRepetidoTexto(x)+(t.trim()?" O texto continua aqui: toque em Guardar para anotar só ele.":""),ver));return}
         txt.value="";tipo.value="";tentativa=null;enviando=false;if(rasc)rasc.limpar();
         var s=r.item.sugestao||{},trecho=NUCLEO.cpTitulo(r.item.conteudo,r.item.anexos,60)||"item",ir=h("a",{class:"rac-btn rac-btn--pri",href:"#caixa/"+r.id},"Abrir este item");ir.onclick=function(){if(opc.fechar)opc.fechar()};
@@ -173,7 +174,8 @@
     var cab=h("div",{class:"cx-cab"},RACcat.deMeta({tipo:it.tipo}),
       h("div",{class:"cx-corpo-item"},h("b",{class:"rac-t-cartao",text:cxTitulo(it)}),h("span",{class:"rac-t-legenda",text:NUCLEO.CP_TIPO_ROTULO[it.tipo]+" · "+cxQuando(it.criado_em)+(anexo?" · "+anexo.nome:"")+(it._local?" · ⏳ sincronizando":"")})));
     if(anexo&&anexo.path)cab.appendChild(cxMiniatura(anexo));
-    var c=h("div",{class:"rac-card cx-item","data-id":it.id},cab),ac=h("div",{class:"cx-acoes"});
+    var c=h("div",{class:"rac-card cx-item","data-id":it.id},cab),ac=h("div",{class:"cx-acoes"}),rp=it.estado==="pendente"&&anexo&&typeof cxiAvisoRepetidas==="function"?cxiAvisoRepetidas([it]):null;
+    if(rp)c.appendChild(rp);
     if(it.conteudo&&it.conteudo.length>cxTitulo(it).length+3)c.appendChild(h("p",{class:"rac-t-sec cx-texto",text:it.conteudo.length>400?it.conteudo.slice(0,400)+"…":it.conteudo}));
     if(it.estado==="pendente"){var s=sug.sugestao;c.appendChild(h("p",{class:"rac-t-legenda cx-sug"},"Sugestão: ",h("b",{text:s.rotulo}),"  ·  "+s.motivo));
       var ok=rkBtn("pri","✓ "+s.rotulo),alt=rkBtn("sec",aberto?"Fechar":"Alterar e conferir"),desc=rkBtn("ter","Descartar");
@@ -257,7 +259,7 @@
     else if(d.modulo==="lembretes")p=p.then(function(){pessoalGravar("lembretes",(PESSOAL.lembretes||[]).filter(function(l){return l.id!==d.id}))});
     else if(d.modulo==="biblioteca")p=p.then(function(){return bancoOuFila({t:"biblioteca_itens",acao:"delete",id:d.id,reter:true})});
     else if(d.modulo==="memorias"||d.modulo==="registros")p=precisa(["caixa"]).then(function(){return d.modulo==="memorias"?cxiDesfazerMemoria(d):cxiDesfazerRegistro(d)});
-    return p.then(function(){return cxMudar(it,"pendente")}).then(function(){CAPX.filtro="pendente";CAPX.msg={tipo:"ok",titulo:"Desfeito",texto:"O item voltou para os pendentes."};cxDesenhar()},function(e){if(botao)botao.disabled=false;CAPX.msg={tipo:"erro",titulo:"Não consegui desfazer",texto:e&&e.message};cxDesenhar()})}
+    return p.then(function(){return cxMudar(it,"pendente")}).then(function(){CAPX.filtro="pendente";CAPX.msg={tipo:"ok",titulo:"Desfeito",texto:"O item voltou para os pendentes."};cxDesenhar();if(typeof cxiAbrir==="function")cxiAbrir()},function(e){if(botao)botao.disabled=false;CAPX.msg={tipo:"erro",titulo:"Não consegui desfazer",texto:e&&e.message};cxDesenhar()})}
   /* EXCLUIR DE VEZ (só arquivado ou descartado): apaga a linha e o arquivo; o banco não deixa apagar arquivo que a Biblioteca ainda usa */
   function cxExcluir(it){var paths=(it.anexos||[]).map(function(a){return a.path});
     Promise.resolve(paths.length?SB.storage.from("captura").remove(paths):null).then(function(){return bancoOuFila({t:"captura_itens",acao:"delete",id:it.id,reter:true})}).then(function(){CAPX.itens=CAPX.itens.filter(function(i){return i.id!==it.id});cxDesenhar()},function(e){CAPX.msg={tipo:"erro",titulo:"Não consegui excluir",texto:e&&e.message};cxDesenhar()})}

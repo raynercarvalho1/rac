@@ -1,8 +1,28 @@
 {
- "coletado": "2026-12-26T09:50:59.741536+00:00",
+ "coletado": "2026-12-26T17:38:54.194090+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Dodgers Sign Abraham Toro To Minors Contract",
+   "link": "https://www.mlbtraderumors.com/2026/12/dodgers-sign-abraham-toro-to-minors-contract.html",
+   "data": "2026-12-26T15:37:21+00:00",
+   "resumo": "The Dodgers signed infielder Abraham Toro to a minor league deal, Daniel Alvarez-Montes of El Extrabase reports. The contract includes an invitation to the Dodgers’ big league spring camp. The Athletic’s Fabian Ardaya adds that Toro will make $1.2MM if he makes Los Angeles’…",
+   "tags": [
+    "Los Angeles Dodgers",
+    "Transactions",
+    "Abraham Toro"
+   ]
+  },
+  {
+   "t": "The Opener: Gurriel, Red Sox, Ruth",
+   "link": "https://www.mlbtraderumors.com/2026/12/the-opener-gurriel-red-sox-ruth.html",
+   "data": "2026-12-26T14:18:55+00:00",
+   "resumo": "Happy birthday to Hall-of-Famers Carlton Fisk and Ozzie Smith, who respectively turn 79 and 72 years old today. Fisk hit 376 homers over 24 seasons with the Red Sox and White Sox, while amassing 11 All-Star nods, three Silver Slugger Awards, and one of the most famous home runs…",
+   "tags": [
+    "The Opener"
+   ]
+  },
   {
    "t": "T.R. Sullivan: A Retrospective On The Nolan Ryan-Jim Fregosi Trade",
    "link": "https://www.mlbtraderumors.com/2026/12/t-r-sullivan-a-retrospective-on-the-nolan-ryan-jim-fregosi-trade.html",
@@ -132,32 +152,20 @@
     "Transactions",
     "Tomoyuki Sugano"
    ]
-  },
-  {
-   "t": "Cardinals Sign James Outman To Minors Deal",
-   "link": "https://www.mlbtraderumors.com/2026/12/cardinals-sign-james-outman-to-minors-deal.html",
-   "data": "2026-12-24T16:55:22+00:00",
-   "resumo": "Outfielder James Outman has inked a minor league deal with the Cardinals, per a team announcement. He’ll also receive an invitation to MLB Spring Training. Outman split last season between the Twins and Tigers. The Dodgers sent Outman to Minnesota at the 2025 trade deadline for…",
-   "tags": [
-    "St. Louis Cardinals",
-    "Transactions",
-    "James Outman"
-   ]
-  },
-  {
-   "t": "How Players Signing Overseas Can Sidestep The Arbitration Process",
-   "link": "https://www.mlbtraderumors.com/2026/12/how-players-signing-overseas-can-sidestep-the-arbitration-process.html",
-   "data": "2026-12-24T14:30:13+00:00",
-   "resumo": "As the 2026-27 offseason remains largely on hold due to the league’s lockout, readers are undoubtedly taking note of the many overseas signings taking place this winter. We tend to cover former big leaguers and prospects of note signing in Japan’s Nippon Professional Baseball…",
-   "tags": [
-    "Korea Baseball Organization",
-    "MLBTR Originals",
-    "Nippon Professional Baseball",
-    "Uncategorized"
-   ]
   }
  ],
  "dodgers": [
+  {
+   "t": "Dodgers Sign Abraham Toro To Minors Contract",
+   "link": "https://www.mlbtraderumors.com/2026/12/dodgers-sign-abraham-toro-to-minors-contract.html",
+   "data": "2026-12-26T15:37:21+00:00",
+   "resumo": "The Dodgers signed infielder Abraham Toro to a minor league deal, Daniel Alvarez-Montes of El Extrabase reports. The contract includes an invitation to the Dodgers’ big league spring camp. The Athletic’s Fabian Ardaya adds that Toro will make $1.2MM if he makes Los Angeles’…",
+   "tags": [
+    "Los Angeles Dodgers",
+    "Transactions",
+    "Abraham Toro"
+   ]
+  },
   {
    "t": "Shohei Ohtani Discusses 2026 Season, Plans To Remain As Two-Way Player",
    "link": "https://www.mlbtraderumors.com/2026/12/shohei-ohtani-discusses-2026-season-plans-to-remain-as-two-way-player.html",

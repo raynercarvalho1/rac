@@ -684,3 +684,10 @@ Migration 112; `js/caixa.js`, `js/captura.js`, `js/memorias.js`, `nucleo.js`, fu
 - **Sem limite de quantidade; 150 MB por envio e 25 MB por arquivo.** **Motivo:** a plataforma encerra a função com 256 MB de memória ou 2 s de processamento; medido no Deno local, 150 MB ficam com folga (100 MB quando o Base64 vem quebrado em linhas, que custa mais). O que passa do total é pulado e a resposta diz quantos foram lidos.
 - **O item nasce só no fim do envio.** **Motivo:** o nome e a observação podem vir depois dos arquivos no JSON. Se a conexão cai, o que já terminou é guardado.
 - **A chave é conferida antes de ler o corpo.** Sem chave válida, o corpo é só descartado. **Motivo:** quem não tem a chave não gasta o processamento da função; e responder sem ler o corpo deixa o envio pendurado até dar 502 (visto em produção).
+
+## 43. Pessoas nas fotos com nome livre (26/12/2026)
+Migration 114; `js/pessoas.js`, `js/memorias.js`, `js/caixa.js`, `nucleo.js`.
+- **Pessoa é só um nome; a lista vem das marcações, sem cadastro.** **Motivo:** resolve o pedido do dono sem tabela nova e não impede um cadastro depois. Ficaram de fora parentesco, aniversário, marcar no rosto e reconhecimento facial.
+- **Os quatro da casa ficam fixos na frente e não são renomeados nem retirados.** **Motivo:** o Crescimento da Olivia depende do nome.
+- **Renomear, juntar e tirar são uma função do banco** (`mem_pessoa_trocar`, com o RLS de quem chama). **Motivo:** foto por foto, uma queda de rede no meio deixaria metade com o nome antigo.
+- **Etapa 2, aprovada e ainda não feita:** selecionar várias fotos e marcar todas de uma vez.

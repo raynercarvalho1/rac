@@ -27,7 +27,7 @@ async function memorias(opc = {}) {
   await t.pag.evaluate(({ IMG, ESP }) => {
     window.__mm = { invocacoes: [], rpcs: [], marcadores: [] };
     const rpc0 = window.SB.rpc;
-    window.SB.rpc = (n, a) => { window.__mm.rpcs.push([n, a]); if (n === "mem_espaco_casa") return Promise.resolve({ data: ESP, error: null }); return n === "arq_lixeira" || n === "arq_corrigir_data" ? Promise.resolve({ data: null, error: null }) : rpc0(n, a); };
+    window.SB.rpc = (n, a) => { window.__mm.rpcs.push([n, a]); if (n === "mem_espaco_casa") return Promise.resolve({ data: ESP, error: null }); if (n === "mem_pessoa_trocar" && window.__mm.falha) return Promise.resolve({ data: null, error: { message: "x" } }); return n === "arq_lixeira" || n === "arq_corrigir_data" || n === "mem_pessoa_trocar" ? Promise.resolve({ data: null, error: null }) : rpc0(n, a); };
     window.SB.functions.invoke = (nome, o) => { window.__mm.invocacoes.push([nome, o.body.operacao]); const urls = {}; (o.body.ids || []).forEach((id) => { urls[id] = IMG; });
       return Promise.resolve({ data: { ok: true, urls, apagados: 0, falhas: 0 }, error: null }); };
     const mapa = { setView() { return mapa; }, fitBounds() { return mapa; } }, camada = { addTo() { return camada; } };
@@ -124,7 +124,7 @@ test("RAC Mobile · Lote 4: Adicionar guarda título e descrição antes da gale
     await ir(pag, "#memorias/adicionar");
     await pag.fill("#mm-a-tit", "Primeiro banho de mar"); await pag.fill("#mm-a-desc", "Ela riu das ondas");
     await pag.click(".mm-chip:has-text('Olivia aparece')"); await pag.waitForTimeout(300);
-    assert.equal(await pag.inputValue("#mm-a-tit"), "Primeiro banho de mar", "o chip redesenha a tela, mas o título continua");
+    assert.equal(await pag.inputValue("#mm-a-tit"), "Primeiro banho de mar", "tocar no chip não mexe no título");
     assert.equal(await pag.inputValue("#mm-a-desc"), "Ela riu das ondas");
     assert.equal(await pag.getAttribute(".mm-chip:has-text('Olivia aparece')", "aria-pressed"), "true");
     assert.equal(await pag.locator(".rasc-aviso").count(), 0, "texto desta mesma abertura volta sem aviso");
@@ -133,5 +133,61 @@ test("RAC Mobile · Lote 4: Adicionar guarda título e descrição antes da gale
     await ir(pag, "#memorias/albuns"); await ir(pag, "#memorias/adicionar"); await pag.waitForSelector("#mm-a-tit"); await pag.waitForTimeout(200);
     assert.equal(await pag.inputValue("#mm-a-tit"), "Primeiro banho de mar", "sair da aba e voltar também não perde o texto");
     assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});
+
+test("Pessoas: criar um nome na foto aberta grava sem recarregar; Enter acha quem já existe; Adicionar, momento e busca usam a mesma lista", { skip: pular, timeout: 90000 }, async () => {
+  const { pag, erros, fechar } = await memorias();
+  try {
+    await ir(pag, "#memorias/ver/a2"); await pag.evaluate(() => { document.querySelector(".mm-pes").dataset.eu = "1"; });
+    await pag.click(".mm-chip--mais"); await pag.fill("#mm-v-pes-nova", "Vovó Maria"); await pag.click("text=Criar “Vovó Maria”");
+    await pag.waitForFunction(() => window.__db.escritas.includes("mem_midias.update"));
+    assert.equal(await pag.getAttribute('.mm-chip:text-is("Vovó Maria")', "aria-pressed"), "true"); assert.equal(await pag.getAttribute(".mm-pes", "data-eu"), "1", "a tela não recarrega a cada pessoa");
+    const m = await medir(pag); assert.equal(m.lateral, false); assert.deepEqual(m.pequenos, []);
+    await ir(pag, "#memorias/ver/a3"); await pag.click(".mm-chip--mais"); await pag.fill("#mm-v-pes-nova", "vovo maria"); assert.equal(await pag.locator("text=Criar “").count(), 0, "não duplica"); await pag.press("#mm-v-pes-nova", "Enter");
+    assert.deepEqual(await pag.evaluate(() => MMS.d.midias.find((x) => x.id === "a3").pessoas), ["Vovó Maria"]);
+    await pag.click('.mm-chip--on:text-is("Vovó Maria")'); assert.deepEqual(await pag.evaluate(() => MMS.d.midias.find((x) => x.id === "a3").pessoas), []);
+    await ir(pag, "#memorias/momento/novo"); assert.equal(await pag.locator('.mm-chip:text-is("Vovó Maria")').count(), 1); await pag.click(".mm-chip--mais"); await pag.fill("#mm-f-pes-nova", "Tio Zé"); await pag.press("#mm-f-pes-nova", "Enter");
+    assert.ok(!(await pag.evaluate(() => window.__db.escritas)).includes("mem_momentos.insert"), "Enter no nome não envia o formulário");
+    await ir(pag, "#memorias/adicionar"); assert.equal(await pag.locator('.mm-chip:text-is("Vovó Maria")').count(), 1);
+    await ir(pag, "#memorias/busca"); await pag.selectOption("#mm-b-pes", "Vovó Maria"); assert.match((await medir(pag)).texto, /1 foto ou vídeo/);
+    assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});
+
+test("Pessoas: tela com contagem; casa sem renomear; juntar pede confirmação e chama a função do banco; falha não muda nada", { skip: pular, timeout: 90000 }, async () => {
+  for (const papel of ["dono", "casa"]) {
+    const { pag, erros, fechar } = await memorias({ papel, tema: papel === "casa" ? "dark" : "light" });
+    try {
+      await ir(pag, "#memorias/pessoas"); await pag.evaluate(() => { const f = (i, p) => { MMS.d.midias.find((x) => x.id === i).pessoas = p; }; f("a2", ["Vó Maria", "vo maria"]); f("a3", ["Vovó Maria"]); mmDesenhar(); });
+      let m = await medir(pag); assert.match(m.texto, /Olivia\s+1 foto/); assert.match(m.texto, /Vó Maria\s+1 foto ou vídeo/); assert.equal(m.lateral, false);
+      await ir(pag, "#memorias/pessoa/Olivia"); assert.equal(await pag.locator("#memorias-view >> text=Renomear").count(), 0);
+      await ir(pag, "#memorias/pessoa/" + encodeURIComponent("Vó Maria")); await pag.click('#memorias-view button:text-is("Renomear")'); await pag.fill("#mm-p-nome", "vovo maria");
+      m = await medir(pag); assert.equal(m.lateral, false); assert.deepEqual(m.pequenos, []);
+      pag.once("dialog", (d) => { assert.match(d.message(), /Juntar “Vó Maria” com “Vovó Maria”/); d.dismiss(); }); await pag.click('#memorias-view button:text-is("Salvar")');
+      assert.ok(!(await pag.evaluate(() => window.__mm.rpcs.some((r) => r[0] === "mem_pessoa_trocar"))));
+      await pag.evaluate(() => { window.__mm.falha = true; }); pag.once("dialog", (d) => d.accept()); await pag.click('#memorias-view button:text-is("Salvar")'); await pag.waitForSelector("text=Não consegui renomear.");
+      await pag.evaluate(() => { window.__mm.falha = false; }); await pag.click('#memorias-view button:text-is("Renomear")'); await pag.fill("#mm-p-nome", "vovo maria"); pag.once("dialog", (d) => d.accept()); await pag.click('#memorias-view button:text-is("Salvar")');
+      await pag.waitForSelector("text=Agora é “Vovó Maria”");
+      assert.deepEqual(await pag.evaluate(() => window.__mm.rpcs.filter((r) => r[0] === "mem_pessoa_trocar").pop()[1]), { p_espaco: ESP, p_de: ["Vó Maria", "vo maria"], p_para: "Vovó Maria" });
+      assert.deepEqual(erros, []);
+    } finally { await fechar(); }
+  }
+});
+
+test("Pessoas na foto: um toque que falha seguido de um que grava não perde ninguém; a recarga espera a fila; o nome em digitação sobrevive ao redesenho", { skip: pular, timeout: 60000 }, async () => {
+  const { pag, erros, fechar } = await memorias();
+  try {
+    await ir(pag, "#memorias/ver/a3");
+    const r = await pag.evaluate(async () => {
+      const from0 = SB.from, gravadas = []; let n = 0, solta; const m = MMS.d.midias.find((x) => x.id === "a3"), espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      SB.from = (t) => t !== "mem_midias" ? from0(t) : { ...from0(t), select: (...a) => { gravadas.push("leu"); return from0(t).select(...a); }, update: (d) => ({ eq: () => { n++; if (n === 1) return Promise.resolve({ data: null, error: { message: "Failed to fetch" } }); if (n === 3) return new Promise((ok) => { solta = () => { gravadas.push(d.pessoas); ok({ data: null, error: null }); }; }); gravadas.push(d.pessoas); return Promise.resolve({ data: null, error: null }); } }) };
+      const toca = (t) => [...document.querySelectorAll(".mm-pes .mm-chip")].find((b) => b.textContent === t).click();
+      toca("Olivia"); toca("Fernanda"); await espera(50); const tela = m.pessoas.slice();
+      document.querySelector(".mm-chip--mais").click(); const c = document.querySelector("#mm-v-pes-nova"); c.value = "Tia"; c.oninput(); mmDesenhar(); const digitado = document.querySelector("#mm-v-pes-nova").value;
+      toca("Rayner"); await espera(20); mmRecarregar(); await espera(50); const antes = gravadas.slice(); solta(); await espera(100); SB.from = from0; return { tela, digitado, antes, depois: gravadas };
+    });
+    assert.deepEqual(r.tela, ["Olivia", "Fernanda"]); assert.equal(r.digitado, "Tia"); assert.deepEqual(r.antes, [["Olivia", "Fernanda"]], "a recarga não lê com gravação pendente");
+    assert.deepEqual(r.depois.slice(0, 3), [["Olivia", "Fernanda"], ["Olivia", "Fernanda", "Rayner"], "leu"]); assert.deepEqual(erros, []);
   } finally { await fechar(); }
 });

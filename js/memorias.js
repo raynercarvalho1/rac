@@ -1,13 +1,13 @@
   /* RAC Memórias (docs/memorias.md; desenho em docs/planejamento/23-rac-memorias.md): o arquivo da história da família, compartilhado entre o dono e a casa (espaço Casa, migration 074).
      Telas: Início, Linha do tempo (por data e pela idade da Olivia), Momento, Visualizador, Álbuns, Mapa (só momentos marcados), Crescimento da Olivia, Busca, Favoritos, Lixeira e a folha Adicionar.
      Leitura pelo banco (RLS do espaço); imagens e vídeos por URL temporária da função rac-arquivos (lote de até 120); envio pelo motor js/arquivos.js. Regras puras em nucleo.js (mem*).
-     Escreve só em mem_momentos, mem_midias (favorito, legenda, pessoas, momento), mem_albuns, mem_album_itens, lugares (lugar novo do momento, no espaço Casa) e arq_lixeira. */
+     Escreve só em mem_momentos, mem_midias (favorito, legenda, pessoas, momento), mem_albuns, mem_album_itens, lugares (lugar novo do momento, no espaço Casa), arq_lixeira e mem_pessoa_trocar (renomear, juntar ou tirar uma pessoa). */
   var MMS={raiz:null,seq:0,esp:null,carregando:false,erro:null,d:null,urls:{mini:{},leve:{},original:{}},fila:{},tFila:null,msg:null,sub:"",id:"",envios:[],nasc:null,busca:{texto:"",de:"",ate:"",pessoa:"",favoritos:false},
     ordemAlbum:{},cmp:[],purgado:false,form:null,estados:[]};
-  var MM_PESSOAS=["Olivia","Fernanda","Rayner","Eddie"];
   var MM_ICO={linha:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><circle cx="12" cy="7" r="2.2"/><circle cx="12" cy="16" r="2.2"/><path d="M14.5 7H20M4 16h5.5"/></svg>',
     mapa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
     albuns:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/><path d="m3 16 4-4 4 4 3-3 3 3"/></svg>',
+    pessoas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c.8-3.6 3-5.4 6-5.4s5.2 1.8 6 5.4"/><path d="M15.5 5a3.2 3.2 0 0 1 0 6.2M17.5 15c1.9.7 3 2.3 3.5 5"/></svg>',
     olivia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/><path d="M12 4c.6-1 1.6-1.4 2.6-1.2"/></svg>'};
 
   function renderMemorias(sub,id){var root=$("#memorias-view");if(!root)return;
@@ -19,7 +19,7 @@
   function mmCarregar(){var seq=++MMS.seq;MMS.carregando=true;MMS.erro=null;mmDesenhar();
     /* leitura em páginas de 1000 (o limite do servidor), em ordem estável, para não cortar o acervo */
     var q=function(t,cols,ord){return RACdados.paginar(function(de){var c=SB.from(t).select(cols||"*");(ord||["id"]).forEach(function(o){c=c.order(o,{ascending:true})});return c.range(de,de+999)})};
-    Promise.resolve().then(function(){return SB.rpc("mem_espaco_casa")}).then(sbOk).then(function(esp){MMS.esp=esp||null;
+    Promise.resolve(MMS.pesFila).then(function(){return SB.rpc("mem_espaco_casa")}).then(sbOk).then(function(esp){MMS.esp=esp||null;
       return Promise.all([q("arquivos","id,espaco_id,ext,tipo,tamanho,largura,altura,duracao,capturado_em,origem_data,estado,criado_por,criado_em,excluido_em"),q("mem_midias","*",["arquivo_id"]),q("mem_momentos"),q("mem_albuns"),q("mem_album_itens","*",["album_id","arquivo_id"]),
         esp?q("lugares","id,espaco_id,nome,tipo,lat,lon,endereco,estado_id,municipio_id,cidade,estado,pais").then(function(l){return l.filter(function(x){return x.espaco_id===esp&&x.tipo!=="casa"&&x.tipo!=="trabalho"})},function(){return []}):Promise.resolve([]),
         q("localidades_estados","id,sigla,nome",["nome"]),
@@ -70,23 +70,23 @@
   function mmDataTxt(iso){if(!iso)return "Sem data";var p=String(iso).slice(0,10).split("-");return +p[2]+" de "+NUCLEO.MEM_MESES[+p[1]-1].toLowerCase()+" de "+p[0]}
   /* ---------- moldura ---------- */
   function mmDesenhar(){var root=MMS.raiz;if(!root)return;root.innerHTML="";root.className="stack mm";
-    var titulos={"":"Memórias",linha:"Linha do tempo",idade:"Linha do tempo",albuns:"Álbuns",album:"Álbum",mapa:"Mapa de memórias",olivia:"Crescimento da Olivia",busca:"Buscar",favoritos:"Favoritos",lixeira:"Lixeira",momento:"Momento",ver:"Memória",adicionar:"Adicionar"};
+    var titulos={"":"Memórias",linha:"Linha do tempo",idade:"Linha do tempo",albuns:"Álbuns",album:"Álbum",mapa:"Mapa de memórias",olivia:"Crescimento da Olivia",busca:"Buscar",favoritos:"Favoritos",lixeira:"Lixeira",momento:"Momento",ver:"Memória",pessoas:"Pessoas",pessoa:"Pessoa",adicionar:"Adicionar"};
     var add=rkBtn("pri","＋ Adicionar",{"aria-label":"Adicionar fotos e vídeos"});add.onclick=function(){mmIr("adicionar")};
     var raiz=!MMS.sub||MMS.sub==="linha"||MMS.sub==="idade";
     var cab=h("header",{class:"mm-cab"},!raiz?h("a",{class:"rac-btn rac-btn--ter mm-voltar",href:"#memorias","aria-label":"Voltar à linha do tempo",text:"‹"}):null,
       h("div",{class:"mm-cab-txt"},!raiz?h("h2",{class:"rac-t-pagina",text:titulos[MMS.sub]||"Memórias"}):h("p",{class:"rac-t-sec mm-lema",text:"Nossa história, em imagens."})),MMS.sub==="adicionar"?null:add);
     root.appendChild(cab);
-    if(MMS.msg){root.appendChild(rkAlerta(MMS.msg.tipo,MMS.msg.titulo,MMS.msg.texto||"",null));MMS.msg=null}
+    if(MMS.msg){root.appendChild(rkAlerta(MMS.msg.tipo,MMS.msg.titulo,MMS.msg.texto||"",null));if(!MMS.carregando)MMS.msg=null}   /* o aviso atravessa o recarregamento e some no desenho seguinte */
     if(MMS.carregando){root.appendChild(rkEstado("carregando","Abrindo as Memórias…"));return}
     if(MMS.erro){var t=rkBtn("sec","Tentar de novo");t.onclick=mmRecarregar;root.appendChild(rkEstado("erro",MMS.erro,t));return}
     if(!MMS.esp){root.appendChild(rkEstado("vazio","Não encontrei o espaço da Casa. Ele é criado quando a casa é configurada no Sistema."));return}
-    var f={"":mmLinha,linha:mmLinha,idade:mmLinha,momento:mmMomento,ver:mmVer,albuns:mmAlbuns,album:mmAlbum,mapa:mmMapa,olivia:mmOlivia,busca:mmBusca,favoritos:mmFavoritos,lixeira:mmLixeira,adicionar:mmAdicionar}[MMS.sub]||mmLinha;
+    var f={"":mmLinha,linha:mmLinha,idade:mmLinha,momento:mmMomento,ver:mmVer,albuns:mmAlbuns,album:mmAlbum,mapa:mmMapa,olivia:mmOlivia,busca:mmBusca,favoritos:mmFavoritos,lixeira:mmLixeira,pessoas:mmPessoas,pessoa:mmPessoa,adicionar:mmAdicionar}[MMS.sub]||mmLinha;
     root.appendChild(f())}
   /* ---------- Topo comum, Neste dia e rodapé (a Linha do tempo é a tela inicial; 06/12/2026, pedido do dono: o antigo Início era redundante) ---------- */
   function mmTopo(){var c=h("div",{class:"stack"});
     var lupa=h("span",{class:"mm-lupa","aria-hidden":"true"});lupa.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>';c.appendChild(h("a",{class:"mm-busca",href:"#memorias/busca"},lupa,h("span",{text:"Buscar uma memória…"})));
     var pend=mmPendentes();if(pend)c.appendChild(pend);
-    c.appendChild(h("nav",{class:"mm-atalhos","aria-label":"Explorar as Memórias"},[["linha","Linha do tempo"],["mapa","Mapa"],["albuns","Álbuns"],["olivia","Olivia"]].map(function(a){
+    c.appendChild(h("nav",{class:"mm-atalhos","aria-label":"Explorar as Memórias"},[["linha","Linha do tempo"],["mapa","Mapa"],["albuns","Álbuns"],["pessoas","Pessoas"],["olivia","Olivia"]].map(function(a){
       var ic=h("span",{class:"mm-atalho-ico","aria-hidden":"true"});ic.innerHTML=MM_ICO[a[0]];return h("a",{class:"mm-atalho"+(a[0]==="linha"?" mm-atalho--ativo":""),href:"#memorias/"+a[0],"aria-current":a[0]==="linha"?"page":null},ic,h("span",{text:a[1]}))})));
     return c}
   function mmNesteDia(){var d=MMS.d,nd=NUCLEO.memNesteDia(d.midias,d.momentos,hojeISO());if(!nd.length)return null;
@@ -173,9 +173,7 @@
     var alternarPais=function(){localidadeBox.hidden=!paisBrasil();if(!paisBrasil()){estado.value="";municipio.value="";municipio.disabled=true}};
     pa[1].onchange=alternarPais;alternarPais();
     var mapaCx=h("input",{type:"checkbox",id:"mm-f-mapa"});mapaCx.checked=!!v.mostrar_no_mapa;mapaCx.disabled=!v.lugar_id;lug.onchange=function(){mapaCx.disabled=!lug.value;if(!lug.value)mapaCx.checked=false};
-    var pes=(v.pessoas||[]).slice(),chips=h("div",{class:"mm-chips"});
-    var desenharChips=function(){chips.innerHTML="";MM_PESSOAS.forEach(function(p){var on=pes.indexOf(p)>=0,b=h("button",{type:"button",class:"mm-chip"+(on?" mm-chip--on":""),"aria-pressed":on?"true":"false",text:p});
-      b.onclick=function(){if(on)pes.splice(pes.indexOf(p),1);else pes.push(p);desenharChips()};chips.appendChild(b)})};desenharChips();
+    var pes=(v.pessoas||[]).slice(),chips=pesSeletor(pes,{lista:mmListaPessoas(),id:"mm-f-pes"});
     var salvar=h("button",{type:"submit",class:"rac-btn rac-btn--pri",text:mo?"Salvar":"Criar momento"}),cancelar=rkBtn("ter","Cancelar");
     cancelar.onclick=function(){MMS.form=null;if(mo)mmDesenhar();else history.back()};
     c.onsubmit=function(e){e.preventDefault();var tit=t[1].value.trim();if(!tit){t[1].focus();return}
@@ -196,7 +194,7 @@
   /* foto que já estava guardada (mesmo conteúdo): aplica o momento e as pessoas escolhidos agora, sem tirar as que já tinha */
   function mmAplicarEscolhas(id,extra){extra=extra||{};
     return Promise.resolve().then(function(){return SB.from("mem_midias").select("pessoas,momento_id").eq("arquivo_id",id).limit(1)}).then(sbOk).then(function(l){var a=l&&l[0]||{},pes=(a.pessoas||[]).slice();
-      (extra.pessoas||[]).forEach(function(p){if(pes.indexOf(p)<0)pes.push(p)});var dados={pessoas:pes};
+      (extra.pessoas||[]).forEach(function(p){if(!NUCLEO.memPessoaTem(pes,p)&&pes.length<NUCLEO.MEM_PESSOAS_MAX)pes.push(p)});var dados={pessoas:pes};
       if(extra.momento_id)dados.momento_id=extra.momento_id;
       if(extra.titulo)dados.titulo=extra.titulo;
       if(extra.descricao)dados.descricao=extra.descricao;
@@ -204,6 +202,41 @@
         if(extra.memoria_em)return SB.rpc("arq_corrigir_data",{p_id:id,p_data:extra.memoria_em});
       }).then(function(r){if(r&&r.error)throw r.error})}
   function mmGravar(p,erro,depois){Promise.resolve().then(function(){return p}).then(sbOk).then(function(){if(depois)depois();MMS.d=null;mmCarregar()},function(e){MMS.msg={tipo:"erro",titulo:erro,texto:semRede(e)?"Sem conexão.":""};mmDesenhar()})}
+  /* quem aparece, na foto aberta: grava em fila (um toque de cada vez, na ordem) sem recarregar a tela, para marcar várias pessoas seguidas; se falhar, volta ao que está no banco */
+  function mmGravarPessoas(m,nova){var n=m.pesN=(m.pesN||0)+1;if(!m.pesOk)m.pesOk=m.pessoas.slice();m.pessoas=nova;
+    MMS.pesFila=(MMS.pesFila||Promise.resolve()).then(function(){return SB.from("mem_midias").update({pessoas:nova}).eq("arquivo_id",m.id)}).then(sbOk).then(function(){m.pesOk=nova},
+      function(e){if(m.pesN!==n)return;   /* há um toque mais novo na fila, com a lista inteira */
+        m.pessoas=m.pesOk.slice();MMS.msg={tipo:"erro",titulo:"Não consegui salvar quem aparece.",texto:semRede(e)?"Sem conexão.":""};mmDesenhar()})}
+  function mmListaPessoas(){return NUCLEO.memPessoasLista(MMS.d.midias,MMS.d.momentos)}
+  /* ---------- Pessoas (a lista vem das marcações: sem foto nem momento, o nome some) ---------- */
+  function mmPesConta(p){return [p.fotos?p.fotos+(p.fotos===1?" foto ou vídeo":" fotos e vídeos"):"",p.momentos?p.momentos+(p.momentos===1?" momento":" momentos"):""].filter(Boolean).join(" · ")||"Nenhuma foto ainda"}
+  function mmPessoas(){return h("div",{class:"stack"},h("p",{class:"rac-t-sec",text:"Toque em um nome para ver as fotos. Nomes novos entram em “＋ Pessoa”, ao adicionar ou abrir uma foto."}),
+    rkLista(mmListaPessoas().map(function(p){var ic=h("span",{class:"mm-pes-ico"});ic.innerHTML=MM_ICO.olivia;return {titulo:p.nome,ico:ic,sub:mmPesConta(p),href:"#memorias/pessoa/"+encodeURIComponent(p.nome)}})))}
+  function mmPessoa(){var d=MMS.d,nome=MMS.id,c=h("div",{class:"stack"});try{nome=decodeURIComponent(nome)}catch(e){}
+    var todas=mmListaPessoas(),p=todas[NUCLEO.memPessoaOnde(todas.map(function(x){return x.nome}),nome)];
+    if(!p)return rkEstado("vazio","Ninguém com esse nome nas fotos.",rkLink("sec","Ver as pessoas","#memorias/pessoas"));
+    c.appendChild(h("div",null,h("h3",{class:"rac-t-secao",text:p.nome}),h("p",{class:"rac-t-sec",text:mmPesConta(p)})));
+    if(!p.casa){var ren=rkBtn("sec","Renomear"),tira=rkBtn("perigo","Tirar das fotos"),form=mmPesRenomear(p,todas);form.hidden=true;
+      ren.onclick=function(){form.hidden=!form.hidden;if(!form.hidden)form.querySelector("input").focus()};
+      tira.onclick=function(){if(confirm("Tirar “"+p.nome+"” de tudo ("+mmPesConta(p)+")? As fotos continuam nas Memórias; só a marcação sai."))mmPesTrocar(p,null,tira)};
+      c.appendChild(h("div",{class:"mm-acoes"},ren,tira));c.appendChild(form)}
+    var r=NUCLEO.memBuscar({momentos:d.momentos,midias:d.midias},{pessoa:p.nome});
+    if(!r.momentos.length&&!r.midias.length)c.appendChild(rkEstado("vazio","Nenhuma foto com "+p.nome+" ainda."));
+    if(r.momentos.length)c.appendChild(rkSecao(null,"Momentos",h("div",{class:"stack"},r.momentos.map(function(mo){return mmCartaoMomento(mo,d.midias.filter(function(m){return m.momento_id===mo.id}))}))));
+    if(r.midias.length)c.appendChild(rkSecao(null,"Fotos e vídeos",mmGrade(r.midias)));return c}
+  function mmPesRenomear(p,todas){var i=h("input",{class:"rac-campo-entrada",id:"mm-p-nome",type:"text",maxlength:"40",autocomplete:"off",autocapitalize:"words",value:p.nome}),ok=h("button",{type:"submit",class:"rac-btn rac-btn--pri",text:"Salvar"}),f=h("form",{class:"rac-card stack"});
+    f.onsubmit=function(e){e.preventDefault();var n=NUCLEO.memPessoaNome(i.value);if(!n){i.focus();return}if(n===p.nome&&p.grafias.length<2){f.hidden=true;return}
+      var outra=todas.filter(function(x){return x.chave!==p.chave&&NUCLEO.memPessoaTem([x.nome],n)})[0];
+      if(outra&&!confirm("Já existe “"+outra.nome+"” ("+mmPesConta(outra)+"). Juntar “"+p.nome+"” com “"+outra.nome+"”? Depois de juntar não dá para separar."))return;
+      mmPesTrocar(p,outra?outra.nome:n,ok)};
+    f.appendChild(h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-p-nome",text:"Nome"}),i,h("span",{class:"rac-campo-ajuda",text:"Muda em todas as fotos e momentos de uma vez."})));f.appendChild(h("div",{class:"mm-acoes"},ok));return f}
+  /* a troca é uma função do banco (114): tudo ou nada. As grafias da lixeira vão junto, para o nome antigo não voltar ao restaurar */
+  function mmPesTrocar(p,para,b){var de=NUCLEO.memPessoasLista(MMS.d.midias.concat(MMS.d.lixo),MMS.d.momentos).filter(function(x){return x.chave===p.chave})[0].grafias;b.disabled=true;
+    Promise.resolve(MMS.pesFila).then(function(){return SB.rpc("mem_pessoa_trocar",{p_espaco:MMS.esp,p_de:de,p_para:para})}).then(sbOk).then(function(){
+      MMS.msg={tipo:"ok",titulo:para?"Agora é “"+para+"” em todas as fotos":"“"+p.nome+"” saiu das fotos"};MMS.d=null;
+      var ia=NUCLEO.memPessoaOnde(MMS.addPessoas,p.nome);if(ia>=0)MMS.addPessoas.splice(ia,1);MMS.addPesUi=null;(MMS.pesTrocas=MMS.pesTrocas||[]).push([p.nome,para]);if(NUCLEO.memPessoaTem([p.nome],MMS.busca.pessoa))MMS.busca.pessoa="";
+      var rota="#memorias/"+(para?"pessoa/"+encodeURIComponent(para):"pessoas");if(location.hash===rota||MMS.sub!=="pessoa"||location.hash.indexOf("#memorias/pessoa/")!==0)mmCarregar();else location.replace(rota)},
+      function(e){b.disabled=false;MMS.msg={tipo:"erro",titulo:para?"Não consegui renomear.":"Não consegui tirar.",texto:semRede(e)?"Sem conexão.":"Nada mudou. Tente de novo."};mmDesenhar()})}
   /* ---------- Visualizador ---------- */
   function mmVer(){var d=MMS.d,m=d.midias.filter(function(x){return x.id===MMS.id})[0]||d.lixo.filter(function(x){return x.id===MMS.id})[0];
     if(!m)return rkEstado("vazio","Esta memória não existe mais.",rkLink("sec","Voltar","#memorias"));
@@ -225,8 +258,7 @@
     var tituloMem=h("input",{class:"rac-campo-entrada",id:"mm-v-titulo",maxlength:"160",value:m.titulo||"",placeholder:"Título da memória"});tituloMem.onchange=function(){mmGravar(SB.from("mem_midias").update({titulo:tituloMem.value.trim().slice(0,160)}).eq("arquivo_id",m.id),"Não consegui salvar o título.")};
     var descricaoMem=h("textarea",{class:"rac-campo-entrada",id:"mm-v-descricao",rows:"3",maxlength:"4000"});descricaoMem.value=m.descricao||"";descricaoMem.onchange=function(){mmGravar(SB.from("mem_midias").update({descricao:descricaoMem.value.slice(0,4000)}).eq("arquivo_id",m.id),"Não consegui salvar a descrição.")};
     var leg=h("input",{class:"rac-campo-entrada",id:"mm-v-leg",value:m.legenda,placeholder:"Escreva uma legenda"});leg.onchange=function(){mmGravar(SB.from("mem_midias").update({legenda:leg.value.slice(0,2000)}).eq("arquivo_id",m.id),"Não consegui salvar a legenda.")};
-    var pes=m.pessoas.slice(),chips=h("div",{class:"mm-chips"},MM_PESSOAS.map(function(p){var on=pes.indexOf(p)>=0,b=h("button",{type:"button",class:"mm-chip"+(on?" mm-chip--on":""),"aria-pressed":on?"true":"false",text:p});
-      b.onclick=function(){if(on)pes.splice(pes.indexOf(p),1);else pes.push(p);mmGravar(SB.from("mem_midias").update({pessoas:pes}).eq("arquivo_id",m.id),"Não consegui salvar.")};return b}));
+    var pes=m.pessoas.slice(),chips=pesSeletor(pes,{lista:mmListaPessoas(),id:"mm-v-pes",ui:MMS.verPesUi&&MMS.verPesUi.de===m.id?MMS.verPesUi:(MMS.verPesUi={de:m.id}),mudou:function(){mmGravarPessoas(m,pes.slice())}});
     var momSel=h("select",{class:"rac-campo-entrada",id:"mm-v-mom"},h("option",{value:"",text:"Sem momento"}),d.momentos.map(function(x){return h("option",{value:x.id,text:x.titulo})}));momSel.value=m.momento_id||"";
     momSel.onchange=function(){mmGravar(SB.from("mem_midias").update({momento_id:momSel.value||null}).eq("arquivo_id",m.id),"Não consegui mudar o momento.")};
     var alb=h("select",{class:"rac-campo-entrada",id:"mm-v-alb"},h("option",{value:"",text:"Adicionar a um álbum…"}),d.albuns.filter(function(a){return !a.itens.some(function(i){return i.arquivo_id===m.id})}).map(function(a){return h("option",{value:a.id,text:a.nome})}));
@@ -325,7 +357,7 @@
   /* ---------- Busca e Favoritos ---------- */
   function mmBusca(){var d=MMS.d,f=MMS.busca,c=h("div",{class:"stack"});
     var tx=h("input",{type:"search",class:"rac-campo-entrada",id:"mm-b-txt",value:f.texto,placeholder:"Título, legenda, lugar, cidade, álbum…",enterkeyhint:"search"}),de=h("input",{type:"date",class:"rac-campo-entrada",id:"mm-b-de",value:f.de}),ate=h("input",{type:"date",class:"rac-campo-entrada",id:"mm-b-ate",value:f.ate});
-    var pe=h("select",{class:"rac-campo-entrada",id:"mm-b-pes"},h("option",{value:"",text:"Qualquer pessoa"}),MM_PESSOAS.map(function(p){return h("option",{value:p,text:p})}));pe.value=f.pessoa;
+    var pe=h("select",{class:"rac-campo-entrada",id:"mm-b-pes"},h("option",{value:"",text:"Qualquer pessoa"}),mmListaPessoas().map(function(p){return h("option",{value:p.nome,text:p.nome})}));pe.value=f.pessoa;if(pe.selectedIndex<0)pe.value="";
     var fv=h("input",{type:"checkbox",id:"mm-b-fav"});fv.checked=f.favoritos;
     var res=h("div",{class:"stack"}),rodar=function(){f.texto=tx.value;f.de=de.value;f.ate=ate.value;f.pessoa=pe.value;f.favoritos=fv.checked;res.innerHTML="";
       var r=NUCLEO.memBuscar({momentos:d.momentos,midias:d.midias},f);
@@ -353,8 +385,7 @@
     var desc=h("textarea",{class:"rac-campo-entrada",id:"mm-a-desc",rows:"3",maxlength:"4000",placeholder:"Conte um pouco sobre esta memória…"});
     var mom=h("select",{class:"rac-campo-entrada",id:"mm-a-mom"},h("option",{value:"",text:"Sem momento (só na linha do tempo)"}),d.momentos.map(function(x){return h("option",{value:x.id,text:x.titulo+(x.data?" · "+mmDataTxt(x.data):"")})}),h("option",{value:"novo",text:"＋ Criar um momento novo…"}));
     mom.value=MMS.addMomento||"";mom.onchange=function(){if(mom.value==="novo"){MMS.voltarAdicionar=true;mmIr("momento/novo");return}MMS.addMomento=mom.value};
-    var chips=h("div",{class:"mm-chips"},MM_PESSOAS.map(function(p){var on=pes.indexOf(p)>=0,b=h("button",{type:"button",class:"mm-chip"+(on?" mm-chip--on":""),"aria-pressed":on?"true":"false",text:(p==="Olivia"?"Olivia aparece":p)});
-      b.onclick=function(){if(pes.indexOf(p)>=0)pes.splice(pes.indexOf(p),1);else pes.push(p);mmDesenhar()};return b}));
+    var chips=pesSeletor(pes,{lista:mmListaPessoas(),id:"mm-a-pes",ui:MMS.addPesUi||(MMS.addPesUi={}),nome:function(p){return p==="Olivia"?"Olivia aparece":p},mudou:function(){if(MMS.rasc)MMS.rasc.salvar()}});
     var lista=h("div",{class:"stack mm-envios"});
     /* a lista é procurada na página a cada atualização (a tela pode ter sido redesenhada no meio do envio) */
     var desenharEnvios=function(){var el=MMS.raiz&&MMS.raiz.querySelector(".mm-envios")||lista;el.innerHTML="";lista=el;MMS.envios.forEach(function(e){var pct=Math.round((e.fracao||0)*100);
@@ -364,7 +395,7 @@
       var extra={espaco_id:MMS.esp,pessoas:pes.slice(),momento_id:MMS.addMomento||null,titulo:tit.value.trim().slice(0,160),descricao:desc.value.slice(0,4000),memoria_em:dataMem.value?dataMem.value+"T12:00:00":null};
       fs.forEach(function(f){MMS.envios.push({nome:f.name||"arquivo",fase:"fila",fracao:0,f:f,extra:extra})});desenharEnvios();
       if(MMS.enviando)return;MMS.enviando=true;   /* um só laço de envio: arquivos escolhidos no meio entram na mesma fila */
-      var proximo=function(){var e=MMS.envios.filter(function(x){return x.fase==="fila"})[0];if(!e){MMS.enviando=false;var ok=MMS.envios.filter(function(x){return x.fase==="pronto"}).length,meta=MMS.envios.filter(function(x){return x.metadadosErro}).length;if(ok===MMS.envios.length&&MMS.rasc)MMS.rasc.limpar();MMS.addPessoas.length=0;   /* tudo enviado: o rascunho do título e da descrição sai (RAC Mobile · Lote 4) */
+      var proximo=function(){var e=MMS.envios.filter(function(x){return x.fase==="fila"})[0];if(!e){MMS.enviando=false;var ok=MMS.envios.filter(function(x){return x.fase==="pronto"}).length,meta=MMS.envios.filter(function(x){return x.metadadosErro}).length;if(ok===MMS.envios.length&&MMS.rasc)MMS.rasc.limpar();MMS.addPessoas.length=0;MMS.addPesUi=null;   /* tudo enviado: o rascunho do título e da descrição sai (RAC Mobile · Lote 4) */
         MMS.msg={tipo:ok===MMS.envios.length&&!meta?"ok":"aviso",titulo:meta?ok+" arquivos enviados; "+meta+" com falha ao salvar metadados":ok+" de "+MMS.envios.length+" adicionados"};MMS.envios=[];MMS.d=null;MMS.carregando=false;mmCarregar();if(MMS.sub==="adicionar")mmIr(MMS.addMomento?"momento/"+MMS.addMomento:"");return}
         RACarquivos.enviar(e.f,e.extra,function(p){e.fase=p.fase;e.fracao=p.fracao;if(MMS.sub==="adicionar")desenharEnvios()}).then(function(r){e.f=null;if(r.ok){e.fase="pronto";e.existente=r.existente}else{e.fase="erro";e.erro=r.erro}
           desenharEnvios();return r.ok?mmAplicarEscolhas(r.id,e.extra).then(null,function(){e.metadadosErro=true;desenharEnvios()}):null}).then(proximo,proximo)};
@@ -377,10 +408,10 @@
       h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":"mm-a-mom",text:"Momento (opcional)"}),mom),h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Quem aparece"}),chips),escolha,inp)));
     c.appendChild(lista);var pend=mmPendentes();if(pend)c.appendChild(pend);
     /* RAC Mobile · Lote 4: título, data, descrição, momento e quem aparece ficam neste aparelho antes de a galeria abrir e a cada digitação.
-       A tela se redesenha ao tocar em "quem aparece": o rascunho devolve o que já estava escrito (antes, o texto sumia) */
+       A tela se redesenha ao trocar de aba ou voltar: o rascunho devolve o que já estava escrito (antes, o texto sumia) */
     if(typeof RACrascunho!=="undefined")MMS.rasc=RACrascunho.ligar("memorias:adicionar",{raiz:c,campos:{tit:tit,data:dataMem,desc:desc,mom:mom},abre:[escolha],
       extra:function(){return pes.length?{pessoas:pes.slice(),sujo:true}:null},
       aplicar:function(x){if(mom.value==="novo"||(mom.value&&!d.momentos.some(function(m){return m.id===mom.value})))mom.value=MMS.addMomento||"";else MMS.addMomento=mom.value;
-        if(x&&x.pessoas&&!pes.length){x.pessoas.forEach(function(p){if(MM_PESSOAS.indexOf(p)>=0)pes.push(p)});if(pes.length)setTimeout(mmDesenhar,0)}},
+        if(x&&x.pessoas&&!pes.length){x.pessoas.forEach(function(p){p=NUCLEO.memPessoaNome(p);(MMS.pesTrocas||[]).forEach(function(t){if(NUCLEO.memPessoaTem([t[0]],p))p=t[1]});if(p&&!NUCLEO.memPessoaTem(pes,p))pes.push(p)});if(pes.length)setTimeout(mmDesenhar,0)}},
       aviso:c});
     return c}

@@ -1,23 +1,71 @@
 {
- "coletado": "2026-12-25T18:41:29.640387+00:00",
+ "coletado": "2026-12-26T01:07:20.150499+00:00",
  "noticias": [
+  {
+   "t": "Representantes do handebol de Sorocaba conquistam ouro e prata na Colômbia",
+   "u": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNZDZjM241R2c3S2k1WDExYTFhTzNZWmE5TU5aWFdabkpEbkxFOGJVMVBFdzBJaVBfcUlRR0tRMHJ2NG52WWVETHJxVlR6R0pCTXp2WWtzR01iTTlsQ01WUkFVUGRZX1dCVXhhLWF6NnYtOXAweFRYYVYzbU9TcG5CVHlYeEtqZTIzbVp2VHJ4TkU4LXA1UzhPU09fRjB4TXVBamo1NzBJWUkzYXhRb3NqcEFQNGtXOUw2LTVGV1BTcExNc2VGaGVhaGZ5NDVVRjEyWlVSb2NMREt4RFZvcmfSAeMBQVVfeXFMUGdmNTF5VzNCMGdVTUlmXzVEcXFsVG1CbEdzamJwQ25sS01odFRHdVdrSW5TNGNLVnVsbzAzVW9kWHVDSC1jcjBDRVhoaFlieExPYW5VMXI3UUdLak50N1lhVTE1dDd3ZkgweEVnQ0NoNVdfYXc4M0RmX1pFX3dGbnVoaUJvTlJxVC12RmR1ekZhUERfWWV3VVI3MUxxclJKSk9zdFVEbWh6S0E2V0FvY0J6WnBsT0t0b1lPcG85MzJQeGJlM0xkdmUxakUtaFRMOE1IdnRpZDlFRHBLRmIzbjA0SVk?oc=5",
+   "f": "Jornal Cruzeiro do Sul",
+   "d": "2026-12-26T00:48:00+00:00"
+  },
+  {
+   "t": "Cruzeiro do Sul é fonte em série de Walter Salles",
+   "u": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQNzNPeWpJNEhqR3VwbGRCc2Y0TVluUFpmYklDcmw2ek1NYUxTd2E0TUEteWtMOGtxWmtob0hQLVA1UGN0Y2R0MTBhbzcwNksxN1JLTHFDRG1MV09yWjBZNXNwa1pIelcwMGVIcHNTcjA4dzFBdGgxYm9PWE80dHg1eXZLRDZhTTNGTHRNYnVsQV9lR1BmSDlEeU1SM0JSZmpTbzJQcEEwcTV3dlJEOV94QVlQMERuVFRfRzlPV9IBwgFBVV95cUxNSGZ1Wk5ITTFVVG0wTnhyM3VhWnRleVBMZEliY3p0SV81YUlEZzM2R3FTY05xQlc2LU9FM25Od0FveG43ZmVsRHpDWkV4LVgyQVZyYUxiSFlBWkt3aTBXRWxhclBYMU9aWF8zMTJGb1owM2NsWVRlOE9fWmxpWUgyWFN0YU4yRjBxLVNreXdPT2paR0h6MkdWWFNoZ2VxVmdJWDJ5YVlVUzAtYlpWeUVSSUhFc0FjNnp6WldrMEZUcGYyQQ?oc=5",
+   "f": "Jornal Cruzeiro do Sul",
+   "d": "2026-12-26T00:08:00+00:00"
+  },
+  {
+   "t": "'Me senti orgulhoso', diz Paulo Betti",
+   "u": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQQTV5MWJqaHRueFNKSDFSQ0taRTRnMWR3OFdJdC1hS3d5ZWVIMFZITnpQOURkTmlnZUxtQlE5Ry1YaEw1bU5YTFJHalJNQzVzdWhGMGtIRGptbUk0aDRBUUEtMEQzalJuUkd6eG1HS2VDODc2R1AyTGI1Smo0R1FEUDJlTHJnRTdRNUx5WTNHNFpWQ1VCUnBSaXRqWW1PSDNtSDB5NjlUWXbSAa4BQVVfeXFMTlRZLURmMVhmcFJ5MHpfRHhYbWwtbFNDaUVrdGRmM3c5a2k4YUZtSmN3MVhfT1dsN2gtNjJuUnkzRGZhZy1DVmFVV1dEelV1cGs1VHRGenNrWkxJeFRad045RmVVdlAzMzFHNmVlLTM2RWt5QzVBV1BNV2JLeEd0cUNuRmFhY0JfSVdhbDNiZk9PaWdoVGtMTTh0LUVFSk43WE1nSmlxUUdtY3ZMTzFB?oc=5",
+   "f": "Jornal Cruzeiro do Sul",
+   "d": "2026-12-26T00:06:00+00:00"
+  },
+  {
+   "t": "Helena é o nome mais registrado em Sorocaba pelo segundo ano seguido",
+   "u": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPa3RXUTk5NWhVaDJRQVZvcldGbHhFbFZ5c09JVEJXOVR6UmZveWYtNXhWN1lqbm9ONGVQSXM3bDFvOUFLMzR5a0NWMHVqVElqNlpUcG01d2J3Z0JZYUZpT0JVZV9LYkpLeHJDR2JXSE9DRnduOXgzdVNfczVwdC1pZEJnZEpqUGFaUk9nVUdoZG4wcVpwZXVmM0pEbnpTTWl1UUZGbjg0d2k2dmQtWi1faFg4eHc4bzVzRkZjSDk5dHVmV2I5SmJrZzV5VG5qU2djbEZRVTFJb9IB3AFBVV95cUxPQ2o1dkZsY1ROdUdKemhZblpiSEtmWFA4bFA2dF9KaUlnODJ2dGdIWGJncF9HTVNxeTg1R3o0dGRqMHVxT3FjVGJhNWpkdTlrLWFKZkxDQndZZGE5T041am1mQ1JyVVVXeE9PVnBEaHpaY1ZQUERFcjZadzVhN3A0cWlrS1NkN3U2c3pKbUlNRk5TdnlnYnNTTkFUZXpLaXkyXzFfSHRYWnhybmRyb0MxSDRkS0dWVEs4UHBkRWZIeExCclRQOFUzNkRVdldmMmgwLVU0S1Y2S0xVeHNw?oc=5",
+   "f": "Jornal Cruzeiro do Sul",
+   "d": "2026-12-26T00:04:00+00:00"
+  },
+  {
+   "t": "Necrologia",
+   "u": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNSjJTeThzTnRmLUJ1OE56dkxPRUc3c0NiZlRSZUZrWUdKQ09vdzVMa2VndG9HRVRvQUNUWFcwQVBFUWsxd2RHU2V6RGJFNXBkdmZLblEwbFVIQk5sOC1wVEFXQndqTHFfdVlsYkU1a3B6czFENnE3bjVmbWJRZTE2bmFMNDd2Q3NQX3cwR9IBkgFBVV95cUxNQmp5ODdsdFBEa2RJdWtsRFJZWkhhNVBkM1lTOS15NUoySGpmaEZIeXladkJtZ1FtU1AzTGgtNmxfakdFU1kzcXExbkpTYnR2ZTNKeWh5Vk5nVzUyUFhsamNmalFJeHVWelYwZFNiU0o0RUJnMWNZc0tTZTBkdTIxQ2UwT1hqV0E1TEJoajdyTy1Rdw?oc=5",
+   "f": "Jornal Cruzeiro do Sul",
+   "d": "2026-12-26T00:04:00+00:00"
+  },
+  {
+   "t": "Quem é Ricardinho, técnico que soma 44 finais no futsal no Brasil e jogou com Deco no Corinthians",
+   "u": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPZlhBLW9VYURqSXgtMHY4akg3c3lYVVZ4UXFBSWhMeHRDYzNOTVliVXQ2Z1VrY2tFQ2ZOSGwzZm5FNG5vZjc5NHZpaDEzajV2VXUzNkxrWUQ0eHVHY3RMcVRYSGVlMmozNDFWT1VNMi1uSHVlRXh5eTNTcno4SjFTY1dhTVJydHkwbGFjZzF6VUFqOE5aY1gxbHpyYnl2SXN4VW5GM2IyWEY4N2RYb2lxV2lPOU5ILW9BVnFRRkppejY?oc=5",
+   "f": "Jornal Opinião",
+   "d": "2026-12-25T23:08:29+00:00"
+  },
+  {
+   "t": "Sorocaba tem fim de semana de até 35°C, chuva isolada e alerta vermelho de calor",
+   "u": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxONmNIMDB2akdaMkx1TGF6cWc3VDA2S1o4WnV6eXpwUTdWNThjZTN1am92VVdpN05qLTVLeG5NWjdJOHg5bGkwRHBsLS1JWUJybl9ucExCWTEwWGlzWGRtRG02Q0JzUmpJMHVmUU45c2xqcmJtcndHUDlMR2hPWkNlZ0xJRXpnSlJyX2tqSmdFMHBJUmczQUU3RTFIUXZncEJ3SFhuNUpjaGdRVWpLSHI5dTAxU0JRZE8tMS1PVFpEeW9WSWw2QzMtVnJQVktFZHc5d1FjaTdKd2xSVjBhWGs5VnNhSjk5d9IB6wFBVV95cUxOY1UzRlIzMG1CQll0WWJrSGdDNXJUUjZTbWgwblpuS0YxclZiRmxraEJtTV9sQjNjR0lVb0cwYW9FQ1R5NThJemFvVGhuTmEwTzZjTS1yVUJnWmpxOVR1NlozbTlna2ZFQU1fX1NVSFliLWRRX0xpUHhyczE3c3lGdFlEWE4wOFVkRjlxLXE1QUJMWEZBOUNjY1M1YmlTYjN1WDYtTDZJUzRfaE9GSEZkVFk4SV9MMk9kN1FKVXRZejMtNHRKUXBjQkhuaHY4YjdVa212SkFBU0YtOTd3Qm9Ma2JYME8wMEZSOWdj?oc=5",
+   "f": "Jornal Cruzeiro do Sul",
+   "d": "2026-12-25T21:24:00+00:00"
+  },
+  {
+   "t": "Fernando & Sorocaba trocam o sertanejo pelo louvor em especial de Natal",
+   "u": "https://news.google.com/rss/articles/CBMimgFBVV95cUxORWFhXzU0cGdwRTYyZTB1OW1yZDVBX0szcndnU2ljQXRYWGVFQk9pVTdXZk5Gc2hiNGZfTzM0RjItc1BGZzN0VE05eG9jN0RadF9NZzhla0hfVDN0cUpmMHJNdWJucVdlV1EwNV9QcVhLUzFEc25LbDJMUUlQUWRyc0JJNjBEclAxR3ZickxDR251ZXlvYUF1U2ZR?oc=5",
+   "f": "Site GLP4",
+   "d": "2026-12-25T21:21:38+00:00"
+  },
+  {
+   "t": "Antena 10 FM",
+   "u": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNNG41d2FvdzhWNmxicXdVdU1RYTRral96NU1ERjZ4OE1IdW94M3U1dG9zUTYyZXlTdWNYel80cV9SVkZ4SEo0Y0xaaDRFSVRPQTdtWnJ4NmR0RVFqbmx0cWZOMEhxbk91eVBOYmNkNlRPSG1uLUNwYzhNZ05SYjVJeVU0Vi11cmhwSkFENEx4aEZ6TnBBZGRKa3YwQ19hd1MtdFFvZG1qOG1DbWdFLWt3NlFpWVdKZkJEbjFz?oc=5",
+   "f": "Antena 10 FM",
+   "d": "2026-12-25T21:16:50+00:00"
+  },
+  {
+   "t": "Prefeitura de Sorocaba homologa licitação de empresa que atua sem contrato desde 2023",
+   "u": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQQW5xc0MtSlRoOU5hd0VnVjZhaVRaNjVxWXNwb19lanBENHlKWWhndGlQRHRuZ0dMaG1mdzcyU0pjOE9HMkRMc2MxT0V2QjloTTNQNXA1ODJFdEl4MVJHbFhBU3kyQnJqRDctbm9SWjJ6OFJJVHVuSHB0dWNWUUtwc1o3d0g5T1MtejlVUUMtN0RLNUpuNjBqNnVFb3RFMU1GNlBNODZJbnhKVWw4ZlBkRlRhTnpCYnRvTGE5cDcwWXgzT254TWQ5NWh5LWdabDQ?oc=5",
+   "f": "portalporque.com.br",
+   "d": "2026-12-25T20:01:00+00:00"
+  },
   {
    "t": "Consultório Veterinário Móvel fará atendimentos no Jardim Vera Cruz na próxima semana",
    "u": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQbUhrd01QRnh1MS10MEpianMtVFFvQmdGQnU3bTMyYWZ3ekwxVVRsTnhWMzJ1TVpyZGNFZ1lmQkp5YkZUSV91VGFYQ1owTUl6c3NrbE5EUVIzMks5MGdZNWJkeHFweURCb0xodE9VM09ZenlmcEhSbFhIVzFaQ0s4REJHTkZ1MmNNQVhLVmpfcDVpNm10OXdBRGtzTGMwSi1ncEN6dkVaMlRKd2tLWDBWUnZFaXplWmRRZl82SUJ4TTY?oc=5",
    "f": "Grupo Portal de Notícias",
    "d": "2026-12-25T18:21:48+00:00"
-  },
-  {
-   "t": "Piloto morre ao ter moto atingida por carro e ser arremessado contra o para-brisa na Rodovia Anhanguera",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/25/piloto-morre-ao-ter-moto-atingida-por-carro-e-ser-arremessado-contra-o-para-brisa-na-rodovia-anhanguera.ghtml",
-   "f": "g1",
-   "d": "2026-12-25T17:22:26+00:00"
-  },
-  {
-   "t": "Tiros e som alto: vídeos mostram aglomeração e baderna durante pancadão no Natal em bairro de Sorocaba",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/25/tiros-e-som-alto-em-pancadao-em-bairro-de-sorocaba-no-natal.ghtml",
-   "f": "g1",
-   "d": "2026-12-25T16:27:04+00:00"
   },
   {
    "t": "Sorocaba e região entram em alerta amarelo para tempestade com granizo e rajadas de 60 km/h, diz Inmet",
@@ -26,16 +74,10 @@
    "d": "2026-12-25T15:17:07+00:00"
   },
   {
-   "t": "Morre jornalista que foi baleado em emboscada ao parar carro no semáforo em Itu",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/25/morre-jornalista-que-foi-baleado-em-itu.ghtml",
-   "f": "g1",
-   "d": "2026-12-25T15:06:26+00:00"
-  },
-  {
-   "t": "Dois acidentes na madrugada de Natal deixam três mortos e 13 feridos em rodovias de Itu",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/25/acidentes-na-madrugada-de-natal-deixam-mortos-e-feridos-em-rodovias-de-itu.ghtml",
-   "f": "g1",
-   "d": "2026-12-25T14:12:29+00:00"
+   "t": "Garupa morre após tombamento de moto na Raposo Tavares",
+   "u": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPSkEyX0lLLXNJbkVnLXlwUTV5VzRwNHFUYmdYdnltZ0htR0UxTFJZTTk5QTB6MVhuYXFIVXFyYXRoN1I5S0lUYTVxNGhUNFF4eE5uZk5ySlhFa05nQnRPb1NUV00xdW94RUpCLWdNMWprNlBNdmpJZF9YLVJxTk5md3NNNTdWZGZ3N3hYd3ppU2xoNWFnQTRCSE5uZGdNcUVmUEZZbWxlTmwzeDJpYkE3UGwzTHBZOVh5ZmxOUDlwZk5LM0tD0gHKAUFVX3lxTE1DXy1OdTQyXzF4U01Fd1lvaFF1dFduR3ppRUh0N05UTjVfdElPaGljMlVnU3hvMUdKYWZidDdOMGRsTVlLQU1mNGtEbXBpdzVmalhuOTlwUWJmT1kzZTJDODZEVXA2QUlYX2h0NUxZcE1FRXQ5dzNuMzl4N2NGS00zODhHcTIwMTBPYllDTGlYX3JyZGl6VDBKT1lDZW1xdHpkeGpEZkZ6TkFtbTdhd2huU3Q4eDE4Vnh0Y3U0bi0yRnpXYXVrZElBb2c?oc=5",
+   "f": "Jornal Cruzeiro do Sul",
+   "d": "2026-12-25T14:44:00+00:00"
   },
   {
    "t": "Piso intertravado para pátios industriais em Sorocaba: critérios essenciais de especificação",
@@ -44,28 +86,10 @@
    "d": "2026-12-25T13:15:40+00:00"
   },
   {
-   "t": "Tombamento de moto mata uma pessoa e deixa outra ferida na Rodovia Raposo Tavares em Sorocaba",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/25/tombamento-de-moto-mata-uma-pessoa-e-deixa-outra-ferida-na-rodovia-raposo-tavares-em-sorocaba.ghtml",
-   "f": "g1",
-   "d": "2026-12-25T12:41:41+00:00"
-  },
-  {
-   "t": "Voluntários levam música, palhaçaria e cantata de Natal para pacientes em hospitais de Sorocaba",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/25/voluntarios-levam-musica-palhacaria-e-cantata-de-natal-para-pacientes-em-hospitais-de-sorocaba.ghtml",
-   "f": "g1",
-   "d": "2026-12-25T12:25:52+00:00"
-  },
-  {
    "t": "Madrugada de Natal tem dois mortos em grave acidente na Castello Branco",
    "u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNN2ZqMTBWd2diNjhpR09iRHNwZGxwQ2V2bXRjSE5JQ2hUTktEVHQwaWNwek9mV0lTalA4ZnZhdFFheF9FU2JqOVhXSHZVemYwamI5TGs3MXNOSmltbVBoaTZJbWZ5eW5jS1lha3JGNl9SRmotTzMyQXh3Wml1WXBnQ0lidGViN212XzdodkpxbDJ2VlJyOW5Fb0hwajZ4NVBpYXVzZUVxMVJYaWJr?oc=5",
    "f": "Metrópoles",
    "d": "2026-12-25T11:23:00+00:00"
-  },
-  {
-   "t": "Sorocaba Ao vivo",
-   "u": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5PbTkyR2lRUHVraHVSTFdaMGxRQnVHVlREeE9FT1k1b0RrLTVDMjJmU2RBU0RScDZKLWhncmRFX3RieHNUQjRNV3RNV3JtUHc2ZFE0UlRuVmxOQkR5enViWg?oc=5",
-   "f": "Clima ao vivo",
-   "d": "2026-12-25T09:11:23+00:00"
   },
   {
    "t": "Família palestina busca recomeço em Sorocaba após fugir da guerra",
@@ -96,30 +120,6 @@
    "u": "https://news.google.com/rss/articles/CBMingFBVV95cUxOUGUxdE5TVXkwXzZ4U2R0Z3ZlYVlaeDN2aVpmOWp1dm5MclVmcmZqb20wampvNk8wRUF6Zk0yTlgxQk96VWhjTWFMTmVqNlNxZkhsd3BTYnpwRXRKb3RMQU1Ga2toeDNESU1QYmxIWFo0TUpSemJLZ2VLUlg3dlB2V0pKQ1RHZWpZVFJ4OV9kd082RUZTbGlna1o0YVV6UQ?oc=5",
    "f": "Portal Sorocaba.com",
    "d": "2026-12-25T08:55:00+00:00"
-  },
-  {
-   "t": "Confeitaria de Sorocaba cria panetone natalino para pets",
-   "u": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQUGkxMmEta0lqRmFNLVFBai1vS045TGY2RkVSWlhiUzBCaldyQUNlQTRkdTZnZExGaG1qUnJZOXpBeDUzYzF2NEE1UGVfWlpUTmkyOU5qVU51TFBvSnhRMG1KVFJ3Z3Bnb2diYUFFUERrb1RXR1lmRENZZWxaZ0pxUVRmUUVvczV2NS11bXFwMXNSWlc4U0ZyUS13?oc=5",
-   "f": "Portal Sorocaba.com",
-   "d": "2026-12-25T08:53:00+00:00"
-  },
-  {
-   "t": "Maior colecionador de Playmobil do Brasil mora em Sorocaba com mais de 30 mil peças",
-   "u": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNYjVsRGFJODZzcEhNSkx3MThWZ0FRVmVkTC1qSlZYT3JGZl9CYWNQeXpSMnE3aDZweFZqTnhpUVVRWV9IcVluWUNkSHZWOHh3VVlCLUdBWWdJNFlZVEhhNnRwci16Q0NiMzk4dzA4U2UwbWtiaDM3TTB5dUQzWXZ0OGthQ1llYnAxT1oyQUV4azJUREpmT0kzRUZZQnVqQ0JfeGozNXJIcVZmSUxpN0pScW02Q2EtOEZKYVYyZnVn?oc=5",
-   "f": "Portal Sorocaba.com",
-   "d": "2026-12-25T08:52:00+00:00"
-  },
-  {
-   "t": "Previsão do tempo em Sorocaba (SP) hoje: veja como fica o clima nesta sexta-feira",
-   "u": "https://news.google.com/rss/articles/CBMihwJBVV95cUxPOUlRY3Qtd1BxYkpBY0hCZzNSMGd0SVpMdUtLeDJSSU1ibE1wX3BZTTRHZGRKa3hEZFlJWk11VmlvQnQyaDRaR09wZWhPMVJteXRUWlFjOTBZZkFuUkxjN29FU2pLRVlDOHJpRGZlNm1yY1o0akh5MTNCQk0zQ1dOZEJXZmZvMnFuZ1MyS25lYXFHU1JXTW8zVmNBeXotS0l5WkN4bXZVYkhYMWdQMG5jOGdkTUxDaV9OT245Z1BNVzQ2WEo5RHh4WURjNnFabmVqNXJHLW1SeV9zZFdUUUp4UU5CZE1lc0FjbE1EcjRxaEo4QWlMOUdWQ0xCdnlaMnhqRXI0eTFsYw?oc=5",
-   "f": "Terra",
-   "d": "2026-12-25T07:38:00+00:00"
-  },
-  {
-   "t": "Com direito a coruja e Chapéu Seletor, moradora do interior de SP surpreende filha com árvore de Natal inspirada em Harry Potter",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/25/com-direito-a-coruja-e-chapeu-seletor-moradora-do-interior-de-sp-surpreende-filha-com-arvore-de-natal-inspirada-em-harry-potter.ghtml",
-   "f": "g1",
-   "d": "2026-12-25T07:00:00+00:00"
   }
  ]
 }

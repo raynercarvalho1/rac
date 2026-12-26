@@ -4320,8 +4320,8 @@ Família e da Casa.
 - **Testes:** `notificacoes`, `minhas_financas`, `inbox_notificacao_abrir`, `timeline_tela`, `design_system`, `rac_tech`, `resumos`, `garmin_repescagem`, `monitor_alerta` e `estrutura` passaram (149 de 149). A checagem de tipos da `garmin` dá os mesmos 82 erros antigos antes e depois. Versão `2026-12-26.1`.
 
 ### 2. O que estamos fazendo
-- PR, CI, merge, publicação da `garmin` pelo workflow e conferência do site (registradas aqui quando concluídas).
+- **Publicado e conferido (26/12):** PR #352 com os 6 jobs do CI verdes, mesclado (`98398ca`). Função `garmin` v61 publicada pelo workflow `garmin-publicar` (CLI 3.8.0, testes da função antes) a partir da `main`. O site serve `2026-12-26.1`, com `js/ajustes.js` e `sw.js` iguais aos da `main`.
 
 ### 3. O que vamos fazer
-- Nada pendente desta correção depois da publicação.
+- Nada pendente desta correção.
 

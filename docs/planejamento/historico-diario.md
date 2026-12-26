@@ -4309,3 +4309,19 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - O dono manda um grupo grande de fotos pelo atalho e confere a resposta no iPhone.
+
+## 26/12/2026 · Central de Notificações: três correções da revisão independente
+
+### 1. O que fizemos
+- **Correções (achados da revisão de 18/12, cujo PR #291 o dono fechou; refeitas sobre a `main` atual, a pedido dele):**
+  - O Telegram da rotina das 6h (`garmin`) obedece à Central e só roda com o bot configurado.
+  - A tela dos bancos deixou de dizer "por importação, sem conexão": a conexão pelo Open Finance existe, o que não existe é o aviso do banco. A tela continua sem ler `mf_*`.
+  - O Histórico marca os avisos que saíram com o sino desligado.
+- **Testes:** `notificacoes`, `minhas_financas`, `inbox_notificacao_abrir`, `timeline_tela`, `design_system`, `rac_tech`, `resumos`, `garmin_repescagem`, `monitor_alerta` e `estrutura` passaram (149 de 149). A checagem de tipos da `garmin` dá os mesmos 82 erros antigos antes e depois. Versão `2026-12-26.1`.
+
+### 2. O que estamos fazendo
+- PR, CI, merge, publicação da `garmin` pelo workflow e conferência do site (registradas aqui quando concluídas).
+
+### 3. O que vamos fazer
+- Nada pendente desta correção depois da publicação.
+

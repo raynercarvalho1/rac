@@ -139,9 +139,10 @@
         ajChave("Push no aparelho",cp.push,function(v){ajMudar("inbox.push",v)},{id:"push-inbox"}),ajChave("No RAC (sino)",cp.interno,function(v){ajMudar("inbox.interno",v)},{id:"int-inbox"})));
       var contas=h("div",{class:"aj-tipos aj-contas"});card.appendChild(contas);ajDesenharContas(contas)}
     box.appendChild(card);
-    var ns=h("ul",{class:"rac-lista rac-lista--leve","data-cat":"none"},[["Bancos, cartões e instituições financeiras","O RAC não recebe avisos de bancos. Minhas Finanças funciona por importação, sem conexão que avise."],
-      ["Outras contas (redes sociais, lojas, apps)","Sem integração que mande avisos para o RAC."]].map(function(x){
-        return h("li",null,h("div",{class:"rac-linha-item"},h("span",{class:"rac-linha-corpo"},h("b",{class:"rac-t-cartao",text:x[0]}),h("span",{class:"rac-t-sec",text:x[1]})),h("span",{class:"rac-linha-meta"},rkSelo("neutro","Não suportado"))))}));
+    /* bancos: a conexão do Open Finance existe e sincroniza, mas não manda aviso. Sem ler mf_* aqui: Minhas Finanças é isolada (só a tela dela lê; há teste) */
+    var ns=h("ul",{class:"rac-lista rac-lista--leve","data-cat":"none"},[["Bancos e cartões conectados em Minhas Finanças","A conexão pelo Open Finance sincroniza os dados, mas os bancos não mandam avisos ao RAC. O estado de cada conexão fica em Minhas Finanças.","Sem avisos"],
+      ["Outras contas (redes sociais, lojas, apps)","Sem integração que mande avisos para o RAC.","Não suportado"]].map(function(x){
+        return h("li",null,h("div",{class:"rac-linha-item"},h("span",{class:"rac-linha-corpo"},h("b",{class:"rac-t-cartao",text:x[0]}),h("span",{class:"rac-t-sec",text:x[1]})),h("span",{class:"rac-linha-meta"},rkSelo("neutro",x[2]))))}));
     box.appendChild(ns);return box}
   function ajCarregarContas(){if(AJ.contas!=null)return;
     Promise.resolve(SB.from("inbox_contas").select("id,provedor,apelido,endereco,estado,notificar").order("criado_em")).then(sbOk).then(function(l){AJ.contas=l||[];AJ.contasErro=null},function(e){AJ.contas=[];AJ.contasErro=String(e&&e.message||e)})
@@ -179,7 +180,7 @@
       Object.keys(dias).forEach(function(d){lista.appendChild(h("h3",{class:"rac-t-rotulo aj-hist-dia",text:d}));
         lista.appendChild(h("ul",{class:"rac-lista"},dias[d].map(function(r){var cd=NUCLEO.ntfCatDef(r.cat),st=NUCLEO.ntfStatus(r),hora=new Date(r.quando).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
           var corpo=[r.lido?null:h("span",{class:"rac-marca rac-marca--info","aria-label":"não lido"}),h("span",{class:"rac-linha-corpo"},h("b",{class:"rac-t-cartao",text:r.titulo}),
-            r.corpo?h("span",{class:"rac-t-sec aj-hist-corpo",text:r.corpo}):null,h("span",{class:"rac-t-legenda",text:(cd?cd.nome:r.cat)+" · "+hora})),h("span",{class:"rac-linha-meta"},rkSelo(st.tipo,st.texto))];
+            r.corpo?h("span",{class:"rac-t-sec aj-hist-corpo",text:r.corpo}):null,h("span",{class:"rac-t-legenda",text:(cd?cd.nome:r.cat)+" · "+hora+(r.interno===false?" · fora do sino (desligado nesta categoria)":"")})),h("span",{class:"rac-linha-meta"},rkSelo(st.tipo,st.texto))];
           return h("li",{class:r.lido?null:"aj-nao-lido","data-cat":AJ_ICO[r.cat]||"sistema"},r.url?h("a",{class:"rac-linha-item",href:r.url.replace(/^\.\//,"")},corpo):h("div",{class:"rac-linha-item"},corpo))})))});
       /* abrir o histórico marca como lido o que estava aqui (o sino zera) */
       if(l.some(function(r){return !r.lido}))Promise.resolve(SB.from("notif_registro").update({lido:true}).eq("lido",false)).then(function(){ntfSinoContar()},function(){})},

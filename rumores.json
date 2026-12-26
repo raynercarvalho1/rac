@@ -1,8 +1,40 @@
 {
- "coletado": "2026-12-26T17:38:54.194090+00:00",
+ "coletado": "2026-12-26T21:45:08.228432+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Reds Hire Nick Wittgren As Assistant Pitching Coach",
+   "link": "https://www.mlbtraderumors.com/2026/12/reds-hire-nick-wittgren-as-assistant-pitching-coach.html",
+   "data": "2026-12-26T20:53:51+00:00",
+   "resumo": "The Reds announced earlier this week that Nick Wittgren will join Terry Francona’s staff as an assistant pitching coach. This will be the 35-year-old Wittgren’s first stint on a big league coaching staff and his second year as a coach overall, as he was the Guardians’ Triple-A…",
+   "tags": [
+    "Cincinnati Reds",
+    "Nick Wittgren"
+   ]
+  },
+  {
+   "t": "How AL Teams Have Addressed Their Weakest Positions Of 2026",
+   "link": "https://www.mlbtraderumors.com/2026/12/how-al-teams-have-addressed-their-weakest-positions-of-2026.html",
+   "data": "2026-12-26T19:13:02+00:00",
+   "resumo": "The looming lockout inspired many teams to get a lot of offseason business completed prior to the start of the transactions freeze at 12:01 ET on December 2. However, pretty much every club still has some significant items on their to-do lists once the lockout ends, and in some…",
+   "tags": [
+    "MLBTR Originals"
+   ]
+  },
+  {
+   "t": "NPB’s Hanshin Tigers Sign Patrick Wisdom",
+   "link": "https://www.mlbtraderumors.com/2026/12/npbs-hanshin-tigers-sign-patrick-wisdom.html",
+   "data": "2026-12-26T17:39:57+00:00",
+   "resumo": "The Hanshin Tigers of Nippon Professional Baseball announced that infielder Patrick Wisdom has been signed to a one-year deal. (Reporter Edwin Hernandez Jr. was the first with the news.) This is Wisdom’s second stint overseas, as he previously played with the Kia Tigers of the…",
+   "tags": [
+    "Nippon Professional Baseball",
+    "Transactions",
+    "Christopher Morel",
+    "Hanshin Tigers",
+    "Patrick Wisdom"
+   ]
+  },
   {
    "t": "Dodgers Sign Abraham Toro To Minors Contract",
    "link": "https://www.mlbtraderumors.com/2026/12/dodgers-sign-abraham-toro-to-minors-contract.html",
@@ -119,38 +151,6 @@
     "Transactions",
     "Josh Simpson",
     "Lou Trivino"
-   ]
-  },
-  {
-   "t": "Bobby Shantz Passes Away",
-   "link": "https://www.mlbtraderumors.com/2026/12/bobby-shantz-passes-away.html",
-   "data": "2026-12-24T21:18:09+00:00",
-   "resumo": "Former AL MVP Bobby Shantz passed away on December 16, according to multiple reports and an official announcement from the Athletics. At age 101, Shantz was the last living player who had played for the Philadelphia A’s, and was the oldest living MVP. Shantz posted a 3.38 ERA…",
-   "tags": [
-    "Athletics",
-    "New York Yankees",
-    "Obituaries",
-    "St. Louis Cardinals"
-   ]
-  },
-  {
-   "t": "Poll: Do You Enjoy Watching Position Players Pitch?",
-   "link": "https://www.mlbtraderumors.com/2026/12/poll-do-you-enjoy-watching-position-players-pitch.html",
-   "data": "2026-12-24T19:45:06+00:00",
-   "resumo": "Cast your vote below!",
-   "tags": [
-    "MLBTR Polls"
-   ]
-  },
-  {
-   "t": "Tomoyuki Sugano Signs With NPB’s Yomiuri Giants",
-   "link": "https://www.mlbtraderumors.com/2026/12/tomoyuki-sugano-signs-with-npbs-yomiuri-giants.html",
-   "data": "2026-12-24T18:25:31+00:00",
-   "resumo": "Veteran right-hander Tomoyuki Sugano is heading back to Japan after two seasons in the big leagues. Sugano will return to the Yomiuri Giants, per a team announcement. He spent the first 12 years of his pro career with the club. Sugano made the jump from NPB to the majors in…",
-   "tags": [
-    "Nippon Professional Baseball",
-    "Transactions",
-    "Tomoyuki Sugano"
    ]
   }
  ],

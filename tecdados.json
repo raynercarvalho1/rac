@@ -1,5 +1,5 @@
 {
-"coletado": "2026-12-26T17:38:50.332994+00:00",
+"coletado": "2026-12-26T21:45:04.793427+00:00",
 "noticias": [
 {
 "t": "Inteligência artificial que usa há anos sem saber",
@@ -44,11 +44,25 @@
 "b": "Power BI"
 },
 {
+"t": "Varejo da China cresce 0,5% com queda de 20,5% nos veículos",
+"u": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBoR3BrVVNYRk1FdFhJMXRSQTI2QzgzNEUwTXNLa3ZZT1dGei1abzhDdk9YRTBlUzlkaWYzaFROZm14SF9HZ1F3YnU0elcwM3NiUGRLdzk3Yk1VZWdFLWhkREowaGpSalNVQ011UThSN284d3FCV25lbTlaVVpmUQ?oc=5",
+"f": "Revista Empreende",
+"d": "2026-12-25T19:28:00+00:00",
+"b": "business intelligence"
+},
+{
 "t": "Rússia desenvolve processador para acelerar análise de dados de satélites",
 "u": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNZG84UEtQN3Q1cEJGWHNjQjZ0aXRCdHdrdjBJSXhqdThZbGUxSE1jdkxuZjZZSTU3dlFpZ29wVmdET2RpR0o2dXROTkhMNnJrenJIVDNHMHBPRW94TV91MkxHcXhneXhGQ0Z3c2RyWk5JWW45alNOVjZBSDhYUDFhMmR5dzFpd0pCUmRFanV1SkRSbXV5WlJnOWxWbEFuNDN5MGNLLW9LRGJyWU5LMExtaTJUNW5nTThOcFJZYlgyUzRORmdHakttSFNCeUZJQQ?oc=5",
 "f": "Tribuna do Sertão",
 "d": "2026-12-25T02:32:00+00:00",
 "b": "análise de dados"
+},
+{
+"t": "Paquistão e China avançam em projeto de ureia de 717 mil t/ano em Thar",
+"u": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOcnFUM0ZCRDRVbnF5YVd3dWRqcnhZMWZ3ZUtza29XNFBJeFB1Z1F4Rjd1Zlp2RWtJR2xSS0w3dkFxT0F1NGFSUVRac3dPMnJndEkyanh3ako4LVdUbndSaHNldjRmSmFzdGZHX1hGWTFnSHNjOXlseThORjhVVkpnRFNoNWxGMTNoQURCYkVySF8ySTluNGs3NmQ4aWtXelJB?oc=5",
+"f": "AMR Business Intelligence",
+"d": "2026-12-24T21:59:06+00:00",
+"b": "business intelligence"
 },
 {
 "t": "Inteligência artificial e processo penal: riscos da falsa neutralidade algorítmica",
@@ -58,18 +72,25 @@
 "b": "inteligência artificial generativa"
 },
 {
+"t": "Exportações bolivianas de ureia caem 52% em outubro e acumulam baixa de 10,4% em 2026",
+"u": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNY050eUl3ZnVybVB2TDA1UnJXbmQ2Ykl0Mm5OTC1Id2l5cl8xaEg4alJwTHBmeThUMkRPamtzVFhmWjhWVmZ4UmZMdDBMekdQU1o2ZFRHdW5lS2dlcE9haEo4di1RLWI4UDJqOWRidHdSSFk5WU1xNFo4MzlXWloxeDJUTGNGUExIWGJEMDlYTlV4aDhuaWNTM3gza2NjTl93dnUtaXdJS1AyWTlZVkNsMTlB?oc=5",
+"f": "AMR Business Intelligence",
+"d": "2026-12-24T18:43:32+00:00",
+"b": "business intelligence"
+},
+{
+"t": "Exportações nigerianas de ureia crescem 20,6% até setembro de 2026 e atingem 3,33 milhões de toneladas",
+"u": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQTW54MkVfY1dFTGdYZEFMVDBtSTRfY0tuRUQycmJGOGh5cklXeDlxNTZZdkx4THpXTkx2UGR6ajJ4OElYSGE2NFBXSk1CN2RQcHFVTkQ1a2xGRjFqYXVwbzFLSjlJS0pwMUlZeTlOdzRvM2swWFBaNjhfLWs4VFFmT0lsUF91WUE3T1M1VS1aTzE0NlFNYW55bjZ4NDlaX011Njg5ZFAweDZVS05IeTEzVG9jTFpiekRkbzJ4ekNhYkJMc0tFNnpYRw?oc=5",
+"f": "AMR Business Intelligence",
+"d": "2026-12-24T18:43:01+00:00",
+"b": "business intelligence"
+},
+{
 "t": "Zscaler vincula mais de 50 alvos a agentes Cairn no modelo DeepSeek",
 "u": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQOGl1QU9hQllDZmpsaU9qT3F0TVpkSXpHbXdhNFpRTURTZm1CUmduTjdIY19XM09QaXZNSmduMVZUTUpaX3BUVmJIYlJtRkZVaXBOb1QtaFZEWUoxWFNMa2Y1eHAtNlJNUjBqOFR1TXVCaHBsSEJhMHNaemJiMXJEcE9TbDRBYWlheDA0YXFoRk42VEk?oc=5",
 "f": "OrcaRouter",
 "d": "2026-12-24T18:20:21+00:00",
 "b": "Power BI"
-},
-{
-"t": "Sicredi conquista Selo de Prevenção a Fraudes pelo terceiro ano consecutivo",
-"u": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPcHlmaEJjTTRCbXNXNjZsS1FlTEZab3U5N3FLVEJMNWFrQ24zRDE2MmdPdFhlR3c4SWRRQXkyOWdKclZzYXBvZWpzWkNSM0FLSElPekg2NlVfWWdmRHNMa3ZCSUJId05QSXZUa0o1VThGYTNrcUZmZGh0RFpCSmJkTmtFbWtKTUp2M0hLOVVFUTNzdEhQMnhBYlpwTW9JOGJCX0hhQ1VHTmFaYkRJblhrRGU3R1FrcEZTUS1CSlVJdFdLd29vYVhPcTBxZDZocEZzbWFjTkhscw?oc=5",
-"f": "Sicredi",
-"d": "2026-12-24T15:54:23+00:00",
-"b": "análise de dados"
 },
 {
 "t": "Machine learning com Python, guia prático para criar o primeiro modelo",
@@ -118,7 +139,7 @@
 "u": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQQzlta0VoaTBIY2VwUy03NzN6UmFySjVPc0g4bURSMjFRQU1qVDBWb3hrZWJqeWlxMWhZM1BFLTRPd2daWWJLOHY0MGNkU0dDeF9zaFhTbGR5SWxzVkl5dHprSXFaeXY3TmwxNDVmMm92OTBBbXdkRk9YcXVfNEswZm5sQWVpRjYwOVg4bm55Q0FoNDBzREVnckZwUThaTDZ2N3pGbHYyUGtZd1BnOE5xS3RtaTNrUXd3cUJNWWlMbFJfc0JlRHlBZGRxNGkzZ0d6bGhxaDZn?oc=5",
 "f": "Panrotas",
 "d": "2026-12-23T21:53:00+00:00",
-"b": "análise de dados"
+"b": "machine learning"
 },
 {
 "t": "100 alunos concluem cursos de qualificação em Senador Canedo",
@@ -170,6 +191,13 @@
 "b": "metodologias ágeis"
 },
 {
+"t": "Bahia conquista terceiro lugar nacional em certificação de equidade racial na educação",
+"u": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPam80TW1GMnlYSjgwVFhOUXZPR3RuQzZxVm1OSC1UbVVSUm5yRzZjc05IMjltR0dQdjg4N1JJbVlxaWxtbUtza3VXcTFJQWhET1NqbVFUNkp4RDdacTRIY053LTlLTlBhRkthUGVYSlFScmVBb3lPODB0a0M1Wll5STRuSlBna1dWbDJhZ0VtMWJQbEUyVEhUSFhjZF92OE9pVEI5THdxY1BpazBKanVIMEw0UktENFRORUs0Z1VvQjVuak81N2VxQklWZlFMM1E?oc=5",
+"f": "Ilhéus Eventos",
+"d": "2026-12-23T12:35:54+00:00",
+"b": "business intelligence"
+},
+{
 "t": "Concurso ABDI: prova será reaplicada on-line!",
 "u": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE0xRTJVa2JHQUhlcUFsTUV0bkwxUWhnZEI1eXBPTXpReUZLT2JXM09COTlYWmloRF9uRUQ2dE5OcHFJNzlobWtuQXJ6RVBCUUtwQklQOVREdUtIU0lWVUhzOA?oc=5",
 "f": "Blog Gran Cursos Online",
@@ -216,13 +244,6 @@
 "u": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPRlpmaFB3WU1sbDJISjVBbXNoTHEzVGxvNHRUclgyV3h6dFlEcVVQSV8yNU9BX3QzazNIQnBHQVpFV1d2b2ZKRW9QUVJ2Sl95bGxmc0wtT2hBZUYyc3hmZWZENW5kOFlXVFZCYVBEV3ZJajJvMVJueWFMc3Rtbm03b0owaFJhdWY2TWZPRHF4Ukd4QVFaZXozVk8xU2N3UlhZODJsQWlFeDAwV1hFTWVxODVkVQ?oc=5",
 "f": "Adrenaline",
 "d": "2026-12-22T15:31:00+00:00",
-"b": "análise de dados"
-},
-{
-"t": "Prefeitura intensifica combate a fraudes tributárias e contabiliza R$ 130 milhões em autuações",
-"u": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxNejhrQklBOTBoTUNDbC1KSXFxSHVfV1ZUZDJLYlV5VzBuSVVhMXhXczF0NC1pcWJtYmh2eDBjb05hVGtzX29GdWIyaDhaRGJPcW1oRjNYNmhsYjVfcFoxYk43d3JyODNoVWRqQWZXZ0MtZFhTN1FnaXRUOEE2TWNEdnFhQkFDcTZWSURncTZ0R09aaGlza1FjWEdfem9lenNZb1phT09pdW5BZ1lZZzJPUGtDS3JvRjVFaGRoTjhIOHZHYnZLSUwyQnEtTWxleWdWcjdtLTJ4c0kwU1ROcHlZNHF0ckFlaG40YUZIeGc0S3RYUQ?oc=5",
-"f": "Prefeitura",
-"d": "2026-12-22T14:32:00+00:00",
 "b": "análise de dados"
 },
 {
@@ -275,11 +296,25 @@
 "b": "análise de dados"
 },
 {
+"t": "Ataque com drones volta a mirar zona industrial com planta química e de fertilizantes da EuroChem no Krai de Stavropol",
+"u": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNMnp6WHBsZTctbU50dVJIMVJwbWNxWi1DQXNxcFFmM3VqUmhxc2tfUDRQTjl3b3ZBVXpPRE9HaXBQbExXSlZ2TDdzZFNwdUNUdldtbzZMaUxPTFJHUUhJV1VPcng1Y2thWTFYQXFYNTIwOUp5SDR0SlA5LXlyMlNOY29zSksyN2lvM0llTTBRcEVPemstVUhveU4xMzhZekhvM2VnRzF3U3ktaTVwazNmT3ZTQUstZWpGNEt6WV9nZ2d2TlZXUl9pZ3VHSTlzVnd3V3ozTExTN1kwMzVRLW56NjR3?oc=5",
+"f": "AMR Business Intelligence",
+"d": "2026-12-21T23:47:30+00:00",
+"b": "business intelligence"
+},
+{
+"t": "Bielorrússia envia diversos navios com fertilizantes potássicos aos Estados Unidos, afirma Lukashenko",
+"u": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPMnN5X19XSW5BOHdfeDRMdTJvZnRIVHA2RmZ6ME1yTDJEdWlieEQwX3JPS0ZQZ3RQSEpsTk02Wjl1RXhLUlNESXFDajd4bXFTc01rejBfS0NyTDdGbWgxRmJSWUtpS1kzV3c1R2JLOXBDTTBOWVBRRm9ua0d4SV9OUURMWndDaElzeDhPM0JhNHVrNmEzUU9kMllLRldKSDhRSHM1aW5WNEJHU1VJVjR1OGpPT2tyTzZacHJxWm95cHZsRWNkTm1Xc09n?oc=5",
+"f": "AMR Business Intelligence",
+"d": "2026-12-21T23:28:47+00:00",
+"b": "business intelligence"
+},
+{
 "t": "Com estratégia que integra tecnologia e relacionamento próximo, Sicredi conquista Selo de Prevenção a Fraudes pelo 3° ano seguido",
 "u": "https://news.google.com/rss/articles/CBMiggJBVV95cUxOd2ROWHJ5UHZqNWZ3V05abTB2N1lLQUM1b2RaVThpdmRHSlBMeVA0QWZvYVlLbmtGeDlRUEotT2NKVlhCSXJuY1Zqb2todDRDdHcteUd5NkdyeFZLalRwdjc3TjI2dms5SW1ieS11bVhxdzBEdDF4dEllLWxxaVR3MjZVUVhreWN3ZzByRmQwd0VpNU9lLWNCRzZ4M3hyQVg1dFlFRDNRSjhmMFVpX2pncF9PdExEUU9SeVlKZnU4aUpjcDZLNEcxSlUtaWFYeUlicDFFd0RLWVkzd1NEWThLZ2NscGJfTVZLeV9QQnViNnJlUEoyd3ZHdW5WOHY5OXlHZlE?oc=5",
 "f": "Portal Guarany Júnior",
 "d": "2026-12-21T18:57:31+00:00",
-"b": "machine learning"
+"b": "análise de dados"
 },
 {
 "t": "Relatório Anual da RNAVVD 2025",
@@ -328,7 +363,14 @@
 "u": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBiWDMzYkpHNnM3Yk9jYVByTlY2ZDJOSXBHbWozZ1NnRnBfLTQxV055RlExT01LY093MTFsb3lldXlCOWtLNEwxLVJlZ3dyLUI0UDVzekUyeDluMDFCcGJVWkl5eFVlZ1k?oc=5",
 "f": "Qconcursos",
 "d": "2026-12-21T10:25:20+00:00",
-"b": "engenharia de dados"
+"b": "análise de dados"
+},
+{
+"t": "Bitcoin volta a ter dificuldade para acompanhar a recuperação de Wall Street; entenda por quê",
+"u": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNakZFdkFRZnFfUjVYVHZoSGFad2IyUVJZM3dLV2wtdGhsdUtURnNzeW1PMVJTMlNQQ0M5YXpGQkhyRFhEeUF1Smc5WG1XbVIyRVBVREtxRWQ3RkEwbXdoOEZYSm5OMTllTmdaUFFNOEVxMXg4eFhMWGpFVGM4REo2VDdYYXhDNHB0b0hNZXRBM2dXaDJzZkNHd2hUTm9NcXNkM21XcEE0bUZQbG90NmcwdUdyTTJpcVBqSk9JUjVn?oc=5",
+"f": "CoinDesk",
+"d": "2026-12-21T09:18:10+00:00",
+"b": "análise de dados"
 },
 {
 "t": "Concurso ANPD: edital com 50 vagas e banca Cebraspe!",
@@ -343,6 +385,13 @@
 "f": "CNN Brasil",
 "d": "2026-12-21T08:00:00+00:00",
 "b": "inteligência artificial generativa"
+},
+{
+"t": "Funcional promove Francisco Fernandez a Head de Pharma",
+"u": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQOFRaVnktRU5BRlRQWG5GcEZRbWhXeEFXaFFmR09GaWNXWGdOdE42d3VROXQ4alZPWXlZbk9YSnk1Y0IwVHIxVEluekRQQ2tEUENXeHFGOWFPUTY5MU5EZW1IekJGV2RCeXhDQUE1b3QzeG5STU9XQ2RzZnJBM21rQWZCcmrSAYoBQVVfeXFMUFRJUnJKUUpfNWZXZ2VndzcyckZfYXhUUjNkeGxLZUhISE9qQi1xLTQxOHpCaWlsMnhfTFpkZG45Tld1MmtsLXg2ZXNBTGExY3VRNjlTOGdKN3h5VklmWHRyQWRSUDFZWC1CWHZvaE1HdWF3S1RDNWlFRnllUG9rd0Y1bmlpcFJ2eEFB?oc=5",
+"f": "Mundo RH",
+"d": "2026-12-21T07:46:00+00:00",
+"b": "business intelligence"
 },
 {
 "t": "Duna 3 não usou inteligência artificial, afirma diretor",

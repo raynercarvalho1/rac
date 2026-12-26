@@ -4325,3 +4325,19 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - Nada pendente desta correção.
 
+
+## 26/12/2026 · Memórias: marcar qualquer pessoa nas fotos (Etapa 1)
+
+### 1. O que fizemos
+- Pedido do dono, com o plano fechado em perguntas: antes só dava para marcar os quatro nomes fixos no código.
+- Seletor novo (`js/pessoas.js`) em Adicionar, foto aberta, momento e Caixa: casa, mais marcados e "＋ Pessoa", que acha ou cria. O filtro da busca usa a mesma lista. Dono e Fernanda igual.
+- Tela Pessoas: contagem, fotos de cada um, renomear, juntar (com confirmação) e tirar, pela função `mem_pessoa_trocar`. Migration 114 aplicada em 26/12/2026 e conferida (mesmo hash do arquivo, sem acesso anônimo).
+- A revisão independente achou sete pontos, todos corrigidos; os dois graves perdiam marcação com rede ruim. Corrigido também o aviso de sucesso que sumia antes de ser lido.
+- **Testes:** `memorias_sql`, `memorias_nucleo`, `memorias_tela` e `caixa_tela` passaram; validação visual por simulação em 440 × 956, 820 e 1440 px, claro e escuro. Versão `2026-12-26.2`.
+
+### 2. O que estamos fazendo
+- PR, CI e publicação do site `2026-12-26.2`.
+
+### 3. O que vamos fazer
+- Etapa 2, já aprovada: selecionar várias fotos e marcar todas de uma vez.
+- O dono confere no iPhone.

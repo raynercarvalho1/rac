@@ -134,3 +134,17 @@ test("memMovData: data de criação do vídeo pelo mvhd (versão 0 e 1); sem mvh
   assert.equal(N.memMovData(mov(0, 0)), null);
   assert.equal(N.memMovData(new ArrayBuffer(32)), null);
 });
+
+test("pessoas das fotos: lista das marcações (casa primeiro, mais marcadas depois), fileira de chips e sugestão ao digitar", () => {
+  const mom = [{ id: "m1", pessoas: ["Tia Ana", "Olivia"] }], mid = [{ id: "1", momento_id: "m1", pessoas: ["Vovó Maria"] }, { id: "2", momento_id: null, pessoas: ["vovo maria", "Tia Ana"] }, { id: "3", momento_id: "m1", pessoas: ["Tia Ana"] }, { id: "4", pessoas: ["Zeca"] }];
+  const l = N.memPessoasLista(mid, mom);
+  assert.deepEqual(l.map((p) => [p.nome, p.casa, p.fotos, p.momentos]), [["Olivia", true, 2, 1], ["Fernanda", true, 0, 0], ["Rayner", true, 0, 0], ["Eddie", true, 0, 0], ["Tia Ana", false, 3, 1], ["Vovó Maria", false, 2, 0], ["Zeca", false, 1, 0]]);
+  assert.deepEqual(l[5].grafias, ["Vovó Maria", "vovo maria"]);
+  assert.deepEqual(N.memPessoasLista([], []).map((p) => p.nome), ["Olivia", "Fernanda", "Rayner", "Eddie"]); assert.deepEqual(N.memPessoasLista(null, null).length, 4);
+  assert.deepEqual(N.memPessoasFileira(l, ["Zeca"], ["Novo"], 7), ["Olivia", "Fernanda", "Rayner", "Eddie", "Zeca", "Novo", "Tia Ana"]);
+  assert.deepEqual(N.memPessoaSugerir(l, [], "VOVO", 8), { achados: ["Vovó Maria"], exata: null, nova: "VOVO", ja: null });
+  assert.deepEqual(N.memPessoaSugerir(l, [], " vovo  maria ", 8), { achados: ["Vovó Maria"], exata: "Vovó Maria", nova: null, ja: null }, "nome que já existe não é criado de novo");
+  assert.deepEqual(N.memPessoaSugerir(l, ["Vovó Maria"], "vovo maria", 8), { achados: [], exata: null, nova: null, ja: "Vovó Maria" });
+  assert.deepEqual(N.memPessoaSugerir(l, ["Olivia"], "", 2), { achados: ["Fernanda", "Rayner"], exata: null, nova: null, ja: null });
+  assert.equal(N.memPessoaNome("  Tio   Zé "), "Tio Zé"); assert.equal(N.memPessoaNome('José "Zeca"'), "José Zeca"); assert.ok(N.memPessoaTem(["José Zeca"], 'José "Zeca"')); assert.equal(N.memPessoaNome("x".repeat(60)).length, 40);
+});

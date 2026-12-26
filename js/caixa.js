@@ -12,7 +12,7 @@
   /* o cartão de um grupo é o mesmo mesmo quando a primeira foto muda: acha o aberto e trava por qualquer uma das fotos */
   function cxiDoGrupo(mapa,pre,g){for(var i=0;i<g.length;i++)if(mapa[pre+g[i].id])return mapa[pre+g[i].id];return null}
   function cxiPorGrupo(mapa,pre,g,v){g.forEach(function(i){if(v==null)delete mapa[pre+i.id];else mapa[pre+i.id]=v})}
-  var CXI_PESSOAS=["Olivia","Fernanda","Rayner","Eddie"],CXI_AUTO_MAX=8,CXI_MINI=8;   /* no máximo 8 identificações automáticas por abertura do app */
+  var CXI_AUTO_MAX=8,CXI_MINI=8;   /* no máximo 8 identificações automáticas por abertura do app */
   function cxiAnexo(it){return (it.anexos||[])[0]||null}
   function cxiEhFoto(it){var a=cxiAnexo(it);return !!(a&&/^image\//.test(a.tipo||""))}
   function cxiEhPdf(it){var a=cxiAnexo(it);return !!(a&&a.tipo==="application/pdf")}
@@ -85,7 +85,7 @@
 
   /* ---------- o que js/captura.js chama ---------- */
   /* a Caixa abriu: lê o que falta e busca as memórias */
-  function cxiAbrir(){CXI.datasK=null;if(CAPX.itens.some(function(i){return cxiCuida(i)&&cxiEhFoto(i)}))cxiMomentos().then(cxiDes,function(e){logErro("caixa",e)});cxiProcessar()}
+  function cxiAbrir(){CXI.datasK=null;CXI.pessoas=null;if(CAPX.itens.some(function(i){return cxiCuida(i)&&cxiEhFoto(i)}))cxiMomentos().then(cxiDes,function(e){logErro("caixa",e)});cxiProcessar()}
   /* fotos do mesmo dia e lugar num cartão só; o resto, um por cartão, na mesma ordem */
   function cxiGrupos(lista){var fotos=lista.filter(function(i){return cxiCuida(i)&&cxiEhFoto(i)&&cxiPapel(i)==="foto"&&!CXI.ocup["ia:"+i.id]}).map(function(i){var l=cxiLeit(i);return {id:i.id,dia:l.data?l.data.slice(0,10):"",lat:l.lat==null?null:l.lat,lon:l.lon==null?null:l.lon}}),de={},porId={};
     lista.forEach(function(i){porId[i.id]=i});NUCLEO.memAgruparFotos(fotos).forEach(function(g){g.forEach(function(id){de[id]=g})});var feito={};
@@ -132,8 +132,11 @@
   function cxiChips(rotulo,opcoes,sel,um){var box=h("div",{class:"mm-chips",role:"group","aria-label":rotulo}),des=function(){box.innerHTML="";opcoes.forEach(function(o){var v=o[0],on=sel.indexOf(v)>=0,b=h("button",{type:"button",class:"mm-chip"+(on?" mm-chip--on":""),"aria-pressed":String(on),text:o[1]});
       b.onclick=function(){if(um){sel.length=0;sel.push(v)}else if(on)sel.splice(sel.indexOf(v),1);else sel.push(v);des();if(box.mudou)box.mudou()};box.appendChild(b)})};des();
     return [h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:rotulo}),box),box]}
+  /* nomes já usados em Memórias, lidos uma vez; sem eles (rede), ficam os da casa e o campo de nome novo */
+  function cxiPessoas(){if(CXI.pessoas||CXI.pesPed)return CXI.pessoas||[];CXI.pesPed=true;var ler=function(t,c,o){return RACdados.paginar(function(de){return SB.from(t).select(c).neq("pessoas","{}").order(o,{ascending:true}).range(de,de+999)})};
+    Promise.all([ler("mem_midias","arquivo_id,momento_id,pessoas","arquivo_id"),ler("mem_momentos","id,pessoas","id")]).then(function(r){CXI.pesPed=false;CXI.pessoas=NUCLEO.memPessoasLista(r[0],r[1]);cxiDes()},function(e){CXI.pesPed=false;CXI.pessoas=[];logErro("caixa",e)});return []}
   /* o que a pessoa digitou fica em E (um redesenho não apaga) e o id da memória nasce aqui: dois toques ou uma nova tentativa nunca criam duas */
-  function cxiFormMemoria(g,l,local){var it=g[0],dia=l.data?l.data.slice(0,10):hojeISO(),E=cxiDoGrupo(CXI.form2,"novo:",g)||{id:novoId(),pes:[]};cxiPorGrupo(CXI.form2,"novo:",g,E);
+  function cxiFormMemoria(g,l,local){var it=g[0],dia=l.data?l.data.slice(0,10):hojeISO(),E=cxiDoGrupo(CXI.form2,"novo:",g)||{id:novoId(),pes:[],pesUi:{}};cxiPorGrupo(CXI.form2,"novo:",g,E);
     var campo=function(k,el){el.addEventListener("input",function(){E[k]=el.value});el.addEventListener("change",function(){E[k]=el.value});return el},val=function(k,p){return E[k]===undefined?p:E[k]};
     var t=campo("t",h("input",{type:"text",maxlength:"160",value:val("t",NUCLEO.memTituloSugerido(l.data?dia:"",local))})),d=campo("d",h("input",{type:"date",value:val("d",dia)})),ci=campo("ci",h("input",{type:"text",maxlength:"120",value:val("ci",local?local.cidade:"")})),pes=E.pes;
     var ok=rkBtn("pri","Criar memória"),canc=rkBtn("ter","Voltar"),st=h("p",{class:"rac-t-sec",role:"status",text:E.erro||""});canc.onclick=function(){cxiPorGrupo(CXI.form,"",g);cxDesenhar()};
@@ -142,9 +145,9 @@
       E.erro="";cxiPorGrupo(CXI.ocup,"mem:",g,"Criando a memória…");cxDesenhar();
       cxiMomentos().then(function(){return SB.from("mem_momentos").insert(Object.assign({id:E.id,espaco_id:CXI.casa},dados))}).then(function(r){
         if(r&&r.error&&r.error.code==="23505")return Promise.resolve(SB.from("mem_momentos").update(dados).eq("id",E.id)).then(sbOk);sbOk(r)}).then(function(){
-        cxiPorGrupo(CXI.ocup,"mem:",g);cxiPorGrupo(CXI.form,"",g);CXI.momentos=null;return cxiParaMemorias(g,{momento_id:E.id,titulo:tit,novo:true,pessoas:pes.slice()})},
+        cxiPorGrupo(CXI.ocup,"mem:",g);cxiPorGrupo(CXI.form,"",g);CXI.momentos=null;CXI.pessoas=null;return cxiParaMemorias(g,{momento_id:E.id,titulo:tit,novo:true,pessoas:pes.slice()})},
         function(e){cxiPorGrupo(CXI.ocup,"mem:",g);logErro("caixa",e);E.erro="Não consegui criar a memória ("+NUCLEO.erroHumano(e)+").";cxDesenhar()})};
-    return h("div",{class:"cx-painel"},cxiCampo("cxi-t-"+it.id,"Título",t),h("div",{class:"cx-duplo"},cxiCampo("cxi-d-"+it.id,"Data",d),cxiCampo("cxi-c-"+it.id,"Cidade",ci)),cxiChips("Quem aparece",CXI_PESSOAS.map(function(p){return [p,p]}),pes)[0],h("div",{class:"cx-acoes"},ok,canc),st)}
+    return h("div",{class:"cx-painel"},cxiCampo("cxi-t-"+it.id,"Título",t),h("div",{class:"cx-duplo"},cxiCampo("cxi-d-"+it.id,"Data",d),cxiCampo("cxi-c-"+it.id,"Cidade",ci)),h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Quem aparece"}),pesSeletor(pes,{lista:cxiPessoas(),ui:E.pesUi,id:"cxi-p-"+it.id})),h("div",{class:"cx-acoes"},ok,canc),st)}
   function cxiFormEscolher(g){var it=g[0],box=h("div",{class:"cx-painel"}),canc=rkBtn("ter","Voltar");canc.onclick=function(){cxiPorGrupo(CXI.form,"",g);cxDesenhar()};
     if(!CXI.momentos){box.appendChild(rkEstado("carregando","Lendo as memórias…"));cxiMomentos().then(cxiDes,function(e){box.innerHTML="";box.appendChild(rkEstado("erro","Não consegui ler as memórias ("+NUCLEO.erroHumano(e)+").",canc))});return box}
     if(!CXI.momentos.lista.length){box.appendChild(rkEstado("vazio","Ainda não há memórias. Crie a primeira.",canc));return box}

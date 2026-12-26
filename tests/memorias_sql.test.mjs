@@ -12,7 +12,7 @@ const ler = (a) => fs.readFileSync(new URL("../" + a, import.meta.url), "utf8").
 let PGlite = null;
 try { PGlite = (await import(process.env.RAC_PGLITE ? pathToFileURL(path.resolve(process.env.RAC_PGLITE)).href : "@electric-sql/pglite")).PGlite; } catch (_) { /* sem PGlite: pula, menos no CI */ }
 const pular = !PGlite;
-const S75 = ler("supabase/075_memorias_metadados.sql"), S74 = ler("supabase/074_memorias.sql"), S73 = ler("supabase/073_lugares.sql"), S70 = ler("supabase/070_espacos_e_workspace.sql"), S50 = ler("supabase/050_seguranca_catalogo.sql");
+const S114 = ler("supabase/114_memorias_pessoas.sql"), S75 = ler("supabase/075_memorias_metadados.sql"), S74 = ler("supabase/074_memorias.sql"), S73 = ler("supabase/073_lugares.sql"), S70 = ler("supabase/070_espacos_e_workspace.sql"), S50 = ler("supabase/050_seguranca_catalogo.sql");
 const trecho = (arq, ini, fim) => { const t = ler(arq), i = t.indexOf(ini); assert.ok(i >= 0, ini); return t.slice(i, t.indexOf(fim, i) + fim.length); };
 const R = "11111111-1111-4111-8111-111111111111", F = "22222222-2222-4222-8222-222222222222", X = "33333333-3333-4333-8333-333333333333", M = "66666666-6666-4666-8666-666666666666";
 const H1 = "a".repeat(64), H2 = "b".repeat(64);
@@ -47,6 +47,7 @@ async function banco() {
   await db.exec(S73);
   await db.exec(S74); await db.exec(S74);   // reexecutável
   await db.exec(S75); await db.exec(S75);   // 075 também reexecutável
+  await db.exec(S114); await db.exec(S114);
   return db;
 }
 const com = async (db, uid, sql, params = [], { papel = "authenticated", aal = "aal1" } = {}) => {
@@ -180,4 +181,22 @@ test("catálogo da auditoria e trava \"mfa\" nas 5 tabelas; reexecutar não dupl
   assert.deepEqual(cat, ["arquivos", "mem_album_itens", "mem_albuns", "mem_midias", "mem_momentos"]);
   const mfa = (await db.query("select tablename from pg_policies where policyname = 'mfa' and tablename in ('arquivos','mem_momentos','mem_midias','mem_albuns','mem_album_itens')")).rows;
   assert.equal(mfa.length, 5);
+});
+
+test("114: mem_pessoa_trocar renomeia, junta sem repetir e tira, em fotos e momentos; casa protegida; quem é de fora, anon e sem a 2ª etapa não", { skip: pular }, async () => {
+  const db = await banco(), esp = await casa(db);
+  try {
+    const m = (await com(db, R, "insert into public.mem_momentos (espaco_id, titulo, pessoas) values ($1, 'Festa', '{Vó Maria,Olivia,Vovó Maria}') returning id", [esp]))[0].id;
+    const a = (await iniciar(db, R, esp))[0].id; await srv(db, R, "select public.arq_concluir($1, '{Vó Maria,Tio Zé}', null)", [a]);
+    const troca = (uid, de, para, opc) => com(db, uid, "select public.mem_pessoa_trocar($1, $2, $3) r", [esp, de, para], opc);
+    const foto = async () => (await db.query("select pessoas from public.mem_midias where arquivo_id = $1", [a])).rows[0].pessoas, mom = async () => (await db.query("select pessoas from public.mem_momentos where id = $1", [m])).rows[0].pessoas;
+    assert.match(await msg(troca(X, ["Tio Zé"], "Tio")), /sem_permissao/); assert.match(await msg(troca(null, ["Tio Zé"], "Tio", { papel: "anon" })), /permission denied/);
+    assert.match(await msg(troca(R, ["Olívia"], "Bebê")), /pessoa_da_casa/); assert.match(await msg(troca(R, ["Tio Zé"], "  ")), /nome_invalido/); assert.match(await msg(troca(R, [], "Tio")), /nome_invalido/); assert.match(await msg(troca(R, ["Tio Zé"], "x".repeat(41))), /nome_invalido/);
+    assert.deepEqual(await foto(), ["Vó Maria", "Tio Zé"], "nada mudou nas recusas");
+    assert.deepEqual((await troca(F, ["Vó Maria"], "Vovó Maria"))[0].r, { midias: 1, momentos: 1 }, "a Fernanda edita");
+    assert.deepEqual(await foto(), ["Vovó Maria", "Tio Zé"]); assert.deepEqual(await mom(), ["Vovó Maria", "Olivia"], "juntou sem repetir, na ordem");
+    await troca(R, ["Tio Zé"], null); await troca(R, ["Vovó Maria"], null); assert.deepEqual(await foto(), []); assert.deepEqual(await mom(), ["Olivia"]);
+    await db.query("insert into public.membros (membro, dono) values ($1, $2)", [M, R]);
+    assert.match(await msg(troca(M, ["Tio Zé"], "Tio")), /sem_permissao/, "sem a 2ª etapa não"); assert.equal(await msg(troca(M, ["Tio Zé"], "Tio", { aal: "aal2" })), null);
+  } finally { await db.close(); }
 });

@@ -27,7 +27,7 @@ async function memorias(opc = {}) {
   await t.pag.evaluate(({ IMG, ESP }) => {
     window.__mm = { invocacoes: [], rpcs: [], marcadores: [] };
     const rpc0 = window.SB.rpc;
-    window.SB.rpc = (n, a) => { window.__mm.rpcs.push([n, a]); if (n === "mem_espaco_casa") return Promise.resolve({ data: ESP, error: null }); if (n === "mem_pessoa_trocar" && window.__mm.falha) return Promise.resolve({ data: null, error: { message: "x" } }); return n === "arq_lixeira" || n === "arq_corrigir_data" || n === "mem_pessoa_trocar" ? Promise.resolve({ data: null, error: null }) : rpc0(n, a); };
+    window.SB.rpc = (n, a) => { window.__mm.rpcs.push([n, a]); if (n === "mem_espaco_casa") return Promise.resolve({ data: ESP, error: null }); if (n === "mem_pessoas_marcar") return Promise.resolve(window.__mm.falha ? { data: null, error: { message: "x", code: "23514" } } : { data: a.p_ids.length, error: null }); if (n === "mem_pessoa_trocar" && window.__mm.falha) return Promise.resolve({ data: null, error: { message: "x" } }); return n === "arq_lixeira" || n === "arq_corrigir_data" || n === "mem_pessoa_trocar" ? Promise.resolve({ data: null, error: null }) : rpc0(n, a); };
     window.SB.functions.invoke = (nome, o) => { window.__mm.invocacoes.push([nome, o.body.operacao]); const urls = {}; (o.body.ids || []).forEach((id) => { urls[id] = IMG; });
       return Promise.resolve({ data: { ok: true, urls, apagados: 0, falhas: 0 }, error: null }); };
     const mapa = { setView() { return mapa; }, fitBounds() { return mapa; } }, camada = { addTo() { return camada; } };
@@ -190,4 +190,33 @@ test("Pessoas na foto: um toque que falha seguido de um que grava não perde nin
     assert.deepEqual(r.tela, ["Olivia", "Fernanda"]); assert.equal(r.digitado, "Tia"); assert.deepEqual(r.antes, [["Olivia", "Fernanda"]], "a recarga não lê com gravação pendente");
     assert.deepEqual(r.depois.slice(0, 3), [["Olivia", "Fernanda"], ["Olivia", "Fernanda", "Rayner"], "leu"]); assert.deepEqual(erros, []);
   } finally { await fechar(); }
+});
+
+test("Selecionar várias: foto, dia e momento inteiro; a escolha atravessa telas; marcar e tirar numa chamada só; falha mantém a seleção; cancelar volta a abrir a foto", { skip: pular, timeout: 90000 }, async () => {
+  for (const [papel, tema] of [["dono", "light"], ["casa", "dark"]]) {
+    const { pag, erros, fechar } = await memorias({ papel, tema });
+    const barra = () => pag.textContent(".mm-sel-barra b"), ultima = () => pag.evaluate(() => window.__mm.rpcs.filter((r) => r[0] === "mem_pessoas_marcar").pop()[1]);
+    try {
+      await ir(pag, "#memorias/linha"); await pag.click('button:text-is("Selecionar")'); assert.equal(await barra(), "Toque nas fotos"); assert.equal(await pag.isDisabled(".mm-sel-barra button"), true);
+      await pag.click("button.mm-momento"); assert.equal(await barra(), "1 selecionada"); await pag.click(".mm-mes .mm-thumb"); assert.equal(await barra(), "2 selecionadas"); assert.match(await pag.evaluate(() => location.hash), /linha$/, "não abre a foto");
+      let m = await medir(pag); assert.equal(m.lateral, false); assert.deepEqual(m.pequenos, []);
+      const vis = await pag.evaluate(() => { const b = document.querySelector(".mm-sel-barra").getBoundingClientRect(), n = document.querySelector("#barra").getBoundingClientRect(); return b.bottom <= (n.height ? n.top : innerHeight) && b.top > 0; }); assert.ok(vis, "a barra fica à vista, acima da barra do celular");
+      await ir(pag, "#memorias/busca"); assert.equal(await barra(), "2 selecionadas"); await pag.click(".mm-sel-todas"); assert.match(await pag.textContent(".mm-sel-todas"), /Desmarcar estas/); const n = +(await barra()).split(" ")[0];
+      await pag.click(".mm-sel-barra button"); assert.equal(await pag.isDisabled(`button:text-is("Marcar em ${n} fotos")`), true);
+      await pag.click(".mm-chip--mais"); await pag.fill("#mm-s-pes-nova", "Vovó Maria"); await pag.press("#mm-s-pes-nova", "Enter"); m = await medir(pag); assert.equal(m.lateral, false); assert.deepEqual(m.pequenos, []);
+      await pag.evaluate(() => { window.__mm.falha = true; }); await pag.click(`button:text-is("Marcar em ${n} fotos")`); await pag.waitForSelector("text=Alguma foto passaria de 20 pessoas"); assert.equal(await pag.getAttribute('.mm-chip:text-is("Vovó Maria")', "aria-pressed"), "true");
+      await pag.evaluate(() => { window.__mm.falha = false; }); await pag.click(`button:text-is("Marcar em ${n} fotos")`); await pag.waitForSelector(`text=Vovó Maria: marcação feita em ${n} fotos`);
+      let r = await ultima(); assert.equal(r.p_ids.length, n); assert.deepEqual([r.p_por, r.p_tirar], [["Vovó Maria"], []]); assert.equal(await pag.locator(".mm-sel-barra").count(), 0);
+      await ir(pag, "#memorias/momento/m1"); await pag.click('button:text-is("Selecionar")'); await pag.click(".mm-grade .mm-thumb"); await pag.click(".mm-sel-barra button"); await pag.click('.mm-chip:text-is("Olivia")');
+      pag.once("dialog", (d) => d.accept()); await pag.click('button:text-is("Tirar de 1 foto")'); await pag.waitForSelector("text=ainda conta pelo momento"); r = await ultima(); assert.deepEqual([r.p_ids, r.p_por, r.p_tirar], [["a1"], [], ["Olivia"]]);
+      /* durante a gravação nada abre; ao marcar, a grafia antiga do mesmo nome sai */
+      await ir(pag, "#memorias/linha"); await pag.evaluate(() => { MMS.d.midias.forEach((x) => { if (x.id === "a3") x.pessoas = ["Tia Ana"]; if (x.id === "a2") x.pessoas = ["tia ana"]; }); mmDesenhar(); const f = SB.rpc; SB.rpc = (n, a) => n === "mem_pessoas_marcar" ? new Promise((ok) => { window.__solta = () => { SB.rpc = f; ok(f(n, a)); }; }) : f(n, a); });
+      await pag.click('button:text-is("Selecionar")'); await pag.click(".mm-mes .mm-thumb"); await pag.click(".mm-sel-barra button"); await pag.click('.mm-chip:text-is("Tia Ana")'); await pag.click('button:text-is("Marcar em 1 foto")');
+      await pag.waitForSelector("text=Salvando nas fotos…"); assert.equal(await pag.locator(".mm-thumb").count(), 0); await pag.evaluate(() => { location.hash = "#memorias/ver/a3"; }); await pag.waitForTimeout(200); assert.equal(await pag.locator(".mm-pes").count(), 0, "a foto não abre no meio da gravação");
+      await pag.evaluate(() => { window.__mm.falha = true; window.__solta(); }); await pag.waitForSelector("text=Não consegui salvar. Nada mudou."); await pag.evaluate(() => { window.__mm.falha = false; }); r = await ultima(); assert.deepEqual([r.p_por, r.p_tirar], [["Tia Ana"], ["tia ana"]]);
+      await ir(pag, "#memorias/momento/m1"); await pag.click('button:text-is("Selecionar")'); await pag.click('button:text-is("Editar")'); assert.equal(await pag.locator(".mm-sel-barra").count(), 0, "editar encerra a seleção"); await pag.click('button:text-is("Cancelar")');
+      await ir(pag, "#memorias/favoritos"); await pag.click('button:text-is("Selecionar")'); await pag.click('button:text-is("Cancelar")'); await pag.click(".mm-grade .mm-thumb"); await pag.waitForFunction(() => /ver\/a1$/.test(location.hash));
+      assert.deepEqual(erros, []);
+    } finally { await fechar(); }
+  }
 });

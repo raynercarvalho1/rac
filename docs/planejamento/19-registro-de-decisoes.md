@@ -690,4 +690,4 @@ Migration 114; `js/pessoas.js`, `js/memorias.js`, `js/caixa.js`, `nucleo.js`.
 - **Pessoa é só um nome; a lista vem das marcações, sem cadastro.** **Motivo:** resolve o pedido do dono sem tabela nova e não impede um cadastro depois. Ficaram de fora parentesco, aniversário, marcar no rosto e reconhecimento facial.
 - **Os quatro da casa ficam fixos na frente e não são renomeados nem retirados.** **Motivo:** o Crescimento da Olivia depende do nome.
 - **Renomear, juntar e tirar são uma função do banco** (`mem_pessoa_trocar`, com o RLS de quem chama). **Motivo:** foto por foto, uma queda de rede no meio deixaria metade com o nome antigo.
-- **Etapa 2, aprovada e ainda não feita:** selecionar várias fotos e marcar todas de uma vez.
+- **Várias fotos de uma vez (Etapa 2, 27/12/2026, migration 115):** a função acrescenta ou tira nomes, em vez de gravar a lista pronta. **Motivo:** cada foto tem a sua lista, e gravar a lista inteira apagaria quem já estava ou quem o outro acabou de marcar.

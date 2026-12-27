@@ -4354,3 +4354,20 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - O dono confere as duas etapas no iPhone.
+
+## 27/12/2026 · Viagens: preço das passagens e custo da viagem inteira
+
+### 1. O que fizemos
+- Pedido do dono, com o escopo fechado em três rodadas de perguntas; todas as entregas num lote só.
+- Módulo `#viagens`, dono e Fernanda: criar (ou contar numa frase), veredito contra os últimos 12 meses, melhor voo e o do seu jeito, custo total com "falta cotar", avisos, parecer da IA, print de cotação, Comprei e datas vizinhas (`docs/viagens.md`).
+- Histórico de um ano com os microdados públicos da ANAC: 2.182 rotas domésticas, 17,9 milhões de linhas lidas, resumidas em 2,3 MB. Um robô atualiza duas vezes por mês.
+- Achado no caminho e corrigido: a ação `caixa.identificar` devolvia o resultado num campo que o servidor não lia, então cada identificação de documento era paga e voltava vazia (4 usos).
+- Revisões independentes de segurança (nada crítico nem alto) e de código (18 pontos), corrigidas antes de publicar. As principais: aviso de menor preço que se perdia numa queda lenta, página aberta com preço velho, consulta em dobro ao criar, custo trocado que não valia e cota do dia que zerava ao apagar a viagem.
+- Migration 116 aplicada em 27/12/2026 e conferida por leitura.
+- **Testes:** regras, função, banco (PGlite) e tela (Chromium, 440 × 956, claro e escuro) do módulo passaram; suíte do site em partes. Versão `2026-12-27.2`.
+
+### 2. O que estamos fazendo
+- PR, CI e publicação (site → funções → 117).
+
+### 3. O que vamos fazer
+- O dono confere no iPhone e liga as notificações nos aparelhos.

@@ -594,3 +594,11 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Terceira exceção de IA automática:** só quando o aparelho acha que a imagem é papel com texto (ou é PDF), uma vez por item, dentro do limite mensal que já existe.
 - **A Caixa continua só do dono.** Receita não oferece pôr remédio na lista de compras. A cópia da Caixa sai 30 dias depois de virar memória.
 - Detalhe: `19-registro-de-decisoes.md`, seção 40; `docs/memorias.md`; `docs/rac-intelligence.md`.
+
+## 27/12/2026 · Viagens (decisões do dono)
+- **A Fernanda usa o módulo inteiro e recebe os avisos dele** (substitui, só neste ponto, "a Fernanda recebe um único aviso", de 22/12/2026). Cada um silencia os seus.
+- **Preço-alvo avisa a qualquer hora**, inclusive de madrugada; novo menor preço e queda de 10%, só das 7h em diante.
+- **IA desde o primeiro dia, com teto de US$ 5 por mês:** parecer automático (um por dia por viagem, só se o preço mudou), leitura de print e viagem por frase.
+- **Só o plano grátis da SerpApi**, com 30 consultas por mês reservadas ao Radar. Plano pago só se o dono pedir.
+- **Fora:** calendário de feriados, viagem por terra até o destino, compra automática, robô em site que bloqueia robôs.
+- **Pendente do dono:** validar no iPhone real e ligar as notificações nos aparelhos.

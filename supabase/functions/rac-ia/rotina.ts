@@ -4,7 +4,7 @@
 // Só as ações desta lista podem vir da rotina; o resto do caminho é o mesmo do site (papel, modo, liberação por ação,
 // reserva, idempotência, orçamento e validação), em nome do dono informado.
 
-export const ACOES_ROTINA = ["newsletter.resumo", "saude.dia", "saude.treino"];   /* Saúde Lote 3: a função garmin pede o resumo do dia e a análise de cada treino de força */
+export const ACOES_ROTINA = ["newsletter.resumo", "saude.dia", "saude.treino", "viagens.parecer"];   /* Saúde Lote 3: a função garmin pede o resumo do dia e a análise de cada treino de força; Viagens (27/12/2026): a função viagens pede o "comprar ou esperar" */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export type PedidoRotina = { ok: true; dono: string; pedido: Record<string, unknown> } | { ok: false; codigo: string };

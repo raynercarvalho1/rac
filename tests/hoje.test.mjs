@@ -340,7 +340,7 @@ test("só o dono: a casa (Fernanda) não coleta nem analisa, e nenhuma consulta 
   assert.equal(s.b.log.length, 0);
   const app = ler("js/app.js");
   const RT = registro();
-  assert.deepEqual(RT.DA_CASA, ["rede", "mercado", "radar", "alimentacao", "compras", "fiscal", "lista", "olivia", "eddie", "veiculos", "remedios", "documentos", "memorias", "seguranca"], "as páginas da Fernanda são as mesmas (o Radar de Preços entrou por decisão do dono em 14/12/2026; os Remédios em casa entraram por decisão do dono em 12/12/2026; a Central Fiscal entrou por decisão do dono em 07/11/2026; as Memórias em 02/12/2026); a ordem é a do menu (registro de rotas, A3)");
+  assert.deepEqual(RT.DA_CASA, ["rede", "mercado", "radar", "alimentacao", "compras", "fiscal", "lista", "olivia", "eddie", "veiculos", "viagens", "remedios", "documentos", "memorias", "seguranca"], "as páginas da Fernanda são as mesmas (Viagens entrou por decisão do dono em 27/12/2026; o Radar de Preços entrou por decisão do dono em 14/12/2026; os Remédios em casa entraram por decisão do dono em 12/12/2026; a Central Fiscal entrou por decisão do dono em 07/11/2026; as Memórias em 02/12/2026); a ordem é a do menu (registro de rotas, A3)");
   assert.deepEqual(RT.ROTA_MODS.rachoje, ["hoje"], "o RAC Hoje tem página (#rachoje), mas só o dono chega nela");
   assert.ok(!RT.DA_CASA.some((x) => /hoje|iacustos/.test(x)), "a Fernanda não vê o RAC Hoje nem os Custos de IA");
   assert.match(ler("supabase/028_hoje.sql"), /check \(not \('hoje\.analise' = any \(acoes_reais_casa\)\)\)/, "o banco proíbe o RAC Hoje para a casa");
@@ -998,7 +998,7 @@ function agendaReal({ registros, owner = true, backup, aulas = true, lembretes =
     FAM: { civic: { n: "Civic", veic }, eddie: { n: "Eddie" } }, AGENDA_ICO: {}, withDates: () => [],
     fonteMbaDados: () => ({ aulas: aulas ? [{ data: "2026-11-12", hora: "19:00", t: "Python II" }] : [], avals: [], fin: null }),
     NUCLEO: N, PESSOAL: { ultimoBackup: HOJE, candidaturas, lembretes: lembretes ? [{ id: "l1", data: "2026-11-11", t: "Ligar para o seguro" }] : [] }, EU: { id: "dono-1" },
-    SB: { from: (t) => ({ select: () => ({ order: () => { const p = pronto(t === "medicamentos" ? { data: [], error: null } : registros); p.order = () => ({ range: () => p }); return p; } }) }), storage: { from: () => ({ list: () => pronto(backup || { data: [{ name: "2026-11-08.zip" }], error: null }) }) } } };
+    SB: { from: (t) => ({ select: () => ({ order: () => { const p = pronto((t === "medicamentos" || t === "viagens") ? { data: [], error: null } : registros); p.order = () => ({ range: () => p }); return p; } }) }), storage: { from: () => ({ list: () => pronto(backup || { data: [{ name: "2026-11-08.zip" }], error: null }) }) } } };
   vm.createContext(ctx); vm.runInContext("var DADOS_PAGINA=1000;" + /function dadosPaginar\(consulta\)\{[\s\S]*?return pag\(0\)\}/.exec(ler("js/dados.js"))[0], ctx, { filename: "dados.js (dadosPaginar)" }); for (const f of ["js/fontes.js", "js/fonte-agenda.js"]) vm.runInContext(ler(f), ctx, { filename: f });
   vm.runInContext(src.slice(i, j), ctx, { filename: "sistema.js (agenda)" });
   return ctx;

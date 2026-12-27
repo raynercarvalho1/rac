@@ -1,8 +1,31 @@
 {
- "coletado": "2026-12-27T13:07:32.509296+00:00",
+ "coletado": "2026-12-27T19:42:15.981390+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Reds Sign Andrew Chafin, Kolby Allard To Minor League Deals",
+   "link": "https://www.mlbtraderumors.com/2026/12/reds-sign-andrew-chafin-kolby-allard-to-minor-league-deals.html",
+   "data": "2026-12-27T18:51:27+00:00",
+   "resumo": "The Reds have agreed to minor league contracts with left-handers Andrew Chafin and Kolby Allard, Jon Heyman of the New York Post reports (links here). The deals include invitations to big league camp, according to Mark Sheldon of MLB.com. Chafin, an Ohio native, is returning to…",
+   "tags": [
+    "Cincinnati Reds",
+    "Transactions",
+    "Andrew Chafin",
+    "Kolby Allard"
+   ]
+  },
+  {
+   "t": "Lockout Spotlight: Boston Red Sox",
+   "link": "https://www.mlbtraderumors.com/2026/12/lockout-spotlight-boston-red-sox.html",
+   "data": "2026-12-27T15:30:42+00:00",
+   "resumo": "The Red Sox signed the first marquee bat of the offseason, shuffled their back-end rotation depth, and traded a surplus outfielder before the lockout. Once it ends, they should add a mid-rotation starter and an affordable fourth outfielder to cover the downside risk of several…",
+   "tags": [
+    "2026-27 Lockout Spotlight",
+    "Boston Red Sox",
+    "MLBTR Originals"
+   ]
+  },
   {
    "t": "How AL Teams Have Addressed Their Weakest Positions Of 2026",
    "link": "https://www.mlbtraderumors.com/2026/12/how-al-teams-have-addressed-their-weakest-positions-of-2026.html",
@@ -136,24 +159,6 @@
    "resumo": "Here’s our list of the largest contract each of the 30 MLB teams has ever signed. Each contract is linked to its MLBTR post. The amounts denote the amount of new money guaranteed to the player, which is why they might differ from what you’ve seen in public reports. Angels: Mike…",
    "tags": [
     "MLBTR Originals"
-   ]
-  },
-  {
-   "t": "The Largest Contracts In MLB History",
-   "link": "https://www.mlbtraderumors.com/2026/12/mlb-largest-contracts-2.html",
-   "data": "2026-12-25T18:30:51+00:00",
-   "resumo": "Below is our list of the 27 largest contracts in MLB history. Please note that if a player was already under contract and signed an extension, only the new money counts. 1. Juan Soto, Mets: 15 years, $765MM. Free agent contract signed December 2024 2. Shohei Ohtani, Dodgers: 10…",
-   "tags": [
-    "MLBTR Originals"
-   ]
-  },
-  {
-   "t": "2026-27 MLB Free Agents",
-   "link": "https://www.mlbtraderumors.com/2026/12/2026-27-mlb-free-agents.html",
-   "data": "2026-12-25T16:00:32+00:00",
-   "resumo": "The following players are currently free agents. The player’s 2027 age is in parentheses. Updated 12-25-26 Catchers Travis d’Arnaud (38) Elias Diaz (36) Eric Haase (34) Austin Hedges (34) Jonah Heim (32) Kyle Higashioka (37) Carson Kelly (32) Luke Maile (36) James McCann (37)…",
-   "tags": [
-    "2026-27 MLB Free Agents"
    ]
   }
  ],

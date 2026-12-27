@@ -1,6 +1,60 @@
 {
- "coletado": "2026-12-27T13:07:27.886592+00:00",
+ "coletado": "2026-12-27T19:42:10.705282+00:00",
  "noticias": [
+  {
+   "t": "Bombeiro de folga é investigado por acidente que matou casal e feriu bebê em rodovia de Itu",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/27/bombeiro-e-investigado-por-acidente-que-matou-casal-e-feriu-bebe-em-rodovia-de-itu.ghtml",
+   "f": "g1",
+   "d": "2026-12-27T19:07:09+00:00"
+  },
+  {
+   "t": "Homem é esfaqueado após briga por pagamento de programa sexual em Jundiaí",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/27/homem-e-esfaqueado-apos-briga-por-pagamento-de-programa-em-jundiai.ghtml",
+   "f": "g1",
+   "d": "2026-12-27T16:57:44+00:00"
+  },
+  {
+   "t": "Homem em saída temporária é preso com moto de chassi adulterado no Habiteto, em Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQZkdWejVpZHJsYXF2bW9DbUVYclFsUmxwbk9LNkFndVRZRXMzaHZfeEwyNDFFUFFBWWczSFR0blptaWtxdDBHUzc1YWloZW5BMnNWbUNrWVM2WDY0MUFEeXMzWGhCUVVleGktVnlCX19uUXBwQVpaWXNLdHRYeGIwSw?oc=5",
+   "f": "Correio do Interior",
+   "d": "2026-12-27T16:09:00+00:00"
+  },
+  {
+   "t": "Inmet põe Sorocaba em alerta vermelho de onda de calor: mais de 5 dias a 5ºC acima da média ameaçam a saúde",
+   "u": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPZDBpTUFoZWVmNVREbjhZakZiOXdZajF0WWl2YkRRU19UWkwtNExlRGdtRmNLS0gwaXFBazg4LXhTVjJNQldsZC16YUtiRFRUYnF1Zm1TS2RYdEtxQ2huMDB6NjRCdzJ1ZFc5TklScWNrNlhEQ3JNWWdEbHdNQW9fc3VJTjlCVWc1N1pEZGxpUW1yQkhLMkx4dEIwT0xsbWVMX0lNU0tXUjFlYU10NmdpemRrWTVZLUFEQWFISzZ1QjVHazl6MFJTZFpvU29EWF92aC01SC12cllLWUFUVWs5SlNB?oc=5",
+   "f": "O Tempo",
+   "d": "2026-12-27T15:04:49+00:00"
+  },
+  {
+   "t": "Sorocaba terá calor de até 36°C e risco de temporais até segunda-feira (28); Defesa Civil alerta para ventos e granizo",
+   "u": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxPR0lHaHNlN0hhTnBnOTB1ZEJDTG1XVGxranJ4RmlyMnJfZURhckRQYUpJVlZvb24tYS1RUzZmVTFEWS1sUVVqM2FkT2NJcmRMa242RGNTV3cxVzYtNUplN2RtR3JWT2pXRVVYQ19mSGM5N0xTWDducXdCY0h1ek1qMGxEbVJMc29YRGRubHdDYkdPZmhyNVVyMUVfazlXU2owYlV5TkRvZmM0TkVQMmhIcF8wNEEwS2UtbnM0R1Bma3dPNnVBeHBmUi1rYTlNczdDcU5uWm1GeXlMQmFhMUlqZTdaUQ?oc=5",
+   "f": "SorocabaniceS",
+   "d": "2026-12-27T14:38:15+00:00"
+  },
+  {
+   "t": "Antena 10 FM",
+   "u": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNeFpoMU11a2R6VG1wV1JuWGRuMnktVVg3ZU1oa1RLaDRsNWxNNnBSTjhxcFJFTS12TWcyNGxIeW1FZWhjRHdRY0E2REFSME44akNuaC1RRDdGWlF1RnM0OXhJalNqdlVDV1pXSURkazRHS01KaDYxY1F5NEtsWUdJYlg5OVRHZ2kyRzdkdi1sMTZfMjFxRVQ0?oc=5",
+   "f": "Antena 10 FM",
+   "d": "2026-12-27T14:17:47+00:00"
+  },
+  {
+   "t": "Homem é preso por estupro no interior de SP",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/27/procurado-pela-justica-e-preso-em-sorocaba.ghtml",
+   "f": "g1",
+   "d": "2026-12-27T14:06:06+00:00"
+  },
+  {
+   "t": "Incêndio em pátio de empresa em Porto Feliz mobilizam Corpo de Bombeiros de Salto, Boituva e Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNdnZLaXctVGtmQlFvYlk1WWZnV2E5Wm9rc1kzbTZJczB2VXZVZ2tQR2ZwRDZhYVZBa3BCOXVXS0JJQUdXWmZLMUYzSlBQQlZmSjM5RENxZFVPMnFPOVBWLV9HakN6bkYtRG5PTDJVZkF1d3ZKZWVaelFPV1ZOQTZZUWxnaXcweHFYTUdyZHlGc0NlN2VVRWRoRkxBRFBjTU1XaXN1UVY2TlFpS2lfRkhId2VIa09xZ2d6SzlEREpfR1NaXzVWb2hLRFdaWQ?oc=5",
+   "f": "Comando Notícia",
+   "d": "2026-12-27T13:47:37+00:00"
+  },
+  {
+   "t": "Dupla é presa após roubo com refém em Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMingFBVV95cUxQLW1hWVdnZDRSZ0g0aUFOamFETnJ6SmVtUlNmRDNscHVDclZBSUlSWTF1RzdrQ3pGYkFyOGx1UXBRMXV1Z3hlY09lNFdBa2VwdVVyajZaZE9fa2hFVFhSN2l5VjhNWkUtY1pXZGNmOW9XS0hqXzg0MUxWM05ILWRMSjl2R1VEbW1tZFlSUVFja0liQ0xrLTZuRUh3UVQ5QQ?oc=5",
+   "f": "Correio do Povo Penedo",
+   "d": "2026-12-27T13:13:03+00:00"
+  },
   {
    "t": "Garoto que criou violão de papelão para 'burlar' regra em escola viraliza na internet em vídeo tocando Nirvana",
    "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/27/garoto-que-criou-violao-de-papelao-para-burlar-regra-em-escola-viraliza-na-internet-em-video-tocando-nirvana.ghtml",
@@ -24,6 +78,12 @@
    "u": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPNkd0bXY5UHJzRlBJMlVPVDE5ajdFY1BtLTduRGM4MGxGVmtKSVhoSWdaY0RHLUF0X3NYMFE0UGY4dDlwSWg4cXFoTDhlejE3ckF1aldIWUNkMHhpdVJLd1c4RUktREE5MWZ4NERLVTZMTVdiRlJ0ckJKYXQ1TGV4cVg3ZXNTOEZsY3RNeWlET0JaN1NFWm94NDJUQ2pZQWswUTIyVFhaV0tYQmNxTUloUmN4QQ?oc=5",
    "f": "Portal Sorocaba.com",
    "d": "2026-12-27T08:57:00+00:00"
+  },
+  {
+   "t": "Incêndio em apartamento provoca evacuação de prédio em Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNNXYyVWNKZ1k1UVpwUVE2NzJXLVVhODUwaWNvTTRmREdveVd2aWdUR1hfejVZVEJjaUxUb1Q3M2VDM1pTTFpIN1M1WVYwQml1Z0paUXZhTXBrN1R4dnBUa3JudGtWVjhFVTFTeFl4WnRxQm9KUWh0alRJdzZiTmc3WEZQNktGQXpZeVE3UEJsa0RNZV9qM0pROUhsMXFGYWt5SHZn?oc=5",
+   "f": "Portal Sorocaba.com",
+   "d": "2026-12-27T08:56:00+00:00"
   },
   {
    "t": "Família de Itu conquista ouro no hipismo sul-americano",
@@ -60,66 +120,6 @@
    "u": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNSWpCUk1McHBkaXdHeXN6V1VzU195cThvOXRTNFNVZ05HV244b3lWeW5TUjhBdTB0ejRhMnN3U0Fxell3NDNMN2ZVMUJBZUdMbDdMT0xLVlFXMHB0aEZJYy1VU3dwQnlCazM0YVJMa0JoQmMtN0Uybk1NNXhRMG8wcDRkVDdZLXFQaHY2b0dYb0Y1U29rWFA0?oc=5",
    "f": "Portal Sorocaba.com",
    "d": "2026-12-27T08:50:00+00:00"
-  },
-  {
-   "t": "Previsão do tempo hoje para Sorocaba (SP): Sol com muitas nuvens; pancadas de chuva à tarde e à noite",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/previsao-do-tempo/noticia/2026/12/27/previsao-do-tempo-hoje-para-sorocaba-sp-sol-com-nevoeiro-de-manha-pancadas-de-chuva-a-tarde-e-a-noite.ghtml",
-   "f": "g1",
-   "d": "2026-12-27T05:05:53+00:00"
-  },
-  {
-   "t": "Sorocaba Ao vivo",
-   "u": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5PbTkyR2lRUHVraHVSTFdaMGxRQnVHVlREeE9FT1k1b0RrLTVDMjJmU2RBU0RScDZKLWhncmRFX3RieHNUQjRNV3RNV3JtUHc2ZFE0UlRuVmxOQkR5enViWg?oc=5",
-   "f": "Clima ao vivo",
-   "d": "2026-12-27T04:56:25+00:00"
-  },
-  {
-   "t": "Previsão do tempo hoje para Sorocaba (SP): Muitas nuvens com chuva isolada durante o dia; chuva à noite",
-   "u": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPa1JlX2ZrMkhpSHlRRUo1MWtVb0VmczBrWEF3VHduRHlkdE9yRXhlMHRwSTJIQ3pYaVVhNzU2NjVVcVBjTXBvcEEwN0VOelZQMll3TG1sSldhcjYya3JrbE83NmpxeVg1VGJzbW9DRGRXT0plSEJXRlJ5WjJyLVl2S2Z6VQ?oc=5",
-   "f": "Jovem Pan",
-   "d": "2026-12-27T04:49:34+00:00"
-  },
-  {
-   "t": "Guarda Civil recupera moto furtada e com chassi raspado em Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPbUVibE1fVXBUTFNSQTd5dG42c0EwZmpJV2tuMUE0TGpCSHRfLVEtbjBzQW9TS1RiWkx4dmtieGhEbnlMdkJtVjB2QmtPb2VYMU8zUlY1UlJQTk52eElLU1lXNU5MSUtmVUJVS2diV2MxX0EwVVJxdm02WlNOaDJDN2tkRE1McWk3VGp6djFuYXpaemhhQjNHNVpXc29BQmR3ZzUyMjdXOGNSQUg5Nm1mMg?oc=5",
-   "f": "MRNews",
-   "d": "2026-12-27T00:07:21+00:00"
-  },
-  {
-   "t": "Ocorrências com árvores sobre a rede elétrica aumentam 20,6% em Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxNam1tTzM0clYtekoyMTdPMXRoWlFob3c4SWlpbkRlUmtYSzk5NXZiVkZCOVBaUUpnVWFZUTFNWFU2XzRvZ1hQY2VqNWY4UkFqS1RFVTliZkY5NFA1RXhKOEFYLS1HdHZnMndncmgxU3k1Y0wwMjZKR1hhdkFfczJHcG0zcUp3MHVueEdfczFucTk5dFlsMGFWalJnOHNWWVhhYXdSOVoyN3VlNzAtSUVWSnNWRmpYdDdlb2J4aGxVTVhIb043a0dvb1FidmltTHRJV01Wb01oM1RCQdIB3wFBVV95cUxPU2llRzE1dFcxaDVUZl8zbFRpeEhfRnVjVE1qQ1RNdnhMdERheVR2c0tCemo0d3l1TldmT2M0RlJHX21HMlEzODlhRkE3NWtJbTYwWXlIbmNzd3A1SHZBZkdNVFpzRmFtYV92YXJoOEdqWDlrNmFSQ09rVEFwemhJM1kzME9lNTVCT1dnaVR2R0ZZOU0yWTV6cGFmVUdhVXBSS3ZVSWVYaGRSX3YyX0pQekxzNGgwa2h4SVMtOE5Way1UVThuakNoRFBjUXFmZVdydnRna2s2Rnh2Z1VOUXhv?oc=5",
-   "f": "Jornal Cruzeiro do Sul",
-   "d": "2026-12-26T23:54:00+00:00"
-  },
-  {
-   "t": "Informação Livre",
-   "u": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOMEp2VFJNeGl4SXl2ZG90ajM3V3UwYWQxaDllUXBORUVlMU0yalA5SW1lWlBkOXhuYlFtdmRqSEJBR3huWGo3OGpZamVVdlhPS19OSHM5M1F1Zk9ZY1h4NVpUSENRVmRhYzRvM2xOc25GWVd2UGUwSXBqZWpkeFUtVEhNOFktaFJIZGl1aXkwQk1rU2hTN0I0UTVUNEbSAaIBQVVfeXFMTW41RjJZUi1EYi1VZF9GaVJYaEdOZ211ZWJNV0pCS2NoNEN1WkROa09rZXNSYTBUYWg5SGZGckhYNzhWUEJaZU51bWJONk1wS2F6QUxhMXZiVm83Y2NwaWdSU2dnbGwxaFBoVHRhNHRZOHl2S3lRV3UxRTN4RTl2eHFxa2UxVVJTaC1FeEs5UnJVaXVKVTdvNUN2a3FvcUpFZmNB?oc=5",
-   "f": "Jornal Cruzeiro do Sul",
-   "d": "2026-12-26T23:52:00+00:00"
-  },
-  {
-   "t": "Sorocaba passa a contar com quatro Espaços Motoboy",
-   "u": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPSDJPTHYwWDlwc2hTRU0yRjk2VDgzWkpueGpkZGx2LXRqY1I2OTNkVFRIRG0xTTlVMF9IVHJNQk9GVWlkZm9Bd0cyb2ZUV2xtbHQxQ3dVTU9tLVVYeE1JUVVuTlRfdDhSZHc4MklMT0tBT2FuLUxWNkhYZnZZbE0zT2FYcXZjTE8xS193OXBsdlJzRHF2N2x4c0hzQkhmWU1RQzZpVEVGX2ZmeU45NC1KZ1FXQ0hodmc2bkotVldXNNIBxAFBVV95cUxQSXc0b1V2cjkycmI2Q1FjMkFlSVNab0kzLXB2X1B4QXhwVVJlMUpqc1piRm5wb0poVXd5RExFV0lVb0xBUm9uNkZqc09Ib3dqZlhLNGtLRy1vWFVUTng4Q0hveEFiYUxNRFdVTGFuVkZwOHhqZkdMSkw5M1lsX19pQ09YbXJwTkc3cS1FUTNWeVNqekFIeXdzTGdCMTM0NnNyYUMxemRUMjMxU0hMZFFZSHdHZEtOSk5wUmozT1FYb2FkLWNf?oc=5",
-   "f": "Jornal Cruzeiro do Sul",
-   "d": "2026-12-26T23:51:00+00:00"
-  },
-  {
-   "t": "EXCLUSIVO: Com risco ambiental grave, Marginal Direita ameaça repasses e receitas de Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOOFR5VnlUcjRubC1nUkp1ZVl3N0xaWl9RS2hxbGt4Um5TaWY1S3ZyRDktQ0hQWGtycU9ub2V2dUFnSkFiMWNfTkJnTi1ESTB5cDcwTzJ0NlI2bEpxVldxSXl1Um5HN2h2Y0ZWYmFEbkM1Y3hRcldmVTdUSlF1TlBycU1CemtSSFVPWTFGZU12NDVNdTRJR3pOVkNHX085MUZnVkVDcldrV3B4d1YxWms0bFhIbjNOa2RXdXV6Q0xEUS1BbmxEcklFY1J1QTczZjU2LWJhRG1VWQ?oc=5",
-   "f": "portalporque.com.br",
-   "d": "2026-12-26T23:14:23+00:00"
-  },
-  {
-   "t": "Antena 10 FM",
-   "u": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNamIwZkI3elAwZlVURTIxUXFGS2pocE13MlJFOHhWTXBMWmVhOXgwZmRmRWZBRWpleENuOEJ2UGZMM25JNE1MT2Q3bGVBSlFSMDhMSDl1blNleFl4QWJ2N1BqZUltakg0VUU4QnpRTUtpTGxXMkMxekpGbHhwMTVPRTd3clJRVmFybnpteTdSZlZiNUVtbkcxUDNEZVJfd2dVVkdTZDZxODZuREVPcDl3bVQ4RnlMSHBKT3c?oc=5",
-   "f": "Antena 10 FM",
-   "d": "2026-12-26T22:17:18+00:00"
-  },
-  {
-   "t": "Homem é preso suspeito de agredir e tentar estuprar jovem em Sorocaba",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/26/homem-e-preso-suspeito-de-agredir-e-tentar-estuprar-jovem-em-sorocaba.ghtml",
-   "f": "g1",
-   "d": "2026-12-26T22:10:24+00:00"
   }
  ]
 }

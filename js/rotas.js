@@ -85,7 +85,7 @@
   var RAC_LUGARES=[
     {id:"hoje",nome:"Hoje",itens:["rachoje","agenda","inbox","caixa"]},
     {id:"casa",nome:"Casa",itens:["mercado","lista","fiscal","veiculos","documentos","radar","mapa","workspace"]},
-    {id:"familia",nome:"Família",itens:["olivia","eddie","memorias","aniversarios","remedios"]},
+    {id:"familia",nome:"Família",itens:["olivia","eddie","memorias","viagens","aniversarios","remedios"]},
     {id:"eu",nome:"Eu",itens:["saude","mba","minhas-financas","financas","carreira","estudos","conexoes","rede","vagas"]},
     {id:"mais",nome:"Mais",itens:["newsletter","esportes","biblioteca","timeline","sinais","resumo","painel","x","sistema","ajustes","seguranca","iacustos","conhecimento","em-breve"]}];
   RAC_ROTAS.forEach(function(r){r.lugar="mais";RAC_LUGARES.forEach(function(l){if(l.itens.indexOf(r.id)>=0)r.lugar=l.id})});

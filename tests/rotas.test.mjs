@@ -162,7 +162,7 @@ test("Reestruturação visual (Lote 1): o dono abre no RAC Hoje (volta em 05/12/
 
 /* Menu em cinco lugares (22/12/2026): só o --o muda; o DOM (ordem do registro, que a casa usa) fica como estava */
 test("menu do dono: Hoje, Casa, Família, Eu e Mais, na ordem pedida; o menu da casa segue o registro", () => {
-  const ordem = { hoje: ["rachoje", "agenda", "inbox", "caixa"], casa: ["mercado", "lista", "fiscal", "veiculos", "documentos", "radar", "mapa", "workspace"], familia: ["olivia", "eddie", "memorias", "aniversarios", "remedios"] };
+  const ordem = { hoje: ["rachoje", "agenda", "inbox", "caixa"], casa: ["mercado", "lista", "fiscal", "veiculos", "documentos", "radar", "mapa", "workspace"], familia: ["olivia", "eddie", "memorias", "viagens", "aniversarios", "remedios"] };
   const itens = [...R.menu.matchAll(/<a class="it" href="#(\S+)" data-k="[^"]+"[^>]*? data-amb="([a-z]+)" style="--o:(\d+)">/g)].map((m) => ({ id: m[1], amb: m[2], o: Number(m[3]) }));
   for (const [amb, l] of Object.entries(ordem)) assert.deepEqual(itens.filter((i) => i.amb === amb).sort((a, b) => a.o - b.o).map((i) => i.id), l, amb);
   assert.deepEqual([...new Set([...itens].sort((a, b) => a.o - b.o).map((i) => i.amb))], ["hoje", "casa", "familia", "eu", "mais"]);

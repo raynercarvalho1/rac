@@ -691,3 +691,12 @@ Migration 114; `js/pessoas.js`, `js/memorias.js`, `js/caixa.js`, `nucleo.js`.
 - **Os quatro da casa ficam fixos na frente e não são renomeados nem retirados.** **Motivo:** o Crescimento da Olivia depende do nome.
 - **Renomear, juntar e tirar são uma função do banco** (`mem_pessoa_trocar`, com o RLS de quem chama). **Motivo:** foto por foto, uma queda de rede no meio deixaria metade com o nome antigo.
 - **Várias fotos de uma vez (Etapa 2, 27/12/2026, migration 115):** a função acrescenta ou tira nomes, em vez de gravar a lista pronta. **Motivo:** cada foto tem a sua lista, e gravar a lista inteira apagaria quem já estava ou quem o outro acabou de marcar.
+
+## 44. Viagens: preço das passagens e custo da viagem (27/12/2026)
+Migrations 116 e 117; `js/viagens.js`, `nucleo.js` (`vi*`), função `viagens`, `docs/viagens.md`.
+- **Google Flights pela SerpApi, no plano grátis.** **Motivo:** foi a única fonte testada que aceita vários aeroportos e o grupo inteiro e devolve a série de 60 dias; a chave já existia no Radar.
+- **O ano vem da ANAC, em arquivo estático no site.** **Motivo:** é dado público de venda real, com 12 meses de uma vez; guardar só os percentis dá 2,3 MB, sem tabela nem consulta.
+- **Uma consulta por rodada, escolhida por regra testada.** **Motivo:** 250 por mês divididas com o Radar; o horário do agendamento não decide gasto.
+- **A mesma regra no site e no servidor** (`scripts/nucleo_servidor.mjs`). **Motivo:** o aviso e a tela não podem discordar.
+- **Um estacionamento, ônibus ou aluguel sem fonte aberta não é raspado.** **Motivo:** os sites recusam robôs; entra por link, valor digitado ou print.
+- **A viagem comprada entra na Agenda fora de `agendaItens`** (`viNaAgenda`). **Motivo:** o núcleo da Agenda é copiado para a função `garmin`, que não lê viagens.

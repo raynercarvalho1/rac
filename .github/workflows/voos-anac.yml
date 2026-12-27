@@ -1,0 +1,51 @@
+# Todo dia 5 (a ANAC publica o mês anterior perto do dia 1º ao 5): refaz dados/voos/ com os 12 últimos meses de tarifas domésticas (docs/viagens.md).
+# Dado público e agregado; sem segredo. Se a ANAC estiver fora do ar ou vier dado incompleto, o script falha sem mexer nos arquivos e o site segue com o último resumo.
+name: Atualizar histórico de passagens (ANAC)
+
+on:
+  schedule:
+    - cron: "23 7 5,15 * *"   # dias 5 e 15, 4h23 em Brasília (o segundo cobre atraso da ANAC)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voos-anac
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false   # o arquivo de fora é processado sem credencial no disco; ela só entra no passo de salvar
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+
+      - name: Baixar da ANAC e resumir
+        run: python scripts/voos_anac.py
+
+      - name: Conferir os arquivos gerados
+        run: node --test tests/viagens.test.mjs
+
+      - name: Salvar se mudou
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add dados/voos
+          if git diff --cached --quiet -- dados/voos/rotas; then
+            echo "Nenhum mês novo."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Histórico de passagens atualizado em $(TZ=America/Sao_Paulo date +%d/%m)"
+          gh auth setup-git
+          git pull --rebase origin main
+          git push origin HEAD:main

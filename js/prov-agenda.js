@@ -5,7 +5,7 @@
   /* uma leitura da Agenda por vez, e a mesma por 60 s (a Timeline pede a janela e os próximos juntos; só nesta aba e só desta pessoa) */
   function pvAgLer(){var agora=Date.now();if(PV_AG.p&&agora-PV_AG.t<60e3)return PV_AG.p;
     PV_AG.t=agora;PV_AG.p=precisa(["fonte-agenda"]).then(function(){return fonteOuErro("agenda")}).then(function(c){return c.v||[]});PV_AG.p.catch(function(){PV_AG.p=null});return PV_AG.p}
-  var PV_AG_CAT={familia:"familia",veiculo:"casa",docs:"casa",mba:"estudos",niver:"familia",carreira:"carreira",sistema:"sistema"};
+  var PV_AG_CAT={familia:"familia",veiculo:"casa",docs:"casa",mba:"estudos",niver:"familia",carreira:"carreira",sistema:"sistema",viagem:"familia"};
   function pvAgEvento(e,hoje){if(e.lembrete)return null;
     var tipo=String(e.tipo||"outros").replace(/[^a-z0-9_]/g,"_"),chave=e.id?String(e.id).replace(/:/g,"_"):tipo+"_"+e.data+"_"+NUCLEO.bsNorm(e.t).replace(/[^a-z0-9]+/g,"_").slice(0,40),l=e.href||"#agenda";
     if(l.charAt(0)!=="#"&&!/^https:\/\//.test(l))l="#agenda";

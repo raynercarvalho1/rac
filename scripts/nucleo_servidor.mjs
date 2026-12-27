@@ -11,6 +11,7 @@ export const SAIDAS = {
   "supabase/functions/garmin/nucleo_napper.js": ["napperArquivo"],
   "supabase/functions/garmin/nucleo_exif.js": ["memExif"],
   "supabase/functions/rac-arquivos/nucleo_exif.js": ["memExif"],
+  "supabase/functions/viagens/nucleo_viagens.js": ["viVoos", "viMelhores", "viFalta", "viSerieGoogle", "viPorDia", "viProxima", "viAviso", "viPendente", "viAvisoTexto", "viChave", "viVizinhas", "viParecerEntrada", "viFaixa", "viTrecho", "viPar", "viBrasilia", "VI_PLANO"],
 };
 const raiz = new URL("../", import.meta.url);
 

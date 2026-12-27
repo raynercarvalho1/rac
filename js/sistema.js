@@ -62,7 +62,7 @@
         if(!man)throw new Error("esse .zip não é um backup do site (falta o manifesto.json)");return {json:{versao:1,dono:man.dono,criado:man.criado,tabelas:tab},anexos:anexos}})})}
 
   /* ---------- agenda única: tudo que tem data no site ---------- */
-  var AGENDA_TIPOS={familia:["🐾","Família"],veiculo:["🚗","Veículos"],mba:["🎓","MBA"],niver:["🎂","Aniversário"],lembrete:["📌","Lembrete"],sistema:["🛟","Sistema"],carreira:["💼","Carreira"],docs:["📄","Documentos"],saude:["❤️","Saúde"]};
+  var AGENDA_TIPOS={familia:["🐾","Família"],veiculo:["🚗","Veículos"],mba:["🎓","MBA"],niver:["🎂","Aniversário"],lembrete:["📌","Lembrete"],sistema:["🛟","Sistema"],carreira:["💼","Carreira"],docs:["📄","Documentos"],saude:["❤️","Saúde"],viagem:["✈️","Viagens"]};
   /* a área de cada item aparece só como ícone (o título fica curto e cabe no celular); "pre" é a área por extenso, usada no briefing falado.
      O ícone de cada integrante (AGENDA_ICO) mora na fonte da Família (js/fonte-familia.js, Fase 2 · A4) */
   function agendaIco(e){return e.ico||(AGENDA_TIPOS[e.tipo]||["•"])[0]}

@@ -7,7 +7,7 @@ Pedido do dono de 17/12/2026: controlar todos os avisos do RAC num lugar só, se
 Todo aviso do RAC passa por uma porta única no banco, a função `public.notif_destinos` (migration `096_central_notificacoes.sql`). Ela:
 
 1. confere a preferência do dono (`pessoal.notificacoes`: chave geral → categoria → tipo de aviso, mais o canal push por categoria);
-2. bloqueia qualquer membro da casa (a Fernanda **nunca** recebe notificação; decisão do dono de 17/12/2026, que substitui a Entrega 5 da 088);
+2. bloqueia qualquer membro da casa, com duas exceções decididas pelo dono: o gasto da semana (106, 22/12/2026) e os avisos de Viagens (116, 27/12/2026);
 3. grava o aviso em `notif_registro` (o histórico e o sino), sem o conteúdo de e-mails (o Inbox registra só "E-mail novo");
 4. devolve os aparelhos do dono **só** quando o push está permitido.
 
@@ -23,6 +23,7 @@ Desligar um aviso impede o envio na origem: as funções perguntam ao carteiro a
 | `rac-inbox` | `inbox` · `email` | `inbox_contas.notificar` (por conta) |
 | `monitor-alerta` | `sistema` · `monitor` | — |
 | `garmin` rotina de hora em hora (`semanaDaCasa`) | `compras` · `semana_casa` (só a casa) | — |
+| `viagens` rotina de hora em hora | `viagens` · `alvo` e `preco` (dono e casa) | `viagens_silencio` (cada um a sua) |
 | `garmin` lembrete com hora (`lembretesComHora`, job `rac-lembretes`) | `agenda` · `lembrete` | — |
 | `garmin` arquivo do Napper pelo atalho (`napperAvisar`) | `casa` · `napper` | — |
 | `garmin` push de teste | `sistema` · `teste` | sempre push, nunca entra no histórico |
@@ -54,4 +55,4 @@ Em 18/12/2026 o bot não estava configurado em produção (`rotina_log`: "sem Te
 
 ## Privacidade
 
-Minhas Finanças não tem aviso próprio; a categoria aparece só para deixar isso claro. A Fernanda recebe um único aviso (106, decisão de 22/12/2026): `compras` · `semana_casa`, aos domingos às 19h, com o gasto da Central de Compras. Ela ativa no aparelho dela em Compras → Resumo; o interruptor fica com o dono, em Ajustes. O carteiro recusa todos os outros tipos para qualquer membro, e esse aviso não entra no histórico. O histórico guarda 90 dias.
+Minhas Finanças não tem aviso próprio; a categoria aparece só para deixar isso claro. A Fernanda recebe os avisos de Viagens (116, decisão de 27/12/2026; ela silencia os dela no próprio módulo) e um aviso semanal (106, decisão de 22/12/2026): `compras` · `semana_casa`, aos domingos às 19h, com o gasto da Central de Compras. Ela ativa no aparelho dela em Compras → Resumo; o interruptor fica com o dono, em Ajustes. O carteiro recusa todos os outros tipos para qualquer membro, e esse aviso não entra no histórico. O histórico guarda 90 dias.

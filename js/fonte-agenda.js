@@ -20,14 +20,16 @@
     var pReg=dono?dadosPaginar(function(f){return SB.from("registros").select("id,quem,tipo,data,titulo,valor,proxima,dados").order("data",{ascending:false}).order("id").range(f,f+999)}).catch(function(e){logErro("agenda",e);falhou("registros",e);return []}):Promise.resolve([]);
     /* Remédios em casa (090): medAgenda escolhe os que ainda estão em casa e vencem em 30 dias; falha vira item de "falhas", como os registros */
     var pMed=dono?SB.from("medicamentos").select("id,nome,quem,validade,situacao").order("validade").then(sbOk).catch(function(e){logErro("agenda",e);falhou("remédios",e);return []}):Promise.resolve([]);
-    return Promise.all([pReg,pMed]).then(function(rr){var regs=rr[0],meds=rr[1];
+    /* Viagens (116): a ida e a volta das que já foram compradas (viNaAgenda escolhe) */
+    var pVia=dono?SB.from("viagens").select("id,titulo,origem,destino,ida,volta,estado").order("ida").then(sbOk).catch(function(e){logErro("agenda",e);falhou("viagens",e);return []}):Promise.resolve([]);
+    return Promise.all([pReg,pMed,pVia]).then(function(rr){var regs=rr[0],meds=rr[1],vias=rr[2];
       /* o backup automático de domingo (no cofre privado do servidor): {lido, ultimo} para o núcleo avisar se parou */
       var pBk=!dono?Promise.resolve(null):Promise.resolve().then(function(){return SB.storage.from("backups").list(EU.id,{sortBy:{column:"name",order:"desc"},limit:1})}).then(function(r){
         if(r&&r.error){falhou("backup",r.error.message||r.error);return null}
         return {lido:true,ultimo:r&&r.data&&r.data[0]&&r.data[0].name.slice(0,10)}},function(e){falhou("backup",e);return null});
       return pBk.then(function(bk){var m=dono?fonteMbaDados():{};
-        return {eventos:NUCLEO.agendaItens({hoje:hoje,dono:dono,regs:regs,fam:FAM,ico:AGENDA_ICO,tipoInfo:tipoInfo,aulas:m.aulas,avals:m.avals,fin:m.fin,contas:dono?NUCLEO.ctAgenda(PESSOAL.contas,hoje):[],remedios:NUCLEO.medAgenda(meds,hoje),
-          aniversarios:dono?withDates():[],lembretes:PESSOAL.lembretes,candidaturas:PESSOAL.candidaturas,ultimoBackup:PESSOAL.ultimoBackup,backup:bk}),falhas:falhas}})})}
+        return {eventos:NUCLEO.viNaAgenda(NUCLEO.agendaItens({hoje:hoje,dono:dono,regs:regs,fam:FAM,ico:AGENDA_ICO,tipoInfo:tipoInfo,aulas:m.aulas,avals:m.avals,fin:m.fin,contas:dono?NUCLEO.ctAgenda(PESSOAL.contas,hoje):[],remedios:NUCLEO.medAgenda(meds,hoje),
+          aniversarios:dono?withDates():[],lembretes:PESSOAL.lembretes,candidaturas:PESSOAL.candidaturas,ultimoBackup:PESSOAL.ultimoBackup,backup:bk}),vias,hoje),falhas:falhas}})})}
   /* a fonte: {v: os eventos}; a leitura que falhou e não deixou nada é falha da fonte; a parcial segue, marcada (parcial e falhas) */
   fonteRegistrar("agenda",function(){return agendaColetarLeitura().then(function(r){
     if(r.estado==="falha")throw new Error("a leitura da Agenda falhou ("+r.falhas.join("; ")+")");

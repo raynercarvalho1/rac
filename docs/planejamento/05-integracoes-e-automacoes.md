@@ -59,12 +59,14 @@ Supabase limita arquivos a 50 MB.
 | `rac-newsletter` | pg_cron (`023`) → função `rac-newsletter` | `50 0-2,9-23 * * *` | de hora em hora | Edição base de cada turno (6h, 12h, 18h), resumo com IA (só REAL validado), no máximo um aviso por dia |
 | `radar-rotina` | pg_cron (`094`, antes `045`) → função `radar` | `20 */3 * * *` | a cada 3 horas (0h20, 3h20, …) | Coleta de ofertas, catálogo das lojas aprovadas (Entrega 2, poucos produtos por vez pela prioridade), descoberta (se ligada), aviso de oportunidade |
 | `radar-resumo` | pg_cron (`094`) → função `radar` | `3 11 * * *` | 8h03 | Resumo das 8h: push dos alertas de Alta e Normal (e dos imediatos da madrugada) |
+| `viagens-rotina` | pg_cron (`117`) → função `viagens` | `37 * * * *` | de hora em hora | Viagens: no máximo uma consulta de passagem por rodada, dentro do plano grátis; avisos e parecer. Fora do Monitor: a última leitura e a falha aparecem no módulo |
 | `fiscal-entradas` | pg_cron (`060`) → função SQL `nf_rotina_fiscal_sql` | `10 */6 * * *` | a cada 6 h | Central Fiscal: retoma sozinha a entrada no Mercado das notas confirmadas que falharam (intervalo crescente, até 6 tentativas) e liga notas antigas a compras que já existem (proposta, não aplicada) |
 | `rac-lembretes` | pg_cron (`108`) → função `garmin` | `*/5 * * * *` | a cada 5 min | Lembrete com hora: o banco confere sozinho e só chama a função quando há um devido; push só para o dono |
 | `inbox-sync` | pg_cron (`055`, horário trocado pela `080` em 05/12/2026) → função `rac-inbox` | `*/2 * * * *` | a cada 2 min | RAC Inbox: sincroniza as caixas conectadas e avisa as mensagens novas (só do dono); grava `inbox_sincronizacao` |
 | `monitor-alerta` | pg_cron (`069`) → função `monitor-alerta` | `*/30 * * * *` | a cada 30 min | O vigia do Monitor (M4): abre, atualiza e fecha incidentes em `sinais` e manda um push consolidado quando um processo atrasa ou falha (só o dono; silêncio das 22h às 7h; no máximo 3 por dia) |
 | Atualizar notícias | GitHub (`noticias.yml`) | `15 */3 * * *` e `40 * * * *` | a cada 3 h (+ Newsletter de hora em hora, só se preciso) | Notícias, tecnologia, rumores e Newsletter; commit na `main` |
 | Atualizar vagas | GitHub (`vagas.yml`) | `0 10 * * *` | 7h | `vagas.json`; commit na `main` |
+| Histórico de passagens | GitHub (`voos-anac.yml`) | `23 7 5,15 * *` | dias 5 e 15, 4h23 | Refaz `dados/voos/` com os 12 últimos meses da ANAC; commit na `main` só com mês novo |
 | Testes | GitHub (`testes.yml`) | push e PR na `main` (exceto os `.json` dos robôs) e `30 10 * * 1` | segunda, 7h30 | Grupo 1 e Grupo 2 |
 | Segurança em produção | GitHub (`seguranca-diaria.yml`) | `23 9 * * *` | 6h23 | Todo dia: sem login nada pessoal é lido nem gravado e as funções recusam quem não entrou |
 | Publicação | GitHub Pages | a cada push na `main` | — | Publica o site (inclusive a cada commit dos robôs) |

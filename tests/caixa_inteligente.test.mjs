@@ -136,8 +136,8 @@ test("GPS das fotos antigas: lê só o começo do original, grava o que tem pont
 test("caixa.identificar: só dono, só REAL, sem demonstração; valida, corta CPF e nunca inventa dias", () => {
   const a = ACOES["caixa.identificar"]; assert.deepEqual(a.papeis, ["dono"]); assert.equal(a.real, true); assert.equal(temDemo("caixa.identificar"), false);
   const base = { tipo: "receita", quem: "olivia", titulo: "Receita 123.456.789-09", data: "2026-12-20", validade: "", profissional: "Dra. Exemplo", estabelecimento: "", valor_total: 0, resumo: "", medicamentos: [{ nome: "Remédio X", dose: "5 ml", como: "8/8h", dias: 0, continuo: false }, { nome: "", dose: "1", como: "", dias: 3, continuo: false }] };
-  const e = { texto: "", imagens: [{ tipo: "image/jpeg", base64: "x" }] }, v = a.validar(base, {}, e); assert.ok(v.ok); assert.equal(v.dados.titulo, "Receita"); assert.equal(v.dados.medicamentos.length, 1); assert.equal(v.dados.medicamentos[0].dias, 0);
-  assert.equal(a.validar({ ...base, tipo: "contrato" }, {}, e).dados.medicamentos.length, 0); assert.equal(a.validar({ ...base, tipo: "x" }, {}, e).ok, false); assert.equal(a.validar(base, {}, { texto: "", imagens: [] }).ok, false);
+  const e = { texto: "", imagens: [{ tipo: "image/jpeg", base64: "x" }] }, v = a.validar(base, {}, e); assert.ok(v.ok); assert.equal(v.resultado.titulo, "Receita"); assert.equal(v.resultado.medicamentos.length, 1); assert.equal(v.resultado.medicamentos[0].dias, 0);
+  assert.equal(a.validar({ ...base, tipo: "contrato" }, {}, e).resultado.medicamentos.length, 0); assert.equal(a.validar({ ...base, tipo: "x" }, {}, e).ok, false); assert.equal(a.validar(base, {}, { texto: "", imagens: [] }).ok, false);
 });
 
 /* ---------- banco ---------- */

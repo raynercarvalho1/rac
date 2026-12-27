@@ -27,9 +27,11 @@ for (const tema of ["light", "dark"]) for (const [nome, w, h] of [["iphone", 440
       const rpc0 = window.SB.rpc; window.SB.rpc = (n, a) => n === "mem_espaco_casa" ? Promise.resolve({ data: ESP, error: null }) : rpc0(n, a);
       window.SB.functions.invoke = (_n, o) => { const urls = {}; (o.body.ids || []).forEach((id) => { urls[id] = IMGS[id]; }); return Promise.resolve({ data: { ok: true, urls }, error: null }); };
     }, { IMGS, ESP });
-    for (const rota of (nome === "iphone" ? ["", "linha", "momento/m1", "albuns", "olivia", "ver/a2", "adicionar", "pessoas", "pessoa/Vov%C3%B3%20Maria"] : ["", "linha"])) {
-      await pag.evaluate((x) => { location.hash = "#memorias" + (x ? "/" + x : ""); }, rota);
+    for (const rota of (nome === "iphone" ? ["", "linha", "momento/m1", "albuns", "olivia", "ver/a2", "adicionar", "pessoas", "pessoa/Vov%C3%B3%20Maria", "linha#sel", "linha#quem"] : ["", "linha"])) {
+      await pag.evaluate((x) => { location.hash = "#memorias" + (x ? "/" + x : ""); }, rota.replace(/#.*/, ""));
       await pag.waitForFunction(() => !document.querySelector("#memorias-view [aria-busy=true]")); await pag.waitForTimeout(250);
+      if (rota === "linha#sel") { await pag.click('button:text-is("Selecionar")'); await pag.click("button.mm-momento"); await pag.click(".mm-sel-todas"); }
+      if (rota === "linha#quem") { await pag.click(".mm-sel-barra button"); await pag.click('.mm-chip:text-is("Vovó Maria")'); }
       if (rota === "ver/a2") { await pag.click(".mm-chip--mais"); await pag.fill("#mm-v-pes-nova", "Tia"); }
       const m = await pag.evaluate(() => { const d = document.documentElement, p = []; document.querySelectorAll("#memorias-view button, #memorias-view a.rac-btn, .mm-atalho, .mm-chip").forEach((b) => { const r = b.getBoundingClientRect(); if (r.width && r.height && (r.height < 36 || r.width < 36)) p.push(Math.round(r.width) + "×" + Math.round(r.height)); }); return { lateral: d.scrollWidth > d.clientWidth + 1, p }; });
       if (m.lateral || m.p.length || erros.length) { falhas++; console.log("FALHA", tema, nome, rota || "inicio", JSON.stringify(m), erros); }

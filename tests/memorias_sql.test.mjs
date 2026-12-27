@@ -12,7 +12,7 @@ const ler = (a) => fs.readFileSync(new URL("../" + a, import.meta.url), "utf8").
 let PGlite = null;
 try { PGlite = (await import(process.env.RAC_PGLITE ? pathToFileURL(path.resolve(process.env.RAC_PGLITE)).href : "@electric-sql/pglite")).PGlite; } catch (_) { /* sem PGlite: pula, menos no CI */ }
 const pular = !PGlite;
-const S114 = ler("supabase/114_memorias_pessoas.sql"), S75 = ler("supabase/075_memorias_metadados.sql"), S74 = ler("supabase/074_memorias.sql"), S73 = ler("supabase/073_lugares.sql"), S70 = ler("supabase/070_espacos_e_workspace.sql"), S50 = ler("supabase/050_seguranca_catalogo.sql");
+const S115 = ler("supabase/115_memorias_pessoas_em_lote.sql"), S114 = ler("supabase/114_memorias_pessoas.sql"), S75 = ler("supabase/075_memorias_metadados.sql"), S74 = ler("supabase/074_memorias.sql"), S73 = ler("supabase/073_lugares.sql"), S70 = ler("supabase/070_espacos_e_workspace.sql"), S50 = ler("supabase/050_seguranca_catalogo.sql");
 const trecho = (arq, ini, fim) => { const t = ler(arq), i = t.indexOf(ini); assert.ok(i >= 0, ini); return t.slice(i, t.indexOf(fim, i) + fim.length); };
 const R = "11111111-1111-4111-8111-111111111111", F = "22222222-2222-4222-8222-222222222222", X = "33333333-3333-4333-8333-333333333333", M = "66666666-6666-4666-8666-666666666666";
 const H1 = "a".repeat(64), H2 = "b".repeat(64);
@@ -47,7 +47,7 @@ async function banco() {
   await db.exec(S73);
   await db.exec(S74); await db.exec(S74);   // reexecutável
   await db.exec(S75); await db.exec(S75);   // 075 também reexecutável
-  await db.exec(S114); await db.exec(S114);
+  await db.exec(S114); await db.exec(S114); await db.exec(S115); await db.exec(S115);
   return db;
 }
 const com = async (db, uid, sql, params = [], { papel = "authenticated", aal = "aal1" } = {}) => {
@@ -198,5 +198,22 @@ test("114: mem_pessoa_trocar renomeia, junta sem repetir e tira, em fotos e mome
     await troca(R, ["Tio Zé"], null); await troca(R, ["Vovó Maria"], null); assert.deepEqual(await foto(), []); assert.deepEqual(await mom(), ["Olivia"]);
     await db.query("insert into public.membros (membro, dono) values ($1, $2)", [M, R]);
     assert.match(await msg(troca(M, ["Tio Zé"], "Tio")), /sem_permissao/, "sem a 2ª etapa não"); assert.equal(await msg(troca(M, ["Tio Zé"], "Tio", { aal: "aal2" })), null);
+  } finally { await db.close(); }
+});
+
+test("115: mem_pessoas_marcar acrescenta e tira em várias fotos sem trocar o resto; passou de 20 = nada muda; quem é de fora, anon e sem a 2ª etapa não", { skip: pular }, async () => {
+  const db = await banco(), esp = await casa(db);
+  try {
+    const nova = async (h, pes) => { const a = (await iniciar(db, R, esp, h))[0].id; await srv(db, R, "select public.arq_concluir($1, $2, null)", [a, pes]); return a; };
+    const muitos = Array.from({ length: 20 }, (_, i) => "P" + i), a = await nova("a".repeat(64), ["Olivia"]), b = await nova("b".repeat(64), ["Tia", "Olivia"]), c = await nova("c".repeat(64), muitos);
+    const marcar = async (uid, ids, por, tirar, opc) => (await com(db, uid, "select public.mem_pessoas_marcar($1, $2, $3, $4) n", [esp, ids, por, tirar], opc))[0].n;
+    const pes = async (i) => (await db.query("select pessoas from public.mem_midias where arquivo_id = $1", [i])).rows[0].pessoas;
+    assert.equal(await marcar(F, [a, b], ["Tia", "Vovó"], []), 2); assert.deepEqual(await pes(a), ["Olivia", "Tia", "Vovó"]); assert.deepEqual(await pes(b), ["Tia", "Olivia", "Vovó"]); assert.deepEqual(await pes(c), muitos, "só as escolhidas");
+    assert.equal(await marcar(R, [a, b], ["Vovó"], []), 0, "quem já estava não conta");
+    assert.match(await msg(marcar(R, [a, c], ["Novo"], [])), /23514/); assert.deepEqual(await pes(a), ["Olivia", "Tia", "Vovó"], "tudo ou nada");
+    assert.equal(await marcar(R, [a, b], [], ["Tia", "tia", "Vovó"]), 2); assert.deepEqual([await pes(a), await pes(b)], [["Olivia"], ["Olivia"]]); await marcar(R, [a], [], ["Olivia"]); assert.deepEqual(await pes(a), []);
+    for (const [ids, por, tirar] of [[[], ["X"], []], [[a], [], []], [[a], [" X"], []], [[a], [""], []], [[a], ["x".repeat(41)], []], [[a], [null], []], [[a], [], [null]]]) assert.match(await msg(marcar(R, ids, por, tirar)), /entrada_invalida/);
+    assert.match(await msg(marcar(X, [a], ["X"], [])), /sem_permissao/); assert.match(await msg(marcar(null, [a], ["X"], [], { papel: "anon" })), /permission denied/);
+    await db.query("insert into public.membros (membro, dono) values ($1, $2)", [M, R]); assert.match(await msg(marcar(M, [a], ["X"], [])), /sem_permissao/);
   } finally { await db.close(); }
 });

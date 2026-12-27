@@ -4336,8 +4336,21 @@ Família e da Casa.
 - **Testes:** `memorias_sql`, `memorias_nucleo`, `memorias_tela` e `caixa_tela` passaram; validação visual por simulação em 440 × 956, 820 e 1440 px, claro e escuro. Versão `2026-12-26.2`.
 
 ### 2. O que estamos fazendo
-- PR, CI e publicação do site `2026-12-26.2`.
+- **Publicado e conferido:** PR #353 com o CI verde, mesclado (`d68cff2`); o site serviu `2026-12-26.2`, com os arquivos iguais aos da `main`.
 
 ### 3. O que vamos fazer
 - Etapa 2, já aprovada: selecionar várias fotos e marcar todas de uma vez.
 - O dono confere no iPhone.
+
+## 27/12/2026 · Memórias: marcar pessoas em várias fotos de uma vez (Etapa 2)
+
+### 1. O que fizemos
+- "Selecionar" nas telas com fotos: escolhe foto, dia ou momento inteiro, e "Quem aparece" marca ou tira de todas numa chamada só (`mem_pessoas_marcar`, migration 115, aplicada em 27/12/2026 e conferida pelo hash).
+- A revisão independente achou sete pontos, todos corrigidos. O principal: duas pessoas marcando ao mesmo tempo perdiam uma marcação; a correção foi provada com duas conexões num Postgres 16 temporário.
+- **Testes:** `memorias_tela` e `memorias_sql` passaram; validação visual por simulação em 440 × 956, 820 e 1440 px, claro e escuro. Versão `2026-12-27.1`.
+
+### 2. O que estamos fazendo
+- PR, CI e publicação do site `2026-12-27.1`.
+
+### 3. O que vamos fazer
+- O dono confere as duas etapas no iPhone.

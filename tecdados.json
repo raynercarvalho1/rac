@@ -1,5 +1,5 @@
 {
-"coletado": "2026-12-27T05:38:00.635032+00:00",
+"coletado": "2026-12-27T13:07:29.765987+00:00",
 "noticias": [
 {
 "t": "UNICEF destaca avanços do Brasil na redução do abandono escolar e importância das políticas públicas",
@@ -51,13 +51,6 @@
 "b": "Power BI"
 },
 {
-"t": "Varejo da China cresce 0,5% com queda de 20,5% nos veículos",
-"u": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBoR3BrVVNYRk1FdFhJMXRSQTI2QzgzNEUwTXNLa3ZZT1dGei1abzhDdk9YRTBlUzlkaWYzaFROZm14SF9HZ1F3YnU0elcwM3NiUGRLdzk3Yk1VZWdFLWhkREowaGpSalNVQ011UThSN284d3FCV25lbTlaVVpmUQ?oc=5",
-"f": "Revista Empreende",
-"d": "2026-12-25T19:28:00+00:00",
-"b": "business intelligence"
-},
-{
 "t": "Rússia desenvolve processador para acelerar análise de dados de satélites",
 "u": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNZG84UEtQN3Q1cEJGWHNjQjZ0aXRCdHdrdjBJSXhqdThZbGUxSE1jdkxuZjZZSTU3dlFpZ29wVmdET2RpR0o2dXROTkhMNnJrenJIVDNHMHBPRW94TV91MkxHcXhneXhGQ0Z3c2RyWk5JWW45alNOVjZBSDhYUDFhMmR5dzFpd0pCUmRFanV1SkRSbXV5WlJnOWxWbEFuNDN5MGNLLW9LRGJyWU5LMExtaTJUNW5nTThOcFJZYlgyUzRORmdHakttSFNCeUZJQQ?oc=5",
 "f": "Tribuna do Sertão",
@@ -105,13 +98,6 @@
 "f": "BLOG DO MADEIRA",
 "d": "2026-12-24T12:25:00+00:00",
 "b": "Power BI"
-},
-{
-"t": "Nintendo compra PUX e vira dona de 70% da empresa de reconhecimento de imagem",
-"u": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQOEg2cjNudUxScE9vY05XODY2TGdYdXZQQU1tTGtFa3NKQnYta3lHSGpMZFBqaFFubl9jVG9lUmd5X2JfWTdnZFh4SVJuTzJ6NUUyMzZ6OUZwUlNpSXl5UnpXQ1ZHUVpwSDliVTFBWWRhemR2dlFoSUZBbHlKZG1mV09zQWdmOWVoX1RRV1c3dGpxdVlKQUlPLWNKTlQ5Tm9MTklNMUpaWmdjQXJ4QTN3eUFB?oc=5",
-"f": "NintendoBoy",
-"d": "2026-12-24T12:08:25+00:00",
-"b": "machine learning"
 },
 {
 "t": "Escola municipal utiliza inteligência artificial para estimular criatividade e aprendizagem dos estudantes",
@@ -170,6 +156,13 @@
 "b": "Power BI"
 },
 {
+"t": "Inteligência artificial na advocacia: inovação, capacitação e defesa do exercício profissional marcam 2026",
+"u": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxQWkNEbkU1SDdOTE5CSmFtNlFRaUpOUDJlT3RnNjJQRlRzRm04SnBBSHYtaThpUkJCcnR5OTdKTnBCX1dLZVNHRVZ1NHVscG5RMGVuT0tBYkVETU9tYXZzTFhOWGplb25lWm92bFh3QVdPM09IRmlaMDBMN3ZKMHVqalBiTUpoWE1ZZ2J5YlpQR1NKeXo5OVZSV0dCQ0VWUGFJc2N2T3RzeTJjWGEyeDZhLTBpaDQ2Mm5SdGZLVFRocTVZUkVlTklVZnlWZ2pVc0pIekFHUjhQWDkwQ0J0SkNCN0xGR1JFT1JjUW5fbQ?oc=5",
+"f": "oabsp.org.br",
+"d": "2026-12-23T15:14:10+00:00",
+"b": "inteligência artificial generativa"
+},
+{
 "t": "Conheça os novos cursos de graduação da UFU",
 "u": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNdjhpLV9lYjdfajlVSnlseWhsdTRQa0Y1Rk1FMGQ1VWxLN3N0LUdEdXNoNFNTcWsydUFLR1Y2eXdheDRBMlhVcHdJRkU5WnFJc0h1d3J2U2lOR0paSDl1T0h6bmJtbnBiSE9jeU5va01qalJ4X1JEUGM3M1N2TG1Gb1o1Z3FiY1h5R0NfNA?oc=5",
 "f": "Comunica UFU",
@@ -210,13 +203,6 @@
 "f": "Blog Gran Cursos Online",
 "d": "2026-12-23T12:31:05+00:00",
 "b": "engenharia de dados"
-},
-{
-"t": "Começam hoje as inscrições para os cursos gratuitos EAD de Engenharia de Software, Inteligência Artificial e Ciência de Dados",
-"u": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxQbTZrMDh3LUt6WEhWRk0xY21mS1NOZDZuOEg3cGJBZGI3QnprS2hqUVI1Njk3ZnNCNHlUWUgtM0Itc3N3eVJfTFlPVVJMaGhTRG12WU5adlEtTkV5YnE2RFptTzhqamtzZ0VrSkplSkJQQ1p5TWk0dERBUzU2VVR1OXBscWFUcU9HaEtJLUMwR0FHZTk2R254OUtkUV9sZl91SW9SMk9tMUp2cXZINUVHcjRnTmlQY2JNTzN5U3hXclNsMDVwRTd6WUhzb3dIZ180V1ZZYkxkRmZWTUI4dVRlNW9FcFBJalBqSlN1ZVBSdFdmdFRpT2gtSnlB?oc=5",
-"f": "Hora Brasil",
-"d": "2026-12-23T08:29:25+00:00",
-"b": "ciência de dados"
 },
 {
 "t": "Alunos da PTIT descobrem duas vulnerabilidades de segurança e são recompensados ​​com US$ 25.000 pela Microsoft.",
@@ -296,6 +282,13 @@
 "b": "Power BI"
 },
 {
+"t": "PF deflagra operação para investigar lavagem de dinheiro envolvendo plataformas de apostas esportivas",
+"u": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxOMUl0eE5Ldm9INEo4eTBEbF9yNTM4d3BYdVVmb0VILWE4WUJKRGNhSWJWNzAyS3ZQRmNFYXNyOTdESnROVjhOaXc5d0FaSlN5S1diUWlwei0zc2pWbkxna21zeGE3X0Zfei1WN2hpcnlVOTBoZXJXSDRKWUR6dVY4RUxMeTl3QWJGLTctXzRkb1UxV0FiY2FlSjl0YndoZlZrUGttNjVHeFR3MWVzMGVHNXJOWGcxcUplSVdJektkdllCTGthOW5hZjJSa2otVlluejc1LXpMV3czcHJzRTVhMUpTV2FVQ3NueW9v?oc=5",
+"f": "Governo Federal",
+"d": "2026-12-22T10:22:00+00:00",
+"b": "business intelligence"
+},
+{
 "t": "Open Finance e IA: o desafio de usar dados para democratizar as decisões financeiras",
 "u": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPV01RMWN5UkVuTmZ4S2hNQWt5WnZFM2hHSDVWLUlTVjhEWW9OR0tKT2NRMzNVaGR4Zjc0ZXBndlpxYU9yamZ0R2VicG9rR0N0OUpWem5FdlpfdV9RQ3Y0b2d2NTRsRVd3RHZBRUpHX2t5cmRvU0hreTduanhqeDRyemtmMW4waXJQaGwxSEZ4NjUyZk5feVMtd25nTmpzcXMxOHdMZGJoQXpzcTN4NDJ4UXhJZ1pNaEZieWFDRXV3cW8zN1RPb3pXYjRmdw?oc=5",
 "f": "JOTA Info",
@@ -328,7 +321,7 @@
 "u": "https://news.google.com/rss/articles/CBMiggJBVV95cUxOd2ROWHJ5UHZqNWZ3V05abTB2N1lLQUM1b2RaVThpdmRHSlBMeVA0QWZvYVlLbmtGeDlRUEotT2NKVlhCSXJuY1Zqb2todDRDdHcteUd5NkdyeFZLalRwdjc3TjI2dms5SW1ieS11bVhxdzBEdDF4dEllLWxxaVR3MjZVUVhreWN3ZzByRmQwd0VpNU9lLWNCRzZ4M3hyQVg1dFlFRDNRSjhmMFVpX2pncF9PdExEUU9SeVlKZnU4aUpjcDZLNEcxSlUtaWFYeUlicDFFd0RLWVkzd1NEWThLZ2NscGJfTVZLeV9QQnViNnJlUEoyd3ZHdW5WOHY5OXlHZlE?oc=5",
 "f": "Portal Guarany Júnior",
 "d": "2026-12-21T18:57:31+00:00",
-"b": "análise de dados"
+"b": "machine learning"
 },
 {
 "t": "Relatório Anual da RNAVVD 2025",
@@ -373,6 +366,13 @@
 "b": "análise de dados"
 },
 {
+"t": "Bitcoin volta a ter dificuldade para acompanhar a recuperação de Wall Street; entenda por quê",
+"u": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNakZFdkFRZnFfUjVYVHZoSGFad2IyUVJZM3dLV2wtdGhsdUtURnNzeW1PMVJTMlNQQ0M5YXpGQkhyRFhEeUF1Smc5WG1XbVIyRVBVREtxRWQ3RkEwbXdoOEZYSm5OMTllTmdaUFFNOEVxMXg4eFhMWGpFVGM4REo2VDdYYXhDNHB0b0hNZXRBM2dXaDJzZkNHd2hUTm9NcXNkM21XcEE0bUZQbG90NmcwdUdyTTJpcVBqSk9JUjVn?oc=5",
+"f": "CoinDesk",
+"d": "2026-12-21T09:18:10+00:00",
+"b": "análise de dados"
+},
+{
 "t": "Concurso ANPD: edital com 50 vagas e banca Cebraspe!",
 "u": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1WYXNzTzhPWXBwWVhfSGxqQlRnc1Q3NlNQWmhMNEUtUmpjZEtEUVhSY0lfZ2VhZU5ra1JqQ1RFd3Nfb1JQSDlWb25mQm43RU1mdGV6MDV2OTFSckdjLTk2YlZwNnNRdw?oc=5",
 "f": "Nova Concursos",
@@ -408,18 +408,18 @@
 "b": "inteligência artificial generativa"
 },
 {
-"t": "O que a Microsoft espera da IA para 2027? Empresa cita tendências e Brasil como destaque",
-"u": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxQYnhvdGxNbDhPZGxPeFZQSW1uSlh1ZHVDTU13cVNrbS03dmpjRFN0ZnhiemZXaHg0Vnh2NHlkLUtlblZqWFRYRmdQbjRia3M1Y0hSOWdldGpaYVRISnU1N2ZPNk1HeGRQeFo3NUdDZmFEV3RCRkc5Q3VudHdCX2RQaFlCNl9YdjhuYjRHbG1pbmxIRnNkZW93ZmpsTHJZYnhEZkJUU1ROTksybVlfVDlYSkhuZDNsMTM2Wjk4dkVmSHAzUk1FcEpJMGdmamtEVlgtNnJPWnAzYUh5WjNlSGFSZGNR0gHnAUFVX3lxTE1BdjYwLVFZOVY5TGRmVmppTm9oWmtpV1k1cnZIMW5TSVNzczMxcjh3Y3dSSlNvcFVfTUpvSDhNSmJHX0ZJUWJKV19nUHA3THVHeE5ja2ZzUmY2a2FGeVZ4aWdUMy1XcjY2STBWOW9HOGlIU2Exa2RVdm93M2I0ZHZGTlBCSEZlejBCUEV5Qngwb3VxZnFjeTNoOFVlT2dYY3BHOV9uckZ5VGw5bzF4RnhZMmhmZXBhejRpTWFmV3UtU213T3EtWUsyX3d6TV9BZVhLdjVsekRBeFU5cnBDS0dCZk5ZNWtuOA?oc=5",
-"f": "Estadão",
-"d": "2026-12-20T15:00:00+00:00",
-"b": "inteligência artificial generativa"
-},
-{
 "t": "ESALQ USP abre inscrições para curso gratuito e totalmente online sobre Python para Análise de Dados e oferece certificado",
 "u": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxPbDltbFIyQm9nQmJnMVNYamhncEZTY1J0RjhlU2dIMGNCbWFCYUM4SW9wU1o2TERDUXUzZnM5UUViSEp5UlZsYmg5RmpDalBBeDdzMjZ1TEN3OVlra1JIZ3ZKR2ZkUFZrWnZEUW5tOW5McnUzTHhmZENmdERscEpHUlE3dmctZGJuNXVRQ1B2NTdZOTBYQmtPT0wtdHRIZ0Q1ZDduQmRfOHZuSkE3d2dkRzBSaTNHd0xVQmt1bWhCSXM0dV9pMkNUQ2tpR255U1VqRnVUQkNfMG9kNXN4NUM5S3BHbFM2SjFCLS1DcWN1aEhIOFE5azN3?oc=5",
 "f": "Hora Brasil",
 "d": "2026-12-20T14:37:47+00:00",
 "b": "análise de dados"
+},
+{
+"t": "UFMT seleciona graduados que querem fazer cursos EAD gratuitos de Engenharia de Software, Inteligência Artificial e Ciência de Dados",
+"u": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxNOGZQUXZtU1c2NHVhMzB4b1JJQzd0dnhtVF9KRnpGZ3Ytd3pTYnJIRm14ZTNOOVhidTJKU2lZUi12Njl0QlhVbmlZbEhjbmtjLWpPU2dHa0hXamk0ODE0dWx3NUYzeGxJdjFuOXI5N1A0N3EwUjVtSEZiZ3RfS3hYTWFWMDFVZUphbU0tM3B5eV8wbmZfQWFhaV9iNDFId3RJdk13OGxmV1Z4RllUWkpwNXZQb3p5TldyeUM5eHVFVjVTRjY5cjl6U29ZSWxnVjNqdHlseEZCTUk2di1yU0xjX2g3Qi1pSnNRdEQ2c1VyQQ?oc=5",
+"f": "InfoEducação",
+"d": "2026-12-20T13:32:16+00:00",
+"b": "ciência de dados"
 },
 {
 "t": "4 impactos do uso de inteligência artificial pelos candidatos no currículo e nos processos seletivos de 2027",

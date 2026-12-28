@@ -4364,10 +4364,12 @@ Família e da Casa.
 - Achado no caminho e corrigido: a ação `caixa.identificar` devolvia o resultado num campo que o servidor não lia, então cada identificação de documento era paga e voltava vazia (4 usos).
 - Revisões independentes de segurança (nada crítico nem alto) e de código (18 pontos), corrigidas antes de publicar. As principais: aviso de menor preço que se perdia numa queda lenta, página aberta com preço velho, consulta em dobro ao criar, custo trocado que não valia e cota do dia que zerava ao apagar a viagem.
 - Migration 116 aplicada em 27/12/2026 e conferida por leitura.
-- **Testes:** regras, função, banco (PGlite) e tela (Chromium, 440 × 956, claro e escuro) do módulo passaram; suíte do site em partes. Versão `2026-12-27.2`.
+- **Testes:** regras, função, banco (PGlite) e tela (Chromium, 440 × 956, claro e escuro) do módulo passaram; suíte do site em partes. Versão `2026-12-27.2`, seguida da `2026-12-27.3`.
+- **Publicado:** PR #355 mesclado com o CI verde, funções `viagens` (v3) e `rac-ia` (v40), site conferido no ar, 117 aplicada.
+- **Prova real em produção** com uma viagem de teste ("Teste do RAC (será apagada)", ainda por apagar): preço lido, veredito, parecer da IA (US$ 0,0037) e quatro consultas. Ela mostrou que o Google só manda os 60 dias com um aeroporto de cada lado; corrigido na `2026-12-27.3`.
 
 ### 2. O que estamos fazendo
-- PR, CI e publicação (site → funções → 117).
+- PR, CI e publicação da `2026-12-27.3` e da função `viagens`.
 
 ### 3. O que vamos fazer
 - O dono confere no iPhone e liga as notificações nos aparelhos.

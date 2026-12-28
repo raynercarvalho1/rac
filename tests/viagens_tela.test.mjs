@@ -11,7 +11,7 @@ const voo = (p, de, sai, chega, cia, n, esc = 0) => ({ p, de, para: "UDI", dia: 
 const VOOS = [voo(1445, "CGH", "10:30", "11:50", "LATAM", "LA1"), voo(1513, "CGH", "09:00", "10:20", "Gol", "G1"), voo(1591, "CGH", "18:30", "19:50", "LATAM", "LA2"), voo(2973, "VCP", "16:40", "17:55", "Azul", "AD1")];
 const em = (h) => new Date(Date.now() - h * 36e5).toISOString();
 const precos = () => [...[2, 30, 55, 80, 110].map((h, i) => ({ id: "p" + i, viagem_id: ID, em: em(h), chave: KEY, tipo: "grupo", ida: IDA, volta: VOLTA, consultas: 1, estado: "ok", menor: [1445, 1610, 1580, 1702, 1655][i], jeito: 1591, opcoes: { voos: VOOS, url: null } })),
-  { id: "h1", viagem_id: ID, em: em(20), chave: KEY, tipo: "historico", ida: IDA, volta: VOLTA, consultas: 1, estado: "ok", menor: 632, serie: { dias: Array.from({ length: 60 }, (_, i) => [iso(i - 60), 700 + Math.round(120 * Math.sin(i / 6))]) } }];
+  { id: "h1", viagem_id: ID, em: em(20), chave: KEY, tipo: "historico", ida: IDA, volta: VOLTA, consultas: 1, estado: "ok", menor: 632, aero_de: "CGH", aero_para: "UDI", serie: { dias: Array.from({ length: 60 }, (_, i) => [iso(i - 60), 700 + Math.round(120 * Math.sin(i / 6))]) } }];
 function instalarBanco(cfg) {
   const db = window.__bd = { t: cfg.t, ops: [], ia: [], fn: [], iaResp: cfg.ia, fnResp: cfg.fn || {} }, clone = (x) => JSON.parse(JSON.stringify(x)), res = (data, error) => Promise.resolve({ data: data === undefined ? null : data, error: error || null });
   function B(t) { const q = { op: "select", f: [], um: false }; let n = 1e9; const tab = () => db.t[t] || (db.t[t] = []);
@@ -46,7 +46,7 @@ test("página: veredito com a faixa, 12 meses, melhores voos, parecer, custo e f
   for (const tema of ["light", "dark"]) { const { pag, erros, fechar } = await amb({ viagens: [viagem()], viagens_precos: precos() }, { tema });
     try {
       await tem(pag, /R\$ 1\.445/); await semSobra(pag, "lista " + tema); await foto(pag, "lista-" + tema); await pag.click(".vj-cartao"); await tem(pag, /Mais barato de todos/); await tem(pag, /passagens do ano/); const tx = await pag.textContent("#viagens-view");
-      for (const t of ["passagens do ano", "Mais barato de todos", "Mais barato do seu jeito", "custa R$ 146 a mais", "Vale esperar", "falta cotar", "Contando tudo, por aeroporto", "Google, 60 dias", "Seu alvo: R$ 1.200"]) assert.ok(tx.includes(t), t + "\n" + tx);
+      for (const t of ["passagens do ano", "Mais barato de todos", "Mais barato do seu jeito", "custa R$ 146 a mais", "Vale esperar", "falta cotar", "Contando tudo, por aeroporto", "Google, 60 dias", "ida e volta · CGH → UDI", "Seu alvo: R$ 1.200"]) assert.ok(tx.includes(t), t + "\n" + tx);
       assert.match(tx, /sem malas despachadas, carro alugado no destino: falta cotar/); await pag.click(".vj-ver"); await pag.waitForSelector(".vj-mes"); assert.equal(await pag.locator(".vj-mes").count(), 12); assert.equal(await pag.locator(".vj-mes-hoje").count(), 12); await pag.click(".vj-mes >> nth=3"); assert.match(await pag.textContent(".racdica"), /meio R\$/); await pag.click('.vj-chips button:text-is("LATAM")'); assert.equal(await pag.locator(".vj-mes").count(), 12);
       await pag.evaluate(() => document.querySelectorAll("#viagens-view details").forEach((d) => { d.open = true; })); await semSobra(pag, "página " + tema); await foto(pag, "pagina-" + tema); assert.deepEqual(erros, []);
     } finally { await fechar(); } }

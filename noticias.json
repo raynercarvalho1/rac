@@ -1,11 +1,95 @@
 {
- "coletado": "2026-12-28T01:01:30.033122+00:00",
+ "coletado": "2026-12-28T11:18:42.327892+00:00",
  "noticias": [
+  {
+   "t": "Padaria Real abre primeira loja completa em São Paulo: 'A famosa coxinha de Sorocaba chegou'",
+   "u": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOSTk4ZnhQakdGWVd6LWs4RC1PSVc1V056M0tFaU5VdThLSVl1WnRDczR2ZVZlRVM1X2Z1UTMwVzdpNXZ5Qlpldlc1aFh4d21GdW5JbHRFcFVZUzdNaG5pTnZYdWtTTk1hcFYzd09KRkh5QmtWNmtXRzczZmpHVmh4QUFKdU1lNEFhbFp2d0hWMnpKbFBMaHhwc0MwQUk4UlNvXzdEX0tsYmJtdDlhcFVVMG92Yk9wc3A3NzJB?oc=5",
+   "f": "Exame",
+   "d": "2026-12-28T11:08:47+00:00"
+  },
+  {
+   "t": "Homem em “saidinha de Natal” é preso com motocicleta adulterada em Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNTnRBcFdMSk4wc1IxbTVGNTR5NVhnNktJMWpUSDhfc0phSF8xM1VJSjlzOHBFV3p4Zm05dDF0eGpPWWJ4Nnl0bjVEVGloaVNBOEw1SEFNMFlqVXJrUC1pNnZoV2d6aXVUdURYMXE2Wkx0MUx3c0tyM2YxWjNCQVJBQ0NpdnpMYnQwZFZSY0g4SVJKdm9BcWNaSTJUWnFocGg1YmVFLUdEalNlNjlPLWVBbXMzYXJNajhmME4tMk5ucmFNdnZxTURPQUZ3?oc=5",
+   "f": "SorocabaniceS",
+   "d": "2026-12-28T10:53:28+00:00"
+  },
+  {
+   "t": "Câmara Municipal de Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOU2IyM25KbU9BZHViSTNtRjNLV2MtbVJnNU41QzNRSmZNZ1lLYTIwLVJieDZyTk9UVjgxV3poWi1PZndqZnNsdWdKbDQxc1kzYThnS185Y3l0QVg3N2wwSHhFS0NxU3pweTZPdkJ5NGcxZVdWZFpZMWJMd2hxTVR1bXFSdw?oc=5",
+   "f": "Câmara de Sorocaba",
+   "d": "2026-12-28T10:51:00+00:00"
+  },
+  {
+   "t": "70 pedidos de patentes e R$ 25 milhões em ISS: Parque Tecnológico de Sorocaba completa 14 anos como polo de inovação",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/28/parque-tecnologico-de-sorocaba-completa-14-anos-como-polo-de-inovacao.ghtml",
+   "f": "g1",
+   "d": "2026-12-28T10:20:46+00:00"
+  },
+  {
+   "t": "Previsão do tempo em Sorocaba: chuvisco leve e 67% de chance de chuva, máxima de 34.4°C",
+   "u": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPYk9PVFBJb2xYdzlUUzItTEZheXFKMTd4LUY4TWJiTFZDUEtUdEdqUjJ3NzZtZEVCY2JFNy1ENFZHS21hMjhFOFdWTE83UGt3eURyN3RJMnFwbnhYNS1GeGE3N3FkZGN4bmJKVDc5RUl2d3ZOb0NneEFVRnpReThqdGM5dVNqcVgzVmJ6eU10Qjlid1I4YkNMOWNHcTNaajU2ZUN3M3FDY1BFN2FrN2tRLXFzTlJOejY0VVRTMXYwel9FQQ?oc=5",
+   "f": "www.bra1.com.br",
+   "d": "2026-12-28T10:05:28+00:00"
+  },
+  {
+   "t": "Escolas de idiomas bem avaliadas em Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPYWt2YmJ1UmdYaFE1MmZxNTlsX2NFQ29aa3FGM0NBcmZLa2VORUhnLTRIYW9ITzZxZ2pMc19Uc1dOZnB0YnJTeTljSEd1aTd6b0tVc1pONFlhSGFvbVI4WVBIRGFScDdzR0d4MmM4dC05Q2ZFbm1qWkMyN3Ezdm11cw?oc=5",
+   "f": "Portal Sorocaba.com",
+   "d": "2026-12-28T10:00:08+00:00"
+  },
+  {
+   "t": "Ar-condicionado da UTI do Conjunto Hospitalar de Sorocaba apresenta falha técnica",
+   "u": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQZEtQbVhzdlNFTWczSFFvbWpYdlBtdk95S2tZWS1ZTl9ya0dFQWZRNF9KUTJjOGM2WHJDSnRyZXZ5WmlHcngtaWNGd0VJWUFGYmREV3A3VEJnVXdGWTlkWDRQMVlnYzNIUDRtYm1UalBMRjhvTGNnTFRmd3lzemFVbFNQZDdZZ0IyRGxmMmRodXpwMTNoQzZ0OXpVRkJvWkk2ZHRaTzhmTW5WWWIweVpya0o3X1pkRlQ2b3dF?oc=5",
+   "f": "Portal Sorocaba.com",
+   "d": "2026-12-28T09:00:00+00:00"
+  },
+  {
+   "t": "Magnus Sorocaba é indicado entre as 10 melhores equipes de futsal do mundo",
+   "u": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOU3VuUmloLU1OM3Jaa1EtR0VPSDZfclkxMDVZTFpEZERtN0JHbmFLcjBUQnBJZDdUbURuTzF3QlJMZGlJNTI3WXI4WU5RVzZ1S1VlbC13bUphc3dJRXhXdWtEYXVkeUROVkdhV3loLVV4Z0t5TGlUNHJ2cjlCUWVzQlZuVGthTEFnSVcwUWU4cFFmTVhEUmlURGl5NmYwQU9YY2l1X0xsU3hQU0puT3F4NnJ3?oc=5",
+   "f": "Portal Sorocaba.com",
+   "d": "2026-12-28T08:59:00+00:00"
+  },
+  {
+   "t": "Homem é preso por estupro no Parque Manchester, em Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNY0x4NkxCbmhrWmsxVWlIMnA3Q1FPc0RYcGlOektIa0FPSlNITGlGSW94T21WZ0dHZmRkTXBCSzBVNWNDZFVxdXBWUll6OEhWVXF0SnNLbHpjT01PV09OaUJCRHVWblVLSXdwaFk3MVJNZER5TTJNcTJSNlVtbk5SZnYzYTl5UGlVSFhNY2NxcmgyRGtLNkJkUFFZX1c?oc=5",
+   "f": "Portal Sorocaba.com",
+   "d": "2026-12-28T08:55:00+00:00"
+  },
+  {
+   "t": "Morador ajuda quatis presos em caçamba de lixo no Santa Marta",
+   "u": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOLVJrN1prc3BuNHJkcTE2dDRNV1RSQWpIN3g1eEZHTmtCYlJZd3VDbzN5NjBBTl8yOGh3dEFuQ1pPak5KOUlIN3hwWEVKM1NtTEc3N3hVMy1paUVteGlZLW5SUFRPM3pjYnM0Z2pQS2kxSW9zUzFzOG4wem94cUlUUUh3Xy1ldnZJR3VDeFEtWnA2QVYzekhXbG9EcHZnZlB1?oc=5",
+   "f": "Portal Sorocaba.com",
+   "d": "2026-12-28T08:51:00+00:00"
+  },
+  {
+   "t": "Previsão do tempo em Sorocaba hoje: veja como fica o clima nesta segunda-feira",
+   "u": "https://news.google.com/rss/articles/CBMihgJBVV95cUxNUUljSlNrUDhJaHVYa3BjS2tzYUlmRGYyYlgwU3VmZ2lwWGhVc0E0eTZWdDJPejVwa0dTd1BoUWdYZnlTalIzUmtpUGo2dlRVQ3Vzbzg1XzluamdRTXZMeGpNUWVILVQ5d2NQV2g1Y0lnc2drNXJZcWZVeUdpOHhLbFBuZkgzakcyaUh4LWk0dXRYNVpqRHVSenRRSlQ3VVo2OEp3NXR3MFhTcUQwYzJCUS1wWXB1SEJZZ0gxSGVSbFc4LUhOZHc0MEduRjdMcmdUS3YtN2hJeW1SdzVsZ2t4SVJRMkMxX0ExN2hxazBVSG9XZFFkb1VsMVh3eHVuUGxiaGtET2Fn?oc=5",
+   "f": "Terra",
+   "d": "2026-12-28T07:38:00+00:00"
+  },
+  {
+   "t": "Previsão do tempo hoje para Sorocaba (SP): Sol com muitas nuvens e períodos de céu nublado; noite com pancadas de chuva",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/previsao-do-tempo/noticia/2026/12/28/previsao-do-tempo-hoje-para-sorocaba-sp-sol-com-muitas-nuvens-e-periodos-de-ceu-nublado-noite-com-pancadas-de-chuva.ghtml",
+   "f": "g1",
+   "d": "2026-12-28T05:05:09+00:00"
+  },
+  {
+   "t": "Previsão do tempo hoje em Sorocaba (SP)",
+   "u": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPUEQxdTZEZzFuXzUtdm1PbDVDWW5YUGNGOFpsV21yd3ZPN3ZIdm84bDREdUJGdlFzWHpQMUtrVG9OQ3VYR3NmOEdiLXBaSTBQWlRwSW9TenFndUN4Q1g3aXYwbU9XNTBSNlo5SEJkVmE1Ty1kNG9QY0dVeENlVm9WSzBCOA?oc=5",
+   "f": "Jovem Pan",
+   "d": "2026-12-28T03:19:23+00:00"
+  },
+  {
+   "t": "Família de ursos ganha nova vida em santuário após resgate de zoológico em Sorocaba (SP)",
+   "u": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxPZUNPWmVrNU9rRE40bVNJMjY0Y2lXdlJKZnpNd1M1T3ZROG5TdHY2WlFJSy1hTFhWMFZ2ZENSQlZIaWJ3WXE3MlJEWmh0d1Rjc3ptS1lNcmcwYjNRUV9PQTl3d2tzaHhtRm5naEhzX1RLbjY4Zk5lVUtXLWUxcmt3WHE3OGo3MFA0M2J5VXBWWEU0UDk2UlJ5eWJjTUsxOEhURWJ1bEFoYXI0QUpQaDFESEZLYWZrLUxIYU9zZ0RwY280Q19BNmk5ZTROUm80NWZNX3k4eU5mQVJZRTBH?oc=5",
+   "f": "R7",
+   "d": "2026-12-28T02:37:26+00:00"
+  },
   {
    "t": "Sorocaba abre inscrições para a programação do programa Férias Quentes",
    "u": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQY3p5cTRuRmhIMERaMXlnc2Z6am5NNG9zTVpPa0ZUODJILWVRVHBBR0xPS21ibVVvOHBLeGJNa19kY2xqd2FFRlJjbXdKSldnQmlrdDhtM1QybGxrWmsza3BqMXJGYVJSd1ktdHRuclVqZ09QLXdzUFNUMjBDN1EwaWpNRlVobjhkWDRiSFhJZHYwb3pOX2x4b3Y2a0FYUmtPVTNpUmJxZUhkeXJEeVdVVHZUV1E?oc=5",
    "f": "MRNews",
-   "d": "2026-12-28T00:06:14+00:00"
+   "d": "2026-12-28T00:07:51+00:00"
   },
   {
    "t": "Polícia Militar socorre bebê engasgado em Sorocaba na Vila Helena",
@@ -32,94 +116,10 @@
    "d": "2026-12-27T23:37:34+00:00"
   },
   {
-   "t": "GCM recupera motocicleta furtada e prende dois homens no Parque Sao Bento",
-   "u": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPRjZKRWZZb3FUNHVaQ0FQZVE3eDJhY3FkUXJMa3BIV0wydnpseWpYUC15UzNqTWxXUDVLa1M4em5HNXM2SDRYRVZwU2dFeUt5OS1QRTZudlR0ZGxTOEptdmRSem5aRkU3TTdhR2VPYV9BT1FnTUI4ZGw0OW9tMnpuWXNLOXMzd0h1VVpZRFJ3X21iY0pOYU82UnlHMnhvanluN3Y5Y2V2Yw?oc=5",
-   "f": "Policial Padrão",
-   "d": "2026-12-27T22:25:44+00:00"
-  },
-  {
-   "t": "Mulher é morta em casa no bairro Moreiras, em Mairinque",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/27/mulher-e-morta-em-casa-em-mairinque.ghtml",
-   "f": "g1",
-   "d": "2026-12-27T22:20:45+00:00"
-  },
-  {
-   "t": "Guarda Civil prende homem e apreende centenas de porções de drogas em Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPNldZREowVVFVVU92eElOYW9sc3FvTXBQeUJjRHZIajNUaFNOTldwZTBnbEc3RXI2YUVxYk9MT3BfX0ZLWEZtdGs4Q2NpR3d3WVNxMzBZRmRvM2txblB0TlN5T25mMlZOX012anhoaWVCUHBpWVBObURKMTJOWGtVNmdidG01a19EQlVQenVtYWZRQ0lnb3Vyc1FzLXA3SWJzTDQyd0ROY1VURjlIeVRRc2thWFg0UWZQMmNOeDc5MA?oc=5",
-   "f": "MRNews",
-   "d": "2026-12-27T22:06:13+00:00"
-  },
-  {
-   "t": "GCM prende homem por trafico de drogas em Sorocaba durante patrulhamento",
-   "u": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNdWZQS0NOQ0lkbFFFS1BRTDVHMVQyMWFNd2c5TlRXX2tNM2gzTWhjQkRrWnRJR0k1TFV6dFc2TGhHRWdDWkZqNVBnT0psaWpxeUZtRGZmcTJSamN6UWY4Vy1tcGgtYXBTTURQa3FwRDJ2cEEtYlVVUzcyaVNmbHBWVkoybkxsUVpxcVJlRFZIX214b3V3WHhOOWVORlZfLWhhWnhGWmJR?oc=5",
-   "f": "Policial Padrão",
-   "d": "2026-12-27T22:02:45+00:00"
-  },
-  {
-   "t": "Maior colecionador de Playmobil do Brasil mora em Sorocaba, já passou das 30 mil peças e bateu o recorde que era dele mesmo",
-   "u": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPNF9KaGJzaDRKNTVfVlhiMTFsYl9VYjVNVWJzcTQ3X1M2Q2dPczBXMTdmRFJwX25PRkJHc2E0VC05M0pqY1BRVmp4R3JaUFlHaWJHT0VHN0JjZ3owMFNKanJtRmdxX19qbHZMVXktX3l2c3daaDZ1SHVuUkQycDBpdGp3amFTUUhYTFhhWnBieU15cWVOblJyNTFvSQ?oc=5",
-   "f": "Super Rádio Tupi",
-   "d": "2026-12-27T21:13:54+00:00"
-  },
-  {
-   "t": "Serra do Japi: grupo de jovens é resgatado após se perder em trilha de cachoeira em Jundiaí",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/27/serra-do-japi-grupo-de-jovens-e-resgatado-apos-se-perder-em-trilha-de-cachoeira-em-jundiai.ghtml",
-   "f": "g1",
-   "d": "2026-12-27T20:53:50+00:00"
-  },
-  {
-   "t": "Finalistas do NASA Space Apps Challenge: dupla de Sorocaba cria simulador de saúde para astronautas",
-   "u": "https://news.google.com/rss/articles/CBMingFBVV95cUxPVVNtUzV2eU8xQWF5TzU4MTlKUjV6UkVhYVd2N21TZnFfLWlDdk9wOUFDQjROX2dfaGpoWGZidmc4cW1zV3dCSnhyZUNiRWN1Nkx6Y2FyV1N3T2VjRTNzcXRJYWhxRHNrV3QyMDdLN3liNS1ONGdzdnRFMmp1TG1xQjZjTGpKRnYxb19jZXhCNGRoU09vazNWRzQ3MjZ3dw?oc=5",
-   "f": "www.portalviu.com.br",
-   "d": "2026-12-27T20:34:00+00:00"
-  },
-  {
-   "t": "Familiares relatam falha no ar-condicionado da UTI do Conjunto Hospitalar de Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxPc1NobVhCSVEwbXpiR3BtRUlKeHoyckQ3RGVONXZhWC1QX2dmWGJpajN6UW02YUNTZnhqMTJjTVZSN0hSTFA0Z1BJaXNONXcxcjNfWEx2OGlrbkJVU0Vra2ZGMzl2RW5KQlVmc0tNNXQydjFma0YxMHFWMnJWWGh0MGtUYk9OME5MTl92ak5yNnJaOFJTeVdkSV9fejF2WmxNdGdLYzFGYjNWaXlhQkQ1V1BXVDlmNzNIajljSF8tZnlMT185MGVENUZCWjJvb1JIUnhBeWxrTlBFbGtkT1kzdEZuZ0JsNDY5SGNic2tB0gHzAUFVX3lxTE1YOVhtOWE5V080TDZING5mUnF1NFktcjhpSzVXYUNTbzRXWU51Ujh1eWVvVUJKN2RzT0k3MWs4NGkzQUFWbXZrclpDWlgtbXctZ3ViVlR0NU1lOEtYYXFYSVFoV1F4X1VUM2p2MW5xRi1qLUtkUjJjLThYYTRMbWlrdXdGb2Fzc1pmOFhyalBRUFhBSllibVBPZDVGeHVPTGtCSDFZVm1scF9YR2gyd1lQdURvQTdNR2pmVXFzVy0yZnFGVjhWa3IwSFJRa0cyR0xiRTRrWXJKRDFwTWgyel9oS3J5MDBjRmEwVUNUYlUwWmRhUQ?oc=5",
-   "f": "Jornal Cruzeiro do Sul",
-   "d": "2026-12-27T20:30:00+00:00"
-  },
-  {
-   "t": "GCM recupera moto furtada e prende dupla em Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNM3ppcHdTZmFubk5ZOVFDb05CMUF0ODV4V0RiLVpRdWd1LVdpT2NBVF9CX1NMX01qdzFxOGstczRDM2JjUTlaaXNKQUROMHplN2F1bkkzcVFmR2o0OTJYS2hmVHdCOFpCTS04cG1QVWp1elZFOGY3R3FURWV4NTBXbnVCYjlWQnYtWkVPOHZWYkNZRVpmN19jX0l2TXc?oc=5",
-   "f": "MRNews",
-   "d": "2026-12-27T20:06:06+00:00"
-  },
-  {
-   "t": "GCM de Sorocaba recupera motocicleta furtada e prende dois homens no Parque São Bento",
-   "u": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOVHhVcG1HZjFKdV9SenYzR0VWa0pCTU5zU0RQRkN5dWpKU3JPWDRmV1RMMnM5RUVoVkVkNmxzUHVOc3JwREJQR2x3Z0NOQTNEd3ZXd1pMUWRjZlZuYklHaHdFLWc1LTdRUEtKRkwzRlk4S0tHMTJOY3F0NmMxMXJwdE1xTmZVSUd1RXIzc1RESDczbVd0ZnVQRzhhTUFxMUtvTlAtNGZIbWVneXpXeGdBQ1ZBUjk0ZmNGZ0dSNDk3cw?oc=5",
-   "f": "Prefeitura de Sorocaba",
-   "d": "2026-12-27T20:03:00+00:00"
-  },
-  {
-   "t": "Magnus Sorocaba é indicado entre as 10 melhores equipes de futsal do mundo pela 10ª vez",
-   "u": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxNUC1GX2pxckdtWDhwS0Jnck9UbE9PU2xwTkpDeG9PeWtManNCdjJzT0U4ZDFjVS00R2FDQXkxV0d6ZzBGMjZFeXNOVHM1aU1OMi1XbmlyclJFd2htdU02VGp2OGVMNGdGdU9PS1dCTDFDcWtxVnJZSlZReXNqbmxfRlBMM2ppdWlOT1d5b1djU0FyaFhHbWpxSHpBSElGRlpxNUJZZnVZMHIxOTJtNU12QzZsSFozcFJxWEo0MkRQTzNmUWJienp2eVRXRW1Sb0tyM2FuUUQ1Vjl6ZnppRnRocHhHWHZZcko1elYwOVRn0gHzAUFVX3lxTFA3YVh0U1lBdXJ1OG8wb01wRFVEczJKN1FHS2NTeHBVbXRpYXFRUmJiUFVNRDlaX1NaeTJkSFh2MDJiZC1oYTN3OVBfM2ZISnJnWTlHTlhQVk4tbjVsVkk5Yll0cGVKcnNfX195MklsbHBWaU1DUmpodXh4eXhibTJSc053QW1PdGxoNjgtUFVKLV9Ycld3OXgtUTFKT25sek1QUWZWd1lWTndncURzUEM1UmpleE1LT3lzZWotOGprckJLcWhlN1FzUUptbGk4elhxeFNEVU9sVjMyRk03alY4MXJSOW4xMWVlVUx4QldER0FXUQ?oc=5",
-   "f": "Jornal Cruzeiro do Sul",
-   "d": "2026-12-27T19:48:00+00:00"
-  },
-  {
-   "t": "Bombeiro de folga é investigado por acidente que matou casal e feriu bebê em rodovia de Itu",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/27/bombeiro-e-investigado-por-acidente-que-matou-casal-e-feriu-bebe-em-rodovia-de-itu.ghtml",
-   "f": "g1",
-   "d": "2026-12-27T19:07:09+00:00"
-  },
-  {
-   "t": "GCM prende homem por tráfico de drogas no Parque São Bento em Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNZ09OX0hoWmxuZllmZF8td3BYcTVEazBFa1NJcE85eGlaTHBPUERMRXFuT0ZacjRMNTlWSXZaZDVZMTBrWV9GY1BUYTBMbi1GQ1pyeXZzdjdGQTBDb3pnNTE3amx3RktNQ2dZMEVLUWkxWVIwNlN5dkdxdTRNeEF0a29jOHh0ZUtTek85NVlFb0NJa2lBV0pQeDAxSXh4dThMYk5pSzQtckhudUpONm9B?oc=5",
+   "t": "Inscrições para programação gratuita de férias no Clube União Recreativo Campestre em Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOdTZxTUE1Z19fQVo2WFVoTVhwdVp2LVZjclR1ZVNtMldOVDZMWlhXVTVZNmRDUS1HTHZERlRmeEpVa2NTdFA2ZjBVTlRVZGlVbEkzV01oVFF6MnNaMmh6S2dXX0lNQklYM0t3R2NDUWVOZ3RLc1ZfbUlHREhMNFQxNXFMaGF1RWZKem9vdTNLQzQwN083TF8tZnI4ajIwbXJPS01EcHE2V1h3WDNaNHpqTF9yN2w0a1ZGU3ZFS0RTRXc?oc=5",
    "f": "Portal Sorocaba.com",
-   "d": "2026-12-27T19:02:45+00:00"
-  },
-  {
-   "t": "Homem é esfaqueado após briga por pagamento de programa sexual em Jundiaí",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/27/homem-e-esfaqueado-apos-briga-por-pagamento-de-programa-em-jundiai.ghtml",
-   "f": "g1",
-   "d": "2026-12-27T16:57:44+00:00"
-  },
-  {
-   "t": "Homem em saída temporária é preso com moto de chassi adulterado no Habiteto, em Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQZkdWejVpZHJsYXF2bW9DbUVYclFsUmxwbk9LNkFndVRZRXMzaHZfeEwyNDFFUFFBWWczSFR0blptaWtxdDBHUzc1YWloZW5BMnNWbUNrWVM2WDY0MUFEeXMzWGhCUVVleGktVnlCX19uUXBwQVpaWXNLdHRYeGIwSw?oc=5",
-   "f": "Correio do Interior",
-   "d": "2026-12-27T16:09:00+00:00"
+   "d": "2026-12-27T23:09:25+00:00"
   }
  ]
 }

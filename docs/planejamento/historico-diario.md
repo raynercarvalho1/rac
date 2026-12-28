@@ -4366,10 +4366,10 @@ Família e da Casa.
 - Migration 116 aplicada em 27/12/2026 e conferida por leitura.
 - **Testes:** regras, função, banco (PGlite) e tela (Chromium, 440 × 956, claro e escuro) do módulo passaram; suíte do site em partes. Versão `2026-12-27.2`, seguida da `2026-12-27.3`.
 - **Publicado:** PR #355 mesclado com o CI verde, funções `viagens` (v3) e `rac-ia` (v40), site conferido no ar, 117 aplicada.
-- **Prova real em produção** com uma viagem de teste ("Teste do RAC (será apagada)", ainda por apagar): preço lido, veredito, parecer da IA (US$ 0,0037) e quatro consultas. Ela mostrou que o Google só manda os 60 dias com um aeroporto de cada lado; corrigido na `2026-12-27.3`.
+- **Prova real em produção** com uma viagem de teste (apagada em 28/12, com o aceite do dono): preço lido, veredito, parecer da IA (US$ 0,0037) e quatro consultas. Ela mostrou que o Google só manda os 60 dias com um aeroporto de cada lado; corrigido na `2026-12-27.3` (PR #356, função `viagens` v4) e conferido em produção: dois aeroportos de saída, 61 dias. A rotina de hora em hora rodou sozinha com sucesso.
 
 ### 2. O que estamos fazendo
-- PR, CI e publicação da `2026-12-27.3` e da função `viagens`.
+- Nada em andamento: módulo publicado.
 
 ### 3. O que vamos fazer
 - O dono confere no iPhone e liga as notificações nos aparelhos.

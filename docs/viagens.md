@@ -17,7 +17,7 @@ Responde duas perguntas de uma viagem com data marcada: **quanto custa a viagem 
 | Histórico | O que é | Limite |
 |---|---|---|
 | **ANAC** (12 meses) | Microdados públicos das tarifas domésticas vendidas, somando ida e volta do par. `scripts/voos_anac.py` gera `dados/voos/`; o robô `voos-anac.yml` refaz nos dias 5 e 15 | Cerca de 1 mês de atraso; o mês é o da **venda**, não o do voo; por adulto e por trecho, sem taxa de embarque, sem milhas; só voo doméstico |
-| **Google Flights** (60 dias) | Série de preço das datas exatas, pela SerpApi | Só existe para 1 adulto |
+| **Google Flights** (60 dias) | Série de preço das datas exatas, pela SerpApi | Só existe para 1 adulto e um aeroporto de cada lado: usa o par do voo mais barato, dito na tela |
 | **RAC** | Cada consulta feita para o grupo inteiro (`viagens_precos`) | Começa no dia em que a viagem é criada |
 
 **Comparação com o ano:** o total do grupo vira "por adulto e por trecho" (`NUCLEO.viTrecho`): tira a taxa de embarque média (`VI_TAXA`) e conta o bebê de colo como 10% da tarifa. É uma aproximação, dita na tela.

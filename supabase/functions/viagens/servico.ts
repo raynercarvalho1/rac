@@ -6,7 +6,7 @@ export type Viagem = {
   id: string; dono: string; titulo: string; origem: string[]; destino: string[]; ida: string; volta: string | null; adultos: number; criancas: number; bebes: number; malas: number;
   alvo: number | null; pref: Record<string, any>; estado: string; menor_visto: number | null; avisado: Record<string, any>; pendente: Record<string, any> | null; parecer: Record<string, any> | null;
 };
-export type Preco = { id: string; viagem_id: string; em: string; chave: string; tipo: string; origem: string; consultas: number; estado: string; menor: number | null; jeito?: number | null; opcoes?: any; serie?: any };
+export type Preco = { id: string; viagem_id: string; em: string; chave: string; tipo: string; origem: string; consultas: number; estado: string; menor: number | null; jeito?: number | null; aero_de?: string | null; aero_para?: string | null; opcoes?: any; serie?: any };
 export type Limite = { restam: number; lida: string };                           // o que a SerpApi disse que resta, e quando
 export type Banco = {
   viagens(dono: string): Promise<Viagem[]>;                                      // as ativas
@@ -39,11 +39,11 @@ export function parametros(v: Pick<Viagem, "origem" | "destino" | "ida" | "volta
 const linkGoogle = (j: any): string | null => { const u = String(j?.search_metadata?.google_flights_url ?? ""); return u.startsWith("https://www.google.com/travel/flights") && u.length < 1500 ? u : null; };
 
 /* uma consulta: abre a linha ANTES de chamar (se a função cair no meio, o crédito fica contado) e fecha com o que veio. Falta de resultado é "vazio", nunca preço */
-async function consulta(v: Viagem, tipo: string, origem: string, ctx: Ctx, lim: Limite, extra: Params = {}, datas?: { ida: string; volta: string | null }) {
+async function consulta(v: Viagem, tipo: string, origem: string, ctx: Ctx, lim: Limite, extra: Params = {}, datas?: { ida: string; volta: string | null }, ms?: number) {
   const alvo = datas ? { ...v, ...datas } : v, chave = viChave(alvo);
   const ab = await ctx.banco.reservar({ dono: v.dono, viagem_id: v.id, chave, tipo, origem, ida: alvo.ida, volta: alvo.volta }, lim); if (!ab.id) return { id: "", ok: false as const, codigo: ab.erro ?? "sem_cota", chave };
   const id = ab.id;
-  const r = await ctx.buscar({ ...parametros(alvo, tipo), ...extra }, tipo === "detalhe" ? 40_000 : undefined);   // o detalhe encadeia 3 buscas: não pode passar do tempo da função
+  const r = await ctx.buscar({ ...parametros(alvo, tipo), ...extra }, ms ?? (tipo === "detalhe" ? 40_000 : undefined));   // o detalhe encadeia 3 buscas: não pode passar do tempo da função
   if (!r.ok) { await ctx.banco.fechar(id, { estado: "erro", erro: (r.codigo + ": " + r.mensagem).slice(0, 200), consultas: r.cobradas }); return { id, ok: false as const, codigo: r.codigo, chave }; }
   return { id, ok: true as const, json: r.json, chave, voos: viVoos(r.json) as any[] };
 }
@@ -78,10 +78,12 @@ async function mandar(v: Viagem, a: any, texto: any, ctx: Ctx, muda: Record<stri
   muda.avisado = { ...(v.avisado ?? {}), ...(a.tipo === "alvo" ? { alvo: a.preco, alvo_de: Number(v.alvo), alvo_em: em } : {}), preco: a.preco, preco_em: em }; muda.pendente = null; if (v.menor_visto == null || a.preco < Number(v.menor_visto)) muda.menor_visto = a.preco;
   return { ok: true, texto: r };
 }
+/* os ~60 dias do Google só vêm com UM aeroporto de cada lado (prova real de 27/12/2026: VCP,CGH → 0 dias; VCP → 61): usa o par do voo mais barato já lido */
 export async function lerHistorico(v: Viagem, origem: string, ctx: Ctx, lim: Limite) {
-  const c = await consulta(v, "historico", origem, ctx, lim); if (!c.ok) return { ok: false, erro: c.codigo };
+  const u = await ctx.banco.ultimo(v.id, viChave(v), "grupo"), de = u?.aero_de ?? v.origem[0], para = u?.aero_para ?? v.destino[0];
+  const c = await consulta(v, "historico", origem, ctx, lim, { departure_id: de, arrival_id: para }, undefined, 40_000); if (!c.ok) return { ok: false, erro: c.codigo };
   const serie = viSerieGoogle(c.json?.price_insights), menor = c.voos[0]?.p ?? null;
-  await ctx.banco.fechar(c.id, serie.length || menor ? { estado: "ok", menor, serie: { dias: serie, nivel: c.json?.price_insights?.price_level ?? null, tipico: c.json?.price_insights?.typical_price_range ?? null } } : { estado: "vazio" });
+  await ctx.banco.fechar(c.id, serie.length || menor ? { estado: "ok", menor, aero_de: de, aero_para: para, serie: { dias: serie, nivel: c.json?.price_insights?.price_level ?? null, tipico: c.json?.price_insights?.typical_price_range ?? null } } : { estado: "vazio" });
   return { ok: true, dias: serie.length };
 }
 const gastas = (l: Preco[], dia: string, origem?: string) => l.filter((p) => viBrasilia(Date.parse(p.em)).dia === dia && (!origem || p.origem === origem)).reduce((s, p) => s + Number(p.consultas || 0), 0);
@@ -133,7 +135,7 @@ export async function consultarAgora(v: Viagem, ctx: Ctx): Promise<Record<string
   const chave = viChave(v), u = await ctx.banco.ultimo(v.id, chave, "grupo"); if (u && ctx.agora() - Date.parse(u.em) < 10 * 6e4) return { ok: true, recente: true };
   const ja = (await ctx.banco.precos(v.dono, new Date(ctx.agora() - 3 * 6e4).toISOString())).some((p) => p.viagem_id === v.id && p.chave === chave && p.tipo === "grupo" && p.estado === "andamento"); if (ja) return { ok: true, recente: true, andamento: true };
   const h = await ctx.banco.ultimo(v.id, chave, "historico"), n = h ? 1 : 2, lim = await podeGastar(v.dono, n, ctx); if (typeof lim === "string") return { ok: false, erro: lim };
-  const [g] = await Promise.all([lerGrupo(v, "manual", ctx, lim), h ? null : lerHistorico(v, "manual", ctx, lim).catch(() => null)]);
+  const g: any = await lerGrupo(v, "manual", ctx, lim); if (!h && g.ok && !g.vazio && !g.mudou) await lerHistorico(v, "manual", ctx, lim).catch(() => null);   // um depois do outro: o histórico precisa saber qual par é o mais barato
   const r: any = { ...g }; delete r.json; delete r.voos; return r;
 }
 /* a volta escolhida, quem vende e a bagagem do voo (3 consultas; só ida são 2) */

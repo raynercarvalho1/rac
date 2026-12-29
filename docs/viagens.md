@@ -1,20 +1,27 @@
 # Viagens (`#viagens`, dono e casa; 27/12/2026)
 
-Responde duas perguntas de uma viagem com data marcada: **quanto custa a viagem inteira** e **é hora de comprar**. Escopo aprovado pelo dono em 27/12/2026 (três rodadas de Grill Me). Tela em `js/viagens.js`, regras em `nucleo.js` (`vi*`, `VI_*`), servidor em `supabase/functions/viagens/`, banco na `116` (tabelas, avisos, IA) e na `117` (agendamento).
+Responde duas perguntas de uma viagem com data marcada: **quanto custa a viagem inteira** e **é hora de comprar**. Escopo aprovado pelo dono em 27/12/2026 (três rodadas de Grill Me). Tela em `js/viagens.js`, regras em `nucleo.js` (`vi*`, `VI_*`), servidor em `supabase/functions/viagens/`, banco na `116` (tabelas, avisos, IA), na `117` (agendamento) e na `118` (ver preços sem criar a viagem).
 
 ## Como a tela se organiza (redesenho de 29/12/2026, a pedido do dono)
 - **Resposta primeiro:** o topo da viagem diz "Vale comprar", "Bom momento para comprar", "Dá para esperar" ou "Vale esperar", com o motivo. Vale o parecer da IA quando ele é do preço atual; senão, a conta fixa `NUCLEO.viConselho`, com a faixa normal que o Google informa para as datas (`viTipico`).
 - **Um preço só:** tudo no total do grupo, ida e volta, com taxas. "Por trecho" e "1 adulto" ficam só dentro das contas.
-- **Três abas:** Voos (ida, volta e onde comprar), Custo total e Histórico.
+- **Companhias lado a lado** (29/12/2026): cada uma com o preço e o total já com a ida ao aeroporto. Tocar troca a página inteira (voo, tarifas, compra e custo). O alerta continua olhando o menor de todas. Trocar é grátis; buscar volta, tarifas e compra daquele voo gasta até 3 consultas.
+- **Três abas:** Voo e compra, Custo total e Histórico.
 - **Todo gráfico diz, em cima, o trecho, o período e para quantas pessoas é o valor.**
 - **Formulário:** datas, horários, pessoas, voo direto e companhias num cartão só.
 - **Preço-alvo sem adivinhar:** o campo mostra o preço de hoje, o normal e valores prontos para tocar (`NUCLEO.viAlvos`), no formulário e na própria página da viagem.
 
+## Palavras
+**Companhia** voa. **Vendedor** cobra: a própria companhia ou uma agência. **Tarifa** é o pacote vendido (Light, Standard…), com regras de mala, troca, reembolso e assento. **Trajeto** é a ida de Sorocaba ao aeroporto (carro, ônibus ou Uber), não o voo.
+
 ## O que faz
+- **Ver os preços agora:** no formulário, com trajeto e datas, mostra todas as companhias sem criar a viagem. Só no toque, 1 consulta. A mesma busca vale 30 minutos e é aproveitada se a viagem for criada (`118`).
+- **Detalhe do voo:** número, avião, duração, espaço entre as poltronas, conexões, a que horas sair de Sorocaba, tarifas com as regras em português. Só o que a fonte informar.
+- **Comprar:** o botão principal leva à companhia; as agências ficam embaixo, com a diferença e um aviso. O assento se escolhe no site da companhia: nenhuma fonte grátis permite escolher aqui.
 - **Criar** (formulário ou uma frase lida por IA): até 3 aeroportos de cada lado, ida, volta (ou só ida), adultos, crianças, bebês de colo, malas, preferências e preço-alvo. O ano da rota aparece antes de salvar. Salvar já liga o acompanhamento e busca sozinho a volta e os vendedores do voo mais barato.
-- **Voos:** o mais barato de todos e o mais barato "do seu jeito". Horário, escala e companhia são **preferência, não filtro**: a tela sempre diz quanto o seu jeito custa a mais.
+- **Voos:** o mais barato de cada companhia e o mais barato "do seu jeito". Horário, escala e companhia são **preferência, não filtro**: a tela sempre diz quanto o seu jeito custa a mais.
 - **"Estou comprando bem?"**: faixa do preço de hoje contra os últimos 12 meses da rota: **ótimo** (10% mais baratas), **bom** (25%), **normal** e **caro** (25% mais caras). A aba Histórico abre os 12 meses, por aeroporto e por companhia.
-- **Custo da viagem:** passagens + malas despachadas + trajeto Sorocaba ↔ aeroporto (carro próprio, ônibus ou Uber) + carro alugado. Sem preço aparece como **"falta cotar", nunca zero**. Cada linha diz se é confirmado, cotado, informado ou estimado. Um print de cotação pode ser lido por IA; o que ela leu vai para o formulário e só grava no Salvar.
+- **Custo da viagem:** passagens + malas despachadas + trajeto Sorocaba ↔ aeroporto + carro alugado. Carro, ônibus e Uber aparecem sempre os três, com a conta aberta (litros, cada pedágio, diárias); entra no total o que estiver marcado, e o padrão é o carro. Sem preço aparece como **"falta cotar", nunca zero**. Cada linha diz se é confirmado, cotado, informado ou estimado. Um print de cotação pode ser lido por IA; o que ela leu vai para o formulário e só grava no Salvar.
 - **Avisos** (dono e Fernanda, cada um silencia os seus): preço-alvo a **qualquer hora**; novo menor preço ou queda de 10% ou mais, só **das 7h em diante** (o que aparece de madrugada espera e é conferido de novo). "Menor preço" é contra o último avisado, então uma queda lenta também avisa; envio que falhou é tentado de novo na rodada seguinte. O texto do aviso não traz datas nem quem viaja, porque aparece na tela bloqueada.
 - **Comprar ou esperar:** parecer automático da IA, no máximo um por dia por viagem e só se o preço mudou.
 - **Comprei:** guarda o preço pago, encerra as consultas, mostra a economia contra o preço do meio do ano e põe ida e volta na Agenda do dono.
@@ -32,25 +39,37 @@ Responde duas perguntas de uma viagem com data marcada: **quanto custa a viagem 
 
 **Consultas:** plano grátis da SerpApi, 250 por mês, das quais **30 ficam reservadas para o Radar**. `NUCLEO.viProxima` escolhe no máximo uma por rodada (de hora em hora), espalha pelo dia, faz no máximo 8 automáticas por dia e para na reserva. O dia inteiro (automáticas e pedidos da tela) tem teto de 20. Quem garante é o banco: toda busca passa por `viagens_reservar`, que confere o teto e a reserva e abre a linha de uma vez; o gasto do dia fica em `viagens_uso` e não some quando a viagem é apagada. Sem saber quanto resta, não gasta. Plano pago só se o dono pedir.
 
-## Referências do custo (`VI_REF`, coletadas em 27/12/2026)
+## Comprar: a ponte `comprar.html`
+O link da fonte não é um endereço comum: é um formulário (POST) que o Google recebe e que abre o vendedor com o voo escolhido. A CSP do `index.html` só deixa enviar formulário ao próprio site, e continua assim. Quem envia é `comprar.html` (`js/comprar.js`), página separada, com CSP própria, sem login e sem ler dado guardado; o destino é fixo no HTML; do endereço (depois do `#`, que não vai ao servidor) vêm só o código do voo e o nome da companhia, mostrado apenas se for LATAM, Gol ou Azul.
+Os links ficam em `viagens_precos.opcoes.links` da consulta de detalhe e valem um dia na tela; sem link, o botão abre a página inicial da companhia. **Ainda não provado com uma compra real:** se algum vendedor não abrir, o caminho é Atualizar tarifas ou Google Flights.
+
+## Referências do custo (`VI_REF`, coletadas em 29/12/2026)
 Estimativas para não deixar a conta vazia; a tela mostra a data e o botão para trocar pelo valor real.
-- Distância Sorocaba → Viracopos 73 km; → Congonhas cerca de 100 km.
-- Pedágio ida e volta: Viracopos R$ 48,10 (Indaiatuba R$ 20,30 por sentido, não confirmado se cobra nos dois, mais Castelinho R$ 7,50); Congonhas R$ 31,40 (Castello Branco).
-- Estacionamento: diárias publicadas no Parkopedia. Ônibus para Viracopos: VB Transportes, média R$ 36,15 por pessoa e trecho. Para Congonhas não foi encontrada linha direta.
-- Uber: Viracopos cerca de R$ 161 por trecho; Congonhas R$ 225 é **conta estimada**, não cotação.
-- Combustível: consumo e preço do litro dos abastecimentos do Civic; sem dois tanques cheios com a quilometragem, supõe 12 km/l e diz isso.
+
+| | Viracopos | Congonhas | Guarulhos |
+|---|---|---|---|
+| Distância e tempo por trecho | 73 km, 57 min | 100 km, 1h50 | 123 km, 2h |
+| Pedágio, ida e volta | R$ 48,10 | R$ 38,90 | R$ 38,90 |
+| Ônibus, por pessoa e trecho | R$ 36,15 (VB) | R$ 105,20 (troca em Guarulhos) | R$ 88 (Cometa, direto) |
+| Uber, por trecho | R$ 161 (média vista) | R$ 225 (conta) | R$ 276 (conta) |
+
+- **Pedágio:** Castello Branco: Itu 13,20 e Barueri 4,20 na ida; Osasco 4,20, Itapevi 9,80 e Sorocaba/Castelinho 7,50 na volta (guiapedagio.com.br, 26/12/2026). O valor anterior, R$ 31,40, esquecia a Castelinho. Viracopos: Indaiatuba 20,30 por sentido (transitoagora.com.br; não confirmado se cobra nos dois) mais a Castelinho na volta. **Vai mudar:** a Castello passa a pórticos eletrônicos, com cobrança prevista para 30/03/2027 (tarifas de R$ 0,60 a R$ 4,50); revisar `VI_PED_CASTELLO` nessa data.
+- **Combustível:** 12 km/l, informado pelo dono em 29/12/2026, e o preço do litro do último abastecimento. Os dois se mudam na tela (`pref.kml`, `pref.litro`).
+- **Uber estimado:** R$ 5 mais R$ 2,20 por km.
+- **Estacionamento:** diárias dos sites dos estacionamentos; a oficial de Guarulhos segue a tabela por faixa de gru.com.br (01/12/2026 a 30/11/2027), até 6 dias; depois disso não estima.
+- **Hora de sair:** 2 horas antes do voo no aeroporto, mais o tempo de estrada e 30 minutos para estacionar.
 - **Sem fonte automática:** mala despachada, aluguel de carro, Uber e ônibus do dia. Os sites bloqueiam robôs ou não têm API aberta: há links para cotar, e o valor entra digitado ou por print.
 
 ## IA (tudo por `rac-ia`, teto de US$ 5 por mês do módulo)
 `viagens.parecer` (só a rotina do dono), `viagens.cotacao` e `viagens.frase` (dono e casa). A IA não calcula preço: recebe os números prontos, e o parecer com número que não estava nos dados é recusado.
 
 ## Banco e segurança (`116`)
-`viagens` e `viagens_custos`: dono e casa editam. `viagens_precos` e as colunas do servidor (`menor_visto`, `avisado`, `pendente`, `parecer`, `detalhe`): só o servidor escreve. `viagens_silencio`: cada um a sua. `viagens_uso`: só o servidor. Trava "mfa" em todas; nada sem login. Mudar trajeto, datas ou pessoas zera o acompanhamento (gatilho `viagens_guarda`).
+`viagens` e `viagens_custos`: dono e casa editam. `viagens_precos` e as colunas do servidor (`menor_visto`, `avisado`, `pendente`, `parecer`, `detalhe`): só o servidor escreve. `viagens_silencio`: cada um a sua. `viagens_uso`: só o servidor. Uma prévia (`tipo = 'previa'`, sem viagem) só o servidor lê; some em 40 dias. Trava "mfa" em todas; nada sem login. Mudar trajeto, datas ou pessoas zera o acompanhamento (gatilho `viagens_guarda`).
 A função `viagens` aceita a rotina (cabeçalho `x-rac-rotina`) ou o login de quem está na tela, e lê a viagem com esse login. A chave da SerpApi é a mesma do Radar, em Edge Functions → Secrets.
 Para a SerpApi vão só o trajeto, as datas e quantos adultos, crianças e bebês; nenhum nome, e-mail ou identificador.
 **Backup:** viagens, preços e custos entram no arquivo exportado, mas não há restauração automática pela tela (o site não tem permissão de escrever as colunas do servidor).
 
 ## Operação
-- Publicar: `funcoes-publicar.yml` (escolha `viagens`). Ordem: 116 → função → site → 117.
+- Publicar: `funcoes-publicar.yml` (escolha `viagens`). Ordem: 116 → função → site → 117; na etapa de 29/12, 118 → função → site.
 - Desligar as consultas: `select cron.unschedule('viagens-rotina');`. Pausar uma viagem: botão Pausar.
 - Testes: `viagens.test.mjs` (regras), `viagens_servidor.test.mjs` (função, IA e banco), `viagens_tela.test.mjs` (Chromium, 440 × 956).

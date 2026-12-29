@@ -15,6 +15,14 @@
   function viReais(v,dec){if(viN(v)==null)return "—";var n=dec?Math.abs(+v).toFixed(2):String(Math.round(Math.abs(+v))),p=n.split(".");return (v<0?"-":"")+"R$ "+p[0].replace(/\B(?=(\d{3})+(?!\d))/g,".")+(p[1]?","+p[1]:"")}
   function viQuem(v){var l=[v.adultos+(+v.adultos===1?" adulto":" adultos")];if(+v.criancas)l.push(v.criancas+(+v.criancas===1?" criança":" crianças"));if(+v.bebes)l.push(v.bebes+(+v.bebes===1?" bebê de colo":" bebês de colo"));return l.length>1?l.slice(0,-1).join(", ")+" e "+l[l.length-1]:l[0]}
   function viChave(v){return (v.origem||[]).slice().sort().join("+")+">"+(v.destino||[]).slice().sort().join("+")+"|"+v.ida+"|"+(v.volta||"")+"|"+(+v.adultos||0)+"."+(+v.criancas||0)+"."+(+v.bebes||0)}
+  function viConferir(v,hoje,mesmaIda){var e=[],ae=function(l){return Array.isArray(l)&&l.length>=1&&l.length<=3&&l.every(function(x){return /^[A-Z]{3}$/.test(x)})},d=/^\d{4}-\d{2}-\d{2}$/;
+    if(!ae(v.origem))e.push("escolha de onde sai");if(!ae(v.destino))e.push("escolha para onde vai");
+    if(ae(v.origem)&&ae(v.destino)&&v.origem.some(function(x){return v.destino.indexOf(x)>=0}))e.push("a origem e o destino são o mesmo aeroporto");
+    if(!d.test(v.ida||""))e.push("escolha a data da ida");else if(v.ida<=hoje&&!mesmaIda)e.push(v.ida<hoje?"a ida já passou":"a ida precisa ser a partir de amanhã");else if(viDias(hoje,v.ida)>330)e.push("as companhias só vendem até cerca de 11 meses antes");
+    if(v.volta){if(!d.test(v.volta))e.push("a data da volta não vale");else if(v.volta<v.ida)e.push("a volta é antes da ida")}
+    if(!(+v.adultos>=1&&+v.adultos<=9))e.push("informe de 1 a 9 adultos");if(+v.bebes>+v.adultos)e.push("cada bebê de colo precisa de um adulto");
+    if((+v.adultos||0)+(+v.criancas||0)+(+v.bebes||0)>9)e.push("são no máximo 9 pessoas por busca");
+    if(v.alvo!=null&&!(viN(v.alvo)>0))e.push("o preço-alvo precisa ser maior que zero");return e}
   function viPct(q,x){if(!Array.isArray(q)||q.length!==21||viN(x)==null)return null;if(x<q[0])return 0;if(x>=q[20])return 100;
     for(var i=20;i>0;i--)if(x>=q[i-1])return Math.round((i-1)*5+(q[i]>q[i-1]?(x-q[i-1])/(q[i]-q[i-1])*5:0));return 0}
   function viFaixas(q){return Array.isArray(q)&&q.length===21?{menor:q[0],otimo:q[2],bom:q[5],meio:q[10],caro:q[15]}:null}
@@ -26,12 +34,24 @@
     if(hist.aero_de&&voo.de&&(hist.aero_de!==voo.de||hist.aero_para!==voo.para))return null;
     var n=viAssentos(v),de=Math.round(t[0]*n),ate=Math.round(t[1]*n),f=(p-de)/(ate-de);
     return {de:de,ate:ate,nivel:p<=de?"abaixo":p>ate?"acima":f<=0.2?"piso":"normal",pos:Math.round(p<=de?Math.max(3,20-(de-p)/de*40):p>ate?Math.min(97,80+(p-ate)/ate*40):20+60*f)}}
+  function viVendas(j){var l=((j&&j.booking_options)||[]).map(function(o){return o&&o.together}).filter(function(o){return o&&viN(o.price)>0}).map(function(o){var r=o.booking_request||{},u=/^u=([A-Za-z0-9%_\-.~+\/=]{20,12000})$/.exec(String(r.post_data||""));
+      return {quem:String(o.book_with||"").slice(0,60),cia:o.airline===true,p:viR2(+o.price),tarifa:String(o.option_title||"").slice(0,60)||null,regras:(Array.isArray(o.extensions)?o.extensions:[]).slice(0,6).map(function(x){return String(x).slice(0,80)}),bag:(Array.isArray(o.baggage_prices)?o.baggage_prices:[]).slice(0,4).map(function(x){return String(x).slice(0,80)}),u:u&&r.url==="https://www.google.com/travel/clk/f"?u[1]:null}}).sort(function(a,b){return a.p-b.p});
+    return l.filter(function(x){return x.cia}).slice(0,5).concat(l.filter(function(x){return !x.cia}).slice(0,5)).sort(function(a,b){return a.p-b.p})}
+  function viDetalhes(d){return d&&Array.isArray(d.lista)?d.lista:d&&d.em&&d.ida?[d]:[]}
+  function viDetalheDe(d,voo){var k=viVooId(voo);return k&&viDetalhes(d).filter(function(x){return x&&x.ida&&viVooId(x.ida)===k&&x.ida.sai===voo.sai})[0]||null}
+  function viPorDetalhe(d,novo){return {lista:[novo].concat(viDetalhes(d).filter(function(x){return viVooId(x.ida)!==viVooId(novo.ida)})).slice(0,4)}}
   function viPar(a,b){return a<b?[a,b]:[b,a]}
   function viHora(t){var m=/(\d{4}-\d{2}-\d{2}) (\d{1,2}):(\d{2})/.exec(String(t||""));return m?{d:m[1],h:("0"+m[2]).slice(-2)+":"+m[3]}:null}
   function viVoo(f){if(!f||!(viN(f.price)>0)||!Array.isArray(f.flights)||!f.flights.length)return null;
     var a=f.flights[0],b=f.flights[f.flights.length-1],s=viHora(a.departure_airport&&a.departure_airport.time),c=viHora(b.arrival_airport&&b.arrival_airport.time);if(!s||!c)return null;
     var cias=[];f.flights.forEach(function(x){var n=String(x.airline||"").slice(0,40);if(n&&cias.indexOf(n)<0)cias.push(n)});
-    return {p:viR2(+f.price),de:String(a.departure_airport.id||"").slice(0,3),para:String(b.arrival_airport.id||"").slice(0,3),dia:s.d,sai:s.h,chega:c.h,mais:Math.max(0,viDias(s.d,c.d)),min:viN(f.total_duration),esc:f.flights.length-1,cia:cias.slice(0,3),voo:f.flights.map(function(x){return String(x.flight_number||"").slice(0,10)}).filter(Boolean).slice(0,4)}}
+    return {p:viR2(+f.price),de:String(a.departure_airport.id||"").slice(0,3),para:String(b.arrival_airport.id||"").slice(0,3),dia:s.d,sai:s.h,chega:c.h,mais:Math.max(0,viDias(s.d,c.d)),min:viN(f.total_duration),esc:f.flights.length-1,cia:cias.slice(0,3),voo:f.flights.map(function(x){return String(x.flight_number||"").slice(0,10)}).filter(Boolean).slice(0,4),
+      tr:f.flights.slice(0,4).map(function(x){var p=viHora(x.departure_airport&&x.departure_airport.time),q=viHora(x.arrival_airport&&x.arrival_airport.time);return {n:String(x.flight_number||"").slice(0,10),cia:String(x.airline||"").slice(0,40),av:String(x.airplane||"").slice(0,40)||null,pe:viPernas(x.legroom),min:viN(x.duration),cl:String(x.travel_class||"").slice(0,20)||null,de:String(x.departure_airport&&x.departure_airport.id||"").slice(0,3),para:String(x.arrival_airport&&x.arrival_airport.id||"").slice(0,3),sai:p?p.h:null,chega:q?q.h:null}}),
+      esp:(Array.isArray(f.layovers)?f.layovers:[]).slice(0,3).map(function(x){return {em:String(x&&x.id||"").slice(0,3),min:viN(x&&x.duration)}})}}
+  function viPernas(t){var m=/(\d+(?:[.,]\d+)?)\s*(in|cm|pol)/i.exec(String(t||""));if(!m)return null;var n=+m[1].replace(",",".");return Math.round(/cm/i.test(m[2])?n:n*2.54)}
+  function viVooId(x){return x&&x.voo?x.voo.join("+"):""}
+  function viCiaDe(x){return ((x&&x.cia)||[]).join(" e ")}
+  function viGuardar(voos,manter){var v={},n=0;return (voos||[]).filter(function(x,i){var k=viCiaDe(x)+x.de,novo=!v[k];v[k]=1;if((manter||[]).indexOf(viVooId(x))>=0)return true;return (i<14||novo)&&++n<=24})}
   function viVoos(j){var o=[],visto={};((j&&j.best_flights)||[]).concat((j&&j.other_flights)||[]).forEach(function(f){var x=viVoo(f);if(!x)return;var k=x.voo.join("+")+x.dia+x.sai;if(visto[k])return;visto[k]=1;o.push(x)});
     return o.sort(function(a,b){return a.p-b.p||(a.min||0)-(b.min||0)})}
   function viCias(pref){return Array.isArray(pref&&pref.cias)?pref.cias:[]}
@@ -69,4 +89,4 @@
     var tp=viTipico(v,voo,hist);if(tp)l.push("Faixa que o Google considera normal para estas datas, no total do grupo: de "+viReais(tp.de)+" a "+viReais(tp.ate)+". O preço de hoje está "+{abaixo:"abaixo dela",piso:"dentro dela, perto do menor valor",normal:"dentro dela",acima:"acima dela"}[tp.nivel]+".");
     if(faixa)l.push("No ano, a rota: tarifa por adulto e trecho hoje "+viReais(viTrecho(voo.p,v))+"; menor "+viReais(faixa.menor)+", 10% mais baratas até "+viReais(faixa.otimo)+", 25% até "+viReais(faixa.bom)+", meio "+viReais(faixa.meio)+", 25% mais caras acima de "+viReais(faixa.caro)+". Faixa de hoje: "+VI_FAIXA[faixa.faixa].n+" (percentil "+faixa.pct+").");
     if(viN(v.alvo)>0)l.push("Preço-alvo do dono: "+viReais(v.alvo)+".");return l.join("\n")}
-export { viVoos, viMelhores, viFalta, viSerieGoogle, viPorDia, viProxima, viAviso, viPendente, viAvisoTexto, viChave, viVizinhas, viParecerEntrada, viFaixa, viTrecho, viPar, viBrasilia, VI_PLANO };
+export { viVoos, viVooId, viGuardar, viVendas, viDetalhes, viDetalheDe, viPorDetalhe, viConferir, viMelhores, viFalta, viSerieGoogle, viPorDia, viProxima, viAviso, viPendente, viAvisoTexto, viChave, viVizinhas, viParecerEntrada, viFaixa, viTrecho, viPar, viBrasilia, VI_PLANO };

@@ -1,17 +1,20 @@
 // Viagens: o que a função faz com o banco, a SerpApi, o aviso e a IA, tudo injetado (tests/viagens_servidor.test.mjs). As regras (faixas, avisos, plano de consultas) são as do núcleo.
-import { VI_PLANO, viAviso, viAvisoTexto, viBrasilia, viChave, viFaixa, viFalta, viMelhores, viPar, viParecerEntrada, viPendente, viPorDia, viProxima, viSerieGoogle, viTrecho, viVizinhas, viVoos } from "./nucleo_viagens.js";
+import { VI_PLANO, viAviso, viAvisoTexto, viBrasilia, viChave, viConferir, viDetalheDe, viDetalhes, viFaixa, viFalta, viGuardar, viMelhores, viPar, viParecerEntrada, viPendente, viPorDetalhe, viPorDia, viProxima, viSerieGoogle, viTrecho, viVendas, viVizinhas, viVooId, viVoos } from "./nucleo_viagens.js";
 import type { Params, Resposta } from "./serpapi.ts";
 
 export type Viagem = {
   id: string; dono: string; titulo: string; origem: string[]; destino: string[]; ida: string; volta: string | null; adultos: number; criancas: number; bebes: number; malas: number;
-  alvo: number | null; pref: Record<string, any>; estado: string; menor_visto: number | null; avisado: Record<string, any>; pendente: Record<string, any> | null; parecer: Record<string, any> | null;
+  alvo: number | null; pref: Record<string, any>; estado: string; menor_visto: number | null; avisado: Record<string, any>; pendente: Record<string, any> | null; parecer: Record<string, any> | null; detalhe?: Record<string, any> | null;
 };
-export type Preco = { id: string; viagem_id: string; em: string; chave: string; tipo: string; origem: string; consultas: number; estado: string; menor: number | null; jeito?: number | null; aero_de?: string | null; aero_para?: string | null; opcoes?: any; serie?: any };
+export type Busca = Pick<Viagem, "origem" | "destino" | "ida" | "volta" | "adultos" | "criancas" | "bebes">;
+export type Preco = { id: string; viagem_id: string | null; em: string; chave: string; tipo: string; origem: string; consultas: number; estado: string; menor: number | null; jeito?: number | null; aero_de?: string | null; aero_para?: string | null; opcoes?: any; serie?: any };
 export type Limite = { restam: number; lida: string };                           // o que a SerpApi disse que resta, e quando
 export type Banco = {
   viagens(dono: string): Promise<Viagem[]>;                                      // as ativas
   precos(dono: string, desde: string): Promise<Preco[]>;                         // sem as listas de voos
   ultimo(viagem: string, chave: string, tipo: string): Promise<Preco | null>;    // a última leitura ok, inteira
+  previa(dono: string, chave: string, desde: string): Promise<Preco | null>;     // a última prévia ok (sem viagem) desta mesma busca
+  adotar(id: string, v: Viagem, jeito: number | null): Promise<boolean>;         // a prévia vira a primeira leitura da viagem; false = outra já levou
   usoHoje(dono: string, dia: string): Promise<number>;                           // buscas gastas no dia (não some quando a viagem é apagada)
   reservar(p: Record<string, unknown>, l: Limite): Promise<{ id?: string; erro?: string }>;   // confere o teto e a reserva e abre a linha, de uma vez (viagens_reservar, 116)
   atual(id: string): Promise<Viagem | null>;
@@ -29,7 +32,7 @@ export type Ctx = {
 const resumoDe = (s: string) => { let n = 5381; for (const c of s) n = (n * 33 + c.charCodeAt(0)) >>> 0; return n.toString(36); };
 const CHAVE_IA = (v: Viagem, dia: string) => "viagem-" + v.id.slice(0, 8) + "-" + resumoDe(viChave(v)) + "-" + dia;
 
-export function parametros(v: Pick<Viagem, "origem" | "destino" | "ida" | "volta" | "adultos" | "criancas" | "bebes">, tipo: string): Params {
+export function parametros(v: Busca, tipo: string): Params {
   const p: Params = { departure_id: v.origem.join(","), arrival_id: v.destino.join(","), outbound_date: v.ida, type: v.volta ? 1 : 2, currency: "BRL", gl: "br", hl: "pt-br" };
   if (v.volta) p.return_date = v.volta;
   if (tipo === "historico") p.adults = 1;   // o Google só manda os ~60 dias de histórico na busca de 1 adulto (teste de 27/12/2026)
@@ -39,7 +42,7 @@ export function parametros(v: Pick<Viagem, "origem" | "destino" | "ida" | "volta
 const linkGoogle = (j: any): string | null => { const u = String(j?.search_metadata?.google_flights_url ?? ""); return u.startsWith("https://www.google.com/travel/flights") && u.length < 1500 ? u : null; };
 
 /* uma consulta: abre a linha ANTES de chamar (se a função cair no meio, o crédito fica contado) e fecha com o que veio. Falta de resultado é "vazio", nunca preço */
-async function consulta(v: Viagem, tipo: string, origem: string, ctx: Ctx, lim: Limite, extra: Params = {}, datas?: { ida: string; volta: string | null }, ms?: number) {
+async function consulta(v: Busca & { id: string | null; dono: string }, tipo: string, origem: string, ctx: Ctx, lim: Limite, extra: Params = {}, datas?: { ida: string; volta: string | null }, ms?: number) {
   const alvo = datas ? { ...v, ...datas } : v, chave = viChave(alvo);
   const ab = await ctx.banco.reservar({ dono: v.dono, viagem_id: v.id, chave, tipo, origem, ida: alvo.ida, volta: alvo.volta }, lim); if (!ab.id) return { id: "", ok: false as const, codigo: ab.erro ?? "sem_cota", chave };
   const id = ab.id;
@@ -49,11 +52,13 @@ async function consulta(v: Viagem, tipo: string, origem: string, ctx: Ctx, lim: 
 }
 
 /* a leitura principal: preço do grupo, aviso e o menor já visto */
-export async function lerGrupo(v: Viagem, origem: string, ctx: Ctx, lim: Limite) {
+/* fica na lista guardada, mesmo caro: o voo que a pessoa tocou, o "do seu jeito" e os que já têm detalhe pago */
+const manter = (v: Viagem, m: any, quer = "") => [quer, m.jeito && viVooId(m.jeito), ...(viDetalhes(v.detalhe) as any[]).map((d) => viVooId(d.ida))].filter(Boolean);
+export async function lerGrupo(v: Viagem, origem: string, ctx: Ctx, lim: Limite, quer = "") {
   const antes = await ctx.banco.ultimo(v.id, viChave(v), "grupo"), c = await consulta(v, "grupo", origem, ctx, lim);
   if (!c.ok) return { ok: false, erro: c.codigo };
   const m = viMelhores(c.voos, v.pref);
-  await ctx.banco.fechar(c.id, m.menor ? { estado: "ok", menor: m.menor.p, jeito: m.jeito?.p ?? null, aero_de: m.menor.de, aero_para: m.menor.para, opcoes: { voos: c.voos.slice(0, 14), url: linkGoogle(c.json) } } : { estado: "vazio" });
+  await ctx.banco.fechar(c.id, m.menor ? { estado: "ok", menor: m.menor.p, jeito: m.jeito?.p ?? null, aero_de: m.menor.de, aero_para: m.menor.para, opcoes: { voos: viGuardar(c.voos, manter(v, m, quer)), url: linkGoogle(c.json) } } : { estado: "vazio" });
   if (!m.menor) return { ok: true, vazio: true };
   /* a busca leva até um minuto: se nesse meio-tempo mudaram a viagem, o preço lido é da busca antiga e não avisa nem marca nada */
   const f = await ctx.banco.atual(v.id), agora = ctx.agora(), muda: Record<string, unknown> = {};
@@ -133,38 +138,66 @@ const vencida = (v: Viagem, ctx: Ctx) => v.ida <= viBrasilia(ctx.agora()).dia ||
 export async function consultarAgora(v: Viagem, ctx: Ctx): Promise<Record<string, unknown>> {
   if (vencida(v, ctx)) return { ok: false, erro: "encerrada" };
   const chave = viChave(v), u = await ctx.banco.ultimo(v.id, chave, "grupo"); if (u && ctx.agora() - Date.parse(u.em) < 10 * 6e4) return { ok: true, recente: true };
+  let adotou = false;
+  if (!u) {   // viu os preços no formulário e criou a viagem: aquela leitura vale, sem consultar de novo
+    const p = await ctx.banco.previa(v.dono, chave, new Date(ctx.agora() - PREVIA_VALE).toISOString());
+    if (p?.menor && await ctx.banco.adotar(p.id, v, (viMelhores(p.opcoes?.voos ?? [], v.pref) as any).jeito?.p ?? null)) { adotou = true; if (v.menor_visto == null) await ctx.banco.mudar(v, { menor_visto: p.menor }); }
+  }
   const ja = (await ctx.banco.precos(v.dono, new Date(ctx.agora() - 3 * 6e4).toISOString())).some((p) => p.viagem_id === v.id && p.chave === chave && p.tipo === "grupo" && p.estado === "andamento"); if (ja) return { ok: true, recente: true, andamento: true };
-  const h = await ctx.banco.ultimo(v.id, chave, "historico"), n = h ? 1 : 2, lim = await podeGastar(v.dono, n, ctx); if (typeof lim === "string") return { ok: false, erro: lim };
+  const h = await ctx.banco.ultimo(v.id, chave, "historico"), n = h || adotou ? 1 : 2; if (adotou && h) return { ok: true, adotou };
+  const lim = await podeGastar(v.dono, n, ctx); if (typeof lim === "string") return adotou ? { ok: true, adotou } : { ok: false, erro: lim };
+  if (adotou) { await lerHistorico(v, "manual", ctx, lim).catch(() => null); return { ok: true, adotou }; }
   const g: any = await lerGrupo(v, "manual", ctx, lim); if (!h && g.ok && !g.vazio && !g.mudou) await lerHistorico(v, "manual", ctx, lim).catch(() => null);   // um depois do outro: o histórico precisa saber qual par é o mais barato
   const r: any = { ...g }; delete r.json; delete r.voos; return r;
 }
-/* a volta escolhida, quem vende e a bagagem do voo (3 consultas; só ida são 2) */
+/* os preços de todas as companhias para uma busca que ainda não virou viagem: 1 consulta, e a mesma busca em 30 minutos não gasta outra */
+const PREVIA_VALE = 30 * 6e4;
+export function buscaDe(b: any): Busca | null {   // só o que a busca precisa, com tipos conferidos: nada além disso segue para o banco ou para a fonte
+  if (!b || typeof b !== "object") return null; const n = (x: unknown) => (typeof x === "number" && Number.isInteger(x) && x >= 0 && x <= 9 ? x : NaN), l = (x: unknown) => (Array.isArray(x) ? x.slice(0, 4).map(String) : []);
+  const r = { origem: l(b.origem), destino: l(b.destino), ida: String(b.ida ?? ""), volta: b.volta ? String(b.volta) : null, adultos: n(b.adultos), criancas: n(b.criancas ?? 0), bebes: n(b.bebes ?? 0) };
+  const dia = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d + "T12:00:00Z")) && new Date(d + "T12:00:00Z").toISOString().slice(0, 10) === d;
+  return Number.isNaN(r.adultos + r.criancas + r.bebes) || !dia(r.ida) || (r.volta && !dia(r.volta)) ? null : r;
+}
+export async function previa(dono: string, pedido: unknown, ctx: Ctx): Promise<Record<string, unknown>> {
+  const b = buscaDe(pedido); if (!b || (viConferir(b, viBrasilia(ctx.agora()).dia) as string[]).length) return { ok: false, erro: "busca_invalida" };
+  const chave = viChave(b), u = await ctx.banco.previa(dono, chave, new Date(ctx.agora() - PREVIA_VALE).toISOString()); if (u) return { ok: true, recente: true, chave, em: u.em, ...u.opcoes };
+  const ja = (await ctx.banco.precos(dono, new Date(ctx.agora() - PREVIA_VALE).toISOString())).filter((p) => p.tipo === "previa" && p.chave === chave);   // a mesma busca em outro aparelho, ou que acabou de voltar vazia, não paga de novo
+  if (ja.some((p) => p.estado === "andamento" && ctx.agora() - Date.parse(p.em) < 3 * 6e4)) return { ok: false, erro: "andamento" }; if (ja.some((p) => p.estado === "vazio")) return { ok: false, erro: "sem_voo" };
+  const lim = await podeGastar(dono, 1, ctx); if (typeof lim === "string") return { ok: false, erro: lim };
+  const em = new Date(ctx.agora()).toISOString(), c = await consulta({ ...b, id: null, dono }, "previa", "manual", ctx, lim); if (!c.ok) return { ok: false, erro: c.codigo };
+  const m = c.voos[0], opcoes = { voos: viGuardar(c.voos), url: linkGoogle(c.json) };
+  await ctx.banco.fechar(c.id, m ? { estado: "ok", menor: m.p, aero_de: m.de, aero_para: m.para, opcoes } : { estado: "vazio" });
+  return m ? { ok: true, chave, em, ...opcoes } : { ok: false, erro: "sem_voo" };
+}
+/* a volta escolhida, quem vende e a bagagem do voo (3 consultas; só ida são 2). voo = os números do voo escolhido; sem ele, o mais barato */
 export async function detalhar(v: Viagem, voo: unknown, ctx: Ctx): Promise<Record<string, unknown>> {
   if (vencida(v, ctx)) return { ok: false, erro: "encerrada" };
   const lim = await podeGastar(v.dono, v.volta ? 3 : 2, ctx); if (typeof lim === "string") return { ok: false, erro: lim };
-  const g: any = await lerGrupo(v, "manual", ctx, lim); if (!g.ok) return { ok: false, erro: g.erro }; if (g.vazio) return { ok: false, erro: "sem_voo" }; if (g.mudou) return { ok: false, erro: "mudou" };
-  const cru: any[] = [...(g.json.best_flights ?? []), ...(g.json.other_flights ?? [])], m = viMelhores(g.voos, v.pref), quer = typeof voo === "string" ? voo : "";
-  const ida = g.voos.find((x: any) => x.voo.join("+") === quer) ?? m.jeito ?? m.menor, f = cru.find((x) => (viVoos({ best_flights: [x] })[0] as any)?.voo.join("+") === ida.voo.join("+"));
+  const quer = typeof voo === "string" ? voo : "", g: any = await lerGrupo(v, "manual", ctx, lim, quer); if (!g.ok) return { ok: false, erro: g.erro }; if (g.vazio) return { ok: false, erro: "sem_voo" }; if (g.mudou) return { ok: false, erro: "mudou" };
+  const cru: any[] = [...(g.json.best_flights ?? []), ...(g.json.other_flights ?? [])], id = (x: any) => viVooId(viVoos({ best_flights: [x] })[0]);
+  const ida = quer ? g.voos.find((x: any) => viVooId(x) === quer) : (viMelhores(g.voos, v.pref) as any).menor, f = ida && cru.find((x) => id(x) === viVooId(ida));
+  if (!ida) return { ok: false, erro: "voo_sumiu" };   // nunca troca por outro calado: a tela mostra a lista nova e a pessoa escolhe
   let token = f?.booking_token, voltas: any[] = [], volta: any = null;
   if (v.volta) {
     if (!f?.departure_token) return { ok: false, erro: "sem_volta" };
     const c = await consulta(v, "detalhe", "manual", ctx, lim, { departure_token: f.departure_token }); if (!c.ok) return { ok: false, erro: c.codigo };
     await ctx.banco.fechar(c.id, c.voos.length ? { estado: "ok", menor: c.voos[0].p, opcoes: { voos: c.voos.slice(0, 10) } } : { estado: "vazio" }); if (!c.voos.length) return { ok: false, erro: "sem_volta" };
     voltas = c.voos.slice(0, 10); volta = c.voos.find((x) => !viFalta(x, v.pref, true).length) ?? c.voos[0];
-    token = [...(c.json.best_flights ?? []), ...(c.json.other_flights ?? [])].find((x) => (viVoos({ best_flights: [x] })[0] as any)?.voo.join("+") === volta.voo.join("+"))?.booking_token;
+    token = [...(c.json.best_flights ?? []), ...(c.json.other_flights ?? [])].find((x) => id(x) === viVooId(volta))?.booking_token;
   }
-  let vendas: any[] = [], bagagem: string[] = [];
-  const monta = () => ({ em: new Date(ctx.agora()).toISOString(), ida, volta, voltas, vendas, bagagem, url: linkGoogle(g.json) }); await ctx.banco.mudar(v, { detalhe: monta() });   // a volta já fica guardada, mesmo se a próxima busca demorar demais
+  /* o link de compra (até 12 mil letras por vendedor) fica na linha da consulta, não na viagem: a lista de viagens é lida inteira a toda hora */
+  const antes = (await ctx.banco.atual(v.id))?.detalhe ?? null, velho = viDetalheDe(antes, ida) as any, serve = velho && viVooId(velho.volta) === viVooId(volta);
+  /* se a última busca falhar, valem as tarifas de antes, com a data delas (só da mesma volta) */
+  let vendas: any[] = serve ? velho.vendas ?? [] : [], leitura: string | null = serve ? velho.leitura ?? null : null, vendas_em: string | null = vendas.length ? velho.vendas_em ?? velho.em : null, novas = 0;
+  const monta = () => viPorDetalhe(antes, { em: new Date(ctx.agora()).toISOString(), ida, volta, voltas, vendas, vendas_em, leitura, url: linkGoogle(g.json) }); await ctx.banco.mudar(v, { detalhe: monta() });   // a volta já fica guardada, mesmo se a próxima busca demorar demais
   if (token) {
     const c = await consulta(v, "detalhe", "manual", ctx, lim, { booking_token: token });
     if (c.ok) {
-      vendas = (c.json.booking_options ?? []).map((o: any) => o.together ?? o).filter((o: any) => typeof o?.price === "number" && o.price > 0).map((o: any) => ({ quem: String(o.book_with ?? "").slice(0, 60), cia: o.airline === true, p: o.price })).sort((a: any, b: any) => a.p - b.p).slice(0, 8);
-      const bg = c.json.baggage_prices?.together ?? c.json.baggage_prices?.departing; bagagem = (Array.isArray(bg) ? bg : []).slice(0, 4).map((x: unknown) => String(x).slice(0, 80));
-      await ctx.banco.fechar(c.id, vendas.length ? { estado: "ok", menor: vendas[0].p } : { estado: "vazio" });
+      const l = viVendas(c.json) as any[]; vendas = l.map(({ u, ...x }) => ({ ...x, link: !!u })); leitura = l.length ? c.id : null; vendas_em = l.length ? new Date(ctx.agora()).toISOString() : null; novas = l.length;
+      await ctx.banco.fechar(c.id, l.length ? { estado: "ok", menor: l[0].p, opcoes: { links: l.map((x) => x.u) } } : { estado: "vazio" });
     }
   }
-  const detalhe = monta();
-  await ctx.banco.mudar(v, { detalhe }); return { ok: true, detalhe };
+  await ctx.banco.mudar(v, { detalhe: monta() }); return { ok: true, voo: viVooId(ida), vendas: novas };
 }
 export async function vizinhas(v: Viagem, ctx: Ctx): Promise<Record<string, unknown>> {
   if (vencida(v, ctx)) return { ok: false, erro: "encerrada" };

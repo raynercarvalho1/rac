@@ -600,5 +600,6 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Preço-alvo avisa a qualquer hora**, inclusive de madrugada; novo menor preço e queda de 10%, só das 7h em diante.
 - **IA desde o primeiro dia, com teto de US$ 5 por mês:** parecer automático (um por dia por viagem, só se o preço mudou), leitura de print e viagem por frase.
 - **Só o plano grátis da SerpApi**, com 30 consultas por mês reservadas ao Radar. Plano pago só se o dono pedir.
-- **Fora:** calendário de feriados, viagem por terra até o destino, compra automática, robô em site que bloqueia robôs.
+- **Feriados do ano entram (29/12/2026, muda a decisão de 27/12):** o dono cadastra só a cidade e o RAC lê a passagem de cada feriado. Até 8 destinos; ida na véspera e volta no último dia de folga; emenda de até 2 dias; ordem pela passagem; o mesmo grupo para todos; releitura a cada 15 dias; aviso quando baixar 10% ou mais.
+- **Fora:** viagem por terra até o destino, compra automática, robô em site que bloqueia robôs.
 - **Pendente do dono:** validar no iPhone real e ligar as notificações nos aparelhos.

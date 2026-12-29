@@ -1,5 +1,5 @@
 -- 119 · Viagens: o depois da compra (reserva, check-in e lista), hospedagem e calendário de preços (29/12/2026; docs/viagens.md).
--- APLICADA em 29/12/2026 (conferida por leitura). Pode rodar de novo sem erro. Depende da 116 e da 118 (reexecutou uma delas? rode esta logo depois).
+-- APLICADA em 29/12/2026 (conferida por leitura). Pode rodar de novo sem erro enquanto não houver leitura 'feriado' (tipo da 120, que passou a valer). Depende da 116 e da 118 (reexecutou uma delas? rode esta logo depois).
 -- bilhete = {loc: localizador, feito: {item: true}}: escrito pelo dono e pela casa, na mesma RLS e trava "mfa" da viagem. O localizador abre a reserva no site da companhia: não vai a aviso, IA, fonte externa nem às cópias de segurança (a rac_backup_ler abaixo tira),
 -- e a função viagens não lê esta coluna inteira (só bilhete->feito). O formato é fechado para não virar lugar de guardar documento.
 -- Rollback: alter table public.viagens drop column bilhete; apagar as linhas hotel/calendario de viagens_precos e hospedagem de viagens_custos e refazer os dois checks da 118 e da 116; rodar de novo a viagens_guarda e a notif_tipo_valido da 116 e a rac_backup_ler da 109; drop function public.viagens_bilhete(uuid, text, text, boolean).

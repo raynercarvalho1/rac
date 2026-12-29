@@ -35,8 +35,9 @@
     Promise.all([dadosPaginar(function(de){return SB.from("viagens").select("*").order("ida").order("id").range(de,de+999)}),
       dadosPaginar(function(de){return SB.from("viagens_precos").select("id,viagem_id,em,chave,tipo,ida,volta,consultas,estado,menor,jeito,aero_de,aero_para,tipico:serie->tipico").order("em",{ascending:false}).order("id").range(de,de+999)}),
       dadosPaginar(function(de){return SB.from("viagens_custos").select("*").order("criado_em",{ascending:false}).order("id").range(de,de+999)}),
-      Promise.resolve(SB.from("viagens_silencio").select("user_id")).then(sbOk)])
-      .then(function(r){VJ.d={viagens:r[0]||[],precos:r[1]||[],custos:r[2]||[],silencio:!!(r[3]||[]).length,em:Date.now()};VJ.erro=null;VJ.lendo=false;Object.keys(VJ.det).forEach(function(k){VJ.det[k].velho=true});vjDesenhar();if(VJ.denovo)vjCarregar()},
+      Promise.resolve(SB.from("viagens_silencio").select("user_id")).then(sbOk),
+      Promise.resolve(SB.from("viagens_destinos").select("*").order("criado_em").order("id")).then(sbOk)])
+      .then(function(r){VJ.d={viagens:r[0]||[],precos:r[1]||[],custos:r[2]||[],silencio:!!(r[3]||[]).length,destinos:r[4]||[],em:Date.now()};VJ.erro=null;VJ.lendo=false;Object.keys(VJ.det).forEach(function(k){VJ.det[k].velho=true});vjDesenhar();if(VJ.denovo)vjCarregar()},
         function(e){VJ.lendo=false;VJ.erro=vjTexto(e);logErro("viagens",e);vjDesenhar()})}
   function vjReler(){VJ.lendo=false;vjCarregar()}
   /* a última leitura inteira (voos, série do Google, hotéis e calendários) da viagem aberta */
@@ -64,7 +65,7 @@
   /* ---------- tela ---------- */
   function rotaViagens(p){var root=$("#viagens-view");if(!root)return;VJ.raiz=root;p=p||[];
     if(!isDonoOuCasa()){root.innerHTML="";root.appendChild(rkEstado("erro","Entre na sua conta para usar Viagens."));return}
-    var aba=["nova","editar","v"].indexOf(p[0])>=0?p[0]:"";if(aba!==VJ.aba||(p[1]||null)!==VJ.id){VJ.f=null;VJ.par="";VJ.cia="";VJ.aberto={aba:"voos"}}
+    var aba=["nova","editar","v","feriados"].indexOf(p[0])>=0?p[0]:"";if(aba!==VJ.aba||(p[1]||null)!==VJ.id){VJ.f=null;VJ.par="";VJ.cia="";VJ.aberto={aba:"voos"}}
     VJ.aba=aba;VJ.id=p[1]||null;vjAeroportos();vjExtras();if(!VJ.lendo&&(!VJ.d||Date.now()-VJ.d.em>3*6e4))vjCarregar();vjDesenhar()}
   function vjViagem(){return ((VJ.d&&VJ.d.viagens)||[]).filter(function(x){return x.id===VJ.id})[0]||null}
   function vjDesenhar(){var root=VJ.raiz;if(!root||!root.isConnected)return;
@@ -74,8 +75,8 @@
     if(VJ.onde===onde&&root.contains(document.activeElement)&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)&&document.activeElement.type!=="checkbox"){clearTimeout(VJ.espera);VJ.espera=setTimeout(vjDesenhar,1500);return}
     VJ.onde=onde;root.innerHTML="";var corpo=h("div",{class:"cx-corpo stack vj-corpo"}),v=VJ.aba==="v"||VJ.aba==="editar"?vjViagem():null,ac=null;
     if(VJ.aba==="")ac=rkLink("pri","+ Viagem","#viagens/nova");
-    root.appendChild(h("div",{class:"cx vj"},h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:VJ.aba==="nova"?"Nova viagem":VJ.aba==="editar"?"Editar viagem":v?v.titulo:"Viagens"}),
-      h("p",{class:"rh-hero-data",text:VJ.aba==="v"&&v?vjRota(v)+" · "+vjDatas(v)+(vjPrazo(v)?" · "+vjPrazo(v):""):"Quanto custa a viagem inteira e se é hora de comprar."})),ac?h("div",{class:"wk-barra"},ac):null),corpo));
+    root.appendChild(h("div",{class:"cx vj"},h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:VJ.aba==="nova"?"Nova viagem":VJ.aba==="editar"?"Editar viagem":VJ.aba==="feriados"?"Feriados do ano":v?v.titulo:"Viagens"}),
+      h("p",{class:"rh-hero-data",text:VJ.aba==="v"&&v?vjRota(v)+" · "+vjDatas(v)+(vjPrazo(v)?" · "+vjPrazo(v):""):VJ.aba==="feriados"?"A passagem mais barata de cada feriado, para onde vocês querem ir.":"Quanto custa a viagem inteira e se é hora de comprar."})),ac?h("div",{class:"wk-barra"},ac):null),corpo));
     if(VJ.aba!=="")corpo.appendChild(h("div",{class:"vj-acoes"},rkLink("ter",VJ.aba==="editar"?"‹ Voltar à viagem":"‹ Viagens",VJ.aba==="editar"?"#viagens/v/"+VJ.id:"#viagens")));
     /* o aviso fica alguns segundos: a releitura logo depois redesenha e ele não pode sumir */
     if(VJ.msg&&VJ.msg.em&&Date.now()-VJ.msg.em>2e4)VJ.msg=null;if(VJ.msg){var novo=!VJ.msg.em,al=h("div",{id:"vj-msg"},rkAlerta(VJ.msg.tipo,VJ.msg.titulo,VJ.msg.texto));VJ.msg.em=VJ.msg.em||Date.now();corpo.appendChild(al);
@@ -84,7 +85,7 @@
     if(VJ.erro){var de=rkBtn("sec","Tentar de novo");de.onclick=vjReler;corpo.appendChild(rkEstado("erro","Não consegui ler as viagens: "+VJ.erro+".",de));return}
     if(VJ.aba==="nova"){corpo.appendChild(vjFormulario(null));return}
     if(!VJ.d){corpo.appendChild(rkEstado("carregando","Lendo as viagens…"));return}
-    if(VJ.aba===""){vjInicio(corpo);return}
+    if(VJ.aba===""){vjInicio(corpo);return}if(VJ.aba==="feriados"){vjFeriados(corpo);return}
     if(!v){corpo.appendChild(rkEstado("erro","Não encontrei esta viagem.",rkLink("sec","Ver todas","#viagens")));return}
     corpo.appendChild(VJ.aba==="editar"?vjFormulario(v):vjPagina(v))}
 
@@ -96,7 +97,7 @@
     if(vivas.length)corpo.appendChild(rkSecao("Acompanhando",vivas.length===1?"1 viagem":vivas.length+" viagens",h("div",{class:"vj-grade"},vivas.map(vjCartao))));
     if(compradas.length)corpo.appendChild(rkSecao("Compradas","Próximas viagens",h("div",{class:"vj-grade"},compradas.map(vjCartao))));
     if(resto.length)corpo.appendChild(rkRecolher("Viagens que já passaram ou foram arquivadas",h("span",{class:"rac-t-legenda",text:String(resto.length)}),rkLista(resto.slice().reverse().map(function(v){return {titulo:v.titulo,sub:vjRota(v)+" · "+vjDatas(v)+(v.preco_pago?" · pagou "+vjR(v.preco_pago):""),href:"#viagens/v/"+v.id}}),true)));
-    corpo.appendChild(vjAvisos());corpo.appendChild(vjFontes())}
+    corpo.appendChild(vjFerAtalho());corpo.appendChild(vjAvisos());corpo.appendChild(vjFontes())}
   /* o ano do par de aeroportos do voo, o mesmo na lista e na página; sem saber o par, o mais barato */
   function vjParDe(anos,de,para){var k=de&&para?NUCLEO.viPar(de,para).join("-"):"";return k?anos.l.filter(function(x){return x.par.join("-")===k})[0]||null:anos.l[0]||null}
   /* a resposta de uma viagem, a mesma na lista e na página: a opinião da IA quando existe e ainda vale para o preço; senão, a conta fixa do núcleo */
@@ -120,7 +121,7 @@
   /* ---------- formulário ---------- */
   function vjFormulario(v){var hoje=hojeISO(),F=VJ.f;
     if(!F)F=VJ.f=v?{titulo:v.titulo,origem:v.origem.slice(),destino:v.destino.slice(),ida:v.ida,volta:v.volta||"",so_ida:!v.volta,adultos:v.adultos,criancas:v.criancas,bebes:v.bebes,malas:v.malas,alvo:v.alvo!=null?String(v.alvo).replace(".",","):"",pref:JSON.parse(JSON.stringify(v.pref||{}))}
-      :{titulo:"",origem:["VCP","CGH"],destino:[],ida:"",volta:"",so_ida:false,adultos:2,criancas:0,bebes:0,malas:1,alvo:"",pref:{trajeto:"carro"}};
+      :Object.assign({titulo:"",origem:["VCP","CGH"],destino:[],ida:"",volta:"",so_ida:false,adultos:2,criancas:0,bebes:0,malas:1,alvo:"",pref:{trajeto:"carro"}},VJ.pre||{});VJ.pre=null;
     F.nova=!v;var form=h("div",{class:"stack vj-form"}),ano=h("div"),err=h("p",{class:"vj-erro",role:"alert"}),bebe=h("div");
     function monta(){return {titulo:F.titulo.trim()||(F.destino.length?vjCidade(F.destino[0]):"Viagem")+(F.ida?" em "+NUCLEO.viDM(F.ida):""),origem:F.origem,destino:F.destino,ida:F.ida,volta:F.so_ida?null:F.volta||null,adultos:+F.adultos,criancas:+F.criancas,bebes:+F.bebes,malas:+F.malas,alvo:F.alvo?vjNum(F.alvo):null,pref:F.pref}}
     function viva(){if(F.ref)F.ref();if(F.prev)F.prev.mostra();ano.innerHTML="";if(F.origem.length&&F.destino.length)ano.appendChild(vjPainelAno(monta(),null));

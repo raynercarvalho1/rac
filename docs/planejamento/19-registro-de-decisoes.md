@@ -696,6 +696,7 @@ Migration 114; `js/pessoas.js`, `js/memorias.js`, `js/caixa.js`, `nucleo.js`.
 Migrations 116 e 117; `js/viagens.js`, `nucleo.js` (`vi*`), função `viagens`, `docs/viagens.md`.
 - **Google Flights pela SerpApi, no plano grátis.** **Motivo:** foi a única fonte testada que aceita vários aeroportos e o grupo inteiro e devolve a série de 60 dias; a chave já existia no Radar.
 - **O ano vem da ANAC, em arquivo estático no site.** **Motivo:** é dado público de venda real, com 12 meses de uma vez; guardar só os percentis dá 2,3 MB, sem tabela nem consulta.
+- **Feriados numa tabela de destinos, com as leituras em `viagens_precos`** (migration 120, 29/12/2026). **Motivo:** o destino não é uma viagem (não tem data nem estado), mas a leitura é a mesma cotação, com a mesma reserva de cota e o mesmo limite do dia.
 - **Uma consulta por rodada, escolhida por regra testada.** **Motivo:** 250 por mês divididas com o Radar; o horário do agendamento não decide gasto.
 - **A mesma regra no site e no servidor** (`scripts/nucleo_servidor.mjs`). **Motivo:** o aviso e a tela não podem discordar.
 - **Um estacionamento, ônibus ou aluguel sem fonte aberta não é raspado.** **Motivo:** os sites recusam robôs; entra por link, valor digitado ou print.

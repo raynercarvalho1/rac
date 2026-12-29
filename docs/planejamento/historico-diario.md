@@ -4438,3 +4438,22 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - Publicar o levantamento dos feriados e conferir a primeira leitura real.
+
+## 29/12/2026 · Viagens: a passagem mais barata em cada feriado do ano
+
+### 1. O que fizemos
+
+- Pedido do dono: cadastrar só os destinos e receber o levantamento dos feriados do ano. Sete perguntas respondidas por ele fecharam a proposta (releitura a cada 15 dias; o resto como recomendado).
+- Página nova `#viagens/feriados`: o feriado mais barato do ano, a lista por destino ou por feriado, o mais barato saindo depois das 17h, a conta com mala e aeroporto no toque e "Acompanhar este feriado", que abre a viagem já preenchida.
+- A função `viagens` lê 3 feriados por vez com a tela aberta e o resto pela rotina de hora em hora, sem tirar a vez das viagens acompanhadas, e avisa quando a passagem de um feriado baixa 10% ou mais.
+- Banco: migration 120 (tabela `viagens_destinos` e o tipo de leitura "feriado").
+- Testes: datas dos feriados, fila, quedas, função, banco (PGlite) e tela (440 × 956 e computador).
+
+### 2. O que estamos fazendo
+
+- Publicação: migration 120, função `viagens` e site 2026-12-29.5, nesta ordem.
+
+### 3. O que vamos fazer
+
+- O dono cadastra os destinos; a primeira leitura real acontece nessa hora.
+- O Natal de 2027 entra sozinho quando as vendas abrirem, por volta de 30/01/2027.

@@ -1,5 +1,5 @@
 // Viagens: o que a função faz com o banco, a SerpApi, o aviso e a IA, tudo injetado (tests/viagens_servidor.test.mjs). As regras (faixas, avisos, plano de consultas) são as do núcleo.
-import { VI_PLANO, viAviso, viAvisoTexto, viBrasilia, viCalChave, viCalCobre, viCalendario, viCalFaixa, viChave, viConferir, viDetalheDe, viDetalhes, viFaixa, viFalta, viGuardar, viHoteis, viLembretes, viLugar, viMelhores, viNoites, viPar, viParecerEntrada, viPendente, viPorDetalhe, viPorDia, viProxima, viSerieGoogle, viTrecho, viVendas, viVooId, viVoos } from "./nucleo_viagens.js";
+import { VI_PLANO, viAviso, viAvisoTexto, viBrasilia, viCalChave, viCalCobre, viCalendario, viCalFaixa, viChave, viConferir, viDetalheDe, viDetalhes, viFaixa, viFalta, viFerAviso, viFerFila, viFerQuedas, viGuardar, viHoteis, viLembretes, viLugar, viMelhores, viNoites, viPar, viParecerEntrada, viPendente, viPorDetalhe, viPorDia, viProxima, viSerieGoogle, viTrecho, viVendas, viVooId, viVoos } from "./nucleo_viagens.js";
 import type { Params, Resposta } from "./serpapi.ts";
 
 export type Viagem = {
@@ -8,6 +8,8 @@ export type Viagem = {
 };
 export type Busca = Pick<Viagem, "origem" | "destino" | "ida" | "volta" | "adultos" | "criancas" | "bebes">;
 export type Preco = { id: string; viagem_id: string | null; em: string; chave: string; tipo: string; origem: string; consultas: number; estado: string; menor: number | null; jeito?: number | null; aero_de?: string | null; aero_para?: string | null; opcoes?: any; serie?: any };
+/* para onde a casa quer ir: o levantamento dos feriados lê cada um em cada feriado */
+export type Destino = { id: string; nome: string; origem: string[]; destino: string[]; adultos: number; criancas: number; bebes: number; avisado?: Record<string, number> | null };
 export type Limite = { restam: number; lida: string };                           // o que a SerpApi disse que resta, e quando
 export type Banco = {
   viagens(dono: string): Promise<Viagem[]>;                                      // as ativas
@@ -16,6 +18,8 @@ export type Banco = {
   ultimo(viagem: string, chave: string, tipo: string): Promise<Preco | null>;    // a última leitura ok, inteira
   previa(dono: string, chave: string, desde: string): Promise<Preco | null>;     // a última prévia ok (sem viagem) desta mesma busca
   adotar(id: string, v: Viagem, jeito: number | null): Promise<boolean>;         // a prévia vira a primeira leitura da viagem; false = outra já levou
+  destinos(dono: string): Promise<Destino[]>;                                    // os mais antigos primeiro
+  marcarDestino(id: string, avisado: Record<string, number>): Promise<void>;      // o preço de referência de cada feriado (só o servidor escreve)
   usoHoje(dono: string, dia: string): Promise<number>;                           // buscas gastas no dia (não some quando a viagem é apagada)
   reservar(p: Record<string, unknown>, l: Limite): Promise<{ id?: string; erro?: string }>;   // confere o teto e a reserva e abre a linha, de uma vez (viagens_reservar, 116)
   atual(id: string): Promise<Viagem | null>;
@@ -101,7 +105,7 @@ const gastas = (l: Preco[], dia: string, origem?: string) => l.filter((p) => viB
 export async function rodada(dono: string, ctx: Ctx): Promise<Record<string, unknown>> {
   const agora = ctx.agora(), b = viBrasilia(agora), out: Record<string, unknown> = {};
   const lemb = await lembrar(dono, ctx).catch((e) => "falhou: " + String((e as Error)?.message ?? e).slice(0, 80)); if (lemb) out.lembretes = lemb;   // a falha aqui não pode parar o acompanhamento de preço
-  let vs = (await ctx.banco.viagens(dono)).filter((v) => v.estado === "ativa" && v.ida > b.dia); out.viagens = vs.length; if (!vs.length) return out;
+  let vs = (await ctx.banco.viagens(dono)).filter((v) => v.estado === "ativa" && v.ida > b.dia); out.viagens = vs.length; const ds = await ctx.banco.destinos(dono); if (!vs.length && !ds.length) return out;
   const ps = await ctx.banco.precos(dono, new Date(agora - 40 * 864e5).toISOString());
   for (const v of vs) if (v.pendente) {
     const u = await ctx.banco.ultimo(v.id, viChave(v), "grupo"), q = viPendente(v.pendente, u?.menor ?? null, agora); if (!q) continue;
@@ -109,10 +113,15 @@ export async function rodada(dono: string, ctx: Ctx): Promise<Record<string, unk
     await ctx.banco.mudar(v, muda); Object.assign(v, muda);
   }
   const lida = new Date(ctx.agora()).toISOString(), c = await ctx.cota(); if (!c) { out.cota = "indisponível"; } else {
-    const porDia = viPorDia(c.restam, agora), p = viProxima(vs, ps, porDia, gastas(ps, b.dia, "rotina"), agora) as { viagem: Viagem; tipo: string } | null;
+    const porDia = viPorDia(c.restam, agora), hoje = gastas(ps, b.dia, "rotina"), p = viProxima(vs, ps, porDia, hoje, agora) as { viagem: Viagem; tipo: string } | null;
     out.restam = c.restam; out.porDia = porDia;
     if (p) { const r: any = p.tipo === "historico" ? await lerHistorico(p.viagem, "rotina", ctx, { restam: c.restam, lida }) : await lerGrupo(p.viagem, "rotina", ctx, { restam: c.restam, lida }); delete r.json; delete r.voos; out.consulta = { tipo: p.tipo, ...r }; }
+    else if (ds.length && hoje < porDia) {   // os feriados usam a hora em que nenhuma viagem precisa de consulta, e no máximo metade do dia quando há viagem acompanhada
+      const f = (viFerFila(ds, ps, agora) as Item[])[0], ja = gastas(ps.filter((x) => x.tipo === "feriado"), b.dia, "rotina");
+      if (f && (!vs.length || ja < Math.ceil(porDia / 2))) out.consulta = { tipo: "feriado", ...await lerFeriado(dono, f, "rotina", ctx, { restam: c.restam, lida }) };
+    }
   }
+  if (ds.length && b.hora >= 7) { const r = await avisarQuedas(dono, ds, ctx).catch((e) => "falhou: " + String((e as Error)?.message ?? e).slice(0, 80)); if (r) out.queda = r; }
   if (ctx.ia) { vs = (await ctx.banco.viagens(dono)).filter((v) => v.estado === "ativa" && v.ida > b.dia); for (const v of vs) { const r = await parecer(v, ctx).catch((e) => "falhou: " + String((e as Error)?.message ?? e).slice(0, 80)); if (r) { out.parecer = r; break; } } }
   return out;
 }
@@ -172,6 +181,29 @@ export async function previa(dono: string, pedido: unknown, ctx: Ctx): Promise<R
   const m = c.voos[0], opcoes = { voos: viGuardar(c.voos), url: linkGoogle(c.json) };
   await ctx.banco.fechar(c.id, m ? { estado: "ok", menor: m.p, aero_de: m.de, aero_para: m.para, opcoes } : { estado: "vazio" });
   return m ? { ok: true, chave, em, ...opcoes } : { ok: false, erro: "sem_voo" };
+}
+/* ---------- feriados ---------- */
+type Item = { busca: Busca; chave: string; novo: boolean };
+/* um destino num feriado: 1 consulta. jeito = o mais barato que sai depois das 17h, porque a ida é na véspera da folga */
+async function lerFeriado(dono: string, f: Item, origem: string, ctx: Ctx, lim: Limite): Promise<{ ok: boolean; erro?: string; menor?: number }> {
+  const c = await consulta({ ...f.busca, id: null, dono }, "feriado", origem, ctx, lim); if (!c.ok) return { ok: false, erro: c.codigo };
+  const m = c.voos[0], noite = c.voos.find((x) => String(x.sai) >= "17:00");
+  await ctx.banco.fechar(c.id, m ? { estado: "ok", menor: m.p, jeito: noite?.p ?? null, aero_de: m.de, aero_para: m.para, opcoes: { voos: viGuardar(c.voos, noite ? [viVooId(noite)] : []), url: linkGoogle(c.json) } } : { estado: "vazio" });
+  return m ? { ok: true, menor: m.p } : { ok: true };
+}
+/* a passagem de um feriado baixou 10% ou mais: das 7h em diante, um aviso por rodada, o da maior queda. A referência só baixa quando o aviso sai */
+async function avisarQuedas(dono: string, ds: Destino[], ctx: Ctx): Promise<string | null> {
+  const agora = ctx.agora(), r = viFerQuedas(ds, await ctx.banco.precos(dono, new Date(agora - 40 * 864e5).toISOString()), agora) as { refs: Record<string, Record<string, number>>; quedas: any[] }, x = r.quedas[0]; let out: string | null = null;
+  if (x) try { out = await ctx.avisar(dono, "preco", viFerAviso(x) as any); r.refs[x.d.id] = { ...(r.refs[x.d.id] ?? x.d.avisado ?? {}), [x.chave]: x.p }; } catch (e) { out = "falhou: " + String((e as Error)?.message ?? e).slice(0, 80); }
+  for (const id of Object.keys(r.refs)) await ctx.banco.marcarDestino(id, r.refs[id]); return out;
+}
+/* a tela pede de novo enquanto houver o que ler: até 3 feriados por vez, ao mesmo tempo, para caber no tempo da função. Só o que nunca foi lido; reler é da rotina */
+export async function feriados(dono: string, ctx: Ctx): Promise<Record<string, unknown>> {
+  const ds = await ctx.banco.destinos(dono), agora = ctx.agora(), fila = (viFerFila(ds, await ctx.banco.precos(dono, new Date(agora - 40 * 864e5).toISOString()), agora) as Item[]).filter((x) => x.novo); if (!fila.length) return { ok: true, feitos: 0, faltam: 0 };
+  const cabe = VI_PLANO.maxDiaFeriados - await ctx.banco.usoHoje(dono, viBrasilia(agora).dia); if (cabe < 1) return { ok: false, erro: "limite_dia", faltam: fila.length };
+  const lim = await podeGastar(dono, 1, ctx); if (typeof lim === "string") return { ok: false, erro: lim, faltam: fila.length };
+  const vez = fila.slice(0, Math.min(3, cabe)), r = await Promise.all(vez.map((f) => lerFeriado(dono, f, "manual", ctx, lim).catch(() => ({ ok: false, erro: "interno" } as { ok: boolean; erro?: string }))));
+  const feitos = r.filter((x) => x.ok).length, erro = r.find((x) => !x.ok)?.erro; return feitos ? { ok: true, feitos, faltam: fila.length - feitos } : { ok: false, erro, faltam: fila.length };
 }
 /* a volta escolhida, quem vende e a bagagem do voo (3 consultas; só ida são 2). voo = os números do voo escolhido; sem ele, o mais barato */
 export async function detalhar(v: Viagem, voo: unknown, ctx: Ctx): Promise<Record<string, unknown>> {

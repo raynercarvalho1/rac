@@ -1369,14 +1369,14 @@ const viagensParecer: Acao = {
     return { ok: true, avisos: [], resultado: { decisao: o.decisao, certeza: o.certeza, motivo, muda } };
   },
 };
-const VI_COTA_TIPOS = ["estacionamento", "onibus", "uber", "malas", "aluguel", "passagem", "outro"];
+const VI_COTA_TIPOS = ["estacionamento", "onibus", "uber", "malas", "aluguel", "hospedagem", "passagem", "outro"];
 const viagensCotacao: Acao = {
   id: "viagens.cotacao", modulo: "viagens", modelo: "claude-sonnet-5-5", papeis: ["dono", "casa"], real: true, maxTokens: 2000, esforco: "low", imagensMax: 3, textoMax: 4000, contexto: { data: "texto" },
   sistema: REGRAS_GERAIS + "\n\n" +
-    "Leia a cotação de viagem do print ou do texto (estacionamento de aeroporto, passagem de ônibus, corrida de aplicativo, bagagem despachada, aluguel de carro ou passagem aérea). FORMATO DESTA RESPOSTA: não existe null. Texto que não aparece vai vazio \"\"; valor que não aparece vai 0.\n" +
-    "opcoes: até 8, uma por oferta visível, na ordem da tela. tipo: estacionamento, onibus, uber (qualquer aplicativo de corrida), malas (bagagem despachada), aluguel (carro alugado), passagem (avião) ou outro. " +
+    "Leia a cotação de viagem do print ou do texto (estacionamento de aeroporto, passagem de ônibus, corrida de aplicativo, bagagem despachada, aluguel de carro, hotel ou passagem aérea). FORMATO DESTA RESPOSTA: não existe null. Texto que não aparece vai vazio \"\"; valor que não aparece vai 0.\n" +
+    "opcoes: até 8, uma por oferta visível, na ordem da tela. tipo: estacionamento, onibus, uber (qualquer aplicativo de corrida), malas (bagagem despachada), aluguel (carro alugado), hospedagem (hotel, pousada ou apartamento), passagem (avião) ou outro. " +
     "titulo: empresa e o que é, curto (ex.: \"Localiza, carro compacto\", \"Viação X, 06:30\"). valor: o preço TOTAL escrito para aquela oferta, em reais; se só houver a diária ou o preço por pessoa, ponha esse valor e diga em unidade. " +
-    "unidade: total, dia, pessoa ou trecho. detalhe: datas, horário, categoria ou proteção incluída, em até 1 frase. Nunca some nem multiplique. Nunca transcreva nome de passageiro, documento, telefone, código de reserva nem dado de cartão. Se a imagem não for uma cotação, devolva a lista vazia.",
+    "unidade: total, dia (também a diária do hotel), pessoa ou trecho. detalhe: datas, horário, categoria ou proteção incluída, em até 1 frase. Nunca some nem multiplique. Nunca transcreva nome de passageiro, documento, telefone, código de reserva nem dado de cartão. Se a imagem não for uma cotação, devolva a lista vazia.",
   esquema: { type: "object", properties: { opcoes: { type: "array", items: { type: "object", properties: { tipo: { type: "string", enum: VI_COTA_TIPOS }, titulo: { type: "string" }, valor: { type: "number" }, unidade: { type: "string", enum: ["total", "dia", "pessoa", "trecho"] }, detalhe: { type: "string" } }, required: ["tipo", "titulo", "valor", "unidade", "detalhe"], additionalProperties: false } } }, required: ["opcoes"], additionalProperties: false },
   validar(r, _ctx, entrada) {
     if (!(entrada?.imagens ?? []).length && !(entrada?.texto ?? "").trim()) return { ok: false, motivo: "sem cotação" };

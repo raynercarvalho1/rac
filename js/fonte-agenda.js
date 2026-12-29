@@ -21,7 +21,7 @@
     /* Remédios em casa (090): medAgenda escolhe os que ainda estão em casa e vencem em 30 dias; falha vira item de "falhas", como os registros */
     var pMed=dono?SB.from("medicamentos").select("id,nome,quem,validade,situacao").order("validade").then(sbOk).catch(function(e){logErro("agenda",e);falhou("remédios",e);return []}):Promise.resolve([]);
     /* Viagens (116): a ida e a volta das que já foram compradas (viNaAgenda escolhe) */
-    var pVia=dono?SB.from("viagens").select("id,titulo,origem,destino,ida,volta,estado").order("ida").then(sbOk).catch(function(e){logErro("agenda",e);falhou("viagens",e);return []}):Promise.resolve([]);
+    var pVia=dono?SB.from("viagens").select("id,titulo,origem,destino,ida,volta,estado,pref").order("ida").then(sbOk).catch(function(e){logErro("agenda",e);falhou("viagens",e);return []}):Promise.resolve([]);
     return Promise.all([pReg,pMed,pVia]).then(function(rr){var regs=rr[0],meds=rr[1],vias=rr[2];
       /* o backup automático de domingo (no cofre privado do servidor): {lido, ultimo} para o núcleo avisar se parou */
       var pBk=!dono?Promise.resolve(null):Promise.resolve().then(function(){return SB.storage.from("backups").list(EU.id,{sortBy:{column:"name",order:"desc"},limit:1})}).then(function(r){

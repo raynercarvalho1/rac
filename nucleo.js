@@ -8010,8 +8010,8 @@
       tipos:[{k:"precos",nome:"Resumo semanal de preços (domingo)",canal:"push",fonte:"mercado-alertas"},{k:"acabando",nome:"Possivelmente acabando (dia de mercado)",canal:"resumo"},{k:"semana_casa",nome:"Gasto da semana para a Fernanda (domingo à noite)",canal:"push",casa:true}]},
     {k:"radar",nome:"Radar de Preços",desc:"Ofertas confirmadas e oportunidades dos produtos que você acompanha.",rota:"radar",
       tipos:[{k:"alertas",nome:"Ofertas confirmadas (na hora e resumo das 8h)",canal:"push",fonte:"radar-config"},{k:"oportunidades",nome:"Oportunidades do dia",canal:"push"}]},
-    {k:"viagens",nome:"Viagens",desc:"Preço das passagens que você e a Fernanda acompanham. Ela recebe e silencia os dela por conta própria.",rota:"viagens",
-      tipos:[{k:"alvo",nome:"Chegou no preço-alvo (a qualquer hora)",canal:"push"},{k:"preco",nome:"Novo menor preço ou queda de 10% (das 7h em diante)",canal:"push"}]},
+    {k:"viagens",nome:"Viagens",desc:"Preço das passagens e o check-in das viagens suas e da Fernanda. Ela recebe e silencia os dela por conta própria.",rota:"viagens",
+      tipos:[{k:"alvo",nome:"Chegou no preço-alvo (a qualquer hora)",canal:"push"},{k:"preco",nome:"Novo menor preço ou queda de 10% (das 7h em diante)",canal:"push"},{k:"checkin",nome:"Depois de comprar: check-in aberto e véspera",canal:"push"}]},
     {k:"saude",nome:"Saúde e Garmin",desc:"O resumo do dia com IA, dias sem treino e Garmin atrasada aparecem nos resumos.",rota:"saude",
       tipos:[{k:"ia",nome:"Resumo do dia com IA",canal:"resumo"},{k:"treino",nome:"Dias sem treino",canal:"resumo"},{k:"garmin",nome:"Garmin sem sincronizar",canal:"resumo"}]},
     {k:"financas",nome:"Minhas Finanças",desc:"Exclusivo seu.",rota:"minhas-financas",tipos:[],
@@ -8443,27 +8443,44 @@
     if(tipo==="uber")return r.uber?{valor:viR2(r.uber*tr),obs:(tr===2?"2 × ":"")+viReais(r.uber)+" ("+r.uberObs+")"}:null;
     if(tipo==="estacionamento"){var d=viDiarias(v);if(!d)return null;var l=r.vagas.map(function(x){return {n:x.n,t:viVagaTotal(x,d),d:x.d,tab:x.tab}}).filter(function(x){return x.t!=null}).sort(function(a,b){return a.t-b.t})[0];return {valor:l.t,obs:l.n+", "+d+(d===1?" diária":" diárias")+(l.tab?"":" de "+viReais(l.d,1))}}
     return null}
-  var VI_ITEM={combustivel:"Combustível",pedagio:"Pedágio",estacionamento:"Estacionamento",onibus:"Ônibus até o aeroporto",uber:"Uber até o aeroporto",malas:"Malas despachadas",aluguel:"Carro alugado no destino"};
+  var VI_ITEM={combustivel:"Combustível",pedagio:"Pedágio",estacionamento:"Estacionamento",onibus:"Ônibus até o aeroporto",uber:"Uber até o aeroporto",malas:"Malas despachadas",aluguel:"Carro alugado no destino",hospedagem:"Hospedagem"};
   var VI_TRAJ={carro:["combustivel","pedagio","estacionamento"],onibus:["onibus"],uber:["uber"],outro:[]};
+  /* o que muda de uma companhia para outra, visto em 29/12/2026 (fontes em docs/viagens.md): mala de 23 kg em voo nacional, por mala e por trecho, comprada com mais de 48 h (referência, não preço oficial);
+     e o check-in: abre tantas horas antes e fecha tantos minutos antes (páginas oficiais) */
+  var VI_CIA={gol:{nome:"Gol",mala:130,malaObs:"",abre:48,fecha:60,checkin:"https://www.voegol.com.br/informacoes/como-fazer-check-in"},
+    latam:{nome:"LATAM",mala:150,malaObs:"varia de R$ 100 a R$ 200",abre:48,fecha:120,auto:true,checkin:"https://www.latamairlines.com/br/pt/check-in"},
+    azul:{nome:"Azul",mala:200,malaObs:"varia de R$ 175 a R$ 220",abre:72,fecha:90,checkin:"https://www.voeazul.com.br/br/pt/home/azulwebcheckin"}};
+  function viCiaRef(nome){var k=norm(String(nome||"")).split(" ")[0];return Object.prototype.hasOwnProperty.call(VI_CIA,k)?VI_CIA[k]:null}
+  /* quantas malas despachadas a tarifa já traz por passageiro */
+  function viMalaInclui(bag){return viBagagem(bag).reduce(function(m,t){var a=/^(\d+) malas? despachadas? inclu/.exec(t)||/^(\d)ª mala despachada inclu/.exec(t);return a?Math.max(m,+a[1]):m},0)}
+  /* o jeito mais barato de levar as malas neste voo: pagar por fora ou, com as tarifas já consultadas, subir para uma que inclui. {valor, obs, tarifa}; null = não sei (companhia sem referência) */
+  function viMala(v,voo){var n=+v.malas||0,tr=v.volta?2:1,rs=((voo&&voo.cia)||[]).map(viCiaRef);if(!n||!rs.length||rs.some(function(r){return !r}))return null;
+    var r=rs.slice().sort(function(a,b){return b.mala-a.mala})[0],ts=((viDetalheDe(v.detalhe,voo)||{}).vendas||[]).filter(function(x){return x.cia}).slice().sort(function(a,b){return a.p-b.p}),
+      por=function(q){return viR2(q*r.mala*tr)},conta=function(q){return q+(q===1?" mala":" malas")+(tr===2?" × ida e volta":"")+" × "+viReais(r.mala)+" na "+r.nome+(r.malaObs?" ("+r.malaObs+")":"")};
+    if(!ts.length)return {valor:por(n),obs:conta(n),tarifa:null};
+    var l=ts.map(function(x){var inc=viMalaInclui(x.bag),q=Math.max(0,n-inc*viAssentos(v));return {x:x,inc:inc,q:q,t:x.p+por(q)}}).sort(function(a,b){return a.t-b.t||a.x.p-b.x.p}),m=l[0],nome=m.x.tarifa?"tarifa "+m.x.tarifa:"tarifa seguinte";
+    return {valor:viR2(m.t-ts[0].p),obs:m.x===ts[0]?(m.q?conta(m.q):"já incluída na "+(m.x.tarifa?nome:"tarifa mais barata")):"na "+nome+", que já inclui mala"+(m.q?", mais "+conta(m.q):""),tarifa:m.x===ts[0]?null:m.x.tarifa||"seguinte"}}
+  function viNoites(v){return v.volta?viDias(v.ida,v.volta):0}
   /* uma linha da conta: o escolhido por alguém vale mais que a estimativa; sem nenhum dos dois, "falta cotar" (nunca zero) */
-  function viLinha(t,aero,v,custos,carro){var m=(custos||[]).filter(function(c){return c.tipo===t&&c.escolhido&&(!c.aero||c.aero===aero)}).sort(function(a,b){return (b.aero?1:0)-(a.aero?1:0)||(a.criado_em<b.criado_em?1:-1)})[0],e=m?null:viEstima(t,aero,v,carro);
-    return m?{k:t,nome:VI_ITEM[t],valor:+m.valor,sit:m.situacao,obs:m.titulo+" · visto em "+viDM(m.visto_em),id:m.id,url:m.url||null,aero:m.aero||null}:{k:t,nome:VI_ITEM[t],valor:e?e.valor:null,sit:e?"estimado":null,obs:e?e.obs:t==="malas"?v.malas+(+v.malas===1?" mala despachada":" malas despachadas")+", ida e volta":null,conta:e&&e.conta||null}}
+  function viLinha(t,aero,v,custos,carro,voo){var m=(custos||[]).filter(function(c){return c.tipo===t&&c.escolhido&&(!c.aero||c.aero===aero)}).sort(function(a,b){return (b.aero?1:0)-(a.aero?1:0)||(a.criado_em<b.criado_em?1:-1)})[0],e=m?null:t==="malas"?viMala(v,voo):viEstima(t,aero,v,carro);if(!m&&t==="malas"&&v.estado==="comprada"&&((v.pref||{}).comprado||{}).mala)return {k:t,nome:VI_ITEM[t],valor:0,sit:"confirmado",obs:"incluídas no valor pago",conta:null};
+    return m?{k:t,nome:VI_ITEM[t],valor:+m.valor,sit:m.situacao,obs:m.titulo+" · visto em "+viDM(m.visto_em),id:m.id,url:m.url||null,aero:m.aero||null}:{k:t,nome:VI_ITEM[t],valor:e?e.valor:null,sit:e?"estimado":null,obs:e?e.obs:t==="malas"?v.malas+(+v.malas===1?" mala despachada":" malas despachadas"):t==="hospedagem"?viNoites(v)+(viNoites(v)===1?" noite":" noites"):null,conta:e&&e.conta||null}}
   /* carro, ônibus e Uber até o aeroporto, sempre os três, cada um com a conta aberta. aero sem referência = tudo a cotar */
   function viTrajetos(v,aero,custos,carro){var r=VI_REF[aero]||{};return [["carro","Carro",r.min],["onibus","Ônibus",r.onibusMin],["uber","Uber",r.min]].map(function(x){var l=VI_TRAJ[x[0]].map(function(t){return viLinha(t,aero,v,custos,carro)}),tem=l.filter(function(y){return y.valor!=null});
     return {k:x[0],nome:x[1],min:x[2]||null,linhas:l,total:tem.length?viR2(tem.reduce(function(s,y){return s+y.valor},0)):null,falta:l.filter(function(y){return y.valor==null}).map(function(y){return y.nome})}})}
   /* a que horas sair de Sorocaba para um voo: estar no aeroporto 2 h antes (voo doméstico), mais meia hora para deixar o carro. {chegar, sair, vespera} */
   function viSair(aero,modo,sai){var r=VI_REF[aero],m=/^(\d{2}):(\d{2})$/.exec(String(sai||""));if(!r||!r.km||!m)return null;var dur=modo==="onibus"?r.onibusMin:r.min;if(!dur)return null;
     var c=+m[1]*60+ +m[2]-VI_REF.antes,s=Math.floor((c-dur-(modo==="carro"?VI_REF.vaga:0))/5)*5,f=function(x){x=(x+2880)%1440;return ("0"+Math.floor(x/60)).slice(-2)+":"+("0"+x%60).slice(-2)};return {chegar:f(c),sair:f(s),vespera:s<0}}
-  /* v.pref.trajeto = como vão ao aeroporto (carro, onibus, uber ou outro); v.pref.aluga = se alugam carro no destino */
+  /* v.pref.hotel = "casa": ficam na casa de alguém, sem custo.
+     v.pref.trajeto = como vão ao aeroporto (carro, onibus, uber ou outro); v.pref.aluga = se alugam carro no destino */
   function viOrcamento(v,voo,custos,carro){var pref=v.pref||{},aero=voo&&voo.de||(v.origem||[])[0],traj=VI_TRAJ[pref.trajeto]?pref.trajeto:"carro",L=[];
     L.push({k:"voo",nome:"Passagens",valor:voo?voo.p:null,sit:voo?"cotado":null,obs:voo?voo.cia.join(" e ")+" · "+voo.de+" "+voo.sai:"o RAC ainda não leu o preço"});
-    VI_TRAJ[traj].concat(+v.malas>0?["malas"]:[]).concat(pref.aluga?["aluguel"]:[]).forEach(function(t){L.push(viLinha(t,aero,v,custos,carro))});
+    VI_TRAJ[traj].concat(+v.malas>0?["malas"]:[]).concat(pref.aluga?["aluguel"]:[]).concat(viNoites(v)>0&&pref.hotel!=="casa"?["hospedagem"]:[]).forEach(function(t){L.push(viLinha(t,aero,v,custos,carro,voo))});
     (custos||[]).filter(function(c){return c.tipo==="outro"&&c.escolhido}).forEach(function(c){L.push({k:"outro",nome:c.titulo,valor:+c.valor,sit:c.situacao,obs:"visto em "+viDM(c.visto_em),id:c.id,url:c.url||null})});
     var tem=L.filter(function(x){return x.valor!=null}),por={};tem.forEach(function(x){por[x.sit]=viR2((por[x.sit]||0)+x.valor)});
     return {aero:aero,trajeto:traj,linhas:L,total:viR2(tem.reduce(function(s,x){return s+x.valor},0)),falta:L.filter(function(x){return x.valor==null}).map(function(x){return x.nome}),por:por,temVoo:!!voo}}
-  /* as companhias lado a lado: o voo mais barato de cada uma, quantos voos tem e quanto dá com a ida ao aeroporto (falta = a conta da ida está incompleta) */
+  /* as companhias lado a lado: o voo mais barato de cada uma, quantos voos tem e quanto dá com as malas e a ida ao aeroporto (falta = um deles está sem preço) */
   function viPorCia(v,voos,custos,carro){var por={},o=[];(voos||[]).forEach(function(x){var k=viCiaDe(x);if(!k)return;if(!por[k])o.push(por[k]={cia:k,voo:x,n:0});por[k].n++;if(x.p<por[k].voo.p)por[k].voo=x});
-    o.forEach(function(x){var tr=(v.pref||{}).trajeto,t=tr==="outro"?{total:0,falta:[]}:viTrajetos(v,x.voo.de,custos,carro).filter(function(y){return y.k===(VI_TRAJ[tr]?tr:"carro")})[0];x.falta=t.falta.length;x.total=t.total==null?null:viR2(x.voo.p+t.total)});
+    o.forEach(function(x){var tr=(v.pref||{}).trajeto,t=tr==="outro"?{total:0,falta:[]}:viTrajetos(v,x.voo.de,custos,carro).filter(function(y){return y.k===(VI_TRAJ[tr]?tr:"carro")})[0];ml=+v.malas>0?viLinha("malas",x.voo.de,v,custos,carro,x.voo):null;x.mala=ml?ml.valor:0;x.falta=t.falta.length+(x.mala==null?1:0);x.total=t.total==null?null:viR2(x.voo.p+t.total+(x.mala||0))});
     return o.sort(function(a,b){return a.voo.p-b.voo.p})}
   /* o mesmo orçamento saindo de cada aeroporto que tem voo, do mais barato para o mais caro */
   function viPorAeroporto(v,voos,custos,carro){var por={};(voos||[]).forEach(function(x){if(!por[x.de]||x.p<por[x.de].p)por[x.de]=x});
@@ -8472,13 +8489,72 @@
   function viCarro(regs){var L=abDoTipo((regs||[]).filter(function(r){return r&&r.quem==="civic"})),c=abConsumo((regs||[]).filter(function(r){return r&&r.quem==="civic"})),u=L.filter(function(x){return x.precoEf!=null}).slice(-1)[0];
     return {kml:c&&c.kml?Math.round(c.kml*10)/10:null,litro:u?u.precoEf:null,em:u?u.data:null}}
   /* a cotação lida do print pode vir por dia, por pessoa ou por trecho: o total da viagem é conta do RAC, nunca da IA */
-  function viCotaTotal(o,v){var ass=(+v.adultos||0)+(+v.criancas||0),d=viDiarias(v)||1,tr=v.volta?2:1,x=o.unidade==="dia"?[d,d===1?"diária":"diárias"]:o.unidade==="pessoa"?[ass,ass===1?"pessoa":"pessoas"]:o.unidade==="trecho"?[tr,tr===1?"trecho":"trechos"]:null;
+  function viCotaTotal(o,v){var ass=(+v.adultos||0)+(+v.criancas||0),d=viDiarias(v)||1,tr=v.volta?2:1,nt=o.tipo==="hospedagem"?Math.max(1,viNoites(v)):0,x=o.unidade==="dia"?(nt?[nt,nt===1?"noite":"noites"]:[d,d===1?"diária":"diárias"]):o.unidade==="pessoa"?[ass,ass===1?"pessoa":"pessoas"]:o.unidade==="trecho"?[tr,tr===1?"trecho":"trechos"]:null;
     return {valor:viR2(o.valor*(x?x[0]:1)),conta:x&&x[0]>1?viReais(o.valor,1)+" × "+x[0]+" "+x[1]:null}}
   /* depois de comprar: quanto pagou contra o preço do meio do ano (positivo = economizou) */
   function viEconomia(v,q){var f=viFaixas(q),pago=viN(v.preco_pago);if(!f||!pago)return null;var meio=viGrupo(f.meio,v);return {meio:meio,dif:meio-pago,pct:Math.round((1-pago/meio)*100),faixa:viFaixa(q,viTrecho(pago,v))}}
-  /* as datas vizinhas (a pedido, 1 consulta cada): um dia antes e um depois, mantendo ou encurtando a viagem */
-  function viVizinhas(v,hoje){var l=[[-1,-1],[1,1],[-1,0],[0,1],[1,0],[0,-1]];if(!v.volta)l=[[-1],[1],[-2],[2]];
-    return l.map(function(x){return {ida:viSoma(v.ida,x[0]),volta:v.volta?viSoma(v.volta,x[1]):null}}).filter(function(x){return x.ida>hoje&&(!x.volta||x.volta>=x.ida)}).slice(0,4)}
+  /* ---------- calendário de preços (1 consulta = até 91 datas de ida) ---------- */
+  /* a fonte só responde com UM aeroporto de cada lado: vale o par do voo mais barato. A chave não leva as datas: mudou a ida, o calendário continua servindo */
+  function viCalChave(v,de,para,noites){return ["CAL",de+">"+para,v.volta?"N"+noites:"ida",(+v.adultos||0)+"."+(+v.criancas||0)+"."+(+v.bebes||0)].join("|")}
+  /* de 45 dias antes a 45 depois da ida, sempre a partir de amanhã e até onde as companhias vendem */
+  function viCalFaixa(v,hoje){var a=viSoma(hoje,1),de=viSoma(v.ida,-45);if(de<a)de=a;var ate=viSoma(de,90),lim=viSoma(hoje,330);return {de:de,ate:ate>lim?lim:ate}}
+  function viCalendario(j){var visto={};return ((j&&j.prices)||[]).filter(function(x){return x&&/^\d{4}-\d{2}-\d{2}$/.test(x.outbound_date||"")&&viN(x.price)>0&&!visto[x.outbound_date]&&(visto[x.outbound_date]=1)}).map(function(x){return [x.outbound_date,Math.round(+x.price),/^\d{4}-\d{2}-\d{2}$/.test(x.return_date||"")?x.return_date:null]}).sort(function(a,b){return a[0]<b[0]?-1:1}).slice(0,200)}
+  /* as datas mais baratas; empate = a mais perto da ida de agora */
+  function viCalBaratas(l,v,n){return (l||[]).slice().sort(function(a,b){return a[1]-b[1]||Math.abs(viDias(v.ida,a[0]))-Math.abs(viDias(v.ida,b[0]))}).slice(0,n||3)}
+  /* os meses para desenhar: {mes, vazios (casas antes do dia 1º, semana começando no domingo), dias: [{dia, p, volta, nivel: baixo (até 3% do menor), alto (os 25% mais caros) ou ""}]} */
+  function viCalMeses(l){if(!l||!l.length)return [];var por={},ps=l.map(function(x){return x[1]}).sort(function(a,b){return a-b}),mi=ps[0],al=ps[Math.floor(ps.length*0.75)],o=[];l.forEach(function(x){por[x[0]]=x});
+    for(var m=l[0][0].slice(0,7);m<=l[l.length-1][0].slice(0,7);){var d1=new Date(m+"-01T12:00:00Z"),fim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate(),ds=[];
+      for(var i=1;i<=fim;i++){var k=m+"-"+("0"+i).slice(-2),x=por[k];ds.push({dia:k,p:x?x[1]:null,volta:x?x[2]:null,nivel:!x?"":x[1]<=mi*1.03?"baixo":x[1]>=al&&al>mi*1.1?"alto":""})}
+      o.push({mes:m,vazios:d1.getUTCDay(),dias:ds});m=viSoma(m+"-"+("0"+fim).slice(-2),1).slice(0,7)}
+    return o}
+  /* trocar as datas da viagem; o nome automático ("Recife em 10/04") acompanha */
+  function viTrocarDatas(v,ida,volta){return {ida:ida,volta:v.volta?volta:null,titulo:String(v.titulo).replace(/ em \d\d\/\d\d$/," em "+viDM(ida))}}
+
+  /* ---------- hospedagem ---------- */
+  /* cidade ou bairro, sem número: endereço não sai do RAC. null = não serve */
+  function viLugar(t){t=String(t||"").replace(/\s+/g," ").trim();return /^[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F .,'\-]{1,59}$/.test(t)?t:null}
+  /* os hotéis da SerpApi (google_hotels) no formato curto, do mais barato para o mais caro; sem preço total sai fora (nunca vira zero) */
+  function viHoteis(j){var vis={};return ((j&&j.properties)||[]).map(function(x){var t=x&&x.total_rate&&viN(x.total_rate.extracted_lowest),am=(Array.isArray(x&&x.amenities)?x.amenities:[]).join("|"),pr=(Array.isArray(x&&x.prices)?x.prices:[])[0]||{};if(!(t>0)||!x.name)return null;
+      return {n:String(x.name).slice(0,100),t:viR2(+t),d:x.rate_per_night&&viN(x.rate_per_night.extracted_lowest)>0?viR2(+x.rate_per_night.extracted_lowest):null,nota:viN(x.overall_rating)>0?Math.round(x.overall_rating*10)/10:null,av:viN(x.reviews)>0?Math.round(x.reviews):null,est:viN(x.extracted_hotel_class)>0?+x.extracted_hotel_class:null,casa:/vacation rental/i.test(x.type||""),canc:x.free_cancellation===true,
+        tem:[[/free breakfast|caf[ée] da manh[ãa] (gr[áa]tis|inclu)/i,"café da manhã"],[/free parking|estacionamento gr[áa]tis/i,"estacionamento grátis"],[/\bpool|piscina/i,"piscina"],[/kid-friendly|crian[çc]a/i,"bom para crianças"],[/kitchen|cozinha/i,"cozinha"]].filter(function(y){return y[0].test(am)}).map(function(y){return y[1]}),
+        quem:pr.source?String(pr.source).slice(0,40):null,url:/^https:\/\/[^\s"<>]{4,480}$/.test(x.link||"")?x.link:null}}).filter(function(x){if(!x||vis[x.n])return false;return vis[x.n]=true}).sort(function(a,b){return a.t-b.t}).slice(0,20)}
+
+  /* ---------- milhas ---------- */
+  /* quanto custa comprar mil milhas de cada programa (29/12/2026; fontes em docs/viagens.md) */
+  var VI_MILHA={latam:{nome:"LATAM Pass",mil:24.5,faixa:"R$ 24 a R$ 25",url:"https://latampass.latam.com/"},gol:{nome:"Smiles (Gol)",mil:15.5,faixa:"R$ 15 a R$ 16",url:"https://www.smiles.com.br/"},azul:{nome:"Azul Fidelidade",mil:14,faixa:"R$ 13 a R$ 15",url:"https://www.voeazul.com.br/"}};
+  /* emitir com milhas ou pagar em dinheiro: por = quantos reais cada mil milhas está valendo nesta passagem; custo = quanto sairia comprando as milhas hoje, com as taxas */
+  function viMilhas(prog,mi,taxa,preco){var r=VI_MILHA[prog];mi=viN(mi);taxa=viN(taxa)||0;preco=viN(preco);if(!r||!(mi>0)||!(preco>0)||taxa<0)return null;
+    var por=viR2((preco-taxa)/mi*1000),custo=viR2(mi/1000*r.mil+taxa),d=preco-custo;return {por:por,ref:r.mil,custo:custo,dif:viR2(d),voto:Math.abs(d)<preco*0.05?"empate":d>0?"milhas":"dinheiro"}}
+
+  /* ---------- frente a frente ---------- */
+  /* o preço da lista é com a volta mais barata; se a volta consultada custa mais, vale o preço com ela */
+  function viAcrescimo(d){return d&&d.volta&&d.ida&&d.volta.p-d.ida.p>0.5?viR2(d.volta.p-d.ida.p):0}
+  function viComVolta(v,x){var a=x?viAcrescimo(viDetalheDe(v.detalhe,x)):0;return a?Object.assign({},x,{p:viR2(x.p+a)}):x}
+  /* até 3 voos em colunas: o mais barato de cada companhia, e o escolhido no lugar do da companhia dele */
+  function viComparar(v,voos,sel,custos,carro){var l=viPorCia(v,voos,custos,carro).map(function(x){return x.voo}),k=viCiaDe(sel),i=l.map(viCiaDe).indexOf(k);if(sel){if(i<0)l.unshift(sel);else l[i]=sel;if(i>2)l.splice(2,0,l.splice(i,1)[0])}
+    return l.slice(0,3).map(function(b){var x=viComVolta(v,b),o=viOrcamento(v,x,custos,carro),m=o.linhas.filter(function(y){return y.k==="malas"})[0],d=viDetalheDe(v.detalhe,b),t=d&&(d.vendas||[]).filter(function(y){return y.cia})[0];
+      return {bruto:b,voo:x,sel:!!sel&&viVooId(b)===viVooId(sel)&&b.sai===sel.sai,mala:m?m.valor:null,comMala:m?m.valor==null?null:viR2(x.p+m.valor):x.p,total:o.total,falta:o.falta.length,sair:o.trajeto==="outro"?null:viSair(x.de,o.trajeto,x.sai),volta:d&&d.volta||null,regras:t?viRegras(t.regras):[]}})}
+
+  /* ---------- depois da compra ---------- */
+  /* as pernas do bilhete: os horários ficam em pref.comprado (a volta em .volta); sem horário, sai = "" */
+  function viPernasDe(v){var c=(v.pref||{}).comprado||{},w=c.volta||{},f=function(k,dia,x,de,para){return {k:k,dia:dia,sai:/^\d\d:\d\d$/.test(x.sai||"")?x.sai:"",chega:x.chega||"",de:x.de||de,para:x.para||para,cia:x.cia||c.cia||[],voo:x.voo||[]}};
+    return [f("ida",v.ida,c,(v.origem||[])[0],(v.destino||[])[0])].concat(v.volta?[f("volta",v.volta,w,c.para||(v.destino||[])[0],c.de||(v.origem||[])[0])]:[])}
+  /* o check-in de uma perna: {estado: antes, aberto, fechado ou sem (companhia sem referência), abre: {dia, h}, fecha: {dia, h}}. Sem o horário do voo, só diz "aberto" quando com certeza está */
+  function viCheckin(p,agora){var r=viCiaRef((p.cia||[])[0]);if(!r)return {estado:"sem",ref:null};var t=Date.parse(p.dia+"T"+(p.sai||"23:59")+":00-03:00"),a=t-r.abre*36e5,z=p.sai?t-r.fecha*6e4:Date.parse(p.dia+"T00:00:00-03:00"),q=function(ms){var x=new Date(ms-3*36e5).toISOString();return {dia:x.slice(0,10),h:x.slice(11,16)}};
+    return {estado:agora<a?"antes":agora<z?"aberto":"fechado",abre:q(a),fecha:p.sai?q(z):null,ref:r}}
+  /* o que avisar agora de uma viagem comprada: check-in aberto de cada perna e a véspera da ida, das 7h às 22h, uma vez por horário de voo. feito = os itens que a pessoa já marcou.
+     Tela bloqueada: sem data, sem quem viaja e nunca o localizador */
+  function viLembretes(v,agora,feito){if(v.estado!=="comprada")return [];var b=viBrasilia(agora),ja=(v.avisado||{}).viagem||{},nome=String(v.titulo).replace(/ em \d\d\/\d\d$/,""),o=[],url="./#viagens/v/"+v.id;feito=feito||{};if(b.hora<7||b.hora>=22)return o;
+    viPernasDe(v).forEach(function(p){var c=viCheckin(p,agora),m=p.dia+" "+p.sai;if(c.estado!=="aberto"||feito["ck_"+p.k]||ja[p.k]===m)return;o.push({k:p.k,marca:m,titulo:("🎫 Check-in aberto: "+(p.k==="volta"?"volta de ":"")+nome).slice(0,140),corpo:"Já dá para fazer o check-in na "+c.ref.nome+". O RAC tem o link e o código da reserva.",url:url,tag:"viagem-"+v.id+"-"+p.k})});
+    if(viSoma(b.dia,1)===v.ida&&ja.vespera!==v.ida)o.push({k:"vespera",marca:v.ida,titulo:("🧳 "+nome+": está chegando").slice(0,140),corpo:"Confira no RAC a hora de sair, os documentos e as malas.",url:url,tag:"viagem-"+v.id+"-vespera"});return o}
+  /* desistir sem custo: 24 h do comprovante, só em compra feita com 7 dias ou mais de antecedência (ANAC, Resolução 400, art. 11). O RAC sabe o dia da compra, não a hora */
+  function viDesiste(v,hoje){var c=v.comprada_em;return c&&viDias(c,v.ida)>=7&&hoje<=viSoma(c,1)?{ate:viSoma(c,1)}:null}
+  /* o que conferir antes de sair, só o que vale para esta viagem: [{k, t, s}] */
+  function viLista(v){var p=v.pref||{},tr=VI_TRAJ[p.trajeto]?p.trajeto:"carro",l=[{k:"doc",t:"Documento com foto de cada adulto",s:"RG, CNH ou a versão digital aberta no aplicativo oficial (foto da tela não vale)"}];
+    if(+v.criancas||+v.bebes)l.push({k:"doc_crianca",t:"Certidão de nascimento ou RG "+(+v.criancas?"das crianças":"do bebê"),s:"até 12 anos incompletos, vale a certidão, inclusive digital"});
+    if(+v.malas>0)l.push({k:"mala",t:v.malas+(+v.malas===1?" mala despachada":" malas despachadas")+" de até 23 kg",s:"pagar no site antes sai mais barato que no aeroporto"});
+    if(+v.bebes)l.push({k:"bebe",t:"Bolsa do bebê na mala de mão",s:"fraldas, troca de roupa, leite e remédios"});
+    if(tr==="carro")l.push({k:"vaga",t:"Reserva do estacionamento"});if(tr==="onibus")l.push({k:"onibus",t:"Passagem de ônibus até o aeroporto"});if(viNoites(v)>0&&p.hotel!=="casa")l.push({k:"hotel",t:"Reserva da hospedagem"});if(p.aluga)l.push({k:"aluga",t:"Reserva do carro",s:"CNH e cartão de crédito de quem vai dirigir"});return l}
   /* o que a IA recebe para o parecer: só números já calculados aqui */
   function viParecerEntrada(v,voo,serie,faixa,hoje,hist){var dias=viDias(hoje,v.ida),l=["Viagem de "+(voo?voo.de:v.origem.join(" ou "))+" para "+v.destino.join(" ou ")+", ida "+v.ida+(v.volta?", volta "+v.volta:", só ida")+", "+viQuem(v)+".","Faltam "+dias+" dias para a ida.","Preço de hoje para o grupo: "+viReais(voo&&voo.p)+(voo?" ("+voo.cia.join(" e ")+")":"")+"."];
     var s=(serie||[]).filter(function(x){return x&&viN(x[1])>0});
@@ -8487,12 +8563,12 @@
     if(faixa)l.push("No ano, a rota: tarifa por adulto e trecho hoje "+viReais(viTrecho(voo.p,v))+"; menor "+viReais(faixa.menor)+", 10% mais baratas até "+viReais(faixa.otimo)+", 25% até "+viReais(faixa.bom)+", meio "+viReais(faixa.meio)+", 25% mais caras acima de "+viReais(faixa.caro)+". Faixa de hoje: "+VI_FAIXA[faixa.faixa].n+" (percentil "+faixa.pct+").");
     if(viN(v.alvo)>0)l.push("Preço-alvo do dono: "+viReais(v.alvo)+".");return l.join("\n")}
   /* compra confirmada vira dois eventos da Agenda (a ida e a volta) */
-  function viAgenda(viagens,hoje){var o=[];(viagens||[]).forEach(function(v){if(v.estado!=="comprada")return;if(v.ida>=hoje)o.push({id:v.id+"-ida",data:v.ida,t:"Viagem: "+v.titulo,sub:"ida · "+v.origem.join("/")+" → "+v.destino.join("/")});if(v.volta&&v.volta>=hoje&&v.volta!==v.ida)o.push({id:v.id+"-volta",data:v.volta,t:"Volta: "+v.titulo,sub:"volta · "+v.destino.join("/")+" → "+v.origem.join("/")})});return o}
+  function viAgenda(viagens,hoje){var o=[];(viagens||[]).forEach(function(v){if(v.estado!=="comprada")return;var c=(v.pref||{}).comprado||{},w=c.volta||{},h=function(x){return x.sai?" · sai às "+x.sai:""};if(v.ida>=hoje)o.push({id:v.id+"-ida",data:v.ida,t:"Viagem: "+v.titulo,sub:"ida · "+(c.de||v.origem.join("/"))+" → "+(c.para||v.destino.join("/"))+h(c)});if(v.volta&&v.volta>=hoje&&v.volta!==v.ida)o.push({id:v.id+"-volta",data:v.volta,t:"Volta: "+v.titulo,sub:"volta · "+(w.de||c.para||v.destino.join("/"))+" → "+(w.para||c.de||v.origem.join("/"))+h(w)})});return o}
   /* junta as viagens aos eventos da Agenda (fora de agendaItens de propósito: os avisos do servidor não leem viagens), na ordem da data */
   function viNaAgenda(eventos,viagens,hoje){return (eventos||[]).concat(viAgenda(viagens,hoje).map(function(v){return {data:v.data,t:v.t,sub:v.sub,tipo:"viagem",href:"#viagens/v/"+v.id.replace(/-(ida|volta)$/,""),id:v.id,pre:"Viagem",ico:"✈️"}})).map(function(e,i){return {e:e,i:i}}).sort(function(a,b){return a.e.data<b.e.data?-1:a.e.data>b.e.data?1:a.i-b.i}).map(function(x){return x.e})}
   /* os aeroportos de dados/voos/aeroportos.json que casam com o texto: [iata, cidade, nome, uf ou país, brasileiro] */
   function viAcharAero(lista,q){q=norm(q).trim();if(q.length<2)return [];var de=function(a){var c=norm(a[1]),n=norm(a[2]);return norm(a[0])===q?0:c===q?1:c.indexOf(q)===0?2:n.indexOf(q)===0?3:c.indexOf(q)>0||n.indexOf(q)>0?4:9};
     return (lista||[]).map(function(a){return {a:a,s:de(a)}}).filter(function(x){return x.s<9}).sort(function(x,y){return x.s-y.s||y.a[4]-x.a[4]||(x.a[1]<y.a[1]?-1:1)}).slice(0,8).map(function(x){return x.a})}
-  var VI_EXPORTA={viPernas:viPernas,viVooId:viVooId,viCiaDe:viCiaDe,viGuardar:viGuardar,viRegras:viRegras,viVendas:viVendas,viDetalhes:viDetalhes,viDetalheDe:viDetalheDe,viPorDetalhe:viPorDetalhe,viVagaTotal:viVagaTotal,viConsumo:viConsumo,viTrajetos:viTrajetos,viSair:viSair,viPorCia:viPorCia,viAlvos:viAlvos,viAssentos:viAssentos,viTipico:viTipico,viConselho:viConselho,viBagagem:viBagagem,viDS:viDS,VI_TAXA:VI_TAXA,VI_PLANO:VI_PLANO,VI_FAIXA:VI_FAIXA,VI_SIT:VI_SIT,VI_REF:VI_REF,viN:viN,viDias:viDias,viSoma:viSoma,viBrasilia:viBrasilia,viReais:viReais,viQuem:viQuem,viChave:viChave,viConferir:viConferir,viColo:viColo,viPct:viPct,viFaixas:viFaixas,viFaixa:viFaixa,viTrecho:viTrecho,viGrupo:viGrupo,viPar:viPar,viRotas:viRotas,viFrase:viFrase,viVoo:viVoo,viVoos:viVoos,viFalta:viFalta,viTemPref:viTemPref,viMelhores:viMelhores,viSerieGoogle:viSerieGoogle,viPorDia:viPorDia,viProxima:viProxima,viAviso:viAviso,viPendente:viPendente,viAvisoTexto:viAvisoTexto,viDM:viDM,viDiarias:viDiarias,viEstima:viEstima,viOrcamento:viOrcamento,viPorAeroporto:viPorAeroporto,viCarro:viCarro,viCotaTotal:viCotaTotal,viEconomia:viEconomia,viVizinhas:viVizinhas,viParecerEntrada:viParecerEntrada,viAgenda:viAgenda,viNaAgenda:viNaAgenda,viAcharAero:viAcharAero};
+  var VI_EXPORTA={viPernas:viPernas,viVooId:viVooId,viCiaDe:viCiaDe,viGuardar:viGuardar,viRegras:viRegras,viVendas:viVendas,viDetalhes:viDetalhes,viDetalheDe:viDetalheDe,viPorDetalhe:viPorDetalhe,viVagaTotal:viVagaTotal,viConsumo:viConsumo,viTrajetos:viTrajetos,viSair:viSair,viPorCia:viPorCia,viAlvos:viAlvos,viAssentos:viAssentos,viTipico:viTipico,viConselho:viConselho,viBagagem:viBagagem,viDS:viDS,VI_TAXA:VI_TAXA,VI_PLANO:VI_PLANO,VI_FAIXA:VI_FAIXA,VI_SIT:VI_SIT,VI_REF:VI_REF,viN:viN,viDias:viDias,viSoma:viSoma,viBrasilia:viBrasilia,viReais:viReais,viQuem:viQuem,viChave:viChave,viConferir:viConferir,viColo:viColo,viPct:viPct,viFaixas:viFaixas,viFaixa:viFaixa,viTrecho:viTrecho,viGrupo:viGrupo,viPar:viPar,viRotas:viRotas,viFrase:viFrase,viVoo:viVoo,viVoos:viVoos,viFalta:viFalta,viTemPref:viTemPref,viMelhores:viMelhores,viSerieGoogle:viSerieGoogle,viPorDia:viPorDia,viProxima:viProxima,viAviso:viAviso,viPendente:viPendente,viAvisoTexto:viAvisoTexto,viDM:viDM,viDiarias:viDiarias,viEstima:viEstima,viOrcamento:viOrcamento,viPorAeroporto:viPorAeroporto,viCarro:viCarro,viCotaTotal:viCotaTotal,viEconomia:viEconomia,viCalChave:viCalChave,viCalFaixa:viCalFaixa,viCalendario:viCalendario,viCalBaratas:viCalBaratas,viCalMeses:viCalMeses,viTrocarDatas:viTrocarDatas,viLugar:viLugar,viHoteis:viHoteis,VI_MILHA:VI_MILHA,viMilhas:viMilhas,viAcrescimo:viAcrescimo,viComVolta:viComVolta,viComparar:viComparar,viPernasDe:viPernasDe,viCheckin:viCheckin,viLembretes:viLembretes,viDesiste:viDesiste,viLista:viLista,viNoites:viNoites,viMala:viMala,viMalaInclui:viMalaInclui,viCiaRef:viCiaRef,VI_CIA:VI_CIA,viParecerEntrada:viParecerEntrada,viAgenda:viAgenda,viNaAgenda:viNaAgenda,viAcharAero:viAcharAero};
   for(var viK in VI_EXPORTA)raiz.RACnucleo[viK]=VI_EXPORTA[viK];
 })(typeof window!=="undefined"?window:globalThis);

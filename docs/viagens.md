@@ -1,12 +1,12 @@
 # Viagens (`#viagens`, dono e casa; 27/12/2026)
 
-Responde duas perguntas de uma viagem com data marcada: **quanto custa a viagem inteira** e **é hora de comprar**. Escopo aprovado pelo dono em 27/12/2026 (três rodadas de Grill Me). Tela em `js/viagens.js`, regras em `nucleo.js` (`vi*`, `VI_*`), servidor em `supabase/functions/viagens/`, banco na `116` (tabelas, avisos, IA), na `117` (agendamento) e na `118` (ver preços sem criar a viagem).
+Responde duas perguntas de uma viagem com data marcada: **quanto custa a viagem inteira** e **é hora de comprar**. Escopo aprovado pelo dono em 27/12/2026 (três rodadas de Grill Me). Tela em `js/viagens.js` e `js/viagens-mais.js` (frente a frente, milhas, hotel, calendário e depois da compra), regras em `nucleo.js` (`vi*`, `VI_*`), servidor em `supabase/functions/viagens/`, banco na `116` (tabelas, avisos, IA), na `117` (agendamento), na `118` (ver preços sem criar a viagem) e na `119` (calendário, hotel e bilhete).
 
 ## Como a tela se organiza (redesenho de 29/12/2026, a pedido do dono)
 - **Resposta primeiro:** o topo da viagem diz "Vale comprar", "Bom momento para comprar", "Dá para esperar" ou "Vale esperar", com o motivo. Vale o parecer da IA quando ele é do preço atual; senão, a conta fixa `NUCLEO.viConselho`, com a faixa normal que o Google informa para as datas (`viTipico`).
 - **Um preço só:** tudo no total do grupo, ida e volta, com taxas. "Por trecho" e "1 adulto" ficam só dentro das contas.
-- **Companhias lado a lado** (29/12/2026): cada uma com o preço e o total já com a ida ao aeroporto. Tocar troca a página inteira (voo, tarifas, compra e custo). O alerta continua olhando o menor de todas. Trocar é grátis; buscar volta, tarifas e compra daquele voo gasta até 3 consultas.
-- **Três abas:** Voo e compra, Custo total e Histórico.
+- **Companhias lado a lado** (29/12/2026): cada uma com o preço e o total já com as malas e a ida ao aeroporto. Tocar troca a página inteira (voo, tarifas, compra e custo). O alerta continua olhando o menor de todas. Trocar é grátis; buscar volta, tarifas e compra daquele voo gasta até 3 consultas.
+- **Quatro abas:** Voo, Custo, Hotel e Preços. Ficam presas no topo ao rolar, com uma faixa de companhia, preço, total e Comprar, que só aparece depois do começo da aba (não cobre título).
 - **Todo gráfico diz, em cima, o trecho, o período e para quantas pessoas é o valor.**
 - **Formulário:** datas, horários, pessoas, voo direto e companhias num cartão só.
 - **Preço-alvo sem adivinhar:** o campo mostra o preço de hoje, o normal e valores prontos para tocar (`NUCLEO.viAlvos`), no formulário e na própria página da viagem.
@@ -20,12 +20,17 @@ Responde duas perguntas de uma viagem com data marcada: **quanto custa a viagem 
 - **Comprar:** o botão principal leva à companhia; as agências ficam embaixo, com a diferença e um aviso. O assento se escolhe no site da companhia: nenhuma fonte grátis permite escolher aqui.
 - **Criar** (formulário ou uma frase lida por IA): até 3 aeroportos de cada lado, ida, volta (ou só ida), adultos, crianças, bebês de colo, malas, preferências e preço-alvo. O ano da rota aparece antes de salvar. Salvar já liga o acompanhamento e busca sozinho a volta e os vendedores do voo mais barato.
 - **Voos:** o mais barato de cada companhia e o mais barato "do seu jeito". Horário, escala e companhia são **preferência, não filtro**: a tela sempre diz quanto o seu jeito custa a mais.
-- **"Estou comprando bem?"**: faixa do preço de hoje contra os últimos 12 meses da rota: **ótimo** (10% mais baratas), **bom** (25%), **normal** e **caro** (25% mais caras). A aba Histórico abre os 12 meses, por aeroporto e por companhia.
-- **Custo da viagem:** passagens + malas despachadas + trajeto Sorocaba ↔ aeroporto + carro alugado. Carro, ônibus e Uber aparecem sempre os três, com a conta aberta (litros, cada pedágio, diárias); entra no total o que estiver marcado, e o padrão é o carro. Sem preço aparece como **"falta cotar", nunca zero**. Cada linha diz se é confirmado, cotado, informado ou estimado. Um print de cotação pode ser lido por IA; o que ela leu vai para o formulário e só grava no Salvar.
+- **"Estou comprando bem?"**: faixa do preço de hoje contra os últimos 12 meses da rota: **ótimo** (10% mais baratas), **bom** (25%), **normal** e **caro** (25% mais caras). A aba Preços abre os 12 meses, por aeroporto e por companhia.
+- **Custo da viagem:** passagens + malas despachadas + trajeto Sorocaba ↔ aeroporto + carro alugado + hospedagem (sai da conta em "Ficamos na casa de alguém"). Carro, ônibus e Uber aparecem sempre os três, com a conta aberta (litros, cada pedágio, diárias); entra no total o que estiver marcado, e o padrão é o carro. Sem preço aparece como **"falta cotar", nunca zero**. Cada linha diz se é confirmado, cotado, informado ou estimado. Um print de cotação pode ser lido por IA; o que ela leu vai para o formulário e só grava no Salvar.
 - **Avisos** (dono e Fernanda, cada um silencia os seus): preço-alvo a **qualquer hora**; novo menor preço ou queda de 10% ou mais, só **das 7h em diante** (o que aparece de madrugada espera e é conferido de novo). "Menor preço" é contra o último avisado, então uma queda lenta também avisa; envio que falhou é tentado de novo na rodada seguinte. O texto do aviso não traz datas nem quem viaja, porque aparece na tela bloqueada.
 - **Comprar ou esperar:** parecer automático da IA, no máximo um por dia por viagem e só se o preço mudou.
 - **Comprei:** guarda o preço pago, encerra as consultas, mostra a economia contra o preço do meio do ano e põe ida e volta na Agenda do dono.
-- **Datas vizinhas:** só quando pedido (4 consultas). **Bebê de colo:** avisa se faz 2 anos antes da volta.
+- **Mala:** o RAC escolhe o mais barato entre pagar por fora e subir para uma tarifa que já inclui (`viMala`). Sem as tarifas consultadas, usa a referência da companhia. Companhia sem referência = falta cotar.
+- **Frente a frente:** até 3 companhias em colunas, com ✓ no menor de cada linha. Não gasta consulta.
+- **Milhas ou dinheiro:** a pessoa digita quantas milhas o programa pede; o RAC diz quanto cada mil milhas está valendo e compara com o preço de comprar milhas hoje (`VI_MILHA`). Diferença de até 5% = tanto faz.
+- **Calendário de preços:** o total de cada dia de ida, com a mesma quantidade de noites (ou uma a mais ou a menos), 1 consulta por duração. Tocar num dia mostra a diferença; "Usar estas datas" muda a viagem e avisa o que foi cotado para as datas antigas.
+- **Hotel:** 1 consulta por busca, só com cidade ou bairro. "Usar no total" grava a hospedagem como custo cotado.
+- **Depois da compra:** código da reserva para copiar, horários de ida e volta (editáveis), check-in com link e aviso quando abre, prazo de 24 horas para desistir sem custo, lista "Antes de sair" e lembrete na véspera. **Bebê de colo:** avisa se faz 2 anos antes da volta.
 - **Fora, por decisão do dono:** calendário de feriados, ir de carro ou ônibus até o destino, compra automática e robô em site que bloqueia robôs.
 
 ## De onde vêm os preços
@@ -58,18 +63,23 @@ Estimativas para não deixar a conta vazia; a tela mostra a data e o botão para
 - **Uber estimado:** R$ 5 mais R$ 2,20 por km.
 - **Estacionamento:** diárias dos sites dos estacionamentos; a oficial de Guarulhos segue a tabela por faixa de gru.com.br (01/12/2026 a 30/11/2027), até 6 dias; depois disso não estima.
 - **Hora de sair:** 2 horas antes do voo no aeroporto, mais o tempo de estrada e 30 minutos para estacionar.
-- **Sem fonte automática:** mala despachada, aluguel de carro, Uber e ônibus do dia. Os sites bloqueiam robôs ou não têm API aberta: há links para cotar, e o valor entra digitado ou por print.
+- **Mala despachada de 23 kg, por trecho, comprada com mais de 48 h (29/12/2026):** Gol R$ 130, LATAM R$ 150 (varia de R$ 100 a R$ 200), Azul R$ 200 (varia de R$ 175 a R$ 220). Fonte: 123milhas; só a faixa da LATAM foi confirmada na página oficial. É estimativa.
+- **Milheiro (29/12/2026):** LATAM Pass R$ 24 a 25, Smiles R$ 15 a 16, Azul Fidelidade R$ 13 a 15 (preço de compra de milhas visto em notícias e sites do ramo).
+- **Check-in:** abre 48 h antes na Gol e na LATAM e 72 h na Azul; fecha 60, 120 e 90 minutos antes (páginas oficiais). Desistência em 24 h com 7 dias ou mais de antecedência: ANAC, Resolução 400.
+- **Sem fonte automática:** aluguel de carro, Uber e ônibus do dia. Os sites bloqueiam robôs ou não têm API aberta: há links para cotar, e o valor entra digitado ou por print.
 
 ## IA (tudo por `rac-ia`, teto de US$ 5 por mês do módulo)
 `viagens.parecer` (só a rotina do dono), `viagens.cotacao` e `viagens.frase` (dono e casa). A IA não calcula preço: recebe os números prontos, e o parecer com número que não estava nos dados é recusado.
 
 ## Banco e segurança (`116`)
-`viagens` e `viagens_custos`: dono e casa editam. `viagens_precos` e as colunas do servidor (`menor_visto`, `avisado`, `pendente`, `parecer`, `detalhe`): só o servidor escreve. `viagens_silencio`: cada um a sua. `viagens_uso`: só o servidor. Uma prévia (`tipo = 'previa'`, sem viagem) só o servidor lê; some em 40 dias. Trava "mfa" em todas; nada sem login. Mudar trajeto, datas ou pessoas zera o acompanhamento (gatilho `viagens_guarda`).
+`viagens` e `viagens_custos`: dono e casa editam. `viagens_precos` e as colunas do servidor (`menor_visto`, `avisado`, `pendente`, `parecer`, `detalhe`): só o servidor escreve. `viagens_silencio`: cada um a sua. `viagens_uso`: só o servidor. Uma prévia (`tipo = 'previa'`, sem viagem) só o servidor lê; some em 40 dias. Trava "mfa" em todas; nada sem login. `viagens.bilhete` (`119`): código da reserva (`loc`) e itens já feitos (`feito`), o banco recusa qualquer outra chave. O localizador só aparece na tela da casa: **nunca** vai a aviso, log, IA ou fonte externa, e a função do servidor lê só os itens feitos (há teste). Mudar trajeto, datas ou pessoas zera o acompanhamento (gatilho `viagens_guarda`).
 A função `viagens` aceita a rotina (cabeçalho `x-rac-rotina`) ou o login de quem está na tela, e lê a viagem com esse login. A chave da SerpApi é a mesma do Radar, em Edge Functions → Secrets.
-Para a SerpApi vão só o trajeto, as datas e quantos adultos, crianças e bebês; nenhum nome, e-mail ou identificador.
+Para a SerpApi vão só o trajeto, as datas e quantos adultos, crianças e bebês; nenhum nome, e-mail ou identificador. Para o hotel vai também a cidade ou o bairro digitado; o RAC recusa texto com número, para não mandar endereço.
 **Backup:** viagens, preços e custos entram no arquivo exportado, mas não há restauração automática pela tela (o site não tem permissão de escrever as colunas do servidor).
 
 ## Operação
-- Publicar: `funcoes-publicar.yml` (escolha `viagens`). Ordem: 116 → função → site → 117; na etapa de 29/12, 118 → função → site.
+- Fonte do calendário (prova real de 29/12/2026): só responde com UM aeroporto de cada lado, por isso usa o par do voo mais barato; devolve o preço do grupo, até 90 dias por consulta. Hotéis: crianças vão como 8 anos e bebês como 1 (a viagem não guarda idade), dito na tela.
+- Os avisos de check-in saem na mesma rotina de hora em hora, das 7h às 22h, e não gastam consulta.
+- Publicar: `funcoes-publicar.yml` (escolha `viagens`). Ordem: 116 → função → site → 117; na etapa de 29/12, 118 → função → site; na das sete melhorias, 119 → `viagens` e `rac-ia` → site. A 119 recria a lista de tipos de aviso: se a 116 for reexecutada, rode a 118 e a 119 depois.
 - Desligar as consultas: `select cron.unschedule('viagens-rotina');`. Pausar uma viagem: botão Pausar.
 - Testes: `viagens.test.mjs` (regras), `viagens_servidor.test.mjs` (função, IA e banco), `viagens_tela.test.mjs` (Chromium, 440 × 956).

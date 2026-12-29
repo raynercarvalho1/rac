@@ -16,14 +16,14 @@ const ler = (a) => fs.readFileSync(new URL("../" + a, import.meta.url), "utf8").
 const S96 = ler("supabase/096_central_notificacoes.sql"), S106 = ler("supabase/106_aviso_da_casa_e_napper.sql"), S107 = ler("supabase/107_lembrete_com_hora.sql");
 /* a lista de tipos vigente é a da 112 (casa.guarda) */
 const S112 = ler("supabase/112_caixa_inteligente_e_gps.sql"), TIPOS112 = S112.slice(S112.indexOf("create or replace function public.notif_tipo_valido"), S112.indexOf("revoke all on function public.notif_tipo_valido"));
-/* a 116 (Viagens) recria as duas funções: são as vigentes */
-const S116 = ler("supabase/116_viagens.sql"), VIGENTE116 = "create table if not exists public.viagens_silencio (user_id uuid primary key);\n" + ["notif_tipo_valido", "notif_permitido"].map((f) => { const i = S116.indexOf("create or replace function public." + f); return S116.slice(i, S116.indexOf("revoke all on function public." + f, i)); }).join("\n");
+/* a 116 (Viagens) recria as duas funções; a 119 recria a lista de tipos (check-in): são as vigentes */
+const S116 = ler("supabase/116_viagens.sql"), S119 = ler("supabase/119_viagens_completo.sql"), VIGENTE116 = "create table if not exists public.viagens_silencio (user_id uuid primary key);\n" + ["notif_tipo_valido", "notif_permitido"].map((f) => { const S = f === "notif_tipo_valido" ? S119 : S116, j = S.indexOf("create or replace function public." + f); return S.slice(j, S.indexOf("revoke all on function public." + f, j)); }).join("\n");
 
 const S110 = ler("supabase/110_compromisso_alerta.sql");
 const S108 = ler("supabase/108_lembrete_agendamento.sql");
 
 /* ---------- o catálogo ---------- */
-test("os tipos que mandam push são os mesmos no site (NUCLEO) e no banco (notif_tipo_valido da 116)", () => {
+test("os tipos que mandam push são os mesmos no site (NUCLEO) e no banco (notif_tipo_valido da 119)", () => {
   const corpo = VIGENTE116.slice(0, VIGENTE116.indexOf("function public.notif_permitido"));
   const sql = [...corpo.matchAll(/\('([a-z_]+)', '([a-z_]+)'\)/g)].map((m) => m[1] + "." + m[2]).sort();
   assert.deepEqual(sql, N.ntfTiposPush().sort());

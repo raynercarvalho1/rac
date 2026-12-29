@@ -8275,12 +8275,16 @@
   var VI_PLANO={reserva:30,maxDia:8,maxDiaManual:20};   /* consultas da SerpApi por mês guardadas para o Radar de Preços; teto por dia da rotina; teto por dia com as manuais */
   var VI_FAIXA={otimo:{n:"Ótimo preço",selo:"ok"},bom:{n:"Bom preço",selo:"ok"},normal:{n:"Preço normal",selo:"info"},caro:{n:"Caro",selo:"aviso"}};
   var VI_SIT={confirmado:"confirmado",cotado:"cotado",estimado:"estimado",informado:"informado por você"};
-  /* referências em volta dos dois aeroportos perto de Sorocaba, coletadas em 27/12/2026 (fontes em docs/viagens.md); sempre "estimado" até alguém cotar */
-  var VI_REF={visto:"2026-12-27",cidade:"Sorocaba",kml:12,
-    VCP:{nome:"Viracopos",km:73,min:57,pedagio:48.1,pedagioObs:"Indaiatuba R$ 20,30 na ida e na volta e Castelinho R$ 7,50 na volta",onibus:36.15,onibusObs:"VB Transportes, da rodoviária; preço médio por pessoa e por trecho",uber:161,uberObs:"estimativa por trecho",
+  /* referências em volta dos três aeroportos perto de Sorocaba, coletadas em 27 e 29/12/2026 (fontes em docs/viagens.md); sempre "estimado" até alguém cotar.
+     kml = consumo informado pelo dono (29/12/2026); cada viagem pode trocar em pref.kml. pracas: cada pedágio com o sentido em que cobra. onibus: preço por pessoa e por trecho, em minutos porta a porta da rodoviária */
+  var VI_PED_CASTELLO=[{n:"Itu (Castello Branco)",ida:13.2},{n:"Barueri (Castello Branco)",ida:4.2},{n:"Osasco (Castello Branco)",volta:4.2},{n:"Itapevi (Castello Branco)",volta:9.8},{n:"Sorocaba (Castelinho)",volta:7.5}];
+  var VI_REF={visto:"2026-12-29",cidade:"Sorocaba",kml:12,antes:120,vaga:30,
+    VCP:{nome:"Viracopos",km:73,min:57,pracas:[{n:"Indaiatuba (SP-075)",ida:20.3,volta:20.3},{n:"Sorocaba (Castelinho)",volta:7.5}],onibus:36.15,onibusMin:80,onibusObs:"VB Transportes, direto da rodoviária",uber:161,uberObs:"preço médio visto",
       vagas:[{n:"Bandeira Park",d:18.49},{n:"Yellow Parking (descoberto)",d:24.99,min:2},{n:"Yellow Parking (coberto)",d:29.99,min:2},{n:"Estapar Lote F",d:31},{n:"Viracopos Aeroparking",d:33},{n:"Virapark",d:40},{n:"Edifício Garagem (terminal)",d:83}]},
-    CGH:{nome:"Congonhas",km:100,min:110,pedagio:31.4,pedagioObs:"praças da Castello Branco, ida e volta",onibus:null,uber:225,uberObs:"R$ 5 mais R$ 2,20 por km, por trecho",
-      vagas:[{n:"JSF Estacionamentos (descoberto)",d:40},{n:"Mobiciti (coberto)",d:40},{n:"One Parking (coberto)",d:45},{n:"Congonhas Park",d:45},{n:"Congonhas Aero Park (coberto)",d:45},{n:"Estapar oficial (terminal)",d:105}]}};
+    CGH:{nome:"Congonhas",km:100,min:110,pracas:VI_PED_CASTELLO,onibus:105.2,onibusMin:330,onibusObs:"Cometa e Airport Bus, com troca em Guarulhos (não há direto)",uber:225,uberObs:"R$ 5 mais R$ 2,20 por km",
+      vagas:[{n:"JSF Estacionamentos (descoberto)",d:40},{n:"Mobiciti (coberto)",d:40},{n:"One Parking (coberto)",d:45},{n:"Congonhas Park",d:45},{n:"Congonhas Aero Park (coberto)",d:45},{n:"Estapar oficial (terminal)",d:105}]},
+    GRU:{nome:"Guarulhos",km:123,min:120,pracas:VI_PED_CASTELLO,onibus:88,onibusMin:170,onibusObs:"Cometa, direto da rodoviária ao terminal",uber:276,uberObs:"R$ 5 mais R$ 2,20 por km",
+      vagas:[{n:"Decolar Park (descoberto)",d:20.9},{n:"Econopark",d:20.9},{n:"Urban Park (descoberto)",d:26.9},{n:"Decolar Park (coberto)",d:28.9},{n:"Urban Park (coberto)",d:36.9},{n:"Airport Park",d:59.9},{n:"Oficial Standard (terminais 1 e 2)",d:83,tab:[83,164,233,303,376,481]}]}};
   function viN(x){var n=typeof x==="string"&&x.trim()!==""?+x:x;return typeof n==="number"&&isFinite(n)?n:null}
   function viR2(x){return Math.round(x*100)/100}
   function viDias(a,b){return Math.round((Date.parse(b+"T12:00:00Z")-Date.parse(a+"T12:00:00Z"))/864e5)}
@@ -8336,9 +8340,22 @@
     l=l.filter(function(x){return x[1]>0&&(!(h>0)||x[1]<h*0.99)}).sort(function(a,b){return b[1]-a[1]});
     return l.filter(function(x,i){return !i||x[1]<l[i-1][1]*0.985}).map(function(x){return {rotulo:x[0],valor:x[1]}})}
   /* a bagagem vem em inglês da fonte; o que não for conhecido sai como veio */
-  function viBagagem(l){return (l||[]).map(function(t){var s=String(t),m;if(m=/^(\d+) free carry-?ons?$/i.exec(s))return +m[1]===1?"1 mala de mão incluída":m[1]+" malas de mão incluídas";
-    if(m=/^(\d+) free checked bags?$/i.exec(s))return +m[1]===1?"1 mala despachada incluída":m[1]+" malas despachadas incluídas";if(m=/^(1st|2nd) checked bag:?\s*(.+)$/i.exec(s))return (m[1].toLowerCase()==="1st"?"1ª":"2ª")+" mala despachada: "+m[2];
+  function viBagagem(l){return (l||[]).map(function(t){var s=String(t),m,m2;if(m=/^(\d+) free carry-?ons?$/i.exec(s))return +m[1]===1?"1 mala de mão incluída":m[1]+" malas de mão incluídas";
+    if(m=/^(\d+) free checked bags?$/i.exec(s))return +m[1]===1?"1 mala despachada incluída":m[1]+" malas despachadas incluídas";if(m=/^(1st|2nd) checked bag:?\s*(.+)$/i.exec(s))return (m[1].toLowerCase()==="1st"?"1ª":"2ª")+" mala despachada"+(/ free$/i.test(m[2])?" incluída"+(m2=/(\d+) ?kg/i.exec(m[2]),m2?" ("+m2[1]+" kg)":""):": "+m[2]);if(/^no checked bags?$/i.test(s))return "sem mala despachada";
     if(m=/^carry-?on(?: bag)?:?\s+([^a-z]*\d.*)$/i.exec(s))return "mala de mão: "+m[1];return s})}
+  /* as regras da tarifa, em português; o que não for conhecido sai como veio. "Assento padrão" não diz nada e sai */
+  var VI_REGRA=[[/^no refunds?$|n[ãa]o reembols|sem reembolso/i,"Não devolve o dinheiro se cancelar"],[/^free refunds?$|full refund|^refundable$|reembolso gr[áa]tis|totalmente reembols/i,"Devolve o dinheiro se cancelar"],[/refunds? (?:for|with) a fee|partial refund|reembolso .*(?:taxa|parcial)/i,"Devolve parte do dinheiro, com taxa"],
+    [/^no (?:ticket )?changes|n[ãa]o permite altera|sem altera/i,"Não permite trocar a data"],[/free (?:ticket )?changes?|(?:ticket )?changes? (?:for free|included)|altera[çc][õo]es? (?:gr[áa]tis|sem)/i,"Troca de data sem taxa"],[/changes? for a fee|altera[çc][õo]es? .*(?:taxa|pag)/i,"Troca de data com taxa"],
+    [/assentos? n[ãa]o inclu|seat selection not included/i,"Escolha do assento não incluída"],[/^no seat selection|sem escolha de assento/i,"Não deixa escolher o assento"],[/free seat selection|seat selection (?:included|for free)|sele[çc][ãa]o de assento.*(?:gr[áa]tis|inclu)/i,"Escolha do assento incluída"],[/seat selection for a fee|(?:sele[çc][ãa]o|escolha) d[eo] assentos?.*(?:taxa|pag)/i,"Escolha do assento é paga"]];
+  function viRegras(l){return (l||[]).map(function(t){var s=String(t).trim();if(!s||/^standard seat$|assento padr/i.test(s))return null;for(var i=0;i<VI_REGRA.length;i++)if(VI_REGRA[i][0].test(s))return VI_REGRA[i][1];return s}).filter(function(x,i,a){return x&&a.indexOf(x)===i})}
+  /* quem vende: até 5 tarifas da companhia e as 5 agências mais baratas, na ordem do preço. Passagem vendida em duas partes fica de fora (o preço não é um só) */
+  function viVendas(j){var l=((j&&j.booking_options)||[]).map(function(o){return o&&o.together}).filter(function(o){return o&&viN(o.price)>0}).map(function(o){var r=o.booking_request||{},u=/^u=([A-Za-z0-9%_\-.~+\/=]{20,12000})$/.exec(String(r.post_data||""));
+      return {quem:String(o.book_with||"").slice(0,60),cia:o.airline===true,p:viR2(+o.price),tarifa:String(o.option_title||"").slice(0,60)||null,regras:(Array.isArray(o.extensions)?o.extensions:[]).slice(0,6).map(function(x){return String(x).slice(0,80)}),bag:(Array.isArray(o.baggage_prices)?o.baggage_prices:[]).slice(0,4).map(function(x){return String(x).slice(0,80)}),u:u&&r.url==="https://www.google.com/travel/clk/f"?u[1]:null}}).sort(function(a,b){return a.p-b.p});
+    return l.filter(function(x){return x.cia}).slice(0,5).concat(l.filter(function(x){return !x.cia}).slice(0,5)).sort(function(a,b){return a.p-b.p})}
+  /* o detalhe consultado de cada voo fica guardado (até 4), para trocar de companhia sem consultar de novo. Antes de 29/12/2026 era um só */
+  function viDetalhes(d){return d&&Array.isArray(d.lista)?d.lista:d&&d.em&&d.ida?[d]:[]}
+  function viDetalheDe(d,voo){var k=viVooId(voo);return k&&viDetalhes(d).filter(function(x){return x&&x.ida&&viVooId(x.ida)===k&&x.ida.sai===voo.sai})[0]||null}
+  function viPorDetalhe(d,novo){return {lista:[novo].concat(viDetalhes(d).filter(function(x){return viVooId(x.ida)!==viVooId(novo.ida)})).slice(0,4)}}
   /* "qui 25/03" */
   function viDS(iso){return iso?["dom","seg","ter","qua","qui","sex","sáb"][new Date(iso+"T12:00:00Z").getUTCDay()]+" "+viDM(iso):""}
   /* o par de aeroportos nos arquivos dados/voos/rotas/<A>.json: A é o primeiro em ordem alfabética */
@@ -8356,7 +8373,16 @@
   function viVoo(f){if(!f||!(viN(f.price)>0)||!Array.isArray(f.flights)||!f.flights.length)return null;
     var a=f.flights[0],b=f.flights[f.flights.length-1],s=viHora(a.departure_airport&&a.departure_airport.time),c=viHora(b.arrival_airport&&b.arrival_airport.time);if(!s||!c)return null;
     var cias=[];f.flights.forEach(function(x){var n=String(x.airline||"").slice(0,40);if(n&&cias.indexOf(n)<0)cias.push(n)});
-    return {p:viR2(+f.price),de:String(a.departure_airport.id||"").slice(0,3),para:String(b.arrival_airport.id||"").slice(0,3),dia:s.d,sai:s.h,chega:c.h,mais:Math.max(0,viDias(s.d,c.d)),min:viN(f.total_duration),esc:f.flights.length-1,cia:cias.slice(0,3),voo:f.flights.map(function(x){return String(x.flight_number||"").slice(0,10)}).filter(Boolean).slice(0,4)}}
+    return {p:viR2(+f.price),de:String(a.departure_airport.id||"").slice(0,3),para:String(b.arrival_airport.id||"").slice(0,3),dia:s.d,sai:s.h,chega:c.h,mais:Math.max(0,viDias(s.d,c.d)),min:viN(f.total_duration),esc:f.flights.length-1,cia:cias.slice(0,3),voo:f.flights.map(function(x){return String(x.flight_number||"").slice(0,10)}).filter(Boolean).slice(0,4),
+      tr:f.flights.slice(0,4).map(function(x){var p=viHora(x.departure_airport&&x.departure_airport.time),q=viHora(x.arrival_airport&&x.arrival_airport.time);return {n:String(x.flight_number||"").slice(0,10),cia:String(x.airline||"").slice(0,40),av:String(x.airplane||"").slice(0,40)||null,pe:viPernas(x.legroom),min:viN(x.duration),cl:String(x.travel_class||"").slice(0,20)||null,de:String(x.departure_airport&&x.departure_airport.id||"").slice(0,3),para:String(x.arrival_airport&&x.arrival_airport.id||"").slice(0,3),sai:p?p.h:null,chega:q?q.h:null}}),
+      esp:(Array.isArray(f.layovers)?f.layovers:[]).slice(0,3).map(function(x){return {em:String(x&&x.id||"").slice(0,3),min:viN(x&&x.duration)}})}}
+  /* "30 in" → 76 (centímetros entre as poltronas); já em cm, fica */
+  function viPernas(t){var m=/(\d+(?:[.,]\d+)?)\s*(in|cm|pol)/i.exec(String(t||""));if(!m)return null;var n=+m[1].replace(",",".");return Math.round(/cm/i.test(m[2])?n:n*2.54)}
+  /* a identidade de um voo entre leituras: os números dele */
+  function viVooId(x){return x&&x.voo?x.voo.join("+"):""}
+  function viCiaDe(x){return ((x&&x.cia)||[]).join(" e ")}
+  /* o que guardar de uma leitura: os mais baratos e, sempre, o mais barato de cada companhia em cada aeroporto (senão a companhia cara some da comparação) */
+  function viGuardar(voos,manter){var v={},n=0;return (voos||[]).filter(function(x,i){var k=viCiaDe(x)+x.de,novo=!v[k];v[k]=1;if((manter||[]).indexOf(viVooId(x))>=0)return true;return (i<14||novo)&&++n<=24})}
   function viVoos(j){var o=[],visto={};((j&&j.best_flights)||[]).concat((j&&j.other_flights)||[]).forEach(function(f){var x=viVoo(f);if(!x)return;var k=x.voo.join("+")+x.dia+x.sai;if(visto[k])return;visto[k]=1;o.push(x)});
     return o.sort(function(a,b){return a.p-b.p||(a.min||0)-(b.min||0)})}
   /* preferência é preferência, nunca filtro: o que falta para o voo ser "do seu jeito" (vazio = é) */
@@ -8405,24 +8431,40 @@
 
   /* ---------- o custo da viagem inteira ---------- */
   function viDiarias(v){return v.volta?Math.max(1,viDias(v.ida,v.volta)+1):null}
-  /* a estimativa do RAC para um item, a partir da tabela VI_REF e do carro; null = falta cotar */
-  function viEstima(tipo,aero,v,carro){var r=VI_REF[aero],ass=(+v.adultos||0)+(+v.criancas||0),tr=v.volta?2:1;if(!r)return null;carro=carro||{};
-    if(tipo==="pedagio")return tr===2?{valor:r.pedagio,obs:r.pedagioObs}:null;
-    if(tipo==="combustivel"){if(!(viN(carro.litro)>0))return null;var kml=viN(carro.kml)>0?carro.kml:VI_REF.kml;return {valor:viR2(r.km*tr/kml*carro.litro),obs:r.km*tr+" km, "+String(viR2(kml)).replace(".",",")+" km/l"+(viN(carro.kml)>0?"":" (suposto: falta a km de dois tanques cheios em Veículos)")+", "+viReais(carro.litro,1)+" o litro"}}
-    if(tipo==="onibus")return r.onibus?{valor:viR2(r.onibus*ass*tr),obs:r.onibusObs}:null;
-    if(tipo==="uber")return r.uber?{valor:viR2(r.uber*tr),obs:r.uberObs}:null;
-    if(tipo==="estacionamento"){var d=viDiarias(v);if(!d)return null;var l=r.vagas.map(function(x){return {n:x.n,t:viR2(x.d*Math.max(d,x.min||1)),d:x.d}}).sort(function(a,b){return a.t-b.t})[0];return {valor:l.t,obs:l.n+", "+d+(d===1?" diária":" diárias")+" de "+viReais(l.d,1)}}
+  function viNum(x,d){return String(d==null?viR2(x):Math.round(x*Math.pow(10,d))/Math.pow(10,d)).replace(".",",")}
+  function viVagaTotal(x,d){return x.tab&&d>x.tab.length?null:viR2(x.tab?x.tab[d-1]:x.d*Math.max(d,x.min||1))}
+  /* consumo e litro que valem para a viagem: o que foi escrito nela; senão, o consumo que o dono informou e o litro do último abastecimento */
+  function viConsumo(v,carro){var p=v.pref||{},k=viN(p.kml),l=viN(p.litro);carro=carro||{};return {kml:k>0?k:VI_REF.kml,litro:l>0?l:viN(carro.litro)>0?carro.litro:null,meuLitro:l>0,em:carro.em||null,medido:viN(carro.kml)>0?carro.kml:null}}
+  /* a estimativa do RAC para um item, a partir da tabela VI_REF e do carro: {valor, obs, conta: [[o quê, quanto]]}; null = falta cotar */
+  function viEstima(tipo,aero,v,carro){var r=VI_REF[aero],ass=(+v.adultos||0)+(+v.criancas||0),tr=v.volta?2:1,vezes=tr===2?"ida e volta":"só ida";if(!r||!r.km)return null;
+    if(tipo==="pedagio"){var c=[];r.pracas.forEach(function(p){if(p.ida)c.push([p.n+", na ida",p.ida]);if(p.volta&&tr===2)c.push([p.n+", na volta",p.volta])});return {valor:viR2(c.reduce(function(s,x){return s+x[1]},0)),obs:c.length+(c.length===1?" praça":" cobranças")+", "+vezes,conta:c}}
+    if(tipo==="combustivel"){var g=viConsumo(v,carro),km=r.km*tr,lt=km/g.kml;if(!g.litro)return null;return {valor:viR2(lt*g.litro),obs:km+" km ÷ "+viNum(g.kml)+" km/l = "+viNum(lt,1)+" litros a "+viReais(g.litro,1)}}
+    if(tipo==="onibus")return r.onibus?{valor:viR2(r.onibus*ass*tr),obs:viReais(r.onibus,1)+" × "+ass+(ass===1?" pessoa":" pessoas")+(tr===2?" × ida e volta":"")+". "+r.onibusObs}:null;
+    if(tipo==="uber")return r.uber?{valor:viR2(r.uber*tr),obs:(tr===2?"2 × ":"")+viReais(r.uber)+" ("+r.uberObs+")"}:null;
+    if(tipo==="estacionamento"){var d=viDiarias(v);if(!d)return null;var l=r.vagas.map(function(x){return {n:x.n,t:viVagaTotal(x,d),d:x.d,tab:x.tab}}).filter(function(x){return x.t!=null}).sort(function(a,b){return a.t-b.t})[0];return {valor:l.t,obs:l.n+", "+d+(d===1?" diária":" diárias")+(l.tab?"":" de "+viReais(l.d,1))}}
     return null}
-  /* v.pref.trajeto = como vão ao aeroporto (carro, onibus, uber ou outro); v.pref.aluga = se alugam carro no destino.
-     Regra de cada linha: o escolhido por alguém vale mais que a estimativa; sem nenhum dos dois, "falta cotar" (nunca zero). */
-  function viOrcamento(v,voo,custos,carro){var pref=v.pref||{},aero=voo&&voo.de||(v.origem||[])[0],traj=pref.trajeto||"carro",L=[],nomes={combustivel:"Combustível",pedagio:"Pedágio",estacionamento:"Estacionamento",onibus:"Ônibus até o aeroporto",uber:"Uber até o aeroporto",malas:"Malas despachadas",aluguel:"Carro alugado no destino"};
+  var VI_ITEM={combustivel:"Combustível",pedagio:"Pedágio",estacionamento:"Estacionamento",onibus:"Ônibus até o aeroporto",uber:"Uber até o aeroporto",malas:"Malas despachadas",aluguel:"Carro alugado no destino"};
+  var VI_TRAJ={carro:["combustivel","pedagio","estacionamento"],onibus:["onibus"],uber:["uber"],outro:[]};
+  /* uma linha da conta: o escolhido por alguém vale mais que a estimativa; sem nenhum dos dois, "falta cotar" (nunca zero) */
+  function viLinha(t,aero,v,custos,carro){var m=(custos||[]).filter(function(c){return c.tipo===t&&c.escolhido&&(!c.aero||c.aero===aero)}).sort(function(a,b){return (b.aero?1:0)-(a.aero?1:0)||(a.criado_em<b.criado_em?1:-1)})[0],e=m?null:viEstima(t,aero,v,carro);
+    return m?{k:t,nome:VI_ITEM[t],valor:+m.valor,sit:m.situacao,obs:m.titulo+" · visto em "+viDM(m.visto_em),id:m.id,url:m.url||null,aero:m.aero||null}:{k:t,nome:VI_ITEM[t],valor:e?e.valor:null,sit:e?"estimado":null,obs:e?e.obs:t==="malas"?v.malas+(+v.malas===1?" mala despachada":" malas despachadas")+", ida e volta":null,conta:e&&e.conta||null}}
+  /* carro, ônibus e Uber até o aeroporto, sempre os três, cada um com a conta aberta. aero sem referência = tudo a cotar */
+  function viTrajetos(v,aero,custos,carro){var r=VI_REF[aero]||{};return [["carro","Carro",r.min],["onibus","Ônibus",r.onibusMin],["uber","Uber",r.min]].map(function(x){var l=VI_TRAJ[x[0]].map(function(t){return viLinha(t,aero,v,custos,carro)}),tem=l.filter(function(y){return y.valor!=null});
+    return {k:x[0],nome:x[1],min:x[2]||null,linhas:l,total:tem.length?viR2(tem.reduce(function(s,y){return s+y.valor},0)):null,falta:l.filter(function(y){return y.valor==null}).map(function(y){return y.nome})}})}
+  /* a que horas sair de Sorocaba para um voo: estar no aeroporto 2 h antes (voo doméstico), mais meia hora para deixar o carro. {chegar, sair, vespera} */
+  function viSair(aero,modo,sai){var r=VI_REF[aero],m=/^(\d{2}):(\d{2})$/.exec(String(sai||""));if(!r||!r.km||!m)return null;var dur=modo==="onibus"?r.onibusMin:r.min;if(!dur)return null;
+    var c=+m[1]*60+ +m[2]-VI_REF.antes,s=Math.floor((c-dur-(modo==="carro"?VI_REF.vaga:0))/5)*5,f=function(x){x=(x+2880)%1440;return ("0"+Math.floor(x/60)).slice(-2)+":"+("0"+x%60).slice(-2)};return {chegar:f(c),sair:f(s),vespera:s<0}}
+  /* v.pref.trajeto = como vão ao aeroporto (carro, onibus, uber ou outro); v.pref.aluga = se alugam carro no destino */
+  function viOrcamento(v,voo,custos,carro){var pref=v.pref||{},aero=voo&&voo.de||(v.origem||[])[0],traj=VI_TRAJ[pref.trajeto]?pref.trajeto:"carro",L=[];
     L.push({k:"voo",nome:"Passagens",valor:voo?voo.p:null,sit:voo?"cotado":null,obs:voo?voo.cia.join(" e ")+" · "+voo.de+" "+voo.sai:"o RAC ainda não leu o preço"});
-    var pedir=(traj==="onibus"?["onibus"]:traj==="uber"?["uber"]:traj==="outro"?[]:["combustivel","pedagio","estacionamento"]).concat(+v.malas>0?["malas"]:[]).concat(pref.aluga?["aluguel"]:[]);
-    pedir.forEach(function(t){var m=(custos||[]).filter(function(c){return c.tipo===t&&c.escolhido&&(!c.aero||c.aero===aero)}).sort(function(a,b){return (b.aero?1:0)-(a.aero?1:0)||(a.criado_em<b.criado_em?1:-1)})[0],e=m?null:viEstima(t,aero,v,carro);
-      L.push(m?{k:t,nome:nomes[t],valor:+m.valor,sit:m.situacao,obs:m.titulo+" · visto em "+viDM(m.visto_em),id:m.id,url:m.url||null,aero:m.aero||null}:{k:t,nome:nomes[t],valor:e?e.valor:null,sit:e?"estimado":null,obs:e?e.obs:t==="malas"?v.malas+(+v.malas===1?" mala despachada":" malas despachadas")+", ida e volta":null})});
+    VI_TRAJ[traj].concat(+v.malas>0?["malas"]:[]).concat(pref.aluga?["aluguel"]:[]).forEach(function(t){L.push(viLinha(t,aero,v,custos,carro))});
     (custos||[]).filter(function(c){return c.tipo==="outro"&&c.escolhido}).forEach(function(c){L.push({k:"outro",nome:c.titulo,valor:+c.valor,sit:c.situacao,obs:"visto em "+viDM(c.visto_em),id:c.id,url:c.url||null})});
     var tem=L.filter(function(x){return x.valor!=null}),por={};tem.forEach(function(x){por[x.sit]=viR2((por[x.sit]||0)+x.valor)});
-    return {aero:aero,linhas:L,total:viR2(tem.reduce(function(s,x){return s+x.valor},0)),falta:L.filter(function(x){return x.valor==null}).map(function(x){return x.nome}),por:por,temVoo:!!voo}}
+    return {aero:aero,trajeto:traj,linhas:L,total:viR2(tem.reduce(function(s,x){return s+x.valor},0)),falta:L.filter(function(x){return x.valor==null}).map(function(x){return x.nome}),por:por,temVoo:!!voo}}
+  /* as companhias lado a lado: o voo mais barato de cada uma, quantos voos tem e quanto dá com a ida ao aeroporto (falta = a conta da ida está incompleta) */
+  function viPorCia(v,voos,custos,carro){var por={},o=[];(voos||[]).forEach(function(x){var k=viCiaDe(x);if(!k)return;if(!por[k])o.push(por[k]={cia:k,voo:x,n:0});por[k].n++;if(x.p<por[k].voo.p)por[k].voo=x});
+    o.forEach(function(x){var tr=(v.pref||{}).trajeto,t=tr==="outro"?{total:0,falta:[]}:viTrajetos(v,x.voo.de,custos,carro).filter(function(y){return y.k===(VI_TRAJ[tr]?tr:"carro")})[0];x.falta=t.falta.length;x.total=t.total==null?null:viR2(x.voo.p+t.total)});
+    return o.sort(function(a,b){return a.voo.p-b.voo.p})}
   /* o mesmo orçamento saindo de cada aeroporto que tem voo, do mais barato para o mais caro */
   function viPorAeroporto(v,voos,custos,carro){var por={};(voos||[]).forEach(function(x){if(!por[x.de]||x.p<por[x.de].p)por[x.de]=x});
     return Object.keys(por).map(function(a){return Object.assign({voo:por[a]},viOrcamento(v,por[a],custos,carro))}).sort(function(a,b){return a.total-b.total})}
@@ -8451,6 +8493,6 @@
   /* os aeroportos de dados/voos/aeroportos.json que casam com o texto: [iata, cidade, nome, uf ou país, brasileiro] */
   function viAcharAero(lista,q){q=norm(q).trim();if(q.length<2)return [];var de=function(a){var c=norm(a[1]),n=norm(a[2]);return norm(a[0])===q?0:c===q?1:c.indexOf(q)===0?2:n.indexOf(q)===0?3:c.indexOf(q)>0||n.indexOf(q)>0?4:9};
     return (lista||[]).map(function(a){return {a:a,s:de(a)}}).filter(function(x){return x.s<9}).sort(function(x,y){return x.s-y.s||y.a[4]-x.a[4]||(x.a[1]<y.a[1]?-1:1)}).slice(0,8).map(function(x){return x.a})}
-  var VI_EXPORTA={viAlvos:viAlvos,viAssentos:viAssentos,viTipico:viTipico,viConselho:viConselho,viBagagem:viBagagem,viDS:viDS,VI_TAXA:VI_TAXA,VI_PLANO:VI_PLANO,VI_FAIXA:VI_FAIXA,VI_SIT:VI_SIT,VI_REF:VI_REF,viN:viN,viDias:viDias,viSoma:viSoma,viBrasilia:viBrasilia,viReais:viReais,viQuem:viQuem,viChave:viChave,viConferir:viConferir,viColo:viColo,viPct:viPct,viFaixas:viFaixas,viFaixa:viFaixa,viTrecho:viTrecho,viGrupo:viGrupo,viPar:viPar,viRotas:viRotas,viFrase:viFrase,viVoo:viVoo,viVoos:viVoos,viFalta:viFalta,viTemPref:viTemPref,viMelhores:viMelhores,viSerieGoogle:viSerieGoogle,viPorDia:viPorDia,viProxima:viProxima,viAviso:viAviso,viPendente:viPendente,viAvisoTexto:viAvisoTexto,viDM:viDM,viDiarias:viDiarias,viEstima:viEstima,viOrcamento:viOrcamento,viPorAeroporto:viPorAeroporto,viCarro:viCarro,viCotaTotal:viCotaTotal,viEconomia:viEconomia,viVizinhas:viVizinhas,viParecerEntrada:viParecerEntrada,viAgenda:viAgenda,viNaAgenda:viNaAgenda,viAcharAero:viAcharAero};
+  var VI_EXPORTA={viPernas:viPernas,viVooId:viVooId,viCiaDe:viCiaDe,viGuardar:viGuardar,viRegras:viRegras,viVendas:viVendas,viDetalhes:viDetalhes,viDetalheDe:viDetalheDe,viPorDetalhe:viPorDetalhe,viVagaTotal:viVagaTotal,viConsumo:viConsumo,viTrajetos:viTrajetos,viSair:viSair,viPorCia:viPorCia,viAlvos:viAlvos,viAssentos:viAssentos,viTipico:viTipico,viConselho:viConselho,viBagagem:viBagagem,viDS:viDS,VI_TAXA:VI_TAXA,VI_PLANO:VI_PLANO,VI_FAIXA:VI_FAIXA,VI_SIT:VI_SIT,VI_REF:VI_REF,viN:viN,viDias:viDias,viSoma:viSoma,viBrasilia:viBrasilia,viReais:viReais,viQuem:viQuem,viChave:viChave,viConferir:viConferir,viColo:viColo,viPct:viPct,viFaixas:viFaixas,viFaixa:viFaixa,viTrecho:viTrecho,viGrupo:viGrupo,viPar:viPar,viRotas:viRotas,viFrase:viFrase,viVoo:viVoo,viVoos:viVoos,viFalta:viFalta,viTemPref:viTemPref,viMelhores:viMelhores,viSerieGoogle:viSerieGoogle,viPorDia:viPorDia,viProxima:viProxima,viAviso:viAviso,viPendente:viPendente,viAvisoTexto:viAvisoTexto,viDM:viDM,viDiarias:viDiarias,viEstima:viEstima,viOrcamento:viOrcamento,viPorAeroporto:viPorAeroporto,viCarro:viCarro,viCotaTotal:viCotaTotal,viEconomia:viEconomia,viVizinhas:viVizinhas,viParecerEntrada:viParecerEntrada,viAgenda:viAgenda,viNaAgenda:viNaAgenda,viAcharAero:viAcharAero};
   for(var viK in VI_EXPORTA)raiz.RACnucleo[viK]=VI_EXPORTA[viK];
 })(typeof window!=="undefined"?window:globalThis);

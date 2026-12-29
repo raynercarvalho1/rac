@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Ponte de compra do módulo Viagens (docs/viagens.md): o link da fonte de preços é um formulário (POST) do Google que abre o vendedor com o voo escolhido.
+     Fica fora do index.html para o RAC não precisar liberar formulários para outros sites. Não usa login, não lê dado guardado e só envia para https://www.google.com/travel/clk/f (js/comprar.js).
+     form-action https: porque o navegador confere também para onde o Google redireciona (o site da companhia ou da agência). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action https:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abrindo a compra · Dia a Dia RAC</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>
+:root{--papel:#F6F8FB;--cartao:#FFFFFF;--texto:#0E1627;--texto-2:#4A586E;--borda:#E1E7F0;--acento:#2563EB;--sobre:#FFFFFF}
+@media (prefers-color-scheme:dark){:root{--papel:#0B1220;--cartao:#121B2E;--texto:#F1F5FB;--texto-2:#A3B0C4;--borda:#1C2840;--acento:#6EA0FF;--sobre:#0B1220}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 16px 16px;background:var(--papel);color:var(--texto);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+main{width:100%;max-width:440px;background:var(--cartao);border:1px solid var(--borda);border-radius:16px;padding:24px 20px}
+h1{font-size:1.35rem;line-height:1.25;margin:0 0 8px}
+p{margin:0 0 20px;color:var(--texto-2);overflow-wrap:anywhere}
+button,a{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:0 16px;border-radius:999px;font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer}
+button{border:0;background:var(--acento);color:var(--sobre)}
+a{margin-top:8px;color:var(--acento)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--texto);outline-offset:2px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1 id="titulo">Abrindo a compra…</h1>
+<p id="texto" role="status">Um instante.</p>
+<form id="f" method="post" action="https://www.google.com/travel/clk/f" hidden><input type="hidden" name="u"><button type="submit" id="ir">Continuar</button></form>
+<a href="./#viagens">Voltar para Viagens</a>
+</main>
+<script src="js/comprar.js"></script>
+</body>
+</html>

@@ -4399,7 +4399,7 @@ Família e da Casa.
 - **Testes:** regras, função, banco (PGlite) e tela do módulo passaram; tela vista em 440 × 956 (claro e escuro) e 1440 px. Versão `2026-12-29.2`.
 
 ### 2. O que estamos fazendo
-- PR #359, CI e publicação do site `2026-12-29.2` e da função `viagens`.
+- Publicado em 29/12/2026: PR #359 mesclado com o CI verde, função `viagens` v6 e site `2026-12-29.2` conferidos no ar.
 
 ### 3. O que vamos fazer
 - O dono abre um link de compra de cada companhia no iPhone: é a única parte que não dá para provar sem o login dele.

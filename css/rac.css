@@ -2611,7 +2611,30 @@ button.ag-editar:focus-visible{outline:2px solid var(--rac-foco);outline-offset:
 .vj-aviso,.vj-visto{display:flex;align-items:center;justify-content:space-between;gap:var(--rac-esp-2)}
 .vj-aviso>p,.vj-visto>span{flex:1 1 0;min-width:0}.vj-aviso>.rac-btn,.vj-visto>.rac-btn{flex:none}
 .vj-aviso{border-top:1px solid var(--rac-borda);padding-top:var(--rac-esp-2)}
-.vj-abas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--rac-esp-2);scroll-margin-top:76px}
+.vj-abas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--rac-esp-2)}
+#vj-painel{position:relative;scroll-margin-top:calc(var(--rac-topo-h) + 76px)}.vj-marco{position:absolute;top:60px;width:1px;height:1px}
+#vj-cal .vj-op{margin-top:var(--rac-esp-3)}.vj .rac-alvo-brilho{scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--rac-topo-h) + 140px)}.vj #vj-msg.rac-alvo-brilho{scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--rac-topo-h) + 16px)}
+/* as abas e a faixa do voo ficam no topo ao rolar; a faixa flutua por baixo das abas (não empurra a página) e só aparece quando o resumo saiu da tela */
+.vj-topo{position:sticky;top:var(--rac-topo-h);z-index:6;padding:var(--rac-esp-2) 0;background:var(--rac-fundo)}
+.vj-fixa{position:absolute;left:0;right:0;top:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--rac-esp-3);padding:var(--rac-esp-2) var(--rac-esp-3);border:1px solid var(--rac-borda);border-radius:0 0 var(--rac-raio-2) var(--rac-raio-2);background:var(--rac-papel);box-shadow:var(--rac-sombra-2)}.vj-fixa[hidden]{display:none}
+.vj-fixa-c{display:flex;flex-direction:column;min-width:0;font-variant-numeric:tabular-nums}.vj-fixa>.rac-btn{flex:none}
+/* frente a frente: até 3 voos em colunas, com o nome da linha em cima dela (cabe no celular) */
+.vj-cmp{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.vj-cmp th,.vj-cmp td{padding:0 var(--rac-esp-2) 0 0;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.vj-cmp thead th{padding-bottom:var(--rac-esp-2);font-weight:700}
+.vj-cmp-r th{padding-top:var(--rac-esp-2);border-top:1px solid var(--rac-borda);color:var(--rac-texto-2);font-weight:500;font-size:calc(12px + var(--fz) / 2)}
+.vj-cmp-r+tr td{padding-bottom:var(--rac-esp-2)}.vj-cmp-ok{color:var(--rac-ok)}.vj-cmp .vj-cmp-b td{padding-top:var(--rac-esp-3);border-top:1px solid var(--rac-borda)}
+/* calendário de preços: 7 colunas, o dia e o preço em cada casa */
+.vj-cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:var(--rac-esp-5)}.vj-cal section{min-width:0}
+.vj-cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:var(--rac-esp-2)}.vj-cal-s{text-align:center}
+.vj-cal-d{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:var(--rac-alvo);padding:2px 0;border:0;border-radius:var(--rac-raio-1);background:var(--rac-papel-2);color:var(--rac-texto);font:500 calc(12px + var(--fz) / 2) var(--f-ui);font-variant-numeric:tabular-nums;cursor:pointer}
+.vj-cal-d>span{color:var(--rac-texto-2)}.vj-cal-d--baixo>span,.vj-cal-d--alto>span{color:var(--rac-texto)}.vj-cal-d--sem{background:none;cursor:default;opacity:.6}
+.vj-cal-d--baixo{background:color-mix(in srgb,var(--rac-ok) 22%,var(--rac-papel))}.vj-cal-d--alto{background:color-mix(in srgb,var(--rac-aviso) 20%,var(--rac-papel))}.vj-cal-d--ida{box-shadow:inset 0 0 0 2px var(--rac-dodger)}
+.vj-cal-d[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--rac-texto)}.vj-cal-d:focus-visible{outline:2px solid var(--rac-foco);outline-offset:2px}
+.vj-cal-leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--rac-esp-2)}.vj-cal-leg i{width:14px;height:14px;border-radius:4px;background-color:var(--rac-papel-2)}.vj-cal-leg i.vj-cal-d--baixo{background:color-mix(in srgb,var(--rac-ok) 22%,var(--rac-papel))}.vj-cal-leg i.vj-cal-d--alto{background:color-mix(in srgb,var(--rac-aviso) 20%,var(--rac-papel))}
+/* depois da compra */
+.vj-loc{border-top:0;padding-top:0}.vj-loc>.vj-voo-c{flex:1 1 0}.vj-loc-c{font-size:1.5rem;letter-spacing:.12em}
+.vj-lista .vj-marca{flex:1 1 0;min-width:0}
 .vj-abas .rac-chip{justify-content:center;padding:0 var(--rac-esp-2);cursor:pointer}
 .vj-gtit{display:flex;flex-direction:column;gap:2px}.vj-so-largo{display:none}
 .vj-perna-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--rac-esp-3);align-items:end}.vj-perna-f>:first-child{grid-column:1/-1}.vj-perna-f[hidden]{display:none}

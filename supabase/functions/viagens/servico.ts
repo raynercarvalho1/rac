@@ -1,16 +1,17 @@
 // Viagens: o que a função faz com o banco, a SerpApi, o aviso e a IA, tudo injetado (tests/viagens_servidor.test.mjs). As regras (faixas, avisos, plano de consultas) são as do núcleo.
-import { VI_PLANO, viAviso, viAvisoTexto, viBrasilia, viChave, viConferir, viDetalheDe, viDetalhes, viFaixa, viFalta, viGuardar, viMelhores, viPar, viParecerEntrada, viPendente, viPorDetalhe, viPorDia, viProxima, viSerieGoogle, viTrecho, viVendas, viVizinhas, viVooId, viVoos } from "./nucleo_viagens.js";
+import { VI_PLANO, viAviso, viAvisoTexto, viBrasilia, viCalChave, viCalCobre, viCalendario, viCalFaixa, viChave, viConferir, viDetalheDe, viDetalhes, viFaixa, viFalta, viGuardar, viHoteis, viLembretes, viLugar, viMelhores, viNoites, viPar, viParecerEntrada, viPendente, viPorDetalhe, viPorDia, viProxima, viSerieGoogle, viTrecho, viVendas, viVooId, viVoos } from "./nucleo_viagens.js";
 import type { Params, Resposta } from "./serpapi.ts";
 
 export type Viagem = {
   id: string; dono: string; titulo: string; origem: string[]; destino: string[]; ida: string; volta: string | null; adultos: number; criancas: number; bebes: number; malas: number;
-  alvo: number | null; pref: Record<string, any>; estado: string; menor_visto: number | null; avisado: Record<string, any>; pendente: Record<string, any> | null; parecer: Record<string, any> | null; detalhe?: Record<string, any> | null;
+  alvo: number | null; pref: Record<string, any>; estado: string; menor_visto: number | null; avisado: Record<string, any>; pendente: Record<string, any> | null; parecer: Record<string, any> | null; detalhe?: Record<string, any> | null; feito?: Record<string, any> | null;
 };
 export type Busca = Pick<Viagem, "origem" | "destino" | "ida" | "volta" | "adultos" | "criancas" | "bebes">;
 export type Preco = { id: string; viagem_id: string | null; em: string; chave: string; tipo: string; origem: string; consultas: number; estado: string; menor: number | null; jeito?: number | null; aero_de?: string | null; aero_para?: string | null; opcoes?: any; serie?: any };
 export type Limite = { restam: number; lida: string };                           // o que a SerpApi disse que resta, e quando
 export type Banco = {
   viagens(dono: string): Promise<Viagem[]>;                                      // as ativas
+  compradas(dono: string, dia: string): Promise<Viagem[]>;                       // as compradas que ainda não acabaram, com o que já foi marcado na lista (feito); nunca o localizador
   precos(dono: string, desde: string): Promise<Preco[]>;                         // sem as listas de voos
   ultimo(viagem: string, chave: string, tipo: string): Promise<Preco | null>;    // a última leitura ok, inteira
   previa(dono: string, chave: string, desde: string): Promise<Preco | null>;     // a última prévia ok (sem viagem) desta mesma busca
@@ -24,7 +25,7 @@ export type Banco = {
 export type Ctx = {
   banco: Banco; agora: () => number;
   buscar(p: Params, ms?: number): Promise<Resposta>; cota(): Promise<{ mes: number; restam: number } | null>;
-  avisar(dono: string, tipo: "alvo" | "preco", m: { titulo: string; corpo: string; url?: string; tag?: string }): Promise<string>;   // dono e casa, cada um com a própria preferência
+  avisar(dono: string, tipo: "alvo" | "preco" | "checkin", m: { titulo: string; corpo: string; url?: string; tag?: string }): Promise<string>;   // dono e casa, cada um com a própria preferência
   rota(a: string, b: string): Promise<{ q: number[] } | null>;                    // percentis do ano (dados/voos/rotas)
   ia?(dono: string, chave: string, texto: string): Promise<{ id: string; resultado: any } | null>;
 };
@@ -41,14 +42,17 @@ export function parametros(v: Busca, tipo: string): Params {
 }
 const linkGoogle = (j: any): string | null => { const u = String(j?.search_metadata?.google_flights_url ?? ""); return u.startsWith("https://www.google.com/travel/flights") && u.length < 1500 ? u : null; };
 
-/* uma consulta: abre a linha ANTES de chamar (se a função cair no meio, o crédito fica contado) e fecha com o que veio. Falta de resultado é "vazio", nunca preço */
-async function consulta(v: Busca & { id: string | null; dono: string }, tipo: string, origem: string, ctx: Ctx, lim: Limite, extra: Params = {}, datas?: { ida: string; volta: string | null }, ms?: number) {
-  const alvo = datas ? { ...v, ...datas } : v, chave = viChave(alvo);
-  const ab = await ctx.banco.reservar({ dono: v.dono, viagem_id: v.id, chave, tipo, origem, ida: alvo.ida, volta: alvo.volta }, lim); if (!ab.id) return { id: "", ok: false as const, codigo: ab.erro ?? "sem_cota", chave };
-  const id = ab.id;
-  const r = await ctx.buscar({ ...parametros(alvo, tipo), ...extra }, ms ?? (tipo === "detalhe" ? 40_000 : undefined));   // o detalhe encadeia 3 buscas: não pode passar do tempo da função
-  if (!r.ok) { await ctx.banco.fechar(id, { estado: "erro", erro: (r.codigo + ": " + r.mensagem).slice(0, 200), consultas: r.cobradas }); return { id, ok: false as const, codigo: r.codigo, chave }; }
-  return { id, ok: true as const, json: r.json, chave, voos: viVoos(r.json) as any[] };
+/* a porta de todas as buscas: abre a linha ANTES de chamar (se a função cair no meio, o crédito fica contado); se falhar, já fecha com o erro. Quem chamou fecha o que deu certo */
+async function pedida(v: { id: string | null; dono: string; ida: string; volta: string | null }, tipo: string, chave: string, origem: string, p: Params, ctx: Ctx, lim: Limite, ms?: number) {
+  const ab = await ctx.banco.reservar({ dono: v.dono, viagem_id: v.id, chave, tipo, origem, ida: v.ida, volta: v.volta }, lim); if (!ab.id) return { id: "", ok: false as const, codigo: ab.erro ?? "sem_cota", chave };
+  const r = await ctx.buscar(p, ms);
+  if (!r.ok) { await ctx.banco.fechar(ab.id, { estado: "erro", erro: (r.codigo + ": " + r.mensagem).slice(0, 200), consultas: r.cobradas }); return { id: ab.id, ok: false as const, codigo: r.codigo, chave }; }
+  return { id: ab.id, ok: true as const, json: r.json, chave };
+}
+/* a busca de voos. Falta de resultado é "vazio", nunca preço */
+async function consulta(v: Busca & { id: string | null; dono: string }, tipo: string, origem: string, ctx: Ctx, lim: Limite, extra: Params = {}, ms?: number) {
+  const r = await pedida(v, tipo, viChave(v), origem, { ...parametros(v, tipo), ...extra }, ctx, lim, ms ?? (tipo === "detalhe" ? 40_000 : undefined));   // o detalhe encadeia 3 buscas: não pode passar do tempo da função
+  return r.ok ? { ...r, voos: viVoos(r.json) as any[] } : r;
 }
 
 /* a leitura principal: preço do grupo, aviso e o menor já visto */
@@ -86,7 +90,7 @@ async function mandar(v: Viagem, a: any, texto: any, ctx: Ctx, muda: Record<stri
 /* os ~60 dias do Google só vêm com UM aeroporto de cada lado (prova real de 27/12/2026: VCP,CGH → 0 dias; VCP → 61): usa o par do voo mais barato já lido */
 export async function lerHistorico(v: Viagem, origem: string, ctx: Ctx, lim: Limite) {
   const u = await ctx.banco.ultimo(v.id, viChave(v), "grupo"), de = u?.aero_de ?? v.origem[0], para = u?.aero_para ?? v.destino[0];
-  const c = await consulta(v, "historico", origem, ctx, lim, { departure_id: de, arrival_id: para }, undefined, 40_000); if (!c.ok) return { ok: false, erro: c.codigo };
+  const c = await consulta(v, "historico", origem, ctx, lim, { departure_id: de, arrival_id: para }, 40_000); if (!c.ok) return { ok: false, erro: c.codigo };
   const serie = viSerieGoogle(c.json?.price_insights), menor = c.voos[0]?.p ?? null;
   await ctx.banco.fechar(c.id, serie.length || menor ? { estado: "ok", menor, aero_de: de, aero_para: para, serie: { dias: serie, nivel: c.json?.price_insights?.price_level ?? null, tipico: c.json?.price_insights?.typical_price_range ?? null } } : { estado: "vazio" });
   return { ok: true, dias: serie.length };
@@ -96,8 +100,8 @@ const gastas = (l: Preco[], dia: string, origem?: string) => l.filter((p) => viB
 /* a rotina de hora em hora: o aviso guardado da madrugada, no máximo uma consulta e, se o preço mudou, o parecer do dia */
 export async function rodada(dono: string, ctx: Ctx): Promise<Record<string, unknown>> {
   const agora = ctx.agora(), b = viBrasilia(agora), out: Record<string, unknown> = {};
-  let vs = (await ctx.banco.viagens(dono)).filter((v) => v.estado === "ativa" && v.ida > b.dia); if (!vs.length) return { viagens: 0 };
-  out.viagens = vs.length;
+  const lemb = await lembrar(dono, ctx).catch((e) => "falhou: " + String((e as Error)?.message ?? e).slice(0, 80)); if (lemb) out.lembretes = lemb;   // a falha aqui não pode parar o acompanhamento de preço
+  let vs = (await ctx.banco.viagens(dono)).filter((v) => v.estado === "ativa" && v.ida > b.dia); out.viagens = vs.length; if (!vs.length) return out;
   const ps = await ctx.banco.precos(dono, new Date(agora - 40 * 864e5).toISOString());
   for (const v of vs) if (v.pendente) {
     const u = await ctx.banco.ultimo(v.id, viChave(v), "grupo"), q = viPendente(v.pendente, u?.menor ?? null, agora); if (!q) continue;
@@ -199,16 +203,49 @@ export async function detalhar(v: Viagem, voo: unknown, ctx: Ctx): Promise<Recor
   }
   await ctx.banco.mudar(v, { detalhe: monta() }); return { ok: true, voo: viVooId(ida), vendas: novas };
 }
-export async function vizinhas(v: Viagem, ctx: Ctx): Promise<Record<string, unknown>> {
+/* o mesmo pedido em outro aparelho (até 3 min) ou que acabou de voltar vazio não paga de novo */
+async function jaPedida(v: Viagem, tipo: string, chave: string, ctx: Ctx, igual: (p: Preco) => boolean = () => true): Promise<string | null> {
+  const l = (await ctx.banco.precos(v.dono, new Date(ctx.agora() - PREVIA_VALE).toISOString())).filter((p) => p.viagem_id === v.id && p.tipo === tipo && p.chave === chave);
+  return l.some((p) => p.estado === "andamento" && ctx.agora() - Date.parse(p.em) < 3 * 6e4) ? "andamento" : l.some((p) => p.estado === "vazio" && igual(p)) ? "vazio" : null;
+}
+/* o calendário: o preço de cada dia de ida, com a mesma duração, numa consulta só. Usa o par de aeroportos do voo mais barato (a fonte não aceita mais de um de cada lado; prova real de 29/12/2026) */
+export async function calendario(v: Viagem, noites: unknown, ctx: Ctx): Promise<Record<string, unknown>> {
   if (vencida(v, ctx)) return { ok: false, erro: "encerrada" };
-  const l = viVizinhas(v, viBrasilia(ctx.agora()).dia) as { ida: string; volta: string | null }[]; if (!l.length) return { ok: false, erro: "sem_datas" };
-  const lim = await podeGastar(v.dono, l.length, ctx); if (typeof lim === "string") return { ok: false, erro: lim };
-  const r = await Promise.all(l.map(async (d) => {
-    const c = await consulta(v, "vizinha", "manual", ctx, lim, {}, d); if (!c.ok) return { ...d, erro: c.codigo };
-    const m = viMelhores(c.voos, v.pref); await ctx.banco.fechar(c.id, m.menor ? { estado: "ok", menor: m.menor.p, jeito: m.jeito?.p ?? null, opcoes: { voos: c.voos.slice(0, 3) } } : { estado: "vazio" });
-    return { ...d, menor: m.menor?.p ?? null };
-  }));
-  return { ok: true, datas: r };
+  const n0 = viNoites(v) as number, n = v.volta ? (typeof noites === "number" && Number.isInteger(noites) ? noites : n0) : 0; if (v.volta && (n < 1 || n > 60 || Math.abs(n - n0) > 1)) return { ok: false, erro: "sem_calendario" };
+  const g = await ctx.banco.ultimo(v.id, viChave(v), "grupo"), de = g?.aero_de ?? v.origem[0], para = g?.aero_para ?? v.destino[0], chave = viCalChave(v, de, para, n);
+  const u = await ctx.banco.ultimo(v.id, chave, "calendario"); if (u && ctx.agora() - Date.parse(u.em) < 6 * 36e5 && viCalCobre(u.serie, v, viBrasilia(ctx.agora()).dia)) return { ok: true, recente: true };
+  const f = viCalFaixa(v, viBrasilia(ctx.agora()).dia) as { de: string; ate: string }; if (f.ate <= f.de) return { ok: false, erro: "sem_calendario" };
+  const ja = await jaPedida(v, "calendario", chave, ctx, (p) => p.serie?.de === f.de); if (ja) return { ok: false, erro: ja === "vazio" ? "sem_calendario" : ja };
+  const lim = await podeGastar(v.dono, 1, ctx); if (typeof lim === "string") return { ok: false, erro: lim };
+  const p: Params = { engine: "google_flights_calendar", departure_id: de, arrival_id: para, type: v.volta ? 1 : 2, date_range_start: f.de, date_range_end: f.ate, adults: v.adultos, currency: "BRL", gl: "br", hl: "pt-br" };
+  if (v.volta) p.round_trip_days = n; if (v.criancas) p.children = v.criancas; if (v.bebes) p.infants_on_lap = v.bebes;
+  const c = await pedida(v, "calendario", chave, "manual", p, ctx, lim); if (!c.ok) return { ok: false, erro: c.codigo };
+  const dias = viCalendario(c.json) as [string, number, string | null][], menor = dias.length ? Math.min(...dias.map((x) => x[1])) : null;
+  await ctx.banco.fechar(c.id, menor ? { estado: "ok", menor, aero_de: de, aero_para: para, serie: { dias, noites: n, de: f.de, ate: f.ate } } : { estado: "vazio", serie: { dias: [], de: f.de, ate: f.ate } });
+  return menor ? { ok: true, dias: dias.length } : { ok: false, erro: "sem_calendario" };
+}
+/* hotéis nas datas da viagem (também depois de comprar as passagens): 1 consulta. Sai do RAC só a cidade ou o bairro, as datas e quantas pessoas; bebê conta como 1 ano e criança como 8 */
+export async function hoteis(v: Viagem, onde: unknown, ctx: Ctx): Promise<Record<string, unknown>> {
+  const lugar = viLugar(onde) as string | null; if (!lugar) return { ok: false, erro: "lugar_invalido" };
+  if (v.ida < viBrasilia(ctx.agora()).dia || v.estado === "arquivada") return { ok: false, erro: "encerrada" }; if (!v.volta || (viNoites(v) as number) < 1) return { ok: false, erro: "sem_noites" };
+  const chave = viChave(v) + "|H", u = await ctx.banco.ultimo(v.id, chave, "hotel"); if (u && u.opcoes?.lugar === lugar && ctx.agora() - Date.parse(u.em) < PREVIA_VALE) return { ok: true, recente: true };
+  const ja = await jaPedida(v, "hotel", chave, ctx, (p) => p.opcoes?.lugar === lugar); if (ja) return { ok: false, erro: ja === "vazio" ? "sem_hotel" : ja };
+  const lim = await podeGastar(v.dono, 1, ctx); if (typeof lim === "string") return { ok: false, erro: lim };
+  const idades = [...Array(Number(v.criancas) || 0).fill(8), ...Array(Number(v.bebes) || 0).fill(1)];
+  const p: Params = { engine: "google_hotels", q: "hotéis em " + lugar, check_in_date: v.ida, check_out_date: v.volta, adults: v.adultos, currency: "BRL", gl: "br", hl: "pt-br" }; if (idades.length) { p.children = idades.length; p.children_ages = idades.join(","); }
+  const c = await pedida(v, "hotel", chave, "manual", p, ctx, lim); if (!c.ok) return { ok: false, erro: c.codigo };
+  const l = viHoteis(c.json) as any[], url = String(c.json?.search_metadata?.google_hotels_url ?? "");
+  await ctx.banco.fechar(c.id, l.length ? { estado: "ok", menor: l[0].t, opcoes: { lugar, hoteis: l, url: url.startsWith("https://www.google.com/travel/") && url.length < 1500 ? url : null } } : { estado: "vazio", opcoes: { lugar } });
+  return l.length ? { ok: true, hoteis: l.length } : { ok: false, erro: "sem_hotel" };
+}
+/* depois da compra: check-in aberto e véspera. Não consulta preço nem gasta nada; o que falhou tenta na próxima hora */
+async function lembrar(dono: string, ctx: Ctx): Promise<number> {
+  const agora = ctx.agora(); let n = 0;
+  for (const v of await ctx.banco.compradas(dono, viBrasilia(agora).dia)) for (const l of viLembretes(v, agora, v.feito ?? {}) as any[]) {
+    try { await ctx.avisar(v.dono, "checkin", { titulo: l.titulo, corpo: l.corpo, url: l.url, tag: l.tag }); } catch (_) { continue; }
+    v.avisado = { ...(v.avisado ?? {}), viagem: { ...(v.avisado?.viagem ?? {}), [l.k]: l.marca } }; await ctx.banco.mudar(v, { avisado: v.avisado }); n++;
+  }
+  return n;
 }
 export async function usoCota(dono: string, ctx: Ctx): Promise<Record<string, unknown>> {
   const agora = ctx.agora(), b = viBrasilia(agora), c = await ctx.cota(), ps = await ctx.banco.precos(dono, b.mes + "-01T03:00:00Z");

@@ -1,14 +1,14 @@
 // Viagens: preço das passagens das viagens da casa (docs/viagens.md). Único arquivo da pasta que usa Deno e o Supabase; o resto é lógica pura e testada (tests/viagens_servidor.test.mjs).
 // Duas entradas:
 //   1) a rotina (pg_cron de hora em hora, 117), com a senha x-rac-rotina conferida no banco: { tipo: "rodada" };
-//   2) a tela, com o login do dono ou da casa: { tipo: "consultar" | "detalhe" | "vizinhas", viagem }, { tipo: "previa", busca } (preços sem criar a viagem) e { tipo: "cota" }. A viagem é lida com o login de quem pediu, então valem a RLS da casa e a trava "mfa".
+//   2) a tela, com o login do dono ou da casa: { tipo: "consultar" | "detalhe" | "calendario" | "hotel", viagem }, { tipo: "previa", busca } (preços sem criar a viagem) e { tipo: "cota" }. A viagem é lida com o login de quem pediu, então valem a RLS da casa e a trava "mfa".
 // O Secret SERPAPI_API_KEY é o mesmo do Radar de Preços e nunca sai da função. A IA (parecer) é pedida só pela rotina, pela função rac-ia.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { chavePublica, chaveServidor } from "./chaves.ts";
 import { erroDoBanco, registroDeErro } from "./diag.ts";
 import { pushPara, type BancoPush, type Destinos } from "./push.ts";
 import { buscarVoos, cota } from "./serpapi.ts";
-import { consultarAgora, detalhar, previa, rodada, usoCota, vizinhas, type Banco, type Ctx, type Preco, type Viagem } from "./servico.ts";
+import { calendario, consultarAgora, detalhar, hoteis, previa, rodada, usoCota, type Banco, type Ctx, type Preco, type Viagem } from "./servico.ts";
 import { VI_PLANO } from "./nucleo_viagens.js";
 
 const ORIGENS = ["https://raynercarvalho.com.br", "https://www.raynercarvalho.com.br", "https://raynercarvalho1.github.io"];
@@ -18,20 +18,23 @@ const cabecalhos = (req: Request) => ({
   "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin", "Content-Type": "application/json",
 });
 const ambiente = (n: string) => Deno.env.get(n);
+/* as colunas que a função precisa. O bilhete fica de fora de propósito: o localizador da reserva nunca chega aqui */
+const COLUNAS = "id,dono,titulo,origem,destino,ida,volta,adultos,criancas,bebes,malas,alvo,pref,estado,menor_visto,avisado,pendente,parecer,detalhe";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Adm = ReturnType<typeof createClient>;
 const ler = async <T>(p: PromiseLike<{ data: T | null; error: any }>, nome: string): Promise<T> => { const { data, error } = await p; if (error) throw erroDoBanco(nome, error); return (data ?? []) as T; };
 
 function bancoSupabase(adm: Adm): Banco {
   return {
-    viagens: (dono) => ler(adm.from("viagens").select("*").eq("dono", dono).eq("estado", "ativa").order("ida").limit(50) as any, "viagens") as Promise<Viagem[]>,
+    viagens: (dono) => ler(adm.from("viagens").select(COLUNAS).eq("dono", dono).eq("estado", "ativa").order("ida").limit(50) as any, "viagens") as Promise<Viagem[]>,
+    compradas: (dono, dia) => ler(adm.from("viagens").select(COLUNAS + ",feito:bilhete->feito").eq("dono", dono).eq("estado", "comprada").or("ida.gte." + dia + ",volta.gte." + dia).order("ida").limit(50) as any, "viagens(compradas)") as Promise<Viagem[]>,
     precos: (dono, desde) => ler(adm.from("viagens_precos").select("id,viagem_id,em,chave,tipo,origem,consultas,estado,menor").eq("dono", dono).gte("em", desde).order("em", { ascending: false }).limit(1000) as any, "viagens_precos") as Promise<Preco[]>,
     async ultimo(viagem, chave, tipo) { const l = await ler(adm.from("viagens_precos").select("*").eq("viagem_id", viagem).eq("chave", chave).eq("tipo", tipo).eq("estado", "ok").order("em", { ascending: false }).limit(1) as any, "viagens_precos(ultimo)") as Preco[]; return l[0] ?? null; },
     async previa(dono, chave, desde) { const l = await ler(adm.from("viagens_precos").select("*").eq("dono", dono).eq("chave", chave).eq("tipo", "previa").eq("estado", "ok").gte("em", desde).order("em", { ascending: false }).limit(1) as any, "viagens_precos(previa)") as Preco[]; return l[0] ?? null; },
     async adotar(id, v, jeito) { const l = await ler(adm.from("viagens_precos").update({ viagem_id: v.id, tipo: "grupo", jeito } as never).eq("id", id).eq("dono", v.dono).eq("tipo", "previa").select("id") as any, "viagens_precos(adotar)") as unknown[]; return l.length === 1; },
     async usoHoje(dono, dia) { const { data, error } = await adm.from("viagens_uso").select("consultas").eq("dono", dono).eq("dia", dia).maybeSingle(); if (error) throw erroDoBanco("viagens_uso", error); return Number((data as any)?.consultas ?? 0); },
     async reservar(p, l) { const { data, error } = await adm.rpc("viagens_reservar", { p_linha: p, p_restam: l.restam, p_lida: l.lida, p_reserva: VI_PLANO.reserva, p_teto: VI_PLANO.maxDiaManual } as never); if (error || !data) throw erroDoBanco("viagens_reservar", error); return data as { id?: string; erro?: string }; },
-    async atual(id) { const { data, error } = await adm.from("viagens").select("*").eq("id", id).maybeSingle(); if (error) throw erroDoBanco("viagens(atual)", error); return data as Viagem | null; },
+    async atual(id) { const { data, error } = await adm.from("viagens").select(COLUNAS).eq("id", id).maybeSingle(); if (error) throw erroDoBanco("viagens(atual)", error); return data as unknown as Viagem | null; },
     async fechar(id, c) { const { error } = await adm.from("viagens_precos").update(c as never).eq("id", id); if (error) throw erroDoBanco("viagens_precos(fechar)", error); },
     async mudar(v, c) {   // o trajeto, as datas e as pessoas no filtro: se mudaram a viagem durante a consulta, não grava nada na busca nova
       const q = adm.from("viagens").update(c as never).eq("id", v.id).eq("origem", "{" + v.origem.join(",") + "}").eq("destino", "{" + v.destino.join(",") + "}").eq("ida", v.ida).eq("adultos", v.adultos).eq("criancas", v.criancas).eq("bebes", v.bebes);
@@ -85,7 +88,7 @@ Deno.serve(async (req) => {
       etapa = "rotina_senha"; const { data: ok, error } = await adm.rpc("rac_rotina_ok", { segredo: senha } as never); if (error) throw erroDoBanco("rac_rotina_ok", error);
       if (!senha || (ok as unknown) !== true) return json({ ok: false, erro: "nao_autenticado" }, 401);
       if (corpo.tipo !== "rodada") return json({ ok: false, erro: "entrada_invalida" }, 400);
-      etapa = "rotina_donos"; const donos = [...new Set((await ler(adm.from("viagens").select("dono").eq("estado", "ativa").limit(1000) as any, "viagens(donos)") as { dono: string }[]).map((x) => x.dono))], resultado: Record<string, unknown> = {};
+      etapa = "rotina_donos"; const donos = [...new Set((await ler(adm.from("viagens").select("dono").in("estado", ["ativa", "comprada"]).limit(1000) as any, "viagens(donos)") as { dono: string }[]).map((x) => x.dono))], resultado: Record<string, unknown> = {};
       for (const d of donos) {
         etapa = "rodada"; const { data: cfg } = await adm.from("ia_config").select("modo,acoes_reais").eq("dono", d).maybeSingle();
         const comIA = (cfg as any)?.modo === "REAL" && ((cfg as any)?.acoes_reais ?? []).includes("viagens.parecer");
@@ -102,10 +105,11 @@ Deno.serve(async (req) => {
       etapa = corpo.tipo; const { data: dono, error } = await eu.rpc("dono_da_casa"); if (error) throw erroDoBanco("dono_da_casa", error); if (!dono) return json({ ok: false, erro: "sem_permissao" }, 403);
       const d = dono as unknown as string; return json(corpo.tipo === "cota" ? await usoCota(d, contexto(adm)) : await previa(d, corpo.busca, contexto(adm)));
     }
-    if (typeof corpo.viagem !== "string" || !UUID.test(corpo.viagem) || !["consultar", "detalhe", "vizinhas"].includes(corpo.tipo as string)) return json({ ok: false, erro: "entrada_invalida" }, 400);
-    etapa = "viagem"; const { data: v, error: eV } = await eu.from("viagens").select("*").eq("id", corpo.viagem).maybeSingle(); if (eV) throw erroDoBanco("viagens(minha)", eV); if (!v) return json({ ok: false, erro: "nao_encontrada" }, 404);
+    if (typeof corpo.viagem !== "string" || !UUID.test(corpo.viagem) || !["consultar", "detalhe", "calendario", "hotel"].includes(corpo.tipo as string)) return json({ ok: false, erro: "entrada_invalida" }, 400);
+    etapa = "viagem"; const { data: v, error: eV } = await eu.from("viagens").select(COLUNAS).eq("id", corpo.viagem).maybeSingle(); if (eV) throw erroDoBanco("viagens(minha)", eV); if (!v) return json({ ok: false, erro: "nao_encontrada" }, 404);
     etapa = String(corpo.tipo); const ctx = contexto(adm);
-    return json(corpo.tipo === "consultar" ? await consultarAgora(v as Viagem, ctx) : corpo.tipo === "detalhe" ? await detalhar(v as Viagem, corpo.voo, ctx) : await vizinhas(v as Viagem, ctx));
+    const m = v as unknown as Viagem;
+    return json(corpo.tipo === "consultar" ? await consultarAgora(m, ctx) : corpo.tipo === "detalhe" ? await detalhar(m, corpo.voo, ctx) : corpo.tipo === "calendario" ? await calendario(m, corpo.noites, ctx) : await hoteis(m, corpo.lugar, ctx));
   } catch (e) {
     console.error(JSON.stringify(registroDeErro(etapa, e)));
     return json({ ok: false, erro: "interno" }, 500);

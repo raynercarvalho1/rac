@@ -1,9 +1,14 @@
-// Viagens: adaptador da SerpApi (engine google_flights; docs/viagens.md). Puro e testado (tests/viagens_servidor.test.mjs): o fetch vem injetado e nada aqui lê segredo sozinho.
+// Viagens: adaptador da SerpApi (google_flights, google_flights_calendar e google_hotels; docs/viagens.md). Puro e testado (tests/viagens_servidor.test.mjs): o fetch vem injetado e nada aqui lê segredo sozinho.
 // Só fala com https://serpapi.com/search.json e https://serpapi.com/account.json, só com os parâmetros da lista, nunca registra a chave nem a URL.
 // Regra de cobrança (a mesma da função radar): só busca bem-sucedida conta, mesmo vazia; 401/403, 429 e status "Error" não contam; o que não dá para saber fica como incerto e segura o crédito.
 
 export type Params = Record<string, string | number | boolean | undefined | null>;
-export const PERMITIDOS = ["departure_id", "arrival_id", "outbound_date", "return_date", "type", "adults", "children", "infants_on_lap", "currency", "gl", "hl", "deep_search", "departure_token", "booking_token"];
+/* cada busca só aceita os próprios parâmetros; sem "engine", é a de voos */
+export const PERMITIDOS: Record<string, string[]> = {
+  google_flights: ["departure_id", "arrival_id", "outbound_date", "return_date", "type", "adults", "children", "infants_on_lap", "currency", "gl", "hl", "deep_search", "departure_token", "booking_token"],
+  google_flights_calendar: ["departure_id", "arrival_id", "type", "date_range_start", "date_range_end", "round_trip_days", "adults", "children", "infants_on_lap", "currency", "gl", "hl"],
+  google_hotels: ["q", "check_in_date", "check_out_date", "adults", "children", "children_ages", "currency", "gl", "hl"],
+};
 export type Resposta = { ok: true; json: any; cobradas: 1 } | { ok: false; codigo: string; mensagem: string; cobradas: 0 | 1 };
 export type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 const SEM = /hasn't returned any results|no results|did not return any results/i;
@@ -13,10 +18,11 @@ export function limparSegredo(t: unknown, chave: string): string {
   return s.replace(/api_key=[^&\s"']+/gi, "api_key=[chave]").replace(/[\u0000-\u001f]/g, " ").slice(0, 180);
 }
 export function montarUrl(p: Params, chave: string): string {
-  const u = new URL("https://serpapi.com/search.json"); u.searchParams.set("engine", "google_flights");
-  for (const [k, v] of Object.entries(p)) {
+  const { engine: motor = "google_flights", ...resto } = p, lista = Object.hasOwn(PERMITIDOS, String(motor)) ? PERMITIDOS[String(motor)] : null; if (!lista) throw new Error("busca não permitida");
+  const u = new URL("https://serpapi.com/search.json"); u.searchParams.set("engine", String(motor));
+  for (const [k, v] of Object.entries(resto)) {
     if (v === undefined || v === null || v === "") continue;
-    if (!PERMITIDOS.includes(k)) throw new Error("parâmetro não permitido: " + k);
+    if (!lista.includes(k)) throw new Error("parâmetro não permitido: " + k);
     const s = String(v); if (s.length > 4500) throw new Error("parâmetro grande demais: " + k);
     u.searchParams.set(k, s);
   }

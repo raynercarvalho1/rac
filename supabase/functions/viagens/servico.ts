@@ -117,7 +117,7 @@ export async function parecer(v: Viagem, ctx: Ctx): Promise<string | null> {
   const h = await ctx.banco.ultimo(v.id, chave, "historico"), par = viPar(voo.de, voo.para), rota = await ctx.rota(par[0], par[1]).catch(() => null);
   const faixa = rota ? viFaixa(rota.q, viTrecho(voo.p, v)) : null;
   await ctx.banco.mudar(v, { parecer: { ...(p ?? {}), tentou: b.dia } });   // uma tentativa por dia, mesmo que a IA falhe
-  const r = await ctx.ia(v.dono, CHAVE_IA(v, b.dia), viParecerEntrada(v, voo, h?.serie?.dias ?? [], faixa, b.dia)); if (!r) return "sem resposta da IA";
+  const r = await ctx.ia(v.dono, CHAVE_IA(v, b.dia), viParecerEntrada(v, voo, h?.serie?.dias ?? [], faixa, b.dia, h)); if (!r) return "sem resposta da IA";
   await ctx.banco.mudar(v, { parecer: { ...r.resultado, dia: b.dia, tentou: b.dia, preco: u.menor, ia_uso_id: r.id } });
   return "guardado";
 }

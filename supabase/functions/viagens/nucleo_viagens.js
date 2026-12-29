@@ -21,6 +21,11 @@
   function viFaixa(q,x){var p=viPct(q,x);if(p==null)return null;var f=viFaixas(q);return Object.assign({pct:p,faixa:x<=f.otimo?"otimo":x<=f.bom?"bom":x<=f.caro?"normal":"caro"},f)}
   function viTrecho(total,v){total=viN(total);if(!(total>0))return null;var ass=(+v.adultos||0)+(+v.criancas||0),pag=ass+(+v.bebes||0)*VI_COLO,tr=v.volta?2:1;if(!(ass>0))return null;
     return Math.max(1,Math.round((total/tr-ass*VI_TAXA)/pag))}
+  function viAssentos(v){return Math.max(1,(+v.adultos||0)+(+v.criancas||0))}
+  function viTipico(v,voo,hist){var t=hist&&(hist.tipico||hist.serie&&hist.serie.tipico),p=voo&&viN(voo.p);if(!p||!Array.isArray(t)||!(viN(t[0])>0)||!(viN(t[1])>t[0]))return null;
+    if(hist.aero_de&&voo.de&&(hist.aero_de!==voo.de||hist.aero_para!==voo.para))return null;
+    var n=viAssentos(v),de=Math.round(t[0]*n),ate=Math.round(t[1]*n),f=(p-de)/(ate-de);
+    return {de:de,ate:ate,nivel:p<=de?"abaixo":p>ate?"acima":f<=0.2?"piso":"normal",pos:Math.round(p<=de?Math.max(3,20-(de-p)/de*40):p>ate?Math.min(97,80+(p-ate)/ate*40):20+60*f)}}
   function viPar(a,b){return a<b?[a,b]:[b,a]}
   function viHora(t){var m=/(\d{4}-\d{2}-\d{2}) (\d{1,2}):(\d{2})/.exec(String(t||""));return m?{d:m[1],h:("0"+m[2]).slice(-2)+":"+m[3]}:null}
   function viVoo(f){if(!f||!(viN(f.price)>0)||!Array.isArray(f.flights)||!f.flights.length)return null;
@@ -58,9 +63,10 @@
     return {titulo:t.slice(0,140),corpo:c.trim().slice(0,400),url:"./#viagens/v/"+v.id,tag:"viagem-"+v.id}}
   function viVizinhas(v,hoje){var l=[[-1,-1],[1,1],[-1,0],[0,1],[1,0],[0,-1]];if(!v.volta)l=[[-1],[1],[-2],[2]];
     return l.map(function(x){return {ida:viSoma(v.ida,x[0]),volta:v.volta?viSoma(v.volta,x[1]):null}}).filter(function(x){return x.ida>hoje&&(!x.volta||x.volta>=x.ida)}).slice(0,4)}
-  function viParecerEntrada(v,voo,serie,faixa,hoje){var dias=viDias(hoje,v.ida),l=["Viagem de "+(voo?voo.de:v.origem.join(" ou "))+" para "+v.destino.join(" ou ")+", ida "+v.ida+(v.volta?", volta "+v.volta:", só ida")+", "+viQuem(v)+".","Faltam "+dias+" dias para a ida.","Preço de hoje para o grupo: "+viReais(voo&&voo.p)+(voo?" ("+voo.cia.join(" e ")+")":"")+"."];
+  function viParecerEntrada(v,voo,serie,faixa,hoje,hist){var dias=viDias(hoje,v.ida),l=["Viagem de "+(voo?voo.de:v.origem.join(" ou "))+" para "+v.destino.join(" ou ")+", ida "+v.ida+(v.volta?", volta "+v.volta:", só ida")+", "+viQuem(v)+".","Faltam "+dias+" dias para a ida.","Preço de hoje para o grupo: "+viReais(voo&&voo.p)+(voo?" ("+voo.cia.join(" e ")+")":"")+"."];
     var s=(serie||[]).filter(function(x){return x&&viN(x[1])>0});
     if(s.length>1){var vs=s.map(function(x){return x[1]}),u=vs[vs.length-1],d7=vs[Math.max(0,vs.length-8)];l.push("Últimos "+s.length+" dias destas datas (1 adulto): menor "+viReais(Math.min.apply(null,vs))+", maior "+viReais(Math.max.apply(null,vs))+", há 7 dias "+viReais(d7)+", último "+viReais(u)+".")}
+    var tp=viTipico(v,voo,hist);if(tp)l.push("Faixa que o Google considera normal para estas datas, no total do grupo: de "+viReais(tp.de)+" a "+viReais(tp.ate)+". O preço de hoje está "+{abaixo:"abaixo dela",piso:"dentro dela, perto do menor valor",normal:"dentro dela",acima:"acima dela"}[tp.nivel]+".");
     if(faixa)l.push("No ano, a rota: tarifa por adulto e trecho hoje "+viReais(viTrecho(voo.p,v))+"; menor "+viReais(faixa.menor)+", 10% mais baratas até "+viReais(faixa.otimo)+", 25% até "+viReais(faixa.bom)+", meio "+viReais(faixa.meio)+", 25% mais caras acima de "+viReais(faixa.caro)+". Faixa de hoje: "+VI_FAIXA[faixa.faixa].n+" (percentil "+faixa.pct+").");
     if(viN(v.alvo)>0)l.push("Preço-alvo do dono: "+viReais(v.alvo)+".");return l.join("\n")}
 export { viVoos, viMelhores, viFalta, viSerieGoogle, viPorDia, viProxima, viAviso, viPendente, viAvisoTexto, viChave, viVizinhas, viParecerEntrada, viFaixa, viTrecho, viPar, viBrasilia, VI_PLANO };

@@ -1,6 +1,7 @@
 /* Dia a Dia RAC — Viagens, feriados do ano (29/12/2026; docs/viagens.md): a casa diz só para onde quer ir e o RAC lê a passagem mais barata em cada feriado dos próximos 12 meses.
    Usa as utilidades e o estado (VJ) de js/viagens.js. Datas, fila e comparação no núcleo (NUCLEO.viFer*); aqui só tela. Quem consulta é a função viagens, dentro da cota do mês. */
 
+  var VJ_FER_ERRO={limite_dia:"As consultas de hoje acabaram. O RAC lê o resto sozinho nos próximos dias.",sem_cota:"As consultas grátis deste mês acabaram. O RAC continua sozinho quando elas voltarem, no dia 1º.",guardadas:"O que resta de consultas neste mês fica para as viagens que vocês acompanham. O RAC lê o resto dos feriados sozinho, aos poucos."};
   function vjFer(){return VJ.fer||(VJ.fer={det:{},por:"destino"})}
   function vjFerLeituras(){return VJ.d.precos.filter(function(p){return p.tipo==="feriado"})}
   function vjFerFalta(){return NUCLEO.viFerFila(VJ.d.destinos,vjFerLeituras(),Date.now()).filter(function(x){return x.novo})}
@@ -8,9 +9,10 @@
   /* lê o que nunca foi lido, de 3 em 3, até acabar ou a cota do dia chegar; fechou a tela, a rotina de hora em hora termina */
   function vjFerLer(){var S=vjFer();if(S.lendo||!VJ.d||!vjFerFalta().length)return;S.lendo=true;S.erro=null;S.voltas=0;vjDesenhar();
     function para(e){S.lendo=false;S.erro=e||null;vjDesenhar()}
+    /* os destinos voltam junto: o outro aparelho pode ter mudado a lista. Nada lido e ainda falta aqui: para, sem chamar de novo sozinho */
     function vez(){vjFuncao({tipo:"feriados"}).then(function(r){VJ.uso=null;
-      return Promise.resolve(SB.from("viagens_precos").select("id,viagem_id,em,chave,tipo,ida,volta,consultas,estado,menor,jeito,aero_de,aero_para").eq("tipo","feriado").order("em",{ascending:false}).limit(1000)).then(sbOk).then(function(l){
-        VJ.d.precos=VJ.d.precos.filter(function(p){return p.tipo!=="feriado"}).concat(l||[]);if(!r||!r.ok)return para(r&&r.erro||"rede");if(!r.faltam||!r.feitos||++S.voltas>30)return para();vjDesenhar();vez()})}).catch(function(e){logErro("viagens",e);para("rede")})}
+      return Promise.all([SB.from("viagens_destinos").select("*").order("criado_em").order("id"),SB.from("viagens_precos").select("id,viagem_id,em,chave,tipo,ida,volta,consultas,estado,menor,jeito,aero_de,aero_para").eq("tipo","feriado").order("em",{ascending:false}).limit(1000)]).then(function(a){var l=sbOk(a[1]);VJ.d.destinos=sbOk(a[0])||[];
+        VJ.d.precos=VJ.d.precos.filter(function(p){return p.tipo!=="feriado"}).concat(l||[]);if(!r||!r.ok)return para(r&&r.erro||"rede");if(!r.faltam||!r.feitos||++S.voltas>30)return para(vjFerFalta().length?"parado":null);vjDesenhar();vez()})}).catch(function(e){logErro("viagens",e);para("rede")})}
     vez()}
 
   /* ---------- a página ---------- */
@@ -18,8 +20,8 @@
     corpo.appendChild(vjFerDestinos(ds));if(!ds.length)return;
     if(S.lendo||Q.lidos<Q.total){var falta=vjFerFalta().length;
       if(!S.lendo&&!S.erro&&falta)setTimeout(vjFerLer,0);
-      var b=S.erro&&S.erro!=="limite_dia"&&S.erro!=="sem_cota"?rkBtn("sec","Tentar agora"):null;if(b)b.onclick=vjFerLer;
-      corpo.appendChild(rkAlerta(S.erro?"aviso":"info","Levantamento: "+Q.lidos+" de "+Q.total+" lidos",S.erro?(S.erro==="limite_dia"||S.erro==="sem_cota"?"As consultas de hoje acabaram. O RAC lê o resto sozinho nos próximos dias.":VJ_ERRO[S.erro]||"A fonte de preços não respondeu agora. O RAC tenta de novo sozinho."):S.lendo?"Lendo três feriados por vez, cerca de um minuto cada vez. Pode sair daqui: o que faltar o RAC lê sozinho.":"O RAC lê o que falta sozinho, aos poucos.",b?h("div",{class:"vj-acoes"},b):null))}
+      var b=S.erro&&!VJ_FER_ERRO[S.erro]?rkBtn("sec","Tentar agora"):null;if(b)b.onclick=vjFerLer;
+      corpo.appendChild(rkAlerta(S.erro?"aviso":"info","Levantamento: "+Q.lidos+" de "+Q.total+" lidos",S.erro?(VJ_FER_ERRO[S.erro]||VJ_ERRO[S.erro]||"A fonte de preços não respondeu agora. O RAC tenta de novo sozinho."):S.lendo?"Lendo três feriados por vez, cerca de um minuto cada vez. Pode sair daqui: o que faltar o RAC lê sozinho.":"O RAC lê o que falta sozinho, aos poucos.",b?h("div",{class:"vj-acoes"},b):null))}
     if(Q.melhor){var m=Q.melhor;corpo.appendChild(rkCard("O feriado mais barato do ano",h("div",{class:"rac-pilha"},h("b",{class:"rac-t-num",text:vjR(m.p)}),h("p",{class:"rac-t-cartao",text:m.d.nome+" · "+m.f.nome}),h("p",{class:"rac-t-sec",text:vjFerDatas(m.f)}),h("div",{class:"vj-acoes"},vjFerSeguir(m,"pri"))),
       {origem:"Passagens de ida e volta para "+NUCLEO.viQuem(m.d)+", com taxas"+(Q.lidos<Q.total?", entre os "+Q.lidos+" já lidos.":".")}))}
     var modos=h("div",{class:"vj-chips",role:"group","aria-label":"Como mostrar"},[["destino","Por destino"],["feriado","Por feriado"]].map(function(o){var c=h("button",{type:"button",class:"rac-chip","aria-pressed":S.por===o[0]?"true":"false",text:o[1]});c.onclick=function(){S.por=o[0];vjDesenhar()};return c}));if(ds.length>1)corpo.appendChild(modos);
@@ -29,7 +31,7 @@
     corpo.appendChild(rkCard("Como o RAC escolhe as datas",h("div",{class:"rac-pilha"},h("p",{class:"rac-t-sec",text:"Ida na véspera da folga e volta no último dia dela, emendando quando o feriado cai no meio da semana. Quer outras datas? Toque em Acompanhar e mude: o calendário de preços da viagem mostra os dias vizinhos."}),
       fut.length?h("p",{class:"rac-t-sec",text:"Ainda não estão à venda: "+fut.map(function(f){return f.nome+" (por volta de "+NUCLEO.viDM(f.abre)+")"}).join(", ")+". O RAC lê sozinho quando abrir."}):null,
       fds.length?h("p",{class:"rac-t-sec",text:"Caem no fim de semana e não dão folga a mais: "+fds.map(function(f){return f.nome+" ("+NUCLEO.viDS(f.dia)+")"}).join(", ")+"."}):null,
-      h("p",{class:"rac-t-legenda",text:"Cada preço é uma consulta ao Google Flights. O RAC relê a cada "+NUCLEO.VI_PLANO.relerFeriado+" dias e avisa no celular quando a passagem de um feriado baixa 10% ou mais. Para vigiar todo dia, use Acompanhar."})),{variante:"plano"}))}
+      h("p",{class:"rac-t-legenda",text:"Cada preço é uma consulta ao Google Flights. O RAC relê a cada "+NUCLEO.VI_PLANO.relerFeriado+" dias, ou um pouco mais quando as viagens acompanhadas precisam das consultas, e avisa no celular quando a passagem de um feriado baixa 10% ou mais. Para vigiar todo dia, use Acompanhar."})),{variante:"plano"}))}
   function vjFerCartao(tit,sub,l,nome,datas){var S=vjFer(),n=0;return rkCard(tit,h("div",{class:"vj-cont"},l.map(function(c){var on=c.p!=null&&n++===0&&l.length>1;
       if(!c.u)return h("div",{class:"vj-fer-l"},h("div",{class:"vj-custo-c"},h("b",{class:"rac-t-cartao",text:nome(c)}),datas?h("span",{class:"rac-t-sec",text:vjFerDatas(c.f)}):null),h("span",{class:"rac-t-legenda",text:c.lendo||S.lendo&&!c.vazio&&!c.falhou?"lendo…":c.vazio?"sem voo achado":c.falhou?"não respondeu; tenta de novo":"a ler"}));
       var b=NUCLEO.viFerBusca(c.d,c.f),a=vjAno(c.u.aero_de,c.u.aero_para),fx=a?NUCLEO.viFaixa(a.q,NUCLEO.viTrecho(c.p,b)):null,
@@ -65,7 +67,7 @@
     B.appendChild(st);if(ds.length)B.appendChild(vjFerQuem(ds));return rkCard("Seus destinos",B)}
   /* quem vai e de onde sai valem para todos os destinos: só assim dá para comparar um com o outro */
   function vjFerQuem(ds){var S=vjFer(),F=S.form||(S.form=vjFerPadrao()),p=vjFerPadrao(),err=h("p",{class:"vj-erro",role:"alert"}),ok=rkBtn("sec","Salvar e refazer o levantamento"),nada=function(){},or=vjAeros("De onde sai",F.origem,["VCP","CGH","GRU"],nada);
-    ok.onclick=function(){var j=function(x){return x.origem.slice().sort().join()+[x.adultos,x.criancas,x.bebes].join()};if(!F.origem.length){err.textContent="Escolha de onde sai.";return}if(F.bebes>F.adultos){err.textContent="Cada bebê de colo precisa de um adulto.";return}
+    ok.onclick=function(){var j=function(x){return x.origem.slice().sort().join()+[x.adultos,x.criancas,x.bebes].join()};if(!F.origem.length){err.textContent="Escolha de onde sai.";return}if(F.adultos+F.criancas+F.bebes>9){err.textContent="A busca aceita até 9 pessoas.";return}if(F.bebes>F.adultos){err.textContent="Cada bebê de colo precisa de um adulto.";return}
       if(ds.some(function(d){return d.destino.some(function(x){return F.origem.indexOf(x)>=0})})){err.textContent="Um dos destinos é igual ao aeroporto de saída.";return}
       if(j(F)===j(p)&&F.malas===p.malas){S.quem=false;S.form=null;vjDesenhar();return}
       ok.disabled=true;var n={origem:F.origem.slice(),adultos:F.adultos,criancas:F.criancas,bebes:F.bebes,malas:F.malas};

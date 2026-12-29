@@ -1,8 +1,8 @@
 -- 120 · Viagens: destinos da casa e o levantamento da passagem em cada feriado (29/12/2026; docs/viagens.md).
--- PENDENTE. Pode rodar de novo sem erro. Depende da 116, da 118 e da 119 (reexecutou uma delas? rode esta logo depois).
+-- APLICADA em 29/12/2026 (conferida por leitura). Pode rodar de novo sem erro. Depende da 116, da 118 e da 119 (reexecutou uma delas? rode esta logo depois).
 -- viagens_destinos = para onde a casa quer ir, de onde sai e quem vai. Dono e casa escrevem; o preço de cada feriado é uma linha de viagens_precos sem viagem (tipo 'feriado'), que só o servidor escreve, pela mesma porta e na mesma cota (viagens_reservar).
 -- Leitura de feriado sai depois de 120 dias. RLS e trava "mfa" iguais às das outras tabelas de Viagens; nada para anon.
--- Rollback: delete from public.viagens_precos where tipo = 'feriado'; rodar de novo os checks de viagens_precos e a viagens_reservar da 118 e da 119; delete from public.seguranca_catalogo where tabela = 'viagens_destinos'; drop table public.viagens_destinos.
+-- Rollback: delete from public.viagens_precos where tipo = 'feriado'; rodar de novo os checks de viagens_precos e a viagens_reservar da 118 e da 119; delete from public.seguranca_catalogo where tabela = 'viagens_destinos'; drop table public.viagens_destinos; drop function public.viagens_destinos_teto().
 begin;
 create table if not exists public.viagens_destinos (
   id         uuid primary key default gen_random_uuid(),
@@ -25,6 +25,16 @@ drop policy if exists "mfa" on public.viagens_destinos;
 create policy "mfa" on public.viagens_destinos as restrictive for all to authenticated using ((select public.rac_aal_ok())) with check ((select public.rac_aal_ok()));
 drop policy if exists "casa" on public.viagens_destinos;
 create policy "casa" on public.viagens_destinos for all to authenticated using (dono = (select public.dono_da_casa())) with check (dono = (select public.dono_da_casa()));
+-- até 8 destinos por dono (o mesmo teto do site): cada um custa umas 9 consultas da cota grátis
+create or replace function public.viagens_destinos_teto() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('viagens_destinos' || new.dono::text, 0));
+  if (select count(*) from public.viagens_destinos where dono = new.dono) >= 8 then raise exception 'limite_destinos' using errcode = '23514'; end if;
+  return new;
+end $$;
+revoke all on function public.viagens_destinos_teto() from public, anon, authenticated;
+drop trigger if exists viagens_destinos_teto on public.viagens_destinos;
+create trigger viagens_destinos_teto before insert on public.viagens_destinos for each row execute function public.viagens_destinos_teto();
 revoke all on public.viagens_destinos from public, anon, authenticated, service_role;
 grant select, delete on public.viagens_destinos to authenticated;
 grant insert (id, nome, origem, destino, adultos, criancas, bebes, malas) on public.viagens_destinos to authenticated;

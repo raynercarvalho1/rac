@@ -5,7 +5,7 @@
   function norm(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
   var VI_TAXA=49;             /* taxa de embarque doméstica média por trecho (30 aeroportos, 2026; Melhores Destinos): sai do preço de hoje para comparar com a ANAC */
   var VI_COLO=0.1;            /* bebê de colo paga até 10% da tarifa do adulto em voo doméstico */
-  var VI_PLANO={reserva:30,maxDia:8,maxDiaManual:40,maxDiaFeriados:30,destinos:8,relerFeriado:15};   /* consultas da SerpApi por mês guardadas para o Radar de Preços; teto por dia da rotina; teto por dia com as manuais; até onde o levantamento dos feriados vai num dia (sobra para as viagens); destinos lidos por casa; dias até reler um feriado */
+  var VI_PLANO={reserva:30,maxDia:8,maxDiaManual:40,maxDiaFeriados:30,destinos:8,relerFeriado:15,viagensDia:2};   /* consultas da SerpApi por mês guardadas para o Radar de Preços; teto por dia da rotina; teto por dia com as manuais; até onde o levantamento dos feriados vai num dia (sobra para as viagens); destinos lidos por casa; dias até reler um feriado; consultas por dia guardadas para as viagens acompanhadas */
   var VI_FAIXA={otimo:{n:"Ótimo preço",selo:"ok"},bom:{n:"Bom preço",selo:"ok"},normal:{n:"Preço normal",selo:"info"},caro:{n:"Caro",selo:"aviso"}};
   function viN(x){var n=typeof x==="string"&&x.trim()!==""?+x:x;return typeof n==="number"&&isFinite(n)?n:null}
   function viR2(x){return Math.round(x*100)/100}
@@ -61,8 +61,10 @@
   function viTemPref(pref,volta){pref=pref||{};return !!(pref.direto||(volta?pref.volta_de||pref.volta_ate:pref.ida_de||pref.ida_ate)||viCias(pref).length)}
   function viMelhores(voos,pref){var l=voos||[];return {menor:l[0]||null,jeito:viTemPref(pref)?l.filter(function(x){return !viFalta(x,pref).length})[0]||null:null}}
   function viSerieGoogle(ins){return ((ins&&ins.price_history)||[]).filter(function(x){return Array.isArray(x)&&viN(x[0])>0&&viN(x[1])>0}).map(function(x){return [viBrasilia(x[0]*1000).dia,Math.round(x[1])]}).slice(-90)}
-  function viPorDia(restam,agora){if(viN(restam)==null)return 0;var b=viBrasilia(agora),fim=new Date(Date.UTC(+b.dia.slice(0,4),+b.dia.slice(5,7),0)).getUTCDate(),faltam=fim-(+b.dia.slice(8,10))+1;
-    return Math.max(0,Math.min(VI_PLANO.maxDia,Math.floor((restam-VI_PLANO.reserva)/faltam)))}
+  function viDiasDoMes(agora){var b=viBrasilia(agora);return new Date(Date.UTC(+b.dia.slice(0,4),+b.dia.slice(5,7),0)).getUTCDate()-(+b.dia.slice(8,10))+1}
+  function viPorDia(restam,agora){if(viN(restam)==null)return 0;return Math.max(0,Math.min(VI_PLANO.maxDia,Math.floor((restam-VI_PLANO.reserva)/viDiasDoMes(agora))))}
+  function viSobra(restam,agora){return Math.max(0,(viN(restam)||0)-VI_PLANO.reserva-VI_PLANO.viagensDia*viDiasDoMes(agora))}
+  function viFerParte(porDia,temViagem){return temViagem?Math.floor(porDia/2):porDia}
   function viProxima(viagens,precos,porDia,usadasHoje,agora){var b=viBrasilia(agora),desl=(+b.dia.slice(8,10)*7)%4;
     var ativas=(viagens||[]).filter(function(v){return v.estado==="ativa"&&v.ida>b.dia});if(!ativas.length||!(porDia>0))return null;
     var l=ativas.map(function(v){var k=viChave(v),p=(precos||[]).filter(function(x){return x.viagem_id===v.id&&x.chave===k}),t=function(tipo,ok){return p.filter(function(x){return x.tipo===tipo&&(!ok||x.estado==="ok")}).map(function(x){return Date.parse(x.em)}).sort(function(a,c){return c-a})[0]||0};
@@ -107,7 +109,7 @@
       if(ref&&c.p<=ref*0.9){n[c.chave]=ref;o.push({d:d,f:c.f,chave:c.chave,de:ref,p:c.p,pct:Math.round((1-c.p/ref)*100)})}else n[c.chave]=ref?Math.max(ref,c.p):c.p});
       if(JSON.stringify(Object.keys(n).sort().map(function(k){return [k,n[k]]}))!==JSON.stringify(Object.keys(velho).sort().map(function(k){return [k,viN(velho[k])]})))r[d.id]=n});
     return {refs:r,quedas:o.sort(function(a,b){return b.pct-a.pct})}}
-  function viFerAviso(x){return {titulo:x.d.nome+" · "+x.f.nome+": baixou "+x.pct+"%",corpo:"Passagens de ida e volta por "+viReais(x.p)+". Eram "+viReais(x.de)+".",url:"./#viagens/feriados",tag:"feriado-"+x.d.id.slice(0,8)+"-"+x.f.k}}
+  function viFerAviso(x){return {titulo:"📉 "+x.d.nome+": passagem de feriado baixou "+x.pct+"%",corpo:"Passagens de ida e volta por "+viReais(x.p)+". Eram "+viReais(x.de)+".",url:"./#viagens/feriados",tag:"feriado-"+x.d.id.slice(0,8)+"-"+x.f.k}}
   function viFerQuadro(destinos,leituras,agora){var fs=viFeriados(viBrasilia(agora).dia),c=[];(destinos||[]).slice(0,VI_PLANO.destinos).forEach(function(d){fs.forEach(function(f){if(f.fds)return;var k=viChave(viFerBusca(d,f)),l=viFerLeitura(leituras,k,agora);c.push({d:d,f:f,chave:k,u:l.u,p:l.u?+l.u.menor:null,vazio:l.vazio,lendo:l.lendo,falhou:!l.ult&&!l.lendo&&l.tentou>0})})});
     var ord=function(a,b){return (a.p==null)-(b.p==null)||(a.p||0)-(b.p||0)||(a.f.dia<b.f.dia?-1:a.f.dia>b.f.dia?1:0)};c.sort(ord);
     return {feriados:fs,celulas:c,melhor:c.length&&c[0].p!=null?c[0]:null,lidos:c.filter(function(x){return x.u||x.vazio}).length,total:c.filter(function(x){return !x.f.abre}).length}}
@@ -129,4 +131,4 @@
     var tp=viTipico(v,voo,hist);if(tp)l.push("Faixa que o Google considera normal para estas datas, no total do grupo: de "+viReais(tp.de)+" a "+viReais(tp.ate)+". O preço de hoje está "+{abaixo:"abaixo dela",piso:"dentro dela, perto do menor valor",normal:"dentro dela",acima:"acima dela"}[tp.nivel]+".");
     if(faixa)l.push("No ano, a rota: tarifa por adulto e trecho hoje "+viReais(viTrecho(voo.p,v))+"; menor "+viReais(faixa.menor)+", 10% mais baratas até "+viReais(faixa.otimo)+", 25% até "+viReais(faixa.bom)+", meio "+viReais(faixa.meio)+", 25% mais caras acima de "+viReais(faixa.caro)+". Faixa de hoje: "+VI_FAIXA[faixa.faixa].n+" (percentil "+faixa.pct+").");
     if(viN(v.alvo)>0)l.push("Preço-alvo do dono: "+viReais(v.alvo)+".");return l.join("\n")}
-export { viVoos, viVooId, viGuardar, viVendas, viDetalhes, viDetalheDe, viPorDetalhe, viConferir, viMelhores, viFalta, viSerieGoogle, viPorDia, viProxima, viAviso, viPendente, viAvisoTexto, viChave, viCalChave, viCalFaixa, viCalCobre, viCalendario, viNoites, viFerFila, viFerQuedas, viFerAviso, viLugar, viHoteis, viLembretes, viParecerEntrada, viFaixa, viTrecho, viPar, viBrasilia, VI_PLANO };
+export { viVoos, viVooId, viGuardar, viVendas, viDetalhes, viDetalheDe, viPorDetalhe, viConferir, viMelhores, viFalta, viSerieGoogle, viPorDia, viProxima, viAviso, viPendente, viAvisoTexto, viChave, viCalChave, viCalFaixa, viCalCobre, viCalendario, viNoites, viFerFila, viFerQuedas, viFerAviso, viSobra, viFerParte, viLugar, viHoteis, viLembretes, viParecerEntrada, viFaixa, viTrecho, viPar, viBrasilia, VI_PLANO };

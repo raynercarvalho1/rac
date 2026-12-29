@@ -1,5 +1,5 @@
 // Viagens: o que a função faz com o banco, a SerpApi, o aviso e a IA, tudo injetado (tests/viagens_servidor.test.mjs). As regras (faixas, avisos, plano de consultas) são as do núcleo.
-import { VI_PLANO, viAviso, viAvisoTexto, viBrasilia, viCalChave, viCalCobre, viCalendario, viCalFaixa, viChave, viConferir, viDetalheDe, viDetalhes, viFaixa, viFalta, viFerAviso, viFerFila, viFerQuedas, viGuardar, viHoteis, viLembretes, viLugar, viMelhores, viNoites, viPar, viParecerEntrada, viPendente, viPorDetalhe, viPorDia, viProxima, viSerieGoogle, viTrecho, viVendas, viVooId, viVoos } from "./nucleo_viagens.js";
+import { VI_PLANO, viAviso, viAvisoTexto, viBrasilia, viCalChave, viCalCobre, viCalendario, viCalFaixa, viChave, viConferir, viDetalheDe, viDetalhes, viFaixa, viFalta, viFerAviso, viFerFila, viFerQuedas, viFerParte, viSobra, viGuardar, viHoteis, viLembretes, viLugar, viMelhores, viNoites, viPar, viParecerEntrada, viPendente, viPorDetalhe, viPorDia, viProxima, viSerieGoogle, viTrecho, viVendas, viVooId, viVoos } from "./nucleo_viagens.js";
 import type { Params, Resposta } from "./serpapi.ts";
 
 export type Viagem = {
@@ -14,7 +14,7 @@ export type Limite = { restam: number; lida: string };                          
 export type Banco = {
   viagens(dono: string): Promise<Viagem[]>;                                      // as ativas
   compradas(dono: string, dia: string): Promise<Viagem[]>;                       // as compradas que ainda não acabaram, com o que já foi marcado na lista (feito); nunca o localizador
-  precos(dono: string, desde: string): Promise<Preco[]>;                         // sem as listas de voos
+  precos(dono: string, desde: string, tipo?: string): Promise<Preco[]>;                         // sem as listas de voos
   ultimo(viagem: string, chave: string, tipo: string): Promise<Preco | null>;    // a última leitura ok, inteira
   previa(dono: string, chave: string, desde: string): Promise<Preco | null>;     // a última prévia ok (sem viagem) desta mesma busca
   adotar(id: string, v: Viagem, jeito: number | null): Promise<boolean>;         // a prévia vira a primeira leitura da viagem; false = outra já levou
@@ -112,14 +112,14 @@ export async function rodada(dono: string, ctx: Ctx): Promise<Record<string, unk
     const muda: Record<string, unknown> = {}; if (q === "mandar") { const r = await mandar(v, v.pendente, v.pendente.texto, ctx, muda); out.guardado = r.texto; if (!r.ok) continue; } else muda.pendente = null;   // falhou: fica guardado e tenta na próxima rodada
     await ctx.banco.mudar(v, muda); Object.assign(v, muda);
   }
+  const fs = ds.length ? await ctx.banco.precos(dono, new Date(agora - 120 * 864e5).toISOString(), "feriado") : [];
   const lida = new Date(ctx.agora()).toISOString(), c = await ctx.cota(); if (!c) { out.cota = "indisponível"; } else {
-    const porDia = viPorDia(c.restam, agora), hoje = gastas(ps, b.dia, "rotina"), p = viProxima(vs, ps, porDia, hoje, agora) as { viagem: Viagem; tipo: string } | null;
+    /* os feriados têm a parte deles no dia e as viagens a delas: um não tira a vez do outro. Sem nada a ler nos feriados, o dia volta inteiro para as viagens */
+    const porDia = viPorDia(c.restam, agora), hoje = gastas(ps, b.dia, "rotina"), f = ds.length ? (viFerFila(ds, fs, agora) as Item[])[0] : undefined, ja = gastas(fs, b.dia, "rotina"), parte = viFerParte(porDia, !!vs.length), separa = f ? Math.max(parte, ja) : ja;
+    const p = viProxima(vs, ps, Math.max(0, porDia - separa), hoje - ja, agora) as { viagem: Viagem; tipo: string } | null;
     out.restam = c.restam; out.porDia = porDia;
     if (p) { const r: any = p.tipo === "historico" ? await lerHistorico(p.viagem, "rotina", ctx, { restam: c.restam, lida }) : await lerGrupo(p.viagem, "rotina", ctx, { restam: c.restam, lida }); delete r.json; delete r.voos; out.consulta = { tipo: p.tipo, ...r }; }
-    else if (ds.length && hoje < porDia) {   // os feriados usam a hora em que nenhuma viagem precisa de consulta, e no máximo metade do dia quando há viagem acompanhada
-      const f = (viFerFila(ds, ps, agora) as Item[])[0], ja = gastas(ps.filter((x) => x.tipo === "feriado"), b.dia, "rotina");
-      if (f && (!vs.length || ja < Math.ceil(porDia / 2))) out.consulta = { tipo: "feriado", ...await lerFeriado(dono, f, "rotina", ctx, { restam: c.restam, lida }) };
-    }
+    else if (f && hoje < porDia && ja < Math.floor(parte * (b.hora + 1) / 24)) out.consulta = { tipo: "feriado", ...await lerFeriado(dono, f, "rotina", ctx, { restam: c.restam, lida }) };
   }
   if (ds.length && b.hora >= 7) { const r = await avisarQuedas(dono, ds, ctx).catch((e) => "falhou: " + String((e as Error)?.message ?? e).slice(0, 80)); if (r) out.queda = r; }
   if (ctx.ia) { vs = (await ctx.banco.viagens(dono)).filter((v) => v.estado === "ativa" && v.ida > b.dia); for (const v of vs) { const r = await parecer(v, ctx).catch((e) => "falhou: " + String((e as Error)?.message ?? e).slice(0, 80)); if (r) { out.parecer = r; break; } } }
@@ -193,16 +193,17 @@ async function lerFeriado(dono: string, f: Item, origem: string, ctx: Ctx, lim: 
 }
 /* a passagem de um feriado baixou 10% ou mais: das 7h em diante, um aviso por rodada, o da maior queda. A referência só baixa quando o aviso sai */
 async function avisarQuedas(dono: string, ds: Destino[], ctx: Ctx): Promise<string | null> {
-  const agora = ctx.agora(), r = viFerQuedas(ds, await ctx.banco.precos(dono, new Date(agora - 40 * 864e5).toISOString()), agora) as { refs: Record<string, Record<string, number>>; quedas: any[] }, x = r.quedas[0]; let out: string | null = null;
+  const agora = ctx.agora(), r = viFerQuedas(ds, await ctx.banco.precos(dono, new Date(agora - 120 * 864e5).toISOString(), "feriado"), agora) as { refs: Record<string, Record<string, number>>; quedas: any[] }, x = r.quedas[0]; let out: string | null = null;
   if (x) try { out = await ctx.avisar(dono, "preco", viFerAviso(x) as any); r.refs[x.d.id] = { ...(r.refs[x.d.id] ?? x.d.avisado ?? {}), [x.chave]: x.p }; } catch (e) { out = "falhou: " + String((e as Error)?.message ?? e).slice(0, 80); }
   for (const id of Object.keys(r.refs)) await ctx.banco.marcarDestino(id, r.refs[id]); return out;
 }
 /* a tela pede de novo enquanto houver o que ler: até 3 feriados por vez, ao mesmo tempo, para caber no tempo da função. Só o que nunca foi lido; reler é da rotina */
 export async function feriados(dono: string, ctx: Ctx): Promise<Record<string, unknown>> {
-  const ds = await ctx.banco.destinos(dono), agora = ctx.agora(), fila = (viFerFila(ds, await ctx.banco.precos(dono, new Date(agora - 40 * 864e5).toISOString()), agora) as Item[]).filter((x) => x.novo); if (!fila.length) return { ok: true, feitos: 0, faltam: 0 };
+  const ds = await ctx.banco.destinos(dono), agora = ctx.agora(), fila = (viFerFila(ds, await ctx.banco.precos(dono, new Date(agora - 120 * 864e5).toISOString(), "feriado"), agora) as Item[]).filter((x) => x.novo); if (!fila.length) return { ok: true, feitos: 0, faltam: 0 };
   const cabe = VI_PLANO.maxDiaFeriados - await ctx.banco.usoHoje(dono, viBrasilia(agora).dia); if (cabe < 1) return { ok: false, erro: "limite_dia", faltam: fila.length };
   const lim = await podeGastar(dono, 1, ctx); if (typeof lim === "string") return { ok: false, erro: lim, faltam: fila.length };
-  const vez = fila.slice(0, Math.min(3, cabe)), r = await Promise.all(vez.map((f) => lerFeriado(dono, f, "manual", ctx, lim).catch(() => ({ ok: false, erro: "interno" } as { ok: boolean; erro?: string }))));
+  const tem = (await ctx.banco.viagens(dono)).some((v) => v.estado === "ativa" && v.ida > viBrasilia(agora).dia), sobra = tem ? viSobra(lim.restam, agora) as number : 3; if (sobra < 1) return { ok: false, erro: "guardadas", faltam: fila.length };
+  const vez = fila.slice(0, Math.min(3, cabe, sobra)), r = await Promise.all(vez.map((f) => lerFeriado(dono, f, "manual", ctx, lim).catch(() => ({ ok: false, erro: "interno" } as { ok: boolean; erro?: string }))));
   const feitos = r.filter((x) => x.ok).length, erro = r.find((x) => !x.ok)?.erro; return feitos ? { ok: true, feitos, faltam: fila.length - feitos } : { ok: false, erro, faltam: fila.length };
 }
 /* a volta escolhida, quem vende e a bagagem do voo (3 consultas; só ida são 2). voo = os números do voo escolhido; sem ele, o mais barato */

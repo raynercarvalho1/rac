@@ -4448,6 +4448,7 @@ Família e da Casa.
 - A função `viagens` lê 3 feriados por vez com a tela aberta e o resto pela rotina de hora em hora, sem tirar a vez das viagens acompanhadas, e avisa quando a passagem de um feriado baixa 10% ou mais.
 - Banco: migration 120 (tabela `viagens_destinos` e o tipo de leitura "feriado").
 - Testes: datas dos feriados, fila, quedas, função, banco (PGlite) e tela (440 × 956 e computador).
+- Duas revisões independentes (segurança e código). Corrigido antes de publicar: o levantamento podia tirar a vez da viagem acompanhada, gastar a cota do mês inteiro em poucos dias e chamar a função sem parar quando a lista mudava em outro aparelho.
 
 ### 2. O que estamos fazendo
 

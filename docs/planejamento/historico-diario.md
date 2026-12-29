@@ -4417,7 +4417,7 @@ Família e da Casa.
 - **Testes:** regras, função, banco (PGlite) e as 15 provas de tela do módulo passaram; tela vista em 440 × 956. Versão `2026-12-29.3`.
 
 ### 2. O que estamos fazendo
-- Publicação na ordem banco, funções e site, conferida em cada passo.
+- Publicado em 29/12/2026: migration 119, PR #361 mesclado com o CI verde, funções `viagens` e `rac-ia` e site `2026-12-29.3` conferidos no ar (arquivos servidos iguais aos da `main`).
 
 ### 3. O que vamos fazer
 - O dono abre um link de compra de cada companhia e confere a faixa do topo no iPhone: são as duas partes que não dá para provar daqui.

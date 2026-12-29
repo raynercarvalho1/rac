@@ -2616,7 +2616,7 @@ button.ag-editar:focus-visible{outline:2px solid var(--rac-foco);outline-offset:
 #vj-cal .vj-op{margin-top:var(--rac-esp-3)}.vj .rac-alvo-brilho{scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--rac-topo-h) + 140px)}.vj #vj-msg.rac-alvo-brilho{scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--rac-topo-h) + 16px)}
 /* as abas e a faixa do voo ficam no topo ao rolar; a faixa flutua por baixo das abas (não empurra a página) e só aparece quando o resumo saiu da tela */
 .vj-topo{position:sticky;top:var(--rac-topo-h);z-index:6;padding:var(--rac-esp-2) 0;background:var(--rac-fundo)}
-.vj-fixa{position:absolute;left:0;right:0;top:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--rac-esp-3);padding:var(--rac-esp-2) var(--rac-esp-3);border:1px solid var(--rac-borda);border-radius:0 0 var(--rac-raio-2) var(--rac-raio-2);background:var(--rac-papel);box-shadow:0 8px 16px rgba(0,0,0,.18)}.vj-fixa[hidden]{display:none}
+.vj-fixa{position:absolute;left:0;right:0;top:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--rac-esp-3);padding:var(--rac-esp-2) var(--rac-esp-3);border:1px solid var(--rac-borda);border-radius:0 0 var(--rac-raio-2) var(--rac-raio-2);background:var(--rac-papel);box-shadow:var(--rac-sombra-2)}.vj-fixa[hidden]{display:none}
 .vj-fixa-c{display:flex;flex-direction:column;min-width:0;font-variant-numeric:tabular-nums}.vj-fixa>.rac-btn{flex:none}
 /* frente a frente: até 3 voos em colunas, com o nome da linha em cima dela (cabe no celular) */
 .vj-cmp{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}

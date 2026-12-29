@@ -4373,3 +4373,17 @@ Família e da Casa.
 
 ### 3. O que vamos fazer
 - O dono confere no iPhone e liga as notificações nos aparelhos.
+
+## 29/12/2026 · Viagens: tela refeita com o retorno do dono
+
+### 1. O que fizemos
+- O dono criou a primeira viagem real e achou a tela confusa e incompleta. Causa: dez blocos com o mesmo peso, a resposta (compro ou espero?) fora do topo, o preço em três unidades, a volta escondida e gráficos sem dizer trecho e período.
+- Página refeita: resposta e faixa normal das datas no topo, tudo no total do grupo, abas Voos, Custo total e Histórico, volta e vendedores buscados sozinhos ao criar.
+- Gráficos com trecho, período e número de pessoas escritos em cima; datas, horários e passageiros num cartão só; preço-alvo com o preço de hoje, o normal e valores prontos para tocar.
+- **Testes:** regras, função e tela do módulo passaram; tela vista em 440 × 956 (claro e escuro) e em 1280 px. O teste da releitura passava por engano (o banco simulado não ordenava as leituras) e foi corrigido. Versão `2026-12-29.1`.
+
+### 2. O que estamos fazendo
+- PR, CI e publicação do site `2026-12-29.1` e da função `viagens`.
+
+### 3. O que vamos fazer
+- O dono confere no iPhone e liga as notificações nos aparelhos.

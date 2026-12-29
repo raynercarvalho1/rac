@@ -2,6 +2,7 @@
    Página sozinha, sem o resto do RAC: não lê login nem dado guardado. O destino do envio é fixo no HTML; daqui só vai o código, conferido. */
 (function(){
   var p={},f=document.getElementById("f"),tit=document.getElementById("titulo"),tx=document.getElementById("texto");
+  if(!f||!tit||!tx)return;   /* fora de comprar.html não faz nada */
   location.hash.slice(1).split("&").forEach(function(x){var i=x.indexOf("=");if(i>0)try{p[x.slice(0,i)]=decodeURIComponent(x.slice(i+1))}catch(e){/* endereço cortado: cai no aviso abaixo */}});
   /* o nome só aparece se for de uma destas: texto livre no endereço viraria recado falso com a cara do RAC */
   var u=p.u||"",quem=["LATAM","Gol","Azul"].indexOf(p.quem)>=0?p.quem:"site do vendedor",v="";

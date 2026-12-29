@@ -4404,3 +4404,21 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - O dono abre um link de compra de cada companhia no iPhone: é a única parte que não dá para provar sem o login dele.
 - Revisar o pedágio da Castello Branco no fim de março de 2027, quando passa a ser eletrônico.
+
+## 29/12/2026 · Viagens: calendário de preços, hotel, mala no total, milhas, frente a frente e depois da compra
+
+### 1. O que fizemos
+- Pedido do dono ("pode seguir com todas as ideias"): as sete ideias do relatório anterior num lote só, sem contratar nada.
+- **Antes de comprar:** calendário com o preço do grupo em cada dia de ida (1 consulta), hotéis da cidade ou do bairro, mala despachada dentro do total, frente a frente de até 3 companhias, conta de milhas e uma faixa que fica no topo ao rolar.
+- **Depois de comprar:** código da reserva, aviso quando o check-in abre e na véspera, prazo de desistência, mudança de horário e lista do que levar.
+- Migration 119: coluna `bilhete`, gravação de um pedaço por vez (`viagens_bilhete`) e cópia de segurança sem o código da reserva.
+- **Prova real da fonte:** o calendário só responde com um aeroporto de cada lado e devolve 90 dias já no preço do grupo; hotéis funciona.
+- Três revisões independentes (segurança, código e tela), com todos os pontos corrigidos. Os principais: a cópia de segurança levava o código da reserva; marcar um item no celular de um podia apagar o que o outro gravou; o calendário não acompanhava uma mudança grande de data; e um total incompleto aparecia como o menor.
+- **Testes:** regras, função, banco (PGlite) e as 15 provas de tela do módulo passaram; tela vista em 440 × 956. Versão `2026-12-29.3`.
+
+### 2. O que estamos fazendo
+- Publicação na ordem banco, funções e site, conferida em cada passo.
+
+### 3. O que vamos fazer
+- O dono abre um link de compra de cada companhia e confere a faixa do topo no iPhone: são as duas partes que não dá para provar daqui.
+- Revisar o pedágio da Castello Branco no fim de março de 2027, quando passa a ser eletrônico.

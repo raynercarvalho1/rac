@@ -4422,3 +4422,19 @@ Família e da Casa.
 ### 3. O que vamos fazer
 - O dono abre um link de compra de cada companhia e confere a faixa do topo no iPhone: são as duas partes que não dá para provar daqui.
 - Revisar o pedágio da Castello Branco no fim de março de 2027, quando passa a ser eletrônico.
+
+## 29/12/2026 · Viagens: a conta aberta do total e o mês de cada valor do ano
+
+### 1. O que fizemos
+
+- Pedido do dono: não dava para entender como R$ 1.442 virava R$ 2.042, nem quando foram o menor e o preço do meio do ano. O total de cada companhia agora abre a conta item por item (passagens com taxas, mala, combustível, pedágio e estacionamento), com a soma exata, no "Ver os preços agora" e na página da viagem.
+- O painel do ano diz o mês da compra do menor preço, os meses mais barato e mais caro para comprar e traz o gráfico mês a mês. O "Menor em 60 dias" diz o dia. A fonte (ANAC) só publica o mês da venda, e a tela diz isso.
+- Testes: núcleo e tela de Viagens, com a soma das parcelas conferida contra o total, 440 × 956. Só site (2026-12-29.4), sem banco nem função.
+
+### 2. O que estamos fazendo
+
+- Levantamento da passagem mais barata nos feriados do ano para os destinos cadastrados (pedido do mesmo dia; muda a decisão de deixar feriados de fora).
+
+### 3. O que vamos fazer
+
+- Publicar o levantamento dos feriados e conferir a primeira leitura real.

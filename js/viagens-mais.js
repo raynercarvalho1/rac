@@ -9,6 +9,15 @@
     if(window.IntersectionObserver){VJ.olho=new IntersectionObserver(function(l){var x=l[l.length-1];L.hidden=x.isIntersecting},{rootMargin:"-116px 0px 99999px 0px"});VJ.olho.observe(marco)}
     return T}
 
+  /* ---------- a conta aberta de um total ---------- */
+  /* x = uma linha do viPorCia: cada parcela, de onde veio e a soma. form = ainda sem viagem criada */
+  function vjComoDeu(v,x,form){var tem=x.linhas.filter(function(y){return y.valor!=null}),falta=x.linhas.length-tem.length;
+    return h("div",{class:"rac-pilha vj-como"},h("p",{class:"rac-t-sec",text:"O preço da passagem não inclui "+(+v.malas>0?"a mala despachada nem ":"")+"a ida de Sorocaba até "+vjAero(x.voo.de)+". O RAC soma por fora:"}),
+      h("ul",{class:"vj-custos"},x.linhas.map(function(y){return h("li",null,h("div",{class:"vj-custo-c"},h("b",{class:"rac-t-cartao",text:y.nome}),y.obs?h("span",{class:"rac-t-legenda",text:y.obs}):null,y.conta?h("ul",{class:"vj-conta rac-t-legenda"},y.conta.map(function(c){return h("li",null,h("span",{text:c[0]}),h("span",{text:vjR(c[1],1)}))})):null),
+        h("div",{class:"vj-custo-v"},y.valor!=null?h("b",{text:vjR(y.valor,1)}):rkSelo("aviso","falta cotar"),y.sit?h("span",{class:"rac-t-legenda",text:NUCLEO.VI_SIT[y.sit]}):null))}),
+        h("li",{class:"vj-soma"},h("b",{class:"rac-t-cartao",text:falta?"Soma, sem o que falta cotar":"Total"}),h("b",{class:"vj-voo-p",text:vjR(tem.reduce(function(s,y){return s+y.valor},0),1)}))),
+      h("p",{class:"rac-t-legenda",text:"O que está como estimado é conta do RAC, não cobrança da companhia. Hospedagem não entra aqui. "+(form?"Sem mala? Ponha 0 em Malas despachadas. Vão de ônibus, Uber ou carona? Troque em Como vão até o aeroporto.":"Para trocar carro por ônibus ou Uber, ou informar o valor certo, use a aba Custo.")}))}
+
   /* ---------- frente a frente ---------- */
   function vjFrente(v,voos,bruto){var l=NUCLEO.viComparar(v,voos,bruto,vjCustosDe(v),VJ.carro);if(l.length<2)return null;
     var pouca=Math.min.apply(null,l.map(function(x){return x.falta})),desigual=l.some(function(x){return x.falta!==pouca}),menor=function(f){var n=l.map(f).filter(function(x){return x!=null});return n.length>1&&Math.min.apply(null,n)!==Math.max.apply(null,n)?Math.min.apply(null,n):null},

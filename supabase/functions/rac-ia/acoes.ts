@@ -1381,7 +1381,7 @@ const viagensCotacao: Acao = {
   validar(r, _ctx, entrada) {
     if (!(entrada?.imagens ?? []).length && !(entrada?.texto ?? "").trim()) return { ok: false, motivo: "sem cotação" };
     const o = objeto(r); if (!o || !Array.isArray(o.opcoes)) return { ok: false, motivo: "resposta não é uma lista" };
-    const limpo = (v: unknown, max: number) => semLinks(txt(v, max)).replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, "").replace(/\b(?:\d{13,19}|\d{4}[ .-]\d{4}[ .-]\d{4}[ .-]\d{1,7})\b/g, "").replace(/(?:\+?55\s?)?\(?\b\d{2}\)?\s?9?\d{4}[-\s]?\d{4}\b/g, "").trim(), avisos: string[] = [];
+    const limpo = (v: unknown, max: number) => semLinks(txt(v, max)).replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, "").replace(/\b(?:\d{13,19}|\d{4}[ .-]\d{4}[ .-]\d{4}[ .-]\d{1,7})\b/g, "").replace(/(?:\+?55\s?)?\(?\b\d{2}\)?\s?9?\d{4}[-\s]?\d{4}\b/g, "").replace(/\b(localizador|reserva|pnr)\b(\s*(?:n[ºo.]*|c[óo]digo|:|-|é)*\s*)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{5,8}\b/g, "$1").trim(), avisos: string[] = [];
     const opcoes = o.opcoes.slice(0, 8).map((x) => objeto(x) ?? {}).map((x) => ({
       tipo: VI_COTA_TIPOS.includes(x.tipo as string) ? x.tipo : "outro", titulo: limpo(x.titulo, 120), valor: typeof x.valor === "number" && isFinite(x.valor) && x.valor > 0 && x.valor <= 99999 ? Math.round(x.valor * 100) / 100 : 0,
       unidade: ["total", "dia", "pessoa", "trecho"].includes(x.unidade as string) ? x.unidade : "total", detalhe: limpo(x.detalhe, 200),

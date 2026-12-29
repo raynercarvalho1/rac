@@ -11,7 +11,7 @@ export const SAIDAS = {
   "supabase/functions/garmin/nucleo_napper.js": ["napperArquivo"],
   "supabase/functions/garmin/nucleo_exif.js": ["memExif"],
   "supabase/functions/rac-arquivos/nucleo_exif.js": ["memExif"],
-  "supabase/functions/viagens/nucleo_viagens.js": ["viVoos", "viVooId", "viGuardar", "viVendas", "viDetalhes", "viDetalheDe", "viPorDetalhe", "viConferir", "viMelhores", "viFalta", "viSerieGoogle", "viPorDia", "viProxima", "viAviso", "viPendente", "viAvisoTexto", "viChave", "viCalChave", "viCalFaixa", "viCalendario", "viNoites", "viLugar", "viHoteis", "viLembretes", "viParecerEntrada", "viFaixa", "viTrecho", "viPar", "viBrasilia", "VI_PLANO"],
+  "supabase/functions/viagens/nucleo_viagens.js": ["viVoos", "viVooId", "viGuardar", "viVendas", "viDetalhes", "viDetalheDe", "viPorDetalhe", "viConferir", "viMelhores", "viFalta", "viSerieGoogle", "viPorDia", "viProxima", "viAviso", "viPendente", "viAvisoTexto", "viChave", "viCalChave", "viCalFaixa", "viCalCobre", "viCalendario", "viNoites", "viLugar", "viHoteis", "viLembretes", "viParecerEntrada", "viFaixa", "viTrecho", "viPar", "viBrasilia", "VI_PLANO"],
 };
 const raiz = new URL("../", import.meta.url);
 

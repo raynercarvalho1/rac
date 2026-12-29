@@ -21,9 +21,9 @@ export function registroDeErro(etapa: string, e: unknown): Registro {
   return { evento: "viagens_erro", etapa: limpar(etapa, 60), nome: limpar(x.name ?? typeof e, 60), mensagem: limpar(msg), stack: typeof x.stack === "string" ? limpar(x.stack, 3000) : null };
 }
 
-/* erro devolvido (não lançado) pelo supabase-js: { code, message, details, hint } → Error com o texto útil */
+/* sem details: numa trava do banco ele traz a linha inteira, com o código da reserva. Erro devolvido (não lançado) pelo supabase-js: { code, message, details, hint } → Error com o texto útil */
 export function erroDoBanco(nome: string, err: { code?: string; message?: string; details?: string; hint?: string } | null | undefined): Error {
-  const e = new Error(nome + ": " + limpar([err?.code, err?.message, err?.details, err?.hint].filter(Boolean).join(" | "), 500));
+  const e = new Error(nome + ": " + limpar([err?.code, err?.message, err?.hint].filter(Boolean).join(" | "), 500));
   e.name = "ErroDeBanco";
   return e;
 }

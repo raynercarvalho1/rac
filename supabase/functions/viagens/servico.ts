@@ -1,5 +1,5 @@
 // Viagens: o que a função faz com o banco, a SerpApi, o aviso e a IA, tudo injetado (tests/viagens_servidor.test.mjs). As regras (faixas, avisos, plano de consultas) são as do núcleo.
-import { VI_PLANO, viAviso, viAvisoTexto, viBrasilia, viCalChave, viCalendario, viCalFaixa, viChave, viConferir, viDetalheDe, viDetalhes, viFaixa, viFalta, viGuardar, viHoteis, viLembretes, viLugar, viMelhores, viNoites, viPar, viParecerEntrada, viPendente, viPorDetalhe, viPorDia, viProxima, viSerieGoogle, viTrecho, viVendas, viVooId, viVoos } from "./nucleo_viagens.js";
+import { VI_PLANO, viAviso, viAvisoTexto, viBrasilia, viCalChave, viCalCobre, viCalendario, viCalFaixa, viChave, viConferir, viDetalheDe, viDetalhes, viFaixa, viFalta, viGuardar, viHoteis, viLembretes, viLugar, viMelhores, viNoites, viPar, viParecerEntrada, viPendente, viPorDetalhe, viPorDia, viProxima, viSerieGoogle, viTrecho, viVendas, viVooId, viVoos } from "./nucleo_viagens.js";
 import type { Params, Resposta } from "./serpapi.ts";
 
 export type Viagem = {
@@ -203,19 +203,25 @@ export async function detalhar(v: Viagem, voo: unknown, ctx: Ctx): Promise<Recor
   }
   await ctx.banco.mudar(v, { detalhe: monta() }); return { ok: true, voo: viVooId(ida), vendas: novas };
 }
+/* o mesmo pedido em outro aparelho (até 3 min) ou que acabou de voltar vazio não paga de novo */
+async function jaPedida(v: Viagem, tipo: string, chave: string, ctx: Ctx, igual: (p: Preco) => boolean = () => true): Promise<string | null> {
+  const l = (await ctx.banco.precos(v.dono, new Date(ctx.agora() - PREVIA_VALE).toISOString())).filter((p) => p.viagem_id === v.id && p.tipo === tipo && p.chave === chave);
+  return l.some((p) => p.estado === "andamento" && ctx.agora() - Date.parse(p.em) < 3 * 6e4) ? "andamento" : l.some((p) => p.estado === "vazio" && igual(p)) ? "vazio" : null;
+}
 /* o calendário: o preço de cada dia de ida, com a mesma duração, numa consulta só. Usa o par de aeroportos do voo mais barato (a fonte não aceita mais de um de cada lado; prova real de 29/12/2026) */
 export async function calendario(v: Viagem, noites: unknown, ctx: Ctx): Promise<Record<string, unknown>> {
   if (vencida(v, ctx)) return { ok: false, erro: "encerrada" };
   const n0 = viNoites(v) as number, n = v.volta ? (typeof noites === "number" && Number.isInteger(noites) ? noites : n0) : 0; if (v.volta && (n < 1 || n > 60 || Math.abs(n - n0) > 1)) return { ok: false, erro: "sem_calendario" };
   const g = await ctx.banco.ultimo(v.id, viChave(v), "grupo"), de = g?.aero_de ?? v.origem[0], para = g?.aero_para ?? v.destino[0], chave = viCalChave(v, de, para, n);
-  const u = await ctx.banco.ultimo(v.id, chave, "calendario"); if (u && ctx.agora() - Date.parse(u.em) < 6 * 36e5) return { ok: true, recente: true };
+  const u = await ctx.banco.ultimo(v.id, chave, "calendario"); if (u && ctx.agora() - Date.parse(u.em) < 6 * 36e5 && viCalCobre(u.serie, v, viBrasilia(ctx.agora()).dia)) return { ok: true, recente: true };
   const f = viCalFaixa(v, viBrasilia(ctx.agora()).dia) as { de: string; ate: string }; if (f.ate <= f.de) return { ok: false, erro: "sem_calendario" };
+  const ja = await jaPedida(v, "calendario", chave, ctx, (p) => p.serie?.de === f.de); if (ja) return { ok: false, erro: ja === "vazio" ? "sem_calendario" : ja };
   const lim = await podeGastar(v.dono, 1, ctx); if (typeof lim === "string") return { ok: false, erro: lim };
   const p: Params = { engine: "google_flights_calendar", departure_id: de, arrival_id: para, type: v.volta ? 1 : 2, date_range_start: f.de, date_range_end: f.ate, adults: v.adultos, currency: "BRL", gl: "br", hl: "pt-br" };
   if (v.volta) p.round_trip_days = n; if (v.criancas) p.children = v.criancas; if (v.bebes) p.infants_on_lap = v.bebes;
   const c = await pedida(v, "calendario", chave, "manual", p, ctx, lim); if (!c.ok) return { ok: false, erro: c.codigo };
   const dias = viCalendario(c.json) as [string, number, string | null][], menor = dias.length ? Math.min(...dias.map((x) => x[1])) : null;
-  await ctx.banco.fechar(c.id, menor ? { estado: "ok", menor, aero_de: de, aero_para: para, serie: { dias, noites: n } } : { estado: "vazio" });
+  await ctx.banco.fechar(c.id, menor ? { estado: "ok", menor, aero_de: de, aero_para: para, serie: { dias, noites: n, de: f.de, ate: f.ate } } : { estado: "vazio", serie: { dias: [], de: f.de, ate: f.ate } });
   return menor ? { ok: true, dias: dias.length } : { ok: false, erro: "sem_calendario" };
 }
 /* hotéis nas datas da viagem (também depois de comprar as passagens): 1 consulta. Sai do RAC só a cidade ou o bairro, as datas e quantas pessoas; bebê conta como 1 ano e criança como 8 */
@@ -223,12 +229,13 @@ export async function hoteis(v: Viagem, onde: unknown, ctx: Ctx): Promise<Record
   const lugar = viLugar(onde) as string | null; if (!lugar) return { ok: false, erro: "lugar_invalido" };
   if (v.ida < viBrasilia(ctx.agora()).dia || v.estado === "arquivada") return { ok: false, erro: "encerrada" }; if (!v.volta || (viNoites(v) as number) < 1) return { ok: false, erro: "sem_noites" };
   const chave = viChave(v) + "|H", u = await ctx.banco.ultimo(v.id, chave, "hotel"); if (u && u.opcoes?.lugar === lugar && ctx.agora() - Date.parse(u.em) < PREVIA_VALE) return { ok: true, recente: true };
+  const ja = await jaPedida(v, "hotel", chave, ctx, (p) => p.opcoes?.lugar === lugar); if (ja) return { ok: false, erro: ja === "vazio" ? "sem_hotel" : ja };
   const lim = await podeGastar(v.dono, 1, ctx); if (typeof lim === "string") return { ok: false, erro: lim };
   const idades = [...Array(Number(v.criancas) || 0).fill(8), ...Array(Number(v.bebes) || 0).fill(1)];
   const p: Params = { engine: "google_hotels", q: "hotéis em " + lugar, check_in_date: v.ida, check_out_date: v.volta, adults: v.adultos, currency: "BRL", gl: "br", hl: "pt-br" }; if (idades.length) { p.children = idades.length; p.children_ages = idades.join(","); }
   const c = await pedida(v, "hotel", chave, "manual", p, ctx, lim); if (!c.ok) return { ok: false, erro: c.codigo };
   const l = viHoteis(c.json) as any[], url = String(c.json?.search_metadata?.google_hotels_url ?? "");
-  await ctx.banco.fechar(c.id, l.length ? { estado: "ok", menor: l[0].t, opcoes: { lugar, hoteis: l, url: url.startsWith("https://www.google.com/travel/") && url.length < 1500 ? url : null } } : { estado: "vazio" });
+  await ctx.banco.fechar(c.id, l.length ? { estado: "ok", menor: l[0].t, opcoes: { lugar, hoteis: l, url: url.startsWith("https://www.google.com/travel/") && url.length < 1500 ? url : null } } : { estado: "vazio", opcoes: { lugar } });
   return l.length ? { ok: true, hoteis: l.length } : { ok: false, erro: "sem_hotel" };
 }
 /* depois da compra: check-in aberto e véspera. Não consulta preço nem gasta nada; o que falhou tenta na próxima hora */

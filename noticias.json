@@ -1,101 +1,41 @@
 {
- "coletado": "2026-12-29T17:12:19.756567+00:00",
+ "coletado": "2026-12-29T23:31:10.487962+00:00",
  "noticias": [
   {
-   "t": "Raul Marcelo questiona Prefeitura sobre atraso no pagamento de direitos a 250 vigias de escolas de Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPc3hxeDZWTHhERGF5VGtFSl81eXNTQ1dKcUg0R0FGT3hYWjlZZ2RaZTYyRXAyY1ZXcEk3dkZfTHF3M21rVl9selVtRXFqTXBSYmxmaTM3NTRPUDREV1dZV2dma05lbjhvS3VxR2pWQUlrUG4wVDVXZldYeDhxT1JUSkpTTQ?oc=5",
-   "f": "Câmara de Sorocaba",
-   "d": "2026-12-29T17:01:00+00:00"
+   "t": "Grupo é detido suspeito de pichar muro de cemitério com mensagem política em Sorocaba",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/29/grupo-e-detido-suspeito-de-pichar-muro-de-cemiterio-com-mensagem-politica-em-sorocaba.ghtml",
+   "f": "g1",
+   "d": "2026-12-29T22:11:55+00:00"
   },
   {
-   "t": "GCM detém procurado por furto em Sorocaba após flagrante por câmeras",
-   "u": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNcVFBN1RxTkRkZlA5WFNwWXU4Nlp6OE5vWFRXT3BuTDFWYkliQ3dlbEtoclJwcHloN2VwV1VhUUMxcnBWSnh2Wk5BX0N0Q2NjZktYeWdMc3lTaFVZeFlGdDBTb0k5czlkNzFNTDVtQmJFYXRmYTlka0lJU0w0TUJKZllKbFFHNHhGNXlHMnRIcG5MNm1IM1lMblpmNTh1YmJudkl0Rg?oc=5",
-   "f": "Policial Padrão",
-   "d": "2026-12-29T16:32:05+00:00"
+   "t": "Aluno-soldado intubado após treino com gás lacrimogêneo recebe alta médica em Sorocaba",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/29/aluno-soldado-intubado-apos-treino-com-gas-lacrimogeneo-recebe-alta-medica-em-sorocaba.ghtml",
+   "f": "g1",
+   "d": "2026-12-29T20:18:35+00:00"
   },
   {
-   "t": "GCM apreende 829 porções de drogas no Cajuru em Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQU3ZxUFNtWHFCUDZfbDFlbUdOU0FYVlQ1TXM3R0lqTjdKLVBXN1FKRGY3ZzVwMTdKN19WdjVqS3BCTEk4eG5adnNzWC1lTUZrOXJLMmVoSUNiRXd0VXBIX1I4X25MUG9KamFhOVlqN2M1OE1EZlFMZlEyUnRta0EzNGdEVkM0Q1ZsQWt6YTNGYnhNbS1sWThPeUpWalNWQTRSemc?oc=5",
-   "f": "Policial Padrão",
-   "d": "2026-12-29T16:31:56+00:00"
+   "t": "Detentos descumprem regras da saidinha e são presos em cidades do interior de SP",
+   "u": "https://g1.globo.com/sp/presidente-prudente-e-regiao/noticia/2026/12/29/detentos-descumprem-regras-da-saidinha-e-sao-presos-em-cidades-do-interior-de-sp.ghtml",
+   "f": "g1",
+   "d": "2026-12-29T19:11:13+00:00"
   },
   {
-   "t": "ROMU apreende adolescente com cocaina no eden em Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQZy1raURSVVVZR2gzalN4YUlyX1BZS2ZJdXYzN3BnckpJaEV4M1ZIWTZoQjRoY2V3MVFadjRCdnhTbmNJUEdKNTFpT2x6bi1wUml6dkVpX3JTR0o4ZW85cEswdk80T1NPVlU1eGNUZ2JMeWlUeHUzWW1BdUtBX3lpUzlBN3RoM3JBSnZMWjNTV3VWQ1RPQ1E?oc=5",
-   "f": "Policial Padrão",
-   "d": "2026-12-29T16:31:31+00:00"
+   "t": "Homem é preso suspeito de agredir companheira após discussão em Itupeva",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/29/homem-e-preso-suspeito-de-agredir-companheira-apos-discussao-em-itupeva.ghtml",
+   "f": "g1",
+   "d": "2026-12-29T18:28:48+00:00"
   },
   {
-   "t": "GCM detém quatro pessoas por pichação em cemitério da saudade",
-   "u": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOVE9RZWNhWjY1VWY4M1ZtSXRDeXM4cUJTMnFUQjFLV21VZktIVWRQaWRWZld3Z1pnanZWRmNpWTdiOXR3TEFqM1dzSEdlcktWT3k5VHJzTWhJU3lWWk41TGJkc2dvN0UwSm1zYzdEMHlXRGZ1OUdJWU84UWFwUmthaXl0VDFkcVdIaG5jLXJXUWpiVFd3R3dNZU1QcjRDTHVlTkUtNW1qSQ?oc=5",
-   "f": "Policial Padrão",
-   "d": "2026-12-29T16:15:17+00:00"
+   "t": "VÍDEO: peixes 'saltam' contra a correnteza na Piracema do Rio Tietê",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/29/peixes-sao-flagrados-saltando-contra-a-correnteza-na-piracema-do-rio-tiete.ghtml",
+   "f": "g1",
+   "d": "2026-12-29T17:18:35+00:00"
   },
   {
-   "t": "Marido da secretária da Cidadania de Sorocaba é detido suspeito de violência doméstica",
+   "t": "Marido da secretária da Cidadania de Sorocaba é preso suspeito de violência doméstica",
    "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/29/marido-da-secretaria-da-cidadania-de-sorocaba-e-detido-suspeito-de-violencia-domestica.ghtml",
    "f": "g1",
    "d": "2026-12-29T15:58:18+00:00"
-  },
-  {
-   "t": "Sorocaba: GCM apreende mais de 130 porções de drogas no Parque São Bento",
-   "u": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1FN2tzek94M0ZYazE3b0RCWHVzeEZuNU9MaWE5aE9WQnRoR3BJZXAxN3pmblBiWWh6alBlS0JTTkd2WF9sczJMQ2NVRmo0c3ZjWWE3SktJVlZCQk1uMnVnUFVaODdOVkp4a2Q4RVdvMEE1OE0?oc=5",
-   "f": "Band",
-   "d": "2026-12-29T15:48:09+00:00"
-  },
-  {
-   "t": "Vigias de escolas de Sorocaba passam Natal sem benefícios e denunciam calote - PORQUE - O Jornalismo que faltava",
-   "u": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOeWNnZUpVeGU0WWtZazR4bFcwQUJia3FVTGhmVVFkckJPbGltelNrX0hwMDBfUUtQSEVmeDJ6RVdzYWo3Rzl2elFTYVVvQU43azBMOFk1V3RvenBJaTRSMEZMc0lNRVpsUk1nZlRtdzlieEVJcE1nMDg4U2NRdW9ZQlp3RnpHZU5kUjk4SWxpemJ2enhoTDdOVHpBQjBqcmtNcElmcGNJSDI4LW5vT0lJeUh3NGtraW4tSk9PM1Y5N3gweFk?oc=5",
-   "f": "portalporque.com.br",
-   "d": "2026-12-29T15:25:29+00:00"
-  },
-  {
-   "t": "Sorocaba entra em alerta amarelo para tempo muito seco, com umidade a 20% e risco baixo de incêndios",
-   "u": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPZDhPb3NyWDhTSUQ0bk1HLW4yNVh5dk56QnFKTmJNWGFWSXRpaEM0bWFzdHk0RVFmQnFYbFNYakpIdmlVWUhFdGtsSEphVURkYmdGZHNVclFSVGl6bVpyWUxld0FsbEp1LVpxLUdmc003M2ZTM2Nud0lNRERGQ2NRRHVNdFdFNEw4Unctd2l2NzFHWGFRaGhaQXpSc3lUcW13YnlYOHRGMnFTNUZvLS14cU1JTUNER0lZSkcybU5pUXBjNWlobTZsb2JxMXhzaXYzbHZBbHNqT1A?oc=5",
-   "f": "O Tempo",
-   "d": "2026-12-29T15:12:43+00:00"
-  },
-  {
-   "t": "Sorocaba: dupla é presa por tráfico de drogas no Cajuru",
-   "u": "https://news.google.com/rss/articles/CBMidEFVX3lxTE0zQ0I2amNYOXdYZTIyUWRCNlR1RHdSYl9TTTNXSkt1OGw0Y21aeTY5emcyVC1WMHF1a1BwdjExU1ptRlQ2dFR6NlNvd0JuQnFTcEJuSDM3UnQyRk5wYlFsS0s3MVVnNGJEb0F5cFpXNUxoa0Fq?oc=5",
-   "f": "Band",
-   "d": "2026-12-29T15:08:53+00:00"
-  },
-  {
-   "t": "Bom Prato de Sorocaba oferece almoço especial de Ano-Novo por R$ 1",
-   "u": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQNVJPSEFuczNKcmMyY0hrQXhKSmhKS1NiV20xenRxVXVoelZyMHpWWW1mbXBCZnZlQVdXQ3JmQjUxZVBrUlFhM2V6N2F2M1RVeE1uZWpuNVhIbjRwR2FzaXhMRGNVaVcyeXpUSTNHNkUwZWE4VTJ4S3ZMQUJIdzhCN01CX1VfbnZNYnMwVjFUU0lZZVp4YnBZNzBrRlpFOHk0bHgtX09mU181VUN0UjIzblJjWEh2dTZVNHVlZGtFTEE1NWpXWXNmRERmbTVsbVNQU1kzTNIB2gFBVV95cUxNQThXdXRHSmxicXVlU09aQkdNMUxJRXM5ZW5Sd2E4NDJ0TExuOVZUU2JvRHd1aXhyTFJZNzRCTTMzRkVEaWdtU1JSMjBDVnU2bmtUc293bDBFOFFBVGhXdUJoUE04UVFBclpKdmRTNzlteVBBVVo4N0U3ZDRXNWxHajdYOEVPN2NnU05RV2lRZWM1dVBLeFhndk5hRnlSUHRiNFY1ZHpnaVd6X1lwWjBNeWJXcDBsVko0d3owUDBpRFVkS2dYbFRTbEM4RF9LcW1JY21ZZk9OWldUUQ?oc=5",
-   "f": "Jornal Cruzeiro do Sul",
-   "d": "2026-12-29T15:06:00+00:00"
-  },
-  {
-   "t": "Denúncia aponta cães expostos ao sol no Canil Municipal de Sorocaba - PORQUE - O Jornalismo que faltava",
-   "u": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQcTVnZ1d1YjdORkxqZ3pTd1ZOUU1FYzFBc2JKRXBNNVN4MzNPMWZjM2haeUk3eks1aHhVVVdOQWk0eDJOZ0lJN3AwNXlYNEZTWllRdWhVdUZId2NfNV9MQVg1MU1wMWRQSVRPM3NHOWVTNDU0V0w1MFJOLUZIRU1JekVwcWdHM1o5cS0zNHNZOC0xemZCVzZIenZ2M2JUWjJpazF2SUNXYTZKT1hGSHNLekRnNVo1Mmc?oc=5",
-   "f": "portalporque.com.br",
-   "d": "2026-12-29T14:59:04+00:00"
-  },
-  {
-   "t": "Van do emprego atende em três locais de Sorocaba na primeira semana de janeiro",
-   "u": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOeE1fTnVkRzFBMkdZUnNLZi1mS2tWeGR0UVNrUVhzdVJVTXhROU5YeExXbTRQdE5IMy1MeW1kdUlLWUhmUldxaVVvRy1KNm5vd1hWNGlpSGQtRjVxcnZ2Q085eTJQb1pYQzJWR0wycXNDNEhyd3V2TTNBZmdWMGVaSHNwNVBjZEVJdXJYU2tGR3dkZmQxQ08yNE11QTVxWkNrdVJFSVRvbGdoTWZEQW9IV3ozN1l0TGc?oc=5",
-   "f": "Portal Sorocaba.com",
-   "d": "2026-12-29T14:44:17+00:00"
-  },
-  {
-   "t": "Quatro são detidos por pichação em cemitério de Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBKOG9pdmhjODNKeURzVFpXR3czWkE5aG5iMk9TYm1HaHBWNWFkaGZfS09mQTFMYUFjcjkwTXd0WUszdEtWR241RzhFSG9oYzlFcnhBV2tsRVQ5WjBrS2Zic3JGckMteW0wQnhkcG9GLU8?oc=5",
-   "f": "Band",
-   "d": "2026-12-29T14:32:32+00:00"
-  },
-  {
-   "t": "GCM apreende adolescente com 207 porções de cocaína em Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOQUFuOExJTXpMOVA3a2hLUFhxdDQ0bzNpSlk5ZUM5YUJhemlfVEUzaHdicHFRYVNlUVZndXNfaW5WbXQ0dHExbTU5LWlhRmVzNktTMHhVWVhiT04xdmMzVThmTFBfaVk5UVgtVGgwNncwSmRUbllndEFyY1dabXY5NWppYXJqUHBpY05ZQzRubkxrUk5SYndLWkQ5QkRVS2JScVVRSVRlUmM4NXc?oc=5",
-   "f": "MRNews",
-   "d": "2026-12-29T14:07:48+00:00"
-  },
-  {
-   "t": "GCM detém homem procurado por furto no centro de Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPUDVGRkhnYzMxX29Dd2tOb0pNaEUyWURXMVgzTU1YeG5nZ0tlaGNFLUN6RVhYazFpRXFBdHpSdkpabEJleDZsUlRzVzlEUzhScTUwM3hPbVAxeFVQamZ2R2YwamhRN0F3NmJOLTFFcE54dFRoSElkNlg1TEJfeVlRcDhRQW9LMDUxUkl0MmlzX2FlQ282M2pmU1BWWQ?oc=5",
-   "f": "Portal Sorocaba.com",
-   "d": "2026-12-29T13:45:49+00:00"
   },
   {
    "t": "Jovem tatua volante da Mega-Sena com números ligados ao tempo que viveu com o pai: 'Maior que qualquer prêmio'",
@@ -104,22 +44,82 @@
    "d": "2026-12-29T13:45:38+00:00"
   },
   {
-   "t": "GCM detém procurado por furto após ser flagrado por câmeras no Centro de Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPU2xGVVpvZm9GajVvVVV3YW10SWROcF90d1BkOVBpQ0RlcWNmdU45YXdQWDloZnJySGh6YzQyQW1Xa0tCdWZiTjBubUR5U0hUSFlUSGRlNGcyLVpzUi13X3A3S3ZHZ2M0MVFvZVZtVWtBLVpWcVJZOGtpb3NyaExtanZkVF93ejFyVmpKM00yQTlRR1N0MmZ2U1hZU2NxMjBGaXNRYXlyY3pHSnhtT0lLTEtWN1czYmJ1emc?oc=5",
-   "f": "Prefeitura de Sorocaba",
-   "d": "2026-12-29T13:45:00+00:00"
+   "t": "Casal descobre incêndio em apartamento pelo grupo do condomínio e faz campanha para reforma em Sorocaba",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/29/casal-descobriu-incendio-em-apartamento-pelo-grupo-do-condominio-e-faz-campanha-para-reforma-em-sorocaba.ghtml",
+   "f": "g1",
+   "d": "2026-12-29T13:07:55+00:00"
   },
   {
-   "t": "GCM apreende 133 porções de drogas no Parque São Bento",
-   "u": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPSXJzNzJlM1JNVnRMalVXT2tDdjZyNWNWYlNZdzIyX3ZLWXU1MzY4ZkZqMWpYVWFEV1lfSmc3eTBrTEwyOFI0TTdteGxhaW5zajVzTF9XamR2XzhZdmYtekVkUkdFUTZuc050Ml9wNElaVXJiTDJNOVVaMG45Zk16TjZJVjFXS21mNjN0VUJXYmZPUzBZblE?oc=5",
-   "f": "Prefeitura de Sorocaba",
-   "d": "2026-12-29T13:43:00+00:00"
+   "t": "Drone autônomo, usina solar gigante e desafio de IA: como Sorocaba virou polo de tecnologia que transforma a indústria no Brasil",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/29/drone-autonomo-usina-solar-gigante-e-desafio-de-ia-como-sorocaba-virou-polo-de-tecnologia-que-transforma-a-industria-no-brasil.ghtml",
+   "f": "g1",
+   "d": "2026-12-29T10:30:24+00:00"
   },
   {
-   "t": "GCM detém quatro pessoas por pichação em muro do Cemitério da Saudade",
-   "u": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQTkdhUmNyU2FVZndfMl9fUWdTb3Y0MnI2b2ZtemtCZG9PRVdrMGE0YS1kQkYtMjMxQ2w2RGRheEtNek13bk54WDVGTS1LTWg0bWtRMVdGaFlIZ0xiRVZoTXRVbVJNU2JjSkRtOU9UdGg2aXFQZ3NaaVpmRW1VNEd1Nmc3c2stV1EyUDZUcUZ0RDhCdWhfbHRvOHJuRU95UGk3TW9lYkZTdFJYZw?oc=5",
-   "f": "Prefeitura de Sorocaba",
-   "d": "2026-12-29T13:17:41+00:00"
+   "t": "Previsão do tempo hoje para Sorocaba (SP): Sol com muitas nuvens durante o dia e períodos de céu nublado; noite com muitas nuvens",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/previsao-do-tempo/noticia/2026/12/29/previsao-do-tempo-hoje-para-sorocaba-sp-sol-com-muitas-nuvens-durante-o-dia-e-periodos-de-ceu-nublado-noite-com-muitas-nuvens.ghtml",
+   "f": "g1",
+   "d": "2026-12-29T05:05:26+00:00"
+  },
+  {
+   "t": "Cão atingido por bomba passa por cirurgia e será colocado para adoção em Várzea Paulista",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/28/cao-atingido-por-bomba-passa-por-cirurgia-e-sera-colocado-para-adocao.ghtml",
+   "f": "g1",
+   "d": "2026-12-28T22:14:50+00:00"
+  },
+  {
+   "t": "Com Kassab no governo Lula, ex-prefeito de Sorocaba diz que vai assumir secretaria do Ministério das Cidades em 2027",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/28/ex-prefeito-de-sorocaba-diz-que-vai-assumir-secretaria-do-ministerio-das-cidades-em-2027.ghtml",
+   "f": "g1",
+   "d": "2026-12-28T21:28:53+00:00"
+  },
+  {
+   "t": "VÍDEO: bebê engasgado de 1 ano e meio é socorrido por policiais militares em Sorocaba",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/28/video-bebe-engasgado-de-1-ano-e-meio-e-socorrido-por-policiais-militares-em-sorocaba.ghtml",
+   "f": "g1",
+   "d": "2026-12-28T20:20:12+00:00"
+  },
+  {
+   "t": "Menina de 5 anos achou corpo da mãe morta em Mairinque e pediu socorro aos vizinhos",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/28/filha-achou-corpo-da-mae-morta-em-mairinque-e-pediu-socorro-aos-vizinhos.ghtml",
+   "f": "g1",
+   "d": "2026-12-28T19:11:42+00:00"
+  },
+  {
+   "t": "Após jovens se perderem em trilha, prefeitura reforça proibição de acesso às cachoeiras e intensifica fiscalização na Serra do Japi",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/28/apos-jovens-se-perderem-em-trilha-prefeitura-reforca-proibicao-de-acesso-as-cachoeiras-e-intensifica-fiscalizacao-na-serra-do-japi.ghtml",
+   "f": "g1",
+   "d": "2026-12-28T18:17:50+00:00"
+  },
+  {
+   "t": "Caminhão desgovernado atinge carros estacionados e bate em poste no interior de SP",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/28/caminhao-atinge-carros-etacionados-em-avenida-de-jundiai.ghtml",
+   "f": "g1",
+   "d": "2026-12-28T17:32:32+00:00"
+  },
+  {
+   "t": "Nissan Jundiaí ganha novo endereço com a chegada da Luchini Nissan",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/especial-publicitario/valec-nissan/noticia/2026/12/28/nissan-jundiai-ganha-novo-endereco-com-a-chegada-da-luchini-nissan.ghtml",
+   "f": "g1",
+   "d": "2026-12-28T17:16:41+00:00"
+  },
+  {
+   "t": "Jovem de 26 anos morre após passeio de moto aquática na Represa de Jurumirim",
+   "u": "https://g1.globo.com/sp/itapetininga-regiao/noticia/2026/12/28/jovem-morre-apos-passeio-de-moto-aquatica-na-represa-de-jurumirim.ghtml",
+   "f": "g1",
+   "d": "2026-12-28T16:28:48+00:00"
+  },
+  {
+   "t": "Câmera flagra momento em que jornalista é baleado em semáforo em Itu; vítima morreu no dia seguinte",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/28/camera-registra-momento-em-que-jornalista-e-baleado-em-semaforo-em-itu-veja.ghtml",
+   "f": "g1",
+   "d": "2026-12-28T16:00:37+00:00"
+  },
+  {
+   "t": "Acidente com moto superesportiva na Raposo Tavares deixa piloto em estado grave",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/28/acidente-com-moto-superesportiva-deixa-piloto-em-estado-grave-na-raposo-tavares.ghtml",
+   "f": "g1",
+   "d": "2026-12-28T14:56:14+00:00"
   }
  ]
 }

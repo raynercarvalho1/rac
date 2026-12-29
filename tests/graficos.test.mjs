@@ -45,8 +45,9 @@ test("nenhuma dependência escondida: todo módulo declara (MOD_DEPS) os módulo
   /* ciclos controlados de antes, documentados no Documento 02 (seção 4.2): a Família carrega o Bebê quando precisa (precisa(["bebe"]))
      e Esportes e a Central Esportiva abrem sempre juntos pela rota (ROTA_MODS esportes: ["esportes", "esportes-central"]);
      a página de componentes carrega os protótipos RAC Tech só na subpágina (precisa(["rac-tech"]), 04/12/2026);
-     a Central Fiscal carrega as notas do e-mail depois de montar a tela (precisa(["fiscal-email"]), 20/12/2026); a paleta ⌘K carrega a Busca quando o dono digita (Lote 6); a Agenda carrega as assinaturas do e-mail e os Documentos as garantias das notas (Lote 7); consulta, livro e folha de impressão abrem no toque (Lote 7 da excelência) */
-  const SOB_DEMANDA = { esportes: ["esportes-central"], componentes: ["rac-tech"], fiscal: ["fiscal-email"], comandos: ["busca"], agenda: ["assinaturas", "calendario"], captura: ["preparado", "caixa"], caixa: ["familia", "fiscal", "prov-lugares"], "saude-hub": ["consulta"], bebe: ["livro"], seguranca: ["copia"], copia: ["imprimir"], livro: ["imprimir"], consulta: ["imprimir"], familia: ["bebe", "garantias", "consulta"],
+     a Central Fiscal carrega as notas do e-mail depois de montar a tela (precisa(["fiscal-email"]), 20/12/2026); a paleta ⌘K carrega a Busca quando o dono digita (Lote 6); a Agenda carrega as assinaturas do e-mail e os Documentos as garantias das notas (Lote 7); consulta, livro e folha de impressão abrem no toque (Lote 7 da excelência);
+     viagens-mais é a outra metade de Viagens (29/12/2026): só a Viagens a carrega, antes dela mesma, e as funções só rodam com a página aberta */
+  const SOB_DEMANDA = { esportes: ["esportes-central"], componentes: ["rac-tech"], fiscal: ["fiscal-email"], comandos: ["busca"], agenda: ["assinaturas", "calendario"], captura: ["preparado", "caixa"], caixa: ["familia", "fiscal", "prov-lugares"], "saude-hub": ["consulta"], bebe: ["livro"], seguranca: ["copia"], "viagens-mais": ["viagens"], copia: ["imprimir"], livro: ["imprimir"], consulta: ["imprimir"], familia: ["bebe", "garantias", "consulta"],
     /* Lote 3 da excelência (22/12/2026): o RAC Hoje só carrega o editor, o catálogo e as ações da Agenda quando o dono toca (Personalizar, Concluir, Adiar) ou escolheu um componente */
     hoje: ["ajustes", "agenda", "sistema", "widgets"], ajustes: ["widgets"] };
   const faltas = [];
@@ -55,6 +56,7 @@ test("nenhuma dependência escondida: todo módulo declara (MOD_DEPS) os módulo
     for (const u of modulosUsados(a)) if (!tem.has(u) && !ok.includes(u)) faltas.push(`${m} usa ${u} (${Object.entries(usosDeOutros(a)).filter(([, x]) => x === "js/" + u + ".js").map(([n]) => n).join(", ")}) sem declarar`);
   }
   assert.deepEqual(faltas, []);
+  assert.deepEqual(Object.keys(D).filter((m) => D[m].includes("viagens-mais")), ["viagens"], "a segunda metade de Viagens nunca é carregada sem a primeira");
   assert.match(ler("js/familia.js"), /precisa\(\["bebe"\]\)/, "o Bebê continua sob demanda dentro da Família");
   assert.match(ler("js/componentes.js"), /precisa\(\["rac-tech"\]\)/, "os protótipos RAC Tech continuam sob demanda dentro da página de componentes");
   assert.match(ler("js/fiscal.js"), /precisa\(\["fiscal-email"\]\)/, "as notas do e-mail continuam sob demanda dentro da Central Fiscal");

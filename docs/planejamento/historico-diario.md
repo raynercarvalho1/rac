@@ -4394,10 +4394,12 @@ Família e da Casa.
 - Pedido do dono, com seis decisões aprovadas numa rodada: trocar de companhia na própria tela, ver os preços antes de criar a viagem, detalhe do voo e das tarifas, botão que leva à companhia, e carro, ônibus e Uber lado a lado com a conta aberta. Guarulhos entrou nas referências e o carro usa 12 km/l.
 - Pedágio pesquisado praça a praça: o de Congonhas estava R$ 7,50 abaixo do real (faltava a Castelinho na volta).
 - A compra passa por uma página separada (`comprar.html`), para não afrouxar a proteção do site.
-- Migration 118 (prévia sem viagem). **Testes:** regras, função, banco (PGlite) e tela do módulo passaram; tela vista em 440 × 956 (claro e escuro) e 1440 px. Versão `2026-12-29.2`.
+- Migration 118 (prévia sem viagem), aplicada em 29/12/2026 e conferida por leitura.
+- Revisões independentes: segurança (nada crítico nem alto) e código (12 pontos), todos corrigidos antes de publicar. Os principais: o voo consultado sumia da lista, o preço não contava a volta mais cara e a viagem comprada esquecia a companhia escolhida.
+- **Testes:** regras, função, banco (PGlite) e tela do módulo passaram; tela vista em 440 × 956 (claro e escuro) e 1440 px. Versão `2026-12-29.2`.
 
 ### 2. O que estamos fazendo
-- PR, CI, aplicação da 118 e publicação da função `viagens` e do site `2026-12-29.2`.
+- PR #359, CI e publicação do site `2026-12-29.2` e da função `viagens`.
 
 ### 3. O que vamos fazer
 - O dono abre um link de compra de cada companhia no iPhone: é a única parte que não dá para provar sem o login dele.

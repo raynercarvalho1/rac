@@ -1,5 +1,5 @@
 -- 118 · Viagens: ver os preços de todas as companhias antes de criar a viagem (29/12/2026; docs/viagens.md).
--- NÃO APLICADA ainda. Pode rodar de novo sem erro. Depende da 116.
+-- APLICADA em 29/12/2026 (conferida por leitura). Pode rodar de novo sem erro. Depende da 116.
 -- A prévia é uma linha de viagens_precos sem viagem (tipo 'previa'): gasta e conta como qualquer consulta, pela mesma porta (viagens_reservar). Criou a viagem com a mesma busca, a função dá a linha a ela
 -- (viagem_id e tipo 'grupo') e não consulta de novo. Prévia que não virou viagem sai depois de 40 dias. RLS, trava "mfa" e leitura de dono e casa continuam as da 116 (a política olha a coluna dono).
 -- Rollback: delete from public.viagens_precos where viagem_id is null; alter table public.viagens_precos drop constraint viagens_precos_previa, alter column viagem_id set not null;

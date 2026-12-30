@@ -39,6 +39,9 @@
         var antes=proximaCopia(it);proximaAcao(a,it,depois);if(antes)agdAviso(AGD_FEZ[a]+": "+nome,function(){proximaDesfazer(it,antes,agdReler);agdAviso("Desfeito: "+nome)})};
       caixa.appendChild(b)});
     return caixa}
+  /* linha com algo a responder (exame, vacina, conta, boleto, IPVA, remédio): o toque abre a folha da pendência em vez de só trocar de página (js/pendencia.js) */
+  function agdPend(el,it,ids){it=Object.assign({titulo:it.titulo||it.t,data:it.data,sub:it.sub,href:it.href},ids);if(!NUCLEO.pendOpcoes(it))return el;
+    el.onclick=function(e){if(e.metaKey||e.ctrlKey)return;e.preventDefault();precisa(["pendencia"]).then(function(){pendAbrir(it)},function(x){logErro("agenda",x);if(String(it.href||"").charAt(0)==="#")location.hash=it.href})};return el}
   /* uma linha da lista: marca de prioridade, ícone da área, título e detalhe (link inteiro quando há destino), quando e as ações */
   function agdLinha(e,hoje,depois){
     var tom=NUCLEO.agdTom(e,hoje),l=agdLink(e),
@@ -47,6 +50,7 @@
         h("span",{class:"rac-linha-meta"},rkSelo(agdTomSelo(tom),NUCLEO.agdQuando(e.data,hoje)))],
       main=l?h("a",{class:"rac-linha-item ag-main",href:l.href,target:l.ext?"_blank":null,rel:l.ext?"noopener":null},corpo):e.lembrete&&e.lembrete.id?h("button",{type:"button",class:"rac-linha-item ag-main ag-editar","aria-label":"Editar: "+e.t,onclick:null},corpo):h("div",{class:"rac-linha-item ag-main"},corpo);
     if(!l&&e.lembrete&&e.lembrete.id)main.onclick=function(){agdEditar(e.lembrete)};   /* compromisso do dono: tocar abre para editar ou excluir */
+    else if(!e.semRetorno)agdPend(main,e,NUCLEO.pendIds(e));
     return h("li",{class:"ag-item"},main,agdBotoes({cid:e.cid||null,lid:e.lembrete&&e.lembrete.id||null},proximaAcoesDe(e),depois,!!e.semRetorno,e.t,false))}
   /* um grupo da página (Atrasados, Hoje…) num cartão; o de "sem retorno" explica por que não é atraso */
   function agdCardGrupo(g,hoje,depois){
@@ -142,14 +146,14 @@
   function agdLinhaProx(it){var l=agdLink(it),tom=it.nivel==="urgente"?"alta":it.nivel==="importante"?"media":null,
       corpo=[h("span",{class:"rac-marca "+(tom?"rac-marca--"+tom:"ag-marca-vazia"),"aria-hidden":"true"}),agdIcoCat(it,it.ico||agdAreaIco(it.area)),
         h("span",{class:"rac-linha-corpo"},h("b",{class:"rac-t-cartao",text:(it.cid?"Follow-up: ":"")+it.titulo}),h("span",{class:"rac-t-sec",text:it.motivo})),h("span",{class:"rac-linha-meta"},agdNivelSelo(it.nivel))];
-    return h("li",{class:"ag-item"},l?h("a",{class:"rac-linha-item ag-main",href:l.href,target:l.ext?"_blank":null,rel:l.ext?"noopener":null},corpo):h("div",{class:"rac-linha-item ag-main"},corpo))}
+    return h("li",{class:"ag-item"},l?agdPend(h("a",{class:"rac-linha-item ag-main",href:l.href,target:l.ext?"_blank":null,rel:l.ext?"noopener":null},corpo),it,it.ids):h("div",{class:"rac-linha-item ag-main"},corpo))}
   function agdPintarProxima(S,s,erro){var box=S.prox;box.innerHTML="";
     var corpo=h("div",{class:"rac-pilha",style:"gap:12px"}),depois=function(){agdCarregar(S)};
     if(erro){corpo.appendChild(rkEstado("aviso","Não consegui montar agora."))}
     else{
       if(s.vazio)corpo.appendChild(rkEstado("ok","Tudo em dia. Nenhuma ação urgente agora."));
       if(s.destaque){var d=s.destaque,l=agdLink(d),tit=(d.cid?"Follow-up: ":"")+d.titulo,
-        t=l?h("a",{class:"rac-t-secao ag-dest-titulo",href:l.href,target:l.ext?"_blank":null,rel:l.ext?"noopener":null,text:tit}):h("b",{class:"rac-t-secao ag-dest-titulo",text:tit});
+        t=l?agdPend(h("a",{class:"rac-t-secao ag-dest-titulo",href:l.href,target:l.ext?"_blank":null,rel:l.ext?"noopener":null,text:tit}),d,d.ids):h("b",{class:"rac-t-secao ag-dest-titulo",text:tit});
         corpo.appendChild(h("div",{class:"ag-destaque"},h("div",{class:"ag-dest-cab"},agdIcoCat(d,d.ico||agdAreaIco(d.area)),agdNivelSelo(d.nivel)),t,
           h("span",{class:"rac-t-sec",text:d.motivo}),agdBotoes({cid:d.cid||null,lid:d.lid||null},d.acoes||[],depois,false,d.titulo,true)))}
       if(s.secundarias.length)corpo.appendChild(h("ul",{class:"rac-lista ag-lista"},s.secundarias.map(agdLinhaProx)));

@@ -2696,3 +2696,26 @@ button.ag-editar:focus-visible{outline:2px solid var(--rac-foco);outline-offset:
 .vj-conta-d>.vj-como{margin-bottom:var(--rac-esp-4);padding:var(--rac-esp-3);border-radius:var(--rac-raio-2);background:var(--rac-papel-2)}.vj-custos li.vj-soma{align-items:baseline}
 .vj-fer-l{display:flex;align-items:center;justify-content:space-between;gap:var(--rac-esp-3);padding:var(--rac-esp-3) 0}.vj-fer-l+*,.vj-conta-d+.vj-fer-l{border-top:1px solid var(--rac-borda)}.vj-fer-l>:last-child{flex:none}.vj-fer-d{padding-bottom:var(--rac-esp-4)}
 .vj-custo-v{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none;font-variant-numeric:tabular-nums}
+
+/* ===== Rotina da Olivia (js/bebe.js, 30/12/2026): números típicos e o dia hora por hora, dos registros do Napper ===== */
+.beb-kpis{display:grid;gap:var(--rac-esp-2);grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.beb-res{flex:1;min-width:0;text-align:right;overflow-wrap:anywhere}
+.beb-evs,.beb-passos{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.beb-passos{list-style:decimal;padding-left:22px;gap:var(--rac-esp-2)}
+.beb-ev{display:grid;grid-template-columns:48px 24px minmax(0,1fr);gap:var(--rac-esp-2);align-items:baseline;padding:var(--rac-esp-2) 0}
+.beb-ev+.beb-ev{border-top:1px solid var(--rac-borda)}
+.beb-hora{font-variant-numeric:tabular-nums;font-weight:600;color:var(--rac-texto-2)}
+.beb-txt{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.beb-imp{display:flex;flex-direction:column;align-items:flex-start;gap:var(--rac-esp-2)}.beb-imp .rac-btn{min-height:var(--rac-alvo)}.beb-imp>p{margin:0}.beb-imp>p:empty{display:none}
+
+/* ===== Folha da pendência (js/pendencia.js, 30/12/2026) ===== */
+.pd-corpo{gap:var(--rac-esp-3)}
+.pd-folha .caph{align-items:flex-start;gap:var(--rac-esp-3)}.pd-folha .caph b{overflow-wrap:anywhere}.pd-folha .caph .ghostbtn{flex:none}
+.pd-perg{margin:0;font:600 calc(16px + var(--fz))/1.35 var(--f-ui)}
+.pd-acoes{display:flex;flex-direction:column;gap:var(--rac-esp-2)}
+.pd-acoes>.rac-btn{width:100%;min-height:48px;white-space:normal}
+.pd-data{display:flex;flex-wrap:wrap;gap:var(--rac-esp-2);padding:var(--rac-esp-3);border-radius:var(--rac-raio-2);background:var(--rac-papel-2)}
+.pd-data>.rac-btn{flex:1;min-height:var(--rac-alvo)}.pd-data>.rac-t-sec{flex:1 1 100%}
+.pd-data-l{display:flex;gap:var(--rac-esp-2);flex:1 1 100%;min-width:0}.pd-data-l>input{flex:1;min-width:0;min-height:var(--rac-alvo)}.pd-data-l>.rac-btn{flex:none;min-height:var(--rac-alvo)}
+.pd-pe{display:flex;flex-wrap:wrap;gap:var(--rac-esp-1)}.pd-pe>.rac-btn{min-height:var(--rac-alvo)}
+.pd-adiar{border-top:1px solid var(--rac-borda);padding-top:var(--rac-esp-3)}

@@ -8,12 +8,15 @@
       else if(c==='"')q=true;else if(c===sep){linha.push(campo);campo=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&txt[i+1]==="\n")i++;linha.push(campo);campo="";if(linha.length>1||linha[0])out.push(linha);linha=[]}else campo+=c}
     if(campo||linha.length){linha.push(campo);out.push(linha)}return out}
   var NAPPER_TIPOS={NURSING:"peito",BOTTLE:"mamadeira",NAP:"sono",CHANGED_DIAPER:"fralda",NIGHT_WAKING:"despertar",BED_TIME:"dormir",WOKE_UP:"acordar",PUMPING:"ordenha",MEDICINE:"remedio",SOLIDS:"papinha",TEMPERATURE:"temperatura",BATH:"banho"};
+  function csvSep(txt){var l=String(txt||"").split(/[\r\n]/)[0];return l.indexOf(",")>=0?",":l.indexOf(";")>=0?";":l.indexOf("\t")>=0?"\t":","}
+  var NAPPER_DURA=/^(NAP|NURSING|NIGHT_WAKING)$/;
   function napperLer(txt){
-    var l=csvLinhas(txt);if(!l.length)return [];var cab=l[0].map(function(x){return x.trim()}),ix={};cab.forEach(function(c,i){ix[c]=i});
+    var l=csvLinhas(txt,csvSep(txt));if(!l.length)return [];var cab=l[0].map(function(x){return x.trim().toLowerCase()}),ix={};cab.forEach(function(c,i){ix[c]=i});
     if(ix.category==null||ix.start==null)throw new Error("esse arquivo não parece uma exportação do Napper (faltam as colunas start e category)");
-    function v(r,k){var x=ix[k]==null?"":r[ix[k]];return x==null||x===""?null:x}
-    function num(r,k){var x=v(r,k);return x==null?null:+x}
-    return l.slice(1).filter(function(r){return v(r,"category")&&v(r,"start")}).map(function(r){
+    function v(r,k){k=k.toLowerCase();var x=ix[k]==null?"":r[ix[k]];return x==null||x===""?null:x}
+    function num(r,k){var x=v(r,k);x=x==null?NaN:+String(x).replace(",",".");return isFinite(x)?x:null}
+    function dt(x){return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x||"")&&!isNaN(Date.parse(x))}
+    return l.slice(1).filter(function(r){return v(r,"category")&&dt(v(r,"start"))&&(v(r,"end")?dt(v(r,"end")):!NAPPER_DURA.test(v(r,"category")))}).map(function(r){
       var cat=v(r,"category"),d={};
       if(cat==="NURSING"){d.esq=num(r,"breastLeftSeconds");d.dir=num(r,"breastRightSeconds")}
       if(cat==="BOTTLE"){d.ml=num(r,"feedingAmount");d.leite=v(r,"bottleFeedingType")==="BREAST_MILK"?"materno":v(r,"bottleFeedingType")==="FORMULA"?"formula":null}
@@ -25,7 +28,7 @@
       Object.keys(d).forEach(function(k){if(d[k]==null)delete d[k]});
       return {chave:"napper:"+cat+":"+v(r,"start")+":"+(v(r,"createdAt")||""),tipo:NAPPER_TIPOS[cat]||cat.toLowerCase(),inicio:v(r,"start"),fim:v(r,"end")||v(r,"start"),dados:d}})}
   function napperMedidas(txt){
-    txt=String(txt||"");var l1=txt.split(/[\r\n]/)[0],l=csvLinhas(txt,l1.indexOf(";")>=0&&l1.indexOf(",")<0?";":",");if(l.length<2)return null;
+    txt=String(txt||"");var l=csvLinhas(txt,csvSep(txt));if(l.length<2)return null;
     var cab=l[0].map(function(x){return norm(x).replace(/[^a-z]/g,"")}),out={};
     if(cab.some(function(c){return /pound|inch|lbs|ounce|libra|polegada/.test(c)}))return null;
     function col(re){for(var i=0;i<cab.length;i++)if(re.test(cab[i])&&!/unit|unidade|percent|created|updated/.test(cab[i]))return i;return -1}
@@ -47,7 +50,7 @@
     if(out.__ruim)return null;
     var ds=Object.keys(out).sort();return ds.length?ds.map(function(d){return Object.assign({data:d},out[d])}):null}
   function napperArquivo(txt){
-    var c=(csvLinhas(String(txt||"").slice(0,4000))[0]||[]).map(function(x){return x.trim()});
-    if(c.indexOf("category")>=0&&c.indexOf("start")>=0&&c.some(function(x){return /^(breastLeftSeconds|feedingAmount|diaperContent|howBabySlept|bottleFeedingType)$/.test(x)}))return {tipo:"registros",eventos:napperLer(txt)};
+    var c=(csvLinhas(String(txt||"").slice(0,4000),csvSep(txt))[0]||[]).map(function(x){return x.trim().toLowerCase()}),ev;
+    if(c.indexOf("category")>=0&&c.indexOf("start")>=0&&c.some(function(x){return /^(breastleftseconds|feedingamount|diapercontent|howbabyslept|bottlefeedingtype)$/.test(x)})){ev=napperLer(txt);return ev.length?{tipo:"registros",eventos:ev}:null}
     var m=napperMedidas(txt);if(!m)return null;var k={};m.forEach(function(x){["peso","altura","cabeca"].forEach(function(y){if(x[y])k[y]=1})});return {tipo:"medidas",medidas:m,certo:Object.keys(k).length>1}}
 export { napperArquivo };

@@ -2,6 +2,7 @@
 /* eslint-disable */
 // deno-lint-ignore-file
 // @ts-nocheck
+  function norm(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
   function somaDiasISO(iso,n){var d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
   var CT_TIPOS=[["energia","Energia","⚡"],["agua","Água","💧"],["gas","Gás","🔥"],["internet","Internet","📶"],["telefone","Celular e telefone","📱"],["condominio","Condomínio","🏢"],
     ["moradia","Aluguel ou financiamento","🏠"],["seguro","Seguro","🛡️"],["assinatura","Assinatura","🔁"],["escola","Escola","🎒"],["imposto","Imposto ou taxa","🏛️"],["outro","Outra conta","📄"]];
@@ -51,6 +52,7 @@
   function hojeReais(v){v=Math.round((+v||0)*100)/100;var s=Math.abs(v).toFixed(2).split("."),i=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");return (v<0?"-":"")+"R$ "+i+","+s[1]}
   function hojeDias(de,ate){return Math.round((Date.parse(ate+"T12:00:00Z")-Date.parse(de+"T12:00:00Z"))/864e5)}
   var PRI_VALIDADE_CALC=10,PRI_NIVEL_HOJE={urgente:"alta",importante:"média",informativo:"baixa"};
+  function regPendFeita(r,campo){var d=r&&r.dados||{},p=(d.pend||{})[campo],v=campo==="p"?r&&r.proxima:campo==="v"?d.vigenciaFim:d.garantiaAte;return !!(p&&v&&p.data===String(v).slice(0,10))}
   function priFollowup(c,hoje){var nada={estado:"nenhum",data:null,dias:null,desde:null};
     if(!c||c.coluna!=="candidatei"||c.followup||c.resultado)return nada;
     var d=String((c.datas||{}).candidatei||"").slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return nada;
@@ -73,13 +75,16 @@
     var hoje=e.hoje,ev=[],regs=e.regs||[],FAM=e.fam||{},ICO=e.ico||{},visto={};
     function add(data,t,sub,tipo,href,extra){if(data)ev.push(Object.assign({data:String(data).slice(0,10),t:t,sub:sub||"",tipo:tipo,href:href||""},extra||{}))}
     regs.forEach(function(r){var F=FAM[r.quem];if(!F)return;var k=r.quem+"|"+r.tipo,tipo=F.veic?"veiculo":F.docs?"docs":"familia",href=F.veic?"#veiculos/"+r.quem:F.docs?"#documentos":"#"+r.quem,d=r.dados||{};
-      /* vale só o registro mais novo de cada tipo: um mais novo sem "próxima" (ex.: revisão feita) substitui o aviso do anterior */
+      /* vale só o registro mais novo de cada tipo: um mais novo sem "próxima" (ex.: revisão feita) substitui o aviso do anterior. Os do mesmo dia com outro nome valem juntos
+         (duas vacinas tomadas no mesmo dia são duas próximas doses); a data que a pessoa já respondeu (regPendFeita) não avisa mais */
+      function vale(c){var K=k+c,v=visto[K],n=norm(r.titulo);if(!v){v=visto[K]={d:r.data,t:{}};v.t[n]=1;return true}if(v.d!==r.data||v.t[n])return false;v.t[n]=1;return true}
+      function com(c){return Object.assign({rc:c},ex)}
       var ex={reg:r,ico:ICO[r.quem],pre:F.n},cv=d.cicloVida&&d.cicloVida.estado,fechado=cv==="resolvido"||cv==="arquivado";
       /* registro finalizado ou arquivado (botão Finalizar da tela da família) não gera mais aviso de próxima data, fim de vigência nem garantia; segue valendo como o mais novo do tipo */
-      if(fechado){visto[k+"p"]=1;visto[k+"v"]=1;visto[k+"g"]=1;return}
-      if(!visto[k+"p"]){visto[k+"p"]=1;if(r.proxima&&r.proxima>=maisDiasLocal(hoje,-60))add(r.proxima,r.titulo,F.n+" · "+e.tipoInfo(r.tipo)[1]+(r.proxima<hoje?" · estava previsto para "+dataBRDe(r.proxima):""),tipo,href,ex)}
-      if(d.vigenciaFim&&!visto[k+"v"]){visto[k+"v"]=1;add(d.vigenciaFim,"Fim do "+r.titulo,F.n+" · renovar antes",tipo,href,ex)}
-      if(d.garantiaAte&&!visto[k+"g"]&&d.garantiaAte>=hoje){visto[k+"g"]=1;add(d.garantiaAte,"Fim da garantia de "+r.titulo,F.n,tipo,href,ex)}});
+      if(fechado){vale("p");vale("v");vale("g");return}
+      if(vale("p")){if(r.proxima&&r.proxima>=maisDiasLocal(hoje,-60)&&!regPendFeita(r,"p"))add(r.proxima,r.titulo,F.n+" · "+e.tipoInfo(r.tipo)[1]+(r.proxima<hoje?" · estava previsto para "+dataBRDe(r.proxima):""),tipo,href,com("p"))}
+      if(d.vigenciaFim&&vale("v")&&!regPendFeita(r,"v"))add(d.vigenciaFim,"Fim do "+r.titulo,F.n+" · renovar antes",tipo,href,com("v"));
+      if(d.garantiaAte&&d.garantiaAte>=hoje&&vale("g")&&!regPendFeita(r,"g"))add(d.garantiaAte,"Fim da garantia de "+r.titulo,F.n,tipo,href,com("g"))});
     /* rede em Sorocaba: contatos de RH com os posts sem olhar há 7 dias ou mais viram um lembrete só */
     var rede=regs.filter(function(r){return r.quem==="rede"&&r.tipo==="contato"}),atras=rede.filter(function(r){var v=(r.dados||{}).visto;return !v||String(v).slice(0,10)<=maisDiasLocal(hoje,-7)});
     if(atras.length)add(hoje,"Olhar os posts de "+atras.length+(atras.length===1?" contato":" contatos")+" de RH",atras.slice(0,4).map(function(r){return r.titulo+" ("+r.valor+")"}).join(", ")+(atras.length>4?"…":""),"carreira","#rede",{ico:"🤝",pre:"Rede",prazo:"calculado"});
@@ -88,11 +93,11 @@
     var ano=+hoje.slice(0,4)+(+hoje.slice(5,7)>=11?1:0),dIpva=ano+"-01-09";
     if(dIpva>=maisDiasLocal(hoje,-60)&&dIpva<=maisDiasLocal(hoje,75))Object.keys(FAM).forEach(function(q){var F=FAM[q];if(!F.veic||/antigo/i.test(F.n))return;
       if(regs.some(function(r){return r.quem===q&&r.tipo==="documento"&&/ipva/i.test(r.titulo||"")&&(String(r.titulo).indexOf(String(ano))>=0||r.data>=(ano-1)+"-12-01")}))return;
-      add(dIpva,"IPVA "+ano,F.n+" · vence em janeiro conforme o final da placa · veja a data na Sefaz-SP","veiculo","https://portal.fazenda.sp.gov.br/servicos/ipva",{ext:true,ico:ICO[q],pre:F.n})});
+      add(dIpva,"IPVA "+ano,F.n+" · vence em janeiro conforme o final da placa · veja a data na Sefaz-SP","veiculo","https://portal.fazenda.sp.gov.br/servicos/ipva",{ext:true,ico:ICO[q],pre:F.n,ipva:ano,iq:q})});
     if(e.dono){
       (e.aulas||[]).forEach(function(a){if(a.data>=hoje)add(a.data,a.t,"aula às "+a.hora+(a.prof?" · "+a.prof:""),"mba","#mba",{pre:"Aula"})});
-      (e.avals||[]).forEach(function(a){if(!a.feita)add(a.ate,a.t+(a.disc?" ("+a.disc+")":""),"responder a avaliação do MBA","mba",a.link||"#mba",{ext:!!a.link,pre:"Responder"})});
-      if(e.fin)e.fin.ps.forEach(function(q){if(!q.paga)add(q.venc,q.n,"boleto do MBA · "+reaisDe(q.v),"mba","#mba",{pre:"Boleto"})});
+      (e.avals||[]).forEach(function(a){if(!a.feita)add(a.ate,a.t+(a.disc?" ("+a.disc+")":""),"responder a avaliação do MBA","mba",a.link||"#mba",{ext:!!a.link,pre:"Responder",mk:a.id?"av:"+a.id:null})});
+      if(e.fin)e.fin.ps.forEach(function(q){if(!q.paga)add(q.venc,q.n,"boleto do MBA · "+reaisDe(q.v),"mba","#mba",{pre:"Boleto",mk:q.k?"pg:"+q.k:null})});
       /* Finanças: contas da casa ainda não pagas (NUCLEO.ctAgenda; só o dono) */
       (e.contas||[]).forEach(function(c){add(c.data,c.t,c.sub,"financas","#financas",{id:c.id,pre:"Conta",ico:"💳"})});
       /* Remédios em casa: validade nos próximos 30 dias ou vencida (NUCLEO.medAgenda; dono e casa) */

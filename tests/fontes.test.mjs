@@ -24,7 +24,7 @@ test("o RAC Hoje não usa mais nada de dentro de outras telas e não as carrega:
   assert.deepEqual([...fecho(D, "hoje")].sort(), ["fonte-agenda", "fonte-familia", "fonte-mba", "fonte-newsletter", "fonte-saude", "fontes", "graficos", "kit", "prov"], "nenhuma tela carrega junto (antes: Sistema, Família, MBA e Saúde); só os dois kits leves, sem tela");
   /* Fase 3: além do contrato de fontes, o painel usa os dois kits leves (js/kit.js e js/graficos.js), sem tela e declarados no MOD_DEPS; de outra TELA, nada */
   /* Lote 3 da excelência (22/12/2026): estes nomes só são usados depois de um precisa() disparado pelo toque do dono ou por um componente que ele escolheu; ao abrir, nada disso carrega (o fecho acima prova) */
-  const SOB_TOQUE = ["ajPersonalizarHoje", "WIDGETS", "widgetCorpo", "proximaAcao", "proximaCopia", "proximaDesfazer"];
+  const SOB_TOQUE = ["ajPersonalizarHoje", "WIDGETS", "widgetCorpo", "proximaAcao", "proximaCopia", "proximaDesfazer", "pendAbrir"];
   const usos = usosDeOutros("js/hoje.js"), deTela = Object.fromEntries(Object.entries(usos).filter(([n, a]) => !["js/kit.js", "js/graficos.js"].includes(a) && !SOB_TOQUE.includes(n)));
   assert.deepEqual(deTela, { fonteLer: "js/fontes.js", fonteOuErro: "js/fontes.js", provJanela: "js/prov.js", provProximos: "js/prov.js" }, "de outras telas, só o contrato de fontes e o dos provedores (js/prov.js, sem tela; os provedores vêm por precisa())");
   assert.ok(Object.values(usos).includes("js/kit.js") && Object.values(usos).includes("js/graficos.js"), "e usa de fato os dois kits");
@@ -89,12 +89,14 @@ test("fonte Agenda: completa, vazia, parcial (marcada) e falha (ok:false com o m
   assert.equal(b.lidas.registros, 1, "a Agenda, a Próxima ação e o RAC Hoje juntos: uma leitura só (como antes)");
 });
 
+/* 30/12/2026: os eventos da Agenda ganharam o que está por trás deles (rc, mk, ipva, iq), para a folha da pendência; o resto continua igual */
+const semIds = (r) => ({ ...r, ...(Array.isArray(r.v) ? { v: r.v.map((e) => { const o = { ...e }; for (const k of ["rc", "mk", "ipva", "iq"]) delete o[k]; return o; }) } : {}) });
 test("o RAC Hoje recebe exatamente o mesmo de antes de Agenda, Newsletter e MBA (leitores de antes × de agora, mesmos dados)", async () => {
   const comoHoje = async (f) => { try { return N.fonteContrato(await f()); } catch (e) { return { ok: false, erro: e.message }; } };   // o que hojeFonte faz com cada leitura
   let n = 0;
   for (let s = 1; s <= 6; s++) for (const registros of [undefined, { data: null, error: { message: "sem rede" } }]) for (const nl of [{ newsletterJson: NL }, { nlMem: NL }, {}]) {
     const d = { ...agendaDados(s, { registros }), ...nl }, A = antes(d).ctx, B = agora(d).ctx;
-    for (const k of ["agenda", "newsletter", "mba"]) { assert.deepEqual(js(await comoHoje(() => B.HOJE_LEITORES[k](HOJE))), js(await comoHoje(() => A.HOJE_LEITORES_ANTES[k](HOJE))), `${k} semente ${s}`); n++; }
+    for (const k of ["agenda", "newsletter", "mba"]) { assert.deepEqual(semIds(js(await comoHoje(() => B.HOJE_LEITORES[k](HOJE)))), js(await comoHoje(() => A.HOJE_LEITORES_ANTES[k](HOJE))), `${k} semente ${s}`); n++; }
   }
   /* a agenda que falha por inteiro e a conta sem MBA também */
   const vazio = { hoje: "2026-07-01", pessoal: { ultimoBackup: "2026-07-01" }, registros: { rejeita: "timeout" }, backup: { data: [{ name: "2026-06-30.zip" }], error: null } };

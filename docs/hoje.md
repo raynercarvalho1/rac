@@ -333,5 +333,13 @@ O RAC Hoje continua inteiro (menu, barra do celular e `#rachoje`). A tela inicia
 
 **Nota fixa: editar direto (01/12/2026).** O cartão da nota fixa tem o botão **✎ Escrever nota / Editar nota**, que abre a folha com título e texto e **grava a página na hora** (botão Salvar, aviso "Salvo. O conteúdo já está no cartão."); não precisa entrar em Personalizar. É a mesma operação `configurar` do Workspace (o texto fica em `config.texto` do widget, em `workspace_paginas.layout`), sem tabela nova. Se o banco recusar, a tela volta ao que estava e o texto digitado continua na folha. Não aparece para quem só pode ver o espaço, com rascunho pendente ou página de versão futura; no modo Personalizar o caminho de sempre (⋯ → Configurar → Aplicar → Concluir) não mudou.
 
+## Resolver uma pendência (30/12/2026)
+Tocar num item de Itens do dia abre uma folha (`js/pendencia.js`) com o que é, para quem e a data, e pergunta se foi feito. O mesmo vale na Agenda e na Próxima melhor ação.
+- **O que dá para responder** é regra do núcleo (`NUCLEO.pendOpcoes`), pelos ids que o item traz (`NUCLEO.pendIds`): registro da Família (feito, lançar o registro, mudar a data, não vai ser feito), compromisso, follow-up, tarefa, conta da casa, avaliação e boleto do MBA, IPVA e remédio.
+- **Registro da Família:** a resposta fica em `registros.dados.pend` (`p` próxima data, `v` fim da vigência, `g` garantia), presa à data respondida (`NUCLEO.regPendFeita`). Data nova volta a avisar; o registro continua no histórico. A Agenda, os avisos da função `garmin`, o resumo para a consulta e a tela da pessoa respeitam a resposta.
+- **Dois registros do mesmo tipo e dia** com nomes diferentes (duas vacinas) são duas pendências. Antes só uma aparecia.
+- **Sem resposta possível** (aula, aviso do sistema): a folha leva à página e deixa tirar do Hoje até amanhã, por 7 ou por 30 dias.
+- Tudo tem Desfazer. Teste: `tests/rotina_pendencias.test.mjs`.
+
 ## Concluir e adiar em Itens do dia (22/12/2026, Lote 3 da excelência)
 Tarefa da casa, lembrete e follow-up têm **Concluir**, pelos mesmos caminhos da Lista e da Agenda. Todo item tem **Adiar**: some do Hoje até amanhã (`pessoal.hojeAdiados`), sem mudar prazo nem registro; se o prazo mudar, volta na hora. Os dois têm Desfazer. A análise da IA continua recebendo os itens adiados. Regras puras: `NUCLEO.hojeAdiar`, `hojeSepararAdiados`. Teste: `tests/hoje_personalizar.test.mjs`.

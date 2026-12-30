@@ -168,10 +168,10 @@ test("barra inferior do iPhone: continua fixa, com camada própria e área segur
 });
 test("telas e integração: Início e Remédios desenhados pela Família, Eddie e veículos sem mudança, provedor da linha do tempo leva a hora", () => {
   const f = ler("js/familia.js"), p = ler("js/prov-registros.js"), fonte = ler("js/fonte-familia.js");
-  assert.match(f, /\["resumo","Início"\],\["caderneta","Caderneta"\],\["crescimento","Crescimento e vacinas"\],\["meses","Mês a mês"\],\["exames","Exames"\],\["remedios","Remédios"\],\["linha","Linha do tempo"\]/);
+  assert.match(f, /\["resumo","Início"\],\["rotina","Rotina"\],\["caderneta","Caderneta"\],\["crescimento","Crescimento e vacinas"\],\["meses","Mês a mês"\],\["exames","Exames"\],\["remedios","Remédios"\],\["linha","Linha do tempo"\]/);
   assert.match(f, /\[\["resumo","Resumo"\],\["exames","Exames"\],\["remedios","Remédios"\],\["linha","Linha do tempo"\]\]/, "Eddie mantém as abas");
   assert.match(f, /F\.bebe\?famInicio\(quem,regs,atvCtx\):null,famAgora/); assert.match(f, /famRemedios\(quem,regs,atvCtx\)/);
   assert.match(fonte, /olivia:\{n:"Olivia",peso:true,bebe:true,medicacao:true/); assert.ok(!/eddie:\{[^}]*medicacao/.test(fonte));
   assert.match(p, /hora:dados->>hora/); assert.match(p, /tlQuandoDe\(r\.data,r\.hora\),diaInteiro:!r\.hora/);
-  const b = ler("js/bebe.js"); assert.ok(!b.includes("bebeDiaDia") && b.includes("bebeImportar(quem"), "o diário saiu (decisão de 22/12/2026); a importação do Napper fica em Crescimento e vacinas");
+  const b = ler("js/bebe.js"); assert.ok(!b.includes("bebeDiaDia") && (b.match(/bebeImportar\(quem,function/g) || []).length === 2, "a rotina voltou como aba própria (pedido do dono, 30/12/2026); a importação do Napper fica nela e em Crescimento e vacinas");
 });

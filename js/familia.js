@@ -29,6 +29,8 @@
   function foraRef(it){return it.max!=null&&it.v>it.max?"alto":it.min!=null&&it.v<it.min?"baixo":""}
   function pesoNum(r){var v=parseFloat(String(r.valor||"").replace(",","."));return isFinite(v)?v:null}
   function dadosDe(r){return r.dados||{}}
+  /* a próxima data ainda em aberto (a que a pessoa já respondeu na folha da pendência não conta; js/pendencia.js) */
+  function famProx(r){return r.proxima&&!NUCLEO.regPendFeita(r,"p")?r.proxima:null}
   /* Ciclo de vida: metadados em dados para não exigir migration nem quebrar registros antigos. */
   function famCiclo(r){return dadosDe(r).cicloVida||{estado:"ativo"}}
   function famPodeFinalizar(r,quem){return !ehVeic(quem)&&!FAM[quem].docs&&["consulta","tratamento","sintoma","exame","pedido","outro"].indexOf(r.tipo)>=0}
@@ -94,9 +96,9 @@
     var ativos=famAtivos(regs);
     item("Remédios em uso",ativos.length?String(ativos.length):"nenhum",ativos.map(function(x){return x.m.nome+(x.m.continuo?" (contínuo)":" até "+dataBR(x.fim))}).join(" · "),"",{vista:"remedios"});
     /* vacina ou antipulgas cuja próxima dose passou sem nenhum registro novo do mesmo tipo */
-    ativosReg.filter(function(r){return /^(vacina|preventivo)$/.test(r.tipo)&&r.proxima&&r.proxima<hoje&&r.proxima>=maisDias(hoje,-365)&&!regs.some(function(o){return o.tipo===r.tipo&&o.data>r.data})})
+    ativosReg.filter(function(r){return /^(vacina|preventivo)$/.test(r.tipo)&&famProx(r)&&r.proxima<hoje&&r.proxima>=maisDias(hoje,-365)&&!regs.some(function(o){return o.tipo===r.tipo&&o.data>r.data})})
       .forEach(function(r){item(r.titulo,"atrasado","a próxima dose era em "+dataBR(r.proxima)+" e não há dose nova registrada","alerta",{r:r})});
-    var prox=ativosReg.filter(function(r){return r.proxima&&r.proxima>=hoje}).sort(function(a,b){return a.proxima.localeCompare(b.proxima)});
+    var prox=ativosReg.filter(function(r){return famProx(r)&&r.proxima>=hoje}).sort(function(a,b){return a.proxima.localeCompare(b.proxima)});
     prox.forEach(function(r){item(r.titulo,dataBR(r.proxima),tipoInfo(r.tipo)[1]+" · próxima data","",{r:r})});
     p.appendChild(ul);
     p.appendChild(h("p",{class:"note",text:"Resumo montado a partir dos laudos e receitas. Quem interpreta é o veterinário."}));
@@ -391,7 +393,7 @@
       /* um registro mais novo do mesmo tipo, sem próxima anotada, substitui o antigo */
       var novo=regs.filter(function(x){return x.tipo===t&&x.data>r.data}).sort(function(a,b){return b.data.localeCompare(a.data)})[0];
       if(novo){item(t==="oleo"?"Troca de óleo":"Revisão","em dia","feita em "+dataBR(novo.data)+"; anote a próxima quando a oficina informar","bom",novo);return}
-      var d=dadosDe(r),falta=km&&typeof d.proxKm==="number"?d.proxKm-km.km:null,venc=(r.proxima&&r.proxima<hoje)||(falta!=null&&falta<=0);
+      var d=dadosDe(r),falta=km&&typeof d.proxKm==="number"?d.proxKm-km.km:null,venc=(famProx(r)&&r.proxima<hoje)||(falta!=null&&falta<=0);
       /* no seu ritmo, quando chega no km da próxima (e se isso vem antes da data marcada) */
       var prev=!venc&&falta!=null&&rit?maisDias(km.data,Math.ceil(falta/rit.kmDia)):null;if(prev&&r.proxima&&r.proxima<prev)prev=null;
       item(t==="oleo"?"Próxima troca de óleo":"Próxima revisão",venc?"atrasada":(falta!=null?"faltam "+fmtKm(falta):dataBR(r.proxima)),
@@ -477,7 +479,7 @@
       if(!regs.length){root.appendChild(h("div",{class:"rac-card rac-card--legado"},h("p",{class:"empty",text:F.docs?"Nada guardado ainda. Toque em “Adicionar registro” para guardar o primeiro documento, garantia ou nota fiscal (com foto ou PDF e a validade).":"Nada registrado ainda. Toque em “Adicionar registro” para lançar o primeiro exame, vacina ou foto, ou em “Importar histórico”."})));return}
       /* quatro jeitos de ver: resumo, exames, remédios e a linha do tempo completa */
       var temSaude=ehVeic(quem)||F.bebe||regs.some(function(r){var d=dadosDe(r);return d.laudo||d.orgaos||d.meds});
-      var vistas=ehVeic(quem)?[["resumo","Resumo"],["linha","Linha do tempo"]]:F.bebe?[["resumo","Início"],["caderneta","Caderneta"],["crescimento","Crescimento e vacinas"],["meses","Mês a mês"],["exames","Exames"],["remedios","Remédios"],["linha","Linha do tempo"]]:[["resumo","Resumo"],["exames","Exames"],["remedios","Remédios"],["linha","Linha do tempo"]];
+      var vistas=ehVeic(quem)?[["resumo","Resumo"],["linha","Linha do tempo"]]:F.bebe?[["resumo","Início"],["rotina","Rotina"],["caderneta","Caderneta"],["crescimento","Crescimento e vacinas"],["meses","Mês a mês"],["exames","Exames"],["remedios","Remédios"],["linha","Linha do tempo"]]:[["resumo","Resumo"],["exames","Exames"],["remedios","Remédios"],["linha","Linha do tempo"]];
       if(!temSaude)famVista[quem]="linha";
       var vista=famVista[quem],seg=h("div",{class:"seg famseg famvista",role:"group","aria-label":"Ver"});
       if(temSaude){vistas.forEach(function(v){var b=h("button",{type:"button","aria-pressed":vista===v[0]?"true":"false",text:v[1]});b.onclick=function(){famVista[quem]=v[0];desenhar(regs,urls)};seg.appendChild(b)});root.appendChild(seg)}
@@ -487,7 +489,7 @@
           var a=r.data.slice(0,4);if(a!==ano){ano=a;box.appendChild(h("h2",{class:"sec",text:a}))}
           var ti=tipoInfo(r.tipo),ciclo=famCiclo(r),card=h("article",{class:"rac-card rac-card--legado famcard","data-reg":r.id});
           var pills=[h("span",{class:"vp",text:ti[1]}),h("span",{class:"when",text:dataBR(r.data)+(NUCLEO.famHora(r)?" às "+NUCLEO.famHora(r):"")})];
-          if(r.proxima)pills.push(h("span",{class:"sub",text:"próxima: "+dataBR(r.proxima)}));
+          if(r.proxima)pills.push(h("span",{class:"sub",text:"próxima: "+dataBR(r.proxima)+(famProx(r)?"":(dadosDe(r).pend.p.estado==="nao"?" (não vai ser feito)":" (✓ feito)"))}));
           if(ciclo.estado==="resolvido")pills.push(h("span",{class:"vp",text:"✓ Resolvido"}));
           else if(ciclo.estado==="arquivado")pills.push(h("span",{class:"vp",text:"Arquivado"}));
           card.appendChild(h("div",{class:"rac-reg-cab"},window.RACcat?RACcat.deMeta({quem:r.quem||quem,tipo:r.tipo}):null,h("div",{class:"rac-reg-corpo"},
@@ -543,9 +545,9 @@
       if(vista==="exames"){[famComparaSangue(regs),famComparaUS(regs)].forEach(function(x){if(x)box.appendChild(x)});
         cards(regs.filter(function(r){return r.tipo==="exame"||r.tipo==="pedido"}),box);irAoAlvo();return}
       if(vista==="remedios"){box.appendChild(famRemedios(quem,regs,atvCtx));return}
-      /* bebê: diário do Napper, curvas da OMS e vacinas, e mês a mês (módulo js/bebe.js, carregado aqui) */
-      if(/^(crescimento|meses|caderneta)$/.test(vista)){box.appendChild(h("p",{class:"sub",text:"Carregando…"}));precisa(["bebe"]).then(function(){box.innerHTML="";
-        if(vista==="caderneta")bebeCaderneta(box,quem,regs,urls);else if(vista==="crescimento")bebeCrescimento(box,quem,regs);else{(BEBE.evs?Promise.resolve():bebeCarregar(quem).catch(function(){})).then(function(){bebeMeses(box,quem,regs,urls)})}})
+      /* bebê: rotina do Napper, curvas da OMS e vacinas, e mês a mês (módulo js/bebe.js, carregado aqui) */
+      if(/^(rotina|crescimento|meses|caderneta)$/.test(vista)){box.appendChild(h("p",{class:"sub",text:"Carregando…"}));precisa(["bebe"]).then(function(){box.innerHTML="";
+        if(vista==="rotina")bebeRotina(box,quem);else if(vista==="caderneta")bebeCaderneta(box,quem,regs,urls);else if(vista==="crescimento")bebeCrescimento(box,quem,regs);else{(BEBE.evs?Promise.resolve():bebeCarregar(quem).catch(function(){})).then(function(){bebeMeses(box,quem,regs,urls)})}})
         .catch(function(e){box.innerHTML="";box.appendChild(h("p",{class:"empty",text:"Não consegui abrir ("+e.message+")."}))});return}
       /* linha do tempo: filtro por tipo */
       var usados=tiposDe(quem).filter(function(t){return regs.some(function(r){return r.tipo===t[0]})});

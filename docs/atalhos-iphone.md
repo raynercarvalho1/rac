@@ -48,11 +48,13 @@ No Inbox do RAC, ao ler uma mensagem, **"Guardar na Caixa de entrada"** cria uma
 - O atalho nunca recebe dados de volta além da frase de confirmação.
 - Validação de cada atalho é no iPhone real; nada aqui foi provado só no Chromium.
 
-## Napper pelo atalho (22/12/2026)
+## Napper pelo atalho (22/12/2026, ampliado em 30/12/2026)
 O Napper não tem API, atalho nem envio automático: o toque em Exportar continua sendo da pessoa. Depois dele, tudo é automático: Napper → Conta → Exportar → **Medidas** (ou Registros) → Compartilhar → **RAC guarda**.
 - **Medidas** viram registros de peso e medidas da Olivia; dia que já tem medida guardada não muda.
-- **Registros** entram no histórico (`bebe`), sem duplicar.
-- Se o RAC não reconhecer o arquivo com certeza (só um tipo de medida, unidade em libras, data ambígua ou fora da vida da Olivia, coluna desconhecida), ele vai para a Caixa de entrada, como qualquer outro. Também dá para importar em Olivia → Crescimento e vacinas.
+- **Registros** entram no histórico (`bebe`), sem duplicar, e aparecem em **Olivia → Rotina** (desde 30/12/2026).
+- Os dois arquivos podem ir juntos, ou no meio de outros: cada CSV do Napper entra na Olivia e o resto segue para a Caixa. Pelo **+** do site é igual.
+- Sono, mamada ou despertar ainda em andamento (sem fim) espera a próxima exportação.
+- Se o RAC não reconhecer o arquivo com certeza (só um tipo de medida, unidade em libras, data ambígua ou fora da vida da Olivia, coluna desconhecida), ele vai para a Caixa de entrada, como qualquer outro. Também dá para importar em Olivia → Rotina ou Crescimento e vacinas.
 - Leitura: `NUCLEO.napperArquivo` (`nucleo.js`), a mesma no servidor por `scripts/nucleo_servidor.mjs`.
 
 ## Nota para o RAC: a Lista espelha a nota (23/12/2026)

@@ -663,6 +663,11 @@ async function briefing(adm: Sb, uid: string, hoje: string) {
 }
 /* o que veio do Napper: registros em "bebe" (a chave evita duplicar) e medidas como registro "peso" da Olivia. Dia que já tem uma medida guardada não é tocado: o que a pessoa digitou vale mais */
 /* medidas só entram sozinhas quando o arquivo tem cara de bebê (dois tipos de medida) e todas as datas ficam entre o nascimento e hoje; senão, Caixa, e a pessoa importa na tela da Olivia */
+/* o arquivo é um CSV do Napper? devolve o que ele traz, ou null */
+async function napperLido(a: { tipo: string; pedacos: unknown[] }): Promise<any> {
+  if (a.tipo !== "text/csv" && a.tipo !== "text/plain") return null;
+  try { return napperArquivo(await new Blob(a.pedacos as BlobPart[]).text()); } catch (_) { return null; }
+}
 async function napperConfere(adm: Sb, uid: string, nap: { tipo: string; medidas?: any[]; certo?: boolean }): Promise<boolean> {
   if (nap.tipo === "registros") return true;
   if (!nap.certo) return false;
@@ -767,12 +772,15 @@ async function capAvisar(adm: Sb, uid: string, g: { id: string; leitura: Record<
 }
 /* vários de uma vez: até 3 sobem juntos (e no máximo 20 MB, pela memória); um arquivo com problema não derruba os outros */
 function envioDeArquivos(adm: Sb, uid: string) {
+  /* arquivo do Napper no meio dos outros (os dois CSVs numa vez só): espera o fim do envio na memória e entra direto na Olivia, como no envio de um arquivo; não gravou, segue para a Caixa */
+  const doNapper: { f: Parameters<typeof capSubir>[3]; nap: any; ordem: number }[] = [];
   const subidos: (CapSubido & { ordem: number })[] = [], falhas: string[] = [], indo = new Map<Promise<void>, number>(); let n = 0, esp: Promise<string | null> | null = null;
   const errou = async (e: unknown) => { falhas.push("não consegui guardar."); await adm.from("erros").insert({ user_id: uid, origem: "atalho: vários arquivos", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); };
   const peso = () => [...indo.values()].reduce((s, x) => s + x, 0);
   return {
     receber: async (l: ArquivoLido) => {
       const ordem = n++, f = arquivoAtalho(l, "arquivo-" + (ordem + 1)); if (!f.ok) { falhas.push(CAP_ARQ_MSG[f.erro]); return; }
+      const nap = f.tamanho <= 5 * 1024 * 1024 && doNapper.length < 4 ? await napperLido(f) : null; if (nap) { doNapper.push({ f, nap, ordem }); return; }
       while (indo.size && (indo.size >= 3 || peso() + f.tamanho > 20 * 1024 * 1024)) await Promise.race(indo.keys());
       const p: Promise<void> = (async () => { const e = await (esp ??= capEspaco(adm, uid)); if (!e) { falhas.push(CAP_SEM_ESPACO); return; } subidos.push({ ...await capSubir(adm, uid, e, f), ordem }); })().catch(errou).finally(() => { indo.delete(p); });
       indo.set(p, f.tamanho);
@@ -780,13 +788,19 @@ function envioDeArquivos(adm: Sb, uid: string) {
     desfazer: async () => { await Promise.all(indo.keys()); if (subidos.length) await adm.storage.from("captura").remove(subidos.map((s) => s.path)); },
     concluir: async (corpo: Record<string, unknown>) => {
       await Promise.all(indo.keys());
+      const napper: string[] = [];
+      for (const { f, nap, ordem } of doNapper) {
+        try { if (await napperConfere(adm, uid, nap)) { napper.push(await napperGuardar(adm, uid, nap)); continue; } } catch (e) { await adm.from("erros").insert({ user_id: uid, origem: "atalho: Napper", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); }
+        try { const e = await (esp ??= capEspaco(adm, uid)); if (e) subidos.push({ ...await capSubir(adm, uid, e, f), ordem }); else falhas.push(CAP_SEM_ESPACO); } catch (e) { await errou(e); }
+      }
+      if (napper.length) await napperAvisar(adm, uid, napper.join(" ").replace(/ Napper: /g, " "), true);
       const nomes = nomesDe((corpo.arquivo as Record<string, unknown> | undefined)?.nome), texto = String(corpo.texto ?? "").slice(0, 2000), feitos: Awaited<ReturnType<typeof capCriarItem>>[] = []; let repetidos = 0;
       subidos.sort((a, b) => a.ordem - b.ordem);
       for (let i = 0; i < subidos.length; i += 5) await Promise.all(subidos.slice(i, i + 5).map(async (s) => {
         try { const g = await capCriarItem(adm, uid, s, nomeSeguro(nomes[s.ordem] ?? "arquivo-" + (s.ordem + 1), s.tipo), texto); if (g.ja) repetidos++; else if (g.ok) feitos.push(g); else falhas.push("não consegui guardar (" + g.erro + ")."); } catch (e) { await errou(e); }
       }));
       if (feitos.length) await capAvisar(adm, uid, feitos.reduce((a, b) => b.recentes > a.recentes ? b : a));
-      return { leituras: feitos.map((g) => g.leitura), falhas, repetidos, texto };
+      return { leituras: feitos.map((g) => g.leitura), falhas, repetidos, texto, napper };
     },
   };
 }
@@ -804,7 +818,7 @@ async function atalho(req: Request) {
   corpo = lido.corpo;
   if (lido.varios > 1 || (lido.varios && lido.incompleto)) {
     if (!lido.incompleto && corpo.tipo !== "captura") { await envio.desfazer(); return resp("Pedido desconhecido.", 400); }
-    const x = await envio.concluir(corpo); return resp(fraseVarios(x.leituras, x.falhas, x.repetidos, x.texto, lido.incompleto ? lido.varios : 0), x.leituras.length || x.repetidos ? 200 : 400);
+    const x = await envio.concluir(corpo); return resp([...x.napper, fraseVarios(x.leituras, x.falhas, x.repetidos, x.texto, lido.incompleto ? lido.varios : 0)].filter(Boolean).join(" "), x.leituras.length || x.repetidos || x.napper.length ? 200 : 400);
   }
   if (lido.incompleto) return resp("O envio não chegou inteiro. Tente de novo; cada arquivo pode ter até 25 MB.", 400);
   const { data: abertos } = await adm.from("lista").select("item").eq("user_id", uid).eq("tipo", "compra").eq("feito", false);
@@ -847,15 +861,10 @@ async function atalho(req: Request) {
     const esp = await capEspaco(adm, uid);
     if (!esp) return resp(CAP_SEM_ESPACO, 400);
     /* arquivo do Napper (Conta → Exportar → Registros ou Medidas): entra direto na Olivia, sem passar pela Caixa. Formato que não dá para ler com certeza segue para a Caixa, como qualquer outro */
-    let eraNapper = false;
-    if (a.tipo === "text/csv" || a.tipo === "text/plain") {
-      let nap: any = null;
-      try { nap = napperArquivo(await new Blob(a.pedacos as BlobPart[]).text()); } catch (_) { nap = null; }
-      eraNapper = !!nap;
-      if (nap && await napperConfere(adm, uid, nap)) {
-        try { const m = await napperGuardar(adm, uid, nap); await napperAvisar(adm, uid, m, true); return resp(m); } catch (e) {   /* não gravou: o arquivo não se perde, segue para a Caixa */
-          await adm.from("erros").insert({ user_id: uid, origem: "atalho: Napper", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
-        }
+    const nap = await napperLido(a), eraNapper = !!nap;
+    if (nap && await napperConfere(adm, uid, nap)) {
+      try { const m = await napperGuardar(adm, uid, nap); await napperAvisar(adm, uid, m, true); return resp(m); } catch (e) {   /* não gravou: o arquivo não se perde, segue para a Caixa */
+        await adm.from("erros").insert({ user_id: uid, origem: "atalho: Napper", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" });
       }
     }
     const g = await capCriarItem(adm, uid, await capSubir(adm, uid, esp, a), a.nome, texto);

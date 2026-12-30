@@ -441,8 +441,10 @@
   /* Resolver sem sair do Hoje (Lote 3 da excelência, 22/12/2026). Concluir: tarefa da casa, lembrete e follow-up (os mesmos caminhos da Lista e da Agenda). Adiar: qualquer item some
      do Hoje até amanhã (pessoal.hojeAdiados), sem mudar prazo nem registro. Os dois têm Desfazer (o aviso da Agenda, agdAviso). HJ.feitos segura o concluído enquanto a leitura guardada é a antiga. */
   function hjFiltrar(x){if(!x)return x;if(!x.todos)x.todos=x.itens||[];
-    var s=NUCLEO.hojeSepararAdiados(x.todos.filter(function(it){return !HJ.feitos[NUCLEO.hojeChaveItem(it)]}),typeof PESSOAL!=="undefined"&&PESSOAL?PESSOAL.hojeAdiados:null,x.hoje);x.itens=s.itens;x.adiados=s.adiados;return x}
-  function hjConcluir(it){var k=NUCLEO.hojeChaveItem(it),nome=it.titulo;
+    var s=NUCLEO.hojeSepararAdiados(x.todos.filter(function(it){return !HJ.feitos[hjChave(it)]}),typeof PESSOAL!=="undefined"&&PESSOAL?PESSOAL.hojeAdiados:null,x.hoje);x.itens=s.itens;x.adiados=s.adiados;return x}
+  /* o item já respondido, pelo que está por trás dele: duas pendências de mesmo nome e data não se confundem */
+  function hjChave(it){return NUCLEO.hojeChaveItem(it)+"|"+(it.rid||it.ck||it.lid||it.cid||it.tid||it.mk||it.mid||it.iq||"")}
+  function hjConcluir(it){var k=hjChave(it),nome=it.titulo;
     return precisa(["agenda"]).then(function(){
       if(it.tid){var marcar=function(sim){return bancoOuFila({t:"lista",acao:"update",id:it.tid,dados:{feito:sim,feito_em:sim?new Date().toISOString():null}})};
         return marcar(true).then(function(){return function(){return marcar(false)}})}
@@ -451,18 +453,23 @@
       .then(function(voltar){HJ.feitos[k]=1;hjDesenhar();
         agdAviso("Feito: "+nome,function(){voltar().then(function(){delete HJ.feitos[k];hjDesenhar();agdAviso("Desfeito: "+nome)},function(e){hjAcaoFalhou(e)})})})
       .catch(function(e){hjDesenhar();hjAcaoFalhou(e)})}
+  /* tocar num item abre a folha da pendência (js/pendencia.js): o que é, se foi feito, ir ao registro ou tirar da frente. Sem o módulo (offline), vai para a página do item */
+  function hjPendencia(it){var ir=hjDestino(it),k=hjChave(it);
+    return precisa(["pendencia"]).then(function(){pendAbrir(it,{ir:ir,adiar:function(n){hjAdiar(it,maisDias(HJ.x.hoje,n),n)},mudou:function(desfeito){if(desfeito)delete HJ.feitos[k];else HJ.feitos[k]=1;hjDesenhar()}})},
+      function(e){logErro("hoje",e);if(ir)location.hash=ir})}
   function hjAcaoFalhou(e){logErro("hoje",e);if(typeof agdAviso==="function")agdAviso("Não consegui salvar ("+NUCLEO.erroHumano(e)+").")}
-  function hjAdiar(it,ate){var hoje=HJ.x.hoje;pessoalGravar("hojeAdiados",NUCLEO.hojeAdiar(PESSOAL.hojeAdiados,it,hoje,ate));hjDesenhar();
-    if(ate)precisa(["agenda"]).then(function(){agdAviso("Adiado para amanhã: "+it.titulo,function(){hjAdiar(it,null)})},function(e){logErro("hoje",e)})}
+  function hjAdiar(it,ate,n){var hoje=HJ.x.hoje;pessoalGravar("hojeAdiados",NUCLEO.hojeAdiar(PESSOAL.hojeAdiados,it,hoje,ate));hjDesenhar();
+    if(ate)precisa(["agenda"]).then(function(){agdAviso((n>1?"Fora do Hoje por "+n+" dias: ":"Adiado para amanhã: ")+it.titulo,function(){hjAdiar(it,null)})},function(e){logErro("hoje",e)})}
   function hjAcoes(li,it){var cx=h("span",{class:"rh-acoes"}),feito=it.tid||it.lid||it.cid;
     function bt(rot,txt,fn){var b=rkBtn(rot==="Concluir"?"sec":"ter",rot,{"aria-label":txt+": "+it.titulo});b.onclick=function(){[].forEach.call(cx.querySelectorAll("button"),function(y){y.disabled=true});fn()};cx.appendChild(b)}
     if(feito)bt("Concluir","Concluir",function(){hjConcluir(it)});
+    else if(NUCLEO.pendOpcoes(it)){var r=rkBtn("sec","Resolver",{"aria-label":"Resolver: "+it.titulo});r.onclick=function(){hjPendencia(it)};cx.appendChild(r)}
     bt("Adiar","Adiar para amanhã",function(){hjAdiar(it,maisDias(HJ.x.hoje,1))});li.className=(li.className?li.className+" ":"")+"rh-it";li.appendChild(cx)}
   function hjCardItens(x){var itens=x.itens||[],corpo=h("div",{class:"rac-pilha",style:"gap:8px"});
     function linha(it){var d=hjPrazoTxt(it),nv=String(it.nivel).replace("é","e");
       return {titulo:it.titulo,sub:[d,it.sub].filter(Boolean).join(" · "),href:hjDestino(it),cat:NUCLEO.catDe({area:it.area}),marca:nv==="alta"?"alta":nv==="media"?"media":null,
         meta:rkSelo(nv==="alta"?"erro":nv==="media"?"aviso":"neutro",HJ_PRIO[it.nivel]||it.nivel)}}
-    function pintar(l){var ul=rkLista(l.map(linha));if(HJ.x&&HJ.x.hoje)l.forEach(function(it,i){hjAcoes(ul.children[i],it)});return ul}
+    function pintar(l){var ul=rkLista(l.map(linha));if(HJ.x&&HJ.x.hoje)l.forEach(function(it,i){var a=ul.children[i].firstChild;if(a)a.onclick=function(e){if(e&&(e.metaKey||e.ctrlKey))return;if(e&&e.preventDefault)e.preventDefault();hjPendencia(it)};hjAcoes(ul.children[i],it)});return ul}
     if(!itens.length)corpo.appendChild(rkEstado("vazio",(x.adiados||[]).length?"Tudo resolvido por hoje.":"Nada pedindo atenção nas fontes lidas."));
     else{var lista=h("div",null,pintar(itens.slice(0,3)));corpo.appendChild(lista);
       if(itens.length>3){var mais=rkBtn("ter","ver todos ("+itens.length+")",{"aria-expanded":"false"}),aberto=false;
@@ -473,7 +480,7 @@
       pr.appendChild(h("a",{class:"rac-btn rac-btn--ter prep-hoje",href:"#caixa",text:l.length===1?"Dá para devolver até "+dataBR(l[0].ate)+": "+l[0].loja:l.length+" compras ainda podem ser devolvidas"}))}).then(null,function(e){logErro("hoje",e)})}
     var ad=x.adiados||[];if(ad.length){var volta=rkBtn("ter",ad.length===1?"1 adiado para depois · mostrar":ad.length+" adiados para depois · mostrar");
       volta.onclick=function(){pessoalGravar("hojeAdiados",{});hjDesenhar()};corpo.appendChild(volta)}
-    var c=hjRecolhivel(rkCard("Itens do dia",corpo,{sub:"Pelas regras do RAC (atraso, prazo e área), sem IA. Toque num item para abrir.",classe:"rh-largo"}),"Itens do dia");c.id="rh-itens";return c}
+    var c=hjRecolhivel(rkCard("Itens do dia",corpo,{sub:"Pelas regras do RAC (atraso, prazo e área), sem IA. Toque num item para dizer se foi resolvido ou abrir.",classe:"rh-largo"}),"Itens do dia");c.id="rh-itens";return c}
   /* O que mudou desde ontem (Lote 4): subiu para logo abaixo dos itens. Linhas por regra (x.mudancas) mais as das fontes que chegam depois (HJ.extras, por hjMudouAdd): prontidão, treino de
      ontem, compras de ontem, MBA e esportes. São só de exibição: nunca entram no pacote de fatos da IA. 5 à vista e "ver mais"; toda linha leva ao módulo. */
   var HJ_MUDOU_ORDEM=["treino","compras","mba","esportes"],HJ_MUDOU_DESTINO={financas:"#mercado",carreira:"#vagas",saude:"#saude",noticias:"#newsletter"};   /* para onde cada linha por regra leva (a área "carreira" não existe em HJ_DESTINO) */

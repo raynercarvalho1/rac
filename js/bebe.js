@@ -1,4 +1,4 @@
-/* Dia a Dia RAC — módulo carregado quando a seção abre. Olivia: importação do Napper (tabela "bebe" e medidas),
+/* Dia a Dia RAC — módulo carregado quando a seção abre. Olivia: importação do Napper (tabela "bebe" e medidas), a rotina (aba Rotina),
    crescimento com as curvas da OMS (js/oms.js), calendário de vacinas do SUS e a linha do tempo mês a mês com a cápsula do tempo.
    Usa as funções do núcleo (js/app.js) e do módulo família (js/familia.js). */
   var BEBE={evs:null,quem:null};
@@ -9,23 +9,72 @@
   function bebeLer(quem){
     function pag(de,acc){return Promise.resolve().then(function(){return SB.from("bebe").select("tipo,inicio,fim,dados").eq("quem",quem).order("inicio",{ascending:true}).range(de,de+999)}).then(sbOk).then(function(l){acc=acc.concat(l);return l.length===1000?pag(de+1000,acc):acc})}
     return pag(0,[])}
-  /* arquivo do Napper: Registros vão para "bebe" (a chave evita duplicar) e Medidas viram "peso" em registros; dia que já tem medida não é tocado. A mesma leitura vale no atalho RAC guarda (garmin) */
-  function bebeImportar(quem,pronto){
-    var inp=h("input",{type:"file",accept:".csv,text/csv",hidden:""}),b=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Importar do Napper (.csv)"}),st=h("p",{class:"sub",role:"status"});
-    function eventos(l){var ev=l.map(function(e){return {quem:quem,tipo:e.tipo,inicio:e.inicio,fim:e.fim,dados:e.dados,origem:"napper",chave:e.chave}}),feitos=0;
-      function lote(i){if(i>=ev.length)return Promise.resolve();return SB.from("bebe").upsert(ev.slice(i,i+500),{onConflict:"user_id,chave",ignoreDuplicates:true}).then(sbOk).then(function(){feitos+=Math.min(500,ev.length-i);st.textContent="Importando… "+feitos+" de "+ev.length;return lote(i+500)})}
-      return lote(0).then(function(){BEBE.evs=null;return "✓ "+ev.length+" registros do Napper conferidos (os que já estavam aqui não duplicam)."})}
+  /* arquivo do Napper: Registros vão para "bebe" (a chave evita duplicar) e Medidas viram "peso" em registros; dia que já tem medida não é tocado. A mesma leitura vale no atalho RAC guarda (garmin).
+     Devolve {texto, novos, medidas}. passo(feitos,total) é opcional */
+  function bebeGravar(quem,a,passo){
+    function eventos(l){var vis={},ev=[],feitos=0,novos=0;l.forEach(function(e){if(vis[e.chave])return;vis[e.chave]=1;ev.push({quem:quem,tipo:e.tipo,inicio:e.inicio,fim:e.fim,dados:e.dados,origem:"napper",chave:e.chave})});
+      function lote(i){if(i>=ev.length)return Promise.resolve();return SB.from("bebe").upsert(ev.slice(i,i+500),{onConflict:"user_id,chave",ignoreDuplicates:true}).select("id").then(sbOk).then(function(r){novos+=(r||[]).length;feitos+=Math.min(500,ev.length-i);if(passo)passo(feitos,ev.length);return lote(i+500)})}
+      return lote(0).then(function(){BEBE.evs=null;return {novos:novos,texto:novos?novos+(novos===1?" registro novo":" registros novos")+" na rotina.":"Nada novo: tudo o que está no arquivo já estava aqui."}})}
     function medidas(l){return Promise.resolve(SB.from("registros").select("data").eq("quem",quem).eq("tipo","peso").in("data",l.map(function(m){return m.data}))).then(sbOk).then(function(ja){
-      var tem={};ja.forEach(function(x){tem[String(x.data).slice(0,10)]=1});var novas=l.filter(function(m){return !tem[m.data]});if(!novas.length)return "Nenhuma medida nova: todas já estavam aqui.";
+      var tem={};ja.forEach(function(x){tem[String(x.data).slice(0,10)]=1});var novas=l.filter(function(m){return !tem[m.data]});if(!novas.length)return {novos:0,medidas:true,texto:"Nenhuma medida nova: todas já estavam aqui."};
       return Promise.resolve(SB.from("registros").insert(novas.map(function(m){var d={origem:"napper"};if(m.altura)d.altura=m.altura;if(m.cabeca)d.cabeca=m.cabeca;
-        return {quem:quem,tipo:"peso",data:m.data,titulo:"Peso e medidas",valor:m.peso?String(m.peso).replace(".",","):null,dados:d}}))).then(sbOk).then(function(){if(pronto)setTimeout(pronto,1500);return "✓ "+novas.length+(novas.length===1?" medida nova guardada.":" medidas novas guardadas.")})})}
+        return {quem:quem,tipo:"peso",data:m.data,titulo:"Peso e medidas",valor:m.peso?String(m.peso).replace(".",","):null,dados:d}}))).then(sbOk).then(function(){return {novos:novas.length,medidas:true,texto:novas.length+(novas.length===1?" medida nova guardada.":" medidas novas guardadas.")}})})}
+    return a.tipo==="medidas"?medidas(a.medidas):eventos(a.eventos)}
+  /* dá para guardar sem perguntar? Registros sempre; Medidas só com unidades certas e datas entre o nascimento e hoje (a mesma conferência do atalho, garmin napperConfere) */
+  function bebeConfere(quem,a){if(a.tipo==="registros")return Promise.resolve(true);if(!a.certo)return Promise.resolve(false);
+    return Promise.resolve(SB.from("registros").select("data").eq("quem",quem).eq("tipo","nascimento").order("data").limit(1)).then(sbOk).then(function(l){var n=l&&l[0]&&String(l[0].data).slice(0,10);
+      return !!n&&a.medidas.every(function(m){return m.data>=n&&m.data<=hojeISO()})})}
+  /* o botão de escolher o arquivo; pronto(resultado) roda depois de gravar */
+  function bebeImportar(quem,pronto,tipoBtn){
+    var inp=h("input",{type:"file",accept:".csv,text/csv,text/comma-separated-values,text/plain",hidden:"","aria-hidden":"true",tabindex:"-1"}),b=h("button",{type:"button",class:"rac-btn rac-btn--"+(tipoBtn||"sec"),text:"Importar do Napper (.csv)"}),st=h("p",{class:"sub",role:"status"});
     b.onclick=function(){inp.click()};
     inp.onchange=function(){var f=inp.files[0];if(!f)return;b.disabled=true;st.textContent="Lendo…";
       atuDurante("a importação do Napper",function(){return f.text().then(function(t){var a=NUCLEO.napperArquivo(t);
-        if(!a)throw new Error("não reconheci o arquivo. Use o CSV do Napper (Registros ou Medidas), com as medidas em kg e cm");
-        return a.tipo==="medidas"?medidas(a.medidas):eventos(a.eventos)}).then(function(m){st.textContent=m;b.disabled=false})})
+        if(!a)throw new Error("este não parece o CSV do Napper. No Napper, use Conta → Exportar → Registros (a rotina) ou Medidas (peso e altura)");
+        return bebeGravar(quem,a,function(n,tot){st.textContent="Importando… "+n+" de "+tot})}).then(function(r){st.textContent="✓ "+r.texto;b.disabled=false;if(pronto&&r.novos)setTimeout(function(){pronto(r)},800)})})
       .catch(function(e){b.disabled=false;st.textContent="Não consegui importar: "+e.message;logErro("Napper",e)});inp.value=""};
-    return h("div",null,h("div",{class:"vfil"},b,inp),st)}
+    return h("div",{class:"beb-imp"},b,inp,st)}
+  /* o resultado do último arquivo que chegou pelo atalho (garmin, napperAvisar): a confirmação que o iPhone não mostra. Só o dono tem a chave */
+  function bebeUltimoAtalho(){var nu=PESSOAL.napperUltimo;if(!nu||!nu.quando||!nu.texto)return null;var nq=NUCLEO.tlQuandoDe(nu.quando);
+    return h("p",{class:"rac-t-sec",text:"Último arquivo pelo atalho, em "+dataBR(nq.slice(0,10))+" às "+nq.slice(11,16)+": "+String(nu.texto).replace(/^Napper: /,"")})}
+  /* ---------- rotina (os registros do Napper, dia a dia) ---------- */
+  var BEB_MAX=1000,BEB_ROT={sono:["😴","Soneca"],dormir:["🌙","Foi dormir"],acordar:["☀️","Acordou"],despertar:["👀","Acordou de madrugada"],mamadeira:["🍼","Mamadeira"],peito:["🤱","Peito"],fralda:["🧷","Fralda"],remedio:["💊","Remédio"],ordenha:["🥛","Ordenha"]};
+  function bebHora(min){min=((Math.round(min)%1440)+1440)%1440;return ("0"+Math.floor(min/60)).slice(-2)+":"+("0"+min%60).slice(-2)}
+  function bebDura(m){m=Math.round(m||0);return m<60?m+" min":Math.floor(m/60)+"h"+(m%60?("0"+m%60).slice(-2):"")}
+  function bebNum(n){return String(n).replace(".",",")}
+  function bebDia(iso){var hj=hojeISO();if(iso===hj)return "Hoje";if(iso===maisDias(hj,-1))return "Ontem";return ["dom","seg","ter","qua","qui","sex","sáb"][new Date(iso+"T12:00:00").getDay()]+", "+dataBR(iso).slice(0,5)}
+  /* só os registros mais novos (a tela mostra os últimos dias), do mais antigo ao mais novo; passou do limite, o dia mais antigo veio pela metade e sai */
+  function bebeRotinaLer(quem){return Promise.resolve(SB.from("bebe").select("tipo,inicio,fim,dados").eq("quem",quem).order("inicio",{ascending:false}).limit(BEB_MAX)).then(sbOk).then(function(l){l=(l||[]).slice().reverse();
+    if(l.length<BEB_MAX)return l;var d=NUCLEO.bebeLocal(l[0].inicio).dia;return l.filter(function(e){return NUCLEO.bebeLocal(e.inicio).dia!==d})})}
+  function bebeRotinaResumo(d){var r=d.resumo,p=[];if(r.sonoMin)p.push(bebDura(r.sonoMin)+" de sono");if(r.sonecas)p.push(r.sonecas+(r.sonecas===1?" soneca":" sonecas"));
+    var m=r.mamadeira+r.peito;if(m)p.push(m+(m===1?" mamada":" mamadas"));if(!p.length)p.push(d.eventos.length+(d.eventos.length===1?" registro":" registros"));return p.join(" · ")}
+  function bebeRotinaEvento(e){var t=BEB_ROT[e.tipo]||["•",e.tipo],d=e.dados||{},x=[];
+    if(e.dura>0&&/^(sono|peito|despertar)$/.test(e.tipo))x.push(bebDura(e.dura)+", até "+bebHora(e.ate));
+    if(d.ml)x.push(bebNum(d.ml)+" ml");if(d.obs)x.push(String(d.obs));
+    return h("li",{class:"beb-ev"},h("span",{class:"beb-hora",text:bebHora(e.min)}),h("span",{class:"beb-ico","aria-hidden":"true",text:t[0]}),h("span",{class:"beb-txt"},h("b",{text:t[1]}),x.length?h("span",{class:"rac-t-sec",text:x.join(" · ")}):null))}
+  function bebeRotina(box,quem){var corpo=h("div",{class:"rac-pilha"});box.appendChild(corpo);
+    function passos(r){var ult=r?"O último registro que chegou é de "+dataBR(r.ultimo.data)+" às "+bebHora(r.ultimo.min)+". O Napper não envia sozinho: traga um arquivo novo quando quiser atualizar.":"O Napper não envia sozinho: você exporta o arquivo e o RAC lê.";
+      return rkCard(r?"Atualizar a rotina":"Trazer a rotina do Napper",h("div",{class:"rac-pilha",style:"gap:12px"},
+        h("ol",{class:"beb-passos"},h("li",{text:"No Napper: Conta → Exportar → Registros."}),h("li",{text:"No iPhone, compartilhe o arquivo com o atalho “RAC guarda”, ou salve em Arquivos e escolha aqui embaixo."}),h("li",{text:"O que já está no RAC não duplica: pode mandar o arquivo inteiro sempre."})),
+        bebeImportar(quem,function(x){ler(x.texto)},r?"sec":"pri"),bebeUltimoAtalho()),{sub:ult})}
+    function pintar(evs,veio){corpo.innerHTML="";var r=NUCLEO.bebeRotina(evs,7);if(veio){corpo.appendChild(rkEstado("ok",veio));setTimeout(function(){if(corpo.scrollIntoView)corpo.scrollIntoView({block:"center"})},30)}
+      if(!r){corpo.appendChild(rkEstado("vazio","Ainda não há registros do Napper aqui. Traga o arquivo .csv e a rotina aparece nesta tela."));corpo.appendChild(passos(null));return}
+      var atraso=Math.round((new Date(hojeISO()+"T12:00:00")-new Date(r.ultimo.data+"T12:00:00"))/864e5);
+      if(atraso>=2)corpo.appendChild(rkAlerta("aviso","A rotina parou em "+dataBR(r.ultimo.data),"Faz "+atraso+" dias. Exporte o arquivo no Napper e importe no fim desta tela."));
+      var k=h("div",{class:"beb-kpis"});function kpi(rot,v,ap){if(v!=null)k.appendChild(rkKpi({rotulo:rot,valor:v,apoio:ap,sec:true,alvo:"#beb-dias"}))}
+      kpi("Acorda",r.acorda==null?null:bebHora(r.acorda),"horário típico");kpi("Dorme",r.dorme==null?null:bebHora(r.dorme),"horário típico");
+      kpi("Noite",r.noiteMin==null?null:bebDura(r.noiteMin),"de sono, em média");kpi("Sonecas",r.sonecas==null?null:bebNum(r.sonecas)+" por dia",r.sonecaMin?bebDura(r.sonecaMin)+" somadas":null);
+      kpi("Mamadas",r.mamadas==null?null:bebNum(r.mamadas)+" por dia","peito e mamadeira");
+      if(k.children.length)corpo.appendChild(rkCard("Como é a rotina",k,{sub:"Nos "+r.dias.length+(r.dias.length===1?" dia":" últimos dias")+" com registro, de "+dataBR(r.de).slice(0,5)+" a "+dataBR(r.ate).slice(0,5)+"."}));
+      var lista=h("div",{class:"rac-pilha",style:"gap:8px"}),todos=false,mais;
+      function dias(){lista.innerHTML="";(todos?NUCLEO.bebeRotina(evs,30).dias:r.dias).forEach(function(d,i){
+        lista.appendChild(rkRecolher(bebDia(d.data),h("span",{class:"rac-t-sec beb-res",text:bebeRotinaResumo(d)}),h("ul",{class:"beb-evs"},d.eventos.map(bebeRotinaEvento)),i===0))})}
+      dias();var cx=h("div",{class:"rac-pilha",style:"gap:12px"},lista);
+      if(NUCLEO.bebeRotina(evs,8).dias.length>r.dias.length){mais=rkBtn("ter","Ver até 30 dias",{"aria-expanded":"false"});mais.onclick=function(){todos=!todos;dias();mais.textContent=todos?"Mostrar só 7 dias":"Ver até 30 dias";mais.setAttribute("aria-expanded",String(todos))};cx.appendChild(mais)}
+      var cd=rkCard("Dia a dia",cx,{sub:"Toque num dia para ver hora por hora."});cd.id="beb-dias";corpo.appendChild(cd);corpo.appendChild(passos(r))}
+    function ler(veio){corpo.innerHTML="";corpo.appendChild(rkEstado("carregando","Lendo a rotina…"));
+      return bebeRotinaLer(quem).then(function(l){pintar(l,veio)}).catch(function(e){logErro("rotina",e);corpo.innerHTML="";var b=rkBtn("sec","Tentar de novo");b.onclick=function(){ler()};corpo.appendChild(rkEstado("erro","Não consegui ler a rotina ("+NUCLEO.erroHumano(e)+").",b))})}
+    return ler()}
   /* ---------- crescimento (OMS) e vacinas ---------- */
   var OMS_CURVAS=[[-1.881,"P3"],[-1.036,"P15"],[0,"P50"],[1.036,"P85"],[1.881,"P97"]];
   /* botão "Editar": abre o mesmo formulário de "Adicionar registro" já preenchido com este registro (famEditar vem de js/familia.js) */
@@ -54,8 +103,7 @@
       p.appendChild(h("details",{class:"famvals"},h("summary",{text:"Todas as medidas e percentis"}),h("ul",{class:"wl"},pts.slice().reverse().map(function(x){return h("li",null,h("span",{class:"grow",text:dataBR(x.data)+" · "+Math.floor(x.dia/30.4375)+" meses"}),h("span",{class:"end",text:fmtN(x.v)+" "+m[2]+" · P"+fmtN(Math.round(x.p))}),bebeEd(x.reg))}))));
       box.appendChild(p)});
     var pi=rkPainel("Medidas do Napper","No Napper: Conta → Exportar → Medidas. No iPhone, compartilhe o arquivo com o atalho “RAC guarda” e ele entra sozinho; por aqui, escolha o arquivo. Dia que já tem medida não muda.");
-    /* o resultado do último arquivo que chegou pelo atalho (garmin, napperAvisar): a confirmação que o iPhone não mostra. Só o dono tem a chave. */
-    var nu=PESSOAL.napperUltimo;if(nu&&nu.quando&&nu.texto){var nq=NUCLEO.tlQuandoDe(nu.quando);pi.appendChild(h("p",{class:"rac-t-sec",text:"Último arquivo pelo atalho, em "+dataBR(nq.slice(0,10))+" às "+nq.slice(11,16)+": "+String(nu.texto).replace(/^Napper: /,"")}))}
+    var ua=bebeUltimoAtalho();if(ua)pi.appendChild(ua);
     pi.appendChild(bebeImportar(quem,function(){if($("#"+(FAM[quem].root||quem+"-view")))renderFamilia(quem)}));box.appendChild(pi);
     /* vacinas: o que já foi (registros "Vacina" e anotações de remédio do Napper) e o que vem */
     var pv=rkPainel("Vacinas (calendário do SUS)","Datas pela idade. Dá como tomada quando o nome aparece num registro de vacina ou numa anotação do Napper; confira com a carteirinha."),ul=h("ul",{class:"wl"});pv.appendChild(ul);box.appendChild(pv);
@@ -127,7 +175,7 @@
       function desenhaFicha(){ul.innerHTML="";chaves.forEach(function(k){var v=fi[k];ul.appendChild(h("li",null,h("span",{class:"grow"},h("span",{class:"sub",text:k}),h("b",{text:aberto?v:mascara(k,v)}))))});bt.textContent=aberto?"Esconder os números":"Mostrar os números"}
       bt.onclick=function(){aberto=!aberto;desenhaFicha()};pd.appendChild(h("div",{class:"vfil"},bt,cad?bebeEd(cad,"Editar a ficha"):null));pd.appendChild(ul);desenhaFicha();box.appendChild(pd)}
     /* vacinas */
-    var vs=regs.filter(function(r){return r.tipo==="vacina"}).sort(function(a,b){return a.data.localeCompare(b.data)}),prox=vs.filter(function(r){return r.proxima&&r.proxima>=hojeISO()}).map(function(r){return r.proxima}).sort()[0];
+    var vs=regs.filter(function(r){return r.tipo==="vacina"}).sort(function(a,b){return a.data.localeCompare(b.data)}),prox=vs.filter(function(r){return famProx(r)&&r.proxima>=hojeISO()}).map(function(r){return r.proxima}).sort()[0];
     if(vs.length){var pv=rkPainel("Vacinas",vs.filter(function(r){return !r.proxima}).length+" doses registradas"+(prox?" · próxima ida ao posto: "+dataBR(prox):""));
       var tb=h("table",{class:"famtab"});tb.appendChild(h("thead",null,h("tr",null,["Data","Vacina","Dose","Onde","Lote",""].map(function(c){return h("th",{text:c})}))));
       tb.appendChild(h("tbody",null,vs.filter(function(r){return !r.proxima}).map(function(r){var d=dadosDe(r);return h("tr",null,h("td",{text:dataBR(r.data)}),h("td",null,h("b",{text:r.titulo.replace(/ · .*$/,"")})),h("td",{text:r.valor||""}),h("td",{text:d.clinica||""}),h("td",{text:d.lote||""}),h("td",null,bebeEd(r)))})));

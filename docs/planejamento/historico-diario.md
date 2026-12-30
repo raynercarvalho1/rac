@@ -4476,3 +4476,22 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - O dono confere no iPhone o toque em Acompanhar e os links de compra.
+
+## 30/12/2026 · Rotina da Olivia pelo CSV do Napper e pendências que se resolvem
+
+### 1. O que fizemos
+
+- Dois pedidos do dono: receber o CSV do Napper para trazer a rotina da Olivia, e poder dizer se uma pendência do Hoje foi resolvida.
+- Causa do primeiro: os registros já entravam no banco, mas nenhuma tela mostrava a rotina; pelo + ou junto com outros arquivos, o CSV parava na Caixa.
+- Causa do segundo: o item levava só ao início da página da pessoa e não havia como responder. Por isso ele continuava aparecendo.
+- Implementado: aba Rotina na Olivia, leitura do CSV em todas as entradas e a folha que pergunta se a pendência foi feita, com Desfazer. Corrigido também o dia dos registros feitos depois das 21h, que caíam no dia seguinte.
+- Testes novos em `tests/rotina_pendencias.test.mjs`, no núcleo e no navegador em 440 × 956. Conferido em tema claro e escuro.
+
+### 2. O que estamos fazendo
+
+- Publicação do site 2026-12-30.2 e da função `garmin` pelo PR deste lote. Sem migration.
+
+### 3. O que vamos fazer
+
+- O dono importa um arquivo novo do Napper e confere a Rotina e a folha da pendência no iPhone.
+- O arquivo de Medidas do Napper segue sem teste com um arquivo real.

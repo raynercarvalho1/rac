@@ -57,10 +57,10 @@
   /* ---------- o número no botão "+" (pendentes no banco + o que espera na fila deste aparelho) ---------- */
   function capContar(){return Promise.resolve().then(function(){return SB.from("captura_itens").select("id",{count:"exact",head:true}).eq("estado","pendente")}).then(function(r){if(r.error)throw new Error(r.error.message);CAPX.pend=r.count||0;capBadge()},function(){capBadge()})}
   /* O número vermelho do "+" = itens que você capturou e ainda não decidiu onde guardar (pendentes na Caixa de entrada, #caixa) + os que esperam internet neste aparelho. Ele ganha nome (leitor de tela e dica) e a folha de captura traz o atalho para a Caixa. */
-  function capTextoPend(n){return n+(n===1?" item aguarda":" itens aguardam")+" destino na Caixa de entrada"}
+  function capTextoPend(n){return n+(n===1?" item aguarda":" itens aguardam")+" destino em Capturas"}
   function capBadge(){var b=$(".capbtn");if(!b||!isOwner())return;var n=CAPX.pend+NUCLEO.cpFilaItens(filaLer()).length,c=b.querySelector(".capcnt"),rot=CAP_ROTULO+(n?" ("+capTextoPend(n)+")":"");
     b.setAttribute("aria-label",rot);b.title=n?rot:(CAP_TITULO||rot);
-    var l=document.querySelector(".cap-pend");if(l){l.hidden=!n;l.textContent=n?"📥 "+capTextoPend(n)+" · Abrir a Caixa":""}
+    var l=document.querySelector(".cap-pend");if(l){l.hidden=!n;l.textContent=n?"📥 "+capTextoPend(n)+" · Abrir Capturas":""}
     var bb=document.getElementById("barracap"),bc=bb&&bb.querySelector(".bcnt");if(bc){bc.hidden=!n;bc.textContent=n>99?"99+":String(n||"")}   /* RAC Mobile · Lote 3: o + da barra mostra o mesmo número */
     if(!n){if(c)c.remove();return}if(!c){c=h("span",{class:"capcnt","aria-hidden":"true"});b.appendChild(c)}c.textContent=n>99?"99+":String(n)}
   function capAquecer(){capEspaco().then(function(){return capContar()},function(){capBadge()})}
@@ -91,8 +91,8 @@
       fs.reduce(function(p,f){return p.then(function(){mostrar(rkEstado("carregando","Guardando "+(n+rep+ruins.length+1)+" de "+fs.length+"…"));return capCriar({texto:usou?"":t,tipo:tipo.value,arquivos:[f],origem:opc.origem||"app"}).then(function(r){if(r&&r.repetido)rep++;else{n++;usou=true}},function(e){ruins.push((f.name||"arquivo")+": "+(e&&e.message||"falhou"))})})},Promise.resolve()).then(function(){   /* um arquivo com problema não segura os outros */
         enviando=false;ocupado(false);
         if(n){txt.value="";tipo.value="";if(rasc)rasc.limpar()}
-        var ir=h("a",{class:"rac-btn rac-btn--pri",href:"#caixa"},"Abrir a Caixa"),jaTem=rep?(rep===1?" 1 já estava no RAC e não entrou de novo.":" "+rep+" já estavam no RAC e não entraram de novo."):"";ir.onclick=function(){if(opc.fechar)opc.fechar()};
-        mostrar(ruins.length?rkEstado("erro",n+" de "+fs.length+" guardados."+jaTem+" "+(ruins.length===1?"Não entrou: ":ruins.length+" não entraram. O primeiro: ")+ruins[0],n?ir:null):n?rkEstado("ok",(n===1?"1 arquivo guardado":n+" arquivos guardados")+" na Caixa de entrada."+jaTem+" Falta você decidir o destino.",ir):rkEstado("ok","Nada novo: os "+rep+" arquivos já estavam no RAC e não entraram de novo.",ir))})}
+        var ir=h("a",{class:"rac-btn rac-btn--pri",href:"#caixa"},"Abrir Capturas"),jaTem=rep?(rep===1?" 1 já estava no RAC e não entrou de novo.":" "+rep+" já estavam no RAC e não entraram de novo."):"";ir.onclick=function(){if(opc.fechar)opc.fechar()};
+        mostrar(ruins.length?rkEstado("erro",n+" de "+fs.length+" guardados."+jaTem+" "+(ruins.length===1?"Não entrou: ":ruins.length+" não entraram. O primeiro: ")+ruins[0],n?ir:null):n?rkEstado("ok",(n===1?"1 arquivo guardado":n+" arquivos guardados")+" em Capturas."+jaTem+" Falta você decidir o destino.",ir):rkEstado("ok","Nada novo: os "+rep+" arquivos já estavam no RAC e não entraram de novo.",ir))})}
     /* CSV do Napper (a rotina da Olivia): o conteúdo diz o que é, então entra direto na tela dela, sem passar pela Caixa. O resto (ou o que não deu para guardar) segue o caminho de sempre */
     function receber(fs){if(enviando||!fs.length)return;if(!fs.some(capPareceCsv)){enviar(fs);return}
       enviando=true;ocupado(true);mostrar(rkEstado("carregando","Lendo o arquivo…"));
@@ -108,7 +108,7 @@
           tentativa=null;enviando=false;ocupado(false);mostrar(rkEstado("ok",NUCLEO.cpRepetidoTexto(x)+(t.trim()?" O texto continua aqui: toque em Guardar para anotar só ele.":""),ver));return}
         txt.value="";tipo.value="";tentativa=null;enviando=false;if(rasc)rasc.limpar();
         var s=r.item.sugestao||{},trecho=NUCLEO.cpTitulo(r.item.conteudo,r.item.anexos,60)||"item",ir=h("a",{class:"rac-btn rac-btn--pri",href:"#caixa/"+r.id},"Abrir este item");ir.onclick=function(){if(opc.fechar)opc.fechar()};
-        mostrar(rkEstado("ok",(r.enfileirado?"⏳ Sem internet: “"+trecho+"” ficou guardado neste aparelho e sobe sozinho para a Caixa de entrada. ":"“"+trecho+"” foi guardado na Caixa de entrada. ")+"Ainda não está em nenhum módulo: aguarda você confirmar o destino"+(s.rotulo?" (sugestão: "+s.rotulo+(s.motivo?" · "+s.motivo:"")+")":"")+".",ir));
+        mostrar(rkEstado("ok",(r.enfileirado?"⏳ Sem internet: “"+trecho+"” ficou guardado neste aparelho e sobe sozinho para Capturas. ":"“"+trecho+"” foi guardado em Capturas. ")+"Ainda não está em nenhum módulo: aguarda você confirmar o destino"+(s.rotulo?" (sugestão: "+s.rotulo+(s.motivo?" · "+s.motivo:"")+")":"")+".",ir));
         ocupado(false);txt.focus();if(st.scrollIntoView)st.scrollIntoView({block:"nearest"})},
         function(e){enviando=false;mostrar(rkEstado("erro",((e&&e.message)||"Não consegui guardar.")+" Nada foi duplicado: toque em Guardar para tentar de novo.",null));ocupado(false)})}
     txt.addEventListener("input",function(){tentativa=null});
@@ -133,9 +133,9 @@
     return dia===hoje?"hoje "+hm:dia.slice(8,10)+"/"+dia.slice(5,7)+" "+hm}
   function cxChip(texto,ativo,fn){var b=h("button",{type:"button",class:"rac-chip","aria-pressed":ativo?"true":"false",text:texto});b.onclick=fn;return b}
   function renderCaixa(foco){var root=$("#caixa-view");root.innerHTML="";CAPX.raiz=root;CAPX.foco=foco||null;
-    if(!isOwner()){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"A Caixa de entrada ainda não está liberada para esta conta."})));return}
+    if(!isOwner()){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"A página Capturas ainda não está liberada para esta conta."})));return}
     var prep=h("div",{class:"cx-prep"}),novo=rkBtn("pri","＋ Capturar"),bib=h("a",{class:"rac-btn rac-btn--fantasma",href:"#biblioteca"},"📚 Biblioteca");novo.onclick=function(){abrirCaptura()};
-    root.appendChild(h("div",{class:"cx"},h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Caixa de entrada"}),h("p",{class:"rh-hero-data",text:"Tudo o que você capturou e ainda não decidiu onde guardar. Nada vai a lugar nenhum sem a sua confirmação."})),h("div",{class:"wk-barra"},novo,bib)),
+    root.appendChild(h("div",{class:"cx"},h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Capturas"}),h("p",{class:"rh-hero-data",text:"Tudo o que você capturou e ainda não decidiu onde guardar. Nada vai a lugar nenhum sem a sua confirmação."})),h("div",{class:"wk-barra"},novo,bib)),
       prep,h("div",{class:"cx-corpo stack"})));
     precisa(["preparado"]).then(function(){return prepCartao(prep)}).then(null,function(e){logErro("preparado",e)});
     precisa(["caixa"]).then(function(){cxDesenhar();cxiAbrir()},function(e){logErro("caixa",e)});
@@ -145,7 +145,7 @@
       CAPX.pend=CAPX.itens.filter(function(i){return i.estado==="pendente"}).length;capBadge();
       /* aberto por #caixa/<id>: vai para o filtro onde o item está; se ele não está no banco nem na fila deste aparelho, avisa em vez de mostrar a lista como se nada tivesse sido pedido */
       if(CAPX.foco){var al=CAPX.itens.filter(function(i){return i.id===CAPX.foco})[0],naFila=NUCLEO.cpFilaItens(filaLer()).some(function(f){return f.id===CAPX.foco});
-        if(al)CAPX.filtro=al.estado;else if(!naFila){CAPX.msg={tipo:"aviso",titulo:"Não achei esse item",texto:"Ele pode ter sido excluído. O que está na Caixa aparece abaixo."};CAPX.foco=null}}
+        if(al)CAPX.filtro=al.estado;else if(!naFila){CAPX.msg={tipo:"aviso",titulo:"Não achei esse item",texto:"Ele pode ter sido excluído. O que está em Capturas aparece abaixo."};CAPX.foco=null}}
       cxDesenhar();if(typeof cxiAbrir==="function")cxiAbrir()},
       function(e){if(seq!==CAPX.seq)return;CAPX.carregando=false;CAPX.erro=semRede(e)?"Sem conexão: mostrando só o que está neste aparelho.":"Não consegui ler a caixa agora.";logErro("captura",e);cxDesenhar()})}
   function cxItemLocal(id,mud){CAPX.itens=CAPX.itens.map(function(i){return i.id===id?Object.assign({},i,mud):i})}
@@ -160,7 +160,7 @@
     if(CAPX.carregando&&!CAPX.itens.length){corpo.appendChild(rkEstado("carregando","Lendo a caixa…"));return}
     if(CAPX.erro){var tenta=rkBtn("sec","Tentar de novo");tenta.onclick=cxCarregar;corpo.appendChild(rkEstado("erro",CAPX.erro,tenta))}
     var lista=NUCLEO.cpOrdenar(CAPX.itens.filter(function(i){return i.estado===CAPX.filtro}));
-    if(!lista.length){if(!CAPX.erro)corpo.appendChild(rkEstado("vazio",CAPX.filtro==="pendente"?"Caixa vazia. Use o botão + para capturar um texto, link, foto ou arquivo.":"Nada aqui por enquanto.",null));return}
+    if(!lista.length){if(!CAPX.erro)corpo.appendChild(rkEstado("vazio",CAPX.filtro==="pendente"?"Nada capturado por enquanto. Use o botão + para capturar um texto, link, foto ou arquivo.":"Nada aqui por enquanto.",null));return}
     if(CAPX.filtro==="pendente"&&lista.length>1){var tudo=CAPX.confirmaTudo?rkBtn("perigo","Confirmar: arquivar "+lista.length+" itens"):rkBtn("ter","Arquivar tudo");
       tudo.onclick=function(){if(!CAPX.confirmaTudo){CAPX.confirmaTudo=true;cxDesenhar();return}CAPX.confirmaTudo=false;lista.reduce(function(p,i){return p.then(function(){return cxMudar(i,"arquivado")})},Promise.resolve()).then(cxDesenhar)};
       corpo.appendChild(h("div",{class:"rac-card cx-tudo"},tudo))}

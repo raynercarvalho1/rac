@@ -1,4 +1,4 @@
-// Caixa de entrada inteligente (24/12/2026, migration 112): núcleo (EXIF com GPS, sugestão de memória, grupos, "parece documento?", formulário do documento), servidor (atalho, aviso, GPS das fotos antigas,
+// Capturas inteligente (24/12/2026, migration 112): núcleo (EXIF com GPS, sugestão de memória, grupos, "parece documento?", formulário do documento), servidor (atalho, aviso, GPS das fotos antigas,
 // ação caixa.identificar) e o banco (PGlite). Tudo fictício: as fotos são montadas aqui e as coordenadas são inventadas. A tela está em tests/caixa_tela.test.mjs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -95,7 +95,7 @@ test("atalho sem Repetir com Cada: duas fotos num campo só (um Base64 e um nome
   const so = async (nome, s) => arquivoAtalho((await ler2({ arquivo: { nome, base64: s } })).unico, nome);
   assert.equal((await so("a.pdf", "%%%")).erro, "base64"); assert.equal((await so("sem extensao", b(Buffer.from("%PDF-1.4 x")))).tipo, "application/pdf"); assert.equal(tipoPeloConteudo(new Uint8Array()), null);
   assert.equal((await so("x", b(Buffer.from("MZ")))).erro, "tipo", "o que não é aceito continua de fora");
-  assert.match(fraseVarios([{ lat: 1 }, { lat: null }], []), /^2 fotos na Caixa de entrada, 1 com local\.$/); assert.match(fraseVarios([{ lat: 1 }], [CAP_ARQ_MSG.grande]), /1 não entrou: O arquivo passa/); assert.match(fraseVarios([null, { lat: null }], []), /^2 arquivos/);
+  assert.match(fraseVarios([{ lat: 1 }, { lat: null }], []), /^2 fotos em Capturas, 1 com local\.$/); assert.match(fraseVarios([{ lat: 1 }], [CAP_ARQ_MSG.grande]), /1 não entrou: O arquivo passa/); assert.match(fraseVarios([null, { lat: null }], []), /^2 arquivos/);
 });
 test("envio grande (25/12/2026): sem limite de quantidade; o que passa do total ou se perde no caminho não derruba o que já chegou", async () => {
   const f = (i, n = 300) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(n, i)]), l = Array.from({ length: 60 }, (_, i) => f(i)), junto = l.map((x) => x.toString("base64")).join("\n");

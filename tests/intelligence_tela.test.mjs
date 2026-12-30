@@ -1,5 +1,5 @@
 // Lote 5 · RAC Intelligence na tela: a página #sinais e o widget "Sinais abertos" num navegador de verdade (Chromium, pelo Playwright), com um banco SIMULADO e uma "função de IA" simulada (nenhuma chamada paga, nenhuma rede).
-// Cobre: sinais com "por que estou vendo isto", dispensar/adiar/restaurar (estado em PESSOAL, nada em tabela de negócio), tipos desligados nem leem a fonte (saúde e finanças), "Guardar na Caixa" cria UM item pendente e só isso,
+// Cobre: sinais com "por que estou vendo isto", dispensar/adiar/restaurar (estado em PESSOAL, nada em tabela de negócio), tipos desligados nem leem a fonte (saúde e finanças), "Guardar em Capturas" cria UM item pendente e só isso,
 // falha de uma fonte isolada, IA opcional (confirmação, pacote mínimo sem título, DEMO ignorada, indisponível, resposta REAL validada), a Fernanda sem acesso, o widget, e a validação visual (3 larguras × 2 temas).
 // Roda no GitHub (testes.yml instala o Playwright); sem Playwright, é pulado.
 import { test } from "node:test";
@@ -56,8 +56,8 @@ test("a página lista os sinais por importância, cada um com o porquê, a orige
   const { pag, erros, fechar } = await ambiente();
   try {
     await abrirSinais(pag); const t = await titulos(pag);
-    assert.equal(t[0], "Pagar o IPVA", "o atrasado (urgente) vem primeiro"); assert.ok(t.some((x) => /^1 item na Caixa há mais de 3 dias$/.test(x))); assert.ok(t.some((x) => /Reunião da escola/.test(x)));
-    assert.match(await pag.textContent("#sinais-view .cx-item:has-text('Caixa de entrada'), #sinais-view .cx-item:has-text('na Caixa')"), /Sugestão pelas regras da Caixa \(nada foi encaminhado\): 1 para Lista/);
+    assert.equal(t[0], "Pagar o IPVA", "o atrasado (urgente) vem primeiro"); assert.ok(t.some((x) => /^1 item em Capturas há mais de 3 dias$/.test(x))); assert.ok(t.some((x) => /Reunião da escola/.test(x)));
+    assert.match(await pag.textContent("#sinais-view .cx-item:has-text('Capturas'), #sinais-view .cx-item:has-text('na Caixa')"), /Sugestão pelas regras das Capturas \(nada foi encaminhado\): 1 para Lista/);
     const c = pag.locator("#sinais-view .sg-card:has-text('Pagar o IPVA')"); await c.locator("summary").click();
     assert.match(await c.textContent(), /Regra: Item da Agenda.*Fonte: Agenda.*Versão da regra: 1/); assert.match(await c.textContent(), /Origem: Agenda · detectado em/);
     assert.match(await c.textContent(), /Prazo\s*venceu há 1 dia/); assert.ok(await c.locator("button:text-is('Adiar')").isVisible()); assert.ok(await c.locator("button:text-is('Dispensar')").isVisible());
@@ -85,7 +85,7 @@ test("dispensar tira da lista e aparece em Dispensados (restaurável); adiar vai
   } finally { await fechar(); }
 });
 
-test("Ajustes: ligar finanças lê as compras e acha o gasto acima do habitual; 'Guardar na Caixa' cria UM item pendente (tarefa) e NADA mais (lista, lembretes e biblioteca intactos); desligar de volta some", { skip: pular, timeout: 120000 }, async () => {
+test("Ajustes: ligar finanças lê as compras e acha o gasto acima do habitual; 'Guardar em Capturas' cria UM item pendente (tarefa) e NADA mais (lista, lembretes e biblioteca intactos); desligar de volta some", { skip: pular, timeout: 120000 }, async () => {
   const d = new Date(), pad = (n) => String(n).padStart(2, "0"), mesAnt = new Date(d.getFullYear(), d.getMonth() - 1, 3), mes = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`, ant = `${mesAnt.getFullYear()}-${pad(mesAnt.getMonth() + 1)}`;
   const { pag, erros, fechar } = await ambiente({ compras: [{ data: mes + "-02", mercado: "A", numero: "1", valor_total: 900 }, { data: ant + "-02", mercado: "A", numero: "2", valor_total: 300 }] });
   try {
@@ -96,7 +96,7 @@ test("Ajustes: ligar finanças lê as compras e acha o gasto acima do habitual; 
     if (dia < 8) { assert.ok(!(await titulos(pag)).some((x) => /Gasto do mês/.test(x)), "antes do dia 8 a regra não dispara (falso positivo evitado)"); return; }
     assert.ok((await titulos(pag)).some((x) => /Gasto do mês 200% acima do mesmo trecho/.test(x) || /Gasto do mês \d+% acima/.test(x)));
     const antes = await escritas(pag).then((l) => l.length), c = pag.locator("#sinais-view .sg-card:has-text('Gasto do mês')");
-    await c.locator("button:has-text('Guardar na Caixa')").click(); await pag.waitForSelector("#sinais-view .rac-alerta--ok:has-text('Guardado na Caixa')");
+    await c.locator("button:has-text('Guardar em Capturas')").click(); await pag.waitForSelector("#sinais-view .rac-alerta--ok:has-text('Guardado em Capturas')");
     const t = await pag.evaluate(() => window.__bd.t); assert.equal(t.captura_itens.filter((i) => i.estado === "pendente").length, 2, "a da Caixa de antes e UMA nova");
     const novo = t.captura_itens.find((i) => i.id !== "cap-1"); assert.equal(novo.estado, "pendente"); assert.match(novo.conteudo, /^Revisar os gastos de compras do mês/); assert.equal(novo.tipo, "tarefa"); assert.equal(novo.origem, "widget");
     for (const k of ["lista", "biblioteca_itens", "registros"]) assert.deepEqual(t[k] || [], [], k + " intacta: a sugestão só entra na Caixa, não é encaminhada");
@@ -109,7 +109,7 @@ test("Ajustes: ligar finanças lê as compras e acha o gasto acima do habitual; 
 test("falha isolada: se a Caixa não responde, os sinais da Agenda aparecem e um aviso diz qual fonte falhou; sem nenhum sinal, o vazio explica quantos tipos estão ligados", { skip: pular, timeout: 120000 }, async () => {
   const { pag, erros, fechar } = await ambiente(); await pag.evaluate(() => { window.__bd.falhar.captura_itens = "Failed to fetch"; });
   try {
-    await abrirSinais(pag); assert.match(await pag.textContent("#sinais-view .rac-alerta--aviso"), /Parte das fontes não respondeu[\s\S]*Caixa de entrada \(sem conexão\)/);
+    await abrirSinais(pag); assert.match(await pag.textContent("#sinais-view .rac-alerta--aviso"), /Parte das fontes não respondeu[\s\S]*Capturas \(sem conexão\)/);
     const t = await titulos(pag); assert.ok(t.includes("Pagar o IPVA")); assert.ok(!t.some((x) => /na Caixa/.test(x)));
     await pag.evaluate(() => { window.PESSOAL.lembretes = []; window.PESSOAL.ultimoBackup = new Date().toISOString().slice(0, 10); sgxEsquecer(); }); await pag.click("#sinais-view button:has-text('Atualizar')"); await pag.waitForFunction(() => !document.querySelector("#sinais-view .rac-esqueleto"));
     assert.match(await pag.textContent("#sinais-view .rac-estado"), /Nada precisa da sua atenção agora\. 8 de 16 tipos de sinal estão ligados; saúde e finanças começam desligados/);

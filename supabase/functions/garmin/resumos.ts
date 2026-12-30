@@ -70,7 +70,7 @@ function pendencias(d: DadosResumo): string[] {
   const l: string[] = [];
   if (d.garminDesde) l.push(`⌚ Garmin sem sincronizar desde ${dBR(d.garminDesde.slice(0, 10))}; o RAC tenta de novo sozinho ao longo do dia.`);
   if (d.sinais?.length) l.push(`⚠ ${plural(d.sinais.length, "alerta aberto", "alertas abertos")}: ${lista(d.sinais, 2)}.`);
-  if (d.capturas) l.push(`📥 ${plural(d.capturas, "item", "itens")} na Caixa de entrada para organizar.`);
+  if (d.capturas) l.push(`📥 ${plural(d.capturas, "item", "itens")} em Capturas para organizar.`);
   return l;
 }
 
@@ -121,7 +121,7 @@ export function montarBriefing(d: DadosResumo): string {
   if (d.acabando?.length) l.push(`Possivelmente acabando: ${lista(d.acabando, 4)}.`);
   if (d.saudeIA) l.push(semEmoji(d.saudeIA));
   if (d.diasSemTreino != null && d.diasSemTreino >= 3) l.push(`Último treino há ${d.diasSemTreino} dias.`);
-  if (d.capturas) l.push(`${plural(d.capturas, "item", "itens")} na Caixa de entrada para organizar.`);
+  if (d.capturas) l.push(`${plural(d.capturas, "item", "itens")} em Capturas para organizar.`);
   if (d.sinais?.length) l.push(`${plural(d.sinais.length, "alerta aberto", "alertas abertos")}: ${lista(d.sinais, 2)}.`);
   return "Bom dia. " + l.join(" ");
 }

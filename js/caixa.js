@@ -168,7 +168,7 @@
         .then(null,function(e){erro=e})})},Promise.resolve())}).then(null,function(e){erro=e}).then(function(){trava(null);CXI.momentos=null;cxiMomentos().then(cxiDes,function(){});
       if(erro){logErro("caixa",erro);var resta=g.filter(function(i){return CAPX.itens.some(function(x){return x.id===i.id&&x.estado==="pendente"})})[0]||it;
         CXI.msg[resta.id]=(feitas?feitas+" de "+g.length+" guardadas em “"+mo.titulo+"”. ":mo.novo?"A memória “"+mo.titulo+"” foi criada, mas a foto não subiu. ":"")+"Não consegui guardar ("+NUCLEO.erroHumano(erro)+"). Toque em “Memória existente” ou “Outra memória” para tentar de novo."}
-      else{cxiPorGrupo(CXI.form2,"novo:",g);CAPX.msg={tipo:"ok",titulo:(g.length>1?g.length+" fotos guardadas":"Foto guardada")+" em “"+mo.titulo+"”",texto:"Dá para desfazer em Encaminhados por 30 dias; depois a cópia da Caixa sai sozinha e a memória fica."}}
+      else{cxiPorGrupo(CXI.form2,"novo:",g);CAPX.msg={tipo:"ok",titulo:(g.length>1?g.length+" fotos guardadas":"Foto guardada")+" em “"+mo.titulo+"”",texto:"Dá para desfazer em Encaminhados por 30 dias; depois a cópia de Capturas sai sozinha e a memória fica."}}
       cxiDes()})}
   /* DESFAZER: a foto vai para a lixeira de Memórias (menos a que já estava lá antes) e a memória criada só para ela sai, se ficou vazia */
   function cxiDesfazerMemoria(d){if(d.ja_existia){CXI.momentos=null;return d.momento_antes!=null?Promise.resolve(SB.from("mem_midias").update({momento_id:d.momento_antes||null}).eq("arquivo_id",d.arquivo_id)).then(sbOk):Promise.resolve()}

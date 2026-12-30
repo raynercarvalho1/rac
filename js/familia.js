@@ -702,7 +702,7 @@
     [data,km,lit,pre,tot,comb,hora].forEach(function(x){x.addEventListener("change",conferir);x.addEventListener("input",conferir)});
     /* as fotos vêm do input ou, se o iPhone recarregou o app com a câmera aberta, do rascunho guardado neste aparelho */
     function fotosTodas(){return (fotosIni||[]).concat(rasc?rasc.arquivos("fotos"):[].slice.call(fFotos.files||[])).filter(Boolean)}
-    if(fotosIni&&fotosIni.length)fotosTxt.textContent=fotosIni.length+(fotosIni.length===1?" foto veio":" fotos vieram")+" da Caixa de entrada.";
+    if(fotosIni&&fotosIni.length)fotosTxt.textContent=fotosIni.length+(fotosIni.length===1?" foto veio":" fotos vieram")+" de Capturas.";
     /* ----- leitura por IA: só preenche o formulário (nunca grava) ----- */
     function num(el){return abNumBR(el.value)}
     function iguais(a,b){return a!=null&&b!=null&&Math.abs(a-b)<0.005}

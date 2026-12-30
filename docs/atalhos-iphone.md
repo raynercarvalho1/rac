@@ -15,7 +15,7 @@ Em todos: ação **"Obter Conteúdo do URL"** com o Endereço da tela de chave, 
 |---|---|---|---|
 | Lista RAC | "E aí Siri, Lista RAC" → "leite, pão e café" | `lista_add` | Itens entram na Lista de compras (sem repetir o que já está aberto) |
 | Nota para o RAC | automação ao fechar o Notas | `lista_notas` | A Lista fica **igual à nota** (23/12/2026): entra, marca, desmarca e sai conforme ela, com as seções; o que é só do RAC não é tocado |
-| **RAC anota** | "E aí Siri, RAC anota" → "precisamos comprar leite" | `captura` | O texto ditado entra na **Caixa de entrada** como pendente, para organizar depois; resposta "Anotado na Caixa de entrada do RAC." O mesmo texto repetido em 2 minutos não duplica |
+| **RAC anota** | "E aí Siri, RAC anota" → "precisamos comprar leite" | `captura` | O texto ditado entra em **Capturas** como pendente, para organizar depois; resposta "Anotado em Capturas do RAC." O mesmo texto repetido em 2 minutos não duplica |
 | O que está acabando | sem texto | `acabando` | Responde a lista do que deve estar acabando |
 | **Briefing do RAC** (Lote 9, 20/12/2026) | "E aí Siri, Briefing do RAC" | `briefing` | Responde o dia em frases para ouvir (ação "Falar Texto"): chuva, agenda de hoje e de amanhã, atrasados, o que deve estar acabando, a linha da Saúde da manhã, o último treino, a Caixa de entrada e alertas do Monitor. **Sem contas, boletos nem finanças** (decisão do dono). As seções seguem a Central de Notificações; só leitura, nada gravado. Regra em `montarBriefing` (`supabase/functions/garmin/resumos.ts`) |
 
@@ -24,7 +24,7 @@ Montagem do **RAC anota**: Novo atalho → "Ditar Texto" (Português do Brasil) 
 ## RAC guarda: foto ou arquivo pela folha de compartilhar
 O atalho não vem pronto: monta-se uma vez no app Atalhos (o passo a passo também está no site, em Lista → "📱 Siri e a nota do iPhone", Atalho 4). O iOS não deixa um site receber arquivos da folha de compartilhar; o atalho faz a ponte. Em qualquer app (Fotos, Arquivos, Mail, Safari), **Compartilhar → RAC guarda** manda a foto ou o arquivo para a **Caixa de entrada** como item pendente, guardado no armazenamento privado da Captura (só quem criou a chave vê).
 
-Montagem: Novo atalho → nos detalhes, ligar **"Mostrar na Folha de Compartilhamento"** (tipos: Imagens, Arquivos, PDFs, Mídia) → **"Repetir com Cada"** com a *Entrada do Atalho* (é o que aceita várias fotos; as duas ações seguintes ficam dentro dela) → **"Codificar em Base64"** com o *Item Repetido* (quebra de linha: Nenhuma) → **"Obter Conteúdo do URL"** com o Endereço da tela de chave, método **POST**, cabeçalhos `apikey` e `x-rac-atalho`, corpo **JSON** com `tipo = captura`, `formato = texto` e o campo `arquivo` do tipo **Dicionário** com `nome` = *Item Repetido → Nome* + `.` + *Item Repetido → Extensão do Arquivo* (ex.: `IMG_1234.HEIC`; o RAC descobre o formato pela extensão, porque o Atalhos não oferece o tipo MIME) e `base64` = *Texto Codificado*; opcionalmente `texto` com uma observação → depois de **"Fim da Repetição"**, **"Mostrar Resultado"** ("Guardado na Caixa de entrada do RAC: nome-do-arquivo").
+Montagem: Novo atalho → nos detalhes, ligar **"Mostrar na Folha de Compartilhamento"** (tipos: Imagens, Arquivos, PDFs, Mídia) → **"Repetir com Cada"** com a *Entrada do Atalho* (é o que aceita várias fotos; as duas ações seguintes ficam dentro dela) → **"Codificar em Base64"** com o *Item Repetido* (quebra de linha: Nenhuma) → **"Obter Conteúdo do URL"** com o Endereço da tela de chave, método **POST**, cabeçalhos `apikey` e `x-rac-atalho`, corpo **JSON** com `tipo = captura`, `formato = texto` e o campo `arquivo` do tipo **Dicionário** com `nome` = *Item Repetido → Nome* + `.` + *Item Repetido → Extensão do Arquivo* (ex.: `IMG_1234.HEIC`; o RAC descobre o formato pela extensão, porque o Atalhos não oferece o tipo MIME) e `base64` = *Texto Codificado*; opcionalmente `texto` com uma observação → depois de **"Fim da Repetição"**, **"Mostrar Resultado"** ("Guardado em Capturas do RAC: nome-do-arquivo").
 
 **Quem montou antes de 24/12/2026:** falta só pôr as duas ações dentro de "Repetir com Cada" e trocar *Entrada do Atalho* por *Item Repetido* nas três referências. Sem isso também funciona: o servidor separa as fotos que o Atalhos junta num envio só (sem limite de quantidade, até 150 MB por vez, ou 100 MB se "Codificar em Base64" estiver com quebra de linha; 25/12/2026) e reconhece o tipo pelo conteúdo, não pelo nome.
 
@@ -35,8 +35,8 @@ A mesma foto em outra versão (reenviada com o local, editada ou convertida) tem
 
 Aceitos: fotos (JPG, PNG, HEIC, WebP, GIF), PDF, texto, CSV, Word, Excel, MP4 e MOV, até **25 MB** por arquivo. No envio junto que passa de 150 MB, o RAC guarda os primeiros e diz quantos leu, para mandar o resto; com "Repetir com Cada" não há limite somado. Foto vira item "foto"; o resto, "arquivo". Nome com caminho, acento ou caractere estranho é limpo antes de gravar. Na Caixa, a foto oferece criar uma memória ou entrar numa existente; o documento vem identificado e preenchido para conferir.
 
-## E-mail para a Caixa de entrada
-No Inbox do RAC, ao ler uma mensagem, **"Guardar na Caixa de entrada"** cria uma referência (assunto, remetente, data e o atalho de volta para a mensagem). O corpo do e-mail não é copiado: a fonte continua sendo a caixa de e-mail. Uma regra de encaminhamento automático (e-mail → Caixa sem abrir o RAC) fica para um lote próprio do Inbox.
+## E-mail para Capturas
+No Inbox do RAC, ao ler uma mensagem, **"Guardar em Capturas"** cria uma referência (assunto, remetente, data e o atalho de volta para a mensagem). O corpo do e-mail não é copiado: a fonte continua sendo a caixa de e-mail. Uma regra de encaminhamento automático (e-mail → Caixa sem abrir o RAC) fica para um lote próprio do Inbox.
 
 ## Atalhos que só abrem o RAC
 - **Abrir Hoje:** ação "Abrir URLs" com `https://raynercarvalho.com.br/#rachoje` (abre no Safari).
@@ -54,7 +54,7 @@ O Napper não tem API, atalho nem envio automático: o toque em Exportar continu
 - **Registros** entram no histórico (`bebe`), sem duplicar, e aparecem em **Olivia → Rotina** (desde 30/12/2026).
 - Os dois arquivos podem ir juntos, ou no meio de outros: cada CSV do Napper entra na Olivia e o resto segue para a Caixa. Pelo **+** do site é igual.
 - Sono, mamada ou despertar ainda em andamento (sem fim) espera a próxima exportação.
-- Se o RAC não reconhecer o arquivo com certeza (só um tipo de medida, unidade em libras, data ambígua ou fora da vida da Olivia, coluna desconhecida), ele vai para a Caixa de entrada, como qualquer outro. Também dá para importar em Olivia → Rotina ou Crescimento e vacinas.
+- Se o RAC não reconhecer o arquivo com certeza (só um tipo de medida, unidade em libras, data ambígua ou fora da vida da Olivia, coluna desconhecida), ele vai para Capturas, como qualquer outro. Também dá para importar em Olivia → Rotina ou Crescimento e vacinas.
 - Leitura: `NUCLEO.napperArquivo` (`nucleo.js`), a mesma no servidor por `scripts/nucleo_servidor.mjs`.
 
 ## Nota para o RAC: a Lista espelha a nota (23/12/2026)

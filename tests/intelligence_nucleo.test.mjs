@@ -57,7 +57,7 @@ test("captura.pendente: um sinal só, só pendentes com mais de 3 dias; FORA: re
   assert.deepEqual(N.sgRegraCaptura([it(1, "leite", -3), it(2, "x", -1)], HOJE), [], "3 dias exatos ainda não é antigo (mais de 3)");
   assert.deepEqual(N.sgRegraCaptura([], HOJE), []); assert.deepEqual(N.sgRegraCaptura(null, HOJE), []);
   const r = N.sgRegraCaptura([it(1, "comprar leite, pão e café", -4), it(2, "https://exemplo.com/artigo", -9), it(3, "recente", -1), it(4, "arroz, feijão", -5)], HOJE);
-  assert.equal(r.length, 1); const s = r[0]; assert.equal(s.id, "captura.pendente|caixa"); assert.match(s.titulo, /^3 itens na Caixa há mais de 3 dias$/); assert.match(s.resumo, /9 dias/); assert.match(s.resumo, /Nada foi encaminhado/);
+  assert.equal(r.length, 1); const s = r[0]; assert.equal(s.id, "captura.pendente|caixa"); assert.match(s.titulo, /^3 itens em Capturas há mais de 3 dias$/); assert.match(s.resumo, /9 dias/); assert.match(s.resumo, /Nada foi encaminhado/);
   assert.deepEqual(s.sugestoes.map((x) => x.rotulo + ":" + x.n), ["Biblioteca:2", "Lista:1"]); assert.equal(s.link, "#caixa");
   assert.equal(N.sgRegraCaptura([it(1, "a", -20)], HOJE)[0].severidade, "atencao", "20 dias parado = atenção"); assert.equal(N.sgRegraCaptura([it(1, "a", -5)], HOJE)[0].severidade, "info");
   const muitos = Array.from({ length: 10 }, (_, i) => it(i, "nota " + i, -5)); assert.equal(N.sgRegraCaptura(muitos, HOJE)[0].severidade, "atencao"); assert.match(N.sgRegraCaptura(muitos, HOJE)[0].marco, /10\+/);

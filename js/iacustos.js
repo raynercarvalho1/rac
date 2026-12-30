@@ -28,7 +28,7 @@
 
   function renderCustosIa(){var root=$("#iacustos-view");root.innerHTML="";
     if(!isOwner()){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"Os custos de IA são só da conta do dono."})));return}
-    var topo=panel("Custos de IA","Quanto a IA consumiu e quanto custou, por dia, funcionalidade e modelo. Só leitura: nada é chamado, gravado ou limitado por aqui."),
+    var topo=panel("Custos de IA","Quanto a IA consumiu e quanto custou.","Os números vêm por dia, funcionalidade e modelo. Só leitura: nada é chamado, gravado ou limitado por aqui."),
       rel=h("button",{type:"button",class:"ghostbtn",text:"↻ Atualizar"}),hoje=h("a",{class:"ghostbtn",href:"#rachoje",text:"RAC Hoje"}),sis=h("a",{class:"ghostbtn",href:"#sistema",text:"Limites e modo (Sistema)"});
     rel.onclick=function(){icIniciar()};
     topo.appendChild(h("div",{class:"vfil"},rel,hoje,sis));root.appendChild(topo);

@@ -73,7 +73,7 @@
 
   acaoDeclarar("inbox","Inbox",[
     {id:"inb-responder",rot:"Responder",rotCtx:"Responder · {nome}",ico:"documentos",rota:"inbox",ctx:"mensagem",soCtx:true,ir:'clique:#inbox .inb-acoes button[aria-label="Responder"]',telas:["inbox"],dest:["inbox"],ordem:5},
-    {id:"inb-caixa",rot:"Guardar na Caixa",rotCtx:"Guardar na Caixa · {nome}",desc:"Para decidir o destino depois",ico:"documentos",rota:"inbox",ctx:"mensagem",soCtx:true,ir:'clique:#inbox [data-acao="guardar_caixa"]',telas:["inbox"],dest:["inbox"],ordem:6},
+    {id:"inb-caixa",rot:"Guardar em Capturas",rotCtx:"Guardar em Capturas · {nome}",desc:"Para decidir o destino depois",ico:"documentos",rota:"inbox",ctx:"mensagem",soCtx:true,ir:'clique:#inbox [data-acao="guardar_caixa"]',telas:["inbox"],dest:["inbox"],ordem:6},
     {id:"inb-nova",rot:"Nova mensagem",ico:"documentos",rota:"inbox",ir:"pedir:#inbox:nova",telas:["inbox"],dest:["inbox","*"],ordem:10}]);
 
   acaoDeclarar("saude","Saúde",[

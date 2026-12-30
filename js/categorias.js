@@ -35,8 +35,9 @@
     return catEl("rect", { x: n[0], y: n[1], width: n[2], height: n[3], rx: n[4] || 0 });
   }
   /* o SVG de uma categoria (sem a caixa) */
-  function catSvg(chave) {
-    var d = ICONES[chave] || ICONES.neutro, cheio = !!(d && d.cheio), formas = cheio ? d.formas : d, s = catEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" }), i;
+  function catSvg(chave) { return catDesenho(ICONES[chave] || ICONES.neutro); }
+  function catDesenho(d) {
+    var cheio = !!(d && d.cheio), formas = cheio ? d.formas : d, s = catEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" }), i;
     s.setAttribute("fill", cheio ? "currentColor" : "none"); if (!cheio) { s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "2"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); }
     for (i = 0; i < formas.length; i++) s.appendChild(catForma(formas[i], cheio));
     return s;
@@ -67,7 +68,7 @@
   function catDecorar(raiz) {
     var listas, i, j, ul, li, padrao, cat, kids, k, ja, host;
     if (!raiz || !raiz.querySelectorAll) return;
-    catRegistrosProprios(raiz); catLinhasDoDS(raiz); catTabelas(raiz);
+    catRegistrosProprios(raiz); catLinhasDoDS(raiz); catTabelas(raiz); catTextos(raiz);
     padrao = catRotaPadrao(); listas = raiz.querySelectorAll(SEL);
     for (i = 0; i < listas.length; i++) {
       ul = listas[i];
@@ -162,6 +163,49 @@
     var k = EMOJI_CAT[em];
     return k ? catIcone(k) : document.createTextNode(em);
   }
-  window.RACcat = { emoji: catEmoji, deMeta: catDeMeta, icone: catIcone, svg: catSvg, decorar: catDecorar, categoriaDaRota: catRotaPadrao, ICONES: ICONES };
+  /* Emoji no começo de um botão, aba, título ou etiqueta vira ícone de linha do mesmo tamanho do texto (validação de design, 30/12/2026). Só o que está NA TELA muda: o texto no código,
+     os dados e os títulos escritos pelo dono ficam como estão; emoji sem par aqui (carinhas da Saúde, 🎉) continua emoji. */
+  var TRACOS = {
+    ia: ["M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z", "M19 16v4M17 18h4"],
+    alerta: ["M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z", "M12 9.5v4M12 17h.01"],
+    ajustes: ["M4 7h10M18 7h2M4 17h2M10 17h10", "circle:16,7,2", "circle:8,17,2"],
+    busca: ["circle:11,11,7", "M20.5 20.5l-4.6-4.6"],
+    anexo: ["M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.6 1.6 0 0 1-2.3-2.3l7.8-7.8"],
+    tempo: ["circle:12,12,9", "M12 7v5l3.5 2"],
+    ceu: ["circle:8.5,8.5,3.5", "M8.5 1.8v1.4M1.8 8.5h1.4M3.8 3.8l1 1M13.2 3.8l-1 1", "M9 20h8.5a3.8 3.8 0 0 0 .4-7.6A5.5 5.5 0 0 0 7.6 14 3 3 0 0 0 9 20z"],
+    chuva: ["M7 15.5h10a4 4 0 0 0 .4-8A6 6 0 0 0 6 8.8a3.4 3.4 0 0 0 1 6.7z", "M8.5 18.5l-1 2.5M12.5 18.5l-1 2.5M16.5 18.5l-1 2.5"],
+    camera: ["M4 7.5h3.2L9 5h6l1.8 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z", "circle:12,13,3.5"],
+    celular: ["rect:7,2.5,10,19,2", "M11 18.5h2"],
+    cadeado: ["rect:5,10.5,14,10,2", "M8 10.5V7.5a4 4 0 0 1 8 0v3"],
+    feito: ["circle:12,12,9", "M8 12.3l2.8 2.7L16 9.5"],
+    lugar: ["M12 21.5s7-6.2 7-11.5a7 7 0 0 0-14 0c0 5.3 7 11.5 7 11.5z", "circle:12,10,2.5"],
+    raio: ["M13 2.5 5 13.5h6l-1 8 8-11h-6z"],
+    carta: ["rect:3,5,18,14,2", "M3.5 7l8.5 6 8.5-6"],
+    som: ["M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z", "M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"],
+    livro: ["M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z", "M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"],
+    caixa: ["M4 13.5 6.5 5h11L20 13.5V19H4z", "M4 13.5h4.5l1.5 2.5h4l1.5-2.5H20"],
+    exame: ["M9 3h6M10 3v6l-5 9.5A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.5L14 9V3", "M7.5 15h9"],
+    vacina: ["M14.5 4.5l5 5M17 2.5 21.5 7M16 8l-8.5 8.5-3 .5.5-3L13.5 5.5M4.5 17 2.5 21.5M9 10l2.5 2.5"],
+    mala: ["rect:4,8,16,12,2", "M9 8V5h6v3M9 12v4M15 12v4"],
+    bola: ["circle:12,12,9", "M6 5.5a9 9 0 0 1 0 13M18 5.5a9 9 0 0 0 0 13"],
+    bomba: ["M5 20.5V5.5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v15M3.5 20.5h12", "M5 10h9M14 12.5h1.5a1.5 1.5 0 0 1 1.5 1.5v2.5a1.5 1.5 0 0 0 3 0V9l-3-3"],
+    componente: ["rect:4,4,7,7,1.5", "rect:13,4,7,7,1.5", "rect:4,13,7,7,1.5", "M16.5 13v7M13 16.5h7"]
+  };
+  var EMOJI_TRACO = { "✨": "ia", "⚠": "alerta", "⚙": "ajustes", "🔎": "busca", "🔍": "busca", "📎": "anexo", "⏳": "tempo", "⛅": "ceu", "☔": "chuva", "📷": "camera", "📱": "celular", "🔒": "cadeado",
+    "✅": "feito", "📍": "lugar", "⚡": "raio", "✉": "carta", "🔊": "som", "📚": "livro", "📥": "caixa", "🔬": "exame", "💉": "vacina", "🧳": "mala", "⚾": "bola", "🧩": "componente", "⛽": "bomba" };
+  var EMOJI_INICIO = /^\s*((?:[\uD83C-\uD83E][\uDC00-\uDFFF]|[\u231A-\u27BF\u2B50])\uFE0F?)\s*/;
+  var SEL_TXT = "button, summary, summary > span, a.rac-btn, a.ghostbtn, a.btn, .seg a, .rac-chip, .rh-chip, .rac-alerta-ico, .rac-info-ico, .rac-selo > span, .oli-ico, .wico, .pnico, .tl-icone, .hbl, .agico, .sisdot, .hjdef, .rac-t-legenda, .rac-estado > .rac-t-texto, h2, h3";
+  function catTextos(raiz) {
+    var l = raiz.querySelectorAll(SEL_TXT), i, no, m, k, s;
+    for (i = 0; i < l.length; i++) {
+      no = l[i].firstChild; if (!no || no.nodeType !== 3) continue;
+      m = EMOJI_INICIO.exec(no.data); if (!m) continue;
+      k = m[1].replace("\uFE0F", ""); k = EMOJI_TRACO[k] ? TRACOS[EMOJI_TRACO[k]] : ICONES[EMOJI_CAT[k] || EMOJI_CAT[k + "\uFE0F"]]; if (!k) continue;
+      s = document.createElement("span"); s.className = "rac-ico-txt"; s.setAttribute("aria-hidden", "true"); s.appendChild(catDesenho(k));
+      no.data = no.data.slice(m[0].length); if (!no.data && !no.nextSibling) s.className += " rac-ico-txt--so";   /* só o ícone: sem o respiro do texto */
+      l[i].insertBefore(s, no);
+    }
+  }
+  window.RACcat = { textos: catTextos, emoji: catEmoji, deMeta: catDeMeta, icone: catIcone, svg: catSvg, decorar: catDecorar, categoriaDaRota: catRotaPadrao, ICONES: ICONES };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", catIniciar); else catIniciar();
 })();

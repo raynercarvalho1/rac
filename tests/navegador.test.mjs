@@ -697,7 +697,7 @@ test("Veículos: 375 px, obrigatórios, preço calculado, km e tanque opcionais,
     /* 1. moto sem abastecimento: o topo mostra o estado vazio; formulário novo com a data de hoje, nenhum número preenchido, Salvar desligado */
     await ir("#veiculos/moto", "#veiculos-view .famhead");
     assert.match(await pag.evaluate(() => document.querySelector("#veiculos-view .veictopo").innerText), /Nenhum abastecimento ainda/);
-    await botao("⛽ Abastecer");
+    await botao("Abastecer");
     await pag.waitForSelector("#veiculos-view .abconf");
     assert.ok((await valores()).every((v) => v === ""), "nenhum número vem preenchido");
     assert.equal(await conf("Data").inputValue(), hoje, "data de hoje");
@@ -707,7 +707,7 @@ test("Veículos: 375 px, obrigatórios, preço calculado, km e tanque opcionais,
     assert.match(await faltaTxt(), /combustível/i); assert.match(await faltaTxt(), /litros/); assert.match(await faltaTxt(), /total/);
     /* sem leitura real configurada: o botão de IA não aparece e não há texto de demonstração */
     await pag.waitForTimeout(200);
-    assert.equal(await temBotao("✨ Ler as fotos com IA"), false, "IA escondida sem leitura real");
+    assert.equal(await temBotao("Ler as fotos com IA"), false, "IA escondida sem leitura real");
     assert.ok(!/DEMONSTRAÇÃO|Colar a resposta/.test(await pag.evaluate(() => document.querySelector("#veiculos-view").innerText)));
     assert.ok((await largura()) <= 375, "formulário sem rolagem lateral");
     /* 2. só o mínimo: litros, total e combustível; o preço aparece como conta (sem ser gravado); fotos não apagam o que foi digitado */
@@ -746,7 +746,7 @@ test("Veículos: 375 px, obrigatórios, preço calculado, km e tanque opcionais,
     assert.ok((await largura()) <= 375, "topo e histórico sem rolagem lateral");
     await foto("2-topo-historico");
     /* 5. o mesmo abastecimento de novo (mesma km): não grava e não oferece "Salvar mesmo assim" */
-    await botao("⛽ Abastecer"); await pag.waitForSelector("#veiculos-view .abconf");
+    await botao("Abastecer"); await pag.waitForSelector("#veiculos-view .abconf");
     assert.equal(await conf("Combustível").inputValue(), "gasolina comum", "o último combustível usado vem escolhido");
     await preencher(nmax); await botao("Completei o tanque"); await botao("Salvar abastecimento");
     await pag.waitForFunction(() => /já está lançado/.test([...document.querySelectorAll("#veiculos-view .abconf > p[role=status]")].pop().textContent), null, { timeout: 5000 });
@@ -771,7 +771,7 @@ test("Veículos: 375 px, obrigatórios, preço calculado, km e tanque opcionais,
     await pag.waitForSelector("#veiculos-view .abhist");
     assert.equal(await pag.evaluate((s) => !!document.querySelector(s), linha(dup)), false);
     /* 7. sem internet: avisa e não grava; com a internet de volta, grava sem km e sem tanque (só os obrigatórios), sem fotos */
-    await botao("⛽ Abastecer"); await pag.waitForSelector("#veiculos-view .abconf");
+    await botao("Abastecer"); await pag.waitForSelector("#veiculos-view .abconf");
     await preencher({ "Litros": "2", "Total pago (R$)": "12,78" });
     const antes = await grav();
     await ctx.setOffline(true);
@@ -817,7 +817,7 @@ test("Veículos: 375 px, obrigatórios, preço calculado, km e tanque opcionais,
     await ir("#veiculos/civic", "#veiculos-view .abhist");
     const hc = await pag.evaluate(() => document.querySelector("#veiculos-view .abhistcard").innerText);
     assert.match(hc, /Completei o tanque/); assert.ok(!/tanque \?|Informar tanque/.test(hc));
-    await botao("⛽ Abastecer"); await pag.waitForSelector("#veiculos-view .abconf");
+    await botao("Abastecer"); await pag.waitForSelector("#veiculos-view .abconf");
     assert.equal(await conf("Combustível").inputValue(), "etanol");
     await botao("Cancelar");
     /* 11. Painel → Finanças: combustível, consumo e despesas dos veículos, com fonte; combustível separado da manutenção */
@@ -837,14 +837,14 @@ test("Veículos: 375 px, obrigatórios, preço calculado, km e tanque opcionais,
     await pag.evaluate(() => { PAPEL = "casa"; VEIC_IA = null; __ab.banco.ia_config = [{ modo: "REAL", acoes_reais: ["abastecimento.interpretar"], acoes_casa: ["abastecimento.interpretar"], acoes_reais_casa: ["abastecimento.interpretar"] }];
       __ab.iaResp = { ok: true, versao: 1, modo: "REAL", estado: "ok", mensagem: "", avisos: [], resultado: { veiculo: "carro", data: null, hora: "10:15", km: 18400, litros: 4, preco_litro: null, total: 26, combustivel: "gasolina aditivada", posto: "Posto X", alertas: [] } }; });
     await ir("#veiculos/moto", "#veiculos-view .famhead");
-    await botao("⛽ Abastecer"); await pag.waitForSelector("#veiculos-view .abconf");
+    await botao("Abastecer"); await pag.waitForSelector("#veiculos-view .abconf");
     await pag.waitForFunction(() => [...document.querySelectorAll("#veiculos-view .abia button")].some((b) => !b.closest("[hidden]")), null, { timeout: 5000 });
     await conf("Litros").fill("3");
-    await botao("✨ Ler as fotos com IA");
+    await botao("Ler as fotos com IA");
     assert.match(await pag.evaluate(() => document.querySelector("#veiculos-view .abia [role=status]").textContent), /Escolha uma foto/);
     await pag.setInputFiles('#veiculos-view input[aria-label="Fotos do abastecimento"]', { name: "bomba.png", mimeType: "image/png", buffer: png });
     const gIA = await grav();
-    await botao("✨ Ler as fotos com IA");
+    await botao("Ler as fotos com IA");
     await pag.waitForFunction(() => /Lido pela IA/.test(document.querySelector("#veiculos-view .abia [role=status]").textContent), null, { timeout: 8000 });
     assert.equal(await conf("Litros").inputValue(), "3", "o que a pessoa digitou fica");
     assert.equal(await conf("Total pago (R$)").inputValue(), "26,00"); assert.equal(await conf("Quilometragem (opcional)").inputValue(), "18400");

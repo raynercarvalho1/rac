@@ -182,7 +182,7 @@
     config:[{chave:"limite",rotulo:"Quantos itens mostrar",tipo:"numero",min:1,max:8,padrao:3}],
     renderizar:function(ctx){return Promise.resolve().then(function(){return SB.from("captura_itens").select("id,tipo,conteudo,anexos,criado_em",{count:"exact"}).eq("estado","pendente").order("criado_em",{ascending:false}).limit(ctx.config.limite)}).then(function(r){
       if(r.error)throw new Error(r.error.message);var fila=NUCLEO.cpFilaItens(filaLer()).length,n=r.count||0,l=r.data||[];
-      if(!n&&!fila)return {vazio:true,texto:"Caixa vazia. Use o botão + para capturar um texto, link, foto ou arquivo."};
+      if(!n&&!fila)return {vazio:true,texto:"Nada capturado por enquanto. Use o botão + para capturar um texto, link, foto ou arquivo."};
       var corpo=h("div",{class:"rac-pilha"},rkKpi({rotulo:"Pendentes",valor:n,apoio:n===1?"item espera uma decisão":"itens esperam uma decisão",href:"#caixa",destaque:true}));
       if(fila)corpo.appendChild(h("p",{class:"rac-t-legenda",text:"⏳ "+fila+(fila===1?" item ainda não subiu deste aparelho.":" itens ainda não subiram deste aparelho.")}));
       if(l.length)corpo.appendChild(rkLista(l.map(function(i){return {titulo:NUCLEO.cpTitulo(i.conteudo,i.anexos,60)||"(anexo)",sub:NUCLEO.CP_TIPO_ROTULO[i.tipo]||"",href:"#caixa"}}),true));

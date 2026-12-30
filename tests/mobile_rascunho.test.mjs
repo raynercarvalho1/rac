@@ -52,7 +52,7 @@ const chaves = (pag) => pag.evaluate(() => Object.keys(localStorage).filter((k) 
 test("Abastecimento: com o app recarregado no meio da foto, o formulário volta com os campos, o tanque e a foto; Cancelar descarta", { skip: pular, timeout: 120000 }, async () => {
   const { pag, erros, fechar } = await abrirApp({ largura: 440, altura: 956, hash: "#veiculos/civic", tabelas: { registros: REGISTROS() } });
   try {
-    await pag.click("text=⛽ Abastecer"); await esperar(pag);
+    await pag.click("#veiculos-view button:text-is(\"Abastecer\")"); await esperar(pag);
     const form = ".abconf", fotos = 'input[aria-label="Fotos do abastecimento"]', rot = (r) => pag.locator(form).getByLabel(r, { exact: true });
     await pag.setInputFiles(fotos, { name: "painel.png", mimeType: "image/png", buffer: PNG });
     await rot("Quilometragem (opcional)").fill("18181");

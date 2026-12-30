@@ -60,7 +60,7 @@
   function renderPainel(aba){
     PAINEL.aba=PN_ABAS.some(function(a){return a[0]===aba})?aba:"geral";
     var root=$("#painel-view");root.innerHTML="";
-    var topo=panel("Painel de Produtividade","A evolução dos seus dados mês a mês. Cada número diz de onde veio e de que período é; sem dado, o quadro avisa em vez de inventar."),
+    var topo=panel("Painel de Produtividade","A evolução dos seus dados mês a mês.","Cada número diz de onde veio e de que período é; sem dado, o quadro avisa em vez de inventar."),
       abas=h("div",{class:"seg famseg pnabas",role:"group","aria-label":"Área"}),per=h("div",{class:"seg famseg pnper",role:"group","aria-label":"Período"});
     PN_ABAS.forEach(function(a){abas.appendChild(h("a",{href:"#painel/"+a[0],"aria-pressed":String(PAINEL.aba===a[0]),text:a[1]}))});
     [3,6,12].forEach(function(n){var b=h("button",{type:"button","aria-pressed":String(PAINEL.n===n),text:n+" meses"});b.onclick=function(){PAINEL.n=n;renderPainel(PAINEL.aba)};per.appendChild(b)});

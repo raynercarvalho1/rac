@@ -348,7 +348,7 @@ test("tela · IA: Resumir chama racIA uma vez (Haiku, dono), mostra e guarda só
   a.ctx.PESSOAL.inboxIa = { resumo: false, extrair: false, resposta: true }; a.ctx.inboxDesenhar();
   assert.deepEqual(todos(comClasse(a.raiz, "inb-ia-barra")[0]).filter((n) => n.attrs && n.attrs["data-ia"]).map((n) => n.attrs["data-ia"]), ["resposta"], "o que foi desligado some");
 });
-test("tela · IA: extrair mostra a origem e marca o que não confere; Revisar e guardar só cria na Caixa de entrada no clique, com a origem", async () => {
+test("tela · IA: extrair mostra a origem e marca o que não confere; Revisar e guardar só cria em Capturas no clique, com a origem", async () => {
   const a = montarB(LER_OK()); await a.abrir(); await assentar();
   comIA(a, { resposta: () => REAL_IA({ itens: [{ tipo: "conta", titulo: "Boleto", data: "2026-12-20", hora: null, valor: 350, codigo: null, trecho: "o boleto de R$ 350,00 vence em 20/12", conferido: true }, { tipo: "tarefa", titulo: "Ligar", data: null, hora: null, valor: null, codigo: null, trecho: "ligue amanhã", conferido: false }] })() });
   a.ctx.inboxAbrirMsg(MSG(1).id); await assentar(); a.ctx.inboxIaPedir(a.ctx.inboxLinhaPorId(MSG(1).id), "extrair", false); await assentar(); await assentar();
@@ -356,9 +356,9 @@ test("tela · IA: extrair mostra a origem e marca o que não confere; Revisar e 
   assert.equal(comClasse(itens[0], "inb-ia-alerta").length, 0); assert.equal(comClasse(itens[1], "inb-ia-alerta").length, 1, "trecho que não confere: alerta");
   assert.equal(a.capturas.length, 0); botao(itens[1], "Revisar e guardar").onclick();
   const rev = comClasse(a.raiz, "inb-ia-rev")[0]; assert.ok(rev); todos(rev).find((n) => n.tag === "input" && n.attrs.type === "text").value = "Ligar para o cliente";
-  botao(rev, "Guardar na Caixa de entrada").onclick(); await assentar();
+  botao(rev, "Guardar em Capturas").onclick(); await assentar();
   assert.equal(a.capturas.length, 1); assert.equal(a.capturas[0].tipo, "tarefa"); assert.equal(a.capturas[0].origem, "app"); assert.match(a.capturas[0].texto, /^Tarefa: Ligar para o cliente\n\nOrigem: e-mail "Contrato de aluguel" de Cliente/);
-  assert.match(texto(a.raiz), /✓ Guardado na Caixa de entrada/);
+  assert.match(texto(a.raiz), /✓ Guardado em Capturas/);
 });
 test("tela · IA: resposta sugerida com tom; Usar na resposta abre o Responder com o rascunho antes da assinatura e da citação; nada é enviado", async () => {
   const a = montarB(LER_OK()); a.ctx.PESSOAL.inboxAssinatura = "Abraço,\nR."; await a.abrir(); await assentar();

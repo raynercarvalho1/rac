@@ -76,7 +76,7 @@
   function renderConexoes(sub,arg){
     var root=$("#conexoes-view");root.innerHTML="";window.scrollTo(0,0);
     if(sub==="projeto"){root.appendChild(formProjeto(arg));return}
-    var p=panel("Conexões do dia","O mesmo tema em notícias de dados, vagas, MBA, trilhas de estudo e nos seus projetos. Muda conforme chegam notícias e vagas novas."),box=h("div",{class:"stack"},h("p",{class:"sub",text:"Procurando ligações…"}));
+    var p=panel("Conexões do dia","O mesmo tema em notícias, vagas, MBA, estudos e nos seus projetos."),box=h("div",{class:"stack"},h("p",{class:"sub",text:"Procurando ligações…"}));
     p.appendChild(box);root.appendChild(p);
     function desenhar(){conexoesFontes().then(function(F){var l=conexoesDoDia(F);box.innerHTML="";
       if(!l.length)box.appendChild(h("p",{class:"empty",text:"Nenhuma ligação forte hoje. Volte mais tarde: as notícias são atualizadas a cada 3 horas."}));

@@ -20,7 +20,7 @@
   function filaErro(l,fid,msg){return (l||[]).map(function(op){return op.fid===fid?cpErroFila(op,msg):op})}
   function filaJaSalvo(op,erro){var l=Array.isArray(op&&op.dados)?op.dados:[op&&op.dados];return !!op&&op.acao==="insert"&&!!op.fid&&l.length>0&&l.every(function(d){return d&&d.id})&&/duplicate key[\s\S]*_pkey/i.test(String(erro&&erro.message||""))}
   function filaLinhas(op){return (op.id?[op.id]:(Array.isArray(op.dados)?op.dados:[op.dados]).map(function(d){return d&&d.id}).filter(Boolean)).map(function(i){return op.t+"|"+i})}
-  var FILA_NOME={lista:"Lista",registros:"Registro",captura_itens:"Caixa de entrada",biblioteca_itens:"Biblioteca"},FILA_ACAO={insert:"incluir",upsert:"incluir",update:"alterar","delete":"excluir"};
+  var FILA_NOME={lista:"Lista",registros:"Registro",captura_itens:"Capturas",biblioteca_itens:"Biblioteca"},FILA_ACAO={insert:"incluir",upsert:"incluir",update:"alterar","delete":"excluir"};
   function filaDescreve(op){var d=Array.isArray(op.dados)?op.dados[0]||{}:op.dados||{},nome=String(d.item||d.titulo||d.conteudo||"").slice(0,60),n=Array.isArray(op.dados)?op.dados.length:1;
     return {titulo:(FILA_NOME[op.t]||op.t)+": "+(FILA_ACAO[op.acao]||op.acao)+(nome?" “"+nome+"”":"")+(n>1?" e mais "+(n-1):""),motivo:erroHumano(op.erro||"O servidor não aceitou.")}}
   function norm(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
@@ -4329,7 +4329,7 @@
     if(!String(it.conteudo||"").trim()&&!(Array.isArray(an)&&an.length))er.push("sem conteúdo");
     return {ok:!er.length,erros:er}}
   /* arquivo repetido (113): a frase de quando o mesmo conteúdo já está no RAC. r = {onde, estado, naFila} */
-  function cpRepetidoTexto(r){r=r||{};return "Já está guardado "+(r.naFila?r.erro?"neste aparelho, mas não subiu: abra a Caixa de entrada e tente de novo":"neste aparelho, esperando a internet":r.onde==="memorias"?"em Memórias":r.estado==="classificado"?"na Caixa de entrada, em Encaminhados":r.estado==="arquivado"?"na Caixa de entrada, em Arquivados":"na Caixa de entrada")+". Não guardei de novo."}
+  function cpRepetidoTexto(r){r=r||{};return "Já está guardado "+(r.naFila?r.erro?"neste aparelho, mas não subiu: abra Capturas e tente de novo":"neste aparelho, esperando a internet":r.onde==="memorias"?"em Memórias":r.estado==="classificado"?"em Capturas, em Encaminhados":r.estado==="arquivado"?"em Capturas, em Arquivados":"em Capturas")+". Não guardei de novo."}
   /* fotos pendentes que PODEM ser repetidas: mesmo conteúdo, ou a mesma data e hora (com segundos) de outra pendente ou de uma foto de Memórias. É o caso da mesma foto reenviada com o local, ou em outro formato.
      Só indica, nunca apaga: fotos em sequência também caem no mesmo segundo. Entre pendentes iguais fica de fora a que tem local e, no empate, a mais antiga. fotos = [{id, data, lat, hash, em}], datas = datas das fotos de Memórias, hashes = conteúdos que já estão em Memórias ou em itens já resolvidos da Caixa */
   function cpParecidas(fotos,datas,hashes){var seg=function(d){return String(d||"").replace(" ","T").slice(0,19)},mem={},r=[],ord=(fotos||[]).slice().sort(function(a,b){return (a.lat==null)-(b.lat==null)||String(a.em||"").localeCompare(String(b.em||""))||(a.id<b.id?-1:1)}),vD={},vH={};
@@ -6115,7 +6115,7 @@
   function inbDesfazerPlano(acao){if(INB_INVERSA[acao])return {tipo:"inverso",acao:INB_INVERSA[acao]};if(acao==="arquivar"||acao==="excluir"||acao==="spam"||acao==="nao_spam"||acao==="mover")return {tipo:"voltar"};return null}
   function inbAcharMovida(rows,contaId,pastaId,mid){if(!mid)return null;var k=String(mid).toLowerCase();
     return (rows||[]).filter(function(r){return r&&r.conta_id===contaId&&r.pasta_id===pastaId&&typeof r.message_id==="string"&&r.message_id.toLowerCase()===k})[0]||null}
-  var INB_FRASE_GESTO={arquivar:"Arquivada",excluir:"Movida para a Lixeira",marcar_lida:"Marcada como lida",marcar_nao_lida:"Marcada como não lida",sinalizar:"Estrela adicionada",remover_sinal:"Estrela removida",spam:"Movida para o Spam",nao_spam:"Devolvida à Caixa de entrada",mover:"Movida"};
+  var INB_FRASE_GESTO={arquivar:"Arquivada",excluir:"Movida para a Lixeira",marcar_lida:"Marcada como lida",marcar_nao_lida:"Marcada como não lida",sinalizar:"Estrela adicionada",remover_sinal:"Estrela removida",spam:"Movida para o Spam",nao_spam:"Devolvida à Capturas",mover:"Movida"};
   /* caixas unificadas (todas as contas juntas) por uso da pasta */
   var INB_UNIFICADAS=[["entrada","Caixa unificada"],["arquivo","Arquivadas"]];
   /* confere o que a pessoa digitou ANTES de mostrar a revisão; devolve a entrada pronta para inboxChamar("enviar_mensagem") */
@@ -7291,7 +7291,7 @@
     "agenda.vencendo":{area:"agenda",rotulo:"Prazo chegando",peso:30,padrao:true,sensivel:false,fonte:"agenda",fonteRotulo:"Agenda",versao:1,regra:"Item da Agenda, ainda sem retorno, que vence em até 3 dias ou venceu nos últimos 30 dias."},
     "casa.documento_vence":{area:"casa",rotulo:"Documento ou veículo a renovar",peso:40,padrao:true,sensivel:false,fonte:"agenda",fonteRotulo:"Agenda (documentos e veículos)",versao:1,regra:"Documento, garantia ou item de veículo que vence em até 30 dias ou venceu nos últimos 30 dias."},
     "casa.remedio_vence":{area:"casa",rotulo:"Remédio vencendo",peso:35,padrao:true,sensivel:false,fonte:"agenda",fonteRotulo:"Remédios em casa",versao:1,regra:"Remédio guardado ou em uso cuja validade vence em até 30 dias ou venceu nos últimos 30 dias."},
-    "captura.pendente":{area:"captura",rotulo:"Caixa de entrada parada",peso:20,padrao:true,sensivel:false,fonte:"captura",fonteRotulo:"Caixa de entrada",versao:1,regra:"Itens capturados há mais de 3 dias que continuam pendentes na Caixa."},
+    "captura.pendente":{area:"captura",rotulo:"Capturas paradas",peso:20,padrao:true,sensivel:false,fonte:"captura",fonteRotulo:"Capturas",versao:1,regra:"Itens capturados há mais de 3 dias que continuam pendentes em Capturas."},
     "monitor.processo":{area:"sistema",rotulo:"Robô ou rotina com problema",peso:50,padrao:true,sensivel:false,fonte:"monitor",fonteRotulo:"Monitor de integrações",versao:1,regra:"O vigia do servidor abriu um incidente porque o processo passou do limite de tempo ou falhou."},
     "financas.gasto_anormal":{area:"financas",rotulo:"Gasto acima do habitual",peso:25,padrao:false,sensivel:false,fonte:"compras",fonteRotulo:"Central de Compras",versao:1,regra:"Gasto do mês, a partir do dia 8, mais de 25% e mais de R$ 200 acima do mesmo trecho do mês passado (que teve pelo menos R$ 200)."},
     "saude.sono_curto":{area:"saude",rotulo:"Sono curto repetido",peso:15,padrao:false,sensivel:true,fonte:"saude",fonteRotulo:"Saúde (relógio)",versao:1,regra:"Menos de 6 horas de sono em pelo menos 3 das últimas 5 noites (com pelo menos 4 noites registradas)."},
@@ -7306,7 +7306,7 @@
     "compras.fora_padrao":{area:"compras",rotulo:"Compra fora do padrão",peso:14,padrao:true,sensivel:false,fonte:"mercado",fonteRotulo:"Mercado (notas)",versao:1,regra:"Produto comprado nos últimos 14 dias numa quantidade pelo menos 2 vezes a mediana das compras anteriores dele (com pelo menos 4)."},
     "inbox.sem_resposta":{area:"inbox",rotulo:"E-mail importante sem resposta",peso:28,padrao:true,sensivel:false,fonte:"inbox",fonteRotulo:"Inbox (cabeçalhos)",versao:1,regra:"E-mail importante ou sinalizado, recebido há 2 a 14 dias, ainda sem resposta (remetentes automáticos ficam de fora)."},
     "saude.treino_tendencia":{area:"saude",rotulo:"Menos treinos que o habitual",peso:12,padrao:false,sensivel:true,fonte:"saude",fonteRotulo:"Saúde (treinos)",versao:1,regra:"Treinos dos últimos 28 dias pelo menos 40% abaixo da média por 28 dias dos 56 dias anteriores (que tiveram pelo menos 6 treinos)."}};
-  var SG_AREA_ROTULO={agenda:"Agenda",casa:"Casa",captura:"Caixa",sistema:"Sistema",financas:"Finanças",saude:"Saúde",compras:"Compras",inbox:"E-mail"};
+  var SG_AREA_ROTULO={agenda:"Agenda",casa:"Casa",captura:"Capturas",sistema:"Sistema",financas:"Finanças",saude:"Saúde",compras:"Compras",inbox:"E-mail"};
   /* relações CONHECIDAS entre sinais (hipóteses): só pares que a regra enumera; nunca inferidas por IA nem por texto livre */
   var SG_RELACOES=[
     {id:"sono-carga",a:"saude.sono_curto",b:"saude.carga_alta",texto:"O sono curto coincide com uma semana de carga de treino alta. Pode haver relação; os números sozinhos não provam.",regra:"janelas sobrepostas de 5 noites e 7 dias"},
@@ -7355,8 +7355,8 @@
     var maisAntigo=0,por={};vel.forEach(function(i){var d=sgDif(String(i.criado_em).slice(0,10),hoje);if(d>maisAntigo)maisAntigo=d;
       var c=null;try{c=cpClassificar({texto:i.conteudo,tipo:i.tipo,anexos:i.anexos,hoje:hoje})}catch(e){c=null}var k=c&&c.sugestao?cpDestinoRotulo(c.sugestao.destino):"Outro";por[k]=(por[k]||0)+1});
     var sug=Object.keys(por).sort(function(a,b){return por[b]-por[a]||(a<b?-1:1)}).map(function(k){return {rotulo:k,n:por[k]}}),n=vel.length,faixa=n>=10?"10+":n>=5?"5-9":"1-4";
-    var s=sgNovo({tipo:"captura.pendente",entidade:"caixa",hoje:hoje,severidade:maisAntigo>=14||n>=10?"atencao":"info",marco:faixa,titulo:n+(n===1?" item na Caixa há mais de ":" itens na Caixa há mais de ")+CP_DIAS_ANTIGO+" dias",
-      resumo:"O mais antigo espera há "+maisAntigo+(maisAntigo===1?" dia":" dias")+". Nada foi encaminhado: a Caixa só sugere, você decide.",periodo:"pendentes há mais de "+CP_DIAS_ANTIGO+" dias",
+    var s=sgNovo({tipo:"captura.pendente",entidade:"caixa",hoje:hoje,severidade:maisAntigo>=14||n>=10?"atencao":"info",marco:faixa,titulo:n+(n===1?" item em Capturas há mais de ":" itens em Capturas há mais de ")+CP_DIAS_ANTIGO+" dias",
+      resumo:"O mais antigo espera há "+maisAntigo+(maisAntigo===1?" dia":" dias")+". Nada foi encaminhado: o RAC só sugere, você decide.",periodo:"pendentes há mais de "+CP_DIAS_ANTIGO+" dias",
       fatos:[{r:"Itens parados",v:n},{r:"Mais antigo",v:maisAntigo+(maisAntigo===1?" dia":" dias")}].concat(sug.slice(0,3).map(function(x){return {r:"Sugestão: "+x.rotulo,v:x.n}})),link:"#caixa",sugestoes:sug});
     return s?[s]:[]}
   /* Compras: linhas {data,mercado,numero,valor_total}; o mesmo cálculo do widget de gastos (wsPeriodo "mes" + wmGasto) */
@@ -8069,7 +8069,7 @@
     {k:"financas",nome:"Minhas Finanças",desc:"Exclusivo seu.",rota:"minhas-financas",tipos:[],
       semAviso:"O RAC ainda não envia avisos de Minhas Finanças. Quando enviar, serão só seus: nunca vão para a Fernanda."},
     {k:"ia",nome:"Sinais e IA",desc:"Alertas abertos, itens para organizar e a Newsletter com resumo.",rota:"sinais",
-      tipos:[{k:"sinais",nome:"Alertas abertos do Monitor",canal:"resumo"},{k:"caixa",nome:"Itens na Caixa de entrada",canal:"resumo"},{k:"newsletter",nome:"Newsletter do dia e da semana",canal:"push",fonte:"newsletter"}]},
+      tipos:[{k:"sinais",nome:"Alertas abertos do Monitor",canal:"resumo"},{k:"caixa",nome:"Itens em Capturas",canal:"resumo"},{k:"newsletter",nome:"Newsletter do dia e da semana",canal:"push",fonte:"newsletter"}]},
     {k:"sistema",nome:"Alertas operacionais do RAC",desc:"Processo do RAC atrasado ou com falha (Monitor de integrações).",rota:"monitor",
       tipos:[{k:"monitor",nome:"Processo atrasado ou com falha",canal:"push"}]},
     {k:"inbox",nome:"E-mail novo nas contas conectadas",desc:"Aviso quando chega e-mail no Gmail, Outlook ou iCloud conectados ao RAC Inbox.",rota:"inbox",externo:true,
@@ -8202,9 +8202,14 @@
   /* ===== Ajustes · Cartões do RAC Hoje e do Início e a tela de abertura (18/12/2026; docs/ajustes.md). Guardado em pessoal.cartoes = {hoje:{ordem,ocultos},inicio:{...}}
      (só o que difere do padrão) e pessoal.abertura = id da rota. O salvo é sempre conferido: id desconhecido ou repetido sai, cartão novo entra no lugar padrão.
      "bloco": cartão de meia largura; cartões bloco vizinhos formam uma grade de duas colunas (crtTrechos). ===== */
+  /* a paisagem do topo do RAC Hoje: a hora do dia e se chove, pela frase do tempo já lida (nunca adivinha: sem a frase, só a hora vale) */
+  function hojeMomento(hora){return hora>=5&&hora<8?"amanhecer":hora>=8&&hora<17?"dia":hora>=17&&hora<19?"tarde":"noite"}
+  function hojeChove(txt){return /chuva|garoa|temporal/i.test(String(txt||""))&&!/sem chuva/i.test(String(txt||""))}
+  /* a frase do tempo encurtada para a etiqueta do topo; frase em outro formato volta inteira */
+  function hojeTempoCurto(txt){return String(txt||"").replace(/^Em Sorocaba:\s*/,"Sorocaba: ").replace(/(-?\d+) graus agora, máxima (-?\d+), mínima (-?\d+); ?/,"$1° agora, máx. $2°, mín. $3°, ").replace(/sem chuva prevista nas próximas horas/,"sem chuva").replace(/\.$/,"")}
   var CRT_HOJE=[
-    {id:"nota",nome:"Nota",sub:"Sua anotação fixa, logo abaixo do tempo (editável ali mesmo)"},
     {id:"indicadores",nome:"Acessos rápidos",sub:"Pede atenção, gasto do mês, orçamento, prontidão e o que é para hoje"},
+    {id:"nota",nome:"Nota",sub:"Sua anotação fixa; vazia, ocupa só uma linha"},
     {id:"itens",nome:"Itens do dia",sub:"O que pede atenção, pelas regras do RAC"},
     {id:"mudou",nome:"O que mudou",sub:"Novidades desde ontem (só aparece quando há)"},
     {id:"mba",nome:"MBA e estudos",bloco:true},
@@ -8262,7 +8267,7 @@
   /* soma os aparelhos: ids = páginas a mostrar (as sem nenhuma abertura aparecem com 0), da mais usada para a menos */
   function usoResumo(aparelhos,ids){var s={};(aparelhos||[]).forEach(function(m){if(m&&typeof m==="object")Object.keys(m).forEach(function(k){var l=m[k];if(l&&typeof l==="object")Object.keys(l).forEach(function(r){if(typeof l[r]==="number")s[r]=(s[r]||0)+l[r]})})});
     return (ids||[]).map(function(id){return {id:id,n:s[id]||0}}).sort(function(a,b){return b.n-a.n||a.id.localeCompare(b.id)})}
-  var CRT_EXPORTA={CRT_HOJE:CRT_HOJE,CRT_INICIO:CRT_INICIO,CRT_TELAS:CRT_TELAS,crtIds:crtIds,crtPadrao:crtPadrao,crtNormalizar:crtNormalizar,crtVisiveis:crtVisiveis,crtPara:crtPara,crtPasso:crtPasso,
+  var CRT_EXPORTA={hojeMomento:hojeMomento,hojeChove:hojeChove,hojeTempoCurto:hojeTempoCurto,CRT_HOJE:CRT_HOJE,CRT_INICIO:CRT_INICIO,CRT_TELAS:CRT_TELAS,crtIds:crtIds,crtPadrao:crtPadrao,crtNormalizar:crtNormalizar,crtVisiveis:crtVisiveis,crtPara:crtPara,crtPasso:crtPasso,
     crtOcultar:crtOcultar,crtIgual:crtIgual,crtLer:crtLer,crtGravavel:crtGravavel,crtTrechos:crtTrechos,crtAbertura:crtAbertura,crtWid:crtWid,crtIncluir:crtIncluir,crtRetirar:crtRetirar,crtConfigurar:crtConfigurar,CRT_WID_MAX:CRT_WID_MAX,usoContar:usoContar,usoResumo:usoResumo};
   for(var crtK in CRT_EXPORTA)raiz.RACnucleo[crtK]=CRT_EXPORTA[crtK];
   /* ===== Central de Ações do botão + (Captura contextual, 21/12/2026; docs/captura-acoes.md). O catálogo mora em js/acoes.js; aqui só a escolha, pura e testada:

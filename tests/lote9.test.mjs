@@ -65,7 +65,7 @@ test("briefing pela Siri: frases sem emoji, sem contas nem boletos, e sempre res
     { data: "2026-12-22", t: "Aniversário de Ana" }], acabando: ["Leite"], capturas: 2, sinais: [], diasSemTreino: 4, saudeIA: "🧠 Noite boa." };
   const t = montarBriefing(d);
   assert.match(t, /^Bom dia\. Chuva em Sorocaba hoje/); assert.match(t, /Hoje: Dentista às 10h\./); assert.match(t, /Amanhã: Aniversário de Ana\./);
-  assert.match(t, /Possivelmente acabando: Leite\./); assert.match(t, /Último treino há 4 dias\./); assert.match(t, /2 itens na Caixa de entrada/);
+  assert.match(t, /Possivelmente acabando: Leite\./); assert.match(t, /Último treino há 4 dias\./); assert.match(t, /2 itens em Capturas/);
   assert.doesNotMatch(t, /Conta|boleto|R\$/); assert.doesNotMatch(t, /atrasado/, "o boleto atrasado não vira atraso"); assert.doesNotMatch(t, /[☔🧠]/u);
   assert.equal(montarBriefing({ dia: HOJE, agenda: [] }), "Bom dia. Nada na agenda para hoje.");
   const F = ler("supabase/functions/garmin/index.ts");

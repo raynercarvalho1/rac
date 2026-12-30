@@ -1,4 +1,4 @@
-// Caixa de entrada sem arquivo repetido (113; 24/12/2026): conteúdo igual não entra de novo pelo atalho nem pelo site; foto parecida só é indicada. Dados fictícios.
+// Capturas sem arquivo repetido (113; 24/12/2026): conteúdo igual não entra de novo pelo atalho nem pelo site; foto parecida só é indicada. Dados fictícios.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -18,8 +18,8 @@ test("a identidade é a do conteúdo e igual à de Memórias (SHA-256 da lista d
 });
 test("as frases dizem onde está e que nada foi guardado de novo", () => {
   assert.equal(fraseRepetido(true, { onde: "memorias" }, ""), "Esta foto já está em Memórias. Não guardei de novo.");
-  assert.match(fraseRepetido(false, { onde: "caixa", estado: "classificado" }, "obs"), /^Este arquivo já está na Caixa de entrada, em Encaminhados\. Não guardei de novo\. A observação não foi guardada\.$/);
-  assert.equal(fraseVarios([{ lat: 1 }, { lat: 1 }], [], 1), "2 fotos na Caixa de entrada, com local. 1 já estava no RAC e não entrou de novo.");
+  assert.match(fraseRepetido(false, { onde: "caixa", estado: "classificado" }, "obs"), /^Este arquivo já está em Capturas, em Encaminhados\. Não guardei de novo\. A observação não foi guardada\.$/);
+  assert.equal(fraseVarios([{ lat: 1 }, { lat: 1 }], [], 1), "2 fotos em Capturas, com local. 1 já estava no RAC e não entrou de novo.");
   assert.equal(fraseVarios([], [], 3), "3 já estavam no RAC e não entraram de novo.");
   assert.match(fraseVarios([], [], 2, "obs"), /A observação não foi guardada\.$/); assert.doesNotMatch(fraseVarios([null], [], 1, "obs"), /observação/); assert.match(N.cpRepetidoTexto({ naFila: true, erro: true }), /não subiu/);
   assert.match(N.cpRepetidoTexto({ onde: "memorias" }), /em Memórias\. Não guardei/); assert.match(N.cpRepetidoTexto({ naFila: true }), /neste aparelho/);

@@ -48,7 +48,7 @@ test("manhã: só o que existe, com atrasados, hoje, mercado, treino e pendênci
   assert.match(a.corpo, /Possivelmente acabando: Leite; Fralda/);
   assert.match(a.corpo, /Último treino há 4 dias/);
   assert.match(a.corpo, /Garmin sem sincronizar desde 09\/12/);
-  assert.match(a.corpo, /2 itens na Caixa de entrada/);
+  assert.match(a.corpo, /2 itens em Capturas/);
   assert.match(a.corpo, /1 alerta aberto: Monitor: inbox/);
   assert.ok(!/Aniversário/.test(a.corpo), "amanhã não entra no resumo da manhã");
   assert.equal(montarManha({ ...base, diasSemTreino: 2 }), null, "2 dias sem treino não é aviso");
@@ -91,7 +91,7 @@ test("captura por voz: atalho grava pela função estreita, com resposta de conf
   const a = F.slice(F.indexOf("async function atalho("), F.indexOf("/* ---------- rotina diária"));
   assert.match(a, /if \(corpo\.tipo === "captura"\)/);
   assert.match(a, /adm\.rpc\("cap_atalho_criar", \{ p_user: uid, p_texto:/);
-  assert.match(a, /Anotado na Caixa de entrada do RAC\./);
+  assert.match(a, /Anotado em Capturas do RAC\./);
   assert.ok(a.indexOf("Chave do atalho inválida") < a.indexOf('corpo.tipo === "captura"'), "a chave é conferida antes");
   assert.match(L, /Atalho 3 · \\"RAC anota\\"/); assert.match(L, /tipo = captura/);
 });

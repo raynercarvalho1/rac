@@ -21,7 +21,7 @@
   /* Lote 10 (21/12/2026): o cartão do Design System no lugar do panel() antigo, com o mesmo uso (devolve o cartão; o conteúdo entra com appendChild) */
   function rkPainel(titulo,sub,opc){opc=opc||{};var c=h("div",{class:"rac-card rac-card--legado"+(opc.classe?" "+opc.classe:"")});   /* --legado: em bloco, sem o espaço do flex entre os filhos antigos */
     if(titulo)c.appendChild(h("div",{class:"rac-card-cab"},h("h3",{class:"rac-t-cartao",text:titulo}),opc.acao||null));
-    if(sub)c.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:sub}));return c}
+    if(sub)c.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:sub}));if(opc.como&&typeof comoFunciona==="function")c.appendChild(comoFunciona(opc.como));return c}
   /* variação com seta: pct positivo ou negativo; pior = "alta" quando subir é ruim (gasto) ou "queda" quando cair é ruim (prontidão) */
   function rkDelta(pct,pior,textoExtra){
     if(pct==null||!isFinite(pct))return null;

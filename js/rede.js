@@ -31,7 +31,7 @@
     trocar:function(n){REDE.regs=n.contatos.v}});
   function renderRede(){
     var root=$("#rede-view");root.innerHTML="";
-    var topo=panel("Rede em Sorocaba","Quem é de RH e recrutamento nas empresas da região, em que pé está cada contato e quando os posts foram vistos pela última vez. O LinkedIn não deixa robôs entrarem na conta, então aqui ficam os atalhos e a memória do trabalho; o resto é no próprio LinkedIn.");
+    var topo=panel("Rede em Sorocaba","Quem é de RH nas empresas da região e em que pé está cada contato.","Mostra também quando os posts foram vistos pela última vez. O LinkedIn não deixa robôs entrarem na conta, então aqui ficam os atalhos e a memória do trabalho; o resto é no próprio LinkedIn.");
     root.appendChild(topo);
     var box=h("div",{class:"stack"},h("div",{class:"panel"},h("p",{class:"sub",text:"Carregando os contatos…"})));root.appendChild(box);
     /* buscas prontas */

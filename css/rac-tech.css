@@ -18,6 +18,8 @@ html.logado.rt{
   --rt-marca-grad:linear-gradient(135deg,#3B82F6 0%,#2563EB 55%,#1D4ED8 100%);
   --rt-grafico-area:linear-gradient(180deg,rgba(37,99,235,.22) 0%,rgba(37,99,235,0) 100%);
   --rt-horizonte:url("../icons/rac-tech-horizonte-claro.svg");
+  --rt-ceu-amanhecer:linear-gradient(180deg,rgba(255,226,205,.62),rgba(255,190,150,.28)); --rt-ceu-dia:linear-gradient(180deg,rgba(226,240,255,.5),rgba(226,240,255,.1)); --rt-ceu-tarde:linear-gradient(180deg,rgba(255,214,170,.6),rgba(240,150,120,.3)); --rt-ceu-noite:linear-gradient(180deg,rgba(190,198,238,.72),rgba(120,128,196,.3));
+  --rt-ceu-chuva:repeating-linear-gradient(105deg,rgba(70,90,130,.16) 0 1px,rgba(70,90,130,0) 1px 13px),linear-gradient(180deg,rgba(214,222,234,.8),rgba(160,174,198,.45)); --rt-astro:rgba(255,246,222,.95);
   --rt-capa-veu:linear-gradient(180deg,rgba(14,22,39,0) 30%,rgba(14,22,39,.62) 100%);
   --rt-art-por-do-sol:linear-gradient(180deg,#F59E6B 0%,#E9737A 38%,#6B5BA8 70%,#26305E 100%);
   --rt-art-cidade:linear-gradient(160deg,#5B6FB8 0%,#3A4B8F 45%,#E39A6E 100%);
@@ -54,6 +56,8 @@ html.logado.rt{
   --rt-marca-grad:linear-gradient(135deg,#60A5FA 0%,#3B82F6 50%,#2563EB 100%);
   --rt-grafico-area:linear-gradient(180deg,rgba(91,147,255,.38) 0%,rgba(91,147,255,0) 100%);
   --rt-horizonte:url("../icons/rac-tech-horizonte-escuro.svg");
+  --rt-ceu-amanhecer:linear-gradient(180deg,rgba(38,20,62,.6),rgba(120,52,72,.34)); --rt-ceu-dia:linear-gradient(180deg,rgba(14,52,116,.7),rgba(22,66,134,.42)); --rt-ceu-tarde:linear-gradient(180deg,rgba(54,18,52,.62),rgba(120,48,28,.38)); --rt-ceu-noite:linear-gradient(180deg,rgba(4,8,24,.5),rgba(4,8,24,.3));
+  --rt-ceu-chuva:repeating-linear-gradient(105deg,rgba(190,206,236,.12) 0 1px,rgba(190,206,236,0) 1px 13px),linear-gradient(180deg,rgba(22,30,48,.78),rgba(30,40,62,.55)); --rt-astro:rgba(255,232,190,.9);
   --rt-capa-veu:linear-gradient(180deg,rgba(7,11,20,0) 25%,rgba(7,11,20,.78) 100%);
   --rac-mix-cat:25%; color-scheme:dark}}
 html.logado.rt[data-theme="dark"]{
@@ -68,6 +72,8 @@ html.logado.rt[data-theme="dark"]{
   --rt-marca-grad:linear-gradient(135deg,#60A5FA 0%,#3B82F6 50%,#2563EB 100%);
   --rt-grafico-area:linear-gradient(180deg,rgba(91,147,255,.38) 0%,rgba(91,147,255,0) 100%);
   --rt-horizonte:url("../icons/rac-tech-horizonte-escuro.svg");
+  --rt-ceu-amanhecer:linear-gradient(180deg,rgba(38,20,62,.6),rgba(120,52,72,.34)); --rt-ceu-dia:linear-gradient(180deg,rgba(14,52,116,.7),rgba(22,66,134,.42)); --rt-ceu-tarde:linear-gradient(180deg,rgba(54,18,52,.62),rgba(120,48,28,.38)); --rt-ceu-noite:linear-gradient(180deg,rgba(4,8,24,.5),rgba(4,8,24,.3));
+  --rt-ceu-chuva:repeating-linear-gradient(105deg,rgba(190,206,236,.12) 0 1px,rgba(190,206,236,0) 1px 13px),linear-gradient(180deg,rgba(22,30,48,.78),rgba(30,40,62,.55)); --rt-astro:rgba(255,232,190,.9);
   --rt-capa-veu:linear-gradient(180deg,rgba(7,11,20,0) 25%,rgba(7,11,20,.78) 100%);
   --rac-mix-cat:25%; color-scheme:dark}
 /* ---------- fim dos tokens: daqui para baixo só var(--rt-*) / var(--rac-*) ---------- */
@@ -195,7 +201,7 @@ html.logado.rt .rac-t-num,html.logado.rt .rac-tabela td,html.logado.rt .rac-delt
 /* superfícies: cartão plano em camada, borda finíssima, raio 12; painel antigo igual */
 html.logado.rt .rac-card,html.logado.rt .rac-kpi{background:var(--rt-surface-2);border:1px solid var(--rt-border);border-radius:var(--rt-raio-2);box-shadow:none}
 html.logado.rt .rac-card{padding:20px;gap:16px}
-html.logado.rt .rac-card--plano,html.logado.rt .rac-kpi--sec{background:var(--rt-surface-3);border-color:transparent}
+html.logado.rt .rac-card--plano{background:var(--rt-surface-3);border-color:transparent}   /* o indicador secundário tem o mesmo fundo do principal: quem se destaca é o número maior */
 html.logado.rt .rac-card-rod{border-top-color:var(--rt-border)}
 html.logado.rt .main section:not(#mercado) .panel,html.logado.rt .main section:not(#mercado) .wcard,html.logado.rt .main section:not(#mercado) .card,html.logado.rt .main section:not(#mercado) .foot{background:var(--rt-surface-2);border:1px solid var(--rt-border);border-radius:var(--rt-raio-2);box-shadow:none}
 html.logado.rt .main section:not(#mercado) .panel>h2{font:600 calc(16px + var(--fz))/1.3 var(--f-ui);letter-spacing:-.015em;color:var(--rt-text)}
@@ -233,6 +239,25 @@ html.logado.rt .main .vp.pre{background:var(--rt-warning-soft)}
 html.logado.rt .main #fiscal .fxok{border-color:var(--rt-success);color:var(--rt-success)}
 html.logado.rt .main #fiscal .fxpend{border-color:var(--rt-warning);color:var(--rt-warning)}
 html.logado.rt .main #fiscal .fxruim{border-color:var(--rt-danger);color:var(--rt-danger)}
+/* espaço entre blocos (validação de design, 30/12/2026): 16 px entre cartões e 24 px entre seções, em todas as telas; bloco ainda vazio não abre um vão a mais */
+html.logado.rt .main .stack,html.logado.rt .main #mercado-view.stack{gap:16px}
+html.logado.rt .main .stack>.rac-card,html.logado.rt .main .stack>.panel{margin-top:0;margin-bottom:0}
+html.logado.rt .main .stack>div:empty{display:none}
+html.logado.rt .main .stack>.sisversao{margin-top:0;margin-bottom:0}
+html.logado.rt .main .stack>.blk+*,html.logado.rt .main .stack>*+.blk{margin-top:8px}
+html.logado.rt .main .stack>.sec{margin-top:8px;margin-bottom:0}
+/* aba e filtro escolhidos: um desenho só no site, azul suave em pílula; o azul cheio fica para a ação principal */
+html.logado.rt .main section .seg,html.logado.rt .main section .seg button,html.logado.rt .main section .seg a,html.logado.rt .main section .chips.nlchips .chipb,html.logado.rt .main section .kn-pills .kn-pill,html.logado.rt .main section:not(#mercado) .chips .chipb,html.logado.rt .main section:not(#mercado) .kn-pills .kn-pill{border-radius:var(--rt-raio-pilula)}
+html.logado.rt #mercado .mk-nav{border-radius:var(--rt-raio-pilula)}html.logado.rt #mercado .mk-nav a,html.logado.rt #mercado .mk-mais>summary{border-radius:var(--rt-raio-pilula)}
+html.logado.rt .main section .chipb.on,html.logado.rt .main section .kn-pills .kn-pill.on,html.logado.rt .main section:not(#mercado) .chipb.on,html.logado.rt .main section:not(#mercado) .kn-pills .kn-pill.on,html.logado.rt .main #mercado .chipb.on,html.logado.rt .main #mercado .mk-nav a[aria-current="page"],html.logado.rt .main #mercado .seg button[aria-pressed="true"],html.logado.rt .main #mercado .seg a[aria-pressed="true"],html.logado.rt .main section:not(#mercado) .vj .vj-nav .rac-chip[aria-current="page"],html.logado.rt .main section .mfi-abas .rac-chip[aria-current="page"],html.logado.rt .main section .rpz .rpz-abas .rac-chip[aria-current="page"],html.logado.rt .main section .wk-aba[aria-selected="true"]{background:var(--rt-accent-soft);border-color:var(--rt-accent-soft-2);color:var(--rt-text);box-shadow:inset 0 0 0 1px var(--rt-accent-soft-2);font-weight:600}
+/* ícone de linha no lugar do emoji (js/categorias.js, catTextos): do tamanho do texto e na cor dele */
+html.logado.rt .rac-ico-txt{display:inline-flex;vertical-align:-.18em;margin-right:.45em;flex:none}
+html.logado.rt .rac-ico-txt svg{width:1.2em;height:1.2em}
+html.logado.rt .rac-ico-txt--so,html.logado.rt .oli-ico .rac-ico-txt,html.logado.rt .rac-alerta-ico .rac-ico-txt,html.logado.rt .rac-info-ico .rac-ico-txt{margin-right:0}
+/* explicação longa recolhida em "Como funciona" */
+html.logado.rt .rac-como{margin:0 0 8px}
+html.logado.rt .rac-como>summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--rt-accent);font:500 calc(13px + var(--fz))/1.3 var(--f-ui)}
+html.logado.rt .rac-como>p{margin:0 0 8px;max-width:72ch}
 /* selos e variação: cápsula pequena, tinta suave, sempre com ícone ou palavra */
 html.logado.rt .rac-selo,html.logado.rt .main section:not(#mercado) .rac-selo{border-radius:6px;font:600 calc(12px + var(--fz))/1.5 var(--f-ui);padding:1px 8px}
 html.logado.rt .rac-delta{border-radius:6px;padding:2px 7px}
@@ -284,7 +309,7 @@ html.logado.rt .main section:not(#mercado) .rac-card ul.wl>li,html.logado.rt .ma
 
 /* ---------- 4. RAC HOJE (#rachoje): o piloto real da prancha (tela 01) ---------- */
 /* a abertura das páginas do piloto (Hoje, Agenda, Saúde) deixa de ser o bloco azul: data em sobrelinha, saudação grande, resumo; sem fundo próprio */
-html.logado.rt .rh{gap:20px}
+html.logado.rt .rh{gap:16px}
 html.logado.rt .rh-hero:not(.wk-hero){background:none;color:var(--rt-text);padding:0;border-radius:0;box-shadow:none;gap:6px 16px;align-items:start}
 html.logado.rt .rh-hero:not(.wk-hero)::after{display:none}
 html.logado.rt .rh-hero:not(.wk-hero) h2{color:var(--rt-text);font:700 calc(34px + var(--fz))/1.08 var(--f-ui);letter-spacing:-.04em}
@@ -299,15 +324,32 @@ html.logado.rt .rh-hero:not(.wk-hero) .rh-hero-acoes{top:0;right:0}
 html.logado.rt .rh-hero:not(.wk-hero) .rac-btn--sec,html.logado.rt .rh-hero:not(.wk-hero) .rac-btn--fantasma{background:var(--rt-surface-3);border-color:var(--rt-border);color:var(--rt-text)}
 html.logado.rt .rh-chip{background:var(--rt-surface-2);border:1px solid var(--rt-border);color:var(--rt-text-muted)}
 /* o título "RAC Hoje" e a data do topo ficariam repetidos sob a saudação: somem da vista (o h1 continua para leitores de tela) */
-html.logado.rt[data-sec="rachoje"] .ptitle{justify-content:flex-end;margin-bottom:8px}
+/* o botão de atualizar fica no canto da paisagem, sem gastar uma linha só para ele */
+html.logado.rt[data-sec="rachoje"] .ptitle{justify-content:flex-end;align-items:flex-start;height:0;min-height:0;margin:0;padding:12px 12px 0 0;position:relative;z-index:5;margin-bottom:-12px;pointer-events:none}
+html.logado.rt[data-sec="rachoje"] .ptitle>*{pointer-events:auto}
 html.logado.rt[data-sec="rachoje"] .ptitle h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 html.logado.rt[data-sec="rachoje"] .ptitle .date{display:none}
 /* a faixa de horizonte (ilustração própria, sem foto) com o contexto do dia em vidro por cima */
 html.logado.rt .rt-horizonte{grid-column:1/-1;position:relative;min-height:164px;border-radius:var(--rt-raio-3);overflow:hidden;background:var(--rt-surface-3) var(--rt-horizonte) center 62%/cover no-repeat;border:1px solid var(--rt-border);display:flex;align-items:flex-end;padding:16px}
+/* abertura do RAC Hoje: a saudação mora dentro da paisagem; o céu muda com a hora (data-momento) e a chuva (data-chuva) */
+html.logado.rt .rh-hero.rt-horizonte:not(.wk-hero){display:grid;grid-template-columns:minmax(0,1fr);align-content:space-between;align-items:end;gap:16px;padding:16px;border:1px solid var(--rt-border);border-radius:var(--rt-raio-3);background:var(--rt-ceu,none),var(--rt-surface-3) var(--rt-horizonte) center 78%/cover no-repeat}
+html.logado.rt .rh-hero.rt-horizonte>*{position:relative;z-index:1}
+html.logado.rt .rh-hero.rt-horizonte>div:first-child{align-self:start;padding-right:52px}
+html.logado.rt .rh-hero.rt-horizonte:not(.wk-hero) .rh-hero-data,html.logado.rt .rh-hero.rt-horizonte:not(.wk-hero) .rh-hero-resumo{color:var(--rt-text)}
+html.logado.rt .rt-horizonte[data-momento="amanhecer"]{--rt-ceu:var(--rt-ceu-amanhecer);--rt-astro-y:66px;--rt-astro-x:18px}
+html.logado.rt .rt-horizonte[data-momento="dia"]{--rt-ceu:var(--rt-ceu-dia);--rt-astro-y:8px}
+html.logado.rt .rt-horizonte[data-momento="tarde"]{--rt-ceu:var(--rt-ceu-tarde);--rt-astro-y:66px;--rt-astro-x:18px}
+html.logado.rt .rt-horizonte[data-momento="noite"]{--rt-ceu:var(--rt-ceu-noite);--rt-astro-y:14px}
+html.logado.rt .rt-horizonte[data-chuva]{--rt-ceu:var(--rt-ceu-chuva)}
+/* o sol (ou a lua, menor): alto de dia, baixo no começo e no fim; some com chuva. Fica à direita, fora do texto, mesmo no celular estreito */
+html.logado.rt .rh-hero.rt-horizonte:not(.wk-hero)::after{display:block;content:"";position:absolute;z-index:0;top:var(--rt-astro-y,8px);right:var(--rt-astro-x,72px);width:30px;height:30px;border-radius:50%;background:var(--rt-astro);box-shadow:0 0 34px 10px var(--rt-astro);opacity:.8;pointer-events:none}
+html.logado.rt .rh-hero.rt-horizonte[data-momento="noite"]:not(.wk-hero)::after{width:18px;height:18px;box-shadow:0 0 18px 2px var(--rt-astro)}
+html.logado.rt .rh-hero.rt-horizonte[data-chuva]:not(.wk-hero)::after{display:none}
+@media(min-width:861px){html.logado.rt .rh-hero.rt-horizonte:not(.wk-hero)::after{right:22%;margin-top:14px}}
 html.logado.rt .rt-horizonte .rh-hero-ctx{display:flex;flex-wrap:wrap;gap:8px}
 html.logado.rt .rt-horizonte .rh-chip{background:var(--rt-topo);border-color:var(--rt-border);color:var(--rt-text);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-weight:500}
 /* acessos rápidos (a faixa de indicadores de sempre, agora em blocos com ícone; mesmos números e destinos) */
-html.logado.rt .rh-faixa{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:0;background:none;box-shadow:none;border:0;border-radius:0}
+html.logado.rt .rh-faixa{grid-column:1/-1;display:grid;align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:0;background:none;box-shadow:none;border:0;border-radius:0}
 html.logado.rt .rh-faixa-it{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:132px;padding:16px;border-radius:var(--rt-raio-2);background:var(--rt-surface-2);border:1px solid var(--rt-border);color:var(--rt-text);text-decoration:none;transition:background-color var(--rac-mov-rapido) ease,border-color var(--rac-mov-rapido) ease,transform var(--rac-mov-rapido) ease}
 html.logado.rt a.rh-faixa-it:hover{background:var(--rt-surface-3);border-color:var(--rt-border-strong)}
 html.logado.rt a.rh-faixa-it:focus-visible{outline:2px solid var(--rt-accent-fill);outline-offset:2px}
@@ -338,6 +380,7 @@ html.logado.rt .rh-treino{background:var(--rt-surface-3);border-radius:var(--rt-
   html.logado.rt .rh{gap:16px}
   html.logado.rt .rh-hero:not(.wk-hero) h2{font-size:calc(30px + var(--fz))}
   html.logado.rt .rt-horizonte{min-height:132px;padding:12px}
+  html.logado.rt .rh-hero.rt-horizonte:not(.wk-hero){min-height:156px;padding:14px;gap:12px}
   html.logado.rt .rh-faixa{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   html.logado.rt .rh-faixa-it{min-height:120px;padding:14px}
   html.logado.rt .rh-faixa>:last-child:nth-child(odd){grid-column:1/-1}

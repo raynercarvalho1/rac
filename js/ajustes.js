@@ -177,7 +177,7 @@
     Promise.resolve(SB.from("notif_registro").select("id,quando,cat,tipo,titulo,corpo,url,status,motivo,interno,aparelhos,entregues,lido").order("quando",{ascending:false}).limit(150)).then(sbOk).then(function(l){lista.innerHTML="";
       if(!l.length){lista.appendChild(rkEstado("vazio","Nenhuma notificação ainda. Os avisos do RAC aparecem aqui assim que saírem."));return}
       var dias={};l.forEach(function(r){var d=new Date(r.quando).toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"2-digit"});(dias[d]=dias[d]||[]).push(r)});
-      Object.keys(dias).forEach(function(d){lista.appendChild(h("h3",{class:"rac-t-rotulo aj-hist-dia",text:d}));
+      Object.keys(dias).forEach(function(d){lista.appendChild(h("h3",{class:"rac-t-rotulo aj-hist-dia",text:cap(d)}));
         lista.appendChild(h("ul",{class:"rac-lista"},dias[d].map(function(r){var cd=NUCLEO.ntfCatDef(r.cat),st=NUCLEO.ntfStatus(r),hora=new Date(r.quando).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
           var corpo=[r.lido?null:h("span",{class:"rac-marca rac-marca--info","aria-label":"não lido"}),h("span",{class:"rac-linha-corpo"},h("b",{class:"rac-t-cartao",text:r.titulo}),
             r.corpo?h("span",{class:"rac-t-sec aj-hist-corpo",text:r.corpo}):null,h("span",{class:"rac-t-legenda",text:(cd?cd.nome:r.cat)+" · "+hora+(r.interno===false?" · fora do sino (desligado nesta categoria)":"")})),h("span",{class:"rac-linha-meta"},rkSelo(st.tipo,st.texto))];

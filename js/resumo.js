@@ -61,7 +61,7 @@
   function resumoDesenhar(box,o,ant,per){
     var T=function(t){return ativTipo(t)},MESES=RS_MESES;
     function dif(v,va,fmt,inverso){if(ant==null||va==null||v==null||!va)return "";var d=v-va;if(Math.abs(d)<1e-9)return "igual ao período anterior";var bom=inverso?d<0:d>0;
-      return (bom?"▲ ":"▼ ")+(d>0?"+":"−")+fmt(Math.abs(d))+" vs. período anterior"}
+      return h("span",{class:"rac-tom--"+(bom?"ok":"aviso"),text:(d>0?"▲ +":"▼ −")+fmt(Math.abs(d))+" vs. período anterior"})}
     function card(k,cor,ico,num,rot,sub,sub2){box.appendChild(h("a",{class:"wcard",href:"#resumo/"+per+"/"+k,style:"--wc:"+cor,"aria-label":num+" "+rot+": ver os detalhes"},h("span",{class:"wico",text:ico}),h("b",{class:"wnum",text:num}),h("span",{class:"wrot",text:rot}),sub?h("span",{class:"sub",text:sub}):null,sub2?h("span",{class:"sub wdif",text:sub2}):null,h("span",{class:"wver",text:"Ver detalhes ›"})))}
     var n=function(v){return Math.round(v).toLocaleString("pt-BR")},km=function(v){return fmtN(Math.round(v*10)/10)+" km"};
     if(o.treinos)card("treinos","#E5484D","🏋️",String(o.treinos),o.treinos===1?"treino":"treinos",[o.km>=1?km(o.km):"",hmDur(o.seg)+" de treino",o.diasTreino+" de "+o.dias+" dias com treino"].filter(Boolean).join(" · "),dif(o.treinos,ant&&ant.treinos,function(v){return String(v)}));

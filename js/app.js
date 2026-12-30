@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-30.2",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-30.3",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -1036,6 +1036,7 @@
     sum.appendChild(sumCard("Próximos 7 dias",pref(list.filter(function(x){return x.dias>0&&x.dias<=7})),"Nenhum nos próximos 7 dias.","semana"));
     sum.appendChild(sumCard("Próximos 30 dias",pref(list.filter(function(x){return x.dias>7&&x.dias<=30})),"Nenhum entre 8 e 30 dias.","mes"));
     $("#bd-clear").hidden=!items.length;
+    $$("#bd-modo button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.m===bdModo))});
     if(!items.length){
       box.appendChild(h("div",{class:"empty",text:"Nenhum aniversário ainda. Importe o CSV do Facebook ou adicione um por um aqui em cima."}));
       $("#bnote").textContent="";return}
@@ -1043,7 +1044,6 @@
     var shown=list.filter(function(x){return (!q||norm(x.nome).indexOf(q)>=0)&&(!mes||x.mes===mes)&&(!soFav||x.fav)});
     /* "Por mês": janeiro a dezembro, separado por dia; "Próximos": a partir de hoje */
     if(bdModo==="mes")shown.sort(function(a,b){return a.mes-b.mes||a.dia-b.dia||(b.fav?1:0)-(a.fav?1:0)||a.nome.localeCompare(b.nome)});
-    $$("#bd-modo button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.m===bdModo))});
     /* atalhos dos meses com a quantidade de cada um */
     var chips=$("#bd-meses");chips.innerHTML="";
     var base=list.filter(function(x){return (!q||norm(x.nome).indexOf(q)>=0)&&(!soFav||x.fav)});

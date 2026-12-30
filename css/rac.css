@@ -192,6 +192,7 @@ a.rac-kpi:hover,a.rac-kpi:focus-visible,.rac-kpi--link:hover,.rac-kpi--link:focu
 /* variação: seta + número + palavra, nunca só cor */
 .rac-delta{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:var(--rac-raio-pilula);font:600 calc(12px + var(--fz)) var(--f-ui);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rac-delta--ok{background:var(--rac-tinta-ok);color:var(--rac-ok)}.rac-delta--aviso{background:var(--rac-tinta-aviso);color:var(--rac-aviso)}
+.rac-tom--ok{color:var(--rac-ok)}.rac-tom--aviso{color:var(--rac-aviso)}   /* variação em texto corrido (Produtividade, Resumo) */
 .rac-delta--erro{background:var(--rac-tinta-erro);color:var(--rac-erro)}.rac-delta--neutro{background:var(--rac-papel-2);color:var(--rac-neutro)}
 .rac-kpi--destaque .rac-delta{background:rgba(255,255,255,.18);color:var(--rac-sobre-fill)}
 /* alerta: faixa lateral + ícone + texto + ação */
@@ -732,7 +733,7 @@ html.logado.rt .hbl{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 .rh-treino b{font:700 calc(16px + var(--fz))/1.2 var(--f-ui)}
 /* Sua semana (retrospectiva, Entrega 2 do assistente): destaques em pílulas e as seções em grade que vira coluna única no celular */
 .rh-retro-dest{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--rac-esp-2)}
-.rh-retro-chip{display:inline-flex;align-items:baseline;gap:6px;min-height:var(--rac-alvo);padding:6px 12px;border-radius:var(--rac-raio-pilula);background:var(--rac-papel-2);color:var(--rac-texto);text-decoration:none;font:500 calc(14px + var(--fz))/1.3 var(--f-ui);max-width:100%;box-sizing:border-box}
+.rh-retro-chip{display:inline-flex;align-items:center;gap:6px;min-height:var(--rac-alvo);padding:6px 12px;border-radius:var(--rac-raio-pilula);background:var(--rac-papel-2);color:var(--rac-texto);text-decoration:none;font:500 calc(14px + var(--fz))/1.3 var(--f-ui);max-width:100%;box-sizing:border-box}
 .rh-retro-chip b{font:700 calc(17px + var(--fz))/1.1 var(--f-ui)}
 .rh-retro-chip:hover{background:var(--rac-papel-3)}
 .rh-retro-chip:focus-visible{outline:2px solid var(--rac-foco);outline-offset:2px}
@@ -1612,7 +1613,7 @@ table td.num,table th.num{text-align:right;white-space:nowrap}
 
 /* Olivia · Início e Remédios (atividades recentes e administrações de medicação). Só tokens do Design System. */
 .oli-rapido{margin-top:var(--rac-esp-3);gap:var(--rac-esp-2)}
-.oli-lista .dayh{margin:var(--rac-esp-4) 0 var(--rac-esp-2);text-transform:capitalize}
+.oli-lista .dayh{margin:var(--rac-esp-4) 0 var(--rac-esp-2);text-transform:none}
 .oli-dia{gap:var(--rac-esp-2)}
 .oli-lista>.dayh:first-child{margin-top:0}
 /* cartão de atividade: grade fixa (ícone | título | data) e a descrição abaixo, alinhada ao texto do título */
@@ -2036,7 +2037,7 @@ html:has(#memorias:not([hidden]) .mm-sel-barra) .voltarbtn,html:has(#memorias:no
 .aj-tipo-hora{display:flex;flex-direction:column;gap:var(--rac-esp-1)}
 .aj-hora-linha{display:flex;flex-wrap:wrap;align-items:center;gap:var(--rac-esp-2);padding-left:0}
 .aj-hora{min-height:36px;border-radius:var(--rac-raio-1);border:1px solid var(--rac-linha-campo);background:var(--rac-papel);color:var(--rac-texto);padding:0 var(--rac-esp-2);font:inherit}
-.aj-hist-dia{margin:var(--rac-esp-4) 0 var(--rac-esp-2);text-transform:capitalize}
+.aj-hist-dia{margin:var(--rac-esp-4) 0 var(--rac-esp-2);text-transform:none}
 .aj-hist-corpo{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .aj-hist .rac-linha-meta{flex:0 1 auto;min-width:0;max-width:45%}
 .aj-hist .rac-linha-meta .rac-selo{white-space:normal;text-align:left}

@@ -22,8 +22,11 @@ const rodar = async (pag, foco, evento, y) => {
 };
 
 test("ajuste da janela do iOS: rola de verdade e volta ao mesmo ponto com select, horário e depois de um seletor; no fim da página também; com teclado aberto espera", { skip: pular, timeout: 90000 }, async () => {
-  const { pag, erros, fechar } = await abrirApp({ largura: 440, altura: 956, hash: "#rachoje" });
+  /* sem internet: o RAC Hoje só se desenha quando clima e placares respondem; resposta lenta fazia a página crescer (e rolar) bem durante a medição, e o CI falhava de vez em quando */
+  const semRede = (p, ctx) => ctx.route((u) => !/^(127\.|localhost$)/.test(u.hostname), (r) => r.abort());
+  const { pag, erros, fechar } = await abrirApp({ largura: 440, altura: 956, hash: "#rachoje", antesDeAbrir: semRede });
   try {
+    await pag.waitForFunction(() => { const a = document.documentElement.scrollHeight, w = window; if (a !== w.__alt) { w.__alt = a; w.__desde = performance.now(); } return a > 2000 && performance.now() - w.__desde > 500; }, null, { timeout: 20000 });   // a página terminou de se desenhar
     await preparar(pag);
     for (const [foco, evento] of [["t-sel", "change"], ["t-hora", "change"], ["t-sel", "focusout"], [null, "pageshow"]]) {
       const r = await rodar(pag, foco, evento, 600);

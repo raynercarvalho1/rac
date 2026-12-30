@@ -541,7 +541,8 @@ As três notas sem entrada no Mercado são: uma nota por imagem em contingência
 - **XML anexo:** baixado pelo `rac-inbox` (`ler_mensagem` + `baixar_anexo`, em memória) e lido no aparelho, sem custo, pela mesma leitura da Central (`fxFila`); a nota aparece pronta para o "Estou de acordo". Se a pessoa já estiver lendo outras notas, aparece o botão "Ver a nota do e-mail" em vez de trocar a tela.
 - **PDF (DANFE):** só com o toque em "Ler o PDF com a IA" (a IA custa e nunca grava).
 - **Sem anexo** (a loja manda o link): aviso e atalho "Abrir o e-mail".
-- Resolvido (gravado, repetido, já existente ou "Já resolvi") sai da lista: `pessoal.fiscalEmail.feitos` (até 300 ids de e-mail).
+- Resolvido (gravado, repetido, já existente ou "Não dar entrada") sai da lista: `pessoal.fiscalEmail.feitos` (até 300 ids de e-mail).
+- **Não dar entrada (30/12/2026):** botão ao lado do "Estou de acordo" (qualquer nota lida) e na linha do e-mail. Nada é gravado na Central nem no Mercado. Nota do e-mail fica em **Sem entrada**, no fim do quadro, com "Trazer de volta" (`pessoal.fiscalEmail.dispensadas`, até 60, com a chave de acesso): se a mesma nota chegar por outro e-mail, também não aparece. Nota de arquivo escolhido à mão só sai da tela, com Desfazer; escolher o arquivo de novo mostra a nota.
 
 **Por que não grava sozinho:** a nota fiscal gravada é imutável no banco (`notas_fiscais_docs_imutavel` impede apagar documento registrado), então não existe "desfazer"; pela decisão do roteiro (automação grava direto só com regra exata **e** desfazer), a nota do e-mail chega lida e pronta, e o "Estou de acordo" continua a única confirmação humana (decisão de 16/11/2026; o dono confirmou em 20/12/2026 que prefere manter o toque).
 

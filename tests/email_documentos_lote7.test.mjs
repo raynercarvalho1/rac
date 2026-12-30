@@ -19,7 +19,7 @@ test("assDetectar: recibos por serviço, ritmo mensal e próxima renovação; ba
     M(5, "2026-12-15", "Pague seu cartão, a fatura vence em 17/dezembro", "a@mercadopago.com.br", "MP"), M(6, "2026-12-13", "Obrigado pela sua compra", "a@zara.com", "Zara"),
     M(7, "2026-12-09", "Pagamento confirmado da sua fatura", "a@meuneon.com.br", "Neon"), M(8, "2026-10-15", "Sua compra está a caminho", "a@mercadolivre.com.br", "ML")];
   const r = N.assDetectar(ms, [], HOJE);
-  assert.deepEqual(J(r.map((x) => [x.nome, x.estado, x.ritmo, x.recibos, x.proxima])), [["Anthropic", "assinatura", "mensal", 2, "2026-12-30"], ["Apple", "assinatura", null, 1, null], ["Google Play", "possivel", null, 1, null]]);
+  assert.deepEqual(J(r.map((x) => [x.nome, x.estado, x.ritmo, x.recibos, x.proxima])), [["Anthropic", "assinatura", "mensal", 2, "2026-12-30"], ["Apple", "assinatura", null, 0, null], ["Google Play", "possivel", null, 1, null]]);
   assert.equal(r[0].dominio, "anthropic.com", "prefixo de envio (mail.) sai do domínio");
   assert.deepEqual(J(N.assDetectar(ms, ["anthropic.com"], HOJE).map((x) => x.nome)), ["Apple", "Google Play"], "'Não é assinatura' tira o serviço");
   assert.equal(N.assDetectar([M(1, "2026-01-05", "Your receipt", "a@x.com", "X"), M(2, "2026-02-04", "Your receipt", "a@x.com", "X")], [], HOJE)[0].proxima, "2026-12-31", "renovação passada avança pelo ritmo até hoje ou depois");
@@ -68,6 +68,6 @@ test("garantias: dono e casa; grava só com o toque (registro de Documentos com 
   assert.match(g, /bancoOuFila\(\{t:"registros",acao:"insert",dados:\{id:id,quem:"docs",tipo:"garantia"/);
   assert.match(g, /bancoOuFila\(\{t:"registros",acao:"delete",id:id\}\)/);
   assert.doesNotMatch(g, /pessoalGravar|racIA|isOwner/, "a casa usa igual e não grava a preferência do dono");
-  assert.match(ler("js/app.js"), /assinaturas:\["kit","inbox-servico"\],garantias:\["kit"\]/);
+  assert.match(ler("js/app.js"), /assinaturas:\["kit","inbox-servico"\],garantias:\["kit"\],"minhas-assinaturas":\["kit","graficos","assinaturas"\]/);
   assert.match(ler("sw.js"), /"\.\/js\/assinaturas\.js","\.\/js\/garantias\.js"/);
 });

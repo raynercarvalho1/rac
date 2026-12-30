@@ -39,7 +39,7 @@ test("prepItens: por urgência; some o que já virou aviso, foi dispensado, pass
   const ms = [M("d1", "2026-12-17", "Seu pedido foi entregue"), M("d2", "2026-12-10", "Seu pedido foi entregue"), M("d3", "2026-12-18", "Seu pedido foi entregue"), M("d4", "2026-12-18", "Seu pedido foi entregue"),
     M("a1", "2026-10-25", "Seu recibo da assinatura", "a@video.com", "Vídeo"), M("a2", "2026-11-24", "Seu recibo da assinatura", "a@video.com", "Vídeo"), M("v", "2026-12-01", "Reserva confirmada: Pousada", "a@booking.com"), M("n", "2026-12-02", "Nota fiscal eletrônica da sua compra")];
   const o = { msgs: ms, hoje: HOJE, valores: { d3: { valor: 80, moeda: "BRL" } }, feitos: ["d4"] };
-  assert.deepEqual(J(N.prepItens(o).map((i) => [i.tipo, i.id])), [["devolucao", "dv-d1"], ["assinatura", "as-video.com-2026-12-24"], ["viagem", "vg-v"], ["notas", "notas"]]);
+  assert.deepEqual(J(N.prepItens(o).map((i) => [i.tipo, i.id])), [["devolucao", "dv-d1"], ["assinatura", "as-video.com"], ["viagem", "vg-v"], ["notas", "notas"]]);
   assert.deepEqual(J(N.prepItens({ ...o, viagens: ["v"], notas: ["n"], ignorar: ["video.com"], lembretes: [{ id: "dv-d1" }] })), []);
   assert.equal(N.prepItens({ msgs: [M("d", "2026-12-14", "Seu pedido foi entregue")], hoje: HOJE })[0].avisar, HOJE, "aviso que já passou vira hoje");
   assert.deepEqual(J(N.prepItens({})), []);

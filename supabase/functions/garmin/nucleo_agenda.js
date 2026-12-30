@@ -45,6 +45,22 @@
   function medValidade(m,hoje){var v=m&&String(m.validade||"").slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return {estado:"sem",dias:null};
     var d=medDias(hoje,v);return {estado:d<0?"vencido":d<=MED_AVISO_DIAS?"vence":"ok",dias:d}}
   function medAtivo(m){return !!m&&(m.situacao==="guardado"||m.situacao==="em_uso"||!m.situacao)}
+  var ASS_RITMOS={mensal:[1,"Mensal","por mês"],bimestral:[2,"A cada 2 meses","a cada 2 meses"],trimestral:[3,"Trimestral","por trimestre"],semestral:[6,"Semestral","por semestre"],anual:[12,"Anual","por ano"]};
+  var ASS_MOEDAS=["BRL","USD","EUR"];
+  function assDia(d){return /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(String(d||""))?String(d):null}
+  function assMoeda(m){return ASS_MOEDAS.indexOf(m)>=0?m:"BRL"}
+  function assDinheiro(v,m){return ({BRL:"R$",USD:"US$",EUR:"€"})[assMoeda(m)]+"\u00a0"+Number(v).toFixed(2).replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g,".")}
+  function assRoda(data,meses,hoje){var d=data,n=0;while(hoje&&d<hoje&&n<600){n++;d=coMaisMeses(data,meses*n)}return d}
+  function assNorm(raw){var o=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:{},ids={},itens=[];function txts(l,n){return (Array.isArray(l)?l:[]).filter(function(x){return typeof x==="string"&&x}).slice(-n)}
+    (Array.isArray(o.itens)?o.itens:[]).forEach(function(i){if(!i||typeof i!=="object")return;var id=String(i.id||"").slice(0,120),nome=String(i.nome||"").replace(/\s+/g," ").trim().slice(0,60);if(!id||!nome||ids[id])return;ids[id]=1;
+      var vistos={},pagos=(Array.isArray(i.pagos)?i.pagos:[]).map(function(p){var v=ctValor(p&&p.valor),d=assDia(p&&p.data);return v>0&&d&&p.id?{id:String(p.id),data:d,valor:v,moeda:assMoeda(p.moeda)}:null}).filter(function(p){if(!p||vistos[p.id])return false;vistos[p.id]=1;return true})
+        .sort(function(a,b){return b.data.localeCompare(a.data)});
+      itens.push({id:id,nome:nome,chaves:txts(i.chaves,20),valor:ctValor(i.valor)||null,moeda:assMoeda(i.moeda),ritmo:ASS_RITMOS[i.ritmo]?i.ritmo:"mensal",supos:!!i.supos,proxima:assDia(i.proxima),avisar:i.avisar!==false,
+        estado:i.estado==="encerrada"?"encerrada":"ativa",desde:assDia(i.desde),encerradaEm:i.estado==="encerrada"?assDia(i.encerradaEm):null,pagos:pagos})});
+    return {itens:itens,aceitos:txts(o.aceitos,200),fora:txts(o.fora,400)}}
+  function assProxima(i,hoje){return i&&i.estado==="ativa"&&i.proxima?assRoda(i.proxima,ASS_RITMOS[i.ritmo][0],hoje):null}
+  function assAgenda(raw,hoje){var out=[],lim=maisDiasLocal(hoje,62);assNorm(raw).itens.forEach(function(i){var p=i.avisar?assProxima(i,hoje):null,n=0,ini=p;
+      while(p&&p<=lim&&n<4){out.push({id:"ass|"+i.id+"|"+p,data:p,t:i.nome,sub:"renovação da assinatura"+(i.valor>0?" · "+assDinheiro(i.valor,i.moeda):"")});n++;p=coMaisMeses(ini,ASS_RITMOS[i.ritmo][0]*n)}});return out}
   function medAgenda(itens,hoje){var out=[];
     (itens||[]).forEach(function(m){if(!medAtivo(m))return;var v=medValidade(m,hoje);if(v.estado!=="vencido"&&v.estado!=="vence")return;if(v.dias<-MED_AVISO_DIAS)return;
       var q=medRotulo(MED_QUEM,m.quem);out.push({id:"med|"+m.id,data:String(m.validade).slice(0,10),t:m.nome,sub:"validade do remédio"+(q&&m.quem!=="casa"?" · "+q:""),quem:m.quem})});
@@ -58,6 +74,8 @@
     var d=String((c.datas||{}).candidatei||"").slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return nada;
     var data=String(c.followupEm||"").slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(data))data=somaDiasISO(d,5);
     var dias=hojeDias(hoje,data);return {estado:dias<-PRI_VALIDADE_CALC?"sem_retorno":"ativo",data:data,dias:dias,desde:d}}
+  function coMaisMeses(iso,n){var y=+iso.slice(0,4),m=+iso.slice(5,7)-1+n,d=+iso.slice(8,10);y+=Math.floor(m/12);m=((m%12)+12)%12;var fim=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+    return y+"-"+(m<9?"0":"")+(m+1)+"-"+(Math.min(d,fim)<10?"0":"")+Math.min(d,fim)}
   function lembFim(l){if(!l.hora||!l.dur)return "";var m=(+l.hora.slice(0,2)*60+ +l.hora.slice(3)+l.dur)%1440;return ("0"+Math.floor(m/60)).slice(-2)+":"+("0"+m%60).slice(-2)}
   function lembSub(l){return "lembrete"+(l.hora?" · "+(lembFim(l)?l.hora+" às "+lembFim(l):"às "+l.hora):"")+(l.obs?" · "+String(l.obs).replace(/\s+/g," ").slice(0,80):"")}
   function lembAvisoCorpo(l,hoje){var n=hojeDias(hoje,l.data);return (n===0?"Hoje":n===1?"Amanhã":dataBRDe(l.data).slice(0,5))+(l.hora?" às "+l.hora:"")}
@@ -100,6 +118,8 @@
       if(e.fin)e.fin.ps.forEach(function(q){if(!q.paga)add(q.venc,q.n,"boleto do MBA · "+reaisDe(q.v),"mba","#mba",{pre:"Boleto",mk:q.k?"pg:"+q.k:null})});
       /* Finanças: contas da casa ainda não pagas (NUCLEO.ctAgenda; só o dono) */
       (e.contas||[]).forEach(function(c){add(c.data,c.t,c.sub,"financas","#financas",{id:c.id,pre:"Conta",ico:"💳"})});
+      /* Assinaturas confirmadas: a próxima renovação (NUCLEO.assAgenda; só o dono) */
+      (e.assinaturas||[]).forEach(function(a){add(a.data,a.t,a.sub,"financas","#assinaturas",{id:a.id,pre:"Renovação",ico:"🔁"})});
       /* Remédios em casa: validade nos próximos 30 dias ou vencida (NUCLEO.medAgenda; dono e casa) */
       (e.remedios||[]).forEach(function(m){add(m.data,m.t,m.sub,"remedio","#remedios",{id:m.id,pre:"Validade",ico:"💊"})});
       (e.aniversarios||[]).forEach(function(x){if(e.niverTodos||x.dias<=7||(x.fav&&x.dias<=30))add(maisDiasLocal(hoje,x.dias),x.nome,"aniversário"+(x.fav?" · marcado":""), "niver","#aniversarios",{pre:"Aniversário de"})});
@@ -121,7 +141,7 @@
     if(x==="Aula")return "MBA: "+p[0].replace(/^aula /,"aula "+e.t+" ");
     if(x==="Responder")return "MBA: responder "+e.t;
     if(x==="Boleto")return "MBA: boleto "+e.t+(p[1]?" ("+p[1]+")":"");
-    if(e.tipo==="financas")return "Conta: "+e.t+(p[1]?" ("+p[1]+")":"");
+    if(e.tipo==="financas")return (x==="Renovação"?"Assinatura renova: ":"Conta: ")+e.t+(p[1]?" ("+p[1]+")":"");
     if(e.tipo==="remedio")return "Validade do remédio "+e.t+(p[1]?" ("+p[1]+")":"");
     if(e.tipo==="niver")return "Aniversário de "+e.t;
     if(e.lembrete)return e.t+(e.lembrete.hora?" às "+e.lembrete.hora:"");
@@ -131,7 +151,7 @@
   function agendaDoBanco(o,de,ate,nivDias){var P=o.pessoal||{},hoje=o.hoje,f=P.mbaFeito||{},ano=+hoje.slice(0,4);
     var niver=(Array.isArray(P.aniversarios)?P.aniversarios:[]).map(function(b){var fim="-"+String(b.mes).padStart(2,"0")+"-"+String(b.dia).padStart(2,"0"),d=ano+fim;if(d<hoje)d=(ano+1)+fim;return {nome:b.nome,fav:b.fav,dias:hojeDias(hoje,d)}}).filter(function(b){return b.dias>=0&&b.dias<=nivDias});
     return agendaItens({hoje:hoje,dono:true,regs:(o.regs||[]).filter(function(r){return r.quem!=="rede"}),fam:AGA_FAM,tipoInfo:function(){return ["",""]},aulas:mbaAulasDe(P.mba,P.mbaLinks),avals:mbaAvalsDe(P.mba,f,hoje),fin:mbaFinDe(P.mba,f,hoje),
-      contas:ctAgenda(P.contas,hoje),remedios:medAgenda(o.meds,hoje),aniversarios:niver,niverTodos:true,lembretes:P.lembretes,candidaturas:P.candidaturas,ultimoBackup:P.ultimoBackup}).filter(function(e){return !e.semRetorno&&e.data>=de&&e.data<=ate})}
+      contas:ctAgenda(P.contas,hoje),assinaturas:assAgenda(P.assinaturas,hoje),remedios:medAgenda(o.meds,hoje),aniversarios:niver,niverTodos:true,lembretes:P.lembretes,candidaturas:P.candidaturas,ultimoBackup:P.ultimoBackup}).filter(function(e){return !e.semRetorno&&e.data>=de&&e.data<=ate})}
   function agendaFinanceiro(e){return e.tipo==="financas"||e.pre==="Boleto"}
   function agendaAviso(o){o=o||{};return agendaDoBanco(o,maisDiasLocal(o.hoje,-7),maisDiasLocal(o.hoje,3),1).map(function(e){
         var r={data:e.data,t:agendaAvisoTexto(e).replace(/\u00a0/g," ")},h=e.ext?"#agenda":e.href;if(h)r.href="./"+h;if(e.reg||e.tipo==="remedio")r.casa=true;if(agendaFinanceiro(e))r.financeiro=true;return r})}

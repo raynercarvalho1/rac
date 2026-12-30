@@ -708,3 +708,12 @@ Migrations 116 e 117; `js/viagens.js`, `nucleo.js` (`vi*`), função `viagens`, 
 - **O CSV do Napper é reconhecido pelo conteúdo em qualquer entrada** (tela da Olivia, + e atalho, sozinho ou com outros arquivos); dúvida vai para a Caixa. **Motivo:** o nome do arquivo varia e o dono não deve precisar saber onde fica o botão.
 - **A resposta de uma pendência fica no registro e vale para aquela data** (`registros.dados.pend`), não numa lista à parte nem no ciclo de vida do registro. **Motivo:** finalizar o registro inteiro esconderia a próxima data que a pessoa marcar depois; e assim o servidor respeita a resposta sem tabela nem migration nova.
 - **Tocar na pendência abre a folha em vez de trocar de página.** **Motivo:** ir para o início da página da pessoa parecia não fazer nada; a folha responde ali e ainda leva ao registro exato.
+
+## 46. Assinaturas em página própria e nota sem entrada (30/12/2026)
+`js/minhas-assinaturas.js`, `js/fiscal-email.js`, `nucleo.js` (`ass*`), `docs/assinaturas.md`. Seis decisões do dono em 30/12/2026.
+- **Página própria, só do dono, fora de Minhas Finanças.** **Motivo:** cartão e finanças ficam fora das automações; em Capturas continuam só as novas para confirmar.
+- **O e-mail sugere e o dono confirma com um toque; também dá para cadastrar à mão.** **Motivo:** nem todo recibo é assinatura e nem toda assinatura manda e-mail.
+- **O gasto soma só o que tem valor lido ou informado; a previsão fica separada.** **Motivo:** estimar o passado daria um total falso.
+- **A renovação é calculada, sem gravar lembrete.** **Motivo:** o lembrete gravado valia para uma data só; calculada, avisa todo ciclo e para sozinha quando a assinatura é encerrada.
+- **Sem tabela nova (`pessoal.assinaturas`).** **Motivo:** são poucas linhas, de uma pessoa só, e a chave já é fechada ao dono.
+- **Nota lida pode ficar sem entrada na Central Fiscal, com volta.** **Motivo:** pedido do dono; a nota gravada é imutável, então a recusa precisa acontecer antes de gravar.

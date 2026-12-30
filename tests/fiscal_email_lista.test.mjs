@@ -50,7 +50,7 @@ function ambiente({ msgs = [], anexos = {}, lista = [], feitos = [] } = {}) {
   const PESSOAL = { fiscalEmail: { feitos } }, filas = [];
   const ctx = vm.createContext({ NUCLEO: N, SB, PESSOAL, h: el, console, Promise, JSON, Object, Array, String, Date, Math, Number, Uint8Array, File, atob, setTimeout, crypto,
     sbOk: (r) => { if (r.error) throw new Error(r.error.message); return r.data; }, logErro() {}, precisa: () => Promise.resolve(), dataBR: (d) => d.split("-").reverse().join("/"),
-    pessoalGravar: (k, v) => { PESSOAL[k] = v; },
+    pessoalGravar: (k, v) => { PESSOAL[k] = v; }, hojeISO: () => "2026-12-20", brl: (v) => "R$ " + v, rkRecolher: (t, r, f) => el("details", null, el("summary", { text: t }), f),
     inboxChamar: (op, e) => { db.chamadas.push(op + ":" + e.uid); if (op === "ler_mensagem") return Promise.resolve({ ok: true, anexos: anexos[e.uid] || [] });
       if (op === "baixar_anexo") return Promise.resolve({ ok: true, nome: "x", tipo: "application/octet-stream", base64: Buffer.from("<nfeProc/>").toString("base64") }); return Promise.resolve({ ok: false, erro: "x" }); } });
   vm.runInContext(ler("js/fiscal.js"), ctx); vm.runInContext(ler("js/fiscal-email.js"), ctx);
@@ -74,6 +74,22 @@ test("Central Fiscal · e-mail: XML é baixado e vai sozinho para a leitura; PDF
   assert.deepEqual(a.db.escritas, [], "nada gravado sem o Estou de acordo");
   /* gravar (ou ver que já existia) marca o e-mail como resolvido */
   a.ctx.fxeResolvido({ arquivo: { name: "35261.xml" } }); assert.equal(JSON.stringify(a.PESSOAL.fiscalEmail.feitos), JSON.stringify(["m5", "m1"]));
+});
+
+test("Central Fiscal · Não dar entrada: a nota do e-mail some, fica guardada em Sem entrada, não volta por outro e-mail com a mesma chave e pode ser trazida de volta", async () => {
+  const a = ambiente({ msgs: [M("m1", 11, "Sua Nota Fiscal - XML", true), M("m2", 12, "NF-e do pedido 9 foi emitida", false)], anexos: { 11: [{ parte: "2", nome: "n1.xml", tipo: "text/xml", tamanho: 9 }] } });
+  const achar = (e, t, l = []) => { if (e && e.tag === "button" && e.textContent === t) l.push(e); for (const c of (e && e.children) || []) achar(c, t, l); return l; };
+  const box = a.ctx.fxEmailPainel({ children: [] }, {}); await espera(); await espera(); const li = a.ctx.FXE.li;
+  assert.equal(achar(li.m2, "Não dar entrada").length, 1); achar(li.m2, "Não dar entrada")[0].onclick();
+  assert.equal(li.m2.hidden, true); assert.equal(li.m1.hidden, false); assert.match(a.texto(box), /Sem entrada \(1\)/); assert.equal(JSON.stringify(a.PESSOAL.fiscalEmail.feitos), '["m2"]');
+  /* no cartão da nota lida (veio do e-mail m1) */
+  const r = { arquivo: { name: "n1.xml" }, nota: { chave: "CHAVE1", emitente: { nome: "Loja Fictícia" }, valores: { total: 197.5 }, itens: [] } };
+  assert.equal(a.ctx.fxeDispensar(r), true); assert.equal(li.m1.hidden, true); assert.deepEqual(a.db.escritas, [], "nada gravado na Central");
+  assert.equal(JSON.stringify(a.PESSOAL.fiscalEmail.dispensadas[1]), JSON.stringify({ id: "m1", chave: "CHAVE1", t: "Loja Fictícia", v: 197.5, em: "2026-12-20" }));
+  a.ctx.FXE.arq["copia.xml"] = "m9"; assert.equal(a.ctx.fxeJaDispensada({ arquivo: { name: "copia.xml" }, nota: r.nota }), true, "a mesma nota noutro e-mail também sai");
+  assert.equal(a.ctx.fxeJaDispensada({ arquivo: { name: "manual.xml" }, nota: r.nota }), false, "arquivo escolhido à mão: a pessoa quer ver a nota");
+  a.ctx.fxeVoltar(r); assert.equal(li.m1.hidden, false); assert.deepEqual([...a.PESSOAL.fiscalEmail.feitos], ["m2"], "trazer de volta desfaz as duas cópias");
+  assert.equal(a.ctx.fxeDispensar({ arquivo: { name: "manual.xml" }, nota: r.nota }), false, "arquivo escolhido à mão só sai da tela");
 });
 
 test("Central Fiscal · e-mail: sem nota no e-mail o quadro nem aparece; a pessoa já lendo outras notas não é atropelada", async () => {

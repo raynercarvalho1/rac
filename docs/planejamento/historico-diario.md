@@ -4531,3 +4531,18 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - O dono confere no iPhone o topo do Hoje em horários diferentes e o nome novo no menu.
+
+## 30/12/2026 · Folha "Se eu não puder ajudar" retirada
+
+### 1. O que fizemos
+
+- Lotes 2 e 3 da validação de design publicados pelo PR 368 e conferidos no ar (site 2026-12-30.4, função `garmin` v63).
+- Pedido do dono: tirar de Segurança o cartão "Se eu não puder ajudar", que ele considera inútil. O banco foi conferido antes: a folha nunca foi preenchida. Saíram a tela, o código e os testes dela. A cópia fora do RAC, no mesmo arquivo, continua igual.
+
+### 2. O que estamos fazendo
+
+- Publicação do site 2026-12-30.5 pelo PR deste ajuste. Só site.
+
+### 3. O que vamos fazer
+
+- O dono confere no iPhone o topo do Hoje em horários diferentes.

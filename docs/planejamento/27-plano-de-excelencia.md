@@ -45,7 +45,7 @@ Situação: ⬜ a fazer · 🔨 em andamento · ✅ no ar e conferido.
 
 ### Lote 8 · Continuidade
 - 🔨 Cópia cifrada no Cloudflare R2 todo domingo e ensaio de restauração em Segurança. Depende do dono criar o balde, os dois segredos e a chave de recuperação.
-- 🔨 Folha de continuidade impressa: como a família acessa o essencial sem o dono, sem senhas.
+- ❌ Folha de continuidade impressa: retirada em 30/12/2026 a pedido do dono (nunca foi preenchida).
 
 ## Escolhas do dono para os Lotes 5 a 8 (22/12/2026)
 - **Menu:** Hoje (Agenda, Inbox, Caixa de entrada), Casa (Compras, Lista, Fiscal, Veículos, Documentos), Família (Olivia, Eddie, Memórias, Aniversários, Remédios), Eu (Saúde, MBA, Finanças, Carreira) e Mais (Newsletter, Esportes, Biblioteca, Sistema). Pausas mantidas; menu da Fernanda igual.

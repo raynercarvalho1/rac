@@ -1,4 +1,4 @@
-/* Dia a Dia RAC — Cópia fora do RAC e folha de continuidade (Lote 8 da excelência, 22/12/2026; docs/seguranca.md). Só o dono, em Segurança.
+/* Dia a Dia RAC — Cópia fora do RAC (Lote 8 da excelência, 22/12/2026; docs/seguranca.md). Só o dono, em Segurança.
    Cópia: todo domingo a função garmin (copia.ts) cifra o backup com a chave PÚBLICA guardada em pessoal.backupChave e manda para o Cloudflare R2. A chave que abre nasce neste aparelho, é baixada
    num arquivo e nunca vai para a conta nem para o servidor: sem o arquivo, ninguém abre a cópia, nem o RAC. O ensaio baixa a cópia, abre aqui e mostra a prévia da restauração, sem gravar. */
   var COP_CAB="RAC · chave de recuperação da cópia externa";
@@ -60,19 +60,3 @@
     ag.onclick=function(){ag.disabled=true;st.textContent="Cifrando e enviando…";copChamar({tipo:"copia_agora"}).then(function(r){st.textContent="✓ Cópia de "+dataBR(r.copia.nome.slice(0,10))+" guardada e conferida ("+sisKb(r.copia.tamanho)+").";listar()},function(e){ag.disabled=false;st.textContent="⚠ "+e.message})};
     [ag,ensaio(null),ot].forEach(function(x){ac.appendChild(x)});corpo.appendChild(ac);corpo.appendChild(st);
     var ab2=rkBtn("ter","Baixar o abridor");ab2.onclick=copBaixarAbridor;ac.appendChild(ab2);var en=PESSOAL.ensaioCopia;corpo.appendChild(h("p",{class:"rac-t-legenda",text:(en&&en.quando?"Último ensaio que abriu: "+dataBR(en.quando.slice(0,10))+". ":"Faça um ensaio: abrir a cópia com a chave é a única prova de que ela serve. ")+"A cópia leva os dados; fotos, PDFs, Inbox e Minhas Finanças ainda não vão."}));listar()}
-  /* ===== Folha de continuidade: o essencial para a família se virar sem o dono, impresso. Sem senhas: só ONDE elas estão ===== */
-  var CNT_CAMPOS=[["contatos","Quem chamar primeiro","Nome, quem é e telefone, um por linha"],["saude","Saúde da família","Pediatra, veterinário, plano, alergias, remédios de uso contínuo"],["casa","Contas da casa","O que vence, quando e por onde se paga"],["docs","Documentos e seguros","Onde estão certidões, apólices, contrato da casa e documentos dos carros"],
-    ["acessos","Onde estão os acessos","Ex.: senhas no app Senhas; o código do cofre está com…  Nunca escreva a senha aqui"],["rac","O RAC e as cópias","Onde está o arquivo da chave de recuperação e quem pode ajudar"],["outros","Outras instruções","O que mais a família precisa saber"]];
-  /* parece senha, código ou número de documento: avisa e não deixa entrar na folha */
-  function cntCPF(x){var d=x.replace(/\D/g,"");if(/^(\d)\1+$/.test(d))return false;function dv(n){var s=0;for(var i=0;i<n;i++)s+=d[i]*(n+1-i);return (s*10%11)%10}return dv(9)===+d[9]&&dv(10)===+d[10]}
-  function cntSuspeito(t){t=String(t||"");return /(^|[^a-zà-ú])(senha|pin|c[oó]digo|token)(?![a-zà-ú])([^\n]{0,20}?[:=]\s*\S*\d\S*|\s*(:|=|é\s)\s*\S+|[^\n]{0,12}?\s\d{3,})/i.test(t)||(t.match(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)/g)||[]).some(cntCPF)||/\b(?:\d[ -]?){15,16}\b/.test(t)}
-  function cntPainel(){var v=Object.assign({},PESSOAL.continuidade&&PESSOAL.continuidade.campos),st=h("p",{class:"rac-t-sec",role:"status"}),corpo=h("div",{class:"rac-pilha"}),tas={};
-    CNT_CAMPOS.forEach(function(c){var ta=h("textarea",{id:"cnt-"+c[0],class:"rac-campo-entrada",rows:"3",maxlength:"1500",placeholder:c[2]});ta.value=v[c[0]]||"";tas[c[0]]=ta;corpo.appendChild(h("div",{class:"cop-campo"},h("label",{class:"rac-campo-rotulo","for":ta.id,text:c[1]}),ta))});
-    function ler(){var o={},ruim=null;CNT_CAMPOS.forEach(function(c){var t=tas[c[0]].value.trim();if(!ruim&&cntSuspeito(t))ruim=c;if(t)o[c[0]]=t});if(ruim){st.textContent="⚠ “"+ruim[1]+"” parece ter uma senha, um código ou um número de documento. Escreva só onde ele está guardado.";tas[ruim[0]].focus();return null}return o}
-    var sv=rkBtn("pri","Salvar"),im=rkBtn("sec","Abrir a folha");
-    sv.onclick=function(){var o=ler();if(!o)return;st.textContent="Salvando…";pessoalGravar("continuidade",{campos:o,revisado:hojeISO()},function(e){st.textContent=e?"⚠ "+e:"✓ Salvo. Imprima de novo quando mudar alguma coisa."})};
-    im.onclick=function(){var o=ler();if(!o)return;if(!Object.keys(o).length){st.textContent="Preencha ao menos um campo.";return}precisa(["imprimir"]).then(function(){st.textContent="";impAbrir("Folha de continuidade",cntFolha(o))},function(e){logErro("continuidade",e);st.textContent="Não consegui abrir a folha agora."})};
-    corpo.appendChild(h("div",{class:"asg-acoes"},sv,im));corpo.appendChild(st);var rv=PESSOAL.continuidade&&PESSOAL.continuidade.revisado;
-    return rkCard("Se eu não puder ajudar",rkRecolher(rv?"Revisada em "+dataBR(rv):"Preencher a folha",null,corpo),{sub:"Uma folha impressa com o essencial para a família, sem senhas: só onde está cada coisa."})}
-  function cntFolha(o){return h("article",{class:"cvdoc cons-doc"},h("h1",{text:"Se eu não puder ajudar"}),h("p",{class:"cvcont",text:"Impressa em "+dataBR(hojeISO())+". Guarde com os documentos da casa. Sem senhas: só onde está cada coisa."}),
-    CNT_CAMPOS.filter(function(c){return o[c[0]]}).map(function(c){return h("section",null,h("h3",{text:c[1]}),h("p",{class:"cvp",text:o[c[0]]}))}))}

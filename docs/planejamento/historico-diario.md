@@ -4495,3 +4495,20 @@ Família e da Casa.
 
 - O dono importa um arquivo novo do Napper e confere a Rotina e a folha da pendência no iPhone.
 - O arquivo de Medidas do Napper segue sem teste com um arquivo real.
+
+## 30/12/2026 · Validação de design e Lote 1 de acabamento
+
+### 1. O que fizemos
+
+- Pedido do dono: validar o design do site com a skill frontend-design. Foram abertas 44 telas do dono e 14 da Fernanda no Chromium com dados simulados, no tamanho do iPhone 16 Pro Max e no computador. O resultado foi um relatório com três lotes propostos.
+- O dono aprovou o Lote 1, só defeitos: texto de botões e abas no centro, seta que segue o número em Produtividade e Resumo, "pediatra" na Olivia, unidade de peso sem repetição, cantos e dia da semana, contraste de etiquetas, letra dos gráficos, placar de Esportes numa linha e plurais do Radar.
+- Correção do próprio relatório: em Aniversários, os dois botões acesos só apareciam com a lista vazia; com aniversários cadastrados já estava certo.
+- Teste novo `tests/acabamento_lote1.test.mjs`: passa agora e reprova inteiro no código anterior.
+
+### 2. O que estamos fazendo
+
+- Publicação do site 2026-12-30.3 pelo PR deste lote. Só site, sem banco nem função.
+
+### 3. O que vamos fazer
+
+- O dono confere no iPhone e decide sobre os Lotes 2 (abas, espaçamento, indicadores, emojis) e 3 (topo do Hoje, nomes repetidos e textos de abertura).

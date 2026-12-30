@@ -71,7 +71,7 @@
         .then(function(){return rpzSerie(plano.atualizar,function(x){return Promise.resolve(SB.from("radar_origens").update(Object.assign({},x.campos,{sincronizado_em:agora})).eq("id",x.id)).then(rpzOk).then(function(){n.atual++})})})
         .then(function(){return rpzSerie(plano.sugestoes,function(x){return Promise.resolve(SB.from("radar_itens").update({prioridade_sugerida:x.nivel,prioridade_motivo:x.motivo,sugerida_em:agora}).eq("id",x.id)).then(rpzOk).then(function(){n.sug++})})})})
       .then(function(){rpzSincMarcar();RPZ.sinc={tentou:true};
-        if(manual||n.novos||n.ligados||n.atual)RPZ.msg={tipo:"ok",titulo:"Radar em dia com a Central",texto:n.novos||n.ligados||n.atual?[n.novos?n.novos+" produto(s) novo(s)":null,n.ligados?n.ligados+" ligado(s) a produtos que já existiam":null,n.atual?n.atual+" resumo(s) atualizado(s)":null].filter(Boolean).join(" · ")+".":"Nada novo desde a última vez."};
+        if(manual||n.novos||n.ligados||n.atual)RPZ.msg={tipo:"ok",titulo:"Radar em dia com a Central",texto:n.novos||n.ligados||n.atual?[n.novos?rpzQtd(n.novos,"produto novo","produtos novos"):null,n.ligados?rpzQtd(n.ligados,"ligado a um produto que já existia","ligados a produtos que já existiam"):null,n.atual?rpzQtd(n.atual,"resumo atualizado","resumos atualizados"):null].filter(Boolean).join(" · ")+".":"Nada novo desde a última vez."};
         rpzRecarregar()},
       function(e){RPZ.sinc={tentou:true};if(e&&e.code==="sem_central")RPZ.msg={tipo:"aviso",titulo:"A Central de Compras não respondeu",texto:"O Radar mostra o último resumo guardado. Tente sincronizar de novo daqui a pouco."};
         else{rpzLog(e);RPZ.msg={tipo:"erro",titulo:"Não consegui sincronizar com a Central",texto:rpzTxtErro(e)+". O que já estava no Radar continua igual."}}rpzRecarregar()})}
@@ -92,11 +92,12 @@
 
   /* detalhe de cada linha de "Pagou mais caro" e "Perto da recompra" (Hoje e o filtro de Produtos) */
   function rpzSubCaro(x){var p=x.pagouMais;return "Último "+rpzR(p.ultimo)+rpzUn(x.origem.unidade)+" · média antes "+rpzR(p.media)+" · +"+p.pct+"% ("+rpzR(p.dif)+")"}
-  function rpzSubRecompra(x){var a=x.acabando;return (a.dias>0?"em ~"+a.dias+" dia(s)":"no intervalo de sempre")+" · costuma comprar a cada "+a.intervalo+" dias"}
+  function rpzSubRecompra(x){var a=x.acabando;return (a.dias>0?"em ~"+rpzQtd(a.dias,"dia","dias"):"no intervalo de sempre")+" · costuma comprar a cada "+a.intervalo+" dias"}
   function rpzVerTodos(n,visao){return n>8?rkLink("sec","Ver todos ("+n+")","#radar/produtos/"+visao):null}
+  function rpzQtd(n,um,varios){return n+" "+(n===1?um:varios)}
   /* aba Hoje: o que merece atenção agora, só com dado real */
   function rpzHoje(corpo,d){var L=rpzLista(),H=NUCLEO.rdiHoje(L);if(!L.length){rpzVazio(corpo);return}
-    var k=h("div",{class:"rac-grade rpz-kpis"},rkKpi({rotulo:"Produtos no Radar",valor:H.total,destaque:true,apoio:H.cont.urgente+" urgente(s) · "+H.cont.alta+" alta · "+H.cont.normal+" normal · "+H.cont.baixa+" baixa"+(H.cont.pausada?" · "+H.cont.pausada+" pausada(s)":""),href:"#radar/produtos/todos"}),
+    var k=h("div",{class:"rac-grade rpz-kpis"},rkKpi({rotulo:"Produtos no Radar",valor:H.total,destaque:true,apoio:rpzQtd(H.cont.urgente,"urgente","urgentes")+" · "+H.cont.alta+" alta · "+H.cont.normal+" normal · "+H.cont.baixa+" baixa"+(H.cont.pausada?" · "+rpzQtd(H.cont.pausada,"pausada","pausadas"):""),href:"#radar/produtos/todos"}),
       rkKpi({rotulo:"Pagou mais caro que o normal",valor:H.pagouMais.length,sec:true,apoio:"última compra 10% ou mais acima da média",href:"#radar/produtos/caro"}),rkKpi({rotulo:"Perto da recompra",valor:H.acabando.length,sec:true,apoio:"pelo intervalo entre as suas compras",href:"#radar/produtos/recompra"}),
       rkKpi({rotulo:"A conferir",valor:H.conferir,sec:true,apoio:"medida ou embalagem não lida no nome",href:"#radar/produtos/conferir"}));
     corpo.appendChild(k);
@@ -120,7 +121,7 @@
     S.costume.forEach(function(g){cx.appendChild(h("h4",{class:"rac-t-cartao",text:(g.local==="Sem local registrado"?g.local:"No "+g.local)+" (onde você costuma comprar)"}));
       cx.appendChild(h("p",{class:"rac-t-sec",text:g.itens.map(function(z){return z.x.item.nome}).join(" · ")}))});
     var res=S.economia>0?"Economia estimada "+rpzR(S.economia)+" seguindo esta lista (uma unidade ou 1 kg de cada).":"Nenhuma oferta lida está abaixo do que você pagou para estes produtos; compre onde costuma.";
-    return rkCard("Lista da semana por mercado",h("div",{class:"rac-pilha"},h("p",{class:"rac-t-texto",text:res}),cx,S.conferir?rkAlerta("aviso","Confira antes de ir",S.conferir+" oferta(s) foram associadas pelo nome e pela medida: abra o produto e toque em \"É este produto\" ou \"Não é\"."):null),
+    return rkCard("Lista da semana por mercado",h("div",{class:"rac-pilha"},h("p",{class:"rac-t-texto",text:res}),cx,S.conferir?rkAlerta("aviso","Confira antes de ir",rpzQtd(S.conferir,"oferta foi associada","ofertas foram associadas")+" pelo nome e pela medida: abra o produto e toque em \"É este produto\" ou \"Não é\"."):null),
       {sub:(S.total===1?"1 produto perto":S.total+" produtos perto")+" da recompra, cada um no mercado onde está mais barato agora (ofertas lidas nos últimos "+NUCLEO.RDI_SEMANA_DIAS+" dias).",origem:"Preço padrão do site; entrega à parte. Só leitura: nada é comprado nem vai para carrinho."})}
   function rpzLojasCat(d){var n=(d.lojas||[]).filter(function(l){return l.fonte_padrao==="api"}).map(function(l){return l.nome});return n.length?n.join(" e "):"Atacadão e Sam's Club"}
   /* uma oferta em lista: produto, loja, preço e a comparação; "provável" pede conferência */
@@ -342,5 +343,5 @@
       rkLista((cat.length?cat.map(function(l){return {titulo:l.nome,sub:"Catálogo público do site · preço do site; entrega à parte"}}):[{titulo:"Atacadão",sub:"Catálogo público do site"},{titulo:"Sam's Club",sub:"Catálogo público do site"}]).concat([
         {titulo:"Confiança",sub:"Sem leitura pública de preço por enquanto (o site não oferece catálogo aberto); fica com o histórico das suas notas"},{titulo:"Carrefour",sub:"Pede verificação humana: não é consultado (nada é contornado)"},
         {titulo:"Google Shopping (SerpApi)",sub:"Busca sob demanda na ficha de cada produto, só pelo dono; cota gratuita (até 200 consultas por mês no Radar)"},{titulo:"Mercado Livre",sub:"Aguardando o aplicativo do dono no portal de desenvolvedores; sem ele, a API recusa a consulta"}]),true),
-      h("p",{class:"rac-t-sec",text:"O preço lido é o padrão do site de cada loja: o catálogo público não informa o preço da loja da sua região, que pode ser diferente. Confira na loja antes de ir."+(sem?" "+sem+" produto(s) sem medida, código de barras ou \"vendido por kg\" não são consultados: complete em Dados do produto.":"")}),
+      h("p",{class:"rac-t-sec",text:"O preço lido é o padrão do site de cada loja: o catálogo público não informa o preço da loja da sua região, que pode ser diferente. Confira na loja antes de ir."+(sem?" "+rpzQtd(sem,"produto","produtos")+" sem medida, código de barras ou \"vendido por kg\" não são consultados: complete em Dados do produto.":"")}),
       rkLink("sec","Abrir o Radar clássico (lojas)","#mercado/radar")),{sub:"Lojas aprovadas no teste técnico de 14/12/2026 (docs/radar-fontes.md)."}))}

@@ -225,12 +225,20 @@ html.logado.rt .main section:not(#mercado) .pills{background:var(--rt-surface-2)
 html.logado.rt .main section:not(#mercado) .pills a{border-radius:var(--rt-raio-pilula);color:var(--rt-text-muted)}
 html.logado.rt .main section:not(#mercado) .pills a[aria-current="page"],html.logado.rt .main section:not(#mercado) .seg button[aria-pressed="true"],html.logado.rt .main section:not(#mercado) .seg a[aria-pressed="true"]{background:var(--rt-accent-soft);color:var(--rt-text);box-shadow:inset 0 0 0 1px var(--rt-accent-soft-2)}
 html.logado.rt .main section:not(#mercado) .seg{background:var(--rt-surface-3);border-radius:var(--rt-raio-1)}
+/* link com cara de botão ou de aba: texto no centro do alvo de 44 px (o <button> já centraliza sozinho; o <a> ficava 6 a 8 px acima; 30/12/2026) */
+html.logado.rt .main a.ghostbtn:not([hidden]),html.logado.rt .main a.btn:not([hidden]),html.logado.rt .main .xacts a:not([hidden]),html.logado.rt .main .seg a:not([hidden]),html.logado.rt .main .pills a:not([hidden]),html.logado.rt .main .blinks a:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+/* etiquetas antigas nas cores do tema: contraste de 4,5:1 no claro e no escuro */
+html.logado.rt .main .vp.hib{background:var(--rt-accent-soft)}
+html.logado.rt .main .vp.pre{background:var(--rt-warning-soft)}
+html.logado.rt .main #fiscal .fxok{border-color:var(--rt-success);color:var(--rt-success)}
+html.logado.rt .main #fiscal .fxpend{border-color:var(--rt-warning);color:var(--rt-warning)}
+html.logado.rt .main #fiscal .fxruim{border-color:var(--rt-danger);color:var(--rt-danger)}
 /* selos e variação: cápsula pequena, tinta suave, sempre com ícone ou palavra */
 html.logado.rt .rac-selo,html.logado.rt .main section:not(#mercado) .rac-selo{border-radius:6px;font:600 calc(12px + var(--fz))/1.5 var(--f-ui);padding:1px 8px}
 html.logado.rt .rac-delta{border-radius:6px;padding:2px 7px}
 /* listas: linha com ícone em caixa, título, apoio e seta de navegação (prancha: Atividade recente, Compras, Minha Casa) */
 html.logado.rt .rac-linha-item{gap:12px;padding:12px 10px;border-bottom:1px solid var(--rt-border);border-radius:0}
-html.logado.rt a.rac-linha-item{border-radius:var(--rt-raio-1)}
+html.logado.rt a.rac-linha-item,html.logado.rt .rac-lista .rac-linha-item{border-radius:var(--rt-raio-1)}
 html.logado.rt a.rac-linha-item:hover{background:var(--rt-surface-3)}
 /* a seta só aparece quando a linha não tem valor à direita (o valor continua encostado na borda, alinhado em coluna) */
 html.logado.rt a.rac-linha-item:not(:has(.rac-linha-meta))::after{content:"";flex:none;width:7px;height:7px;margin:0 4px 0 2px;border-top:1.6px solid var(--rt-text-subtle);border-right:1.6px solid var(--rt-text-subtle);transform:rotate(45deg)}

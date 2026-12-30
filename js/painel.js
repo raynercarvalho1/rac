@@ -12,10 +12,11 @@
   /* a origem e o período de cada número, sempre embaixo do quadro */
   function pnFonte(txt,ini,fim){return h("p",{class:"sub pnfonte",text:"Fonte: "+txt+(ini?" · período: "+dataBR(ini)+" a "+dataBR(fim):"")})}
   function pnVazio(txt){return h("p",{class:"empty",text:txt})}
+  /* a seta segue o número (subiu ou caiu); a cor diz se isso é bom. Devolve texto ou um <span>: use como filho, nunca somado a texto */
   function pnDif(v,va,fmt,inverso){var x=NUCLEO.pnVariacao(v,va);if(!x)return "sem base para comparar";if(Math.abs(x.dif)<1e-9)return "igual ao anterior";
-    var bom=inverso?x.dif<0:x.dif>0;return (bom?"▲ ":"▼ ")+(x.dif>0?"+":"−")+fmt(Math.abs(x.dif))+" ("+(x.pct>0?"+":"")+Math.round(x.pct)+"%)"}
+    var bom=inverso?x.dif<0:x.dif>0;return h("span",{class:"rac-tom--"+(bom?"ok":"aviso"),text:(x.dif>0?"▲ +":"▼ −")+fmt(Math.abs(x.dif))+" ("+(x.pct>0?"+":"−")+Math.abs(Math.round(x.pct))+"%)"})}
   /* número do painel; ir = rota (#…) ou título do quadro desta tela onde o número se abre (kLigar, app.js) */
-  function pnKpi(rot,val,sub,ir){return kLigar(h("div",null,h("span",{class:"kl",text:rot}),h("b",{class:"kv",text:val}),sub?h("span",{class:"ksub",text:sub}):null),ir)}
+  function pnKpi(rot,val,sub,ir){return kLigar(h("div",null,h("span",{class:"kl",text:rot}),h("b",{class:"kv",text:val}),sub?h("span",{class:"ksub"},sub):null),ir)}
   function pnPag(q){var acc=[];function pag(f){return Promise.resolve().then(function(){return q(f)}).then(sbOk).then(function(l){acc=acc.concat(l);return l.length===1000?pag(f+1000):acc})}return pag(0)}
   function pnFonteReg(q){var F=typeof FAM!=="undefined"&&FAM[q];return F?(F.veic?"Veículos":F.docs?"Documentos":F.n):q}
 
@@ -132,8 +133,8 @@
     var trA=tr.filter(function(a){return a.inicio.slice(0,10)>=D.iniAnt&&a.inicio.slice(0,10)<=D.fimAnt}).length,trP=tr.filter(function(a){return a.inicio.slice(0,10)>=D.ini}).length;
     var pc=panel("Comparação entre períodos","Os últimos "+D.meses.length+" meses contra os "+D.meses.length+" anteriores (o mês atual entra incompleto).");
     if(!somaA&&!trA)pc.appendChild(pnVazio("Ainda não há histórico no período anterior ("+dataBR(D.iniAnt)+" a "+dataBR(D.fimAnt)+") para comparar."));
-    else pc.appendChild(h("div",{class:"kgasto"},pnKpi("Gastos",pnBRL(somaP),somaA?"antes: "+brl(somaA)+" · "+pnDif(somaP,somaA,brl,true):"sem gastos no período anterior","#painel/financas"),
-      pnKpi("Treinos",String(trP),trA?"antes: "+trA+" · "+pnDif(trP,trA,String):"sem treinos no período anterior","#painel/saude")));
+    else pc.appendChild(h("div",{class:"kgasto"},pnKpi("Gastos",pnBRL(somaP),somaA?["antes: "+brl(somaA)+" · ",pnDif(somaP,somaA,brl,true)]:"sem gastos no período anterior","#painel/financas"),
+      pnKpi("Treinos",String(trP),trA?["antes: "+trA+" · ",pnDif(trP,trA,String)]:"sem treinos no período anterior","#painel/saude")));
     pc.appendChild(pnFonte("Mercado, registros, MBA e relógio Garmin",D.iniAnt,D.hoje));L.push(pc);
     /* pendências e compromissos: a Agenda única do site (nada novo) */
     var pp=panel("Pendências e compromissos","O que vem nos próximos 14 dias e o que ficou para trás, pela Agenda.");
@@ -221,7 +222,7 @@
     var rP=NUCLEO.abResumo(ab,D.ini,hoje),rA=NUCLEO.abResumo(ab,D.iniAnt,D.fimAnt);
     if(!D.registros.ok)pc.appendChild(pnVazio("Não consegui ler os registros dos veículos agora ("+D.registros.erro+")."));
     else if(!rP.n)pc.appendChild(pnVazio("Nenhum abastecimento registrado no período. Lance pelo ⛽ Novo abastecimento, em Veículos."));
-    else{pc.appendChild(h("div",{class:"kgasto"},pnKpi("Gasto no período",pnBRL(rP.gasto),rA.n?"antes: "+brl(rA.gasto)+" · "+pnDif(rP.gasto,rA.gasto,brl,true):"sem abastecimentos no período anterior","#veiculos"),
+    else{pc.appendChild(h("div",{class:"kgasto"},pnKpi("Gasto no período",pnBRL(rP.gasto),rA.n?["antes: "+brl(rA.gasto)+" · ",pnDif(rP.gasto,rA.gasto,brl,true)]:"sem abastecimentos no período anterior","#veiculos"),
         pnKpi("Litros",fmtN(Math.round(rP.litros*100)/100),rP.n+(rP.n===1?" abastecimento":" abastecimentos"),"#veiculos"),
         rP.precos.ponderado?pnKpi("Preço médio por litro",pnBRL(rP.precos.ponderado),"ponderado pelos litros"+(rP.precos.simples?" · simples "+brl(rP.precos.simples):""),"#veiculos"):null));
       var pm=NUCLEO.abPorMes(ab,D.meses),porV={};veics.forEach(function(q){porV[q]=NUCLEO.abPorMes(ab.filter(function(r){return r.quem===q}),D.meses)});
@@ -250,7 +251,7 @@
     var cat={},tot=0,totA=0;R.forEach(function(r){var c=(r.dados||{}).custo;if(typeof c!=="number"||!isFinite(c)||(r.dados||{}).compra)return;
       if(r.data>=D.ini&&r.data<=hoje){var k=nome(r.quem)+" · "+NUCLEO.pnVeicCat(r.tipo);cat[k]=(cat[k]||0)+c;tot+=c}else if(r.data>=D.iniAnt&&r.data<=D.fimAnt)totA+=c});
     var ks=Object.keys(cat).sort(function(a,b){return cat[b]-cat[a]});
-    if(ks.length){pd.appendChild(h("div",{class:"kgasto"},pnKpi("Total dos veículos",pnBRL(tot),totA?"antes: "+brl(totA)+" · "+pnDif(tot,totA,brl,true):"sem despesas no período anterior","#veiculos")));
+    if(ks.length){pd.appendChild(h("div",{class:"kgasto"},pnKpi("Total dos veículos",pnBRL(tot),totA?["antes: "+brl(totA)+" · ",pnDif(tot,totA,brl,true)]:"sem despesas no período anterior","#veiculos")));
       pd.appendChild(rsBarras(ks.map(function(k){return {nome:k,v:cat[k],txt:brl(cat[k]),sub:Math.round(cat[k]/tot*100)+"% dos veículos"}})))}
     else pd.appendChild(pnVazio("Nenhuma despesa de veículo no período."));
     pd.appendChild(pnFonte("Veículos → registros com custo (abastecimentos, revisões, manutenção, seguro, impostos)",D.ini,hoje));L.push(pd);

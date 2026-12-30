@@ -27,6 +27,8 @@
 
   function refTxt(it){return it.min!=null&&it.max!=null?fmtN(it.min)+" a "+fmtN(it.max)+(it.u?" "+it.u:""):""}
   function foraRef(it){return it.max!=null&&it.v>it.max?"alto":it.min!=null&&it.v<it.min?"baixo":""}
+  /* o peso já pode ter sido guardado com a unidade ("9,8 kg"): escreve o número e uma unidade só */
+  function pesoTxt(r){var n=pesoNum(r);return n==null?String(r.valor||""):fmtN(n)+" kg"}
   function pesoNum(r){var v=parseFloat(String(r.valor||"").replace(",","."));return isFinite(v)?v:null}
   function dadosDe(r){return r.dados||{}}
   /* a próxima data ainda em aberto (a que a pessoa já respondeu na folha da pendência não conta; js/pendencia.js) */
@@ -101,7 +103,7 @@
     var prox=ativosReg.filter(function(r){return famProx(r)&&r.proxima>=hoje}).sort(function(a,b){return a.proxima.localeCompare(b.proxima)});
     prox.forEach(function(r){item(r.titulo,dataBR(r.proxima),tipoInfo(r.tipo)[1]+" · próxima data","",{r:r})});
     p.appendChild(ul);
-    p.appendChild(h("p",{class:"note",text:"Resumo montado a partir dos laudos e receitas. Quem interpreta é o veterinário."}));
+    p.appendChild(h("p",{class:"note",text:"Resumo montado a partir dos laudos e receitas. Quem interpreta é o "+(FAM[quem].bebe?"pediatra":"veterinário")+"."}));
     return p}
 
   /* Peso ao longo do tempo: o mesmo gráfico dos preços do Mercado (balão com o dia ao passar o mouse ou tocar) */
@@ -451,7 +453,7 @@
       var cons=!ehVeic(quem)&&!F.docs&&regs.length?h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Preparar consulta"}):null;
       var topo=h("div",{class:"rac-card rac-card--legado famhead"},foto?h("img",{class:"famav",src:urls[foto.arquivos.filter(function(a){return /^image\//.test(a.tipo)})[0].path],alt:F.n}):null,
         h("div",{class:"grow"},ehVeic(quem)?h("h2",{text:F.n}):null,
-        h("p",{class:"sub",text:F.docs?"Documentos, garantias, notas fiscais e contratos da casa. O que tem validade entra na Agenda.":ehVeic(quem)?[(regs.filter(function(r){return dadosDe(r).ficha})[0]||{dados:{ficha:F.desc}}).dados.ficha,(function(){var k=veicKm(regs);return k?fmtKm(k.km)+" em "+dataBR(k.data):""})()].filter(Boolean).join(" · "):[nasc?idadeTxt(nasc.data)+" (nasceu em "+dataBR(nasc.data)+")":"Adicione um registro “Nascimento” para mostrar a idade",ultPeso?"último peso "+ultPeso.valor+" kg em "+dataBR(ultPeso.data):""].filter(Boolean).join(" · ")})),
+        h("p",{class:"sub",text:F.docs?"Documentos, garantias, notas fiscais e contratos da casa. O que tem validade entra na Agenda.":ehVeic(quem)?[(regs.filter(function(r){return dadosDe(r).ficha})[0]||{dados:{ficha:F.desc}}).dados.ficha,(function(){var k=veicKm(regs);return k?fmtKm(k.km)+" em "+dataBR(k.data):""})()].filter(Boolean).join(" · "):[nasc?idadeTxt(nasc.data)+" (nasceu em "+dataBR(nasc.data)+")":"Adicione um registro “Nascimento” para mostrar a idade",ultPeso?"último peso "+pesoTxt(ultPeso)+" em "+dataBR(ultPeso.data):""].filter(Boolean).join(" · ")})),
         h("div",{class:"vfil famacoes"},abf,add,akm,imp,cons));
       root.appendChild(topo);
       var formBox=h("div");root.appendChild(formBox);
@@ -871,14 +873,14 @@
      Regras puras em NUCLEO (famAtividades, famAdmins…); aqui só a tela. Cada registro é uma linha própria: nada é agrupado nem some. */
   function famMedTxt(regs){return NUCLEO.famAdmins(regs).length?"O que foi prescrito (receitas e tratamentos). As doses realmente dadas ficam em “Administrações registradas”. Em destaque, o que está em uso hoje.":"Do mais recente para o mais antigo. Em destaque, o que está em uso hoje."}
   function famBtn(tipo,texto){return h("button",{type:"button",class:"rac-btn rac-btn--"+tipo,text:texto})}
-  function famDiaTitulo(iso,hoje){var d=dataBR(iso);return iso===hoje?"Hoje · "+d:iso===maisDias(hoje,-1)?"Ontem · "+d:new Date(iso+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long"})+" · "+d}
+  function famDiaTitulo(iso,hoje){var d=dataBR(iso);return iso===hoje?"Hoje · "+d:iso===maisDias(hoje,-1)?"Ontem · "+d:cap(new Date(iso+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long"}))+" · "+d}
   /* o complemento de cada tipo (segunda linha do cartão) */
   function famAtivInfo(r){
     var d=dadosDe(r),v=r.valor||"",l=[];
     if(r.tipo==="vacina")l=[v,d.clinica,d.lote?"lote "+d.lote:""];
     else if(r.tipo==="medicacao")l=[NUCLEO.famDoseTxt(d.dose,d.unidade)||v,d.via,d.motivo];
     else if(r.tipo==="consulta")l=[v,d.clinica];
-    else if(r.tipo==="peso")l=[v?v+" kg":"",typeof d.altura==="number"?fmtN(d.altura)+" cm":"",typeof d.cabeca==="number"?"cabeça "+fmtN(d.cabeca)+" cm":""];
+    else if(r.tipo==="peso")l=[v?pesoTxt(r):"",typeof d.altura==="number"?fmtN(d.altura)+" cm":"",typeof d.cabeca==="number"?"cabeça "+fmtN(d.cabeca)+" cm":""];
     else if(r.tipo==="midia")l=[(r.arquivos||[]).length?(r.arquivos||[]).length+((r.arquivos||[]).length===1?" arquivo":" arquivos"):""];
     else l=[v,d.clinica];
     l=l.filter(Boolean);if(!l.length&&r.detalhes)l=[String(r.detalhes).replace(/\s+/g," ").slice(0,80)];

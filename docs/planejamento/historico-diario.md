@@ -4566,3 +4566,19 @@ Família e da Casa.
 
 - O dono abre Assinaturas no iPhone, confirma as reais e toca em "Buscar recibos antigos" (a busca ainda não foi testada com a caixa dele).
 - Construir o envio da lista para a nota depois das respostas do dono.
+
+## 30/12/2026 · Lista de compras vai para a nota do iPhone
+
+### 1. O que fizemos
+
+- Assinaturas e "Não dar entrada" publicados pelo PR 370 e conferidos no ar (site 2026-12-30.6, função `garmin` v64). No caminho, os testes de tela deixaram de depender da internet.
+- O dono aprovou as três decisões do envio da Lista para a nota.
+- Servidor: o atalho manda o texto da nota e recebe só o que falta nela. Tela: botão no iPhone, "Pôr na nota" nas sugestões do estoque e o passo a passo do Atalho 6.
+
+### 2. O que estamos fazendo
+
+- Publicação do site 2026-12-30.7 pelo PR deste lote e, depois, da função `garmin`. Sem migration.
+
+### 3. O que vamos fazer
+
+- O dono testa no iPhone a ação do Notas que acrescenta item de lista e manda um print. Conforme o lugar em que o item cair, ajustar a leitura das seções.

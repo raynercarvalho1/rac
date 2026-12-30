@@ -136,7 +136,7 @@
         "Adicione \"Mostrar Resultado\" (Show Result). Pronto: \"E aí Siri, Lista RAC\" e fale os itens."]],
       ["Atalho 2 · \"Nota para o RAC\" (a nota compartilhada)",["Novo atalho com o nome Nota para o RAC.","Adicione \"Buscar Notas\" (Find Notes): Nome contém Lista de compras, limite 1.",
         "Adicione \"Obter Texto da Entrada\" (Get Text from Input) com a Nota.","Adicione \"Obter Conteúdo do URL\" igual ao do atalho 1, mas com tipo = lista_notas e texto = Texto.",
-        "Na aba Automação, toque em +, escolha App → Notas → \"Está Fechado\" → \"Executar Imediatamente\", e como ação \"Executar Atalho\" → Nota para o RAC. Toda vez que o Notas for fechado, esta lista fica igual à nota: o que entrou, o que foi marcado, o que saiu e as seções (Farmácia, Casa). Linha sem caixinha não entra. Nada do RAC muda a nota."]],
+        "Na aba Automação, toque em +, escolha App → Notas → \"Está Fechado\" → \"Executar Imediatamente\", e como ação \"Executar Atalho\" → Nota para o RAC. Toda vez que o Notas for fechado, esta lista fica igual à nota: o que entrou, o que foi marcado, o que saiu e as seções (Farmácia, Casa). Linha sem caixinha não entra."]],
       ["Atalho 3 · \"RAC anota\" (captura por voz)",["Novo atalho com o nome RAC anota (é o nome que a Siri escuta).","Adicione \"Ditar Texto\" (Dictate Text), idioma Português (Brasil).",
         "Adicione \"Obter Conteúdo do URL\" igual ao do atalho 1, mas com tipo = captura e texto = Texto Ditado.",
         "Adicione \"Mostrar Resultado\". Pronto: \"E aí Siri, RAC anota\" → \"precisamos comprar leite\". O texto entra em Capturas de quem criou a chave (menu → Capturas), para você organizar depois; a resposta confirma. O mesmo texto repetido em 2 minutos não duplica."]],
@@ -148,7 +148,14 @@
       ["Atalho 5 · \"Briefing do RAC\" (o seu dia, em voz)",["Novo atalho com o nome Briefing do RAC (é o nome que a Siri escuta).",
         "Adicione \"Obter Conteúdo do URL\" igual ao do atalho 1, com tipo = briefing (sem texto).",
         "Adicione \"Falar Texto\" (Speak Text) com o Conteúdo do URL; se preferir ler, use \"Mostrar Resultado\".",
-        "Pronto: \"E aí Siri, Briefing do RAC\" responde o seu dia: chuva, agenda de hoje e de amanhã, atrasados, o que deve estar acabando, a saúde da manhã, o último treino e as Capturas. Contas, boletos e finanças ficam de fora. As seções seguem a Central de Notificações; nada é gravado."]]];
+        "Pronto: \"E aí Siri, Briefing do RAC\" responde o seu dia: chuva, agenda de hoje e de amanhã, atrasados, o que deve estar acabando, a saúde da manhã, o último treino e as Capturas. Contas, boletos e finanças ficam de fora. As seções seguem a Central de Notificações; nada é gravado."]],
+      ["Atalho 6 · \"RAC para a nota\" (o caminho de volta)",["Precisa do iOS 26 e do Atalho 2 pronto. Novo atalho com o nome RAC para a nota (exatamente assim: o botão daqui procura por esse nome).",
+        "Adicione \"Buscar Notas\" (Nome contém Lista de compras, limite 1) e \"Obter Texto da Entrada\" com a Nota, como no Atalho 2.",
+        "Adicione \"Obter Conteúdo do URL\" igual ao do atalho 1, mas com tipo = lista_para_nota, texto = Texto e formato = json.",
+        "Adicione \"Obter Valor do Dicionário\" (Get Dictionary Value): Valor para itens, em Conteúdo do URL.",
+        "Adicione \"Se\" (If): Valor do Dicionário tem algum valor. Dentro dele, \"Repetir com Cada\" com o Valor do Dicionário e, dentro da repetição, a ação do Notas que acrescenta um item de lista (Append Checklist Item): o Item Repetido, na Nota encontrada no começo.",
+        "Depois de \"Fim da Repetição\", ainda dentro do Se, adicione \"Executar Atalho\" → Nota para o RAC. Assim a lista daqui já fica igual à nota.",
+        "Toque em ▶ uma vez para testar. Depois, na aba Automação: App → Notas → \"Está Aberto\" → \"Executar Imediatamente\" → \"Executar Atalho\" → RAC para a nota. Monte só no seu iPhone: a nota é compartilhada, e em dois aparelhos o item pode entrar repetido."]]];
     passos.forEach(function(p){d.appendChild(h("h3",{class:"mbag",text:p[0]}));d.appendChild(h("ol",{class:"how"},p[1].map(function(t){return h("li",{text:t})})))});
     d.appendChild(h("p",{class:"sub",text:"Quando a nota fiscal da compra for lançada no Mercado, o que estiver nesta lista e aparecer na nota é riscado sozinho."}));
     return d}
@@ -159,7 +166,7 @@
       cb.onchange=function(){i.feito=cb.checked;i.feito_em=cb.checked?new Date().toISOString():null;desenharLista();listaOp({t:"lista",acao:"update",id:i.id,dados:{feito:i.feito,feito_em:i.feito_em}})};
       var rm=h("button",{type:"button",class:"listarm","aria-label":"Tirar "+i.item,text:"×"});
       rm.onclick=function(){COMPRAS.itens=COMPRAS.itens.filter(function(x){return x.id!==i.id});desenharLista();listaOp({t:"lista",acao:"delete",id:i.id})};
-      return h("li",{class:i.feito?"feito":null},h("label",null,cb,h("span",{class:"grow"},h("span",{class:"listat",text:i.item}),listaPeloRac(i.id)?h("span",{class:"lista-rac",title:"Posto pelo RAC (estoque da casa)",text:"pelo RAC"}):null,i.nota_chave&&i.nota_feito!==i.feito?h("span",{class:"lista-rac",title:"Na nota do iPhone ainda está "+(i.nota_feito?"marcado":"sem marcar"),text:i.feito?"marcado só aqui":"desmarcado só aqui"}):null,i.qtd?h("span",{class:"listaq",text:i.qtd}):null)),i.nota_chave?null:rm)}
+      return h("li",{class:i.feito?"feito":null},h("label",null,cb,h("span",{class:"grow"},h("span",{class:"listat",text:i.item}),listaPeloRac(i.id)?h("span",{class:"lista-rac",title:"Posto pelo RAC (estoque da casa)",text:"pelo RAC"}):null,i.nota_chave&&i.nota_feito!==i.feito?h("span",{class:"lista-rac",title:"Na nota do iPhone ainda está "+(i.nota_feito?"marcado":"sem marcar"),text:i.feito?"marcado só aqui":"desmarcado só aqui"}):null,i.qtd?h("span",{class:"listaq",text:i.qtd}):null)),i.nota_chave?null:listaEspera(i)?listaLiberar(i):null,i.nota_chave?null:rm)}
     if(!l.length){box.appendChild(h("p",{class:"empty",text:COMPRAS.tipo==="compra"?"Lista vazia. O que está faltando?":"Nenhuma tarefa. 🎉"}));return}
     var g=NUCLEO.lstGrupos(l),colar=$("#listacolar");if(colar)colar.hidden=g.temNota;
     if(COMPRAS.tipo==="compra"&&g.temNota){listaDaNota(box,g,linha);return}
@@ -167,16 +174,24 @@
     if(feitos.length){var lim=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Limpar "+(COMPRAS.tipo==="compra"?"o que já está no carrinho":"as feitas")+" ("+feitos.length+")"});
       lim.onclick=function(){var ids=feitos.map(function(i){return i.id});COMPRAS.itens=COMPRAS.itens.filter(function(x){return ids.indexOf(x.id)<0});desenharLista();ids.forEach(function(id){listaOp({t:"lista",acao:"delete",id:id})})};
       box.appendChild(h("h3",{class:"mbag",text:(COMPRAS.tipo==="compra"?"No carrinho":"Feitas")+" ("+feitos.length+")"}));box.appendChild(h("ul",{class:"listaul"},feitos.map(linha)));box.appendChild(h("div",{class:"vfil"},lim))}}
+  /* Do RAC para a nota (30/12/2026): só depois que o atalho "RAC para a nota" rodou uma vez (o servidor grava pessoal.notaEnvio). Só o dono: a chave dos atalhos é dele */
+  function listaEnvia(){return isOwner()&&!!(PESSOAL.notaEnvio||{}).quando}
+  function listaLiberados(){return (PESSOAL.notaEstoque||{}).ids||[]}
+  function listaEspera(i){return listaEnvia()&&!i.feito&&NUCLEO.notaEspera(i.id,PESSOAL.estoqueAuto,listaLiberados())}
+  function listaLiberar(i){var b=rkBtn("ter","Pôr na nota",{"aria-label":"Pôr "+i.item+" na nota"});
+    b.onclick=function(){pessoalGravar("notaEstoque",{ids:listaLiberados().concat(i.id).slice(-60)});listaAviso(i.item+" vai para a nota no próximo envio.");desenharLista()};return b}
   /* a nota do iPhone manda (111): o que falta, por seção; o que só existe aqui (com copiar, para colar na nota); e o já marcado, recolhido */
   function listaDaNota(box,g,linha){
     var q=(PESSOAL.notaLista||{}).quando,d=q?new Date(q):null,dois=function(n){return ("0"+n).slice(-2)},falta=g.nota.reduce(function(s,x){return s+x.itens.length},0),
-      ul=function(l){return h("ul",{class:"listaul"},l.map(linha))};
-    box.appendChild(h("p",{class:"rac-t-sec",text:"Igual à nota \"Lista de compras\" do iPhone"+(d?", lida em "+dois(d.getDate())+"/"+dois(d.getMonth()+1)+" às "+dois(d.getHours())+":"+dois(d.getMinutes()):"")+". Para acrescentar ou tirar, use a nota: o que você adiciona aqui fica só no RAC."}));
+      ul=function(l){return h("ul",{class:"listaul"},l.map(linha))},envia=listaEnvia();
+    box.appendChild(h("p",{class:"rac-t-sec",text:"Igual à nota \"Lista de compras\" do iPhone"+(d?", lida em "+dois(d.getDate())+"/"+dois(d.getMonth()+1)+" às "+dois(d.getHours())+":"+dois(d.getMinutes()):"")+(envia?". O que você adiciona aqui vai para a nota; para tirar, use a nota.":isOwner()?". Para acrescentar ou tirar, use a nota: o que você adiciona aqui fica só no RAC.":". Para acrescentar ou tirar, use a nota.")}));
     if(!falta)box.appendChild(rkEstado("vazio","Nada a comprar na nota."));
     g.nota.forEach(function(x){if(x.secao)box.appendChild(h("h3",{class:"mbag",text:x.secao+" ("+x.itens.length+")"}));box.appendChild(ul(x.itens))});
     if(g.rac.length){
       var cp=rkBtn("sec","Copiar para colar na nota");
       cp.onclick=function(){var t=g.rac.map(function(i){return i.item+(i.qtd?" "+i.qtd:"")}).join("\n");
         Promise.resolve().then(function(){return navigator.clipboard.writeText(t)}).then(function(){cp.textContent="✓ Copiado"},function(){listaAviso("Não consegui copiar neste aparelho.")})};
-      box.appendChild(h("h3",{class:"mbag",text:"Só no RAC ("+g.rac.length+")"}));box.appendChild(h("p",{class:"rac-t-legenda",text:"Isto não está na nota: veio daqui, da Siri ou do estoque da casa."}));box.appendChild(ul(g.rac));box.appendChild(h("div",{class:"vfil"},cp))}
+      box.appendChild(h("h3",{class:"mbag",text:"Só no RAC ("+g.rac.length+")"}));box.appendChild(h("p",{class:"rac-t-legenda",text:envia?(g.rac.every(listaEspera)?"Sugestão do estoque da casa só vai para a nota se você tocar em Pôr na nota.":"Vai para a nota quando o atalho rodar: ao abrir o app Notas ou pelo botão."+(g.rac.some(listaEspera)?" Sugestão do estoque da casa só vai se você tocar em Pôr na nota.":"")):"Isto não está na nota: veio daqui, da Siri ou do estoque da casa."}));box.appendChild(ul(g.rac));
+      var mandar=envia&&/iPhone|iPad/.test(navigator.userAgent)&&!g.rac.every(listaEspera)?h("a",{class:"rac-btn rac-btn--pri",href:"shortcuts://run-shortcut?name="+encodeURIComponent("RAC para a nota"),text:"Mandar para a nota agora"}):null;
+      box.appendChild(h("div",{class:"vfil"},mandar,cp))}
     if(g.feitos.length)box.appendChild(h("details",{class:"lista-feitos"},h("summary",{text:"Já marcados ("+g.feitos.length+")"}),ul(g.feitos)))}

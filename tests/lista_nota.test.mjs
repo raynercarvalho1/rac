@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
-import { notaLista } from "../supabase/functions/garmin/nucleo_lista.js";
+import { notaFalta, notaLista } from "../supabase/functions/garmin/nucleo_lista.js";
 import { pular, abrirApp } from "./_app_simulado.mjs";
 createRequire(import.meta.url)("../nucleo.js");
 const N = globalThis.RACnucleo, ler = (a) => fs.readFileSync(new URL("../" + a, import.meta.url), "utf8").replace(/\r\n/g, "\n");
@@ -49,8 +49,22 @@ test("111: a nota manda sem mexer no que é só do RAC; marca feita no site fica
   await assert.rejects(q("select public.lista_nota_sincronizar($1, '{}')", [R])); const p = await q("select has_function_privilege(r, 'public.lista_nota_sincronizar(uuid,jsonb)', 'execute') ok from unnest(array['anon','authenticated','service_role']) r"); assert.deepEqual(p.map((x) => x.ok), [false, false, true]);
 });
 
+test("do RAC para a nota: vai o que falta nela; o que já está em aberto não repete; sugestão do estoque espera o toque; nota ilegível não recebe nada", () => {
+  const soltos = [{ id: "a", item: "Pilha AA", qtd: "4" }, { id: "b", item: "LEITE" }, { id: "c", item: "Café" }, { id: "d", item: "Presunto" }, { id: "e", item: "pilha aa", qtd: "4" }, { id: "f", item: " Pano\nde prato " }], est = { presunto: { id: "d", em: "2026-12-20" } };
+  const r = N.notaFalta(NOTA, soltos, est, []); assert.deepEqual(r, { valida: true, itens: ["Pilha AA 4", "Café", "Pano de prato"] }, "Leite já está em aberto; Café está marcado na nota e foi pedido de novo"); assert.deepEqual(notaFalta(NOTA, soltos, est, []), r, "o servidor decide igual");
+  assert.deepEqual(N.notaFalta(NOTA, soltos, est, ["d"]).itens, ["Pilha AA 4", "Café", "Presunto", "Pano de prato"], "liberado pela pessoa");
+  const depois = NOTA + "\n" + r.itens.map((x) => "- [ ] " + x).join("\n"); assert.deepEqual(N.notaFalta(depois, soltos, est, []).itens, [], "rodar de novo não repete, mesmo antes da leitura da nota");
+  for (const x of ["", "Lista de compras", "Mala da viagem\n- [ ] Passaporte"]) assert.deepEqual(N.notaFalta(x, soltos, est, []), { valida: false, itens: [] });
+  assert.deepEqual(N.notaFalta(NOTA, null, null, null).itens, []); assert.equal(N.notaEspera("d", est, []), true); assert.equal(N.notaEspera("a", est, []), false);
+});
+
+test("função: o envio para a nota só lê a Lista, e sempre devolve uma lista de itens", () => {
+  const t = ler("supabase/functions/garmin/index.ts"), b = t.slice(t.indexOf('corpo.tipo === "lista_para_nota"'), t.indexOf('corpo.tipo === "acabando"')); assert.ok(b.length > 500);
+  assert.doesNotMatch(b, /rpc\(|from\("lista"\)\.(insert|update|delete|upsert)|console\.|"erros"|resp\(/); assert.ok(b.indexOf("!r.valida") < b.indexOf("upsert")); assert.match(b, /itens: \[\], mensagem/);
+});
+
 test("função: a leitura ruim responde erro e não grava; nada do texto da nota vai para os registros", () => {
-  const t = ler("supabase/functions/garmin/index.ts"), b = t.slice(t.indexOf('corpo.tipo === "lista_notas"'), t.indexOf('corpo.tipo === "acabando"'));
+  const t = ler("supabase/functions/garmin/index.ts"), b = t.slice(t.indexOf('corpo.tipo === "lista_notas"'), t.indexOf('corpo.tipo === "lista_para_nota"'));
   assert.ok(b.indexOf("!nota.valida") > 0 && b.indexOf("!nota.valida") < b.indexOf("lista_nota_sincronizar")); assert.doesNotMatch(b, /console\.|"erros"/); assert.doesNotMatch(t, /notaVista/);
 });
 
@@ -65,5 +79,22 @@ for (const [tema, papel] of [["light", "dono"], ["dark", "casa"]]) test(`Lista n
     await b.locator("summary").tap(); assert.equal(await b.getByText("marcado só aqui").isVisible(), true);
     if (process.env.RAC_FOTO) { await pag.locator("#lista-view").scrollIntoViewIfNeeded(); await pag.screenshot({ path: `${process.env.RAC_FOTO}/lista-${tema}.png`, fullPage: true }); }
     await b.locator(".listaul").first().locator("input").first().tap(); await b.getByText("Já marcados (4)").waitFor(); assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});
+
+const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
+for (const [nome, papel, ligado, iphone, tema] of [["ligado, iPhone", "dono", true, true, "light"], ["ligado, iPhone", "dono", true, true, "dark"], ["ligado, computador", "dono", true, false, "light"], ["ainda não montado", "dono", false, true, "light"], ["Fernanda", "casa", true, true, "light"]]) test(`Lista para a nota (${nome}, ${tema}): botão, sugestão do estoque e copiar`, { skip: pular, timeout: 90000 }, async () => {
+  const lista = [{ id: "n1", tipo: "compra", item: "Leite", feito: false, nota_chave: "leite", nota_feito: false, ordem: 0 }, { id: "r1", tipo: "compra", item: "Pilha AA", qtd: "4", feito: false }, { id: "r2", tipo: "compra", item: "Presunto Fictício Fatiado Extra Kg", feito: false }];
+  const hoje = new Date().toISOString().slice(0, 10), pessoal = [{ chave: "notaLista", valor: { quando: "2026-12-23T00:09:00Z" } }, { chave: "estoqueAuto", valor: { presunto: { id: "r2", em: hoje, ultima: hoje } } }, ...(ligado ? [{ chave: "notaEnvio", valor: { quando: "2026-12-30T10:00:00Z", itens: 1 } }] : [])];
+  const { pag, erros, fechar } = await abrirApp({ tema, papel, largura: 440, altura: 956, hash: "#lista", tabelas: { lista, pessoal: papel === "dono" ? pessoal : [] }, contexto: { isMobile: true, hasTouch: true, ...(iphone ? { userAgent: IPHONE } : {}) } });
+  try {
+    const b = pag.locator("#listabox"), envia = ligado && papel === "dono"; await b.getByText("Só no RAC (2)").waitFor({ timeout: 20000 });
+    const manda = b.getByText("Mandar para a nota agora"), por = b.getByRole("button", { name: "Pôr Presunto Fictício Fatiado Extra Kg na nota" });
+    assert.equal(await manda.count(), envia && iphone ? 1 : 0); assert.equal(await por.count(), envia ? 1 : 0); assert.equal(await b.getByText("Copiar para colar na nota").count(), 1);
+    assert.equal(/fica só no RAC/.test(await b.innerText()), papel === "dono" && !ligado);
+    if (envia && iphone) assert.equal(await manda.getAttribute("href"), "shortcuts://run-shortcut?name=RAC%20para%20a%20nota");
+    if (process.env.RAC_FOTO) await pag.screenshot({ path: `${process.env.RAC_FOTO}/nota-${papel}-${ligado}-${iphone}-${tema}.png`, fullPage: true });
+    if (envia) { assert.ok((await por.boundingBox()).height >= 44); await por.tap(); assert.equal(await por.count(), 0); assert.deepEqual(await pag.evaluate(() => PESSOAL.notaEstoque), { ids: ["r2"] }); }
+    assert.equal(await pag.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0); assert.deepEqual(erros, []);
   } finally { await fechar(); }
 });

@@ -717,3 +717,10 @@ Migrations 116 e 117; `js/viagens.js`, `nucleo.js` (`vi*`), função `viagens`, 
 - **A renovação é calculada, sem gravar lembrete.** **Motivo:** o lembrete gravado valia para uma data só; calculada, avisa todo ciclo e para sozinha quando a assinatura é encerrada.
 - **Sem tabela nova (`pessoal.assinaturas`).** **Motivo:** são poucas linhas, de uma pessoa só, e a chave já é fechada ao dono.
 - **Nota lida pode ficar sem entrada na Central Fiscal, com volta.** **Motivo:** pedido do dono; a nota gravada é imutável, então a recusa precisa acontecer antes de gravar.
+
+## 47. Lista de compras vai para a nota do iPhone (30/12/2026)
+`js/lista.js`, `nucleo.js` (`notaFalta`), função `garmin` (`lista_para_nota`), `docs/atalhos-iphone.md`. Três decisões do dono em 30/12/2026; muda em parte a de 23/12/2026 ("nada do RAC muda a nota"). A nota continua mandando.
+- **Envia ao abrir o Notas e por um botão no site.** **Motivo:** é quando a pessoa vai olhar a nota; o site não consegue escrever no Notas, só um atalho do iPhone.
+- **O que a pessoa pôs vai direto; a sugestão do estoque espera o toque.** **Motivo:** não encher a nota compartilhada de palpite.
+- **Só no iPhone do dono.** **Motivo:** a Fernanda já vê a nota compartilhada, e em dois aparelhos o item poderia repetir.
+- **O servidor compara com o texto da nota, sem guardar o que enviou.** **Motivo:** marcar como enviado perderia o item se o iPhone falhasse no meio.

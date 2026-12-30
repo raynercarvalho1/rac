@@ -7,7 +7,7 @@ import fs from "node:fs";
 export const SAIDAS = {
   "supabase/functions/garmin/nucleo_compras.js": ["cuCanaisValidos", "cuDeNotas", "cuDeOnline", "cuDeDelivery", "cuUnificar", "cuSemanaAviso", "coDeBanco"],
   "supabase/functions/garmin/nucleo_agenda.js": ["agendaAviso", "agendaCalendario", "lembAvisoCorpo"],
-  "supabase/functions/garmin/nucleo_lista.js": ["notaLista"],
+  "supabase/functions/garmin/nucleo_lista.js": ["notaLista", "notaFalta"],
   "supabase/functions/garmin/nucleo_napper.js": ["napperArquivo"],
   "supabase/functions/garmin/nucleo_exif.js": ["memExif"],
   "supabase/functions/rac-arquivos/nucleo_exif.js": ["memExif"],

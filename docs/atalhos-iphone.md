@@ -15,6 +15,7 @@ Em todos: ação **"Obter Conteúdo do URL"** com o Endereço da tela de chave, 
 |---|---|---|---|
 | Lista RAC | "E aí Siri, Lista RAC" → "leite, pão e café" | `lista_add` | Itens entram na Lista de compras (sem repetir o que já está aberto) |
 | Nota para o RAC | automação ao fechar o Notas | `lista_notas` | A Lista fica **igual à nota** (23/12/2026): entra, marca, desmarca e sai conforme ela, com as seções; o que é só do RAC não é tocado |
+| **RAC para a nota** (30/12/2026) | automação ao abrir o Notas, ou o botão da Lista | `lista_para_nota` | Devolve (JSON, `itens`) o que está só no RAC e falta na nota; o iPhone acrescenta cada um com caixinha |
 | **RAC anota** | "E aí Siri, RAC anota" → "precisamos comprar leite" | `captura` | O texto ditado entra em **Capturas** como pendente, para organizar depois; resposta "Anotado em Capturas do RAC." O mesmo texto repetido em 2 minutos não duplica |
 | O que está acabando | sem texto | `acabando` | Responde a lista do que deve estar acabando |
 | **Briefing do RAC** (Lote 9, 20/12/2026) | "E aí Siri, Briefing do RAC" | `briefing` | Responde o dia em frases para ouvir (ação "Falar Texto"): chuva, agenda de hoje e de amanhã, atrasados, o que deve estar acabando, a linha da Saúde da manhã, o último treino, a Caixa de entrada e alertas do Monitor. **Sem contas, boletos nem finanças** (decisão do dono). As seções seguem a Central de Notificações; só leitura, nada gravado. Regra em `montarBriefing` (`supabase/functions/garmin/resumos.ts`) |
@@ -45,7 +46,7 @@ No Inbox do RAC, ao ler uma mensagem, **"Guardar em Capturas"** cria uma referê
 
 ## Segurança
 - A chave é longa e aleatória; o RAC guarda só o hash (`pessoal.atalho`). Perdeu o iPhone: crie uma chave nova (a antiga para na hora).
-- O atalho nunca recebe dados de volta além da frase de confirmação.
+- O atalho recebe de volta só a resposta do que pediu: a confirmação, o briefing, o que está acabando ou os itens da Lista que faltam na nota.
 - Validação de cada atalho é no iPhone real; nada aqui foi provado só no Chromium.
 
 ## Napper pelo atalho (22/12/2026, ampliado em 30/12/2026)
@@ -60,5 +61,14 @@ O Napper não tem API, atalho nem envio automático: o toque em Exportar continu
 ## Nota para o RAC: a Lista espelha a nota (23/12/2026)
 Testado pelo dono no iPhone em 22/12/2026: o Atalhos entrega a nota com `- [ ]` e `- [x]`. Montagem: "Buscar Notas" (Nome contém Lista de compras, limite 1) → "Obter Texto da Entrada" (Nota) → "Obter Conteúdo do URL" com `tipo = lista_notas`, `formato = texto` e `texto` = Texto → automação "Notas está Fechado". Monte a partir da leitura da nota, não duplicando o "RAC guarda" (não funcionou para o dono). Basta o cabeçalho `x-rac-atalho`; `apikey` é dispensável nesta função. A chave atual pode ser copiada dos cabeçalhos do "RAC guarda".
 - **A nota manda** (`NUCLEO.notaLista`, `lista_nota_sincronizar`, migration 111). Só caixinhas viram item; a linha logo antes de uma caixinha é a seção; o resto da nota é ignorado e não é gravado. Item repetido vale como falta comprar.
-- **Nada do RAC muda a nota.** O que foi posto no site, pela Siri ou pelo estoque da casa aparece em "Só no RAC", com botão para copiar. Marcar no site vale até a marca mudar na nota ("marcado só aqui").
+- **O servidor nunca muda a nota.** O que foi posto no site, pela Siri ou pelo estoque da casa aparece em "Só no RAC", com botão para copiar; quem acrescenta na nota é o iPhone, pelo atalho "RAC para a nota" (abaixo). Marcar no site vale até a marca mudar na nota ("marcado só aqui").
 - **Leitura ruim não apaga:** texto vazio, só o título, de outra nota ou grande demais responde erro e a Lista fica como estava.
+
+## RAC para a nota: o caminho de volta (30/12/2026)
+**Ainda não provado no iPhone.** Depende da ação do Notas que acrescenta item de lista (Append Checklist Item, iOS 26), citada por site especializado e não pela página da Apple. Falta ver no aparelho se ela existe, se o item entra com caixinha e em que lugar da nota ele cai (a linha logo antes de uma caixinha vira a seção). Sem ela, fica o "Copiar para colar na nota".
+
+Montagem (também no site, Atalho 6): "Buscar Notas" → "Obter Texto da Entrada" → "Obter Conteúdo do URL" com `tipo = lista_para_nota`, `texto` = Texto e `formato = json` → "Obter Valor do Dicionário" (`itens`) → "Se" tem algum valor → "Repetir com Cada" → acrescentar item de lista na nota → fim da repetição → "Executar Atalho" Nota para o RAC. Automação: Notas "Está Aberto". Só no iPhone do dono: a nota é compartilhada.
+- **Não repete:** o servidor compara com o texto da nota na hora (`NUCLEO.notaFalta`) e não guarda o que já mandou. Item apagado da nota sai da Lista na leitura seguinte e não volta.
+- **Sugestão do estoque da casa espera o toque** em "Pôr na nota" (`pessoal.notaEstoque`). O que a pessoa pôs no site ou pela Siri vai direto.
+- **Só acrescenta:** marcar e apagar continuam sendo na nota.
+- O botão "Mandar para a nota agora" só aparece no iPhone do dono e depois que o atalho rodou uma vez (`pessoal.notaEnvio`, gravado pela função).

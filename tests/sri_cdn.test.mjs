@@ -42,7 +42,7 @@ test("C6 · a hash de cada biblioteca confere com o arquivo servido pela CDN", {
 });
 
 test("C6 · no navegador: cada biblioteca carrega com o SRI e é RECUSADA com hash errada", { skip: semRede || pular, timeout: 180000 }, async () => {
-  const { pag, fechar } = await abrirApp({ papel: "dono", tema: "light", largura: 440, altura: 956, hash: "#rachoje" });
+  const { pag, fechar } = await abrirApp({ rede: true, papel: "dono", tema: "light", largura: 440, altura: 956, hash: "#rachoje" });
   try {
     const r = await pag.evaluate(async (tab) => {
       const tenta = (src, integ) => new Promise((ok) => { const s = document.createElement("script"); s.integrity = integ; s.crossOrigin = "anonymous"; s.src = src + (integ.endsWith("X") ? "?x=1" : ""); s.onload = () => ok("carregou"); s.onerror = () => ok("recusou"); document.head.appendChild(s); });

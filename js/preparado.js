@@ -1,7 +1,7 @@
 /* Dia a Dia RAC — Preparado para você (Lote 6 da excelência, 22/12/2026). O alto da Caixa de entrada, só do dono (o Inbox é dele).
    Junta num lugar só o que os e-mails e as notas já permitem deixar pronto, pelas regras do NUCLEO.prepItens (sem IA):
    - devolução: a compra pela internet que chegou há até 7 dias e passou de R$ 100; o aviso entra na Agenda 2 dias antes do fim do prazo;
-   - assinatura que renova nos próximos 10 dias e viagem a confirmar (as linhas são as do cartão "Do seu e-mail", js/assinaturas.js);
+   - assinatura nova para confirmar (a confirmada mora na página Assinaturas), encerrada que cobrou de novo e viagem a confirmar (as linhas são as do cartão "Do seu e-mail", js/assinaturas.js);
    - notas do e-mail (leva à Central Fiscal) e garantias das notas (js/garantias.js).
    A linha do RAC Hoje vem da fonte leve (js/fonte-preparado.js). Nada é gravado sozinho: só o toque grava, sempre com Desfazer. O que já foi resolvido fica em pessoal.preparados. O texto do e-mail é lido pelo serviço do Inbox só para achar
    o valor da compra, e só o valor fica guardado, neste aparelho (rac-prep-valores), para não reler: abrir a tela não grava nada no banco. */
@@ -9,7 +9,7 @@
   function prepMarcar(id,sim){var l=prepFeitos().filter(function(x){return x!==id});if(sim)l.push(id);pessoalGravar("preparados",{feitos:l.slice(-300)})}
   function prepGuardar(id,v){var l=prepLidos();l[id]={valor:v||0};var ks=Object.keys(l);ks.slice(0,Math.max(0,ks.length-60)).forEach(function(k){delete l[k]});try{localStorage.setItem("rac-prep-valores",JSON.stringify(l))}catch(e){}}
   function prepMontar(ms){var p=asgPref(),f=PESSOAL.fiscalEmail;
-    return NUCLEO.prepItens({msgs:ms,hoje:hojeISO(),feitos:prepFeitos(),viagens:p.viagens,ignorar:p.ignorar,valores:prepLidos(),lembretes:PESSOAL.lembretes,notas:f&&f.feitos})}
+    return NUCLEO.prepItens({msgs:ms,hoje:hojeISO(),feitos:prepFeitos(),viagens:p.viagens,ignorar:p.ignorar,valores:prepLidos(),valoresAss:p.valores,assinaturas:PESSOAL.assinaturas,lembretes:PESSOAL.lembretes,notas:f&&f.feitos})}
   /* o valor da compra: no e-mail da entrega ou, se ele não diz, nos dois anteriores da mesma loja. Uma leitura por vez, até 4 compras; compra de até R$ 100 sai da lista */
   function prepValores(ms){var falta=prepMontar(ms).filter(function(i){return i.tipo==="devolucao"&&!i.lido}).slice(0,4);
     function ler(m){return inboxChamar("ler_mensagem",{conta_id:m.conta_id,pasta_id:m.pasta_id,uid:m.uid}).then(function(r){if(!r||!r.ok)throw new Error(NUCLEO.inbErroTexto(r&&r.erro));return NUCLEO.devValor(r.texto||"")})}
@@ -29,6 +29,8 @@
           var gar=h("div",{class:"gar-box"});alvo.appendChild(gar);garCartao(gar,regs||[],function(){})})}).then(null,function(e){logErro("preparado (garantias)",e)})}
   function prepLinha(i,explica){
     if(i.tipo==="assinatura")return asgLinha(i.a,null);
+    if(i.tipo==="cobrou")return h("li",{class:"asg-item"},h("div",{class:"asg-txt"},h("b",{class:"rac-t-cartao",text:i.item.nome+" mandou um recibo depois de encerrada"}),
+      h("span",{class:"rac-t-sec",text:"Chegou em "+dataBR(String(i.msg.recebida_em).slice(0,10))+". Confira se o cancelamento valeu."})),h("div",{class:"asg-acoes"},rkLink("sec","Ver em Assinaturas","#assinaturas"),rkLink("ter","Abrir recibo",asgLinkMsg(i.msg))));
     if(i.tipo==="viagem")return asgViagem(i.msg);
     if(i.tipo==="notas")return h("li",{class:"asg-item"},h("div",{class:"asg-txt"},h("b",{class:"rac-t-cartao",text:i.n===1?"1 nota fiscal no seu e-mail":i.n+" notas fiscais no seu e-mail"}),
       h("span",{class:"rac-t-sec",text:"A Central Fiscal lê a nota e deixa pronta para o “Estou de acordo”."})),h("div",{class:"asg-acoes"},h("a",{class:"rac-btn rac-btn--sec",href:"#fiscal",text:"Conferir as notas"})));

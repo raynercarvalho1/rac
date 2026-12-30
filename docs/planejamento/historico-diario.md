@@ -4546,3 +4546,23 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - O dono confere no iPhone o topo do Hoje em horários diferentes.
+
+## 30/12/2026 · Página Assinaturas e nota sem entrada
+
+### 1. O que fizemos
+
+- A retirada da folha "Se eu não puder ajudar" foi publicada pelo PR 369 e conferida no ar (site 2026-12-30.5).
+- Página **Assinaturas**, só do dono: confirma com um toque o que veio do e-mail, cadastra à mão, soma o gasto, mostra a previsão, busca recibos dos últimos 12 meses e separa as encerradas. A renovação entra na Agenda e no resumo da manhã 3 dias antes.
+- Correções na detecção: mês sem recibo não quebra mais o ritmo, aviso de falha não conta como recibo e cada serviço cobrado pela Google ou Apple aparece separado.
+- Central Fiscal: botão **Não dar entrada**, com Desfazer e a lista "Sem entrada".
+- Suíte completa rodada; os testes que fixavam o comportamento antigo foram atualizados. Página conferida no Chromium em 440 × 956, claro e escuro, com dados fictícios.
+
+### 2. O que estamos fazendo
+
+- Publicação do site 2026-12-30.6 pelo PR deste lote e, depois, da função `garmin`, que passa a ler as renovações no resumo da manhã. Sem migration.
+- Lista de compras para a nota do iPhone: levantamento feito, decisões com o dono. Nada construído.
+
+### 3. O que vamos fazer
+
+- O dono abre Assinaturas no iPhone, confirma as reais e toca em "Buscar recibos antigos" (a busca ainda não foi testada com a caixa dele).
+- Construir o envio da lista para a nota depois das respostas do dono.

@@ -901,7 +901,7 @@ async function agendaBase(adm: Sb, uid: string) {
   const regs = await todasAsLinhas((de, ate) => adm.from("registros").select("id,quem,tipo,data,titulo,valor,proxima,dados").eq("user_id", uid).order("data", { ascending: false }).order("id").range(de, ate));
   const { data: meds, error: eMed } = await adm.from("medicamentos").select("id,nome,quem,validade,situacao").eq("user_id", uid).in("situacao", ["guardado", "em_uso"]).not("validade", "is", null);
   if (eMed) throw new Error(eMed.message);
-  const { data: pes, error: ePes } = await adm.from("pessoal").select("chave,valor").eq("user_id", uid).in("chave", ["mba", "mbaLinks", "mbaFeito", "contas", "aniversarios", "lembretes", "candidaturas", "ultimoBackup"]);
+  const { data: pes, error: ePes } = await adm.from("pessoal").select("chave,valor").eq("user_id", uid).in("chave", ["mba", "mbaLinks", "mbaFeito", "contas", "assinaturas", "aniversarios", "lembretes", "candidaturas", "ultimoBackup"]);
   if (ePes) throw new Error(ePes.message);
   const pessoal: Record<string, any> = {}; for (const x of pes ?? []) pessoal[x.chave] = x.valor;
   return { regs, meds: meds ?? [], pessoal };

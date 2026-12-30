@@ -69,7 +69,8 @@
   acaoDeclarar("financas","Finanças",[
     {id:"mfi-lancamento",rot:"Lançamento",desc:"Despesa ou receita",ico:"financas",rota:"minhas-financas",ir:"pedir:#minhas-financas:lancamento",telas:["minhas-financas","financas"],dest:["minhas-financas","*"],ordem:10},
     {id:"mfi-importar",rot:"Importar extrato",desc:"OFX ou CSV, em conta ou cartão manual",ico:"financas",rota:"minhas-financas",ir:"pedir:#minhas-financas:importar",telas:["minhas-financas"],dest:["minhas-financas"],ordem:20},
-    {id:"fnc-conta",rot:"Conta a pagar",desc:"Luz, água, escola…",ico:"financas",rota:"financas",ir:"pedir:#financas:conta",telas:["financas"],dest:["financas"],ordem:30}]);
+    {id:"fnc-conta",rot:"Conta a pagar",desc:"Luz, água, escola…",ico:"financas",rota:"financas",ir:"pedir:#financas:conta",telas:["financas"],dest:["financas"],ordem:30},
+    {id:"mas-nova",rot:"Assinatura",desc:"Streaming, app, clube…",ico:"assinaturas",rota:"assinaturas",ir:"pedir:#assinaturas:nova",telas:["assinaturas"],dest:["assinaturas"],ordem:40}]);
 
   acaoDeclarar("inbox","Inbox",[
     {id:"inb-responder",rot:"Responder",rotCtx:"Responder · {nome}",ico:"documentos",rota:"inbox",ctx:"mensagem",soCtx:true,ir:'clique:#inbox .inb-acoes button[aria-label="Responder"]',telas:["inbox"],dest:["inbox"],ordem:5},

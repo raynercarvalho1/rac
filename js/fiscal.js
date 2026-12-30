@@ -154,7 +154,7 @@
     c.appendChild(fxAvisosFrente(n,r));
     if(repetida)c.appendChild(h("div",{class:"fxaviso",text:"Esta nota já apareceu neste lote: provável arquivo repetido."}));
     c.appendChild(fxItensLista(n.itens||[]));
-    if(r.arquivo||r.ia)c.appendChild(fxBlocoConfirmar(r));
+    if(r.arquivo||r.ia){r.dispBox=fxDispensar(r,c);c.appendChild(fxBlocoConfirmar(r));c.appendChild(r.dispBox)}
     if(r.ia)c.appendChild(fxEditor(r,c));
     var d=h("details",{class:"fxdetalhes"});d.appendChild(h("summary",{text:"Detalhes"}));
     if(n.situacao!=="pendente")d.appendChild(fxLinha("Situação fiscal",(NUCLEO.NF_SITUACOES[n.situacao]||n.situacao)+(n.situacao==="cancelada"||n.situacao==="rejeitada"?" — não vale como compra":"")));
@@ -367,7 +367,7 @@
         return {estado:"incerto",mensagem:"O banco respondeu que atualizou, mas não confirmei a nova situação ao reler a nota. Confira na lista."}},function(){return {estado:"incerto",mensagem:"O banco respondeu que atualizou, mas não consegui reler a nota agora. Confira na lista."}})
     },function(e){return {estado:"erro",mensagem:"Não atualizei: "+fxMsgErro(e)}})}
   /* ---------- Confirmação única (docs/fiscal.md, "Redesenho"): "Estou de acordo" grava a nota na Central Fiscal e lança a compra no Mercado numa chamada só (RPC nota_fiscal_confirmar, migration 059).
-     A situação fiscal NÃO impede a entrada (autorizada, pendente e contingência entram; cancelada e rejeitada não). Nunca cria despesa. Sem o clique nada é enviado nem gravado: não existe botão, tela ou estado de recusa. ---------- */
+     A situação fiscal NÃO impede a entrada (autorizada, pendente e contingência entram; cancelada e rejeitada não). Nunca cria despesa. Sem o clique nada é enviado nem gravado. "Não dar entrada" (30/12/2026) só tira a nota da frente: não grava recusa no banco. ---------- */
   /* retoma uma entrada já confirmada ("Tentar de novo": sem nova leitura nem nova confirmação) ou, com decisoes, lança uma nota antiga depois do "Estou de acordo" dela. Só diz que entrou depois de o banco responder e a compra ser lida de volta. */
   function fxEntradaMercado(notaId,nota,decisoes){
     var args={p_nota_id:notaId};if(decisoes){args.p_concordo=true;args.p_decisoes=decisoes}
@@ -419,6 +419,17 @@
   /* o único botão de confirmação humana. Só existe quando há condição real para registrar: dados essenciais, conta que fecha, nota não cancelada/rejeitada, sem conflito de chave e sem duplicidade. A confiança da IA só informa. */
   /* o rascunho das notas escolhidas (RAC Mobile · Lote 4) sai quando toda nota lida já foi decidida no banco (gravada, já existia ou duplicada) */
   function fxRascAvaliar(){var l=(FX.lote||[]).filter(function(r){return r.nota});if(FX.rasc&&l.length&&l.every(function(r){return r.confirmado||r.decidido}))FX.rasc.limpar()}
+  /* "Não dar entrada" (pedido do dono, 30/12/2026): a nota que a pessoa não quer lançar sai da frente, nada é gravado na Central nem no Mercado e há Desfazer.
+     Nota do e-mail (só o dono): a escolha fica guardada (js/fiscal-email.js, fxeDispensar), a mesma nota não volta na próxima visita e pode ser trazida de volta depois. */
+  function fxDispensar(r,c){var bt=h("button",{type:"button",class:"rac-btn rac-btn--ter fx-nao",text:"Não dar entrada"}),box=h("div",{class:"vfil"},bt);
+    if(r.confirmado)box.hidden=true;
+    bt.onclick=function(){if(r.salvando||r.confirmado)return;var de=typeof fxeDispensar==="function"&&fxeDispensar(r);fxDispensada(r,c,de)};
+    return box}
+  function fxDispensada(r,c,doEmail){var n=r.nota,V=n.valores||{},de=h("button",{type:"button",class:"rac-btn rac-btn--ter",text:"Desfazer"}),filhos=Array.prototype.slice.call(c.children),antes=filhos.map(function(x){return x.hidden});
+    r.decidido=true;fxRascAvaliar();filhos.forEach(function(x){x.hidden=true});
+    var av=h("div",{class:"fx-dispensada",role:"status"},h("p",{class:"rac-t-sec",text:"Sem entrada: "+((n.emitente||{}).nome||"nota sem nome")+(V.total!=null?" · "+fxMoeda(V.total):"")+". Nada foi gravado"+(doEmail?" e ela não aparece mais aqui.":".")}),de);
+    de.onclick=function(){if(typeof fxeVoltar==="function")fxeVoltar(r);r.decidido=false;filhos.forEach(function(x,i){x.hidden=antes[i]});c.removeChild(av)};
+    c.appendChild(av)}
   function fxBlocoConfirmar(r){
     var n=r.nota,ia=r.ia,box=h("div",{class:"fxsalvar"}),st=h("p",{class:"sub",role:"status"}),av=h("div"),pv=h("div"),
       btn=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Estou de acordo"}),bw=h("div",{class:"vfil"},btn),
@@ -432,7 +443,7 @@
       (r.dupAvisos||[]).forEach(function(a){av.appendChild(h("div",{class:"fxaviso",text:a}))});
       dec.avisos_dup.forEach(function(a){av.appendChild(h("div",{class:"fxaviso",text:a}))});
       if(dec.bloqueios_dup.length){dec.bloqueios_dup.forEach(function(b){av.appendChild(h("div",{class:"fxaviso fxbloq",text:b+" Nada será enviado."}))});
-        var at=ia&&r.dup&&r.dup.atualizar_situacao;if(at)av.appendChild(fxBotaoAtualizarDup(r,at));btn.hidden=true;if(typeof fxeResolvido==="function")fxeResolvido(r);return}
+        var at=ia&&r.dup&&r.dup.atualizar_situacao;if(at)av.appendChild(fxBotaoAtualizarDup(r,at));btn.hidden=true;if(typeof fxeResolvido==="function")fxeResolvido(r);if(r.dispBox)r.dispBox.hidden=true;return}
       if(r.entrada)pv.appendChild(fxResumoEntrada(r.entrada));
       if(r.entradaAviso)av.appendChild(h("div",{class:"fxaviso",text:r.entradaAviso}));
       btn.disabled=false}
@@ -444,8 +455,8 @@
       (ia?fxSalvarDoc(r,entrada):fxSalvar(r,true,entrada)).then(function(x){
         var c=x.confirmar||null;
         if(x.estado==="erro"||x.estado==="invalido"||x.estado==="ocupado"){st.className="qrwarn";st.textContent="⚠ "+x.mensagem;btn.disabled=false;return}
-        if(!c||!c.gravada){st.className="qrwarn";st.textContent="ℹ "+x.mensagem;btn.hidden=true;r.decidido=true;fxRascAvaliar();if(typeof fxeResolvido==="function")fxeResolvido(r);return}
-        r.confirmado={texto:x.mensagem,conf:c,notaId:c.id,nota:{id:c.id,situacao:n.situacao}};fxRascAvaliar();
+        if(!c||!c.gravada){st.className="qrwarn";st.textContent="ℹ "+x.mensagem;btn.hidden=true;r.decidido=true;if(r.dispBox)r.dispBox.hidden=true;fxRascAvaliar();if(typeof fxeResolvido==="function")fxeResolvido(r);return}
+        r.confirmado={texto:x.mensagem,conf:c,notaId:c.id,nota:{id:c.id,situacao:n.situacao}};if(r.dispBox)r.dispBox.hidden=true;fxRascAvaliar();
         if(FX.recarregar)FX.recarregar();
         var novo=fxResultadoBloco(r.confirmado);bw.hidden=true;btn.hidden=true;st.textContent="";if(typeof fxePosGravar==="function")fxePosGravar(r,n,novo);
         if(box.parentNode&&box.parentNode.replaceChild)box.parentNode.replaceChild(novo,box);else box.appendChild(novo)})};
@@ -600,7 +611,7 @@
     if(pl.excedeu)corpo.appendChild(fxCartao({nome:"Muitos arquivos",erro:"Só os 20 primeiros XML foram lidos."},false));
     return pl.tarefas.reduce(function(p,t,i){return p.then(function(){
       st.textContent="Lendo "+(i+1)+" de "+total+(t.tipo==="xml"?"":" (a IA lê um documento por vez; pode levar cerca de um minuto)")+"…";
-      return fxLerTarefa(t).then(function(r){var k=r.nota&&r.nota.chave,rep=!!(k&&vistas[k]);if(k)vistas[k]=1;lista.push(r);corpo.appendChild(fxCartao(r,rep))},
+      return fxLerTarefa(t).then(function(r){var k=r.nota&&r.nota.chave,rep=!!(k&&vistas[k]);if(k)vistas[k]=1;lista.push(r);var ca=fxCartao(r,rep);corpo.appendChild(ca);if(r.nota&&typeof fxeJaDispensada==="function"&&fxeJaDispensada(r))fxDispensada(r,ca,true)},
         function(e){corpo.appendChild(fxCartao({nome:"documento",erro:"Não consegui ler: "+(e&&e.message||e)},false))})})},Promise.resolve()).then(function(){
       var ok=lista.filter(function(r){return r.nota}).length;FX.lote=lista;
       st.textContent=ok?ok+(ok===1?" nota lida":" notas lidas")+" de "+total+". Confira cada uma e clique em “Estou de acordo”: nada foi gravado ainda.":"Nenhuma nota foi lida. Veja os avisos abaixo.";return lista})}

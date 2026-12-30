@@ -28,7 +28,7 @@
         if(r&&r.error){falhou("backup",r.error.message||r.error);return null}
         return {lido:true,ultimo:r&&r.data&&r.data[0]&&r.data[0].name.slice(0,10)}},function(e){falhou("backup",e);return null});
       return pBk.then(function(bk){var m=dono?fonteMbaDados():{};
-        return {eventos:NUCLEO.viNaAgenda(NUCLEO.agendaItens({hoje:hoje,dono:dono,regs:regs,fam:FAM,ico:AGENDA_ICO,tipoInfo:tipoInfo,aulas:m.aulas,avals:m.avals,fin:m.fin,contas:dono?NUCLEO.ctAgenda(PESSOAL.contas,hoje):[],remedios:NUCLEO.medAgenda(meds,hoje),
+        return {eventos:NUCLEO.viNaAgenda(NUCLEO.agendaItens({hoje:hoje,dono:dono,regs:regs,fam:FAM,ico:AGENDA_ICO,tipoInfo:tipoInfo,aulas:m.aulas,avals:m.avals,fin:m.fin,contas:dono?NUCLEO.ctAgenda(PESSOAL.contas,hoje):[],assinaturas:dono?NUCLEO.assAgenda(PESSOAL.assinaturas,hoje):[],remedios:NUCLEO.medAgenda(meds,hoje),
           aniversarios:dono?withDates():[],lembretes:PESSOAL.lembretes,candidaturas:PESSOAL.candidaturas,ultimoBackup:PESSOAL.ultimoBackup,backup:bk}),vias,hoje),falhas:falhas}})})}
   /* a fonte: {v: os eventos}; a leitura que falhou e não deixou nada é falha da fonte; a parcial segue, marcada (parcial e falhas) */
   fonteRegistrar("agenda",function(){return agendaColetarLeitura().then(function(r){

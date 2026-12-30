@@ -1,11 +1,11 @@
-// Lote 8 da excelência (22/12/2026): cópia cifrada no Cloudflare R2, ensaio de restauração e folha de continuidade. Criptografia de verdade; R2 e dados falsos.
+// Lote 8 da excelência (22/12/2026): cópia cifrada no Cloudflare R2 e ensaio de restauração. Criptografia de verdade; R2 e dados falsos.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { pular, abrirApp } from "./_app_simulado.mjs";
 import * as C from "../supabase/functions/garmin/copia.ts";
 const ler = (a) => fs.readFileSync(new URL("../" + a, import.meta.url), "utf8");
-const site = new Function("hojeISO", ler("js/copia.js") + "\nreturn {copGerar,copLerChave,copAbrir,copId,cntSuspeito,copAbridor};")(() => "2026-12-22");
+const site = new Function("hojeISO", ler("js/copia.js") + "\nreturn {copGerar,copLerChave,copAbrir,copId,copAbridor};")(() => "2026-12-22");
 const TEXTO = JSON.stringify({ versao: 1, tabelas: { lista: [{ id: 1, item: "pão com acento ✓" }] }, falhas: [] });
 const CONF = { conta: "a".repeat(32), chave: "C".repeat(32), segredo: "S".repeat(64), balde: "rac-backup" };
 
@@ -52,12 +52,7 @@ test("configuração: sem os quatro segredos certos nada sai; a rotina e os pedi
   const i = T.indexOf("async function atender"); assert.ok(T.indexOf('"copia_baixar"].includes', i) > T.indexOf("faça login no site", i), "só depois do login"); assert.doesNotMatch(ler("js/copia.js"), /Storage\.setItem|COPIA_R2_SECRET_ACCESS_KEY["']?\s*:/);
 });
 
-test("folha de continuidade: recusa o que parece senha, CPF ou cartão; aceita telefone e texto comum", () => {
-  for (const t of ["senha: abc123", "PIN = 4321", "senha 1234", "PIN 4321", "Senha: abacaxi", "cpf 12345678909", "código do cofre: 99-88", "cpf 123.456.789-09", "4111 1111 1111 1111"]) assert.ok(site.cntSuspeito(t), t);
-  for (const t of ["Maria (irmã) 15 99999-0000", "Senhas no app Senhas do iPhone", "15999990000", "O código do cofre está com a Fernanda", "Luz vence dia 10, débito automático", ""]) assert.ok(!site.cntSuspeito(t), t);
-});
-
-for (const tema of ["light", "dark"]) test(`Segurança no iPhone (${tema}): a chave só vale depois de conferir o arquivo; o ensaio abre a cópia; a folha imprime`, { skip: pular, timeout: 120000 }, async () => {
+for (const tema of ["light", "dark"]) test(`Segurança no iPhone (${tema}): a chave só vale depois de conferir o arquivo; o ensaio abre a cópia`, { skip: pular, timeout: 120000 }, async () => {
   const { pag, erros, fechar } = await abrirApp({ tema, largura: 440, altura: 956, hash: "#seguranca", tabelas: { pessoal: [] }, contexto: { isMobile: true, hasTouch: true } });
   try {
     pag.on("dialog", (d) => d.accept()); const c = pag.locator(".seg-copia"); await c.getByRole("button", { name: "Criar a chave" }).waitFor({ timeout: 30000 });
@@ -73,9 +68,7 @@ for (const tema of ["light", "dark"]) test(`Segurança no iPhone (${tema}): a ch
     await pag.evaluate((b) => { window.__copia = b; copDesenhar(document.querySelector(".seg-copia .rac-pilha"), SEG.areaRestaurar, null); }, [...u]); await c.getByRole("button", { name: "Ensaiar" }).waitFor();
     if (process.env.RAC_FOTO) await pag.screenshot({ path: `${process.env.RAC_FOTO}/copia-pronta-${tema}.png` });
     await c.locator("li input[type=file]").setInputFiles({ name: "chave.txt", mimeType: "text/plain", buffer: Buffer.from(arq) }); await pag.waitForFunction(() => window.__previa); assert.equal((await pag.evaluate(() => window.__previa)).json.tabelas.lista[0].item, "pão com acento ✓"); assert.equal(await pag.evaluate(() => PESSOAL.ensaioCopia.arquivo), "2026-12-20-090000.racbkp");
-    await c.getByText("Preencher a folha").tap(); await c.getByLabel("Onde estão os acessos").fill("senha: abc123"); await c.getByRole("button", { name: "Abrir a folha" }).tap(); await c.getByText(/parece ter uma senha/).waitFor(); assert.equal(await pag.locator("#impressao").count(), 0);
-    await c.getByLabel("Onde estão os acessos").fill("No app Senhas"); assert.equal(await pag.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0); if (process.env.RAC_FOTO) await pag.screenshot({ path: `${process.env.RAC_FOTO}/continuidade-${tema}.png` });
-    await c.getByRole("button", { name: "Abrir a folha" }).tap(); assert.match(await pag.locator("#impressao").innerText(), /No app Senhas/); assert.deepEqual(erros, []);
+    assert.equal(await pag.getByText("Se eu não puder ajudar").count(), 0, "a folha saiu a pedido do dono (30/12/2026)"); assert.equal(await pag.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0); assert.deepEqual(erros, []);
   } finally { await fechar(); }
 });
 

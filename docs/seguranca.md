@@ -62,7 +62,6 @@ Os backups do Supabase não incluem os arquivos do Storage: as fotos e PDFs só 
 - **Segredos (Edge Functions → Secrets):** `COPIA_R2_ACCESS_KEY_ID` e `COPIA_R2_SECRET_ACCESS_KEY`, de um token só do balde `rac-backup`. **Nunca reutilizar os nomes `R2_*`:** são das Memórias e valem para todas as funções. A conta vem do `R2_ENDPOINT` (ou `COPIA_R2_ACCOUNT_ID`); outro balde, `COPIA_R2_BUCKET`.
 - **Ensaio:** Segurança → Cópia fora do RAC → Ensaiar: baixa, abre com o arquivo da chave neste aparelho e mostra a prévia da restauração, sem gravar. **Sem o RAC:** o botão "Baixar o abridor" entrega `rac-abrir-copia.html`, uma página sozinha que abre a cópia com a chave, sem internet e sem login; guarde junto da chave.
 - **Fora da cópia:** fotos, PDFs, Inbox e Minhas Finanças.
-- **Folha "Se eu não puder ajudar"** (`pessoal.continuidade`): só o dono preenche; recusa o que parece senha, CPF ou cartão; a impressão usa `js/imprimir.js`.
 
 ## Restauração
 

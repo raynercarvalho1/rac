@@ -102,7 +102,7 @@ test("ativação · liberada: UMA chamada Haiku, payload só com <fato> (sem tí
   assert.equal(r.corpo.ok, true, JSON.stringify(r.corpo)); assert.equal(r.corpo.modo, "REAL"); assert.deepEqual(Object.keys(r.corpo.resultado), ["resumo", "sinais", "relacoes", "sugestao"]);
   assert.equal(b.reservas.length, 1); assert.equal(b.reservas[0].modulo, "sinais"); assert.equal(b.reservas[0].acao, "sinais.explicar"); assert.equal(b.reservas[0].modelo, "claude-haiku-5-5"); assert.ok(b.reservas[0].reservado_usd < 0.05, "reserva pequena: " + b.reservas[0].reservado_usd);
   assert.equal(b.concluidas.length, 1, "o consumo é registrado (ia_uso)"); const gerou = vistos.filter((p) => p), enviado = JSON.stringify(vistos);
-  assert.ok(gerou.length >= 1 && /<fato id=\\?"f01\\?"/.test(enviado)); assert.ok(!/Consulta|Pagar|Caixa de|título|Eddie|senha/i.test(enviado.replace(/"sistema":"[^"]*"/g, "").replace(/Caixa de entrada parada/g, "")), "o pedido ao provedor só tem os fatos");
+  assert.ok(gerou.length >= 1 && /<fato id=\\?"f01\\?"/.test(enviado)); assert.ok(!/Consulta|Pagar|Caixa de|título|Eddie|senha/i.test(enviado.replace(/"sistema":"[^"]*"/g, "").replace(/Capturas paradas/g, "")), "o pedido ao provedor só tem os fatos");
   assert.ok(!/"imagens":\[\{/.test(enviado), "nenhuma imagem");
 });
 

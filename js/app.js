@@ -28,7 +28,7 @@
   var OAUTH_RETORNO=(function(){try{var q=new URLSearchParams(location.search),st=q.get("state"),cd=q.get("code"),er=q.get("error");
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     history.replaceState(null,"",location.pathname+"#inbox");return {state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2026-12-30.3",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2026-12-30.4",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -144,7 +144,7 @@
     /* Voltar no topo: volta pelo histórico quando ele é deste site; senão, sobe um nível (ex.: da candidatura para a Carreira) */
     marcarProfundidade();VOLTAR_PAI=parts.length>1&&parts[1]?"#"+parts[0]:(top===rotaInicial()?"":PAPEL==="casa"?"":"#"+rotaInicial());
     $("#voltarbtn").hidden=!(PROF>0||VOLTAR_PAI);
-    var vf=$(".voltarbtn");if(vf)vf.hidden=!(PROF>0||VOLTAR_PAI);   /* o ← flutuante (celular) segue a MESMA regra do voltar da barra de título: em todas as páginas, menos onde não há para onde voltar (Início) */
+    voltarFlutuante();   /* o ← flutuante segue a MESMA regra do voltar da barra de título, e só aparece quando aquele saiu da tela */
     CAMADAS=[];CAMADA_LOCAL=null;GUARDA=null;GUARDA_CAMPOS=[];   /* camadas da página anterior ficam para trás no histórico (entradas mortas, puladas pelo popstate) */
     setSide(false);
     if(VOLTA_Y!=null)rolarPara(VOLTA_Y);else window.scrollTo(0,0);VOLTA_Y=null;ROTA_HASH=location.hash;
@@ -176,6 +176,9 @@
   function marcarProfundidade(){var st=history.state;if(st&&typeof st.racD==="number"){PROF=st.racD;if(st.racS){HIST_POS=st.racS;return}}else PROF=PROF+1;
     var s=histMarca();try{history.replaceState({racD:PROF,racS:s},"")}catch(e){}HIST_POS=s}
   $("#atubtn").addEventListener("click",function(){atuAtualizar()});
+  /* ← flutuante: aparece quando há para onde voltar e o voltar do topo já saiu da tela (no topo ele repetia o do cabeçalho e cobria texto; 30/12/2026). Tela sem barra de título: sempre */
+  function voltarFlutuante(){var vf=$(".voltarbtn"),cab=$("#voltarbtn");if(!vf)return;
+    var tem=!!(PROF>0||VOLTAR_PAI),aVista=!!cab&&cab.offsetParent!==null&&cab.getBoundingClientRect().bottom>60;vf.hidden=!tem||aVista}
   function voltarPagina(){if(CAMADAS.length){history.back();return}if(typeof VOLTAR_LOCAL==="function"&&VOLTAR_LOCAL())return;if(PROF>0)history.back();else if(VOLTAR_PAI)location.hash=VOLTAR_PAI}
   /* RAC Mobile · Lote 2 (docs/rac-mobile.md): CAMADAS NO HISTÓRICO. No iPhone (app da Tela de Início) o gesto da borda da tela é history.back(); sem entrada própria, ele saía da página com a folha
      aberta e perdia o que foi digitado. Agora folha (Captura), menu lateral, passo interno de página (Inbox) e formulário com texto ganham uma entrada no histórico: o gesto e o ← desfazem a etapa.
@@ -555,10 +558,13 @@
     el.setAttribute("aria-label",(kl?kl.textContent:"")+(kv?": "+kv.textContent:"")+". Ver o detalhe");
     el.addEventListener("click",function(e){var x=e.target&&e.target.closest&&e.target.closest("a,button,input,select,textarea");if(x&&x!==el)return;vai()});
     el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();vai()}});return el}
-  function panel(title,sub){
+  /* explicação longa de uma tela: uma frase fica à vista e o resto abre em "Como funciona" (validação de design, 30/12/2026) */
+  function comoFunciona(t){return h("details",{class:"rac-como"},h("summary",{text:"Como funciona"}),h("p",{class:"rac-t-sec",text:t}))}
+  function panel(title,sub,como){
     var p=h("div",{class:"panel"});
     if(title)p.appendChild(h("h2",{text:title}));
     if(sub)p.appendChild(h("p",{class:"sub",style:"margin:-6px 0 10px",text:sub}));
+    if(como)p.appendChild(comoFunciona(como));
     return p}
   /* estados das telas antigas no desenho do Design System (Lote 10, 21/12/2026): as mesmas classes do rkEstado, sem depender do kit (o app.js carrega antes) */
   function loading(){return h("div",{class:"rac-estado empty",role:"status","aria-busy":"true"},h("div",{class:"rac-esqueleto","aria-hidden":"true"},h("i"),h("i"),h("i")),h("span",{class:"rac-t-sec",text:"Carregando…"}))}
@@ -838,7 +844,8 @@
       if(!CAP_OBS&&window.MutationObserver){CAP_OBS=true;new MutationObserver(capAtualizar).observe(document.documentElement,{attributes:true,attributeFilter:["data-sec"]})}}
     capAtualizar();
     /* voltar à página anterior: ← flutuante em cima do menu ☰ (celular), em todas as páginas; a regra de quando aparece e para onde vai é a do voltar da barra de título */
-    if(!$(".voltarbtn")){var vb=h("button",{type:"button",class:"voltarbtn","aria-label":"Voltar",title:"Voltar",hidden:"",text:"←"});vb.onclick=voltarPagina;vb.hidden=!(PROF>0||VOLTAR_PAI);document.body.appendChild(vb)}
+    if(!$(".voltarbtn")){var vb=h("button",{type:"button",class:"voltarbtn","aria-label":"Voltar",title:"Voltar",hidden:"",text:"←"});vb.onclick=voltarPagina;document.body.appendChild(vb);voltarFlutuante();
+      addEventListener("scroll",voltarFlutuante,{passive:true});addEventListener("hashchange",function(){setTimeout(voltarFlutuante,50)})}
     /* voltar ao topo: aparece em cima do "+" depois de rolar um pouco a página */
     if(!$(".topobtn")){var tb=h("button",{type:"button",class:"topobtn","aria-label":"Voltar ao topo da página",title:"Voltar ao topo",hidden:""},"↑");
       tb.onclick=function(){scrollTo({top:0,behavior:"smooth"})};document.body.appendChild(tb);
@@ -1499,7 +1506,7 @@
   /* o que ficou pendente sobe quando a internet volta e a cada 5 minutos */
   function reenviarPendentes(){processarFila();if(!SB||!isOwner()||SEM_TABELA)return;pendentes().forEach(function(ch){if(ch.indexOf("fila: ")===0)return;var cp=copiaLer(ch);if(cp)pessoalGravar(ch,cp.v)})}
   window.addEventListener("online",reenviarPendentes);setInterval(reenviarPendentes,5*60e3);
-  var NOMES_CHAVE={notificacoes:"Central de Notificações",menu:"Menu lateral (Ajustes)",modulos:"Módulos pausados (Ajustes)",barra:"Barra do celular (Ajustes)",cartoes:"Cartões do RAC Hoje e do Início (Ajustes)","nota-hoje":"Nota do RAC Hoje",abertura:"Tela de abertura (Ajustes)",hojeAdiados:"Itens adiados no RAC Hoje",backupChave:"Chave pública da cópia externa",ensaioCopia:"Último ensaio da cópia externa",continuidade:"Folha de continuidade",calendario:"Endereço do calendário do iPhone (só a impressão digital)",assinaturasEmail:"Assinaturas e viagens do e-mail",preparados:"Itens preparados já resolvidos (Caixa de entrada)",menuPaginas:"Páginas da Minha Casa no menu",fiscalEmail:"Notas do e-mail já resolvidas (Central Fiscal)",estoqueAuto:"O que o RAC já pôs na Lista (estoque da casa)",mba:"MBA",mbaFeito:"MBA (o que já foi feito)",mbaLinks:"Links das aulas",aniversarios:"Aniversários","x-amigos":"Amigos do X","x-perfis":"Perfis no X","x-listas":"Listas do X",projetos:"Projetos",salvos:"Guardados",lembretes:"Lembretes",lembretesAvisados:"Lembretes já avisados no celular",napperUltimo:"Último arquivo do Napper",exercicios:"Estudos",emails:"E-mails",googleMaps:"Chave do Google Maps",ultimoBackup:"Último backup"};
+  var NOMES_CHAVE={notificacoes:"Central de Notificações",menu:"Menu lateral (Ajustes)",modulos:"Módulos pausados (Ajustes)",barra:"Barra do celular (Ajustes)",cartoes:"Cartões do RAC Hoje e do Início (Ajustes)","nota-hoje":"Nota do RAC Hoje",abertura:"Tela de abertura (Ajustes)",hojeAdiados:"Itens adiados no RAC Hoje",backupChave:"Chave pública da cópia externa",ensaioCopia:"Último ensaio da cópia externa",continuidade:"Folha de continuidade",calendario:"Endereço do calendário do iPhone (só a impressão digital)",assinaturasEmail:"Assinaturas e viagens do e-mail",preparados:"Itens preparados já resolvidos (Capturas)",menuPaginas:"Páginas da Minha Casa no menu",fiscalEmail:"Notas do e-mail já resolvidas (Central Fiscal)",estoqueAuto:"O que o RAC já pôs na Lista (estoque da casa)",mba:"MBA",mbaFeito:"MBA (o que já foi feito)",mbaLinks:"Links das aulas",aniversarios:"Aniversários","x-amigos":"Amigos do X","x-perfis":"Perfis no X","x-listas":"Listas do X",projetos:"Projetos",salvos:"Guardados",lembretes:"Lembretes",lembretesAvisados:"Lembretes já avisados no celular",napperUltimo:"Último arquivo do Napper",exercicios:"Estudos",emails:"E-mails",googleMaps:"Chave do Google Maps",ultimoBackup:"Último backup"};
   function resumoValor(v){if(Array.isArray(v))return v.length+(v.length===1?" item":" itens");if(v&&typeof v==="object")return Object.keys(v).length+" campos";return String(v).slice(0,40)}
 
 
@@ -1695,7 +1702,7 @@
       if(esc.destaque.length)corpo.appendChild(grade(esc.destaque));
       if(esc.mais.length){corpo.appendChild(h("p",{class:"cap-sep",text:"Mais nesta tela"}));corpo.appendChild(grade(esc.mais,true))}
       /* o dono: o campo de Captura universal (texto, foto, arquivo → Caixa de entrada) logo abaixo das ações; o rascunho e a câmera seguem como antes (js/captura.js) */
-      if(dono){corpo.appendChild(h("p",{class:"cap-sep",text:"Anotar, fotografar ou anexar para a Caixa"}));var uni=h("div",{class:"cap-uni"});corpo.appendChild(uni);
+      if(dono){corpo.appendChild(h("p",{class:"cap-sep",text:"Anotar, fotografar ou anexar para Capturas"}));var uni=h("div",{class:"cap-uni"});corpo.appendChild(uni);
         precisa(["captura"]).then(function(){if(document.getElementById("capfundo")===fundo)capCompositor(uni,{fechar:fecharCaptura})},function(e){logErro("captura",e);uni.appendChild(h("p",{class:"sub",role:"alert",text:"Não consegui abrir a captura agora. As ações acima continuam funcionando."}))})}
       /* todas as ações que a pessoa pode usar, por módulo, recolhidas: a captura global não vira uma lista enorme */
       if(esc.grupos.length){var tg=h("button",{type:"button",class:"rac-btn rac-btn--ter cap-todas","aria-expanded":"false"},"Todas as ações"),box=h("div",{class:"cap-grupos",hidden:""});

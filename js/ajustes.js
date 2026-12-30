@@ -6,8 +6,8 @@
   var AJ={aba:"notificacoes",reg:null,regErro:null,contas:null,contasErro:null,aparelhos:null,telegram:null,st:{}};
   var AJ_ABAS=[["notificacoes","Notificações"],["historico","Histórico"],["menu","Menu"],["modulos","Módulos"],["barra","Barra do celular"],["inicio","Hoje e Início"],["pedidos","Pedidos"]];
   /* o texto do topo de cada aba */
-  var AJ_SUB={notificacoes:"O que o RAC te avisa, por onde e quando. Tudo vale na hora e direto no servidor: desligado aqui, o aviso nem é montado.",historico:"O que o RAC te avisou nos últimos 90 dias.",
-    menu:"Arraste para mudar a ordem e os grupos do menu lateral. A prévia aparece no menu na hora; só vale depois de Salvar. Ocultar tira do menu, mas a página continua abrindo pela Busca e por links.",
+  var AJ_SUB={notificacoes:"O que o RAC te avisa, por onde e quando. Vale na hora.",historico:"O que o RAC te avisou nos últimos 90 dias.",
+    menu:"Arraste para mudar a ordem e os grupos. Só vale depois de Salvar; página oculta continua abrindo pela Busca.",
     modulos:"Pause o que não está usando agora: sai do menu e da barra do celular, sem apagar nada.",barra:"Os 4 atalhos da barra de baixo no celular. O “Mais” fica sempre no fim e abre o menu completo.",
     inicio:"Em que página o RAC abre e quais cartões aparecem no RAC Hoje e no Início, em que ordem. Cartão oculto nem é carregado.",
     pedidos:"Escreva aqui o que quer mudar no RAC. O pedido entra numa fila, o Claude Code atende e responde nesta página, com o link da mudança."};

@@ -165,7 +165,7 @@
           de.onclick=function(){if(!confirm("Isto faz uma NOVA chamada paga à IA para a mesma edição. Continuar?"))return;var t=nlLer(NL_IA_TENT,{});t[base]=(t[base]||0)+1;nlGuardarLocal(NL_IA_TENT,t);b.click()};
           mais.appendChild(de)}
       }).catch(function(er){b.disabled=false;st.textContent="Não consegui resumir: "+er.message;logErro("rac-ia",er)})};
-    return h("div",{class:"iabox"},h("p",{class:"sub",text:"O Claude resume o dia só com o que as fontes publicaram. Normalmente isso já vem pronto depois das 6h, 12h e 18h; o botão é para pedir agora. Usa o orçamento de IA da casa e você confere antes de salvar."}),
+    return h("div",{class:"iabox"},h("p",{class:"sub",text:"O Claude resume o dia só com o que as fontes publicaram."}),comoFunciona("O resumo normalmente já vem pronto depois das 6h, 12h e 18h; o botão é para pedir agora. Usa o orçamento de IA da casa e você confere antes de salvar."),
       h("div",{class:"vfil"},b),st,mais,prev)}
   function nlPreviaIA(c,demo,salvar,descartar){
     var box=h("div",{class:demo?"iaprevia nlprevia":"nlprevia",role:"region","aria-label":"Prévia do resumo"});

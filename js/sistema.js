@@ -234,7 +234,7 @@
   function sisContar(t){return Promise.resolve().then(function(){return SB.from(t).select("*",{count:"exact",head:true})}).then(function(r){return r.error?null:r.count},function(){return null})}
   function sisQ(f){return Promise.resolve().then(f)}
   function sisSaude(){
-    var p=panel("Saúde do RAC","O estado do próprio site: sincronização, coletas, fontes que falharam, notificações, backup, espaço e dados incompletos."),ul=h("ul",{class:"wl sissaude"});p.appendChild(ul);
+    var p=panel("Saúde do RAC","O estado do próprio site.","Reúne sincronização, coletas, fontes que falharam, notificações, backup, espaço e dados incompletos."),ul=h("ul",{class:"wl sissaude"});p.appendChild(ul);
     function linha(rot){var li=h("li",null,h("span",{class:"sisdot",text:"…"}),h("span",{class:"grow"},h("b",{text:rot}),h("span",{class:"sub",text:"Conferindo…"})));ul.appendChild(li);
       return function(nivel,txt,extra){li.querySelector(".sisdot").textContent=nivel==="ok"?"✓":nivel==="aviso"?"⚠":"✗";li.className=nivel==="ok"?null:"alerta";li.querySelector(".sub").textContent=txt;if(extra)li.querySelector(".grow").appendChild(extra)}}
     /* 1. sincronização */
@@ -378,7 +378,7 @@
     if((o.historico||[]).length>1)t.push("Sequência: "+o.historico.map(function(e){return e.estado}).join(" → "));
     t.forEach(function(z){g.appendChild(h("span",{class:"sub",style:"display:block",text:z}))});return li}
   function sisMonitor(){
-    var p=panel("Monitor de integrações","Cada rotina agendada: estado, última e próxima execução e de onde vem cada informação. Os robôs rodam no GitHub, que costuma atrasar e às vezes pula rodadas. Sem evidência, o painel diz que não dá para verificar."),
+    var p=panel("Monitor de integrações","Cada rotina agendada, com a última e a próxima execução.","Os robôs rodam no GitHub, que costuma atrasar e às vezes pula rodadas. Cada linha diz de onde vem a informação; sem evidência, o painel diz que não dá para verificar."),
       barra=h("div",{class:"monbar"}),cards=h("div",{class:"moncards"}),alertas=h("div",{class:"monalertas"}),ul=h("ul",{class:"wl sissaude monint"}),oco=h("div",{class:"monocor"}),filtro="todos",R=null;
     p.appendChild(barra);p.appendChild(cards);p.appendChild(alertas);p.appendChild(ul);p.appendChild(oco);
     p.appendChild(h("div",{class:"vfil"},ext("https://github.com/raynercarvalho1/rac/actions","Ver os robôs no GitHub","ghostbtn")));

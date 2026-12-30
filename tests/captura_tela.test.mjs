@@ -84,7 +84,7 @@ test("texto em 2 toques: + e Guardar criam um item PENDENTE (id do aparelho, esp
   const { pag, erros, fechar } = await ambiente();
   try {
     await abrirFolha(pag); await pag.fill("#capfundo .cap-txt", "comprar leite, pão e café"); await pag.click('#capfundo .cap-comp button:text-is("Guardar")');
-    await pag.waitForSelector("#capfundo .rac-estado--ok"); assert.match(await pag.textContent("#capfundo .cap-st"), /foi guardado na Caixa de entrada\. Ainda não está em nenhum módulo.*sugestão: Adicionar à lista de compras \(3 itens\)/);
+    await pag.waitForSelector("#capfundo .rac-estado--ok"); assert.match(await pag.textContent("#capfundo .cap-st"), /foi guardado em Capturas\. Ainda não está em nenhum módulo.*sugestão: Adicionar à lista de compras \(3 itens\)/);
     assert.equal(await pag.inputValue("#capfundo .cap-txt"), "", "o campo limpa para a próxima captura");
     const b = await bd(pag), it = b.t.captura_itens[0]; assert.equal(b.t.captura_itens.length, 1); assert.match(it.id, /^[0-9a-f-]{36}$/); assert.equal(it.espaco_id, ESP); assert.equal(it.criado_por, USR); assert.equal(it.estado, "pendente"); assert.equal(it.origem, "app"); assert.equal(it.sugestao.destino, "lista");
     assert.deepEqual(b.t.lista, [], "só sugeriu: nada foi para a Lista"); assert.deepEqual(b.t.biblioteca_itens, []); assert.deepEqual(await pag.evaluate(() => PESSOAL.lembretes), []);
@@ -119,10 +119,10 @@ test("arquivo repetido (113): o mesmo conteúdo, com outro nome, não entra de n
   try {
     await abrirFolha(pag); await pag.setInputFiles(SEL, pdf("a.pdf", "um")); await esperar(pag, () => window.__bd.t.captura_itens.length === 1); await pag.waitForSelector("#capfundo .rac-estado--ok");
     assert.match((await bd(pag)).t.captura_itens[0].anexos[0].hash, /^[0-9a-f]{64}$/);
-    await pag.fill("#capfundo .cap-txt", "observação"); await pag.setInputFiles(SEL, pdf("copia.pdf", "um")); await esperar(pag, () => /Já está guardado na Caixa de entrada\. Não guardei de novo/.test(document.querySelector("#capfundo .cap-st").textContent));
+    await pag.fill("#capfundo .cap-txt", "observação"); await pag.setInputFiles(SEL, pdf("copia.pdf", "um")); await esperar(pag, () => /Já está guardado em Capturas\. Não guardei de novo/.test(document.querySelector("#capfundo .cap-st").textContent));
     assert.equal((await bd(pag)).t.captura_itens.length, 1); assert.equal(await pag.inputValue("#capfundo .cap-txt"), "observação"); assert.deepEqual(await idb(pag), []); assert.equal(await pag.locator("#capfundo .cap-st a").getAttribute("href"), "#caixa/" + (await bd(pag)).t.captura_itens[0].id);
     assert.ok(await pag.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); if (process.env.RAC_FOTOS) await pag.screenshot({ path: process.env.RAC_FOTOS + "/captura-repetido.png" });
-    await pag.setInputFiles(SEL, [pdf("a2.pdf", "um"), pdf("b.pdf", "dois"), pdf("b2.pdf", "dois"), pdf("c.pdf", "tres")]); await esperar(pag, () => /2 arquivos guardados na Caixa de entrada\. 2 já estavam no RAC/.test(document.querySelector("#capfundo .cap-st").textContent));
+    await pag.setInputFiles(SEL, [pdf("a2.pdf", "um"), pdf("b.pdf", "dois"), pdf("b2.pdf", "dois"), pdf("c.pdf", "tres")]); await esperar(pag, () => /2 arquivos guardados em Capturas\. 2 já estavam no RAC/.test(document.querySelector("#capfundo .cap-st").textContent));
     const l = (await bd(pag)).t.captura_itens; assert.equal(l.length, 3); assert.equal(l[1].conteudo, "observação", "o texto vai no primeiro que entrou"); assert.equal(l[2].conteudo, "");
     await pag.setInputFiles(SEL, [pdf("e.pdf", "cinco"), { name: "x.exe", mimeType: "application/x-msdownload", buffer: Buffer.from("MZ") }, pdf("f.pdf", "seis")]); await esperar(pag, () => /2 de 3 guardados\. Não entrou: x\.exe/.test(document.querySelector("#capfundo .cap-st").textContent)); assert.equal((await bd(pag)).t.captura_itens.length, 5, "o que falhou não segura os outros");
     await pag.evaluate(() => { window.__bd.rede = false; }); await pag.setInputFiles(SEL, pdf("d.pdf", "quatro")); await esperar(pag, () => JSON.parse(localStorage.getItem("rac-fila") || "[]").length === 1);
@@ -136,7 +136,7 @@ test("SEM INTERNET: texto e foto entram na MESMA fila (com a foto guardada no ap
     await pag.evaluate(() => precisa(["captura"]).then(() => capAquecer())); await pag.waitForTimeout(300);   /* o espaço fica guardado no aparelho */
     await pag.context().setOffline(true); await pag.evaluate(() => { window.__bd.rede = false; });
     await abrirFolha(pag); await pag.fill("#capfundo .cap-txt", "ideia: app de receitas"); await pag.click('#capfundo .cap-comp button:text-is("Guardar")');
-    await pag.waitForSelector("#capfundo .rac-estado--ok"); assert.match(await pag.textContent("#capfundo .cap-st"), /Sem internet: .*ficou guardado neste aparelho e sobe sozinho para a Caixa de entrada/);
+    await pag.waitForSelector("#capfundo .rac-estado--ok"); assert.match(await pag.textContent("#capfundo .cap-st"), /Sem internet: .*ficou guardado neste aparelho e sobe sozinho para Capturas/);
     await pag.setInputFiles('#capfundo input[capture]', { name: "nota.jpg", mimeType: "image/jpeg", buffer: PNG }); await esperar(pag, () => JSON.parse(localStorage.getItem("rac-fila") || "[]").length === 2);
     const f = await fila(pag); assert.equal(f.length, 2); assert.ok(f.every((o) => o.t === "captura_itens" && o.acao === "upsert" && o.reter === true)); assert.equal(f[1].arquivos.length, 1);
     assert.equal((await idb(pag)).length, 1, "a foto espera no aparelho (IndexedDB)"); assert.equal((await bd(pag)).t.captura_itens.length, 0);
@@ -312,17 +312,17 @@ test("qualidade visual: Caixa, Biblioteca e a folha de captura em celular, table
 });
 
 
-test("Capturar diz ONDE guardou e leva ao item: confirmação com o destino real (Caixa de entrada, pendente), 'Abrir este item' (#caixa/<id>) destaca o registro, o número do + tem nome e a folha traz o atalho da Caixa; o item continua lá ao reler", { skip: pular, timeout: 120000 }, async () => {
+test("Capturar diz ONDE guardou e leva ao item: confirmação com o destino real (Capturas, pendente), 'Abrir este item' (#caixa/<id>) destaca o registro, o número do + tem nome e a folha traz o atalho da Caixa; o item continua lá ao reler", { skip: pular, timeout: 120000 }, async () => {
   const { pag, erros, fechar } = await ambiente();
   try {
     await abrirFolha(pag); assert.equal(await pag.locator("#capfundo .cap-pend:visible").count(), 0, "sem pendentes não há atalho");
     await pag.fill("#capfundo .cap-txt", "teste"); await pag.click('#capfundo .cap-comp button:text-is("Guardar")'); await pag.waitForSelector("#capfundo .rac-estado--ok");
-    const txt = await pag.textContent("#capfundo .cap-st"); assert.match(txt, /“teste” foi guardado na Caixa de entrada/); assert.match(txt, /Ainda não está em nenhum módulo: aguarda você confirmar o destino \(sugestão: Guardar na Biblioteca como nota · Sem destino específico\)/);
+    const txt = await pag.textContent("#capfundo .cap-st"); assert.match(txt, /“teste” foi guardado em Capturas/); assert.match(txt, /Ainda não está em nenhum módulo: aguarda você confirmar o destino \(sugestão: Guardar na Biblioteca como nota · Sem destino específico\)/);
     const id = (await bd(pag)).t.captura_itens[0].id, link = pag.locator('#capfundo .cap-st a:text-is("Abrir este item")'); assert.equal(await link.getAttribute("href"), "#caixa/" + id);
-    assert.match(await pag.getAttribute(".capbtn", "aria-label"), /\(1 item aguarda destino na Caixa de entrada\)/); assert.equal(await pag.textContent(".capbtn .capcnt"), "1");
+    assert.match(await pag.getAttribute(".capbtn", "aria-label"), /\(1 item aguarda destino em Capturas\)/); assert.equal(await pag.textContent(".capbtn .capcnt"), "1");
     /* o atalho da folha (a mesma contagem do número vermelho) e o "Abrir este item" levam à Caixa, com o item marcado */
     await pag.click('#capfundo button:text-is("Fechar")'); await abrirFolha(pag);
-    assert.match(await pag.textContent("#capfundo .cap-pend"), /1 item aguarda destino na Caixa de entrada · Abrir a Caixa/);
+    assert.match(await pag.textContent("#capfundo .cap-pend"), /1 item aguarda destino em Capturas · Abrir Capturas/);
     await pag.click("#capfundo .cap-pend"); await pag.waitForSelector("#caixa-view .cx-item"); assert.equal(await pag.evaluate(() => location.hash), "#caixa"); assert.equal(await pag.locator("#capfundo").count(), 0, "a folha fecha ao ir");
     await abrirFolha(pag); await pag.fill("#capfundo .cap-txt", "outra coisa"); await pag.click('#capfundo .cap-comp button:text-is("Guardar")'); await pag.waitForSelector("#capfundo .rac-estado--ok");
     const id2 = (await bd(pag)).t.captura_itens[1].id; await pag.click('#capfundo .cap-st a:text-is("Abrir este item")');

@@ -162,7 +162,7 @@ test("a folha: ações primeiro, depois a Captura universal (só o dono) e 'Toda
   const f = app.slice(app.indexOf("  function abrirCaptura(inicial,pre){"), app.indexOf("  var FAM_NOMES="));
   const iD = f.indexOf("grade(esc.destaque)"), iU = f.indexOf("capCompositor(uni"), iT = f.indexOf("Todas as ações");
   assert.ok(iD > 0 && iU > iD && iT > iU, "ordem: destaque → captura universal → todas");
-  assert.match(f, /if\(dono\)\{corpo\.appendChild\(h\("p",\{class:"cap-sep",text:"Anotar, fotografar ou anexar para a Caixa"\}\)\)/, "a Captura universal (Caixa) é só do dono");
+  assert.match(f, /if\(dono\)\{corpo\.appendChild\(h\("p",\{class:"cap-sep",text:"Anotar, fotografar ou anexar para Capturas"\}\)\)/, "a Captura universal (Capturas) é só do dono");
   assert.match(f, /box=h\("div",\{class:"cap-grupos",hidden:""\}\)/, "Todas as ações começa recolhida");
   assert.match(f, /if\(ir\.tipo==="form"\)\{form\(ir\.form,it\.quem\?\{quem:it\.quem\}:null\);return\}/);
   assert.match(f, /if\(ir\.tipo==="clique"\)\{capClique\(ir\.sel\);return\}/); assert.match(f, /if\(ir\.tipo==="pedir"\)\{capPedir\(ir\.hash,ir\.rota,ir\.acao\);return\}/);

@@ -109,7 +109,7 @@
   function fxQrConflitos(r){return []}
   /* opções da decisão de gravação para foto e PDF: confiança da IA e conta que não fecha só avisa */
   /* Auditoria visual (04/12/2026), Lote 4; para os dois papéis desde a RAC Tech (05/12/2026): o texto longo sobre como a leitura funciona fica recolhido */
-  function fxComoLer(p){return h("details",{class:"fx-como"},h("summary",{text:"Como a leitura funciona e o que é guardado"}),p)}
+  function fxComoLer(p){return h("details",{class:"fx-como"},h("summary",{text:"Como funciona e o que é guardado"}),h("p",{class:"rac-t-sec",text:"Depois do “Estou de acordo”, a nota é gravada e a compra entra na Central de Compras, sem criar despesa."}),p)}
   function fxOpc(r){var ia=r&&r.ia;return ia?{confianca:ia.confianca,qr_conflitos:[],tolerar_divergencia:true}:undefined}
   function fxValidacao(n,r){
     var ia=r&&r.ia,d=NUCLEO.nfDecisaoGravacao(n,r&&r.dup||null,fxOpc(r)),dc=d,v=d.veredito,s=v.soma,box=h("div",{class:"fxvalid"});
@@ -640,7 +640,7 @@
   function renderFiscal(){
     var root=$("#fiscal-view");root.innerHTML="";
     var casa=typeof isDonoOuCasa==="function"&&isDonoOuCasa(),
-      topo=rkPainel("Enviar notas","O RAC lê, você confere e clica em “Estou de acordo”: a nota é gravada e a compra entra na Central de Compras, sem criar despesa. Nada é gravado antes do seu clique."),
+      topo=rkPainel("Enviar notas","O RAC lê e você confere. Nada é gravado antes do seu “Estou de acordo”."),
       sel=h("input",{type:"file",accept:casa?".xml,text/xml,application/xml,image/jpeg,image/png,image/webp,application/pdf,.pdf":".xml,text/xml,application/xml",multiple:"multiple","aria-label":"Escolher notas fiscais (XML, PDF ou foto)"}),
       cam=casa?h("input",{type:"file",accept:"image/*",capture:"environment","aria-label":"Fotografar a nota"}):null,
       sep=h("input",{type:"checkbox","aria-label":"Cada foto é uma nota separada"}),lerb=h("button",{type:"button",class:"rac-btn rac-btn--pri",text:"Ler as notas escolhidas"}),

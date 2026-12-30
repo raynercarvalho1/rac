@@ -773,7 +773,7 @@
   /* Entrega 5 do assistente: guarda a mensagem na Caixa de entrada da Captura como referência (assunto, remetente e o caminho
      de volta para a pasta). O corpo do e-mail NÃO é copiado: a fonte continua sendo a caixa de e-mail. */
   function inboxGuardarCaixa(m){
-    var st=(INBX.guardar||{})[m.id],b=h("button",{type:"button",class:"inb-link","data-acao":"guardar_caixa",text:st==="ok"?"✓ Guardado na Caixa de entrada":st==="indo"?"Guardando…":"Guardar na Caixa de entrada"});
+    var st=(INBX.guardar||{})[m.id],b=h("button",{type:"button",class:"inb-link","data-acao":"guardar_caixa",text:st==="ok"?"✓ Guardado em Capturas":st==="indo"?"Guardando…":"Guardar em Capturas"});
     if(st==="ok"||st==="indo")b.disabled=true;
     b.onclick=function(){INBX.guardar=INBX.guardar||{};INBX.guardar[m.id]="indo";inboxDesenhar();
       Promise.resolve().then(function(){return capCriar({texto:NUCLEO.inbTextoCaptura(m),tipo:"referencia",origem:"app"})}).then(function(){INBX.guardar[m.id]="ok";inboxDesenhar()},
@@ -1544,7 +1544,7 @@
     return box}
   function inboxIaItens(m,k,itens){
     var box=h("div",{class:"rac-pilha"});if(!itens.length){box.appendChild(h("p",{class:"inb-nota",text:"A IA não achou datas, valores, prazos nem códigos nesta mensagem."}));return box}
-    box.appendChild(h("p",{class:"inb-nota",text:"Confira cada item. Nada é criado sozinho: Revisar e guardar leva o item, com a origem, para a Caixa de entrada do RAC."}));
+    box.appendChild(h("p",{class:"inb-nota",text:"Confira cada item. Nada é criado sozinho: Revisar e guardar leva o item, com a origem, para Capturas do RAC."}));
     itens.forEach(function(it,i){var tp=NUCLEO.INB_IA_TIPOS.filter(function(t){return t[0]===it.tipo})[0],det=[it.data?it.data.split("-").reverse().join("/")+(it.hora?" às "+it.hora:""):it.hora||"",it.valor!=null?"R$ "+it.valor.toFixed(2).replace(".",","):"",it.codigo||""].filter(Boolean).join(" · "),
         gk=k+"#"+i,feito=INBX.iaGuardou&&INBX.iaGuardou[gk],el=h("div",{class:"inb-ia-item"});
       el.appendChild(h("div",{class:"inb-ia-item-cab"},h("span",{class:"inb-chip",text:tp?tp[1]:"Informação"}),h("b",{text:it.titulo})));
@@ -1552,7 +1552,7 @@
       if(it.trecho)el.appendChild(h("p",{class:"inb-ia-trecho"},h("span",{text:"No e-mail: \u201c"+it.trecho+"\u201d"})));
       if(!it.conferido)el.appendChild(h("p",{class:"inb-ia-alerta",text:"! Não achei este trecho igual no e-mail: confira antes de guardar."}));
       if(INBX.iaRev&&INBX.iaRev.k===gk)el.appendChild(inboxIaRevisar(m,it,gk));
-      else{var b=h("button",{type:"button",class:"inb-link","data-acao":"revisar_item",text:feito==="ok"?"✓ Guardado na Caixa de entrada":"Revisar e guardar"});if(feito==="ok")b.disabled=true;
+      else{var b=h("button",{type:"button",class:"inb-link","data-acao":"revisar_item",text:feito==="ok"?"✓ Guardado em Capturas":"Revisar e guardar"});if(feito==="ok")b.disabled=true;
         b.onclick=function(){INBX.iaRev={k:gk};inboxDesenhar()};el.appendChild(b)}
       box.appendChild(el)});
     return box}
@@ -1563,7 +1563,7 @@
       cd=h("input",{class:"rac-campo-entrada",id:p+"-c",type:"text",maxlength:80,value:it.codigo||""}),st=h("span",{class:"rac-campo-ajuda",role:"status","aria-live":"polite",text:""});
     tit.value=it.titulo;dt.value=it.data||"";hr.value=it.hora||"";vl.value=it.valor!=null?it.valor.toFixed(2).replace(".",","):"";cd.value=it.codigo||"";
     var campo=function(id,rot,el){return h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":id,text:rot}),el)};
-    var gua=rkBtn("pri","Guardar na Caixa de entrada"),can=rkBtn("ter","Cancelar");can.onclick=function(){INBX.iaRev=null;inboxDesenhar()};
+    var gua=rkBtn("pri","Guardar em Capturas"),can=rkBtn("ter","Cancelar");can.onclick=function(){INBX.iaRev=null;inboxDesenhar()};
     gua.onclick=function(){var t=String(tit.value||"").trim();if(!t){st.textContent="✗ Dê um título.";return}
       var v=String(vl.value||"").replace(/\s|R\$/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."),num=v?Number(v):null;if(v&&!(isFinite(num)&&num>=0)){st.textContent="✗ Valor inválido.";return}
       var item={tipo:it.tipo,titulo:t.slice(0,160),data:/^\d{4}-\d{2}-\d{2}$/.test(dt.value)?dt.value:null,hora:/^\d{2}:\d{2}$/.test(hr.value)?hr.value:null,valor:v?num:null,codigo:String(cd.value||"").trim().slice(0,80)||null,trecho:it.trecho};
@@ -1607,7 +1607,7 @@
     if(janela){inboxDivisor(janela);pg.appendChild(janela)}
     if(INBX.desfazer&&!INBX.demo)pg.appendChild(inboxDesfazerBarra());
     if(INBX.pdf&&!INBX.demo)pg.appendChild(inboxPdfBarra());   /* Evolução Lote 2 */
-    pg.appendChild(inboxMatriz())}
+    if(INBX.gerenciar&&!INBX.vista&&!INBX.demo)pg.appendChild(inboxMatriz())}   /* assunto técnico: só em Gerenciar contas (30/12/2026) */
   /* largura da coluna de contas e pastas (só no computador, acima de 1180 px): o divisor arrasta, as setas ajustam, o duplo clique volta ao padrão; fica guardada só neste aparelho */
   var INB_LAT={chave:"rac-inbox-lateral",min:180,max:460,padrao:220};
   function inboxLatLer(){var n=parseInt(racPrefLocal(INB_LAT.chave),10);return n>=INB_LAT.min&&n<=INB_LAT.max?n:INB_LAT.padrao}

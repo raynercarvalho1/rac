@@ -19,7 +19,7 @@
   function carMover(id,col){var hj=hojeISO();carSalvar(carCands().map(function(c){if(c.id!==id)return c;var d=Object.assign({},c.datas||{});d[col]=d[col]||hj;return Object.assign({},c,{coluna:col,datas:d})}))}
   function carFunil(root){
     var l=carCands(),meus=carMeus();
-    var topo=panel("Funil de candidaturas","Salve vagas da página Vagas (ou cadastre aqui), avance pelas colunas e, 5 dias depois de se candidatar sem resposta, o follow-up aparece na Agenda e na Próxima melhor ação; 10 dias depois de vencer, vira “sem retorno” (só na apresentação: o resultado que você marcou não muda).");
+    var topo=panel("Funil de candidaturas","Suas candidaturas, da vaga salva à resposta.","Salve vagas da página Vagas (ou cadastre aqui) e avance pelas colunas. Cinco dias depois de se candidatar sem resposta, o follow-up aparece na Agenda e na Próxima melhor ação; 10 dias depois de vencer, vira “sem retorno” (só na apresentação: o resultado que você marcou não muda).");
     var nv=h("button",{type:"button",class:"ghostbtn pri",text:"+ Vaga de fora do portal"});nv.onclick=function(){location.hash="#carreira/editar/novo"};
     topo.appendChild(h("div",{class:"vfil"},nv,h("a",{href:"#vagas",class:"ghostbtn",text:"Ver vagas abertas"})));
     var tot=CAR_COLS.map(function(c){return c[1]+": "+l.filter(function(x){return x.coluna===c[0]}).length});topo.appendChild(h("p",{class:"sub",text:tot.join(" · ")}));
@@ -49,7 +49,7 @@
   var CAR_Q="newer_than:120d (from:gupy.com.br OR from:burh.com.br OR from:avisos@jobbol.com.br OR from:mailquickin.com OR from:solides.com OR from:empregoshub.com.br OR from:kenoby.com OR from:catho.com.br OR from:infojobs.com.br OR from:vagas.com.br OR from:jobs-noreply@linkedin.com OR subject:candidatura OR subject:\"processo seletivo\" OR subject:entrevista) -from:jobalerts-noreply@linkedin.com";
   var CAR_PROPS=null;
   function carEmails(){
-    var p=panel("E-mails das candidaturas","Lê as confirmações da Gupy, Burh, Jobbol, Sólides, LinkedIn e outras nos seus Gmails (últimos 4 meses) e sugere: candidatura nova, etapa liberada, entrevista, retorno ou vaga cancelada. Nada muda sem você tocar em Aplicar.");
+    var p=panel("E-mails das candidaturas","Sugestões a partir dos seus Gmails. Nada muda sem você tocar em Aplicar.","Lê as confirmações da Gupy, Burh, Jobbol, Sólides, LinkedIn e outras dos últimos 4 meses e sugere: candidatura nova, etapa liberada, entrevista, retorno ou vaga cancelada.");
     var st=h("p",{class:"sub",role:"status"}),bt=h("button",{type:"button",class:"ghostbtn pri",text:"Buscar nos e-mails"}),cx=h("div",{class:"vfil"}),ul=h("ul",{class:"wl carmail"});
     p.appendChild(h("div",{class:"vfil"},bt));p.appendChild(cx);p.appendChild(st);p.appendChild(ul);
     function vistos(){return ((PESSOAL.carEmails||{}).vistos)||[]}

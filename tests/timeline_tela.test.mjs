@@ -22,7 +22,7 @@ test("Timeline (computador): eventos de vários módulos em ordem, agrupados por
     assert.match(lista[0].tit, /^Hoje · /); assert.ok(lista.length >= 3, "agrupado por dia: " + JSON.stringify(lista)); assert.ok(lista.every((g) => g.n > 0));
     const t = await pag.$$eval(".tl-ev[data-id]", (l) => l.map((e) => e.getAttribute("data-id"))); assert.equal(new Set(t).size, t.length, "nenhum evento repetido na tela");
     const corrida = pag.locator('.tl-ev[data-id="saude:garmin_ativ:11"]'); assert.equal(await corrida.getAttribute("href"), "#saude/treino/11"); assert.match(await corrida.textContent(), /07:10/); assert.match(await corrida.textContent(), /Saúde/); assert.match(await corrida.textContent(), /5,2 km/);
-    assert.equal(await pag.locator('.tl-ev[data-id="familia:registros:r1"]').getAttribute("href"), "#olivia"); assert.match(await pag.locator('.tl-ev[data-id="familia:registros:r1"]').textContent(), /📎/);
+    assert.equal(await pag.locator('.tl-ev[data-id="familia:registros:r1"]').getAttribute("href"), "#olivia"); assert.equal(await pag.locator('.tl-ev[data-id="familia:registros:r1"] .tl-icone[aria-label="com anexo"] svg').count(), 1);
     assert.equal(await pag.locator('.tl-ev[data-id="inbox:inbox_mensagens_ref:m1"]').getAttribute("href"), "#inbox/c1/p-ent/m1"); assert.match(await pag.locator('.tl-ev[data-id="inbox:inbox_mensagens_ref:m1"]').textContent(), /pendente/);
     /* agendado: o lembrete do futuro, marcado, separado do que já aconteceu */
     const ag = await pag.$$eval(".tl-agendado .tl-ev", (l) => l.map((e) => [e.getAttribute("data-id"), e.className])); assert.ok(ag.some((x) => x[0] === "lembretes:pessoal:l2" && /tl-ev--futuro/.test(x[1])), JSON.stringify(ag));
@@ -96,7 +96,7 @@ test("Busca global (página): sem acento, termo parcial e espaços; agrupada por
     await campo.fill("estrela"); await pag.waitForSelector('.bg-res[data-id="fiscal:notas_fiscais:nf1"]', { timeout: 8000 }); await pag.waitForSelector('.bg-res[data-id="compras:compras_online:co1"]'); const grupos = await pag.$$eval(".tl-grupo-tit", (l) => l.map((e) => e.textContent)); assert.ok(grupos.some((g) => /Pedidos online/.test(g)) && grupos.some((g) => /Central Fiscal/.test(g)), grupos.join("|"));
     assert.match(await pag.locator('.bg-res[data-id="compras:compras_online:co1"]').textContent(), /Estrela Eletro/); assert.match(await pag.locator(".bg-res").first().textContent(), /Pessoal|Casa/);
     await campo.fill("cafe"); await pag.waitForSelector('.bg-res[data-id="mercado:produtos:Café torrado"]'); await pag.click('.bg-res[data-id="mercado:produtos:Café torrado"]');
-    await pag.evaluate(() => { history.replaceState(null, "", "#busca/vacina"); route(); }); await aguardarBusca(pag); await pag.waitForSelector('.bg-res[data-id="familia:registros:r1"]'); const reg = pag.locator('.bg-res[data-id="familia:registros:r1"]'); assert.match(await reg.textContent(), /📎/);
+    await pag.evaluate(() => { history.replaceState(null, "", "#busca/vacina"); route(); }); await aguardarBusca(pag); await pag.waitForSelector('.bg-res[data-id="familia:registros:r1"]'); const reg = pag.locator('.bg-res[data-id="familia:registros:r1"]'); assert.equal(await reg.locator('.tl-icone[aria-label="com anexo"] svg').count(), 1);
     await reg.click(); await pag.waitForFunction(() => /^#olivia/.test(location.hash), null, { timeout: 8000 });
     /* filtros */
     await pag.evaluate(() => { history.replaceState(null, "", "#busca/estrela"); route(); }); await aguardarBusca(pag); await pag.waitForSelector('.bg-res[data-id="fiscal:notas_fiscais:nf1"]', { timeout: 8000 });
@@ -157,6 +157,6 @@ test("compatibilidade: a barra do celular (por papel desde 08/12/2026), o menu l
   const { pag, fechar } = await abrir({}, { largura: 390, altura: 844, hash: "#workspace" });
   try {
     const r = await pag.evaluate(() => ({ barra: [...document.querySelectorAll("#barra a")].map((a) => a.getAttribute("data-k")), menu: [...document.querySelectorAll("#navgrp a.it")].map((a) => a.getAttribute("data-k")), amb: ROTAS.timeline.lugar, inicial: rotaInicial(), v: MOD_VERSAO }));
-    assert.deepEqual(r.barra, ["rachoje", "inbox", "mercado", "mercado", "lista", "olivia", "memorias"], "barras por papel (RAC Mobile Lote 3, 08/12/2026)"); assert.ok(r.menu.includes("timeline") && r.menu.includes("workspace") && r.menu.includes("rachoje")); assert.equal(r.amb, "mais"); assert.equal(r.v, "2026-12-30.3");
+    assert.deepEqual(r.barra, ["rachoje", "inbox", "mercado", "mercado", "lista", "olivia", "memorias"], "barras por papel (RAC Mobile Lote 3, 08/12/2026)"); assert.ok(r.menu.includes("timeline") && r.menu.includes("workspace") && r.menu.includes("rachoje")); assert.equal(r.amb, "mais"); assert.equal(r.v, "2026-12-30.4");
   } finally { await fechar(); }
 });

@@ -749,7 +749,7 @@ async function calendario(tok: string): Promise<Response> {
 /* pedidos dos atalhos: cabeçalho x-rac-atalho com a chave criada no site (Lista → Siri e a nota do iPhone) */
 async function sha256hex(t: string) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 /* ---------- arquivos do atalho "RAC guarda": sobe ao bucket privado, depois cria o item (088/113) ---------- */
-const CAP_SEM_ESPACO = "A Caixa de entrada desta conta ainda não existe: abra o RAC uma vez e tente de novo.";
+const CAP_SEM_ESPACO = "A área de Capturas desta conta ainda não existe: abra o RAC uma vez e tente de novo.";
 type ArquivoOk = Extract<ReturnType<typeof arquivoAtalho>, { ok: true }>;
 type CapSubido = { id: string; path: string; tipo: string; tamanho: number; hash: string; leitura: Record<string, unknown> | null };
 async function capEspaco(adm: Sb, uid: string): Promise<string | null> { const { data, error } = await adm.rpc("cap_atalho_espaco", { p_user: uid }); if (error) throw error; return data as string | null; }
@@ -870,7 +870,7 @@ async function atalho(req: Request) {
     const g = await capCriarItem(adm, uid, await capSubir(adm, uid, esp, a), a.nome, texto);
     if (!g.ok) return resp("Não consegui guardar o arquivo (" + g.erro + ").", 400);
     if (g.ja) return resp(fraseRepetido(a.tipo.startsWith("image/"), g.ja, texto));   /* sem aviso no celular: nada novo chegou */
-    if (eraNapper) await napperAvisar(adm, uid, "Napper: não consegui ler o arquivo com certeza. Ele ficou na Caixa de entrada para você conferir.", false);
+    if (eraNapper) await napperAvisar(adm, uid, "Napper: não consegui ler o arquivo com certeza. Ele ficou em Capturas para você conferir.", false);
     else await capAvisar(adm, uid, g);
     return resp(fraseGuardado(a.nome, g.leitura));
   }
@@ -878,8 +878,8 @@ async function atalho(req: Request) {
     const { data: r, error } = await adm.rpc("cap_atalho_criar", { p_user: uid, p_texto: String(corpo.texto ?? "").slice(0, 2000) });
     if (error) throw error;
     const x = (r ?? {}) as { ok?: boolean; erro?: string; repetido?: boolean };
-    if (!x.ok) return resp(x.erro === "vazio" ? "Não ouvi nada para anotar." : "A Caixa de entrada desta conta ainda não existe: abra o RAC uma vez e tente de novo.", 400);
-    return resp(x.repetido ? "Já estava anotado na Caixa de entrada." : "Anotado na Caixa de entrada do RAC.");
+    if (!x.ok) return resp(x.erro === "vazio" ? "Não ouvi nada para anotar." : "A área de Capturas desta conta ainda não existe: abra o RAC uma vez e tente de novo.", 400);
+    return resp(x.repetido ? "Já estava anotado em Capturas." : "Anotado em Capturas do RAC.");
   }
   return resp("Pedido desconhecido.", 400);
 }
@@ -1229,7 +1229,7 @@ async function semanaDaCasa(adm: Sb, uid: string): Promise<string | null> {
 /* ---------- resumos da manhã e da noite (Assistente, Entrega 1, 11/12/2026) ----------
    O job rac-resumos chama de hora em hora com {tipo:"resumo"}. Preferência do dono em pessoal.resumos ({manha:{ativo,hora}, noite:{ativo,hora}},
    padrão 6h e 21h, editada em Ajustes → Notificações; as seções e a Central em pessoal.notificacoes, 096); a marca do que já saiu hoje em pessoal.resumosEnviados (no máximo um de cada por dia).
-   Só leitura das fontes que a rotina já lia (registros, pessoal, notas/itens, garmin_*, lista) + Caixa de entrada (cap_pendentes, 085) e sinais.
+   Só leitura das fontes que a rotina já lia (registros, pessoal, notas/itens, garmin_*, lista) + Capturas (cap_pendentes, 085) e sinais.
    Nada a dizer = nada enviado. Uma fonte que falha não derruba o resumo: vai para erros e o resto segue. */
 async function resumosAgendados(adm: Sb, uid: string, saudeLinha: string | null = null) {
   const agora = new Date(), { dia: hoje } = agoraBrasilia(agora), amanha = somaDias(hoje, 1);

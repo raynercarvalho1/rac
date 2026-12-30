@@ -34,7 +34,7 @@ test("mover, passo, ocultar (sem mudar o original), trechos de meia largura, o q
   const ler0 = N.crtLer(null); assert.deepEqual(N.crtGravavel(ler0), {}, "tudo padrão = {}");
   const mud = N.crtLer({ inicio: { ordem: [], ocultos: ["x"] } });
   assert.deepEqual(Object.keys(N.crtGravavel(mud)), ["inicio"]); assert.deepEqual(N.crtGravavel(mud).inicio.ocultos, ["x"]);
-  assert.deepEqual(N.crtIds(N.CRT_HOJE).slice(0, 4), ["nota", "indicadores", "itens", "mudou"], "o RAC Hoje abre com a nota, os acessos rápidos, itens e o que mudou");
+  assert.deepEqual(N.crtIds(N.CRT_HOJE).slice(0, 4), ["indicadores", "nota", "itens", "mudou"], "o RAC Hoje abre com os acessos rápidos, a nota, itens e o que mudou (30/12/2026)");
   assert.equal(new Set(N.crtIds(N.CRT_HOJE)).size, N.CRT_HOJE.length); assert.equal(new Set(N.crtIds(N.CRT_INICIO)).size, N.CRT_INICIO.length);
   /* tela de abertura */
   assert.equal(N.crtAbertura("agenda", ["rachoje", "agenda"], "rachoje"), "agenda");
@@ -101,8 +101,7 @@ test("Hoje e Início (dono, computador): ocultar, subir pelo teclado, arrastar c
     await pag.waitForSelector("#rachoje-view .rh-faixa", { timeout: 20000 });
     assert.equal(await pag.locator("#rh-itens").count(), 0, "Itens do dia oculto: nem é montado");
     const ord = await cartoesHoje(pag);
-    assert.deepEqual(ord.slice(0, 3), ["fontes", "rh-largo", "rh-blocos"], "Fontes primeiro, a Nota (que a lista leva junto ao topo) e Notícias (meia largura) antes da faixa: " + ord);
-    assert.equal(ord[3], "rh-faixa", ord);
+    assert.deepEqual(ord.slice(0, 3), ["fontes", "rh-blocos", "rh-faixa"], "Fontes primeiro e Notícias (meia largura) antes da faixa: " + ord);
     /* Restaurar original volta à ordem de fábrica e guarda {} */
     await pag.evaluate(() => { location.hash = "#ajustes/inicio"; }); await pag.waitForSelector('#ajustes-view .aj-cr-lista[data-tela="hoje"] .aj-mn-item');
     await pag.getByRole("button", { name: "Restaurar original" }).click(); await pag.getByRole("button", { name: "Salvar os cartões" }).click();
@@ -184,8 +183,8 @@ test("iPhone 16 Pro Max (440 × 956), claro e escuro: a aba Hoje e Início e o R
   }
 });
 
-/* Nota do RAC Hoje (18/12/2026): a nota fixa saiu da Minha Casa e fica logo abaixo do tempo; escreve e grava em pessoal["nota-hoje"] */
-test("Nota: primeiro cartão do RAC Hoje, logo depois da faixa do tempo; edita e grava em pessoal nota-hoje (iPhone 440 × 956, claro e escuro)", { skip: semNavegador, timeout: 120000 }, async () => {
+/* Nota do RAC Hoje (18/12/2026): a nota fixa saiu da Minha Casa; desde 30/12/2026 fica depois dos acessos rápidos (antes, logo abaixo do tempo); escreve e grava em pessoal["nota-hoje"] */
+test("Nota: logo depois dos acessos rápidos do RAC Hoje; edita e grava em pessoal nota-hoje (iPhone 440 × 956, claro e escuro)", { skip: semNavegador, timeout: 120000 }, async () => {
   const hj = ler("js/hoje.js");
   assert.match(hj, /pessoalGravar\("nota-hoje",/, "grava pela pessoal (só do dono)");
   assert.ok(!/racIA\(/.test(hj.slice(hj.indexOf("function hjNotaLer"), hj.indexOf("/* os cartões largos"))), "a nota nunca chama a IA");
@@ -195,12 +194,12 @@ test("Nota: primeiro cartão do RAC Hoje, logo depois da faixa do tempo; edita e
       await pag.waitForSelector("#rachoje-view .rh-nota");
       const m = await pag.evaluate(() => { const h = document.querySelector("#rachoje-view .rt-horizonte"), n = document.querySelector("#rachoje-view .rh-nota-slot");
         const todos = [...document.querySelector("#rachoje-view .rt-horizonte").parentNode.children], f = document.querySelector("#rachoje-view .rh-faixa");
-        /* entre a faixa do tempo e a nota só pode haver o aviso de fonte que falhou (no teste, a rede de fora é bloqueada) */
-        const entre = todos.slice(todos.indexOf(h) + 1, todos.indexOf(n)).filter((e) => !e.querySelector(".rac-alerta, [role=alert], [role=status]"));
-        return { depois: !!h && todos.indexOf(n) > todos.indexOf(h) && !entre.length && n.compareDocumentPosition(f) & 4, titulo: n.querySelector(".rac-t-cartao").textContent, texto: n.querySelector(".wk-nota").textContent, lateral: document.documentElement.scrollWidth - innerWidth,
+        /* entre a paisagem e a nota só os acessos rápidos */
+        const entre = todos.slice(todos.indexOf(h) + 1, todos.indexOf(n));
+        return { depois: !!h && entre.length === 1 && (entre[0] === f || entre[0].contains(f)), titulo: n.querySelector(".rac-t-cartao").textContent, texto: n.querySelector(".wk-nota").textContent, lateral: document.documentElement.scrollWidth - innerWidth,
           alvo: n.querySelector(".rac-btn").getBoundingClientRect().height };
       });
-      assert.ok(m.depois, tema + ": a nota vem logo depois da faixa azul do tempo (antes dos acessos rápidos)"); assert.equal(m.titulo, "Memórias"); assert.equal(m.texto, "Vacinas\nJogos");
+      assert.ok(m.depois, tema + ": a nota vem logo depois dos acessos rápidos"); assert.equal(m.titulo, "Memórias"); assert.equal(m.texto, "Vacinas\nJogos");
       assert.equal(m.lateral, 0, tema + ": sem rolagem lateral"); assert.ok(m.alvo >= 43.5, tema + ": botão de 44 px");
       if (tema === "light") await pag.screenshot({ path: (process.env.RAC_CAPTURAS || "/tmp") + "/nota-hoje-" + tema + ".png" }).catch(() => {});
       await pag.click("#rachoje-view .rh-nota .rac-btn"); await pag.fill("#rh-nota-txt", "Vacinas\nJogos\nPresente");

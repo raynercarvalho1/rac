@@ -63,9 +63,9 @@ test("filtros: período, camadas e área de consumo; a lista mostra as mesmas co
     assert.ok(await t.pag.evaluate(() => window.__ler >= 3));
     /* camadas: desligar percursos tira a lista e o desenho */
     await t.pag.selectOption('.mp-controles select[aria-label^="Área"]', ""); await t.pag.waitForTimeout(300); await resetar(t.pag);
-    await t.pag.click('.mp-controles .rac-chip:text-is("🏃 Percursos")'); await t.pag.waitForFunction(() => !/Percursos/.test([...document.querySelectorAll(".mp-painel .rac-card-cab h3")].map((x) => x.textContent).join()), null, { timeout: 8000 }); await t.pag.waitForTimeout(300);
+    await t.pag.click('.mp-controles .rac-chip:text-is("Percursos")'); await t.pag.waitForFunction(() => !/Percursos/.test([...document.querySelectorAll(".mp-painel .rac-card-cab h3")].map((x) => x.textContent).join()), null, { timeout: 8000 }); await t.pag.waitForTimeout(300);
     assert.equal(await t.pag.evaluate(() => window.__mapa.linhas.length), 0, "sem percursos desenhados");
-    await t.pag.click('.mp-controles .rac-chip:text-is("📍 Lugares salvos")'); await t.pag.click('.mp-controles .rac-chip:text-is("🛒 Estabelecimentos")');
+    await t.pag.click('.mp-controles .rac-chip:text-is("Lugares salvos")'); await t.pag.click('.mp-controles .rac-chip:text-is("Estabelecimentos")');
     await t.pag.waitForSelector(".mp-mapa-col .rac-estado"); assert.match(await t.pag.textContent(".mp-mapa-col"), /Ligue ao menos uma camada/);
     /* as preferências valem na próxima abertura (só neste aparelho) */
     assert.equal(await t.pag.evaluate(() => JSON.parse(localStorage.getItem("rac-mapa-prefs:u-dono")).camadas.percursos), false);

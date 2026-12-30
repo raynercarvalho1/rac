@@ -4512,3 +4512,22 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - O dono confere no iPhone e decide sobre os Lotes 2 (abas, espaçamento, indicadores, emojis) e 3 (topo do Hoje, nomes repetidos e textos de abertura).
+
+## 30/12/2026 · Validação de design, Lotes 2 e 3
+
+### 1. O que fizemos
+
+- O Lote 1 foi publicado pelo PR 367 e conferido no ar (2026-12-30.3).
+- O dono pediu para corrigir também os Lotes 2 e 3.
+- Lote 2: um desenho só de aba e filtro, 16 px entre cartões, indicadores com o mesmo fundo e emojis de botões, títulos e selos trocados por ícone de linha, só na exibição.
+- Lote 3: paisagem do RAC Hoje com a saudação, o tempo e o botão de atualizar dentro, mudando com a hora e a chuva; indicadores antes da nota; página das capturas chamada de "Capturas"; textos longos em "Como funciona"; tabela técnica do Inbox só em Gerenciar contas; voltar flutuante só com a página rolada; MBA começando por curso e próxima aula.
+- Achado durante os testes: com a nota mais abaixo, a barra do celular cobria o Salvar. A edição agora abre no centro da tela.
+- Teste novo `tests/acabamento_lote2.test.mjs`. Conferido no Chromium em 440 × 956 e no computador, claro e escuro, dono e Fernanda.
+
+### 2. O que estamos fazendo
+
+- Publicação do site 2026-12-30.4 pelo PR deste lote e, depois, da função `garmin`, que muda só o nome nas respostas dos atalhos e nos resumos. Sem migration.
+
+### 3. O que vamos fazer
+
+- O dono confere no iPhone o topo do Hoje em horários diferentes e o nome novo no menu.

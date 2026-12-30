@@ -18,7 +18,7 @@
     function fonte(k,rotulo,tipos,fn){if(!tipos.some(lig))return;
       tarefas.push(sgxTempo(Promise.resolve().then(fn),SGX_TEMPO).then(function(v){return {k:k,v:v}},function(e){falhas.push({k:k,rotulo:rotulo,erro:sgxMsgErro(e)});try{logErro("sinais "+k,e)}catch(x){}return {k:k,v:null}}))}
     fonte("agenda","Agenda",["agenda.vencendo","casa.documento_vence","casa.remedio_vence"],function(){return precisa(["fonte-agenda"]).then(function(){return fonteOuErro("agenda")}).then(function(c){return c.v||[]})});
-    fonte("captura","Caixa de entrada",["captura.pendente"],function(){return Promise.resolve(SB.from("captura_itens").select("id,tipo,conteudo,anexos,criado_em").eq("estado","pendente").order("criado_em",{ascending:true}).limit(300)).then(sbOk)});
+    fonte("captura","Capturas",["captura.pendente"],function(){return Promise.resolve(SB.from("captura_itens").select("id,tipo,conteudo,anexos,criado_em").eq("estado","pendente").order("criado_em",{ascending:true}).limit(300)).then(sbOk)});
     /* com a tendência ligada, a leitura vai até o início do mais antigo dos 4 meses fechados (Entrega 3); só o gasto do mês, até o início do mês passado */
     fonte("compras","Central de Compras",["financas.gasto_anormal","financas.tendencia_mercado"],function(){var de=lig("financas.tendencia_mercado")?NUCLEO.sgTendDesde(hoje):NUCLEO.wsPeriodo("mes",hoje).antDe;
       return dadosPaginar(function(f){return SB.from("compras").select("data,mercado,numero,valor_total").gte("data",de).order("data",{ascending:false}).range(f,f+999)})});
@@ -61,7 +61,7 @@
   function renderSinais(){var root=$("#sinais-view");root.innerHTML="";SGX.raiz=root;
     if(!isOwner()){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"Os sinais ainda não estão liberados para esta conta."})));return}
     var at=rkBtn("fantasma","↻ Atualizar"),aj=h("a",{class:"rac-btn rac-btn--fantasma",href:"#sinais/ajustes"},"⚙ Ajustes");at.onclick=function(){sgxEsquecer();SGX.ia=null;SGX.iaConfirma=false;sgxCarregar(true)};
-    root.appendChild(h("div",{class:"cx"},h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Sinais"}),h("p",{class:"rh-hero-data",text:"O que o RAC percebeu nos seus dados, por regras objetivas. Cada sinal diz o que foi achado, por quê e de onde veio. Nada é feito sem você."})),h("div",{class:"wk-barra"},at,aj)),
+    root.appendChild(h("div",{class:"cx"},h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Sinais"}),h("p",{class:"rh-hero-data",text:"O que o RAC percebeu nos seus dados. Nada é feito sem você."}),comoFunciona("Os sinais vêm de regras objetivas. Cada um diz o que foi achado, por quê e de onde veio.")),h("div",{class:"wk-barra"},at,aj)),
       h("div",{class:"cx-corpo stack"})));
     sgxCarregar(false)}
   function sgxCarregar(forcar){var seq=++SGX.seq;SGX.carregando=true;SGX.erro=null;sgxDesenhar();
@@ -94,13 +94,13 @@
     adiar.onclick=function(){SGX.adiando=SGX.adiando===s.id?null:s.id;sgxDesenhar()};
     disp.onclick=function(){sgxSalvar(NUCLEO.sgDispensar(sgxPrefs(),s,hoje));SGX.msg={tipo:"ok",titulo:"Sinal dispensado",texto:"Ele só volta se a situação piorar. Em Dispensados você restaura."};sgxDesenhar()};
     ajuda.appendChild(adiar);ajuda.appendChild(disp);
-    var cx=NUCLEO.sgSugestaoCaixa(s);if(cx){var g=rkBtn("sec","Guardar na Caixa");g.setAttribute("aria-label","Guardar uma sugestão na Caixa de entrada");g.onclick=function(){sgxGuardar(s,cx,g)};ajuda.appendChild(g)}
+    var cx=NUCLEO.sgSugestaoCaixa(s);if(cx){var g=rkBtn("sec","Guardar em Capturas");g.setAttribute("aria-label","Guardar uma sugestão em Capturas");g.onclick=function(){sgxGuardar(s,cx,g)};ajuda.appendChild(g)}
     var cab=h("div",{class:"cx-cab"},RACcat.deMeta({area:s.area,tipo:s.tipo}),h("div",{class:"cx-corpo-item"},
       h("div",{class:"cx-acoes"},rkSelo(SGX_SEV_SELO[s.severidade]||"neutro",NUCLEO.SG_SEV_ROTULO[s.severidade]),rkSelo("neutro",NUCLEO.SG_AREA_ROTULO[s.area]||s.area)),
       h("b",{class:"rac-t-cartao",text:s.titulo}),s.resumo?h("span",{class:"rac-t-sec",text:s.resumo}):null));
     var f=s.fatos.length?h("dl",{class:"sg-fatos"},s.fatos.map(function(x){return h("div",null,h("dt",{text:x.r}),h("dd",{text:String(x.v)}))})):null;
     var porque=rkRecolher("Por que estou vendo isto?",null,[h("p",{class:"rac-t-sec",text:NUCLEO.sgPorQue(s)}),h("p",{class:"rac-t-legenda",text:"Origem: "+s.origem.rotulo+" · detectado em "+dataBR(s.detectado_em)+". Os números vêm direto da fonte; a regra é determinística, sem IA."})]);
-    var kids=[cab,f,s.tipo==="captura.pendente"&&s.sugestoes.length?h("p",{class:"rac-t-sec",text:"Sugestão pelas regras da Caixa (nada foi encaminhado): "+s.sugestoes.map(function(x){return x.n+" para "+x.rotulo}).join(", ")+"."}):null,
+    var kids=[cab,f,s.tipo==="captura.pendente"&&s.sugestoes.length?h("p",{class:"rac-t-sec",text:"Sugestão pelas regras das Capturas (nada foi encaminhado): "+s.sugestoes.map(function(x){return x.n+" para "+x.rotulo}).join(", ")+"."}):null,
       ia?h("div",{class:"sg-ia"},rkSelo("info","Interpretação da IA · não é fato"),h("p",{class:"rac-t-texto",text:ia})):null,ajuda];
     if(SGX.adiando===s.id)kids.push(sgxAdiarOpcoes(s,hoje));
     kids.push(porque);
@@ -110,8 +110,8 @@
   /* guardar uma sugestão na Caixa: um clique explícito vira UM item pendente (nunca é encaminhado, a Caixa continua perguntando o destino); o sinal é dispensado para não sugerir de novo */
   function sgxGuardar(s,cx,btn){btn.disabled=true;btn.setAttribute("aria-busy","true");
     precisa(["captura"]).then(function(){return capCriar({texto:cx.texto,tipo:cx.tipo,origem:"widget"})}).then(function(r){
-      sgxSalvar(NUCLEO.sgDispensar(sgxPrefs(),s,SGX.dados.hoje));SGX.msg={tipo:"ok",titulo:r&&r.enfileirado?"Guardado neste aparelho; sobe quando a internet voltar":"Guardado na Caixa",texto:"Ainda falta decidir o destino lá: nada foi enviado para Lista ou Agenda."};sgxDesenhar()},
-      function(e){btn.disabled=false;btn.removeAttribute("aria-busy");SGX.msg={tipo:"erro",titulo:"Não consegui guardar na Caixa",texto:String(e&&e.message||e).slice(0,160)};sgxDesenhar()})}
+      sgxSalvar(NUCLEO.sgDispensar(sgxPrefs(),s,SGX.dados.hoje));SGX.msg={tipo:"ok",titulo:r&&r.enfileirado?"Guardado neste aparelho; sobe quando a internet voltar":"Guardado em Capturas",texto:"Ainda falta decidir o destino lá: nada foi enviado para Lista ou Agenda."};sgxDesenhar()},
+      function(e){btn.disabled=false;btn.removeAttribute("aria-busy");SGX.msg={tipo:"erro",titulo:"Não consegui guardar em Capturas",texto:String(e&&e.message||e).slice(0,160)};sgxDesenhar()})}
   function sgxRelacao(r,v){var nomes=r.sinais.map(function(id){var s=v.visiveis.filter(function(x){return x.id===id})[0];return s?s.titulo:""}).filter(Boolean);
     return h("div",{class:"rac-card cx-item sg-card"},h("div",{class:"cx-acoes"},rkSelo("aviso","Hipótese"),rkSelo("neutro","Entre "+r.sinais.length+" sinais")),h("p",{class:"rac-t-texto",text:r.texto}),
       h("p",{class:"rac-t-legenda",text:"Sinais ligados: "+nomes.join(" + ")+" · regra: "+r.regra+". Não é diagnóstico nem causa comprovada."}))}

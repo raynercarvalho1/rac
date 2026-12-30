@@ -34,16 +34,19 @@
       var v=m||{},f=h("div",{class:"wform"});
       function campo(rot,k,tipo,ph){var i=h("input",{type:tipo||"text",value:v[k]!=null?v[k]:"",placeholder:ph||""});i.dataset.k=k;return h("label",null,rot,i)}
       f.appendChild(campo("Curso e instituição","curso","text","MBA em …"));
-      f.appendChild(h("div",{class:"two"},campo("Link para assistir as aulas","aulasLink","url","https://…"),campo("Link do portal","portal","url","https://…")));
-      f.querySelector('[data-k="aulasLink"]').value=mbaLinkAulas(v);
+      /* curso e próxima aula à vista; o resto em "Completar depois" (aberto na edição de um curso que já existe) */
       f.appendChild(h("div",{class:"two"},campo("Próxima aula (data e hora)","proxData","datetime-local"),campo("Tema da próxima aula","proxTema")));
-      f.appendChild(h("div",{class:"two"},campo("Disciplinas concluídas","feitas","number"),campo("Total de disciplinas","total","number")));
-      f.appendChild(h("div",{class:"two"},campo("Parcelas pagas","pagas","number"),campo("Total de parcelas","parcelas","number")));
-      f.appendChild(h("div",{class:"two"},campo("Valor da parcela (R$)","valor","text","0,00"),campo("Dia do vencimento","venc","number")));
+      var resto=h("details",{class:"rac-recolher mba-resto"},h("summary",null,h("span",{text:"Completar depois"}),h("span",{class:"rac-t-sec",text:"links, disciplinas e parcelas"}))),rc=h("div",{class:"rac-recolher-corpo"});
+      if(v.curso)resto.setAttribute("open","");resto.appendChild(rc);f.appendChild(resto);
+      rc.appendChild(h("div",{class:"two"},campo("Link para assistir as aulas","aulasLink","url","https://…"),campo("Link do portal","portal","url","https://…")));
+      f.querySelector('[data-k="aulasLink"]').value=mbaLinkAulas(v);
+      rc.appendChild(h("div",{class:"two"},campo("Disciplinas concluídas","feitas","number"),campo("Total de disciplinas","total","number")));
+      rc.appendChild(h("div",{class:"two"},campo("Parcelas pagas","pagas","number"),campo("Total de parcelas","parcelas","number")));
+      rc.appendChild(h("div",{class:"two"},campo("Valor da parcela (R$)","valor","text","0,00"),campo("Dia do vencimento","venc","number")));
       var ok=h("button",{type:"button",text:"Salvar"});
       ok.onclick=function(){var o=Object.assign({},PESSOAL.mba||{});f.querySelectorAll("input").forEach(function(i){o[i.dataset.k]=i.value.trim()});pessoalGravar("mba",o);location.hash="#mba"};
       f.appendChild(ok);return f}
-    if(!m||!m.curso){p.appendChild(h("p",{class:"sub",text:"Preencha uma vez e o quadro passa a mostrar aulas, progresso e parcelas."}));p.appendChild(form());return p}
+    if(!m||!m.curso){p.appendChild(h("p",{class:"sub",text:"Comece pelo curso e pela próxima aula."}));p.appendChild(form());return p}
     var corpo=h("div");
     corpo.appendChild(h("p",null,h("b",{text:m.curso})));
     var acts=h("div",{class:"vfil"});if(mbaLinkAulas(m))acts.appendChild(ext(mbaLinkAulas(m),"Assistir aulas","ghostbtn pri"));if(m.portal)acts.appendChild(ext(m.portal,"Portal","ghostbtn"));corpo.appendChild(acts);

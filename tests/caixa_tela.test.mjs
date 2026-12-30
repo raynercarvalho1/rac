@@ -1,4 +1,4 @@
-// Caixa de entrada inteligente na tela (24/12/2026; js/caixa.js), no Chromium, com banco, armazenamento, IA e R2 simulados. Fotos desenhadas aqui e coordenadas inventadas.
+// Capturas inteligente na tela (24/12/2026; js/caixa.js), no Chromium, com banco, armazenamento, IA e R2 simulados. Fotos desenhadas aqui e coordenadas inventadas.
 // Cobre: foto com data e região, sugestão de memória, criar memória preenchida, grupo de fotos, desfazer; documento identificado sozinho UMA vez, receita com dose e dias conferidos, gravação só no Salvar,
 // falha da IA sem repetição, abastecimento e nota levando o arquivo; 440 × 956 sem rolagem lateral, claro e escuro. Sem Playwright, é pulado.
 import { test } from "node:test";
@@ -120,7 +120,7 @@ test("falha da IA não se repete sozinha, DEMO não preenche, e o papel pode vir
     await pag.click('.cxi button:text-is("Tentar de novo")'); await pag.waitForSelector('.cxi button:text-is("Lançar o abastecimento")'); assert.equal((await bd(pag)).ia.length, 2);
     await pag.click('.cxi button:text-is("Mais opções")'); await semSobra(pag, "mais"); await foto(pag, "mais"); await pag.click('.cxi button:text-is("É uma foto para Memórias")'); await pag.waitForSelector('.cxi button:text-is("Criar memória")');
     await pag.click('.cxi button:text-is("Mais opções")'); await pag.click('.cxi button:text-is("Identificar documento")'); await pag.click('.cxi button:text-is("Lançar o abastecimento")');
-    await pag.waitForSelector(".abform"); assert.match(await pag.textContent(".abform"), /1 foto veio da Caixa de entrada/); assert.deepEqual((await bd(pag)).t.registros, []); assert.deepEqual(erros, []);
+    await pag.waitForSelector(".abform"); assert.match(await pag.textContent(".abform"), /1 foto veio de Capturas/); assert.deepEqual((await bd(pag)).t.registros, []); assert.deepEqual(erros, []);
   } finally { await fechar(); }
 });
 
@@ -150,6 +150,6 @@ test("bomba e painel juntos: o grupo inteiro vai para o formulário de abastecim
   const { pag, erros, fechar } = await ambiente([{ n: 1, data: "2026:12:24 10:09:33" }, { n: 2, data: "2026:12:24 10:10:00" }]);
   try {
     await esp(pag, () => /2 fotos/.test(document.querySelector(".cxi").textContent) && document.querySelectorAll(".cxi").length === 1); await pag.click('.cxi button:text-is("Mais opções")'); await semSobra(pag, "grupo"); await pag.click('.cxi button:text-is("É um abastecimento")');
-    await pag.waitForSelector(".abform"); assert.match(await pag.textContent(".abform"), /2 fotos vieram da Caixa de entrada/); const b = await bd(pag); assert.deepEqual(b.t.registros, []); assert.ok(b.t.captura_itens.every((i) => i.destino.modulo === "veiculos")); assert.deepEqual(erros, []);
+    await pag.waitForSelector(".abform"); assert.match(await pag.textContent(".abform"), /2 fotos vieram de Capturas/); const b = await bd(pag); assert.deepEqual(b.t.registros, []); assert.ok(b.t.captura_itens.every((i) => i.destino.modulo === "veiculos")); assert.deepEqual(erros, []);
   } finally { await fechar(); }
 });

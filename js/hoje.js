@@ -613,15 +613,16 @@
     /* 0. abertura: saudação, o dia numa frase, contexto e as duas ações de sempre (reler as fontes, custos de IA) */
     /* decisão do dono (05/12/2026): um botão de atualizar só, o do topo da tela (#atubtn); no RAC Hoje ele redesenha a tela com leitura fresca (ATU.fresco) */
     var agora=new Date(),ctx=h("div",{class:"rh-hero-ctx"}),tempo=hjFonteDoDia("tempo"),esp=hjFonteDoDia("esportes");
-    if(typeof tempo==="string")ctx.appendChild(h("span",{class:"rh-chip"},"⛅ "+tempo.replace(/^Em Sorocaba:\s*/,"Sorocaba: ").replace(/\.$/,"")));
+    if(typeof tempo==="string")ctx.appendChild(h("span",{class:"rh-chip"},"⛅ "+NUCLEO.hojeTempoCurto(tempo)));
     if(typeof esp==="string")ctx.appendChild(h("span",{class:"rh-chip"},"⚾ "+esp.replace(/\.$/,"")));
-    /* RAC Tech (prancha, tela 01): data em sobrelinha, saudação grande e o dia numa frase; logo abaixo, a faixa de horizonte (ilustração própria) com o contexto do dia */
-    corpo.appendChild(h("section",{class:"rh-hero","aria-label":"Visão geral do dia"},
+    /* a paisagem (ilustração própria) muda com a hora e a chuva e leva dentro a data, a saudação, o dia numa frase e o contexto (validação de design, 30/12/2026) */
+    corpo.appendChild(h("section",{class:"rh-hero rt-horizonte","aria-label":"Visão geral do dia","data-momento":NUCLEO.hojeMomento(agora.getHours()),"data-chuva":NUCLEO.hojeChove(tempo)?"sim":null},
       h("div",null,h("p",{class:"rh-hero-data",text:agora.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}),h("h2",{text:saudacao()+", Rayner."}),
-        hjResumoTopo(x,hist))));
-    corpo.appendChild(h("div",{class:"rt-horizonte",role:ctx.children.length?"group":null,"aria-label":ctx.children.length?"Contexto do dia":null},ctx.children.length?ctx:null));
+        hjResumoTopo(x,hist)),ctx.children.length?ctx:null));
     var falhas=x.estados.filter(function(e){return e.estado==="falhou"});
-    if(falhas.length)corpo.appendChild(h("div",{class:"rh-largo"},rkAlerta("aviso",falhas.length+(falhas.length===1?" fonte falhou":" fontes falharam"),falhas.map(function(e){return e.nome}).join(", ")+". O resto do painel continua valendo; a lista completa está em \"Fontes de informação\", mais abaixo.")));
+    /* fonte que falhou: no alto só quando nenhuma fonte útil respondeu; senão, no fim da tela */
+    var avisoFalha=falhas.length?h("div",{class:"rh-largo"},rkAlerta("aviso",falhas.length+(falhas.length===1?" fonte falhou":" fontes falharam"),falhas.map(function(e){return e.nome}).join(", ")+". O resto do painel continua valendo; a lista completa está em \"Fontes de informação\".")):null;
+    if(avisoFalha&&!uteis.ok)corpo.appendChild(avisoFalha);
     /* 1. os cartões, na ordem e com o que o dono escolheu em Ajustes → Hoje e Início (padrão: a ordem da prancha RAC Tech: acessos rápidos, itens do dia, o que mudou,
        MBA e compras, Saúde, gastos, Sua semana, os blocos do dia, análise da IA, histórico e fontes). Cartões "bloco" vizinhos dividem uma grade de duas colunas. */
     HJ.slotMudou=HJ.slotAviso=HJ.slotHist=HJ.slotPend=null;HJ.exibida=a?a.chave:null;
@@ -631,10 +632,11 @@
       if(t.blocos){var g=h("section",{class:"rh-blocos","aria-label":t.blocos.map(function(k){return nomes[k]||"Componente"}).join(", ")});
         t.blocos.forEach(function(k){var el=hjBloco(k);if(el)g.appendChild(el)});if(g.children.length)corpo.appendChild(g);return}
       try{var el=HJ_LARGOS[t.id](x,cx);if(el)corpo.appendChild(el)}catch(e){logErro("hoje",e)}});
+    if(avisoFalha&&uteis.ok)corpo.appendChild(avisoFalha);
     var pers=rkBtn("ter","✎ Personalizar esta tela");pers.onclick=hjPersonalizar;corpo.appendChild(h("div",{class:"rh-largo rh-pers"},pers));
     hjPintarAviso();   /* o aviso das chamadas em curso mora no cartão da análise (se ele estiver na tela) */
     if(!vis.length)corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("vazio","Todos os cartões do RAC Hoje estão ocultos.",rkLink("sec","Escolher os cartões","#ajustes/inicio"))))}
-  /* Nota (18/12/2026, pedido do dono): a nota fixa saiu da Minha Casa e mora aqui, logo abaixo do tempo. Guardada em pessoal["nota-hoje"] ({titulo, texto}), só do dono;
+  /* Nota (18/12/2026, pedido do dono): a nota fixa saiu da Minha Casa e mora aqui, depois dos acessos rápidos (desde 30/12/2026; antes, logo abaixo do tempo). Guardada em pessoal["nota-hoje"] ({titulo, texto}), só do dono;
      escreve e edita no próprio cartão e grava ao tocar em Salvar (pessoalGravar). */
   function hjNotaLer(){var n=typeof PESSOAL!=="undefined"&&PESSOAL&&PESSOAL["nota-hoje"];return n&&typeof n==="object"?{titulo:String(n.titulo||""),texto:String(n.texto||"")}:{titulo:"",texto:""}}
   function hjNotaPintar(sl,editando){sl.innerHTML="";var n=hjNotaLer(),corpo=h("div",{class:"rac-pilha"}),tit=n.titulo.trim()||"Nota";
@@ -646,7 +648,10 @@
       corpo.appendChild(h("label",{class:"rac-campo-rotulo","for":"rh-nota-tit",text:"Título"}));corpo.appendChild(ti);
       corpo.appendChild(h("label",{class:"rac-campo-rotulo","for":"rh-nota-txt",text:"Texto"}));corpo.appendChild(tx);
       corpo.appendChild(h("div",{class:"wk-linha-btn"},ok,cc));corpo.appendChild(st);
-      sl.appendChild(rkCard(tit,corpo,{classe:"rh-nota"}));setTimeout(function(){try{tx.focus()}catch(e){}},0);return}
+      sl.appendChild(rkCard(tit,corpo,{classe:"rh-nota"}));
+      /* no centro da tela: embaixo, a barra do celular reaparece ao sair do campo e fica por cima do Salvar */
+      setTimeout(function(){try{tx.focus({preventScroll:true});sl.scrollIntoView({block:"center"})}catch(e){}},0);return}
+    if(!n.texto&&!n.titulo.trim()){var nova=rkBtn("ter","✎ Escrever nota",{"aria-label":"Escrever a nota"});nova.onclick=function(){hjNotaPintar(sl,true)};sl.appendChild(nova);return}   /* vazia: uma linha só */
     var bt=rkBtn("sec",n.texto?"✎ Editar nota":"✎ Escrever nota",{"aria-label":n.texto?"Editar a nota":"Escrever a nota"});bt.onclick=function(){hjNotaPintar(sl,true)};
     corpo.appendChild(n.texto?h("p",{class:"wk-nota",style:"margin:0",text:n.texto}):h("p",{class:"rac-t-sec",style:"margin:0",text:"Nota vazia. Toque abaixo para escrever."}));
     corpo.appendChild(h("div",{class:"wk-linha-btn"},bt));

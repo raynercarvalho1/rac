@@ -216,4 +216,16 @@ As cinco etapas foram aprovadas pelo dono e publicadas (PR #132 a #136; versão 
 - **Variação em texto** (Produtividade e Resumo): a seta segue o número (▲ subiu, ▼ caiu), como no `rkDelta`; a cor diz se é bom (`rac-tom--ok`, `rac-tom--aviso`).
 - **Etiquetas antigas** (`.vp.hib`, `.vp.pre`, `.fxok`, `.fxpend`, `.fxruim`): cores do tema, 4,5:1 nos dois temas. **Colunas** (`.vbpeso`): letra de 12 px; no celular a coluna tem pelo menos 36 px e cresce com o valor, para um número não encostar no outro.
 - **Linha de `rac-lista` que não é link** também tem canto de 8 px. **Dia por extenso** passa por `cap()`, nunca por `text-transform:capitalize` ("Quinta-Feira").
-- Medido em 39 telas do dono, 440 e 1440 px; teste `tests/acabamento_lote1.test.mjs`. Lotes 2 (abas, espaçamento, indicadores, emojis) e 3 (topo do Hoje, textos de abertura) são proposta, ainda sem decisão do dono.
+- Medido em 39 telas do dono, 440 e 1440 px; teste `tests/acabamento_lote1.test.mjs`. Os Lotes 2 e 3 estão na seção seguinte.
+
+## Validação de design de 30/12/2026 · Lotes 2 e 3 (unificação, topo do Hoje e textos; dono e Fernanda)
+- **Aba ou filtro escolhido tem um desenho só:** pílula com `--rt-accent-soft`, texto `--rt-text` e contorno `--rt-accent-soft-2`. Vale para `.seg`, `.pills`, `.rac-chip`, `.chipb.on`, `.kn-pill.on` e a barra da Central de Compras. O azul cheio fica para a ação principal e para o dia escolhido do calendário.
+- **Espaço:** `.stack` e a grade do RAC Hoje usam 16 px entre cartões; `.blk` e `.sec` somam 8 px (24 px entre seções). Elemento vazio dentro de `.stack` não ocupa lugar.
+- **Indicadores:** `.rac-kpi--sec` tem o mesmo fundo do principal; quem se destaca é o número maior. O cartão em degradê (Saúde e Radar) continua.
+- **Emoji vira ícone de linha só na exibição:** `RACcat.textos` (`js/categorias.js`, `catTextos`) troca o emoji que abre um botão, aba, título ou selo por SVG do tamanho do texto. O código, os dados e o texto escrito pela pessoa não mudam. Emoji sem par na tabela `EMOJI_TRACO` ou `EMOJI_CAT` (carinhas da Saúde, 🎉, ★) fica como está. Em teste, procure o texto sem o emoji.
+- **Topo do RAC Hoje:** a paisagem leva dentro a data, a saudação, o resumo, o tempo e o botão de atualizar. `data-momento` (`NUCLEO.hojeMomento`) e `data-chuva` (`NUCLEO.hojeChove`) escolhem o céu pelos tokens `--rt-ceu-*`. Contraste medido no desenho: pelo menos 4,5:1 nos cinco céus e nos dois temas.
+- **Ordem do Hoje:** acessos rápidos antes da nota; nota vazia ocupa uma linha; o aviso de fonte que falhou vai para o fim, e só fica no alto quando nenhuma fonte respondeu.
+- **"Como funciona":** explicação longa vai no 3º parâmetro de `panel(titulo, sub, como)` ou em `rkPainel(titulo, sub, {como})`. A abertura fica com uma frase.
+- **Capturas** é o nome da página `#caixa` (a rota não mudou). "Caixa de entrada" passa a ser só a do e-mail.
+- **Voltar flutuante:** só aparece quando o voltar do cabeçalho saiu da tela (`voltarFlutuante`, `js/app.js`).
+- Teste: `tests/acabamento_lote2.test.mjs`.

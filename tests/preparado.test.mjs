@@ -1,4 +1,4 @@
-// Lote 6 da excelência (22/12/2026): "Preparado para você" no alto da Caixa de entrada (js/preparado.js) e as regras do NUCLEO (prepItens, dev*). Lojas e valores fictícios.
+// Lote 6 da excelência (22/12/2026): "Preparado para você" no alto de Capturas (js/preparado.js) e as regras do NUCLEO (prepItens, dev*). Lojas e valores fictícios.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";

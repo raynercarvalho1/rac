@@ -68,7 +68,7 @@ test("Timeline: uma fonte que falha NÃO esconde as outras (aviso com o nome da 
   try {
     await aguardar(a.pag); const aviso = await a.pag.textContent(".rac-alerta, .tl-corpo-pagina"); assert.match(aviso, /Parte das fontes não respondeu/); assert.match(aviso, /Pedidos online/); assert.match(aviso, /Newsletter/);
     const antes = await ids(a.pag); assert.ok(antes.includes("saude:garmin_ativ:11") && antes.includes("familia:registros:r1") && !antes.some((i) => i.startsWith("compras:")), "o resto continua: " + antes.join(","));
-    await a.pag.evaluate(() => { window.__cfg.falharTabela = null; }); await a.pag.click('button:has-text("Tentar de novo")'); await a.pag.waitForFunction(() => document.querySelector('.tl-ev[data-id="compras:compras_online:co1"]'), null, { timeout: 8000 });
+    await a.pag.evaluate(() => { window.__cfg.falharTabela = null; }); await a.pag.click('.tl-corpo-pagina button:has-text("Tentar de novo")'); await a.pag.waitForFunction(() => document.querySelector('.tl-ev[data-id="compras:compras_online:co1"]'), null, { timeout: 8000 });
     assert.ok(!(await a.pag.textContent(".tl-corpo-pagina")).includes("Parte das fontes não respondeu"), "o aviso some depois de recuperar"); const depois = await ids(a.pag); assert.ok(depois.includes("newsletter:newsletter_edicoes:n1") && depois.length > antes.length);
     const t = await a.pag.$$eval(".tl-ev[data-id]", (l) => l.map((e) => e.getAttribute("data-id"))); assert.equal(new Set(t).size, t.length); assert.deepEqual(a.erros, []);
   } finally { await a.fechar(); }

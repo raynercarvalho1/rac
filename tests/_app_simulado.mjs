@@ -6,6 +6,7 @@ import http from "node:http";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
+import { semRede } from "./_timeline_comum.mjs";
 
 export const raiz = fileURLToPath(new URL("../", import.meta.url));
 let pw = null;
@@ -31,7 +32,7 @@ const iso = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
 const reg = (quem, tipo, d, titulo, valor) => ({ id: "r" + quem + tipo + d, quem, tipo, data: iso(d), titulo, valor: valor || null, dados: {}, arquivos: [], criado_em: new Date().toISOString() });
 export const REGISTROS = () => [reg("eddie", "vacina", -30, "V10 reforço"), reg("eddie", "peso", -7, "Pesagem", "9,8 kg"), reg("olivia", "exame", -20, "Hemograma"), reg("olivia", "vacina", -60, "Tríplice viral"), reg("civic", "revisao", -40, "Revisão de 70.000 km"), reg("docs", "garantia", -200, "Geladeira")];
 
-export async function abrirApp({ papel = "dono", tema = "light", largura = 1280, altura = 800, hash = "#rachoje", tabelas = {}, contexto = {}, antesDeAbrir = null, servidorComo = null, hostDoSite = "127.0.0.1" } = {}) {   // contexto: opções extras do contexto do Chromium (ex.: deviceScaleFactor, isMobile, recordHar); antesDeAbrir(pag, ctx): roda antes da primeira navegação (ex.: limitar rede e CPU); hostDoSite: "localhost" liga o service worker do site (ele só se registra em https ou localhost); servidorComo: "github-pages" = gzip, ETag/304 e cache-control como o GitHub Pages (medição de desempenho)
+export async function abrirApp({ papel = "dono", tema = "light", largura = 1280, altura = 800, hash = "#rachoje", tabelas = {}, contexto = {}, antesDeAbrir = null, rede = false, servidorComo = null, hostDoSite = "127.0.0.1" } = {}) {   // contexto: opções extras do contexto do Chromium (ex.: deviceScaleFactor, isMobile, recordHar); antesDeAbrir(pag, ctx): roda antes da primeira navegação (ex.: limitar rede e CPU); hostDoSite: "localhost" liga o service worker do site (ele só se registra em https ou localhost); servidorComo: "github-pages" = gzip, ETag/304 e cache-control como o GitHub Pages (medição de desempenho)
   const servidor = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, "http://x").pathname); if (p.endsWith("/")) p += "index.html"; const f = path.join(raiz, p);
     if (!f.startsWith(raiz) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -62,6 +63,7 @@ export async function abrirApp({ papel = "dono", tema = "light", largura = 1280,
     await new Promise((ok) => servidor.listen(0, "127.0.0.1", ok));
     nav = await abrirNavegador();
     ctx = await nav.newContext({ viewport: { width: largura, height: altura }, colorScheme: tema, reducedMotion: "reduce", ...contexto });
+    if (!rede) await semRede(ctx);
     const pag = await ctx.newPage();
     pag.on("pageerror", (e) => erros.push(e.stack || e.message));
     const F = falso(papel); F.extras = tabelas;

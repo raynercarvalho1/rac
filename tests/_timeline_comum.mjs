@@ -30,6 +30,9 @@ export const base = () => ({
   produtos: [{ nome: "Café torrado", categoria: "Mercearia" }, { nome: "Açúcar", categoria: "Mercearia" }], lista: [] });
 export const LEMBRETES = [{ id: "l1", t: "Pagar o IPVA", data: iso(-1), feito: false }, { id: "l2", t: "Reunião da escola", data: iso(3), feito: false }];
 
+/* O teste não depende da internet: a fonte do Google presa segurava o "load" e derrubava a abertura por tempo (CI de 28 e 30/12/2026). Rota aberta depois, no teste, vale mais que esta */
+export const semRede = (ctx) => ctx.route((u) => /^https?:$/.test(u.protocol) && !/^(127\.0\.0\.1|localhost|.*\.localhost)$/.test(u.hostname), (r) => r.abort());
+
 export async function abrir(cfg = {}, { largura = 1280, altura = 900, hash = "#timeline", tema = "light", papel = "dono" } = {}) {
   const servidor = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, "http://x").pathname); if (p.endsWith("/")) p += "index.html"; const f = path.join(raiz, p);
@@ -37,12 +40,16 @@ export async function abrir(cfg = {}, { largura = 1280, altura = 900, hash = "#t
     res.writeHead(200, { "Content-Type": TIPOS[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
   });
   await new Promise((ok) => servidor.listen(0, "127.0.0.1", ok));
-  const nav = await abrirNavegador(), ctx = await nav.newContext({ viewport: { width: largura, height: altura }, colorScheme: tema }), pag = await ctx.newPage(), erros = [];
+  const nav = await abrirNavegador(), fechar = async () => { await nav.close(); servidor.close(); };
+  try {
+  const ctx = await nav.newContext({ viewport: { width: largura, height: altura }, colorScheme: tema }), pag = await ctx.newPage(), erros = [];
+  await semRede(ctx);
   pag.on("pageerror", (e) => erros.push("erro: " + e.message));
   { const esperar = pag.waitForFunction.bind(pag); pag.waitForFunction = (fn, arg, opt) => esperar(fn, arg, { polling: 100, ...opt }); }   // sondagem por intervalo, não por requestAnimationFrame (ver tests/workspace_tela.test.mjs)
   await pag.goto(`http://127.0.0.1:${servidor.address().port}/`); await pag.waitForSelector("#gate", { state: "visible", timeout: 20000 });
   await pag.evaluate(new Function("return " + instalar)(), { espacos: [PESSOAL, CASA], tabelas: { ...base(), ...(cfg.tabelas || {}) }, papel, ...cfg, tabelas: { ...base(), ...(cfg.tabelas || {}) } });
   await pag.evaluate((a) => { document.documentElement.setAttribute("data-theme", a.tema); window.PESSOAL.lembretes = a.lembretes; if (a.papel === "casa") document.documentElement.classList.add("casa"); }, { tema, lembretes: cfg.semLembretes ? [] : LEMBRETES, papel });
   await pag.evaluate(async (h) => { document.documentElement.classList.add("logado"); document.getElementById("gate").hidden = true; history.replaceState(null, "", h); route(); }, hash);
-  return { pag, erros, fechar: async () => { await nav.close(); servidor.close(); } };
+  return { pag, erros, fechar };
+  } catch (e) { await fechar().catch(() => {}); throw e; }   // sem isto, uma falha na abertura prendia o arquivo até o limite do CI
 }

@@ -5,7 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { resumoAlertasPreco } from "./alertas_preco.ts";
 import { cuCanaisValidos, cuDeNotas, cuDeOnline, cuDeDelivery, cuUnificar, cuSemanaAviso, coDeBanco } from "./nucleo_compras.js";
 import { agendaAviso, agendaCalendario, lembAvisoCorpo } from "./nucleo_agenda.js";
-import { notaLista } from "./nucleo_lista.js";
+import { notaFalta, notaLista } from "./nucleo_lista.js";
 import { napperArquivo } from "./nucleo_napper.js";
 import { lembreteTentaDeNovo, diaDeMercado, fraseChuva, montarBriefing, montarManha, montarNoite, filtrarResumo, secoesDoResumo, naHoraDaSemana, servicoDePush, resumoConfig, resumosDevidos, agoraBrasilia, type DadosResumo, type Evento, type ResumoTipo, type Secoes } from "./resumos.ts";
 import { simplificarRota } from "./rotas.ts";
@@ -849,6 +849,21 @@ async function atalho(req: Request) {
     if (eP) throw eP;
     const p = [x.novos ? `${x.novos} novo${x.novos > 1 ? "s" : ""}` : "", x.mudaram ? `${x.mudaram} com a marca trocada` : "", x.sairam ? `${x.sairam} fora da nota` : ""].filter(Boolean);
     return resp(`Lista do RAC igual à nota: ${x.abertos} a comprar${p.length ? " (" + p.join(", ") + ")" : ", nada mudou"}.`);
+  }
+  if (corpo.tipo === "lista_para_nota") {
+    /* o caminho de volta (30/12/2026): recebe o texto da nota e devolve o que falta nela. Só lê a Lista; quem escreve na nota é o iPhone, e a baixa vem na próxima leitura (lista_notas) */
+    const texto = String(corpo.texto ?? ""), vazio = (mensagem: string) => responder({ ok: false, itens: [], mensagem });
+    if (texto.length > 60000) return vazio("A nota é grande demais para eu ler. Nada foi acrescentado.");
+    const [l, p] = await Promise.all([
+      adm.from("lista").select("id,item,qtd").eq("user_id", uid).eq("tipo", "compra").eq("feito", false).is("nota_chave", null).order("criado", { ascending: true }).limit(200),
+      adm.from("pessoal").select("chave,valor").eq("user_id", uid).in("chave", ["estoqueAuto", "notaEstoque"])]);
+    if (l.error) throw l.error; if (p.error) throw p.error;
+    const v = (c: string) => (p.data ?? []).find((x: any) => x.chave === c)?.valor, r = notaFalta(texto, l.data ?? [], v("estoqueAuto") ?? {}, v("notaEstoque")?.ids ?? []) as { valida: boolean; itens: string[] };
+    if (!r.valida) return vazio("Não achei a lista nessa nota. Nada foi acrescentado.");
+    /* a tela só oferece o envio depois que o atalho rodou uma vez */
+    const quando = new Date().toISOString(), { error } = await adm.from("pessoal").upsert({ user_id: uid, chave: "notaEnvio", valor: { quando, itens: r.itens.length }, atualizado: quando }, { onConflict: "user_id,chave" });
+    if (error) throw error;
+    return responder({ ok: true, itens: r.itens, mensagem: r.itens.length ? "Para a nota: " + r.itens.join(", ") + "." : "A nota já tem tudo." });
   }
   if (corpo.tipo === "acabando") return resp((await acabando(adm, uid, hoje)).join("\n"));
   /* briefing por voz (Lote 9): o resumo da manhã sem contas, montado na hora; só leitura, nada gravado. Fontes que falham ficam de fora em silêncio para a Siri (vão para erros) */

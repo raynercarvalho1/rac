@@ -17,4 +17,11 @@
       if(por[k]){if(!feito&&por[k].feito){por[k].feito=false;por[k].secao=secao}return}
       por[k]={chave:k.slice(0,200),item:t.slice(0,200),secao:secao,feito:feito,ordem:out.length};out.push(por[k])});
     return {valida:titulo&&(caixas||out.length>0),itens:out}}
-export { notaLista };
+  function notaEspera(id,estoqueAuto,liberados){var m=estoqueAuto||{};return (liberados||[]).indexOf(id)<0&&Object.keys(m).some(function(k){return !!m[k]&&m[k].id===id})}
+  function notaFalta(texto,soltos,estoqueAuto,liberados){var n=notaLista(texto),tem={},out=[];if(!n.valida)return {valida:false,itens:[]};
+    var ch=function(t){return (chaveProduto(t)||norm(t)).slice(0,200)};n.itens.forEach(function(i){if(!i.feito)tem["k"+i.chave]=1});
+    (soltos||[]).forEach(function(x){if(!x||!x.item||notaEspera(x.id,estoqueAuto,liberados))return;
+      var so=String(x.item).replace(/\s+/g," ").trim(),t=(so+(x.qtd?" "+String(x.qtd).replace(/\s+/g," ").trim():"")).slice(0,200),a="k"+ch(so),b="k"+ch(t);
+      if(!so||b==="k"||tem[a]||tem[b])return;tem[a]=tem[b]=1;out.push(t)});
+    return {valida:true,itens:out}}
+export { notaLista, notaFalta };

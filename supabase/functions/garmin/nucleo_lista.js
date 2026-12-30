@@ -6,12 +6,14 @@
   function chaveProduto(t){return norm(t).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
   var NOTA_CAIXA=/^(?:[-*•·]\s*)?(\[[ xX]?\]|[☐☑✅✓✔◦○◯⚪])\s*/;
   function notaLista(texto){
-    var ls=String(texto||"").replace(/\r/g,"").split("\n").map(function(l){return l.replace(/\u00a0/g," ").trim()}).filter(Boolean),
+    var ls=[],emenda=[],ant="";   /* emenda: a linha vem colada em outra de texto solto, sem linha em branco no meio */
+    String(texto||"").replace(/\r/g,"").split("\n").forEach(function(l){l=l.replace(/\u00a0/g," ").trim();if(l){emenda.push(ls.length>1&&!!ant&&!NOTA_CAIXA.test(ant));ls.push(l)}ant=l});
+    var
       caixas=ls.some(function(l){return /^(?:[-*•·]\s*)?(?:\[[ xX]?\]|[☐☑◦○◯⚪])/.test(l)}),titulo=/\blista de compras\b/.test(norm(ls[0])),secao="",por={},out=[];
     ls.forEach(function(l,i){
       var m=NOTA_CAIXA.exec(l),t=(m?l.slice(m[0].length):l.replace(/^[-*•·]\s*/,"")).trim(),feito=!!m&&/[xX☑✅✓✔]/.test(m[1]);
       if(i===0&&titulo)return;
-      if(!m&&(caixas||/:$/.test(t)||/^(demais itens|outros|outros itens|outras coisas)$/.test(norm(t)))){if(!caixas||NOTA_CAIXA.test(ls[i+1]||""))secao=t.replace(/:$/,"").trim().slice(0,60);return}
+      if(!m&&(caixas||/:$/.test(t)||/^(demais itens|outros|outros itens|outras coisas)$/.test(norm(t)))){if(!caixas||NOTA_CAIXA.test(ls[i+1]||""))secao=!caixas||/:$/.test(t)||(!emenda[i]&&!/^\d/.test(t))?t.replace(/:$/,"").trim().slice(0,60):"";return}
       var k=chaveProduto(t)||norm(t);if(!k)return;   /* só emoji também é item */
       /* o mesmo item duas vezes na nota: vale o que ainda falta comprar */
       if(por[k]){if(!feito&&por[k].feito){por[k].feito=false;por[k].secao=secao}return}

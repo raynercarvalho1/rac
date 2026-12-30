@@ -4582,3 +4582,19 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - O dono testa no iPhone a ação do Notas que acrescenta item de lista e manda um print. Conforme o lugar em que o item cair, ajustar a leitura das seções.
+
+## 30/12/2026 · Lista para a nota: teste no iPhone e leitura das seções
+
+### 1. O que fizemos
+
+- Envio da Lista para a nota publicado pelo PR 371 e conferido no ar (site 2026-12-30.7, função `garmin` v65).
+- O dono testou no iPhone a ação "Afixar Item de Checklist": o item entra com caixinha, logo abaixo da última.
+- Texto solto no fim da nota não vira mais nome de seção quando um item é acrescentado depois dele. O passo a passo do Atalho 6 usa o nome da ação como aparece no iPhone.
+
+### 2. O que estamos fazendo
+
+- Publicação do site 2026-12-30.8 pelo PR deste ajuste e, depois, da função `garmin`. Sem migration.
+
+### 3. O que vamos fazer
+
+- O dono monta o Atalho 6 e roda uma vez; depois, liga a automação ao abrir o Notas.

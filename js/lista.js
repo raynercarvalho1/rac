@@ -149,11 +149,11 @@
         "Adicione \"Obter Conteúdo do URL\" igual ao do atalho 1, com tipo = briefing (sem texto).",
         "Adicione \"Falar Texto\" (Speak Text) com o Conteúdo do URL; se preferir ler, use \"Mostrar Resultado\".",
         "Pronto: \"E aí Siri, Briefing do RAC\" responde o seu dia: chuva, agenda de hoje e de amanhã, atrasados, o que deve estar acabando, a saúde da manhã, o último treino e as Capturas. Contas, boletos e finanças ficam de fora. As seções seguem a Central de Notificações; nada é gravado."]],
-      ["Atalho 6 · \"RAC para a nota\" (o caminho de volta)",["Precisa do iOS 26 e do Atalho 2 pronto. Novo atalho com o nome RAC para a nota (exatamente assim: o botão daqui procura por esse nome).",
+      ["Atalho 6 · \"RAC para a nota\" (o caminho de volta)",["Precisa do Atalho 2 pronto e do iOS 26. Novo atalho com o nome RAC para a nota (exatamente assim: o botão daqui procura por esse nome).",
         "Adicione \"Buscar Notas\" (Nome contém Lista de compras, limite 1) e \"Obter Texto da Entrada\" com a Nota, como no Atalho 2.",
         "Adicione \"Obter Conteúdo do URL\" igual ao do atalho 1, mas com tipo = lista_para_nota, texto = Texto e formato = json.",
         "Adicione \"Obter Valor do Dicionário\" (Get Dictionary Value): Valor para itens, em Conteúdo do URL.",
-        "Adicione \"Se\" (If): Valor do Dicionário tem algum valor. Dentro dele, \"Repetir com Cada\" com o Valor do Dicionário e, dentro da repetição, a ação do Notas que acrescenta um item de lista (Append Checklist Item): o Item Repetido, na Nota encontrada no começo.",
+        "Adicione \"Se\" (If): Valor do Dicionário tem algum valor. Dentro dele, \"Repetir com Cada\" com o Valor do Dicionário e, dentro da repetição, \"Afixar Item de Checklist\" (Append Checklist Item), do Notas: em Nome, ponha o Item Repetido; em Nota, a Nota encontrada no começo. Não deixe os dois em branco, senão o iPhone pergunta toda vez.",
         "Depois de \"Fim da Repetição\", ainda dentro do Se, adicione \"Executar Atalho\" → Nota para o RAC. Assim a lista daqui já fica igual à nota.",
         "Toque em ▶ uma vez para testar. Depois, na aba Automação: App → Notas → \"Está Aberto\" → \"Executar Imediatamente\" → \"Executar Atalho\" → RAC para a nota. Monte só no seu iPhone: a nota é compartilhada, e em dois aparelhos o item pode entrar repetido."]]];
     passos.forEach(function(p){d.appendChild(h("h3",{class:"mbag",text:p[0]}));d.appendChild(h("ol",{class:"how"},p[1].map(function(t){return h("li",{text:t})})))});

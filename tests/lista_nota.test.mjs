@@ -20,6 +20,14 @@ test("nota: caixinhas com seção, ordem e marca; linha solta e caixinha vazia f
   assert.deepEqual([g.nota.map((x) => [x.secao, x.itens.map((i) => i.id)]), g.rac.map((i) => i.id), g.feitos.map((i) => i.id), g.temNota], [[["", [2]], ["Casa", [1]]], [3], [4], true]);
 });
 
+test("item acrescentado pelo atalho no fim da nota: a relação de texto solto não vira seção; os títulos de verdade continuam", () => {
+  const sec = (t) => N.notaLista(t).itens.map((x) => [x.item, x.secao]), L = "Lista de compras\n";
+  assert.deepEqual(sec(NOTA + "\n- [ ] Pilha AA 4").slice(-2), [["Toalhas", "Casa"], ["Pilha AA 4", ""]], "depois de 13 camisetas e 9 calças"); assert.deepEqual(notaLista(NOTA + "\n- [ ] Pilha"), N.notaLista(NOTA + "\n- [ ] Pilha"));
+  assert.deepEqual(sec(L + "- [ ] Leite\n\n9 calças\n- [ ] Pilha"), [["Leite", ""], ["Pilha", ""]]); assert.deepEqual(sec(L + "- [ ] Leite\n\nroupas da mala\nblusas\n- [ ] Pilha")[1], ["Pilha", ""]);
+  assert.deepEqual(sec(L + "- [ ] Leite\n- [ ] Pilha"), [["Leite", ""], ["Pilha", ""]], "logo abaixo da última caixinha, como no iPhone do dono");
+  assert.deepEqual(sec(L + "Mercado\n- [ ] Leite\nCasa\n- [ ] Pano\n\nobservação\nFarmácia:\n- [ ] Gaze"), [["Leite", "Mercado"], ["Pano", "Casa"], ["Gaze", "Farmácia"]]);
+});
+
 test("111: a nota manda sem mexer no que é só do RAC; marca feita no site fica até a nota mudar", { skip: !PGlite, timeout: 60000 }, async () => {
   const db = await PGlite.create(), R = "00000000-0000-4000-8000-000000000001", X = "00000000-0000-4000-8000-000000000002";
   await db.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls; grant usage on schema public to anon, authenticated, service_role;

@@ -1,18 +1,46 @@
 {
-"coletado": "2026-12-30T14:19:09.247781+00:00",
+"coletado": "2026-12-30T21:18:16.492648+00:00",
 "noticias": [
 {
-"t": "Retrospectiva 2026 - Jornal UNIFAL-MG",
-"u": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNalVIR0JRS1NYLUdDc2lTMTZNcHZpTGU0aEhsaG9UdHFrZjRoNTYxMm01XzN6NEYzaHVOUXIwSW42TVZ6dV9YMXdMNXJ0NElCU1BMeUlZR01CSnlvajVPVDlTbnNPUk5GeHNwcHloZmVkSURBcmFtMkJYVDFCQy1xWEdIRmJSRXNMWGd3Vm5ycW00TkdTWloxRG04QUxCenlhODlLcGtWNldtdTNJaENqQXJYWEI?oc=5",
-"f": "Jornal UNIFAL-MG",
-"d": "2026-12-30T13:33:00+00:00",
+"t": "INSS exige adequação urgente da Dataprev às novas regras de Segurança Cibernética",
+"u": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNejNhZ3NVbEsyZTcxTzFjYUNXbURoY0FzODJCNWN4Z0diN3RfMGlMVEF1eXQ1amxGaXBMQ2g2OGNaZUVkVkVVQmxacnJWR1U0UXFMMGgyYTdnTXJGTE93ZjNjU0JYUjRkU2RFNVFkbXVFZ282Yjlsc3otUnE3c19fR1NtOVBaeG5uSnJIZW95TnBGei00WHZPcDBBLXktR1ZvcERnRWlnWU95dnU5RTRNTTFIemliZjhaOWY2Wm9pLWNFVkU?oc=5",
+"f": "ConvergenciaDigital",
+"d": "2026-12-30T20:26:52+00:00",
+"b": "engenharia de dados"
+},
+{
+"t": "UFV integra Rede de Pesquisa em Saúde do Rio Doce",
+"u": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPM0VpVVJGQ1hrc1R5bDllMlpfX0poSWhoNXpGampnREVTN3MzTGxQUGt3RjRHR2w1dmlyVUlFWmxyYzNsN0xEdlZDMnRQVWx5dmV4dWp6dEpnOVJ4LXJ4QlRQcGIxWGFKemN3VHJvV1RzVXRVWkg0enhnYVJ2Wkp6YQ?oc=5",
+"f": "UFV – Universidade Federal de Viçosa",
+"d": "2026-12-30T19:38:16+00:00",
 "b": "ciência de dados"
+},
+{
+"t": "Qualidade e quedas de energia elétrica no Brasil (ANEEL) — DATAX",
+"u": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9SUWF2OHhyNFROX3duSV9TZVV2VEZkTWRIUVdpZ0tQajhPbkNYQlJtTGQ5bGx6WTZjT3NMdUlZempJdTZUYmI5TEpxZnZKakgyN0Flbm9FWXFwREJqb0ZuNGpCcTVhTTA1UWtF?oc=5",
+"f": "PIRANOT",
+"d": "2026-12-30T18:20:00+00:00",
+"b": "Power BI"
+},
+{
+"t": "Introduction to Generative AI do Google, guia do curso",
+"u": "https://news.google.com/rss/articles/CBMingFBVV95cUxPQUU0TFBXWW9Oci1EVDdjNmUzWkhtd0dMQWIwYzlWSFMtd0JjTkVqMG04UjRoZXUwenhGQ19Lb2ZwWW5JX2Y0aFJIbEVrNDZIcUZsbVY4ZkxlWGI3SERlaFNfMUNRTnFpbERldnhqTXRveGFnVmJlU19sNzExMzlkb3ZfNk1wZmxWSU5KZ0lvQ19EUjNRZ2F6dGJSaUdtZw?oc=5",
+"f": "Pasquale Pillitteri",
+"d": "2026-12-30T17:07:34+00:00",
+"b": "machine learning"
+},
+{
+"t": "Dasa aposta em cloud e governança de dados para escalar IA na saúde",
+"u": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPZkNfR3lMcm94RF82bXBfb21UeHhxcnJleUpnM09QX1htbG9STnRXX2xfWnYxdjVZczZSOVJGQ29OVU43YVpDNEpDYnQ5M25hWlBiT0JGRWRScWt2dEJ3MWRmOTRlN3hEeU5kZ0FtVkNWWEFCYjBkWDVKVXI0dFVNbWotUk9fYW5qVVhvbXNGZEpLWjlYa0RvcUQtczBSUnNLNkxoT1V3?oc=5",
+"f": "TI INSIDE Online",
+"d": "2026-12-30T15:00:24+00:00",
+"b": "engenharia de dados"
 },
 {
 "t": "PS5: Sony está a usar os teus dados para treinar IA!",
 "u": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5XeS1namIzRE1yMzJoa0h0OGVHOVRBeVNYc0F5TW5HenlJbFJ4UEREeUJPU2hSV1JDWm5OV183NmVUZXJCd2l1dExGelJIWDdFWmsxNnJ0UEJHbnR5TGc5WXN6dDRpUVB6NnpyZXRuME1SZG5FMmV4LTgwWQ?oc=5",
 "f": "Leak.pt",
-"d": "2026-12-30T12:03:02+00:00",
+"d": "2026-12-30T13:05:40+00:00",
 "b": "machine learning"
 },
 {
@@ -72,6 +100,13 @@
 "b": "business intelligence"
 },
 {
+"t": "Concurso ANPD: inscrições abertas e qual formação escolher",
+"u": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNVG1qajVsX21EQlZwem1FUFg5Y1FNMy1xNVFwX3hxMGtIM2xpZkhpTmxvQkEtMWlmdmJWT1d0UkpzZkNucVp3MjJ0UGItU3dyRVJfcHFwV09Eb0hFai12X1pBUWRXSWxDWFZpRmNUXzFGTVNGUHNjLVc2YkRMMEJxSDhCZnIzaVZUUElvTXlSTGI3YlpEOXFldXFuRnhYd2tzNHc3Zkg5dV9FSjJGNzRR?oc=5",
+"f": "Degrau Cultural",
+"d": "2026-12-29T12:34:35+00:00",
+"b": "ciência de dados"
+},
+{
 "t": "Na Unimed Jundiaí, gestão do cuidado baseada em dados gera economia de R$ 3 milhões",
 "u": "https://news.google.com/rss/articles/CBMieEFVX3lxTFA3SENZTFRNMWpnRUFja1M0ZW9xb0lSZkVVR0dhOFBXTHAzRVpMYmtVcVJPb0dOM1dGM25IRnVBNXliU1pvcWVNMGQwU3BmOEdLaVFtRTQzUmRJdk4zRmhXdUkyLW4zVnRfTVFRZnJHQV9id1dfSVlmZQ?oc=5",
 "f": "Futuro da Saúde",
@@ -86,20 +121,6 @@
 "b": "estatística dados"
 },
 {
-"t": "Vale abre quatro vagas para técnico de automação II em Canaã dos Carajás",
-"u": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPZkU2MEx5cXFMcUpRUGNVUmt6UUl0QWZfU0tVek9lNjZIbHNreDJqMm9hRGFvdnhJVFB2cExaQXlXSzhCSy16WVY1SlFoUFRLR0dTejhFUElSVFYzNG1ucmNsRDBCbVliNURNRlVhaWUyMlEtckotUlZ5akFrOGItcjFnU01ZVzVxdW5hR2gwUU5VV2I0aFJzeXZ0X19aR1U2bzFUWFowenJPVTZZSGxyaTc0aTBHclpmWk91NWF6TQ?oc=5",
-"f": "Portal Canaã",
-"d": "2026-12-29T12:06:00+00:00",
-"b": "Power BI"
-},
-{
-"t": "Empresas oferecem novas oportunidades de emprego na Grande Belém",
-"u": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNNUxpaHVZSHdCZnpyNEI2T1g5bG9ublpId3RLRElXMS1TazRDYXpxR1BidTVVQWpaRXRPS0QwczlOXzl3SVRWQ24xeGI5bFVtdW9hOU9YeHpieUYxbFF1WVB4LVdvVXVNS2g0a2tRRHYxRXQyWklydndqOWRiTldTQ0VJVnNqYTZDSk5HREU1Y1NwUUpxcFpvdUJ5VXZINjF1?oc=5",
-"f": "Belém.com.br",
-"d": "2026-12-29T12:00:00+00:00",
-"b": "Power BI"
-},
-{
 "t": "Da inveja de tokens aos ataques cibernéticos: quatro previsões para a inteligência artificial em 2027",
 "u": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQMU1SNHJaZnhjOGZHVUJpZFE1ZkI5X19ZUDBBMXZYSEZUVW1UWnduN1RONG9pMkZPT0RITmUyT1lqYll1MkNBYzZFS3kwRTNIX0hQVnZ6MFhWaUxEcXJ1MU9sMmFCZU5Yc0VFcnd0eEoxZmFOVnlIY2oxcjBoa2VXWTBMNFozZzTSAYwBQVVfeXFMTlMzREE2U2F2UnJPMm1IdktpRjZhRmxXSVhYenFnOW1oWXQxekJmR0xQWGNXcWQ4a2gtSUdVX3I4cjZQcG1qN0t3RHZTdzhrSDZucVRkZVBKUlh3UGxGNXNkUnlQYXl0d3hzeWtpQ3plMWFWbzhWODI5SEVlMUFpRzdXelFIeWJPcnB1dDk?oc=5",
 "f": "UOL",
@@ -112,13 +133,6 @@
 "f": "Portal Rondon",
 "d": "2026-12-29T04:51:35+00:00",
 "b": "inteligência artificial generativa"
-},
-{
-"t": "Ibict recebe inscrições em fluxo contínuo para pesquisadores de IA e dados em 13 perfis",
-"u": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOaVU5Vm8tZWJEcC1Vc3hmUW1CbHo2TEZKeHpwakxmSWNWc0xMRGhoaW9VOVVsSk9mWGJIM0ZIbVdGRVI5b0ZMQlVabnhFWmFCRUdMVHpfc1lYc0ljTTE0MURBanRRWWR1RUJvV0MzblBWdVJJMkVBNklRZTdCSTBhNThpS3NsRHFWYWtz?oc=5",
-"f": "Imprensa 24h",
-"d": "2026-12-29T00:59:53+00:00",
-"b": "engenharia de dados"
 },
 {
 "t": "UFCIMG abrirá bacharelado gratuito em Inteligência Artificial e Ciência de Dados em Divinópolis em 2027",
@@ -140,6 +154,13 @@
 "f": "Inforchannel",
 "d": "2026-12-28T20:04:13+00:00",
 "b": "computação em nuvem dados"
+},
+{
+"t": "Concursos TI 2027: mais de 10 mil vagas e até R$ 36,6 Mil!",
+"u": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5xTklHdDRLcnpXOWVqZEoyU2tzLXpIVkMxT1JsVkFhck93UXV4R3JFSlMydWQtN01CUlBGV0xJQl9nckJ0WTRyX29NMXdvQ0FSZXFIcnNHX3JLTGVVTHZF?oc=5",
+"f": "Blog Gran Cursos Online",
+"d": "2026-12-28T19:47:48+00:00",
+"b": "ciência de dados"
 },
 {
 "t": "Design Generativo: IA além do hype na Engenharia de Projetos Industriais",
@@ -177,17 +198,17 @@
 "b": "business intelligence"
 },
 {
+"t": "Cajamar lidera contratações entre cidades paulistas de até 170 mil habitantes",
+"u": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNUjJaMkQzNTJqZkV4SUtCWDNmcXRlbXktMjV4MGwzQVMxYlhpYUhieXJubXZPLUgwaHNFbmlTR0tnUjNkZzZWYWxHNkpSVW9xLUhUeXlNWTRscnl1cGs3NDhrT2haWlF5UUNBWThrNko2bGViVF9hS3FyNjNlUFg1VFV0OTdWNUN6aFZaZXNOR1p3bzhUQ0t3OHNRN3V3RW9FQkdTa3U0MllkN0hraFhV?oc=5",
+"f": "Destaque Regional",
+"d": "2026-12-28T15:34:25+00:00",
+"b": "Power BI"
+},
+{
 "t": "Concurso ANPD tem inscrições abertas; veja como fazer!",
 "u": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5EbFlxUm5STGV0Tnpqb0hLU0ZBQzhMUzNmS1ZZdERySVFxYmZtbTREWnVIZmNmSExRQjc3cVF3NFg0bmZTOFhGYWwtSjJ4Rkk1UnV3ZWVzbVg4YTdXQ19hZXpIN2JSdS1VQ1FJcnhzajAzOEtQM3RR?oc=5",
 "f": "Qconcursos Folha Dirigida",
 "d": "2026-12-28T14:39:30+00:00",
-"b": "engenharia de dados"
-},
-{
-"t": "UFCI Divinópolis, antigo CEFET, terá novo curso em Inteligência Artificial e Ciência de Dados",
-"u": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOdFpvemR6WFo4Z3h6RjBuR3RxdFB5azluemxoS3FjS0hiRFI3RC04c1J2YlpUamJUbXhrX1ZyT01ZcGwxSXhwWGdtc1RRaEdmZnNmZE1XMWppSFpEQ0kyZ3RBaFFCVUNtSzdUT1dUMjUwMDdteEMzVHRZX3pBdEQ1N2hYcDBuRk5jRmpsOTdfSDBlMWU0YmtPYWJBN1BSSG1McFVwaHk0VDJwV3QwdFpCcVlHbWsyaGlGd21kWkpJeDRoNW4tdFlKNUVtRTRNZXc4VWY1cjhDbHdFOWs?oc=5",
-"f": "Sistema MPA",
-"d": "2026-12-28T13:01:00+00:00",
 "b": "engenharia de dados"
 },
 {
@@ -205,6 +226,13 @@
 "b": "engenharia de dados"
 },
 {
+"t": "Vale encerra hoje, 28 de dezembro, inscrições para engenheiro de segurança sênior no Sossego, em Canaã",
+"u": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxObjlnUEtQYW9LZjBIME45V21Cb3RVdnNIQjVTQzlweGtYZU54b19BTlNOU2lyeVNKMWRUVWJDVE1XWTctaWMxUWVsdjJiWHdpMVhiLW5FRlJyZ0UxYWNIel8yNlNzSjh5akF0OUhFLUtnME04U0IzaW1pT3U0cVc3cmpIc2lKUEpTMHJodTNnUnlZaTJVY3UzMjdhY1ctWG1Pc191Rlp1NDlvdEl0WUxUTGNZeEd5VEZLV2VSM1pYRG5zZENpbGc4MVZQd3MyR294THQ5eHFBYmdwTEhnbUluREpPZw?oc=5",
+"f": "Portal Canaã",
+"d": "2026-12-28T11:09:00+00:00",
+"b": "Power BI"
+},
+{
 "t": "FGV oferece mais de 200 cursos gratuitos online em inteligência artificial, finanças e outras áreas",
 "u": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNYmhIeG9SNDZWbW5GRVVXelpycERXLWt2SV9JMTBIaGpEYzNScENRQWI4STY2QmtBeFRVdnBaUnZnUzVCeDZ3aXZKT2lQZDRsSS1MWkw1R0NBMjZSeUxlQ0syTkJNY25IT1pQdHZaSDYwN2M2NVpESlI5Y3Z6dExSLXhzVDZjcDFMaGtDdHVud2NFY0dvXzNVLU04aHQ5b0cyalJmN1lveUJyNXlMS0xkVm1yeEZEY2FZakNDSHlSckg3bF9jdUR5M21TNmp6UTZUZ0pOOHdhcw?oc=5",
 "f": "Hora Brasil",
@@ -217,20 +245,6 @@
 "f": "Jornal O Sul",
 "d": "2026-12-28T09:56:28+00:00",
 "b": "business intelligence"
-},
-{
-"t": "Sicredi Recebe, Pelo Terceiro Ano Consecutivo, O Selo De Prevenção A Fraudes",
-"u": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQZFdoRGE2dXRNZTJsVVVpcENMcjZTN2d5NG5LUUJhOV9JSmZnLXozdzJxeXhXeXpYSzQ4dHFmaHktRVpzSlMtcjFEbU9HMGlvNFB3ZGVZd2pnb2MwSzRsVWhGRzRQTnV2c2toT3lwTnV2WFVGbFFxZVJiTWdyeXAzUXRLZHhmZmE5akpOZFRhdGFTZE1Bc3Z6OTRTX2luM09Wd3hYTDVR?oc=5",
-"f": "Portal & TV Gurupi",
-"d": "2026-12-28T09:02:18+00:00",
-"b": "machine learning"
-},
-{
-"t": "Sicredi conquista Selo de Prevenção a Fraudes pelo 3º ano consecutivo, com inteligência artificial, análise de dados e relacionamento próximo aos mais de 10,5 milhões de associados",
-"u": "https://news.google.com/rss/articles/CBMirAJBVV95cUxNZjluOFpHQ3gzc1FKUVNXSVBnelNRaEJvUzRNaHpVNzlUWnN5N2NkTDJQa1JwRVRUNF9sVzcyaS13ZGt5Zmc1MlRRS1VNZUtmbmxjZC15U0lnWEluYUlhV0RTbG5aMHJyUkZNNGE3alFBWk1nalBuWHI2SkNLQmNZUlpidFRxaFpLLWxMZ0pnQnFhRTI0LUp3SEpBU3ZSS0J3cnBHb1FBZnlBeFV0TlVCb1kxQjhxT0o4T3NTeW92WGl5enpJVjB6SVc5TlBFUmtaTHVCZGhZVC0zUTVnT3dYS0lnZUUyMXFGZDd3clNzVXEwUjY1V2NVQk0tSWl0NTRBNjgwSzlRTi1VWS15NWk5eko4Y01acS14Z3ZORF9OdDdmZWE2Z25mSzZ2UG8?oc=5",
-"f": "Bacana News",
-"d": "2026-12-28T04:48:07+00:00",
-"b": "machine learning"
 },
 {
 "t": "A jornada de autoaprendizagem de um estudante de 21 anos foi premiada duas vezes pela Microsoft.",
@@ -261,13 +275,6 @@
 "b": "machine learning"
 },
 {
-"t": "Mackenzie em Campinas amplia oferta com quatro novos cursos em Tecnologia e Economia para 2027",
-"u": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPalBMeGhSUE41RFZiOE5UZGxuTUVfZ2NLeTBQX1FXVTdIVTlraEZFQkpyZE9pMG8xT1VUWmxnc2wzRGt3RTEzcy1qQ3hRdVlTNXpfLVVWRzNiMWo3ZjFCaEx0NS1WQm1EcGhweTVldnd1Xy1JeGVaRjJvVEw0VmpGYm5rZWRwdlFVV0pmZGhZSU8ySmxfd3FkaEF2MHpkQVVnXzlTVkdQRG8zT2QzM3FWcEMtMW11THpLYWVrZ1B1VVM?oc=5",
-"f": "Hora Campinas",
-"d": "2026-12-27T11:08:57+00:00",
-"b": "ciência de dados"
-},
-{
 "t": "UNICEF destaca avanços do Brasil na redução do abandono escolar e importância das políticas públicas",
 "u": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNMExnNXZCb0p5ei01Q2FSUUh0T3RpUnMxYks4dFRLRnNpNHF0N3ZJWUE0QlZEeGRMMklGTDY2TndmbEtGSUVvRXA1a3lmWWhSNjRTRUVNMFljOGZKNnhWaUdxM0F2T3UyZ3lyTHVuZ0lyUWhtU1ljQm5DSkNzT01xZlBlRy1XcXZVc2ZxYjRvd2N0YnhmRlhLbm42bnZNYnE3cjVfV1doR0lCX0ZQN0pMWGVyN0ZhWWpaV3dv?oc=5",
 "f": "Unicef",
@@ -280,6 +287,13 @@
 "f": "Hora Brasil",
 "d": "2026-12-26T19:56:59+00:00",
 "b": "análise de dados"
+},
+{
+"t": "Primeiro concurso da Agência Nacional de Proteção de Dados terá 50 vagas e salário de até R$ 17.700",
+"u": "https://news.google.com/rss/articles/CBMigwJBVV95cUxOb0xReXVfcUQ0b2FGUUxwRlQ4NHFVRGtKa0tXczlGTzhhQTZXRzAydHdpaGI1Q3JoMmZPaFpMMVZmU2psSnczSHY0Rno4a0h6MGhRLWtQUnNTY2U4bnQwdC1tTV9uOGxXb21tYTFKdFIxMkUxT1F0Y3hvNDBHelMzb3FDWGpkTHFTVThWRWt1QXhUZHdZWVc3TUpiYTBiLWF6TmlUT0xjSW5PODlsNXJxTjJJS2xUR1JyOGt1OTVXWW1Mc1Q1SWNjcld1X0lBTkU3Q3ltbm13YjJ1bW5mY1FfY3htb016QVlJVXBsMFFZR1AxaVhUaVVSaVlOcDhmTk4wNjhJ0gGSAkFVX3lxTFB2b0t4c2hBQ3pwLWVZWFZVVnBHZlRzYkRQcXFYaXVlLVNmTzVJeEhUM3pkdmxqNjlLVHdmS0szSGFBZ3FtZGRxcERBRzA5ZkpDRkpGakNXdE1KcXdiMXB2MUtua05IMFhiVHhMUnF4UnNrdTZjeGtNenBCVEFLeERzY3RTQ0gzcjNlTUxOTVloV1dkLWZMc3h0TGxLekFodUluR1I1b3VqbUF1T0dlTW5zZkxLSXF6bS1zRTdpclJoSEFMN0c4RlZLMmxxdFdTMnFhS2g5dGdsQ2F5Zk1MbkRfclB3dWgtLTJWckZaN1pYM0NBRDJBbnlFRDNLQmNYS1h1WHlBbDBIeE02b1RHUFd3NFE?oc=5",
+"f": "O GLOBO",
+"d": "2026-12-26T19:03:49+00:00",
+"b": "ciência de dados"
 },
 {
 "t": "Inteligência artificial que usa há anos sem saber",
@@ -321,6 +335,20 @@
 "u": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOX2swaXFQOWlkV0hDRDIyZmU5eHlDbFB1ZW1VM3Jlem5kWHJhdUhwcUp0dWNBbHppMWdLWHRJbF8wZE5pM2htdW9pR2JpOHdEUHp1WFFtbWt6RDYxUVFYVnhQY3JIOUlPQ0tkeFVsYTRJNGNaMmlxQUI0MS1OTHdzWWIxR1c2dHM0YUtfYkVQNlpTRHJCaU1VLTRYdHNBTkUyQnI4QV9xbVB1QzU2QUtPdHQ5TXNMOGd4eTlzQUEteWRrWG0yckV3YkR3OW12dw?oc=5",
 "f": "Portal Canaã",
 "d": "2026-12-25T19:50:00+00:00",
+"b": "Power BI"
+},
+{
+"t": "400 humanoides Figure 03 treinam juntos para lavar pratos em The Loop",
+"u": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOMkJKSE0wWjlmM09sQ0pGd2FrZTVLb1Z3SVYyYkt0a0N4UjJ4cFhzZVR4NjJ6alh0ZWZWcWdhQVdVZ3gxTmdidlVFRzhtd05UMHdPU0pzTW5kVVpHbS0tZHhSR1VEcXhHR216dGRWcDlLdDhoMjlSR2tnMVJhVkZid0RtbjVCZlh4S2YxNUxrYnFWWlUtOFRjcnRUMC1NSHFWUWpLVWd1OA?oc=5",
+"f": "news.lavx.hu",
+"d": "2026-12-25T18:30:38+00:00",
+"b": "machine learning"
+},
+{
+"t": "Vale abre 2 vagas para Técnica(o) de Automação I em Canaã dos Carajás",
+"u": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNR1AzWW5lTm1Hblk5enVrR0NzZ0ZOWWV6dG4zNGwxemM4VVYzN0tuOVBBdHlGWV9YTURJVTRPV1FybUV1dnR4bHpOYmdtTmNPa0owWEJmX1dBc0pkZnFTTzhzOE1uRlQxMWo4QW84dmZSMnNKUm1XUnF6RHBqVWZkVmJ4NXhHRnZWWTJ3N2hMR1h5S29TTTJzOG9JSDd4c21nZHdMeTNtQnp2Q1dVQ2g4SVI1YVZESW9B?oc=5",
+"f": "Portal Canaã",
+"d": "2026-12-25T17:23:00+00:00",
 "b": "Power BI"
 },
 {
@@ -380,13 +408,6 @@
 "b": "inteligência artificial generativa"
 },
 {
-"t": "Vale Metais Básicos abre vaga para Engenheiro(a) de Segurança do Trabalho Sênior no Sossego, em Canaã dos Carajás",
-"u": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxPYUhXSnU5bmNsWjBVY25paVhNWDZET3Azdkxpc2E4S2NPbG13MXcxcUwtbkxPTlVqbkxZU3lSS2lSMEFGckRBa3VNRk9uNXlQcWhJYXMzX0FrTUszcmZNTTZQWk96bm9fRGw5dXBWa0htNHlZamVEcldWZlZtbzVDdnI0UVhxM0tQZExhSy1qYVNFNjVKUWcyNnl5MF9URXEyM19vdXNRdEQtSmRUWnJqUGRILXdiMWs3UU5LWGh3Rm5PdFlGdkpGbVVmUHh6aHZ4SDBqWDNyR2NEeWVCdkk0NEZoazNFRzR3Mk56dmwyZmtndw?oc=5",
-"f": "Portal Canaã",
-"d": "2026-12-24T10:34:00+00:00",
-"b": "Power BI"
-},
-{
 "t": "Neste Natal, marcas turbinam estratégias com IA: de planejador do cardápio da ceia a agente de compras",
 "u": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxPLWtRaDg5cTdYaVNvZnFldGt0U19ycDdIenhqUTFJMy00OWhrbEt5Nlg5RFdXbTExUThkMmNpbVVoU1hISEV6VlNvc0NXMm5IVHBqLVJuUzNfR0dNOGplTEhWcmt6amNfTlhZa1Vab0x0S3czNFowa2p4THA5ZkFoMmxxMFNmdEtRS21TZFdQZUE2OXRpVVhPTmdCOGswb1dhTVRnWWdZMGRrRWp6eHpYMWgyeXJPTllhZlA5aHh3UkdHV2loc1hmd3F0WGMxc0lHTTEtV1FqRE5jUFdNbU83TG9aRDVkZ3JEVm9HdE83a1ZtWl9lNlpPQWM0eU_SAYsCQVVfeXFMUG1tWW1tUVNGa2sxQVJlNm9penZUOEQ3akJoQXNKek1MNEt0RU1RbkJCUFI0a09IY2tkNmdPZmNXZmlPZjJCTG1tY28xUnpNSHFDOUR3Y0dsdk1rWlhUaDRIZ1pXMXRqT2d2NXpuNXBMRUtsMGdKNUwwaFlMOFVfdVR4M2JndWFJYzZHc2hJZ3lMeXhwOXdjVHZmeUhkdkdqYkFoLThBV1ZEOERVMG8tS1BWR1NaLUFENjF4bkpmSi1qWmNHZmFSY1pwZ3B4Xzd4c1c0SGpFRV9odUhPUkFQNURGU3lRTGhnaUtNLVg2bEE3TElqV09Yei1RZE1aVXdfVnp5Y2l6Umg1SFVZ?oc=5",
 "f": "O GLOBO",
@@ -399,34 +420,6 @@
 "f": "Panrotas",
 "d": "2026-12-23T21:53:00+00:00",
 "b": "análise de dados"
-},
-{
-"t": "Cesar usa engenharia de dados para personalizar serviços do Conecta Recife",
-"u": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNSXlOMU82Szg3akpRekxiOHJ3UDh0ZWpBVW9saktFQWpEbW15aUJoVmJLeEJ2a2pzSzI5NGV1elBCM0lTZERQMk85SWxWZzd5ZzlRdnl3azA4ZUVzMDFvNjhWTW1XOTZ3OXMtM3NzX3dUVXQ4UHd0MjNpUXFhT2stZE5LSGo5WHROMTl0QjZyOWJCZzNUM19MSWhGMlFkSS1VX3JUOERjc0l0STcyTTVwSVM5SDQ?oc=5",
-"f": "Inforchannel",
-"d": "2026-12-23T18:00:04+00:00",
-"b": "ciência de dados"
-},
-{
-"t": "Porto de Santos tem 15 vagas de emprego nesta semana",
-"u": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBBUzNWM0FRSXUwTEh3bjJpLU83dHdLcF95bG9BX1VQbnE5MW5kczN1MzQ0MV9RbjJNRTNuNFdjMndTbGRDaFBYSjlrRmR3dGJiaWVJRWZCdThBbk9sdDJrNFY4OWZjOTJiaHJ4SV96b3EyUzFTWXJR?oc=5",
-"f": "Portal ABC do ABC",
-"d": "2026-12-23T17:17:50+00:00",
-"b": "Power BI"
-},
-{
-"t": "Conheça os novos cursos de graduação da UFU",
-"u": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNdjhpLV9lYjdfajlVSnlseWhsdTRQa0Y1Rk1FMGQ1VWxLN3N0LUdEdXNoNFNTcWsydUFLR1Y2eXdheDRBMlhVcHdJRkU5WnFJc0h1d3J2U2lOR0paSDl1T0h6bmJtbnBiSE9jeU5va01qalJ4X1JEUGM3M1N2TG1Gb1o1Z3FiY1h5R0NfNA?oc=5",
-"f": "Comunica UFU",
-"d": "2026-12-23T14:37:40+00:00",
-"b": "ciência de dados"
-},
-{
-"t": "Zelda: Majora's Mask limitou tempo e inspirou Aonuma",
-"u": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQWUhrcFRGWVlQS1YtdDhXM3VuTzZSU1g2OTVKYlEzOVR3a1pBTy15RGo2Z1E0VXJGazFxdGNCTElTNHJDMmN0cUQzdkZDeEIySk9VekFtR2xXQUFOcm51ZDVhTUhzNFo3RGNUcmZDaUN2bUpwaFFBTHhmaDhXRzM5d2xB?oc=5",
-"f": "culpadolag.com.br",
-"d": "2026-12-23T14:33:26+00:00",
-"b": "metodologias ágeis"
 }
 ]
 }

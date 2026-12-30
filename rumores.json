@@ -1,8 +1,47 @@
 {
- "coletado": "2026-12-30T14:19:12.136171+00:00",
+ "coletado": "2026-12-30T21:18:19.943833+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Astros To Hire Daniel Robertson As Minor League Manager",
+   "link": "https://www.mlbtraderumors.com/2026/12/astros-to-hire-daniel-robertson-as-minor-league-manager.html",
+   "data": "2026-12-30T20:23:29+00:00",
+   "resumo": "Former MLB outfielder Daniel Robertson is taking over as Triple-A Sugar Land’s manager, per Chandler Rome of The Athletic. He’ll succeed Mickey Storey, who was promoted to third base coach with the Astros. Robertson, not to be confused with the former Rays infielder of the same…",
+   "tags": [
+    "Houston Astros",
+    "Dan Robertson"
+   ]
+  },
+  {
+   "t": "Poll: Do You Currently Collect Baseball Cards?",
+   "link": "https://www.mlbtraderumors.com/2026/12/poll-do-you-currently-collect-baseball-cards.html",
+   "data": "2026-12-30T18:32:30+00:00",
+   "resumo": "Cast your vote below!",
+   "tags": [
+    "MLBTR Polls"
+   ]
+  },
+  {
+   "t": "Yankees To Sign Tyler Austin To Minor League Deal",
+   "link": "https://www.mlbtraderumors.com/2026/12/yankees-to-sign-tyler-austin-to-minor-league-deal.html",
+   "data": "2026-12-30T17:04:28+00:00",
+   "resumo": "The Yankees are bringing first baseman Tyler Austin back to the organization. Joel Sherman of the New York Post reports that Austin has agreed to a split contract with the club. He’d make $2.25MM if he reaches the majors, with another $850K available in incentives. Austin, 35,…",
+   "tags": [
+    "New York Yankees",
+    "Transactions",
+    "Tyler Austin"
+   ]
+  },
+  {
+   "t": "The Opener: Lefty Relievers, Garcia, Burnes",
+   "link": "https://www.mlbtraderumors.com/2026/12/the-opener-lefty-relievers-garcia-burnes.html",
+   "data": "2026-12-30T15:39:27+00:00",
+   "resumo": "Our Beyond Baseball series continued this week with a conversation with former reliever Pat Venditte. The switch-pitcher detailed how his time in the majors helped guide him in his current role as an executive at a tech company. Check it out here. 1. Vesia had a half dozen…",
+   "tags": [
+    "The Opener"
+   ]
+  },
   {
    "t": "Beyond Baseball: Pat Venditte – VP Of Sales",
    "link": "https://www.mlbtraderumors.com/2026/12/beyond-baseball-pat-venditte-vp-of-sales.html",
@@ -46,7 +85,7 @@
    ]
   },
   {
-   "t": "Do you Use Instagram At Least Once A Week?",
+   "t": "Poll: Do You Use Instagram At Least Once A Week?",
    "link": "https://www.mlbtraderumors.com/2026/12/do-you-use-instagram-at-least-once-a-week.html",
    "data": "2026-12-29T18:47:46+00:00",
    "resumo": "Cast your vote below!",
@@ -119,45 +158,6 @@
     "Seattle Mariners",
     "Transactions",
     "Scott Effross"
-   ]
-  },
-  {
-   "t": "Padres Sign Cole Irvin To Minor League Deal",
-   "link": "https://www.mlbtraderumors.com/2026/12/padres-sign-cole-irvin-to-minor-league-deal.html",
-   "data": "2026-12-28T19:47:19+00:00",
-   "resumo": "Veteran lefty Cole Irvin is heading to the Padres on a minor league agreement, per his transaction tracker at MLB.com. He’s been assigned to Triple-A El Paso. Irvin spent last season with the Dodgers. The 32-year-old Irvin made his return to the big leagues this year after a…",
-   "tags": [
-    "San Diego Padres",
-    "Transactions",
-    "Cole Irvin"
-   ]
-  },
-  {
-   "t": "Poll: Do You Support A Limit On Contract Deferrals?",
-   "link": "https://www.mlbtraderumors.com/2026/12/poll-do-you-support-a-limit-on-contract-deferrals.html",
-   "data": "2026-12-28T18:17:52+00:00",
-   "resumo": "Cast your vote below!",
-   "tags": [
-    "MLBTR Polls"
-   ]
-  },
-  {
-   "t": "Garrett Whitlock On Track In Recovery From Fractured Tibia",
-   "link": "https://www.mlbtraderumors.com/2026/12/garrett-whitlock-on-track-in-recovery-from-fractured-tibia.html",
-   "data": "2026-12-28T16:23:51+00:00",
-   "resumo": "Red Sox right-hander Garrett Whitlock pitched through a significant leg injury over the final month of the season. His fractured tibia did not require surgery, and he provided a positive update to reporters recently. Whitlock’s leg is healing and he’s had a standard offseason,…",
-   "tags": [
-    "Boston Red Sox",
-    "Garrett Whitlock"
-   ]
-  },
-  {
-   "t": "The Opener: Weak Positions, Garcia Jr., Eovaldi",
-   "link": "https://www.mlbtraderumors.com/2026/12/the-opener-weak-positions-garcia-jr-eovaldi.html",
-   "data": "2026-12-28T14:40:04+00:00",
-   "resumo": "Happy birthday to right-hander Dylan Cease, who was born on this day in 1995. Cease has finished in the top four in Cy Young voting in three separate seasons. He’s also a career .375 hitter. Cease went 3-for-8 with a double before the league instituted the universal DH. 1.…",
-   "tags": [
-    "The Opener"
    ]
   }
  ],
@@ -259,20 +259,6 @@
     "Los Angeles Dodgers",
     "New York Mets",
     "New York Yankees"
-   ]
-  },
-  {
-   "t": "Minor League Rule 5 Draft Results",
-   "link": "https://www.mlbtraderumors.com/2026/12/minor-league-rule-5-draft-results.html",
-   "data": "2026-12-09T20:08:43+00:00",
-   "resumo": "With the ongoing lockout and transactions freeze, the major league portion of the Rule 5 draft has been postponed. The minor league portion occurred as scheduled today. The major and minor league portions would normally take place at the Winter Meetings. Those meetings were…",
-   "tags": [
-    "Arizona Diamondbacks",
-    "Athletics",
-    "Atlanta Braves",
-    "Baltimore Orioles",
-    "Boston Red Sox",
-    "Chicago Cubs"
    ]
   }
  ]

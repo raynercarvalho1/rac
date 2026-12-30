@@ -33,7 +33,7 @@
       return Promise.resolve(function(){proximaDesfazer(ref,antes);return Promise.resolve()})}
     if(it.ck){pessoalGravar("contas",NUCLEO.ctPagar(PESSOAL.contas,it.ck,data,hj));return Promise.resolve(function(){pessoalGravar("contas",NUCLEO.ctDesfazer(PESSOAL.contas,it.ck));return Promise.resolve()})}
     if(it.mk){var mba=function(sim){var o=Object.assign({},PESSOAL.mbaFeito||{});if(sim)o[it.mk]=hj;else delete o[it.mk];pessoalGravar("mbaFeito",o);return Promise.resolve()};return mba(true).then(function(){return function(){return mba(false)}})}
-    if(it.ipva)return Promise.resolve(SB.from("registros").select("id,titulo").eq("quem",it.iq).eq("tipo","documento")).then(sbOk).then(function(l){   /* já lançado (outra tela ou resposta perdida na rede): não lança de novo */
+    if(it.ipva)return Promise.resolve(SB.from("registros").select("id,titulo").eq("quem",it.iq).eq("tipo","documento").order("data",{ascending:false}).limit(200)).then(sbOk).then(function(l){   /* já lançado (outra tela ou resposta perdida na rede): não lança de novo */
       if((l||[]).some(function(r){return /ipva/i.test(r.titulo||"")&&String(r.titulo).indexOf(String(it.ipva))>=0}))throw new Error("o IPVA "+it.ipva+" já está lançado; atualize a tela");
       return SB.from("registros").insert({quem:it.iq,tipo:"documento",data:hj,titulo:"IPVA "+it.ipva+" pago"}).select("id").single()}).then(sbOk).then(function(r){return function(){return Promise.resolve(SB.from("registros").delete().eq("id",r.id)).then(sbOk)}});
     if(it.mid)return precisa(["remedios"]).then(function(){return SB.from("medicamentos").select("*")}).then(sbOk).then(function(l){var m=(l||[]).filter(function(x){return x.id===it.mid})[0];if(!m)throw new Error("o remédio não está mais aqui");

@@ -125,7 +125,7 @@ test("ciclo de vida: registros resolvidos e arquivados não entram no resumo de 
   assert.match(f, /function famCiclo\(r\)/);
   assert.match(f, /ativosReg=regs\.filter/);
   assert.match(f, /NUCLEO\.famDiagnostico\(ativosReg\)/);
-  assert.match(f, /ativosReg\.filter\(function\(r\)\{return r\.proxima/);
+  assert.match(f, /ativosReg\.filter\(function\(r\)\{return famProx\(r\)/);
   assert.match(f, /Finalizar/);
   assert.match(f, /Reabrir/);
 });

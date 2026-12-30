@@ -106,6 +106,13 @@ test("a gravação falhou depois de a folha ser fechada: o erro aparece mesmo as
     await pag.locator(".ag-aviso", { hasText: "Não consegui salvar" }).waitFor(); assert.equal(await item.count(), 1);
   } finally { await fechar(); }
 });
+test("o IPVA já lançado não é lançado de novo", { skip: pular }, async () => {
+  const { pag, fechar } = await abrirApp({ largura: 440, altura: 956, tabelas: { registros: [{ id: "z", quem: "civic", tipo: "documento", data: "2027-01-05", titulo: "IPVA 2027 pago", dados: {}, arquivos: [] }] }, antesDeAbrir: anotar });
+  try {
+    const r = await pag.evaluate(() => precisa(["pendencia"]).then(() => { const o = NUCLEO.pendOpcoes({ ipva: 2027, iq: "civic" }); return pendGravar({ titulo: "IPVA 2027", ipva: 2027, iq: "civic" }, o.acoes[0].k).then(() => "lançou", (e) => e.message); }));
+    assert.match(r, /já está lançado/);
+  } finally { await fechar(); }
+});
 test("a folha leva ao registro exato, na linha do tempo da pessoa", { skip: pular }, async () => {
   const { pag, erros, fechar } = await abrirApp({ largura: 440, altura: 956, tabelas: { registros: REGS }, antesDeAbrir: anotar });
   try {

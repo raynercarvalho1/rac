@@ -84,6 +84,8 @@ test("MBA: NUCLEO.mbaAulasDe, mbaAvalsDe e mbaFinDe iguais às funções de ante
 });
 
 /* ---------- Agenda ---------- */
+/* 30/12/2026: cada evento ganhou o que está por trás dele (rc, mk, ipva, iq), para a folha da pendência; tirando isso, tudo continua igual */
+const semIds = (r) => ({ ...r, eventos: r.eventos.map((e) => { const o = { ...e }; for (const k of ["rc", "mk", "ipva", "iq"]) delete o[k]; return o; }) });
 test("Agenda: a leitura de agora (fonte da Agenda + NUCLEO.agendaItens) dá os mesmos itens, falhas e estado de antes, em 160 cenários", async () => {
   const falhasReg = [undefined, { data: null, error: { message: "sem rede" } }, { rejeita: "timeout do banco" }, { data: [], error: null }];
   const backups = [undefined, { data: [], error: null }, { data: null, error: { message: "bucket fora do ar" } }, { rejeita: "sem rede" }, { data: [{ name: "2026-10-01.zip" }], error: null }];
@@ -93,7 +95,7 @@ test("Agenda: a leitura de agora (fonte da Agenda + NUCLEO.agendaItens) dá os m
     for (let s = 1; s <= 8; s++) for (const dono of [true, false]) for (const [k, registros] of falhasReg.entries()) {
       const d = agendaDados(s, { dono, registros, backup: backups[(s + k) % backups.length] });
       const velho = js(await antes(d).ctx.agendaColetarLeitura()), b = agora(d), novo = js(await b.ctx.agendaColetarLeitura());
-      assert.deepEqual(novo, velho, `semente ${s} ${dono ? "dono" : "casa"} registros#${k} ${tz}`); n++; itens += novo.eventos.length;
+      assert.deepEqual(semIds(novo), velho, `semente ${s} ${dono ? "dono" : "casa"} registros#${k} ${tz}`); n++; itens += novo.eventos.length;
       if (!dono) assert.deepEqual([b.lidas.registros, b.lidas.backups], [0, 0], "a casa não lê registros nem backups (como antes)");
     }
   }

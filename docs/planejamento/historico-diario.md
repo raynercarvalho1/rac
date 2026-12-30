@@ -4458,3 +4458,21 @@ Família e da Casa.
 
 - O dono cadastra os destinos; a primeira leitura real acontece nessa hora.
 - O Natal de 2027 entra sozinho quando as vendas abrirem, por volta de 30/01/2027.
+
+## 30/12/2026 · Viagens: acompanhar com um toque e a lista com os 12 meses
+
+### 1. O que fizemos
+
+- O lote dos feriados foi publicado em 29/12: PR #364 mesclado, migration 120, função `viagens` versão 8 e site 2026-12-29.5. A primeira leitura real funcionou.
+- Pedido do dono: "Acompanhar" parecia sumir com a viagem e as telas estavam desconexas. Causa: o botão só abria um formulário preenchido, e sem salvar no fim nada era criado.
+- Agora o toque cria a viagem, consulta o preço e leva para Acompanhando. Nova navegação fixa entre Acompanhando, Feriados e Nova viagem.
+- Acompanhando mostra, em cada viagem, o preço de hoje, o que fazer e o gráfico dos últimos 12 meses da rota, sem precisar abrir.
+- Só site, sem banco nem função. Testes de tela em 440 × 956 (claro e escuro) e no computador.
+
+### 2. O que estamos fazendo
+
+- Publicação do site 2026-12-30.1 pelo PR deste lote.
+
+### 3. O que vamos fazer
+
+- O dono confere no iPhone o toque em Acompanhar e os links de compra.

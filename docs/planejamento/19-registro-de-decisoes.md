@@ -701,3 +701,10 @@ Migrations 116 e 117; `js/viagens.js`, `nucleo.js` (`vi*`), função `viagens`, 
 - **A mesma regra no site e no servidor** (`scripts/nucleo_servidor.mjs`). **Motivo:** o aviso e a tela não podem discordar.
 - **Um estacionamento, ônibus ou aluguel sem fonte aberta não é raspado.** **Motivo:** os sites recusam robôs; entra por link, valor digitado ou print.
 - **A viagem comprada entra na Agenda fora de `agendaItens`** (`viNaAgenda`). **Motivo:** o núcleo da Agenda é copiado para a função `garmin`, que não lê viagens.
+
+## 45. Rotina da Olivia de volta e resposta das pendências (30/12/2026)
+
+- **A rotina da Olivia volta como aba própria**, com os números típicos e o dia hora por hora. Substitui a decisão de 22/12/2026 só nesse ponto. **Motivo:** pedido do dono de ver a rotina que chega no CSV do Napper.
+- **O CSV do Napper é reconhecido pelo conteúdo em qualquer entrada** (tela da Olivia, + e atalho, sozinho ou com outros arquivos); dúvida vai para a Caixa. **Motivo:** o nome do arquivo varia e o dono não deve precisar saber onde fica o botão.
+- **A resposta de uma pendência fica no registro e vale para aquela data** (`registros.dados.pend`), não numa lista à parte nem no ciclo de vida do registro. **Motivo:** finalizar o registro inteiro esconderia a próxima data que a pessoa marcar depois; e assim o servidor respeita a resposta sem tabela nem migration nova.
+- **Tocar na pendência abre a folha em vez de trocar de página.** **Motivo:** ir para o início da página da pessoa parecia não fazer nada; a folha responde ali e ainda leva ao registro exato.

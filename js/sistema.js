@@ -121,7 +121,8 @@
       h("span",{class:"agico","aria-hidden":"true"},window.RACcat?window.RACcat.emoji(it.ico||"•"):(it.ico||"•")),
       h("span",{class:"grow"},h("b",{text:(it.cid?"Follow-up: ":"")+it.titulo}),h("span",{class:"sub",text:it.motivo}),top?proximaBotoes(it,it.acoes||[]):null),
       h("span",{class:"proxn proxn-"+it.nivel,title:n[1],text:n[0]}));
-    if(it.href){li.classList.add("clic");li.tabIndex=0;li.onclick=function(){if(it.ext)window.open(it.href,"_blank","noopener");else location.hash=it.href};li.onkeydown=function(e){if(e.key==="Enter"&&e.target===li)li.onclick()}}
+    if(it.href){li.classList.add("clic");li.tabIndex=0;var ir=function(){if(it.ext)window.open(it.href,"_blank","noopener");else location.hash=it.href},pd=Object.assign({titulo:it.titulo,data:it.data,sub:it.sub,href:it.href},it.ids);
+      li.onclick=NUCLEO.pendOpcoes(pd)?function(){precisa(["pendencia"]).then(function(){pendAbrir(pd)},ir)}:ir;li.onkeydown=function(e){if(e.key==="Enter"&&e.target===li)li.onclick()}}
     return li}
   function wProxima(){
     PROX_EXIBIDOS={ids:[]};
@@ -139,7 +140,8 @@
     var hoje=hojeISO(),dd=Math.round((new Date(e.data+"T12:00:00")-new Date(hoje+"T12:00:00"))/864e5);
     var quando=dd<0?"há "+(-dd)+(dd===-1?" dia":" dias"):dd===0?"hoje":dd===1?"amanhã":new Date(e.data+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"});
     var li=h("li",{class:(dd<0&&!e.semRetorno?"alerta":"")+(e.href?" clic":"")||null},h("span",{class:"agico","aria-hidden":"true",text:agendaIco(e)}),h("span",{class:"grow"},h("b",{text:e.t}),e.sub?h("span",{class:"sub",text:e.sub}):null),h("span",{class:"end",text:quando}));
-    if(e.href){li.tabIndex=0;li.onclick=function(){if(e.ext)window.open(e.href,"_blank","noopener");else location.hash=e.href}}
+    if(e.href){li.tabIndex=0;var ir=function(){if(e.ext)window.open(e.href,"_blank","noopener");else location.hash=e.href},pd=Object.assign({titulo:e.t,data:e.data,sub:e.sub,href:e.href},NUCLEO.pendIds(e));
+      li.onclick=!e.semRetorno&&NUCLEO.pendOpcoes(pd)?function(){precisa(["pendencia"]).then(function(){pendAbrir(pd)},ir)}:ir}
     /* ações rápidas: na página Agenda todas (Feito, Adiar, Sem retorno/Encerrar); no cartão do Início só o "Feito" do lembrete, como sempre */
     var ac=proximaAcoesDe(e);if(!redesenhar)ac=ac.filter(function(a){return !!e.lembrete&&a==="feito"});
     var bt=proximaBotoes({cid:e.cid||null,lid:e.lembrete&&e.lembrete.id||null},ac,redesenhar,!!e.semRetorno);if(bt)li.appendChild(bt);

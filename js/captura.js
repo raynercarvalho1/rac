@@ -71,6 +71,13 @@
   /* ===================== o campo de captura (dentro da folha do botão "+") ===================== */
   var CAP_TIPOS_ESC=[["","Tipo: automático"],["ideia","Ideia"],["tarefa","Tarefa"],["referencia","Referência"],["observacao","Observação"]];
   var CAP_ACEITA="image/*,application/pdf,text/plain,text/markdown,text/csv,application/zip,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,video/mp4,video/quicktime";
+  function capPareceCsv(f){return /\.(csv|txt)$/i.test(f.name||"")||/^text\/(csv|plain|comma-separated-values)$/.test(f.type||"")}
+  /* guarda os CSVs do Napper que vieram nos arquivos (js/bebe.js); devolve {textos:[o que entrou], resta:[os outros arquivos], medidas: só vieram medidas}. Nunca rejeita: arquivo que falhou volta em "resta" */
+  function capNapper(fs){var r={textos:[],resta:[],medidas:true};
+    return fs.reduce(function(p,f){return p.then(function(){if(!capPareceCsv(f)||f.size>5242880){r.resta.push(f);return}
+      return Promise.resolve(f.text()).then(function(t){var a=NUCLEO.napperArquivo(t);if(!a){r.resta.push(f);return}
+        return precisa(["bebe"]).then(function(){return bebeConfere("olivia",a)}).then(function(ok){if(!ok){r.resta.push(f);return}
+          return bebeGravar("olivia",a).then(function(x){r.textos.push(x.texto);if(!x.medidas)r.medidas=false})})}).catch(function(e){logErro("Napper",e);r.resta.push(f)})})},Promise.resolve()).then(function(){return r})}
   function capCompositor(host,opc){opc=opc||{};host.innerHTML="";
     var txt=h("textarea",{class:"rac-campo-entrada cap-txt",rows:"3",maxlength:"20000",placeholder:"Escreva, cole um link ou anexe uma foto ou arquivo…","aria-label":"O que você quer guardar?"}),
       tipo=h("select",{class:"rac-campo-entrada cap-tipo","aria-label":"Tipo do que você está guardando"},CAP_TIPOS_ESC.map(function(t){return h("option",{value:t[0],text:t[1]})})),
@@ -86,6 +93,13 @@
         if(n){txt.value="";tipo.value="";if(rasc)rasc.limpar()}
         var ir=h("a",{class:"rac-btn rac-btn--pri",href:"#caixa"},"Abrir a Caixa"),jaTem=rep?(rep===1?" 1 já estava no RAC e não entrou de novo.":" "+rep+" já estavam no RAC e não entraram de novo."):"";ir.onclick=function(){if(opc.fechar)opc.fechar()};
         mostrar(ruins.length?rkEstado("erro",n+" de "+fs.length+" guardados."+jaTem+" "+(ruins.length===1?"Não entrou: ":ruins.length+" não entraram. O primeiro: ")+ruins[0],n?ir:null):n?rkEstado("ok",(n===1?"1 arquivo guardado":n+" arquivos guardados")+" na Caixa de entrada."+jaTem+" Falta você decidir o destino.",ir):rkEstado("ok","Nada novo: os "+rep+" arquivos já estavam no RAC e não entraram de novo.",ir))})}
+    /* CSV do Napper (a rotina da Olivia): o conteúdo diz o que é, então entra direto na tela dela, sem passar pela Caixa. O resto (ou o que não deu para guardar) segue o caminho de sempre */
+    function receber(fs){if(enviando||!fs.length)return;if(!fs.some(capPareceCsv)){enviar(fs);return}
+      enviando=true;ocupado(true);mostrar(rkEstado("carregando","Lendo o arquivo…"));
+      capNapper(fs).then(function(r){enviando=false;ocupado(false);if(!r.textos.length){mostrar(null);enviar(fs);return}
+        var ir=h("a",{class:"rac-btn rac-btn--pri",href:"#olivia"},r.medidas?"Ver o crescimento":"Ver a rotina");ir.onclick=function(){famVista.olivia=r.medidas?"crescimento":"rotina";if(opc.fechar)opc.fechar();if((location.hash||"")==="#olivia")route()};
+        var ok=h("div",{class:"rac-pilha",style:"gap:8px"},rkEstado("ok","Napper: "+r.textos.join(" "),ir));if(!r.resta.length){mostrar(ok);return}
+        enviar(r.resta);st.parentNode.insertBefore(ok,st)})}
     function enviar(arquivos){if(arquivos.length>1){enviarVarios(arquivos);return}var t=txt.value;if(enviando)return;if(!t.trim()&&!arquivos.length){txt.focus();return}
       enviando=true;if(!tentativa)tentativa=novoId();ocupado(true);mostrar(rkEstado("carregando","Guardando…"));
       if(rasc)rasc.salvar();
@@ -100,9 +114,9 @@
     txt.addEventListener("input",function(){tentativa=null});
     bOk.onclick=function(){enviar([])};
     bFoto.onclick=function(){cam.value="";cam.click()};bArq.onclick=function(){arq.value="";arq.click()};
-    [cam,arq].forEach(function(inp){inp.onchange=function(){var fs=[].slice.call(inp.files||[]);inp.value="";if(fs.length)enviar(fs)}});
+    [cam,arq].forEach(function(inp){inp.onchange=function(){var fs=[].slice.call(inp.files||[]);inp.value="";receber(fs)}});
     txt.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();bOk.click()}});
-    txt.addEventListener("paste",function(e){var f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0];if(f){e.preventDefault();enviar([f])}});
+    txt.addEventListener("paste",function(e){var f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0];if(f){e.preventDefault();receber([f])}});
     var pend=h("a",{class:"rac-btn rac-btn--ter cap-pend",href:"#caixa",hidden:""});pend.onclick=function(){if(opc.fechar)opc.fechar()};
     var comp=h("div",{class:"cap-comp"},pend,txt,h("div",{class:"cap-linha"},tipo,bFoto,bArq,bOk),cam,arq,st);host.appendChild(comp);capBadge();
     /* RAC Mobile · Lote 4: o texto (e o id da tentativa) ficam neste aparelho antes de a câmera ou o seletor abrirem; se o iPhone recarregar o app, a folha reabre com eles (js/app.js, capReabrir) */

@@ -823,15 +823,18 @@
   /* texto de uma nota do iPhone: itens, sem o título, as seções ("Farmácia:", "Demais itens") e o que já foi marcado */
   /* A nota "Lista de compras" do iPhone (23/12/2026): tudo o que é caixinha, com a seção e o que já está marcado. A nota manda; o RAC é o espelho (lista_nota_sincronizar, 111).
      Com caixinha na nota, linha sem caixinha não é item: a que vem logo antes de uma caixinha é o nome da seção ("Farmácia:"); o resto (a relação de roupas da Olivia) é ignorado.
+     O atalho "RAC para a nota" acrescenta no fim da nota (30/12/2026): fim de relação ("9 calças", linha colada em outra ou que começa com número) não vira seção; o item fica sem seção.
      Nota sem nenhuma caixinha: cada linha é um item. valida=false (texto vazio, só o título, ou sem "Lista de compras" na primeira linha, que é outra nota): nada pode mudar na Lista, senão uma leitura ruim apagaria tudo. */
   var NOTA_CAIXA=/^(?:[-*•·]\s*)?(\[[ xX]?\]|[☐☑✅✓✔◦○◯⚪])\s*/;
   function notaLista(texto){
-    var ls=String(texto||"").replace(/\r/g,"").split("\n").map(function(l){return l.replace(/\u00a0/g," ").trim()}).filter(Boolean),
+    var ls=[],emenda=[],ant="";   /* emenda: a linha vem colada em outra de texto solto, sem linha em branco no meio */
+    String(texto||"").replace(/\r/g,"").split("\n").forEach(function(l){l=l.replace(/\u00a0/g," ").trim();if(l){emenda.push(ls.length>1&&!!ant&&!NOTA_CAIXA.test(ant));ls.push(l)}ant=l});
+    var
       caixas=ls.some(function(l){return /^(?:[-*•·]\s*)?(?:\[[ xX]?\]|[☐☑◦○◯⚪])/.test(l)}),titulo=/\blista de compras\b/.test(norm(ls[0])),secao="",por={},out=[];
     ls.forEach(function(l,i){
       var m=NOTA_CAIXA.exec(l),t=(m?l.slice(m[0].length):l.replace(/^[-*•·]\s*/,"")).trim(),feito=!!m&&/[xX☑✅✓✔]/.test(m[1]);
       if(i===0&&titulo)return;
-      if(!m&&(caixas||/:$/.test(t)||/^(demais itens|outros|outros itens|outras coisas)$/.test(norm(t)))){if(!caixas||NOTA_CAIXA.test(ls[i+1]||""))secao=t.replace(/:$/,"").trim().slice(0,60);return}
+      if(!m&&(caixas||/:$/.test(t)||/^(demais itens|outros|outros itens|outras coisas)$/.test(norm(t)))){if(!caixas||NOTA_CAIXA.test(ls[i+1]||""))secao=!caixas||/:$/.test(t)||(!emenda[i]&&!/^\d/.test(t))?t.replace(/:$/,"").trim().slice(0,60):"";return}
       var k=chaveProduto(t)||norm(t);if(!k)return;   /* só emoji também é item */
       /* o mesmo item duas vezes na nota: vale o que ainda falta comprar */
       if(por[k]){if(!feito&&por[k].feito){por[k].feito=false;por[k].secao=secao}return}

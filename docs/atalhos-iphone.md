@@ -65,9 +65,9 @@ Testado pelo dono no iPhone em 22/12/2026: o Atalhos entrega a nota com `- [ ]` 
 - **Leitura ruim não apaga:** texto vazio, só o título, de outra nota ou grande demais responde erro e a Lista fica como estava.
 
 ## RAC para a nota: o caminho de volta (30/12/2026)
-**Ainda não provado no iPhone.** Depende da ação do Notas que acrescenta item de lista (Append Checklist Item, iOS 26), citada por site especializado e não pela página da Apple. Falta ver no aparelho se ela existe, se o item entra com caixinha e em que lugar da nota ele cai (a linha logo antes de uma caixinha vira a seção). Sem ela, fica o "Copiar para colar na nota".
+Ação do Notas: **"Afixar Item de Checklist"** (Append Checklist Item, iOS 26). Testada pelo dono no iPhone em 30/12/2026: o item entra com caixinha, logo abaixo da última. O atalho inteiro ainda não foi provado, nem o lugar em que o item cai quando a nota termina com texto solto; por isso a leitura não trata fim de relação (linha colada em outra, ou que começa com número) como seção.
 
-Montagem (também no site, Atalho 6): "Buscar Notas" → "Obter Texto da Entrada" → "Obter Conteúdo do URL" com `tipo = lista_para_nota`, `texto` = Texto e `formato = json` → "Obter Valor do Dicionário" (`itens`) → "Se" tem algum valor → "Repetir com Cada" → acrescentar item de lista na nota → fim da repetição → "Executar Atalho" Nota para o RAC. Automação: Notas "Está Aberto". Só no iPhone do dono: a nota é compartilhada.
+Montagem (também no site, Atalho 6): "Buscar Notas" → "Obter Texto da Entrada" → "Obter Conteúdo do URL" com `tipo = lista_para_nota`, `texto` = Texto e `formato = json` → "Obter Valor do Dicionário" (`itens`) → "Se" tem algum valor → "Repetir com Cada" → "Afixar Item de Checklist" (Nome = Item Repetido, Nota = a encontrada; em branco, o iPhone pergunta) → fim da repetição → "Executar Atalho" Nota para o RAC. Automação: Notas "Está Aberto". Só no iPhone do dono: a nota é compartilhada.
 - **Não repete:** o servidor compara com o texto da nota na hora (`NUCLEO.notaFalta`) e não guarda o que já mandou. Item apagado da nota sai da Lista na leitura seguinte e não volta.
 - **Sugestão do estoque da casa espera o toque** em "Pôr na nota" (`pessoal.notaEstoque`). O que a pessoa pôs no site ou pela Siri vai direto.
 - **Só acrescenta:** marcar e apagar continuam sendo na nota.

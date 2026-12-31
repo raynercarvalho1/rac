@@ -149,13 +149,12 @@
         "Adicione \"Obter Conteúdo do URL\" igual ao do atalho 1, com tipo = briefing (sem texto).",
         "Adicione \"Falar Texto\" (Speak Text) com o Conteúdo do URL; se preferir ler, use \"Mostrar Resultado\".",
         "Pronto: \"E aí Siri, Briefing do RAC\" responde o seu dia: chuva, agenda de hoje e de amanhã, atrasados, o que deve estar acabando, a saúde da manhã, o último treino e as Capturas. Contas, boletos e finanças ficam de fora. As seções seguem a Central de Notificações; nada é gravado."]],
-      ["Atalho 6 · \"RAC para a nota\" (o caminho de volta)",["Precisa do Atalho 2 pronto e do iOS 26. Novo atalho com o nome RAC para a nota (exatamente assim: o botão daqui procura por esse nome).",
-        "Adicione \"Buscar Notas\" (Nome contém Lista de compras, limite 1) e \"Obter Texto da Entrada\" com a Nota, como no Atalho 2.",
-        "Adicione \"Obter Conteúdo do URL\" igual ao do atalho 1, mas com tipo = lista_para_nota, texto = Texto e formato = json.",
-        "Adicione \"Obter Valor do Dicionário\" (Get Dictionary Value): Valor para itens, em Conteúdo do URL.",
-        "Adicione \"Se\" (If): Valor do Dicionário tem algum valor. Dentro dele, \"Repetir com Cada\" com o Valor do Dicionário e, dentro da repetição, \"Afixar Item de Checklist\" (Append Checklist Item), do Notas: em Nome, ponha o Item Repetido; em Nota, a Nota encontrada no começo. Não deixe os dois em branco, senão o iPhone pergunta toda vez.",
-        "Depois de \"Fim da Repetição\", ainda dentro do Se, adicione \"Executar Atalho\" → Nota para o RAC. Assim a lista daqui já fica igual à nota.",
-        "Toque em ▶ uma vez para testar. Depois, na aba Automação: App → Notas → \"Está Aberto\" → \"Executar Imediatamente\" → \"Executar Atalho\" → RAC para a nota. Monte só no seu iPhone: a nota é compartilhada, e em dois aparelhos o item pode entrar repetido."]]];
+      ["Atalho 6 · \"RAC para a nota\" (o caminho de volta)",["Precisa do Atalho 2 pronto e do iOS 26. Segure o dedo no atalho Nota para o RAC, toque em Duplicar e dê à cópia o nome RAC para a nota (exatamente assim: o botão daqui procura por esse nome). Ela já vem com a nota, o endereço e a chave. É a mesma nota \"Lista de compras\": não crie outra.",
+        "Na cópia, em \"Obter Conteúdo do URL\", mude só dois campos do corpo: tipo = lista_para_nota e formato = json. Se houver \"Mostrar Resultado\" no fim, apague.",
+        "Adicione \"Obter Valor do Dicionário\" (Get Dictionary Value): Valor para itens, em Conteúdos do URL.",
+        "Adicione \"Repetir com Cada\" (Repeat with Each), com o Valor do Dicionário. Dentro da repetição, adicione \"Afixar Item de Checklist\" (Append Checklist Item), do Notas: em Nome, toque em Item de Repetição na barra acima do teclado (é uma etiqueta azul; não digite); em Nota, escolha Lista de compras.",
+        "Depois de \"Parar Repetição\" (End Repeat), adicione \"Executar Atalho\" → Nota para o RAC. Assim a lista daqui já fica igual à nota.",
+        "Ponha um item nesta lista e toque em ▶: ele aparece na nota, com caixinha. Depois, na aba Automação: App → Notas → \"Está Aberto\" → \"Executar Imediatamente\" → \"Executar Atalho\" → RAC para a nota. Monte só no seu iPhone: a nota é compartilhada, e em dois aparelhos o item pode entrar repetido."]]];
     passos.forEach(function(p){d.appendChild(h("h3",{class:"mbag",text:p[0]}));d.appendChild(h("ol",{class:"how"},p[1].map(function(t){return h("li",{text:t})})))});
     d.appendChild(h("p",{class:"sub",text:"Quando a nota fiscal da compra for lançada no Mercado, o que estiver nesta lista e aparecer na nota é riscado sozinho."}));
     return d}
@@ -180,18 +179,19 @@
   function listaEspera(i){return listaEnvia()&&!i.feito&&NUCLEO.notaEspera(i.id,PESSOAL.estoqueAuto,listaLiberados())}
   function listaLiberar(i){var b=rkBtn("ter","Pôr na nota",{"aria-label":"Pôr "+i.item+" na nota"});
     b.onclick=function(){pessoalGravar("notaEstoque",{ids:listaLiberados().concat(i.id).slice(-60)});listaAviso(i.item+" vai para a nota no próximo envio.");desenharLista()};return b}
-  /* a nota do iPhone manda (111): o que falta, por seção; o que só existe aqui (com copiar, para colar na nota); e o já marcado, recolhido */
+  /* a nota do iPhone manda (111): primeiro o que só existe aqui, logo abaixo do campo, com o botão de mandar (pedido do dono, 31/12/2026); depois o que falta na nota, por seção; e o já marcado, recolhido */
   function listaDaNota(box,g,linha){
     var q=(PESSOAL.notaLista||{}).quando,d=q?new Date(q):null,dois=function(n){return ("0"+n).slice(-2)},falta=g.nota.reduce(function(s,x){return s+x.itens.length},0),
       ul=function(l){return h("ul",{class:"listaul"},l.map(linha))},envia=listaEnvia();
+    if(g.rac.length){
+      var topo=h("div",{class:"lista-topo"}),mandar=envia&&/iPhone|iPad/.test(navigator.userAgent)&&!g.rac.every(listaEspera)?h("a",{class:"rac-btn rac-btn--pri",href:"shortcuts://run-shortcut?name="+encodeURIComponent("RAC para a nota"),text:"Mandar para a nota agora"}):null,
+        cp=mandar?rkBtn("sec","Copiar",{"aria-label":"Copiar para colar na nota"}):rkBtn("sec","Copiar para colar na nota");
+      cp.onclick=function(){var t=g.rac.map(function(i){return i.item+(i.qtd?" "+i.qtd:"")}).join("\n");
+        Promise.resolve().then(function(){return navigator.clipboard.writeText(t)}).then(function(){cp.removeAttribute("aria-label");cp.textContent="✓ Copiado"},function(){listaAviso("Não consegui copiar neste aparelho.")})};
+      topo.appendChild(h("h3",{class:"mbag",text:"Só no RAC ("+g.rac.length+")"}));topo.appendChild(h("div",{class:"vfil"},mandar,cp));
+      topo.appendChild(ul(g.rac.slice().reverse()));   /* o último posto primeiro, junto do campo */
+      topo.appendChild(h("p",{class:"rac-t-legenda",text:envia?(g.rac.every(listaEspera)?"Sugestão do estoque da casa só vai para a nota se você tocar em Pôr na nota.":"Vai para a nota quando o atalho rodar: ao abrir o app Notas ou pelo botão."+(g.rac.some(listaEspera)?" Sugestão do estoque da casa só vai se você tocar em Pôr na nota.":"")):"Isto não está na nota: veio daqui, da Siri ou do estoque da casa."}));box.appendChild(topo)}
     box.appendChild(h("p",{class:"rac-t-sec",text:"Igual à nota \"Lista de compras\" do iPhone"+(d?", lida em "+dois(d.getDate())+"/"+dois(d.getMonth()+1)+" às "+dois(d.getHours())+":"+dois(d.getMinutes()):"")+(envia?". O que você adiciona aqui vai para a nota; para tirar, use a nota.":isOwner()?". Para acrescentar ou tirar, use a nota: o que você adiciona aqui fica só no RAC.":". Para acrescentar ou tirar, use a nota.")}));
     if(!falta)box.appendChild(rkEstado("vazio","Nada a comprar na nota."));
     g.nota.forEach(function(x){if(x.secao)box.appendChild(h("h3",{class:"mbag",text:x.secao+" ("+x.itens.length+")"}));box.appendChild(ul(x.itens))});
-    if(g.rac.length){
-      var cp=rkBtn("sec","Copiar para colar na nota");
-      cp.onclick=function(){var t=g.rac.map(function(i){return i.item+(i.qtd?" "+i.qtd:"")}).join("\n");
-        Promise.resolve().then(function(){return navigator.clipboard.writeText(t)}).then(function(){cp.textContent="✓ Copiado"},function(){listaAviso("Não consegui copiar neste aparelho.")})};
-      box.appendChild(h("h3",{class:"mbag",text:"Só no RAC ("+g.rac.length+")"}));box.appendChild(h("p",{class:"rac-t-legenda",text:envia?(g.rac.every(listaEspera)?"Sugestão do estoque da casa só vai para a nota se você tocar em Pôr na nota.":"Vai para a nota quando o atalho rodar: ao abrir o app Notas ou pelo botão."+(g.rac.some(listaEspera)?" Sugestão do estoque da casa só vai se você tocar em Pôr na nota.":"")):"Isto não está na nota: veio daqui, da Siri ou do estoque da casa."}));box.appendChild(ul(g.rac));
-      var mandar=envia&&/iPhone|iPad/.test(navigator.userAgent)&&!g.rac.every(listaEspera)?h("a",{class:"rac-btn rac-btn--pri",href:"shortcuts://run-shortcut?name="+encodeURIComponent("RAC para a nota"),text:"Mandar para a nota agora"}):null;
-      box.appendChild(h("div",{class:"vfil"},mandar,cp))}
     if(g.feitos.length)box.appendChild(h("details",{class:"lista-feitos"},h("summary",{text:"Já marcados ("+g.feitos.length+")"}),ul(g.feitos)))}

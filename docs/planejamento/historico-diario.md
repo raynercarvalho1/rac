@@ -4593,9 +4593,25 @@ Família e da Casa.
 
 ### 2. O que estamos fazendo
 
-- Site 2026-12-30.8 publicado pelo PR 372 e conferido no ar. Falta publicar a função `garmin` (no ar, a v65). Sem migration.
+- Site 2026-12-30.8 publicado pelo PR 372 e conferido no ar. Função `garmin` publicada depois (v66). Sem migration.
 - Um teste de tela que falhava só das 21h à meia-noite, por causa do fuso, foi corrigido.
 
 ### 3. O que vamos fazer
 
 - O dono monta o Atalho 6 e roda uma vez; depois, liga a automação ao abrir o Notas.
+
+## 31/12/2026 · Lista para a nota provada no iPhone
+
+### 1. O que fizemos
+
+- O dono montou o Atalho 6 e o envio funcionou: o item posto no site entrou na nota compartilhada e a leitura seguinte o confirmou.
+- O passo a passo do Atalho 6 parte de uma cópia do "Nota para o RAC" e usa os nomes que aparecem no iPhone.
+- Pedido do dono: o que acabou de ser posto na Lista e o botão "Mandar para a nota agora" subiram para logo abaixo do campo de adicionar; antes ficavam depois da nota inteira.
+
+### 2. O que estamos fazendo
+
+- Publicação do site 2026-12-31.1 pelo PR deste ajuste. Sem migration e sem mudança de função.
+
+### 3. O que vamos fazer
+
+- O dono liga a automação ao abrir o Notas e usa por alguns dias.

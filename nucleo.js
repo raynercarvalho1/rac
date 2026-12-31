@@ -2011,7 +2011,7 @@
         return {id:i.id,notaId:i.nota_id,titulo:String(i.descricao).replace(/\s+/g," ").trim().slice(0,90),loja:i.loja||"",data:i.data,garantiaAte:ate,vencida:ate<hoje}})
       .sort(function(a,b){return b.data.localeCompare(a.data)})}
   /* o que procurar para achar o manual de um produto da nota: tira voltagem, unidade, código de barras e peso da embalagem, que só atrapalham a busca; marca e modelo ficam */
-  function garManualUrl(titulo){var t=String(titulo||"").replace(/^\s*garantia(\s+d[aeo]s?)?\s+/i,"").replace(/\b\d{8,14}\b/g," ").replace(/\b(1\d\d|2\d\d)\s?v(olts?)?\b|\bbivolt\b|\b\d+\s?(un|und|pc|pcs|pe[cç]as?)\b/gi," ").replace(/[^A-Za-z0-9\u00C0-\u024F .\/+-]+/g," ").replace(/\s+/g," ").trim().slice(0,90);
+  function garManualUrl(titulo){var t=String(titulo||"").replace(/^\s*garantia(\s+d[aeo]s?)?\s+/i,"").replace(/\d{3}\.\d{3}\.\d{3}-?\d{2}|\(?\b\d{2}\)?\s?9?\d{4}-\d{4}\b|(?:\d{4}\s){5,}\d{0,4}|\d{8,}/g," ").replace(/\b(1\d\d|2\d\d)\s?v(olts?)?\b|\bbivolt\b|\b\d+\s?(un|und|pc|pcs|pe[cç]as?)\b/gi," ").replace(/[^A-Za-z0-9\u00C0-\u024F .\/+-]+/g," ").replace(/\s+/g," ").trim().slice(0,90);
     return t.length<3?null:"https://www.google.com/search?q="+encodeURIComponent("manual do usuário "+t+" pdf")}
   /* ---------- Preparado para você (Lote 6 da excelência, 22/12/2026): o que os e-mails e as notas já permitem deixar pronto na Caixa de entrada ----------
      Devolução (escolha do dono, Q5): compra pela internet acima de R$ 100, 7 dias contados do recebimento, aviso 2 dias antes. */
@@ -8738,7 +8738,8 @@
 
   /* ---------- hospedagem ---------- */
   /* onde procurar hotel: cidade, bairro, ponto turístico, rua ou CEP, como a pessoa digitou. Só sai o que não é texto de busca (vazio, link, marcação). null = não serve */
-  function viLugar(t){t=String(t||"").replace(/[\u0000-\u001F\u007F]+/g," ").replace(/\s+/g," ").trim();return t.length>=2&&t.length<=120&&/[A-Za-z\u00C0-\u024F]{2}|\d{5}-?\d{3}/.test(t)&&!/[<>{}]|https?:|www\./i.test(t)?t:null}
+  function viLugar(t){t=String(t||"").replace(/[\u0000-\u001F\u007F]+/g," ").replace(/\s+/g," ").trim();return t.length>=2&&t.length<=120&&/[A-Za-z\u00C0-\u024F]{2}|\d{5}-?\d{3}/.test(t)&&!/[<>{}]|https?:|www\./i.test(t)&&viEnviavel(t)?t:null}
+  function viEnviavel(t){try{encodeURIComponent(t);return true}catch(e){return false}}   /* emoji cortado ao meio não vai para endereço */
   /* os hotéis da SerpApi (google_hotels) no formato curto, do mais barato para o mais caro; sem preço total sai fora (nunca vira zero) */
   function viHoteis(j){var vis={};return ((j&&j.properties)||[]).map(function(x){var t=x&&x.total_rate&&viN(x.total_rate.extracted_lowest),am=(Array.isArray(x&&x.amenities)?x.amenities:[]).join("|"),pr=(Array.isArray(x&&x.prices)?x.prices:[])[0]||{};if(!(t>0)||!x.name)return null;
       return {n:String(x.name).slice(0,100),t:viR2(+t),d:x.rate_per_night&&viN(x.rate_per_night.extracted_lowest)>0?viR2(+x.rate_per_night.extracted_lowest):null,nota:viN(x.overall_rating)>0?Math.round(x.overall_rating*10)/10:null,av:viN(x.reviews)>0?Math.round(x.reviews):null,est:viN(x.extracted_hotel_class)>0?+x.extracted_hotel_class:null,casa:/vacation rental/i.test(x.type||""),canc:x.free_cancellation===true,

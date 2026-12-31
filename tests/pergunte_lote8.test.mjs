@@ -56,6 +56,8 @@ test("rac.pergunta (validação): fontes só entre os fatos enviados, sem links,
   assert.match(v({ resposta: "Você gastou R$ 147.30 com café no mês.", fontes: ["f01"] }, ctx, e).motivo, /número fora dos fatos: 147.3/);
   const g = v({ resposta: "Não encontrei o seu exame no RAC.", geral: "A ferritina costuma ficar entre 30 e 300 ng/mL.", fontes: [] }, ctx, e);
   assert.equal(g.ok, true, "a informação geral pode ter números próprios"); assert.match(g.resultado.geral, /30 e 300/);
+  const golpe = v({ resposta: "Não encontrei isso no RAC.", geral: "Ligue para 0800 123 4567. Acesse seguranca-banco.com/rac agora. Escreva a a@b.com. Chame (11) 91234-5678. Em emergência, ligue 192. A faixa vai de 60 a 100 bpm.", fontes: [] }, ctx, e);
+  assert.equal(golpe.resultado.geral, "Em emergência, ligue 192. A faixa vai de 60 a 100 bpm.", "frase com contato sai; o resto fica");
   assert.equal(v({ resposta: "Não encontrei isso no RAC.", fontes: [] }, ctx, e).ok, true, "sem resposta nos fatos: fontes vazia");
   assert.equal(v({ resposta: "Você comprou café em 10/12.", fontes: [] }, ctx, { texto: "café", imagens: [] }).ok, false, "sem a linha da pergunta");
   assert.equal(v({ resposta: "Você comprou café em 10/12.", fontes: [] }, { data: "ontem" }, e).ok, false);

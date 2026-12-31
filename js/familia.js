@@ -256,7 +256,7 @@
       typeof d.km==="number"?"Quilometragem: "+fmtKm(d.km):"",typeof d.proxKm==="number"?"Próxima com "+fmtKm(d.proxKm):"",
       d.vigenciaFim?"Vigência até "+dataBR(d.vigenciaFim):"",d.garantiaAte?"Garantia até "+dataBR(d.garantiaAte):""].filter(Boolean).join(" · ")));
     var man=r.quem==="docs"&&r.tipo==="garantia"?NUCLEO.garManualUrl(r.titulo):null;
-    if(man)card.appendChild(h("p",{class:"sub"},h("a",{href:man,target:"_blank",rel:"noopener",text:"Achar o manual"})," · o PDF pode ser anexado aqui, em Editar"));
+    if(man)card.appendChild(h("p",{class:"sub"},h("a",{class:"rac-btn rac-btn--ter",href:man,target:"_blank",rel:"noopener",text:"Achar o manual"})," Baixou o PDF? Anexe em Editar."));
     if(typeof d.litros==="number")card.appendChild(h("p",{class:"sub",text:fmtLitros(d.litros)+" litros"+(d.precoLitro?" a "+brl(d.precoLitro)+"/l":"")+(d.combustivel?" · "+d.combustivel:"")+(r.tipo==="abastecimento"?" · "+(d.tanque==="cheio"?"tanque cheio":d.tanque==="parcial"?"parcial":"tanque não informado"):"")+(d.pagamento?" · "+d.pagamento:"")}));
     if(r.tipo==="abastecimento"&&(d.origem||d.atualizadoEm))card.appendChild(h("p",{class:"sub",text:[d.origem==="ia"?"Lido pela IA e conferido":d.origem==="claude"?"Lido pelo Claude e conferido":d.origem==="manual"?"Lançado à mão":"",d.atualizadoEm?"editado em "+dataBR(d.atualizadoEm.slice(0,10)):""].filter(Boolean).join(" · ")}));
     (d.alertas||[]).forEach(function(a){card.appendChild(h("p",{class:"qrwarn",text:"⚠ "+a}))});

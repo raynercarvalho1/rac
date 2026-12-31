@@ -4606,11 +4606,12 @@ Família e da Casa.
 
 - O dono montou o Atalho 6 e o envio funcionou: o item posto no site entrou na nota compartilhada e a leitura seguinte o confirmou.
 - O passo a passo do Atalho 6 parte de uma cópia do "Nota para o RAC" e usa os nomes que aparecem no iPhone.
-- Pedido do dono: o que acabou de ser posto na Lista e o botão "Mandar para a nota agora" subiram para logo abaixo do campo de adicionar; antes ficavam depois da nota inteira.
+- Pedido do dono: o que acabou de ser posto na Lista e o botão "Mandar para a nota agora" subiram para logo abaixo do campo de adicionar; antes ficavam depois da nota inteira. Site 2026-12-31.1 publicado pelo PR 374 e conferido no ar.
+- Pedido do dono: o item mandado pelo RAC entra no topo da nota, e não na última seção. Resolvido no atalho, com "Afixar à Nota" → Prefixar, e provado no iPhone dele. O primeiro teste entrou sem caixinha porque faltava o espaço entre os colchetes.
 
 ### 2. O que estamos fazendo
 
-- Publicação do site 2026-12-31.1 pelo PR deste ajuste. Sem migration e sem mudança de função.
+- Publicação do site 2026-12-31.2, que leva esses passos para o guia do Atalho 6. Sem migration e sem mudança de função.
 
 ### 3. O que vamos fazer
 

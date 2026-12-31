@@ -82,7 +82,7 @@ for (const [tema, papel] of [["light", "dono"], ["dark", "casa"]]) test(`Lista n
   const { pag, erros, fechar } = await abrirApp({ tema, papel, largura: 440, altura: 956, hash: "#lista", tabelas: { lista, pessoal: papel === "dono" ? [{ chave: "notaLista", valor: { quando: "2026-12-23T00:09:00Z" } }] : [] }, contexto: { isMobile: true, hasTouch: true } });
   try {
     const b = pag.locator("#listabox"); await b.getByText("Só no RAC (1)").waitFor({ timeout: 20000 }); const t = await b.innerText();
-    assert.match(t, /Igual à nota "Lista de compras" do iPhone/); if (papel === "dono") assert.match(t, /lida em 2[23]\/12 às/); assert.match(t, /Farmácia \(1\)[\s\S]*Casa \(1\)[\s\S]*Só no RAC \(1\)[\s\S]*Já marcados \(3\)/);
+    assert.match(t, /Igual à nota "Lista de compras" do iPhone/); if (papel === "dono") assert.match(t, /lida em 2[23]\/12 às/); assert.match(t, /Só no RAC \(1\)[\s\S]*Igual à nota[\s\S]*Farmácia \(1\)[\s\S]*Casa \(1\)[\s\S]*Já marcados \(3\)/);
     assert.equal(await pag.locator("#listacolar").isVisible(), false, "colar perde o sentido com a nota ligada"); assert.equal(await b.locator(".listarm").count(), 1, "só tira o que é do RAC"); assert.equal(await pag.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
     await b.locator("summary").tap(); assert.equal(await b.getByText("marcado só aqui").isVisible(), true);
     if (process.env.RAC_FOTO) { await pag.locator("#lista-view").scrollIntoViewIfNeeded(); await pag.screenshot({ path: `${process.env.RAC_FOTO}/lista-${tema}.png`, fullPage: true }); }
@@ -98,9 +98,13 @@ for (const [nome, papel, ligado, iphone, tema] of [["ligado, iPhone", "dono", tr
   try {
     const b = pag.locator("#listabox"), envia = ligado && papel === "dono"; await b.getByText("Só no RAC (2)").waitFor({ timeout: 20000 });
     const manda = b.getByText("Mandar para a nota agora"), por = b.getByRole("button", { name: "Pôr Presunto Fictício Fatiado Extra Kg na nota" });
-    assert.equal(await manda.count(), envia && iphone ? 1 : 0); assert.equal(await por.count(), envia ? 1 : 0); assert.equal(await b.getByText("Copiar para colar na nota").count(), 1);
+    assert.equal(await manda.count(), envia && iphone ? 1 : 0); assert.equal(await por.count(), envia ? 1 : 0); assert.equal(await b.getByRole("button", { name: "Copiar para colar na nota" }).count(), 1);
     assert.equal(/fica só no RAC/.test(await b.innerText()), papel === "dono" && !ligado);
     if (envia && iphone) assert.equal(await manda.getAttribute("href"), "shortcuts://run-shortcut?name=RAC%20para%20a%20nota");
+    /* o que acabou de ser posto fica logo abaixo do campo, com o botão, mesmo com a nota comprida */
+    await pag.locator(".listainp").fill("Vela"); await pag.getByRole("button", { name: "Adicionar", exact: true }).tap(); await b.getByText("Só no RAC (3)").waitFor(); assert.equal(await b.locator(".listat").first().innerText(), "Vela");
+    const campo = await pag.locator(".listainp").boundingBox(), fila = await b.locator(".lista-topo .vfil").boundingBox(), novo = await b.locator(".listaul li").first().boundingBox();
+    assert.ok(fila.y > campo.y && fila.y - campo.y < 140, "botão junto do campo"); assert.ok(novo.y + novo.height < 600, "o item novo aparece sem rolar"); assert.ok(fila.height < 60, "os botões cabem numa linha");
     if (process.env.RAC_FOTO) await pag.screenshot({ path: `${process.env.RAC_FOTO}/nota-${papel}-${ligado}-${iphone}-${tema}.png`, fullPage: true });
     if (envia) { assert.ok((await por.boundingBox()).height >= 44); await por.tap(); assert.equal(await por.count(), 0); assert.deepEqual(await pag.evaluate(() => PESSOAL.notaEstoque), { ids: ["r2"] }); }
     assert.equal(await pag.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0); assert.deepEqual(erros, []);

@@ -61,7 +61,7 @@ O Napper não tem API, atalho nem envio automático: o toque em Exportar continu
 ## Nota para o RAC: a Lista espelha a nota (23/12/2026)
 Testado pelo dono no iPhone em 22/12/2026: o Atalhos entrega a nota com `- [ ]` e `- [x]`. Montagem: "Buscar Notas" (Nome contém Lista de compras, limite 1) → "Obter Texto da Entrada" (Nota) → "Obter Conteúdo do URL" com `tipo = lista_notas`, `formato = texto` e `texto` = Texto → automação "Notas está Fechado". Monte a partir da leitura da nota, não duplicando o "RAC guarda" (não funcionou para o dono). Basta o cabeçalho `x-rac-atalho`; `apikey` é dispensável nesta função. A chave atual pode ser copiada dos cabeçalhos do "RAC guarda".
 - **A nota manda** (`NUCLEO.notaLista`, `lista_nota_sincronizar`, migration 111). Só caixinhas viram item; a linha logo antes de uma caixinha é a seção; o resto da nota é ignorado e não é gravado. Item repetido vale como falta comprar.
-- **O servidor nunca muda a nota.** O que foi posto no site, pela Siri ou pelo estoque da casa aparece em "Só no RAC", com botão para copiar; quem acrescenta na nota é o iPhone, pelo atalho "RAC para a nota" (abaixo). Marcar no site vale até a marca mudar na nota ("marcado só aqui").
+- **O servidor nunca muda a nota.** O que foi posto no site, pela Siri ou pelo estoque da casa aparece em "Só no RAC", no alto da Lista, logo abaixo do campo de adicionar, com botão para copiar; quem acrescenta na nota é o iPhone, pelo atalho "RAC para a nota" (abaixo). Marcar no site vale até a marca mudar na nota ("marcado só aqui").
 - **Leitura ruim não apaga:** texto vazio, só o título, de outra nota ou grande demais responde erro e a Lista fica como estava.
 
 ## RAC para a nota: o caminho de volta (30/12/2026)

@@ -179,18 +179,19 @@
   function listaEspera(i){return listaEnvia()&&!i.feito&&NUCLEO.notaEspera(i.id,PESSOAL.estoqueAuto,listaLiberados())}
   function listaLiberar(i){var b=rkBtn("ter","Pôr na nota",{"aria-label":"Pôr "+i.item+" na nota"});
     b.onclick=function(){pessoalGravar("notaEstoque",{ids:listaLiberados().concat(i.id).slice(-60)});listaAviso(i.item+" vai para a nota no próximo envio.");desenharLista()};return b}
-  /* a nota do iPhone manda (111): o que falta, por seção; o que só existe aqui (com copiar, para colar na nota); e o já marcado, recolhido */
+  /* a nota do iPhone manda (111): primeiro o que só existe aqui, logo abaixo do campo, com o botão de mandar (pedido do dono, 31/12/2026); depois o que falta na nota, por seção; e o já marcado, recolhido */
   function listaDaNota(box,g,linha){
     var q=(PESSOAL.notaLista||{}).quando,d=q?new Date(q):null,dois=function(n){return ("0"+n).slice(-2)},falta=g.nota.reduce(function(s,x){return s+x.itens.length},0),
       ul=function(l){return h("ul",{class:"listaul"},l.map(linha))},envia=listaEnvia();
+    if(g.rac.length){
+      var topo=h("div",{class:"lista-topo"}),mandar=envia&&/iPhone|iPad/.test(navigator.userAgent)&&!g.rac.every(listaEspera)?h("a",{class:"rac-btn rac-btn--pri",href:"shortcuts://run-shortcut?name="+encodeURIComponent("RAC para a nota"),text:"Mandar para a nota agora"}):null,
+        cp=mandar?rkBtn("sec","Copiar",{"aria-label":"Copiar para colar na nota"}):rkBtn("sec","Copiar para colar na nota");
+      cp.onclick=function(){var t=g.rac.map(function(i){return i.item+(i.qtd?" "+i.qtd:"")}).join("\n");
+        Promise.resolve().then(function(){return navigator.clipboard.writeText(t)}).then(function(){cp.removeAttribute("aria-label");cp.textContent="✓ Copiado"},function(){listaAviso("Não consegui copiar neste aparelho.")})};
+      topo.appendChild(h("h3",{class:"mbag",text:"Só no RAC ("+g.rac.length+")"}));topo.appendChild(h("div",{class:"vfil"},mandar,cp));
+      topo.appendChild(ul(g.rac.slice().reverse()));   /* o último posto primeiro, junto do campo */
+      topo.appendChild(h("p",{class:"rac-t-legenda",text:envia?(g.rac.every(listaEspera)?"Sugestão do estoque da casa só vai para a nota se você tocar em Pôr na nota.":"Vai para a nota quando o atalho rodar: ao abrir o app Notas ou pelo botão."+(g.rac.some(listaEspera)?" Sugestão do estoque da casa só vai se você tocar em Pôr na nota.":"")):"Isto não está na nota: veio daqui, da Siri ou do estoque da casa."}));box.appendChild(topo)}
     box.appendChild(h("p",{class:"rac-t-sec",text:"Igual à nota \"Lista de compras\" do iPhone"+(d?", lida em "+dois(d.getDate())+"/"+dois(d.getMonth()+1)+" às "+dois(d.getHours())+":"+dois(d.getMinutes()):"")+(envia?". O que você adiciona aqui vai para a nota; para tirar, use a nota.":isOwner()?". Para acrescentar ou tirar, use a nota: o que você adiciona aqui fica só no RAC.":". Para acrescentar ou tirar, use a nota.")}));
     if(!falta)box.appendChild(rkEstado("vazio","Nada a comprar na nota."));
     g.nota.forEach(function(x){if(x.secao)box.appendChild(h("h3",{class:"mbag",text:x.secao+" ("+x.itens.length+")"}));box.appendChild(ul(x.itens))});
-    if(g.rac.length){
-      var cp=rkBtn("sec","Copiar para colar na nota");
-      cp.onclick=function(){var t=g.rac.map(function(i){return i.item+(i.qtd?" "+i.qtd:"")}).join("\n");
-        Promise.resolve().then(function(){return navigator.clipboard.writeText(t)}).then(function(){cp.textContent="✓ Copiado"},function(){listaAviso("Não consegui copiar neste aparelho.")})};
-      box.appendChild(h("h3",{class:"mbag",text:"Só no RAC ("+g.rac.length+")"}));box.appendChild(h("p",{class:"rac-t-legenda",text:envia?(g.rac.every(listaEspera)?"Sugestão do estoque da casa só vai para a nota se você tocar em Pôr na nota.":"Vai para a nota quando o atalho rodar: ao abrir o app Notas ou pelo botão."+(g.rac.some(listaEspera)?" Sugestão do estoque da casa só vai se você tocar em Pôr na nota.":"")):"Isto não está na nota: veio daqui, da Siri ou do estoque da casa."}));box.appendChild(ul(g.rac));
-      var mandar=envia&&/iPhone|iPad/.test(navigator.userAgent)&&!g.rac.every(listaEspera)?h("a",{class:"rac-btn rac-btn--pri",href:"shortcuts://run-shortcut?name="+encodeURIComponent("RAC para a nota"),text:"Mandar para a nota agora"}):null;
-      box.appendChild(h("div",{class:"vfil"},mandar,cp))}
     if(g.feitos.length)box.appendChild(h("details",{class:"lista-feitos"},h("summary",{text:"Já marcados ("+g.feitos.length+")"}),ul(g.feitos)))}

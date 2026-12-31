@@ -4606,6 +4606,7 @@ Família e da Casa.
 
 - O dono montou o Atalho 6 e o envio funcionou: o item posto no site entrou na nota compartilhada e a leitura seguinte o confirmou.
 - O passo a passo do Atalho 6 parte de uma cópia do "Nota para o RAC" e usa os nomes que aparecem no iPhone.
+- Pedido do dono: o que acabou de ser posto na Lista e o botão "Mandar para a nota agora" subiram para logo abaixo do campo de adicionar; antes ficavam depois da nota inteira.
 
 ### 2. O que estamos fazendo
 

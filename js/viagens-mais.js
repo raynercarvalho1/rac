@@ -3,10 +3,11 @@
    O código da reserva (localizador) fica só no banco da casa: não vai a aviso, a log, à IA, à fonte de preços nem às cópias de segurança. */
 
   /* ---------- a faixa que fica no topo ao rolar ---------- */
-  /* marco = um ponto logo abaixo do título da aba: a faixa só aparece quando ele passa por baixo das abas, então nunca cobre o começo da aba */
+  /* marco = um ponto logo abaixo do título da aba: a faixa só aparece quando ele passa por baixo das abas, então nunca cobre o começo da aba.
+     Largura zero = o ponto ainda não está na página: o observador responde "fora da tela" e a faixa piscaria */
   function vjTopo(v,abas,marco,voo,d,orc){var L=h("div",{class:"vj-fixa",hidden:""},h("div",{class:"vj-fixa-c"},h("b",{text:NUCLEO.viCiaDe(voo)+" · "+vjR(voo.p)}),h("span",{class:"rac-t-legenda",text:"Viagem toda: "+vjR(orc.total)+(orc.falta.length?" (falta "+orc.falta.length+(orc.falta.length===1?" preço)":" preços)"):"")})),vjCompraPri(v,d,voo,true)),T=h("div",{class:"vj-topo"},abas,L);
     if(VJ.olho)VJ.olho.disconnect();VJ.olho=null;
-    if(window.IntersectionObserver){VJ.olho=new IntersectionObserver(function(l){var x=l[l.length-1];L.hidden=x.isIntersecting},{rootMargin:"-116px 0px 99999px 0px"});VJ.olho.observe(marco)}
+    if(window.IntersectionObserver){VJ.olho=new IntersectionObserver(function(l){var x=l[l.length-1];L.hidden=x.isIntersecting||!x.boundingClientRect.width},{rootMargin:"-116px 0px 99999px 0px"});VJ.olho.observe(marco)}
     return T}
 
   /* ---------- a conta aberta de um total ---------- */

@@ -72,6 +72,8 @@ test("garmin: o CSV do Napper no meio de vários arquivos entra na Olivia e, se 
 });
 
 /* ---------- telas, no navegador ---------- */
+/* o navegador no fuso do dono: sem isso, das 21h à meia-noite a página já estava no dia seguinte (UTC) e o teste falhava */
+const abrirBR = (o) => abrirApp({ ...o, contexto: { timezoneId: "America/Sao_Paulo" } });
 const hojeBR = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10), mais = (n) => new Date(Date.parse(hojeBR + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 const REGS = [{ id: "rex", quem: "olivia", tipo: "exame", data: mais(-90), titulo: "Exame de rotina", valor: null, proxima: mais(2), dados: { obs: "fica" }, arquivos: [], criado_em: mais(-90) + "T12:00:00Z" }];
 const BEBE = [3, 2, 1].flatMap((n) => [ev("acordar", mais(-n) + "T10:00:00+00:00"), ev("sono", mais(-n) + "T13:00:00+00:00", mais(-n) + "T14:30:00+00:00"), ev("dormir", mais(-n) + "T23:00:00+00:00")]).map((e) => ({ ...e, quem: "olivia" }));
@@ -83,7 +85,7 @@ const anotar = async (pag) => { await pag.addInitScript(() => { window.__g = [];
 const gravou = (pag, t, m) => pag.evaluate(([t, m]) => window.__g.filter((x) => x.t === t && x.m === m).map((x) => x.d), [t, m]);
 
 test("Hoje no iPhone: tocar na pendência abre a folha; 'já foi feito' grava no registro certo, some da lista, e Desfazer devolve", { skip: pular }, async () => {
-  const { pag, erros, fechar } = await abrirApp({ largura: 440, altura: 956, tabelas: { registros: REGS }, antesDeAbrir: anotar });
+  const { pag, erros, fechar } = await abrirBR({ largura: 440, altura: 956, tabelas: { registros: REGS }, antesDeAbrir: anotar });
   try {
     const item = pag.locator("#rh-itens .rac-linha-item", { hasText: "Exame de rotina" }); await item.waitFor({ timeout: 15000 }); await item.click();
     const folha = pag.locator('.pd-folha[role="dialog"]'); await folha.waitFor(); assert.match(await folha.innerText(), /Isso já foi feito\?/); assert.equal(await pag.evaluate(() => location.hash), "#rachoje", "não sai da tela");
@@ -98,7 +100,7 @@ test("Hoje no iPhone: tocar na pendência abre a folha; 'já foi feito' grava no
   } finally { await fechar(); }
 });
 test("a gravação falhou depois de a folha ser fechada: o erro aparece mesmo assim e a pendência continua", { skip: pular }, async () => {
-  const { pag, fechar } = await abrirApp({ largura: 440, altura: 956, tabelas: { registros: REGS }, antesDeAbrir: anotar });
+  const { pag, fechar } = await abrirBR({ largura: 440, altura: 956, tabelas: { registros: REGS }, antesDeAbrir: anotar });
   try {
     const item = pag.locator("#rh-itens .rac-linha-item", { hasText: "Exame de rotina" }); await item.waitFor({ timeout: 15000 }); await item.click(); await pag.locator(".pd-folha").waitFor();
     await pag.evaluate(() => { window.pendGravar = () => new Promise((_, er) => { window.__falha = () => er(new Error("sem permissão")); }); }); await pag.getByRole("button", { name: "Sim, já foi feito" }).click();
@@ -107,14 +109,14 @@ test("a gravação falhou depois de a folha ser fechada: o erro aparece mesmo as
   } finally { await fechar(); }
 });
 test("o IPVA já lançado não é lançado de novo", { skip: pular }, async () => {
-  const { pag, fechar } = await abrirApp({ largura: 440, altura: 956, tabelas: { registros: [{ id: "z", quem: "civic", tipo: "documento", data: "2027-01-05", titulo: "IPVA 2027 pago", dados: {}, arquivos: [] }] }, antesDeAbrir: anotar });
+  const { pag, fechar } = await abrirBR({ largura: 440, altura: 956, tabelas: { registros: [{ id: "z", quem: "civic", tipo: "documento", data: "2027-01-05", titulo: "IPVA 2027 pago", dados: {}, arquivos: [] }] }, antesDeAbrir: anotar });
   try {
     const r = await pag.evaluate(() => precisa(["pendencia"]).then(() => { const o = NUCLEO.pendOpcoes({ ipva: 2027, iq: "civic" }); return pendGravar({ titulo: "IPVA 2027", ipva: 2027, iq: "civic" }, o.acoes[0].k).then(() => "lançou", (e) => e.message); }));
     assert.match(r, /já está lançado/);
   } finally { await fechar(); }
 });
 test("a folha leva ao registro exato, na linha do tempo da pessoa", { skip: pular }, async () => {
-  const { pag, erros, fechar } = await abrirApp({ largura: 440, altura: 956, tabelas: { registros: REGS }, antesDeAbrir: anotar });
+  const { pag, erros, fechar } = await abrirBR({ largura: 440, altura: 956, tabelas: { registros: REGS }, antesDeAbrir: anotar });
   try {
     const item = pag.locator("#rh-itens .rac-linha-item", { hasText: "Exame de rotina" }); await item.waitFor({ timeout: 15000 }); await item.click();
     await pag.locator(".pd-folha").getByRole("button", { name: "Abrir o registro" }).click(); await pag.locator('#olivia-view [data-reg="rex"]').waitFor({ timeout: 15000 });
@@ -122,7 +124,7 @@ test("a folha leva ao registro exato, na linha do tempo da pessoa", { skip: pula
   } finally { await fechar(); }
 });
 test("Rotina no iPhone: números, dias e eventos; o arquivo .csv escolhido ali grava os registros", { skip: pular }, async () => {
-  const { pag, erros, fechar } = await abrirApp({ largura: 440, altura: 956, hash: "#olivia", tabelas: { registros: REGS, bebe: BEBE }, antesDeAbrir: anotar });
+  const { pag, erros, fechar } = await abrirBR({ largura: 440, altura: 956, hash: "#olivia", tabelas: { registros: REGS, bebe: BEBE }, antesDeAbrir: anotar });
   try {
     await pag.locator(".famvista button", { hasText: "Rotina" }).click(); const v = pag.locator("#olivia-view"); await v.locator(".beb-ev").first().waitFor({ timeout: 15000 });
     const t = await v.innerText(); assert.match(t, /07:00/); assert.match(t, /20:00/); assert.match(t, /Soneca/); assert.match(t, /1h30/); assert.match(t, /Atualizar a rotina/);
@@ -132,7 +134,7 @@ test("Rotina no iPhone: números, dias e eventos; o arquivo .csv escolhido ali g
   } finally { await fechar(); }
 });
 test("pelo +, o CSV do Napper vai direto para a rotina, sem criar item na Caixa; outro CSV segue para a Caixa", { skip: pular }, async () => {
-  const { pag, erros, fechar } = await abrirApp({ largura: 440, altura: 956, tabelas: { registros: REGS, bebe: BEBE }, antesDeAbrir: anotar });
+  const { pag, erros, fechar } = await abrirBR({ largura: 440, altura: 956, tabelas: { registros: REGS, bebe: BEBE }, antesDeAbrir: anotar });
   try {
     await pag.evaluate(() => abrirCaptura()); const inp = pag.locator('.cap-comp input[type="file"][multiple]'); await inp.waitFor({ state: "attached", timeout: 15000 });
     await inp.setInputFiles({ name: "export.csv", mimeType: "text/csv", buffer: Buffer.from([CAB, L(hojeBR + "T10:00:00.000Z", "", "WOKE_UP")].join("\n")) });

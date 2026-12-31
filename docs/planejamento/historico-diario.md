@@ -4593,7 +4593,8 @@ Família e da Casa.
 
 ### 2. O que estamos fazendo
 
-- Publicação do site 2026-12-30.8 pelo PR deste ajuste e, depois, da função `garmin`. Sem migration.
+- Site 2026-12-30.8 publicado pelo PR 372 e conferido no ar. Falta publicar a função `garmin` (no ar, a v65). Sem migration.
+- Um teste de tela que falhava só das 21h à meia-noite, por causa do fuso, foi corrigido.
 
 ### 3. O que vamos fazer
 

@@ -1,8 +1,74 @@
 {
- "coletado": "2026-12-31T14:28:56.954460+00:00",
+ "coletado": "2026-12-31T21:22:05.751721+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Braves Sign Robinson Pina To Minor League Deal",
+   "link": "https://www.mlbtraderumors.com/2026/12/braves-sign-robinson-pina-to-minor-league-deal.html",
+   "data": "2026-12-31T20:06:06+00:00",
+   "resumo": "The Braves have signed right-hander Robinson Pina to a minor league contract, as reported by Francys Romero. He made two appearances in 2025 — one apiece for the Marlins and Blue Jays — and those stand as his only big league action to date. Pina presumably receives an invite to…",
+   "tags": [
+    "Atlanta Braves",
+    "Transactions",
+    "Robinson Pina"
+   ]
+  },
+  {
+   "t": "Stadium Notes: Pirates, Rays, Royals",
+   "link": "https://www.mlbtraderumors.com/2026/12/stadium-notes-pirates-rays-royals.html",
+   "data": "2026-12-31T19:33:26+00:00",
+   "resumo": "The area around the Pirates’ Spring Training facility in Florida is getting upgraded as part of the City of Bradenton’s City Park Project, as reported by Jason Mackey of MLB.com and others. The ongoing initiative, which broke ground in June, is expected to cost $30MM. It will…",
+   "tags": [
+    "Kansas City Royals",
+    "Notes",
+    "Pittsburgh Pirates",
+    "Tampa Bay Rays"
+   ]
+  },
+  {
+   "t": "Tigers Sign Dylan Ross To Minor League Deal",
+   "link": "https://www.mlbtraderumors.com/2026/12/tigers-sign-dylan-ross-to-minor-league-deal.html",
+   "data": "2026-12-31T18:19:55+00:00",
+   "resumo": "Dec. 31: Per Evan Petzold of the Detroit Free Press, Ross will earn salaries of $1.2MM in 2027 and $1.3MM in 2028 for any time spent in the Majors. The Tigers reportedly plan to use him as a starter. All but two of Ross’ 99 minor league appearances have come in relief. The two…",
+   "tags": [
+    "Detroit Tigers",
+    "Transactions",
+    "Dylan Ross"
+   ]
+  },
+  {
+   "t": "Blue Jays To Sign Guillo Zuniga To Minor League Deal",
+   "link": "https://www.mlbtraderumors.com/2026/12/blue-jays-to-sign-guillo-zuniga-to-minor-league-deal.html",
+   "data": "2026-12-31T18:00:01+00:00",
+   "resumo": "The Blue Jays are in agreement on a minor league deal with right-hander Guillo Zuniga, reports Francys Romero. The deal is pending a physical. Assuming he passes, Zuniga seems ticketed for Triple-A Buffalo. The 6’5″, 230-pound Zuniga has pitched 20 2/3 big league innings since…",
+   "tags": [
+    "Toronto Blue Jays",
+    "Transactions",
+    "Guillermo Zuniga"
+   ]
+  },
+  {
+   "t": "Marlins Notes: Robert, Front Office",
+   "link": "https://www.mlbtraderumors.com/2026/12/marlins-notes-robert-front-office.html",
+   "data": "2026-12-31T17:06:47+00:00",
+   "resumo": "The Marlins were known to be among Luis Robert Jr.’s suitors in free agency before he re-signed with the Orioles on a one-year, $12MM deal. Miami formally made an offer at one point, and according to Robert, it was higher than what the Orioles eventually gave him (link via…",
+   "tags": [
+    "Miami Marlins",
+    "Notes",
+    "Luis Robert",
+    "Ryan Plunkett"
+   ]
+  },
+  {
+   "t": "The Opener: Itoh, Perez, Ramos",
+   "link": "https://www.mlbtraderumors.com/2026/12/the-opener-itoh-perez-ramos.html",
+   "data": "2026-12-31T15:08:04+00:00",
+   "resumo": "Happy 37th birthday to former big league reliever Kelvin Herrera. Best known for his time with the Royals, Herrera debuted in 2011 and was a key member of the team’s mid-2010s super-bullpens. From 2012-16, Herrera posted a 2.57 ERA, 24.7% strikeout rate, and 48.7% ground ball…",
+   "tags": [
+    "The Opener"
+   ]
+  },
   {
    "t": "Extension Candidate: Eury Perez",
    "link": "https://www.mlbtraderumors.com/2026/12/extension-candidate-eury-perez.html",
@@ -93,66 +159,6 @@
    "link": "https://www.mlbtraderumors.com/2026/12/the-opener-lefty-relievers-garcia-burnes.html",
    "data": "2026-12-30T15:39:27+00:00",
    "resumo": "Our Beyond Baseball series continued this week with a conversation with former reliever Pat Venditte. The switch-pitcher detailed how his time in the majors helped guide him in his current role as an executive at a tech company. Check it out here. 1. Vesia had a half dozen…",
-   "tags": [
-    "The Opener"
-   ]
-  },
-  {
-   "t": "Beyond Baseball: Pat Venditte – VP Of Sales",
-   "link": "https://www.mlbtraderumors.com/2026/12/beyond-baseball-pat-venditte-vp-of-sales.html",
-   "data": "2026-12-30T01:07:13+00:00",
-   "resumo": "Pat Venditte generated plenty of intrigue during his five-year MLB career due to his switch pitching. There’s even a rule named after him, cementing his legacy as one of the more unique players this century. Venditte has since traded in his six-finger glove for a Rolodex of…",
-   "tags": [
-    "MLBTR Originals",
-    "Pat Venditte"
-   ]
-  },
-  {
-   "t": "Mets To Sign McKinley Moore To Minor League Deal",
-   "link": "https://www.mlbtraderumors.com/2026/12/mets-to-sign-mckinley-moore-to-minor-league-deal.html",
-   "data": "2026-12-30T01:06:57+00:00",
-   "resumo": "Right-hander McKinley Moore is heading to the other New York team. The former Yankees farmhand is signing a minor league deal with the Mets, reports Anthony DiComo of MLB.com. Moore, 28, was out of affiliated ball this past season. He pitched in the independent Atlantic League…",
-   "tags": [
-    "New York Mets",
-    "Transactions",
-    "McKinley Moore"
-   ]
-  },
-  {
-   "t": "Red Sox To Hire Matt Carasiti As Minor League Pitching Coordinator",
-   "link": "https://www.mlbtraderumors.com/2026/12/red-sox-to-hire-matt-carasiti-as-minor-league-pitching-coordinator.html",
-   "data": "2026-12-30T00:01:16+00:00",
-   "resumo": "The Red Sox are adding former MLB reliever Matt Carasiti to their minor league staff, per Chris Cotillo of MassLive.com. Carasiti has coached the past two seasons after wrapping up his playing career in 2024. He was most recently in the Mets’ system. The 35-year-old Carasiti…",
-   "tags": [
-    "Boston Red Sox",
-    "Matt Carasiti"
-   ]
-  },
-  {
-   "t": "Cubs Sign Reiss Knehr To Minors Deal",
-   "link": "https://www.mlbtraderumors.com/2026/12/cubs-sign-reiss-knehr-to-minors-deal.html",
-   "data": "2026-12-29T20:32:42+00:00",
-   "resumo": "Right-hander Reiss Knehr has signed a minor league deal with the Cubs, per his MLB.com transaction tracker. Knehr was assigned to Triple-A Iowa. He spent last season in the Brewers’ system. Knehr, 30, had been with the Padres for his entire pro career until this year. He signed…",
-   "tags": [
-    "Chicago Cubs",
-    "Transactions",
-    "Reiss Knehr"
-   ]
-  },
-  {
-   "t": "Poll: Do You Use Instagram At Least Once A Week?",
-   "link": "https://www.mlbtraderumors.com/2026/12/do-you-use-instagram-at-least-once-a-week.html",
-   "data": "2026-12-29T18:47:46+00:00",
-   "resumo": "Cast your vote below!",
-   "tags": [
-    "MLBTR Polls"
-   ]
-  },
-  {
-   "t": "The Opener: Red Sox Contest, Cortes, Davis",
-   "link": "https://www.mlbtraderumors.com/2026/12/the-opener-red-sox-contest-cortes-davis.html",
-   "data": "2026-12-29T17:06:50+00:00",
-   "resumo": "Mariners outfielder Julio Rodriguez turns 27 today. The three-time All-Star is one of two Mariners to have a 30/30 season (Alex Rodriguez in 1998 being the other). He’s already accomplished the feat twice in five big-league seasons. 1. Red Sox ask fans for pitcher workload…",
    "tags": [
     "The Opener"
    ]

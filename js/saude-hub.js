@@ -53,7 +53,7 @@
       if(x.destaques&&x.destaques.length)box.appendChild(h("ul",{class:"wl"},x.destaques.map(function(t){return h("li",null,h("span",{class:"grow",text:"✓ "+t}))})));
       if(x.atencao&&x.atencao.length)box.appendChild(h("ul",{class:"wl"},x.atencao.map(function(t){return h("li",null,h("span",{class:"grow",text:"⚠ "+t}))})));
       if(x.proximo)box.appendChild(h("p",{class:"rac-t-sec",style:"margin:0",text:"Próxima semana: "+x.proximo}));
-      box.appendChild(h("span",{class:"rac-t-legenda",text:"Texto escrito pela IA (Claude Haiku) a partir de números agregados da sua semana; não é orientação médica. "+(guardado?"Guardado em "+dataBR(guardado)+".":"")}))}
+      box.appendChild(h("span",{class:"rac-t-legenda",text:"Texto escrito pela IA (Claude Haiku) a partir de números agregados da sua semana. "+(guardado?"Guardado em "+dataBR(guardado)+".":"")}))}
     if(saved&&saved.res)mostra(saved.res,saved.quando);
     if(!r.semDados&&!C.pr.ocultar){var bg=rkBtn(saved?"sec":"pri",saved?"Gerar de novo com IA":"✨ Resumir com IA"),bs=rkBtn("pri","Guardar este resumo");bs.hidden=true;var ult=null;
       bg.onclick=function(){if(!window.confirm("Gerar o resumo desta semana com IA? É uma chamada paga ao Claude (Haiku, uns centavos), dentro do limite mensal que já existe. Vai só números agregados da semana, nada de local, nome ou foto."))return;
@@ -103,7 +103,7 @@
     return shCard("Metas da semana",corpo,{sub:"Sono e passos: média dos últimos 7 dias. Treinos e minutos: de segunda a hoje."+(C.pr.passos?"":" A meta de passos fica desligada até você definir uma nos Ajustes ⚙."),origem:"Calculado no seu aparelho a partir de garmin_dia e garmin_ativ; nada é gravado."})}
   /* ---- IA da Saúde (Lote 3, decisão do dono de 18/12/2026): resumo da manhã e análise de cada treino de força (automáticos, gravados pela rotina) e perguntas livres.
      A leitura e a pergunta moram em js/saude.js (saudeIaLer, saudePerguntar); aqui só a tela. Valores ocultos nos Ajustes escondem os cartões (o texto traz números). ---- */
-  var SH_IA_LEGENDA="Escrito pela IA (Claude Haiku) a partir de números agregados do relógio; não é orientação médica.";
+  var SH_IA_LEGENDA="Escrito pela IA (Claude Haiku) a partir de números agregados do relógio.";
   function shIaEstado(S){
     if(SAUDE.ia===undefined){if(!SH.lendoIa){SH.lendoIa=true;saudeIaLer().then(function(o){SAUDE.ia=o},function(e){logErro("saúde (IA)",e);SAUDE.ia=null}).then(function(){SH.lendoIa=false;if(S.raiz.isConnected)shPintar(S)})}
       return rkEstado("carregando","Lendo as análises da IA…")}
@@ -121,14 +121,14 @@
         corpo.appendChild(h("span",{class:"rac-t-legenda",text:SH_IA_LEGENDA}))}}
     return shCard("Resumo da manhã",corpo,{sub:"Todo dia, a partir das 6h, a IA lê a sua noite e o dia anterior e escreve um resumo curto; a primeira linha vai na notificação da manhã.",origem:"Automático, uma vez por dia, dentro do limite de US$ 5 por mês da IA da Saúde."})}
   function shPerguntas(C,S){if(!isOwner()||C.pr.ocultar)return null;
-    var e=shIaEstado(S),corpo=h("div",{class:"rac-pilha",style:"gap:10px"}),info={sub:"Pergunte sobre o seu sono, a recuperação e os treinos. A IA responde só com os números do relógio: os últimos 7 dias, as médias de 30 e 90 dias, os treinos e, se já foram lidas, as séries de força.",origem:"Cada pergunta é uma chamada paga (frações de centavo), dentro do limite de US$ 5 por mês. Não é orientação médica. As 10 últimas ficam guardadas."};
+    var e=shIaEstado(S),corpo=h("div",{class:"rac-pilha",style:"gap:10px"}),info={sub:"Pergunte sobre o seu sono, a recuperação, os treinos ou um sintoma. A IA usa os números do relógio (os últimos 7 dias, as médias de 30 e 90 dias, os treinos e, se já foram lidas, as séries de força) e explica à parte o que é informação geral.",origem:"Cada pergunta é uma chamada paga (frações de centavo), dentro do limite de US$ 5 por mês. As 10 últimas ficam guardadas."};
     if(e){corpo.appendChild(e);return shCard("Pergunte à IA",corpo,info)}
     var ta=h("textarea",{class:"rac-campo-entrada sh-pergunta",rows:"3",maxlength:"500",placeholder:"Ex.: meu sono melhorou neste mês? Estou treinando o suficiente?","aria-label":"Sua pergunta sobre a saúde"}),
       bt=rkBtn("pri","Perguntar"),st=h("p",{class:"rac-t-sec",role:"status",style:"margin:0"}),lista=h("div",{class:"rac-pilha sh-perguntas",style:"gap:14px"});
     function pinta(){lista.innerHTML="";var P=SAUDE.ia.perguntas.slice(0,10);
       if(!P.length){lista.appendChild(rkEstado("vazio","Nenhuma pergunta ainda. As 10 últimas ficam guardadas aqui."));return}
       P.forEach(function(x){lista.appendChild(h("div",{class:"sh-pergunta-item"},h("p",{class:"sh-pergunta-q",style:"margin:0",text:x.pergunta}),
-        h("p",{style:"margin:0",text:(x.resultado&&x.resultado.resposta)||""}),h("span",{class:"rac-t-legenda",text:dataBR(String(x.criado).slice(0,10))})))})}
+        h("p",{style:"margin:0",text:(x.resultado&&x.resultado.resposta)||""}),iaGeral(x.resultado),h("span",{class:"rac-t-legenda",text:dataBR(String(x.criado).slice(0,10))})))})}
     bt.onclick=function(){if(bt.disabled)return;bt.disabled=true;st.textContent="Pensando…";
       var fz=C.ativs.filter(function(a){return a.tipo==="strength_training"||a.tipo==="fitness_equipment"}),forca=SAUDE.series?NUCLEO.sauForca(fz,SAUDE.series):null;
       saudePerguntar(ta.value,NUCLEO.sauFatosPergunta(C.dias,C.ativs,forca,C.hoje),C.hoje).then(function(x){bt.disabled=false;

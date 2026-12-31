@@ -252,7 +252,7 @@ Princípios [Oportunidade futura]:
 
 1. **Persistência antes de alerta**: nenhum sinal por um dia só. Padrão: "M dos últimos K dias" (ou N seguidos) **e** cobertura mínima de dados (ex.: ≥ 70% dos dias da janela com o campo). Para sair do alerta, 2 dias normais (histerese).
 2. **Linha de base própria**: mediana e dispersão robusta (quartis) dos 60 dias anteriores, como a prontidão já faz; a faixa da Garmin entra como segunda opinião, não como única.
-3. **Três níveis de texto**: **Observação** (o dado: "VFC média 7 dias: 48 ms; seu normal: 56 ms"), **Hipótese** ("isso costuma acompanhar sono curto ou carga alta; no seu histórico, ocorreu em X de Y vezes"), **Recomendação** (ação leve e não clínica: "considere um treino leve hoje"). Sem diagnóstico, sem causa afirmada; sempre com a nota "o relógio não substitui avaliação médica; se persistir ou houver sintomas, procure orientação profissional".
+3. **Três níveis de texto**: **Observação** (o dado: "VFC média 7 dias: 48 ms; seu normal: 56 ms"), **Hipótese** ("isso costuma acompanhar sono curto ou carga alta; no seu histórico, ocorreu em X de Y vezes"), **Recomendação** (ação leve e não clínica: "considere um treino leve hoje"). Sem diagnóstico, sem causa afirmada; a nota sobre avaliação médica fica uma vez só, no fim da página (31/12/2026).
 4. **Qualidade dos dados primeiro**: relógio sem sincronizar há mais de 24 h, ou cobertura baixa, **suprime** os sinais e avisa.
 5. Funções puras em `nucleo.js`, com testes de borda; a tela só desenha.
 
@@ -282,12 +282,12 @@ Princípio [Fato confirmado, regras do projeto]: toda IA passa pela função `ra
 |---|---|---|
 | **Recuperação da semana** (G3): texto curto que relaciona carga, sono, VFC e consistência da semana já calculados pelas regras S1–S11 | **Sim**, é interpretação de vários sinais em linguagem natural | Ação nova em `rac-ia` (modelo barato), **a pedido do dono**, nunca automática; entrada = agregados (médias, contagens, tendências) |
 | **Explicar um conjunto de sinais** (3 ou mais sinais ao mesmo tempo) | Sim, mas só depois que as regras existirem | Mesma ação, mesmo formato |
-| Perguntas livres sobre os dados ("por que dormi mal?") | Pouco: alto risco de causa inventada | **Não recomendado** nesta fase |
+| Perguntas livres sobre os dados ("por que dormi mal?") | Pouco: alto risco de causa inventada | Não recomendado naquela fase; em uso desde 18/12/2026 |
 | Plano de treino / prescrição | Não | **Fora de escopo**: risco de orientação indevida |
 | Qualquer coisa com rota, local ou dado bruto | — | **Proibido** (privacidade) |
 
-Política de interpretação para qualquer texto de IA: separar **observação** (vem das regras), **hipótese** (a IA pode levantar, rotulada) e **recomendação** (leve, não clínica); **nunca** diagnosticar, citar doença ou substituir médico;
-validar o JSON da resposta e recusar texto que contenha diagnóstico ou dosagem. Decisões D-S5 e D-S6 (seção 12) tratam de DEMO × só REAL e do custo.
+Política de interpretação para qualquer texto de IA: separar **observação** (vem das regras), **hipótese** (a IA pode levantar, rotulada) e **recomendação** (leve, não clínica); sem fechar diagnóstico (a proibição de citar doença, remédio ou dosagem era do agente e saiu em 31/12/2026);
+validar o JSON da resposta. Decisões D-S5 e D-S6 (seção 12) tratam de DEMO × só REAL e do custo.
 
 ## 8. Requisitos de privacidade
 
@@ -382,7 +382,7 @@ Ordem recomendada: **S0 → S1 → S2 → S3 → S4 → S5**, e decidir S6/S7/S8
 7. Mantidos: Prontidão (mesma fórmula, mesmos testes), diário de humor, página do treino com mapa, botão ↻ sem chamar a Garmin, resumo e Painel funcionando (mesmos números).
 8. Documentação: [Documento 05](05-integracoes-e-automacoes.md), `docs/mapa.md`, roadmap e histórico diário atualizados; um guia da tela (docs, saude.md) criado na implementação.
 
-**Dos sinais**: cada sinal tem (a) dado e regra documentados, (b) persistência mínima e cobertura mínima, (c) texto em observação/hipótese/recomendação, (d) nota de limite ("não substitui orientação médica"), (e) teste com cenário de oscilação isolada **que não dispara** e cenário persistente **que dispara**.
+**Dos sinais**: cada sinal tem (a) dado e regra documentados, (b) persistência mínima e cobertura mínima, (c) texto em observação/hipótese/recomendação, (d) uma nota de limite só, no fim da página, (e) teste com cenário de oscilação isolada **que não dispara** e cenário persistente **que dispara**.
 
 **Privacidade**: nenhum dado real ou coordenada em código, teste, doc, log ou notificação; push genérico; IA (se houver) só com agregados.
 

@@ -116,8 +116,8 @@ test("calendário lido para uma data não serve quando a ida muda muito", () => 
 test("o arquivo de backup sai sem o código da reserva", () => {
   const d = { tabelas: { viagens: [{ id: "1", bilhete: { loc: "ABC123", feito: { doc: true } } }] } }; assert.ok(!JSON.stringify(N.segLimpar("viagens", d.tabelas.viagens).linhas).includes("ABC123"));
 });
-test("hotel: só cidade ou bairro sai do RAC; sem preço não entra; link só https", () => {
-  for (const x of ["Recife", "Boa Viagem, Recife", "São Luís"]) assert.equal(N.viLugar(" " + x + " "), x); for (const x of ["", "R", "Rua A, 123", "50030-230", "Recife&x=1", "<b>", "a".repeat(80), "Rua das Flores", "casa da Maria", "Av. Boa Viagem", null]) assert.equal(N.viLugar(x), null, String(x));
+test("hotel: aceita cidade, bairro, ponto turístico, endereço e CEP; recusa link e marcação; sem preço não entra; link só https", () => {
+  for (const x of ["Recife", "Boa Viagem, Recife", "São Luís", "Praça Seca", "Largo da Batalha", "Avenida Paulista, 1000", "Rua das Flores", "Centro 2", "50030-230"]) assert.equal(N.viLugar(" " + x + " "), x); for (const x of ["", "R", "12", "<b>oi</b>", "https://x.com/hotel", "www.x.com", "a".repeat(121), "ab\ud800", null]) assert.equal(N.viLugar(x), null, String(x));
   const h = N.viHoteis({ properties: [{ name: "Hotel B", total_rate: { extracted_lowest: 900 }, rate_per_night: { extracted_lowest: 180 }, overall_rating: 4.36, reviews: 1200, extracted_hotel_class: 4, amenities: ["Free breakfast", "Piscina"], prices: [{ source: "Booking.com" }], link: "http://x.com/b" }, { name: "Sem preço" }, { name: "Casa A", type: "vacation rental", total_rate: { extracted_lowest: 700 }, link: "https://x.com/a" }, { name: "Casa A", total_rate: { extracted_lowest: 800 } }] });
   assert.deepEqual(h.map((x) => [x.n, x.t, x.url, x.casa]), [["Casa A", 700, "https://x.com/a", true], ["Hotel B", 900, null, false]]); assert.deepEqual([h[1].nota, h[1].tem, h[1].quem], [4.4, ["café da manhã", "piscina"], "Booking.com"]); assert.deepEqual(N.viHoteis({}), []);
 });

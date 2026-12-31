@@ -15,7 +15,7 @@ function renderPergunte(){var root=$("#pergunte-view");if(!root)return;root.inne
   campo.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();perPerguntar(campo.value)}});
   PER.campo=campo;PER.btn=btn;PER.st=st;PER.saida=saida;PER.orc=orc;
   root.appendChild(h("div",{class:"cx"},
-    h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Pergunte ao RAC"}),h("p",{class:"rh-hero-data",text:"A resposta vem só dos seus registros e mostra de onde saiu."}),comoFunciona("Vale para e-mails, notas, compras, saúde, agenda, família e memórias. O RAC procura nos seus registros e a IA responde só com o que encontrou. Cartões e finanças ficam de fora."))),
+    h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Pergunte ao RAC"}),h("p",{class:"rh-hero-data",text:"A resposta vem dos seus registros e mostra de onde saiu."}),comoFunciona("Vale para e-mails, notas, compras, saúde, agenda, família e memórias. O RAC procura nos seus registros e a IA responde com o que encontrou; explicação que não vem deles (um exame, um remédio) aparece separada, como informação geral. Cartões e finanças ficam de fora."))),
     h("div",{class:"cx-corpo stack"},
       rkCard("Sua pergunta",h("div",{class:"rac-pilha"},
         h("label",{class:"rac-campo-rotulo","for":"per-q",text:"O que você quer saber?"}),campo,
@@ -62,7 +62,7 @@ function perPerguntar(texto){if(PER.ocupado)return;var e=NUCLEO.perEntrada(texto
     try{chamada=Promise.resolve(racIA("pergunta","rac.pergunta",{texto:ent.texto,imagens:[]},{data:hojeISO()},chave))}catch(x){chamada=Promise.reject(x)}
     return chamada.then(function(x){if(seq!==PER.seq)return;var res=x&&x.resultado;
       if(!(x&&x.ok&&x.modo==="REAL"&&res&&!res._demo&&typeof res.resposta==="string"))throw {ia:x};
-      var item={q:q,resposta:res.resposta,fontes:(res.fontes||[]).map(function(id){return c.pacote.fatos[id]}).filter(Boolean),n:c.pacote.n,falhas:c.falhas,
+      var item={q:q,resposta:res.resposta,geral:typeof res.geral==="string"?res.geral:"",fontes:(res.fontes||[]).map(function(id){return c.pacote.fatos[id]}).filter(Boolean),n:c.pacote.n,falhas:c.falhas,
         custo:x.consumo&&Number(x.consumo.estimado_rac_usd),pacote:c.pacote};
       PER.historico.unshift(item);PER.historico=PER.historico.slice(0,8);
       if(item.custo>0&&PER.gasto!=null){PER.gasto+=item.custo;if(PER.disp!=null)PER.disp-=item.custo}
@@ -80,7 +80,7 @@ function perData(d){return d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):""}
 function perHistorico(){var s=PER.saida;if(!s)return;s.innerHTML="";
   if(!PER.historico.length){s.appendChild(rkEstado("vazio","As respostas aparecem aqui, com os registros de onde vieram. Elas ficam só nesta tela e somem ao fechar o RAC."));return}
   PER.historico.forEach(function(it,i){
-    var corpo=h("div",{class:"rac-pilha"},h("p",{class:"rac-t-texto per-resposta",text:it.resposta}));
+    var corpo=h("div",{class:"rac-pilha"},h("p",{class:"rac-t-texto per-resposta",text:it.resposta}),iaGeral(it));
     if(it.fontes.length){var ul=h("ul",{class:"per-fontes","aria-label":"Fontes da resposta"});
       it.fontes.forEach(function(f){var meta=[f.origem,perData(f.quando)].filter(Boolean).join(" · ");
         var tit=f.link?h("a",{href:f.link,target:/^https:/.test(f.link)?"_blank":null,rel:/^https:/.test(f.link)?"noopener":null,text:f.titulo}):h("span",{text:f.titulo});

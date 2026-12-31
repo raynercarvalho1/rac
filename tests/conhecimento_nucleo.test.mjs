@@ -101,7 +101,8 @@ test("plano de importação: novo, igual, atualização, vínculo (tipo+título)
 test("ferramenta dos agentes (scripts/conhecimento.mjs): criar, índice determinístico, verificar, relação inexistente e pasta errada", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rac-kn-")), dir = path.join(tmp, "registros"), arq = path.join(tmp, "indice.json");
   try {
-    let r = criar({ tipo: "regra", titulo: "Regra de teste", conteudo: "texto", tags: "A, b" }, dir, arq); assert.ok(r.ok, r.msg); assert.ok(fs.existsSync(path.join(dir, "regra", "regra-de-teste.md")));
+    let r = criar({ tipo: "regra", titulo: "Regra de teste", conteudo: "texto", tags: "A, b", origem: "dono, pedido de teste" }, dir, arq); assert.ok(r.ok, r.msg);
+    assert.match(criar({ tipo: "regra", titulo: "Regra sem dono" }, dir, arq).msg, /quem decidiu/); assert.match(criar({ tipo: "decisao", categoria: "saude", titulo: "Limite sem dono", origem: "PR 1, sem decisão do dono" }, dir, arq).msg, /quem decidiu/); assert.ok(fs.existsSync(path.join(dir, "regra", "regra-de-teste.md")));
     r = criar({ tipo: "erro", titulo: "Erro de teste", causa: "c", solucao: "s", relacionados: "regra/regra-de-teste" }, dir, arq); assert.ok(r.ok, r.msg);
     assert.ok(!criar({ tipo: "regra", titulo: "Regra de teste" }, dir, arq).ok, "não sobrescreve"); assert.match(criar({ tipo: "regra", titulo: "Com segredo", conteudo: "sk-ant-api03-" + "A".repeat(30) }, dir, arq).msg, /parece conter chave/);
     assert.ok(!criar({ tipo: "erro", titulo: "Relação ruim", relacionados: "regra/nao-existe" }, dir, arq).ok, "relação inexistente"); assert.ok(!fs.existsSync(path.join(dir, "erro", "relacao-ruim.md")), "o arquivo ruim é desfeito");
@@ -147,6 +148,6 @@ test("protocolo sob demanda: consultar antes de implementar, checklist de conclu
   const dep = c.slice(c.indexOf("**DEPOIS de implementar**"), c.indexOf("Não registrar detalhe trivial"));
   for (const t of ["decisão nova", "erro relevante", "procedimento que mudou", "estado do projeto", "indice", "verificar", "commit do lote"]) assert.ok(dep.includes(t), "checklist de conclusão cita: " + t);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rac-kn-")), dir = path.join(tmp, "registros"), arq = path.join(tmp, "indice.json");
-  try { for (const nome of ["../fora", "a/b/c", "..", "x..y", "ABC", "ab"]) assert.ok(!criar({ tipo: "regra", titulo: "Titulo valido", nome }, dir, arq).ok, "nome recusado: " + nome); assert.ok(!fs.existsSync(path.join(tmp, "fora.md")) && !fs.existsSync(dir), "nada escrito"); assert.ok(criar({ tipo: "regra", titulo: "Titulo valido", nome: "nome-bom" }, dir, arq).ok); }
+  try { for (const nome of ["../fora", "a/b/c", "..", "x..y", "ABC", "ab"]) assert.ok(!criar({ tipo: "regra", titulo: "Titulo valido", nome }, dir, arq).ok, "nome recusado: " + nome); assert.ok(!fs.existsSync(path.join(tmp, "fora.md")) && !fs.existsSync(dir), "nada escrito"); assert.ok(criar({ tipo: "regra", titulo: "Titulo valido", nome: "nome-bom", origem: "agente, recomendação" }, dir, arq).ok); }
   finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });

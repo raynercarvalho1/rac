@@ -36,7 +36,7 @@ test("ação saude.resumo: Haiku, só dono, só REAL (sem demonstração), módu
   const a = ACOES["saude.resumo"]; assert.ok(a);
   assert.equal(a.modelo, "claude-haiku-5-5"); assert.deepEqual(a.papeis, ["dono"]); assert.equal(a.real, true); assert.equal(a.modulo, "saude"); assert.equal(a.imagensMax, 0); assert.ok(a.textoMax <= 3000 && a.maxTokens <= 1500);
   assert.equal(temDemo("saude.resumo"), false, "sem demonstração: em DEMO a função responde sem_real");
-  assert.match(a.sistema, /não invente valores/i); assert.match(a.sistema, /conselhos médicos/);
+  assert.match(a.sistema, /não invente valores/i); assert.match(a.sistema, /Pode explicar em palavras simples/); assert.match(a.sistema, /Informação não é diagnóstico/);
   const p = montarPedido(a, { texto: "sono_medio_horas: 7", imagens: [] }, { data: HOJE }); assert.match(p.conteudo[p.conteudo.length - 1].text, /<dados>[\s\S]*sono_medio_horas: 7[\s\S]*<\/dados>/);
 });
 test("validação da resposta: só números que estão nos fatos (ou contagem de dias), sem links, sem texto curto demais, nunca grava", () => {

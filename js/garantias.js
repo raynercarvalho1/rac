@@ -21,9 +21,11 @@
   /* Lote 6 da excelência: logo depois do "Estou de acordo", a mesma confirmação já oferece guardar a garantia dos produtos daquela nota */
   function garDaNota(alvo,notaId){if(!alvo||!notaId)return;garBuscar([],notaId).then(function(c){c=c.filter(function(x){return !x.vencida});if(!c.length)return;
     alvo.appendChild(h("h4",{text:"Garantia dos produtos desta nota"}));alvo.appendChild(garLista(c,null));alvo.hidden=false},function(e){logErro("garantias (nota)",e)})}
-  function garLinha(x,depois){var st=h("div",{class:"asg-st",role:"status"}),gua=rkBtn("pri","Guardar garantia"),nao=rkBtn("ter","Não precisa");
+  /* manual do produto (dono, 20/12 e 31/12/2026): abre a busca pelo manual do fabricante; o PDF baixado pode ser anexado à garantia em Documentos. Só o nome do produto vai na busca */
+  function garManual(titulo){var u=NUCLEO.garManualUrl(titulo);return u?h("a",{class:"rac-btn rac-btn--ter",href:u,target:"_blank",rel:"noopener",text:"Achar o manual","aria-label":"Achar o manual: "+titulo}):null}
+  function garLinha(x,depois){var st=h("div",{class:"asg-st",role:"status"}),gua=rkBtn("pri","Guardar garantia"),nao=rkBtn("ter","Não precisa"),man=garManual(x.titulo);
     var sub=[x.loja,"nota de "+dataBR(x.data),x.vencida?"garantia de 1 ano já passou":"garantia provável até "+dataBR(x.garantiaAte)].filter(Boolean).join(" · ");
-    var li=h("li",{class:"asg-item"},h("div",{class:"asg-txt"},h("b",{class:"rac-t-cartao",text:x.titulo}),h("span",{class:"rac-t-sec",text:sub})),h("div",{class:"asg-acoes"},gua,nao),st);
+    var li=h("li",{class:"asg-item"},h("div",{class:"asg-txt"},h("b",{class:"rac-t-cartao",text:x.titulo}),h("span",{class:"rac-t-sec",text:sub})),h("div",{class:"asg-acoes"},gua,nao,man),st);
     nao.onclick=function(){garIgnorar(x.id,true);li.hidden=true};
     gua.onclick=function(){gua.disabled=true;gua.setAttribute("aria-busy","true");var id=novoId();
       bancoOuFila({t:"registros",acao:"insert",dados:{id:id,quem:"docs",tipo:"garantia",data:x.data,titulo:x.titulo,valor:x.loja?x.loja.slice(0,80):null,

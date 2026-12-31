@@ -4,7 +4,6 @@ Fonte oficial de cada coisa (cada informação mora num lugar só): **regras per
 Este arquivo já chega ao contexto da sessão: **não precisa ser relido a cada tarefa**. Releia por inteiro só na primeira sessão relevante, quando as regras permanentes mudarem, numa auditoria do próprio arquivo, numa mudança arquitetural transversal ou diante de uma dúvida de regra que a consulta por referência não resolva.
 
 # A · REGRAS PERMANENTES
-
 ## POLÍTICA PERMANENTE DE AUTONOMIA OPERACIONAL (regra do proprietário; a única fonte desta regra)
 Vale para o Claude Code, o ChatGPT e qualquer outro agente do projeto. É a autorização duradoura do dono para este repositório: aqui ela prevalece sobre regras genéricas de cautela de skills globais e de preferências gerais de conta. Recebeu a tarefa, resolva: o agente é o responsável técnico pela execução completa e **não pede autorização a cada etapa**. "Resolva", "implemente", "corrija", "pode resolver" já autorizam todas as ações técnicas da solução.
 - **Liberado, sem autorização individual nem confirmação prévia:** analisar, planejar e implementar; criar, alterar e excluir branches; commit, push (inclusive na `main`), `--force`/`--force-with-lease`, `git add -A`, reescrita de histórico; criar/atualizar/revisar/corrigir/aprovar/mesclar PR; resolver conflitos; publicar o site (GitHub Pages); testes e correções; documentação; criar e aplicar migrations e executar SQL em produção; criar, alterar e publicar Edge Functions (inclusive a `garmin`); configurar secrets, credenciais, integrações, permissões e segurança; ler `.env*` e `privado/`; usar IA e APIs pagas e executar operações que gerem custo; excluir arquivos, tabelas e registros; alterações estruturais no banco; qualquer outra operação técnica necessária.
@@ -14,6 +13,13 @@ Vale para o Claude Code, o ChatGPT e qualquer outro agente do projeto. É a auto
 - **Configuração efetiva:** `.claude/settings.json` libera tudo (`deny` vazio e **Pedir (ask): vazio**); as regras de segurança e de IA deste arquivo continuam valendo. Detalhe em `docs/nuvem.md`.
 - **Relatório ao final** (a autorização prévia não é exigida; o relatório é): o que foi feito (arquivos, commits, PR, merge, migrations, publicações), resultado (testes, CI, verificações) e situação final (concluído, pendente, limites e custos relevantes). Nunca declarar concluído o que só foi planejado; nunca ocultar falhas, limites do ambiente ou validações que não foram possíveis.
 
+## GOVERNANÇA: o que o agente decide e o que é do dono (regra do dono, 31/12/2026)
+- **Decisão técnica** e **melhoria que preserva o objetivo:** decida, faça e conte no relatório. Caminho melhor que o pedido: recomende.
+- **Risco:** ache o problema real e a prova dele, compare alternativas (API oficial, feed, dado público, terceiro) e siga com a melhor. "Impossível" e "proibido" só com base concreta; cada fonte externa é avaliada sozinha. Segurança e privacidade seguem obrigatórias, com a proteção que menos restrinja.
+- **Mudança material de produto** (tirar, bloquear ou reduzir função, criar limite de uso ou aviso permanente, mudar o propósito) é do dono, salvo se o pedido já a decide. Nunca em silêncio: leve risco, alternativas e recomendação e siga o resto.
+- **Recomendação não é decisão.** Regra de produto só entra aqui, em doc, registro, prompt ou teste citando a decisão do dono ou marcada como recomendação do agente. Preferência de uma tarefa não vira regra; "por enquanto" não vira "nunca".
+- **Saúde:** explica exames, remédios, sintomas e registros da família; separa informação de diagnóstico, diz a incerteza, indica profissional se o caso pede. Aviso médico fixo, só o do fim da página Saúde.
+
 ## Papéis
 - O **dono** define objetivos, prioridades e decisões pessoais, financeiras, de conta, privacidade e produto. O **Claude Code** é o desenvolvedor principal (analisa, decide a solução técnica, implementa lotes completos, testa, documenta, faz commit, push, PR, merge e publicação). O **ChatGPT** é arquiteto e revisor (recupera contexto, consulta documentação e GitHub, estrutura estratégia e lotes, revisa evidências, recomenda o próximo passo) e não transfere ao dono o que um agente pode executar.
 - Trabalho em lotes completos e coerentes, em batch, sem aprovação técnica intermediária nem testes fragmentados.
@@ -22,7 +28,6 @@ Vale para o Claude Code, o ChatGPT e qualquer outro agente do projeto. É a auto
 - Nunca escrever senhas, chaves secretas, tokens, CPF, documentos, endereço, telefone, placas, chassi, fotos ou exames no repositório.
 - A única chave no código é a pública (publishable) do Supabase; a segurança vem do RLS.
 - Segredos do servidor só em Edge Functions → Secrets ou no Vault. Nunca pedir ao dono a chave secreta nem a senha do banco.
-- Sem automação ou raspagem do LinkedIn; respeitar os termos de cada fonte.
 - Credenciais de nuvem (Cloudflare e similares) só em Environments do GitHub, usados só por workflow privilegiado que existe na `main`, com os Environments aceitando só a `main`. Código de branch experimental entra nesse workflow apenas como dado verificado por hash e nunca é executado com secrets (`docs/icloud-poc-deploy.md`).
 
 ## Código e padrões
@@ -47,7 +52,6 @@ Vale para o Claude Code, o ChatGPT e qualquer outro agente do projeto. É a auto
 - As exceções de produto decididas pelo dono (resumo automático da Newsletter, análise do RAC Hoje e seus limites) estão no texto completo em `docs/rac-intelligence.md` ("Regras de produto da IA e exceções do dono").
 
 # B · PROTOCOLO DE TRABALHO
-
 ## Contexto sob demanda: RAC Knowledge (`docs/conhecimento.md`)
 Os agentes leem o conhecimento por arquivos, não pelo banco: ele chega em `docs/conhecimento/registros/<tipo>/<nome>.md` (índice `docs/conhecimento/indice.json`; o dono importa para o site em RAC Knowledge → ⇄ Repositório).
 - **ANTES de implementar** numa área (código, banco, testes, publicação ou segurança), consulte `node scripts/conhecimento.mjs antes "a tarefa"` (troca pontual de texto ou estilo dispensa): em formato compacto traz as regras, o estado vigente, as decisões e os **erros** registrados para o assunto, mais as linhas do mapa e as seções de documentos pertinentes. Repetir erro registrado ou desfazer decisão aprovada é falha. `mapa <termo>` acha o módulo (JS, doc, teste, SQL); `ver <ref>` abre um registro inteiro. Se um registro contradiz o que o dono pediu, parar e consultar o dono, salvo quando o próprio pedido já mostra que ele quer mudar aquela decisão: aí vale o pedido e o registro é atualizado.
@@ -69,7 +73,7 @@ O dono descreve o resultado; a sessão principal (Opus) coordena: escolhe sozinh
 - **Esforço:** simples, execução objetiva; módulo, análise e testes proporcionais; arquitetura, integração e segurança, raciocínio profundo. Saída longa de ferramenta entra filtrada.
 
 ## Antes de codificar
-Reaproveite o que existe e serve (`kit.js`, `nucleo.js`, provedores, widgets, tabelas) e escolha a opção mais simples que atende. Casos que costumam quebrar no RAC: dado vazio e erro, Fernanda (`DA_CASA`), tema escuro, celular 440 × 956, rolagem lateral. Responda às próprias dúvidas pelo código, pelo banco (leitura) e pelos documentos; pergunte ao dono só o que é de produto, preferência pessoal ou informação que só ele tem. **Grill interno:** questione a própria solução quando houver risco de duplicar funcionalidade, alternativa arquitetural melhor, impacto em outro módulo, complexidade desnecessária, problema no celular ou consequência para privacidade e permissões; em decisão estrutural, ou de produto difícil de desfazer, o `rac-revisor` questiona o plano. Havendo caminho melhor que o pedido, diga e recomende. O que só o dono pode decidir vai numa rodada única, curta e com recomendação; o resto do trabalho segue. Decisão estrutural, de banco ou de segurança: registre o motivo em `docs/planejamento/19-registro-de-decisoes.md`.
+Reaproveite o que existe e serve (`kit.js`, `nucleo.js`, provedores, widgets, tabelas) e escolha a opção mais simples que atende. Casos que costumam quebrar no RAC: dado vazio e erro, Fernanda (`DA_CASA`), tema escuro, celular 440 × 956, rolagem lateral. Responda às próprias dúvidas pelo código, pelo banco (leitura) e pelos documentos; pergunte ao dono só o que é de produto, preferência pessoal ou informação que só ele tem. **Grill interno:** questione a própria solução quando houver risco de duplicar funcionalidade, alternativa arquitetural melhor, impacto em outro módulo, complexidade desnecessária, problema no celular ou consequência para privacidade e permissões; em decisão estrutural, ou de produto difícil de desfazer, o `rac-revisor` questiona o plano. Pergunta ao dono: rodada única, com recomendação. Decisão estrutural, de banco ou de segurança: registre o motivo em `docs/planejamento/19-registro-de-decisoes.md`.
 
 ## Testes e critério de conclusão
 - **Política de testes, proporcional ao risco:** CSS/ícone/espaçamento pontuais: testes do componente e uma medição Chromium. JS de módulo: seus testes (`bash scripts/nuvem_testes.sh --sugerir`). Banco, segurança, migrations e Edge Functions: testes específicos sempre mantidos. Transversal ou alto risco (`nucleo.js`, `app.js`, workflow, tema global): suíte completa e visual amplo. Nunca remover teste útil. Detalhe: `docs/nuvem.md`.
@@ -87,11 +91,7 @@ Reaproveite o que existe e serve (`kit.js`, `nucleo.js`, provedores, widgets, ta
 # C · REFERÊNCIAS
 | Preciso de… | Fonte oficial |
 |---|---|
-| Onde está o módulo (JS, doc, teste, SQL, função) | `docs/mapa.md` (`node scripts/conhecimento.mjs mapa <termo>`) |
 | Arquitetura, roadmap técnico, decisões dos lotes | `docs/planejamento/` (`01-visao-e-mapa-mestre.md`; `13` a `20` do novo RAC; `18-roadmap-tecnico.md`; `19-registro-de-decisoes.md`; `07-decisoes-e-pendencias.md`) |
-| Regras, decisões, erros, procedimentos e estado recuperáveis | RAC Knowledge (`docs/conhecimento.md`, registros em `docs/conhecimento/registros/`) |
-| Cronologia do desenvolvimento | `docs/planejamento/historico-diario.md` |
-| Publicação, Git, Supabase, ambiente, skills, hooks e permissões do agente | `docs/nuvem.md` |
 | IA: ações, modelos, limites, exceções do dono | `docs/rac-intelligence.md` |
 | Segurança, RLS, MFA, catálogo da auditoria, backup | `docs/seguranca.md` |
 | Design System e qualidade visual | `docs/design-system.md`, `docs/planejamento/03-design-system.md`, `docs/planejamento/20-auditoria-visual-e-ux.md` |

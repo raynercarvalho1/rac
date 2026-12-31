@@ -449,6 +449,12 @@ O `CLAUDE.md` guarda só as regras essenciais (tudo passa por `racIA()` e pela f
 - Nada de repetição paga automática, de troca de modelo na recusa nem de liberar reserva incerta por prazo.
 - Preços só em `ia_precos` (com fonte e data), nunca no código.
 
+### Saúde e informação geral (decisão do dono, 31/12/2026)
+- **`SAUDE_POSTURA`** (`acoes.ts`) é o texto único das ações que falam de saúde: explica e contextualiza, separa informação de diagnóstico, diz a incerteza e indica profissional só quando o caso pede. Sem aviso genérico.
+- **`geral`** (`saude.pergunta` e `rac.pergunta`): conhecimento que não vem dos registros. Os números dele não passam pela conferência dos fatos, por isso a tela mostra o bloco separado e rotulado (`iaGeral`, `js/kit.js`). Os números de `resposta` continuam conferidos.
+- **`caixa.identificar`** também devolve `geral` (para que serve o remédio, o exame ou a vacina): aparece no cartão e nunca vai para o registro.
+- **`esportes.analise` e `esportes.giro`** podem dizer quem chega melhor, como leitura dos fatos, sem inventar chance nem placar.
+
 ## Sinais e IA opcional (Lote 5, 28/11/2026)
 Os **sinais** (`docs/planejamento/17`, seção 8) nascem de regras no navegador e **não usam IA**. A IA entra só no botão "Explicar com IA" da página `#sinais`: confirmação antes de enviar, uma chamada por confirmação, nunca repetida sozinha, só `racIA("sinais","sinais.explicar",…)`. O pacote (`NUCLEO.sgPacoteIA`) leva tipo, área, severidade e números; **título, texto da pessoa, data e link nunca saem**. A resposta é validada no servidor (id de fato enviado, número presente nos fatos, sem link, relação sempre como hipótese, campos extras descartados) e **só aparece na tela**: nada é gravado ou executado. Resposta DEMO ou erro viram aviso, e os sinais por regras seguem intactos. **Não é exceção de chamada automática**: só a pedido. A migration 072 está aplicada, mas a ação só é chamada se estiver explicitamente em `acoes_reais`; caso contrário, o botão responde "IA indisponível" e nada é cobrado.
 

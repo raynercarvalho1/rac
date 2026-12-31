@@ -93,7 +93,7 @@ Tabela `medicamentos` (um registro por caixa ou frasco):
 - Ligação com Compras online: um pedido que muda para "enviado" **sugere** criar a encomenda (a pessoa confirma).
 - **Sistema de segurança do condomínio**: guardar só informação não secreta (contatos da portaria, horários, regras de entrega e
   de visitantes) numa nota ou em Documentos. **Nunca** códigos de acesso, senhas, credenciais de câmeras ou de aplicativos de
-  portaria no RAC. Integrar com o aplicativo do condomínio só se ele oferecer API ou aviso oficial (a investigar), sem raspagem.
+  portaria no RAC. Integração com o aplicativo do condomínio: avaliar quando houver o nome dele (API, aviso por e-mail ou por notificação, exportação).
 - **No RAC Hoje**: "Na portaria: 1 encomenda (há 2 dias)", "A caminho: 2".
 
 ### Organização técnica da frente

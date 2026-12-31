@@ -1,6 +1,6 @@
 """Coleta a Newsletter do Dia a Dia RAC e grava newsletter.json.
 
-Fontes: RSS e Atom oficiais dos próprios veículos (nada de raspagem e nada de links do Google Notícias), em oito
+Fontes: RSS e Atom oficiais dos próprios veículos (sem links do Google Notícias; texto completo por fonte: Documento 05, seção 7), em oito
 categorias. Para cada notícia guarda título, veículo, link original (sem parâmetros de rastreamento), data, um trecho
 curto da descrição e a imagem, quando o feed traz. Depois:
 - tira repetidas (mesmo link ou mesmo título);

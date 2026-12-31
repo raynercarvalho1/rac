@@ -280,6 +280,18 @@ lugar para depurar. Reavaliar se: (a) surgirem integrações com muitos passos e
 Function; (b) o dono quiser montar automações sem código; (c) houver necessidade de webhooks de muitos serviços. Até lá, toda
 automação nova segue o padrão "regra → sinal → apresentação".
 
+## 7. Fontes externas, avaliadas caso a caso
+Cada fonte tem a própria avaliação, com base e data. "Não" vale para o caminho testado, não para a funcionalidade; mudou a base, reavalie.
+
+| Fonte | Base (data) | Em uso | Alternativa ainda não usada |
+|---|---|---|---|
+| LinkedIn (vagas) | A documentação da Microsoft diz que a Job Posting API não aceita novos parceiros, e ela serve para publicar vaga, não para buscar (31/12/2026) | Alertas por e-mail lidos do Gmail e página Rede | Google Jobs pela SerpApi (`google_jobs`), com a chave que o RAC já tem; divide a cota com Radar e Viagens. Busca de vagas pausada pelo dono em 04/12/2026 |
+| Amazon | `docs/radar-fontes.md` (auditoria de 09/11/2026, não testada) | Preço pelo Google Shopping (SerpApi) ou à mão | API de afiliados, com cadastro do dono |
+| Mercado Livre | 403 sem token (09/11/2026) | Google Shopping ou à mão | API oficial, com o aplicativo do dono (passo a passo em `docs/radar-fontes.md`) |
+| Newsletter | RSS e Atom dos veículos | Título e trecho do feed | Texto completo por fonte (Firecrawl ou API do veículo): o dono pediu para não usar "inicialmente"; reavaliar se ele quiser texto completo |
+| Manual de produto | Não há base única de manuais | Busca pelo nome do produto (31/12/2026) | Site do fabricante por marca; busca pela SerpApi com o PDF anexado sozinho |
+| Hotel e passagem | `docs/viagens.md` | SerpApi (Google) e ANAC | |
+
 ## Garmin: o que existe de verdade
 
 ### O que a integração coleta hoje [Fato]

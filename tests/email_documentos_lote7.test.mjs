@@ -71,3 +71,12 @@ test("garantias: dono e casa; grava só com o toque (registro de Documentos com 
   assert.match(ler("js/app.js"), /assinaturas:\["kit","inbox-servico"\],garantias:\["kit"\],"minhas-assinaturas":\["kit","graficos","assinaturas"\]/);
   assert.match(ler("sw.js"), /"\.\/js\/assinaturas\.js","\.\/js\/garantias\.js"/);
 });
+
+test("manual do produto: a busca leva só o nome limpo; botão no cartão da nota e na garantia guardada (nada é gravado)", () => {
+  const u = (x) => { const r = N.garManualUrl(x); return r && decodeURIComponent(r.split("?q=")[1]); };
+  assert.equal(u("LAVADORA BRASTEMP BWK12AB 12KG 127V 7891129234567 1 UN"), "manual do usuário LAVADORA BRASTEMP BWK12AB 12KG pdf"); assert.equal(u("Garantia da geladeira"), "manual do usuário geladeira pdf");
+  assert.equal(u("Celular X1 123.456.789-09 (11) 91234-5678 356938035643809"), "manual do usuário Celular X1 pdf", "sem CPF, telefone nem IMEI"); assert.equal(u("TV 55 " + "3526".repeat(11)), "manual do usuário TV 55 pdf");
+  assert.equal(u("Furadeira 127V/220V"), "manual do usuário Furadeira pdf"); assert.equal(u("Garantia"), null);
+  assert.equal(u(""), null); assert.equal(u(null), null);
+  assert.match(ler("js/garantias.js"), /garManual\(x\.titulo\)/); assert.match(ler("js/familia.js"), /r\.quem==="docs"&&r\.tipo==="garantia"\?NUCLEO\.garManualUrl/);
+});

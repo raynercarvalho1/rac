@@ -3,10 +3,11 @@
    O código da reserva (localizador) fica só no banco da casa: não vai a aviso, a log, à IA, à fonte de preços nem às cópias de segurança. */
 
   /* ---------- a faixa que fica no topo ao rolar ---------- */
-  /* marco = um ponto logo abaixo do título da aba: a faixa só aparece quando ele passa por baixo das abas, então nunca cobre o começo da aba */
+  /* marco = um ponto logo abaixo do título da aba: a faixa só aparece quando ele passa por baixo das abas, então nunca cobre o começo da aba.
+     Largura zero = o ponto ainda não está na página: o observador responde "fora da tela" e a faixa piscaria */
   function vjTopo(v,abas,marco,voo,d,orc){var L=h("div",{class:"vj-fixa",hidden:""},h("div",{class:"vj-fixa-c"},h("b",{text:NUCLEO.viCiaDe(voo)+" · "+vjR(voo.p)}),h("span",{class:"rac-t-legenda",text:"Viagem toda: "+vjR(orc.total)+(orc.falta.length?" (falta "+orc.falta.length+(orc.falta.length===1?" preço)":" preços)"):"")})),vjCompraPri(v,d,voo,true)),T=h("div",{class:"vj-topo"},abas,L);
     if(VJ.olho)VJ.olho.disconnect();VJ.olho=null;
-    if(window.IntersectionObserver){VJ.olho=new IntersectionObserver(function(l){var x=l[l.length-1];L.hidden=x.isIntersecting},{rootMargin:"-116px 0px 99999px 0px"});VJ.olho.observe(marco)}
+    if(window.IntersectionObserver){VJ.olho=new IntersectionObserver(function(l){var x=l[l.length-1];L.hidden=x.isIntersecting||!x.boundingClientRect.width},{rootMargin:"-116px 0px 99999px 0px"});VJ.olho.observe(marco)}
     return T}
 
   /* ---------- a conta aberta de um total ---------- */
@@ -47,9 +48,10 @@
     var bc=rkBtn(casa?"sec":"ter",casa?"✓ Na casa de alguém, sem custo":"Ficamos na casa de alguém",{"aria-pressed":casa?"true":"false"});bc.onclick=function(){muda(!casa)};
     if(casa){B.appendChild(h("p",{class:"rac-t-sec",text:"A hospedagem está fora da conta da viagem. Toque de novo se mudar de ideia."}));B.appendChild(h("div",{class:"vj-acoes"},bc));return rkCard("Hospedagem, "+nt,B)}
     if(usado)B.appendChild(h("div",{class:"vj-voo"},h("div",{class:"vj-voo-c"},h("b",{class:"rac-t-cartao",text:usado.titulo}),h("span",{class:"rac-t-sec",text:"no total da viagem · "+NUCLEO.VI_SIT[usado.situacao]+" em "+dataBR(usado.visto_em)})),h("b",{class:"vj-voo-p",text:vjR(usado.valor)})));
-    var F=VJ.aberto.hotel=VJ.aberto.hotel||{onde:H.lugar||vjCidade(v.destino[0])},err=h("p",{class:"vj-erro",role:"alert"}),b=rkBtn(l.length||usado?"sec":"pri",oc?"Procurando…":l.length?"Procurar de novo":"Procurar hotéis",VJ.ocupado?{disabled:""}:{});
-    b.onclick=function(){var x=NUCLEO.viLugar(F.onde);if(!x){err.textContent="Escreva só a cidade ou o bairro, sem rua nem número.";return}err.textContent="";vjPedir(v,"hotel",false,null,{lugar:x})};
-    B.appendChild(vjCampo("Onde querem ficar",vjEntrada("text",F.onde,function(x){F.onde=x},{maxlength:"60",placeholder:"Cidade ou bairro"}),"Cidade ou bairro, sem endereço. Usa 1 consulta do mês."));B.appendChild(err);B.appendChild(h("div",{class:"vj-acoes"},b,bc));
+    var F=VJ.aberto.hotel=VJ.aberto.hotel||{},err=h("p",{class:"vj-erro",role:"alert"}),b=rkBtn(l.length||usado?"sec":"pri",oc?"Procurando…":l.length?"Procurar de novo":"Procurar hotéis",VJ.ocupado?{disabled:""}:{});
+    if(!F.mexeu)F.onde=H.lugar||vjCidade(v.destino[0]);   /* a lista de aeroportos pode chegar depois do primeiro desenho */
+    b.onclick=function(){var x=NUCLEO.viLugar(F.onde);if(!x){err.textContent="Escreva onde querem ficar: cidade, bairro, ponto turístico ou endereço.";return}err.textContent="";vjPedir(v,"hotel",false,null,{lugar:x})};
+    B.appendChild(vjCampo("Onde querem ficar",vjEntrada("text",F.onde,function(x){F.onde=x;F.mexeu=true},{maxlength:"120",placeholder:"Ex.: Boa Viagem, Avenida Paulista"}),"Cidade, bairro, ponto turístico ou endereço; vai para a busca de hotéis do Google, pela SerpApi. Usa 1 consulta do mês."));B.appendChild(err);B.appendChild(h("div",{class:"vj-acoes"},b,bc));
     if(oc)B.appendChild(h("p",{class:"rac-t-sec",role:"status",text:"Procurando hotéis nas datas da viagem. Leva alguns segundos…"}));
     if(l.length){var li=function(x){var us=rkBtn("sec","Usar no total",{"aria-label":"Usar no total: "+x.n});us.onclick=function(){vjNovoCusto(v,{tipo:"hospedagem",titulo:x.n,valor:x.t,situacao:"cotado",url:x.url,obs:[nt,x.quem].filter(Boolean).join(", "),visto_em:NUCLEO.viBrasilia(Date.parse(c.hotel.em)).dia})};
         return h("li",{class:"vj-oferta"},h("div",{class:"vj-oferta-c"},h("b",{class:"rac-t-cartao",text:x.n}),h("b",{class:"vj-voo-p",text:vjR(x.t)})),h("span",{class:"rac-t-sec",text:[x.nota?"nota "+String(x.nota).replace(".",",")+(x.av?" ("+x.av.toLocaleString("pt-BR")+" avaliações)":""):"sem nota",x.est?x.est+(x.est===1?" estrela":" estrelas"):x.casa?"casa ou apartamento":null,x.d?vjR(x.d)+" por noite":null].filter(Boolean).join(" · ")}),

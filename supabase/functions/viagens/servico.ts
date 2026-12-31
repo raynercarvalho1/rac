@@ -257,7 +257,7 @@ export async function calendario(v: Viagem, noites: unknown, ctx: Ctx): Promise<
   await ctx.banco.fechar(c.id, menor ? { estado: "ok", menor, aero_de: de, aero_para: para, serie: { dias, noites: n, de: f.de, ate: f.ate } } : { estado: "vazio", serie: { dias: [], de: f.de, ate: f.ate } });
   return menor ? { ok: true, dias: dias.length } : { ok: false, erro: "sem_calendario" };
 }
-/* hotéis nas datas da viagem (também depois de comprar as passagens): 1 consulta. Sai do RAC só a cidade ou o bairro, as datas e quantas pessoas; bebê conta como 1 ano e criança como 8 */
+/* hotéis nas datas da viagem (também depois de comprar as passagens): 1 consulta. Sai do RAC só o lugar digitado, as datas e quantas pessoas; bebê conta como 1 ano e criança como 8 */
 export async function hoteis(v: Viagem, onde: unknown, ctx: Ctx): Promise<Record<string, unknown>> {
   const lugar = viLugar(onde) as string | null; if (!lugar) return { ok: false, erro: "lugar_invalido" };
   if (v.ida < viBrasilia(ctx.agora()).dia || v.estado === "arquivada") return { ok: false, erro: "encerrada" }; if (!v.volta || (viNoites(v) as number) < 1) return { ok: false, erro: "sem_noites" };

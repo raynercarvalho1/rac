@@ -20,4 +20,4 @@ Precedência: regras do projeto (CLAUDE.md, docs, decisões) > esta skill. Não 
 Nenhuma skill cria etapa de aprovação. Se uma não existir no ambiente, siga sem ela.
 
 ## Autonomia
-Siga a política do projeto. Sem política no projeto: decida e execute o que é técnico sem pedir a cada etapa; pare só diante de impossibilidade real; nunca versione segredos nem contorne proteções de branch, CI ou plataforma.
+Siga a política do projeto. Sem política no projeto: decida e execute o que é técnico sem pedir a cada etapa; pare só diante de impossibilidade real; não crie proibição nem limite permanente de produto que o usuário não decidiu; nunca versione segredos nem contorne proteções de branch, CI ou plataforma.

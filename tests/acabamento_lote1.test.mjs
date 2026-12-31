@@ -23,14 +23,14 @@ test("abas que são links: texto no centro também no computador (Lista, Central
   } finally { await fechar(); }
 });
 
-test("Olivia: pediatra (não veterinário), linhas com canto arredondado e o dia com uma maiúscula só; Eddie: uma unidade de peso", { skip: pular }, async () => {
+test("Olivia: resumo sem aviso repetido, linhas com canto arredondado e o dia com uma maiúscula só; Eddie: uma unidade de peso", { skip: pular }, async () => {
   const { pag, fechar } = await abrir();
   try { await ir(pag, "olivia", "main .oli-linha");
     const o = await pag.evaluate(() => ({ txt: document.querySelector("main").textContent, raio: getComputedStyle(document.querySelector("main .oli-linha")).borderTopLeftRadius, dias: [...document.querySelectorAll("main .oli-lista .dayh")].map((e) => e.innerText) }));
-    assert.match(o.txt, /Quem interpreta é o pediatra\./); assert.doesNotMatch(o.txt, /veterinário\./); assert.equal(o.raio, "8px"); assert.ok(o.dias.length); o.dias.forEach((d) => assert.match(d, /^[A-ZÀ-Ú][a-zà-ú]+(-feira)? · /, d));
+    assert.match(o.txt, /Resumo montado a partir dos laudos e receitas/); assert.doesNotMatch(o.txt, /veterinário\.|Quem interpreta/); assert.equal(o.raio, "8px"); assert.ok(o.dias.length); o.dias.forEach((d) => assert.match(d, /^[A-ZÀ-Ú][a-zà-ú]+(-feira)? · /, d));
     await ir(pag, "eddie", "main .famhead"); await pag.waitForFunction(() => /último peso/.test(document.querySelector("main").textContent), null, { timeout: 15000 });
     const e = await pag.evaluate(() => document.querySelector("main").textContent);
-    assert.match(e, /último peso 9,8 kg em/); assert.doesNotMatch(e, /kg kg/); assert.match(await pag.evaluate(() => famAgora("eddie", [], () => {}).textContent), /Quem interpreta é o veterinário\./);
+    assert.match(e, /último peso 9,8 kg em/); assert.doesNotMatch(e, /kg kg/); assert.doesNotMatch(await pag.evaluate(() => famAgora("eddie", [], () => {}).textContent), /Quem interpreta/);
   } finally { await fechar(); }
 });
 

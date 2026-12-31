@@ -12,4 +12,4 @@ scripts/voos_anac.py resume os microdados públicos em dados/voos/ (percentis e 
 
 ## Motivo
 
-Dado público de venda real dá os 12 meses de uma vez, sem tabela nem consulta paga. Uber, ônibus, malas e aluguel não têm fonte aberta: entram por link, valor digitado ou print, nunca por raspagem.
+Dado público de venda real dá os 12 meses de uma vez, sem tabela nem consulta paga. Uber, ônibus, malas e aluguel não têm fonte aberta: entram por link, valor digitado ou print. O dono pediu para não raspar violando termos ou proteção; se surgir API ou fonte aberta, reavaliar.

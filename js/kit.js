@@ -63,6 +63,8 @@
   /* recolher: <details> com resumo na linha e o detalhe técnico escondido até pedir */
   function rkRecolher(titulo,resumo,filhos,aberto){
     var d=h("details",{class:"rac-recolher"},h("summary",null,h("span",{text:titulo}),resumo||null),h("div",{class:"rac-recolher-corpo"},filhos));if(aberto)d.setAttribute("open","");return d}
+  /* informação geral da IA (campo "geral"): o que não veio dos registros da pessoa aparece separado e com rótulo */
+  function iaGeral(r){return r&&r.geral?h("div",{class:"ia-geral"},h("span",{class:"rac-t-rotulo",text:"Informação geral, não é dado seu"}),h("p",{class:"rac-t-sec",text:r.geral})):null}
   /* estado de interface: carregando (esqueleto), vazio, erro, ok (sucesso) ou aviso (atenção); acao = botão opcional */
   function rkEstado(tipo,texto,acao){
     if(tipo==="carregando")return h("div",{class:"rac-estado",role:"status","aria-busy":"true"},h("div",{class:"rac-esqueleto","aria-hidden":"true"},h("i"),h("i"),h("i")),h("span",{class:"rac-t-sec",text:texto||"Carregando…"}));

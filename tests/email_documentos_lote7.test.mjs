@@ -71,3 +71,10 @@ test("garantias: dono e casa; grava só com o toque (registro de Documentos com 
   assert.match(ler("js/app.js"), /assinaturas:\["kit","inbox-servico"\],garantias:\["kit"\],"minhas-assinaturas":\["kit","graficos","assinaturas"\]/);
   assert.match(ler("sw.js"), /"\.\/js\/assinaturas\.js","\.\/js\/garantias\.js"/);
 });
+
+test("manual do produto: a busca leva só o nome limpo; botão no cartão da nota e na garantia guardada (nada é gravado)", () => {
+  const u = (x) => { const r = N.garManualUrl(x); return r && decodeURIComponent(r.split("?q=")[1]); };
+  assert.equal(u("LAVADORA BRASTEMP BWK12AB 12KG 127V 7891129234567 1 UN"), "manual do usuário LAVADORA BRASTEMP BWK12AB 12KG pdf"); assert.equal(u("Garantia da geladeira"), "manual do usuário geladeira pdf");
+  assert.equal(u(""), null); assert.equal(u(null), null);
+  assert.match(ler("js/garantias.js"), /garManual\(x\.titulo\)/); assert.match(ler("js/familia.js"), /r\.quem==="docs"&&r\.tipo==="garantia"\?NUCLEO\.garManualUrl/);
+});

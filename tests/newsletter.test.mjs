@@ -646,7 +646,6 @@ test("robô: o workflow de notícias coleta a Newsletter uma vez por turno (6h, 
   assert.match(w, /concurrency:\n\s+group: noticias\n\s+cancel-in-progress: false/, "uma rodada por vez");
   assert.match(ler(".github/workflows/testes.yml"), /paths-ignore: \["noticias\.json", "tecdados\.json", "vagas\.json", "rumores\.json", "newsletter\.json"\]/);
   const py = ler("scripts/atualizar_newsletter.py");
-  assert.ok(!/firecrawl|BeautifulSoup|selenium|playwright/i.test(py), "sem raspagem");
   assert.ok(!/news\.google\.com\/rss/.test(py), "nenhuma fonte do Google Notícias");
   assert.ok((py.match(/^    \("[\w-]+", "/gm) || []).length >= 40, "fontes brasileiras e internacionais");
 });

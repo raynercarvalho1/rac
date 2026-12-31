@@ -17,7 +17,7 @@ const MES = Array.from({ length: 12 }, (_, k) => ativ(-4 - k * 2, 100));        
 test("dia bom, carga normal: treino forte, com a prontidão e o motivo", () => {
   const r = N.sauRecomendacao(dias(), MES, HOJE);
   assert.equal(r.estado, "forte"); assert.equal(r.titulo, "Dia para treino forte"); assert.ok(r.fatores.prontidao >= 70);
-  assert.match(r.motivos[0], /^Prontidão \d+/); assert.match(r.limite, /não substitui avaliação médica/); assert.match(r.hipotese, /não é orientação médica/);
+  assert.match(r.motivos[0], /^Prontidão \d+/); assert.match(r.limite, /não substitui avaliação médica/); assert.match(r.hipotese, /Regra do RAC/);
 });
 test("prontidão média: treino leve ou moderado; prontidão baixa: descanso", () => {
   const medio = N.sauRecomendacao(dias((i) => i === 0 ? { vfc: { noite: 44 }, fcRepouso: 54, sono: { total: 6.5 * 3600, nota: 70 }, bbMax: 60 } : {}), MES, HOJE);

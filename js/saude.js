@@ -161,8 +161,9 @@
     try{chamada=Promise.resolve(racIA("saude","saude.pergunta",{texto:"pergunta: "+q+"\n"+fatos,imagens:[]},{data:hoje},chave))}catch(e){return Promise.resolve({ok:false,msg:"Falhou antes de enviar; nada saiu do navegador e nada foi cobrado."})}
     return chamada.then(function(x){var res=x&&x.resultado;
       if(!(x&&x.ok&&x.modo==="REAL"&&res&&!res._demo&&typeof res.resposta==="string"&&x.id))return {ok:false,msg:(x&&x.erro&&x.erro.mensagem)||(x&&x.mensagem)||"A IA não respondeu.",codigo:x&&x.erro&&x.erro.codigo};
-      var linha={tipo:"pergunta",ref:chave,pergunta:q,resultado:{resposta:res.resposta},criado:new Date().toISOString()};
-      return Promise.resolve().then(function(){return SB.from("saude_ia").insert({tipo:"pergunta",ref:chave,pergunta:q,resultado:{resposta:res.resposta},modelo:(x.consumo&&x.consumo.modelo)||"claude-haiku-5-5",ia_uso_id:x.id,chave:chave})}).then(sbOk)
+      var guarda={resposta:res.resposta};if(typeof res.geral==="string"&&res.geral)guarda.geral=res.geral;
+      var linha={tipo:"pergunta",ref:chave,pergunta:q,resultado:guarda,criado:new Date().toISOString()};
+      return Promise.resolve().then(function(){return SB.from("saude_ia").insert({tipo:"pergunta",ref:chave,pergunta:q,resultado:guarda,modelo:(x.consumo&&x.consumo.modelo)||"claude-haiku-5-5",ia_uso_id:x.id,chave:chave})}).then(sbOk)
         .then(function(){return {ok:true,linha:linha,guardada:true,custo:x.consumo&&x.consumo.estimado_rac_usd}},function(e){logErro("Saúde (guardar pergunta)",e);return {ok:true,linha:linha,guardada:false}})},
       function(e){return {ok:false,msg:"Não consegui falar com a IA ("+(e&&e.message||e)+"). Se a chamada saiu, ela fica registrada nos Custos de IA e não será repetida sozinha."}})}
   function rotaCores(rota){var vels=rota.map(function(p){return p[2]||0}).filter(function(v){return v>0}).sort(function(a2,b2){return a2-b2});

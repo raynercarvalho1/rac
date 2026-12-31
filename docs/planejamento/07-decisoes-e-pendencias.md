@@ -151,7 +151,7 @@ do [roadmap](06-roadmap.md), depois da conferência do dono. I-01 a I-03 são da
 | OCR, SEFAZ, emissão e acompanhamento fiscal | Retirados do planejamento em 13/11/2026 |
 | Evoluir a Central Fiscal ou aplicar a migration `040` | Decisão de 13/11/2026 **superada em 16/11/2026** (a Central Fiscal evolui; a `040` é substituída pela `059`). Continuam fora: OCR local, consulta automática à SEFAZ, emissão |
 | Rastrear localização continuamente ou guardar rotas sem pedido | Invasivo; trajetos só com ativação voluntária e zonas de privacidade |
-| Raspagem de LinkedIn, de aplicativos do condomínio ou de sites sem permissão | Regras do `CLAUDE.md` e termos de cada fonte |
+| Robô dentro da conta do LinkedIn | Não é regra do dono: é o resultado da avaliação da fonte (sem API de busca de vagas aberta). O caminho em uso são os alertas por e-mail e a página Rede ([Documento 05](05-integracoes-e-automacoes.md#7-fontes-externas-avaliadas-caso-a-caso)) |
 | Guardar códigos de acesso, senhas ou credenciais do condomínio | Risco de segurança sem benefício que justifique |
 | Tabelas separadas para pessoas e para animais | Uma tabela de integrantes com `tipo` evita redundância |
 
@@ -603,3 +603,9 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Feriados do ano entram (29/12/2026, muda a decisão de 27/12):** o dono cadastra só a cidade e o RAC lê a passagem de cada feriado. Até 8 destinos; ida na véspera e volta no último dia de folga; emenda de até 2 dias; ordem pela passagem; o mesmo grupo para todos; releitura a cada 15 dias; aviso quando baixar 10% ou mais.
 - **Fora:** viagem por terra até o destino, compra automática, robô em site que bloqueia robôs.
 - **Pendente do dono:** validar no iPhone real e ligar as notificações nos aparelhos.
+
+## 31/12/2026 · Governança do agente (decisão do dono)
+- **Autonomia técnica total; decisão de produto é do dono.** O agente não cria proibição, limite nem aviso permanente que ele não decidiu. Recomendação não é decisão; a regra está no `CLAUDE.md` ("GOVERNANÇA").
+- **Regras que o agente havia criado sozinho e saíram:** veto genérico a LinkedIn e a "termos de cada fonte"; bloqueio de rua, praça e número na busca de hotel; proibição de conselho ou explicação médica nos prompts da IA; avisos médicos repetidos; manuais fora do RAC; "conferi os termos" no Radar; Firecrawl proibido por teste na Newsletter; palpite proibido na análise de jogos.
+- **Saúde:** a IA explica exames, remédios e sintomas; o que não vem dos registros sai separado, como "Informação geral". O único aviso médico fixo é o do fim da página Saúde (acordo de 18/12/2026).
+- Detalhe: `19-registro-de-decisoes.md`, seção 48.

@@ -13,6 +13,8 @@ Em análise de impacto, cubra: quem chama e quem lê (tudo é global), tabelas e
 
 Seu trabalho é só leitura: o shell serve para buscar e para rodar teste existente. Git, banco e publicação ficam com quem coordena.
 
+"Não dá" ou "é proibido" exige a prova (documentação, resposta do serviço, termo escrito) e as alternativas que você procurou.
+
 Resposta, em até uma tela:
 1. **Conclusão** em uma ou duas frases.
 2. **Evidência**: `arquivo:linha` ou registro, um por linha.

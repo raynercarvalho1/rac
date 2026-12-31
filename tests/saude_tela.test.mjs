@@ -352,7 +352,7 @@ const IA_DIA = (ref, linha = "Noite de 7.5 h e VFC estável: bom dia para treina
 test("Saúde · Hoje: Resumo da manhã mostra o de hoje (ou o último, com a data), estados vazio e erro, e some com valores ocultos", async () => {
   const c = tela({ ia: [IA_DIA(HOJE)] }); await abrir(c); await pausa(30);
   const r = cartao(c.root, "Resumo da manhã"); assert.ok(r, "o cartão aparece no Hoje");
-  assert.match(texto(r), /Noite de 7\.5 h e VFC estável/); assert.match(texto(r), /Para hoje: Treino moderado\./); assert.match(texto(r), /não é orientação médica/); assert.ok(!/Resumo de/.test(texto(r)));
+  assert.match(texto(r), /Noite de 7\.5 h e VFC estável/); assert.match(texto(r), /Para hoje: Treino moderado\./); assert.match(texto(r), /Escrito pela IA/); assert.doesNotMatch(texto(r), /orientação médica/, "aviso médico só no rodapé da página"); assert.ok(!/Resumo de/.test(texto(r)));
   const velho = tela({ ia: [IA_DIA(dia(-1))] }); await abrir(velho); await pausa(30);
   assert.match(texto(cartao(velho.root, "Resumo da manhã")), new RegExp("Resumo de " + dia(-1).slice(8, 10) + "/" + dia(-1).slice(5, 7)));
   const vazio = tela(); await abrir(vazio); await pausa(30); assert.match(texto(cartao(vazio.root, "Resumo da manhã")), /a partir das 6h/);
@@ -364,7 +364,7 @@ test("Saúde · Hoje: Resumo da manhã mostra o de hoje (ou o último, com a dat
 
 test("Saúde · Pergunte à IA: uma chamada por toque, só números vão junto, só resposta REAL é guardada (com a chamada), lista das 10 últimas", async () => {
   const enviados = [];
-  const racIA = (m, a, e, ctx, k) => { enviados.push({ m, a, e, ctx, k }); return Promise.resolve(enviados.length === 1 ? { ok: true, modo: "REAL", id: "uso-1", resultado: { resposta: "Sua média foi boa." }, consumo: { modelo: "claude-haiku-5-5", estimado_rac_usd: 0.0004 } } : { ok: false, modo: "DEMO", erro: { codigo: "sem_real", mensagem: "IA indisponível." } }); };
+  const racIA = (m, a, e, ctx, k) => { enviados.push({ m, a, e, ctx, k }); return Promise.resolve(enviados.length === 1 ? { ok: true, modo: "REAL", id: "uso-1", resultado: { resposta: "Sua média foi boa.", geral: "Adultos costumam dormir de 7 a 9 h." }, consumo: { modelo: "claude-haiku-5-5", estimado_rac_usd: 0.0004 } } : { ok: false, modo: "DEMO", erro: { codigo: "sem_real", mensagem: "IA indisponível." } }); };
   const antigas = [{ tipo: "pergunta", ref: "k-antiga-1", pergunta: "Dormi bem?", resultado: { resposta: "Sim, na média." }, criado: dia(-2) + "T10:00:00Z" }];
   const c = tela({ ia: antigas, extra: { racIA, iaNovaChave: () => "chave-teste-0001" } }); await abrir(c); await pausa(30);
   const p = cartao(c.root, "Pergunte à IA"); assert.ok(p); assert.match(texto(p), /Dormi bem\? Sim, na média\./);
@@ -376,8 +376,8 @@ test("Saúde · Pergunte à IA: uma chamada por toque, só números vão junto, 
   assert.match(e.e.texto, /^pergunta: Estou treinando o suficiente\? responda\n/, "a pergunta numa linha só, no começo"); assert.match(e.e.texto, /^media_30_dias: /m); assert.deepEqual(js(e.e.imagens), []);
   assert.ok(!/Treino \d|local|Parque/i.test(e.e.texto), "nenhum nome de treino nem local");
   const ins = c.banco.escritas().filter((x) => x.t === "saude_ia").map((x) => x.ops.find((o) => o[0] === "insert")[1]);
-  assert.deepEqual(js(ins), [{ tipo: "pergunta", ref: "chave-teste-0001", pergunta: "Estou treinando o suficiente? responda", resultado: { resposta: "Sua média foi boa." }, modelo: "claude-haiku-5-5", ia_uso_id: "uso-1", chave: "chave-teste-0001" }]);
-  const p2 = cartao(c.root, "Pergunte à IA"); assert.match(texto(p2), /Sua média foi boa\./); assert.equal(ta.value, "");
+  assert.deepEqual(js(ins), [{ tipo: "pergunta", ref: "chave-teste-0001", pergunta: "Estou treinando o suficiente? responda", resultado: { resposta: "Sua média foi boa.", geral: "Adultos costumam dormir de 7 a 9 h." }, modelo: "claude-haiku-5-5", ia_uso_id: "uso-1", chave: "chave-teste-0001" }]);
+  const p2 = cartao(c.root, "Pergunte à IA"); assert.match(texto(p2), /Sua média foi boa\. Informação geral, não é dado seu Adultos costumam/); assert.equal(ta.value, "");
   ta.value = "E o sono?"; botao(p2, "Perguntar").onclick(); await pausa(30);
   assert.equal(enviados.length, 2); assert.match(texto(p2), /IA indisponível/); assert.equal(c.banco.escritas().filter((x) => x.t === "saude_ia").length, 1, "DEMO nunca é guardado");
 });

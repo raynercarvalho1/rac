@@ -16,7 +16,7 @@ O arquivo digital da história da família: fotos, vídeos, momentos, lugares e 
 - Volume previsto (dono): ~300 fotos e ~100 vídeos por ano (≈ 18 GB/ano com vídeo 4K; ≈ US$ 0,12/mês no fim do 1º ano).
 
 ## 3. Não é desta entrega
-Identificação de pessoas por IA (etapa 4, com decisão própria de privacidade; a IA do RAC não identifica rostos: teria de rodar no aparelho); importar do iCloud ou Google Fotos; mover os arquivos dos outros módulos (plano separado: backups → Família/Compras/Captura → notas fiscais); converter vídeo; link público; edição de imagem; widget na Minha Casa e provedor da Timeline/Busca do RAC (próximo lote, por `js/prov.js`).
+Identificação de pessoas por IA (etapa 4, ainda não pedida; o Claude não reconhece pessoas pelo rosto, então o caminho é um modelo que rode no aparelho e agrupe os rostos para o dono dar o nome); importar do iCloud ou Google Fotos; mover os arquivos dos outros módulos (plano separado: backups → Família/Compras/Captura → notas fiscais); converter vídeo; link público; edição de imagem; widget na Minha Casa e provedor da Timeline/Busca do RAC (próximo lote, por `js/prov.js`).
 
 ## 4. Anti-objetivos (reprovam a entrega mesmo funcionando)
 Bucket público ou URL permanente; chave do R2 no navegador; original substituído por versão comprimida; arquivo pela metade aparecendo como pronto; localização exibida sem escolha; a Fernanda enxergando dados pessoais de outros módulos; texto cortado ou rolagem lateral no iPhone; a experiência atual da Fernanda nos outros módulos alterada.

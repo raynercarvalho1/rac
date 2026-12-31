@@ -16,7 +16,7 @@ Ordem: 022 → 033 → 037 → 038 → **043**. Se alguma dessas rodar de novo d
 | Tabela | Para que serve |
 |---|---|
 | `radar_config` | configuração privada do dono (hoje: `cep_padrao`, só 8 dígitos). **O CEP não está em nenhum arquivo do repositório.** |
-| `radar_lojas` | fontes: nome, domínio (só o host), tipo, fonte padrão, `coleta_permitida` (só depois de conferir os termos), se o frete é calculável |
+| `radar_lojas` | fontes: nome, domínio (só o host), tipo, fonte padrão, `coleta_permitida` (o dono liga por loja; o robots.txt é sempre respeitado), se o frete é calculável |
 | `radar_itens` | o produto: nome, marca, modelo, variante, apresentação, GTIN/EAN, origem `comprado` ou `monitorado` |
 | `radar_ofertas` | o item numa loja: link `https://`, vendedor, código na loja, **equivalência** (+ evidências e quem decidiu), situação |
 | `radar_precos` | **histórico só de acréscimo** das observações (ver abaixo) |

@@ -235,7 +235,7 @@ conferência REAL simulada e funcionamento sem internet. `tests/seguranca.test.m
 
 ## Limitações
 
-- O resumo (com ou sem IA) vem do título e do trecho do RSS: não há texto completo (de propósito, sem raspagem).
+- O resumo (com ou sem IA) vem do título e do trecho do RSS: não há texto completo hoje (as opções estão em `docs/planejamento/05-integracoes-e-automacoes.md`, seção 7).
 - O agrupamento não junta matérias em línguas diferentes (o mesmo fato em inglês e em português fica em dois grupos).
 - Categorias por palavras-chave erram às vezes; as etiquetas secundárias e os pesos ajudam a compensar.
 - O GitHub pode atrasar ou pular o agendamento; a coleta tenta de hora em hora dentro do turno (ver "Coleta por turno") e o

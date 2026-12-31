@@ -179,22 +179,21 @@
 
   /* ---------- lojas ---------- */
   function rtAbaLojas(corpo){
-    var d=RT.d,p=h("div",{class:"panel"},h("h2",{text:"Lojas"}),h("p",{class:"sub",text:"O domínio libera a leitura automática de páginas dessa loja. “Coleta automática” só deve ser marcada depois de você conferir os termos da loja; o robots.txt é sempre respeitado e nada de captcha ou login é contornado."}));
+    var d=RT.d,p=h("div",{class:"panel"},h("h2",{text:"Lojas"}),h("p",{class:"sub",text:"O domínio libera a leitura automática de páginas dessa loja. “Coleta automática” faz o RAC ler o preço sozinho; o robots.txt da loja é sempre respeitado e nada de captcha ou login é contornado."}));
     var f={nome:rtIn("","Nome da loja"),dominio:rtIn("","Domínio (ex.: loja.com.br)"),tipo:rtSel(RT_TIPOS_LOJA,"varejo"),coleta:h("input",{type:"checkbox"})};
-    var stL=rtMsg();p.appendChild(rtDet("nova-loja","＋ Nova loja",h("div",{class:"rtform"},rtCampo("Nome",f.nome),rtCampo("Domínio",f.dominio),rtCampo("Tipo",f.tipo),h("label",{class:"rtchk"},f.coleta," Coleta automática liberada (conferi os termos)"),
+    var stL=rtMsg();p.appendChild(rtDet("nova-loja","＋ Nova loja",h("div",{class:"rtform"},rtCampo("Nome",f.nome),rtCampo("Domínio",f.dominio),rtCampo("Tipo",f.tipo),h("label",{class:"rtchk"},f.coleta," Coleta automática"),
       rtBotao("Cadastrar loja",function(){rtFeito(rtSalvarLoja(RT.sb,{nome:f.nome.value,dominio:f.dominio.value,tipo:f.tipo.value,coleta_permitida:f.coleta.checked}),"Loja cadastrada.",stL,"nova-loja")},"pri"),stL)));
     if(!d.lojas.length)p.appendChild(h("p",{class:"empty",text:"Nenhuma loja ainda."}));
     d.lojas.forEach(function(l){var c=h("div",{class:"rtlinha"},h("b",{text:l.nome}),h("span",{class:"sub",text:(l.dominio||"sem domínio")+" · "+(l.coleta_permitida?"coleta liberada":"só manual")+(rtBarrada(l.dominio)?" · coleta automática indisponível: "+rtBarrada(l.dominio):"")}));
       c.appendChild(rtBotao(l.coleta_permitida?"Desligar coleta":"Liberar coleta",function(){if(!l.coleta_permitida&&!l.dominio){rtAvisar("Cadastre o domínio antes de liberar a coleta.");return}
         if(!l.coleta_permitida&&rtBarrada(l.dominio)){rtAvisar("Coleta automática não disponível para "+l.nome+": "+rtBarrada(l.dominio)+". Os preços dessa loja continuam manuais.");return}
-        if(!l.coleta_permitida&&typeof confirm==="function"&&!confirm("Você conferiu os termos de uso de "+l.nome+" e aceita a coleta automática? O robots.txt continua sendo respeitado."))return;
         rtFeito(Promise.resolve(RT.sb.from("radar_lojas").update({coleta_permitida:!l.coleta_permitida,atualizado_em:new Date().toISOString()}).eq("id",l.id)).then(rtOk),"Loja atualizada.")}));
-      /* editar: nome, domínio e tipo. Domínio novo = termos novos: a coleta automática desliga e só volta se o dono liberar de novo */
+      /* editar: nome, domínio e tipo. Domínio novo é outro site: a coleta automática desliga e só volta se o dono liberar de novo */
       var ef={nome:rtIn(l.nome,"Nome da loja"),dominio:rtIn(l.dominio||"","Domínio (ex.: loja.com.br)"),tipo:rtSel(RT_TIPOS_LOJA,l.tipo||"varejo")},stE=rtMsg();
       c.appendChild(rtDet("editar-loja:"+l.id,"Editar",h("div",{class:"rtform"},rtCampo("Nome",ef.nome),rtCampo("Domínio",ef.dominio),rtCampo("Tipo",ef.tipo),
-        h("p",{class:"sub",text:"Se mudar o domínio, a coleta automática é desligada até você liberar de novo (os termos da loja podem ser outros). As ofertas já cadastradas continuam com o link que têm."}),
+        h("p",{class:"sub",text:"Se mudar o domínio, a coleta automática é desligada até você liberar de novo. As ofertas já cadastradas continuam com o link que têm."}),
         rtBotao("Salvar alterações",function(){var novo=String(ef.dominio.value||"").trim().toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/[\/?#].*$/,""),mudou=novo!==String(l.dominio||"");
-          rtFeito(rtSalvarLoja(RT.sb,{nome:ef.nome.value,dominio:ef.dominio.value,tipo:ef.tipo.value,coleta_permitida:mudou?false:l.coleta_permitida},l.id),mudou&&l.coleta_permitida?"Loja atualizada. O domínio mudou: a coleta automática foi desligada; libere de novo depois de conferir os termos.":"Loja atualizada.",stE,"editar-loja:"+l.id)},"pri"),stE)));
+          rtFeito(rtSalvarLoja(RT.sb,{nome:ef.nome.value,dominio:ef.dominio.value,tipo:ef.tipo.value,coleta_permitida:mudou?false:l.coleta_permitida},l.id),mudou&&l.coleta_permitida?"Loja atualizada. O domínio mudou: a coleta automática foi desligada; libere de novo se quiser.":"Loja atualizada.",stE,"editar-loja:"+l.id)},"pri"),stE)));
       if(!d.ofertas.some(function(o){return o.loja_id===l.id}))c.appendChild(rtBotao("Excluir",function(){if(typeof confirm==="function"&&!confirm("Excluir a loja "+l.nome+"? Só é possível enquanto não houver ofertas ligadas a ela."))return;rtFeito(rtExcluir(RT.sb,"radar_lojas",l.id),"Loja excluída.")},"danger"));
       else c.appendChild(h("p",{class:"sub",text:"Para excluir esta loja, antes exclua ou troque as "+d.ofertas.filter(function(o){return o.loja_id===l.id}).length+" oferta(s) ligadas a ela (o histórico de preços nunca é apagado). Dá para desligar a coleta ou editar a loja."}));
       p.appendChild(c)});

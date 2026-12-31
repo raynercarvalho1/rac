@@ -4616,3 +4616,22 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - O dono liga a automação ao abrir o Notas e usa por alguns dias.
+
+## 31/12/2026 · Governança do agente e restrições que o dono não decidiu
+
+### 1. O que fizemos
+
+- Auditoria das sessões e revisão de regras, agentes, prompts, código, testes e documentos, a pedido do dono.
+- `CLAUDE.md`: saiu o veto ao LinkedIn e entrou a seção GOVERNANÇA; quatro linhas repetidas saíram para manter o teto de 20 KB. Agentes de revisão, segurança e investigação ajustados.
+- RAC Knowledge: regra e decisão de produto novas precisam dizer quem decidiu (dono ou agente); o CI confere.
+- Saúde: a IA pode explicar exames, remédios e sintomas; a informação geral sai separada dos números da pessoa; ficou um aviso médico só, no fim da página.
+- Viagens: a busca de hotel aceita bairro, praça, avenida, endereço e CEP. Documentos: "Achar o manual" na nota e na garantia. Radar: a coleta liga sem o "conferi os termos".
+- Fontes externas com avaliação própria no Documento 05, seção 7.
+
+### 2. O que estamos fazendo
+
+- PR do lote com o CI completo; depois do merge, publicação das funções `rac-ia` e `viagens` e do site 2026-12-31.3. Sem migration.
+
+### 3. O que vamos fazer
+
+- O dono testa no iPhone uma pergunta de saúde, uma busca de hotel por bairro e o "Achar o manual".

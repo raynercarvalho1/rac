@@ -21,6 +21,9 @@ export const DIR = path.join(RAIZ, "docs/conhecimento/registros"), INDICE = path
 
 const hash = (t) => createHash("sha256").update(t.replace(/\r\n/g, "\n")).digest("hex");
 
+const QUEM = 'diga em "origem" quem decidiu ("dono, <pedido>" ou "agente, recomendação")';
+export const semDono = (i) => i.data_ref >= "2026-12-31" && (i.tipo === "regra" || (i.tipo === "decisao" && i.categoria === "produto")) && !/\b(dono|agente)\b/i.test(i.origem || "");
+const doAgente = (i) => /^agente\b/i.test(i.origem || "") ? " (recomendação do agente: pode ser revista)" : "";
 /* lê todos os .md; devolve { itens (com hash), problemas } */
 export function lerTudo(dir = DIR) {
   const itens = [], problemas = [];
@@ -36,6 +39,8 @@ export function lerTudo(dir = DIR) {
       itens.push({ ...r.reg, hash: hash(texto) });
     }
   }
+  /* governança (dono, 31/12/2026): regra e decisão de produto dizem quem decidiu, para recomendação do agente não virar regra do dono */
+  for (const i of itens) if (semDono(i)) problemas.push(`${i.ref}: ${QUEM}`);
   const refs = new Set(itens.map((i) => i.ref));
   for (const i of itens) for (const x of i.relacionados) if (!refs.has(x)) problemas.push(`${i.ref}: relacionado inexistente (${x})`);
   itens.sort((a, b) => a.ref.localeCompare(b.ref));
@@ -53,6 +58,7 @@ export function criar(a, dir = DIR, arq = INDICE) {
     relacionados: String(a.relacionados || "").split(",").map((x) => x.trim()).filter(Boolean), conteudo: a.conteudo || "", motivo: a.motivo || "", causa: a.causa || "", solucao: a.solucao || "", prevencao: a.prevencao || "" };
   const slug = a.nome || N.knSlug(reg.titulo || ""), p = N.knValidar(reg);
   if (!/^[a-z0-9][a-z0-9._-]{2,100}$/.test(slug) || slug.includes("..")) p.push("nome do arquivo inválido (minúsculas, números, ponto, hífen e sublinhado; sem barra)");   // o comando é liberado em .claude/settings.json: nunca escreve fora de docs/conhecimento
+  if (semDono(reg)) p.push(QUEM);
   if (p.length) return { ok: false, msg: "Não criei: " + p.join("; ") };
   const f = path.join(dir, String(reg.tipo), slug + ".md");
   if (fs.existsSync(f)) return { ok: false, msg: `Já existe ${reg.tipo}/${slug}: edite o arquivo (e rode "indice") ou use --nome` };
@@ -126,7 +132,7 @@ function antes(itens, tarefa, opc = {}) {
   if (opc.completo) return antesCompleto(itens, tarefa);
   const sup = superados(itens), at = itens.filter((i) => i.estado === "ativo" && !sup.has(i.ref)), palavras = palavrasDe(tarefa), sai = [];
   sai.push("# RAC Knowledge · antes de implementar (compacto: `ver <ref>` abre um registro inteiro; `--completo` traz tudo)\n");
-  sai.push("## Regras permanentes (uma linha cada; o texto completo está no CLAUDE.md e em `ver regra/...`)\n" + (at.filter((i) => i.tipo === "regra").map((i) => `- [${i.ref}] ${i.titulo}`).join("\n") || "(nenhuma)"));
+  sai.push("## Regras permanentes (uma linha cada; o texto completo está no CLAUDE.md e em `ver regra/...`)\n" + (at.filter((i) => i.tipo === "regra").map((i) => `- [${i.ref}] ${i.titulo}${doAgente(i)}`).join("\n") || "(nenhuma)"));
   /* estado vigente: o mais pertinente à tarefa e o mais recente (o que foi substituído fica de fora) */
   const estados = at.filter((i) => i.tipo === "estado"), porTarefa = pontuar(estados, palavras).slice(0, 3).map((e) => e[0]), recentes = [...estados].sort((a, b) => String(b.data_ref).localeCompare(String(a.data_ref))).slice(0, 2), ve = [...new Set([...porTarefa, ...recentes])];
   sai.push("\n## Estado vigente (substituídos omitidos: " + [...sup.keys()].filter((r) => r.startsWith("estado/")).length + ")\n" + (ve.map((i) => `- [${i.ref}] ${i.titulo}\n  ${resumo(i, 420)}`).join("\n") || "(nenhum)"));
@@ -134,7 +140,7 @@ function antes(itens, tarefa, opc = {}) {
   /* erros e outros são ranqueados à parte (erro registrado não pode ficar escondido atrás de decisão); em cada grupo, só o que chega a 45% da melhor pontuação */
   const grupo = (l, max) => { const topo = l.length ? l[0][1] : 0; return l.filter((e) => e[1] >= topo * 0.45).slice(0, max).map((e) => e[0]); };
   const rel = [...grupo(pont.filter((e) => e[0].tipo === "erro"), 4), ...grupo(pont.filter((e) => e[0].tipo !== "erro"), 5)];
-  sai.push("\n## Relacionados à tarefa: erros, depois decisões e procedimentos (" + rel.length + " de " + pont.length + " encontrados)\n" + (rel.length ? rel.map((i) => `- [${i.ref}] ${i.titulo}\n  ${resumo(i, 380)}`).join("\n") : tarefa ? "(nada encontrado para: " + palavras.join(", ") + ")" : "(passe a tarefa entre aspas)"));
+  sai.push("\n## Relacionados à tarefa: erros, depois decisões e procedimentos (" + rel.length + " de " + pont.length + " encontrados)\n" + (rel.length ? rel.map((i) => `- [${i.ref}] ${i.titulo}${doAgente(i)}\n  ${resumo(i, 380)}`).join("\n") : tarefa ? "(nada encontrado para: " + palavras.join(", ") + ")" : "(passe a tarefa entre aspas)"));
   const fontes = [...new Set([...rel, ...ve].flatMap((i) => [...resumo(i, 4000).matchAll(/\b(docs\/[A-Za-z0-9_./-]+\.md)/g)].map((m) => m[1])))].slice(0, 6);
   if (fontes.length) sai.push("\n## Documentos citados por esses registros\n" + fontes.map((f) => "- " + f).join("\n"));
   const mapa = linhasDoMapa(palavras); if (mapa.length) sai.push("\n## Mapa (docs/mapa.md, só as linhas pertinentes)\n" + mapa.map((m) => `- (linha ${m.k}) ` + m.l.replace(/\s+/g, " ").slice(0, 600)).join("\n"));

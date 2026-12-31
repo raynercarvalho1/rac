@@ -17,7 +17,7 @@ test("ação sinais.explicar: Haiku (modelo econômico), só dono, só REAL (sem
   assert.ok(A); assert.equal(A.modelo, "claude-haiku-5-5"); assert.deepEqual(A.papeis, ["dono"]); assert.equal(A.real, true); assert.equal(A.modulo, "sinais"); assert.equal(A.imagensMax, 0);
   assert.ok(A.textoMax <= 5000 && A.maxTokens <= 2000); assert.deepEqual(A.contexto, { data: "texto" });
   assert.equal(temDemo("sinais.explicar"), false, "sem demonstração: em DEMO a função responde sem_real e nada é cobrado");
-  assert.match(A.sistema, /HIPÓTESES/); assert.match(A.sistema, /não invente/i); assert.match(A.sistema, /diagnósticos/);
+  assert.match(A.sistema, /HIPÓTESES/); assert.match(A.sistema, /não invente/i); assert.match(A.sistema, /Informação não é diagnóstico/);
   assert.equal(A.esquema.additionalProperties, false); assert.deepEqual(A.esquema.required, ["resumo", "sinais", "relacoes", "sugestao"]);
   const p = montarPedido(A, ENTRADA, { data: HOJE }); assert.match(p.conteudo[p.conteudo.length - 1].text, /<dados>[\s\S]*<fato id="f01"[\s\S]*<\/dados>/, "o conteúdo vai como dado, entre <dados>");
 });

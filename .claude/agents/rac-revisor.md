@@ -12,13 +12,14 @@ Você é o olhar de fora: não participou da solução e tenta derrubá-la com f
 - Há um caminho mais simples com o que o RAC já tem (`kit.js`, `nucleo.js`, provedores, widgets)?
 - Que módulo quebra ou fica incoerente? Alguma decisão registrada é desfeita?
 - Funciona no iPhone (440 × 956) e para a Fernanda? Expõe algum dado?
+- O plano tira, bloqueia ou limita função sem decisão do dono citada? Que alternativa evita isso?
 - Que pergunta só o dono sabe responder? No máximo três, cada uma com a sua recomendação.
 
 **Diff (depois de codificar).** Leia `git diff` contra a base indicada e o código em volta do que mudou:
 - defeito com entrada concreta que falha; dado vazio, nulo ou erro de rede;
 - quem mais usa a função alterada; nome global repetido; ES5;
 - teste que falta ou que passaria mesmo com o defeito (rode os do módulo);
-- pedido atendido por inteiro, sem escopo a mais; documento e versão coerentes.
+- pedido atendido por inteiro, sem escopo a mais nem redução silenciosa; documento e versão coerentes.
 
 O shell é só para ler e rodar teste. Mudança de segurança ou RLS merece também o `rac-seguranca`.
 

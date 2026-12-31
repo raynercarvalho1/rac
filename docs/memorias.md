@@ -43,7 +43,7 @@ Responde se cada Secret existe (sim/não, nunca o valor), o CORS do bucket para 
 Cloudflare → R2 → `rac-arquivos` → Settings → CORS: origem `https://raynercarvalho.com.br`, métodos `GET`, `PUT`, `HEAD`, cabeçalho permitido `content-type`, cabeçalho exposto `ETag`.
 
 ## Fora desta entrega
-Reconhecimento de rostos por IA (etapa 4, decisão própria de privacidade), importar do iCloud/Google Fotos, mover os arquivos dos outros módulos para o R2 (plano: backups → Família/Compras/Captura → notas fiscais), conversão de vídeo, link público, widget na Minha Casa e provedor da Timeline/Busca. A capacidade inicial planejada continua sendo 100 GB; isso é uma meta de dimensionamento, não um pacote fixo contratado.
+Reconhecimento de rostos por IA (etapa 4; caminho técnico em `docs/planejamento/23-rac-memorias.md`, seção 3), importar do iCloud/Google Fotos, mover os arquivos dos outros módulos para o R2 (plano: backups → Família/Compras/Captura → notas fiscais), conversão de vídeo, link público, widget na Minha Casa e provedor da Timeline/Busca. A capacidade inicial planejada continua sendo 100 GB; isso é uma meta de dimensionamento, não um pacote fixo contratado.
 
 
 ## Atualização 02/12/2026 · migration 075 (aplicada)

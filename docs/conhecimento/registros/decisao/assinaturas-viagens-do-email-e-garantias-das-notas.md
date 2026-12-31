@@ -13,4 +13,4 @@ Assinaturas: NUCLEO.assDetectar agrupa por domínio os recibos do cache do Inbox
 
 ## Motivo
 
-O dono tirou cartão e finanças das automações; o valor e a data lidos do texto têm dúvida, então ficam como sugestão confirmada por toque, e a garantia de 1 ano é estimativa. O cartão do e-mail fica na Agenda (tudo é data) e só para o dono; as garantias ficam nos Documentos para o dono e a casa. Manuais ficaram de fora: não há fonte sem raspar sites.
+O dono tirou cartão e finanças das automações; o valor e a data lidos do texto têm dúvida, então ficam como sugestão confirmada por toque, e a garantia de 1 ano é estimativa. O cartão do e-mail fica na Agenda (tudo é data) e só para o dono; as garantias ficam nos Documentos para o dono e a casa. Manuais: em 31/12/2026 entraram por busca ("Achar o manual"); a exclusão tinha sido do agente, não do dono.

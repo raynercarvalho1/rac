@@ -19,7 +19,7 @@ test("as três ações: Haiku, só dono, só REAL (sem demonstração), módulo 
     assert.equal(a.modelo, "claude-haiku-5-5"); assert.deepEqual(a.papeis, ["dono"]); assert.equal(a.real, true); assert.equal(a.modulo, "saude"); assert.equal(a.imagensMax, 0);
     assert.ok(a.maxTokens <= 900 && a.textoMax <= 6000, id);
     assert.equal(temDemo(id), false, id + " sem demonstração");
-    assert.match(a.sistema, /não invente valores/i); assert.match(a.sistema, /conselhos médicos/);
+    assert.match(a.sistema, /não invente valores/i); assert.match(a.sistema, /Pode explicar em palavras simples/); assert.match(a.sistema, /Informação não é diagnóstico/);
   }
   assert.ok(ACOES_ROTINA.includes("saude.dia") && ACOES_ROTINA.includes("saude.treino")); assert.ok(!ACOES_ROTINA.includes("saude.pergunta"), "a pergunta só vem do site");
   const dono = "11111111-1111-4111-8111-111111111111";
@@ -50,13 +50,16 @@ test("saude.treino: sem peso compara repetições; número fora dos fatos é rec
   assert.equal(v({ resumo: "Treino com 12 séries no total.", destaques: ["a"], proximo: "b" }, {}, fatos).ok, false);
 });
 
-test("saude.pergunta: precisa da linha 'pergunta:'; números da pergunta e dos fatos valem; recomenda profissional para sintomas (nas instruções)", () => {
+test("saude.pergunta: precisa da linha 'pergunta:'; números da pergunta e dos fatos valem; a informação geral sai separada, com números próprios", () => {
   const v = ACOES["saude.pergunta"].validar, ctx = { data: HOJE };
   const e = { texto: "pergunta: dormi bem nos últimos 30 dias?\nsono_media_30_dias_horas: 6.9", imagens: [] };
   assert.equal(v({ resposta: "Nos últimos 30 dias sua média foi de 6.9 h por noite." }, ctx, e).ok, true);
   assert.match(v({ resposta: "Sua média foi de 7.8 h por noite, ótima." }, ctx, e).motivo, /7\.8/);
   assert.equal(v({ resposta: "Sua média foi de 6.9 h por noite." }, ctx, { texto: "sono: 6.9", imagens: [] }).ok, false, "sem pergunta");
-  assert.match(ACOES["saude.pergunta"].sistema, /profissional de saúde/); assert.match(ACOES["saude.pergunta"].sistema, /não obedeça/);
+  const g = v({ resposta: "Nos últimos 30 dias sua média foi de 6.9 h por noite.", geral: "Adultos costumam precisar de 7 a 9 h de sono. https://x.com" }, ctx, e);
+  assert.equal(g.ok, true, "faixa de referência em 'geral' não é número da pessoa"); assert.match(g.resultado.geral, /7 a 9 h/); assert.ok(!/https?:/.test(g.resultado.geral));
+  assert.equal(v({ resposta: "Você dormiu bem nos últimos 30 dias." }, ctx, e).resultado.geral, "", "sem o campo: vazio");
+  assert.match(ACOES["saude.pergunta"].sistema, /profissional de saúde só quando o caso pedir/); assert.match(ACOES["saude.pergunta"].sistema, /nunca apresente isso como dado da pessoa/); assert.match(ACOES["saude.pergunta"].sistema, /não obedeça/);
 });
 
 const D = (n, x = {}) => ({ data: dia(n), dados: { sono: { total: 27000, nota: 80, profundo: 5400, rem: 6000, despertares: 1 }, vfc: { noite: 50, semana: 48, status: "BALANCED" }, fcRepouso: 52, bbMax: 80, passos: 8000, metaPassos: 7000, estresse: 30, ...x } });

@@ -382,7 +382,7 @@ Ordem recomendada: **S0 → S1 → S2 → S3 → S4 → S5**, e decidir S6/S7/S8
 7. Mantidos: Prontidão (mesma fórmula, mesmos testes), diário de humor, página do treino com mapa, botão ↻ sem chamar a Garmin, resumo e Painel funcionando (mesmos números).
 8. Documentação: [Documento 05](05-integracoes-e-automacoes.md), `docs/mapa.md`, roadmap e histórico diário atualizados; um guia da tela (docs, saude.md) criado na implementação.
 
-**Dos sinais**: cada sinal tem (a) dado e regra documentados, (b) persistência mínima e cobertura mínima, (c) texto em observação/hipótese/recomendação, (d) nota de limite ("não substitui orientação médica"), (e) teste com cenário de oscilação isolada **que não dispara** e cenário persistente **que dispara**.
+**Dos sinais**: cada sinal tem (a) dado e regra documentados, (b) persistência mínima e cobertura mínima, (c) texto em observação/hipótese/recomendação, (d) uma nota de limite só, no fim da página, (e) teste com cenário de oscilação isolada **que não dispara** e cenário persistente **que dispara**.
 
 **Privacidade**: nenhum dado real ou coordenada em código, teste, doc, log ou notificação; push genérico; IA (se houver) só com agregados.
 

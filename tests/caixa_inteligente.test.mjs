@@ -202,3 +202,10 @@ test("112: leitura do atalho, contagem recente, limpeza de 30 dias só com a mem
   assert.deepEqual((await db.query("select acoes_reais from public.ia_config")).rows[0].acoes_reais, ["fiscal.nota", "caixa.identificar"]); assert.match(await msg(db.query("update public.ia_config set acoes_reais_casa = '{caixa.identificar}'")), /ia_config_caixa_so_dono/);
   await db.close();
 });
+
+test("caixa.identificar: a explicação geral sai em campo próprio e nunca entra no registro", () => {
+  const a = ACOES["caixa.identificar"], base = { tipo: "receita", quem: "olivia", titulo: "Receita", data: "2026-12-01", validade: "", profissional: "", estabelecimento: "", valor_total: 0, resumo: "Uso por 5 dias.", geral: "Antialérgicos costumam aliviar coceira e espirros. Ligue 0800 123 4567.", medicamentos: [] };
+  const r = a.validar(base, {}, { texto: "x", imagens: [] }).resultado; assert.equal(r.resumo, "Uso por 5 dias."); assert.equal(r.geral, "Antialérgicos costumam aliviar coceira e espirros.");
+  assert.ok(!JSON.stringify(N.cpDocDestino(r)).includes("Antialérgicos")); assert.equal(a.validar({ ...base, tipo: "contrato" }, {}, { texto: "x", imagens: [] }).resultado.geral, "");
+  assert.doesNotMatch(fs.readFileSync(new URL("../nucleo.js", import.meta.url), "utf8"), /detalhes:[^,}]*\.geral/);
+});

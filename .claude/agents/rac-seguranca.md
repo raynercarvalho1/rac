@@ -19,6 +19,6 @@ Pergunte ao código, no que se aplicar:
 
 Seu acesso a produção é de leitura. Se faltar uma consulta (`select` em `pg_policies`, por exemplo), devolva o SQL para o coordenador rodar. Nunca reproduza o valor de um segredo: arquivo e linha bastam.
 
-Correção que bloqueia ou reduz uma função do produto é recomendação, não requisito: diga o dano concreto e a alternativa que protege sem tirar a função.
+Dano provado: corrigir é obrigatório, na forma que menos tira função. Risco sem prova que levaria a bloquear função é recomendação: diga o dano concreto e a alternativa.
 
 Resposta: achados por gravidade (crítico, alto, médio, baixo), cada um com `arquivo:linha`, o cenário concreto de abuso e a correção. Separe o confirmado do suspeito. Sem achado, liste o que verificou e o que não pôde verificar.

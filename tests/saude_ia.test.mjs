@@ -17,7 +17,7 @@ test("as três ações: Haiku, só dono, só REAL (sem demonstração), módulo 
   for (const id of ["saude.dia", "saude.treino", "saude.pergunta"]) {
     const a = ACOES[id]; assert.ok(a, id);
     assert.equal(a.modelo, "claude-haiku-5-5"); assert.deepEqual(a.papeis, ["dono"]); assert.equal(a.real, true); assert.equal(a.modulo, "saude"); assert.equal(a.imagensMax, 0);
-    assert.ok(a.maxTokens <= 900 && a.textoMax <= 6000, id);
+    assert.ok(a.maxTokens <= (id === "saude.pergunta" ? 1500 : 900) && a.textoMax <= 6000, id);
     assert.equal(temDemo(id), false, id + " sem demonstração");
     assert.match(a.sistema, /não invente valores/i); assert.match(a.sistema, /Pode explicar em palavras simples/); assert.match(a.sistema, /Informação não é diagnóstico/);
   }

@@ -114,7 +114,7 @@
       function(e){btn.disabled=false;btn.removeAttribute("aria-busy");SGX.msg={tipo:"erro",titulo:"Não consegui guardar em Capturas",texto:String(e&&e.message||e).slice(0,160)};sgxDesenhar()})}
   function sgxRelacao(r,v){var nomes=r.sinais.map(function(id){var s=v.visiveis.filter(function(x){return x.id===id})[0];return s?s.titulo:""}).filter(Boolean);
     return h("div",{class:"rac-card cx-item sg-card"},h("div",{class:"cx-acoes"},rkSelo("aviso","Hipótese"),rkSelo("neutro","Entre "+r.sinais.length+" sinais")),h("p",{class:"rac-t-texto",text:r.texto}),
-      h("p",{class:"rac-t-legenda",text:"Sinais ligados: "+nomes.join(" + ")+" · regra: "+r.regra+". Não é diagnóstico nem causa comprovada."}))}
+      h("p",{class:"rac-t-legenda",text:"Sinais ligados: "+nomes.join(" + ")+" · regra: "+r.regra+"."}))}
   function sgxEscondidos(corpo,v,aba){var l=aba==="adiados"?v.ocultos.adiados:v.ocultos.dispensados;
     if(!l.length){corpo.appendChild(rkEstado("vazio",aba==="adiados"?"Nenhum sinal adiado.":"Nenhum sinal dispensado."));return}
     l.forEach(function(s){var b=rkBtn("sec","Voltar a mostrar");b.onclick=function(){sgxSalvar(NUCLEO.sgRestaurar(sgxPrefs(),s.id));SGX.msg={tipo:"ok",titulo:"Sinal de volta à lista"};sgxDesenhar()};

@@ -80,7 +80,7 @@ node scripts/conhecimento.mjs indice                       refaz o índice depoi
 node scripts/conhecimento.mjs verificar                    confere arquivos e índice (o teste do CI faz o mesmo)
 ```
 
-**Quem decidiu (31/12/2026):** regra e decisão de produto trazem em `origem` "dono, <pedido>" ou "agente, recomendação". Sem isso, `verificar` e o CI reprovam; a recomendação do agente aparece marcada como revisável.
+**Quem decidiu (31/12/2026):** regra e decisão novas começam a `origem` com "dono, <pedido>" ou "agente, recomendação". Sem isso, `verificar` e o CI reprovam; a recomendação do agente aparece marcada como revisável.
 
 **Antes de implementar:** `antes "<tarefa>"` (regras, estado, decisões, erros e procedimentos aplicáveis). Sem o script: Grep/Read em `docs/conhecimento/registros/`.
 **Depois:** registrar só o que é novo e reutilizável (decisão nova; erro relevante com causa-raiz e prevenção; procedimento que mudou; estado atualizado; resultado de testes, commits, PRs

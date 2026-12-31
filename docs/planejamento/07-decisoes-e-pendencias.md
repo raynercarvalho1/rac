@@ -606,6 +606,6 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 
 ## 31/12/2026 · Governança do agente (decisão do dono)
 - **Autonomia técnica total; decisão de produto é do dono.** O agente não cria proibição, limite nem aviso permanente que ele não decidiu. Recomendação não é decisão; a regra está no `CLAUDE.md` ("GOVERNANÇA").
-- **Regras que o agente havia criado sozinho e saíram:** veto genérico a LinkedIn e a "termos de cada fonte"; bloqueio de rua, praça e número na busca de hotel; proibição de conselho ou explicação médica nos prompts da IA; avisos médicos repetidos; manuais fora do RAC; "conferi os termos" no Radar; Firecrawl proibido por teste na Newsletter; palpite proibido na análise de jogos.
+- **Regras que o agente havia criado sozinho e saíram:** veto genérico a LinkedIn e a "termos de cada fonte"; bloqueio de rua, praça e número na busca de hotel; proibição de conselho ou explicação médica nos prompts da IA; avisos médicos repetidos; manuais fora do RAC; "conferi os termos" no Radar; palpite proibido na análise de jogos. Na Newsletter, o dono pediu para não usar o Firecrawl "inicialmente"; um teste do agente tornou isso permanente, e ele saiu.
 - **Saúde:** a IA explica exames, remédios e sintomas; o que não vem dos registros sai separado, como "Informação geral". O único aviso médico fixo é o do fim da página Saúde (acordo de 18/12/2026).
 - Detalhe: `19-registro-de-decisoes.md`, seção 48.

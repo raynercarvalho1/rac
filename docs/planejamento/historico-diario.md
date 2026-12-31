@@ -4623,7 +4623,7 @@ Família e da Casa.
 
 - Auditoria das sessões e revisão de regras, agentes, prompts, código, testes e documentos, a pedido do dono.
 - `CLAUDE.md`: saiu o veto ao LinkedIn e entrou a seção GOVERNANÇA; quatro linhas repetidas saíram para manter o teto de 20 KB. Agentes de revisão, segurança e investigação ajustados.
-- RAC Knowledge: regra e decisão de produto novas precisam dizer quem decidiu (dono ou agente); o CI confere.
+- RAC Knowledge: regra e decisão novas precisam dizer quem decidiu (dono ou agente); o CI confere.
 - Saúde: a IA pode explicar exames, remédios e sintomas; a informação geral sai separada dos números da pessoa; ficou um aviso médico só, no fim da página.
 - Viagens: a busca de hotel aceita bairro, praça, avenida, endereço e CEP. Documentos: "Achar o manual" na nota e na garantia. Radar: a coleta liga sem o "conferi os termos".
 - Fontes externas com avaliação própria no Documento 05, seção 7.

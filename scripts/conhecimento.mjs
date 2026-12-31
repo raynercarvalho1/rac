@@ -22,7 +22,7 @@ export const DIR = path.join(RAIZ, "docs/conhecimento/registros"), INDICE = path
 const hash = (t) => createHash("sha256").update(t.replace(/\r\n/g, "\n")).digest("hex");
 
 const QUEM = 'diga em "origem" quem decidiu ("dono, <pedido>" ou "agente, recomendação")';
-export const semDono = (i) => i.data_ref >= "2026-12-31" && (i.tipo === "regra" || (i.tipo === "decisao" && i.categoria === "produto")) && !/\b(dono|agente)\b/i.test(i.origem || "");
+export const semDono = (i) => !(i.data_ref < "2026-12-31") && (i.tipo === "regra" || i.tipo === "decisao") && !/^(dono|agente)\b/i.test(i.origem || "");
 const doAgente = (i) => /^agente\b/i.test(i.origem || "") ? " (recomendação do agente: pode ser revista)" : "";
 /* lê todos os .md; devolve { itens (com hash), problemas } */
 export function lerTudo(dir = DIR) {
@@ -39,7 +39,7 @@ export function lerTudo(dir = DIR) {
       itens.push({ ...r.reg, hash: hash(texto) });
     }
   }
-  /* governança (dono, 31/12/2026): regra e decisão de produto dizem quem decidiu, para recomendação do agente não virar regra do dono */
+  /* governança (dono, 31/12/2026): regra e decisão dizem quem decidiu, para recomendação do agente não virar regra do dono */
   for (const i of itens) if (semDono(i)) problemas.push(`${i.ref}: ${QUEM}`);
   const refs = new Set(itens.map((i) => i.ref));
   for (const i of itens) for (const x of i.relacionados) if (!refs.has(x)) problemas.push(`${i.ref}: relacionado inexistente (${x})`);

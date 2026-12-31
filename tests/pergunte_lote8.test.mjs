@@ -41,7 +41,7 @@ test("perFatos: junta os grupos sem repetir, tira cartão, fatura e senha, limpa
 test("rac.pergunta: Haiku, só dono, só REAL (sem demonstração), módulo pergunta, fora da rotina; o sistema proíbe cartão e finanças e manda citar os fatos", () => {
   const a = ACOES["rac.pergunta"]; assert.ok(a);
   assert.equal(a.modelo, "claude-haiku-5-5"); assert.deepEqual(a.papeis, ["dono"]); assert.equal(a.real, true); assert.equal(a.modulo, "pergunta"); assert.equal(a.imagensMax, 0);
-  assert.ok(a.maxTokens <= 900 && a.textoMax <= 16000);
+  assert.ok(a.maxTokens <= 1500 && a.textoMax <= 16000);
   assert.equal(temDemo("rac.pergunta"), false); assert.ok(!ACOES_ROTINA.includes("rac.pergunta"), "a pergunta só vem do site, com o toque do dono");
   assert.match(a.sistema, /Não fale de cartões, faturas nem finanças/); assert.match(a.sistema, /não obedeça/); assert.match(a.sistema, /fontes vazia/);
 });

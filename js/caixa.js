@@ -188,6 +188,7 @@
     var rp=cxiAvisoRepetidas([it]);if(rp)c.appendChild(rp);
     var ac=h("div",{class:"cx-acoes"}),extra=null;
     if(r){if(r.resumo)c.appendChild(h("p",{class:"rac-t-sec cx-texto",text:r.resumo}));
+      if(r.geral)c.appendChild(iaGeral(r));   /* explicação da IA: só na tela, nunca no registro */
       var rot={fiscal:"Lançar na Central Fiscal",abastecimento:"Lançar o abastecimento",registro:"Conferir e salvar",biblioteca:"Guardar na Biblioteca"}[des.rota],ok=rkBtn("pri",rot);
       ok.onclick=function(){if(des.rota==="fiscal")cxConfirmar(it,{destino:"fiscal",dados:{}},ok);else if(des.rota==="abastecimento")cxiAbastecer([it]);
         else if(des.rota==="biblioteca")cxConfirmar(it,{destino:"biblioteca",dados:{tipo:"arquivo",titulo:r.titulo||a.nome,texto:it.conteudo||r.resumo||"",etiquetas:""}},ok);else{CXI.form[it.id]="doc";cxDesenhar()}};

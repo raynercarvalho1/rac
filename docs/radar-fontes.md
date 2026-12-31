@@ -17,7 +17,7 @@ automática recente ou contínua.
 | **Casas Bahia** | bloqueada | — | — | bloqueada | `robots.txt` respondeu 403 |
 | **Terabyte** | bloqueada | — | — | bloqueada | `robots.txt` respondeu 403 |
 | **Mercado Livre** | API oficial com credencial | `GET /items/{id}` com `Authorization: Bearer` | **sim** | **depende de credencial** | sem token, `/items`, `/sites/MLB/search` e `/products/search` respondem 403 (PolicyAgent); o `robots.txt` do site barra agentes de IA; a documentação oficial exige token |
-| **Amazon** | não permitida | — | API de afiliados (credencial) | não testada | não foi testada nesta auditoria; termos e `robots.txt` restringem coleta automática (auditoria anterior) |
+| **Amazon** | não permitida | — | API de afiliados (credencial) | não testada | não testada nesta auditoria; barrada pela auditoria anterior (termos e `robots.txt`) e pelo pedido do dono de não violar termos no Radar; reavaliar com a API de afiliados |
 | Outras (feeds e programas de afiliados) | API/feed com credencial | — | sim | não avaliadas | exigem cadastro e aprovação do dono; nada foi contratado |
 
 ### Limites conhecidos e frequência

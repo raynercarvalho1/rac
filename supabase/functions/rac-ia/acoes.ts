@@ -759,7 +759,7 @@ const saudePergunta: Acao = {
   modelo: "claude-haiku-5-5",
   papeis: ["dono"],
   real: true,
-  maxTokens: 900,
+  maxTokens: 1500,
   esforco: "low",
   imagensMax: 0,
   textoMax: 6000,
@@ -1281,7 +1281,7 @@ const racPergunta: Acao = {
   modelo: "claude-haiku-5-5",
   papeis: ["dono"],
   real: true,
-  maxTokens: 900,
+  maxTokens: 1500,
   esforco: "low",
   imagensMax: 0,
   textoMax: 16000,
@@ -1335,17 +1335,17 @@ const caixaIdentificar: Acao = {
     "quem: \"olivia\" se for de uma criança chamada Olivia; \"eddie\" se for de um animal chamado Eddie ou de veterinário; senão vazio. " +
     "titulo: curto, em português, dizendo o que é (ex.: \"Receita de antialérgico\", \"Garantia da geladeira\"), sem nome de pessoa. data: a do documento, AAAA-MM-DD. validade: até quando vale ou quando vence, AAAA-MM-DD, só se estiver escrita. " +
     "profissional: nome de quem assina (médico, veterinário). estabelecimento: loja, clínica, laboratório ou empresa. valor_total: o total pago, só se estiver escrito. " +
-    "resumo: até 2 frases com o que está escrito de útil. Em receita ou exame, pode somar 1 frase curta que comece com \"Em geral,\" dizendo para que serve o remédio ou o exame, sem interpretar o resultado da pessoa.\n" +
+    "resumo: até 2 frases com o que está escrito de útil. geral: só em receita, exame ou vacina, 1 ou 2 frases curtas dizendo para que costuma servir o remédio, o exame ou a vacina, sem interpretar o resultado da pessoa e sem telefone, site nem e-mail; senão vazio.\n" +
     "medicamentos (só em receita; senão lista vazia): um por remédio prescrito, na ordem. nome com a concentração, dose por tomada e como tomar exatamente como estão escritos. dias: número de dias de uso, só se estiver escrito. continuo: true só se estiver escrito uso contínuo. " +
     "Letra que não dá para ler com certeza: deixe o campo vazio e nunca adivinhe dose.",
   esquema: {
     type: "object",
     properties: {
       tipo: { type: "string", enum: CAIXA_TIPOS }, quem: { type: "string", enum: ["olivia", "eddie", ""] }, titulo: { type: "string" }, data: { type: "string" }, validade: { type: "string" },
-      profissional: { type: "string" }, estabelecimento: { type: "string" }, valor_total: { type: "number" }, resumo: { type: "string" },
+      profissional: { type: "string" }, estabelecimento: { type: "string" }, valor_total: { type: "number" }, resumo: { type: "string" }, geral: { type: "string" },
       medicamentos: { type: "array", items: { type: "object", properties: { nome: { type: "string" }, dose: { type: "string" }, como: { type: "string" }, dias: { type: "integer" }, continuo: { type: "boolean" } }, required: ["nome", "dose", "como", "dias", "continuo"], additionalProperties: false } },
     },
-    required: ["tipo", "quem", "titulo", "data", "validade", "profissional", "estabelecimento", "valor_total", "resumo", "medicamentos"],
+    required: ["tipo", "quem", "titulo", "data", "validade", "profissional", "estabelecimento", "valor_total", "resumo", "geral", "medicamentos"],
     additionalProperties: false,
   },
   validar(r, _ctx, entrada) {
@@ -1360,7 +1360,7 @@ const caixaIdentificar: Acao = {
     }).filter((m) => m.nome);
     if (o.tipo === "receita" && !medicamentos.length) avisos.push("Não deu para ler os remédios da receita.");
     return { ok: true, avisos, resultado: { tipo: o.tipo, quem: o.quem === "olivia" || o.quem === "eddie" ? o.quem : "", titulo: limpo(o.titulo, 160), data: dataISO(o.data) ?? "", validade: dataCalendario(o.validade) ?? "",
-      profissional: limpo(o.profissional, 120), estabelecimento: limpo(o.estabelecimento, 120), valor_total: total, resumo: limpo(o.resumo, 600), medicamentos } };
+      profissional: limpo(o.profissional, 120), estabelecimento: limpo(o.estabelecimento, 120), valor_total: total, resumo: limpo(o.resumo, 600), geral: ["receita", "exame", "vacina"].includes(o.tipo) ? geralLimpo(limpo(o.geral, 400)) : "", medicamentos } };
   },
 };
 

@@ -2010,9 +2010,9 @@
       .map(function(i){var ate=(+i.data.slice(0,4)+1)+i.data.slice(4);if(ate.slice(5)==="02-29")ate=ate.slice(0,8)+"28";
         return {id:i.id,notaId:i.nota_id,titulo:String(i.descricao).replace(/\s+/g," ").trim().slice(0,90),loja:i.loja||"",data:i.data,garantiaAte:ate,vencida:ate<hoje}})
       .sort(function(a,b){return b.data.localeCompare(a.data)})}
-  /* o que procurar para achar o manual de um produto da nota: tira voltagem, unidade, código de barras e peso da embalagem, que só atrapalham a busca; marca e modelo ficam */
-  function garManualUrl(titulo){var t=String(titulo||"").replace(/^\s*garantia(\s+d[aeo]s?)?\s+/i,"").replace(/\d{3}\.\d{3}\.\d{3}-?\d{2}|\(?\b\d{2}\)?\s?9?\d{4}-\d{4}\b|(?:\d{4}\s){5,}\d{0,4}|\d{8,}/g," ").replace(/\b(1\d\d|2\d\d)\s?v(olts?)?\b|\bbivolt\b|\b\d+\s?(un|und|pc|pcs|pe[cç]as?)\b/gi," ").replace(/[^A-Za-z0-9\u00C0-\u024F .\/+-]+/g," ").replace(/\s+/g," ").trim().slice(0,90);
-    return t.length<3?null:"https://www.google.com/search?q="+encodeURIComponent("manual do usuário "+t+" pdf")}
+  /* o que procurar para achar o manual de um produto da nota: tira voltagem, unidade, código de barras e dado pessoal escrito por engano; marca e modelo ficam */
+  function garManualUrl(titulo){var t=String(titulo||"").replace(/^\s*garantia(\s+d[aeo]s?)?\s+/i,"").replace(/\d{3}\.\d{3}\.\d{3}-?\d{2}|\(?\b\d{2}\)?\s?9?\d{4}-\d{4}\b|(?:\d{4}\s){5,}\d{0,4}|\d{8,}/g," ").replace(/\b(1\d\d|2\d\d)\s?v(olts?)?(\s?\/\s?(1\d\d|2\d\d)\s?v(olts?)?)?\b|\bbivolt\b|\b\d+\s?(un|und|pc|pcs|pe[cç]as?)\b/gi," ").replace(/[^A-Za-z0-9\u00C0-\u024F .\/+-]+/g," ").replace(/\s+/g," ").trim().slice(0,90);
+    return t.length<3||/^garantia$/i.test(t)?null:"https://www.google.com/search?q="+encodeURIComponent("manual do usuário "+t+" pdf")}
   /* ---------- Preparado para você (Lote 6 da excelência, 22/12/2026): o que os e-mails e as notas já permitem deixar pronto na Caixa de entrada ----------
      Devolução (escolha do dono, Q5): compra pela internet acima de R$ 100, 7 dias contados do recebimento, aviso 2 dias antes. */
   var DEV_DIAS=7,DEV_AVISO=2,DEV_MINIMO=100;

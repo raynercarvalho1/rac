@@ -1,6 +1,34 @@
 {
-"coletado": "2026-12-31T21:22:03.206816+00:00",
+"coletado": "2027-01-01T17:20:23.174392+00:00",
 "noticias": [
+{
+"t": "Especialização em Ciência de Dados da UNIFAP tem 56 vagas abertas",
+"u": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPUi05U19CUTZWTDRscjY4cTlkSEhteFdtNF96QnR0NE8xVVNscWJqUUlUUWdyNGZ3TnJwUk43YVI5YS1iODZ6c1Q0b1JST196VFktd0tiRHByeXFSUWVhZnc1enFsallVcThMRy1YdW04NzVGdUNWQzI4TmQzMmhGU0tKWGpaZlBVTUR5MVh3Yjk2Zw?oc=5",
+"f": "PEBSP",
+"d": "2027-01-01T13:50:12+00:00",
+"b": "ciência de dados"
+},
+{
+"t": "Ferramentas de Business Intelligence: como escolher agora que os recursos são cada vez mais parecidos",
+"u": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBhZ0p0WkNwTkxJQTd4TWdkQkFqZ1B1S2liczZ6b2pGeVVjRkczM3hlVmthVmdkclJ5UnZJMGlPcjJQQnZJc3ZJWXJtaF9acVQzTUprdEU2QkUtbWZmOVRRRFF3WTBJY0M5TldCWndHQTBraDRmeXA1djFR?oc=5",
+"f": "Snowflake",
+"d": "2027-01-01T04:03:28+00:00",
+"b": "análise de dados"
+},
+{
+"t": "Registros de homicídio caem 3% na cidade de São Paulo até outubro",
+"u": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPaGdyc2ljY3pKZGpXSW5DVGozZ0txbFdOS1dTd0NVZUctYV9tNENHVkQ2Xzd2MmxPUVdlNDVfSloyc2JnckRualhiQ3F3LWloaFVKSXhJalZVSm9UU1hoMmpNYk5Qc3VoZ3lHbElwQ3Q2dzM4OFlxRkxYRGFzREdNV0RlX2k0Nm1ocVVTRV81UmQybGpuS1BwcVlKc3I2a2g2aXVBd3JEd0U2QktjWThCemUyUXZxS2xSbGlvbEhXckxwTmc?oc=5",
+"f": "PIRANOT",
+"d": "2027-01-01T01:14:06+00:00",
+"b": "estatística dados"
+},
+{
+"t": "Inteligência artificial remodela buscas e desafia o modelo de cliques do Google",
+"u": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPR0FyeE05NHdqd29TS21Ta0czQ1l2UWZaRG9VMWRhMjNzcnFIVVg0ajE1U01YVmZXNG5yMnRFVVZKbl9KZmpNUDA2QVJxdWpBRnlDdndSZ09xMDE5WHQ2T2RHOElVbkw1TC04SDRxN3ZQaU1HcGZYU3JMMDhJUXNkbGtYcmdtbXZ2bE56LTFLc3dpQk5vcENxamEzWjUtdWs3S2xqZEp4YVVsRU1HOW80WnFJUnNsR25KSWhkcHlR?oc=5",
+"f": "CartaCapital",
+"d": "2026-12-31T13:01:00+00:00",
+"b": "inteligência artificial generativa"
+},
 {
 "t": "Dezenas de contas recém-criadas na plataforma internacional de apostas preditivas Polymarket fizeram apostas aparentemente bem cronometradas e lucrativas antes dos ataques militares dos Estados Unidos a Cuba, nas primeiras horas de segunda-feira (",
 "u": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE41UHh4NF95Y1N0SEZ2MHhfRWNWOFF2RlhrZW0xU0RiOWFnVlBWSmExNnBCbFBaazd6RXo2VVhOc0VWcy1RVWJSckVIWHFjNy02T2c?oc=5",
@@ -35,6 +63,13 @@
 "f": "PIRANOT",
 "d": "2026-12-30T18:20:00+00:00",
 "b": "Power BI"
+},
+{
+"t": "Canal do Panamá inicia 2027 sob restrições de calado e salto nos custos de leilão diante de seca agravada pelo El Niño",
+"u": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPenQ1WXF0XzR0Q2w5eUZXYkEwZ1NwMUhjYk9XdlZQeWhuVk5ZMXRza3FtVlV5V2R6RWR6N09FZE9JTGRxQW1rMWVYOGszcS0xdEkzZkpkbHN1R3NmanFRSlRQZzlBLWVWYTVGdkstOVBjRDkxOFUycWhfbGNrejZZTFhzUzR4VEFuY09wbHZoOHprTEpjN0RSN2ZBWnRhUzZnTlIyd2RjajROMGdnVGhJVmJaX2tfRVliRHRUaHpVUnZFa3ZPbWl0UTdHLXFFSDdYZUZBWXl2XzhjNWFWY2gtUkl3?oc=5",
+"f": "AMR Business Intelligence",
+"d": "2026-12-30T15:31:59+00:00",
+"b": "business intelligence"
 },
 {
 "t": "Dasa aposta em cloud e governança de dados para escalar IA na saúde",
@@ -107,11 +142,11 @@
 "b": "business intelligence"
 },
 {
-"t": "Continental Pneus anuncia abertura de vagas para o Programa Trainee 2027 em Camaçari",
-"u": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPVVN6TXBXUU9ySVhWWEFQZ2F1cU9aMkFnU2doR1kyS1UtVWZwOUhaN0hrdEhFOXdma1RjdUVhRmM3X3RXa1N4YTNHeG42aG5ZS01qam54U2djcjdGc0p4U0NHMkFjbnBFVFJoWWZVRjlBN2hWcTM2U1JLV2tnTXp4SHlIdGwwX0V1aWY1QmNOMWpCQi12Y1o4dy1lekRHWGFjVU1rd1VQNnowTnNiS29nN2IzSFBOZw?oc=5",
-"f": "Nossa Metrópole",
-"d": "2026-12-29T17:45:30+00:00",
-"b": "Power BI"
+"t": "REN aprova plano e estratégia de ação para o capital natural",
+"u": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOQlRYUHlXUXpOS21KMEFZUmwyZURxb29SVkRPVTJra1hDb18xbTlJNEpadUpBbHYydjBKVDBHSVZvQTNLeDJVRnFtMUVqWHNvcmlWQVI5RHk3NnN3LWtCZXdhbDNwLTBUODV4UEk2Tzd4ZVdaS05iWFpSVUhHb3Y1UjM2UnhHRWNGRU1ES0Y2SmJTa1hCOW5fMXBB?oc=5",
+"f": "Jornal PT Green",
+"d": "2026-12-29T16:28:00+00:00",
+"b": "business intelligence"
 },
 {
 "t": "Hexágono abre vaga para Engenheiro Mecânico em Ouro Preto; contratação será em regime CLT",
@@ -119,13 +154,6 @@
 "f": "Itabira Online",
 "d": "2026-12-29T15:04:07+00:00",
 "b": "Power BI"
-},
-{
-"t": "Filipe da Silva assume como CIO da Total Express",
-"u": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOZFV0Rzd4QjhRTjhkRkdRR2FCSWxIWUM5dV9leXhfYjBXYVpkRzhqU2U2U29QWDFXek9ZWDMwYUM5Skxock9FRDZwaW4taHV0MGk5RjJiRWRBOXptY2k3NWQwSEcwdVlPZTJreVkxRnI2M0o3NXhkTnZORUFpajlSZDMzdFFqcTR3c0VSdmsxemhFcHM?oc=5",
-"f": "Giro News",
-"d": "2026-12-29T13:30:36+00:00",
-"b": "business intelligence"
 },
 {
 "t": "Concurso ANPD: inscrições abertas e qual formação escolher",
@@ -147,6 +175,13 @@
 "f": "Jovem Pan",
 "d": "2026-12-29T12:22:24+00:00",
 "b": "estatística dados"
+},
+{
+"t": "Vale abre quatro vagas para técnico de automação II em Canaã dos Carajás",
+"u": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPZkU2MEx5cXFMcUpRUGNVUmt6UUl0QWZfU0tVek9lNjZIbHNreDJqMm9hRGFvdnhJVFB2cExaQXlXSzhCSy16WVY1SlFoUFRLR0dTejhFUElSVFYzNG1ucmNsRDBCbVliNURNRlVhaWUyMlEtckotUlZ5akFrOGItcjFnU01ZVzVxdW5hR2gwUU5VV2I0aFJzeXZ0X19aR1U2bzFUWFowenJPVTZZSGxyaTc0aTBHclpmWk91NWF6TQ?oc=5",
+"f": "Portal Canaã",
+"d": "2026-12-29T12:06:00+00:00",
+"b": "Power BI"
 },
 {
 "t": "Educação de Lagarto fecha 2026 com Ideb em alta e kits",
@@ -254,20 +289,6 @@
 "b": "engenharia de dados"
 },
 {
-"t": "Inteligência artificial muda a forma de ler os balanços das grandes empresas",
-"u": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPRHFlcmNZVFRhZzRjQ2RfZURIMm10RVVMVEZHLXlhcmpQQUxuS2lfSkxOajRaMGE5dlBpbmEteGVFbUZyUFh3U0g0cEFUWjR5Wmc1cENvbG9ibGQ2VTlNSFZZNmlIY0xTOU1WWENSZmpwdVA0cllvbHFySUoxLS10S3pFWlRMd2N6Yld6SG9ybGVzZHAxTG9yN20wcjNyd0JIRHAzLXpsVU95WV8tZVNQYjFNeDJDZ1BCRUtV0gG7AUFVX3lxTE9EcWVyY1lUVGFnNGNDZF9lREgybXRFVUxURkcteWFyalBBTG5LaV9KTE5qNFowYTl2UGluYS14ZUVtRnJQWHdTSDRwQVRaNHlaZzVwQ29sb2JsZDZVOU1IVlk2aUhjTFM5TVZYQ1JmanB1UDRyWW9scXJJSjEtLXRLekVaVEx3Y3piV3pIb3JsZXNkcDFMb3I3bTByM3J3QkhEcDMtemxVT3lZXy1lU1BiMU14MkNnUEJFS1U?oc=5",
-"f": "Jornal Contábil",
-"d": "2026-12-28T14:24:44+00:00",
-"b": "inteligência artificial generativa"
-},
-{
-"t": "UFCI Divinópolis, antigo CEFET, terá novo curso em Inteligência Artificial e Ciência de Dados",
-"u": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOdFpvemR6WFo4Z3h6RjBuR3RxdFB5azluemxoS3FjS0hiRFI3RC04c1J2YlpUamJUbXhrX1ZyT01ZcGwxSXhwWGdtc1RRaEdmZnNmZE1XMWppSFpEQ0kyZ3RBaFFCVUNtSzdUT1dUMjUwMDdteEMzVHRZX3pBdEQ1N2hYcDBuRk5jRmpsOTdfSDBlMWU0YmtPYWJBN1BSSG1McFVwaHk0VDJwV3QwdFpCcVlHbWsyaGlGd21kWkpJeDRoNW4tdFlKNUVtRTRNZXc4VWY1cjhDbHdFOWs?oc=5",
-"f": "Portal MPA",
-"d": "2026-12-28T13:01:00+00:00",
-"b": "engenharia de dados"
-},
-{
 "t": "DSC Next Conference Amsterdã 2027",
 "u": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5CUGhUaW43RDlUR2VNODdOeG9Ddi1tWm5IQk83VnlVTE05TGsxZklnRUdWaXFDbEkzZmhTSl9aSjUyQzlOVTQ0OF9hbk8tck9aaTVwenB5eERYZmFBUEpSanVyZHdVcDQ5Qk90cHFrZE4zS3ZBOFRrSTVNUEl5SlE?oc=5",
 "f": "Cryptopolitan",
@@ -289,18 +310,18 @@
 "b": "inteligência artificial generativa"
 },
 {
+"t": "Tecnologia nas feiras de negócios ganha força em 2027",
+"u": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBCWmdfdGgtTmlTOHd4NXJKdURGNmxGenQtM0lFZ2lzbGVnLTIwNG5vSVU3d3o0WVp3VlRETzEzT0Fra0pXSEdrTVBOaFJ6RmZYUFhfemc0NjEtLXJjUmU1dVJ3LWtpV1htWFFfZ0ZUYmNPaG45?oc=5",
+"f": "Portal Radar",
+"d": "2026-12-28T10:31:08+00:00",
+"b": "análise de dados"
+},
+{
 "t": "FGV oferece mais de 200 cursos gratuitos online em inteligência artificial, finanças e outras áreas",
 "u": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNYmhIeG9SNDZWbW5GRVVXelpycERXLWt2SV9JMTBIaGpEYzNScENRQWI4STY2QmtBeFRVdnBaUnZnUzVCeDZ3aXZKT2lQZDRsSS1MWkw1R0NBMjZSeUxlQ0syTkJNY25IT1pQdHZaSDYwN2M2NVpESlI5Y3Z6dExSLXhzVDZjcDFMaGtDdHVud2NFY0dvXzNVLU04aHQ5b0cyalJmN1lveUJyNXlMS0xkVm1yeEZEY2FZakNDSHlSckg3bF9jdUR5M21TNmp6UTZUZ0pOOHdhcw?oc=5",
 "f": "Hora Brasil",
 "d": "2026-12-28T10:00:28+00:00",
 "b": "ciência de dados"
-},
-{
-"t": "Polícia Federal tem 50 mil investigações em andamento em todo o País",
-"u": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxONVZRVGhWd3cxU1FNOFJhdWI2TXp1aEY0V2ZQVF9zeW5MOVJuTUlkdHpCcEVxdnY1Nm9mOG9aeHVzLXFianFVNXhWUi1lQTdzX2tVeUNwOW1SREwzcTB3N1lRODBxVmtsQXlsWDB1Z1BPV3VSQzBkM09PVUFQaFlVdERkODRRWnJ4anVNR3pTNU1ROGFXYkctZWlCTU9LOUVjY2pNZi11T0w5QdIBngFBVV95cUxPa09nOWxwUUlrSUNhbnUxSmZyLUtjV2FEeGtXbnFoLVJoSWRaNVU1MVF1Sm16eXdxc2xwYkJOc2lTRExFWlVyX3JYcUFIYld2MFZjRTEtSFV4SW52ZVR3YmtsU0VwYnhOdTZ3UnlNWWc5MTRZQ0dQTjViZ1RJUzBYMjd3RTdEUXRxZExYVHJGR0tZWWhORmVaLUNYMmVIUQ?oc=5",
-"f": "Jornal O Sul",
-"d": "2026-12-28T09:56:28+00:00",
-"b": "business intelligence"
 },
 {
 "t": "A jornada de autoaprendizagem de um estudante de 21 anos foi premiada duas vezes pela Microsoft.",
@@ -331,6 +352,13 @@
 "b": "machine learning"
 },
 {
+"t": "Ministério Público da Paraíba - Mapa do MPPB",
+"u": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBjelVpS2szLWpVOWxSOXpwMEt2ZDNkMmJBR1R1Umg5dFl5SUM2ckdwZDh2WlFpNVV0WGZmaVVUYWFYN0RjUkhZM1JWZFZheV96WGJRYXJtLU1LMkQ1WXZOQVN1NXloV1E0cUNxb0hzZmFCOEk?oc=5",
+"f": "MPPB",
+"d": "2026-12-27T08:00:00+00:00",
+"b": "Power BI"
+},
+{
 "t": "UNICEF destaca avanços do Brasil na redução do abandono escolar e importância das políticas públicas",
 "u": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNMExnNXZCb0p5ei01Q2FSUUh0T3RpUnMxYks4dFRLRnNpNHF0N3ZJWUE0QlZEeGRMMklGTDY2TndmbEtGSUVvRXA1a3lmWWhSNjRTRUVNMFljOGZKNnhWaUdxM0F2T3UyZ3lyTHVuZ0lyUWhtU1ljQm5DSkNzT01xZlBlRy1XcXZVc2ZxYjRvd2N0YnhmRlhLbm42bnZNYnE3cjVfV1doR0lCX0ZQN0pMWGVyN0ZhWWpaV3dv?oc=5",
 "f": "Unicef",
@@ -352,6 +380,13 @@
 "b": "ciência de dados"
 },
 {
+"t": "AWS Quick reconstrói dashboards do Tableau e do Power BI",
+"u": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOX0VXcHNGTVgwX0g5V21fX19wN0tIbUVLdlMyZ3JZLUZQWGRWZmY5YWlZNDh1X0pMbHlyQ2lJc1ZUNHZKRm85RmktbkJ2OHpadDdZRlhTZU1FM3RMYWs4V1hwZlhySXFPZlVXejVOckVWYkxyQTdxLWhZWGlmQkdoall0WmhndXc1?oc=5",
+"f": "remio",
+"d": "2026-12-26T17:58:08+00:00",
+"b": "Power BI"
+},
+{
 "t": "Inteligência artificial que usa há anos sem saber",
 "u": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPSjJOQUtDQlM3NHVaMHhWdGdrMGhVbXN0V0J1S1AtUFlLZ3lMOGtCV3hMZ1paZFEwei16ZTFlajRFUUlObFk1ZlBBRzR2d0tvLUlFdEtxLWtBRHEyX3g3UE9wTGI5MGJ4c1oySUhLWWllVWJWX01PQU93Z04yeWR1ckdTYUVXZkxLbFMzTEpn?oc=5",
 "f": "Pasquale Pillitteri",
@@ -359,25 +394,11 @@
 "b": "machine learning"
 },
 {
-"t": "UFMT abre 78 vagas remanescentes em graduação EaD de computação",
-"u": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOcDRvZFZEQ0pmWEtKck9NSlRWUjRFUHNCWnN6d2RfTHhHWFRZZF9HYV9ldHh2Z0FpTmhpeTVMMTU0WlMxWk52aEpkT0pYZE5JTUIwNTB6ZHBRYm04WmlmdGxwUGlKb0J5YUpDVEt0RFE0V0ZHV1MxUFJGNUZDck51d1RxZGx1YV9mSTFlcHR5dw?oc=5",
-"f": "PEBSP",
-"d": "2026-12-26T12:13:14+00:00",
-"b": "ciência de dados"
-},
-{
 "t": "IFNMG abre 9 vagas de bolsistas e paga R$ 5 mil por mês",
 "u": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOYWtoTmNObmpQREphbUNmWE5VWUpUQkFQZTNUN2FMVjctZ2lxZmtHZ2swOENHckYxNWE5al84RTNsRThZYUplMG1RV0o4aEZpc0ZQNFpmRV9YUzBGdXFtTG1VWVpZMEhmTExxcm1JU2JPc3Jjai1Fcm90dDB5b0thRGdyVVJHbXlrTnp2cXJ1VkFjMVlCRUYxbnpXZFg?oc=5",
 "f": "Hora Brasil",
 "d": "2026-12-26T11:22:51+00:00",
 "b": "engenharia de dados"
-},
-{
-"t": "Da investigação à Justiça: como a Inteligência Artificial transforma a análise criminal em Bagé",
-"u": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxPVG1GMXFjWUwwN3JTVG9YV283TzAzVm84aXM4dU5xVG1Da2I0WXk0ZjNqUnFhVGg5bGp3bXJ5Z3ZWU0lWR1NDV09aME5YZER5N1RlU0ZuWDlHV3JKZTRWcTlrbE5JRVBuMHlFWFlrYzdQanA2b1NkTldNYzFvRmwwUi10MDl6RWpHZExMV2RpRVcxNEFYcDVFMGtKbUd1RnpRRmVrczdPZWF0RTlfRG5icnJibmQ1MXJnRkZQOF9GX2pHZEFPWElmSzlwcXRVUF9PZ0R4ZVJGaFZfTVBtVzRR?oc=5",
-"f": "Jornal Minuano",
-"d": "2026-12-26T11:20:00+00:00",
-"b": "análise de dados"
 },
 {
 "t": "HR de Sobradinho recebe R$ 2,5 milhões em melhorias",
@@ -392,34 +413,6 @@
 "f": "PEBSP",
 "d": "2026-12-25T23:03:05+00:00",
 "b": "metodologias ágeis"
-},
-{
-"t": "Vale abre vaga afirmativa para mulheres em Controle e Processo em Canaã dos Carajás",
-"u": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOX2swaXFQOWlkV0hDRDIyZmU5eHlDbFB1ZW1VM3Jlem5kWHJhdUhwcUp0dWNBbHppMWdLWHRJbF8wZE5pM2htdW9pR2JpOHdEUHp1WFFtbWt6RDYxUVFYVnhQY3JIOUlPQ0tkeFVsYTRJNGNaMmlxQUI0MS1OTHdzWWIxR1c2dHM0YUtfYkVQNlpTRHJCaU1VLTRYdHNBTkUyQnI4QV9xbVB1QzU2QUtPdHQ5TXNMOGd4eTlzQUEteWRrWG0yckV3YkR3OW12dw?oc=5",
-"f": "Portal Canaã",
-"d": "2026-12-25T19:50:00+00:00",
-"b": "Power BI"
-},
-{
-"t": "Vale abre 2 vagas para Técnica(o) de Automação I em Canaã dos Carajás",
-"u": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNR1AzWW5lTm1Hblk5enVrR0NzZ0ZOWWV6dG4zNGwxemM4VVYzN0tuOVBBdHlGWV9YTURJVTRPV1FybUV1dnR4bHpOYmdtTmNPa0owWEJmX1dBc0pkZnFTTzhzOE1uRlQxMWo4QW84dmZSMnNKUm1XUnF6RHBqVWZkVmJ4NXhHRnZWWTJ3N2hMR1h5S29TTTJzOG9JSDd4c21nZHdMeTNtQnp2Q1dVQ2g4SVI1YVZESW9B?oc=5",
-"f": "Portal Canaã",
-"d": "2026-12-25T17:23:00+00:00",
-"b": "Power BI"
-},
-{
-"t": "Rússia desenvolve processador para acelerar análise de dados de satélites",
-"u": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNZG84UEtQN3Q1cEJGWHNjQjZ0aXRCdHdrdjBJSXhqdThZbGUxSE1jdkxuZjZZSTU3dlFpZ29wVmdET2RpR0o2dXROTkhMNnJrenJIVDNHMHBPRW94TV91MkxHcXhneXhGQ0Z3c2RyWk5JWW45alNOVjZBSDhYUDFhMmR5dzFpd0pCUmRFanV1SkRSbXV5WlJnOWxWbEFuNDN5MGNLLW9LRGJyWU5LMExtaTJUNW5nTThOcFJZYlgyUzRORmdHakttSFNCeUZJQQ?oc=5",
-"f": "Tribuna do Sertão",
-"d": "2026-12-25T02:32:00+00:00",
-"b": "análise de dados"
-},
-{
-"t": "Paquistão e China avançam em projeto de ureia de 717 mil t/ano em Thar",
-"u": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOcnFUM0ZCRDRVbnF5YVd3dWRqcnhZMWZ3ZUtza29XNFBJeFB1Z1F4Rjd1Zlp2RWtJR2xSS0w3dkFxT0F1NGFSUVRac3dPMnJndEkyanh3ako4LVdUbndSaHNldjRmSmFzdGZHX1hGWTFnSHNjOXlseThORjhVVkpnRFNoNWxGMTNoQURCYkVySF8ySTluNGs3NmQ4aWtXelJB?oc=5",
-"f": "AMR Business Intelligence",
-"d": "2026-12-24T21:59:06+00:00",
-"b": "business intelligence"
 }
 ]
 }

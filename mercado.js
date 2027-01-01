@@ -831,7 +831,7 @@
     body.appendChild(seletorAreaTela());
     if (!rowsT().length) { body.appendChild(h("div", { class: "panel" }, h("p", { class: "empty", text: "Nenhuma compra nesta área ainda." }))); return; }
     var N = NU(), c = st.c = st.c || { per: "tudo", categoria: "", mercado: "", produto: "", ord: "gasto", prod: null, todos: false };
-    var hoje = new Date().toISOString().slice(0, 10);
+    var hoje = hojeLocal();
     var meses = Object.keys(groupBy(rowsT(), function (x) { return x.mk; })).sort().reverse();
     var mercs = Object.keys(groupBy(rowsT(), function (x) { return x.mercado; })).sort();
     var cats = st.areaT ? [] : N.MK_CATEGORIAS.slice(); rowsT().forEach(function (x) { var k = catOf(x.categoria); if (cats.indexOf(k) < 0) cats.push(k); });
@@ -1002,7 +1002,7 @@
   function viewComparar(body, src, chave, refaz) {
     if (!src) { body.appendChild(seletorAreaTela()); if (!rowsT().length) { body.appendChild(h("div", { class: "panel" }, h("p", { class: "empty", text: "Nenhuma compra nesta área ainda." }))); return; } }
     var RW = src || rowsT(), CH = chave || "cmp";   /* src/chave/refaz: o mesmo comparador dentro de um painel de área (Lote A) usa as linhas e o estado da área */
-    var N = NU(), hoje = new Date().toISOString().slice(0, 10);
+    var N = NU(), hoje = hojeLocal();
     function novo(id) { var a = N.mkcAtalho(id, hoje); return { atalho: id, a: a.a, b: a.b, categoria: "", mercado: "", produto: "", lista: "todos", prod: null, ordP: { k: -1, d: -1 }, ordM: { k: -1, d: -1 }, todos: false }; }
     var c = st[CH] = st[CH] || novo("mes");
     var mercs = Object.keys(groupBy(RW, function (x) { return x.mercado; })).sort();

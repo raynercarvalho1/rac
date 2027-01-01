@@ -148,7 +148,7 @@ test("tela: com as tendências ligadas, os três sinais aparecem com os números
 });
 
 test("tela: o mesmo pacote explicado nos últimos 7 dias aparece do cache, sem chamada; 'Explicar de novo' pede confirmação e só então cobra; o gasto do mês aparece contra US$ 5", { skip: pular, timeout: 120000 }, async () => {
-  const custos = [{ id: "u1", funcionalidade: "sinais", estado: "concluido", estimado_usd: 0.0123, reservado_usd: 0.02, mes: mesesNode[0].slice(0, 4) === "x" ? "" : new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 7) + "-01", criado_em: utc(-9, 12) }];
+  const custos = [{ id: "u1", funcionalidade: "sinais", estado: "concluido", estimado_usd: 0.0123, reservado_usd: 0.02, mes: new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 7) + "-01", criado_em: new Date().toISOString() /* agora: há 9 dias cairia no mês passado do dia 1 ao 9 */ }];
   const { pag, erros, fechar } = await ambiente({ ...dadosTend(), pessoal: prefs(TEND_PREFS), ia_custos: custos });
   try {
     await abrirSinais(pag);

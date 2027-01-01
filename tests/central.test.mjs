@@ -153,7 +153,11 @@ test("Central: rota, menu, seção, papel casa, service worker e versão", () =>
   assert.match(RT.menu, /<a class="it" href="#seguranca" data-k="seguranca" data-casa="1" data-area="sis" data-amb="mais" style="--o:\d+">/); assert.match(html, /<section id="seguranca" hidden><div id="seguranca-view" class="stack"><\/div><\/section>/);
   assert.match(html, /html\.logado\.rt\.casa #navgrp a\.it:not\(\[data-casa\]\)/, "quem é da casa vê a Central (só MFA e recuperação): item com data-casa");
   assert.match(sw, /"\.\/js\/seguranca\.js"/);
-  assert.match(seg, /if\(isOwner\(\)\)\{root\.appendChild\(segBackupPainel\(\)\)/, "backup, restauração, histórico e auditoria só para o dono");
+  const casa = seg.indexOf("if(!isOwner()){[segProtecao(),segPasskeys(),segMfa(),segRecuperacao()].forEach(function(x){root.appendChild(x)});return}");
+  assert.ok(casa > 0, "a casa vê só proteção, Face ID, 2ª etapa e recuperação, e a função termina ali");
+  for (const x of ["segRestaurarPainel()", "drvPainel()", "copPainel(SEG", "segBackupPainel(),", "segServidor()", "segRegistro()", "segAuditoria()"]) {
+    const usos = seg.split(x).length - 1 - (seg.includes("function " + x) ? 1 : 0), dono = seg.indexOf(x, casa);
+    assert.ok(usos === 1 && dono > casa && seg.lastIndexOf(x, casa) < 0, x + " só para o dono"); }
   assert.match(sis, /href:"#seguranca",text:"Abrir a Central de Segurança"/, "o Sistema aponta para a Central em vez de repetir o backup");
 });
 
@@ -184,7 +188,7 @@ test("Face ID na Central: cada conta vê e cadastra só as suas; remover pede co
   assert.match(seg, /cad\.onclick=function\(\)\{[^]*?SB\.auth\.registerPasskey\(\)/, "cadastro só no toque");
   const rm = /rm\.onclick=function\(\)\{([\s\S]*?)\};\r?\n/.exec(seg)[1];   // aceita LF (commit) e CRLF (checkout no Windows com autocrlf)
   assert.ok(rm.indexOf("confirm(") >= 0 && rm.indexOf("confirm(") < rm.indexOf("passkey.delete("), "confirma antes de remover");
-  assert.match(seg, /root\.appendChild\(segProtecao\(\)\);root\.appendChild\(segPasskeys\(\)\);root\.appendChild\(segMfa\(\)\);/, "quem é da casa também cadastra o seu Face ID");
+  assert.match(seg, /if\(!isOwner\(\)\)\{\[segProtecao\(\),segPasskeys\(\),/, "quem é da casa também cadastra o seu Face ID");
   assert.match(sql, /'passkey_cadastrada', 'passkey_removida'/);
 });
 

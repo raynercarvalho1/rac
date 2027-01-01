@@ -44,14 +44,19 @@
     var root=$("#seguranca-view");root.innerHTML="";root.appendChild(loading());
     /* pelo ↻ as leituras já chegaram novas (SEG): desenha com elas, sem ler de novo */
     (ATU.rodando&&SEG.fontes?Promise.resolve():segCarregar()).then(function(){root.innerHTML="";
-      root.appendChild(segProtecao());root.appendChild(segPasskeys());root.appendChild(segMfa());
-      if(isOwner()){root.appendChild(segBackupPainel());var pr=segRestaurarPainel();root.appendChild(pr);root.appendChild(segHistorico());root.appendChild(segAuditoria());
-        /* cópias cifradas fora do RAC: R2 (Lote 8 da excelência) e Google Drive (js/copia.js) */
-        var cp=h("div",{class:"stack seg-copia"});root.appendChild(cp);precisa(["copia"]).then(function(){cp.appendChild(copPainel(SEG.areaRestaurar));cp.appendChild(drvPainel())},function(e){logErro("cópia externa",e)});
-        if(sub==="restaurar")setTimeout(function(){pr.scrollIntoView({behavior:"auto",block:"start"})},80)}
-      /* a casa (Fernanda) não recebe notificações do RAC desde 17/12/2026 (decisão do dono; 096): o painel da Entrega 5 saiu daqui */
-      root.appendChild(segRecuperacao())})
+      /* a casa (Fernanda) fica com a ordem de sempre e não recebe notificações do RAC desde 17/12/2026 (decisão do dono; 096) */
+      if(!isOwner()){[segProtecao(),segPasskeys(),segMfa(),segRecuperacao()].forEach(function(x){root.appendChild(x)});return}
+      /* pedido do dono (01/01/2027): o que tem ação dele em cima; relatório e informação embaixo */
+      var ac=segGrupo("O que você pode fazer","Ativar, desativar, copiar e restaurar."),inf=segGrupo("Informações e relatórios","Só para acompanhar."),pr=segRestaurarPainel();
+      /* cópias cifradas fora do RAC: Google Drive e R2 (Lote 8 da excelência), em js/copia.js */
+      var cp=h("div",{class:"seg-copia"});precisa(["copia"]).then(function(){cp.appendChild(drvPainel());cp.appendChild(copPainel(SEG.areaRestaurar))},function(e){logErro("cópia externa",e)});
+      [segPasskeys(),segMfa(),cp,segBackupPainel(),pr,segServidor()].forEach(function(x){ac.corpo.appendChild(x)});
+      [segProtecao(),segRegistro(),segAuditoria(),segRecuperacao()].forEach(function(x){inf.corpo.appendChild(x)});
+      root.appendChild(ac.el);root.appendChild(inf.el);
+      if(sub==="restaurar")setTimeout(function(){pr.scrollIntoView({behavior:"auto",block:"start"})},80)})
     .catch(function(e){root.innerHTML="";root.appendChild(failed(function(){renderSeguranca(sub)},e));logErro("segurança",e)})}
+  function segGrupo(titulo,sub){var c=h("div",{class:"seg-grade"});
+    return {corpo:c,el:h("section",{class:"seg-grupo","aria-label":titulo},h("div",{class:"seg-grupo-tit"},h("h2",{class:"rac-t-secao",text:titulo}),h("p",{class:"rac-t-sec",text:sub})),c)}}
   /* problemas da auditoria de dentro do banco (vazio = tudo certo) */
   function segProblemasBanco(e){if(!e)return null;var p=[];
     if((e.sem_rls||[]).length)p.push("sem RLS: "+e.sem_rls.join(", "));
@@ -68,7 +73,7 @@
     var casa=!isOwner(),ult=SEG.servidor&&SEG.servidor[0]?SEG.servidor[0].name.slice(0,10):null,pb=segProblemasBanco(SEG.estado);
     var c={senha:true,mfa:SEG.fatores.length>0,reserva:SEG.fatores.length>1,bancoMfa:!!SEG.estado&&!(SEG.estado.sem_trava_mfa||[]).length,
       diasBackup:casa?0:segDias(PESSOAL.ultimoBackup),diasServidor:casa?0:segDias(ult),auditoria:casa?true:!!(pb&&!pb.length)},n=NUCLEO.segNota(c);
-    var p=rkPainel("Proteção da conta",casa?"A sua conta na casa. O backup dos dados da casa é feito pelo dono.":"Quanto a conta e os dados estão protegidos hoje. O que falta se resolve nos quadros abaixo."),
+    var p=rkPainel("Proteção da conta",casa?"A sua conta na casa. O backup dos dados da casa é feito pelo dono.":"Quanto a conta e os dados estão protegidos hoje. O que falta se resolve em O que você pode fazer."),
       cls=n.nivel==="forte"?"forte":n.nivel==="média"?"media":"fraca";
     p.appendChild(h("div",{class:"segnota "+cls},h("b",{class:"n",text:String(n.nota)}),h("div",{class:"grow"},h("b",{text:"Proteção "+n.nivel}),h("div",{class:"sub",text:"de 100 pontos · "+EU.email})),h("div",{class:"barra"},h("i",{style:"width:"+n.nota+"%"}))));
     var ul=h("ul",{class:"wl sissaude"});p.appendChild(ul);
@@ -76,8 +81,8 @@
     li(true,"Senha","Entrada com e-mail e senha; sem senha nenhum dado é lido (RLS em todas as tabelas).");
     /* o Face ID facilita a entrada, mas não fecha a porta da senha: fica fora da nota */
     var npk=(SEG.passkeys||[]).length;
-    li(npk>0,"Entrar com Face ID",npk?segN(npk,"passkey cadastrada","passkeys cadastradas")+". A senha continua valendo como alternativa.":SEG.passkeys?"Nenhuma passkey ainda: cadastre o Face ID abaixo.":"Ainda não disponível (veja o quadro Entrar com Face ID).",true);
-    li(c.mfa,"Verificação em duas etapas",c.mfa?SEG.fatores.length+(SEG.fatores.length===1?" app autenticador cadastrado":" apps autenticadores cadastrados")+(SEG.aal==="aal2"?" · esta sessão passou pelo código":""):"Desligada: quem souber a senha entra. Ative abaixo (é opcional).",!c.mfa);
+    li(npk>0,"Entrar com Face ID",npk?segN(npk,"passkey cadastrada","passkeys cadastradas")+". A senha continua valendo como alternativa.":SEG.passkeys?"Nenhuma passkey ainda: cadastre no quadro Entrar com Face ID.":"Ainda não disponível (veja o quadro Entrar com Face ID).",true);
+    li(c.mfa,"Verificação em duas etapas",c.mfa?SEG.fatores.length+(SEG.fatores.length===1?" app autenticador cadastrado":" apps autenticadores cadastrados")+(SEG.aal==="aal2"?" · esta sessão passou pelo código":""):"Desligada: quem souber a senha entra. Ative no quadro Verificação em duas etapas (é opcional).",!c.mfa);
     if(c.mfa)li(c.reserva,"App reserva",c.reserva?"Há um segundo app para entrar se perder o celular.":"Só um app: se perder o celular, só o dono do site libera a conta. Cadastre um reserva.",true);
     li(c.bancoMfa,"Banco exige a 2ª etapa",SEG.semSql?"Falta rodar o supabase/022_seguranca.sql: hoje o código é pedido pelo site, mas o banco ainda aceita só a senha.":c.bancoMfa?"Com um app cadastrado, o banco recusa a sessão que não passou pelo código.":"Algumas tabelas estão sem a trava: veja a Auditoria.",true);
     if(!casa){
@@ -114,7 +119,7 @@
         .then(function(){st.textContent="✓ Pronto. Na próxima vez, toque em Entrar com Face ID na tela de entrada.";setTimeout(function(){renderSeguranca()},1800)})
         .catch(function(e){cad.disabled=false;st.textContent=passkeyMsg(e)})};
       p.appendChild(h("div",{class:"vfil"},cad))}
-    if(SEG.fatores.length)p.appendChild(h("p",{class:"sub",text:"Esta conta também usa o código do app autenticador: depois do Face ID o site pede o código uma vez, ao entrar; depois a sessão continua aberta (não pede de novo ao abrir o app). Para entrar só com o Face ID, desative o código abaixo."}));
+    if(SEG.fatores.length)p.appendChild(h("p",{class:"sub",text:"Esta conta também usa o código do app autenticador: depois do Face ID o site pede o código uma vez, ao entrar; depois a sessão continua aberta (não pede de novo ao abrir o app). Para entrar só com o Face ID, desative o código em Verificação em duas etapas."}));
     p.appendChild(st);return p}
 
   /* ---------- 3. verificação em duas etapas (TOTP) ---------- */
@@ -126,7 +131,7 @@
     SEG.fatores.forEach(function(f){var b=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Desativar"});b.onclick=function(){segDesativar(f,caixa,st)};
       ul.appendChild(h("li",null,h("span",{class:"grow"},h("b",{text:f.friendly_name||"App autenticador"}),h("span",{class:"sub",text:"cadastrado em "+segQuando(f.created_at)})),b))});
     p.appendChild(ul);
-    if(SEG.fatores.length<10){var at=h("button",{type:"button",class:SEG.fatores.length?"rac-btn rac-btn--sec":null,text:SEG.fatores.length?"Cadastrar um app reserva":"Ativar a verificação em duas etapas"});
+    if(SEG.fatores.length<10){var at=h("button",{type:"button",class:"rac-btn rac-btn--"+(SEG.fatores.length?"sec":"pri"),text:SEG.fatores.length?"Cadastrar um app reserva":"Ativar a verificação em duas etapas"});
       at.onclick=function(){at.disabled=true;segAtivar(caixa,st).then(function(){at.disabled=false},function(){at.disabled=false})};p.appendChild(h("div",{class:"vfil"},at))}
     if(SEG.semSql&&SEG.fatores.length)p.appendChild(h("p",{class:"sub",text:"⚠ O site já pede o código no login. Para o banco também recusar quem não passou pelo código, falta rodar o supabase/022_seguranca.sql."}));
     p.appendChild(caixa);p.appendChild(st);return p}
@@ -297,9 +302,8 @@
     if(r.arquivo)p.push(r.arquivo);if(r.fator)p.push(r.fator);if(r.erro)p.push("erro: "+r.erro);
     if(r.ok!=null)p.push(r.ok?"tudo certo":(r.problemas||[]).length+" problemas");if(r.sha256)p.push("SHA-256 "+r.sha256.slice(0,12)+"…");
     return p.join(" · ")}
-  function segHistorico(){
-    var p=rkPainel("Histórico de backups","Os backups automáticos (todo domingo, no cofre privado do servidor; ficam os 8 mais novos) e o registro do que foi feito nesta Central."),st=h("p",{class:"sub",role:"status"});
-    p.appendChild(h("h3",{class:"mbag",text:"No servidor"}));var ul=h("ul",{class:"wl acab"});p.appendChild(ul);
+  function segServidor(){
+    var p=rkPainel("Backups no servidor","Um backup automático todo domingo, no cofre privado do servidor; ficam os 8 mais novos.",{classe:"seg-larga"}),st=h("p",{class:"sub",role:"status"}),ul=h("ul",{class:"wl acab"});p.appendChild(ul);
     if(!SEG.servidor||!SEG.servidor.length)ul.appendChild(h("li",null,h("span",{class:"sub",text:SEG.servidor?"Ainda nenhum. O primeiro sai no domingo, com a rotina das 6h.":"Não consegui ver o cofre de backups agora."})));
     (SEG.servidor||[]).forEach(function(f){var nome=f.name,bx=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Baixar"}),cf=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Conferir"}),pv=h("button",{type:"button",class:"rac-btn rac-btn--sec",text:"Prévia da restauração"});
       bx.onclick=function(){SB.storage.from("backups").download(EU.id+"/"+nome).then(function(x){if(x.data)baixarArquivo(x.data,"rac-backup-servidor-"+nome)})};
@@ -309,11 +313,13 @@
         a.scrollIntoView({behavior:"auto",block:"start"})};
       var tam=f.metadata&&f.metadata.size;
       ul.appendChild(h("li",null,h("span",{class:"grow"},h("b",{text:dataBR(nome.slice(0,10))}),h("span",{class:"sub",text:tam?sisKb(tam):""})),h("div",{class:"vfil"},bx,cf,pv)))});
-    p.appendChild(h("h3",{class:"mbag",text:"Registro de segurança"}));var ue=h("ul",{class:"wl"});p.appendChild(ue);
+    p.appendChild(st);return p}
+  function segRegistro(){
+    var p=rkPainel("Registro de segurança","O que foi feito nesta página: backups, conferências, Face ID e códigos."),ue=h("ul",{class:"wl"});p.appendChild(ue);
     if(SEG.eventos==null)ue.appendChild(h("li",null,h("span",{class:"sub",text:"O registro começa depois de rodar o supabase/022_seguranca.sql. Até lá vale a data do último backup baixado: "+(PESSOAL.ultimoBackup?dataBR(PESSOAL.ultimoBackup):"nunca")+"."})));
     else if(!SEG.eventos.length)ue.appendChild(h("li",null,h("span",{class:"sub",text:"Nada registrado ainda."})));
     else SEG.eventos.forEach(function(e){ue.appendChild(h("li",{class:e.resumo&&(e.resumo.erro||e.resumo.ok===false)?"alerta":null},h("span",{class:"grow"},h("b",{text:SEG_TIPOS[e.tipo]||e.tipo}),h("span",{class:"sub",text:segQuando(e.quando)+(segResumoEvento(e)?" · "+segResumoEvento(e):"")}))))});
-    p.appendChild(st);return p}
+    return p}
 
   /* ---------- 6. auditoria ---------- */
   function segAuditoria(){

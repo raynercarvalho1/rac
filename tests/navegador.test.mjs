@@ -409,7 +409,7 @@ test("Segurança: 375 px, backup sem segredos, restauração com prévia e confi
     });
     await pag.waitForSelector("#seguranca-view h3", { timeout: 20000 });
     const paineis = await pag.evaluate(() => [...document.querySelectorAll("#seguranca-view h3.rac-t-cartao")].map((x) => x.textContent));
-    assert.deepEqual(paineis, ["Proteção da conta", "Entrar com Face ID", "Verificação em duas etapas", "Backup e exportação", "Restaurar um backup", "Histórico de backups", "Auditoria", "Cópia fora do RAC", "Cópia no Google Drive", "Se perder o acesso"]);
+    assert.deepEqual(paineis, ["Entrar com Face ID", "Verificação em duas etapas", "Cópia no Google Drive", "Cópia fora do RAC", "Backup e exportação", "Restaurar um backup", "Backups no servidor", "Proteção da conta", "Registro de segurança", "Auditoria", "Se perder o acesso"]);
     const largura = await pag.evaluate(() => document.documentElement.scrollWidth);
     assert.ok(largura <= 375, "sem rolagem para o lado no iPhone (" + largura + " px)");
 
@@ -424,7 +424,7 @@ test("Segurança: 375 px, backup sem segredos, restauração com prévia e confi
 
     /* restauração: o Arroz sumiu e o Café mudou. A prévia não grava nada; depois do confirm, só o insert do Arroz */
     await pag.evaluate(() => { __seg.banco.lista = [{ id: "l2", user_id: "dono-teste", item: "Café", feito: true }]; __seg.gravacoes.length = 0; });
-    await pag.setInputFiles("#seguranca-view input[type=file]", { name: "backup.json", mimeType: "application/json", buffer: Buffer.from(bk.txt) });
+    await pag.setInputFiles('#seguranca-view input[accept*=".zip"]', { name: "backup.json", mimeType: "application/json", buffer: Buffer.from(bk.txt) });
     await pag.waitForSelector(".segprev table", { timeout: 5000 });
     const prev = await pag.evaluate(() => ({ txt: document.querySelector(".segprev").innerText, n: __seg.gravacoes.length,
       botao: [...document.querySelectorAll(".segprev button")].map((b) => b.textContent) }));

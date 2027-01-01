@@ -4686,7 +4686,8 @@ Família e da Casa.
 ### 2. O que estamos fazendo
 
 - Publicação da correção e conferência da primeira cópia.
+- Segurança reorganizada (2027-01-01.3): ações em cima, informações e relatórios embaixo; no computador, dois quadros por linha.
 
 ### 3. O que vamos fazer
 
-- Reorganizar a Segurança e ampliar a cópia no Drive.
+- Ampliar a cópia no Drive para levar tudo.

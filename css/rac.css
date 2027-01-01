@@ -2749,3 +2749,10 @@ button.ag-editar:focus-visible{outline:2px solid var(--rac-foco);outline-offset:
 .pd-data-l{display:flex;gap:var(--rac-esp-2);flex:1 1 100%;min-width:0}.pd-data-l>input{flex:1;min-width:0;min-height:var(--rac-alvo)}.pd-data-l>.rac-btn{flex:none;min-height:var(--rac-alvo)}
 .pd-pe{display:flex;flex-wrap:wrap;gap:var(--rac-esp-1)}.pd-pe>.rac-btn{min-height:var(--rac-alvo)}
 .pd-adiar{border-top:1px solid var(--rac-borda);padding-top:var(--rac-esp-3)}
+/* Segurança (01/01/2027, pedido do dono): em cima o que tem ação, embaixo o que é informação; no computador, dois quadros por linha */
+.seg-grupo{display:grid;gap:var(--rac-esp-3);min-width:0}
+.seg-grupo+.seg-grupo{margin-top:var(--rac-esp-6);padding-top:var(--rac-esp-5);border-top:1px solid var(--rac-borda)}
+.seg-grupo-tit p{margin:2px 0 0}
+.seg-grade,.seg-copia{display:grid;gap:var(--rac-esp-4);min-width:0}
+.seg-grade>*,.seg-copia>*{min-width:0;margin:0}
+@media(min-width:1100px){.seg-grade,.seg-copia{grid-template-columns:1fr 1fr}.seg-copia,.seg-larga{grid-column:1/-1}}

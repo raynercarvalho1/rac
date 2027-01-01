@@ -23,7 +23,7 @@ DS-4.1 (13/11/2026): a primeira página migrada para o Design System depois do p
 - **Ordem**: abertura, indicadores, **Próxima melhor ação**, calendário com o dia escolhido, lista (`agdEstreita`). No computador continua a de antes.
 - **Grupos recolhem** (`details.ag-rec`): abertos de início só Atrasados e Próximos 7 dias; Hoje fica recolhido porque já está no dia escolhido do calendário. O quadro do indicador abre o grupo dele; com filtro de área, tudo aberto. A escolha vale enquanto o site está aberto (`AGD.abertos`).
 - **Item e ações são um bloco só**; a marca de prioridade é a borda esquerda, com a cor da urgência.
-- **Desfazer** (todas as telas): Feito, Adiar 3 dias e Sem retorno mostram um aviso por 8 s; Desfazer devolve só aquele item como era (`proximaCopia`, `proximaDesfazer`, js/sistema.js).
+- **Desfazer** (todas as telas): Feito, Adiar e Sem retorno mostram um aviso por 8 s; Desfazer devolve só aquele item como era (`proximaCopia`, `proximaDesfazer`, js/sistema.js).
 - Lembrete gravado pela folha do + avisa a página aberta (evento `rac-lembrete`), que relê.
 - Abrir o app direto em `#agenda` (ou em qualquer página) começa no topo: `.main>section{scroll-margin-top}` em `css/rac.css`.
 
@@ -32,7 +32,7 @@ DS-4.1 (13/11/2026): a primeira página migrada para o Design System depois do p
 - **Leitura**: só por `agendaColetarLeitura()` (fonte da Agenda, `js/fonte-agenda.js`). A página não acessa o banco nem a rede por conta própria (há teste). Exceção isolada (Lote 7): o cartão "Do seu e-mail" é um módulo à parte (`js/assinaturas.js`, só do dono), que lê o cache do Inbox e não entra nos grupos nem nas contagens da Agenda.
 - **Grupos**: os critérios e a ordem de sempre (o teste `tests/nucleo.test.mjs` compara com os de antes, borda a borda). "Sem retorno" (follow-up com mais de 10 dias) **não é atraso**:
   fica no próprio grupo, sem alerta, com a explicação de sempre. O que passa de 120 dias continua fora da página, como antes.
-- **Ações rápidas**: `proximaAcao` e `proximaAcoesDe` (js/sistema.js), os mesmos caminhos do funil e da Agenda. Feito = follow-up feito ou lembrete com `feito`; Adiar 3 dias = "fazer follow-up em" +3 dias;
+- **Ações rápidas**: `proximaAcao` e `proximaAcoesDe` (js/sistema.js), os mesmos caminhos do funil e da Agenda. Feito = follow-up feito ou lembrete com `feito`; Adiar = "fazer follow-up em" no dia escolhido no calendário (`proximaAdiar` → `pendAdiar`);
   Sem retorno/Encerrar = resultado "sem retorno" + uma linha no histórico; nada é apagado. Depois do toque, os botões da linha ficam desligados até a página redesenhar (um toque duplo não adia duas vezes).
 - **Leitura que falha não vira "nada"**: leitura parcial mostra "Agenda incompleta" com o texto de sempre; falha total mostra "Nenhum item na parte que foi lida (a leitura falhou…)" e **não** mostra indicadores zerados. Na parcial, a frase começa com "Leitura parcial." e os quadros zerados dizem "pode faltar item", nunca "nada atrasado".
 - **Próxima melhor ação**: a IA não participa; a página só mostra a seleção da régua. Falhou? Só esse cartão avisa ("Não consegui montar agora."), a lista segue.

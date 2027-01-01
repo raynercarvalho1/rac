@@ -5,7 +5,7 @@
       guardar uma sugestão na Caixa). Hipóteses (relações) vêm separadas e marcadas. A IA é opcional: "Explicar com IA" só depois de confirmar, só com tipo e números (nunca título nem texto), a resposta
       só aparece na tela e nunca grava nem executa nada. Sem IA (ou com a IA fora do ar) tudo o resto funciona igual.
    Só do dono nesta fase (a experiência da Fernanda não muda). O estado (dispensar, adiar, ligar e desligar tipos) fica em PESSOAL["sinais-prefs"]. Depende de kit, fontes, captura (para a sugestão) e do núcleo. */
-  var SGX={dados:null,t:0,prom:null,raiz:null,aba:"abertos",ia:null,iaConfirma:false,iaEstado:"",iaUso:null,iaUsoLendo:false,iaAutoMotivo:"",iaAutoRodando:false,msg:null,adiando:null,carregando:false,erro:null,seq:0};
+  var SGX={dados:null,t:0,prom:null,raiz:null,aba:"abertos",ia:null,iaConfirma:false,iaEstado:"",iaUso:null,iaUsoLendo:false,iaAutoMotivo:"",iaAutoRodando:false,msg:null,carregando:false,erro:null,seq:0};
   var SGX_TEMPO=9000,SGX_CACHE=60e3,SGX_SAUDE=["saude.sono_curto","saude.fc_elevada","saude.carga_alta","saude.relogio_parado"],SGX_SAUDE_TEND=["saude.sono_tendencia","saude.treino_tendencia"];
   var SGX_SEV_SELO={urgente:"erro",atencao:"aviso",info:"info"};
   var SGX_AREA_ICO={agenda:"📅",casa:"🏠",captura:"📥",sistema:"🛠️",financas:"💰",saude:"❤️",compras:"🛒",inbox:"✉️"};
@@ -91,9 +91,9 @@
   function sgxCartao(s){var ia=SGX.ia&&SGX.ia.porId&&SGX.ia.porId[s.id],ajuda=h("div",{class:"cx-acoes"}),prefs=sgxPrefs(),hoje=SGX.dados.hoje;
     var ver=s.link?h("a",{class:"rac-btn rac-btn--pri",href:s.link},"Ver"):null;if(ver)ajuda.appendChild(ver);
     var adiar=rkBtn("sec","Adiar"),disp=rkBtn("ter","Dispensar");
-    adiar.onclick=function(){SGX.adiando=SGX.adiando===s.id?null:s.id;sgxDesenhar()};
+    adiar.setAttribute("aria-haspopup","dialog");adiar.onclick=function(){sgxAdiar(s,hoje)};
     disp.onclick=function(){sgxSalvar(NUCLEO.sgDispensar(sgxPrefs(),s,hoje));SGX.msg={tipo:"ok",titulo:"Sinal dispensado",texto:"Ele só volta se a situação piorar. Em Dispensados você restaura."};sgxDesenhar()};
-    ajuda.appendChild(adiar);ajuda.appendChild(disp);
+    if(!s.semAdiar)ajuda.appendChild(adiar);ajuda.appendChild(disp);   /* aniversário não se adia */
     var cx=NUCLEO.sgSugestaoCaixa(s);if(cx){var g=rkBtn("sec","Guardar em Capturas");g.setAttribute("aria-label","Guardar uma sugestão em Capturas");g.onclick=function(){sgxGuardar(s,cx,g)};ajuda.appendChild(g)}
     var cab=h("div",{class:"cx-cab"},RACcat.deMeta({area:s.area,tipo:s.tipo}),h("div",{class:"cx-corpo-item"},
       h("div",{class:"cx-acoes"},rkSelo(SGX_SEV_SELO[s.severidade]||"neutro",NUCLEO.SG_SEV_ROTULO[s.severidade]),rkSelo("neutro",NUCLEO.SG_AREA_ROTULO[s.area]||s.area)),
@@ -102,11 +102,11 @@
     var porque=rkRecolher("Por que estou vendo isto?",null,[h("p",{class:"rac-t-sec",text:NUCLEO.sgPorQue(s)}),h("p",{class:"rac-t-legenda",text:"Origem: "+s.origem.rotulo+" · detectado em "+dataBR(s.detectado_em)+". Os números vêm direto da fonte; a regra é determinística, sem IA."})]);
     var kids=[cab,f,s.tipo==="captura.pendente"&&s.sugestoes.length?h("p",{class:"rac-t-sec",text:"Sugestão pelas regras das Capturas (nada foi encaminhado): "+s.sugestoes.map(function(x){return x.n+" para "+x.rotulo}).join(", ")+"."}):null,
       ia?h("div",{class:"sg-ia"},rkSelo("info","Interpretação da IA · não é fato"),h("p",{class:"rac-t-texto",text:ia})):null,ajuda];
-    if(SGX.adiando===s.id)kids.push(sgxAdiarOpcoes(s,hoje));
     kids.push(porque);
     return h("div",{class:"rac-card cx-item sg-card sg-"+s.severidade},kids)}
-  function sgxAdiarOpcoes(s,hoje){var box=h("div",{class:"cx-acoes",role:"group","aria-label":"Adiar até quando"});
-    [["Amanhã",1],["Em 3 dias",3],["Em 7 dias",7],["Em 30 dias",30]].forEach(function(o){var b=rkBtn("sec",o[0]);b.onclick=function(){var ate=NUCLEO.somaDiasISO(hoje,o[1]);sgxSalvar(NUCLEO.sgAdiar(sgxPrefs(),s,ate,hoje));SGX.adiando=null;SGX.msg={tipo:"ok",titulo:"Sinal adiado até "+dataBR(ate),texto:"Ele volta nesse dia, ou antes se a situação piorar."};sgxDesenhar()};box.appendChild(b)});return box}
+  function sgxAdiar(s,hoje){return precisa(["pendencia"]).then(function(){pendAdiar(s.titulo,"Em que dia o sinal deve voltar? Ele volta antes se a situação piorar.",function(ate){sgxSalvar(NUCLEO.sgAdiar(sgxPrefs(),s,ate,hoje));
+      SGX.msg={tipo:"ok",titulo:"Sinal adiado até "+dataBR(ate),texto:"Ele volta nesse dia, ou antes se a situação piorar."};sgxDesenhar()},NUCLEO.somaDiasISO(hoje,NUCLEO.SG_ADIAR_MAX))})
+    .then(null,function(e){logErro("sinais",e);SGX.msg={tipo:"erro",titulo:"Não consegui abrir o calendário",texto:NUCLEO.erroHumano(e)};sgxDesenhar()})}
   /* guardar uma sugestão na Caixa: um clique explícito vira UM item pendente (nunca é encaminhado, a Caixa continua perguntando o destino); o sinal é dispensado para não sugerir de novo */
   function sgxGuardar(s,cx,btn){btn.disabled=true;btn.setAttribute("aria-busy","true");
     precisa(["captura"]).then(function(){return capCriar({texto:cx.texto,tipo:cx.tipo,origem:"widget"})}).then(function(r){

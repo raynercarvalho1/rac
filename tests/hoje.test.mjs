@@ -1727,15 +1727,15 @@ test("Próxima ação 6: a Agenda do Início não mostra 'sem retorno' como atra
   assert.match(ler("js/painel.js"), /e\.data<hoje&&!e\.semRetorno/, "o Painel também não conta 'sem retorno' como atrasado");
 });
 
-test("Próxima ação 7: ações rápidas usam os caminhos existentes: Feito, Adiar 3 dias e Sem retorno mudam só o necessário e preservam o histórico", async () => {
+test("Próxima ação 7: ações rápidas usam os caminhos existentes: Feito, Adiar e Sem retorno mudam só o necessário e preservam o histórico", async () => {
   const mk = () => inicioReal({ candidaturas: JSON.parse(JSON.stringify([CAND_VELHA, CAND_RECENTE])), lembretes: [{ id: "l1", data: HOJE, t: "Ligar" }] });
   let c = mk(), disparos = 0; c.doc.addEventListener("rac-proxima", () => disparos++);
   c.proximaAcao("feito", { cid: "c-rec" }); let r = c.PESSOAL.candidaturas.find((x) => x.id === "c-rec");
   assert.deepEqual([r.followup, r.t, r.datas.candidatei, r.resultado], [HOJE, "Analista de Dados Jr", "2026-11-05", undefined]); assert.equal(c.PESSOAL.candidaturas.find((x) => x.id === "c-velha").followup, undefined, "as outras não mudam");
   assert.equal(N.priFollowup(r, HOJE).estado, "nenhum", "feito sai do cartão e da Agenda"); assert.equal(disparos, 1, "avisa os cartões para se redesenharem");
-  c = mk(); c.proximaAcao("adiar", { cid: "c-rec" }); r = c.PESSOAL.candidaturas.find((x) => x.id === "c-rec");
+  c = mk(); c.proximaAcao("adiar", { cid: "c-rec" }); assert.deepEqual(c.gravados, [], "sem dia escolhido, não adia");
+  c.proximaAcao("adiar", { cid: "c-rec" }, null, "2026-11-13"); r = c.PESSOAL.candidaturas.find((x) => x.id === "c-rec");
   assert.equal(r.followupEm, "2026-11-13"); assert.equal(N.priFollowup(r, HOJE).estado, "ativo"); assert.equal(N.priFollowup(r, HOJE).dias, 3);
-  c.proximaAcao("adiar", { cid: "c-rec" }); assert.equal(c.PESSOAL.candidaturas.find((x) => x.id === "c-rec").followupEm, "2026-11-16", "adiar de novo soma 3 dias à data futura, como o botão do editor");
   c = mk(); c.proximaAcao("semretorno", { cid: "c-velha" }); r = c.PESSOAL.candidaturas.find((x) => x.id === "c-velha");
   assert.equal(r.resultado, "sem retorno"); assert.equal(r.coluna, "candidatei", "a coluna não muda"); assert.equal(r.interacoes.length, 2, "o histórico original fica e ganha uma linha"); assert.deepEqual(r.interacoes[0], CAND_VELHA.interacoes[0]);
   assert.equal(N.priFollowup(r, HOJE).estado, "nenhum", "resultado preenchido encerra");
@@ -1747,7 +1747,7 @@ test("Próxima ação 7: ações rápidas usam os caminhos existentes: Feito, Ad
 test("Próxima ação 8: o botão do destaque do cartão grava e o cartão se redesenha sem a candidatura", async () => {
   const c = inicioReal({ candidaturas: JSON.parse(JSON.stringify([CAND_RECENTE])) }); const p = c.wProxima(); await pausa();
   const feito = acharTodos(p, (e) => e.tag === "button" && e.attrs.text === "Feito")[0]; assert.ok(feito, "o destaque oferece Feito");
-  assert.deepEqual(acharTodos(p, (e) => e.tag === "button").map((b) => b.attrs.text), ["Feito", "Adiar 3 dias", "Sem retorno"]);
+  assert.deepEqual(acharTodos(p, (e) => e.tag === "button").map((b) => b.attrs.text), ["Feito", "Adiar", "Sem retorno"]);
   feito.onclick({ stopPropagation() {} }); await pausa(); await pausa();
   assert.match(textoDe(p), /Tudo em dia/); assert.equal(c.PESSOAL.candidaturas[0].followup, HOJE);
 });

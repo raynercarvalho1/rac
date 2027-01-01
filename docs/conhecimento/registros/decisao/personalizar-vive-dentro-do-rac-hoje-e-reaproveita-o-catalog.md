@@ -8,7 +8,7 @@ origem: Lote 3 da excelência
 data: 2026-12-22
 ---
 
-O editor é um só (js/ajustes.js) e abre no próprio RAC Hoje; componentes entram como w:<tipo> em pessoal.cartoes.hoje, um de cada tipo. Adiar no Hoje só esconde o item até amanhã, sem mudar prazo nem registro. O uso das telas é contado por aparelho, só para o dono.
+O editor é um só (js/ajustes.js) e abre no próprio RAC Hoje; componentes entram como w:<tipo> em pessoal.cartoes.hoje, um de cada tipo. Adiar no Hoje só esconde o item até o dia escolhido, sem mudar prazo nem registro (ver decisao/adiar-abre-calendario-e-aniversario-nao-se-adia). O uso das telas é contado por aparelho, só para o dono.
 
 ## Motivo
 

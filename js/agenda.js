@@ -20,7 +20,7 @@
   if(window.addEventListener)window.addEventListener("hashchange",agdAvisoFechar);
   document.addEventListener("rac-captura",agdAvisoFechar);   /* a folha do + abriu */
   document.addEventListener("rac-lembrete",agdReler);        /* lembrete gravado pela folha do + (js/app.js) */
-  var AGD_FEZ={feito:"Feito",adiar:"Adiado 3 dias",semretorno:"Encerrado sem retorno"};
+  var AGD_FEZ={feito:"Feito",adiar:"Adiado",semretorno:"Encerrado sem retorno"};
   var AGD_SEM=["dom","seg","ter","qua","qui","sex","sáb"];
   /* o destino de uma linha: endereço do próprio site, ou link de fora (só http/https, sempre em outra aba); sem destino, a linha não é link */
   function agdLink(e){var u=String(e&&e.href||"");if(!u)return null;if(u.charAt(0)==="#")return {href:u,ext:false};
@@ -30,13 +30,14 @@
   function agdIcoCat(reg,emoji){return window.RACcat?window.RACcat.icone(NUCLEO.catDe({area:reg&&reg.area,tipo:reg&&reg.tipo})):h("span",{class:"ag-ico","aria-hidden":"true"},window.RACcat?window.RACcat.emoji(emoji||""):(emoji||""))}
   function agdAreaIco(k){return AGENDA_TIPOS[k]?AGENDA_TIPOS[k][0]:"•"}
   function agdTomSelo(tom){return tom==="alta"?"erro":tom==="media"?"aviso":"neutro"}
-  /* as ações rápidas (Feito, Adiar 3 dias, Sem retorno/Encerrar) são as de sempre (proximaAcao grava pelos mesmos caminhos do funil e da Agenda);
-     depois de tocar, os botões da linha ficam desligados até a página ser redesenhada, para um toque duplo não adiar duas vezes */
+  /* as ações rápidas (Feito, Adiar, Sem retorno/Encerrar) são as de sempre (proximaAcao grava pelos mesmos caminhos do funil e da Agenda);
+     Adiar pergunta o dia no calendário antes. Ao gravar, os botões da linha ficam desligados até a página ser redesenhada, para um toque duplo não gravar duas vezes */
   function agdBotoes(it,acoes,depois,encerrar,nome,primeiro){if(!acoes.length)return null;
     var caixa=h("span",{class:"ag-acoes"});
     acoes.forEach(function(a){var rot=a==="semretorno"&&encerrar?"Encerrar":PROX_ROTULOS[a],b=rkBtn(primeiro&&a==="feito"?"pri":"sec",rot,{"aria-label":rot+": "+nome});
-      b.onclick=function(ev){ev.stopPropagation();[].forEach.call(caixa.querySelectorAll("button"),function(x){x.disabled=true});b.setAttribute("aria-busy","true");
-        var antes=proximaCopia(it);proximaAcao(a,it,depois);if(antes)agdAviso(AGD_FEZ[a]+": "+nome,function(){proximaDesfazer(it,antes,agdReler);agdAviso("Desfeito: "+nome)})};
+      function gravar(data){[].forEach.call(caixa.querySelectorAll("button"),function(x){x.disabled=true});b.setAttribute("aria-busy","true");
+        var antes=proximaCopia(it);proximaAcao(a,it,depois,data);if(antes)agdAviso(AGD_FEZ[a]+(data?" para "+(data===maisDias(hojeISO(),1)?"amanhã":dataBR(data)):"")+": "+nome,function(){proximaDesfazer(it,antes,agdReler);agdAviso("Desfeito: "+nome)})}
+      b.onclick=function(ev){ev.stopPropagation();if(a==="adiar")proximaAdiar(nome,gravar);else gravar()};
       caixa.appendChild(b)});
     return caixa}
   /* linha com algo a responder (exame, vacina, conta, boleto, IPVA, remédio): o toque abre a folha da pendência em vez de só trocar de página (js/pendencia.js) */

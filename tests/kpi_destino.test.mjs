@@ -64,7 +64,7 @@ test("telas antigas: todo número em linha (.kgasto, rsKpis, .kpis do Radar) tem
 const ABAST = () => {
   const iso = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
   const ab = (d, litros, custo, km, tanque) => ({ id: "ab" + d, quem: "civic", tipo: "abastecimento", data: iso(d), titulo: "Abastecimento", valor: "Posto Teste", dados: { litros, custo, km, tanque, combustivel: "gasolina" }, arquivos: [], criado_em: new Date(Date.now() + d * 864e5).toISOString() });
-  return REGISTROS().concat([ab(-40, 40, 240, 10000, "cheio"), ab(-20, 38, 230, 10450, "cheio"), ab(-2, 36, 220, 10900, "cheio")]);
+  return REGISTROS().concat([ab(-40, 40, 240, 10000, "cheio"), ab(-20, 38, 230, 10450, "cheio"), ab(0, 36, 220, 10900, "cheio") /* hoje: há 2 dias cairia no mês passado no dia 1 ou 2 */]);
 };
 
 test("veículo: os quadros do Combustível levam ao histórico (Chromium, 440 × 956)", { skip: pular }, async () => {
@@ -78,9 +78,9 @@ test("veículo: os quadros do Combustível levam ao histórico (Chromium, 440 ×
       await pag.evaluate(() => [...document.querySelectorAll(".veictopo .rac-kpi")].find((k) => /Último abastecimento/.test(k.textContent)).click());
       await pag.waitForSelector(".abhistcard li.rac-alvo-brilho", { timeout: 3000 });
       const alvo = await pag.evaluate(() => document.querySelector(".abhistcard li.rac-alvo-brilho").getAttribute("data-reg"));
-      assert.equal(alvo, "ab-2", "o último abastecimento é a linha destacada");
+      assert.equal(alvo, "ab0", "o último abastecimento é a linha destacada");
       await pag.waitForTimeout(900);
-      const topo = await pag.evaluate(() => Math.round(document.querySelector(".abhistcard li[data-reg='ab-2']").getBoundingClientRect().top));
+      const topo = await pag.evaluate(() => Math.round(document.querySelector(".abhistcard li[data-reg='ab0']").getBoundingClientRect().top));
       assert.ok(topo >= 0 && topo < 956, "a linha ficou na tela: " + topo);
       await pag.keyboard.press("Tab");   /* teclado: Enter no quadro também leva */
       await pag.evaluate(() => { const k = [...document.querySelectorAll(".veictopo .rac-kpi")].find((x) => /Gasto em/.test(x.textContent)); k.focus(); });

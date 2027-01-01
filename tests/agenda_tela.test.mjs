@@ -97,7 +97,7 @@ test("Agenda: Próxima melhor ação é a seleção da régua de sempre; o desta
   const s = await c.proximasSelecao(), card = porClasse(c.root, "ag-prox")[0];
   assert.match(texto(card), /Próxima melhor ação/); assert.match(texto(card), /Só o que pede algo de você, agora/);
   const dest = porClasse(card, "ag-destaque")[0]; assert.ok(dest && texto(dest).includes(s.destaque.titulo), "o destaque é o da régua: " + s.destaque.titulo); assert.match(texto(dest), /Urgente/);
-  const rot = todos(dest, (x) => x.tag === "button").map(texto); assert.deepEqual(rot, s.destaque.acoes.map((a) => ({ feito: "Feito", adiar: "Adiar 3 dias", semretorno: "Sem retorno" })[a]));
+  const rot = todos(dest, (x) => x.tag === "button").map(texto); assert.deepEqual(rot, s.destaque.acoes.map((a) => ({ feito: "Feito", adiar: "Adiar", semretorno: "Sem retorno" })[a]));
   assert.equal(todos(porClasse(card, "rac-lista")[0] || el("x"), (x) => x.tag === "button").length, 0, "as linhas secundárias não têm botões (como no cartão do Início)");
   assert.equal(s.mostrados.length, 1 + s.secundarias.length);
   /* sem nada urgente: a frase de sempre, sem inventar ação */
@@ -108,16 +108,18 @@ test("Agenda: Próxima melhor ação é a seleção da régua de sempre; o desta
   assert.match(texto(porClasse(f.root, "ag-prox")[0]), /Não consegui montar agora\./); assert.ok(grupos(f.root).length >= 4, "a lista segue"); assert.deepEqual(f.erros.map((x) => x[0]), ["próxima ação"]);
 });
 
-test("Agenda: as ações rápidas gravam pelos mesmos caminhos de antes (Feito, Adiar 3 dias, Encerrar), desligam os botões e redesenham", async () => {
+test("Agenda: as ações rápidas gravam pelos mesmos caminhos de antes (Feito, Adiar, Encerrar), desligam os botões e redesenham", async () => {
   /* Feito num lembrete */
   let c = telaAgenda({ lembretes: [{ id: "l1", data: dia(-3), t: "Ligar para o seguro" }], backup: true, registros: REG_VAZIO }); c.renderAgenda(); await pausa(); await pausa();
   let li = porClasse(c.root, "ag-item").find((x) => texto(x).includes("Ligar para o seguro")), b = botao(li, "Feito"); assert.ok(b); assert.equal(b.attrs["aria-label"], "Feito: Ligar para o seguro", "o leitor de tela sabe de qual item é");
   b.onclick({ stopPropagation() {} }); assert.equal(b.disabled, true, "desligado até o redesenho"); assert.deepEqual(c.gravados, ["lembretes"]); assert.equal(c.PESSOAL.lembretes[0].feito, HOJE);
   await pausa(); await pausa(); assert.ok(!grupos(c.root).some((g) => g.itens.join().includes("Ligar para o seguro")), "o lembrete feito sai da lista");
-  /* Adiar 3 dias num follow-up: soma 3 dias a partir de hoje (ou da data futura) */
+  /* Adiar um follow-up: pergunta o dia no calendário; só a escolha grava */
   c = telaAgenda({ candidaturas: [JSON.parse(JSON.stringify(CAND_RECENTE))], registros: REG_VAZIO }); c.renderAgenda(); await pausa(); await pausa();
-  li = porClasse(c.root, "ag-item").find((x) => texto(x).includes("Analista de Dados Jr")); assert.deepEqual(todos(li, (x) => x.tag === "button").map(texto), ["Feito", "Adiar 3 dias", "Sem retorno"]);
-  botao(li, "Adiar 3 dias").onclick({ stopPropagation() {} }); assert.equal(c.PESSOAL.candidaturas[0].followupEm, dia(3)); assert.deepEqual(c.gravados, ["candidaturas"]);
+  li = porClasse(c.root, "ag-item").find((x) => texto(x).includes("Analista de Dados Jr")); assert.deepEqual(todos(li, (x) => x.tag === "button").map(texto), ["Feito", "Adiar", "Sem retorno"]);
+  let escolher; c.precisa = () => Promise.resolve(); c.pendAdiar = (nome, explica, fn) => { escolher = fn; };
+  botao(li, "Adiar").onclick({ stopPropagation() {} }); await pausa(); assert.deepEqual(c.gravados, [], "abrir o calendário não grava"); assert.ok(!botao(li, "Feito").disabled, "fechar sem escolher deixa a linha usável");
+  escolher(dia(9)); assert.equal(c.PESSOAL.candidaturas[0].followupEm, dia(9)); assert.deepEqual(c.gravados, ["candidaturas"]);
   assert.equal(c.PESSOAL.candidaturas[0].resultado, undefined, "adiar não mexe no resultado");
   /* Encerrar uma candidatura sem retorno: resultado "sem retorno" e uma linha no histórico; nada é apagado */
   c = telaAgenda({ candidaturas: [JSON.parse(JSON.stringify(CAND_VELHA))], registros: REG_VAZIO }); c.renderAgenda(); await pausa(); await pausa();

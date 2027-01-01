@@ -12,6 +12,20 @@
       if(e.shiftKey&&i<=0){e.preventDefault();els[els.length-1].focus()}else if(!e.shiftKey&&(i<0||i===els.length-1)){e.preventDefault();els[0].focus()}}}
     PEND.fechar=fechar;fx.onclick=fechar;fundo.onclick=function(e){if(e.target===fundo)fechar()};document.addEventListener("keydown",tecla,true);
     fundo.appendChild(folha);document.body.appendChild(fundo);cam=camadaAbrir(function(){fechar()});fx.focus({preventScroll:true});return fechar}
+  /* o calendário de adiar (pedido do dono, 01/01/2027), o mesmo em todo "Adiar": um toque no dia já escolhe. Só de amanhã em diante; max (opcional) = último dia aceito */
+  function pendCal(max,escolher){var hj=hojeISO(),am=maisDias(hj,1),ref=NUCLEO.agdMesRef(am),cx=h("div",{class:"ag-cal pd-cal",role:"group","aria-label":"Escolha o dia"});
+    function nav(rot,txt,delta,fim){var b=h("button",{type:"button",class:"ag-cal-nav","aria-label":rot,text:txt});if(fim){b.disabled=true;b.setAttribute("data-fora","1")}
+      b.onclick=function(){ref=NUCLEO.agdMesMover(ref,delta);pintar();var n=cx.querySelectorAll(".ag-cal-nav"),f=n[delta<0?0:1];if(f.disabled)f=n[delta<0?1:0];f.focus({preventScroll:true})};return b}
+    function pintar(){var m=NUCLEO.agdMes([],ref,hj,null),grade=h("div",{class:"ag-cal-grade"}),mes=ref.ano+"-"+String(ref.mes).padStart(2,"0");cx.innerHTML="";
+      ["D","S","T","Q","Q","S","S"].forEach(function(l){grade.appendChild(h("span",{class:"ag-cal-sem","aria-hidden":"true",text:l}))});
+      m.semanas.forEach(function(w){w.forEach(function(x){var b=h("button",{type:"button",class:"ag-cal-dia"+(x.fora?" ag-cal-dia--fora":"")+(x.hoje?" ag-cal-dia--hoje":""),"data-dia":x.data,
+          "aria-label":new Date(x.data+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})},h("b",{class:"dd",text:String(x.dia)}));
+        if(x.data<am||max&&x.data>max){b.disabled=true;b.setAttribute("data-fora","1")}else b.onclick=function(){escolher(x.data)};grade.appendChild(b)})});
+      cx.appendChild(h("div",{class:"ag-cal-cab"},nav("Mês anterior","‹",-1,mes<=am.slice(0,7)),h("b",{class:"ag-cal-titulo","aria-live":"polite",text:m.titulo}),nav("Próximo mês","›",1,!!max&&mes>=max.slice(0,7))));cx.appendChild(grade)}
+    pintar();return cx}
+  function pendAte(d){return d===maisDias(hojeISO(),1)?"amanhã":dataBR(d)}
+  /* a folha que só pergunta o dia (botão "Adiar" do Hoje, da Agenda e dos Sinais): fechar sem escolher não muda nada */
+  function pendAdiar(titulo,explica,escolher,max){pendFolha("Adiar: "+titulo,explica,h("div",{class:"rac-pilha pd-corpo"},pendCal(max,function(d){pendFechar();escolher(d)})))}
   /* o registro como está agora no banco: a tela pode estar com uma leitura antiga, e "dados" é gravado inteiro */
   function pendRegLer(id){return Promise.resolve(SB.from("registros").select("id,quem,tipo,titulo,proxima,dados").eq("id",id).maybeSingle()).then(sbOk).then(function(r){if(!r)throw new Error("o registro não está mais aqui");return r})}
   function pendRegGravar(id,mud){return Promise.resolve(SB.from("registros").update(mud).eq("id",id).select("id")).then(sbOk).then(function(l){if(!l||!l.length)throw new Error("o registro não foi alterado")})}
@@ -29,7 +43,7 @@
     if(it.rid)return k==="data"?pendRegMudar(it,data):pendRegMarcar(it,k==="nao"?"nao":"feito");
     if(it.tid){var marcar=function(sim){return bancoOuFila({t:"lista",acao:"update",id:it.tid,dados:{feito:sim,feito_em:sim?new Date().toISOString():null}})};return marcar(true).then(function(){return function(){return marcar(false)}})}
     if(it.lid||it.cid){var ref=it.cid?{cid:it.cid}:{lid:it.lid},antes=proximaCopia(ref);if(!antes)return Promise.reject(new Error("o registro não está mais aqui"));
-      if(k==="data")pessoalGravar("lembretes",(PESSOAL.lembretes||[]).map(function(l){return l.id===it.lid?Object.assign({},l,{data:data}):l}));else proximaAcao(k,ref);
+      if(k==="data")pessoalGravar("lembretes",(PESSOAL.lembretes||[]).map(function(l){return l.id===it.lid?Object.assign({},l,{data:data}):l}));else proximaAcao(k,ref,null,data);
       return Promise.resolve(function(){proximaDesfazer(ref,antes);return Promise.resolve()})}
     if(it.ck){pessoalGravar("contas",NUCLEO.ctPagar(PESSOAL.contas,it.ck,data,hj));return Promise.resolve(function(){pessoalGravar("contas",NUCLEO.ctDesfazer(PESSOAL.contas,it.ck));return Promise.resolve()})}
     if(it.mk){var mba=function(sim){var o=Object.assign({},PESSOAL.mbaFeito||{});if(sim)o[it.mk]=hj;else delete o[it.mk];pessoalGravar("mbaFeito",o);return Promise.resolve()};return mba(true).then(function(){return function(){return mba(false)}})}
@@ -41,11 +55,11 @@
       return por(k,k==="descartado"?new Date().toISOString():null).then(function(){RMD.itens=l;return k==="acabou"?rmdRepor(m).then(null,function(e){logErro("pendência",e);return null}):null})   /* acabou e não há outra caixa: entra na Lista, como em Remédios */
         .then(function(id){if(id)it.nota=" Entrou na Lista de compras.";return function(){return por(m.situacao,m.descartado_em).then(function(){return id?Promise.resolve(SB.from("lista").delete().eq("id",id)).then(sbOk):null})}})});
     return Promise.reject(new Error("não há o que gravar"))}
-  var PEND_FEZ={feito:"Resolvido",registrar:"Resolvido",pago:"Pago",nao:"Não vai ser feito",adiar:"Adiado 3 dias",semretorno:"Encerrado sem retorno",acabou:"Acabou",descartado:"Descartado"};
-  /* it = {titulo, data, sub, href + os ids de NUCLEO.pendIds}; opc = {ir (endereço do módulo), adiar(dias) (só no Hoje), mudou(desfeito)} */
+  var PEND_FEZ={feito:"Resolvido",registrar:"Resolvido",pago:"Pago",nao:"Não vai ser feito",adiar:"Adiado",semretorno:"Encerrado sem retorno",acabou:"Acabou",descartado:"Descartado"};
+  /* it = {titulo, data, sub, href + os ids de NUCLEO.pendIds}; opc = {ir (endereço do módulo), adiar(data) (só no Hoje; aniversário não tem), mudou(desfeito)} */
   function pendAbrir(it,opc){opc=opc||{};var p=NUCLEO.pendOpcoes(it),corpo=h("div",{class:"rac-pilha pd-corpo"}),st=h("div",{"aria-live":"polite"}),hj=hojeISO(),minha=null,dias=it.data?Math.round((new Date(it.data+"T12:00:00")-new Date(hj+"T12:00:00"))/864e5):null;
     function diz(no){st.innerHTML="";if(no)st.appendChild(no)}
-    function trava(sim){[].forEach.call(corpo.querySelectorAll("button,input"),function(b){b.disabled=sim})}
+    function trava(sim){[].forEach.call(corpo.querySelectorAll("button:not([data-fora]),input"),function(b){b.disabled=sim})}
     function mudou(desfeito){if(typeof HOJE!=="undefined")HOJE.quando=0;   /* o Hoje guarda a leitura por 10 minutos: a próxima visita lê de novo */
       if(opc.mudou)opc.mudou(desfeito);document.dispatchEvent(new Event("rac-proxima"));if(typeof agdReler==="function")agdReler()}
     function responder(k,data,feitoTxt){trava(true);diz(rkEstado("carregando","Salvando…"));
@@ -61,18 +75,22 @@
     function pagar(depoisDe){var v=(NUCLEO.ctAgenda(PESSOAL.contas,hj).filter(function(c){return c.id==="conta|"+it.ck})[0]||{}).valor,inp=h("input",{type:"text",inputmode:"decimal",class:"rac-campo-entrada",placeholder:"0,00","aria-label":"Valor pago",value:v==null?null:v.toFixed(2).replace(".",",")}),ok=rkBtn("pri","Confirmar");
       ok.onclick=function(){var n=NUCLEO.ctValor(inp.value);if(n==null){diz(rkEstado("aviso","Diga quanto foi pago, em reais."));return}responder("pago",n)};
       var cx=h("div",{class:"pd-data"},h("span",{class:"rac-t-sec",text:"Quanto foi pago?"}),h("div",{class:"pd-data-l"},inp,ok));depoisDe.parentNode.insertBefore(cx,depoisDe.nextSibling);return cx}
+    function adiarAte(depoisDe){var cx=pendCal(null,function(d){responder("adiar",d,"Adiado para "+pendAte(d))});depoisDe.parentNode.insertBefore(cx,depoisDe.nextSibling);return cx}
+    var ABRE={data:escolherData,pago:pagar,adiar:adiarAte};
     if(p){corpo.appendChild(h("p",{class:"pd-perg",text:p.pergunta}));var bts=h("div",{class:"pd-acoes"}),extra=null;corpo.appendChild(bts);
       p.acoes.forEach(function(a,i){var b=rkBtn(i===0?"pri":"sec",a.rot);b.onclick=function(){diz(null);
-        if(a.k==="data"||a.k==="pago"){if(extra){extra.remove();extra=null;b.setAttribute("aria-expanded","false");return}extra=(a.k==="data"?escolherData:pagar)(b);b.setAttribute("aria-expanded","true");return}
-        responder(a.k)};if(a.k==="data"||a.k==="pago")b.setAttribute("aria-expanded","false");bts.appendChild(b)})}
-    else corpo.appendChild(h("p",{class:"rac-t-sec",text:"Isto sai daqui sozinho quando for resolvido na página dele. Se não for a hora, dá para tirar da frente por uns dias."}));
+        if(ABRE[a.k]){if(extra){extra.remove();extra=null;b.setAttribute("aria-expanded","false");return}extra=ABRE[a.k](b);b.setAttribute("aria-expanded","true");return}
+        responder(a.k)};if(ABRE[a.k])b.setAttribute("aria-expanded","false");bts.appendChild(b)})}
+    else corpo.appendChild(h("p",{class:"rac-t-sec",text:opc.adiar?"Isto sai daqui sozinho quando for resolvido na página dele. Se não for a hora, dá para tirar da frente até o dia que você escolher.":"Sai daqui sozinho depois do dia."}));
     corpo.appendChild(st);
     var pe=h("div",{class:"pd-pe"}),fora=/^https?:\/\//i.test(it.href||"")?it.href:null,ir=opc.ir||(fora?null:it.href);
     if(it.rid){var ab=rkBtn(p?"ter":"pri","Abrir o registro");ab.onclick=function(){pendIr(function(){return precisa(["sistema"]).then(function(){abrirResultado({reg:{id:it.rid,quem:it.rq}})})})};pe.appendChild(ab)}
     else if(ir&&ir!==location.hash){var R=typeof ROTAS!=="undefined"&&ROTAS[ir.replace("#","").split("/")[0]],al=rkBtn(p?"ter":"pri",R&&R.titulo?"Abrir "+R.titulo:"Abrir a página");al.onclick=function(){pendIr(function(){location.hash=ir})};pe.appendChild(al)}
     if(fora)pe.appendChild(h("a",{class:"rac-btn rac-btn--ter",href:fora,target:"_blank",rel:"noopener",text:"Abrir o site"}));
     corpo.appendChild(pe);
-    if(opc.adiar)corpo.appendChild(h("div",{class:"pd-adiar"},h("span",{class:"rac-t-sec",text:"Tirar do Hoje por enquanto (o prazo não muda):"}),h("div",{class:"pd-pe"},[["Até amanhã",1],["7 dias",7],["30 dias",30]].map(function(x){var b=rkBtn("ter",x[0]);b.onclick=function(){pendFechar();opc.adiar(x[1])};return b}))));
+    if(opc.adiar){var cxA=h("div",{class:"pd-adiar"}),cal=null,bA=rkBtn("ter","Tirar do Hoje até outro dia",{"aria-expanded":"false"});
+      bA.onclick=function(){if(cal){cal.remove();cal=null}else{cal=h("div",{class:"rac-pilha"},h("span",{class:"rac-t-sec",text:"O prazo não muda. Em que dia isto deve voltar?"}),pendCal(null,function(d){pendFechar();opc.adiar(d)}));cxA.appendChild(cal);if(cal.scrollIntoView)cal.scrollIntoView({block:"nearest"})}
+        bA.setAttribute("aria-expanded",cal?"true":"false")};cxA.appendChild(bA);corpo.appendChild(cxA)}
     var quando=dias==null?"":(dias<0?"era para "+dataBR(it.data)+", há "+(-dias)+(dias===-1?" dia":" dias"):dias===0?"para hoje":dias===1?"para amanhã, "+dataBR(it.data):"para "+dataBR(it.data)+", em "+dias+" dias");
     minha=pendFolha(it.titulo,[quando,String(it.sub||"").replace(/ · estava previsto para [\d/]+$/,"")].filter(Boolean).join(" · "),corpo)}
   /* sair da folha para outra página: espera o histórico da folha se desfazer (history.back pendente), senão a ida seria cancelada */

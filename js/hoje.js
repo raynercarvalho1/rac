@@ -438,8 +438,8 @@
   /* prioridades: as mesmas regras do núcleo (x.itens), cada linha leva ao módulo do dado; as 5 primeiras, o resto sob demanda */
   /* Itens do dia (Lote 4): os 3 mais importantes pelas regras do núcleo (x.itens), cada um tocável e levando ao módulo; "ver todos" abre o resto no mesmo lugar.
      Substituiu o cartão Prioridades do dia (as regras de prioridade são as mesmas). */
-  /* Resolver sem sair do Hoje (Lote 3 da excelência, 22/12/2026). Concluir: tarefa da casa, lembrete e follow-up (os mesmos caminhos da Lista e da Agenda). Adiar: qualquer item some
-     do Hoje até amanhã (pessoal.hojeAdiados), sem mudar prazo nem registro. Os dois têm Desfazer (o aviso da Agenda, agdAviso). HJ.feitos segura o concluído enquanto a leitura guardada é a antiga. */
+  /* Resolver sem sair do Hoje (Lote 3 da excelência, 22/12/2026). Concluir: tarefa da casa, lembrete e follow-up (os mesmos caminhos da Lista e da Agenda). Adiar: o item some do Hoje
+     até o dia escolhido no calendário (pessoal.hojeAdiados), sem mudar prazo nem registro; aniversário não tem (NUCLEO.hojePodeAdiar). Os dois têm Desfazer (o aviso da Agenda, agdAviso). HJ.feitos segura o concluído enquanto a leitura guardada é a antiga. */
   function hjFiltrar(x){if(!x)return x;if(!x.todos)x.todos=x.itens||[];
     var s=NUCLEO.hojeSepararAdiados(x.todos.filter(function(it){return !HJ.feitos[hjChave(it)]}),typeof PESSOAL!=="undefined"&&PESSOAL?PESSOAL.hojeAdiados:null,x.hoje);x.itens=s.itens;x.adiados=s.adiados;return x}
   /* o item já respondido, pelo que está por trás dele: duas pendências de mesmo nome e data não se confundem */
@@ -455,16 +455,18 @@
       .catch(function(e){hjDesenhar();hjAcaoFalhou(e)})}
   /* tocar num item abre a folha da pendência (js/pendencia.js): o que é, se foi feito, ir ao registro ou tirar da frente. Sem o módulo (offline), vai para a página do item */
   function hjPendencia(it){var ir=hjDestino(it),k=hjChave(it);
-    return precisa(["pendencia"]).then(function(){pendAbrir(it,{ir:ir,adiar:function(n){hjAdiar(it,maisDias(HJ.x.hoje,n),n)},mudou:function(desfeito){if(desfeito)delete HJ.feitos[k];else HJ.feitos[k]=1;hjDesenhar()}})},
+    return precisa(["pendencia"]).then(function(){pendAbrir(it,{ir:ir,adiar:NUCLEO.hojePodeAdiar(it)?function(ate){hjAdiar(it,ate)}:null,mudou:function(desfeito){if(desfeito)delete HJ.feitos[k];else HJ.feitos[k]=1;hjDesenhar()}})},
       function(e){logErro("hoje",e);if(ir)location.hash=ir})}
   function hjAcaoFalhou(e){logErro("hoje",e);if(typeof agdAviso==="function")agdAviso("Não consegui salvar ("+NUCLEO.erroHumano(e)+").")}
-  function hjAdiar(it,ate,n){var hoje=HJ.x.hoje;pessoalGravar("hojeAdiados",NUCLEO.hojeAdiar(PESSOAL.hojeAdiados,it,hoje,ate));hjDesenhar();
-    if(ate)precisa(["agenda"]).then(function(){agdAviso((n>1?"Fora do Hoje por "+n+" dias: ":"Adiado para amanhã: ")+it.titulo,function(){hjAdiar(it,null)})},function(e){logErro("hoje",e)})}
+  function hjAdiarEscolher(it){return precisa(["pendencia"]).then(function(){pendAdiar(it.titulo,"Em que dia isto deve voltar ao Hoje? O prazo não muda.",function(ate){hjAdiar(it,ate)})}).then(null,hjAcaoFalhou)}
+  function hjAdiar(it,ate){var hoje=HJ.x.hoje;pessoalGravar("hojeAdiados",NUCLEO.hojeAdiar(PESSOAL.hojeAdiados,it,hoje,ate));hjDesenhar();
+    if(ate)precisa(["agenda"]).then(function(){agdAviso("Adiado para "+(ate===maisDias(hoje,1)?"amanhã":dataBR(ate))+": "+it.titulo,function(){hjAdiar(it,null)})},function(e){logErro("hoje",e)})}
   function hjAcoes(li,it){var cx=h("span",{class:"rh-acoes"}),feito=it.tid||it.lid||it.cid;
     function bt(rot,txt,fn){var b=rkBtn(rot==="Concluir"?"sec":"ter",rot,{"aria-label":txt+": "+it.titulo});b.onclick=function(){[].forEach.call(cx.querySelectorAll("button"),function(y){y.disabled=true});fn()};cx.appendChild(b)}
     if(feito)bt("Concluir","Concluir",function(){hjConcluir(it)});
     else if(NUCLEO.pendOpcoes(it)){var r=rkBtn("sec","Resolver",{"aria-label":"Resolver: "+it.titulo});r.onclick=function(){hjPendencia(it)};cx.appendChild(r)}
-    bt("Adiar","Adiar para amanhã",function(){hjAdiar(it,maisDias(HJ.x.hoje,1))});li.className=(li.className?li.className+" ":"")+"rh-it";li.appendChild(cx)}
+    if(NUCLEO.hojePodeAdiar(it)){var ad=rkBtn("ter","Adiar",{"aria-label":"Adiar: "+it.titulo,"aria-haspopup":"dialog"});ad.onclick=function(){hjAdiarEscolher(it)};cx.appendChild(ad)}
+    if(!cx.children.length)return;li.className=(li.className?li.className+" ":"")+"rh-it";li.appendChild(cx)}
   function hjCardItens(x){var itens=x.itens||[],corpo=h("div",{class:"rac-pilha",style:"gap:8px"});
     function linha(it){var d=hjPrazoTxt(it),nv=String(it.nivel).replace("é","e");
       return {titulo:it.titulo,sub:[d,it.sub].filter(Boolean).join(" · "),href:hjDestino(it),cat:NUCLEO.catDe({area:it.area}),marca:nv==="alta"?"alta":nv==="media"?"media":null,
@@ -479,7 +481,8 @@
       if(!f.ok){logErro("hoje",new Error(f.erro));return}var l=f.v;if(!l.length)return;   /* compra que ainda dá para devolver (Lote 6): uma linha que leva à Caixa */
       pr.appendChild(h("a",{class:"rac-btn rac-btn--ter prep-hoje",href:"#caixa",text:l.length===1?"Dá para devolver até "+dataBR(l[0].ate)+": "+l[0].loja:l.length+" compras ainda podem ser devolvidas"}))}).then(null,function(e){logErro("hoje",e)})}
     var ad=x.adiados||[];if(ad.length){var volta=rkBtn("ter",ad.length===1?"1 adiado para depois · mostrar":ad.length+" adiados para depois · mostrar");
-      volta.onclick=function(){pessoalGravar("hojeAdiados",{});hjDesenhar()};corpo.appendChild(volta)}
+      volta.onclick=function(){var antes=PESSOAL.hojeAdiados;pessoalGravar("hojeAdiados",{});hjDesenhar();   /* os dias foram escolhidos um a um: dá para voltar atrás */
+        precisa(["agenda"]).then(function(){agdAviso("De volta ao Hoje: "+ad.length+(ad.length===1?" item":" itens"),function(){pessoalGravar("hojeAdiados",antes);hjDesenhar()})},function(e){logErro("hoje",e)})};corpo.appendChild(volta)}
     var c=hjRecolhivel(rkCard("Itens do dia",corpo,{sub:"Pelas regras do RAC (atraso, prazo e área), sem IA. Toque num item para dizer se foi resolvido ou abrir.",classe:"rh-largo"}),"Itens do dia");c.id="rh-itens";return c}
   /* O que mudou desde ontem (Lote 4): subiu para logo abaixo dos itens. Linhas por regra (x.mudancas) mais as das fontes que chegam depois (HJ.extras, por hjMudouAdd): prontidão, treino de
      ontem, compras de ontem, MBA e esportes. São só de exibição: nunca entram no pacote de fatos da IA. 5 à vista e "ver mais"; toda linha leva ao módulo. */

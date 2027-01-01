@@ -4635,3 +4635,21 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - O dono testa no iPhone uma pergunta de saúde, uma busca de hotel por bairro e o "Achar o manual".
+
+## 01/01/2027 · Adiar com calendário
+
+### 1. O que fizemos
+
+- Pedido do dono: Adiar abre um calendário para escolher o dia, no RAC Hoje, na folha do item, no follow-up da Agenda e nos Sinais. Antes o Hoje adiava direto para amanhã e a Agenda, 3 dias.
+- Pedido do dono: aniversário não tem mais Adiar; um aniversário já adiado volta a aparecer.
+- "N adiados · mostrar" ganhou Desfazer, para não perder os dias escolhidos.
+- O CI achou a versão esquecida no `index.html` e testes que quebravam na virada do mês e do ano (três já falhavam na `main`); corrigidos. Consumo e Comparar usavam o dia em UTC e agora usam o dia local.
+- Testes dos módulos tocados (208) passaram. Capturas no Chromium em 440 × 956 (claro e escuro) e 1280 × 800.
+
+### 2. O que estamos fazendo
+
+- PR do lote com o CI completo; depois do merge, publicação do site 2027-01-01.1. Sem migration e sem função.
+
+### 3. O que vamos fazer
+
+- O dono confere o calendário no iPhone.

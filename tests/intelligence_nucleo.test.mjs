@@ -128,6 +128,10 @@ test("preferências: tipo desligado some (e é contado), severidade mínima, val
   assert.deepEqual(N.sgPrefs("texto").tipos, {}); assert.deepEqual(N.sgPrefs([1]).estados, {});
 });
 
+test("aniversário vira sinal sem Adiar; um adiado antes da regra volta a aparecer", () => {
+  const [s] = N.sgRegraAgenda([{ data: HOJE, t: "Fulano", tipo: "niver" }], HOJE), [o] = N.sgRegraAgenda([{ data: HOJE, t: "Reunião", tipo: "lembrete" }], HOJE); assert.equal(s.semAdiar, true); assert.equal(o.semAdiar, undefined);
+  assert.equal(N.sgAplicar([s], N.sgAdiar(null, s, dia(3), HOJE), HOJE).visiveis.length, 1); assert.equal(N.sgAplicar([o], N.sgAdiar(null, o, dia(3), HOJE), HOJE).visiveis.length, 0);
+});
 test("dispensar volta só se a situação piorar; adiar volta na data ou antes se piorar; restaurar; limpeza; limite de 200 estados", () => {
   const [s] = N.sgRegraAgenda([ag(2, "Reunião")], HOJE); let p = N.sgDispensar(null, s, HOJE);
   assert.equal(N.sgAplicar([s], p, HOJE).visiveis.length, 0); assert.equal(N.sgAplicar([s], p, HOJE).ocultos.dispensados.length, 1);

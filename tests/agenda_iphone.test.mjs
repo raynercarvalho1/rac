@@ -36,8 +36,9 @@ test("Agenda no iPhone: Feito e Sem retorno mostram o aviso e o Desfazer devolve
   const { pag, erros, fechar } = await abrir();
   try {
     const ler = () => pag.evaluate(() => JSON.stringify([PESSOAL.lembretes, PESSOAL.candidaturas])), antes = await ler();
-    for (const [linha, botao, diz] of [["Comprar fraldas", "Feito", /Feito: Comprar fraldas/], ["Assistente de BI", "Adiar 3 dias", /Adiado 3 dias: Assistente de BI/], ["Assistente de BI", "Sem retorno", /Encerrado sem retorno: Assistente de BI/]]) {
+    for (const [linha, botao, diz] of [["Comprar fraldas", "Feito", /Feito: Comprar fraldas/], ["Assistente de BI", "Adiar", /Adiado para \d{2}\/\d{2}\/\d{4}: Assistente de BI/], ["Assistente de BI", "Sem retorno", /Encerrado sem retorno: Assistente de BI/]]) {
       await pag.locator(".ag-grupo--sete .ag-item", { hasText: linha }).getByRole("button", { name: botao }).tap();
+      if (botao === "Adiar") { assert.equal(await ler(), antes, "abrir o calendário não muda nada"); await pag.locator(`.pd-folha [data-dia="${await pag.evaluate(() => maisDias(hojeISO(), 5))}"]`).tap(); }
       const av = pag.locator(".ag-aviso"); await av.waitFor(); assert.match(await av.innerText(), diz); assert.notEqual(await ler(), antes, botao + " mudou o dado");
       await av.getByRole("button", { name: /Desfazer/ }).tap(); await pag.waitForFunction((t) => [...document.querySelectorAll(".ag-grupo--sete .ag-item")].some((li) => li.textContent.includes(t)), linha);
       assert.equal(await ler(), antes, "Desfazer de " + botao + " volta ao que era"); await pag.waitForTimeout(300);

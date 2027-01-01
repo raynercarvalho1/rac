@@ -2368,7 +2368,7 @@
     if(it.rid&&it.rc==="v")return o("Já foi renovado ou encerrado?",[["feito","Sim, está resolvido"],["data","Mudar a data do fim"]]);
     if(it.rid)return o("Quer continuar sendo lembrado desta garantia?",[["feito","Não, pode encerrar"]]);
     if(it.lid)return o("Isso já foi feito?",[["feito","Sim, já foi feito"],["data","Ainda não: mudar a data"]]);
-    if(it.cid)return o("Você já fez o follow-up?",[["feito","Sim, já fiz"],["adiar","Ainda não: adiar 3 dias"],["semretorno","A empresa não respondeu: encerrar"]]);
+    if(it.cid)return o("Você já fez o follow-up?",[["feito","Sim, já fiz"],["adiar","Ainda não: adiar"],["semretorno","A empresa não respondeu: encerrar"]]);
     if(it.tid)return o("A tarefa já foi feita?",[["feito","Sim, já foi feita"]]);
     if(it.ck)return o("Esta conta já foi paga?",[["pago","Sim, já paguei"]]);
     if(it.mk)return o(it.mk.indexOf("pg:")===0?"Este boleto já foi pago?":"Você já respondeu esta avaliação?",[["feito",it.mk.indexOf("pg:")===0?"Sim, já paguei":"Sim, já respondi"]]);
@@ -2431,7 +2431,9 @@
   function hojeChaveAdiar(it,hoje){return it.data===hoje&&/^(sistema|financas|saude|carreira)$/.test(it.area)&&!HOJE_IDS.some(function(k){return it[k]})?norm(it.titulo).replace(/[^a-z]+/g," ").trim()+"|*":hojeChaveItem(it)}
   function hojeAdiar(mapa,it,hoje,ate){var r=hojeAdiadosLer(mapa,hoje),k=hojeChaveAdiar(it,hoje);delete r[hojeChaveItem(it)];delete r[k];if(ate&&ate>hoje)r[k]=ate;
     Object.keys(r).slice(0,-60).forEach(function(x){delete r[x]});return r}
-  function hojeSepararAdiados(itens,mapa,hoje){var m=hojeAdiadosLer(mapa,hoje),r={itens:[],adiados:[]};(itens||[]).forEach(function(it){(m[hojeChaveItem(it)]||m[hojeChaveAdiar(it,hoje)]?r.adiados:r.itens).push(it)});return r}
+  /* aniversário não se adia (pedido do dono, 01/01/2027): não tem o botão, e um adiado antes da regra volta a aparecer */
+  function hojePodeAdiar(it){return !!it&&it.area!=="niver"}
+  function hojeSepararAdiados(itens,mapa,hoje){var m=hojeAdiadosLer(mapa,hoje),r={itens:[],adiados:[]};(itens||[]).forEach(function(it){(hojePodeAdiar(it)&&(m[hojeChaveItem(it)]||m[hojeChaveAdiar(it,hoje)])?r.adiados:r.itens).push(it)});return r}
   /* "Para hoje": só o que tem prazo hoje E aparece na Agenda (fonte agenda ou MBA, prazo real). Sugestão de treino, alerta de orçamento etc. têm data de hoje
      mas não são compromisso: contá-las fazia o Hoje dizer "1" enquanto a Agenda mostrava 0. */
   function hojePrazoHoje(itens){return (itens||[]).filter(function(i){return i&&i.dias===0&&i.prazo!=="informativo"&&(i.fontes||[i.fonte]).some(function(f){return f==="agenda"||f==="mba"})})}
@@ -7456,7 +7458,7 @@
       var calc=e.prazo==="calculado",ent=calc&&!e.id?(e.tipo||"")+"|"+norm(e.t).replace(/[^a-z0-9]+/g," ").trim():priId(e),
         s=sgNovo({tipo:"agenda.vencendo",entidade:ent,hoje:hoje,severidade:d<0?(calc?"atencao":"urgente"):d<=1?"atencao":"info",titulo:e.t,resumo:priQuando(d)+(e.sub?" · "+e.sub:""),periodo:"hoje a 3 dias à frente",
         fatos:[{r:"Data",v:dataBRDe(String(e.data).slice(0,10))},{r:"Prazo",v:priQuando(d)}],link:e.href});
-      if(s){s.dias=d;out.push(s)}});return out}
+      if(s){s.dias=d;if(e.tipo==="niver")s.semAdiar=true;out.push(s)}});return out}
   /* Remédios em casa: os itens tipo "remedio" da Agenda (NUCLEO.medAgenda); vencido = urgente, até 7 dias = atenção */
   function sgRegraRemedios(itens,hoje){var out=[];
     (itens||[]).forEach(function(e){if(!e||!e.data||e.tipo!=="remedio")return;var d=sgDif(hoje,String(e.data).slice(0,10));if(d>30||d<-30)return;
@@ -7625,7 +7627,7 @@
   function sgAplicar(sinais,prefs,hoje){var p=sgPrefs(prefs),vis=[],oc={desligados:0,baixos:0,dispensados:[],adiados:[]};
     (sinais||[]).forEach(function(s){if(!sgTipoLigado(p,s.tipo)){oc.desligados++;return}
       if(SG_SEV.indexOf(s.severidade)<SG_SEV.indexOf(p.sevMin)){oc.baixos++;return}
-      var e=p.estados[s.id];if(e&&e.marco===s.marco){if(e.e==="dispensado"){oc.dispensados.push(s);return}if(e.e==="adiado"&&e.ate>hoje){var c=Object.assign({},s,{adiadoAte:e.ate});oc.adiados.push(c);return}}
+      var e=p.estados[s.id];if(e&&e.marco===s.marco){if(e.e==="dispensado"){oc.dispensados.push(s);return}if(e.e==="adiado"&&e.ate>hoje&&!s.semAdiar){var c=Object.assign({},s,{adiadoAte:e.ate});oc.adiados.push(c);return}}
       vis.push(s)});
     return {visiveis:vis,ocultos:oc}}
   function sgDispensar(prefs,s,hoje){var p=sgPrefs(prefs);if(!s||!s.id)return p;p.estados[s.id]={e:"dispensado",marco:s.marco,em:hoje,ate:""};return sgPrefs(p)}
@@ -8153,7 +8155,7 @@
     MON_PROCESSOS:MON_PROCESSOS,MON_JANELA_MS:MON_JANELA_MS,monCron:monCron,monCronProxima:monCronProxima,monCronAnterior:monCronAnterior,monDeRotina:monDeRotina,monDeNewsletter:monDeNewsletter,
     monDeRadar:monDeRadar,monDeFiscal:monDeFiscal,monDeInbox:monDeInbox,monDeGithub:monDeGithub,MON_RODANDO_MAX:MON_RODANDO_MAX,MON_CAT:MON_CAT,monPainel:monPainel,monFiltro:monFiltro,monRobos:monRobos,monAvaliar:monAvaliar,monResumo:monResumo,
     TREINO_OCULTOS:TREINO_OCULTOS,sauNomeTipo:sauNomeTipo,sauNomeAtiv:sauNomeAtiv,HOJE_FONTES:HOJE_FONTES,hojeReais:hojeReais,hojeEstadoFontes:hojeEstadoFontes,hojePrioridade:hojePrioridade,hojeNivel:hojeNivel,PRI_VALIDADE_CALC:PRI_VALIDADE_CALC,priPontos:priPontos,priNivel:priNivel,priId:priId,priFollowup:priFollowup,priItem:priItem,priOportunidade:priOportunidade,priOrdenar:priOrdenar,priSelecionar:priSelecionar,priSaude:priSaude,hojeItem:hojeItem,hojeDedup:hojeDedup,hojeOrdenar:hojeOrdenar,
-    hojeFinancas:hojeFinancas,hojeSaude:hojeSaude,hojeVagas:hojeVagas,hojeItens:hojeItens,hojePrazoHoje:hojePrazoHoje,hojeChaveItem:hojeChaveItem,hojeAdiadosLer:hojeAdiadosLer,lembNovo:lembNovo,LEMB_DURACOES:LEMB_DURACOES,LEMB_ALERTAS:LEMB_ALERTAS,LEMB_ALERTAS_DIA:LEMB_ALERTAS_DIA,lembAlerta:lembAlerta,lembQuandoAvisa:lembQuandoAvisa,lembAvisoCorpo:lembAvisoCorpo,hojeAdiar:hojeAdiar,hojeSepararAdiados:hojeSepararAdiados,hojeMudancas:hojeMudancas,hojeLimpar:hojeLimpar,hojeContexto:hojeContexto,hojeChave:hojeChave,hojeTextoChave:hojeTextoChave,hojeRuido:hojeRuido,hojeSemHoras:hojeSemHoras,hojeFontesUteis:hojeFontesUteis,hojeQualidadeFontes:hojeQualidadeFontes,HOJE_PESSOAIS:HOJE_PESSOAIS,
+    hojeFinancas:hojeFinancas,hojeSaude:hojeSaude,hojeVagas:hojeVagas,hojeItens:hojeItens,hojePrazoHoje:hojePrazoHoje,hojeChaveItem:hojeChaveItem,hojeAdiadosLer:hojeAdiadosLer,lembNovo:lembNovo,LEMB_DURACOES:LEMB_DURACOES,LEMB_ALERTAS:LEMB_ALERTAS,LEMB_ALERTAS_DIA:LEMB_ALERTAS_DIA,lembAlerta:lembAlerta,lembQuandoAvisa:lembQuandoAvisa,lembAvisoCorpo:lembAvisoCorpo,hojeAdiar:hojeAdiar,hojePodeAdiar:hojePodeAdiar,hojeSepararAdiados:hojeSepararAdiados,hojeMudancas:hojeMudancas,hojeLimpar:hojeLimpar,hojeContexto:hojeContexto,hojeChave:hojeChave,hojeTextoChave:hojeTextoChave,hojeRuido:hojeRuido,hojeSemHoras:hojeSemHoras,hojeFontesUteis:hojeFontesUteis,hojeQualidadeFontes:hojeQualidadeFontes,HOJE_PESSOAIS:HOJE_PESSOAIS,
     IA_AVISOS_PADRAO:IA_AVISOS_PADRAO,iaCustoChamada:iaCustoChamada,iaUsdFino:iaUsdFino,iaDiaBR:iaDiaBR,iaMonitor:iaMonitor,iaClasse:iaClasse,iaInformadoProvedor:iaInformadoProvedor,iaStatusCustos:iaStatusCustos,iaOpcoes:iaOpcoes,iaHistorico:iaHistorico,IA_CLASSES:IA_CLASSES,hojeDefasagem:hojeDefasagem,hojeCitados:hojeCitados,
     CO_LOJAS:CO_LOJAS,CO_CATEGORIAS:CO_CATEGORIAS,CO_DOC_NOME:CO_DOC_NOME,coCategoria:coCategoria,coNum:coNum,coData:coData,coPagamento:coPagamento,coRecorrencia:coRecorrencia,coLerTexto:coLerTexto,
     coLerNFe:coLerNFe,coLerCSV:coLerCSV,coConferir:coConferir,coNumeroPedido:coNumeroPedido,coDuplicata:coDuplicata,coLimparTexto:coLimparTexto,coLimparExtraido:coLimparExtraido,coMesclar:coMesclar,coDespesas:coDespesas,coRegra:coRegra,coValorDespesa:coValorDespesa,coResumo:coResumo,coRotulo:coRotulo,coDeBanco:coDeBanco,coPrecoLiquido:coPrecoLiquido,coMultipack:coMultipack,coDescontos:coDescontos,coSegmentoDe:coSegmentoDe,coPedidoNoPreco:coPedidoNoPreco,coItemNoPreco:coItemNoPreco,coRecorrencias:coRecorrencias,coPrecos:coPrecos,CO_GRAVAR_CAMPOS:CO_GRAVAR_CAMPOS,CO_GRAVAR_ITEM:CO_GRAVAR_ITEM,CO_GRAVAR_DOC:CO_GRAVAR_DOC,CO_DOC_TIPOS:CO_DOC_TIPOS,CO_GRAVAR_PROTEGIDOS:CO_GRAVAR_PROTEGIDOS,coOrigemDe:coOrigemDe,coItemGravar:coItemGravar,coPayloadGravar:coPayloadGravar,coDocPayload:coDocPayload,coPayloadSoDocs:coPayloadSoDocs,CO_COMPLEMENTO_CAMPOS:CO_COMPLEMENTO_CAMPOS,coComplementoAnexo:coComplementoAnexo,coDivergenciasAnexo:coDivergenciasAnexo,coPayloadAnexar:coPayloadAnexar,coErroGravar:coErroGravar,coLojaDe:coLojaDe,coItemTotal:coItemTotal,coItemHist:coItemHist,coNatureza:coNatureza,coProdutoResumo:coProdutoResumo,coDetalhe:coDetalhe,coCategoriaItem:coCategoriaItem,coPedidoPartes:coPedidoPartes,coDetalheLoja:coDetalheLoja,coDetalheCategoria:coDetalheCategoria,

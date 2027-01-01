@@ -4682,13 +4682,15 @@ Família e da Casa.
 - A primeira cópia falhou: a função `cifrar` importada tinha o mesmo nome de uma que já existia no `index.ts` da `garmin`. Corrigido, com teste que vale para todas as Edge Functions.
 - Decisão do dono: a cópia no Drive passa a levar tudo, inclusive Minhas Finanças, Inbox, fotos e PDFs.
 - Pedido do dono: em Segurança, o que tem ação fica no topo e o que é informação, embaixo.
+- PR 379 (correção) mesclado e função `garmin` publicada; primeira cópia real no Drive feita e conferida (4,1 MB).
+- PR 380 mesclado e site 2027-01-01.3 publicado e conferido: Segurança com as ações em cima e as informações e relatórios embaixo; no computador, dois quadros por linha.
+- PR 381 mesclado, com o CI completo verde: migration 122 aplicada e conferida por leitura (permissões, RLS, agendamentos), função `garmin` publicada e site 2027-01-01.4 conferido. A revisão de segurança levantou quatro pontos, todos corrigidos antes de publicar.
+- Cópia dos dados com Minhas Finanças e Inbox feita no Drive (4,3 MB, 85 tabelas). O envio das fotos, dos PDFs e dos vídeos (441 arquivos, cerca de 1,45 GB) começou, e os primeiros foram conferidos na pasta do Drive.
 
 ### 2. O que estamos fazendo
 
-- Primeira cópia real no Drive feita e conferida (4,1 MB), depois da publicação da correção.
-- Cópia no Drive com tudo (122, site 2027-01-01.4): Minhas Finanças, Inbox, fotos, PDFs e vídeos, cifrados.
-- Segurança reorganizada (2027-01-01.3): ações em cima, informações e relatórios embaixo; no computador, dois quadros por linha.
+- Primeiro envio das fotos, dos PDFs e dos vídeos, em rodadas que se encadeiam sozinhas.
 
 ### 3. O que vamos fazer
 
-- Acompanhar o primeiro envio das fotos e dos PDFs, que vai aos poucos.
+- Conferir o fim do primeiro envio e a próxima cópia automática, três dias depois da última.

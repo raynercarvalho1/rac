@@ -8,13 +8,16 @@ nenhum dado alterado; nenhuma conta com TOTP no dia), site na versão `2026-10-3
 
 ## O que a página tem
 
+Ordem (pedido do dono, 01/01/2027): em cima, **O que você pode fazer** (Face ID, 2ª etapa, cópia no Drive, cópia fora do RAC, backup, restauração, backups no servidor); embaixo, **Informações e relatórios** (proteção da conta, registro, auditoria, se perder o acesso). A casa continua com a ordem de antes.
+
 | Quadro | Quem vê | O que faz |
 |---|---|---|
 | Proteção da conta | todos | nota de 0 a 100 (senha, 2ª etapa, app reserva, trava no banco, backup baixado, backup do servidor, auditoria) |
 | Verificação em duas etapas | todos | ativar (QR code + chave, confirma com um código), ver os apps cadastrados, cadastrar um reserva, desativar (pede um código atual) |
 | Backup e exportação | dono | JSON estruturado (formato 2) ou o pacote .zip de antes (JSON + CSV, com ou sem fotos e PDFs) |
 | Restaurar um backup | dono | lê `.json` ou `.zip`, confere, compara com o que existe hoje, mostra a prévia e só grava depois da confirmação |
-| Histórico de backups | dono | backups automáticos do servidor (baixar, conferir, prévia da restauração) e o registro de segurança |
+| Backups no servidor | dono | backups automáticos do servidor (baixar, conferir, prévia da restauração) |
+| Registro de segurança | dono | o que foi feito na página: backups, conferências, Face ID e códigos |
 | Auditoria | dono | conferência de dentro do banco (`seguranca_estado()`) e o resultado da revisão do código |
 | Se perder o acesso | todos | orientações de recuperação (abaixo) |
 

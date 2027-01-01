@@ -132,14 +132,21 @@
   function cxQuando(iso){var d=new Date(iso);if(isNaN(d))return "";var hoje=hojeISO(),dia=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2),hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
     return dia===hoje?"hoje "+hm:dia.slice(8,10)+"/"+dia.slice(5,7)+" "+hm}
   function cxChip(texto,ativo,fn){var b=h("button",{type:"button",class:"rac-chip","aria-pressed":ativo?"true":"false",text:texto});b.onclick=fn;return b}
-  function renderCaixa(foco){var root=$("#caixa-view");root.innerHTML="";CAPX.raiz=root;CAPX.foco=foco||null;
+  /* ordem da página (dono, 01/01/2027): os arquivos pendentes primeiro; o que veio do e-mail (js/preparado.js) fica depois deles, com uma linha no alto que diz quanto há e leva até lá.
+     #caixa/preparado (o link de devolução do RAC Hoje) põe o preparado antes da lista. */
+  function renderCaixa(foco){var root=$("#caixa-view"),prepAntes=foco==="preparado";root.innerHTML="";CAPX.raiz=root;CAPX.foco=prepAntes?null:foco||null;
     if(!isOwner()){root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",text:"A página Capturas ainda não está liberada para esta conta."})));return}
-    var prep=h("div",{class:"cx-prep"}),novo=rkBtn("pri","＋ Capturar"),bib=h("a",{class:"rac-btn rac-btn--fantasma",href:"#biblioteca"},"📚 Biblioteca");novo.onclick=function(){abrirCaptura()};
+    var prep=h("div",{class:"cx-prep",tabindex:"-1"}),linha=h("div",{class:"cx-prep-linha rac-t-legenda",role:"status",text:"Conferindo o que veio do e-mail…"}),novo=rkBtn("pri","＋ Capturar"),bib=h("a",{class:"rac-btn rac-btn--fantasma",href:"#biblioteca"},"📚 Biblioteca");novo.onclick=function(){abrirCaptura()};
     root.appendChild(h("div",{class:"cx"},h("div",{class:"rh-hero wk-hero wk-hero--pag"},h("div",null,h("h2",{text:"Capturas"}),h("p",{class:"rh-hero-data",text:"Tudo o que você capturou e ainda não decidiu onde guardar. Nada vai a lugar nenhum sem a sua confirmação."})),h("div",{class:"wk-barra"},novo,bib)),
-      prep,h("div",{class:"cx-corpo stack"})));
-    precisa(["preparado"]).then(function(){return prepCartao(prep)}).then(null,function(e){logErro("preparado",e)});
+      linha,prepAntes?prep:null,h("div",{class:"cx-corpo stack"}),prepAntes?null:prep));
+    precisa(["preparado"]).then(function(){return prepCartao(prep)}).then(function(){cxPrepLinha(linha,prep)},function(e){logErro("preparado",e);linha.textContent="Não consegui conferir o e-mail agora."});
     precisa(["caixa"]).then(function(){cxDesenhar();cxiAbrir()},function(e){logErro("caixa",e)});
     cxCarregar()}
+  /* a linha tem altura fixa: o resultado chega depois e não pode empurrar os botões sob o dedo */
+  function cxPrepLinha(linha,prep){var n=prep.querySelectorAll(".asg-item").length;linha.innerHTML="";
+    if(!n&&!prep.querySelector(".rac-estado--erro")){linha.textContent="Nada preparado do e-mail agora.";return}
+    var b=rkBtn("ter",n?(n===1?"1 item preparado":n+" itens preparados")+" do e-mail ↓":"O e-mail não foi lido · ver ↓");
+    b.onclick=function(){prep.scrollIntoView({block:"start"});try{prep.focus({preventScroll:true})}catch(e){}};linha.appendChild(b)}
   function cxCarregar(){var seq=++CAPX.seq;CAPX.carregando=true;CAPX.erro=null;cxDesenhar();
     return Promise.resolve().then(function(){return SB.from("captura_itens").select("*").order("criado_em",{ascending:false}).limit(300)}).then(sbOk).then(function(l){if(seq!==CAPX.seq)return;CAPX.itens=l||[];CAPX.carregando=false;
       CAPX.pend=CAPX.itens.filter(function(i){return i.estado==="pendente"}).length;capBadge();
@@ -148,24 +155,34 @@
         if(al)CAPX.filtro=al.estado;else if(!naFila){CAPX.msg={tipo:"aviso",titulo:"Não achei esse item",texto:"Ele pode ter sido excluído. O que está em Capturas aparece abaixo."};CAPX.foco=null}}
       cxDesenhar();if(typeof cxiAbrir==="function")cxiAbrir()},
       function(e){if(seq!==CAPX.seq)return;CAPX.carregando=false;CAPX.erro=semRede(e)?"Sem conexão: mostrando só o que está neste aparelho.":"Não consegui ler a caixa agora.";logErro("captura",e);cxDesenhar()})}
+  /* o aviso do RAC Hoje (js/hoje.js): lê só o que o cartão mostra; quem desenha é capAvisoHoje. Só lê o banco; "Depois" grava em pessoal.capDepois */
+  function capArquivosPend(){return Promise.resolve().then(function(){return SB.from("captura_itens").select("id,anexos,criado_em").eq("estado","pendente").order("criado_em",{ascending:false}).limit(300)}).then(sbOk)}
+  function capAvisoHoje(slot,itens,refazer){slot.innerHTML="";var a=NUCLEO.cpAvisoArquivos(itens,PESSOAL.capDepois,hojeISO());if(!a)return;
+    var minis=h("div",{class:"cx-minis"},a.itens.slice(0,4).map(function(i){var m=cxMiniatura(i.anexos[0]),nome="Organizar "+(i.anexos[0].nome||"o arquivo");m.onclick=function(){location.hash="#caixa/"+i.id};m.setAttribute("aria-label",nome);m.title=nome;return m}),
+        a.n>4?h("span",{class:"rac-t-sec",text:"+"+(a.n-4)}):null),dep=rkBtn("ter","Depois");
+    dep.onclick=function(){var antes=PESSOAL.capDepois||{};pessoalGravar("capDepois",{dia:hojeISO(),em:a.em});refazer();
+      precisa(["agenda"]).then(function(){agdAviso("O aviso volta amanhã ou quando chegar arquivo novo",function(){pessoalGravar("capDepois",antes);refazer()})},function(e){logErro("hoje",e)})};
+    slot.appendChild(rkCard(a.titulo,h("div",{class:"rac-pilha"},minis,h("div",{class:"cx-acoes"},rkLink("pri","Organizar agora","#caixa"),dep)),{sub:a.resumo+" do celular esperando um destino.",classe:"rh-arq"}))}
   function cxItemLocal(id,mud){CAPX.itens=CAPX.itens.map(function(i){return i.id===id?Object.assign({},i,mud):i})}
   function cxTitulo(i){return NUCLEO.cpTitulo(i.conteudo,i.anexos,90)||"(sem título)"}
   function cxDesenhar(){var corpo=CAPX.raiz&&CAPX.raiz.querySelector(".cx-corpo");if(!corpo)return;corpo.innerHTML="";
     var c=NUCLEO.cpContar(CAPX.itens),fila=NUCLEO.cpFilaItens(filaLer());
     if(CAPX.msg){corpo.appendChild(rkAlerta(CAPX.msg.tipo,CAPX.msg.titulo,CAPX.msg.texto||"",null));CAPX.msg=null}
-    if(c.antigos)corpo.appendChild(rkAlerta("aviso",c.antigos+(c.antigos===1?" item espera":" itens esperam")+" há mais de 3 dias","Decida o destino, arquive ou descarte. Nada expira sozinho.",null));
     if(fila.length){corpo.appendChild(cxFila(fila));cxDestacar(corpo)}
-    var chips=h("div",{class:"cx-chips",role:"group","aria-label":"Estado dos itens"});CX_FILTROS.forEach(function(f){chips.appendChild(cxChip(f[1]+" ("+c[f[0]]+")",CAPX.filtro===f[0],function(){CAPX.filtro=f[0];CAPX.aberto=null;CAPX.confirmaTudo=false;cxDesenhar()}))});
-    corpo.appendChild(h("div",{class:"rac-card cx-ctl"},chips));
+    var chips=h("div",{class:"cx-chips cx-estados",role:"group","aria-label":"Estado dos itens"});CX_FILTROS.forEach(function(f){chips.appendChild(cxChip(f[1]+" ("+c[f[0]]+")",CAPX.filtro===f[0],function(){CAPX.filtro=f[0];CAPX.aberto=null;CAPX.confirmaTudo=false;cxDesenhar()}))});
+    corpo.appendChild(chips);
     if(CAPX.carregando&&!CAPX.itens.length){corpo.appendChild(rkEstado("carregando","Lendo a caixa…"));return}
     if(CAPX.erro){var tenta=rkBtn("sec","Tentar de novo");tenta.onclick=cxCarregar;corpo.appendChild(rkEstado("erro",CAPX.erro,tenta))}
-    var lista=NUCLEO.cpOrdenar(CAPX.itens.filter(function(i){return i.estado===CAPX.filtro}));
+    var lista=CAPX.itens.filter(function(i){return i.estado===CAPX.filtro});lista=CAPX.filtro==="pendente"?NUCLEO.cpArquivosAntes(lista):NUCLEO.cpOrdenar(lista);
     if(!lista.length){if(!CAPX.erro)corpo.appendChild(rkEstado("vazio",CAPX.filtro==="pendente"?"Nada capturado por enquanto. Use o botão + para capturar um texto, link, foto ou arquivo.":"Nada aqui por enquanto.",null));return}
+    var grupos=CAPX.filtro==="pendente"&&typeof cxiGrupos==="function"?cxiGrupos(lista):lista.map(function(i){return [i]});
+    grupos.forEach(function(g){corpo.appendChild((typeof cxiCartao==="function"?cxiCartao(g,function(i){return cxPainel(i,cxSugerir(i))}):null)||cxCartao(g[0]))});
+    /* no fim da lista: o que espera há dias e o "Arquivar tudo", longe do primeiro toque */
+    if(CAPX.filtro==="pendente"&&c.antigos)corpo.appendChild(rkAlerta("aviso",c.antigos+(c.antigos===1?" item espera":" itens esperam")+" há mais de 3 dias","Decida o destino, arquive ou descarte. Nada expira sozinho.",null));
     if(CAPX.filtro==="pendente"&&lista.length>1){var tudo=CAPX.confirmaTudo?rkBtn("perigo","Confirmar: arquivar "+lista.length+" itens"):rkBtn("ter","Arquivar tudo");
       tudo.onclick=function(){if(!CAPX.confirmaTudo){CAPX.confirmaTudo=true;cxDesenhar();return}CAPX.confirmaTudo=false;lista.reduce(function(p,i){return p.then(function(){return cxMudar(i,"arquivado")})},Promise.resolve()).then(cxDesenhar)};
       corpo.appendChild(h("div",{class:"rac-card cx-tudo"},tudo))}
-    var grupos=CAPX.filtro==="pendente"&&typeof cxiGrupos==="function"?cxiGrupos(lista):lista.map(function(i){return [i]});
-    grupos.forEach(function(g){corpo.appendChild((typeof cxiCartao==="function"?cxiCartao(g,function(i){return cxPainel(i,cxSugerir(i))}):null)||cxCartao(g[0]))});cxDestacar(corpo)}
+    cxDestacar(corpo)}
   /* o item pedido pelo endereço (#caixa/<id>): rola até ele e o marca por um instante; vale uma vez */
   function cxDestacar(corpo){if(!CAPX.foco)return;var el=corpo.querySelector('[data-id="'+CAPX.foco+'"]');if(!el)return;if(el.hidden&&el.parentNode)el=el.parentNode;   /* foto dentro de um grupo: marca o cartão */
     CAPX.foco=null;el.classList.add("cx-destaque");

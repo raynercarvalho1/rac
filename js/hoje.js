@@ -107,7 +107,7 @@
   /* esvazia a tela e tudo o que ela guarda em memória, e deixa só o aviso */
   function hjSessaoLimpar(){HOJE.aoChegar=null;if(typeof HJ==="undefined")return;
     if(HJ.tmr){clearTimeout(HJ.tmr);HJ.tmr=null}
-    HJ.x=null;HJ.sel=null;HJ.erro=null;HJ.aviso="";HJ.ocupado=false;HJ.cfg=undefined;HJ.exibida=null;HJ.slotHist=null;HJ.slotPend=null;HJ.slotAviso=null;HJ.corpo=null;
+    HJ.x=null;HJ.sel=null;HJ.erro=null;HJ.aviso="";HJ.ocupado=false;HJ.cfg=undefined;HJ.exibida=null;HJ.slotHist=null;HJ.slotPend=null;HJ.slotAviso=null;HJ.slotArq=null;HJ.arq=null;HJ.arqVez=(HJ.arqVez||0)+1;HJ.corpo=null;
     try{var root=typeof $==="function"?$("#rachoje-view"):null;if(root)hjSessaoAviso(root)}catch(e){}}
   function hjSessaoAviso(root){root.innerHTML="";root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",role:"status",text:HOJE_MSG_SESSAO[HOJE.suspenso.motivo]})))}
   /* o listener único do evento "storage": a sessão primeiro; depois, só se a tela está aberta, o histórico entre abas. Idempotente (HOJE.ouvindo). */
@@ -479,7 +479,7 @@
         corpo.appendChild(mais)}}
     if(HJ.x&&HJ.x.hoje&&isOwner()){var pr=h("div",{class:"rh-prep"});corpo.appendChild(pr);precisa(["fonte-preparado"]).then(function(){return fonteLer("preparado")}).then(function(f){
       if(!f.ok){logErro("hoje",new Error(f.erro));return}var l=f.v;if(!l.length)return;   /* compra que ainda dá para devolver (Lote 6): uma linha que leva à Caixa */
-      pr.appendChild(h("a",{class:"rac-btn rac-btn--ter prep-hoje",href:"#caixa",text:l.length===1?"Dá para devolver até "+dataBR(l[0].ate)+": "+l[0].loja:l.length+" compras ainda podem ser devolvidas"}))}).then(null,function(e){logErro("hoje",e)})}
+      pr.appendChild(h("a",{class:"rac-btn rac-btn--ter prep-hoje",href:"#caixa/preparado",text:l.length===1?"Dá para devolver até "+dataBR(l[0].ate)+": "+l[0].loja:l.length+" compras ainda podem ser devolvidas"}))}).then(null,function(e){logErro("hoje",e)})}
     var ad=x.adiados||[];if(ad.length){var volta=rkBtn("ter",ad.length===1?"1 adiado para depois · mostrar":ad.length+" adiados para depois · mostrar");
       volta.onclick=function(){var antes=PESSOAL.hojeAdiados;pessoalGravar("hojeAdiados",{});hjDesenhar();   /* os dias foram escolhidos um a um: dá para voltar atrás */
         precisa(["agenda"]).then(function(){agdAviso("De volta ao Hoje: "+ad.length+(ad.length===1?" item":" itens"),function(){pessoalGravar("hojeAdiados",antes);hjDesenhar()})},function(e){logErro("hoje",e)})};corpo.appendChild(volta)}
@@ -622,6 +622,7 @@
     corpo.appendChild(h("section",{class:"rh-hero rt-horizonte","aria-label":"Visão geral do dia","data-momento":NUCLEO.hojeMomento(agora.getHours()),"data-chuva":NUCLEO.hojeChove(tempo)?"sim":null},
       h("div",null,h("p",{class:"rh-hero-data",text:agora.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}),h("h2",{text:saudacao()+", Rayner."}),
         hjResumoTopo(x,hist)),ctx.children.length?ctx:null));
+    HJ.slotArq=h("div",{class:"rh-largo rh-arq-slot"});corpo.appendChild(HJ.slotArq);hjArqPintar();
     var falhas=x.estados.filter(function(e){return e.estado==="falhou"});
     /* fonte que falhou: no alto só quando nenhuma fonte útil respondeu; senão, no fim da tela */
     var avisoFalha=falhas.length?h("div",{class:"rh-largo"},rkAlerta("aviso",falhas.length+(falhas.length===1?" fonte falhou":" fontes falharam"),falhas.map(function(e){return e.nome}).join(", ")+". O resto do painel continua valendo; a lista completa está em \"Fontes de informação\".")):null;
@@ -875,7 +876,10 @@
       var sim=h("button",{type:"button",class:"ghostbtn pri",text:"Confirmar e ligar"}),nao=h("button",{type:"button",class:"ghostbtn",text:"Cancelar"});
       sim.onclick=function(){pessoalGravar("hojeIaAuto",true);hjDesenhar();hjAutoTentar()};nao.onclick=function(){hjDesenhar()};caixa.appendChild(h("div",{class:"vfil"},sim,nao))};
     caixa.appendChild(b);return caixa}
-  function hjCarregar(forcar){var corpo=HJ.corpo;corpo.innerHTML="";if(forcar||(typeof ATU!=="undefined"&&ATU.fresco)){HJ.feitos={}}if(forcar){HJ.cart={};HJ.retro=null;HJ.treino=undefined;HJ.extras={}}corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("carregando","Lendo as fontes do dia…")));
+  /* arquivos do celular esperando em Capturas (dono, 01/01/2027): cartão logo abaixo da saudação. A leitura começa junto com as fontes, para o cartão já nascer na tela; falhou, a tela segue sem ele */
+  function hjArqPintar(){if(HJ.slotArq&&HJ.arq&&typeof capAvisoHoje==="function")capAvisoHoje(HJ.slotArq,HJ.arq,hjArqPintar)}
+  function hjArqLer(){var vez=HJ.arqVez=(HJ.arqVez||0)+1;return precisa(["captura"]).then(function(){return capArquivosPend()}).then(function(l){if(vez!==HJ.arqVez||!isOwner()||HOJE.suspenso)return;HJ.arq=l||[];hjArqPintar()}).then(null,function(e){logErro("hoje",e)})}
+  function hjCarregar(forcar){HJ.arq=HJ.slotArq=null;hjArqLer();var corpo=HJ.corpo;corpo.innerHTML="";if(forcar||(typeof ATU!=="undefined"&&ATU.fresco)){HJ.feitos={}}if(forcar){HJ.cart={};HJ.retro=null;HJ.treino=undefined;HJ.extras={}}corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("carregando","Lendo as fontes do dia…")));
     return hjConfig().then(function(){return hojeMontar(forcar)}).then(function(x){HJ.x=x;hjDesenhar();hjAutoTentar()})
       .catch(function(e){corpo.innerHTML="";corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("erro","Não consegui carregar agora.",h("div",{class:"rac-linha-flex"},rkBtn("sec","tentar de novo",{onclick:null}),e?h("span",{class:"rac-t-mono",text:NUCLEO.erroHumano(e)}):null))));
         var b=corpo.querySelector("button");if(b)b.onclick=function(){hjCarregar(forcar)};logErro("hoje",e)})}
@@ -894,4 +898,4 @@
   /* a vigilância da sessão começa quando o módulo carrega (antes de a tela abrir), para a memória do RAC Hoje não sobreviver a um logout em outra aba */
   hojeOuvir();
   /* voltar ao app (a 2ª janela do dia costuma começar com o app já aberto): só tenta a automática; não redesenha nada */
-  if(typeof document!=="undefined"&&document.addEventListener&&!HJ.vis){HJ.vis=true;document.addEventListener("visibilitychange",function(){if(document.hidden||!HJ.x||!HJ.corpo)return;var de=document.documentElement;if(de&&de.getAttribute&&de.getAttribute("data-sec")==="rachoje")hjAutoTentar()})}
+  if(typeof document!=="undefined"&&document.addEventListener&&!HJ.vis){HJ.vis=true;document.addEventListener("visibilitychange",function(){if(document.hidden||!HJ.x||!HJ.corpo)return;var de=document.documentElement;if(de&&de.getAttribute&&de.getAttribute("data-sec")==="rachoje"){hjArqLer();hjAutoTentar()}})}

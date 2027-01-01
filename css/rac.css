@@ -2488,7 +2488,10 @@ html:not(.logado) .filapres{display:none}
 .ag-email:empty,.gar-box:empty{display:none}
 .ag-email,.gar-box{margin-top:var(--rac-esp-3)}
 .cx-prep:empty,.gar-box:empty,.rh-prep:empty{display:none}
-.cx-prep{display:flex;flex-direction:column;gap:var(--rac-esp-3);margin-bottom:var(--rac-esp-3);min-width:0}
+.cx-prep{display:flex;flex-direction:column;gap:var(--rac-esp-3);margin:var(--rac-esp-3) 0;min-width:0;scroll-margin-top:calc(var(--rac-alvo) + 48px)}.cx-prep:focus{outline:none}
+.cx-prep-linha{display:flex;align-items:center;min-height:var(--rac-alvo)}.cx-prep-linha .rac-btn{padding-left:0}
+@media(max-width:560px){.cx-estados{display:grid;grid-template-columns:.88fr 1.2fr .98fr 1.05fr;gap:6px}html.logado.rt .main .cx-estados .rac-chip{justify-content:center;white-space:normal;text-align:center;line-height:1.25;padding:5px 4px;font-size:calc(12px + var(--fz))}}
+.rh-arq-slot:empty{display:none}html.logado.rt .rac-card.rh-arq{border-color:var(--rac-info-fill)}.cx-minis{display:flex;align-items:center;gap:var(--rac-esp-2);min-width:0}
 .prep-hoje{white-space:normal;text-align:left;max-width:100%}
 .asg{display:flex;flex-direction:column;gap:var(--rac-esp-3)}
 .asg-avisos{display:flex;flex-direction:column;gap:var(--rac-esp-2)}

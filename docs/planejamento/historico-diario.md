@@ -4694,3 +4694,19 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - Conferir a próxima cópia automática, três dias depois da última.
+
+## 01/01/2027 · Arquivos do celular primeiro em Capturas e aviso no RAC Hoje
+
+### 1. O que fizemos
+
+- Pedido do dono, com as decisões fechadas por perguntas antes de codificar (skill de grilling pedida por ele). Em Capturas, as fotos, os vídeos e os documentos pendentes abrem a lista; "Preparado para você", o aviso de mais de 3 dias e "Arquivar tudo" foram para depois deles. Uma linha no alto diz quantos itens vieram do e-mail.
+- No RAC Hoje, cartão "N arquivos para organizar" logo abaixo da saudação, com miniaturas, Organizar agora e Depois (esconde até amanhã ou até chegar arquivo novo).
+- Só site (versão 2027-01-01.5): sem migration, sem função, sem IA. Teste novo `tests/captura_topo.test.mjs`, com Chromium em 440 × 956, claro e escuro.
+
+### 2. O que estamos fazendo
+
+- Publicação pelo PR deste lote: o merge depende do CI verde, e a versão servida é conferida depois dele.
+
+### 3. O que vamos fazer
+
+- O dono confere no iPhone 16 Pro Max, com as fotos reais.

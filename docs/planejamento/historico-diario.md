@@ -4685,12 +4685,12 @@ Família e da Casa.
 - PR 379 (correção) mesclado e função `garmin` publicada; primeira cópia real no Drive feita e conferida (4,1 MB).
 - PR 380 mesclado e site 2027-01-01.3 publicado e conferido: Segurança com as ações em cima e as informações e relatórios embaixo; no computador, dois quadros por linha.
 - PR 381 mesclado, com o CI completo verde: migration 122 aplicada e conferida por leitura (permissões, RLS, agendamentos), função `garmin` publicada e site 2027-01-01.4 conferido. A revisão de segurança levantou quatro pontos, todos corrigidos antes de publicar.
-- Cópia dos dados com Minhas Finanças e Inbox feita no Drive (4,3 MB, 85 tabelas). O envio das fotos, dos PDFs e dos vídeos (441 arquivos, cerca de 1,45 GB) começou, e os primeiros foram conferidos na pasta do Drive.
+- Cópia dos dados com Minhas Finanças e Inbox feita no Drive (4,3 MB, 85 tabelas). Primeiro envio das fotos, dos PDFs e dos vídeos completo em 28 minutos: 441 arquivos (453 partes, 1,45 GB), sem falha.
 
 ### 2. O que estamos fazendo
 
-- Primeiro envio das fotos, dos PDFs e dos vídeos, em rodadas que se encadeiam sozinhas.
+- Nada em andamento neste lote.
 
 ### 3. O que vamos fazer
 
-- Conferir o fim do primeiro envio e a próxima cópia automática, três dias depois da última.
+- Conferir a próxima cópia automática, três dias depois da última.

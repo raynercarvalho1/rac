@@ -1,8 +1,47 @@
 {
- "coletado": "2027-01-01T17:20:26.047809+00:00",
+ "coletado": "2027-01-01T23:32:32.516810+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Orioles Hire Jeremy Accardo As Director Of Pitching Operations",
+   "link": "https://www.mlbtraderumors.com/2027/01/orioles-hire-jeremy-accardo-as-director-of-pitching-operations.html",
+   "data": "2027-01-01T22:33:54+00:00",
+   "resumo": "The Orioles are bringing former reliever Jeremy Accardo back to the organization. He’ll serve as director of pitching operations, general manager Jared Banner told Roch Kubatko of MASN. Kendall Rogers of D1Baseball was first to report that Accardo was taking a role with…",
+   "tags": [
+    "Baltimore Orioles",
+    "Jeremy Accardo"
+   ]
+  },
+  {
+   "t": "Introducing MLBTR’s 2027 Mock Expansion Draft",
+   "link": "https://www.mlbtraderumors.com/2027/01/introducing-mlbtrs-2027-mock-expansion-draft.html",
+   "data": "2027-01-01T20:57:57+00:00",
+   "resumo": "Back in 2020, we put together a mock expansion draft project using the rules from the 1997 MLB expansion draft. The draft pitted Tim Dierkes’ Portland Lumberjacks against Connor Byrne’s Las Vegas Vipers. It was an entertaining exercise that produced some fun conversations…",
+   "tags": [
+    "Newsstand"
+   ]
+  },
+  {
+   "t": "Poll: Do You Like The Use Of Walk-Up Music For MLB Hitters?",
+   "link": "https://www.mlbtraderumors.com/2027/01/poll-do-you-like-the-use-of-walk-up-music-for-mlb-hitters.html",
+   "data": "2027-01-01T19:31:58+00:00",
+   "resumo": "Cast your vote below!",
+   "tags": [
+    "MLBTR Polls"
+   ]
+  },
+  {
+   "t": "CPBL’s Uni-President Lions Sign Carl Edwards Jr.",
+   "link": "https://www.mlbtraderumors.com/2027/01/cpbls-uni-president-lions-sign-carl-edwards-jr.html",
+   "data": "2027-01-01T18:01:48+00:00",
+   "resumo": "Right-hander Carl Edwards Jr. has agreed to a deal with the Uni-President Lions of Taiwan’s Chinese Professional Baseball League (h/t Yihsuan Wang of Yahoo Taiwan). Edwards was most recently in the Tigers’ system. He saw big-league time with the Mets this past season. Edwards…",
+   "tags": [
+    "Chinese Professional Baseball League",
+    "Transactions",
+    "Carl Edwards Jr."
+   ]
+  },
   {
    "t": "The Opener: Stadiums, Ross, All-Decade Lineup",
    "link": "https://www.mlbtraderumors.com/2027/01/the-opener-stadiums-ross-all-decade-lineup.html",
@@ -118,49 +157,6 @@
    "tags": [
     "New York Yankees",
     "Heliot Ramos"
-   ]
-  },
-  {
-   "t": "Phillies Re-Sign Casey Lawrence To Minor League Deal",
-   "link": "https://www.mlbtraderumors.com/2026/12/phillies-re-sign-casey-lawrence-to-minor-league-deal.html",
-   "data": "2026-12-31T00:01:38+00:00",
-   "resumo": "The Phillies signed Casey Lawrence to a new minor league contract, according to the right-hander’s MLB.com profile page. Lawrence first joined the Phils on a minors deal back in August, and he elected free agency at season’s end. The 39-year-old righty didn’t see any big league…",
-   "tags": [
-    "Philadelphia Phillies",
-    "Transactions"
-   ]
-  },
-  {
-   "t": "White Sox Hire Nick Otte As Director Of Pitching",
-   "link": "https://www.mlbtraderumors.com/2026/12/white-sox-to-add-nick-otte-to-coaching-staff.html",
-   "data": "2026-12-30T23:24:35+00:00",
-   "resumo": "TODAY: Otte’s hire was officially announced today, with the Sox specifying his duties as “leading the White Sox organization’s pitching development efforts across all levels” in a media release. Otte will work in collaboration with Brian Bannister, who has been working in…",
-   "tags": [
-    "Chicago White Sox",
-    "Nick Otte"
-   ]
-  },
-  {
-   "t": "This Date In Transaction History: Chris Sale For Vaughn Grissom",
-   "link": "https://www.mlbtraderumors.com/2026/12/this-date-in-transaction-history-chris-sale-for-vaughn-grissom.html",
-   "data": "2026-12-30T22:02:01+00:00",
-   "resumo": "It’s been three years since the Red Sox sent left-hander Chris Sale to the Braves straight up for infielder Vaughn Grissom. Sale waived his no-trade clause to go to Atlanta. Boston also sent over $7MM to cover part of his 2024 salary. In hindsight, this was one of the more…",
-   "tags": [
-    "Atlanta Braves",
-    "Boston Red Sox",
-    "This Date In Transactions History",
-    "Chris Sale",
-    "Vaughn Grissom"
-   ]
-  },
-  {
-   "t": "Astros To Hire Daniel Robertson As Minor League Manager",
-   "link": "https://www.mlbtraderumors.com/2026/12/astros-to-hire-daniel-robertson-as-minor-league-manager.html",
-   "data": "2026-12-30T20:23:29+00:00",
-   "resumo": "Former MLB outfielder Daniel Robertson is taking over as Triple-A Sugar Land’s manager, per Chandler Rome of The Athletic. He’ll succeed Mickey Storey, who was promoted to third base coach with the Astros. Robertson, not to be confused with the former Rays infielder of the same…",
-   "tags": [
-    "Houston Astros",
-    "Dan Robertson"
    ]
   }
  ],

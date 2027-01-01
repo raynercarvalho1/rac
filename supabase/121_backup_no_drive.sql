@@ -5,8 +5,8 @@
 --   public.drive_backup          : ponteiro e estado (conta, última cópia, último erro em código). O site só LÊ, sem a coluna do ponteiro.
 --   public.drive_backup_pedidos  : o pedido de conexão em andamento (hash do state e verificador PKCE), uso único, 10 minutos. Ninguém lê nem grava direto.
 -- QUEM EXECUTA: as funções são só do service_role (função garmin); ler o token exige também a senha da rotina, então um pedido do site nunca chega a ele.
---   drive_backup_agora() é a única do site: dono, 2ª etapa, já conectado e um pedido a cada 2 minutos; só dispara a mesma rotina.
--- Rollback: select cron.unschedule('rac-backup-drive'); drop table public.drive_backup, public.drive_backup_pedidos; drop function das sete.
+--   drive_backup_agora() é a única do site: dono, 2ª etapa, já conectado e um pedido a cada 3 minutos; só dispara a mesma rotina.
+-- Rollback: select cron.unschedule('rac-backup-drive'); drop table public.drive_backup, public.drive_backup_pedidos; drop function das nove (drive_*).
 begin;
 
 create table if not exists public.drive_backup (
@@ -80,42 +80,53 @@ begin
   if p_dono is null or exists (select 1 from public.membros m where m.membro = p_dono) then raise exception 'sem_permissao' using errcode = '42501'; end if;
   if coalesce(length(p_refresh), 0) not between 10 and 5000 then raise exception 'entrada_invalida' using errcode = '22023'; end if;
   select b.segredo_id, b.conta into v_sid, v_conta from public.drive_backup b where b.dono = p_dono for update;
+  if v_conta <> p_conta then raise exception 'outra_conta' using errcode = '22023'; end if;   -- trocar de conta só depois de desligar: escolher a errada na tela do Google não muda o destino
   if v_sid is null then
     v_sid := vault.create_secret(p_refresh, v_nome, 'RAC: cópia do backup no Google Drive');
     insert into public.drive_backup (dono, segredo_id, conta, pasta_id, erro) values (p_dono, v_sid, p_conta, p_pasta, p_erro);
   else
     perform vault.update_secret(v_sid, p_refresh, v_nome, 'RAC: cópia do backup no Google Drive');
-    update public.drive_backup set estado = 'ativa', conta = p_conta, pasta_id = p_pasta, erro = p_erro, conectado_em = now(), pedido_em = null where dono = p_dono;
-    -- outra conta do Google: as cópias de antes não estão nela
-    if v_conta is distinct from p_conta then update public.drive_backup set ultimo_em = null, ultimo_dia = null, ultimo_nome = null, ultimo_tamanho = null, guardadas = null where dono = p_dono; end if;
+    update public.drive_backup set estado = 'ativa', pasta_id = p_pasta, erro = p_erro, conectado_em = now(), pedido_em = null, tentado_em = null where dono = p_dono;
   end if;
 end $$;
 
-create or replace function public.drive_ler(p_segredo text, p_uid uuid) returns jsonb
+-- A vez de copiar, decidida e reservada no banco: passaram 3 dias de calendário da última cópia boa, ou o dono pediu agora. Dois disparos juntos: só um leva (3 minutos cobrem a rodada inteira).
+-- Nulo = nada a fazer. É o único caminho até a autorização.
+create or replace function public.drive_reservar(p_segredo text, p_uid uuid, p_hoje date) returns jsonb
+  language plpgsql volatile security definer set search_path = '' as $$
+declare b public.drive_backup%rowtype;
+begin
+  if public.rac_rotina_ok(p_segredo) is not true then raise exception 'rotina não autorizada' using errcode = '42501'; end if;
+  if exists (select 1 from public.membros m where m.membro = p_uid) then raise exception 'sem_permissao' using errcode = '42501'; end if;
+  update public.drive_backup d set tentado_em = now(), pedido_em = null, erro = null
+   where d.dono = p_uid and (d.tentado_em is null or d.tentado_em < now() - interval '3 minutes')
+     and (d.pedido_em is not null or d.ultimo_dia is null or p_hoje - d.ultimo_dia >= 3)
+   returning * into b;
+  if b.dono is null then return null; end if;
+  return (select jsonb_build_object('refresh', v.decrypted_secret, 'pasta', b.pasta_id, 'conectado_em', b.conectado_em)
+            from vault.decrypted_secrets v where v.id = b.segredo_id and v.name = 'rac_drive_' || b.dono::text);
+end $$;
+
+-- o resultado da tentativa. p_conectado: se o dono reconectou no meio do caminho, a falha da autorização antiga não derruba a nova.
+create or replace function public.drive_marcar(p_segredo text, p_uid uuid, p_conectado timestamptz, p_erro text, p_pasta text, p_dia date, p_nome text, p_tamanho bigint, p_guardadas integer) returns void
+  language plpgsql security definer set search_path = '' as $$
+begin
+  if public.rac_rotina_ok(p_segredo) is not true then raise exception 'rotina não autorizada' using errcode = '42501'; end if;
+  if p_erro is null then
+    update public.drive_backup set estado = 'ativa', erro = null, pasta_id = p_pasta, ultimo_em = now(), ultimo_dia = p_dia, ultimo_nome = p_nome, ultimo_tamanho = p_tamanho, guardadas = p_guardadas
+     where dono = p_uid and conectado_em = p_conectado;
+  else
+    update public.drive_backup b set erro = p_erro, pasta_id = coalesce(p_pasta, b.pasta_id), estado = case when p_erro = 'autorizacao' then 'invalida' else b.estado end
+     where b.dono = p_uid and b.conectado_em = p_conectado;
+  end if;
+end $$;
+
+-- para a rotina das 6h avisar quando a cópia parou, mesmo que o agendamento dela não esteja rodando: dias desde a última cópia boa (ou desde a conexão). Nulo = não conectado.
+create or replace function public.drive_vigia(p_segredo text, p_uid uuid, p_hoje date) returns jsonb
   language plpgsql stable security definer set search_path = '' as $$
 begin
   if public.rac_rotina_ok(p_segredo) is not true then raise exception 'rotina não autorizada' using errcode = '42501'; end if;
-  return (select jsonb_build_object('refresh', d.decrypted_secret, 'pasta', b.pasta_id, 'ultimo_dia', b.ultimo_dia, 'estado', b.estado, 'conectado_em', b.conectado_em)
-            from public.drive_backup b join vault.decrypted_secrets d on d.id = b.segredo_id and d.name = 'rac_drive_' || b.dono::text
-           where b.dono = p_uid and not exists (select 1 from public.membros m where m.membro = p_uid));   -- nulo = não conectado
-end $$;
-
--- o resultado de uma tentativa. Devolve verdadeiro quando a autorização acabou de cair (para avisar uma vez só).
--- p_conectado: a conexão que foi lida; se o dono reconectou no meio do caminho, a falha da antiga não derruba a nova.
-create or replace function public.drive_marcar(p_segredo text, p_uid uuid, p_conectado timestamptz, p_erro text, p_invalida boolean, p_pasta text, p_dia date, p_nome text, p_tamanho bigint, p_guardadas integer) returns boolean
-  language plpgsql security definer set search_path = '' as $$
-declare v_antes text;
-begin
-  if public.rac_rotina_ok(p_segredo) is not true then raise exception 'rotina não autorizada' using errcode = '42501'; end if;
-  select b.estado into v_antes from public.drive_backup b where b.dono = p_uid and b.conectado_em = p_conectado for update;
-  if v_antes is null then return false; end if;
-  update public.drive_backup b set tentado_em = now(), erro = p_erro, pasta_id = coalesce(p_pasta, b.pasta_id),
-    estado = case when p_invalida then 'invalida' when p_erro is null then 'ativa' else b.estado end,
-    ultimo_em = case when p_erro is null then now() else b.ultimo_em end, ultimo_dia = case when p_erro is null then p_dia else b.ultimo_dia end,
-    ultimo_nome = case when p_erro is null then p_nome else b.ultimo_nome end, ultimo_tamanho = case when p_erro is null then p_tamanho else b.ultimo_tamanho end,
-    guardadas = case when p_erro is null then p_guardadas else b.guardadas end
-   where b.dono = p_uid;
-  return p_invalida and v_antes <> 'invalida';
+  return (select jsonb_build_object('dias', p_hoje - coalesce(b.ultimo_dia, (b.conectado_em at time zone 'America/Sao_Paulo')::date), 'erro', b.erro) from public.drive_backup b where b.dono = p_uid);
 end $$;
 
 create or replace function public.drive_remover(p_dono uuid) returns boolean
@@ -134,19 +145,19 @@ create or replace function public.drive_backup_agora() returns boolean
 declare v_uid uuid := auth.uid(); v_ok boolean;
 begin
   if v_uid is null or public.rac_aal_ok() is not true or exists (select 1 from public.membros m where m.membro = v_uid) then raise exception 'sem_permissao' using errcode = '42501'; end if;
-  update public.drive_backup set pedido_em = now() where dono = v_uid and estado = 'ativa' and (pedido_em is null or pedido_em < now() - interval '2 minutes') returning true into v_ok;
+  update public.drive_backup set pedido_em = now() where dono = v_uid and (tentado_em is null or tentado_em < now() - interval '3 minutes') and (pedido_em is null or pedido_em < now() - interval '3 minutes') returning true into v_ok;
   if v_ok is not true then return false; end if;
   perform net.http_post(url := 'https://hofnhbxnfebfnncwxrds.supabase.co/functions/v1/garmin',
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-rac-rotina', (select decrypted_secret from vault.decrypted_secrets where name = 'rac_rotina')),
-    body := '{"tipo":"backup_drive","agora":true}'::jsonb, timeout_milliseconds := 150000);
+    body := '{"tipo":"backup_drive"}'::jsonb, timeout_milliseconds := 150000);
   return true;
 end $$;
 
 do $$
 declare f text;
 begin
-  foreach f in array array['drive_apaga_segredo()', 'drive_oauth_abrir(uuid,text,text)', 'drive_oauth_consumir(uuid,text)', 'drive_guardar(uuid,text,text,text,text)', 'drive_ler(text,uuid)',
-      'drive_marcar(text,uuid,timestamptz,text,boolean,text,date,text,bigint,integer)', 'drive_remover(uuid)', 'drive_backup_agora()'] loop
+  foreach f in array array['drive_apaga_segredo()', 'drive_oauth_abrir(uuid,text,text)', 'drive_oauth_consumir(uuid,text)', 'drive_guardar(uuid,text,text,text,text)', 'drive_reservar(text,uuid,date)',
+      'drive_marcar(text,uuid,timestamptz,text,text,date,text,bigint,integer)', 'drive_vigia(text,uuid,date)', 'drive_remover(uuid)', 'drive_backup_agora()'] loop
     execute 'revoke all on function public.' || f || ' from public, anon, authenticated, service_role';
     if f not in ('drive_apaga_segredo()', 'drive_backup_agora()') then execute 'grant execute on function public.' || f || ' to service_role'; end if;
   end loop;
@@ -158,7 +169,7 @@ insert into public.seguranca_catalogo (tabela, trava_mfa, backup, origem, motivo
   ('drive_backup_pedidos', true, false, '121', 'Cópia no Google Drive: pedido de conexão de uso único (10 minutos); ninguém lê nem grava direto')
 on conflict (tabela) do nothing;
 
--- todo dia às 6h40 de Brasília; quem decide se já passaram 3 dias é a função, então uma falha tenta de novo no dia seguinte. Sem conexão, não faz nada.
+-- todo dia às 6h40 de Brasília; quem decide se já passaram 3 dias é drive_reservar, então uma falha tenta de novo no dia seguinte. Sem conexão, não faz nada.
 do $$
 begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') and exists (select 1 from pg_extension where extname = 'pg_net') then
@@ -172,5 +183,5 @@ notify pgrst, 'reload schema';
 
 -- Conferência (só leitura):
 --   select relname, relrowsecurity from pg_class where relname in ('drive_backup', 'drive_backup_pedidos');
---   select has_function_privilege('authenticated', 'public.drive_ler(text,uuid)', 'execute'), has_function_privilege('anon', 'public.drive_backup_agora()', 'execute');   -- false, false
+--   select has_function_privilege('authenticated', 'public.drive_reservar(text,uuid,date)', 'execute'), has_function_privilege('anon', 'public.drive_backup_agora()', 'execute');   -- false, false
 --   select jobname, schedule, active from cron.job where jobname = 'rac-backup-drive';

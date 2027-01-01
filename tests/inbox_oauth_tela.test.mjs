@@ -108,8 +108,9 @@ test("cartão do Início: contas Gmail/Outlook do Inbox aparecem separadas — G
 
 test("app.js: o retorno do OAuth limpa o endereço, guarda o código só em memória e ignora parâmetros fora do formato", () => {
   const app = lerArq("js/app.js"), ini = app.indexOf("var OAUTH_RETORNO=("), trecho = app.slice(ini, app.indexOf("var MOD_VERSAO=")), run = (search) => { const hist = []; const ctx = { URLSearchParams, location: { search, pathname: "/rac/" }, history: { replaceState: (...x) => hist.push(x) }, localStorage: { setItem() { throw new Error("não pode gravar"); } } }; vm.createContext(ctx); vm.runInContext(trecho + ";globalThis.__r=OAUTH_RETORNO", ctx); return { r: ctx.__r, hist }; };
-  const ok = run(`?state=${STATE}&code=${CODE}`); assert.equal(JSON.stringify(ok.r), JSON.stringify({ state: STATE, code: CODE, erro: "" })); assert.equal(JSON.stringify(ok.hist), JSON.stringify([[null, "", "/rac/#inbox"]]), "a URL com o código sai do histórico");
-  assert.equal(JSON.stringify(run(`?state=${STATE}&error=access_denied`).r), JSON.stringify({ state: STATE, code: "", erro: "recusado" }));
+  const ok = run(`?state=${STATE}&code=${CODE}`); assert.equal(JSON.stringify(ok.r), JSON.stringify({ drive: false, state: STATE, code: CODE, erro: "" })); assert.equal(JSON.stringify(ok.hist), JSON.stringify([[null, "", "/rac/#inbox"]]), "a URL com o código sai do histórico");
+  assert.equal(JSON.stringify(run(`?state=${STATE}&error=access_denied`).r), JSON.stringify({ drive: false, state: STATE, code: "", erro: "recusado" }));
+  const dr = run(`?state=drive_${STATE.slice(6)}&code=${CODE}`); assert.equal(dr.r.drive, true); assert.equal(dr.hist[0][2], "/rac/#seguranca", "o retorno da cópia no Google Drive abre a Segurança; o Inbox o ignora"); assert.match(lerArq("js/inbox.js"), /if\(!ret\|\|ret\.drive\)return/);
   for (const s of ["", "?code=" + CODE, "?state=curto&code=" + CODE, `?state=${STATE}`, `?state=${STATE}&code=curto`.replace("curto", "x y")]) { const x = run(s); assert.ok(x.r === null || x.r.code === "", s); }
   assert.equal(run("?state=curto&code=" + CODE).hist.length, 0, "parâmetro inválido não mexe no endereço");
   assert.ok(!/localStorage|sessionStorage/.test(trecho), "o código não vai ao armazenamento do navegador");

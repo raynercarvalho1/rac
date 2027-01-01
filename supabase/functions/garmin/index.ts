@@ -11,7 +11,9 @@ import { lembreteTentaDeNovo, diaDeMercado, fraseChuva, montarBriefing, montarMa
 import { simplificarRota } from "./rotas.ts";
 import { seriesParaGuardar, TIPOS_FORCA } from "./series.ts";
 import { chaveDia, chaveTreino, fatosDia, fatosTreino, linhaManha, type LinhaSeries } from "./saude_ia.ts";
-import { baixarR2, chaveValida, configR2, copiar, listarR2, NOME_COPIA } from "./copia.ts";
+import { baixarR2, chaveValida, cifrar, configR2, copiar, listarR2, NOME_COPIA } from "./copia.ts";
+import { configDrive, enviarDrive, ErroDrive, ESCOPO_DRIVE, novoPedido, pastaRac, RE_STATE_DRIVE, TEXTO_DRIVE, urlDrive } from "./drive.ts";
+import { hashDoEstado, httpReal, identidade, RE_CODIGO, renovarAcesso, trocarCodigo } from "../rac-inbox/oauth.ts";
 import { type ArquivoLido, arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, descartar, fraseGuardado, fraseRepetido, fraseVarios, hashArquivo, type JaGuardado, leituraFoto, lerPedido, nomeSeguro, nomesDe } from "./captura.ts";
 import { memExif } from "./nucleo_exif.js";
 import { CAMINHOS, INDISPONIVEIS, JANELA_DIAS, formato, lerBodyBatteryIntervalo, lerEstresseIntervalo, lerFcDia, lerPeso, lerSonoIntervalo, lerSpo2Dia } from "./extras.ts";
@@ -706,7 +708,7 @@ async function napperAvisar(adm: Sb, uid: string, texto: string, ok: boolean) {
   } catch (e) { await adm.from("erros").insert({ user_id: uid, origem: "atalho: aviso do Napper", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); }
 }
 /* lembretes com hora (107): o job rac-lembretes só chama quando há algum devido. A marca vem depois do envio. */
-const TIPOS_ROTINA = ["rotina", "garmin_repescagem", "backup", "lembretes", "resumo", "garmin_series"];
+const TIPOS_ROTINA = ["rotina", "garmin_repescagem", "backup", "backup_drive", "lembretes", "resumo", "garmin_series"];
 async function lembretesComHora(adm: Sb, uid: string): Promise<string[]> {
   const { data, error } = await adm.rpc("lembretes_devidos", { p_uid: uid });
   if (error) throw error;
@@ -963,7 +965,72 @@ async function copiaPedido(sb: Sb, uid: string, corpo: Record<string, unknown>):
     return responder({ ok: true, copia: await copiar(c, ch, uid, arq.name.slice(0, 10), texto) });
   } catch (e) { return responder({ ok: false, erro: (e as Error).message ?? "falha na cópia" }, 502); }
 }
-async function backupSemanal(adm: Sb, uid: string, hoje: string, senha: string) {
+/* ---- cópia no Google Drive do dono, a cada 3 dias (drive.ts, migration 121; docs/seguranca.md) ---- */
+/* pedidos do site (Segurança → Cópia no Google Drive). A porta é o RLS, como na cópia do R2: conectar exige ler a própria "backupChave"; desligar, a própria linha de drive_backup
+   (assim uma chave de cifra perdida não prende a autorização). A casa não passa em nenhuma das duas, e as funções do banco a recusam de novo */
+async function drivePedido(sb: Sb, uid: string, corpo: Record<string, unknown>): Promise<Response> {
+  const nao = (erro: string, status = 409) => responder({ ok: false, erro }, status);
+  try {
+    const adm = admin();
+    if (corpo.tipo === "drive_desligar") {
+      const { data, error } = await sb.from("drive_backup").select("dono").eq("dono", uid).maybeSingle(); if (error) return nao("não consegui conferir o acesso", 503); if (!data) return nao("o Drive não está conectado");
+      const { error: e } = await adm.rpc("drive_remover", { p_dono: uid }); return e ? nao("não consegui desligar agora", 503) : responder({ ok: true });
+    }
+    const { data, error } = await sb.from("pessoal").select("valor").eq("user_id", uid).eq("chave", "backupChave").maybeSingle(); if (error) return nao("não consegui conferir a chave da cópia", 503);
+    if (!(await chaveValida((data as any)?.valor))) return nao("crie a chave de recuperação primeiro, em Cópia fora do RAC");
+    const cfg = configDrive((k) => Deno.env.get(k)); if (!cfg) return nao("o Google ainda não está configurado no servidor");
+    if (corpo.tipo === "drive_iniciar") {
+      const p = await novoPedido(), { error: e } = await adm.rpc("drive_oauth_abrir", { p_dono: uid, p_estado_hash: p.estadoHash, p_verificador: p.verificador });
+      return e ? nao("não consegui começar a conexão agora", 503) : responder({ ok: true, url: urlDrive(cfg, p) });
+    }
+    /* drive_concluir: o código volta uma vez só; nada é guardado sem a permissão do Drive e o refresh token. Token que não serve é descartado, nunca revogado: o Google derrubaria também o Gmail do Inbox */
+    const state = String(corpo.state ?? ""), code = String(corpo.code ?? ""); if (!RE_STATE_DRIVE.test(state) || !RE_CODIGO.test(code)) return nao("retorno do Google inválido", 400);
+    const { data: verificador, error: eV } = await adm.rpc("drive_oauth_consumir", { p_dono: uid, p_estado_hash: await hashDoEstado(state) }); if (eV || typeof verificador !== "string") return nao("o pedido de conexão expirou; toque em Conectar de novo");
+    const t = await trocarCodigo("gmail", cfg, { codigo: code, verificador }, httpReal); if (!t.ok) return nao(t.erro === "oauth_recusado" ? "o Google recusou a conexão; tente de novo" : TEXTO_DRIVE.indisponivel, 502);
+    if (!t.escopos.includes(ESCOPO_DRIVE)) return nao(TEXTO_DRIVE.sem_permissao + "; conecte de novo e marque a caixa do Google Drive");
+    if (!t.refresh) return nao("o Google não entregou a autorização permanente; tente de novo");
+    const conta = await identidade("gmail", t.acesso, httpReal); if (!conta) return nao(TEXTO_DRIVE.indisponivel, 502);
+    /* a pasta já nasce aqui, para a tela dizer na hora se falta ligar a API; só esse caso guarda a conexão sem pasta (a cópia cria depois) */
+    let pasta: string | null = null, falta: string | null = null;
+    try { pasta = await pastaRac(t.acesso, null); } catch (e) { falta = e instanceof ErroDrive ? e.codigo : "indisponivel"; if (falta !== "api_desligada" && falta !== "indisponivel") return nao(TEXTO_DRIVE[falta as keyof typeof TEXTO_DRIVE], 502); }
+    const { error: eG } = await adm.rpc("drive_guardar", { p_dono: uid, p_refresh: t.refresh, p_conta: conta, p_pasta: pasta, p_erro: falta });
+    if (eG) return nao(/outra_conta/.test(eG.message) ? "essa é outra conta do Google; para trocar, desligue a atual antes" : "não consegui guardar a autorização agora", 409);
+    return responder({ ok: true, conta, falta, projeto: cfg.clientId.split("-")[0] });
+  } catch (_) { return nao("não deu certo agora; tente de novo", 500); }   /* sem repetir a exceção: ela pode trazer endereço ou código do Google */
+}
+/* a rodada: reserva a vez no banco, monta um backup novo (sem tocar no cofre "backups": as 8 cópias de domingo continuam), cifra com a chave pública do dono e envia. Só códigos fechados em "erros" */
+async function backupDrive(adm: Sb, uid: string, hoje: string, senha: string): Promise<Response> {
+  const { data: vez, error } = await adm.rpc("drive_reservar", { p_segredo: senha, p_uid: uid, p_hoje: hoje }); if (error) { await erroDrive(adm, uid, "não consegui ler a conexão do Drive no banco"); return responder({ ok: false, erro: "banco" }, 500); }
+  if (!vez) return responder({ ok: true, drive: "nada a fazer" });
+  const v = vez as { refresh: string; pasta: string | null; conectado_em: string };
+  const marcar = async (r: Record<string, unknown>) => { const { error: e } = await adm.rpc("drive_marcar", { p_segredo: senha, p_uid: uid, p_conectado: v.conectado_em, p_erro: null, p_pasta: null, p_dia: null, p_nome: null, p_tamanho: null, p_guardadas: null, ...r }); if (e) await erroDrive(adm, uid, "não consegui registrar o resultado da cópia"); };
+  let codigo = "interno", texto = "falha inesperada", pasta: string | null = null;
+  const parar = (c: string, t: string): never => { codigo = c; texto = t; throw new Error(c); };
+  try {
+    const cfg = configDrive((k) => Deno.env.get(k)) ?? parar("sem_segredos", "faltam os segredos GOOGLE_OAUTH_*");
+    const { data: pc } = await adm.from("pessoal").select("valor").eq("user_id", uid).eq("chave", "backupChave").maybeSingle(), ch = (await chaveValida((pc as any)?.valor)) ?? parar("sem_chave", "falta a chave de recuperação (Segurança, Cópia fora do RAC)");
+    const t = await renovarAcesso("gmail", cfg, v.refresh, httpReal); if (!t.ok) throw new ErroDrive(t.erro === "autenticacao_recusada" ? "autorizacao" : "indisponivel");
+    pasta = await pastaRac(t.acesso, v.pasta);
+    const b = await montarBackup(adm, uid, senha); if (b.falhas.length) parar("incompleto", "o backup saiu incompleto e não foi copiado: " + b.falhas.join("; ").slice(0, 300));
+    const r = await enviarDrive(t.acesso, pasta, hoje, await cifrar(b.texto, ch, new Date().toISOString()));
+    await marcar({ p_pasta: pasta, p_dia: hoje, p_nome: r.nome, p_tamanho: r.tamanho, p_guardadas: r.guardadas });
+    return responder({ ok: true, drive: r });
+  } catch (e) {
+    if (e instanceof ErroDrive) { codigo = e.codigo; texto = TEXTO_DRIVE[e.codigo]; }
+    await marcar({ p_erro: codigo, p_pasta: pasta }); await erroDrive(adm, uid, texto);
+    return responder({ ok: false, erro: codigo }, 502);
+  }
+}
+const erroDrive = async (adm: Sb, uid: string, mensagem: string) => { await adm.from("erros").insert({ user_id: uid, origem: "rotina: cópia no Google Drive", mensagem, aparelho: "servidor" }); };
+/* na rotina das 6h, antes do horário da cópia (6h40): em dia normal são no máximo 3 dias; do 4º em diante ela parou, e o aviso sai e se repete de 3 em 3 dias */
+async function vigiaDrive(adm: Sb, uid: string, hoje: string, senha: string) {
+  const { data, error } = await adm.rpc("drive_vigia", { p_segredo: senha, p_uid: uid, p_hoje: hoje }); if (error) throw new Error("vigia do Drive: " + error.message);
+  const d = data as { dias: number; erro: string | null } | null; if (!d) return "não conectado"; if (d.dias < 4) return "em dia"; if ((d.dias - 4) % 3) return "atrasada, já avisado";
+  const porque = d.erro ? TEXTO_DRIVE[d.erro as keyof typeof TEXTO_DRIVE] : null;
+  return await pushPara(adm, uid, { titulo: "Backup no Google Drive parado", corpo: `Sem cópia nova há ${d.dias} dias${porque ? ": " + porque : ""}.`, url: "./#seguranca", tag: "backup-drive" }, "sistema", "monitor");
+}
+/* lê todas as tabelas do catálogo; quem chama decide para onde vai */
+async function montarBackup(adm: Sb, uid: string, senha: string) {
   const out: Record<string, unknown[]> = {};
   const falhas: string[] = [];
   const { data: lista, error: eLista } = await adm.rpc("rac_backup_tabelas", { p_segredo: senha });
@@ -975,6 +1042,10 @@ async function backupSemanal(adm: Sb, uid: string, hoje: string, senha: string) 
     if (error || !Array.isArray(data)) { falhas.push(t + ": " + (error?.message ?? "resposta inesperada")); continue; }
     out[t] = data;
   }
+  return { out, falhas, texto: JSON.stringify({ versao: 1, criado: new Date().toISOString(), dono: uid, tabelas: out, falhas }) };
+}
+async function backupSemanal(adm: Sb, uid: string, hoje: string, senha: string) {
+  const { out, falhas, texto } = await montarBackup(adm, uid, senha);
   /* uma tabela que não abriu não pode passar em silêncio: o backup sai, mas a rotina fica marcada com falha */
   if (falhas.length) await adm.from("erros").insert({ user_id: uid, origem: "rotina: backup", mensagem: "Tabelas fora do backup: " + falhas.join("; "), aparelho: "servidor" });
   /* um backup com falha não toma o lugar do que já saiu hoje */
@@ -982,7 +1053,6 @@ async function backupSemanal(adm: Sb, uid: string, hoje: string, senha: string) 
     const { data: jaHoje } = await adm.storage.from("backups").list(uid, { search: `${hoje}.json` });
     if ((jaHoje ?? []).some((f) => f.name === `${hoje}.json`)) throw new Error("backup incompleto; o de hoje, já guardado, ficou como estava");
   }
-  const texto = JSON.stringify({ versao: 1, criado: new Date().toISOString(), dono: uid, tabelas: out, falhas });
   const corpo = new Blob([texto], { type: "application/json" });
   const { error } = await adm.storage.from("backups").upload(`${uid}/${hoje}.json`, corpo, { upsert: true, contentType: "application/json" });
   if (error) throw error;
@@ -1022,6 +1092,7 @@ async function rotina(req: Request) {
   /* tipo que esta versão não conhece é recusado: antes caía na rotina das 6h inteira */
   if (corpoRotina?.tipo && !TIPOS_ROTINA.includes(corpoRotina.tipo)) return responder({ ok: false, erro: "tipo desconhecido" }, 400);
   if (corpoRotina?.tipo === "garmin_repescagem") return await repescagemGarmin(adm, uid, hoje);
+  if (corpoRotina?.tipo === "backup_drive") return await backupDrive(adm, uid, hoje, req.headers.get("x-rac-rotina") ?? "");
   /* só o backup, sem o resto da rotina (conferência depois de publicar ou recuperação de um domingo que falhou) */
   if (corpoRotina?.tipo === "backup") {
     try { return responder({ ok: true, backup: await backupSemanal(adm, uid, hoje, req.headers.get("x-rac-rotina") ?? "") }); } catch (e) {
@@ -1117,6 +1188,7 @@ async function rotina(req: Request) {
     if (e2) throw e2;
     return { apagadas: n };
   });
+  await passo("drive", () => vigiaDrive(adm, uid, hoje, req.headers.get("x-rac-rotina") ?? ""));
   if (domingo) await passo("backup", () => backupSemanal(adm, uid, hoje, req.headers.get("x-rac-rotina") ?? ""));
   await adm.from("rotina_log").insert({ user_id: uid, ok: tudoOk, resumo: res });
   return responder({ ok: tudoOk, ...res });
@@ -1360,6 +1432,7 @@ async function atender(req: Request): Promise<Response> {
     if (!u?.user) return responder({ erro: "faça login no site" }, 401);
     const corpo = await req.json().catch(() => ({}));
     if (typeof corpo.tipo === "string" && ["copia_estado", "copia_agora", "copia_baixar"].includes(corpo.tipo)) return await copiaPedido(sb, u.user.id, corpo);
+    if (typeof corpo.tipo === "string" && ["drive_iniciar", "drive_concluir", "drive_desligar"].includes(corpo.tipo)) return await drivePedido(sb, u.user.id, corpo);
     /* notificações: a chave pública para o aparelho se inscrever, e um teste para os aparelhos de quem chamou */
     if (corpo.tipo === "push_chave") return responder({ ok: true, publica: (await chavesVapid(admin())).publica });
     if (corpo.tipo === "push_teste") {

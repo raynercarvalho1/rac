@@ -50,7 +50,7 @@ type Json = Record<string, unknown>;
 const obj = (v: unknown): Json | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Json) : null);
 const txt = (v: unknown, max = 8192): string | null => (typeof v === "string" && v.length > 0 && v.length <= max ? v : null);
 
-export type Trocado = { ok: true; acesso: string; refresh: string | null; expiraEm: number } | { ok: false; erro: "oauth_recusado" | "oauth_indisponivel" };
+export type Trocado = { ok: true; acesso: string; refresh: string | null; expiraEm: number; escopos: string[] } | { ok: false; erro: "oauth_recusado" | "oauth_indisponivel" };
 export async function trocarCodigo(prov: ProvedorOauth, cfg: ConfigOauth, a: { codigo: string; verificador: string }, http: Http, agora = Date.now()): Promise<Trocado> {
   const corpo: Record<string, string> = { grant_type: "authorization_code", code: a.codigo, redirect_uri: cfg.redirectUri, client_id: cfg.clientId, client_secret: cfg.clientSecret, code_verifier: a.verificador };
   if (prov === "outlook") corpo.scope = ESCOPOS.outlook.join(" ");
@@ -61,7 +61,7 @@ export async function trocarCodigo(prov: ProvedorOauth, cfg: ConfigOauth, a: { c
   const acesso = txt(j?.access_token);
   if (!r.ok || !j || !acesso) return { ok: false, erro: "oauth_recusado" };
   const exp = typeof j.expires_in === "number" && j.expires_in > 0 ? j.expires_in : 3600;
-  return { ok: true, acesso, refresh: txt(j.refresh_token), expiraEm: agora + exp * 1000 };
+  return { ok: true, acesso, refresh: txt(j.refresh_token), expiraEm: agora + exp * 1000, escopos: (txt(j.scope) ?? "").split(" ").filter(Boolean) };
 }
 
 export type Renovado = { ok: true; acesso: string; expiraEm: number; refreshNovo: string | null } | { ok: false; erro: "autenticacao_recusada" | "servico_indisponivel" };

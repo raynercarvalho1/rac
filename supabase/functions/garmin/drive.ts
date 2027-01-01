@@ -5,13 +5,13 @@ import { type ConfigOauth, ENDPOINTS, hashDoEstado, novoPkce } from "../rac-inbo
 import { sha256 } from "./copia.ts";
 
 export const ESCOPO_DRIVE = "https://www.googleapis.com/auth/drive.file";
-export const DIAS_ENTRE_COPIAS = 3, COPIAS_NO_DRIVE = 30;   /* 30 cópias = três meses */
+export const COPIAS_NO_DRIVE = 30;   /* 30 cópias = três meses */
 export const NOME_DRIVE = /^rac-backup-\d{4}-\d{2}-\d{2}-\d{6}\.racbkp$/;
 const PASTA = "RAC Backup", MIME_PASTA = "application/vnd.google-apps.folder", RE_ID = /^[A-Za-z0-9_-]{10,128}$/;
 const API = "https://www.googleapis.com/drive/v3/files", SUBIR = "https://www.googleapis.com/upload/drive/v3/files";
 
 export type CodigoDrive = "api_desligada" | "sem_permissao" | "sem_espaco" | "autorizacao" | "indisponivel" | "nao_bateu" | "recusado";
-export class ErroDrive extends Error { constructor(public codigo: CodigoDrive) { super(codigo); } }
+export class ErroDrive extends Error { codigo: CodigoDrive; constructor(codigo: CodigoDrive) { super(codigo); this.codigo = codigo; } }
 export const TEXTO_DRIVE: Record<CodigoDrive, string> = {
   api_desligada: "a Google Drive API está desligada no projeto do Google Cloud",
   sem_permissao: "a permissão do Drive não foi marcada na tela do Google",
@@ -84,8 +84,4 @@ export async function enviarDrive(acesso: string, pasta: string, dia: string, ar
   let guardadas = 1;
   try { const l = await listarDrive(acesso, pasta); for (const v of l.slice(COPIAS_NO_DRIVE)) await apagar(acesso, v.id); guardadas = Math.min(l.length, COPIAS_NO_DRIVE); } catch (_) { /* sobra uma cópia antiga: sem prejuízo */ }
   return { nome, tamanho: arq.length, guardadas };
-}
-/* em dias de calendário de Brasília: a cópia de segunda libera a próxima na quinta, qualquer que seja a hora */
-export function naHoraDaCopia(ultimoDia: string | null, hoje: string): boolean {
-  return !ultimoDia || Date.parse(hoje + "T12:00:00Z") - Date.parse(ultimoDia + "T12:00:00Z") >= DIAS_ENTRE_COPIAS * 864e5;
 }

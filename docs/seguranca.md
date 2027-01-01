@@ -63,6 +63,15 @@ Os backups do Supabase não incluem os arquivos do Storage: as fotos e PDFs só 
 - **Ensaio:** Segurança → Cópia fora do RAC → Ensaiar: baixa, abre com o arquivo da chave neste aparelho e mostra a prévia da restauração, sem gravar. **Sem o RAC:** o botão "Baixar o abridor" entrega `rac-abrir-copia.html`, uma página sozinha que abre a cópia com a chave, sem internet e sem login; guarde junto da chave.
 - **Fora da cópia:** fotos, PDFs, Inbox e Minhas Finanças.
 
+## Cópia no Google Drive, a cada 3 dias (01/01/2027, pedido do dono; migration 121)
+- **O que faz:** o agendamento `rac-backup-drive` chama a função `garmin` todo dia às 6h40 (`{"tipo":"backup_drive"}`). Passados 3 dias de calendário da última cópia boa, ela monta um backup novo, cifra com a mesma chave pública da cópia do R2 (`.racbkp`) e envia para a pasta "RAC Backup" do Drive. Confere tamanho e SHA-256 com o que o Drive guardou e só então apaga o que passa de 30 cópias (três meses). Falhou ou saiu incompleto: nada é apagado, não conta como cópia e tenta no dia seguinte. As 8 cópias de domingo do cofre `backups` não mudam.
+- **Autorização:** própria, com o escopo `drive.file`: o RAC só enxerga o que ele mesmo criou no Drive. Usa o cliente OAuth do Inbox (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `RAC_OAUTH_REDIRECT_URI`), sem segredo novo, e pede a **Google Drive API** ligada no mesmo projeto do Google Cloud. O refresh token fica no Vault; só `drive_reservar`, com a senha da rotina, chega a ele. O `state` começa com `drive_`, para o site levar o retorno à Segurança e não ao Inbox.
+- **Nunca revogar por API:** o `/revoke` do Google derruba todas as autorizações da conta no projeto, inclusive o Gmail do Inbox. Desligar apaga só o token do cofre. Pelo mesmo motivo, o Inbox deixou de revogar quando a conta é a mesma do Drive ou quando a conta escolhida é a errada.
+- **Parou de sair:** a rotina das 6h avisa por push do 4º dia sem cópia em diante (a cada 3 dias), mesmo que o agendamento da cópia esteja parado; a causa aparece em Segurança e em `erros` ("rotina: cópia no Google Drive"), sempre em texto fixo.
+- **Abrir:** baixar o arquivo do Drive e usar "Abrir uma cópia baixada" em Cópia fora do RAC, ou o abridor, com o arquivo da chave. Sem a chave, ninguém abre.
+- **Fora da cópia:** fotos, PDFs, Inbox e Minhas Finanças, como na do R2.
+- **Rollback:** `select cron.unschedule('rac-backup-drive')` e desligar na tela; o resto está no cabeçalho da 121.
+
 ## Restauração
 
 1. **Estrutura** (`NUCLEO.segLer`): é um backup do RAC, versão conhecida, cada tabela é uma lista, toda linha tem o identificador,

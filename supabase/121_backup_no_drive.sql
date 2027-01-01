@@ -1,4 +1,4 @@
--- 121 · Cópia cifrada do backup no Google Drive do dono a cada 3 dias (pedido dele, 01/01/2027; docs/seguranca.md). Status: a aplicar. Pode rodar de novo sem erro.
+-- 121 · Cópia cifrada do backup no Google Drive do dono a cada 3 dias (pedido dele, 01/01/2027; docs/seguranca.md). Status: aplicada em 01/01/2027 (conferida por leitura). Pode rodar de novo sem erro.
 -- Depende da 002 (membros), 008 (rac_rotina_ok), 022 (rac_aal_ok), 050 (seguranca_catalogo) e do Vault.
 -- O QUE FICA ONDE
 --   Vault                        : a autorização do Google (refresh token do escopo drive.file), nome "rac_drive_<dono>". Apagada a linha, o gatilho apaga o segredo.
@@ -86,7 +86,7 @@ begin
     insert into public.drive_backup (dono, segredo_id, conta, pasta_id, erro) values (p_dono, v_sid, p_conta, p_pasta, p_erro);
   else
     perform vault.update_secret(v_sid, p_refresh, v_nome, 'RAC: cópia do backup no Google Drive');
-    update public.drive_backup set estado = 'ativa', pasta_id = p_pasta, erro = p_erro, conectado_em = now(), pedido_em = null, tentado_em = null where dono = p_dono;
+    update public.drive_backup set estado = 'ativa', pasta_id = coalesce(p_pasta, pasta_id), erro = p_erro, conectado_em = now(), pedido_em = null, tentado_em = null where dono = p_dono;
   end if;
 end $$;
 
@@ -113,7 +113,7 @@ create or replace function public.drive_marcar(p_segredo text, p_uid uuid, p_con
 begin
   if public.rac_rotina_ok(p_segredo) is not true then raise exception 'rotina não autorizada' using errcode = '42501'; end if;
   if p_erro is null then
-    update public.drive_backup set estado = 'ativa', erro = null, pasta_id = p_pasta, ultimo_em = now(), ultimo_dia = p_dia, ultimo_nome = p_nome, ultimo_tamanho = p_tamanho, guardadas = p_guardadas
+    update public.drive_backup set estado = 'ativa', erro = null, pasta_id = coalesce(p_pasta, pasta_id), ultimo_em = now(), ultimo_dia = p_dia, ultimo_nome = p_nome, ultimo_tamanho = p_tamanho, guardadas = p_guardadas
      where dono = p_uid and conectado_em = p_conectado;
   else
     update public.drive_backup b set erro = p_erro, pasta_id = coalesce(p_pasta, b.pasta_id), estado = case when p_erro = 'autorizacao' then 'invalida' else b.estado end

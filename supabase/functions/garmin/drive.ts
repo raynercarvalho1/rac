@@ -50,12 +50,15 @@ async function pedir(acesso: string, url: string, op: { method?: string; headers
 }
 const consulta = (o: Record<string, string>) => "?" + new URLSearchParams(o).toString();
 
-/* a pasta "RAC Backup": a guardada, se ainda existir fora da lixeira; senão, cria outra. Criar também prova que a permissão e a API valem */
+/* a pasta "RAC Backup": a guardada, se ainda existir fora da lixeira; senão, a que o RAC já criou nesta conta (reconectar não pode deixar duas: as 30 cópias contam numa pasta só);
+   senão, cria. Procurar também prova que a permissão e a API valem; o escopo só mostra o que o RAC criou */
 export async function pastaRac(acesso: string, guardada: string | null): Promise<string> {
   if (guardada && RE_ID.test(guardada)) {
     const r = await pedir(acesso, `${API}/${guardada}${consulta({ fields: "id,trashed" })}`);
     if (r.ok) { if ((await r.json()).trashed === false) return guardada; } else if (r.status === 404) await r.body?.cancel(); else throw await falha(r);
   }
+  const q = await pedir(acesso, API + consulta({ q: `name='${PASTA}' and mimeType='${MIME_PASTA}' and trashed=false`, orderBy: "createdTime", pageSize: "1", fields: "files(id)" })); if (!q.ok) throw await falha(q);
+  const achada = String(((await q.json()).files ?? [])[0]?.id ?? ""); if (RE_ID.test(achada)) return achada;
   const r = await pedir(acesso, API + consulta({ fields: "id" }), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: PASTA, mimeType: MIME_PASTA,
     description: "Cópias cifradas do Dia a Dia RAC. Para abrir: Segurança, Cópia fora do RAC, Abrir uma cópia baixada, com o arquivo da chave de recuperação. Sem o site, use o abridor (rac-abrir-copia.html)." }) });
   if (!r.ok) throw await falha(r);

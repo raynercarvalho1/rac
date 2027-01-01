@@ -990,11 +990,12 @@ async function drivePedido(sb: Sb, uid: string, corpo: Record<string, unknown>):
     if (!t.escopos.includes(ESCOPO_DRIVE)) return nao(TEXTO_DRIVE.sem_permissao + "; conecte de novo e marque a caixa do Google Drive");
     if (!t.refresh) return nao("o Google não entregou a autorização permanente; tente de novo");
     const conta = await identidade("gmail", t.acesso, httpReal); if (!conta) return nao(TEXTO_DRIVE.indisponivel, 502);
+    const OUTRA = "essa é outra conta do Google; para trocar, desligue a atual antes", { data: atual } = await sb.from("drive_backup").select("conta").eq("dono", uid).maybeSingle(); if ((atual as any)?.conta && (atual as any).conta !== conta) return nao(OUTRA, 409);   // antes de criar pasta na conta errada; drive_guardar confere de novo
     /* a pasta já nasce aqui, para a tela dizer na hora se falta ligar a API; só esse caso guarda a conexão sem pasta (a cópia cria depois) */
     let pasta: string | null = null, falta: string | null = null;
     try { pasta = await pastaRac(t.acesso, null); } catch (e) { falta = e instanceof ErroDrive ? e.codigo : "indisponivel"; if (falta !== "api_desligada" && falta !== "indisponivel") return nao(TEXTO_DRIVE[falta as keyof typeof TEXTO_DRIVE], 502); }
     const { error: eG } = await adm.rpc("drive_guardar", { p_dono: uid, p_refresh: t.refresh, p_conta: conta, p_pasta: pasta, p_erro: falta });
-    if (eG) return nao(/outra_conta/.test(eG.message) ? "essa é outra conta do Google; para trocar, desligue a atual antes" : "não consegui guardar a autorização agora", 409);
+    if (eG) return nao(/outra_conta/.test(eG.message) ? OUTRA : "não consegui guardar a autorização agora", 409);
     return responder({ ok: true, conta, falta, projeto: cfg.clientId.split("-")[0] });
   } catch (_) { return nao("não deu certo agora; tente de novo", 500); }   /* sem repetir a exceção: ela pode trazer endereço ou código do Google */
 }
@@ -1012,6 +1013,7 @@ async function backupDrive(adm: Sb, uid: string, hoje: string, senha: string): P
     const t = await renovarAcesso("gmail", cfg, v.refresh, httpReal); if (!t.ok) throw new ErroDrive(t.erro === "autenticacao_recusada" ? "autorizacao" : "indisponivel");
     pasta = await pastaRac(t.acesso, v.pasta);
     const b = await montarBackup(adm, uid, senha); if (b.falhas.length) parar("incompleto", "o backup saiu incompleto e não foi copiado: " + b.falhas.join("; ").slice(0, 300));
+    b.out = {};   // o texto já tem tudo: solta as tabelas antes de cifrar (memória)
     const r = await enviarDrive(t.acesso, pasta, hoje, await cifrar(b.texto, ch, new Date().toISOString()));
     await marcar({ p_pasta: pasta, p_dia: hoje, p_nome: r.nome, p_tamanho: r.tamanho, p_guardadas: r.guardadas });
     return responder({ ok: true, drive: r });

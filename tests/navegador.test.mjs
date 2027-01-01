@@ -392,7 +392,7 @@ test("Segurança: 375 px, backup sem segredos, restauração com prévia e confi
       const reg = (window.__seg = { gravacoes: [], mfa: [], baixados: [], fatores: [],
         banco: { lista: [{ id: "l1", user_id: "dono-teste", item: "Arroz", feito: false }, { id: "l2", user_id: "dono-teste", item: "Café", feito: false }],
           pessoal: [{ user_id: "dono-teste", chave: "mba", valor: { a: 1 } }, { user_id: "dono-teste", chave: "atalho", valor: { hash: "segredo" } }] } });
-      const tabela = (nome) => { const q = { _op: "select", select: () => q, eq: () => q, order: () => q, limit: () => q, range: () => q,
+      const tabela = (nome) => { const q = { _op: "select", select: () => q, eq: () => q, order: () => q, limit: () => q, range: () => q, maybeSingle: () => Promise.resolve({ data: null, error: null }),
         insert: (v) => { q._op = "insert"; reg.gravacoes.push({ nome, op: "insert", v }); return q; },
         upsert: (v) => { q._op = "upsert"; reg.gravacoes.push({ nome, op: "upsert", v }); return q; },
         then: (ok, no) => Promise.resolve(q._op === "select" ? { data: (reg.banco[nome] || []).map((x) => ({ ...x })), error: null } : { data: null, error: null }).then(ok, no) }; return q; };
@@ -409,7 +409,7 @@ test("Segurança: 375 px, backup sem segredos, restauração com prévia e confi
     });
     await pag.waitForSelector("#seguranca-view h3", { timeout: 20000 });
     const paineis = await pag.evaluate(() => [...document.querySelectorAll("#seguranca-view h3.rac-t-cartao")].map((x) => x.textContent));
-    assert.deepEqual(paineis, ["Proteção da conta", "Entrar com Face ID", "Verificação em duas etapas", "Backup e exportação", "Restaurar um backup", "Histórico de backups", "Auditoria", "Cópia fora do RAC", "Se perder o acesso"]);
+    assert.deepEqual(paineis, ["Proteção da conta", "Entrar com Face ID", "Verificação em duas etapas", "Backup e exportação", "Restaurar um backup", "Histórico de backups", "Auditoria", "Cópia fora do RAC", "Cópia no Google Drive", "Se perder o acesso"]);
     const largura = await pag.evaluate(() => document.documentElement.scrollWidth);
     assert.ok(largura <= 375, "sem rolagem para o lado no iPhone (" + largura + " px)");
 

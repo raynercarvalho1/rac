@@ -66,25 +66,28 @@
   var DRV_ERROS={api_desligada:"Falta ligar a Google Drive API no projeto do Google Cloud. Ligue, espere uns minutos e toque em Copiar agora.",sem_permissao:"A caixa do Google Drive não foi marcada na tela do Google. Conecte de novo e marque.",
     sem_espaco:"O seu Google Drive está sem espaço.",autorizacao:"O Google não aceita mais a autorização. Conecte de novo.",indisponivel:"O Google Drive não respondeu na última tentativa. O RAC tenta de novo amanhã.",nao_bateu:"A cópia chegou diferente e foi descartada. O RAC tenta de novo amanhã.",
     recusado:"O Google Drive recusou a cópia. O RAC tenta de novo amanhã.",incompleto:"O backup saiu incompleto e não foi enviado. Veja as falhas em Sistema.",sem_chave:"Falta a chave de recuperação, em Cópia fora do RAC.",sem_segredos:"O Google não está configurado no servidor."};
-  function drvLer(){return SB.from("drive_backup").select(DRV_COLS).eq("dono",EU.id).maybeSingle().then(function(r){if(r.error)throw r.error;return r.data||null})}
+  function drvLer(){return Promise.resolve().then(function(){return SB.from("drive_backup").select(DRV_COLS).eq("dono",EU.id).maybeSingle()}).then(function(r){if(r.error)throw r.error;return r.data||null})}
+  /* começou há mais de 5 minutos e não deixou nem cópia nem erro: o servidor parou no meio */
+  function drvCaiu(d){var t=Date.parse(d.tentado_em||"");return !d.erro&&t>0&&Date.now()-t>3e5&&!(Date.parse(d.ultimo_em||"")>=t)}
   function drvPainel(){var corpo=h("div",{class:"rac-pilha"}),ret=typeof OAUTH_RETORNO!=="undefined"&&OAUTH_RETORNO&&OAUTH_RETORNO.drive?OAUTH_RETORNO:null;
     if(ret){OAUTH_RETORNO=null;drvConcluir(corpo,ret);setTimeout(function(){corpo.scrollIntoView({behavior:"auto",block:"center"})},80)}else drvDesenhar(corpo,null);
     return rkCard("Cópia no Google Drive",corpo,{sub:"A cada 3 dias, um backup novo e cifrado vai sozinho para a pasta RAC Backup do seu Drive. Ficam as 30 cópias mais novas."})}
   function drvConcluir(corpo,ret){
     if(ret.erro||!ret.code){drvDesenhar(corpo,{tipo:"aviso",t:"A conexão foi cancelada na tela do Google. Nada mudou."});return}
     corpo.innerHTML="";corpo.appendChild(rkEstado("carregando","Concluindo a conexão com o Google…"));
-    copChamar({tipo:"drive_concluir",state:ret.state,code:ret.code}).then(function(r){
+    atuDurante("a conexão com o Google Drive",function(){return copChamar({tipo:"drive_concluir",state:ret.state,code:ret.code})}).then(function(r){
       if(r.falta==="api_desligada"){drvDesenhar(corpo,null,r.projeto);return}
       return drvAgora(corpo,"Conectado. Enviando a primeira cópia…")},function(e){drvDesenhar(corpo,{tipo:"erro",t:"Não conectou: "+e.message+"."})})}
   /* pede a cópia e acompanha pelo estado no banco: quem envia é o servidor, então sair da tela não interrompe */
   function drvAgora(corpo,texto){var antes=null,fim=Date.now()+15e4;corpo.innerHTML="";corpo.appendChild(rkEstado("carregando",texto));
+    function espera(){return new Promise(function(ok){setTimeout(ok,4000)}).then(ver)}
     function ver(){if(!corpo.isConnected)return;return drvLer().then(function(d){
       if(d&&d.ultimo_em&&d.ultimo_em!==antes.ultimo_em)return drvDesenhar(corpo,{tipo:"ok",t:"Cópia guardada no Drive e conferida."});
       if(d&&d.tentado_em!==antes.tentado_em&&d.erro)return drvDesenhar(corpo,null);
       if(Date.now()>fim)return drvDesenhar(corpo,{tipo:"aviso",t:"A cópia ainda não terminou. Volte daqui a pouco para conferir."});
-      setTimeout(ver,4000)},function(){if(Date.now()>fim)return drvDesenhar(corpo,null);setTimeout(ver,4000)})}
-    return drvLer().then(function(d){antes=d||{};return SB.rpc("drive_backup_agora")}).then(function(r){if(r.error)throw r.error;
-      if(r.data!==true){drvDesenhar(corpo,{tipo:"aviso",t:"Já há uma cópia pedida há pouco. Espere uns 3 minutos."});return}setTimeout(ver,4000)})
+      return espera()},function(){if(Date.now()>fim)return drvDesenhar(corpo,null);return espera()})}
+    return atuDurante("a cópia no Google Drive",function(){return drvLer().then(function(d){antes=d||{};return SB.rpc("drive_backup_agora")}).then(function(r){if(r.error)throw r.error;
+      if(r.data!==true){drvDesenhar(corpo,{tipo:"aviso",t:"Já há uma cópia pedida há pouco. Espere uns 3 minutos."});return}return espera()})})
       .catch(function(e){logErro("cópia no Drive",e);drvDesenhar(corpo,{tipo:"erro",t:"Não consegui pedir a cópia agora."})})}
   function drvDesenhar(corpo,aviso,projeto){corpo.innerHTML="";corpo.appendChild(rkEstado("carregando","Vendo a conexão com o Drive…"));
     return drvLer().then(function(d){var ac=h("div",{class:"asg-acoes"}),st=h("p",{class:"rac-t-sec",style:"margin:0",role:"status"}),b;corpo.innerHTML="";
@@ -97,8 +100,9 @@
         else{corpo.appendChild(h("p",{class:"rac-t-texto",style:"margin:0",text:"O Google vai pedir a sua permissão uma vez. Escolha a conta do Drive e marque a caixa do Google Drive. O RAC só enxerga os arquivos que ele mesmo criar, nunca o resto do seu Drive."}));
           ac.appendChild(conectar("pri","Conectar o Google Drive"))}
         corpo.appendChild(ac);corpo.appendChild(st);return}
-      var ruim=d.estado==="invalida",atras=d.ultimo_dia&&d.ultimo_dia<maisDias(hojeISO(),-4),ul=h("ul",{class:"wl"});
+      var ruim=d.estado==="invalida",atras=d.ultimo_dia&&d.ultimo_dia<maisDias(hojeISO(),-4),caiu=drvCaiu(d),ul=h("ul",{class:"wl"});
       if(d.erro)corpo.appendChild(rkEstado("aviso",DRV_ERROS[d.erro]||"A última tentativa não deu certo. O RAC tenta de novo amanhã."));
+      else if(caiu)corpo.appendChild(rkEstado("aviso","A última tentativa foi interrompida antes do fim. Toque em Copiar agora."));
       else if(atras)corpo.appendChild(rkEstado("aviso","A última cópia tem mais de 4 dias. Toque em Copiar agora."));
       ul.appendChild(h("li",null,h("span",{class:"grow"},h("b",{text:d.ultimo_dia?"Última cópia: "+dataBR(d.ultimo_dia):"Nenhuma cópia ainda"}),
         h("span",{class:"sub",text:d.ultimo_dia?sisKb(d.ultimo_tamanho||0)+" · "+segN(d.guardadas||1,"guardada","guardadas")+(ruim?"":" · próxima em "+dataBR(d.ultimo_dia<maisDias(hojeISO(),-3)?maisDias(hojeISO(),1):maisDias(d.ultimo_dia,3))):"a primeira sai na próxima manhã, ou toque em Copiar agora"}))));

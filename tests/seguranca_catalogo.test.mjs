@@ -88,7 +88,7 @@ test("a página Segurança: a Auditoria do dono mostra o catálogo só quando a 
   const seg = ler("js/seguranca.js");
   assert.match(seg, /if\(\(e\.fora_do_catalogo\|\|\[\]\)\.length\)p\.push\("tabela fora do catálogo da auditoria: "/);
   assert.match(seg, /if\(e\.fora_do_catalogo\)li\(!e\.fora_do_catalogo\.length,"Catálogo da auditoria"/, "sem a 050 aplicada, a linha não aparece");
-  assert.match(seg, /if\(isOwner\(\)\)\{root\.appendChild\(segBackupPainel\(\)\)[^\n]*segAuditoria\(\)/, "a Auditoria continua só do dono");
+  assert.match(seg, /if\(!isOwner\(\)\)\{\[(?:(?!segAuditoria)[^\n])*return\}[^]*?segAuditoria\(\)/, "a Auditoria continua só do dono");
   assert.match(seg, /auditoria:casa\?true:/, "para a casa a nota de proteção não depende da auditoria (como antes)");
 });
 

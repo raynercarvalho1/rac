@@ -207,8 +207,8 @@ Compromissos de 4 a 7 dias ficam só na Agenda. Sem nada urgente ou importante: 
 pode aparecer abaixo, sem tom de urgência). Recolher usa a preferência de sempre. O que o cartão mostra não se repete nas primeiras linhas da Agenda do Início
 (com o cartão recolhido, a Agenda mostra tudo); a página Agenda continua completa.
 
-**Ações rápidas** (só do dono, pelos caminhos que já existem, `pessoalGravar`): *Feito* (follow-up feito, como o campo do editor; ou lembrete feito), *Adiar 3 dias*
-(muda "fazer follow-up em", como o botão do editor) e *Sem retorno / Encerrar* (marca o resultado "sem retorno", opção que já existe, e acrescenta uma linha ao histórico;
+**Ações rápidas** (só do dono, pelos caminhos que já existem, `pessoalGravar`): *Feito* (follow-up feito, como o campo do editor; ou lembrete feito), *Adiar*
+(abre o calendário e muda "fazer follow-up em" para o dia escolhido) e *Sem retorno / Encerrar* (marca o resultado "sem retorno", opção que já existe, e acrescenta uma linha ao histórico;
 nunca troca um resultado já marcado). Não há estado novo.
 
 **Limite conhecido**: a rotina das 6h (`garmin`, push) tem a sua própria lista de follow-ups e não foi alterada; ela ainda ignora o resultado da candidatura.
@@ -338,8 +338,8 @@ Tocar num item de Itens do dia abre uma folha (`js/pendencia.js`) com o que é, 
 - **O que dá para responder** é regra do núcleo (`NUCLEO.pendOpcoes`), pelos ids que o item traz (`NUCLEO.pendIds`): registro da Família (feito, lançar o registro, mudar a data, não vai ser feito), compromisso, follow-up, tarefa, conta da casa, avaliação e boleto do MBA, IPVA e remédio.
 - **Registro da Família:** a resposta fica em `registros.dados.pend` (`p` próxima data, `v` fim da vigência, `g` garantia), presa à data respondida (`NUCLEO.regPendFeita`). Data nova volta a avisar; o registro continua no histórico. A Agenda, os avisos da função `garmin`, o resumo para a consulta e a tela da pessoa respeitam a resposta.
 - **Dois registros do mesmo tipo e dia** com nomes diferentes (duas vacinas) são duas pendências. Antes só uma aparecia.
-- **Sem resposta possível** (aula, aviso do sistema): a folha leva à página e deixa tirar do Hoje até amanhã, por 7 ou por 30 dias.
+- **Sem resposta possível** (aula, aviso do sistema): a folha leva à página e deixa tirar do Hoje até o dia escolhido no calendário.
 - Tudo tem Desfazer. Teste: `tests/rotina_pendencias.test.mjs`.
 
 ## Concluir e adiar em Itens do dia (22/12/2026, Lote 3 da excelência)
-Tarefa da casa, lembrete e follow-up têm **Concluir**, pelos mesmos caminhos da Lista e da Agenda. Todo item tem **Adiar**: some do Hoje até amanhã (`pessoal.hojeAdiados`), sem mudar prazo nem registro; se o prazo mudar, volta na hora. Os dois têm Desfazer. A análise da IA continua recebendo os itens adiados. Regras puras: `NUCLEO.hojeAdiar`, `hojeSepararAdiados`. Teste: `tests/hoje_personalizar.test.mjs`.
+Tarefa da casa, lembrete e follow-up têm **Concluir**, pelos mesmos caminhos da Lista e da Agenda. **Adiar** abre o calendário (`pendAdiar`, js/pendencia.js; pedido do dono, 01/01/2027): o item some do Hoje até o dia escolhido (`pessoal.hojeAdiados`), sem mudar prazo nem registro; se o prazo mudar, volta na hora. Os dois têm Desfazer. A análise da IA continua recebendo os itens adiados. **Aniversário não se adia** (`NUCLEO.hojePodeAdiar`): sem botão na linha e na folha. "N adiados · mostrar" traz todos de volta e tem Desfazer, que devolve os dias escolhidos. Regras puras: `NUCLEO.hojeAdiar`, `hojeSepararAdiados`. Teste: `tests/hoje_personalizar.test.mjs`.

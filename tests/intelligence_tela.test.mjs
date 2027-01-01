@@ -74,7 +74,7 @@ test("dispensar tira da lista e aparece em Dispensados (restaurável); adiar vai
     await abrirSinais(pag);
     await pag.locator("#sinais-view .sg-card:has-text('Pagar o IPVA') button:text-is('Dispensar')").click(); await pag.waitForSelector("#sinais-view .rac-alerta--ok:has-text('Sinal dispensado')");
     assert.ok(!(await titulos(pag)).includes("Pagar o IPVA")); let p = await prefs(pag); assert.equal(Object.keys(p.estados).length, 1); assert.equal(Object.values(p.estados)[0].e, "dispensado");
-    await pag.locator("#sinais-view .sg-card:has-text('Reunião da escola') button:text-is('Adiar')").click(); await pag.locator("#sinais-view button:text-is('Em 7 dias')").click(); await pag.waitForSelector("#sinais-view .rac-alerta--ok:has-text('adiado até')");
+    await pag.locator("#sinais-view .sg-card:has-text('Reunião da escola') button:text-is('Adiar')").click(); await pag.locator(`.pd-folha [data-dia="${await pag.evaluate(() => maisDias(hojeISO(), 7))}"]`).click(); await pag.waitForSelector("#sinais-view .rac-alerta--ok:has-text('adiado até')");
     assert.ok(!(await titulos(pag)).some((x) => /Reunião/.test(x))); p = await prefs(pag); assert.equal(Object.keys(p.estados).length, 2);
     await pag.click("#sinais-view button:has-text('Atualizar')"); await pag.waitForFunction(() => !document.querySelector("#sinais-view .rac-esqueleto")); assert.ok(!(await titulos(pag)).includes("Pagar o IPVA"), "continua dispensado depois de ler tudo de novo");
     await pag.click("#sinais-view .rac-chip:has-text('Dispensados')"); assert.match(await pag.textContent("#sinais-view"), /Pagar o IPVA[\s\S]*Dispensado/);

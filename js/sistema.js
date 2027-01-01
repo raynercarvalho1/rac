@@ -75,7 +75,7 @@
      O cartão mostra 1 destaque e até 3 secundárias; o que ele mostra sai das primeiras linhas da Agenda do Início (as duas telas concordam). */
   var PROX_TITULO="Próxima melhor ação",PROX_EXIBIDOS={ids:[]};
   var PROX_NIVEIS={urgente:["Urgente","Prazo real vencido ou para hoje."],importante:["Importante","Prazo real em até 3 dias, ou follow-up sem resposta ainda dentro dos 10 dias de validade."],informativo:["Informativo","Oportunidade ou sugestão: não exige ação."]};
-  var PROX_ROTULOS={feito:"Feito",adiar:"Adiar 3 dias",semretorno:"Sem retorno"};
+  var PROX_ROTULOS={feito:"Feito",adiar:"Adiar",semretorno:"Sem retorno"};
   /* o resultado da seleção: {destaque, secundarias, mostrados, ids, mais, acoes, vazio} (NUCLEO.priSelecionar) */
   function proximasSelecao(){
     var hoje=hojeISO();
@@ -97,16 +97,18 @@
         else if(sg)itens.push(NUCLEO.priOportunidade({id:"saude:treino",area:"saude",ico:"🏃",titulo:sg.forte?"Bom dia para treinar forte":"Que tal um treino moderado?",motivo:"prontidão "+sg.prontidao+" · "+sg.semTreino+" dias sem treino",href:"#saude",extra:sg.forte?8:3}))}
       return NUCLEO.priSelecionar(itens)})}
   /* gravação das ações rápidas: os mesmos caminhos do funil e da Agenda (pessoalGravar), sem estado novo
-     feito = follow-up feito (o mesmo do editor da candidatura); adiar = "fazer follow-up em" +3 dias (como o botão do editor);
+     feito = follow-up feito (o mesmo do editor da candidatura); adiar = "fazer follow-up em" no dia escolhido no calendário (data);
      semretorno = resultado "sem retorno" (opção que já existe no editor) + uma linha no histórico. Nada é apagado. */
   function proxCand(cid,mudar){pessoalGravar("candidaturas",(PESSOAL.candidaturas||[]).map(function(c){return c.id===cid?Object.assign({},c,mudar(c)):c}))}
-  function proximaAcao(tipo,it,depois){var hj=hojeISO();
+  function proximaAcao(tipo,it,depois,data){var hj=hojeISO();
     if(it.cid){
       if(tipo==="feito")proxCand(it.cid,function(c){return {followup:c.followup||hj}});
-      else if(tipo==="adiar")proxCand(it.cid,function(c){var f=NUCLEO.priFollowup(c,hj),base=f.data&&f.data>hj?f.data:hj;return {followupEm:maisDias(base,3)}});
+      else if(tipo==="adiar"){if(!data)return;proxCand(it.cid,function(){return {followupEm:data}})}
       else if(tipo==="semretorno")proxCand(it.cid,function(c){return c.resultado?{}:{resultado:"sem retorno",interacoes:(c.interacoes||[]).concat([{d:hj,tipo:"Outro",t:"Marcada como sem retorno"}])}})}
     else if(it.lid&&tipo==="feito")pessoalGravar("lembretes",(PESSOAL.lembretes||[]).map(function(l){return l.id===it.lid?Object.assign({},l,{feito:hj}):l}));
     document.dispatchEvent(new Event("rac-proxima"));if(depois)depois()}
+  /* "Adiar" um follow-up: pergunta o dia no calendário (js/pendencia.js) e só então chama fazer(data) */
+  function proximaAdiar(nome,fazer){return precisa(["pendencia"]).then(function(){pendAdiar(nome,"Em que dia você quer fazer o follow-up?",fazer)}).then(null,function(e){logErro("próxima ação",e);if(typeof agdAviso==="function")agdAviso("Não consegui abrir o calendário ("+NUCLEO.erroHumano(e)+").")})}
   /* Desfazer de uma ação rápida: a cópia do item (candidatura ou lembrete) tirada antes da ação volta inteira para o lugar dela; os outros itens não são tocados */
   function proximaCopia(it){var id=it.cid||it.lid,l=(it.cid?PESSOAL.candidaturas:PESSOAL.lembretes)||[];return id?l.filter(function(x){return x.id===id})[0]||null:null}
   function proximaDesfazer(it,antes,depois){if(!antes)return;var k=it.cid?"candidaturas":"lembretes";
@@ -115,7 +117,7 @@
   function proximaAcoesDe(e){return e.semRetorno?["semretorno"]:e.acao==="followup"?["feito","adiar","semretorno"]:e.lembrete?["feito"]:[]}
   function proximaBotoes(it,acoes,depois,encerrar){if(!acoes.length)return null;
     return h("span",{class:"proxac"},acoes.map(function(a){var b=h("button",{type:"button",class:"ghostbtn",text:a==="semretorno"&&encerrar?"Encerrar":PROX_ROTULOS[a]});
-      b.onclick=function(ev){ev.stopPropagation();proximaAcao(a,it,depois)};return b}))}
+      b.onclick=function(ev){ev.stopPropagation();if(a==="adiar")proximaAdiar(it.titulo||"follow-up",function(d){proximaAcao(a,it,depois,d)});else proximaAcao(a,it,depois)};return b}))}
   function proximaLinha(it,top){
     var n=PROX_NIVEIS[it.nivel],li=h("li",{class:"prox prox-"+it.nivel+(top?" top":"")+(it.nivel==="urgente"?" alerta":"")},
       h("span",{class:"agico","aria-hidden":"true"},window.RACcat?window.RACcat.emoji(it.ico||"•"):(it.ico||"•")),

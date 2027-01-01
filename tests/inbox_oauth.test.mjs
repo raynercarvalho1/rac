@@ -133,7 +133,7 @@ test("oauth_concluir (Gmail): consome o state (uso único), troca o código, con
 test("oauth_concluir: isolamento entre as duas contas Gmail e entre usuários — a conta autorizada precisa ser a cadastrada naquela conta; state de outro usuário não vale", async () => {
   const c = cenario({ rotas: ROTAS_G("raynim@gmail.example") }), { state } = await iniciar(c, G1);   // abriu a conta 1 (rayner) mas o Google autorizou a conta 2 (raynim)
   const r = await atender({ operacao: "oauth_concluir", state, code: CODIGO }, c.ctx);
-  assert.equal(r.corpo.erro, "oauth_conta_divergente"); assert.equal(c.seg.size, 0, "nada é guardado quando a conta autorizada é outra"); assert.ok(c.rede.chamadas.some((x) => x.url.includes("/revoke")), "o token da conta errada é revogado");
+  assert.equal(r.corpo.erro, "oauth_conta_divergente"); assert.equal(c.seg.size, 0, "nada é guardado quando a conta autorizada é outra"); assert.ok(!c.rede.chamadas.some((x) => x.url.includes("/revoke")), "o token da conta errada só é descartado: revogar derrubaria tudo o que essa outra conta já autorizou no RAC");
   const d = cenario({ rotas: ROTAS_G() }), s2 = (await iniciar(d, G1)).state;
   assert.equal((await atender({ operacao: "oauth_concluir", state: s2, code: CODIGO }, { ...d.ctx, usuario: { id: U2, mfaOk: true } })).corpo.erro, "oauth_estado_invalido", "o state é do dono que o abriu");
   assert.equal(d.seg.size, 0);
@@ -143,7 +143,7 @@ test("oauth_concluir: isolamento entre as duas contas Gmail e entre usuários �
 
 test("oauth_concluir: sem refresh token, provedor recusa, indisponível, identidade ilegível, cofre falhando — códigos fechados e nada guardado; Outlook guarda o refresh da Microsoft", async () => {
   const sem = cenario({ rotas: ROTAS_G("rayner@gmail.example", { status: 200, corpo: { access_token: ACESSO, expires_in: 3600 } }) }); const a = await atender({ operacao: "oauth_concluir", state: (await iniciar(sem, G1)).state, code: CODIGO }, sem.ctx);
-  assert.equal(a.corpo.erro, "oauth_recusado"); assert.equal(sem.seg.size, 0); assert.ok(sem.rede.chamadas.some((x) => x.url.includes("/revoke")), "sem refresh token o acesso concedido é revogado");
+  assert.equal(a.corpo.erro, "oauth_recusado"); assert.equal(sem.seg.size, 0); assert.ok(!sem.rede.chamadas.some((x) => x.url.includes("/revoke")), "sem refresh token o acesso é só descartado");
   for (const [token, esperado] of [[{ status: 400, corpo: { error: "invalid_grant" } }, "oauth_recusado"], [{ status: 503, corpo: {} }, "oauth_indisponivel"]]) { const c = cenario({ rotas: ROTAS_G("rayner@gmail.example", token) }); assert.equal((await atender({ operacao: "oauth_concluir", state: (await iniciar(c, G1)).state, code: CODIGO }, c.ctx)).corpo.erro, esperado); assert.equal(c.seg.size, 0); }
   const semId = cenario({ rotas: { ...ROTAS_G(), "https://openidconnect.googleapis.com": { status: 401, corpo: {} } } }); assert.equal((await atender({ operacao: "oauth_concluir", state: (await iniciar(semId, G1)).state, code: CODIGO }, semId.ctx)).corpo.erro, "oauth_indisponivel");
   const f = cenario({ rotas: ROTAS_G(), falhaGuardar: Object.assign(new Error("SEGREDO-DO-BANCO"), { codigo: "x" }) }); const rf = await atender({ operacao: "oauth_concluir", state: (await iniciar(f, G1)).state, code: CODIGO }, f.ctx);
@@ -172,6 +172,9 @@ test("desconectar conta Gmail: revoga o refresh token no Google (melhor esforço
   assert.deepEqual((await atender({ operacao: "credencial_remover", conta_id: G1 }, c.ctx)).corpo, { ok: true, removida: true }); assert.equal(new URLSearchParams(c.rede.chamadas.find((x) => x.url.includes("/revoke")).body).get("token"), REFRESH); assert.equal(c.seg.has(U1 + "|" + G1), false);
   const antes = c.rede.chamadas.length; assert.equal((await atender({ operacao: "credencial_remover", conta_id: O1 }, c.ctx)).corpo.removida, true); assert.equal(c.rede.chamadas.length, antes, "a Microsoft não tem revogação por API"); assert.equal(c.seg.size, 0);
   const f = cenario({ rotas: { "https://oauth2.googleapis.com/revoke": new Error("fora do ar") } }); f.seg.set(U1 + "|" + G1, empacotarOauth(REFRESH)); assert.equal((await atender({ operacao: "credencial_remover", conta_id: G1 }, f.ctx)).corpo.removida, true);
+  /* a cópia do backup no Drive usa a mesma conta: o /revoke do Google derrubaria as duas, então só o segredo sai do cofre */
+  const d = cenario({ rotas: ROTAS_G() }); d.seg.set(U1 + "|" + G1, empacotarOauth(REFRESH)); d.ctx.banco.driveUsa = async (dono, conta) => dono === U1 && /@/.test(conta);
+  assert.equal((await atender({ operacao: "credencial_remover", conta_id: G1 }, d.ctx)).corpo.removida, true); assert.equal(d.seg.size, 0); assert.ok(!d.rede.chamadas.some((x) => x.url.includes("/revoke")));
 });
 
 test("index.ts e oauth.ts: client id/secret e redirect só dos Secrets (nada no código), rede sem redirecionamento, sem log de token; o corpo do oauth_concluir tem limite próprio", () => {

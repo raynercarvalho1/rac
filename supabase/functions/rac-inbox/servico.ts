@@ -42,6 +42,7 @@ export interface Banco {
   /* I4 lote 2 (Gmail): uid sintético por pasta (BancoGmail, em gmail.ts); a mesma conexão do banco */
   pastaIdPorNome?: BancoGmail["pastaIdPorNome"]; idsExternos?: BancoGmail["idsExternos"]; maiorUid?: BancoGmail["maiorUid"]; idExterno?: BancoGmail["idExterno"];
   contaProvedor?(dono: string, conta: string): Promise<{ provedor: string; endereco: string } | null>;   // I4: o provedor da conta (icloud, gmail, outlook)
+  driveUsa?(dono: string, endereco: string): Promise<boolean>;   // a cópia do backup no Google Drive está ligada nesta mesma conta (121)
   pastaPorUso?(dono: string, conta: string, uso: string): Promise<{ id: string; nome_externo: string } | null>;
   envioIniciar?(dono: string, conta: string, envioId: string, a: { message_id: string; modo: string; destinatarios: number }): Promise<{ novo: boolean; estado: "pendente" | "enviado" | "falha" | "incerto"; message_id: string } | null>;
   envioFinalizar?(dono: string, conta: string, envioId: string, estado: "enviado" | "falha" | "incerto", codigo: string | null): Promise<void>;
@@ -167,12 +168,13 @@ export async function atender(corpo: unknown, ctx: Contexto): Promise<Resposta> 
       if (!cfg) return falha("oauth_nao_configurado");
       const t = await trocarCodigo(prov, cfg, { codigo: p.code, verificador: est.verificador }, http, (ctx.agora ?? (() => new Date()))().getTime());
       if (!t.ok) return falha(t.erro);
-      if (!t.refresh) { await revogar(prov, t.acesso, http); return falha("oauth_recusado"); }   // sem refresh token a conta não ficaria conectada
+      /* token que não serve é só descartado: o /revoke do Google derruba TODAS as autorizações da conta neste projeto (o outro Gmail do Inbox, a cópia no Drive) */
+      if (!t.refresh) return falha("oauth_recusado");   // sem refresh token a conta não ficaria conectada
       let c; try { c = await banco.contaProvedor(dono, est.conta_id); } catch (_) { return falha("banco_indisponivel"); }
       if (!c) return falha("conta_inexistente");
       const quem = await identidade(prov, t.acesso, http);
       if (!quem) return falha("oauth_indisponivel");
-      if (quem !== c.endereco.toLowerCase()) { await revogar(prov, t.refresh, http); return falha("oauth_conta_divergente"); }   // outra conta foi autorizada: nada é guardado
+      if (quem !== c.endereco.toLowerCase()) return falha("oauth_conta_divergente");   // outra conta foi autorizada: nada é guardado
       try { await ctx.cofre.guardar(dono, est.conta_id, empacotarOauth(t.refresh)); } catch (e) { return falha(codigoDe(e)); }
       try { await ctx.cofre.marcar(dono, est.conta_id, "ativa"); } catch (_) { /* o estado fica como está */ }
       try { await banco.estadoConta(dono, est.conta_id, "conectada", null); } catch (_) { /* idem */ }
@@ -206,10 +208,11 @@ export async function atender(corpo: unknown, ctx: Contexto): Promise<Resposta> 
       return sucesso({ credencial: "guardada" });   // nunca devolve a credencial
     }
     if (p.operacao === "credencial_remover") {
-      if (ctx.http && ctx.banco?.contaProvedor) {   // OAuth: revoga o token no Google (melhor esforço; a Microsoft não tem endpoint: ver docs) antes de apagar o segredo
+      if (ctx.http && ctx.banco?.contaProvedor) {   // OAuth: revoga o token no Google (melhor esforço; a Microsoft não tem endpoint: ver docs) antes de apagar o segredo.
+        // Se a cópia do backup no Drive usa a mesma conta, não revoga: o Google derrubaria as duas. O token do Gmail some do cofre de qualquer jeito
         try {
           const c = await ctx.banco.contaProvedor(dono, p.conta_id);
-          if (c?.provedor === "gmail") { const b = await ctx.cofre.ler(dono, p.conta_id), o = b ? desempacotarOauth(b) : null; if (o) await revogar("gmail", o.refresh, ctx.http); }
+          if (c?.provedor === "gmail" && !(await ctx.banco.driveUsa?.(dono, c.endereco))) { const b = await ctx.cofre.ler(dono, p.conta_id), o = b ? desempacotarOauth(b) : null; if (o) await revogar("gmail", o.refresh, ctx.http); }
         } catch (_) { /* a remoção local acontece de qualquer jeito */ }
       }
       try { return sucesso({ removida: await ctx.cofre.remover(dono, p.conta_id) }); } catch (e) { return falha(codigoDe(e)); }

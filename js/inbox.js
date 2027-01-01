@@ -690,7 +690,7 @@
       if(r.ok){window.location.assign(r.url);return}   /* sai do RAC para o Google/Microsoft; ao voltar, inboxOAuthConcluir */
       INBX.credOcupado=false;INBX.aviso={tipo:"erro",t:NUCLEO.inbErroTexto(r.erro)};inboxDesenhar()})}
   function inboxOAuthConcluir(){
-    var ret=typeof OAUTH_RETORNO!=="undefined"?OAUTH_RETORNO:null;if(!ret)return Promise.resolve();
+    var ret=typeof OAUTH_RETORNO!=="undefined"?OAUTH_RETORNO:null;if(!ret||ret.drive)return Promise.resolve();   /* o do Google Drive é da Segurança */
     OAUTH_RETORNO=null;   /* uso único: o código não fica na memória */
     if(ret.erro||!ret.code){INBX.aviso={tipo:"erro",t:"A autorização foi cancelada ou recusada no provedor. Nada foi conectado."};inboxDesenhar();return Promise.resolve()}
     INBX.aviso={tipo:"info",t:"Concluindo a conexão…"};inboxDesenhar();

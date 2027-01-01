@@ -4653,3 +4653,23 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - O dono confere o calendário no iPhone.
+
+## 01/01/2027 · Backup no Google Drive a cada 3 dias
+
+### 1. O que fizemos
+
+- O lote anterior (Adiar com calendário) foi mesclado pelo PR 377 e o site 2027-01-01.1 foi publicado e conferido.
+- Pedido do dono: backup automático a cada 3 dias na conta dele do Google Drive. Implementado na função `garmin` (`drive.ts`), na migration 121 e na Segurança (quadro "Cópia no Google Drive"): arquivo cifrado com a chave que já existe, pasta própria, 30 cópias, aviso quando parar.
+- Revisão de segurança do desenho antes do código. Ela achou que desconectar o Gmail no Inbox derrubaria também o Drive (o Google revoga o aplicativo inteiro); corrigido no `rac-inbox`.
+- Revisão independente do código, com cinco ajustes: reconectar reaproveita a mesma pasta, conta errada não ganha pasta, tentativa interrompida aparece na tela, a atualização da página espera a cópia e a função solta memória antes de cifrar.
+- Testes novos em `tests/copia_drive.test.mjs` (rede falsa, Postgres de verdade e tela em 440 × 956, claro e escuro). Política de privacidade atualizada.
+
+### 2. O que estamos fazendo
+
+- Migration 121 aplicada em produção e conferida por leitura, antes do merge (o CI confere o banco real).
+- PR 378 com o CI completo; depois do merge, publicação das funções `garmin` e `rac-inbox` e do site 2027-01-01.2.
+
+### 3. O que vamos fazer
+
+- O dono liga a Google Drive API no Google Cloud e toca em Conectar, em Segurança. Até lá nenhuma cópia vai para o Drive.
+- Decisão do dono em aberto: incluir Minhas Finanças nas cópias automáticas (hoje só saem no backup baixado).

@@ -98,7 +98,7 @@ test("registro finalizado ou arquivado não avisa no servidor, com a mesma regra
 });
 
 test("backup do servidor: lista do catálogo, incompleto não toma o lugar do bom, e o avulso usa o mesmo caminho", () => {
-  const b = G.slice(G.indexOf("async function backupSemanal"), G.indexOf("async function rotina("));
+  const b = G.slice(G.indexOf("async function montarBackup"), G.indexOf("async function rotina("));
   assert.match(b, /rpc\("rac_backup_tabelas"/); assert.match(b, /rpc\("rac_backup_ler"/); assert.match(b, /backup incompleto; o de hoje/);
   assert.doesNotMatch(b, /\["pessoal", "registros"/, "a lista fixa não volta");
   assert.match(G, /corpoRotina\?\.tipo === "backup"/);

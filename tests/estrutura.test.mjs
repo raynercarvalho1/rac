@@ -95,3 +95,13 @@ test("todo arquivo de código do site e a Edge Function têm sintaxe válida", a
     }
   }
 });
+
+// Importar um nome que o arquivo já declara não dá erro ao publicar: o empacotador fica com a declaração local em silêncio, e quem esperava a importada chama a errada
+// (01/01/2027: `cifrar` da cópia no Drive × `cifrar` do push; a primeira cópia falhou). Vale para todas as funções do servidor.
+test("Edge Functions: nenhum nome importado repete uma declaração do próprio arquivo", () => {
+  const base = new URL("supabase/functions/", raiz), arqs = fs.readdirSync(base, { recursive: true }).map(String).filter((f) => f.endsWith(".ts")); assert.ok(arqs.length > 20);
+  const repetidos = (t) => { const nomes = [...t.matchAll(/^import\s+(?:type\s+)?(?:\w+\s*,\s*)?\{([^}]*)\}\s*from/gm)].flatMap((m) => m[1].split(",")).map((x) => x.trim().replace(/^type\s+/, "").split(/\s+as\s+/).pop()).filter(Boolean);
+    return nomes.filter((n) => new RegExp("^(?:export\\s+)?(?:async\\s+)?(?:function\\*?|const|let|var|class)\\s+" + n.replace(/\$/g, "\\$") + "\\b", "m").test(t)); };
+  assert.deepEqual(repetidos('import { type A, cifrar, b as c } from "./x.ts";\nasync function cifrar() {}\nconst b = 1;'), ["cifrar"], "o teste pega a repetição");
+  for (const f of arqs) assert.deepEqual(repetidos(fs.readFileSync(new URL(f, base), "utf8")), [], f);
+});

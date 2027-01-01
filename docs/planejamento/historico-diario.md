@@ -4673,3 +4673,20 @@ Família e da Casa.
 
 - O dono liga a Google Drive API no Google Cloud e toca em Conectar, em Segurança. Até lá nenhuma cópia vai para o Drive.
 - Decisão do dono em aberto: incluir Minhas Finanças nas cópias automáticas (hoje só saem no backup baixado).
+
+## 01/01/2027 · Correção da primeira cópia no Drive
+
+### 1. O que fizemos
+
+- PR 378 mesclado; funções `garmin` v67 e `rac-inbox` v41 e site 2027-01-01.2 publicados e conferidos. O dono ligou a Drive API e conectou a conta.
+- A primeira cópia falhou: a função `cifrar` importada tinha o mesmo nome de uma que já existia no `index.ts` da `garmin`. Corrigido, com teste que vale para todas as Edge Functions.
+- Decisão do dono: a cópia no Drive passa a levar tudo, inclusive Minhas Finanças, Inbox, fotos e PDFs.
+- Pedido do dono: em Segurança, o que tem ação fica no topo e o que é informação, embaixo.
+
+### 2. O que estamos fazendo
+
+- Publicação da correção e conferência da primeira cópia.
+
+### 3. O que vamos fazer
+
+- Reorganizar a Segurança e ampliar a cópia no Drive.

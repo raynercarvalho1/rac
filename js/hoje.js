@@ -107,7 +107,7 @@
   /* esvazia a tela e tudo o que ela guarda em memória, e deixa só o aviso */
   function hjSessaoLimpar(){HOJE.aoChegar=null;if(typeof HJ==="undefined")return;
     if(HJ.tmr){clearTimeout(HJ.tmr);HJ.tmr=null}
-    HJ.x=null;HJ.sel=null;HJ.erro=null;HJ.aviso="";HJ.ocupado=false;HJ.cfg=undefined;HJ.exibida=null;HJ.slotHist=null;HJ.slotPend=null;HJ.slotAviso=null;HJ.slotArq=null;HJ.arq=null;HJ.arqVez=(HJ.arqVez||0)+1;HJ.corpo=null;
+    HJ.x=null;HJ.sel=null;HJ.erro=null;HJ.aviso="";HJ.ocupado=false;HJ.cfg=undefined;HJ.exibida=null;HJ.slotHist=null;HJ.slotPend=null;HJ.slotAviso=null;HJ.hero=HJ.arqCard=HJ.arq=null;HJ.arqVez=(HJ.arqVez||0)+1;HJ.corpo=null;
     try{var root=typeof $==="function"?$("#rachoje-view"):null;if(root)hjSessaoAviso(root)}catch(e){}}
   function hjSessaoAviso(root){root.innerHTML="";root.appendChild(h("div",{class:"panel"},h("p",{class:"empty",role:"status",text:HOJE_MSG_SESSAO[HOJE.suspenso.motivo]})))}
   /* o listener único do evento "storage": a sessão primeiro; depois, só se a tela está aberta, o histórico entre abas. Idempotente (HOJE.ouvindo). */
@@ -622,7 +622,7 @@
     corpo.appendChild(h("section",{class:"rh-hero rt-horizonte","aria-label":"Visão geral do dia","data-momento":NUCLEO.hojeMomento(agora.getHours()),"data-chuva":NUCLEO.hojeChove(tempo)?"sim":null},
       h("div",null,h("p",{class:"rh-hero-data",text:agora.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}),h("h2",{text:saudacao()+", Rayner."}),
         hjResumoTopo(x,hist)),ctx.children.length?ctx:null));
-    HJ.slotArq=h("div",{class:"rh-largo rh-arq-slot"});corpo.appendChild(HJ.slotArq);hjArqPintar();
+    HJ.hero=corpo.children[0];HJ.arqCard=null;if(HJ.arq)hjArqPintar();
     var falhas=x.estados.filter(function(e){return e.estado==="falhou"});
     /* fonte que falhou: no alto só quando nenhuma fonte útil respondeu; senão, no fim da tela */
     var avisoFalha=falhas.length?h("div",{class:"rh-largo"},rkAlerta("aviso",falhas.length+(falhas.length===1?" fonte falhou":" fontes falharam"),falhas.map(function(e){return e.nome}).join(", ")+". O resto do painel continua valendo; a lista completa está em \"Fontes de informação\".")):null;
@@ -876,10 +876,20 @@
       var sim=h("button",{type:"button",class:"ghostbtn pri",text:"Confirmar e ligar"}),nao=h("button",{type:"button",class:"ghostbtn",text:"Cancelar"});
       sim.onclick=function(){pessoalGravar("hojeIaAuto",true);hjDesenhar();hjAutoTentar()};nao.onclick=function(){hjDesenhar()};caixa.appendChild(h("div",{class:"vfil"},sim,nao))};
     caixa.appendChild(b);return caixa}
-  /* arquivos do celular esperando em Capturas (dono, 01/01/2027): cartão logo abaixo da saudação. A leitura começa junto com as fontes, para o cartão já nascer na tela; falhou, a tela segue sem ele */
-  function hjArqPintar(){if(HJ.slotArq&&HJ.arq&&typeof capAvisoHoje==="function")capAvisoHoje(HJ.slotArq,HJ.arq,hjArqPintar)}
-  function hjArqLer(){var vez=HJ.arqVez=(HJ.arqVez||0)+1;return precisa(["captura"]).then(function(){return capArquivosPend()}).then(function(l){if(vez!==HJ.arqVez||!isOwner()||HOJE.suspenso)return;HJ.arq=l||[];hjArqPintar()}).then(null,function(e){logErro("hoje",e)})}
-  function hjCarregar(forcar){HJ.arq=HJ.slotArq=null;hjArqLer();var corpo=HJ.corpo;corpo.innerHTML="";if(forcar||(typeof ATU!=="undefined"&&ATU.fresco)){HJ.feitos={}}if(forcar){HJ.cart={};HJ.retro=null;HJ.treino=undefined;HJ.extras={}}corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("carregando","Lendo as fontes do dia…")));
+  /* arquivos do celular esperando em Capturas (dono, 01/01/2027): cartão logo abaixo da saudação, da fonte leve js/fonte-captura.js. A leitura começa junto com as fontes, para o cartão já nascer na tela;
+     falhou, a tela segue sem ele. Sem aviso, nada entra na tela. "Depois" grava pessoal.capDepois (NUCLEO.cpAvisoArquivos) */
+  function hjArqMini(i){var a=i.anexos[0],nome="Organizar "+(a.nome||"o arquivo"),ext=h("span",{class:"cx-mini-ext",text:(String(a.nome||"").split(".").pop()||"arq").slice(0,4).toUpperCase()}),l=h("a",{class:"cx-mini",href:"#caixa/"+i.id,"aria-label":nome,title:nome});
+    if(!i.mini){l.appendChild(ext);return l}var im=h("img",{src:i.mini,alt:"",decoding:"async"});im.onerror=function(){l.innerHTML="";l.appendChild(ext)};l.appendChild(im);return l}
+  function hjArqCartao(a){var dep=rkBtn("ter","Depois"),minis=h("div",{class:"cx-minis"},a.itens.slice(0,4).map(hjArqMini),a.n>4?h("span",{class:"rac-t-sec",text:"+"+(a.n-4)}):null);
+    dep.onclick=function(){var antes=PESSOAL.capDepois||{};pessoalGravar("capDepois",{dia:hojeISO(),em:a.em});hjArqPintar();
+      precisa(["agenda"]).then(function(){agdAviso("O aviso volta amanhã ou quando chegar arquivo novo",function(){pessoalGravar("capDepois",antes);hjArqPintar()})},function(e){logErro("hoje",e)})};
+    return rkCard(a.titulo,h("div",{class:"rac-pilha"},minis,h("div",{class:"cx-acoes"},rkLink("pri","Organizar agora","#caixa"),dep)),{sub:a.resumo+" do celular esperando um destino.",classe:"rh-largo rh-arq"})}
+  function hjArqPintar(){var c=HJ.arqCard,hero=HJ.hero,a=HJ.arq?NUCLEO.cpAvisoArquivos(HJ.arq,PESSOAL.capDepois,hojeISO()):null;if(c&&c.parentNode)c.parentNode.removeChild(c);HJ.arqCard=null;
+    if(a&&hero&&hero.parentNode){HJ.arqCard=hjArqCartao(a);hero.parentNode.insertBefore(HJ.arqCard,hero.nextSibling)}}
+  function hjArqLer(){var vez=HJ.arqVez=(HJ.arqVez||0)+1,ids=function(l){return (l||[]).map(function(i){return i.id}).join()};
+    return precisa(["fonte-captura"]).then(function(){return fonteLer("captura")}).then(function(f){if(!f.ok)throw new Error(f.erro);if(vez!==HJ.arqVez||!isOwner()||HOJE.suspenso)return;
+      var igual=HJ.arq&&ids(HJ.arq)===ids(f.v);HJ.arq=f.v;if(!igual)hjArqPintar()}).then(null,function(e){logErro("hoje",e)})}
+  function hjCarregar(forcar){HJ.arq=HJ.hero=HJ.arqCard=null;hjArqLer();var corpo=HJ.corpo;corpo.innerHTML="";if(forcar||(typeof ATU!=="undefined"&&ATU.fresco)){HJ.feitos={}}if(forcar){HJ.cart={};HJ.retro=null;HJ.treino=undefined;HJ.extras={}}corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("carregando","Lendo as fontes do dia…")));
     return hjConfig().then(function(){return hojeMontar(forcar)}).then(function(x){HJ.x=x;hjDesenhar();hjAutoTentar()})
       .catch(function(e){corpo.innerHTML="";corpo.appendChild(h("div",{class:"rh-largo"},rkEstado("erro","Não consegui carregar agora.",h("div",{class:"rac-linha-flex"},rkBtn("sec","tentar de novo",{onclick:null}),e?h("span",{class:"rac-t-mono",text:NUCLEO.erroHumano(e)}):null))));
         var b=corpo.querySelector("button");if(b)b.onclick=function(){hjCarregar(forcar)};logErro("hoje",e)})}

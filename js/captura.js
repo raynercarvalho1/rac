@@ -155,14 +155,6 @@
         if(al)CAPX.filtro=al.estado;else if(!naFila){CAPX.msg={tipo:"aviso",titulo:"Não achei esse item",texto:"Ele pode ter sido excluído. O que está em Capturas aparece abaixo."};CAPX.foco=null}}
       cxDesenhar();if(typeof cxiAbrir==="function")cxiAbrir()},
       function(e){if(seq!==CAPX.seq)return;CAPX.carregando=false;CAPX.erro=semRede(e)?"Sem conexão: mostrando só o que está neste aparelho.":"Não consegui ler a caixa agora.";logErro("captura",e);cxDesenhar()})}
-  /* o aviso do RAC Hoje (js/hoje.js): lê só o que o cartão mostra; quem desenha é capAvisoHoje. Só lê o banco; "Depois" grava em pessoal.capDepois */
-  function capArquivosPend(){return Promise.resolve().then(function(){return SB.from("captura_itens").select("id,anexos,criado_em").eq("estado","pendente").order("criado_em",{ascending:false}).limit(300)}).then(sbOk)}
-  function capAvisoHoje(slot,itens,refazer){slot.innerHTML="";var a=NUCLEO.cpAvisoArquivos(itens,PESSOAL.capDepois,hojeISO());if(!a)return;
-    var minis=h("div",{class:"cx-minis"},a.itens.slice(0,4).map(function(i){var m=cxMiniatura(i.anexos[0]),nome="Organizar "+(i.anexos[0].nome||"o arquivo");m.onclick=function(){location.hash="#caixa/"+i.id};m.setAttribute("aria-label",nome);m.title=nome;return m}),
-        a.n>4?h("span",{class:"rac-t-sec",text:"+"+(a.n-4)}):null),dep=rkBtn("ter","Depois");
-    dep.onclick=function(){var antes=PESSOAL.capDepois||{};pessoalGravar("capDepois",{dia:hojeISO(),em:a.em});refazer();
-      precisa(["agenda"]).then(function(){agdAviso("O aviso volta amanhã ou quando chegar arquivo novo",function(){pessoalGravar("capDepois",antes);refazer()})},function(e){logErro("hoje",e)})};
-    slot.appendChild(rkCard(a.titulo,h("div",{class:"rac-pilha"},minis,h("div",{class:"cx-acoes"},rkLink("pri","Organizar agora","#caixa"),dep)),{sub:a.resumo+" do celular esperando um destino.",classe:"rh-arq"}))}
   function cxItemLocal(id,mud){CAPX.itens=CAPX.itens.map(function(i){return i.id===id?Object.assign({},i,mud):i})}
   function cxTitulo(i){return NUCLEO.cpTitulo(i.conteudo,i.anexos,90)||"(sem título)"}
   function cxDesenhar(){var corpo=CAPX.raiz&&CAPX.raiz.querySelector(".cx-corpo");if(!corpo)return;corpo.innerHTML="";

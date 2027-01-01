@@ -348,6 +348,6 @@ Tarefa da casa, lembrete e follow-up têm **Concluir**, pelos mesmos caminhos da
 
 Pedido do dono. Logo abaixo da saudação, um cartão diz quantas fotos, vídeos e documentos esperam em Capturas, com até 4 miniaturas, **Organizar agora** (`#caixa`) e **Depois**. Textos e links não contam. Sem arquivo pendente, o cartão não existe; ele fica fora da lista de Ajustes → Hoje e Início.
 
-- **Leitura:** `hjArqLer` (js/hoje.js) começa junto com as fontes do dia e de novo quando o app volta à frente; `capArquivosPend` (js/captura.js) só lê `captura_itens`. Falhou a leitura, a tela segue sem o cartão.
+- **Leitura:** `hjArqLer` (js/hoje.js) começa junto com as fontes do dia e de novo quando o app volta à frente; a fonte leve `js/fonte-captura.js` só lê `captura_itens` e assina as miniaturas, sem carregar a tela de Capturas. Falhou a leitura, a tela segue sem o cartão.
 - **Depois:** grava `pessoal.capDepois` `{dia, em}`, que vale em todos os aparelhos. O cartão volta no dia seguinte ou quando chega arquivo mais novo que `em` (`NUCLEO.cpAvisoArquivos`). Dá para desfazer.
 - **Em Capturas:** arquivos pendentes primeiro (`NUCLEO.cpArquivosAntes`), textos depois e, no fim, o aviso de mais de 3 dias, "Arquivar tudo" e o "Preparado para você". Uma linha de altura fixa no alto diz quantos itens vieram do e-mail e leva até eles. O link de devolução do Hoje abre `#caixa/preparado`, com o preparado antes da lista.

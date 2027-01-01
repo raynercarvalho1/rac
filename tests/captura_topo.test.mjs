@@ -34,7 +34,7 @@ async function abrir(tema, hash, itens = ITENS(), msgs = [MSG]) {
   const a = await abrirApp({ tema, largura: 440, altura: 956, hash: "#componentes", tabelas: { pessoal: [], captura_itens: itens, inbox_mensagens_ref: msgs }, contexto: { isMobile: true, hasTouch: true } });
   await a.pag.evaluate(() => precisa(["inbox-servico"]).then(() => { window.inboxChamar = () => Promise.resolve({ ok: true, texto: "Total do pedido R$ 259,90" });
     const c = document.createElement("canvas"); c.width = c.height = 90; const x = c.getContext("2d"); x.fillStyle = "#3f8fd6"; x.fillRect(0, 0, 90, 90); x.fillStyle = "#d8b26a"; x.fillRect(0, 50, 90, 40); const u = c.toDataURL();
-    SB.storage = { from: () => ({ createSignedUrl: () => Promise.resolve({ data: { signedUrl: u }, error: null }), download: () => Promise.resolve({ data: null, error: { message: "sem arquivo" } }) }) }; }));
+    SB.storage = { from: () => ({ createSignedUrl: () => Promise.resolve({ data: { signedUrl: u }, error: null }), createSignedUrls: (ps) => Promise.resolve({ data: ps.map((path) => ({ path, signedUrl: u, error: null })), error: null }), download: () => Promise.resolve({ data: null, error: { message: "sem arquivo" } }) }) }; }));
   await a.pag.evaluate((h) => { location.hash = h; }, hash); return a;
 }
 const medir = (pag, sel) => pag.evaluate((s) => ({ lado: document.documentElement.scrollWidth - innerWidth, baixos: [...document.querySelectorAll(s + " .rac-btn," + s + " .cx-mini")].filter((b) => b.offsetHeight && b.offsetHeight < 44).map((b) => b.textContent), cortados: [...document.querySelectorAll(s + " .rac-btn," + s + " h3," + s + " p")].filter((e) => e.scrollWidth > e.clientWidth + 1).length }), sel);
@@ -65,8 +65,8 @@ test("#caixa/preparado abre com o preparado antes da lista, sem dizer que não a
 for (const tema of ["light", "dark"]) test(`RAC Hoje no iPhone (${tema}): cartão logo abaixo da saudação; Depois esconde, Desfazer volta, arquivo novo volta; Organizar agora abre Capturas`, { skip: pular, timeout: 90000 }, async () => {
   const { pag, erros, fechar } = await abrir(tema, "#rachoje");
   try {
-    await pag.waitForSelector(".rh-arq", { timeout: 20000 }); const t = await pag.textContent(".rh-arq"); assert.match(t, /6 arquivos para organizar/); assert.match(t, /5 fotos e 1 vídeo/); assert.match(t, /\+2/); assert.equal(await pag.locator(".rh-arq .cx-mini").count(), 4);
-    assert.ok(await pag.evaluate(() => document.querySelector(".rh-hero").nextElementSibling.classList.contains("rh-arq-slot"))); await pag.waitForSelector(".rh-arq .cx-mini img"); await foto(pag, "hoje-" + tema);
+    await pag.waitForSelector(".rh-arq", { timeout: 20000 }); const t = await pag.textContent(".rh-arq"); assert.match(t, /6 arquivos para organizar/); assert.match(t, /5 fotos e 1 vídeo/); assert.match(t, /\+2/); assert.equal(await pag.locator(".rh-arq .cx-mini").count(), 4); assert.equal(await pag.getAttribute(".rh-arq .cx-mini", "href"), "#caixa/f1");
+    assert.ok(await pag.evaluate(() => document.querySelector(".rh-hero").nextElementSibling.classList.contains("rh-arq"))); await pag.waitForSelector(".rh-arq .cx-mini img"); await foto(pag, "hoje-" + tema);
     assert.deepEqual(await medir(pag, ".rh-arq"), { lado: 0, baixos: [], cortados: 0 });
     await pag.tap('.rh-arq button:text-is("Depois")'); assert.equal(await pag.locator(".rh-arq").count(), 0); assert.equal(await pag.evaluate(() => PESSOAL.capDepois.dia === hojeISO()), true);
     await pag.getByRole("button", { name: "Desfazer" }).tap(); await pag.waitForSelector(".rh-arq");
@@ -77,5 +77,5 @@ for (const tema of ["light", "dark"]) test(`RAC Hoje no iPhone (${tema}): cartã
 
 test("RAC Hoje sem arquivo pendente (só texto): nenhum cartão", { skip: pular, timeout: 90000 }, async () => {
   const { pag, erros, fechar } = await abrir("light", "#rachoje", [it("t1", 1)], []);
-  try { await pag.waitForSelector(".rh-faixa", { timeout: 20000 }); await pag.waitForFunction(() => HJ.arq && HJ.arq.length === 1); assert.equal(await pag.locator(".rh-arq").count(), 0); assert.deepEqual(erros, []); } finally { await fechar(); }
+  try { await pag.waitForSelector(".rh-faixa", { timeout: 20000 }); await pag.waitForFunction(() => HJ.arq && HJ.arq.length === 0); assert.equal(await pag.locator(".rh-arq").count(), 0); assert.deepEqual(erros, []); } finally { await fechar(); }
 });

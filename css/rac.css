@@ -2598,6 +2598,7 @@ html.imprimindo body:has(>.imp-folha){background:none}html.imprimindo body:has(>
 @media print{.livro-capa{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;break-after:page}.livro-mes h2,.livro-mes figure{break-inside:avoid;break-after:avoid}.livro-mes{border-top:0}.livro *,.cons-doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 /* Lote 8 da excelência: cópia fora do RAC */
 .cop-passos{margin:0;padding-left:20px}.cop-passos li{margin-bottom:4px}
+.cop-saida{overflow-wrap:anywhere}.cop-saida .rac-btn{margin:var(--rac-esp-1) 0}.cop-abertos{margin:0;padding-left:20px;max-height:320px;overflow-y:auto}.cop-abertos a{display:inline-block;padding:10px 0;color:inherit;text-decoration:underline}
 /* compromisso (22/12/2026): botão junto do calendário, linha que abre para editar e o formulário na folha do + */
 .ag-cal-novo{margin-top:var(--rac-esp-3)}.ag-cal-novo>button{width:100%}
 button.ag-editar{appearance:none;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}

@@ -11,7 +11,7 @@ import { lembreteTentaDeNovo, diaDeMercado, fraseChuva, montarBriefing, montarMa
 import { simplificarRota } from "./rotas.ts";
 import { seriesParaGuardar, TIPOS_FORCA } from "./series.ts";
 import { chaveDia, chaveTreino, fatosDia, fatosTreino, linhaManha, type LinhaSeries } from "./saude_ia.ts";
-import { baixarR2, chaveValida, cifrar, configR2, copiar, listarR2, NOME_COPIA } from "./copia.ts";
+import { baixarR2, chaveValida, cifrar as cifrarCopia, configR2, copiar, listarR2, NOME_COPIA } from "./copia.ts";
 import { configDrive, enviarDrive, ErroDrive, ESCOPO_DRIVE, novoPedido, pastaRac, RE_STATE_DRIVE, TEXTO_DRIVE, urlDrive } from "./drive.ts";
 import { hashDoEstado, httpReal, identidade, RE_CODIGO, renovarAcesso, trocarCodigo } from "../rac-inbox/oauth.ts";
 import { type ArquivoLido, arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, descartar, fraseGuardado, fraseRepetido, fraseVarios, hashArquivo, type JaGuardado, leituraFoto, lerPedido, nomeSeguro, nomesDe } from "./captura.ts";
@@ -1005,20 +1005,21 @@ async function backupDrive(adm: Sb, uid: string, hoje: string, senha: string): P
   if (!vez) return responder({ ok: true, drive: "nada a fazer" });
   const v = vez as { refresh: string; pasta: string | null; conectado_em: string };
   const marcar = async (r: Record<string, unknown>) => { const { error: e } = await adm.rpc("drive_marcar", { p_segredo: senha, p_uid: uid, p_conectado: v.conectado_em, p_erro: null, p_pasta: null, p_dia: null, p_nome: null, p_tamanho: null, p_guardadas: null, ...r }); if (e) await erroDrive(adm, uid, "não consegui registrar o resultado da cópia"); };
-  let codigo = "interno", texto = "falha inesperada", pasta: string | null = null;
+  let codigo = "interno", texto = "falha inesperada", etapa = "conectar", pasta: string | null = null;
   const parar = (c: string, t: string): never => { codigo = c; texto = t; throw new Error(c); };
   try {
     const cfg = configDrive((k) => Deno.env.get(k)) ?? parar("sem_segredos", "faltam os segredos GOOGLE_OAUTH_*");
     const { data: pc } = await adm.from("pessoal").select("valor").eq("user_id", uid).eq("chave", "backupChave").maybeSingle(), ch = (await chaveValida((pc as any)?.valor)) ?? parar("sem_chave", "falta a chave de recuperação (Segurança, Cópia fora do RAC)");
     const t = await renovarAcesso("gmail", cfg, v.refresh, httpReal); if (!t.ok) throw new ErroDrive(t.erro === "autenticacao_recusada" ? "autorizacao" : "indisponivel");
     pasta = await pastaRac(t.acesso, v.pasta);
-    const b = await montarBackup(adm, uid, senha); if (b.falhas.length) parar("incompleto", "o backup saiu incompleto e não foi copiado: " + b.falhas.join("; ").slice(0, 300));
+    etapa = "montar"; const b = await montarBackup(adm, uid, senha); if (b.falhas.length) parar("incompleto", "o backup saiu incompleto e não foi copiado: " + b.falhas.join("; ").slice(0, 300));
     b.out = {};   // o texto já tem tudo: solta as tabelas antes de cifrar (memória)
-    const r = await enviarDrive(t.acesso, pasta, hoje, await cifrar(b.texto, ch, new Date().toISOString()));
+    etapa = "cifrar"; const arq = await cifrarCopia(b.texto, ch, new Date().toISOString());
+    etapa = "enviar"; const r = await enviarDrive(t.acesso, pasta, hoje, arq);
     await marcar({ p_pasta: pasta, p_dia: hoje, p_nome: r.nome, p_tamanho: r.tamanho, p_guardadas: r.guardadas });
     return responder({ ok: true, drive: r });
   } catch (e) {
-    if (e instanceof ErroDrive) { codigo = e.codigo; texto = TEXTO_DRIVE[e.codigo]; }
+    if (e instanceof ErroDrive) { codigo = e.codigo; texto = TEXTO_DRIVE[e.codigo]; } else if (codigo === "interno") texto += ` ao ${etapa} (${e instanceof Error ? e.name.slice(0, 40) : "erro"})`;   // só a etapa e o tipo do erro: a mensagem pode trazer endereço
     await marcar({ p_erro: codigo, p_pasta: pasta }); await erroDrive(adm, uid, texto);
     return responder({ ok: false, erro: codigo }, 502);
   }

@@ -4685,9 +4685,10 @@ Família e da Casa.
 
 ### 2. O que estamos fazendo
 
-- Publicação da correção e conferência da primeira cópia.
+- Primeira cópia real no Drive feita e conferida (4,1 MB), depois da publicação da correção.
+- Cópia no Drive com tudo (122, site 2027-01-01.4): Minhas Finanças, Inbox, fotos, PDFs e vídeos, cifrados.
 - Segurança reorganizada (2027-01-01.3): ações em cima, informações e relatórios embaixo; no computador, dois quadros por linha.
 
 ### 3. O que vamos fazer
 
-- Ampliar a cópia no Drive para levar tudo.
+- Acompanhar o primeiro envio das fotos e dos PDFs, que vai aos poucos.

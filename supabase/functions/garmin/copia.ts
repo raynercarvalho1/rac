@@ -17,15 +17,23 @@ export async function chaveValida(v: unknown): Promise<ChavePublica | null> {
   return o!.id === await idDaChave(p) ? { id: o!.id as string, publica: p } : null;
 }
 async function gzip(b: Uint8Array): Promise<Uint8Array> { return new Uint8Array(await new Response(new Blob([b as BlobPart]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()); }
-export async function cifrar(texto: string, ch: ChavePublica, criado: string): Promise<Uint8Array> {
+async function selar(tipo: "copia" | "arquivo", dados: Uint8Array, ch: ChavePublica, criado: string): Promise<Uint8Array> {
   const pub = await crypto.subtle.importKey("jwk", { kty: "RSA", n: ch.publica.n, e: ch.publica.e, alg: "RSA-OAEP-256", ext: true }, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"]);
   const crua = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
   const aes = await crypto.subtle.importKey("raw", crua, "AES-GCM", false, ["encrypt"]);
-  const cab = bytes(JSON.stringify({ rac: "copia", v: 1, chave: ch.id, criado, ek: b64(await crypto.subtle.encrypt({ name: "RSA-OAEP" }, pub, crua)), iv: b64(iv) }));
+  const cab = bytes(JSON.stringify({ rac: tipo, v: 1, chave: ch.id, criado, ek: b64(await crypto.subtle.encrypt({ name: "RSA-OAEP" }, pub, crua)), iv: b64(iv) }));
   crua.fill(0);
-  const dados = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: cab }, aes, await gzip(bytes(texto)) as BufferSource));
-  const out = new Uint8Array(cab.length + 1 + dados.length); out.set(cab); out[cab.length] = 10; out.set(dados, cab.length + 1);
+  const fechado = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: cab }, aes, dados as BufferSource));
+  const out = new Uint8Array(cab.length + 1 + fechado.length); out.set(cab); out[cab.length] = 10; out.set(fechado, cab.length + 1);
   return out;
+}
+export const cifrar = async (texto: string, ch: ChavePublica, criado: string): Promise<Uint8Array> => await selar("copia", await gzip(bytes(texto)), ch, criado);
+/* uma foto, um PDF ou uma parte de vídeo (.racarq, só no Drive): dentro da cifra vão uma linha JSON com o caminho verdadeiro + "\n" + os bytes. Sem gzip: esses formatos já vêm comprimidos */
+export type MetaArquivo = { origem: string; caminho: string; parte: number; partes: number; tamanho: number; versao: string | null };
+export async function cifrarArquivo(dados: Uint8Array, m: MetaArquivo, ch: ChavePublica, criado: string): Promise<Uint8Array> {
+  const cab = bytes(JSON.stringify({ origem: m.origem, caminho: m.caminho, parte: m.parte, partes: m.partes, tamanho: m.tamanho, versao: m.versao, enviado: criado })), t = new Uint8Array(cab.length + 1 + dados.length);
+  t.set(cab); t[cab.length] = 10; t.set(dados, cab.length + 1);
+  return await selar("arquivo", t, ch, criado);
 }
 
 /* ---- R2 pela API S3 (assinatura SigV4), sem biblioteca ---- */

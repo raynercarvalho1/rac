@@ -57,13 +57,28 @@ export async function pastaRac(acesso: string, guardada: string | null): Promise
     const r = await pedir(acesso, `${API}/${guardada}${consulta({ fields: "id,trashed" })}`);
     if (r.ok) { if ((await r.json()).trashed === false) return guardada; } else if (r.status === 404) await r.body?.cancel(); else throw await falha(r);
   }
-  const q = await pedir(acesso, API + consulta({ q: `name='${PASTA}' and mimeType='${MIME_PASTA}' and trashed=false`, orderBy: "createdTime", pageSize: "1", fields: "files(id)" })); if (!q.ok) throw await falha(q);
+  return await acharOuCriar(acesso, PASTA, null, "Cópias cifradas do Dia a Dia RAC. Para abrir: Segurança, Cópia fora do RAC, Abrir uma cópia baixada, com o arquivo da chave de recuperação. Sem o site, use o abridor (rac-abrir-copia.html).");
+}
+async function acharOuCriar(acesso: string, nome: string, pai: string | null, description: string): Promise<string> {
+  const q = await pedir(acesso, API + consulta({ q: `name='${nome}' and mimeType='${MIME_PASTA}' and trashed=false${pai ? ` and '${pai}' in parents` : ""}`, orderBy: "createdTime", pageSize: "1", fields: "files(id)" })); if (!q.ok) throw await falha(q);
   const achada = String(((await q.json()).files ?? [])[0]?.id ?? ""); if (RE_ID.test(achada)) return achada;
-  const r = await pedir(acesso, API + consulta({ fields: "id" }), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: PASTA, mimeType: MIME_PASTA,
-    description: "Cópias cifradas do Dia a Dia RAC. Para abrir: Segurança, Cópia fora do RAC, Abrir uma cópia baixada, com o arquivo da chave de recuperação. Sem o site, use o abridor (rac-abrir-copia.html)." }) });
+  const r = await pedir(acesso, API + consulta({ fields: "id" }), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: nome, mimeType: MIME_PASTA, description, ...(pai ? { parents: [pai] } : {}) }) });
   if (!r.ok) throw await falha(r);
   const id = String((await r.json()).id ?? ""); if (!RE_ID.test(id)) throw new ErroDrive("recusado");
   return id;
+}
+/* fotos, PDFs e vídeos (122): uma subpasta própria, com cada arquivo uma vez só */
+export const pastaArquivos = async (acesso: string, raiz: string): Promise<string> => { if (!RE_ID.test(raiz)) throw new ErroDrive("recusado"); return await acharOuCriar(acesso, "Arquivos", raiz, "Fotos, PDFs e vídeos do Dia a Dia RAC, cifrados. Abrem com o abridor e a chave de recuperação."); };
+/* todos os ids que estão mesmo na pasta; página que falha interrompe (lista pela metade mandaria tudo de novo) */
+export async function idsDaPasta(acesso: string, pasta: string): Promise<string[]> {
+  if (!RE_ID.test(pasta)) throw new ErroDrive("recusado");
+  const ids: string[] = []; let pagina = "";
+  for (let i = 0; i < 50; i++) {
+    const r = await pedir(acesso, API + consulta({ q: `'${pasta}' in parents and trashed=false`, pageSize: "1000", fields: "nextPageToken,files(id)", ...(pagina ? { pageToken: pagina } : {}) })); if (!r.ok) throw await falha(r);
+    const j = await r.json(); for (const f of (j.files ?? []) as { id?: string }[]) if (RE_ID.test(f.id ?? "")) ids.push(f.id!);
+    pagina = String(j.nextPageToken ?? ""); if (!pagina) return ids;
+  }
+  throw new ErroDrive("recusado");
 }
 export async function listarDrive(acesso: string, pasta: string): Promise<{ id: string; nome: string }[]> {
   if (!RE_ID.test(pasta)) throw new ErroDrive("recusado");
@@ -72,11 +87,13 @@ export async function listarDrive(acesso: string, pasta: string): Promise<{ id: 
 }
 /* a URL de envio vem do Google e leva o conteúdo: só vale no endereço de sempre */
 export const sessaoDriveOk = (u: string): boolean => { try { const x = new URL(u); return x.origin === "https://www.googleapis.com" && !x.username && !x.password && x.pathname === "/upload/drive/v3/files"; } catch (_) { return false; } };
+/* o que sai por ter sido substituído vai para a lixeira do Drive (30 dias para recuperar); apagar de vez, só o envio que chegou estragado */
+const descartar = async (acesso: string, id: string) => { const r = await pedir(acesso, `${API}/${id}${consulta({ fields: "id" })}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: true }) }); await r.body?.cancel(); };
 const apagar = async (acesso: string, id: string) => { await (await pedir(acesso, `${API}/${id}`, { method: "DELETE" })).body?.cancel(); };
 
-/* envia, confere tamanho e SHA-256 com o que o Drive diz ter guardado e só então apaga as que passaram do limite. Cópia que não bate é apagada e as antigas ficam */
-export async function enviarDrive(acesso: string, pasta: string, dia: string, arq: Uint8Array): Promise<{ nome: string; tamanho: number; guardadas: number }> {
-  const nome = `rac-backup-${dia}-${new Date().toISOString().slice(11, 19).replace(/:/g, "")}.racbkp`; if (!NOME_DRIVE.test(nome) || !RE_ID.test(pasta)) throw new ErroDrive("recusado");
+/* envia e confere tamanho e SHA-256 com o que o Drive diz ter guardado; o que não bate é apagado */
+async function subir(acesso: string, pasta: string, nome: string, arq: Uint8Array): Promise<string> {
+  if (!RE_ID.test(pasta)) throw new ErroDrive("recusado");
   const s = await pedir(acesso, SUBIR + consulta({ uploadType: "resumable", fields: "id" }), { method: "POST", headers: { "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "application/octet-stream", "X-Upload-Content-Length": String(arq.length) },
     body: JSON.stringify({ name: nome, parents: [pasta], mimeType: "application/octet-stream" }) }); if (!s.ok) throw await falha(s);
   await s.body?.cancel(); const sessao = s.headers.get("location") ?? ""; if (!sessaoDriveOk(sessao)) throw new ErroDrive("recusado");
@@ -84,7 +101,20 @@ export async function enviarDrive(acesso: string, pasta: string, dia: string, ar
   const id = String((await e.json()).id ?? ""); if (!RE_ID.test(id)) throw new ErroDrive("recusado");
   const c = await pedir(acesso, `${API}/${id}${consulta({ fields: "size,sha256Checksum" })}`); if (!c.ok) throw await falha(c);
   const g = await c.json(); if (Number(g.size) !== arq.length || g.sha256Checksum !== await sha256(arq)) { try { await apagar(acesso, id); } catch (_) { /* fica marcada como falha do mesmo jeito */ } throw new ErroDrive("nao_bateu"); }
+  return id;
+}
+/* a cópia dos dados: só depois de conferida saem as que passaram do limite. Cópia que não bate é apagada e as antigas ficam */
+export async function enviarDrive(acesso: string, pasta: string, dia: string, arq: Uint8Array): Promise<{ nome: string; tamanho: number; guardadas: number }> {
+  const nome = `rac-backup-${dia}-${new Date().toISOString().slice(11, 19).replace(/:/g, "")}.racbkp`; if (!NOME_DRIVE.test(nome)) throw new ErroDrive("recusado");
+  await subir(acesso, pasta, nome, arq);
   let guardadas = 1;
-  try { const l = await listarDrive(acesso, pasta); for (const v of l.slice(COPIAS_NO_DRIVE)) await apagar(acesso, v.id); guardadas = Math.min(l.length, COPIAS_NO_DRIVE); } catch (_) { /* sobra uma cópia antiga: sem prejuízo */ }
+  try { const l = await listarDrive(acesso, pasta); for (const v of l.slice(COPIAS_NO_DRIVE)) await descartar(acesso, v.id); guardadas = Math.min(l.length, COPIAS_NO_DRIVE); } catch (_) { /* sobra uma cópia antiga: sem prejuízo */ }
   return { nome, tamanho: arq.length, guardadas };
+}
+/* uma parte de arquivo. O nome é só o id da fila; a versão antiga do mesmo arquivo sai depois que a nova foi conferida */
+export async function enviarArquivo(acesso: string, pasta: string, id: string, arq: Uint8Array, antigo: string | null): Promise<string> {
+  if (!/^[0-9a-f-]{36}$/.test(id)) throw new ErroDrive("recusado");
+  const novo = await subir(acesso, pasta, id + ".racarq", arq);
+  if (antigo && RE_ID.test(antigo)) try { await descartar(acesso, antigo); } catch (_) { /* sobra a versão antiga: sem prejuízo */ }
+  return novo;
 }

@@ -11,8 +11,10 @@ import { lembreteTentaDeNovo, diaDeMercado, fraseChuva, montarBriefing, montarMa
 import { simplificarRota } from "./rotas.ts";
 import { seriesParaGuardar, TIPOS_FORCA } from "./series.ts";
 import { chaveDia, chaveTreino, fatosDia, fatosTreino, linhaManha, type LinhaSeries } from "./saude_ia.ts";
-import { baixarR2, chaveValida, cifrar as cifrarCopia, configR2, copiar, listarR2, NOME_COPIA } from "./copia.ts";
-import { configDrive, enviarDrive, ErroDrive, ESCOPO_DRIVE, novoPedido, pastaRac, RE_STATE_DRIVE, TEXTO_DRIVE, urlDrive } from "./drive.ts";
+import { baixarR2, chaveValida, cifrar as cifrarCopia, cifrarArquivo, configR2, copiar, listarR2, NOME_COPIA } from "./copia.ts";
+import { configDrive, enviarArquivo, enviarDrive, ErroDrive, ESCOPO_DRIVE, idsDaPasta, novoPedido, pastaArquivos, pastaRac, RE_STATE_DRIVE, TEXTO_DRIVE, urlDrive } from "./drive.ts";
+import { assinarUrl as assinarMemoria } from "../rac-arquivos/r2.ts";
+import { r2DoAmbiente } from "../rac-arquivos/servico.ts";
 import { hashDoEstado, httpReal, identidade, RE_CODIGO, renovarAcesso, trocarCodigo } from "../rac-inbox/oauth.ts";
 import { type ArquivoLido, arquivoAtalho, avisoGuardado, CAP_ARQ_MSG, descartar, fraseGuardado, fraseRepetido, fraseVarios, hashArquivo, type JaGuardado, leituraFoto, lerPedido, nomeSeguro, nomesDe } from "./captura.ts";
 import { memExif } from "./nucleo_exif.js";
@@ -708,7 +710,7 @@ async function napperAvisar(adm: Sb, uid: string, texto: string, ok: boolean) {
   } catch (e) { await adm.from("erros").insert({ user_id: uid, origem: "atalho: aviso do Napper", mensagem: (e as Error).message ?? String(e), aparelho: "servidor" }); }
 }
 /* lembretes com hora (107): o job rac-lembretes só chama quando há algum devido. A marca vem depois do envio. */
-const TIPOS_ROTINA = ["rotina", "garmin_repescagem", "backup", "backup_drive", "lembretes", "resumo", "garmin_series"];
+const TIPOS_ROTINA = ["rotina", "garmin_repescagem", "backup", "backup_drive", "backup_drive_arquivos", "lembretes", "resumo", "garmin_series"];
 async function lembretesComHora(adm: Sb, uid: string): Promise<string[]> {
   const { data, error } = await adm.rpc("lembretes_devidos", { p_uid: uid });
   if (error) throw error;
@@ -1012,7 +1014,7 @@ async function backupDrive(adm: Sb, uid: string, hoje: string, senha: string): P
     const { data: pc } = await adm.from("pessoal").select("valor").eq("user_id", uid).eq("chave", "backupChave").maybeSingle(), ch = (await chaveValida((pc as any)?.valor)) ?? parar("sem_chave", "falta a chave de recuperação (Segurança, Cópia fora do RAC)");
     const t = await renovarAcesso("gmail", cfg, v.refresh, httpReal); if (!t.ok) throw new ErroDrive(t.erro === "autenticacao_recusada" ? "autorizacao" : "indisponivel");
     pasta = await pastaRac(t.acesso, v.pasta);
-    etapa = "montar"; const b = await montarBackup(adm, uid, senha); if (b.falhas.length) parar("incompleto", "o backup saiu incompleto e não foi copiado: " + b.falhas.join("; ").slice(0, 300));
+    etapa = "montar"; const b = await montarBackup(adm, uid, senha, true); if (b.falhas.length) parar("incompleto", "o backup saiu incompleto e não foi copiado: " + b.falhas.join("; ").slice(0, 300));
     b.out = {};   // o texto já tem tudo: solta as tabelas antes de cifrar (memória)
     etapa = "cifrar"; const arq = await cifrarCopia(b.texto, ch, new Date().toISOString());
     etapa = "enviar"; const r = await enviarDrive(t.acesso, pasta, hoje, arq);
@@ -1024,6 +1026,44 @@ async function backupDrive(adm: Sb, uid: string, hoje: string, senha: string): P
     return responder({ ok: false, erro: codigo }, 502);
   }
 }
+/* fotos, PDFs e vídeos (122): cada parte de até 16 MB vai uma vez só. A rodada para aos 60 segundos ou 50 MB e chama a próxima enquanto a fila andar; o que falhou 3 vezes espera o dia seguinte */
+type ParteDrive = { id: string; origem: string; caminho: string; tamanho: number; versao: string | null; parte: number; partes: number; antigo: string | null };
+const PARTE_DRIVE = 16777216, RODADA_DRIVE = 50e6;   /* a função tem 150 s de relógio e pouco processador: rodadas curtas */
+async function baixarParte(adm: Sb, a: ParteDrive): Promise<Uint8Array> {
+  let url = ""; if (a.caminho.split("/").some((x) => x === "" || x === "." || x === "..")) throw new Error("origem");   // o caminho vira endereço com a chave do servidor
+  if (a.origem === "memorias") { const c = r2DoAmbiente((k) => Deno.env.get(k)); if (c) url = await assinarMemoria({ metodo: "GET", ...c, chave: a.caminho, expiraS: 300, agora: new Date() }); }
+  else url = (await adm.storage.from(a.origem).createSignedUrl(a.caminho, 300)).data?.signedUrl ?? "";
+  if (!url) throw new Error("origem");
+  const ini = a.parte * PARTE_DRIVE, fim = Math.min(ini + PARTE_DRIVE, a.tamanho), r = await fetch(url, { headers: a.partes > 1 ? { Range: `bytes=${ini}-${fim - 1}` } : {}, redirect: "error", signal: AbortSignal.timeout(60_000) });
+  if (r.status !== (a.partes > 1 ? 206 : 200)) { await r.body?.cancel(); throw new Error("origem"); }
+  const b = new Uint8Array(await r.arrayBuffer()); if (b.length !== fim - ini) throw new Error("origem");   // pela metade não vira cópia
+  return b;
+}
+async function arquivosDrive(adm: Sb, uid: string, senha: string, limite = 60_000): Promise<Response> {
+  const quem = { p_segredo: senha, p_uid: uid }, { data: vez, error } = await adm.rpc("drive_arquivos_reservar", quem); if (error) return responder({ ok: false, erro: "banco" }, 500);
+  if (!vez) return responder({ ok: true, arquivos: "nada a fazer" });
+  const v = vez as { refresh: string; pasta: string | null }, comeco = Date.now(); let codigo: string | null = null, pasta: string | null = null, chave: string | null = null, feitos = 0, falhas = 0, lidos = 0;
+  const parar = (c: string): never => { codigo = c; throw new Error(c); };
+  try {
+    const cfg = configDrive((k) => Deno.env.get(k)) ?? parar("sem_segredos");
+    const { data: pc } = await adm.from("pessoal").select("valor").eq("user_id", uid).eq("chave", "backupChave").maybeSingle(), ch = (await chaveValida((pc as any)?.valor)) ?? parar("sem_chave");
+    const t = await renovarAcesso("gmail", cfg, v.refresh, httpReal); if (!t.ok) throw new ErroDrive(t.erro === "autenticacao_recusada" ? "autorizacao" : "indisponivel");
+    const sub = await pastaArquivos(t.acesso, await pastaRac(t.acesso, v.pasta)), vivos = await idsDaPasta(t.acesso, sub);
+    const { data: fila, error: eF } = await adm.rpc("drive_arquivos_fila", { ...quem, p_pasta: sub, p_chave: ch.id, p_vivos: vivos }); if (eF || !Array.isArray(fila)) parar("banco");
+    pasta = sub; chave = ch.id;
+    for (const a of fila as ParteDrive[]) {
+      if (Date.now() - comeco > limite || lidos >= RODADA_DRIVE) break;
+      const marcar = async (drive: string | null) => { const { error: e } = await adm.rpc("drive_arquivos_marcar", { ...quem, p_id: a.id, p_drive: drive, p_pasta: sub, p_chave: ch.id, p_versao: a.versao }); if (e) parar("banco"); };
+      await marcar(null);
+      try { const dados = await baixarParte(adm, a); lidos += dados.length; const arq = await cifrarArquivo(dados, a, ch, new Date().toISOString()); await marcar(await enviarArquivo(t.acesso, sub, a.id, arq, a.antigo)); feitos++; }
+      catch (e) { if (codigo || (e instanceof ErroDrive && e.codigo !== "nao_bateu" && e.codigo !== "recusado")) throw e; falhas++; }   // problema de um arquivo não para os outros; problema do Drive para a rodada
+    }
+  } catch (e) { codigo = e instanceof ErroDrive ? e.codigo : codigo ?? "interno"; }
+  const { data: faltam } = await adm.rpc("drive_arquivos_fechar", { ...quem, p_pasta: pasta, p_chave: chave, p_erro: codigo ?? (falhas ? "arquivo" : null) });
+  if (codigo) await erroDrive(adm, uid, "as fotos e os PDFs pararam de ir: " + (TEXTO_DRIVE[codigo as keyof typeof TEXTO_DRIVE] ?? codigo)); else if (falhas) await erroDrive(adm, uid, `${falhas} ${falhas === 1 ? "arquivo não foi" : "arquivos não foram"} para o Drive; tento de novo`);
+  const segue = !codigo && feitos > 0 && Number(faltam) > 0; if (segue) await adm.rpc("drive_arquivos_seguir", quem);
+  return responder({ ok: !codigo, erro: codigo, arquivos: { feitos, falhas, faltam: faltam ?? null, segue } }, codigo ? 502 : 200);
+}
 const erroDrive = async (adm: Sb, uid: string, mensagem: string) => { await adm.from("erros").insert({ user_id: uid, origem: "rotina: cópia no Google Drive", mensagem, aparelho: "servidor" }); };
 /* na rotina das 6h, antes do horário da cópia (6h40): em dia normal são no máximo 3 dias; do 4º em diante ela parou, e o aviso sai e se repete de 3 em 3 dias */
 async function vigiaDrive(adm: Sb, uid: string, hoje: string, senha: string) {
@@ -1032,16 +1072,16 @@ async function vigiaDrive(adm: Sb, uid: string, hoje: string, senha: string) {
   const porque = d.erro ? TEXTO_DRIVE[d.erro as keyof typeof TEXTO_DRIVE] : null;
   return await pushPara(adm, uid, { titulo: "Backup no Google Drive parado", corpo: `Sem cópia nova há ${d.dias} dias${porque ? ": " + porque : ""}.`, url: "./#seguranca", tag: "backup-drive" }, "sistema", "monitor");
 }
-/* lê todas as tabelas do catálogo; quem chama decide para onde vai */
-async function montarBackup(adm: Sb, uid: string, senha: string) {
+/* lê todas as tabelas do catálogo; quem chama decide para onde vai. tudo = com Minhas Finanças e Inbox: só a cópia cifrada do Drive (122) */
+async function montarBackup(adm: Sb, uid: string, senha: string, tudo = false) {
   const out: Record<string, unknown[]> = {};
   const falhas: string[] = [];
-  const { data: lista, error: eLista } = await adm.rpc("rac_backup_tabelas", { p_segredo: senha });
+  const { data: lista, error: eLista } = await adm.rpc("rac_backup_tabelas", { p_segredo: senha, p_tudo: tudo });
   if (eLista) throw new Error("lista de tabelas do backup: " + eLista.message);
   const tabelas = (lista ?? []) as string[];
   if (!tabelas.length) throw new Error("lista de tabelas do backup vazia");
   for (const t of tabelas) {
-    const { data, error } = await adm.rpc("rac_backup_ler", { p_segredo: senha, p_uid: uid, p_tabela: t });
+    const { data, error } = await adm.rpc("rac_backup_ler", { p_segredo: senha, p_uid: uid, p_tabela: t, p_tudo: tudo });
     if (error || !Array.isArray(data)) { falhas.push(t + ": " + (error?.message ?? "resposta inesperada")); continue; }
     out[t] = data;
   }
@@ -1095,7 +1135,8 @@ async function rotina(req: Request) {
   /* tipo que esta versão não conhece é recusado: antes caía na rotina das 6h inteira */
   if (corpoRotina?.tipo && !TIPOS_ROTINA.includes(corpoRotina.tipo)) return responder({ ok: false, erro: "tipo desconhecido" }, 400);
   if (corpoRotina?.tipo === "garmin_repescagem") return await repescagemGarmin(adm, uid, hoje);
-  if (corpoRotina?.tipo === "backup_drive") return await backupDrive(adm, uid, hoje, req.headers.get("x-rac-rotina") ?? "");
+  if (corpoRotina?.tipo === "backup_drive") { const s = req.headers.get("x-rac-rotina") ?? "", r = await backupDrive(adm, uid, hoje, s); await adm.rpc("drive_arquivos_seguir", { p_segredo: s, p_uid: uid }); return r; }   // todo dia: os arquivos novos não esperam os 3 dias
+  if (corpoRotina?.tipo === "backup_drive_arquivos") return await arquivosDrive(adm, uid, req.headers.get("x-rac-rotina") ?? "");
   /* só o backup, sem o resto da rotina (conferência depois de publicar ou recuperação de um domingo que falhou) */
   if (corpoRotina?.tipo === "backup") {
     try { return responder({ ok: true, backup: await backupSemanal(adm, uid, hoje, req.headers.get("x-rac-rotina") ?? "") }); } catch (e) {

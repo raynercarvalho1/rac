@@ -201,6 +201,26 @@ test("só há memórias e nenhum álbum (caso do dono): a lista traz as memória
     } finally { await fechar(); }
   }
 });
+test("pessoas novas: nomes escritos com vírgula valem mesmo sem tocar em Criar, e na próxima foto já aparecem para marcar (o dono perdeu três nomes assim)", { skip: pular, timeout: 120000 }, async () => {
+  const mem = [{ id: id(91), espaco_id: CASA, titulo: "Ceia", data: "2026-12-24", lugar_id: null, criado_em: "2026-12-24T10:00:00Z", pessoas: [] }], lei = (d) => ({ leitura: { v: 1, data: d, lat: null, lon: null, doc: "nao" } });
+  for (const tema of ["light", "dark"]) {
+    const { pag, erros, fechar } = await ambiente([{ n: 1, item: lei("2026-11-02T08:20:00") }, { n: 2, item: lei("2026-10-02T08:20:00") }], { mem_momentos: mem }, null, { tema });
+    await pag.evaluate(() => { const f = RACarquivos.config.invocar; RACarquivos.config.invocar = (c) => f(c).then((r) => { if (c.operacao === "concluir_envio") window.__bd.t.mem_midias.find((x) => x.arquivo_id === c.id).pessoas = c.pessoas; return r; }); });
+    const cartao = (n) => `.cxi[data-id="${id(n)}"]`, abrir = async (n) => { await pag.click(`${cartao(n)} button:text-is("Pôr em memória ou álbum")`); await pag.selectOption(`#cxi-a-${id(n)}`, "m:" + id(91)); }, on = (n) => pag.locator(`${cartao(n)} .mm-chip--on`).allTextContents();
+    try {
+      await abrir(1); await pag.click(`${cartao(1)} .mm-chip--mais`); const campo = `#cxi-ap-${id(1)}-nova`; assert.equal(await pag.locator(`${cartao(1)} .mm-chip:text-is("Olivia")`).count(), 1, "quem está na fileira não se repete embaixo");
+      await pag.locator(campo).pressSequentially("Bruno, Carla, Davi"); assert.deepEqual(await on(1), ["Bruno", "Carla"], "a vírgula já marca"); assert.equal(await pag.inputValue(campo), "Davi"); await semSobra(pag, "nomes"); await foto(pag, "pessoas-" + tema);
+      await pag.click(`${cartao(1)} button:text-is("Guardar na memória")`); await esp(pag, () => window.__bd.t.captura_itens[0].estado === "classificado"); assert.deepEqual((await bd(pag)).t.mem_midias[0].pessoas, ["Bruno", "Carla", "Davi"]);
+      await abrir(2); await pag.waitForSelector(`${cartao(2)} .mm-chip:text-is("Carla")`); for (const n of ["Bruno", "Davi"]) await pag.click(`${cartao(2)} .mm-chip:text-is("${n}")`); await foto(pag, "pessoas-proxima-" + tema);
+      await pag.click(`${cartao(2)} .mm-chip--mais`); await pag.fill(`#cxi-ap-${id(2)}-nova`, "Tia Ana"); await pag.evaluate(() => document.activeElement.blur()); await esp(pag, () => [...document.querySelectorAll(".mm-chip--on")].some((b) => b.textContent === "Tia Ana"));
+      await pag.fill(`#cxi-ap-${id(2)}-nova`, "carla"); await pag.click(`${cartao(2)} button:text-is("Pronto")`); assert.deepEqual((await on(2)).sort(), ["Bruno", "Carla", "Davi", "Tia Ana"], "Pronto também marca, com a grafia que já existe");
+      /* foto que já estava em Memórias: soma as pessoas; o Desfazer tira só as postas agora */
+      await pag.evaluate((a) => { window.__bd.t.mem_midias.push({ arquivo_id: a, momento_id: null, pessoas: ["Olivia", "Bruno"] }); const f = RACarquivos.config.invocar; RACarquivos.config.invocar = (c) => c.operacao === "iniciar_envio" ? Promise.resolve({ ok: true, id: a, existente: true }) : f(c); }, id(77));
+      await pag.click(`${cartao(2)} button:text-is("Guardar na memória")`); await esp(pag, () => window.__bd.t.captura_itens.every((i) => i.estado === "classificado")); const ja = async () => (await bd(pag)).t.mem_midias.find((m) => m.arquivo_id === id(77));
+      assert.deepEqual([...(await ja()).pessoas].sort(), ["Bruno", "Carla", "Davi", "Olivia", "Tia Ana"]); await pag.click('.cx-chips button:has-text("Encaminhados")'); await pag.click(`[data-id="${id(2)}"] button:text-is("Desfazer")`); await esp(pag, () => window.__bd.t.captura_itens[1].estado === "pendente"); assert.deepEqual([(await ja()).pessoas, (await ja()).momento_id], [["Olivia", "Bruno"], null]); assert.deepEqual(erros, []);
+    } finally { await fechar(); }
+  }
+});
 test("grupo do mesmo dia em partes: blocos por horário, uma parte vai para um álbum, outra para uma memória nova e o resto continua; cancelar volta ao conjunto", { skip: pular, timeout: 120000 }, async () => {
   const HORAS = ["08:20:00", "19:29:00", "19:37:00", "19:38:00", "20:14:00", "20:17:00", "20:30:00", "20:31:00", "20:32:00", "20:33:00"];
   for (const tema of ["light", "dark"]) {

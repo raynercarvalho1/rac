@@ -88,7 +88,7 @@
     function mostrar(no){st.innerHTML="";if(no)st.appendChild(no)}
     /* várias fotos ou arquivos de uma vez: um item para cada (a Caixa junta as fotos do mesmo passeio); o texto vai no primeiro */
     function enviarVarios(fs){if(enviando)return;var n=0,rep=0,ruins=[],usou=false,t=txt.value;enviando=true;ocupado(true);
-      fs.reduce(function(p,f){return p.then(function(){mostrar(rkEstado("carregando","Guardando "+(n+rep+ruins.length+1)+" de "+fs.length+"…"));return capCriar({texto:usou?"":t,tipo:tipo.value,arquivos:[f],origem:opc.origem||"app"}).then(function(r){if(r&&r.repetido)rep++;else{n++;usou=true}},function(e){ruins.push((f.name||"arquivo")+": "+(e&&e.message||"falhou"))})})},Promise.resolve()).then(function(){   /* um arquivo com problema não segura os outros */
+      fs.reduce(function(p,f){return p.then(function(){mostrar(rkEnviando("Guardando "+(n+rep+ruins.length+1)+" de "+fs.length+"…"));return atuDurante("o envio dos arquivos",function(){return capCriar({texto:usou?"":t,tipo:tipo.value,arquivos:[f],origem:opc.origem||"app"})}).then(function(r){if(r&&r.repetido)rep++;else{n++;usou=true}},function(e){ruins.push((f.name||"arquivo")+": "+(e&&e.message||"falhou"))})})},Promise.resolve()).then(function(){   /* um arquivo com problema não segura os outros */
         enviando=false;ocupado(false);
         if(n){txt.value="";tipo.value="";if(rasc)rasc.limpar()}
         var ir=h("a",{class:"rac-btn rac-btn--pri",href:"#caixa"},"Abrir Capturas"),jaTem=rep?(rep===1?" 1 já estava no RAC e não entrou de novo.":" "+rep+" já estavam no RAC e não entraram de novo."):"";ir.onclick=function(){if(opc.fechar)opc.fechar()};
@@ -101,9 +101,9 @@
         var ok=h("div",{class:"rac-pilha",style:"gap:8px"},rkEstado("ok","Napper: "+r.textos.join(" "),ir));if(!r.resta.length){mostrar(ok);return}
         enviar(r.resta);st.parentNode.insertBefore(ok,st)})}
     function enviar(arquivos){if(arquivos.length>1){enviarVarios(arquivos);return}var t=txt.value;if(enviando)return;if(!t.trim()&&!arquivos.length){txt.focus();return}
-      enviando=true;if(!tentativa)tentativa=novoId();ocupado(true);mostrar(rkEstado("carregando","Guardando…"));
+      enviando=true;if(!tentativa)tentativa=novoId();ocupado(true);mostrar(arquivos.length?rkEnviando("Guardando…"):rkEstado("carregando","Guardando…"));
       if(rasc)rasc.salvar();
-      capCriar({id:tentativa,texto:t,tipo:tipo.value,arquivos:arquivos,origem:opc.origem||"app"}).then(function(r){
+      atuDurante("o envio",function(){return capCriar({id:tentativa,texto:t,tipo:tipo.value,arquivos:arquivos,origem:opc.origem||"app"})}).then(function(r){
         if(r.repetido){var x=r.repetido,ver=x.naFila&&!x.erro?null:h("a",{class:"rac-btn rac-btn--pri",href:x.onde==="memorias"?"#memorias/"+(x.momento_id?"momento/"+x.momento_id:"ver/"+x.id):"#caixa/"+x.id},"Ver onde está");if(ver)ver.onclick=function(){if(opc.fechar)opc.fechar()};
           tentativa=null;enviando=false;ocupado(false);mostrar(rkEstado("ok",NUCLEO.cpRepetidoTexto(x)+(t.trim()?" O texto continua aqui: toque em Guardar para anotar só ele.":""),ver));return}
         txt.value="";tipo.value="";tentativa=null;enviando=false;if(rasc)rasc.limpar();

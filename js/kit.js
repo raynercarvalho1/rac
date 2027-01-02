@@ -72,6 +72,9 @@
     if(tipo==="carregando")return h("div",{class:"rac-estado",role:"status","aria-busy":"true"},h("div",{class:"rac-esqueleto","aria-hidden":"true"},h("i"),h("i"),h("i")),h("span",{class:"rac-t-sec",text:texto||"Carregando…"}));
     var ic={erro:"✗ ",ok:"✓ ",aviso:"⚠ "}[tipo]||"";
     return h("div",{class:"rac-estado"+(ic?" rac-estado--"+tipo:""),role:tipo==="erro"?"alert":"status"},h("span",{class:"rac-t-texto",text:ic+texto}),acao||null)}
+  /* envio em andamento (dono, 02/01/2027): quem sobe o arquivo é esta página, e o iPhone a pausa fora da tela. Dentro do RAC pode andar à vontade */
+  var RK_ENVIO="Pode usar o RAC enquanto isso. Só não feche o site nem bloqueie o celular.";
+  function rkEnviando(texto){var e=rkEstado("carregando",texto);e.appendChild(h("span",{class:"rac-t-legenda",text:RK_ENVIO}));return e}
   /* campo de formulário: rótulo sempre visível, ajuda abaixo e erro no próprio campo (o que foi digitado não se apaga) */
   function rkCampo(rotulo,id,opc){opc=opc||{};
     var ajId=id+"-aj",inp=h("input",{class:"rac-campo-entrada",id:id,type:"text","aria-describedby":opc.ajuda||opc.erro?ajId:null,"aria-invalid":opc.erro?"true":null,disabled:opc.desligado?"disabled":null});

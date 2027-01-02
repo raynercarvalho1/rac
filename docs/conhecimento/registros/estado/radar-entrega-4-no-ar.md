@@ -3,7 +3,7 @@ titulo: Radar de Preços Entrega 4: fila "Confirmar ofertas", site 2026-12-16.1
 tipo: estado
 categoria: radar
 tags: radar, versao, estado, ofertas
-estado: ativo
+estado: substituido
 origem: 16/12/2026
 data: 2026-12-16
 relacionados: estado/radar-entrega-3-no-ar, decisao/radar-entrega4-fila-confirmar-ofertas

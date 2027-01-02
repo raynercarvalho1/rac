@@ -290,7 +290,8 @@ A Edge Function `radar` aparece como ACTIVE, versão Supabase 20, no inventário
 - A 1ª leitura é só a base de comparação; mudança aparece a partir da 2ª.
 - O preço é o do site. Entrega à parte; a loja física pode ter outro. Estoque do Confiança não é informado.
 - O servidor do Confiança recusa o nosso User-Agent comprido; usamos o curto (`RAC-Radar/1.0`), que continua dizendo quem somos. Os termos de uso do site não foram lidos.
-- **Estado em 02/01/2027:** 124 aplicada e conferida; faltam o site, a função e a 125, nesta ordem.
+- **Estado em 02/01/2027:** no ar (124 e 125 aplicadas, função `radar` v28, site 2027-01-02.6). Primeira leitura no mesmo dia, sem falha: Confiança 67 páginas e 13.861 produtos em cerca de 2 minutos; Atacadão 247 e Sam's Club 250 promoções. Dos 236 produtos comparáveis, 160 foram achados no Confiança (38 confirmados pelo código de barras); 52 produtos ganharam EAN pelas notas.
+- Associação "provável" ainda erra em embalagem múltipla (6x85 g × 85 g) e em versão (zero × comum); por isso fica só na tela até alguém confirmar.
 - Teto de tempo da função: 150 s por chamada e 2 s de processamento; por isso as fatias e o índice por palavra.
 
 Testes: `tests/radar_vigia.test.mjs`. Agendamento: `supabase/125_radar_vigia_agenda.sql`.

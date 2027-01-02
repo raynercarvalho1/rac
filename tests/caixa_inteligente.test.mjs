@@ -209,3 +209,8 @@ test("caixa.identificar: a explicação geral sai em campo próprio e nunca entr
   assert.ok(!JSON.stringify(N.cpDocDestino(r)).includes("Antialérgicos")); assert.equal(a.validar({ ...base, tipo: "contrato" }, {}, { texto: "x", imagens: [] }).resultado.geral, "");
   assert.doesNotMatch(fs.readFileSync(new URL("../nucleo.js", import.meta.url), "utf8"), /detalhes:[^,}]*\.geral/);
 });
+test("cpBlocosHora: pausa de mais de 30 min abre outro bloco, do mais cedo ao mais tarde; sem horário fica num bloco à parte", () => {
+  const i = (id, h) => ({ id, data: h ? "2026-12-31T" + h : null });
+  assert.deepEqual(N.cpBlocosHora([i("d", "20:14:00"), i("a", "08:20:09"), i("c", "19:38:38"), i("b", "19:29:58"), i("e", "20:44:00"), i("f", "21:14:01")]), [{ ids: ["a"], rotulo: "08:20" }, { ids: ["b", "c"], rotulo: "19:29 a 19:38" }, { ids: ["d", "e"], rotulo: "20:14 a 20:44" }, { ids: ["f"], rotulo: "21:14" }]);
+  assert.deepEqual(N.cpBlocosHora([i("x"), i("y"), i("a", "08:00:00")]), [{ ids: ["x", "y"], rotulo: "Sem horário" }, { ids: ["a"], rotulo: "08:00" }]); assert.deepEqual(N.cpBlocosHora(null), []);
+});

@@ -4731,3 +4731,20 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - Validação do dono no iPhone com os vídeos reais: o Chromium dos testes não lê o formato de vídeo do iPhone (HEVC).
+
+## 01/01/2027 · Separar um conjunto de Capturas em memórias e álbuns diferentes
+
+### 1. O que fizemos
+
+- O lote anterior (vídeo em Memórias) foi mesclado pelo PR #384 com o CI verde, e o site 2027-01-01.6 foi conferido. O dono mostrou a miniatura do vídeo funcionando no iPhone.
+- Pedido do dono: num conjunto de 15 arquivos do mesmo dia, guardar cada parte num lugar diferente. O cartão ganhou **Selecionar**, com blocos por horário e uma barra que acompanha a rolagem; o que não foi escolhido continua no cartão.
+- Corrigido no mesmo cartão: o horário mostrava só a primeira e a última foto da lista ("08:20" num conjunto de 08:20 a 20:48); o mesmo vídeo enviado duas vezes não era avisado; "+7" agora abre o resto das miniaturas.
+- Só site (versão 2027-01-01.7): sem migration, sem função, sem IA.
+
+### 2. O que estamos fazendo
+
+- Lote na branch `claude/awesome-fermi-ap7zmb`; PR, CI e publicação são conferidos depois deste registro.
+
+### 3. O que vamos fazer
+
+- Validação do dono no iPhone com o conjunto real de 31/12.

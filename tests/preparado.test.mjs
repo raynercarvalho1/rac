@@ -80,6 +80,6 @@ for (const tema of ["light", "dark"]) test(`Caixa no iPhone (${tema}): devoluç�
 
 test("RAC Hoje: a devolução com prazo correndo vira uma linha que leva à Caixa, sem abrir nenhum e-mail (o valor ainda não foi lido)", { skip: pular, timeout: 90000 }, async () => {
   const { pag, erros, fechar } = await abrirCaixa({ tema: "dark", hash: "#rachoje" });
-  try { const a = pag.locator(".prep-hoje").first(); await a.waitFor({ timeout: 20000 }); assert.match(await a.textContent(), /3 compras ainda podem ser devolvidas/); assert.equal(await a.getAttribute("href"), "#caixa"); await a.scrollIntoViewIfNeeded();
+  try { const a = pag.locator(".prep-hoje").first(); await a.waitFor({ timeout: 20000 }); assert.match(await a.textContent(), /3 compras ainda podem ser devolvidas/); assert.equal(await a.getAttribute("href"), "#caixa/preparado"); await a.scrollIntoViewIfNeeded();
     if (process.env.RAC_FOTO) await pag.screenshot({ path: `${process.env.RAC_FOTO}/hoje.png` }); assert.deepEqual(erros, []); } finally { await fechar(); }
 });

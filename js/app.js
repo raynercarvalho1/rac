@@ -29,7 +29,7 @@
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     var dr=st.indexOf("drive_")===0;   /* a cópia no Google Drive (Segurança, js/copia.js) usa o mesmo retorno, com o começo do state fixo */
     history.replaceState(null,"",location.pathname+(dr?"#seguranca":"#inbox"));return {drive:dr,state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2027-01-01.7",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2027-01-01.8",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -1734,7 +1734,8 @@
       if(tipo==="compra"||tipo==="tarefa"){a.placeholder=tipo==="compra"?"Ex.: 2 leite (vírgula separa vários)":"Ex.: trocar a lâmpada da cozinha";a.value=pre.texto||"";f.appendChild(campo(tipo==="compra"?"O que comprar":"O que fazer",a));
         ok.onclick=function(){var v=a.value.trim();if(!v)return a.focus();var itens=v.split(tipo==="compra"?/\s*[,;\n]\s*/:/\s*[;\n]\s*/).filter(Boolean).map(function(t){return {id:novoId(),tipo:tipo,item:t.slice(0,200)}});
           bancoOuFila({t:"lista",acao:"insert",dados:itens}).then(function(r){fim(r,itens.length+(itens.length===1?" item adicionado":" itens adicionados")+(tipo==="compra"?" à lista.":" às tarefas."))}).catch(function(e){st.textContent="Não consegui salvar: "+e.message})}}
-      else if(tipo==="lembrete"){var cp=h("div",{class:"comp-campos"}),tf=folha.querySelector(".caph b");f.appendChild(cp);if(tf)tf.textContent=pre.lembrete?"Editar compromisso":"Novo compromisso";ok.disabled=true;st.textContent="Abrindo…";precisa(["compromisso"]).then(function(){ok.disabled=false;st.textContent="";compFormulario(cp,pre,ok,st,pronto)},function(e){logErro("compromisso",e);st.textContent="Não consegui abrir o formulário agora. Volte e tente de novo."})}
+      else if(tipo==="lembrete"){var cp=h("div",{class:"comp-campos comp-espera"+(pre.lembrete?pre.lembrete.hora?" comp-espera--ed":" comp-espera--dia":"")},h("p",{class:"sub",role:"status",text:"Abrindo…"})),tf=folha.querySelector(".caph b");f.appendChild(cp);if(tf)tf.textContent=pre.lembrete?"Editar compromisso":"Novo compromisso";ok.disabled=true;   /* a altura do formulário já fica reservada: o Fechar não sai do lugar quando os campos chegam */
+        var chegou=function(){cp.innerHTML="";cp.className="comp-campos"};precisa(["compromisso"]).then(function(){chegou();ok.disabled=false;compFormulario(cp,pre,ok,st,pronto)},function(e){logErro("compromisso",e);chegou();st.textContent="Não consegui abrir o formulário agora. Volte e tente de novo."})}
       else if(tipo==="link"){var u=h("input",{type:"url",placeholder:"https://…",value:pre.link||""});a.placeholder="Título (opcional)";a.value=pre.titulo||"";f.appendChild(campo("Link",u));f.appendChild(campo("Título",a));
         ok.onclick=function(){var url=urlAbs(u.value);if(!url)return u.focus();var l=(PESSOAL.salvos||[]).slice();if(!l.some(function(x){return x.u===url}))l.unshift({tipo:"link",t:a.value.trim()||url,u:url,f:"",quando:hojeISO()});pessoalGravar("salvos",l);pronto("✓ Link guardado em Conexões do dia → Guardados.")}}
       else if(tipo==="peso"){opcoes([["olivia","Olivia"],["eddie","Eddie"]]);b.placeholder="Ex.: 6,8";f.appendChild(campo("De quem",sel));f.appendChild(campo("Peso (kg)",b));

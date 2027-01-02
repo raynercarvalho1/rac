@@ -196,6 +196,18 @@ test("hoje.analise recusa resposta inválida ou incompleta: fato inexistente, n�
   assert.match(validar(boa(), FATOS, { data: "ontem" }).motivo, /data do contexto/);
 });
 
+test("hoje.analise: o resumo vem em lista e sai com uma informação por linha; texto corrido ainda vale; número fora dos fatos derruba do mesmo jeito", () => {
+  const r = (resumo, fatos = ["f02", "f04"]) => validar({ ...boa(), resumo, resumo_fatos: fatos });
+  const a = r(["Dia de  recuperação\nno relógio", "", "Avaliação do MBA chegando"]); assert.equal(a.ok, true, a.motivo); assert.equal(a.resultado.resumo, "Dia de recuperação no relógio\nAvaliação do MBA chegando");
+  assert.equal(r("Texto corrido.").resultado.resumo, "Texto corrido."); assert.equal(r([]).ok, false); assert.match(r(["Gastou R$ 999,00"]).motivo, /número fora dos fatos/);
+  assert.equal(ACOES["hoje.analise"].esquema.properties.resumo.type, "array"); assert.match(ACOES["hoje.analise"].sistema, /UMA informação por item/);
+});
+test("resumo do topo: uma informação por linha, também na análise antiga em texto corrido; datas em dia/mês", () => {
+  const f = (t) => N.hojeResumoLinhas(t, "2027-01-02");
+  assert.deepEqual(f("Hoje, 2027-01-02, as vacinas de Gripe e Tétano do pet estão atrasadas há 4 dias, é aniversário de Fulano Beltrano, e o relógio indica dia de recuperação (prontidão 38). Há chuva prevista a partir das 15h. Nos próximos dias vencem os IPVAs de Carro e Moto (2027-01-09) e a mensalidade do curso de R$ 626,85 (2027-01-11)."),
+    ["As vacinas de Gripe e Tétano do pet estão atrasadas há 4 dias", "É aniversário de Fulano Beltrano", "O relógio indica dia de recuperação (prontidão 38)", "Há chuva prevista a partir das 15h", "Nos próximos dias vencem os IPVAs de Carro e Moto (09/01)", "A mensalidade do curso de R$ 626,85 (11/01)"]);
+  assert.deepEqual(f("Vacina atrasada.\n- IPVA vence em 09/01"), ["Vacina atrasada", "IPVA vence em 09/01"]); assert.deepEqual(f("Vencem a luz, a água e o gás. Nota de 2026-12-30."), ["Vencem a luz, a água e o gás", "Nota de 30/12/2026"], "lista de coisas continua junta"); assert.deepEqual([f(""), f(null)], [[], []]);
+});
 test("hoje.analise com pergunta: a resposta é obrigatória e também cita os fatos; sem pergunta, resposta inventada é descartada", () => {
   const texto = FATOS + "\n<pergunta>Como estão minhas finanças?</pergunta>";
   assert.match(validar(boa(), texto).motivo, /sem resposta/);
@@ -496,7 +508,7 @@ test("tela do RAC Hoje: abrir só lê (nenhuma chamada de IA); o botão pede con
   await fluxo();
   assert.equal(chamadas.length, 1, "uma chamada só, mesmo com toque duplo");
   assert.deepEqual([chamadas[0][0], chamadas[0][1]], ["hoje", "hoje.analise"]);
-  for (const t of ["Dia de recuperação e uma avaliação do MBA chegando.", "Fato", "Inferência", "Relações entre módulos", "Recomendações", "Incertezas", "Claude Sonnet 5.5", "custo estimado US$ 0,011", "3.000 → 500 tokens", "Mesmos dados de agora", "Fontes com ressalva"]) assert.ok(txt().includes(t), t);
+  for (const t of ["Dia de recuperação e uma avaliação do MBA chegando", "Fato", "Inferência", "Relações entre módulos", "Recomendações", "Incertezas", "Claude Sonnet 5.5", "custo estimado US$ 0,011", "3.000 → 500 tokens", "Mesmos dados de agora", "Fontes com ressalva"]) assert.ok(txt().includes(t), t);
   assert.ok(varre(tela, (e) => e.tagName === "SUMMARY" && /Fatos utilizados/.test(e.textContent)).length, "fatos utilizados");
   assert.ok(botao(tela, "Analisar de novo (nova cobrança)"), "nova análise é outra cobrança, dita no botão");
 });

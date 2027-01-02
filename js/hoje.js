@@ -573,9 +573,10 @@
     if(s.alertas&&s.alertas.length)corpo.appendChild(rkAlerta("aviso","Atenção na recuperação",s.alertas.join("; ")));
     return hjRecolhivel(rkCard("Saúde e treino",corpo,{sub:sub||"Dados do relógio.",acao:rkLink("ter","Abrir Saúde","#saude"),origem:"Último dia com dados: "+hjDataBR(s.ultimo)+(s.atraso>1?" ("+s.atraso+" dias atrás; a Saúde se sincroniza pelo botão próprio)":"")}),"Saúde e treino")}
   function hjPontos(est){var p=h("span",{class:"rh-pontos","aria-hidden":"true"});est.forEach(function(e){var c=e.estado==="falhou"?"erro":e.estado==="ausente"?"neutro":(e.estado==="ok"||e.estado==="lida")?"":"aviso";p.appendChild(h("i",{class:c}))});return p}
-  /* o resumo do topo (Lote 4): o campo "Resumo" da análise do dia feita pela IA, com link para a análise completa; sem ela, o resumo por regras de sempre; com a automática em curso, o selo "analisando" */
+  function hjLinhas(l){return h("ul",{class:"rh-linhas"},l.map(function(t){return h("li",{text:t})}))}
+  /* o resumo do topo (Lote 4; uma informação por linha desde 02/01/2027, até 6; o resto fica na análise completa): o campo "Resumo" da análise do dia feita pela IA, com link para a análise completa; sem ela, o resumo por regras de sempre; com a automática em curso, o selo "analisando" */
   function hjResumoTopo(x,hist){var y=hist.filter(function(a){return !a.pergunta&&a.hoje===x.hoje})[0],txt=y&&y.resultado&&typeof y.resultado.resumo==="string"?y.resultado.resumo.trim():"",box=h("div",{class:"rh-hero-resumo"});
-    if(txt){box.appendChild(h("span",{class:"rh-selo-ia",text:"Resumo da IA · "+hjQuando(y.quando).slice(-5)}));box.appendChild(h("p",{text:txt.length>360?txt.slice(0,357)+"…":txt}));
+    if(txt){box.appendChild(h("span",{class:"rh-selo-ia",text:"Resumo da IA · "+hjQuando(y.quando).slice(-5)}));box.appendChild(hjLinhas(NUCLEO.hojeResumoLinhas(txt,y.hoje).slice(0,6)));
       var ver=h("button",{type:"button",class:"rh-link",text:"ver análise completa"});ver.onclick=function(){var el=document.getElementById&&document.getElementById("rh-analise");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"start"})};box.appendChild(ver);return box}
     if(HJ.ocupado&&HJ.auto)box.appendChild(h("span",{class:"rh-selo-ia",text:"Analisando o dia com a IA… (até 2 minutos)"}));
     box.appendChild(h("p",{text:hjResumoDia(x)}));return box}
@@ -737,6 +738,7 @@
   /* a análise em exibição: o que é fato, o que é inferência, de onde veio, com que fontes e quanto custou */
   function hjAnalise(a,def,erroAntigo){var r=a.resultado,box=h("div",{class:"hjanalise"}),q=a.estados&&a.estados.length?NUCLEO.hojeQualidadeFontes(a.estados):null,
       fonteDe={},av=h("div",{class:"rac-pilha"}),nAv=0;(a.fatos||[]).forEach(function(f){fonteDe[f.id]=f.fonte});
+    function dt(t){return NUCLEO.hojeDatas(t,a.hoje)}
     function aviso(no){av.appendChild(no);nAv++}
     /* linha de situação: só o selo de dados e a data; avisos, ressalvas e erros ficam na seção recolhida do fim */
     box.appendChild(h("div",{class:"hjmeta"},
@@ -745,22 +747,22 @@
     if(r.resposta)aviso(h("p",{class:"sub",text:"Base da resposta. "+hjFatosTxt(r.resposta.fatos,fonteDe)}));
     if(a.pergunta)box.appendChild(h("p",{class:"sub",text:"Pergunta: "+a.pergunta}));
     box.appendChild(h("h3",{class:"dayh",text:"Resumo"}));
-    box.appendChild(h("p",{class:"hjtexto",text:r.resumo}));
+    box.appendChild(hjLinhas(NUCLEO.hojeResumoLinhas(r.resumo,a.hoje)));
     if(r.resposta){box.appendChild(h("h3",{class:"dayh",text:"Resposta à sua pergunta"}));
-      box.appendChild(h("p",{class:"hjtexto",text:r.resposta.texto}))}
+      box.appendChild(h("p",{class:"hjtexto",text:dt(r.resposta.texto)}))}
     /* O que merece atenção: cada item numa tela só, com a classificação e a prioridade em cima e a base (fatos) em letra pequena */
     box.appendChild(h("h3",{class:"dayh",text:"O que merece atenção"}));
     box.appendChild(h("ul",{class:"hjatencao"},(r.atencao||[]).map(function(t){var fato=t.natureza==="fato";
       return h("li",{class:"hjat hjat-"+t.prioridade},
         h("span",{class:"hjtags"},hjTag(HJ_PRIO[t.prioridade]||t.prioridade,"hjp-"+t.prioridade),hjTag(fato?"Fato (segundo a IA)":"Inferência (da IA)",fato?"hjn-fato":"hjn-inf",fato?"Classificação feita pela própria IA; o RAC conferiu as citações e os números, não a classificação.":"Interpretação da IA a partir dos fatos citados; não é um registro."),
           h("span",{class:"hjat-f",title:hjFatosTxt(t.fatos,fonteDe),text:(t.fatos||[]).join(" · ")})),
-        h("b",{class:"hjat-t",text:t.titulo}),h("span",{class:"hjat-p",text:t.por_que}))})));
+        h("b",{class:"hjat-t",text:dt(t.titulo)}),h("span",{class:"hjat-p",text:dt(t.por_que)}))})));
     function inf(titulo,l,rotulo,cls,dica){if(!l||!l.length)return;box.appendChild(h("h3",{class:"dayh",text:titulo}));
-      box.appendChild(h("ul",{class:"hjatencao"},l.map(function(t){return h("li",{class:"hjat"},h("span",{class:"hjtags"},hjTag(rotulo,cls,dica),h("span",{class:"hjat-f",title:hjFatosTxt(t.fatos,fonteDe),text:(t.fatos||[]).join(" · ")})),h("span",{class:"hjat-p",text:t.texto}))})))}
+      box.appendChild(h("ul",{class:"hjatencao"},l.map(function(t){return h("li",{class:"hjat"},h("span",{class:"hjtags"},hjTag(rotulo,cls,dica),h("span",{class:"hjat-f",title:hjFatosTxt(t.fatos,fonteDe),text:(t.fatos||[]).join(" · ")})),h("span",{class:"hjat-p",text:dt(t.texto)}))})))}
     inf("Relações entre módulos",r.relacoes,"Inferência (da IA)","hjn-inf","Interpretação da IA que liga fontes diferentes; não é um registro.");
     inf("Recomendações",r.recomendacoes,"Recomendação da IA","hjn-sug","Sugestão da IA: o que ela recomenda fazer. Não é um fato; você decide.");
     box.appendChild(h("h3",{class:"dayh",text:"Incertezas"}));
-    if(r.incertezas&&r.incertezas.length)box.appendChild(h("ul",{class:"hjatencao"},r.incertezas.map(function(t){return h("li",{class:"hjat"},h("span",{class:"hjat-p",text:t}))})));
+    if(r.incertezas&&r.incertezas.length)box.appendChild(h("ul",{class:"hjatencao"},r.incertezas.map(function(t){return h("li",{class:"hjat"},h("span",{class:"hjat-p",text:dt(t)}))})));
     else box.appendChild(h("p",{class:"sub",text:"A IA não apontou incertezas (isso não quer dizer que não existam)."}));
     /* tudo o que é aviso, ressalva, erro e explicação técnica, num lugar só */
     aviso(h("p",{class:"sub",text:"Como ler: \"Fato\" e \"Inferência\" são a classificação da própria IA. O RAC confere que cada trecho cita fatos do pacote e que os números existem neles; não confere se a classificação está certa. Interpretação escrita pela IA: o resumo pode juntar fatos e inferências. Recomendações: sugestões da IA, que não executa nada."}));

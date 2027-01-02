@@ -4831,8 +4831,25 @@ Família e da Casa.
 
 ### 2. O que estamos fazendo
 
-- PR próprio; CI e publicação são conferidos depois deste registro.
+- **Publicado e conferido:** PR #392 (CI verde, squash `e944cec`); site no ar com 2027-01-02.4.
 
 ### 3. O que vamos fazer
 
 - Validação do dono no iPhone.
+
+## 02/01/2027 · Resumo do RAC Hoje com uma informação por linha
+
+### 1. O que fizemos
+
+- Pedido do dono, com print: o resumo da IA era um parágrafo só, com datas no formato do banco. Agora é uma lista, uma informação por linha, com datas em dia/mês, no topo e na análise completa.
+- A ação `hoje.analise` da `rac-ia` passou a devolver o resumo em lista (mesma chamada, sem chamada a mais). O site também separa as análises já guardadas no aparelho.
+- Tema claro: o link e as últimas linhas perdiam leitura sobre a paisagem; corrigido e medido nas cinco cenas, nos dois temas.
+- Site 2027-01-02.5, sem migration.
+
+### 2. O que estamos fazendo
+
+- PR próprio; CI, publicação do site e da `rac-ia` são conferidos depois deste registro.
+
+### 3. O que vamos fazer
+
+- Conferir a primeira análise automática no formato novo.

@@ -320,6 +320,7 @@ html.logado.rt .rh-hero:not(.wk-hero) .rh-hero-resumo p{margin:4px 0 0}
 html.logado.rt .rh-selo-ia{background:var(--rt-accent-soft);color:var(--rt-accent);border-radius:6px}
 html.logado.rt .rh-link{color:var(--rt-accent);text-decoration:none}
 html.logado.rt .rh-link:hover{text-decoration:underline}
+html.logado.rt .rt-horizonte .rh-link{color:var(--rt-accent-hover)}
 html.logado.rt .rh-hero:not(.wk-hero) .rh-hero-acoes{top:0;right:0}
 html.logado.rt .rh-hero:not(.wk-hero) .rac-btn--sec,html.logado.rt .rh-hero:not(.wk-hero) .rac-btn--fantasma{background:var(--rt-surface-3);border-color:var(--rt-border);color:var(--rt-text)}
 html.logado.rt .rh-chip{background:var(--rt-surface-2);border:1px solid var(--rt-border);color:var(--rt-text-muted)}
@@ -336,6 +337,8 @@ html.logado.rt .rh-hero.rt-horizonte:not(.wk-hero){display:grid;grid-template-co
 html.logado.rt .rh-hero.rt-horizonte>*{position:relative;z-index:1}
 html.logado.rt .rh-hero.rt-horizonte>div:first-child{align-self:start;padding-right:52px}
 html.logado.rt .rh-hero.rt-horizonte:not(.wk-hero) .rh-hero-data,html.logado.rt .rh-hero.rt-horizonte:not(.wk-hero) .rh-hero-resumo{color:var(--rt-text)}
+/* com o resumo em linhas o texto desce até os morros: um véu da cor da página garante a leitura e deixa o céu livre */
+html.logado.rt .rh-hero.rt-horizonte:not(.wk-hero):has(.rh-linhas)::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,transparent 0,var(--rt-topo) 62%);pointer-events:none}
 html.logado.rt .rt-horizonte[data-momento="amanhecer"]{--rt-ceu:var(--rt-ceu-amanhecer);--rt-astro-y:66px;--rt-astro-x:18px}
 html.logado.rt .rt-horizonte[data-momento="dia"]{--rt-ceu:var(--rt-ceu-dia);--rt-astro-y:8px}
 html.logado.rt .rt-horizonte[data-momento="tarde"]{--rt-ceu:var(--rt-ceu-tarde);--rt-astro-y:66px;--rt-astro-x:18px}

@@ -4863,12 +4863,13 @@ Família e da Casa.
 - **X (Twitter):** a ferramenta não resolve sem usar a sessão do dono; caminhos no Documento 05, seção 7.
 - **Vigia de preços** (pedido do dono no mesmo dia: avisar da mudança de preço do que ele compra e das maiores mudanças dos mercados, com o mínimo de IA): leitura diária do catálogo do Confiança e das maiores promoções do Atacadão e do Sam's Club, aba Mudanças no Radar e novidades no resumo das 8h. Sem IA e sem consulta paga. Detalhe em `docs/radar.md`; motivos no registro de decisões, seção 50.
 - Duas revisões independentes (segurança e código). Corrigido antes de publicar: um código de barras com zeros à esquerda faria o banco recusar a página e travaria o vigia em todas as lojas; o resumo cheio cortava o aviso do mercado; oferta confirmada podia ganhar uma "provável" no lugar.
-- Migrations 124 e 125, função `radar` e site 2027-01-02.6 prontos no repositório, ainda não publicados.
+- Migrations 124 e 125, função `radar` e site 2027-01-02.6 publicados, com a autorização do dono.
 
 ### 2. O que estamos fazendo
 
-- **Pendente:** publicar na ordem banco (124) → site e função → agendamento (125). O dono autorizou a publicação; a 124 foi aplicada e conferida por leitura.
+- **Publicado e conferido em 02/01/2027:** 124 e 125 aplicadas; PR #394 (CI verde, squash `8bba5a3`); função `radar` v28 (execução 53347968201); site no ar com 2027-01-02.6; primeira leitura das três lojas completa e comparada, sem falha.
 
 ### 3. O que vamos fazer
 
-- A primeira leitura, que é só a base de comparação; e conferir o resumo das 8h do dia seguinte à segunda leitura: é o primeiro que pode trazer mudanças.
+- Conferir em 03/01/2027 a primeira leitura automática (5h) e o resumo das 8h, o primeiro que pode trazer mudanças.
+- Recomendação do agente, à espera do dono: farmácias (fralda e higiene), cinema em Sorocaba e ração na Cobasi (Documento 05, seção 7).

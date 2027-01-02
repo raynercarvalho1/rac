@@ -741,3 +741,11 @@ Pedido do dono, decidido numa rodada de perguntas. `supabase/123_inbox_regras.sq
 - **O aviso sai antes da ação, e regra com problema não silencia.** **Motivo:** agir antes poderia consumir o tempo da rodada e perder a notificação; e silêncio só é aceitável quando a ação de fato acontece.
 - **Casamento no banco, prévia no navegador.** As duas contas são iguais por teste. **Motivo:** a rotina filtra sem trazer a caixa inteira, e a prévia muda enquanto se digita.
 - **`CREATE` no Worker só com nome validado** em três camadas (tela, função, Worker), em UTF-7 modificado e primeiro nível; a lista fechada e o inspetor do pacote continuam recusando renomear e apagar pasta.
+
+## 50. Vigia de preços: foto diária do catálogo, comparada em casa (02/01/2027)
+Pedido do dono: avisar da mudança de preço do que ele compra e das maiores mudanças na base dos mercados, com o mínimo de IA. `supabase/124_radar_vigia.sql`, `supabase/125_radar_vigia_agenda.sql`, `supabase/functions/radar/varredura.ts`, `js/radar-precos.js`.
+- **Nada de ferramenta nova.** Avaliadas no GitHub: changedetection.io, PriceBuddy e PriceGhost. Gratuitas, mas exigem um servidor ligado o tempo todo, vigiam página por página e não sabem o que a casa compra. **Motivo:** o cron e a função que o RAC já tem fazem o mesmo sem custo, sem servidor e sem IA.
+- **Ler o catálogo por categoria, e não produto a produto.** Cerca de 70 páginas por dia cobrem 13 mil produtos. **Motivo:** 224 dos 317 produtos vêm do Confiança; uma consulta por produto seria mais pedido, veria menos e contaria à loja o que a casa compra.
+- **A mudança nasce no banco, no mesmo comando que grava a página.** **Motivo:** repetir uma página nunca cria mudança falsa.
+- **Um push por dia.** **Motivo:** o mercado muda centenas de preços por dia; aviso por mudança viraria ruído. O resumo das 8h já existia.
+- **Atacadão e Sam's Club só nas maiores promoções.** **Motivo:** a resposta deles é pesada (cerca de 530 KB por 50 produtos). Dá para ampliar se fizer falta.

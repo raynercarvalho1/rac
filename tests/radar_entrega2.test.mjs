@@ -310,9 +310,9 @@ test("094 no Postgres: o servidor grava loja, oferta, preço e alerta; casa só 
 test("ligações: a rodada chama o catálogo; o aviso antigo ignora as lojas de catálogo; resumo pela rotina; loja de catálogo fora da coleta genérica; sem IA", () => {
   const idx = ler("supabase/functions/radar/index.ts"), rot = ler("supabase/functions/radar/rotina.ts"), con = ler("supabase/functions/radar/consulta.ts"), cat = ler("supabase/functions/radar/catalogo.ts");
   assert.match(rot, /catalogoDaRotina\(uid, c\.catalogo\)/);
-  assert.match(idx, /corpo\.tipo !== "rodada" && corpo\.tipo !== "resumo"/);
+  assert.match(idx, /corpo\.tipo !== "rodada" && corpo\.tipo !== "resumo" && corpo\.tipo !== "varredura"/);
   assert.match(idx, /resumoDoDono\(d, catalogo\(d\)\)/);
-  assert.match(idx, /HOSTS_CATALOGO\.includes\(l\.dominio\)/, "o aviso antigo não repete o da Entrega 2");
+  assert.match(idx, /HOSTS_VIGIA\.includes\(l\.dominio\)/, "o aviso antigo não repete o da Entrega 2");
   assert.match(idx, /coleta_permitida: false/, "o leitor genérico de páginas não lê as lojas de catálogo");
   for (const t of [idx, con, cat]) assert.ok(!/anthropic|rac-ia|racIA/i.test(semComent(t)), "sem IA");
   assert.ok(!/[^_]cep_padrao|"radar_config"/.test(semComent(idx + con + cat)), "a função não lê o CEP");

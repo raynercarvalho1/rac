@@ -15,10 +15,10 @@ import { resolverNome } from "./dns.ts";
 import { cotaDoProvedor, descobrir, expandir, prepararGravacao, usoDescoberta, type BancoDesc, type CandRow, type Contexto as ContextoDescoberta, type UltimaObs } from "./descoberta.ts";
 import { chaveObservacao } from "./ofertas.ts";
 import { pushPara, type BancoPush, type Destinos } from "./push.ts";
-import { rodadaDoDono } from "./rotina.ts";
+import { diaEmSaoPaulo, rodadaDoDono } from "./rotina.ts";
 import { lerJson, lerPagina, type Deps } from "./ssrf.ts";
-import { HOSTS_CATALOGO } from "./catalogo.ts";
 import { resumoDoDono, type BancoCatalogo, type CtxCatalogo } from "./consulta.ts";
+import { HOSTS_VIGIA, varredura, type BancoVigia, type Linha, type Varredura } from "./varredura.ts";
 
 const ORIGENS = ["https://raynercarvalho.com.br", "https://www.raynercarvalho.com.br", "https://raynercarvalho1.github.io"];
 const origemPermitida = (o: string | null) => (o && (ORIGENS.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) ? o : ORIGENS[0]);
@@ -74,7 +74,7 @@ function bancoAvisosSupabase(adm: Adm): BancoAvisos {
     },
     async ofertas(uid) { /* as ofertas das lojas de catálogo (Entrega 2) têm o aviso próprio (consulta.ts): ficam fora deste, para nunca avisar duas vezes */
       const [os, ls] = await Promise.all([ler<{ loja_id: string }[]>(adm.from("radar_ofertas").select("id,item_id,loja_id,situacao,equivalencia,vendedor").eq("dono", uid), "radar_ofertas"), ler<{ id: string; dominio: string | null }[]>(adm.from("radar_lojas").select("id,dominio").eq("dono", uid), "radar_lojas")]);
-      const cat = new Set(ls.filter((l) => l.dominio && HOSTS_CATALOGO.includes(l.dominio)).map((l) => l.id));
+      const cat = new Set(ls.filter((l) => l.dominio && HOSTS_VIGIA.includes(l.dominio)).map((l) => l.id));
       return os.filter((o) => !cat.has(o.loja_id)) as never;
     },
     itens: (uid) => ler(adm.from("radar_itens").select("id,nome").eq("dono", uid).eq("ativo", true), "radar_itens"),
@@ -142,13 +142,29 @@ function bancoDescobertaSupabase(adm: Adm): BancoDesc {
 
 /* Entrega 2 (094): consulta dos catálogos, ofertas, preços e alertas. O service_role só tem os GRANTs da 047/093/094 (o resto é recusado pelo banco). */
 const emLotes = <T>(l: T[], n = 200) => { const o: T[][] = []; for (let i = 0; i < l.length; i += n) o.push(l.slice(i, i + n)); return o; };
-function bancoCatalogoSupabase(adm: Adm): BancoCatalogo {
+function bancoCatalogoSupabase(adm: Adm): BancoVigia {
   const unico = async (q: PromiseLike<{ data: { id: string } | null; error: ErroPg }>, nome: string) => { const { data, error } = await q; if (error || !data) throw erroDoBanco(nome, error); return data.id; };
   const varios = async <T>(ids: string[], f: (lote: string[]) => PromiseLike<{ data: T[] | null; error: ErroPg }>, nome: string) => { const out: T[] = []; for (const l of emLotes(ids)) out.push(...await ler<T[]>(f(l), nome)); return out; };
   return {
+    /* vigia de preços (124): a foto e as mudanças só são escritas por radar_catalogo_gravar; aqui só se lê e se guarda o ponto em que a varredura parou */
+    async varredura(uid, loja, dia) { const { data, error } = await adm.from("radar_varreduras").select("loja,dia,cursor,paginas,linhas,mudancas,falhas,parada,iniciada_em,terminada_em,comparada_em").eq("dono", uid).eq("loja", loja).eq("dia", dia).maybeSingle(); if (error) throw erroDoBanco("radar_varreduras(ler)", error); return (data as Varredura | null) ?? null; },
+    async salvarVarredura(uid, v) { const { error } = await adm.from("radar_varreduras").upsert({ ...v, dono: uid }, { onConflict: "dono,loja,dia" }); if (error) throw erroDoBanco("radar_varreduras(salvar)", error); },
+    async gravarPagina(uid, loja, linhas) { const { data, error } = await adm.rpc("radar_catalogo_gravar", { p_dono: uid, p_loja: loja, p_linhas: linhas }); if (error || !data) throw erroDoBanco("radar_catalogo_gravar", error); const r = data as { linhas?: number; mudancas?: number }; return { linhas: Number(r.linhas) || 0, mudancas: Number(r.mudancas) || 0 }; },
+    async foto(uid, loja, desde) {
+      const out: Linha[] = []; for (let de = 0; de < 30000; de += 1000) { const l = await ler<Linha[]>(adm.from("radar_catalogo").select("codigo,nome,marca,ean,url,por_kg,peso_kg,preco,preco_normal,preco_clube,disponivel").eq("dono", uid).eq("loja", loja).gte("visto_em", desde).order("codigo").range(de, de + 999), "radar_catalogo(foto)"); out.push(...l); if (l.length < 1000) break; }
+      return out;
+    },
+    async eanDasNotas(uid) { const { data, error } = await adm.rpc("radar_ean_das_notas", { p_dono: uid }); if (error) throw erroDoBanco("radar_ean_das_notas", error); return Number(data) || 0; },
+    async limpar(uid) { const { error } = await adm.rpc("radar_vigia_limpar", { p_dono: uid }); if (error) throw erroDoBanco("radar_vigia_limpar", error); },
+    mudancasFortes: (uid, desde) => ler(adm.from("radar_mudancas").select("nome,loja,de,para,pct").eq("dono", uid).gte("em", desde).or("pct.lte.-20,pct.gte.20").order("pct").limit(1000), "radar_mudancas(resumo)"),
+    async aConferir(uid, desde) {
+      const as = await ler<{ oferta_id: string }[]>(adm.from("radar_alertas").select("oferta_id").eq("dono", uid).eq("tipo", "tela").gte("criado_em", desde).limit(1000), "radar_alertas(conferir)");
+      return (await varios<{ id: string }>([...new Set(as.map((a) => a.oferta_id))], (l) => adm.from("radar_ofertas").select("id").eq("dono", uid).eq("equivalencia", "provavel").in("id", l), "radar_ofertas(conferir)")).length;
+    },
+    ultimasLeituras: (uid) => ler(adm.from("radar_varreduras").select("loja,dia,parada").eq("dono", uid).not("terminada_em", "is", null).order("dia", { ascending: false }).limit(60), "radar_varreduras(leituras)"),
     async pushLigado(uid) { const { data, error } = await adm.from("pessoal").select("valor").eq("user_id", uid).eq("chave", "radar-config").maybeSingle(); if (error) throw erroDoBanco("pessoal(radar-config)", error); return configPadrao(data?.valor).push && (await notifPermitido(adm, uid, "alertas")); },   // e a Central de Notificações (096)
     async itens(uid) {
-      const out: unknown[] = []; for (let de = 0; de < 5000; de += 1000) { const l = await ler<unknown[]>(adm.from("radar_itens").select("id,nome,marca,gtin,medida_valor,medida_unidade,qtd_embalagem,venda_por_kg,identificacao,prioridade_manual,prioridade_sugerida,preco_alvo,proxima_consulta_em,removido_em,ativo").eq("dono", uid).is("removido_em", null).order("id").range(de, de + 999), "radar_itens(catalogo)"); out.push(...l); if (l.length < 1000) break; }
+      const out: unknown[] = []; for (let de = 0; de < 5000; de += 1000) { const l = await ler<unknown[]>(adm.from("radar_itens").select("id,nome,marca,gtin,medida_valor,medida_unidade,qtd_embalagem,venda_por_kg,identificacao,prioridade_manual,prioridade_sugerida,preco_alvo,proxima_consulta_em,removido_em,ativo,origem").eq("dono", uid).is("removido_em", null).order("id").range(de, de + 999), "radar_itens(catalogo)"); out.push(...l); if (l.length < 1000) break; }
       return out as never;
     },
     async pagos(uid) {
@@ -157,10 +173,10 @@ function bancoCatalogoSupabase(adm: Adm): BancoCatalogo {
       for (const o of l) { if (!o.item_id) continue; const x = m.get(o.item_id), g = Number(o.gasto_total) || 0; if (!x || g > x.g) m.set(o.item_id, { ultimo_preco: o.ultimo_preco == null ? null : Number(o.ultimo_preco), unidade: o.unidade, g }); }
       return m as never;
     },
-    lojas: (uid) => ler(adm.from("radar_lojas").select("id,dominio").eq("dono", uid), "radar_lojas(catalogo)"),
+    lojas: (uid) => ler(adm.from("radar_lojas").select("id,nome,dominio").eq("dono", uid), "radar_lojas(catalogo)"),
     criarLoja: (uid, f) => unico(adm.from("radar_lojas").insert({ dono: uid, nome: f.nome, dominio: f.host, tipo: f.tipo, fonte_padrao: "api", coleta_permitida: false, frete_calculavel: false, ativa: true,
-      observacoes: "Catálogo público (VTEX) consultado pela rotina do Radar (Entrega 2). Preço do site; entrega à parte." }).select("id").single(), "radar_lojas(criar)"),
-    ofertas: (uid, ids) => varios(ids, (l) => adm.from("radar_ofertas").select("id,item_id,loja_id,url,equivalencia,situacao").eq("dono", uid).in("item_id", l), "radar_ofertas(catalogo)"),
+      observacoes: "Catálogo público consultado pela rotina do Radar. Preço do site; entrega à parte." }).select("id").single(), "radar_lojas(criar)"),
+    ofertas: (uid, ids) => varios(ids, (l) => adm.from("radar_ofertas").select("id,item_id,loja_id,url,equivalencia,situacao,codigo_loja").eq("dono", uid).in("item_id", l), "radar_ofertas(catalogo)"),
     criarOferta: (uid, o) => unico(adm.from("radar_ofertas").insert({ ...o, dono: uid }).select("id").single(), "radar_ofertas(criar)"),
     async atualizarOferta(uid, id, c) { const { error } = await adm.from("radar_ofertas").update(c).eq("dono", uid).eq("id", id); if (error) throw erroDoBanco("radar_ofertas(atualizar)", error); },
     async ultimosPrecos(uid, ids) {
@@ -168,7 +184,7 @@ function bancoCatalogoSupabase(adm: Adm): BancoCatalogo {
       const m = new Map<string, typeof l[number]>(); for (const p of l) if (!m.has(p.oferta_id)) m.set(p.oferta_id, p); return [...m.values()];
     },
     gravarPreco: (uid, p) => unico(adm.from("radar_precos").insert({ ...p, dono: uid, fonte: "coleta", modalidade: "a_vista", meio: "outro", frete_situacao: "desconhecido", frete_valor: null, frete_cep_padrao: false, taxas: 0, desconto: 0 }).select("id").single(), "radar_precos(catalogo)"),
-    ultimosAlertas: (uid, ids) => varios(ids, (l) => adm.from("radar_alertas").select("oferta_id,preco,criado_em").eq("dono", uid).in("oferta_id", l).order("criado_em", { ascending: false }).limit(2000), "radar_alertas(ultimos)"),
+    ultimosAlertas: (uid, ids) => varios(ids, (l) => adm.from("radar_alertas").select("oferta_id,preco,criado_em").eq("dono", uid).in("oferta_id", l).neq("motivo", "subiu").order("criado_em", { ascending: false }).limit(2000), "radar_alertas(ultimos)"),
     gravarAlerta: (uid, a) => unico(adm.from("radar_alertas").insert({ ...a, dono: uid }).select("id").single(), "radar_alertas(gravar)"),
     async marcarEnviados(uid, ids, quando) { for (const l of emLotes(ids)) { const { error } = await adm.from("radar_alertas").update({ enviado_em: quando }).eq("dono", uid).in("id", l).is("enviado_em", null); if (error) throw erroDoBanco("radar_alertas(enviado)", error); } },
     pendentes: (uid, desde) => ler(adm.from("radar_alertas").select("id,item_id,oferta_id,tipo,motivo,pct,preco,referencia,criado_em").eq("dono", uid).is("enviado_em", null).in("tipo", ["imediato", "resumo"]).gte("criado_em", desde).limit(200), "radar_alertas(pendentes)"),
@@ -230,7 +246,7 @@ Deno.serve(async (req) => {
       const { data: ok, error: erroRpc } = await adm.rpc("rac_rotina_ok", { segredo: senha });
       if (erroRpc) throw erroDoBanco("rac_rotina_ok", erroRpc);
       if (ok !== true) return json({ ok: false, erro: "nao_autenticado" }, 401);
-      if (corpo.tipo !== "rodada" && corpo.tipo !== "resumo") return json({ ok: false, erro: "entrada_invalida" }, 400);
+      if (corpo.tipo !== "rodada" && corpo.tipo !== "resumo" && corpo.tipo !== "varredura") return json({ ok: false, erro: "entrada_invalida" }, 400);
       etapa = "rotina_listar_donos";
       const [a, m] = await Promise.all([adm.from("radar_lojas").select("dono"), adm.from("membros").select("membro")]);
       if (a.error) throw erroDoBanco("radar_lojas(donos)", a.error);
@@ -242,6 +258,13 @@ Deno.serve(async (req) => {
       if (corpo.tipo === "resumo") { /* resumo das 8h (cron radar-resumo, 094): só o dono, nunca a casa */
         const resultado: Record<string, unknown> = {};
         for (const d of donos) { etapa = "rotina_resumo_" + d.slice(0, 8); try { resultado[d.slice(0, 8)] = await resumoDoDono(d, catalogo(d)); } catch (e) { resultado[d.slice(0, 8)] = { erro: String((e as Error)?.message ?? e).slice(0, 160) }; console.error(JSON.stringify(registroDeErro("resumo", e))); } }
+        return json({ ok: true, resultado });
+      }
+      if (corpo.tipo === "varredura") { /* vigia de preços (cron radar-varredura, 125): uma fatia por chamada, sem IA e sem aviso (o aviso é o resumo das 8h) */
+        const resultado: Record<string, unknown> = {};
+        for (const d of donos) { etapa = "rotina_varredura_" + d.slice(0, 8);
+          try { resultado[d.slice(0, 8)] = await varredura(d, { banco: bancoCat, agora: () => Date.now(), dia: diaEmSaoPaulo(Date.now()), lerJson: (u, dom, rb, cab) => lerJson(u, dom, deps, rb, cab) }); }
+          catch (e) { resultado[d.slice(0, 8)] = { erro: String((e as Error)?.message ?? e).slice(0, 160) }; console.error(JSON.stringify(registroDeErro("varredura", e))); } }
         return json({ ok: true, resultado });
       }
       etapa = "rotina_rodada";

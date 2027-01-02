@@ -235,7 +235,7 @@ A Edge Function `radar` aparece como ACTIVE, versão Supabase 20, no inventário
 - **Tela (`js/radar-precos.js`):** Hoje mostra "Abaixo do que você pagou" (uma oferta por produto, maior queda primeiro, com "Conferir" ou "Mesmo produto"); a ficha ganhou "Ofertas nas lojas" (preço, comparação, preço anterior, "Abrir na loja", "É este produto" / "Não é"); Alertas mostra o histórico (enviado, aguardando, só na tela) e as regras; Ajustes mostra as lojas consultadas e quantos produtos ficam sem consulta por falta de medida. Núcleo: `rdiOfertas`, `rdiAbaixo`, `rdiTextoAlerta`, `RDI_TIPO_ALERTA`.
 - **Banco: `supabase/094_radar_entrega2.sql`.** `radar_alertas` (escrita só pelo servidor; dono e casa só leem; "mfa"; sem anon; um alerta por preço; backup e catálogo `dep:"094"`); ao servidor, só o mínimo: criar a loja de catálogo, criar a oferta e atualizar vendedor e código (nunca a equivalência), agendar `proxima_consulta_em` e gravar/marcar alertas; os dois agendamentos. **Aplicada em 15/12/2026.** A **`095_radar_sem_cep.sql`** retira o `select (dono, cep_padrao)` de `radar_config` que a 094 dava ao servidor (sem uso: o CEP não muda o preço lido).
 - **Publicação da função:** workflow manual `.github/workflows/radar-publicar.yml` (só main, CLI com versão exata, testes antes e sem segredo, Environment `supabase-producao`).
-- **Confiança:** continua sem fonte. O site (Oracle Commerce) não tem sitemap de produtos, a página inicial não traz links de produto e a lista pública do catálogo respondeu 400; a busca é proibida no `robots.txt`. Fica com o histórico das notas (detalhe em `docs/radar-fontes.md`).
+- **Confiança:** ficou sem fonte nesta entrega. **Ligado em 02/01/2027** pelo vigia de preços (abaixo).
 
 ## Entrega 3 — lista da semana e busca geral sob demanda (15/12/2026)
 
@@ -258,3 +258,39 @@ A Edge Function `radar` aparece como ACTIVE, versão Supabase 20, no inventário
 - **Título do anúncio sem banco novo** (`NUCLEO.rdiTituloDoLink`): o último trecho do link da loja, sem o `/p` e sem o código numérico (ex.: "Feijao carioca emporio sao joao pacote 1kg"). Sem acento, porque vem do link.
 - **Entrada pela aba Hoje:** aviso "N ofertas para confirmar" com o botão "Confirmar ofertas" (some quando a fila acaba).
 - Dono e Fernanda usam igual (Q6). A gravação é a mesma da ficha (`rpzEquivGravar`), e a evidência registra "fila Confirmar ofertas". **Sem migration e sem mudança na função.** Site `2026-12-16.1`.
+
+## Vigia de preços (02/01/2027)
+
+**Pedido do dono:** verificar de tempos em tempos a mudança de preço e avisar, pelo que ele compra e pelas maiores mudanças na base dos mercados, gastando o mínimo de IA. **Resultado: zero IA e zero consulta paga.** Tudo é regra, no banco e na função que já existiam.
+
+**O que lê** (`supabase/functions/radar/varredura.ts`)
+- **Confiança (Sorocaba):** o catálogo inteiro, uma vez por dia, por categoria (17 categorias, cerca de 70 páginas de 250 produtos; 13.861 produtos em 02/01/2027).
+- **Atacadão e Sam's Club:** as 250 maiores promoções do dia. Baixar tudo custaria centenas de páginas pesadas por dia.
+- Nenhuma consulta leva o que a casa compra: a loja vê só alguém folheando categorias. A comparação é feita no nosso lado.
+
+**Como roda:** o cron `radar-varredura` (`*/6 8-9 * * *` UTC, das 5h às 6h54 de Brasília) chama a função com `{tipo:"varredura"}`. Cada chamada faz uma fatia: lê páginas de uma loja por até 90 s, ou compara uma loja já lida. O ponto de parada fica em `radar_varreduras`. Recusa da loja (401, 403, 429, 503 ou robots.txt) para aquela loja no dia, sem contorno; falha passageira tenta de novo até 4 vezes; página que responde sem nenhum produto reconhecido vira `formato_mudou`, e não "li e não havia nada". Produto fora do padrão é descartado antes do banco (`sanear`), e falha de banco conta como falha do dia: um item estranho nunca trava a leitura das outras lojas.
+
+**O que guarda** (migration `124`; só o servidor escreve, dono e casa leem; fora do backup, porque é dado público refeito todo dia)
+- `radar_catalogo`: a foto de hoje, com o preço de agora, o "de", o do Clube (só se menor) e o de antes da última mudança.
+- `radar_mudancas`: mudanças de 5% e R$ 0,10 ou mais, por 90 dias.
+- `radar_varreduras`: quando cada loja foi lida, quanto e por que parou.
+
+**O que compara:** a oferta já ligada a um produto é seguida pelo código da loja. Sem oferta, procura pelas regras da Entrega 2 (EAN confirma; medida e palavras dão "provável"). Produto por kg compara o quilo (preço ÷ peso do anúncio).
+**Código de barras pelas notas:** `radar_ean_das_notas` preenche o EAN do produto quando a nota liga um único código válido a um único produto. Antes, nenhum dos 317 produtos tinha EAN, e por isso nenhum aviso saía. Produto sem medida que só dá para achar por esse código (ex.: de farmácia) não entra na busca da rotina no Atacadão e no Sam's Club; só o vigia o compara, aqui dentro.
+
+**O que avisa:** nada novo no horário; tudo entra no resumo das 8h, num push só.
+1. O que você compra: baixou ou subiu 10% ou mais (5% no Urgente) e R$ 0,50 ou mais desde a leitura anterior (motivos `caiu` e `subiu`). Vale também para prioridade Baixa; a regra "Baixa só na tela" continua para a comparação com o que você pagou. *Interpretação do agente do pedido de 02/01/2027.*
+2. No mercado inteiro: as 3 maiores quedas (20% e R$ 2,00 ou mais) e quantas altas fortes houve.
+3. Quantas ofertas esperam conferência. Push com nome de produto continua só para oferta confirmada.
+4. Se o Confiança ficar 2 dias sem leitura completa, o resumo diz.
+
+**Tela:** aba **Mudanças** (`#radar/mudancas`): Baixou ou Subiu, por loja; No que você compra, No mercado inteiro e Em promoção agora. Em Hoje, o indicador "Mudou de preço".
+
+**Limites**
+- A 1ª leitura é só a base de comparação; mudança aparece a partir da 2ª.
+- O preço é o do site. Entrega à parte; a loja física pode ter outro. Estoque do Confiança não é informado.
+- O servidor do Confiança recusa o nosso User-Agent comprido; usamos o curto (`RAC-Radar/1.0`), que continua dizendo quem somos. Os termos de uso do site não foram lidos.
+- **Estado em 02/01/2027:** 124 aplicada e conferida; faltam o site, a função e a 125, nesta ordem.
+- Teto de tempo da função: 150 s por chamada e 2 s de processamento; por isso as fatias e o índice por palavra.
+
+Testes: `tests/radar_vigia.test.mjs`. Agendamento: `supabase/125_radar_vigia_agenda.sql`.

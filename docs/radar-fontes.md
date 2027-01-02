@@ -75,10 +75,16 @@ Decisão do dono: cada rede só vira fonte depois deste teste; a que não puder 
 | Atacadão | www.atacadao.com.br | permite | VTEX | API pública de catálogo: produtos com preço e EAN, sem login | **lê preço** |
 | Carrefour (Mercado) | mercado.carrefour.com.br | permite | VTEX | a API respondeu com desafio anti-robô (503) | **sem fonte** (não contornar) |
 | Pão de Açúcar | www.paodeacucar.com | permite | Next.js | sem dado estruturado de produto na página inicial | **sem fonte** (estudar a busca pública na Entrega 2) |
-| Confiança | www.confianca.com.br (institucional) | permite | desconhecida | o domínio da loja online (`confiancadelivery.com.br`) não respondeu; o institucional não traz produto | **sem fonte** até achar o endereço da loja online |
+| Confiança | www.confianca.com.br | permite (menos `/search` e `Nrpp=`) | Oracle Commerce | lista e produto por `/ccstore/v1/products`, sem login (02/01/2027) | **lê preço, promoção, Clube e EAN**; ligado no vigia de preços |
 | Assaí | www.assai.com.br | permite | desconhecida | sem loja online própria (vende por aplicativos de entrega) | **sem fonte** |
 | Chicarolli | — | — | — | o domínio `chicarolli.com.br` não existe (ENOTFOUND) | **sem fonte** |
 
+- **Confiança, resolvido em 02/01/2027** (substitui a conclusão "sem fonte" abaixo; ligado no mesmo dia pelo vigia de preços, `docs/radar.md`): a loja de Sorocaba responde em `GET /ccstore/v1/products` com o cabeçalho `x-ccsite: ConfiancaSorocaba`.
+  - **Por código:** `?productIds=207918,213020&continueOnMissingProduct=true&fields=...`. **Por categoria:** `?categoryId=g_cafes_e_chas&limit=250&offset=0&fields=...` (ex.: 250 itens em cerca de 70 KB). **Por EAN:** `/ccstore/v1/skus?q=barcode eq "<EAN>"`.
+  - **Campos:** `childSKUs.barcode` (EAN), `childSKUs.listPrices` (normal) e `childSKUs.salePrices` (promoção), cada um com `DefaultPriceListSorocaba` e `ClubPriceListSorocaba` (Clube).
+  - **Conferência:** 60 de 60 cafés com o mesmo preço da tela; os 2.499 primeiros produtos lidos têm EAN; respondeu 200 também a partir do Supabase (`pg_net`).
+  - **Armadilha:** o preço embutido na página da categoria (`sku.activePrice`) ignora promoção e Clube; errou em 21 de 60.
+  - **Limites:** o `robots.txt` proíbe `/search` e `Nrpp=`, que não são usados; os termos de uso do site não foram lidos; produto de peso (fruta, carne) tem na loja online outro código e outro EAN que os da nota, e casa só pelo nome.
 - **Confiança, investigação de 15/12/2026** (o dono confirmou que a loja online é o próprio `www.confianca.com.br`; jobs `sondar` do PR #276): `robots.txt` permite a página inicial e proíbe carrinho, checkout, perfil, listas e **qualquer busca** (`*/search`, `*Nrpp=*`); a plataforma é Oracle Commerce; o sitemap declarado vem vazio (0 endereços); a página inicial (≈5 MB) não traz links de produto nem dado estruturado; a lista pública do catálogo (`/ccstore/v1/products`) respondeu **400**. **Situação: sem fonte**, sem contorno; fica com o histórico das notas. O CEP do dono não foi enviado em nenhum teste.
 
   **Fatos:** Sam's Club e Atacadão devolvem preço e EAN pela API pública de catálogo VTEX, liberada no robots.txt. **Hipótese a conferir na Entrega 2:** o preço da API pode ser o de uma loja padrão, e não o da loja da cidade do dono (as redes VTEX costumam regionalizar por CEP); a Entrega 2 confere isso antes de comparar. **O Confiança** (≈70% do gasto) e o **Chicarolli** precisam do endereço da loja online, se existir; sem ele ficam só com o histórico.

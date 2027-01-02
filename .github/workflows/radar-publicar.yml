@@ -43,7 +43,7 @@ jobs:
       - name: Testes da função (sem segredo)
         run: |
           npm install --no-save --no-package-lock @electric-sql/pglite@0.5.10
-          node --test tests/radar_entrega2.test.mjs tests/radar_servidor.test.mjs tests/radar_lote3.test.mjs tests/radar_service_role.test.mjs
+          node --test tests/radar_entrega2.test.mjs tests/radar_vigia.test.mjs tests/radar_servidor.test.mjs tests/radar_lote3.test.mjs tests/radar_service_role.test.mjs
 
   publicar:
     needs: verificar

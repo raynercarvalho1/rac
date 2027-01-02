@@ -4853,3 +4853,22 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - Conferir a primeira análise automática no formato novo.
+
+## 02/01/2027 · Vigia de preços no Radar, e o estudo da ferramenta para sites sem API
+
+### 1. O que fizemos
+
+- **Ferramenta estudada** (`kalil0321/reverse-api-engineer`, v0.23.0): código e documentação lidos; instalada fora do repositório e só ensaiada (`--dry-run`). A geração completa não foi executada; o método foi aplicado à mão.
+- **Confiança deixou de ser "sem fonte":** preço, promoção, Clube e EAN de Sorocaba, iguais à tela em 60 de 60 produtos, e resposta 200 também a partir do Supabase (`docs/radar-fontes.md`).
+- **X (Twitter):** a ferramenta não resolve sem usar a sessão do dono; caminhos no Documento 05, seção 7.
+- **Vigia de preços** (pedido do dono no mesmo dia: avisar da mudança de preço do que ele compra e das maiores mudanças dos mercados, com o mínimo de IA): leitura diária do catálogo do Confiança e das maiores promoções do Atacadão e do Sam's Club, aba Mudanças no Radar e novidades no resumo das 8h. Sem IA e sem consulta paga. Detalhe em `docs/radar.md`; motivos no registro de decisões, seção 50.
+- Duas revisões independentes (segurança e código). Corrigido antes de publicar: um código de barras com zeros à esquerda faria o banco recusar a página e travaria o vigia em todas as lojas; o resumo cheio cortava o aviso do mercado; oferta confirmada podia ganhar uma "provável" no lugar.
+- Migrations 124 e 125, função `radar` e site 2027-01-02.6 prontos no repositório, ainda não publicados.
+
+### 2. O que estamos fazendo
+
+- **Pendente:** publicar na ordem banco (124) → site e função → agendamento (125). A aplicação da 124 foi bloqueada pelo modo automático da sessão e espera a liberação do dono.
+
+### 3. O que vamos fazer
+
+- A primeira leitura, que é só a base de comparação; e conferir o resumo das 8h do dia seguinte à segunda leitura: é o primeiro que pode trazer mudanças.

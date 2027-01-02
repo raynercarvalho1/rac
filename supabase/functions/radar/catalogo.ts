@@ -22,7 +22,7 @@ export const RESULTADOS_POR_BUSCA = 10;
 export type Item = {
   id: string; nome: string; marca?: string | null; gtin?: string | null; medida_valor?: number | string | null; medida_unidade?: string | null;
   qtd_embalagem?: number | null; venda_por_kg?: boolean | null; identificacao?: string | null; prioridade_manual?: string | null; prioridade_sugerida?: string | null;
-  preco_alvo?: number | string | null; proxima_consulta_em?: string | null; removido_em?: string | null; ativo?: boolean | null;
+  preco_alvo?: number | string | null; proxima_consulta_em?: string | null; removido_em?: string | null; ativo?: boolean | null; origem?: string | null;
 };
 
 /* prioridade efetiva: a do dono vale; sem ela, a sugerida (que nunca é Urgente); sem nada, Normal — igual a NUCLEO.rdiEfetiva */
@@ -38,12 +38,15 @@ export function consultavel(i: Item): boolean {
   if (i.removido_em || i.ativo === false || prioridade(i) === "pausada") return false;
   return !!(gtinValido(i.gtin) || i.venda_por_kg || (Number(i.medida_valor) > 0 && (i.medida_unidade === "g" || i.medida_unidade === "ml")));
 }
-export const gtinValido = (g: unknown): string | null => { const s = String(g ?? "").replace(/\D/g, ""); return /^\d{8}$|^\d{12,14}$/.test(s) ? s.replace(/^0+(?=\d{8})/, "") : null; };
+/* forma única do código de barras (8, 12, 13 ou 14 números): sem os zeros de enchimento, mas nunca com 9 a 11 números, que o banco recusa ("0049000006346" → "049000006346") */
+export const gtinValido = (g: unknown): string | null => { const s = String(g ?? "").replace(/\D/g, ""); if (!/^\d{8}$|^\d{12,14}$/.test(s)) return null; const c = s.replace(/^0+(?=\d{8})/, ""); return c.length > 8 && c.length < 12 ? c.padStart(12, "0") : c; };
+/* o que pode ser procurado no site de uma loja: produto das compras que só dá para achar pelo código de barras da nota (sem medida, ex.: de farmácia) fica fora; o vigia o compara em casa */
+const procuravel = (i: Item) => i.origem !== "comprado" || consultavel({ ...i, gtin: null });
 
 /* os devidos agora, por prioridade e pela consulta mais antiga; no máximo `limite` por rodada (o resto fica para a próxima) */
 export function devidos(itens: Item[], agora: number, limite = LIMITE_ITENS_RODADA): Item[] {
   const ordem = (p: Prioridade) => PRIORIDADES.indexOf(p);
-  return itens.filter((i) => consultavel(i) && (!i.proxima_consulta_em || Date.parse(i.proxima_consulta_em) <= agora))
+  return itens.filter((i) => consultavel(i) && procuravel(i) && (!i.proxima_consulta_em || Date.parse(i.proxima_consulta_em) <= agora))
     .sort((a, b) => ordem(prioridade(a)) - ordem(prioridade(b)) || (Date.parse(a.proxima_consulta_em ?? "") || 0) - (Date.parse(b.proxima_consulta_em ?? "") || 0) || a.id.localeCompare(b.id))
     .slice(0, limite);
 }
@@ -71,11 +74,12 @@ export function urlBusca(f: FonteCatalogo, i: Item): string {
 /* ---------- leitura da resposta VTEX ---------- */
 export type Candidato = {
   produto_id: string; nome: string; marca: string | null; ean: string | null; url: string; vendedor_id: string | null; vendedor: string | null;
-  preco: number; disponivel: boolean; unidade: "un" | "kg"; multiplicador: number;
+  preco: number; disponivel: boolean; unidade: "un" | "kg"; multiplicador: number; normal?: number | null;
 };
 /* um candidato por produto: o vendedor padrão do site (ou o primeiro com preço). A API pública de catálogo devolve só o preço padrão do site,
    mesmo com regionId (conferido em 15/12/2026 no Atacadão e no Sam's Club): o preço da loja da região não é lido, e a tela diz isso.
    Preço VTEX: `Price` vale por `measurementUnit` (por kg nos a granel); o SKU custa Price × unitMultiplier (FullSellingPrice). */
+const precoNormal = (v: unknown, mult: number): number | null => { const n = Math.round(Number(v) * mult * 100) / 100; return n > 0 && n < 100000 ? n : null; };   // o preço "de", quando a loja informa
 export function candidatosVtex(json: unknown, f: FonteCatalogo): Candidato[] {
   const out: Candidato[] = [];
   for (const p of Array.isArray(json) ? json.slice(0, 50) : []) {
@@ -89,7 +93,7 @@ export function candidatosVtex(json: unknown, f: FonteCatalogo): Candidato[] {
     out.push({
       produto_id: String(p.productId ?? "").slice(0, 40), nome: String(p.productName ?? "").slice(0, 200), marca: p.brand ? String(p.brand).slice(0, 80) : null,
       ean: gtinValido(it.ean), url: link, vendedor_id: s.sellerId ? String(s.sellerId).slice(0, 80) : null, vendedor: s.sellerName ? String(s.sellerName).slice(0, 120) : null,
-      preco, disponivel: Number(s.commertialOffer.AvailableQuantity) > 0, unidade: un === "kg" ? "kg" : "un", multiplicador: mult,
+      preco, disponivel: Number(s.commertialOffer.AvailableQuantity) > 0, unidade: un === "kg" ? "kg" : "un", multiplicador: mult, normal: precoNormal(s.commertialOffer.ListPrice, un === "kg" ? 1 : mult),
     });
   }
   return out;
@@ -137,7 +141,7 @@ export function precoComparavel(i: Item, c: Candidato): number | null {
 }
 
 /* ---------- decisão do aviso (Q7, Q10, Q15) ---------- */
-export type Decisao = { tipo: "imediato" | "resumo" | "tela"; motivo: "abaixo_do_alvo" | "abaixo_do_pago"; pct: number | null; referencia: number | null };
+export type Decisao = { tipo: "imediato" | "resumo" | "tela"; motivo: "abaixo_do_alvo" | "abaixo_do_pago" | "caiu" | "subiu"; pct: number | null; referencia: number | null };
 const r2 = (x: number) => Math.round(x * 100) / 100;
 export function decidir(prio: Prioridade, preco: number, pago: number | null, alvo: number | null): Decisao | null {
   if (prio === "pausada" || !(preco > 0)) return null;
@@ -148,6 +152,14 @@ export function decidir(prio: Prioridade, preco: number, pago: number | null, al
   if (pct <= -10) return { tipo: prio === "baixa" ? "tela" : "resumo", motivo: "abaixo_do_pago", pct, referencia: pago };
   return null;
 }
+/* o preço mudou desde a leitura anterior (vigia de preços, pedido do dono em 02/01/2027): 10% ou mais (5% no Urgente) e R$ 0,50 ou mais, para cima ou para baixo.
+   Vai no resumo das 8h em toda prioridade, menos Pausada; a referência é o preço de antes */
+export function decidirMudanca(prio: Prioridade, antes: number | null, preco: number): Decisao | null {
+  if (prio === "pausada" || !(Number(antes) > 0) || !(preco > 0)) return null;
+  const a = Number(antes), pct = r2(((preco - a) / a) * 100);
+  if (Math.abs(pct) < (prio === "urgente" ? 5 : 10) || Math.abs(preco - a) < 0.495) return null;
+  return { tipo: "resumo", motivo: preco < a ? "caiu" : "subiu", pct: Math.min(pct, 1000), referencia: a };
+}
 /* silêncio das 22h às 7h (Brasília): o imediato vira resumo das 8h */
 export function horaEmSaoPaulo(ms: number): number { return Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }).format(new Date(ms))); }
 export const emSilencio = (ms: number) => { const h = horaEmSaoPaulo(ms); return h >= 22 || h < 7; };
@@ -157,8 +169,8 @@ export function jaAvisado(ultimo: { preco: number; criado_em: string } | null | 
   return preco >= Number(ultimo.preco) - 0.005 && agora - Date.parse(ultimo.criado_em) < 15 * 864e5;
 }
 /* grava preço novo só se mudou ou se passou ~20 h (o histórico não enche com a mesma leitura) */
-export function precoRepetido(ult: { preco_produto: number | string; disponibilidade?: string | null; observado_em: string } | null | undefined, preco: number, disp: string, agora: number): boolean {
-  return !!ult && Math.abs(Number(ult.preco_produto) - preco) < 0.005 && (ult.disponibilidade ?? "") === disp && agora - Date.parse(ult.observado_em) < 20 * 36e5;
+export function precoRepetido(ult: { preco_produto: number | string; disponibilidade?: string | null; observado_em: string } | null | undefined, preco: number, disp: string, agora: number, horas = 20): boolean {
+  return !!ult && Math.abs(Number(ult.preco_produto) - preco) < 0.005 && (ult.disponibilidade ?? "") === disp && agora - Date.parse(ult.observado_em) < horas * 36e5;
 }
 
 /* ---------- mensagens ---------- */
@@ -166,7 +178,8 @@ export type AlertaMsg = { nome: string; loja: string; preco: number; pct: number
 const moeda = (v: number) => "R$ " + v.toFixed(2).replace(".", ",");
 export function linhaAlerta(a: AlertaMsg): string {
   const p = moeda(a.preco) + (a.kg ? "/kg" : "");
-  const por = a.motivo === "abaixo_do_alvo" ? "abaixo do seu preço-alvo" + (a.referencia ? " (" + moeda(a.referencia) + ")" : "") : String(Math.abs(a.pct ?? 0)).replace(".", ",") + "% abaixo do que você pagou";
+  const pc = String(Math.abs(a.pct ?? 0)).replace(".", ",") + "%";
+  const por = a.motivo === "caiu" || a.motivo === "subiu" ? a.motivo + " " + pc + (a.referencia ? " (era " + moeda(a.referencia) + ")" : "") : a.motivo === "abaixo_do_alvo" ? "abaixo do seu preço-alvo" + (a.referencia ? " (" + moeda(a.referencia) + ")" : "") : pc + " abaixo do que você pagou";
   return a.nome.slice(0, 60) + ": " + p + " no " + a.loja + ", " + por;
 }
 export const URL_RADAR_HOJE = "./#radar/hoje";
@@ -177,4 +190,24 @@ export function mensagem(lista: AlertaMsg[], resumo: boolean): { titulo: string;
     corpo: lista.slice(0, 4).map(linhaAlerta).join("\n") + (lista.length > 4 ? "\n+ " + (lista.length - 4) + " no Radar" : "") + "\nPreço do site; entrega à parte.",
     url: URL_RADAR_HOJE, tag: resumo ? "radar-resumo" : "radar-agora",
   };
+}
+
+/* ---------- resumo das 8h com o vigia de preços ---------- */
+export type MudancaMsg = { nome: string; loja: string; de: number; para: number; pct: number };
+export type MercadoMsg = { quedas: MudancaMsg[]; altas: number; conferir: number; semLeitura: string | null };
+/* mudança forte no mercado inteiro, a ponto de entrar no aviso: 20% ou mais e R$ 2,00 ou mais */
+export const mudancaForte = (m: { de: number; para: number; pct: number }) => Math.abs(m.pct) >= 20 && Math.abs(m.para - m.de) >= 2;
+/* uma mensagem só: o que você compra (o que baixou, depois o que subiu) e, em seguida, as maiores quedas do mercado. Sem novidade do mercado, é o resumo de sempre */
+export function mensagemResumo(lista: AlertaMsg[], m: MercadoMsg | null): { titulo: string; corpo: string; url: string; tag: string } | null {
+  const q = m?.quedas ?? [], sobe = lista.filter((a) => a.motivo === "subiu"), baixa = lista.filter((a) => a.motivo !== "subiu");
+  if (!q.length && !sobe.length && !m?.semLeitura) return mensagem(lista, true);
+  /* o aviso cabe em 600 letras: o fim (mercado, a confirmar, loja sem leitura) tem lugar garantido, e os seus produtos entram até onde couber */
+  const fim: string[] = [], linhas: string[] = [], tam = (ls: string[]) => ls.reduce((s, l) => s + l.length + 1, 0);
+  if (q.length) fim.push("No mercado: " + q.slice(0, 3).map((x) => x.nome.slice(0, 40) + " −" + Math.round(Math.abs(x.pct)) + "% (" + moeda(x.para) + ", " + x.loja + ")").join("; ") + (m!.altas ? "; " + m!.altas + (m!.altas === 1 ? " alta forte" : " altas fortes") : "") + ".");
+  if (m?.conferir) fim.push(m.conferir + (m.conferir === 1 ? " oferta a confirmar." : " ofertas a confirmar."));
+  if (m?.semLeitura) fim.push(m.semLeitura);
+  for (const a of [...baixa.slice(0, 3), ...sobe.slice(0, 2)]) { const l = linhaAlerta({ ...a, nome: a.nome.slice(0, 60) }); if (tam(linhas) + l.length + 20 + tam(fim) <= 600) linhas.push(l); }
+  const resto = lista.length - linhas.length; if (resto > 0) linhas.push("+ " + resto + " no Radar");
+  const n = lista.length;
+  return { titulo: n ? "Radar: " + n + (n === 1 ? " mudança no que você compra" : " mudanças no que você compra") : q.length ? "Radar: maiores quedas do mercado" : "Radar: o vigia não leu a loja", corpo: [...linhas, ...fim].join("\n").slice(0, 600), url: n ? URL_RADAR_HOJE : "./#radar/mudancas", tag: "radar-resumo" };
 }

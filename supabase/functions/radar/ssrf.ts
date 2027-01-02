@@ -120,7 +120,7 @@ async function lerLimitado(r: Response, max: number): Promise<string | null> {
   return new TextDecoder("utf-8", { fatal: false }).decode(buf);
 }
 
-async function umaVez(u: URL, dominios: string[], deps: Deps, aceita: (ct: string) => boolean, max: number, accept = "text/html,application/xhtml+xml,text/plain;q=0.8"): Promise<{ r: Response; u: URL } | { fim: Lida }> {
+async function umaVez(u: URL, dominios: string[], deps: Deps, aceita: (ct: string) => boolean, max: number, accept = "text/html,application/xhtml+xml,text/plain;q=0.8", extra: Record<string, string> = {}): Promise<{ r: Response; u: URL } | { fim: Lida }> {
   let atual = u;
   for (let salto = 0; salto <= LIMITES.redirecionamentos; salto++) {
     const v = urlExterna(atual.toString(), dominios);
@@ -131,7 +131,7 @@ async function umaVez(u: URL, dominios: string[], deps: Deps, aceita: (ct: strin
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), LIMITES.tempoMs);
     let r: Response;
     try {
-      r = await deps.fetch(v.url.toString(), { redirect: "manual", signal: ctl.signal, headers: { "User-Agent": USER_AGENT, "Accept": accept, "Accept-Language": "pt-BR,pt;q=0.9" } });
+      r = await deps.fetch(v.url.toString(), { redirect: "manual", signal: ctl.signal, headers: { "User-Agent": USER_AGENT, "Accept": accept, "Accept-Language": "pt-BR,pt;q=0.9", ...extra } });
     } catch (_) { clearTimeout(t); return { fim: { ok: false, motivo: "a loja não respondeu a tempo", codigo: "tempo_ou_rede" } }; }
     clearTimeout(t);
     if ([301, 302, 303, 307, 308].includes(r.status)) {
@@ -174,14 +174,14 @@ export async function lerPagina(bruta: string, dominios: string[], deps: Deps): 
 
 /* Leitura de JSON público (API de catálogo das lojas aprovadas no teste técnico, docs/radar-fontes.md): as mesmas travas da página
    (só domínios da lista, sem IP interno, robots.txt conferido a cada leitura, 401/403/429/503 = parar, nunca contornar), com o robots.txt
-   lido uma vez por rodada (cache passado por quem chama). */
+   lido uma vez por rodada (cache passado por quem chama). `extra`: cabeçalhos fixos do código que a loja exige (ex.: qual unidade), nunca vindos do usuário. */
 export type LidaJson = { ok: true; json: unknown; status: number } | { ok: false; motivo: string; codigo: string };
-export async function lerJson(bruta: string, dominios: string[], deps: Deps, robots: Map<string, string | null> = new Map()): Promise<LidaJson> {
+export async function lerJson(bruta: string, dominios: string[], deps: Deps, robots: Map<string, string | null> = new Map(), extra: Record<string, string> = {}): Promise<LidaJson> {
   const v = urlExterna(bruta, dominios);
   if (!v.ok) return { ok: false, motivo: v.motivo, codigo: "url_barrada" };
   const host = v.url.hostname;
   if (!robots.has(host)) {
-    const a = await umaVez(new URL("/robots.txt", v.url), dominios, deps, (ct) => ct.startsWith("text/") || ct === "", LIMITES.robotsMaxBytes);
+    const a = await umaVez(new URL("/robots.txt", v.url), dominios, deps, (ct) => ct.startsWith("text/") || ct === "", LIMITES.robotsMaxBytes, undefined, extra);
     if ("fim" in a) return a.fim as LidaJson;
     if (a.r.status === 404 || a.r.status === 410) robots.set(host, null);
     else if (a.r.status >= 200 && a.r.status < 300) { const t = await lerLimitado(a.r, LIMITES.robotsMaxBytes); if (t === null) return { ok: false, motivo: "robots.txt grande demais", codigo: "robots" }; robots.set(host, t); }
@@ -189,7 +189,7 @@ export async function lerJson(bruta: string, dominios: string[], deps: Deps, rob
   }
   const txt = robots.get(host);
   if (txt != null && !robotsPermite(txt, v.url.pathname + v.url.search)) return { ok: false, motivo: "o robots.txt da loja não permite esta leitura", codigo: "robots_nao" };
-  const b = await umaVez(v.url, dominios, deps, (ct) => ct.includes("json"), LIMITES.corpoMaxBytes, "application/json");
+  const b = await umaVez(v.url, dominios, deps, (ct) => ct.includes("json"), LIMITES.corpoMaxBytes, "application/json", extra);
   if ("fim" in b) return b.fim as LidaJson;
   const s = b.r.status;
   if (s === 401 || s === 403 || s === 429 || s === 503) return { ok: false, motivo: "a loja recusou a leitura automática (" + s + "); não vou tentar contornar", codigo: "recusada" };

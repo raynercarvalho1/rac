@@ -22,15 +22,15 @@ for (const tema of ["light", "dark"]) test(`compromisso no iPhone (${tema}): cri
     await pag.waitForFunction(() => !document.getElementById("capfundo")); await pag.waitForTimeout(300); await linha.tap(); await f.getByRole("button", { name: "Excluir compromisso" }).tap(); await pag.waitForFunction(() => !PESSOAL.lembretes.length); assert.deepEqual(erros, []);
   } finally { await fechar(); }
 });
-test("o Fechar não sai do lugar quando os campos chegam: novo, editar e dia inteiro, com a letra normal e a maior; falha ao carregar avisa", { skip: pular, timeout: 90000 }, async () => {
+test("o Fechar não sai do lugar quando os campos chegam: novo, editar e dia inteiro, com a letra normal, a maior e outra fonte; falha ao carregar avisa", { skip: pular, timeout: 90000 }, async () => {
   const { pag, erros, fechar } = await abrirApp({ largura: 440, altura: 956, hash: "#agenda", tabelas: { pessoal: [] }, contexto: { isMobile: true, hasTouch: true } });
   try {
     await pag.locator(".ag-cal-novo button").waitFor({ timeout: 20000 });
-    for (const fz of ["0px", "2px"]) for (const l of [null, { id: "x", t: "a", data: "2030-01-10", hora: "10:00" }, { id: "x", t: "a", data: "2030-01-10" }]) {
+    for (const [fz, fonte] of [["0px", ""], ["2px", ""], ["0px", "DejaVu Sans, Verdana, serif"]]) for (const l of [null, { id: "x", t: "a", data: "2030-01-10", hora: "10:00" }, { id: "x", t: "a", data: "2030-01-10" }]) {
       /* segura a chegada do formulário, como numa rede lenta */
-      const antes = await pag.evaluate(([l, fz]) => { document.documentElement.style.setProperty("--fz", fz); window.__p0 = window.__p0 || precisa; precisa = (n) => (n[0] === "compromisso" ? new Promise((ok) => { window.__solta = () => window.__p0(n).then(ok); }) : window.__p0(n)); abrirCaptura("lembrete", l ? { lembrete: l } : {}); return document.querySelector("#capfundo .caph button").getBoundingClientRect().top; }, [l, fz]);
-      assert.match(await pag.textContent("#capfundo .comp-campos"), /Abrindo…/); await pag.evaluate(() => window.__solta()); await pag.waitForSelector("#capfundo .comp-campos input[type=date]");
-      const d = Math.abs(await pag.evaluate(() => document.querySelector("#capfundo .caph button").getBoundingClientRect().top) - antes); assert.ok(d <= 4, `${l ? (l.hora ? "editar" : "dia inteiro") : "novo"}, letra +${fz}: andou ${d} px`); assert.equal(await pag.getByText("Abrindo…").count(), 0);
+      const antes = await pag.evaluate(([l, fz, fonte]) => { document.documentElement.style.setProperty("--fz", fz); if (fonte) { const e = document.createElement("style"); e.textContent = `*{font-family:${fonte}!important}`; document.head.appendChild(e); } window.__p0 = window.__p0 || precisa; precisa = (n) => (n[0] === "compromisso" ? new Promise((ok) => { window.__solta = () => window.__p0(n).then(ok); }) : window.__p0(n)); abrirCaptura("lembrete", l ? { lembrete: l } : {}); return document.querySelector("#capfundo .caph button").getBoundingClientRect().top; }, [l, fz, fonte]);
+      assert.match(await pag.textContent("#capfundo .comp-campos"), /Abrindo…/); await pag.evaluate(() => window.__solta()); await pag.waitForSelector("#capfundo .comp-campos:not(.comp-espera) input[type=date]");
+      const d = Math.abs(await pag.evaluate(() => document.querySelector("#capfundo .caph button").getBoundingClientRect().top) - antes); assert.ok(d <= 1, `${l ? (l.hora ? "editar" : "dia inteiro") : "novo"}, letra +${fz} ${fonte}: andou ${d} px`); assert.equal(await pag.getByText("Abrindo…").count(), 0);
       await pag.locator("#capfundo .caph button").tap(); await pag.waitForFunction(() => !document.getElementById("capfundo")); await pag.waitForTimeout(300);
     }
     assert.deepEqual(erros, []); await pag.evaluate(() => { precisa = () => Promise.reject(new Error("sem rede")); abrirCaptura("lembrete", {}); }); await pag.getByText("Não consegui abrir o formulário agora").waitFor(); assert.ok(await pag.evaluate(() => document.querySelector("#capfundo .comp-campos").offsetHeight < 20), "sem espaço vazio na falha");

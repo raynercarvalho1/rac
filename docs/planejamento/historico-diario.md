@@ -4753,7 +4753,7 @@ Família e da Casa.
 
 ### 1. O que fizemos
 
-- Autorizado pelo dono depois da recomendação do agente. Na primeira abertura da folha, o formulário chegava depois e o Fechar subia cerca de 400 px no iPhone. A altura do formulário agora fica reservada desde o início (`.comp-espera`), para novo, editar e dia inteiro.
+- Autorizado pelo dono depois da recomendação do agente. Na primeira abertura da folha, o formulário chegava depois e o Fechar subia cerca de 400 px no iPhone. Os mesmos campos, invisíveis, agora guardam o lugar desde o início (`.comp-espera`), para novo, editar e dia inteiro. A primeira versão reservava uma altura fixa e o CI reprovou: em outro sistema a fonte muda e o botão andava 9 px.
 - O teste da Agenda no iPhone voltou a tocar em Fechar sem esperar o formulário, e um teste novo mede o deslocamento com rede lenta.
 - Só site (versão 2027-01-01.8): sem migration, sem função, sem IA.
 

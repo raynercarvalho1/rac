@@ -1,4 +1,4 @@
--- status: pendente (aplicar antes de publicar a função rac-inbox@i4.15)
+-- status: aplicada em 02/01/2027 (conferida por leitura: RLS, políticas, permissões por coluna, catálogo)
 -- 123 · Regras de e-mail do RAC Inbox (decisão do dono, 02/01/2027; docs/inbox.md, "Regras"). Aditiva e pode rodar de novo sem erro.
 -- O que muda:
 --   1) inbox_regras: a regra escrita pelo dono: de quem vem (endereço, domínio ou qualquer um com palavra no assunto) e o que fazer (lida, estrela, categoria e UM destino).

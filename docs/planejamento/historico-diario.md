@@ -4785,3 +4785,18 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - Validação do dono no iPhone: criar a primeira regra real e conferir no Mail.
+
+## 02/01/2027 · Lista de memórias e álbuns ao guardar de Capturas
+
+### 1. O que fizemos
+
+- Pedido do dono: ao guardar fotos num álbum existente, a lista não aparecia e não dava para salvar. Causa: os botões eram separados, a casa tem memórias e nenhum álbum, e "Pôr num álbum" mostrava só um campo vazio.
+- Agora há um botão, **Pôr em memória ou álbum**, com uma lista das memórias e dos álbuns e a opção Novo álbum. Nada vem escolhido, e "Quem aparece" vale também para memória existente. Site 2027-01-02.2, sem migration, função ou IA.
+
+### 2. O que estamos fazendo
+
+- PR próprio; CI e publicação são conferidos depois deste registro. O Worker do iCloud p9.7 segue esperando a aprovação do dono.
+
+### 3. O que vamos fazer
+
+- Validação do dono no iPhone com as capturas pendentes.

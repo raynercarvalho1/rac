@@ -1,8 +1,48 @@
 {
- "coletado": "2027-01-01T23:32:32.516810+00:00",
+ "coletado": "2027-01-02T06:01:13.205367+00:00",
  "fonte": "MLB Trade Rumors",
  "falhas": [],
  "liga": [
+  {
+   "t": "Introducing MLBTR’s 2027 Mock Expansion Draft",
+   "link": "https://www.mlbtraderumors.com/2027/01/introducing-mlbtrs-2027-mock-expansion-draft.html",
+   "data": "2027-01-02T04:02:57+00:00",
+   "resumo": "Back in 2020, we put together a mock expansion draft project using the rules from the 1997 MLB expansion draft. The draft pitted Tim Dierkes’ Portland Lumberjacks against Connor Byrne’s Las Vegas Vipers. It was an entertaining exercise that produced some fun conversations…",
+   "tags": [
+    "Newsstand"
+   ]
+  },
+  {
+   "t": "Astros Hire Roman Ocumarez As International Scouting Director",
+   "link": "https://www.mlbtraderumors.com/2027/01/astros-hire-roman-ocumarez-as-international-scouting-director.html",
+   "data": "2027-01-02T03:30:40+00:00",
+   "resumo": "The Astros have reunited with Roman Ocumarez, as reporter Francys Romero was the first with the news that Ocumarez has been hired as Houston’s new international scouting director. Ocumarez had most recently been working with the Orioles for the last two seasons as an…",
+   "tags": [
+    "Baltimore Orioles",
+    "Houston Astros"
+   ]
+  },
+  {
+   "t": "Jameson Taillon Discusses Free Agency, Tough 2026 Season",
+   "link": "https://www.mlbtraderumors.com/2027/01/jameson-taillon-discusses-free-agency-tough-2026-season.html",
+   "data": "2027-01-02T01:56:19+00:00",
+   "resumo": "Veteran right-hander Jameson Taillon discussed several topics during a recent appearance on the “Baseball Isn’t Boring” show (YouTube link), including Taillon’s continued stay in free agency. With 10 MLB seasons under his belt and now entering his age-35 campaign, Taillon’s…",
+   "tags": [
+    "2026-27 MLB Free Agents",
+    "Jameson Taillon"
+   ]
+  },
+  {
+   "t": "Amir Garrett Announces Retirement",
+   "link": "https://www.mlbtraderumors.com/2027/01/amir-garrett-announces-retirement.html",
+   "data": "2027-01-02T00:24:11+00:00",
+   "resumo": "Amir Garrett announced his retirement at age 34, ending his playing career after seven Major League seasons. The left-hander thanked his family, fans, former organizations, teammates and coaches, and the sport itself in a message on his X account. “I’m not walking away because…",
+   "tags": [
+    "Cincinnati Reds",
+    "Amir Garrett",
+    "Retirement"
+   ]
+  },
   {
    "t": "Orioles Hire Jeremy Accardo As Director Of Pitching Operations",
    "link": "https://www.mlbtraderumors.com/2027/01/orioles-hire-jeremy-accardo-as-director-of-pitching-operations.html",
@@ -11,15 +51,6 @@
    "tags": [
     "Baltimore Orioles",
     "Jeremy Accardo"
-   ]
-  },
-  {
-   "t": "Introducing MLBTR’s 2027 Mock Expansion Draft",
-   "link": "https://www.mlbtraderumors.com/2027/01/introducing-mlbtrs-2027-mock-expansion-draft.html",
-   "data": "2027-01-01T20:57:57+00:00",
-   "resumo": "Back in 2020, we put together a mock expansion draft project using the rules from the 1997 MLB expansion draft. The draft pitted Tim Dierkes’ Portland Lumberjacks against Connor Byrne’s Las Vegas Vipers. It was an entertaining exercise that produced some fun conversations…",
-   "tags": [
-    "Newsstand"
    ]
   },
   {
@@ -126,37 +157,6 @@
     "Notes",
     "Luis Robert",
     "Ryan Plunkett"
-   ]
-  },
-  {
-   "t": "The Opener: Itoh, Perez, Ramos",
-   "link": "https://www.mlbtraderumors.com/2026/12/the-opener-itoh-perez-ramos.html",
-   "data": "2026-12-31T15:08:04+00:00",
-   "resumo": "Happy 37th birthday to former big league reliever Kelvin Herrera. Best known for his time with the Royals, Herrera debuted in 2011 and was a key member of the team’s mid-2010s super-bullpens. From 2012-16, Herrera posted a 2.57 ERA, 24.7% strikeout rate, and 48.7% ground ball…",
-   "tags": [
-    "The Opener"
-   ]
-  },
-  {
-   "t": "Extension Candidate: Eury Perez",
-   "link": "https://www.mlbtraderumors.com/2026/12/extension-candidate-eury-perez.html",
-   "data": "2026-12-31T03:12:28+00:00",
-   "resumo": "The seven-year, $65MM extension between Javier Sanoja and the Marlins just prior to the lockout checked off some notable boxes for the team. It was the first contract extension given out by the Marlins since Peter Bendix became president of baseball operations in November 2023,…",
-   "tags": [
-    "Extension Candidates",
-    "MLBTR Originals",
-    "Miami Marlins",
-    "Eury Perez"
-   ]
-  },
-  {
-   "t": "Yankees Open To Trade Offers For Heliot Ramos",
-   "link": "https://www.mlbtraderumors.com/2026/12/yankees-open-to-trade-offers-for-heliot-ramos.html",
-   "data": "2026-12-31T01:21:31+00:00",
-   "resumo": "The Yankees acquired outfielder Heliot Ramos from the Giants for two prospects at the trade deadline, and Ramos proceeded to hit .198/.309/.379 with four home runs over 136 regular-season plate appearances in the pinstripes (plus two strikeouts in three postseason PA). Given…",
-   "tags": [
-    "New York Yankees",
-    "Heliot Ramos"
    ]
   }
  ],

@@ -225,6 +225,7 @@ a.rac-kpi:hover,a.rac-kpi:focus-visible,.rac-kpi--link:hover,.rac-kpi--link:focu
 .rac-btn--fantasma{background:rgba(255,255,255,.16);color:var(--rac-sobre-fill);border-color:rgba(255,255,255,.32)}
 .rac-btn--fantasma:hover{background:rgba(255,255,255,.26)}
 .rac-btn:focus-visible,.rac-chip:focus-visible,.rac-campo-entrada:focus-visible,.rac-atalho:focus-visible,.rac-kpi:focus-visible,.rac-linha-item:focus-visible,.rac-recolher>summary:focus-visible{outline:2px solid var(--rac-foco);outline-offset:2px}
+select.rac-campo-entrada{text-overflow:ellipsis}
 .rac-btn:disabled,.rac-btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
 .rac-btn[aria-busy="true"]{cursor:progress;opacity:.8}
 .rac-btn[aria-busy="true"]::after{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:rac-gira .8s linear infinite}

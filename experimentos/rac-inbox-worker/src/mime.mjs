@@ -182,6 +182,15 @@ export function decodificarPasta(nome) {
   });
 }
 
+// o caminho inverso (p9.7, criar pasta): "Notas & Ação" → UTF-7 modificado (RFC 3501, 5.1.3), sempre ASCII
+export function codificarPasta(nome) {
+  return String(nome).replace(/&|[^\x20-\x7e]+/g, (t) => {
+    if (t === "&") return "&-";
+    let bin = ""; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); bin += String.fromCharCode(c >> 8, c & 255); }
+    return "&" + btoa(bin).replace(/=+$/, "").replace(/\//g, ",") + "-";
+  });
+}
+
 // ---------- HTML → texto ----------
 const ENTIDADES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", copy: "©", reg: "®", hellip: "…", ndash: "–", mdash: "—", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", euro: "€" };
 export function htmlParaTexto(html, limite = 262144) {

@@ -4,6 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { POLITICA } from "../experimentos/rac-inbox-worker/src/politica.mjs";
+import { codificarPasta, decodificarPasta } from "../experimentos/rac-inbox-worker/src/mime.mjs";
 import { assinar } from "../experimentos/rac-inbox-worker/src/canal.mjs";
 import { tratar, examinarCorpo, executarOperacao } from "../experimentos/rac-inbox-worker/src/rotas.mjs";
 import { comSessao, executarComando, comandoPermitido, comandoGestaoPermitido, GESTAO, ERROS_IMAP } from "../experimentos/rac-inbox-worker/src/imap.mjs";
@@ -165,7 +166,7 @@ test("as operações de LEITURA continuam só lendo: listar, ler e baixar nunca 
 });
 
 /* ---------- a rota: esquema fechado, assinatura e o que o navegador não consegue pedir ---------- */
-test("esquema fechado das novas operações: uidvalidity obrigatório, tipos exatos, campos extras e 'comando' livre recusados; as operações de escrita são só quatro (lida, estrela, mover e o rascunho)", () => {
+test("esquema fechado das novas operações: uidvalidity obrigatório, tipos exatos, campos extras e 'comando' livre recusados; as operações de escrita são só cinco (lida, estrela, mover, o rascunho e criar pasta)", () => {
   const enc = new TextEncoder(), ex = (c, op = c.operacao) => examinarCorpo(enc.encode(JSON.stringify(c)), op);
   assert.ok(ex(lida()).corpo); assert.ok(ex(mover()).corpo); assert.ok(ex(corpo("capacidades")).corpo); assert.ok(ex(corpo("verificar_mensagem", { pasta: "INBOX", uid: 1, uidvalidity_esperado: 7 })).corpo);
   assert.ok(ex(lida({ message_id_esperado: "<abc@exemplo.com>", tamanho_esperado: 0 })).corpo);
@@ -175,7 +176,7 @@ test("esquema fechado das novas operações: uidvalidity obrigatório, tipos exa
     [mover({ expunge: true }), "campos_inesperados"], [corpo("capacidades", { pasta: "INBOX" }), "campos_inesperados"], [corpo("expunge", { pasta: "INBOX" }), "operacao_divergente"], [corpo("imap_livre", { comando: "UID STORE 1 +FLAGS (\\Deleted)" }), "operacao_divergente"]]) {
     assert.equal(ex(c).erro, erro, JSON.stringify(c).replace(SENHA, "***"));
   }
-  assert.deepEqual([...POLITICA.escrita], ["marcar_lida", "marcar_sinal", "mover_mensagem", "salvar_rascunho"]); assert.ok(POLITICA.escrita.every((o) => POLITICA.operacoes.includes(o))); assert.ok(POLITICA.gestao.includes("capacidades") && POLITICA.gestao.includes("verificar_mensagem"));
+  assert.deepEqual([...POLITICA.escrita], ["marcar_lida", "marcar_sinal", "mover_mensagem", "salvar_rascunho", "criar_pasta"]); assert.ok(POLITICA.escrita.every((o) => POLITICA.operacoes.includes(o))); assert.ok(POLITICA.gestao.includes("capacidades") && POLITICA.gestao.includes("verificar_mensagem"));
   assert.ok(!POLITICA.operacoes.some((o) => /expunge|apagar|excluir|delete|imap_livre|comando/i.test(o)), "não existe operação de apagar nem de comando livre");
 });
 
@@ -324,5 +325,29 @@ test("p9.5 · esquema fechado do rascunho e a lista fechada do APPEND (flags fix
     assert.ok(!comandoGestaoPermitido("APPEND", a), a);
   assert.equal(GESTAO.muta("APPEND", ""), true, "APPEND é alteração: falha de transporte depois dele é incerta");
   assert.ok(!comandoPermitido("APPEND", ' "Drafts" (\\Seen \\Draft) {1}'), "fora da sessão de gerenciamento, nunca");
-  assert.equal(POLITICA.versao, "rac-inbox-worker@p9.6"); assert.ok(POLITICA.corpoGrande.includes("salvar_rascunho"));
+  assert.equal(POLITICA.versao, "rac-inbox-worker@p9.7"); assert.ok(POLITICA.corpoGrande.includes("salvar_rascunho"));
+});
+
+/* ---------- p9.7 (02/01/2027): criar pasta (regras de e-mail) ---------- */
+const nova = (nome) => corpo("criar_pasta", { nome });
+async function rodarC(nome, opcoes = {}) { const s = servidorFalso({ pastas: [...LISTA_R], caixas: caixasR(), ...opcoes }); const r = await executarOperacao({ abrir: async () => s.socket })(nova(nome)); return { r, s, cmds: s.log.map((l) => l.replace(/^a\d+ /, "")) }; }
+
+test("p9.7 · criar pasta: UM CREATE com o nome em UTF-7 modificado, entre duas listagens; só diz 'criada' quando a pasta aparece", async () => {
+  const { r, s, cmds } = await rodarC("Ações & Notas");
+  assert.deepEqual([r.ok, r.dados.resultado], [true, "criada"]); assert.deepEqual(verbos(cmds), ["CAPABILITY", "LOGIN", "LIST", "CREATE", "LIST", "LOGOUT"]);
+  assert.deepEqual(s.criadas, ["A&AOcA9Q-es &- Notas"]); assert.equal(r.dados.nome, s.criadas[0]); semSenhaFora(s);
+  for (const n of ["Ações & Notas", "a&b", "&", "Ação", "日本語", "Festa 🎉", "sem acento"]) { assert.equal(decodificarPasta(codificarPasta(n)), n); assert.ok(/^[ -~]*$/.test(codificarPasta(n))); }
+});
+test("p9.7 · criar pasta: a que já existe não manda comando; recusa e queda têm o código certo", async () => {
+  const ja = await rodarC("drafts"); assert.deepEqual([ja.r.ok, ja.r.dados.resultado], [true, "ja_existia"]); assert.ok(!ja.cmds.some((c) => c.startsWith("CREATE")));
+  assert.equal((await rodarC("Notas", { criarRecusa: true })).r.erro, "acao_recusada");
+  assert.equal((await rodarC("Notas", { criarCortar: true })).r.erro, "acao_incerta", "o comando saiu e a resposta não veio: incerto");
+});
+test("p9.7 · criar pasta: nome fora da regra não passa no esquema; a lista fechada do CREATE recusa subpasta, curinga e aspas", () => {
+  const ex = (x) => examinarCorpo(new TextEncoder().encode(JSON.stringify(x)), "criar_pasta");
+  assert.ok(ex(nova("Recibos 2027")).corpo);
+  for (const n of ["", " a", "a ", "a/b", "a\\b", 'a"b', "a%", "a*", "a\r\nb", "INBOX", "inbox", "x".repeat(61), 3]) assert.equal(ex(nova(n)).erro, "campo_invalido", JSON.stringify(n));
+  assert.equal(ex({ ...nova("ok"), pasta: "INBOX" }).erro, "campos_inesperados"); assert.equal(ex(nova(undefined)).erro, "campo_ausente");
+  assert.ok(comandoGestaoPermitido("CREATE", ' "Notas"')); for (const a of [' "a/b"', ' "a*"', ' "a%"', ' "a"b"', " Notas", ""]) assert.ok(!comandoGestaoPermitido("CREATE", a), a);
+  assert.equal(GESTAO.muta("CREATE", ""), true); assert.ok(!comandoPermitido("CREATE", ' "Notas"'), "fora da sessão de gerenciamento, nunca");
 });

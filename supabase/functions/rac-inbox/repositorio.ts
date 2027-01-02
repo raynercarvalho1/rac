@@ -6,6 +6,7 @@ import type { Banco, PastaSalva } from "./servico.ts";
 import type { BancoRotina } from "./rotina.ts";
 import type { BancoPush, Destinos } from "./push.ts";
 import type { AplicacaoSync } from "./sync.ts";
+import { MAX_TENTATIVAS, type BancoRegras, type MensagemComRegras } from "./regras.ts";
 
 export type Linha = Record<string, unknown>;
 export interface Sessao {
@@ -17,7 +18,7 @@ const SEM_PASTA = "00000000-0000-0000-0000-000000000000";
 export const literalArray = (itens: Array<string | number>): string => "{" + itens.map((i) => '"' + String(i).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"').join(",") + "}";
 const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));   // bigint chega como texto em alguns drivers
 
-export function criarRepositorio(sessao: Sessao): Banco & BancoRotina {
+export function criarRepositorio(sessao: Sessao): Banco & BancoRotina & BancoRegras {
   return {
     async pasta(dono, conta, pastaId) {
       const r = await sessao.exec("select id, nome_externo from public.inbox_pastas where id = $1 and conta_id = $2 and dono = $3 and ativa", [pastaId, conta, dono]);
@@ -152,6 +153,49 @@ export function criarRepositorio(sessao: Sessao): Banco & BancoRotina {
     async naoLidasEntrada(dono) {
       const r = await sessao.exec("select coalesce(sum(nao_lidas), 0)::integer as n from public.inbox_pastas where dono = $1 and uso = 'entrada' and ativa", [dono]);
       return Number(r[0]?.n ?? 0);
+    },
+    /* ---- 123 · regras de e-mail: o que alguma regra ativa ainda não tratou na ENTRADA desta conta. A mensagem conta como nova pela hora em que entrou no cache e pela hora do provedor (com folga de
+       1 h para relógio e atraso): mensagem antiga que volta à entrada, cache refeito ou a primeira leitura de uma conta nova não disparam regra. A comparação é a de public.inbox_regra_casa. ---- */
+    async esquecerMensagem(dono, conta, id) { await sessao.exec("delete from public.inbox_mensagens_ref where id = $3 and conta_id = $1 and dono = $2", [conta, dono, id]); },
+    async regrasPendentes(dono, conta, id) {
+      const r = await sessao.exec(
+        `with alvo as (
+           select m.id, m.pasta_id, m.uid, m.lida, m.sinalizada, m.criado_em, m.assunto, m.remetente_endereco, coalesce(m.recebida_em, m.criado_em) as quando,
+                  case when m.message_id is not null and m.message_id <> '' then m.conta_id::text || '|' || lower(m.message_id) else 'id:' || m.id::text end as chave
+             from public.inbox_mensagens_ref m join public.inbox_pastas p on p.id = m.pasta_id and p.dono = m.dono and p.uso = 'entrada' and p.ativa
+            where m.dono = $1 and m.conta_id = $2 and m.uid is not null and ($4::uuid is null or m.id = $4::uuid))
+         select a.id, a.pasta_id, a.uid, a.lida, a.sinalizada, a.chave, r.id as regra_id, r.lida as r_lida, r.estrela, r.categoria, r.destino, r.pasta_id as destino_pasta, r.avisar, r.ultimo_erro is not null as com_erro,
+                (r.pasta_id is null or coalesce(d.ativa, false)) as pasta_ok
+           from alvo a join public.inbox_contas c on c.id = $2 and c.dono = $1 join public.inbox_regras r on r.dono = $1 and r.ativa and (r.conta_id is null or r.conta_id = $2)
+                and ((a.criado_em >= r.desde and a.quando >= greatest(r.desde - interval '1 hour', c.criado_em)) or (r.reaplicar_em is not null and a.criado_em <= r.reaplicar_em))
+                and public.inbox_regra_casa(r.tipo, r.remetente, r.assunto, a.remetente_endereco, a.assunto)
+           left join public.inbox_pastas d on d.id = r.pasta_id
+          where not exists (select 1 from public.inbox_regras_feitas f where f.regra_id = r.id and f.chave = a.chave and f.em >= coalesce(r.reaplicar_em, '-infinity'::timestamptz) and (f.estado = 'feita' or f.tentativas >= $3))
+          order by a.quando desc, a.id, r.ordem, r.criado_em, r.id limit 2000`, [dono, conta, MAX_TENTATIVAS, id ?? null]);
+      const por = new Map<string, MensagemComRegras>();
+      for (const x of r) {
+        const id = String(x.id); let m = por.get(id);
+        if (!m) { m = { id, pasta_id: String(x.pasta_id), uid: Number(x.uid), lida: x.lida === true, sinalizada: x.sinalizada === true, chave: String(x.chave), regras: [] }; por.set(id, m); }
+        m.regras.push({ id: String(x.regra_id), lida: x.r_lida === true, estrela: x.estrela === true, categoria: (x.categoria as string | null) ?? null, destino: (x.destino as "arquivar" | "excluir" | "mover" | null) ?? null,
+          pasta_id: x.destino_pasta ? String(x.destino_pasta) : null, pasta_ok: x.pasta_ok === true, avisar: x.avisar === true, com_erro: x.com_erro === true });
+      }
+      return [...por.values()];
+    },
+    async registrarRegras(dono, conta, chave, feitos) {
+      await sessao.transacao(async (s) => {
+        for (const f of feitos) {
+          /* a regra pode ter sido apagada no meio: sem ela, nada a registrar (o "select … from inbox_regras" não devolve linha) */
+          const n = await s.exec(
+            `insert into public.inbox_regras_feitas as x (regra_id, chave, dono, conta_id, categoria, estado, tentativas, em)
+             select r.id, $3, $1, $2, $5, $6, 1, clock_timestamp() from public.inbox_regras r where r.id = $4 and r.dono = $1
+             on conflict (regra_id, chave) do update set categoria = coalesce(excluded.categoria, x.categoria), estado = excluded.estado, em = excluded.em,
+               tentativas = case when x.estado = 'falhou' and excluded.estado = 'falhou' and x.em >= coalesce((select q.reaplicar_em from public.inbox_regras q where q.id = x.regra_id), '-infinity'::timestamptz) then least(x.tentativas + 1, 20) else 1 end
+             returning regra_id`, [dono, conta, chave, f.regra_id, f.categoria, f.estado]);
+          if (!n.length) continue;
+          if (f.estado === "feita") await s.exec("update public.inbox_regras set aplicadas = aplicadas + 1, ultima_em = now(), ultimo_erro = null where id = $1 and dono = $2", [f.regra_id, dono]);
+          else await s.exec("update public.inbox_regras set ultimo_erro = $3 where id = $1 and dono = $2", [f.regra_id, dono, f.erro]);
+        }
+      });
     },
     /* ---- Lote 10 · aviso instantâneo (082, schema privado): o segredo do Outlook só como hash; renovar sem segredo novo mantém o anterior ---- */
     async assinatura(dono, conta) {

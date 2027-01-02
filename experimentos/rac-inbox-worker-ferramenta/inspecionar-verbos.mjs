@@ -7,6 +7,7 @@
 //     - UID STORE <um UID> +FLAGS (\Flagged) | -FLAGS (\Flagged): a estrela, um UID (RE_STORE_SINAL e a chamada de marcar_sinal; p9.3, 06/12/2026);
 //     - UID MOVE <um UID> "<pasta>" (RE_MOVE e a chamada de mover_mensagem), com o portão: o MOVE só vale se o servidor o anunciar DEPOIS do login (ctx.capDepois.includes("MOVE") → "acao_indisponivel").
 //     - APPEND "<pasta>" (\Seen \Draft) {n}: grava UM rascunho, só na pasta que a listagem comprova ser a de Rascunhos (RE_APPEND, a montagem do comando, o portão da pasta; p9.5, 06/12/2026, decisão do dono).
+//     - CREATE "<pasta>": cria UMA pasta de primeiro nível, com nome validado (sem barra nem curinga) e codificado (p9.7, 02/01/2027, decisão do dono).
 //   PROIBIDO em qualquer forma: COPY, APPEND (fora da forma acima), EXPUNGE (inclusive UID EXPUNGE), DELETE, RENAME, SUBSCRIBE, IDLE, AUTHENTICATE, CLOSE, UNSELECT; a flag \Deleted; FLAGS.SILENT; qualquer STORE/MOVE/SELECT fora das formas
 //   acima (STORE de outra flag, de vários UIDs, com \Deleted...). A única menção a EXPUNGE é o padrão que CONTA respostas "* n EXPUNGE" do MOVE (leitura de resposta; nenhum comando).
 // Qualquer mudança nos comandos faz esta inspeção falhar de propósito: a lista fechada só muda com revisão humana (atualize os padrões aqui, no mesmo PR, com teste).
@@ -49,6 +50,10 @@ const AUTORIZADOS = [
   { nome: "montagem dos argumentos do APPEND (pasta conferida, flags fixas, tamanho da mensagem)", re: literal(`' "' + conferirPasta(pasta) + '" (\\\\Seen \\\\Draft) {' + mensagem.length + "}"`), vezes: 1 },
   { nome: "envio do comando APPEND", re: literal('tag + " APPEND" + args + "\\r\\n"'), vezes: 1 },
   { nome: "portão da pasta Rascunhos (atributo do servidor ou o nome Drafts do iCloud)", re: literal('!(destino.uso === "rascunhos" || destino.nome.toLowerCase() === "drafts")) throw new ErroImap("pasta_invalida")'), vezes: 1 },
+  /* p9.7 (02/01/2027): criar UMA pasta de primeiro nível (regras de e-mail, decisão do dono) */
+  { nome: "CREATE na lista fechada de gerenciamento e na marca de comando que altera", re: literal('verbo === "CREATE"'), vezes: 2 },
+  { nome: "conferência do CREATE (uma pasta validada, sem barra nem curinga)", re: literal('NOME_PASTA.test(m[1]) && !/[%*/]/.test(m[1])'), vezes: 1 },
+  { nome: "comando CREATE (nome codificado e conferido)", re: literal(`executarComando(ctx, "CREATE", ' "' + conferirPasta(codificarPasta(p.nome)) + '"'`), vezes: 1 },
 ];
 
 export function inspecionarVerbos(texto) {
@@ -70,6 +75,7 @@ export function inspecionarVerbos(texto) {
   // 3. o que sobrar não pode conter nenhum verbo que altera a caixa nem comando de flag fora da forma autorizada
   if (/\bEXPUNGE\b/.test(resto)) problemas.push("EXPUNGE fora da contagem de respostas e do UID EXPUNGE de UM UID (comando de expurgo)");
   if (/\bAPPEND\b/.test(resto)) problemas.push("APPEND fora do rascunho restrito (uma mensagem, só na pasta Rascunhos)");
+  if (/\bCREATE\b(?! TABLE IF NOT EXISTS nonces )/.test(resto)) problemas.push("CREATE fora da criação restrita (uma pasta de primeiro nível, nome validado)");
   if (/\bCOPY\b/.test(resto)) problemas.push("COPY fora do UID COPY restrito (um UID, pasta validada, servidor sem MOVE)");
   if (/\\+Deleted/i.test(resto)) problemas.push("a flag \\Deleted fora do fluxo cópia confirmada + marca de UM UID");
   for (const [v, rot] of [["STORE", "STORE fora do UID STORE restrito a \\Seen e \\Flagged"], ["MOVE", "MOVE fora do UID MOVE restrito (um UID, pasta validada, MOVE anunciado)"], ["SELECT", "SELECT fora da abertura controlada de pasta"]]) {
@@ -85,5 +91,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!arq) { console.error("uso: node inspecionar-verbos.mjs <pacote.js>"); process.exit(2); }
   const p = inspecionarVerbos(fs.readFileSync(arq, "utf8"));
   if (p.length) { for (const x of p) console.log("::error::O pacote viola a política de comandos IMAP: " + x); process.exit(1); }
-  console.log("Política de comandos IMAP conferida: SELECT (abertura controlada), UID STORE de \\Seen e \\Flagged, UID MOVE restrito e, só sem MOVE, UID COPY + UID STORE \\Deleted + UID EXPUNGE de UM UID (UIDPLUS), APPEND só do rascunho na pasta Rascunhos; nenhum EXPUNGE global, APPEND fora dela, DELETE, RENAME, SUBSCRIBE, IDLE, AUTHENTICATE, CLOSE nem \\Deleted fora desse fluxo.");
+  console.log("Política de comandos IMAP conferida: SELECT (abertura controlada), UID STORE de \\Seen e \\Flagged, UID MOVE restrito e, só sem MOVE, UID COPY + UID STORE \\Deleted + UID EXPUNGE de UM UID (UIDPLUS), APPEND só do rascunho na pasta Rascunhos, CREATE só de UMA pasta de primeiro nível; nenhum EXPUNGE global, APPEND fora dela, DELETE, RENAME, SUBSCRIBE, IDLE, AUTHENTICATE, CLOSE nem \\Deleted fora desse fluxo.");
 }

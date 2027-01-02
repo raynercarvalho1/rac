@@ -44,7 +44,7 @@ test("formulário de conta: provedor ativo + apelido + endereço; Gmail/Outlook 
 });
 
 test("contrato com o serviço: só LEITURA e só IDs; escrita, credencial, campo extra e ID inválido são recusados com código fechado", () => {
-  assert.deepEqual(Object.keys(N.INB_OPERACOES).sort(), ["baixar_anexo", "baixar_eml", "buscar_mensagens", "credencial_estado", "credencial_guardar", "credencial_remover", "enviar_mensagem", "estado_pasta", "ler_mensagem", "listar_pastas", "oauth_concluir", "oauth_iniciar", "organizar_mensagem", "salvar_rascunho", "sincronizar_pasta", "smtp_prova", "testar_canal", "testar_conta"]);
+  assert.deepEqual(Object.keys(N.INB_OPERACOES).sort(), ["aplicar_regras", "baixar_anexo", "baixar_eml", "buscar_mensagens", "credencial_estado", "credencial_guardar", "credencial_remover", "criar_pasta", "enviar_mensagem", "estado_pasta", "ler_mensagem", "listar_pastas", "oauth_concluir", "oauth_iniciar", "organizar_mensagem", "salvar_rascunho", "sincronizar_pasta", "smtp_prova", "testar_canal", "testar_conta"]);
   /* custódia: só o "guardar" aceita credencial (e só no formato de senha específica de app); remover e estado levam só o ID */
   const SENHA_APP = "abcd-efgh-ijkl-mnop";
   assert.deepEqual(N.inbPedido("credencial_guardar", { conta_id: UUID_A, usuario: "a@icloud.example", senha_app: SENHA_APP }), { ok: true, pedido: { operacao: "credencial_guardar", conta_id: UUID_A, usuario: "a@icloud.example", senha_app: SENHA_APP } });
@@ -54,11 +54,11 @@ test("contrato com o serviço: só LEITURA e só IDs; escrita, credencial, campo
   assert.deepEqual(N.inbPedido("credencial_guardar", { conta_id: UUID_A, usuario: "a@icloud.example", senha_app: SENHA_APP, dono: UUID_B }), { ok: false, erro: "campos_inesperados" }, "o dono nunca vai no pedido");
   for (const op of ["credencial_remover", "credencial_estado", "testar_conta", "estado_pasta"]) assert.deepEqual(N.inbPedido(op, { conta_id: UUID_A, pasta_id: UUID_B, senha_app: SENHA_APP }), { ok: false, erro: "credencial_proibida" }, op + " não aceita credencial");
   assert.deepEqual(N.inbPedido("credencial_remover", { conta_id: UUID_A }), { ok: true, pedido: { operacao: "credencial_remover", conta_id: UUID_A } });
-  assert.deepEqual(Object.entries(N.INB_OPERACOES).filter(([, o]) => o.escreve).map(([k]) => k), ["enviar_mensagem", "organizar_mensagem", "salvar_rascunho"], "só o envio (I3), o gerenciamento de uma mensagem (I3.2) e o rascunho (Lote 7) escrevem, e só a partir de um clique explícito");
+  assert.deepEqual(Object.entries(N.INB_OPERACOES).filter(([, o]) => o.escreve).map(([k]) => k), ["enviar_mensagem", "organizar_mensagem", "aplicar_regras", "criar_pasta", "salvar_rascunho"], "só o envio (I3), o gerenciamento de uma mensagem (I3.2), as regras e a pasta nova (123) e o rascunho (Lote 7) escrevem, e só a partir de um clique explícito");
   assert.deepEqual(N.inbPedido("testar_conta", { conta_id: UUID_A }), { ok: true, pedido: { operacao: "testar_conta", conta_id: UUID_A } });
   assert.deepEqual(N.inbPedido("estado_pasta", { conta_id: UUID_A, pasta_id: UUID_B }), { ok: true, pedido: { operacao: "estado_pasta", conta_id: UUID_A, pasta_id: UUID_B } });
   for (const verbo of N.INB_ESCRITA) assert.deepEqual(N.inbPedido(verbo, { conta_id: UUID_A }), { ok: false, erro: "escrita_fora_do_escopo" }, verbo);
-  for (const verbo of ["enviar", "mover", "excluir", "marcar", "arquivar", "criar_pasta", "criar_filtro", "expunge", "store", "append"]) assert.ok(N.INB_ESCRITA.includes(verbo), verbo + " está na lista de recusa");
+  for (const verbo of ["enviar", "mover", "excluir", "marcar", "arquivar", "renomear_pasta", "criar_filtro", "expunge", "store", "append"]) assert.ok(N.INB_ESCRITA.includes(verbo), verbo + " está na lista de recusa");
   assert.deepEqual(N.inbPedido("fazer_cafe", {}), { ok: false, erro: "operacao_invalida" });
   assert.deepEqual(N.inbPedido(undefined, {}), { ok: false, erro: "operacao_invalida" });
   assert.deepEqual(N.inbPedido("testar_conta", null), { ok: false, erro: "entrada_invalida" });
@@ -196,7 +196,7 @@ test("arquivos do Inbox: ES5 puro, sem segredo no código, sem acesso direto a e
   const srv = ler("js/inbox-servico.js").replace(/\/\*[\s\S]*?\*\//g, "");
   assert.ok(!/\.(insert|update|delete|upsert)\(/.test(srv), "o cliente do serviço não grava no banco"); assert.ok(!/senha|password/i.test(srv), "o cliente do serviço só repassa o pedido: não olha dentro dele");
   const ui = ler("js/inbox.js").replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.deepEqual([...ui.matchAll(/SB\.from\("([a-z_]+)"\)\.(insert|update|delete|upsert)/g)].map((m) => m[1] + "." + m[2]), ["inbox_contas.update", "inbox_contas.insert", "inbox_ia.insert", "inbox_ia.delete", "inbox_ia.insert"], "a tela só cadastra conta (e, desde a Evolução Lote 3, guarda/apaga o cache da IA em inbox_ia; no Lote 5 também a prioridade analisada, que o banco só aceita com a chamada REAL concluída) e muda as duas preferências da conta (sync_auto, notificar; tests/inbox_tela.test.mjs); credencial só pelo serviço; nada de e-mail");
+  assert.deepEqual([...ui.matchAll(/SB\.from\("([a-z_]+)"\)\.(insert|update|delete|upsert)/g)].map((m) => m[1] + "." + m[2]), ["inbox_contas.update", "inbox_contas.insert", "inbox_ia.insert", "inbox_regras_feitas.update", "inbox_regras.update", "inbox_regras.update", "inbox_regras.delete", "inbox_regras.update", "inbox_regras.insert", "inbox_ia.delete", "inbox_ia.insert"], "a tela só cadastra conta, as regras de e-mail do dono (123; o banco limita as colunas) (e, desde a Evolução Lote 3, guarda/apaga o cache da IA em inbox_ia; no Lote 5 também a prioridade analisada, que o banco só aceita com a chamada REAL concluída) e muda as duas preferências da conta (sync_auto, notificar; tests/inbox_tela.test.mjs); credencial só pelo serviço; nada de e-mail");
   assert.ok(!/INBX\.[a-zA-Z]*(senha|Senha|segredo|password)|senha:[^,}]*INBX|valores\.senha/.test(ui), "a senha nunca é guardada no estado da tela");
   assert.match(ui, /campo\.value="";/, "o campo da senha é limpo na hora, antes do envio");
   assert.ok(!/credencial|senha/i.test(ler("js/inbox-demo.js")), "o exemplo não tem nada de credencial");
@@ -212,7 +212,7 @@ test("I2 · pedidos novos: sincronizar_pasta, ler_mensagem e baixar_anexo levam 
   assert.equal(N.inbPedido("sincronizar_pasta", { conta_id: UUID_A, pasta_id: UUID_B, nome: "INBOX" }).erro, "campos_inesperados", "o nome da pasta nunca vai do navegador");
   assert.equal(N.inbPedido("ler_mensagem", { conta_id: UUID_A, pasta_id: UUID_B, uid: 7, senha: "x" }).erro, "credencial_proibida");
   assert.equal(N.inbPedido("ler_mensagem", { conta_id: UUID_A, pasta_id: UUID_B }).erro, "campo_ausente");
-  assert.deepEqual(Object.entries(N.INB_OPERACOES).filter(([, o]) => o.escreve).map(([k]) => k), ["enviar_mensagem", "organizar_mensagem", "salvar_rascunho"], "só o envio (I3), o gerenciamento de uma mensagem (I3.2) e o rascunho (Lote 7) escrevem, e só a partir de um clique explícito");
+  assert.deepEqual(Object.entries(N.INB_OPERACOES).filter(([, o]) => o.escreve).map(([k]) => k), ["enviar_mensagem", "organizar_mensagem", "aplicar_regras", "criar_pasta", "salvar_rascunho"], "só o envio (I3), o gerenciamento de uma mensagem (I3.2), as regras e a pasta nova (123) e o rascunho (Lote 7) escrevem, e só a partir de um clique explícito");
 });
 
 test("I2 · a linha da lista vem do cache (sem prévia) e os normalizadores de resposta são de esquema fechado", () => {

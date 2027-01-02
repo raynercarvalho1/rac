@@ -7,15 +7,15 @@ export const POLITICA = Object.freeze({
   canal: Object.freeze({ versao: "rac-canal-v1", caminho: "/v1/op", janelaS: 60, nonceRetencaoS: 600, corpoMaxBytes: 4096, corpoMaxEnvioBytes: 4718592, chavesAceitas: Object.freeze(["k1", "k2"]) }),
   // operações aceitas (lista fechada); todas só LEEM
   // "ping" prova o CANAL (assinatura + nonce) sem credencial e sem IMAP: o corpo é só { operacao }, e a resposta nunca toca na Apple
-  operacoes: Object.freeze(["ping", "testar_conta", "listar_pastas", "estado_pasta", "listar_mensagens", "ler_mensagem", "baixar_anexo", "smtp_prova", "enviar", "capacidades", "verificar_mensagem", "marcar_lida", "marcar_sinal", "mover_mensagem", "salvar_rascunho"]),
+  operacoes: Object.freeze(["ping", "testar_conta", "listar_pastas", "estado_pasta", "listar_mensagens", "ler_mensagem", "baixar_anexo", "smtp_prova", "enviar", "capacidades", "verificar_mensagem", "marcar_lida", "marcar_sinal", "mover_mensagem", "salvar_rascunho", "criar_pasta"]),
   // I3.2 · gerenciamento (seção "I3.2 · GERENCIAMENTO" do imap.mjs). "capacidades" e "verificar_mensagem" só LEEM; "marcar_lida" e "mover_mensagem" são as ÚNICAS operações IMAP que alteram a caixa (lista fechada de comandos no seção "I3.2 · GERENCIAMENTO" do imap.mjs)
-  gestao: Object.freeze(["capacidades", "verificar_mensagem", "marcar_lida", "marcar_sinal", "mover_mensagem", "salvar_rascunho"]),
-  escrita: Object.freeze(["marcar_lida", "marcar_sinal", "mover_mensagem", "salvar_rascunho"]),   // marcar_sinal (p9.3): a estrela (flag Flagged) de um UID; salvar_rascunho (p9.5): grava UM rascunho, só na pasta Rascunhos
+  gestao: Object.freeze(["capacidades", "verificar_mensagem", "marcar_lida", "marcar_sinal", "mover_mensagem", "salvar_rascunho", "criar_pasta"]),
+  escrita: Object.freeze(["marcar_lida", "marcar_sinal", "mover_mensagem", "salvar_rascunho", "criar_pasta"]),   // marcar_sinal (p9.3): a estrela (flag Flagged) de um UID; salvar_rascunho (p9.5): grava UM rascunho, só na pasta Rascunhos; criar_pasta (p9.7): cria UMA pasta de primeiro nível
   corpoGrande: Object.freeze(["smtp_prova", "enviar", "salvar_rascunho"]),   // as que leem o corpo maior do canal (texto da mensagem)
   // operações de SAÍDA (SMTP): as únicas que escrevem no mundo; usam smtp, não imap
   saida: Object.freeze(["smtp_prova", "enviar"]),
   // carimbo do código publicado: aparece na resposta do ping, para provar QUAL versão está no ar (mudar a cada alteração publicável)
-  versao: "rac-inbox-worker@p9.6",
+  versao: "rac-inbox-worker@p9.7",
   // IMAP: host e porta fixos no código (TLS implícito). Nunca vêm do cliente.
   imap: Object.freeze({
     host: "imap.mail.me.com", porta: 993, timeoutMs: 25000,

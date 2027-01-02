@@ -10,6 +10,7 @@ var RE_APPEND = /^ "(.*)" \(\\Seen \\Draft\) \{([1-9]\d{0,7})\}$/;
 function comandoGestaoPermitido(verbo, args) {
   if (verbo === "SELECT") { const m = RE_SELECT.exec(args); return !!m && NOME_PASTA.test(m[1]); }
   if (verbo === "APPEND") { const m = RE_APPEND.exec(args); return !!m && NOME_PASTA.test(m[1]) && Number(m[2]) <= POLITICA.imap.maxRascunhoBytes; }
+  if (verbo === "CREATE") { const m = RE_SELECT.exec(args); return !!m && NOME_PASTA.test(m[1]) && !/[%*/]/.test(m[1]); }
   if (verbo === "UID") {
     let m = RE_STORE.exec(args); if (m) return uidOk(Number(m[1]));
     m = RE_MOVE.exec(args); if (m) return uidOk(Number(m[1])) && NOME_PASTA.test(m[2]);
@@ -20,7 +21,7 @@ function comandoGestaoPermitido(verbo, args) {
   }
   return false;
 }
-const GESTAO = Object.freeze({ permitido: comandoGestaoPermitido, muta: (verbo, args) => verbo === "APPEND" || verbo === "UID" && /^ (?:STORE|MOVE|COPY|EXPUNGE) /.test(args) });
+const GESTAO = Object.freeze({ permitido: comandoGestaoPermitido, muta: (verbo, args) => verbo === "APPEND" || verbo === "CREATE" || verbo === "UID" && /^ (?:STORE|MOVE|COPY|EXPUNGE) /.test(args) });
 var APPENDUID = /\[APPENDUID (\d{1,10}) (\d{1,10})\]/i;
 async function gravarNaPasta(ctx, pasta, mensagem) {
   const args = ' "' + conferirPasta(pasta) + '" (\\Seen \\Draft) {' + mensagem.length + "}";
@@ -179,4 +180,8 @@ const OPERACOES_GESTAO = {
     return { antes_login: antes, depois_login: depois, mover: depois.includes("MOVE"), uidplus: depois.includes("UIDPLUS") };
   },
 };
+async function criar_pasta(ctx, p) {
+  const r = await executarComando(ctx, "CREATE", ' "' + conferirPasta(codificarPasta(p.nome)) + '"', 1024);
+  if (r.status !== "OK") throw new ErroImap("acao_recusada");
+}
 for (const f of resp) { if (f.uid === null) continue; if (f.flags.includes("\\deleted")) continue; }

@@ -149,6 +149,7 @@ test("Pessoas: criar um nome na foto aberta grava sem recarregar; Enter acha que
     await pag.click('.mm-chip--on:text-is("Vovó Maria")'); assert.deepEqual(await pag.evaluate(() => MMS.d.midias.find((x) => x.id === "a3").pessoas), []);
     await ir(pag, "#memorias/momento/novo"); assert.equal(await pag.locator('.mm-chip:text-is("Vovó Maria")').count(), 1); await pag.click(".mm-chip--mais"); await pag.fill("#mm-f-pes-nova", "Tio Zé"); await pag.press("#mm-f-pes-nova", "Enter");
     assert.ok(!(await pag.evaluate(() => window.__db.escritas)).includes("mem_momentos.insert"), "Enter no nome não envia o formulário");
+    await pag.fill("#mm-f-pes-nova", "Bia, Caio"); await pag.evaluate(() => { const b = document.querySelector(".mm-pes"); document.querySelector("h3.rac-t-secao").click(); window.__on = [...b.querySelectorAll(".mm-chip--on")].map((x) => x.textContent); }); assert.deepEqual(await pag.evaluate(() => window.__on), ["Tio Zé", "Bia", "Caio"], "tocar fora do campo marca o que foi escrito");
     await ir(pag, "#memorias/adicionar"); assert.equal(await pag.locator('.mm-chip:text-is("Vovó Maria")').count(), 1);
     await ir(pag, "#memorias/busca"); await pag.selectOption("#mm-b-pes", "Vovó Maria"); assert.match((await medir(pag)).texto, /1 foto ou vídeo/);
     assert.deepEqual(erros, []);

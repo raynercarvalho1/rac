@@ -4801,3 +4801,20 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - Validação do dono no iPhone com as capturas pendentes.
+
+## 02/01/2027 · Pessoas novas nas fotos não se perdem mais
+
+### 1. O que fizemos
+
+- O dono escreveu nomes novos em "Quem mais aparece?", guardou, e eles não apareceram depois. Causa: o nome só valia ao tocar em Criar; Guardar e Fechar jogavam fora o que estava escrito, sem aviso. Esses nomes nunca chegaram ao banco.
+- Agora a vírgula já marca cada nome, e Enter, sair do campo, "Pronto" ou tocar em Guardar marcam o resto. Vale em Capturas e em todo o Memórias. Depois de guardar, o nome aparece para marcar com um toque na próxima foto.
+- Corrigido junto: pessoas marcadas em Capturas numa foto que já estava em Memórias eram ignoradas; agora somam, e o Desfazer tira só as postas.
+- Site 2027-01-02.3, sem migration, função ou IA.
+
+### 2. O que estamos fazendo
+
+- PR próprio; CI e publicação são conferidos depois deste registro.
+
+### 3. O que vamos fazer
+
+- O dono marca de novo as pessoas nas fotos já guardadas (Memórias → Selecionar → Quem aparece).

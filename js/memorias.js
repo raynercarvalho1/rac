@@ -85,12 +85,12 @@
   function mmSelBarra(){var n=mmSelIds().length,q=rkBtn("pri","Quem aparece");q.disabled=!n||n>MM_SEL_MAX;q.onclick=function(){MMS.selec.y=window.scrollY||0;MMS.selec.passo=2;mmDesenhar();window.scrollTo(0,0)};
     return h("div",{class:"mm-sel-barra",role:"status"},h("b",{class:"rac-t-cartao",text:n>MM_SEL_MAX?n+" selecionadas: o limite é "+MM_SEL_MAX+" por vez":n?n+(n===1?" selecionada":" selecionadas"):"Toque nas fotos"}),q)}
   function mmSelPessoas(){var s=MMS.selec,ids=mmSelIds(),n=ids.length,fotos=n+(n===1?" foto":" fotos"),pos=rkBtn("pri","Marcar em "+fotos),tira=rkBtn("sec","Tirar de "+fotos),volta=rkBtn("ter","Voltar"),
-      pinta=function(){pos.disabled=tira.disabled=!s.pes.length||!!s.indo};
+      pinta=function(){pos.disabled=tira.disabled=!(s.pes.length||String(s.ui.texto||"").trim())||!!s.indo};
     var porId={};MMS.d.midias.forEach(function(m){porId[m.id]=m});
     volta.onclick=function(){s.passo=1;mmDesenhar();window.scrollTo(0,s.y||0)};pos.onclick=function(){mmSelGravar(ids,true)};
     tira.onclick=function(){if(confirm("Tirar "+s.pes.join(", ")+" de "+fotos+"? Só a marcação sai."))mmSelGravar(ids,false)};pinta();
     return rkCard("Quem aparece",h("div",{class:"stack"},h("div",{class:"mm-sel-fotos","aria-label":fotos},ids.slice(0,n>12?11:12).map(function(i){return mmImg(porId[i],"mini")}),n>12?h("span",{class:"mm-sel-mais",text:"+"+(n-11)}):null),
-      h("p",{class:"rac-t-sec",text:"Escolha uma ou mais pessoas. Quem já está marcado nas fotos continua."}),pesSeletor(s.pes,{lista:mmListaPessoas(),ui:s.ui,id:"mm-s-pes",mudou:pinta}),h("div",{class:"mm-acoes"},pos,tira,volta)))}
+      h("p",{class:"rac-t-sec",text:"Escolha uma ou mais pessoas. Quem já está marcado nas fotos continua."}),pesSeletor(s.pes,{lista:mmListaPessoas(),ui:s.ui,id:"mm-s-pes",mudou:pinta,digitou:pinta}),h("div",{class:"mm-acoes"},pos,tira,volta)))}
   /* uma função do banco (115): tudo ou nada, acrescenta ou tira sem trocar o resto da lista de cada foto */
   function mmSelGravar(ids,por){var s=MMS.selec,pes=s.pes.slice(),todas=NUCLEO.memPessoasLista(MMS.d.midias,MMS.d.momentos),M=MMS.d.M,sel={};if(s.indo||!pes.length||!ids.length)return;s.indo=true;
     ids.forEach(function(i){sel[i]=1});

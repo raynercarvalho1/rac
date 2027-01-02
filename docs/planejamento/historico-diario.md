@@ -4867,7 +4867,7 @@ Família e da Casa.
 
 ### 2. O que estamos fazendo
 
-- **Pendente:** publicar na ordem banco (124) → site e função → agendamento (125). A aplicação da 124 foi bloqueada pelo modo automático da sessão e espera a liberação do dono.
+- **Pendente:** publicar na ordem banco (124) → site e função → agendamento (125). O dono autorizou a publicação; a 124 foi aplicada e conferida por leitura.
 
 ### 3. O que vamos fazer
 

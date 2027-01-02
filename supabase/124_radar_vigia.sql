@@ -1,7 +1,7 @@
 -- 124 · Radar de Preços, vigia de preços (02/01/2027; docs/radar.md, "Vigia de preços"): uma foto diária do catálogo público dos mercados,
 -- o que mudou de preço desde a foto anterior e o estado de cada varredura. Pedido do dono em 02/01/2027: ser avisado da mudança de preço do que compra
 -- e das maiores mudanças na base dos mercados, sem gastar IA.
--- PENDENTE: ainda não aplicada em produção.
+-- APLICADA EM PRODUÇÃO em 02/01/2027 (conector Supabase, mesmo texto; conferida por leitura: RLS, políticas, permissões, funções e catálogo).
 -- Pode rodar de novo sem erro. Depende da 002 (dono_da_casa), da 022 (rac_aal_ok), da 043/093/094 (Radar), da 050 (seguranca_catalogo) e da Central Fiscal (059).
 -- ACESSO: as três tabelas são escritas SÓ pelo servidor, por função (radar_catalogo_gravar) ou pelo estado da varredura; dono e casa só leem; trava "mfa"; nada para anon.
 -- O agendamento fica na 125, aplicada só depois da função publicada.

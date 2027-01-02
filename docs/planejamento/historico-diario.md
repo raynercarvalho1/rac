@@ -4795,7 +4795,8 @@ Família e da Casa.
 
 ### 2. O que estamos fazendo
 
-- PR próprio; CI e publicação são conferidos depois deste registro. O Worker do iCloud p9.7 segue esperando a aprovação do dono.
+- **Publicado e conferido:** PR #389 (CI verde, squash `43da233`); site no ar com 2027-01-02.2.
+- **Worker do iCloud `p9.7` publicado** em 02/01/2027, depois da aprovação do dono (execução 53235740936; versão e saúde confirmadas pelo workflow). Com isso o lote das regras de e-mail está todo no ar.
 
 ### 3. O que vamos fazer
 

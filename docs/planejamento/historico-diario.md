@@ -4712,3 +4712,22 @@ Família e da Casa.
 
 - O dono confere no iPhone 16 Pro Max, com as fotos reais.
 - Recomendação do agente: fixar a altura da folha "Novo compromisso" enquanto carrega, para o Fechar não sair do lugar.
+
+## 01/01/2027 · Vídeo de Capturas em Memórias, com miniatura e álbum
+
+### 1. O que fizemos
+
+- O lote anterior (arquivos primeiro em Capturas e aviso no Hoje) foi mesclado pelo PR #383 com o CI verde, e o site servia a versão 2027-01-01.5 na conferência.
+- Pedido do dono, com um vídeo da Olivia em Capturas: guardar em um álbum de Memórias, e não na Biblioteca, e ver a miniatura sem precisar abrir o vídeo.
+- Causa: Capturas só reconhecia foto e PDF (`cxiCuida`); vídeo caía no cartão genérico, que sugere a Biblioteca. O vídeo agora usa o cartão da foto, com data e local do arquivo, Criar memória, Memória existente e o novo **Pôr num álbum** (vale também para fotos), com quem aparece e Desfazer.
+- Miniatura com o quadro do vídeo em Capturas, no cartão do Hoje e em Memórias, inclusive para vídeo antigo guardado sem capa. O envio ganhou mais tempo para fazer a capa.
+- Corrigido o aviso "guardado em…", que sumia no redesenho seguinte.
+- Só site (versão 2027-01-01.6): sem migration, sem função, sem IA.
+
+### 2. O que estamos fazendo
+
+- Lote na branch `claude/awesome-fermi-ap7zmb`; PR, CI e publicação são conferidos depois deste registro.
+
+### 3. O que vamos fazer
+
+- Validação do dono no iPhone com os vídeos reais: o Chromium dos testes não lê o formato de vídeo do iPhone (HEVC).

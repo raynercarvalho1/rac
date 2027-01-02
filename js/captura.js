@@ -127,7 +127,7 @@
   /* ===================== a Caixa de entrada (#caixa) ===================== */
   var CX_FILTROS=[["pendente","Pendentes"],["classificado","Encaminhados"],["arquivado","Arquivados"],["descartado","Descartados"]];
   var CX_ROTA={lista:"#lista",lembretes:"#agenda",biblioteca:"#biblioteca",fiscal:"#fiscal",veiculos:"#veiculos"};
-  function cxRota(d){if(d.modulo==="memorias")return "#memorias/"+(d.momento_id?"momento/"+d.momento_id:"ver/"+d.arquivo_id);
+  function cxRota(d){if(d.modulo==="memorias")return "#memorias/"+(d.momento_id?"momento/"+d.momento_id:d.album_id?"album/"+d.album_id:"ver/"+d.arquivo_id);
     if(d.modulo==="registros")return {docs:"#documentos",olivia:"#olivia",eddie:"#eddie"}[d.quem]||"#veiculos";return CX_ROTA[d.modulo]}
   function cxQuando(iso){var d=new Date(iso);if(isNaN(d))return "";var hoje=hojeISO(),dia=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2),hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
     return dia===hoje?"hoje "+hm:dia.slice(8,10)+"/"+dia.slice(5,7)+" "+hm}
@@ -210,18 +210,20 @@
     else{var volta=rkBtn("sec","Voltar para pendentes");volta.onclick=function(){cxMudar(it,"pendente").then(cxDesenhar,function(){})};ac.appendChild(volta);
       var exc=rkBtn("ter","Excluir de vez");exc.onclick=function(){cxExcluir(it)};ac.appendChild(exc);c.appendChild(ac)}
     return c}
-  /* miniatura do anexo no cartão (para saber se é o arquivo certo antes de organizar ou descartar): foto vira imagem pequena; os outros,
+  /* miniatura do anexo no cartão (para saber se é o arquivo certo antes de organizar ou descartar): foto vira imagem pequena e vídeo, o primeiro quadro; os outros,
      um quadrado com a extensão. Tocar abre o arquivo inteiro. A imagem vem do próprio aparelho (ainda na fila) ou de um endereço temporário
      do armazenamento privado (1 h, guardado em CAPX.mini para não pedir de novo a cada redesenho). Formato que o navegador não mostra cai no quadrado. */
-  function cxMiniatura(a){var img=/^image\//.test(a.tipo||""),ext=(String(a.nome||"").split(".").pop()||"arq").slice(0,4).toUpperCase(),
-      b=h("button",{type:"button",class:"cx-mini","aria-label":"Ver "+(a.nome||"o arquivo"),title:"Ver "+(a.nome||"o arquivo")}),
+  function cxMiniatura(a){var vid=NUCLEO.cpEhVideo(a),img=vid||/^image\//.test(a.tipo||""),ext=(String(a.nome||"").split(".").pop()||"arq").slice(0,4).toUpperCase(),
+      b=h("button",{type:"button",class:"cx-mini"+(vid?" cx-mini--video":""),"aria-label":"Ver "+(a.nome||"o arquivo"),title:"Ver "+(a.nome||"o arquivo")}),
       quadro=function(){b.innerHTML="";b.appendChild(h("span",{class:"cx-mini-ext",text:ext}))};
     quadro();b.onclick=function(){var w=window.open("","_blank");   /* a janela abre no toque (o iPhone bloqueia depois) e recebe o endereço em seguida */
       capArqGet(a.path).then(function(loc){if(loc&&loc.blob)return URL.createObjectURL(loc.blob);var m=CAPX.mini[a.path];if(m&&m.ate>Date.now()&&/^http/.test(m.url))return m.url;
         return Promise.resolve(SB.storage.from("captura").createSignedUrl(a.path,120)).then(function(r){if(r.error||!r.data||!r.data.signedUrl)throw new Error(r.error&&r.error.message||"sem acesso ao arquivo");return r.data.signedUrl})})
       .then(function(u){if(w)w.location.href=u;else location.href=u},function(e){if(w)w.close();logErro("captura",e)})};
     if(!img)return b;
-    function mostrar(url){var im=h("img",{src:url,alt:"",loading:"lazy",decoding:"async"});im.onerror=quadro;b.innerHTML="";b.appendChild(im)}
+    function mostrar(url){if(vid){var x=CAPX.mini[a.path],el=x.el&&!x.el.isConnected?x.el:rkVideoMini(url,null);   /* o mesmo vídeo volta a cada redesenho: não recarrega nem pisca */
+      x.el=el;if(el.error){quadro();return}el.onerror=quadro;b.innerHTML="";b.appendChild(el);return}
+      var im=h("img",{src:url,alt:"",loading:"lazy",decoding:"async"});im.onerror=quadro;b.innerHTML="";b.appendChild(im)}
     var m=CAPX.mini[a.path];if(m&&m.ate>Date.now()){mostrar(m.url);return b}
     /* a Caixa redesenha enquanto lê: quem chega com o pedido no ar espera o mesmo, não pede de novo */
     var ped=CAPX.miniPed||(CAPX.miniPed={});if(!ped[a.path]){ped[a.path]=capArqGet(a.path).then(function(loc){if(loc&&loc.blob){var u=URL.createObjectURL(loc.blob);CAPX.mini[a.path]={url:u,ate:Date.now()+36e5};return}

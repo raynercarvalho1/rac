@@ -1,5 +1,5 @@
 /* Dia a Dia RAC — Caixa de entrada inteligente (24/12/2026; decisões do dono em docs/planejamento/19-registro-de-decisoes.md). Complementa js/captura.js, que desenha a Caixa e chama daqui o cartão de foto e de PDF pendentes.
-   FOTO: mostra a data, a hora e a região (EXIF do arquivo), sugere a memória que combina (mesma data ou mesmo lugar) ou criar uma nova já preenchida. Fotos do mesmo dia e lugar viram um cartão só.
+   FOTO E VÍDEO: mostra a data, a hora e a região (EXIF do arquivo), sugere a memória que combina (mesma data ou mesmo lugar) ou criar uma nova já preenchida. Fotos do mesmo dia e lugar viram um cartão só.
      Guardar envia o original para Memórias (js/arquivos.js, Cloudflare R2) com o ponto exato; a cópia da Caixa sai 30 dias depois (rotina das 6h, migration 112).
    DOCUMENTO: o próprio aparelho olha, sem IA, se a imagem parece papel com texto (NUCLEO.cpPareceDocumento). Só quando parece (ou é PDF) a IA identifica sozinha, UMA vez por item (ação caixa.identificar, só dono);
      na dúvida, há o botão "Identificar documento". A IA só preenche: o que grava é o Salvar. Terceira exceção de IA automática autorizada pelo dono (docs/rac-intelligence.md).
@@ -15,10 +15,13 @@
   var CXI_AUTO_MAX=8,CXI_MINI=8;   /* no máximo 8 identificações automáticas por abertura do app */
   function cxiAnexo(it){return (it.anexos||[])[0]||null}
   function cxiEhFoto(it){var a=cxiAnexo(it);return !!(a&&/^image\//.test(a.tipo||""))}
+  function cxiEhVideo(it){return NUCLEO.cpEhVideo(cxiAnexo(it))}
+  function cxiEhMidia(it){return cxiEhFoto(it)||cxiEhVideo(it)}   /* o que pode ir para Memórias */
+  function cxiConta(g){return NUCLEO.cpContaMidias(g.map(cxiAnexo))}
   function cxiEhPdf(it){var a=cxiAnexo(it);return !!(a&&a.tipo==="application/pdf")}
-  function cxiCuida(it){return it.estado==="pendente"&&(cxiEhFoto(it)||cxiEhPdf(it))}
+  function cxiCuida(it){return it.estado==="pendente"&&(cxiEhMidia(it)||cxiEhPdf(it))}
   function cxiLeit(it){return it.leitura||{}}
-  function cxiPapel(it){var l=cxiLeit(it);if(l.ia)return l.ia.tipo==="nao_documento"?"foto":"doc";if(l.foto)return "foto";return cxiEhPdf(it)||l.doc==="sim"?"doc":"foto"}
+  function cxiPapel(it){var l=cxiLeit(it);if(cxiEhVideo(it))return "foto";if(l.ia)return l.ia.tipo==="nao_documento"?"foto":"doc";if(l.foto)return "foto";return cxiEhPdf(it)||l.doc==="sim"?"doc":"foto"}
   function cxiBlob(it){var a=cxiAnexo(it);return capArqGet(a.path).then(function(loc){if(loc&&loc.blob)return loc.blob;
     return Promise.resolve(SB.storage.from("captura").download(a.path)).then(function(r){if(!r||r.error||!r.data)throw new Error(r&&r.error&&r.error.message||"o arquivo não veio");return r.data})})}
   function cxiArquivo(it){var a=cxiAnexo(it);return cxiBlob(it).then(function(b){return new File([b],a.nome||"arquivo",{type:a.tipo||b.type||"",lastModified:Date.parse(it.criado_em)||Date.now()})})}
@@ -33,11 +36,18 @@
   function cxiPrecisaLer(it){if(!cxiCuida(it)||it._local)return false;var l=cxiLeit(it);return cxiEhPdf(it)?!l.doc:!l.doc||(l.lat!=null&&l.local===undefined)}
   function cxiLerItem(it){var l=cxiLeit(it);
     if(cxiEhPdf(it))return cxiGuardar(it,{doc:"sim"});
+    if(cxiEhVideo(it))return cxiVideoLer(it,l).then(function(m){return cxiRegiao(m)}).then(function(m){return cxiGuardar(it,m)});
     return cxiBlob(it).then(function(b){
       var ex=l.data!==undefined?Promise.resolve({data:l.data,lat:l.lat,lon:l.lon}):b.slice(0,262144).arrayBuffer().then(function(x){return NUCLEO.memExif(x)||{data:null,lat:null,lon:null}});
       return Promise.all([ex,l.doc?l.doc:cxiMedir(b)]).then(function(r){var m={data:r[0].data||null,lat:r[0].lat==null?null:r[0].lat,lon:r[0].lon==null?null:r[0].lon};if(r[1])m.doc=r[1];
-        if(m.lat===null)return m;
-        return precisa(["prov-lugares"]).then(function(){return mpdRegiao(m)}).then(function(t){m.local=t;return m},function(){return m})})}).then(function(m){return cxiGuardar(it,m)})}
+        return cxiRegiao(m)})}).then(function(m){return cxiGuardar(it,m)})}
+  function cxiRegiao(m){if(m.lat===null)return m;return precisa(["prov-lugares"]).then(function(){return mpdRegiao(m)}).then(function(t){m.local=t;return m},function(){return m})}
+  /* data e local do vídeo: lê só os pedaços que interessam, sem baixar o arquivo (um vídeo tem dezenas de MB) */
+  function cxiVideoLer(it,l){var a=cxiAnexo(it);if(l.data!==undefined)return Promise.resolve({data:l.data,lat:l.lat==null?null:l.lat,lon:l.lon==null?null:l.lon,doc:"nao"});
+    return Promise.all([precisa(["arquivos"]),capArqGet(a.path)]).then(function(r){if(r[1]&&r[1].blob)return r[1].blob;
+      return Promise.resolve(SB.storage.from("captura").createSignedUrl(a.path,300)).then(function(s){if(!s||s.error||!s.data)throw new Error("sem acesso ao arquivo");
+        return {size:Number(a.tamanho)||0,slice:function(ini,fim){return {arrayBuffer:function(){return fetch(s.data.signedUrl,{headers:{Range:"bytes="+ini+"-"+(fim-1)}}).then(function(x){if(x.status!==206){if(x.body&&x.body.cancel)x.body.cancel();throw new Error("sem leitura por partes")}return x.arrayBuffer()})}}}}})})
+    .then(function(f){return RACarquivos.movInfo(f)}).then(function(x){x=x||{};return {data:x.data||null,lat:x.lat==null?null:x.lat,lon:x.lon==null?null:x.lon,doc:"nao"}})}
   /* itens que podem ser repetidos (NUCLEO.cpParecidas). Em Memórias são conferidos o conteúdo e a data das fotos, de novo a cada abertura da Caixa e a cada mudança na lista */
   function cxiPend(){return CAPX.itens.filter(function(i){return i.estado==="pendente"&&cxiAnexo(i)})}
   function cxiHash(i){return (cxiAnexo(i)||{}).hash}
@@ -79,15 +89,16 @@
     CXI.mPed=Promise.resolve().then(function(){return SB.rpc("mem_espaco_casa")}).then(sbOk).then(function(esp){if(!esp)throw new Error("sem espaço da casa");CXI.casa=esp;
       return Promise.all([Promise.resolve(SB.from("mem_momentos").select("id,titulo,data,data_fim,lugar_id,criado_em").order("criado_em",{ascending:false}).limit(1000)).then(sbOk),
         Promise.resolve(SB.from("mem_midias").select("momento_id,lat,lon").not("lat","is",null).not("momento_id","is",null).limit(1000)).then(sbOk),
-        Promise.resolve(SB.from("lugares").select("id,lat,lon").limit(1000)).then(sbOk).then(null,function(){return []})])})
+        Promise.resolve(SB.from("lugares").select("id,lat,lon").limit(1000)).then(sbOk).then(null,function(){return []}),
+        Promise.resolve(SB.from("mem_albuns").select("id,nome,ordem").eq("espaco_id",esp).order("ordem",{ascending:true}).limit(300)).then(sbOk)])})
     .then(function(r){var L={},p={};r[2].forEach(function(l){L[l.id]=l});var por=function(id,x){(p[id]=p[id]||[]).push({lat:Number(x.lat),lon:Number(x.lon)})};
-      r[1].forEach(function(x){por(x.momento_id,x)});r[0].forEach(function(m){if(m.lugar_id&&L[m.lugar_id])por(m.id,L[m.lugar_id])});CXI.momentos={lista:r[0],pontos:p};CXI.mPed=null;return CXI.momentos},function(e){CXI.mPed=null;throw e});return CXI.mPed}
+      r[1].forEach(function(x){por(x.momento_id,x)});r[0].forEach(function(m){if(m.lugar_id&&L[m.lugar_id])por(m.id,L[m.lugar_id])});CXI.momentos={lista:r[0],pontos:p,albuns:r[3]||[]};CXI.mPed=null;return CXI.momentos},function(e){CXI.mPed=null;throw e});return CXI.mPed}
 
   /* ---------- o que js/captura.js chama ---------- */
   /* a Caixa abriu: lê o que falta e busca as memórias */
-  function cxiAbrir(){CXI.datasK=null;CXI.pessoas=null;if(CAPX.itens.some(function(i){return cxiCuida(i)&&cxiEhFoto(i)}))cxiMomentos().then(cxiDes,function(e){logErro("caixa",e)});cxiProcessar()}
+  function cxiAbrir(){CXI.datasK=null;CXI.pessoas=null;if(CAPX.itens.some(function(i){return cxiCuida(i)&&cxiEhMidia(i)}))cxiMomentos().then(cxiDes,function(e){logErro("caixa",e)});cxiProcessar()}
   /* fotos do mesmo dia e lugar num cartão só; o resto, um por cartão, na mesma ordem */
-  function cxiGrupos(lista){var fotos=lista.filter(function(i){return cxiCuida(i)&&cxiEhFoto(i)&&cxiPapel(i)==="foto"&&!CXI.ocup["ia:"+i.id]}).map(function(i){var l=cxiLeit(i);return {id:i.id,dia:l.data?l.data.slice(0,10):"",lat:l.lat==null?null:l.lat,lon:l.lon==null?null:l.lon}}),de={},porId={};
+  function cxiGrupos(lista){var fotos=lista.filter(function(i){return cxiCuida(i)&&cxiEhMidia(i)&&cxiPapel(i)==="foto"&&!CXI.ocup["ia:"+i.id]}).map(function(i){var l=cxiLeit(i);return {id:i.id,dia:l.data?l.data.slice(0,10):"",lat:l.lat==null?null:l.lat,lon:l.lon==null?null:l.lon}}),de={},porId={};
     lista.forEach(function(i){porId[i.id]=i});NUCLEO.memAgruparFotos(fotos).forEach(function(g){g.forEach(function(id){de[id]=g})});var feito={};
     return lista.map(function(i){if(feito[i.id])return null;var g=de[i.id]||[i.id];g.forEach(function(id){feito[id]=1});return g.map(function(id){return porId[id]})}).filter(Boolean)}
   function cxiCartao(g,padrao){var it=g[0];if(!cxiCuida(it))return null;
@@ -110,12 +121,13 @@
     g.slice(1).forEach(function(i){c.appendChild(h("span",{"data-id":i.id,hidden:""}))});
     c.appendChild(cxiFotos(g));
     var hora=l.data?l.data.slice(11,16):"",hora2=g.length>1?cxiLeit(g[g.length-1]).data:null,hs=[hora,hora2?hora2.slice(11,16):hora].sort();
-    c.appendChild(h("div",{class:"cx-corpo-item"},h("b",{class:"rac-t-cartao",text:l.data?cxiDiaTxt(l.data):g.length>1?g.length+" fotos":"Foto recebida "+cxQuando(it.criado_em)}),
-      h("span",{class:"rac-t-legenda",text:[g.length>1?g.length+" fotos":"",l.data?(hs[0]!==hs[1]?hs[0]+" a "+hs[1]:hora):lendo?"":"sem a data da captura",local?"📍 "+local.texto:l.lat!=null?"📍 com local":lendo?"":"sem local no arquivo"].filter(Boolean).join(" · ")||"Lendo a foto…"})));
+    c.appendChild(h("div",{class:"cx-corpo-item"},h("b",{class:"rac-t-cartao",text:l.data?cxiDiaTxt(l.data):g.length>1?cxiConta(g):(cxiEhVideo(it)?"Vídeo recebido ":"Foto recebida ")+cxQuando(it.criado_em)}),
+      h("span",{class:"rac-t-legenda",text:[g.length>1?cxiConta(g):cxiEhVideo(it)?"Vídeo":"",l.data?(hs[0]!==hs[1]?hs[0]+" a "+hs[1]:hora):lendo?"":"sem a data da captura",local?"📍 "+local.texto:l.lat!=null?"📍 com local":lendo?"":"sem local no arquivo"].filter(Boolean).join(" · ")||"Lendo o arquivo…"})));
     var tx=cxiTexto(it);if(tx)c.appendChild(tx);var st=cxiStatus(it.id);if(st)c.appendChild(st);
     var rp=!ocup&&!aberto?cxiAvisoRepetidas(g):null;if(rp)c.appendChild(rp);
     if(ocup){c.appendChild(rkEstado("carregando",typeof ocup==="string"?ocup:"Guardando em Memórias…"));return c}
     if(aberto==="novo"){c.appendChild(cxiFormMemoria(g,l,local));return c}
+    if(aberto==="album"){c.appendChild(cxiFormAlbum(g));return c}
     if(aberto==="escolher"){c.appendChild(cxiFormEscolher(g));return c}
     var sug=CXI.momentos?NUCLEO.memSugerir({dia:l.data?l.data.slice(0,10):"",lat:l.lat,lon:l.lon},CXI.momentos.lista,CXI.momentos.pontos):[],s=sug[0],ac=h("div",{class:"cx-acoes"}),criar=rkBtn(s&&s.forte?"sec":"pri","Criar memória"),esc=rkBtn("sec",s?"Outra memória":"Memória existente");
     criar.onclick=function(){cxiPorGrupo(CXI.form,"",g,"novo");cxDesenhar()};esc.onclick=function(){cxiPorGrupo(CXI.form,"",g,"escolher");cxDesenhar()};
@@ -123,11 +135,12 @@
       c.appendChild(h("p",{class:"rac-t-legenda cx-sug"},"Combina com ",h("b",{text:s.momento.titulo}),"  ·  "+s.motivo));if(s.forte){ac.appendChild(ok);ac.appendChild(criar)}else{ac.appendChild(criar);ac.appendChild(ok)}}
     else ac.appendChild(criar);
     if(!CXI.momentos||CXI.momentos.lista.length>(s?1:0))ac.appendChild(esc);
-    var ident=null;if(g.length===1){ident=rkBtn("sec","Identificar documento");ident.onclick=function(){cxiIdentificar(it,false)}}
+    var alb=rkBtn("sec","Pôr num álbum");alb.onclick=function(){cxiPorGrupo(CXI.form,"",g,"album");cxDesenhar()};ac.appendChild(alb);
+    var video=g.some(cxiEhVideo),ident=null;if(g.length===1&&!video){ident=rkBtn("sec","Identificar documento");ident.onclick=function(){cxiIdentificar(it,false)}}
     var duv=l.doc==="duvida"&&ident;if(duv)ac.appendChild(ident);
     /* bomba e painel costumam vir juntos: as fotos do grupo vão todas para o formulário de abastecimento */
     var ab=rkBtn("sec","É um abastecimento");ab.onclick=function(){ab.disabled=true;cxiAbastecer(g)};
-    var m=cxiMais(g,padrao,[duv?null:ident,ab]);ac.appendChild(m[0]);c.appendChild(ac);if(m[1])c.appendChild(m[1]);return c}
+    var m=cxiMais(g,padrao,video?null:[duv?null:ident,ab]);ac.appendChild(m[0]);c.appendChild(ac);if(m[1])c.appendChild(m[1]);return c}
   function cxiCampo(id,rot,el,ajuda){el.id=id;el.classList.add("rac-campo-entrada");return h("div",{class:"rac-campo"},h("label",{class:"rac-campo-rotulo","for":id,text:rot}),el,ajuda?h("span",{class:"rac-campo-ajuda",text:ajuda}):null)}
   function cxiChips(rotulo,opcoes,sel,um){var box=h("div",{class:"mm-chips",role:"group","aria-label":rotulo}),des=function(){box.innerHTML="";opcoes.forEach(function(o){var v=o[0],on=sel.indexOf(v)>=0,b=h("button",{type:"button",class:"mm-chip"+(on?" mm-chip--on":""),"aria-pressed":String(on),text:o[1]});
       b.onclick=function(){if(um){sel.length=0;sel.push(v)}else if(on)sel.splice(sel.indexOf(v),1);else sel.push(v);des();if(box.mudou)box.mudou()};box.appendChild(b)})};des();
@@ -154,24 +167,43 @@
     var sel=h("select",null,CXI.momentos.lista.slice().sort(function(a,b){return String(b.data||"")<String(a.data||"")?-1:1}).map(function(m){return h("option",{value:m.id,text:m.titulo+(m.data?" · "+dataBR(m.data):"")})})),ok=rkBtn("pri","Pôr nesta memória");
     ok.onclick=function(){var m=CXI.momentos.lista.filter(function(x){return x.id===sel.value})[0];cxiPorGrupo(CXI.form,"",g);cxiParaMemorias(g,{momento_id:m.id,titulo:m.titulo})};
     box.appendChild(cxiCampo("cxi-m-"+it.id,"Memória",sel));box.appendChild(h("div",{class:"cx-acoes"},ok,canc));return box}
+  /* pôr num álbum de Memórias, sem criar memória: escolhe um álbum ou dá nome a um novo; o id do novo nasce aqui (tentar de novo não cria dois) */
+  function cxiFormAlbum(g){var it=g[0],box=h("div",{class:"cx-painel"}),canc=rkBtn("ter","Voltar");canc.onclick=function(){cxiPorGrupo(CXI.form,"",g);cxDesenhar()};
+    if(!CXI.momentos){box.appendChild(rkEstado("carregando","Lendo os álbuns…"));cxiMomentos().then(cxiDes,function(e){box.innerHTML="";box.appendChild(rkEstado("erro","Não consegui ler os álbuns ("+NUCLEO.erroHumano(e)+").",canc))});return box}
+    var als=CXI.momentos.albuns,E=cxiDoGrupo(CXI.form2,"album:",g)||{id:novoId(),sel:als.length?als[0].id:"",nome:"",pes:[],pesUi:{}};cxiPorGrupo(CXI.form2,"album:",g,E);
+    var sel=h("select",null,als.map(function(a){return h("option",{value:a.id,text:a.nome})}),h("option",{value:"",text:"＋ Novo álbum"}));sel.value=E.sel;if(sel.value!==E.sel){E.sel="";sel.value=""}
+    var nome=h("input",{type:"text",maxlength:"80",placeholder:"Ex.: Olivia",value:E.nome});nome.addEventListener("input",function(){E.nome=nome.value});
+    var cn=cxiCampo("cxi-an-"+it.id,als.length?"Nome do álbum novo":"Nome do álbum",nome),mostra=function(){cn.hidden=!!E.sel};sel.onchange=function(){E.sel=sel.value;mostra();if(!E.sel)nome.focus()};mostra();
+    var ok=rkBtn("pri","Guardar no álbum"),st=h("p",{class:"rac-t-sec",role:"status",text:E.erro||""});
+    ok.onclick=function(){if(cxiDoGrupo(CXI.ocup,"mem:",g))return;var n=E.nome.trim(),ja=E.sel?als.filter(function(a){return a.id===E.sel})[0]:als.filter(function(a){return NUCLEO.norm(a.nome)===NUCLEO.norm(n)})[0];   /* nome que já existe usa o álbum que já existe */
+      if(!ja&&!n){st.textContent="Dê um nome ao álbum.";nome.focus();return}
+      var vai=function(a){E.sel=a.id;cxiPorGrupo(CXI.form,"",g);return cxiParaMemorias(g,{album_id:a.id,titulo:a.nome,pessoas:E.pes.slice()})};if(ja){vai(ja);return}
+      E.erro="";cxiPorGrupo(CXI.ocup,"mem:",g,"Criando o álbum…");cxDesenhar();
+      Promise.resolve(SB.from("mem_albuns").insert({id:E.id,espaco_id:CXI.casa,nome:n,ordem:als.length})).then(function(r){if(!(r&&r.error&&r.error.code==="23505"))sbOk(r);cxiPorGrupo(CXI.ocup,"mem:",g);return vai({id:E.id,nome:n})}).then(null,
+        function(e){cxiPorGrupo(CXI.ocup,"mem:",g);logErro("caixa",e);E.erro="Não consegui criar o álbum ("+NUCLEO.erroHumano(e)+").";cxDesenhar()})};
+    if(als.length)box.appendChild(cxiCampo("cxi-a-"+it.id,"Álbum",sel));box.appendChild(cn);
+    box.appendChild(h("div",{class:"rac-campo"},h("span",{class:"rac-campo-rotulo",text:"Quem aparece"}),pesSeletor(E.pes,{lista:cxiPessoas(),ui:E.pesUi,id:"cxi-ap-"+it.id})));
+    box.appendChild(h("div",{class:"cx-acoes"},ok,canc));box.appendChild(st);return box}
+  /* entra no álbum uma vez só; true = já estava lá (o Desfazer não tira o que não foi posto agora) */
+  function cxiNoAlbum(arq,mo){if(!mo.album_id)return Promise.resolve(false);return Promise.resolve(SB.from("mem_album_itens").insert({album_id:mo.album_id,arquivo_id:arq,espaco_id:CXI.casa})).then(function(r){if(r&&r.error&&r.error.code==="23505")return true;sbOk(r);return false})}
   /* a observação escrita com a foto vira a legenda (sem apagar uma que já exista); a foto que já estava em Memórias muda de memória e o Desfazer devolve à anterior */
   function cxiAjustar(it,r,mo){var tx=String(it.conteudo||"").trim();if(!r.existente&&!tx)return Promise.resolve({id:r.id});
-    return Promise.resolve(SB.from("mem_midias").select("momento_id,legenda").eq("arquivo_id",r.id).maybeSingle()).then(sbOk).then(function(m){m=m||{};var d={},leva=tx&&tx.length<=2000&&!m.legenda;if(r.existente)d.momento_id=mo.momento_id;if(leva)d.legenda=tx;
-      var o={id:r.id,existente:r.existente,antes:r.existente&&m.momento_id!==mo.momento_id?(m.momento_id||""):null,legenda:!!leva||(tx&&m.legenda===tx)};if(!Object.keys(d).length)return o;
+    return Promise.resolve(SB.from("mem_midias").select("momento_id,legenda").eq("arquivo_id",r.id).maybeSingle()).then(sbOk).then(function(m){m=m||{};var d={},leva=tx&&tx.length<=2000&&!m.legenda;if(r.existente&&mo.momento_id)d.momento_id=mo.momento_id;if(leva)d.legenda=tx;
+      var o={id:r.id,existente:r.existente,antes:r.existente&&mo.momento_id&&m.momento_id!==mo.momento_id?(m.momento_id||""):null,legenda:!!leva||(tx&&m.legenda===tx)};if(!Object.keys(d).length)return o;
       return Promise.resolve(SB.from("mem_midias").update(d).eq("arquivo_id",r.id)).then(sbOk).then(function(){return o})})}
   /* envia cada foto para Memórias e só então marca o item; o que falhar continua pendente e pode ser tentado de novo (o mesmo arquivo nunca entra duas vezes: hash) */
   function cxiParaMemorias(g,mo){var it=g[0],feitas=0,erro=null,trava=function(v){cxiPorGrupo(CXI.ocup,"mem:",g,v)};if(cxiDoGrupo(CXI.ocup,"mem:",g))return Promise.resolve();trava("Guardando em Memórias…");cxiPorGrupo(CXI.msg,"",g);cxDesenhar();
     return Promise.all([precisa(["arquivos"]),cxiMomentos()]).then(function(){return g.reduce(function(p,i,n){return p.then(function(){if(erro)return;trava("Guardando em Memórias"+(g.length>1?" ("+(n+1)+" de "+g.length+")":"")+"…");cxiDes();var l=cxiLeit(i);
-        return cxiArquivo(i).then(function(f){return RACarquivos.enviar(f,{espaco_id:CXI.casa,momento_id:mo.momento_id,pessoas:mo.pessoas||[],lat:l.lat,lon:l.lon,local_texto:l.local||null,capturado_em:l.data||null})}).then(function(r){
+        return cxiArquivo(i).then(function(f){return RACarquivos.enviar(f,{espaco_id:CXI.casa,momento_id:mo.momento_id||null,pessoas:mo.pessoas||[],lat:l.lat,lon:l.lon,local_texto:l.local||null,capturado_em:l.data||null})}).then(function(r){
           if(!r||!r.ok)throw new Error(r&&r.erro==="rede"?"sem conexão":"o envio não terminou");
-          return cxiAjustar(i,r,mo)}).then(function(r){return Promise.resolve().then(function(){var agora=new Date().toISOString();return cxMudar(i,"classificado",{destino:{modulo:"memorias",em:agora,arquivo_id:r.id,momento_id:mo.momento_id,momento_novo:!!mo.novo,ja_existia:!!r.existente,momento_antes:r.antes==null?null:r.antes,legenda:!!r.legenda},classificado_em:agora})}).then(function(){feitas++})})
-        .then(null,function(e){erro=e})})},Promise.resolve())}).then(null,function(e){erro=e}).then(function(){trava(null);CXI.momentos=null;cxiMomentos().then(cxiDes,function(){});
+          return cxiAjustar(i,r,mo)}).then(function(r){return cxiNoAlbum(r.id,mo).then(function(ja){r.no_album=ja;return r})}).then(function(r){return Promise.resolve().then(function(){var agora=new Date().toISOString();return cxMudar(i,"classificado",{destino:{modulo:"memorias",em:agora,arquivo_id:r.id,momento_id:mo.momento_id||null,album_id:mo.album_id||null,album_ja:!!r.no_album,momento_novo:!!mo.novo,ja_existia:!!r.existente,momento_antes:r.antes==null?null:r.antes,legenda:!!r.legenda},classificado_em:agora})}).then(function(){feitas++})})
+        .then(null,function(e){erro=e})})},Promise.resolve())}).then(null,function(e){erro=e}).then(function(){trava(null);CXI.momentos=null;var aviso=null;cxiMomentos().then(function(){if(aviso&&!CAPX.msg)CAPX.msg=aviso;cxiDes()},function(){});   /* o redesenho com as memórias novas não leva o aviso embora */
       if(erro){logErro("caixa",erro);var resta=g.filter(function(i){return CAPX.itens.some(function(x){return x.id===i.id&&x.estado==="pendente"})})[0]||it;
-        CXI.msg[resta.id]=(feitas?feitas+" de "+g.length+" guardadas em “"+mo.titulo+"”. ":mo.novo?"A memória “"+mo.titulo+"” foi criada, mas a foto não subiu. ":"")+"Não consegui guardar ("+NUCLEO.erroHumano(erro)+"). Toque em “Memória existente” ou “Outra memória” para tentar de novo."}
-      else{cxiPorGrupo(CXI.form2,"novo:",g);CAPX.msg={tipo:"ok",titulo:(g.length>1?g.length+" fotos guardadas":"Foto guardada")+" em “"+mo.titulo+"”",texto:"Dá para desfazer em Encaminhados por 30 dias; depois a cópia de Capturas sai sozinha e a memória fica."}}
+        CXI.msg[resta.id]=(feitas?feitas+" de "+g.length+" guardadas em “"+mo.titulo+"”. ":mo.novo?"A memória “"+mo.titulo+"” foi criada, mas o arquivo não subiu. ":"")+"Não consegui guardar ("+NUCLEO.erroHumano(erro)+"). Toque em “"+(mo.album_id?"Pôr num álbum":"Memória existente” ou “Outra memória")+"” para tentar de novo."}
+      else{cxiPorGrupo(CXI.form2,"novo:",g);cxiPorGrupo(CXI.form2,"album:",g);aviso=CAPX.msg={tipo:"ok",titulo:(g.length>1?cxiConta(g)+(g.some(cxiEhVideo)?" guardados":" guardadas"):cxiEhVideo(it)?"Vídeo guardado":"Foto guardada")+" em “"+mo.titulo+"”",texto:"Dá para desfazer em Encaminhados por 30 dias; depois a cópia de Capturas sai sozinha e o que está em Memórias fica."}}
       cxiDes()})}
   /* DESFAZER: a foto vai para a lixeira de Memórias (menos a que já estava lá antes) e a memória criada só para ela sai, se ficou vazia */
-  function cxiDesfazerMemoria(d){if(d.ja_existia){CXI.momentos=null;return d.momento_antes!=null?Promise.resolve(SB.from("mem_midias").update({momento_id:d.momento_antes||null}).eq("arquivo_id",d.arquivo_id)).then(sbOk):Promise.resolve()}
+  function cxiDesfazerMemoria(d){if(d.ja_existia){CXI.momentos=null;if(d.album_id)return d.album_ja?Promise.resolve():Promise.resolve(SB.from("mem_album_itens").delete().eq("album_id",d.album_id).eq("arquivo_id",d.arquivo_id)).then(sbOk);return d.momento_antes!=null?Promise.resolve(SB.from("mem_midias").update({momento_id:d.momento_antes||null}).eq("arquivo_id",d.arquivo_id)).then(sbOk):Promise.resolve()}
     return Promise.resolve(SB.rpc("arq_lixeira",{p_id:d.arquivo_id,p_sim:true})).then(function(r){if(r&&r.error&&!/nao_encontrado/.test(r.error.message||""))sbOk(r);CXI.momentos=null;   /* apagada de vez em Memórias = já desfeito */
       if(!d.momento_novo||!d.momento_id)return;
       return Promise.resolve(SB.from("mem_midias").select("arquivo_id").eq("momento_id",d.momento_id).neq("arquivo_id",d.arquivo_id).limit(1000)).then(sbOk).then(function(l){return l&&l.length?Promise.resolve(SB.from("arquivos").select("id").in("id",l.map(function(x){return x.arquivo_id})).is("excluido_em",null).limit(1)).then(sbOk):[]}).then(function(l){if(l&&l.length)return;   /* o que já está na lixeira não segura a memória */

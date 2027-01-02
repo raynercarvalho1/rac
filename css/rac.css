@@ -294,6 +294,7 @@ a.rac-linha-item:hover{background:var(--rac-papel-2)}
 @keyframes rac-pulsa{50%{opacity:.45}}
 /* campos */
 .rac-campo{display:flex;flex-direction:column;gap:var(--rac-esp-1);min-width:0}
+.rac-campo[hidden]{display:none}
 .rac-campo-rotulo{font:600 calc(13px + var(--fz)) var(--f-ui);color:var(--rac-texto)}
 .rac-campo-entrada{min-height:var(--rac-alvo);padding:10px var(--rac-esp-3);border-radius:var(--rac-raio-1);border:1px solid var(--rac-linha-campo);background:var(--rac-papel);color:var(--rac-texto);font:400 max(16px,calc(var(--rac-fs-texto) + var(--fz))) var(--f-body);width:100%}
 .rac-campo-ajuda{font:400 calc(var(--rac-fs-sec) + var(--fz))/1.4 var(--f-body);color:var(--rac-texto-2)}
@@ -1506,6 +1507,8 @@ html.logado.rt .capfolha .capico-svg{flex:none}
 .cx-corpo-item b,.cx-corpo-item span{overflow-wrap:anywhere}
 .cx-mini{text-decoration:none;flex:none;width:64px;height:64px;padding:0;border:1px solid var(--rac-linha);border-radius:var(--rac-raio-1);background:var(--rac-papel-2);overflow:hidden;display:grid;place-items:center;cursor:pointer;color:var(--rac-texto-2)}
 .cx-mini img{width:100%;height:100%;object-fit:cover;display:block}
+.rac-video-mini{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.cx-mini--video{position:relative}.cx-mini--video:has(video)::after{content:"▶";position:absolute;left:6px;bottom:6px;display:grid;place-items:center;width:24px;height:24px;padding-left:2px;border-radius:50%;background:var(--rac-papel);color:var(--rac-texto);font-size:11px;pointer-events:none}
 .cx-mini-ext{font-size:12px;font-weight:700;letter-spacing:.04em}
 .cx-mini:focus-visible{outline:2px solid var(--rac-foco);outline-offset:2px}
 /* Caixa inteligente (js/caixa.js) */

@@ -46,7 +46,7 @@ for (const tema of ["light", "dark"]) test(`Capturas no iPhone (${tema}): o prim
   try {
     await pag.waitForSelector(".cx-prep .asg-item", { state: "attached", timeout: 20000 }); await pag.waitForSelector(".cx-prep-linha .rac-btn"); await pag.waitForSelector(".cxi");
     const o = await pag.evaluate(() => [...document.querySelectorAll(".cx-corpo>*, .cx-prep")].map((e) => e.className.split(" ")).map((c) => ["cx-prep", "cx-chips", "cxi", "cx-item", "rac-alerta", "cx-tudo"].find((k) => c.includes(k))));
-    assert.deepEqual(o, ["cx-chips", "cxi", "cxi", "cxi", "cxi", "cxi", "cx-item", "cx-item", "rac-alerta", "cx-tudo", "cx-prep"]);
+    assert.deepEqual(o, ["cx-chips", "cxi", "cxi", "cxi", "cxi", "cxi", "cxi", "cx-item", "rac-alerta", "cx-tudo", "cx-prep"]);
     assert.ok(await topo(pag, ".cxi") < 956 * .38, "primeiro arquivo na metade de cima: " + await topo(pag, ".cxi")); assert.equal(await pag.textContent(".cx-prep-linha"), "1 item preparado do e-mail ↓");
     assert.equal(await pag.evaluate(() => new Set([...document.querySelectorAll(".cx-estados .rac-chip")].map((b) => b.getBoundingClientRect().top)).size), 1, "filtros numa linha só"); assert.equal(await pag.evaluate(() => [...document.querySelectorAll(".cx-estados .rac-chip")].filter((b) => b.scrollWidth > b.clientWidth + 1 || b.offsetHeight < 44).length), 0);
     await foto(pag, "capturas-" + tema); assert.deepEqual(await medir(pag, "#caixa-view"), { lado: 0, baixos: [], cortados: 0 });
@@ -78,4 +78,13 @@ for (const tema of ["light", "dark"]) test(`RAC Hoje no iPhone (${tema}): cartã
 test("RAC Hoje sem arquivo pendente (só texto): nenhum cartão", { skip: pular, timeout: 90000 }, async () => {
   const { pag, erros, fechar } = await abrir("light", "#rachoje", [it("t1", 1)], []);
   try { await pag.waitForSelector(".rh-faixa", { timeout: 20000 }); await pag.waitForFunction(() => HJ.arq && HJ.arq.length === 0); assert.equal(await pag.locator(".rh-arq").count(), 0); assert.deepEqual(erros, []); } finally { await fechar(); }
+});
+
+test("RAC Hoje: o vídeo também tem miniatura com o quadro dele; formato que o navegador não mostra cai na extensão", { skip: pular, timeout: 90000 }, async () => {
+  const { pag, erros, fechar } = await abrir("dark", "#componentes", [it("v1", 1, "IMG_1.mov", "video/quicktime"), it("v2", 2, "IMG_2.mov", "video/quicktime")]);
+  try {
+    await pag.evaluate((b) => { const v = URL.createObjectURL(new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))], { type: "video/mp4" })); SB.storage = { from: () => ({ createSignedUrls: (ps) => Promise.resolve({ data: ps.map((path, i) => ({ path, signedUrl: i ? "data:video/mp4;base64,AAAA" : v, error: null })), error: null }) }) }; location.hash = "#rachoje"; }, fs.readFileSync(new URL("./fixtures/video-exemplo.mp4", import.meta.url)).toString("base64"));
+    await pag.waitForFunction(() => { const m = document.querySelectorAll(".rh-arq .cx-mini"), v = m[0] && m[0].querySelector("video"); return v && v.videoWidth === 160 && v.readyState >= 2 && m[1].textContent === "MOV"; }, null, { timeout: 20000 });
+    assert.match(await pag.textContent(".rh-arq"), /2 vídeos/); assert.equal(await pag.evaluate(() => document.querySelector(".rh-arq video").muted), true); await foto(pag, "hoje-video"); assert.deepEqual(erros, []);
+  } finally { await fechar(); }
 });

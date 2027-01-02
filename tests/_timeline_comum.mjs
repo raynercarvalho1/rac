@@ -33,7 +33,7 @@ export const LEMBRETES = [{ id: "l1", t: "Pagar o IPVA", data: iso(-1), feito: f
 /* O teste não depende da internet: a fonte do Google presa segurava o "load" e derrubava a abertura por tempo (CI de 28 e 30/12/2026). Rota aberta depois, no teste, vale mais que esta */
 export const semRede = (ctx) => ctx.route((u) => /^https?:$/.test(u.protocol) && !/^(127\.0\.0\.1|localhost|.*\.localhost)$/.test(u.hostname), (r) => r.abort());
 
-export async function abrir(cfg = {}, { largura = 1280, altura = 900, hash = "#timeline", tema = "light", papel = "dono" } = {}) {
+export async function abrir(cfg = {}, { largura = 1280, altura = 900, hash = "#timeline", tema = "light", papel = "dono", fuso } = {}) {
   const servidor = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, "http://x").pathname); if (p.endsWith("/")) p += "index.html"; const f = path.join(raiz, p);
     if (!f.startsWith(raiz) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -42,7 +42,7 @@ export async function abrir(cfg = {}, { largura = 1280, altura = 900, hash = "#t
   await new Promise((ok) => servidor.listen(0, "127.0.0.1", ok));
   const nav = await abrirNavegador(), fechar = async () => { await nav.close(); servidor.close(); };
   try {
-  const ctx = await nav.newContext({ viewport: { width: largura, height: altura }, colorScheme: tema }), pag = await ctx.newPage(), erros = [];
+  const ctx = await nav.newContext({ viewport: { width: largura, height: altura }, colorScheme: tema, ...(fuso ? { timezoneId: fuso } : {}) }), pag = await ctx.newPage(), erros = [];
   await semRede(ctx);
   pag.on("pageerror", (e) => erros.push("erro: " + e.message));
   { const esperar = pag.waitForFunction.bind(pag); pag.waitForFunction = (fn, arg, opt) => esperar(fn, arg, { polling: 100, ...opt }); }   // sondagem por intervalo, não por requestAnimationFrame (ver tests/workspace_tela.test.mjs)

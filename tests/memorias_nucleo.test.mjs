@@ -148,3 +148,9 @@ test("pessoas das fotos: lista das marcações (casa primeiro, mais marcadas dep
   assert.deepEqual(N.memPessoaSugerir(l, ["Olivia"], "", 2), { achados: ["Fernanda", "Rayner"], exata: null, nova: null, ja: null });
   assert.equal(N.memPessoaNome("  Tio   Zé "), "Tio Zé"); assert.equal(N.memPessoaNome('José "Zeca"'), "José Zeca"); assert.ok(N.memPessoaTem(["José Zeca"], 'José "Zeca"')); assert.equal(N.memPessoaNome("x".repeat(60)).length, 40);
 });
+test("vídeo do iPhone: a hora e o ponto escritos no arquivo; sem eles, o mvhd e nenhum ponto", () => {
+  const b = new TextEncoder().encode("moov....com.apple.quicktime.location.ISO6709..com.apple.quicktime.creationdate....2026-12-31T20:15:42-0300..-10.1234-020.6543+010.000/").buffer;
+  assert.equal(N.memMovData(b), Date.UTC(2026, 11, 31, 23, 15, 42)); assert.deepEqual(N.memMovPonto(b), { lat: -10.1234, lon: -20.6543 });
+  assert.equal(N.memMovPonto(new TextEncoder().encode("-10.1234-020.6543 sem a chave do iPhone").buffer), null); assert.equal(N.memMovPonto(new ArrayBuffer(4)), null);
+  assert.equal(N.cpContaMidias([{ tipo: "image/jpeg" }, { tipo: "image/jpeg" }, { tipo: "", nome: "IMG_1.MOV" }]), "2 fotos e 1 vídeo"); assert.equal(N.cpEhVideo({ tipo: "application/pdf", nome: "a.pdf" }), false); assert.equal(N.cpEhVideo(null), false);
+});

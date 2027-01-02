@@ -40,12 +40,13 @@ test("medidor de uso: soma por mês, guarda 3 meses e junta os aparelhos; págin
 });
 
 const { pular, abrirApp } = await import("./_app_simulado.mjs");
+/* o dia é o do Brasil: o navegador abre no mesmo fuso, senão das 21h à meia-noite de Brasília "amanhã" aqui é "hoje" na tela */
 const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 const mais = (n) => new Date(Date.parse(hoje + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 const LEMB = [{ chave: "aniversarios", valor: [{ id: "a1", nome: "Fulano de Teste", dia: +hoje.slice(8), mes: +hoje.slice(5, 7) }], atualizado: "2026-12-18T10:00:00Z" }, { chave: "lembretes", valor: [{ id: "l1", data: hoje, t: "Ligar para a oficina" }, { id: "l2", data: hoje, t: "Pagar a escola" }], atualizado: "2026-12-18T10:00:00Z" }];
 
 test("no iPhone: concluir e adiar com Desfazer; Personalizar acrescenta, configura, salva e o componente aparece; sair sem salvar não muda nada", { skip: pular, timeout: 150000 }, async () => {
-  const { pag, erros, fechar } = await abrirApp({ hash: "#rachoje", largura: 440, altura: 956, tabelas: { pessoal: LEMB } }); pag.setDefaultTimeout(15000);
+  const { pag, erros, fechar } = await abrirApp({ hash: "#rachoje", largura: 440, altura: 956, tabelas: { pessoal: LEMB }, contexto: { timezoneId: "America/Sao_Paulo" } }); pag.setDefaultTimeout(15000);
   try {
     const itens = pag.locator("#rh-itens"), tem = (t) => itens.getByText(t).count();
     await itens.getByRole("button", { name: "Concluir: Ligar para a oficina" }).click();

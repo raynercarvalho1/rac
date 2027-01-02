@@ -4813,8 +4813,26 @@ Família e da Casa.
 
 ### 2. O que estamos fazendo
 
-- PR próprio; CI e publicação são conferidos depois deste registro.
+- **Publicado e conferido:** PR #391 (CI verde, squash `8451026`); site no ar com 2027-01-02.3. O dono já guardou uma foto com pessoas novas, e elas foram gravadas.
 
 ### 3. O que vamos fazer
 
 - O dono marca de novo as pessoas nas fotos já guardadas (Memórias → Selecionar → Quem aparece).
+
+## 02/01/2027 · Capturas só com memória, e aviso durante o envio
+
+### 1. O que fizemos
+
+- **Decisão do dono:** em Capturas só existe memória (criar ou pôr em uma existente). Para ele memória e álbum eram a mesma coisa, e a lista com os dois o fez criar um álbum sem querer. Álbum continua em Memórias → Álbuns, como coleção.
+- **Banco, só dados (sem migration):** o álbum criado sem querer virou memória, com data e cidade das fotos. Conferido por leitura: 11 fotos na memória, 11 capturas apontando para ela (o Desfazer continua valendo) e nenhum álbum restante.
+- **Aviso durante o envio** em Capturas, no botão de capturar e em Memórias → Adicionar: pode usar o RAC, só não feche o site nem bloqueie o celular.
+- **Dois riscos corrigidos:** a troca automática para uma versão nova podia recarregar a página no meio de um envio; e, ao terminar o envio em Adicionar, o site puxava de volta quem já estava em outra página.
+- Site 2027-01-02.4, sem função ou IA.
+
+### 2. O que estamos fazendo
+
+- PR próprio; CI e publicação são conferidos depois deste registro.
+
+### 3. O que vamos fazer
+
+- Validação do dono no iPhone.

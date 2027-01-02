@@ -29,7 +29,7 @@
     if(!st||!/^[A-Za-z0-9_-]{43}$/.test(st)||(!cd&&!er))return null;
     var dr=st.indexOf("drive_")===0;   /* a cópia no Google Drive (Segurança, js/copia.js) usa o mesmo retorno, com o começo do state fixo */
     history.replaceState(null,"",location.pathname+(dr?"#seguranca":"#inbox"));return {drive:dr,state:st,code:cd&&/^[\x21-\x7e]{10,4096}$/.test(cd)?cd:"",erro:er?"recusado":""}}catch(e){return null}})();
-  var MOD_VERSAO="2027-01-02.3",MODULOS={},MOD_OK={};
+  var MOD_VERSAO="2027-01-02.4",MODULOS={},MOD_OK={};
   /* dependências entre módulos: o que cada arquivo usa de outro (carregado antes). Os gráficos moram em js/graficos.js (Fase 2 · A2): Compras, Alimentação e
      Custos de IA não carregam mais o Resumo (nem, por tabela, Saúde, MBA e Família). A Alimentação declara a Família porque envia as fotos por ela (enviarArquivos);
      o Painel declara o que usa de verdade (Saúde, MBA, Família e a Agenda do Sistema), que antes vinha escondido pelo Resumo.
@@ -53,14 +53,14 @@
      lê a VERSAO do sw.js; se mudou e nada se perde (NUCLEO.atuVersaoNova), recarrega a página no mesmo endereço. Sem rede ou lento (2,5 s): segue como está. */
   var VER={ult:Date.now(),indo:false};
   function versaoChecar(forcar){
-    if(VER.indo||(!forcar&&Date.now()-VER.ult<600000)||(typeof navigator!=="undefined"&&navigator.onLine===false))return Promise.resolve(false);
+    if(VER.indo||(!forcar&&Date.now()-VER.ult<600000)||(typeof navigator!=="undefined"&&navigator.onLine===false)||Object.keys(ATU.tarefas).length)return Promise.resolve(false);   /* recarregar cortaria um envio em andamento */
     VER.ult=Date.now();
     var prazo=new Promise(function(ok){setTimeout(function(){ok(null)},2500)});
     return Promise.race([fetch("sw.js?ver="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():null}).catch(function(){return null}),prazo]).then(function(txt){
       var sec=document.documentElement.getAttribute("data-sec")||"inicio";
       var d=NUCLEO.atuVersaoNova({atual:MOD_VERSAO,servidor:NUCLEO.atuVersaoSw(txt),foco:voltaFoco(),aberto:!!$("#capfundo"),
         sujo:NUCLEO.atuFormSujo(atuCampos(document.getElementById(sec)).concat(atuCampos($("#capfundo"))))});
-      if(!d.recarregar)return false;
+      if(!d.recarregar||Object.keys(ATU.tarefas).length)return false;
       VER.indo=true;location.reload();return true}).catch(function(){return false})}
   function modulo(n){
     if(MODULOS[n])return MODULOS[n];

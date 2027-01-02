@@ -136,6 +136,16 @@ test("RAC Mobile · Lote 4: Adicionar guarda título e descrição antes da gale
   } finally { await fechar(); }
 });
 
+test("Adicionar: durante o envio a tela diz que pode usar o RAC; quem foi para outra página não é puxado de volta", { skip: pular, timeout: 90000 }, async () => {
+  const { pag, erros, fechar } = await memorias();
+  try {
+    await ir(pag, "#memorias/adicionar"); await pag.waitForSelector("#mm-a-tit"); await pag.evaluate(() => { RACarquivos.enviar = (f, x, prog) => { prog({ fase: "enviando", fracao: 0.4 }); return new Promise((ok) => { window.__solta = () => ok({ ok: false, erro: "tipo_nao_aceito" }); }); }; });
+    await pag.setInputFiles("#mm-a-arq", { name: "a.jpg", mimeType: "image/jpeg", buffer: Buffer.from("x") }); await pag.waitForFunction(() => window.__solta); const m = await medir(pag); assert.equal(m.lateral, false); assert.match(m.texto, /Pode usar o RAC enquanto isso/); assert.equal(await pag.evaluate(() => Object.keys(ATU.tarefas).length), 1);
+    await ir(pag, "#memorias/albuns"); await pag.evaluate(() => { history.replaceState(null, "", "#compras"); MMS.sub = "adicionar"; window.__solta(); }); await pag.waitForFunction(() => !MMS.enviando); await pag.waitForTimeout(150);
+    assert.equal(await pag.evaluate(() => location.hash), "#compras"); assert.equal(await pag.evaluate(() => Object.keys(ATU.tarefas).length), 0); assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});
+
 test("Pessoas: criar um nome na foto aberta grava sem recarregar; Enter acha quem já existe; Adicionar, momento e busca usam a mesma lista", { skip: pular, timeout: 90000 }, async () => {
   const { pag, erros, fechar } = await memorias();
   try {

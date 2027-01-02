@@ -9,7 +9,7 @@ data: 2027-01-01
 relacionados: decisao/arquivos-do-celular-primeiro-em-capturas-e-aviso-no-hoje, decisao/caixa-inteligente-e-gps-exato-das-fotos
 ---
 
-Vídeo pendente em Capturas é tratado como foto: miniatura com o quadro dele, Criar memória, e Pôr em memória ou álbum (uma lista só, desde 02/01/2027; álbum novo sem criar memória). A Biblioteca continua em Mais opções. Escolha técnica do agente: a miniatura é o próprio vídeo parado (rkVideoMini), e data e local são lidos por partes, sem baixar o arquivo.
+Vídeo pendente em Capturas é tratado como foto: miniatura com o quadro dele, Criar memória, e Pôr em memória existente. Desde 02/01/2027 álbum não aparece mais em Capturas: ver decisao/capturas-so-oferece-memoria-album-fica-em-memorias. A Biblioteca continua em Mais opções. Escolha técnica do agente: a miniatura é o próprio vídeo parado (rkVideoMini), e data e local são lidos por partes, sem baixar o arquivo.
 
 ## Motivo
 

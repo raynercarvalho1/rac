@@ -488,7 +488,7 @@ const trechoEsq = { type: "object", properties: { texto: { type: "string" }, fat
 const HOJE_ESQUEMA = {
   type: "object",
   properties: {
-    resumo: { type: "string" },
+    resumo: { type: "array", items: { type: "string" } }, // uma informação por item (dono, 02/01/2027); o validador junta com quebra de linha
     resumo_fatos: { type: "array", items: { type: "string" } },
     atencao: {
       type: "array",
@@ -516,6 +516,8 @@ const HOJE_REGRAS =
   "Escreva SEMPRE em português do Brasil, direto e útil para decidir o dia, tratando o dono por você.\n" +
   "Regras: use somente o que está nos fatos. Não invente compromissos, valores, datas, nomes, causas nem notícias. Não faça contas: as contas já estão nos fatos; " +
   "escreva os números exatamente como aparecem nos fatos que você citar. Cada trecho lista em fatos (ou resumo_fatos) os ids que o sustentam; cite somente ids do pacote. " +
+  "resumo: de 3 a 6 itens, do mais importante ao menos, UMA informação por item (um assunto só; nunca junte dois com vírgula ou \"e\"), cada um com até 90 caracteres, começando pelo assunto e sem repetir a data de hoje " +
+  "(exemplo: \"Vacina do pet atrasada há 4 dias\"); resumo_fatos lista os ids de todos os itens. Datas sempre como dia/mês (09/01), nunca no formato 2027-01-09. " +
   "atencao: de 1 a 8 itens do que merece atenção hoje e nos próximos dias, do mais importante ao menos; natureza 'fato' quando está escrito nos fatos, 'inferencia' quando é " +
   "uma conclusão sua a partir deles; por_que explica a relevância para o dono. relacoes: ligações úteis entre fontes diferentes (por exemplo prazo do MBA e agenda cheia, " +
   "vaga e competências, gastos e orçamento, recuperação do relógio e treino); cada relação cita fatos de pelo menos duas fontes; lista vazia se não houver. " +
@@ -553,7 +555,9 @@ function validarHoje(r: unknown, entrada?: Entrada): Validado {
     if (sem.length) return "número fora dos fatos citados em " + nome + ": " + sem.slice(0, 3).join(", ");
     return { texto: t, fatos: (lista as string[]).slice(0, 12) };
   };
-  const resumo = trecho(o.resumo, o.resumo_fatos, "o resumo", 900);
+  /* uma informação por linha; texto corrido (formato antigo) continua aceito */
+  const linhas = Array.isArray(o.resumo) ? o.resumo.map((x) => semLinks(txt(x, 300)).replace(/\s+/g, " ")).filter(Boolean).slice(0, 8).join("\n") : o.resumo;
+  const resumo = trecho(linhas, o.resumo_fatos, "o resumo", 900);
   if (typeof resumo === "string") return { ok: false, motivo: resumo };
   if (!Array.isArray(o.atencao) || !o.atencao.length) return { ok: false, motivo: "sem itens de atenção" };
   const atencao: Record<string, unknown>[] = [];

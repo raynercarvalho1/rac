@@ -2296,6 +2296,16 @@ html.imprimindo.logado.rt .app,html.imprimindo .inb-janela,html.imprimindo .inb-
 .inb-md{display:flex;align-items:center;gap:var(--rac-esp-3);padding:var(--rac-esp-3);border:1px solid var(--rac-linha);border-radius:var(--rac-raio-3);background:var(--rac-sup-1);min-width:0}
 .inb-md-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;overflow-wrap:anywhere}
 .inb-md-previa{font-size:var(--rac-fs-sec);color:var(--rac-texto-2)}
+.inb-rg--pausada .inb-md-txt{opacity:.72}
+.inb-rg-erro{font-size:var(--rac-fs-sec);color:var(--rac-erro)}
+.inb-rg-acoes{flex-wrap:wrap;justify-content:flex-end}
+.inb-rg-form .inb-chip-filtro{min-height:var(--rac-alvo)}
+.inb-rg-previa{margin:0}
+.inb-rg-antigas:empty{display:none}
+.inb-pn{padding:var(--rac-esp-2) var(--rac-esp-3)}
+.inb-rg-form .inb-pn{padding:0}
+.inb-rg-form .inb-pn-abrir{width:auto;align-self:flex-start}
+@media (max-width:600px){.inb-rg{flex-direction:column;align-items:stretch}}
 .inb-md-vars{margin-top:calc(-1 * var(--rac-esp-1))}
 .inb-md-abrir{display:inline-flex;align-items:center;gap:var(--rac-esp-2);align-self:flex-start}
 .inb-md-escolha{display:flex;flex-direction:column;gap:var(--rac-esp-2);padding:var(--rac-esp-3);border:1px solid var(--rac-linha);border-radius:var(--rac-raio-3);background:var(--rac-sup-1);max-height:340px;overflow-y:auto;min-width:0}

@@ -273,6 +273,11 @@ export function criarWorkerGmail(d: DepsGmail): Worker {
       return { ok: true, dados: { pastas } };
     }
 
+    if (operacao === "criar_pasta") {   // 123: um marcador novo, visível na lista; nome repetido ou reservado = 4xx = recusada (o serviço confere pela listagem)
+      const r = await escrever("labels", { name: str(pedido.nome), labelListVisibility: "labelShow", messageListVisibility: "show" }, "acao_recusada", "acao_incerta");
+      return r.ok ? { ok: true, dados: { resultado: "criada" } } : { ok: false, erro: r.erro === "mensagem_inexistente" ? "acao_recusada" : r.erro };
+    }
+
     if (operacao === "estado_pasta" || operacao === "listar_mensagens") {
       const pid = await pastaId(nome); if (!pid) return { ok: false, erro: "pasta_inexistente" };
       /* com cursor (rotina: "o que veio depois de desde_uid") só vale a janela de 50 do estado_pasta: as mensagens das posições 51+ nunca receberam uid e NÃO são novidade; sem isso a rotina avisava de e-mails antigos */

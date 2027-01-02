@@ -4,7 +4,7 @@
 // Sem console, sem armazenamento próprio, sem eco de nada que o cliente enviou. Erros = código fechado + HTTP. A credencial só existe em variáveis locais desta chamada.
 import { POLITICA } from "./politica.mjs";
 import { verificarCanal, ErroCanal, ERROS_CANAL } from "./canal.mjs";
-import { comSessao, OPERACOES, ERROS_IMAP, GESTAO, OPERACOES_GESTAO } from "./imap.mjs";
+import { comSessao, OPERACOES, ERROS_IMAP, GESTAO, OPERACOES_GESTAO, nomeNovoOk } from "./imap.mjs";
 import { ERROS_SMTP, enviarMensagem, provarSmtp } from "./smtp.mjs";
 import { ErroSaida, examinarEnvio, examinarRascunho, enderecoValido, montarMensagem } from "./saida.mjs";
 
@@ -35,6 +35,7 @@ const PARAMS = Object.freeze({
   mover_mensagem: ["pasta", "destino", "uid", "uidvalidity_esperado", "message_id_esperado?", "tamanho_esperado?"],
   smtp_prova: ["enviar_teste?", "endereco?", "message_id?", "data?"], enviar: ["de", "para", "cc?", "cco?", "assunto", "texto", "message_id", "em_resposta_a?", "referencias?", "data", "anexos?"],
   // p9.5: o rascunho tem validação própria (saida.mjs, examinarRascunho); a pasta é a que a função tirou do banco (uso Rascunhos) e o Worker confere de novo na LISTAGEM
+  criar_pasta: ["nome"],   // p9.7: o nome como o dono escreveu; quem codifica e confere é o Worker
   salvar_rascunho: ["pasta", "de", "para", "cc?", "cco?", "assunto", "texto", "message_id", "data"],
 });
 
@@ -69,6 +70,7 @@ export function examinarCorpo(bytes, operacaoAssinada, politica = POLITICA) {
     const nome = r.replace("?", ""), opcional = r.endsWith("?"), v = d[nome];
     if (v === undefined) { if (opcional) continue; return { erro: "campo_ausente" }; }
     if (nome === "pasta" || nome === "destino") { if (typeof v !== "string") return { erro: "campo_invalido" }; }
+    else if (nome === "nome") { if (!nomeNovoOk(v)) return { erro: "campo_invalido" }; }
     else if (nome === "lida" || nome === "sinalizada") { if (typeof v !== "boolean") return { erro: "campo_invalido" }; }
     else if (nome === "message_id_esperado") { if (typeof v !== "string" || !/^[\x21-\x7e]{1,255}$/.test(v)) return { erro: "campo_invalido" }; }
     else if (nome === "tamanho_esperado") { if (!Number.isSafeInteger(v) || v < 0 || v > 2147483647) return { erro: "campo_invalido" }; }

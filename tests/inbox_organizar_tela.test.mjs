@@ -145,7 +145,7 @@ test("Mais: spam e 'Não é spam' conforme a pasta; mover para pasta lista SÓ p
   const a = montar({ aoOrganizar: (b) => { const i = a.dados.mensagens.findIndex((m) => m.uid === b.uid && m.pasta_id === b.pasta_id); a.dados.mensagens.splice(i, 1); return ok({ resultado: "aplicada", acao: b.acao, cache: "atualizado", destino_pasta_id: b.destino_pasta_id || P_SPM }); } }); await abrirMsg(a, 0);
   let menu = await maisMenu(a); assert.ok(item(menu, "Mover para spam") && !item(menu, "Não é spam"));
   item(menu, "Mover para pasta").onclick(); await esperar(); menu = comClasse(a.raiz, "inb-menu")[0];
-  const nomes = comClasse(menu, "inb-menu-pasta").map((b) => texto(b).trim()); assert.equal(nomes.length, 5, "Arquivo, Enviados, Projetos, Spam e Lixeira: " + nomes.join("|"));
+  const nomes = comClasse(menu, "inb-menu-pasta").map((b) => texto(b).trim()); assert.equal(nomes.length, 6, "Arquivo, Enviados, Projetos, Spam, Lixeira e, no fim, Nova pasta (123): " + nomes.join("|"));
   assert.ok(!nomes.some((n) => /INBOX|Pai|outra conta/.test(n)), "sem a pasta atual, sem a não selecionável, sem pasta de outra conta"); assert.ok(["Arquivo", "Projetos", "Spam", "Lixeira", "Enviados"].every((n) => nomes.includes(n)), nomes.join("|"));
   comClasse(menu, "inb-menu-pasta").find((b) => texto(b).includes("Projetos")).onclick(); await assentar();
   assert.deepEqual(a.org().map((c) => c[1].body), [{ operacao: "organizar_mensagem", conta_id: UUID, pasta_id: P_IN, uid: 1, acao: "mover", destino_pasta_id: P_PRJ }]); assert.match(texto(a.raiz), /Mensagem movida para “Projetos”\./); assert.equal(comClasse(a.raiz, "inb-linha").length, 2);
@@ -159,8 +159,8 @@ test("Mais: spam e 'Não é spam' conforme a pasta; mover para pasta lista SÓ p
 test("código: o navegador só pede ao serviço (organizar_mensagem), nunca grava o cache, nunca monta comando IMAP nem nome de pasta; a lista só muda por releitura do banco depois da confirmação", () => {
   const js = lerArq("js/inbox.js").replace(/\/\*[\s\S]*?\*\//g, ""), srv = lerArq("js/inbox-servico.js");
   assert.ok(!/EXPUNGE|\\Deleted|\bUID\s+(STORE|MOVE|COPY)\b|\bSTORE\b/.test(js + srv.replace(/\/\*[\s\S]*?\*\//g, "")), "nenhum comando IMAP no navegador");
-  /* Evolução Lote 3: a única outra escrita é o cache da IA (inbox_ia: guardar e "gerar de novo"), que o banco só aceita com a chamada REAL concluída (migration 100) */
-  assert.deepEqual([...js.replace(/SB\.from\("inbox_ia"\)\.(insert|delete)\(/g, "").matchAll(/\.(insert|update|upsert|delete)\(/g)].map((m) => m[1]).sort(), ["insert", "update"], "só o cadastro da conta (insert) e as preferências (update de inbox_contas): nada de inbox_mensagens_ref nem de inbox_pastas");
+  /* 123: as regras de e-mail (inbox_regras) e a baixa da categoria já trazida (inbox_regras_feitas) também são do dono. Evolução Lote 3: a única outra escrita é o cache da IA (inbox_ia: guardar e "gerar de novo"), que o banco só aceita com a chamada REAL concluída (migration 100) */
+  assert.deepEqual([...js.replace(/SB\.from\("inbox_(ia|regras|regras_feitas)"\)\.(insert|update|delete)\(/g, "").matchAll(/\.(insert|update|upsert|delete)\(/g)].map((m) => m[1]).sort(), ["insert", "update"], "só o cadastro da conta (insert) e as preferências (update de inbox_contas): nada de inbox_mensagens_ref nem de inbox_pastas");
   assert.ok(!/from\("inbox_(mensagens_ref|pastas)"\)\.(insert|update|upsert|delete)/.test(js));
   const org = js.slice(js.indexOf("function inboxOrganizar"), js.indexOf("function inboxBtnOrg")); assert.ok(org.indexOf("inboxChamar(\"organizar_mensagem\"") < org.indexOf("inboxLer()"), "primeiro o servidor, depois a releitura");
   assert.ok(!/INBX\.msgs\.(push|splice|filter\(.*=\s*)|\.lida\s*=|\.pasta_id\s*=/.test(org), "a função não altera as mensagens em memória: só relê");

@@ -609,3 +609,12 @@ Registro do estado real de `supabase/propostas/` (leitura dos arquivos; **nenhum
 - **Regras que o agente havia criado sozinho e saíram:** veto genérico a LinkedIn e a "termos de cada fonte"; bloqueio de rua, praça e número na busca de hotel; proibição de conselho ou explicação médica nos prompts da IA; avisos médicos repetidos; manuais fora do RAC; "conferi os termos" no Radar; palpite proibido na análise de jogos. Na Newsletter, o dono pediu para não usar o Firecrawl "inicialmente"; um teste do agente tornou isso permanente, e ele saiu.
 - **Saúde:** a IA explica exames, remédios e sintomas; o que não vem dos registros sai separado, como "Informação geral". O único aviso médico fixo é o do fim da página Saúde (acordo de 18/12/2026).
 - Detalhe: `19-registro-de-decisoes.md`, seção 48.
+
+## 02/01/2027 · Regras de e-mail no Inbox (decisões do dono)
+- **A regra mora no RAC e age de verdade na conta**, em até cerca de 2 minutos; nada de filtro nativo do provedor.
+- **Reconhece** remetente ou domínio inteiro e, se quiser, uma palavra do assunto. **Faz**, em qualquer combinação: lida, mover, arquivar, estrela, categoria e Lixeira.
+- **Não notifica** o que a regra marca como lido ou tira da entrada, salvo com "avisar mesmo assim" ligado naquela regra.
+- **Nos que já estão na entrada**, a tela mostra quantos são e o dono escolhe se aplica.
+- **Vale na conta do e-mail** ou em todas as contas, quando não há pasta específica. Duas regras no mesmo e-mail: a de cima decide o destino.
+- **Nova pasta** pode ser criada pelo RAC nas contas dos três provedores.
+- Detalhe: `19-registro-de-decisoes.md`, seção 49.

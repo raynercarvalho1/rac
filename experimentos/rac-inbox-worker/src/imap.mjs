@@ -4,7 +4,7 @@
 // garantem que nada muda no servidor, nem a flag \Seen. Uma única tentativa de login por chamada. A credencial vive só em variáveis locais da chamada: nunca é registrada nem devolvida.
 // Toda resposta é de ESQUEMA FECHADO; toda falha é um CÓDIGO de lista fechada (nunca texto do servidor, nunca a credencial).
 import { POLITICA } from "./politica.mjs";
-import { ErroMime, lerSexp, analisarEstrutura, classificarPartes, decodificarTransferencia, decodificarTexto, decodificarCabecalho, lerCabecalhos, lerEnderecos, decodificarPasta, htmlParaTexto, base64DeBytes } from "./mime.mjs";
+import { ErroMime, lerSexp, analisarEstrutura, classificarPartes, decodificarTransferencia, decodificarTexto, decodificarCabecalho, lerCabecalhos, lerEnderecos, decodificarPasta, codificarPasta, htmlParaTexto, base64DeBytes } from "./mime.mjs";
 
 export class ErroImap extends Error {
   constructor(codigo) { super(codigo); this.codigo = codigo; }
@@ -373,6 +373,7 @@ const RE_APPEND = /^ "(.*)" \(\\Seen \\Draft\) \{([1-9]\d{0,7})\}$/;
 export function comandoGestaoPermitido(verbo, args) {
   if (verbo === "SELECT") { const m = RE_SELECT.exec(args); return !!m && NOME_PASTA.test(m[1]); }
   if (verbo === "APPEND") { const m = RE_APPEND.exec(args); return !!m && NOME_PASTA.test(m[1]) && Number(m[2]) <= POLITICA.imap.maxRascunhoBytes; }
+  if (verbo === "CREATE") { const m = RE_SELECT.exec(args); return !!m && NOME_PASTA.test(m[1]) && !/[%*/]/.test(m[1]); }   // p9.7: UMA pasta de primeiro nível (sem barra: nunca cria subpasta) e sem curinga
   if (verbo === "UID") {
     let m = RE_STORE.exec(args); if (m) return uidOk(Number(m[1]));
     m = RE_MOVE.exec(args); if (m) return uidOk(Number(m[1])) && NOME_PASTA.test(m[2]);
@@ -385,7 +386,7 @@ export function comandoGestaoPermitido(verbo, args) {
   return false;
 }
 // o gancho entregue à sessão: `permitido` (lista fechada) e `muta` (este comando altera a caixa: a partir dele, falha de transporte é INCERTA)
-export const GESTAO = Object.freeze({ permitido: comandoGestaoPermitido, muta: (verbo, args) => verbo === "APPEND" || (verbo === "UID" && /^ (?:STORE|MOVE|COPY|EXPUNGE) /.test(args)) });
+export const GESTAO = Object.freeze({ permitido: comandoGestaoPermitido, muta: (verbo, args) => verbo === "APPEND" || verbo === "CREATE" || (verbo === "UID" && /^ (?:STORE|MOVE|COPY|EXPUNGE) /.test(args)) });
 
 // p9.5: grava UMA mensagem na pasta (literal sincronizado: o servidor pede o conteúdo com "+"). Conferido pela lista fechada ANTES de escrever no socket; a partir do envio do conteúdo, falha de transporte = INCERTO.
 const APPENDUID = /\[APPENDUID (\d{1,10}) (\d{1,10})\]/i;
@@ -498,6 +499,9 @@ async function copiarEExcluir(ctx, p) {
   return { resultado: "aplicada", limpeza, copia: copiada ? "nova" : "ja_existia" };
 }
 
+/* nome de pasta nova: curto, sem barra (separador do iCloud), aspas, curinga nem controle; INBOX é sempre a entrada */
+export const nomeNovoOk = (n) => typeof n === "string" && n.length >= 1 && n.length <= 60 && n === n.trim() && !/[\u0000-\u001f\u007f"\\/%*]/.test(n) && n.toUpperCase() !== "INBOX";
+
 export const OPERACOES_GESTAO = {
   // p: { pasta, uid, uidvalidity_esperado, lida, message_id_esperado?, tamanho_esperado? }
   async marcar_lida(ctx, p) {
@@ -570,6 +574,17 @@ export const OPERACOES_GESTAO = {
     const au = APPENDUID.exec(r.resto), saida = { resultado: "salvo" };
     if (au && uidOk(Number(au[1])) && uidOk(Number(au[2]))) saida.destino = { uidvalidity: Number(au[1]), uid: Number(au[2]) };
     return saida;
+  },
+
+  // p9.7 · p: { nome } — cria UMA pasta de primeiro nível. Se já existe uma com esse nome (sem diferenciar maiúsculas), nada é enviado. Só se diz "criada" depois de a LISTAGEM mostrar a pasta.
+  async criar_pasta(ctx, p) {
+    if (!nomeNovoOk(p.nome)) throw new ErroImap("parametro_invalido");
+    const achar = async () => (await OPERACOES.listar_pastas(ctx)).pastas.find((x) => x.nome_exibicao.toLowerCase() === p.nome.toLowerCase());
+    const antes = await achar(); if (antes) return { resultado: "ja_existia", nome: antes.nome };
+    const r = await executarComando(ctx, "CREATE", ' "' + conferirPasta(codificarPasta(p.nome)) + '"', 1024);
+    if (r.status !== "OK") throw new ErroImap("acao_recusada");   // NO/BAD etiquetado: nada foi criado
+    const nova = await achar(); if (!nova) throw new ErroImap("confirmacao_ausente");
+    return { resultado: "criada", nome: nova.nome };
   },
 
   // só leitura (EXAMINE): a mensagem ainda existe nesta pasta? Serve para resolver um resultado incerto SEM repetir a alteração. p: { pasta, uid, uidvalidity_esperado }

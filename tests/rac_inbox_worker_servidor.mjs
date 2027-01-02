@@ -15,13 +15,14 @@ export function mensagem({ uid, flags = ["\\Seen"], data = "14-Nov-2026 10:20:30
 export function servidorFalso({ senha = "abcd-efgh-ijkl-mnop", pastas = [], caixas = {}, literalPrimeiro = false, aoComando = () => {}, capacidade = "IMAP4rev1 UIDPLUS MOVE NAMESPACE", capacidadeDepois = null,
   leitura = false, recusar = false, cortar = false, aplicarAntesDeCortar = false, semCopyuid = false, semFlagsNoStore = false, moveNaoRemove = false,
   copiaRecusa = false, copiaRecusaTexto = "NO [CANNOT] cópia recusada", copiaSumida = false, cortarNaMarca = false, recusarMarca = false, cortarNaCopia = false,
-  appendRecusa = false, appendNoFim = false, appendCortar = false, appendSemUid = false } = {}) {   // p9.5 (rascunho): recusa antes do conteúdo / NO depois do conteúdo / queda depois do conteúdo (gravado) / OK sem APPENDUID   // 27/11/2026 (servidor sem MOVE): COPY recusado / OK sem criar a cópia / queda ao receber o COPY (cópia feita) / queda ou recusa no STORE \Deleted
+  appendRecusa = false, appendNoFim = false, appendCortar = false, appendSemUid = false, criarRecusa = false, criarCortar = false } = {}) {   // p9.5 (rascunho): recusa antes do conteúdo / NO depois do conteúdo / queda depois do conteúdo (gravado) / OK sem APPENDUID   // 27/11/2026 (servidor sem MOVE): COPY recusado / OK sem criar a cópia / queda ao receber o COPY (cópia feita) / queda ou recusa no STORE \Deleted
   const log = [];
   const c2s = new TransformStream(), s2c = new TransformStream();
   const escritor = s2c.writable.getWriter(), leitor = c2s.readable.getReader();
   const enc = (s) => Uint8Array.from(s, (ch) => ch.charCodeAt(0) & 0xff);
   const dec = new TextDecoder("latin1");
   let atual = null, buf = "", logado = false, gravando = null;
+  const criadas = [];   // p9.7: nomes pedidos por CREATE
   const gravados = [];   // p9.5: o que chegou por APPEND (pasta, flags e o conteúdo), para os testes conferirem
   const env = (s) => escritor.write(enc(s));
   const cx = () => atual && caixas[atual];
@@ -73,6 +74,12 @@ export function servidorFalso({ senha = "abcd-efgh-ijkl-mnop", pastas = [], caix
       if (appendRecusa) { await env(tag + " NO [OVERQUOTA] sem espaço\r\n"); return; }
       gravando = { tag, pasta: ap[1], flags: ap[2].split(" "), n: Number(ap[3]) };
       await env("+ Ready for literal data\r\n"); return;
+    }
+    if (verbo === "CREATE") {   // p9.7: a pasta nova passa a aparecer na listagem
+      const nome = /^ "(.*)"$/.exec(resto)[1]; criadas.push(nome);
+      if (criarRecusa) { await env(tag + " NO [CANNOT] nome recusado\r\n"); return; }
+      if (criarCortar) { await escritor.close(); return; }
+      pastas.push('* LIST (\\HasNoChildren) "/" "' + nome + '"'); await env(tag + " OK CREATE completed\r\n"); return;
     }
     if (verbo === "LOGOUT") { await env("* BYE bye\r\n" + tag + " OK LOGOUT completed\r\n"); return; }
     if (verbo === "LIST") { await env(pastas.join("\r\n") + (pastas.length ? "\r\n" : "") + tag + " OK LIST completed\r\n"); return; }
@@ -158,5 +165,5 @@ export function servidorFalso({ senha = "abcd-efgh-ijkl-mnop", pastas = [], caix
       }
     }
   })().catch(() => {});
-  return { log, gravados, socket: { readable: s2c.readable, writable: c2s.writable, close: async () => { try { await escritor.close(); } catch (_) { /* já fechado */ } } } };
+  return { log, gravados, criadas, socket: { readable: s2c.readable, writable: c2s.writable, close: async () => { try { await escritor.close(); } catch (_) { /* já fechado */ } } } };
 }

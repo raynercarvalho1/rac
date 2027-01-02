@@ -6,6 +6,7 @@ import { desempacotar } from "./contrato.ts";
 import { AUTENTICACAO_RECUSADA, CANAL_RECUSADO, REPASSA, detalheDe, type Banco, type Cofre, type ResultadoOauth, type Worker } from "./servico.ts";
 import { sincronizarPasta } from "./sync.ts";
 import type { Entrega, Msg } from "./push.ts";
+import { aplicarRegras, planejar, type BancoRegras, type Plano } from "./regras.ts";
 
 /* o que o aviso precisa de uma mensagem, do cache já gravado pela sincronização (só a prévia é lida no provedor, ver lerPrevias); o id é o da linha em inbox_mensagens_ref */
 export interface Pendente { id: string; pasta_id: string; assunto: string | null; nome: string | null; endereco: string | null; uid?: number | null }   // uid: para ler a prévia (ler_mensagem)
@@ -38,13 +39,14 @@ const novoSegredoAviso = (): string => { const b = crypto.getRandomValues(new Ui
 const hashAviso = async (s: string): Promise<string> => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))).map((x) => x.toString(16).padStart(2, "0")).join("");
 /* ligado(dono): a Central de Notificações (096) permite o aviso de e-mail (push ou sino)? desligado = trata sem avisar, como notificar=false */
 export interface Aviso { enviar(dono: string, msg: Msg): Promise<Entrega>; ligado?(dono: string): Promise<boolean> }
-export interface Resumo { contas: number; sincronizadas: number; sem_mudanca: number; novas: number; avisos: number; falhas: number; ignoradas: number; em_andamento: number }
+export interface Resumo { contas: number; sincronizadas: number; sem_mudanca: number; novas: number; avisos: number; falhas: number; ignoradas: number; em_andamento: number; regras?: number }   // regras: mensagens tratadas pelas regras do dono (123)
 /* TEMPO (tests/inbox_automatico.test.mjs confere estes números com a 055 e a documentação):
    ORCAMENTO_MS  = 45 s: depois disso não começa conta nova e a leitura por páginas para (o cursor só avança até onde leu);
    CHAMADA_MAX_MS = 40 s: limite de UMA chamada ao Worker (o Worker faz no máximo 25 s por sessão IMAP);
    PRAZO_DURO_MS = 90 s: nenhuma chamada ao Worker termina depois disso (cada chamada recebe min(40 s, o que resta) e é recusada com "prazo_esgotado" se restarem menos de CHAMADA_MIN_MS);
+   REGRAS_ORCAMENTO_MS = 70 s: as regras do dono (123) rodam DEPOIS dos avisos de todas as contas e nenhuma ação nova começa passado esse tempo (o resto fica para a rodada seguinte);
    margem de 10 s para gravar no banco e responder = a rodada acaba em ≤ 100 s, abaixo do timeout do pg_net (120 s) e do limite da função (150 s). */
-export const ORCAMENTO_MS = 45_000, CHAMADA_MAX_MS = 40_000, CHAMADA_MIN_MS = 5_000, PRAZO_DURO_MS = 90_000, MARGEM_GRAVACAO_MS = 10_000, INTERVALO_MIN = 10;
+export const ORCAMENTO_MS = 45_000, CHAMADA_MAX_MS = 40_000, CHAMADA_MIN_MS = 5_000, PRAZO_DURO_MS = 90_000, MARGEM_GRAVACAO_MS = 10_000, INTERVALO_MIN = 10, REGRAS_ORCAMENTO_MS = 70_000;
 
 /* depois de falhas seguidas a conta espera mais (10 min por rodada vira 20, 40, 80 e no máximo 120); uma rodada que dá certo zera a contagem. Autenticação recusada não entra: a conta sai da rotina. */
 export const esperaMin = (falhas: number): number => (falhas < 3 ? 0 : Math.min(INTERVALO_MIN * 2 ** (falhas - 2), 120));
@@ -99,7 +101,7 @@ export function planejarAvisos(conta: string, lista: Pendente[], naoLidas: numbe
 }
 
 export async function rodarRotina(d: {
-  banco: Banco & BancoRotina; cofre: Cofre; worker: Worker; aviso: Aviso | null;
+  banco: Banco & BancoRotina & Partial<BancoRegras>; cofre: Cofre; worker: Worker; aviso: Aviso | null;
   /* I4: o Worker de uma conta Gmail/Outlook (token de acesso pedido agora, só nesta rodada); ausente = essas contas respondem oauth_nao_configurado */
   workerDaConta?: (c: ContaAuto, bruto: string) => Promise<ResultadoOauth>;
   registrar: (e: { operacao: string; codigo: string; status: number; detalhe?: string }) => void; agora?: () => number; orcamentoMs?: number;
@@ -155,6 +157,7 @@ export async function rodarRotina(d: {
     } catch (_) { reg("aviso_assinatura_falhou"); }
   };
   let contas: ContaAuto[] = [];
+  const comRegras: Array<{ c: ContaAuto; wk: Worker; cred: { usuario: string; senha: string } }> = [];   // contas com mensagem para as regras tratarem: a credencial só sobrevive até o fim desta rodada
   try { contas = await d.banco.contasAutomaticas(); } catch (_) { reg("banco_indisponivel"); res.falhas++; return res; }
   res.contas = contas.length;
   for (const c of contas) {
@@ -183,7 +186,7 @@ export async function rodarRotina(d: {
       let r;
       try { r = await sincronizarPasta({ dono: c.dono, conta: c.conta, pastaId: c.pasta_id, worker: wk, banco: d.banco, credencial: cred, modo: "agenda", agora, prazo: inicio + limite }); }
       catch (e) { cred = null; res.falhas++; reg("servico_indisponivel", detalheDe(e)); try { await d.banco.falhaSync(c.dono, c.conta, c.pasta_id, "servico_indisponivel"); } catch (_) { /* a próxima rodada tenta de novo */ } continue; }
-      const credPrevia = d.previas ? cred : null;   // a credencial só sobrevive à sincronização se for ler a prévia (e morre ao fim desta conta)
+      let credDepois: { usuario: string; senha: string } | null = cred;   // a credencial só sobrevive à sincronização para ler a prévia e para as regras
       cred = null;
       if (!r.ok && r.erro === "prazo_esgotado") { res.ignoradas++; reg("prazo_esgotado"); continue; }   // o tempo da rodada acabou no meio: não é falha da conta; nada foi gravado e a próxima rodada refaz
       if (!r.ok) {
@@ -203,12 +206,20 @@ export async function rodarRotina(d: {
       if (s.tipo === "sem_mudanca") res.sem_mudanca++; else res.sincronizadas++;
       res.novas += typeof s.novas === "number" ? s.novas : 0;
       // ---- aviso (uma notificação por mensagem, ver planejarAvisos): só o que a rotina encontrou de novo e ainda não foi tratado ----
-      const lista = await d.banco.pendentes(c.dono, c.conta);
+      /* 123 · as regras do dono: aqui só se decide quem não avisa; as ações ficam para depois dos avisos de todas as contas. Falha ao ler as regras nunca tira o aviso. */
+      let planos: Plano[] = [];
+      if (d.banco.regrasPendentes) { try { planos = (await d.banco.regrasPendentes(c.dono, c.conta)).map(planejar); } catch (_) { reg("regras_indisponiveis"); } }
+      if (planos.length && credDepois) comRegras.push({ c, wk, cred: credDepois });
+      const calados = new Set(planos.filter((p) => p.silenciosa).map((p) => p.m.id)), saem = new Set(planos.filter((p) => p.destino).map((p) => p.m.id));
+      let lista = await d.banco.pendentes(c.dono, c.conta);
+      lista = lista.filter((p) => !calados.has(p.id));   // continuam pendentes: feita a ação, ela fica lida ou sai da entrada; se a ação falhar, a próxima rodada avisa
+      const credPrevia = d.previas ? credDepois : null; credDepois = null;
       if (lista.length === 0) continue;
       if (!c.notificar || !d.aviso || (d.aviso.ligado && !(await d.aviso.ligado(c.dono)))) { await d.banco.marcarNotificadas(c.dono, c.conta, lista.map((p) => p.id)); continue; }   // preferência desligada: trata sem avisar (ao ligar, não vem enxurrada)
-      const naoLidas = await d.banco.naoLidasEntrada(c.dono);
+      const naoLidas = Math.max(0, await d.banco.naoLidasEntrada(c.dono) - planos.filter((p) => !p.m.lida && (p.lida || p.destino)).length);   // as que a regra vai ler ou tirar da entrada não contam no selo
       const previas = credPrevia ? await lerPrevias(c, wk, credPrevia, lista) : undefined;
       for (const { msg, ids } of planejarAvisos(c.conta, lista, naoLidas, previas)) {
+        if (ids.length === 1 && saem.has(ids[0])) msg.url = "./#inbox/" + c.conta;   // a regra vai tirá-la da entrada: o endereço da mensagem deixaria de existir
         let ent: Entrega;
         try { ent = await d.aviso.enviar(c.dono, msg); } catch (_) { reg("aviso_falhou"); continue; }   // não marca ESTAS mensagens: a próxima rodada tenta de novo (dentro de 24 h); as demais seguem
         if (ent.aparelhos === 0 || ent.enviados > 0) { await d.banco.marcarNotificadas(c.dono, c.conta, ids); if (ent.enviados > 0) res.avisos++; }
@@ -220,6 +231,17 @@ export async function rodarRotina(d: {
       if (travada) { try { await d.banco.destravar(c.conta); } catch (_) { /* some com a conexão */ } }
     }
   }
+  for (let i = 0; i < comRegras.length; i++) {   // 123: as ações das regras, dividindo o tempo que resta entre as contas (uma fila grande não para as outras)
+    const resta = inicio + REGRAS_ORCAMENTO_MS - agora(); if (resta <= 0) break;
+    const { c, wk, cred } = comRegras[i];
+    const x = await aplicarRegras({ dono: c.dono, conta: c.conta, credencial: cred, worker: wk, banco: d.banco, agora, prazo: agora() + resta / (comRegras.length - i), conferirPasta: c.provedor !== "icloud", pausa: 400, credencialRecusada: async () => {
+      try { await d.cofre.marcar(c.dono, c.conta, "invalida"); } catch (_) { /* o estado fica como está */ }
+      try { await d.banco.estadoConta(c.dono, c.conta, "erro_autenticacao", "credencial_invalida"); } catch (_) { /* idem */ }
+    } });
+    res.regras = (res.regras ?? 0) + x.tratadas;
+    if (x.falhas) reg("regras_com_falha"); if (x.parou && x.parou !== "prazo" && x.parou !== "acao_em_andamento") reg("regras_paradas", x.parou);
+  }
+  comRegras.length = 0;
   reg("ok");
   return res;
 }

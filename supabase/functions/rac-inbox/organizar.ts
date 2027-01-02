@@ -16,6 +16,8 @@ export type ResultadoOrganizar = { tipo: "sucesso"; corpo: Record<string, unknow
 export interface EntradaOrganizar {
   p: Org; dono: string; conta: string; credencial: { usuario: string; senha: string };
   worker: Worker; banco: Banco | null; marcarAtiva: () => Promise<void>; credencialRecusada: () => Promise<void>;
+  esperaTrava?: number;       // 123: até quantos ms esperar a conta ficar livre (o toque do dono passa entre uma mensagem e outra das regras); sem isto, desiste na hora
+  conferirPasta?: boolean;    // 123: Gmail e Outlook acham a mensagem pelo ID onde quer que ela esteja; a regra só pode agir se ela AINDA está na pasta (o iCloud já procura dentro da pasta)
 }
 const UID_MAX = 4294967295;
 const uidOk = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= UID_MAX;
@@ -75,8 +77,16 @@ export async function organizarPuro(a: EntradaOrganizar): Promise<ResultadoOrgan
   }
 
   /* ---- 2. uma operação por vez por conta (o mesmo travamento da sincronização) ---- */
-  try { if (!(await banco.travar(conta))) return falha("acao_em_andamento"); } catch (_) { return falha("banco_indisponivel"); }
   try {
+    const ate = Date.now() + (a.esperaTrava ?? 0);
+    while (!(await banco.travar(conta))) { if (Date.now() >= ate) return falha("acao_em_andamento"); await new Promise((ok) => setTimeout(ok, 150)); }
+  } catch (_) { return falha("banco_indisponivel"); }
+  try {
+    if (a.conferirPasta) {
+      let v; try { v = await worker.executar("verificar_mensagem", { conta_id: conta, pasta: origem.nome_externo, uid: p.uid, uidvalidity_esperado: est.uidvalidity }, credencial); } catch (e) { return falha("servico_indisponivel", detalheDe(e)); }
+      if (!v.ok) { if (AUTENTICACAO_RECUSADA.includes(v.erro)) { await a.credencialRecusada(); return falha("credencial_invalida"); } return falha(v.erro === "uidvalidity_mudou" ? "uidvalidity_mudou" : "servico_indisponivel", v.erro); }
+      if (v.dados.existe !== true) return falha("mensagem_inexistente", "fora_da_pasta");   // nada foi alterado
+    }
     const desejada = sinal ? p.acao === "sinalizar" : p.acao === "marcar_lida";
     const identidade: Record<string, unknown> = { uid: p.uid, uidvalidity_esperado: est.uidvalidity };
     if (typeof ref.message_id === "string" && RE_MSGID_WORKER.test(ref.message_id)) identidade.message_id_esperado = ref.message_id;

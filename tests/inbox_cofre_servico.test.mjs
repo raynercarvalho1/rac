@@ -49,7 +49,7 @@ test("contrato: só senha ESPECÍFICA de app (xxxx-xxxx-xxxx-xxxx); senha princi
   assert.equal(validarPedido({ operacao: "estado_pasta", conta_id: C1, pasta_id: P1, senha_app: SENHA }).erro, "campos_inesperados", "operação de leitura não aceita credencial");
   assert.equal(validarPedido({ operacao: "testar_conta" }).erro, "campo_ausente"); assert.equal(validarPedido({ operacao: "testar_conta", conta_id: "1;drop" }).erro, "id_invalido");
   assert.equal(validarPedido({ operacao: "estado_pasta", conta_id: C1 }).erro, "campo_ausente");
-  for (const op of ["enviar", "mover", "excluir", "marcar", "arquivar", "responder", "criar_pasta", "store", "append", "expunge"]) assert.equal(validarPedido({ operacao: op, conta_id: C1 }).erro, "operacao_invalida", op + " não existe");
+  for (const op of ["enviar", "mover", "excluir", "marcar", "arquivar", "responder", "renomear_pasta", "store", "append", "expunge"]) assert.equal(validarPedido({ operacao: op, conta_id: C1 }).erro, "operacao_invalida", op + " não existe");
   for (const nao of [null, [], "texto", 5, undefined]) assert.equal(validarPedido(nao).erro, "corpo_invalido");
   assert.deepEqual([...OPERACOES_LEITURA, ...OPERACOES_CREDENCIAL].sort(), ["baixar_anexo", "baixar_eml", "buscar_mensagens", "credencial_estado", "credencial_guardar", "credencial_remover", "estado_pasta", "ler_mensagem", "listar_pastas", "sincronizar_pasta", "testar_canal", "testar_conta"]);
   for (const c of Object.keys(ERROS)) assert.ok(Number.isInteger(ERROS[c]) && ERROS[c] >= (c === "envio_incerto" || c === "acao_incerta" || c === "rascunho_incerto" ? 202 : 400), c);   // (envio_incerto é 202 de propósito: não é erro HTTP, o navegador lê o código)

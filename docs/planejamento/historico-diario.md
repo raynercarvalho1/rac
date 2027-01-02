@@ -4765,3 +4765,22 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - Validação do dono no iPhone.
+
+## 02/01/2027 · Regras de e-mail no Inbox
+
+### 1. O que fizemos
+
+- Pedido do dono: filtrar e-mails dentro do RAC (mover para uma pasta, marcar como lido sozinho). Depois de uma rodada de perguntas, ele aprovou todas as recomendações; as decisões estão no Documento 07.
+- **Regras:** criadas pelo e-mail (Criar regra) ou pela tela Regras; reconhecem remetente, domínio ou palavra do assunto; marcam como lida, põem estrela e categoria, movem, arquivam ou mandam para a Lixeira. Agem na conta de verdade, pela rotina de 2 minutos.
+- **Nova pasta** nas contas dos três provedores, também nas listas de Mover.
+- Migration 123 (duas tabelas), função `rac-inbox@i4.15`, Worker do iCloud `p9.7`, site 2027-01-02.1. Sem IA e sem custo novo.
+- Revisões independentes (segurança e código) antes de publicar: a regra agora confere na conta se o e-mail ainda está na entrada, é relida antes de cada mensagem, não dispara em conta recém-ligada, não engole a notificação se a ação falhar e recusa domínio amplo demais (com.br).
+- **Migration 123 aplicada** em produção e conferida por leitura (RLS, políticas "so o dono" e "mfa", permissões por coluna, catálogo).
+
+### 2. O que estamos fazendo
+
+- Lote na branch `claude/sharp-hypatia-vwwegh`; PR #387. CI, merge, função, Worker e site são conferidos depois deste registro.
+
+### 3. O que vamos fazer
+
+- Validação do dono no iPhone: criar a primeira regra real e conferir no Mail.

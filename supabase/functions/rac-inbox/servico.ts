@@ -5,6 +5,7 @@ import { aalOk as _aalOk, anexosForaDoLimite, BUSCA_MAX, desempacotar, empacotar
 import { envioPuro } from "./envio.ts";
 import { organizarPuro } from "./organizar.ts";
 import { rascunhoPuro } from "./rascunho.ts";
+import { aplicarRegras, type BancoRegras } from "./regras.ts";
 import { desempacotarOauth, empacotarOauth, hashDoEstado, identidade, novoPkce, renovarAcesso as _renovar, revogar, trocarCodigo, urlAutorizacao, type AmbienteOauth, type Http, type ProvedorOauth } from "./oauth.ts";
 import { criarWorkerGmail, type BancoGmail } from "./gmail.ts";
 import { criarWorkerOutlook } from "./outlook.ts";
@@ -50,6 +51,7 @@ export interface Banco {
   pastaDetalhe?(dono: string, conta: string, pastaId: string): Promise<{ id: string; nome_externo: string; uso: string } | null>;
   mensagemRef?(dono: string, conta: string, pastaId: string, uid: number): Promise<{ id: string; uid: number; uidvalidity: number | null; message_id: string | null; tamanho: number | null; lida: boolean } | null>;
   aplicarOrganizacao?(dono: string, conta: string, a: AplicacaoOrganizacao): Promise<void>;
+  /* 123 · regras de e-mail (regras.ts) */ regrasPendentes?: BancoRegras["regrasPendentes"]; registrarRegras?: BancoRegras["registrarRegras"]; esquecerMensagem?: BancoRegras["esquecerMensagem"];
   uidPorMessageId?(dono: string, conta: string, pastaId: string, messageId: string): Promise<number | null>;
   guardarBusca?(dono: string, conta: string, pastaId: string, uidvalidity: number, mensagens: Resumo[]): Promise<string[]>;   /* Evolução Lote 2: achados da busca no provedor, em silêncio */   /* Lote 7: achar o rascunho recém-salvo no cache */
 }
@@ -65,6 +67,7 @@ export interface Contexto {
   http?: Http;                                      // I4: a rede do OAuth (os testes passam uma de mentira)
   worker: Worker | null;                            // null se o canal assinado não está configurado (sem URL ou sem chave)
   agora?: () => Date;                               // relógio (só os testes trocam)
+  esperaTrava?: number;                             // quanto o toque do dono espera a conta ficar livre (só os testes trocam)
   registrar: (e: { operacao: string; codigo: string; status: number; detalhe?: string }) => void;   // SÓ operação, código fechado, status e, se houver, o código FECHADO do Worker (nunca texto)
 }
 export type Resposta = { status: number; corpo: Record<string, unknown> };
@@ -115,6 +118,9 @@ export async function abrirWorkerOauth(a: { cofre: Cofre; oauth?: AmbienteOauth;
 
 /* interruptor por provedor: false → enviar e gerenciar respondem "provedor_sem_operacao" (como antes do lote 4), sem mexer no resto */
 export const ESCRITA_OAUTH: Record<"gmail" | "outlook", boolean> = { gmail: true, outlook: true };
+
+export const ESPERA_TRAVA_MS = 8_000;      // arquivar ou mover enquanto as regras trabalham na mesma conta: espera a mensagem em curso terminar em vez de recusar
+export const APLICAR_REGRAS_MS = 40_000;   // uma chamada do site aplica regras por até 40 s (mais a ação em curso); o que restar fica para a próxima chamada ou para a rotina
 
 export async function atender(corpo: unknown, ctx: Contexto): Promise<Resposta> {
   let operacao = "desconhecida";
@@ -193,8 +199,8 @@ export async function atender(corpo: unknown, ctx: Contexto): Promise<Resposta> 
         if (p.operacao === "credencial_guardar") return falha("provedor_invalido");
         const oauthProv = c.provedor === "gmail" || c.provedor === "outlook";
         if (oauthProv && LEITURA_GMAIL.includes(p.operacao)) { /* segue: adaptador do Gmail ou do Outlook */ }
-        else if (oauthProv && (p.operacao === "enviar_mensagem" || p.operacao === "organizar_mensagem" || p.operacao === "salvar_rascunho") && ESCRITA_OAUTH[c.provedor as "gmail" | "outlook"]) { /* segue: mesmos verbos do Worker do iCloud (envio.ts e organizar.ts) */ }
-        else if (["enviar_mensagem", "smtp_prova", "organizar_mensagem", "salvar_rascunho"].includes(p.operacao)) return falha("provedor_sem_operacao");
+        else if (oauthProv && (["enviar_mensagem", "organizar_mensagem", "salvar_rascunho", "aplicar_regras", "criar_pasta"].includes(p.operacao)) && ESCRITA_OAUTH[c.provedor as "gmail" | "outlook"]) { /* segue: mesmos verbos do Worker do iCloud (envio.ts e organizar.ts) */ }
+        else if (["enviar_mensagem", "smtp_prova", "organizar_mensagem", "salvar_rascunho", "aplicar_regras", "criar_pasta"].includes(p.operacao)) return falha("provedor_sem_operacao");
         else return falha("provedor_sem_leitura");
       }
     }
@@ -284,11 +290,38 @@ export async function atender(corpo: unknown, ctx: Contexto): Promise<Resposta> 
     }
 
     if (p.operacao === "organizar_mensagem") {   // I3.2: lida/não lida, arquivar, mover, Lixeira, Spam (organizar.ts); a credencial só vive nesta chamada
-      const rr = await organizarPuro({ p, dono, conta, credencial, worker, banco, marcarAtiva,
+      const rr = await organizarPuro({ p, dono, conta, credencial, worker, banco, marcarAtiva, esperaTrava: ctx.esperaTrava ?? ESPERA_TRAVA_MS,
         credencialRecusada: async () => { try { await ctx.cofre.marcar(dono, conta, "invalida"); } catch (_) { /* o estado fica como está */ } try { await banco?.estadoConta(dono, conta, "erro_autenticacao", "credencial_invalida"); } catch (_) { /* idem */ } } });
       cred = null;
       if (rr.tipo === "sucesso") return sucesso(rr.corpo);
       return falha(rr.codigo, rr.detalhe);
+    }
+
+    if (p.operacao === "aplicar_regras") {   // 123: o mesmo que a rotina faz; o site chama ao salvar uma regra que vale para o que já está na entrada, e repete enquanto restar
+      const relogio = () => (ctx.agora ?? (() => new Date()))().getTime();
+      const rr = await aplicarRegras({ dono, conta, credencial, worker, banco: banco!, agora: relogio, prazo: relogio() + APLICAR_REGRAS_MS, conferirPasta: provedorConta !== "icloud", pausa: 400,
+        credencialRecusada: async () => { try { await ctx.cofre.marcar(dono, conta, "invalida"); } catch (_) { /* o estado fica como está */ } try { await banco?.estadoConta(dono, conta, "erro_autenticacao", "credencial_invalida"); } catch (_) { /* idem */ } } });
+      cred = null;
+      if (rr.parou && rr.tratadas === 0 && rr.parou !== "prazo") return falha(rr.parou);
+      return sucesso({ tratadas: rr.tratadas, falhas: rr.falhas, restam: rr.restam });
+    }
+
+    if (p.operacao === "criar_pasta") {   // 123: cria e confere pela LISTAGEM: só se diz "criada" o que o provedor mostra (serve também para resposta incerta e para pasta que já existia)
+      const r = await chamar("criar_pasta", { nome: p.nome });
+      if (!r.ok && AUTENTICACAO_RECUSADA.includes(r.erro)) { cred = null; return await traduzir(r); }
+      if (!r.ok && r.erro === "operacao_divergente") { cred = null; return falha("criar_pasta_indisponivel", "worker_sem_criar_pasta"); }   // Worker do iCloud anterior à p9.7
+      const l = await chamar("listar_pastas", {});
+      cred = null;
+      if (!l.ok) return await traduzir(l);
+      const lista = filtrarPastas(l.dados.pastas), igual = (x: string) => x.toLowerCase() === p.nome.toLowerCase();
+      if (!lista) return falha("servico_indisponivel");
+      let salvas;
+      try { salvas = await banco!.salvarPastas(dono, conta, lista); } catch (_) { return falha("banco_indisponivel"); }
+      const nova = salvas.find((s) => igual(s.nome_exibicao) && s.uso === "outra");   // nunca devolve a Lixeira ou o Arquivo no lugar da pasta pedida
+      if (!nova && salvas.some((s) => igual(s.nome_exibicao))) return falha("pasta_recusada", "nome_do_sistema");
+      if (!nova) return r.ok ? falha("servico_indisponivel", "resposta_invalida") : falha(r.erro === "acao_recusada" ? "pasta_recusada" : "servico_indisponivel", r.erro);
+      await marcarAtiva();
+      return sucesso({ pasta: { id: nova.id, nome: nova.nome_exibicao, uso: nova.uso }, ja_existia: !r.ok || r.dados.resultado === "ja_existia" });
     }
 
     if (p.operacao === "testar_conta") {

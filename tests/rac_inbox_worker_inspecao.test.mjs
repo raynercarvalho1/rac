@@ -93,3 +93,9 @@ test("p9.5: o APPEND do rascunho só passa na forma exata (flags fixas, pasta co
   assert.ok(inspecionarVerbos(com('!(destino.uso === "rascunhos" || destino.nome.toLowerCase() === "drafts")', '!(true)')).length > 0, "sem o portão da pasta Rascunhos");
   assert.ok(inspecionarVerbos(com("var RE_APPEND = /^ \"(.*)\" \\(\\\\Seen \\\\Draft\\)", "var RE_APPEND = /^ \"(.*)\" \\((.*)\\)")).length > 0, "RE_APPEND aceitando qualquer flag");
 });
+
+test("p9.7: o CREATE só passa na forma exata (uma pasta, nome codificado e conferido); outra forma reprova; a tabela do anti-replay não conta", () => {
+  assert.deepEqual(inspecionarVerbos(injeta('var CRIAR = "CREATE TABLE IF NOT EXISTS nonces (nonce TEXT)";')), []);
+  for (const l of ['await executarComando(ctx, "CREATE", nome);', 'const c = "a1 CREATE x";', 'if (verbo === "CREATE") return true;']) assert.ok(inspecionarVerbos(injeta(l)).length > 0, l);
+  assert.ok(inspecionarVerbos(com("conferirPasta(codificarPasta(p.nome))", "p.nome")).length > 0);
+});

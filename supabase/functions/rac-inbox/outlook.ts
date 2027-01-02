@@ -122,6 +122,11 @@ export function criarWorkerOutlook(d: DepsOutlook): Worker {
       return { ok: true, dados: { pastas } };
     }
 
+    if (operacao === "criar_pasta") {   // 123: uma pasta no primeiro nível (a mesma lista que o RAC mostra); nome repetido = 4xx = recusada (o serviço confere pela listagem)
+      const r = await escrever("POST", "mailFolders", { displayName: str(pedido.nome) }, "acao_recusada", "acao_incerta");
+      return r.ok ? { ok: true, dados: { resultado: "criada" } } : { ok: false, erro: r.erro === "mensagem_inexistente" ? "acao_recusada" : r.erro };
+    }
+
     /* ---- Evolução Lote 2 · BUSCA no provedor (só leitura): $search da Graph em todas as pastas; cada achado fica na pasta do RAC de onde ele está (parentFolderId),
        com o uid sintético daquela pasta. Pasta que o RAC não conhece, Lixeira e Lixo eletrônico ficam de fora. Quem grava o cache é o serviço. ---- */
     if (operacao === "buscar") {

@@ -4779,7 +4779,8 @@ Família e da Casa.
 
 ### 2. O que estamos fazendo
 
-- Lote na branch `claude/sharp-hypatia-vwwegh`; PR #387. CI, merge, função, Worker e site são conferidos depois deste registro.
+- **Publicado e conferido:** PR #387 (CI verde, squash `0204084`); função `rac-inbox@i4.15` ativa (versão 42), com a rotina das 4 contas sem falha; site no ar com 2027-01-02.1.
+- **Worker do iCloud `p9.7`:** pacote verificado pelo workflow (execução 53235740936), esperando a aprovação do dono no Environment `cloudflare-production`. Até lá as regras funcionam nas contas do iCloud com o p9.6; só a Nova pasta do iCloud fica indisponível.
 
 ### 3. O que vamos fazer
 

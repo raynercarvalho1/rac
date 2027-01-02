@@ -1,8 +1,74 @@
 {
- "coletado": "2027-01-02T06:01:08.758636+00:00",
+ "coletado": "2027-01-02T13:36:33.359448+00:00",
  "noticias": [
   {
-   "t": "Previsão do tempo hoje para Sorocaba (SP): Sol com aumento de nuvens e pancadas de chuva no fim da manhã e à tarde; à noite, temporal",
+   "t": "Motorista ateia fogo em Land Rover durante remoção em Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNRkl0RFYzR2FTdnVBUk5tTmFzbm5CWGowQmY1ZE1XQmtUU0t4RlE0VWtNVmJrUm5UR2VFak5KcnNPd0JTZTZHTUhyaTA5M0J6eGZxYjhURTN5ZmRFTkhrRG1sdDlETkVGaE9YTGxqV1V5eFAzQjh3Wl95aThTckNKSWo2SGRkbkd4Y3hIazh6aTQ4WU1VMXB0RURaclZCSmM?oc=5",
+   "f": "Jornal Z Norte",
+   "d": "2027-01-02T13:23:00+00:00"
+  },
+  {
+   "t": "GCM prende homem de 54 anos por tráfico de drogas na região do Parque São Bento",
+   "u": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPTURBcUplMmtWSlp1ZDExREJubFU3Q1FWMDd2UWw3WHVta2xLakxZZUFrRnlybHBQbGJTVGxjYVlOS0Jmek5vTHBXLWRBVHBvOVRkalBReWRMNUZoVDVSOFZ0YWRpYy1ia2Rad2R2MzF5cmVrMk1mdFlVXy1EZ25BaFkyWnl1MDFVWEl1aDg2S094UFhVemtSSVd3MWlDNVlQZDdhNEp2QXhpMktueHNYUFR6cjdwZ0U?oc=5",
+   "f": "Prefeitura de Sorocaba",
+   "d": "2027-01-02T13:22:49+00:00"
+  },
+  {
+   "t": "VÍDEO: Bombeiros salvam bebê engasgado com leite que chegou inconsciente a base em Porto Feliz",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2027/01/02/video-bombeiros-salvam-bebe-engasgado-com-leite-que-chegou-inconsciente-a-base-em-porto-feliz.ghtml",
+   "f": "g1",
+   "d": "2027-01-02T13:04:01+00:00"
+  },
+  {
+   "t": "GCM prende dois homens em flagrante por furto em loja no Centro de Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNUDlyUDlxVmh1cHl0VE4wZ2dsbzBWT1hyMTMxcWxaTUNiQjgyeXdrWGRNaVJpbDY3U0pHVTNVTkl6WGJ0cUlFZVN1bEtQdEstdy1HYUNOMklIeXgydkF2VjRqM2lqOThKUjg3aUNnX2kxUmxxYWJCVkctaVQyaHZocTZDYUIxdEdiVU1aNmxYX1BRby1JeTNhQWFBX3BMaHdfVk9yUGdyakRUc1ZTckV1dzl3?oc=5",
+   "f": "Prefeitura de Sorocaba",
+   "d": "2027-01-02T13:02:49+00:00"
+  },
+  {
+   "t": "GCM de Sorocaba detém homem por tráfico de drogas e apreende adolescente no bairro São Bento",
+   "u": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPczZYR2R6SjZLOWdlQ09FLTIyNnBJcm14YjFpMHlGMlFhT2Z1UTdPY0cwNk5FZ2hlMGstNU5kcHNDNmllWFoxZkdTLWJwN3VkdWJIX2FoeU9vMEkwRWI5NXpST3pxb09zZ3lKd04ybnhtSWJleGFKS2NoUDl3LTZDNXhiU3ctYzJzM2J6b2J1b3NndHIzLTJ6RUx5YWEtMmtXMXFVXzZqeHFmQVFTUHpUZ1lsZFdEckVOMXNFVUE3Tkk3eE9VRmR3?oc=5",
+   "f": "Jornal Z Norte",
+   "d": "2027-01-02T12:55:00+00:00"
+  },
+  {
+   "t": "Sorocaba: abertas inscrições para programação do Férias Quentes",
+   "u": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5GSEk0emYteTNfXzdxbVI0VWc1d09jUGRDbG8teWtvaGlTX3kxbkNuYy1zOURZcmphS3RvOFYxODU4Q1hEOGVDeEp0QUtxYzkyNDd6RDNJMnl1V01URzIyZzB4UEh1UnhERjlrcGpwWWw?oc=5",
+   "f": "Band",
+   "d": "2027-01-02T12:27:42+00:00"
+  },
+  {
+   "t": "Orçamento de Sorocaba mais que dobra em dez anos e chega a R$ 6,4 bilhões para 2027; Cultura recua",
+   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2027/01/02/orcamento-de-sorocaba-mais-que-dobra-em-dez-anos-e-chega-a-r-64-bilhoes-para-2027-cultura-recua.ghtml",
+   "f": "g1",
+   "d": "2027-01-02T11:00:01+00:00"
+  },
+  {
+   "t": "Hospital em Capela do Alto oferece tratamento para dependência química",
+   "u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQckFUb1pPY3U2aEZJaVdVU09mLXk3ZUQ3a3dLY202MzQyblR5aVd1RUVLZlZlUEtNUmJzMy1RU3E0TE9lVWpKTE9kYi0xRWdVbUlzSFQtYzM1dFc1VF95MGRYV3FhRXBNQnJ6cUhmZUVLUXRKWDVSb2JjdFBidG9mNUUweGpEbkFiVEg2YTNTRjJPdlZEV0ZEb2RTZUdPMDdRVDN4akQ0ZTA4ZkFa?oc=5",
+   "f": "Portal Sorocaba.com",
+   "d": "2027-01-02T08:55:00+00:00"
+  },
+  {
+   "t": "Supermercados e academias 24 horas oferecem mais flexibilidade em Sorocaba",
+   "u": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQLXpaNE1VVEthS0d5dGhxQUswa1FXcW9xXzhFUFFJTlQtUFJCZG9JbDJWUjFpQVJ2c0NfVFJvNzBVU3BxbzRsbFZlalByaGk0OFB6cmI2WXZ4czdMYWhFQmQzVGhYTXJvZXJYXzF2ck9yVjlKRmFCWnc2OF9xQkUyRkxueHNpOW0tUERuRWZtSFRsMEJnazZLQ1NCT0x1MFpiaFBkN3BndGhhY1paQXlQLWNn?oc=5",
+   "f": "Portal Sorocaba.com",
+   "d": "2027-01-02T08:54:00+00:00"
+  },
+  {
+   "t": "Sorocaba investe R$ 25 milhões em semáforos inteligentes",
+   "u": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQSFE3SEhTN1hQbUk0UjBXaDNIeTlCV2JDdHFNTnFNVlpBM0hqcGwtc1FGSkdnNXA1Q1ZCT244STl0alRJOF9pdnYzcFN1bnNpMkpreExJekxDSkJMekZoanBKbHhER1NjZlotYUtCa0xIYzFRR2t3U0hDc3JFdG00VFg2UTdQRE5YNHNmbkJPeXMtNVlhZUNXcA?oc=5",
+   "f": "Portal Sorocaba.com",
+   "d": "2027-01-02T08:53:00+00:00"
+  },
+  {
+   "t": "Levi é o primeiro bebê nascido em Sorocaba em 2027",
+   "u": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPcUlIVGc5eEw5a3dZa19aVzh5ME5NeUhVSEw1N2dKQTVNaTZqYVQxMmFaVjR4SXFEUk1QYUdmc2VtZGR5c2I3VXVoZDZIbExsWnpKc2h3ckVTRGdFOHBUQ2JfQ3h0ZWFKZlhYV2hoSjI3cTBrQ2p4cmFLdUpSaGN3OXdwNHc0NTZjekd1ZzlVOVFMQQ?oc=5",
+   "f": "Portal Sorocaba.com",
+   "d": "2027-01-02T08:52:00+00:00"
+  },
+  {
+   "t": "Previsão do tempo hoje para Sorocaba (SP): Sol com algumas nuvens; chove rápido durante o dia e à noite",
    "u": "https://g1.globo.com/sp/sorocaba-jundiai/previsao-do-tempo/noticia/2027/01/02/previsao-do-tempo-hoje-para-sorocaba-sp-sol-com-aumento-de-nuvens-e-pancadas-de-chuva-no-fim-da-manha-e-a-tarde-a-noite-temporal.ghtml",
    "f": "g1",
    "d": "2027-01-02T05:05:30+00:00"
@@ -29,7 +95,7 @@
    "t": "Casal é preso pela Guarda Civil após roubo no Centro de Sorocaba",
    "u": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNckJ0VWltWWhmX09MaWxiLXZhUmNIYWpPUWxMQUczTHpqMi15QXUwcno2VGJuWjhBM1VQX0JMYkhoNEhTbm53WVFaWFlpdVN3NGJYM044dFNmdXRWeHRjOVkzNjJCN1ZVMW5pdDlyRzRKUloxYl9iMWJBcEN0aTBrN3RraG9nMTB2Z1RmT1pMN1JPNlptejlwQnhfRWFQbUFCcUxWZkl3Y0FRbDFi?oc=5",
    "f": "MRNews",
-   "d": "2027-01-02T00:07:22+00:00"
+   "d": "2027-01-02T00:07:37+00:00"
   },
   {
    "t": "ROMU prende homem por furto de fiação de internet em Sorocaba",
@@ -54,72 +120,6 @@
    "u": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPaWpjaU9UZmlhQ0g1MkdfdG14eG5oWEtSTkNUbW1NbjlMRTJNbEdidkFibEpmYkxnWXN3d0dQQWpYY0hDT21YQ3dIeDluMWFsdWJkazZuajRUQ2dCTzFUUmNXYWJwNUJCZzV0amZiVDNuUDctWE9YSWZGMFNuWldXUlJLWGh1Q29PRGJxbFZocmFvUE4xbmF5RTUyNm5NSjVXUU53?oc=5",
    "f": "Policial Padrão",
    "d": "2027-01-01T23:05:49+00:00"
-  },
-  {
-   "t": "Sorocaba investe R$ 25 milhões em semáforos inteligentes",
-   "u": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNVGVFUDdhUmNlMWJ6bnN5aUQzQnlJd0V0S3c1UUNVczROaDZITFJSWEJQM29nS1RkTnQxWnlqUUFfeTBEcUhjSlBDb29VS01GOTI5bnozV2ZMN2k3ekN1ZTZ1dzVoVTlXTndOUjQ1a1VfVnRSMWltQmFkdThfOFhaSjJkWjJCQ1laNXRnTU41MVY2OHBLNTM5b3lEdlB6N21ON3dnc1lRdWd3LTdnSDV4a25qNWpFc0JETldVdS1rbl9vLVFSNHg00gHMAUFVX3lxTE1UZ1FZTGVReDVOblBURU1pRFhfRnRUYTFHTkZlMW93amo4WnpNRnFYLTdzSGZ4bmp2bll6QTAzYjlzQ3dtS3BFamVPT2FaalczakJhRUZRN0o1b0MyTjhNY3JhUWd3WExwMEE2TjFlbjdkWFJDZm85TFFMNHQzQjNiNDRTSzJzbVBKWExneVdTY1BWdjBhUmxwcUhSbnk1R3VyWVZKQW1FSHJHQmZBTEE1UlFNN2FoMl9WYW90MVJqcm9kMVBfYVhPaGxVTA?oc=5",
-   "f": "Jornal Cruzeiro do Sul",
-   "d": "2027-01-01T23:05:00+00:00"
-  },
-  {
-   "t": "Necrologia",
-   "u": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOaE9sdkZjYklUS2JzRTFOUEtDdzBuTTRRTEI2VG5EOGtkRGI0d0U0LTR4TFpWMldrM0FtVjRSNnpqWXRwRUxOVFZiYmpIOUhmRVg4M0laOGh2QzJWLXZKcDF5MGozUXdMYmFOeWVRb203Zkw2TnB3RjdCVXRLMlZGOUtGZnc4OWktWWFBZtIBkgFBVV95cUxObXprOHZrTDU2bnE4XzhBQmdGZWw4eW5XYnV2YWdIbWpELW0zMVg0V0pLRHMwNDJJRkFPZWVBUTVuZDNBeFJwWEZuSVBOMl9JTXFySUxreFBDcmlPblpWNmdwNGxQN3l4UmxYR1hiSW5wdWFCV3FJNjQ3WjVpczN1RGJpSk1lMk9aOUY3d1NkVEM5Zw?oc=5",
-   "f": "Jornal Cruzeiro do Sul",
-   "d": "2027-01-01T23:04:00+00:00"
-  },
-  {
-   "t": "Saiba como pagar tarifas do free flow, com ou sem tag",
-   "u": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOODFtSVhCVGlzOXFaYzdhZ1FGREd4RUVlb0FMMUZMNHpvcnNYS2p2bHMtVFVKYW5UdE96U3pPXzlTOUlqZ1QwbFJmcWdRRnlIOXdjMHVxNXB2Z0g3cG82Ni1jTHR0QVFPRG85MkdobmdGdFJWTUEyWVhWTDBOVmNqdVowV1FzUVdUcVRUdWxacmhQVzZXS3RsMHdkM2hST21qRkttdW9HMDdaZ1gyQTBpeHZkeUhDeDBQR19yZFZ2SdIBxAFBVV95cUxOaVBFWFVIWEIwT091clNMdTVYd3dlNElCcFpHWDg3eGJQcXdEUTJhRTkyWUVueWhnUGM5MGJWWjhxcmd3MnpTY1F3ZEtDYmh6ME5XQlRiRDg1X2FrZDFXU3lOVF94TV9MTEJvYmFRV2RRSEF1ZjhrNGstOEt4SU9wWXF1Y2lLY2M4dF83NkVHV0VPUmhReVhvZFQ0OVg3Tk5FZ3o2UEJLSFFLdHh3RnBVR09tSVdNNFJpZTBQWlFLNTFuQ3p4?oc=5",
-   "f": "Jornal Cruzeiro do Sul",
-   "d": "2027-01-01T23:03:00+00:00"
-  },
-  {
-   "t": "Informação Livre",
-   "u": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOVVM4TXlVamQ4aVgwNzdSTUlHcV8zd2ZpczlKY0tQNlFHZnVHR2tvdG5YVzBoYTVob1JoM2xZOXgyajZYZ0g1VzVETURiVm43UzVBQjc2ZjlRcUF1eXVndkNLREhWcUF5NjRFQmZsOFpvWnBxVXdDdU5Hd2xvbllUQ1M5bDA5Y2ItVEk4Tl9FZ3VxNm54OGtjc1JDcFrSAaIBQVVfeXFMTWlreElyMndzS3dMNDdJcUFlVXNPdUZucFVXMTloMUtORkpUV3BYUHRnNkZIZzk0QVVTek4tWktkTVgxTVlMcW10TUQtM3RENTRLOC0wVkRGcTdYNWJxeV9SRVdmcDdmaTFRR1N1RXVMQUxEejRiS0JyOER0bnM5cGVVS3lxSnJtYWMyVFUwcFhQdER0ZVlfVmlnOHZjaTlLQjdR?oc=5",
-   "f": "Jornal Cruzeiro do Sul",
-   "d": "2027-01-01T23:03:00+00:00"
-  },
-  {
-   "t": "Banco de Alimentos de Sorocaba recebe 384 toneladas em 2026, alta de 60%",
-   "u": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPZjM2RTNDdlBfMkt1bEVPME9nMlphM3ZLdmE5YWhZdENkT0thZjB0aHRiaWZTMDczcHpxLXBtbkR0RmpSdkU4a0kwSDRRLXFQNFhIellkcy00UVpUUmRFSFdxZFhHdy03ZGFPSVd5N2xTQXVGcHlhSkFhREdxejl4S0lJUVZhbERhLTJEVzFraHZaa2M3M1Q2Q3NLa0RzdS12OXYweTNjNWxLTjlPMmhweVFkRzM0ZnlDajZDTTl6WGlDNTNTWDhtNmFEcEgteGVNMnhkaXpVR3pMZ9IB3wFBVV95cUxNZXZCaGpWU2FGNVEzMFd0OW9ueFIyUVdlN055SkxqOTFxajk5RjhyZHhsdy1YVkhTTGxzZVV5cXNUeW9RMjVJWWFBTDdFRkVsenlhVHRmYWctS2JoQ1FiWlJUVl9rY2t1ajZZdW13aWNqanpqUFl4clFPSXhyMlQ0UVhEdF9neHNWR29NVVNaRmItUEcyU2ZnVUNKRGczYlFQRzFmWGpqQzdxMTJVYUk5UUN1Y1FmaWZERnNUMXBRWUFIaENYak9tMU1jN09fSUUyNWpuV2dXZ2ZEUkVLMExr?oc=5",
-   "f": "Jornal Cruzeiro do Sul",
-   "d": "2027-01-01T23:02:00+00:00"
-  },
-  {
-   "t": "GCM detém homem por tráfico de drogas em Sorocaba",
-   "u": "https://news.google.com/rss/articles/CBMingFBVV95cUxOelVKMmV6OUpYOUY4bWt6anBLVmVEYkVhWlBiLXQ1VFNCcnFuZGZxMHBLcUtJV1NUUGc2TG1kUnJWSjhSeUE0dVVlTnVkSWVGOWNKZnNHWkg4OHNtRDFzRnV1eDZ2dXNQak9LdHp1OWFNYUVqQkNaTjg1bnY3NllYYUwtVC1SUnlMSnlpSTk5UnlXSzl5emtoTnZRYTcwdw?oc=5",
-   "f": "Policial Padrão",
-   "d": "2027-01-01T23:00:50+00:00"
-  },
-  {
-   "t": "Morre homem esfaqueado após briga por pagamento de programa sexual em Jundiaí",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2027/01/01/morre-homem-esfaqueado-apos-briga-por-pagamento-de-programa-sexual-em-jundiai.ghtml",
-   "f": "g1",
-   "d": "2027-01-01T22:57:19+00:00"
-  },
-  {
-   "t": "Jovem morre afogado após ingerir bebida alcoólica em confraternização e tentar atravessar represa em Jundiaí",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2027/01/01/jovem-morre-afogado-apos-ingerir-bebida-alcoolica-em-confraternizacao-e-tentar-atravessar-represa-em-jundiai.ghtml",
-   "f": "g1",
-   "d": "2027-01-01T21:19:44+00:00"
-  },
-  {
-   "t": "Apaixonada por esportes e dedicada: quem era a estudante de medicina encontrada morta em São Roque",
-   "u": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2027/01/01/apaixonada-por-esportes-e-dedicada-quem-era-a-estudante-de-medicina-encontrada-morta-em-sao-roque.ghtml",
-   "f": "g1",
-   "d": "2027-01-01T20:55:57+00:00"
-  },
-  {
-   "t": "Por que Fernando Zor, dupla de Sorocaba, passou Réveillon sozinho",
-   "u": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNaUdFcExPVms1bVNTdEk1UWFMOTBMWmptUU5ubUVtX0tvb2xwUncxM1FfZXNxaGZQSTBKM3plTUh0bktiajJiQTRaY1IyY1Z0c0hEUjZCVHh2R3NjY0g0R1ozeTczVjlwX0JLeWhWcFlqN0lGbUVDQVhTTHhkQVhHV01tWVpjRkw5cDVkYWtkd0ZUTFZNeExiOVAtbG5CNmJ1VmNJcy10SXAyZE9xZG43N3dMaWPSAboBQVVfeXFMT21fTmw2WjFUZUlRaTYxLTgwOFI5eHlWeWJZeHNMTUFhbkhZRXVPOVpHSzRSN2VlUmU5aEdTM2VTMzFuSjBmTFhjcC1UaUh5TzF6OUJkY1JMSWZISnJSNWl3RW1lZUNRZXNDM240UE5iNEt1amE1MXFRc0JzdWoxUkZZeG5XUXByR2JfOGM5Z0N2ZTFFSkpFTTJIdlJFc0JIdzhET19vaXJjV1VBNmdzbHM2UTMzZV9JeEdR?oc=5",
-   "f": "Estado de Minas",
-   "d": "2027-01-01T20:52:00+00:00"
-  },
-  {
-   "t": "GCM de Sorocaba prende homem por furto de fiação de internet na Zona Oeste",
-   "u": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNcjZiQjctV1RQMkNBaHpGTDlFNlhVYW9CYXgydzAxNWxzY1RMLW0zUTYzT21HSFhuRTRQNmlxbmRITXVrbDVMUGFSWmF4aXZ0MEQzZEVBXzlJNmd2Zm5ac2pJSGZ3UEp3aUpYRUd1d19RRFJlSUNwal9BS0E4OWl3Vy1saHdOajFScWVMSzVBdDdxdmxKTWNlb2tZQURtbEV0OS0xVTd0MTBDbGVVTldiSg?oc=5",
-   "f": "Prefeitura de Sorocaba",
-   "d": "2027-01-01T20:47:00+00:00"
   }
  ]
 }

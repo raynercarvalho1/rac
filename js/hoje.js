@@ -879,7 +879,7 @@
   /* arquivos do celular esperando em Capturas (dono, 01/01/2027): cartão logo abaixo da saudação, da fonte leve js/fonte-captura.js. A leitura começa junto com as fontes, para o cartão já nascer na tela;
      falhou, a tela segue sem ele. Sem aviso, nada entra na tela. "Depois" grava pessoal.capDepois (NUCLEO.cpAvisoArquivos) */
   function hjArqMini(i){var a=i.anexos[0],nome="Organizar "+(a.nome||"o arquivo"),ext=h("span",{class:"cx-mini-ext",text:(String(a.nome||"").split(".").pop()||"arq").slice(0,4).toUpperCase()}),l=h("a",{class:"cx-mini",href:"#caixa/"+i.id,"aria-label":nome,title:nome});
-    if(!i.mini){l.appendChild(ext);return l}var im=h("img",{src:i.mini,alt:"",decoding:"async"});im.onerror=function(){l.innerHTML="";l.appendChild(ext)};l.appendChild(im);return l}
+    if(!i.mini){l.appendChild(ext);return l}var cai=function(){l.innerHTML="";l.appendChild(ext)};if(NUCLEO.cpEhVideo(a)){l.classList.add("cx-mini--video");l.appendChild(rkVideoMini(i.mini,cai));return l}var im=h("img",{src:i.mini,alt:"",decoding:"async"});im.onerror=cai;l.appendChild(im);return l}
   function hjArqCartao(a){var dep=rkBtn("ter","Depois"),minis=h("div",{class:"cx-minis"},a.itens.slice(0,4).map(hjArqMini),a.n>4?h("span",{class:"rac-t-sec",text:"+"+(a.n-4)}):null);
     dep.onclick=function(){var antes=PESSOAL.capDepois||{};pessoalGravar("capDepois",{dia:hojeISO(),em:a.em});hjArqPintar();
       precisa(["agenda"]).then(function(){agdAviso("O aviso volta amanhã ou quando chegar arquivo novo",function(){pessoalGravar("capDepois",antes);hjArqPintar()})},function(e){logErro("hoje",e)})};

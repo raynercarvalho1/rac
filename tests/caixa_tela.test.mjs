@@ -32,12 +32,16 @@ const desenhar = (pag, tipo) => pag.evaluate(async (tipo) => { const c = documen
   if (tipo === "cena") { const g = x.createLinearGradient(0, 0, 0, 1200); g.addColorStop(0, "#3f8fd6"); g.addColorStop(.55, "#cfe6f5"); g.addColorStop(.56, "#d8b26a"); g.addColorStop(1, "#8f6a30"); x.fillStyle = g; x.fillRect(0, 0, 900, 1200); for (let i = 0; i < 60; i++) { x.fillStyle = `hsl(${i * 37 % 360} 60% 45%)`; x.beginPath(); x.arc((i * 131) % 900, 650 + (i * 71) % 500, 20 + i % 30, 0, 7); x.fill(); } }
   else { x.fillStyle = "#6b4a2f"; x.fillRect(0, 0, 900, 1200); x.translate(450, 600); x.rotate(.04); x.fillStyle = "#efece4"; x.fillRect(-340, -560, 680, 1120); x.fillStyle = "#33322f"; x.font = "26px monospace"; for (let i = 0; i < 30; i++) x.fillText("ITEM " + i + " ARROZ TIPO 1 5KG  2 UN  " + (i * 3.7).toFixed(2), -310, -510 + i * 36); }
   const b = await new Promise((ok) => c.toBlob(ok, "image/jpeg", .85)), u = new Uint8Array(await b.arrayBuffer()); let s = ""; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }, tipo);
+/* vídeo de 2 s desenhado pelo ffmpeg, com a hora e o ponto (inventados) nos campos que o iPhone usa */
+const VIDEO = fs.readFileSync(new URL("./fixtures/video-exemplo.mp4", import.meta.url));
+const video = (n) => ({ n, tipo: "video", item: { tipo: "arquivo", anexos: [{ path: `${ESP}/${USR}/${id(n)}/IMG_${n}.mov`, nome: `IMG_${n}.mov`, tipo: "video/quicktime", tamanho: VIDEO.length }] } });
 const item = (n, extra = {}) => ({ id: id(n), espaco_id: ESP, criado_por: USR, criado_em: new Date(Date.now() - n * 1000).toISOString(), tipo: "foto", conteudo: "", anexos: [{ path: `${ESP}/${USR}/${id(n)}/f${n}.jpg`, nome: `f${n}.jpg`, tipo: "image/jpeg", tamanho: 9 }], estado: "pendente", origem: "atalho", destino: null, leitura: null, ...extra });
 /* fotos = [{n, tipo, data, lat, lon}] */
 async function ambiente(fotos, t = {}, ia = null, opc = {}) {
   const a = await abrir({}, { hash: "#componentes", largura: 440, altura: 956, ...opc }), { pag } = a;
   await pag.evaluate(instalarBanco, { esp: ESP, casa: CASA, usr: USR, ia, t: { captura_itens: fotos.map((f) => item(f.n, f.item)), ...t } });
-  for (const f of fotos) { const corpo = Buffer.from(await desenhar(pag, f.tipo || "cena"), "base64"), jpg = f.data ? exifJpeg({ data: f.data, lat: f.lat, lon: f.lon, corpo }) : corpo;
+  for (const f of fotos) { if (f.tipo === "video") { await pag.evaluate(([p, b]) => { window.__bd.obj["captura/" + p] = new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))], { type: "video/mp4" }); }, [f.item.anexos[0].path, VIDEO.toString("base64")]); continue; }
+    const corpo = Buffer.from(await desenhar(pag, f.tipo || "cena"), "base64"), jpg = f.data ? exifJpeg({ data: f.data, lat: f.lat, lon: f.lon, corpo }) : corpo;
     await pag.evaluate(([p, b]) => { window.__bd.obj["captura/" + p] = new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))], { type: "image/jpeg" }); }, [item(f.n).anexos[0].path, jpg.toString("base64")]); }
   await pag.evaluate(async () => { localStorage.removeItem("rac-fila"); await precisa(["arquivos"]); let n = 0; window.__env = []; RACarquivos.config.fetch = () => Promise.resolve({ status: 200 });
     RACarquivos.config.invocar = (c) => { window.__env.push(c); if (window.__r2erro) return Promise.resolve({ ok: false, erro: "rede" }); if (c.operacao === "iniciar_envio") { const i = "dddddddd-0000-4000-8000-" + String(++n).padStart(12, "0"); window.__bd.t.mem_midias.push({ arquivo_id: i, momento_id: null }); (window.__bd.t.arquivos = window.__bd.t.arquivos || []).push({ id: i }); return Promise.resolve({ ok: true, id: i, partes: [{ n: 1, url: "https://r2" }] }); }
@@ -151,5 +155,35 @@ test("bomba e painel juntos: o grupo inteiro vai para o formulário de abastecim
   try {
     await esp(pag, () => /2 fotos/.test(document.querySelector(".cxi").textContent) && document.querySelectorAll(".cxi").length === 1); await pag.click('.cxi button:text-is("Mais opções")'); await semSobra(pag, "grupo"); await pag.click('.cxi button:text-is("É um abastecimento")');
     await pag.waitForSelector(".abform"); assert.match(await pag.textContent(".abform"), /2 fotos vieram de Capturas/); const b = await bd(pag); assert.deepEqual(b.t.registros, []); assert.ok(b.t.captura_itens.every((i) => i.destino.modulo === "veiculos")); assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});
+test("vídeo: miniatura com o quadro dele, data e local lidos por partes, vai para um álbum novo de Memórias com quem aparece, e desfaz", { skip: pular, timeout: 120000 }, async () => {
+  for (const tema of ["light", "dark"]) {
+    const { pag, erros, fechar } = await ambiente([video(1)], {}, null, { tema, fuso: "America/Sao_Paulo" });
+    try {
+      await esp(pag, () => window.__bd.t.captura_itens[0].leitura); let b = await bd(pag), l = b.t.captura_itens[0].leitura;
+      assert.equal(l.data, "2026-12-31T20:15:42"); assert.equal(l.lat, -10.1234); assert.equal(l.lon, -20.6543); assert.equal(l.doc, "nao"); assert.match(l.local, /^Centro\|/); assert.equal(b.ia.length, 0, "vídeo não vai para a IA");
+      await esp(pag, () => { const v = document.querySelector(".cxi .cx-mini video"); return v && v.readyState >= 2 && v.videoWidth === 160 && v.currentTime > 0; });
+      const t = await pag.textContent(".cxi"); assert.match(t, /31 de dezembro de 2026/); assert.match(t, /Vídeo · 20:15/); assert.doesNotMatch(t, /Biblioteca/); await semSobra(pag, "vídeo"); await foto(pag, "video-" + tema);
+      await pag.click('.cxi button:text-is("Mais opções")'); assert.deepEqual(await pag.locator('.cxi button:text-is("Identificar documento"), .cxi button:text-is("É um abastecimento")').count(), 0); await pag.click('.cxi button:text-is("Menos opções")');
+      await pag.click('.cxi button:text-is("Pôr num álbum")'); await pag.click('.cxi button:text-is("Guardar no álbum")'); assert.match(await pag.textContent(".cxi"), /Dê um nome ao álbum/);
+      await pag.fill(`#cxi-an-${id(1)}`, "Olivia"); await pag.click('.cxi .mm-chip:text-is("Olivia")'); assert.equal(await pag.inputValue(`#cxi-an-${id(1)}`), "Olivia"); await semSobra(pag, "álbum"); await foto(pag, "video-album-" + tema);
+      await pag.click('.cxi button:text-is("Guardar no álbum")'); await esp(pag, () => window.__bd.t.captura_itens[0].estado === "classificado"); b = await bd(pag);
+      assert.deepEqual(b.t.mem_albuns.map((a) => [a.nome, a.espaco_id]), [["Olivia", CASA]]); assert.equal(b.t.mem_album_itens.length, 1); assert.equal(b.t.mem_album_itens[0].album_id, b.t.mem_albuns[0].id); assert.equal(b.t.mem_momentos.length, 0);
+      const ini = b.env.find((e) => e.operacao === "iniciar_envio"), fim = b.env.find((e) => e.operacao === "concluir_envio"); assert.equal(ini.capturado_em, "2026-12-31T20:15:42"); assert.equal(ini.largura, 160); assert.equal(ini.duracao, 2); assert.deepEqual(fim.pessoas, ["Olivia"]); assert.equal(b.t.mem_midias[0].lat, -10.1234);
+      assert.match(await pag.textContent("#caixa-view"), /Vídeo guardado em “Olivia”/);
+      await pag.click('.cx-chips button:has-text("Encaminhados")'); assert.equal(await pag.getAttribute('.cx-item a:text-is("Abrir")', "href"), "#memorias/album/" + b.t.mem_albuns[0].id);
+      await pag.click('.cx-item button:text-is("Desfazer")'); await esp(pag, () => window.__bd.t.captura_itens[0].estado === "pendente"); assert.ok((await bd(pag)).rpc.some((r) => r[0] === "arq_lixeira" && r[1].p_sim === true)); assert.deepEqual(erros, []);
+    } finally { await fechar(); }
+  }
+});
+test("álbum que já existe é escolhido, sem criar outro com o mesmo nome; falha no envio mantém pendente e tentar de novo termina", { skip: pular, timeout: 120000 }, async () => {
+  const AL = "eeeeeeee-0000-4000-8000-000000000001", { pag, erros, fechar } = await ambiente([video(1), { n: 2, data: "2026:12:31 20:20:00" }], { mem_albuns: [{ id: AL, espaco_id: CASA, nome: "Olivia", ordem: 0 }] }, null, { fuso: "America/Sao_Paulo" });
+  try {
+    await esp(pag, () => window.__bd.t.captura_itens.every((i) => i.leitura)); await esp(pag, () => /1 foto e 1 vídeo/.test(document.querySelector(".cxi").textContent)); assert.equal(await pag.locator(".cxi").count(), 1, "mesmo dia = um cartão");
+    await pag.evaluate(() => { window.__r2erro = true; }); await pag.click('.cxi button:text-is("Pôr num álbum")'); await pag.selectOption(`#cxi-a-${id(1)}`, ""); await pag.fill(`#cxi-an-${id(1)}`, "olívia"); await pag.click('.cxi button:text-is("Guardar no álbum")');
+    await esp(pag, () => /Toque em “Pôr num álbum” para tentar de novo/.test(document.querySelector(".cxi").textContent)); assert.ok((await bd(pag)).t.captura_itens.every((i) => i.estado === "pendente"));
+    await pag.evaluate(() => { window.__r2erro = false; }); await pag.click('.cxi button:text-is("Pôr num álbum")'); assert.equal(await pag.inputValue(`#cxi-a-${id(1)}`), AL); assert.ok(!(await pag.isVisible(`#cxi-an-${id(1)}`))); await pag.click('.cxi button:text-is("Guardar no álbum")');
+    await esp(pag, () => window.__bd.t.captura_itens.every((i) => i.estado === "classificado")); const b = await bd(pag); assert.equal(b.t.mem_albuns.length, 1); assert.deepEqual(b.t.mem_album_itens.map((x) => x.album_id), [AL, AL]); assert.deepEqual(erros, []);
   } finally { await fechar(); }
 });

@@ -7,6 +7,8 @@
   function rkSelo(tipo,texto){return h("span",{class:"rac-selo rac-selo--"+tipo},h("span",{"aria-hidden":"true",text:RK_ICONE[tipo]||"•"}),texto)}
   /* botão: tipo = pri, sec, ter, perigo, icone ou fantasma (sobre fundo azul); extra = atributos (disabled, aria-busy, aria-label…) */
   function rkBtn(tipo,texto,extra){var a={type:"button",class:"rac-btn rac-btn--"+tipo,text:texto};if(extra)Object.keys(extra).forEach(function(k){a[k]=extra[k]});return h("button",a)}
+  /* vídeo parado no primeiro quadro, para servir de miniatura (mudo, sem controles; o toque é de quem o contém). O navegador lê só o começo do arquivo; erro() avisa quando ele não sabe mostrar */
+  function rkVideoMini(url,erro,classe){var v=h("video",{class:"rac-video-mini"+(classe?" "+classe:""),preload:"metadata",muted:"",playsinline:"","aria-hidden":"true",tabindex:"-1"});v.muted=true;v.onerror=erro||null;v.src=url+(url.indexOf("#")<0?"#t=0.1":"");return v}
   function rkLink(tipo,texto,href){return h("a",{class:"rac-btn rac-btn--"+tipo,href:href,text:texto})}
   /* título de seção com rótulo pequeno em cima e ação opcional à direita */
   function rkSecao(rotulo,titulo,filhos,acao){

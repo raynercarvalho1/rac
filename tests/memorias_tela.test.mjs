@@ -220,3 +220,13 @@ test("Selecionar várias: foto, dia e momento inteiro; a escolha atravessa telas
     } finally { await fechar(); }
   }
 });
+test("vídeo guardado sem capa: a miniatura mostra o primeiro quadro do original; foto sem prévia continua com o fundo neutro", { skip: pular }, async () => {
+  const { pag, erros, fechar } = await memorias();
+  try {
+    await pag.evaluate((b) => { const v = URL.createObjectURL(new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))], { type: "video/mp4" }));
+      window.SB.functions.invoke = (n, o) => { const urls = {}; (o.body.ids || []).forEach((i) => { urls[i] = o.body.variante === "original" ? v : "data:image/jpeg;base64,AAAA"; }); return Promise.resolve({ data: { ok: true, urls }, error: null }); }; }, (await import("node:fs")).readFileSync(new URL("./fixtures/video-exemplo.mp4", import.meta.url)).toString("base64"));
+    await ir(pag, "#memorias"); await pag.evaluate(() => document.querySelector(".mm-selo-video").scrollIntoView());
+    await pag.waitForFunction(() => { const v = document.querySelector(".mm-thumb video.mm-img"); return v && v.videoWidth === 160 && v.readyState >= 2; }, null, { timeout: 15000 });
+    assert.equal(await pag.locator(".mm-thumb video").count(), await pag.locator(".mm-selo-video").count(), "só vídeo usa o quadro do original"); assert.deepEqual(erros, []);
+  } finally { await fechar(); }
+});

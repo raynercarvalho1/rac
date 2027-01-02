@@ -38,25 +38,29 @@
       img.onload=function(){var w=img.naturalWidth,h=img.naturalHeight;Promise.all([reduzir(img,w,h,MINI,0.78),reduzir(img,w,h,LEVE,0.82)]).then(function(b){URL.revokeObjectURL(u);ok({largura:w,altura:h,mini:b[0],leve:b[1]})},function(e){URL.revokeObjectURL(u);erro(e)})};
       img.onerror=function(){URL.revokeObjectURL(u);erro(new Error("sem_previa"))};img.src=u})}
     function prevVideo(f){return new Promise(function(ok,erro){var u=URL.createObjectURL(f),v=document.createElement("video"),fim=false;
-      var sair=function(e,r){if(fim)return;fim=true;clearTimeout(t);URL.revokeObjectURL(u);if(v.parentNode)v.parentNode.removeChild(v);e?erro(e):ok(r)},t=setTimeout(function(){sair(new Error("sem_previa"))},8000);
+      var sair=function(e,r){if(fim)return;fim=true;clearTimeout(t);URL.revokeObjectURL(u);if(v.parentNode)v.parentNode.removeChild(v);e?erro(e):ok(r)},dur=function(){return isFinite(v.duration)?Math.round(v.duration*100)/100:null},
+          t=setTimeout(function(){v.videoWidth?sair(null,{largura:v.videoWidth,altura:v.videoHeight,duracao:dur()}):sair(new Error("sem_previa"))},15000);   /* sem o quadro, ficam a medida e a duração; a tela mostra o próprio vídeo parado (rkVideoMini) */
       v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none";document.body.appendChild(v);   /* o iOS só decodifica o quadro com o vídeo na página */
-      v.onloadedmetadata=function(){try{v.currentTime=Math.min(0.5,(v.duration||1)/10)}catch(e){sair(e)}};
-      v.onseeked=function(){var w=v.videoWidth,h=v.videoHeight;if(!w||!h)return sair(new Error("sem_previa"));
-        Promise.all([reduzir(v,w,h,MINI,0.78),reduzir(v,w,h,LEVE,0.82)]).then(function(b){sair(null,{largura:w,altura:h,duracao:isFinite(v.duration)?Math.round(v.duration*100)/100:null,mini:b[0],capa:b[1]})},sair)};
+      var pos=false,des=false;
+      v.onloadedmetadata=function(){try{var p=v.play();if(p&&p.then)p.then(function(){v.pause()},function(){})}catch(e){}   /* sem tocar (mudo), o iPhone pode não carregar o quadro */
+        try{v.currentTime=Math.min(0.5,(v.duration||1)/10)}catch(e){sair(e)}};
+      v.onloadeddata=v.oncanplay=function(){if(pos)quadro()};v.onseeked=function(){pos=true;quadro()};
+      function quadro(){if(des||v.readyState<2)return;var w=v.videoWidth,h=v.videoHeight;if(!w||!h)return sair(new Error("sem_previa"));des=true;
+        Promise.all([reduzir(v,w,h,MINI,0.78),reduzir(v,w,h,LEVE,0.82)]).then(function(b){sair(null,{largura:w,altura:h,duracao:dur(),mini:b[0],capa:b[1]})},sair)}
       v.onerror=function(){sair(new Error("sem_previa"))};v.src=u})}
     /* data de criação de vídeo: anda pelos átomos do topo (só cabeçalhos de 16 bytes) até o moov e lê o mvhd; nunca o vídeo inteiro */
-    function movData(f){var pos=0,voltas=0;
+    function movInfo(f){var pos=0,voltas=0;
       function prox(){if(pos+8>f.size||voltas++>40)return Promise.resolve(null);
         return lerFatia(f,pos,Math.min(f.size,pos+16)).then(function(b){var v=new DataView(b),tam=v.getUint32(0),tipo=String.fromCharCode(v.getUint8(4),v.getUint8(5),v.getUint8(6),v.getUint8(7));
           if(tam===1&&b.byteLength>=16)tam=v.getUint32(8)*4294967296+v.getUint32(12);else if(tam===0)tam=f.size-pos;if(tam<8)return null;
-          if(tipo==="moov")return lerFatia(f,pos,Math.min(f.size,pos+Math.min(tam,4194304))).then(function(m){return nucleo().memMovData(m)});
+          if(tipo==="moov")return lerFatia(f,pos,Math.min(f.size,pos+Math.min(tam,4194304))).then(function(m){var p=nucleo().memMovPonto(m),ms=nucleo().memMovData(m);return {data:ms?dataLocal(ms):null,lat:p?p.lat:null,lon:p?p.lon:null}});
           pos+=tam;return prox()})}
       return prox().then(null,function(){return null})}
     /* o que se sabe do arquivo antes de enviar: tipo, tamanho de tela, data (EXIF, senão a do arquivo) e as prévias (null se não deu) */
     function preparar(f){
       if(C.preparar)return C.preparar(f);
       var tipo=tipoDe(f),video=/^video\//.test(tipo),data=f.lastModified?{em:dataLocal(f.lastModified),origem:"arquivo"}:{em:null,origem:"arquivo"};
-      var ponto=null,exif=video?movData(f).then(function(ms){return ms?dataLocal(ms):null}):lerFatia(f,0,Math.min(f.size,262144)).then(function(b){return nucleo().memExif(b)},function(){return null}).then(function(x){ponto=x&&x.lat!==null?{lat:x.lat,lon:x.lon}:null;return x&&x.data});
+      var ponto=null,exif=(video?movInfo(f):lerFatia(f,0,Math.min(f.size,262144)).then(function(b){return nucleo().memExif(b)},function(){return null})).then(function(x){ponto=x&&x.lat!==null?{lat:x.lat,lon:x.lon}:null;return x&&x.data});
       var prev=(video?prevVideo(f):prevImagem(f)).then(null,function(){return {}});
       return Promise.all([exif,prev]).then(function(r){var p=r[1]||{};
         return {tipo:tipo,ext:extDe(f),largura:p.largura||null,altura:p.altura||null,duracao:p.duracao||null,capturado_em:r[0]||data.em,origem_data:r[0]?"exif":data.origem,mini:p.mini||null,leve:p.leve||null,capa:p.capa||null,ponto:ponto}})}
@@ -115,5 +119,5 @@
       return enviar(f,{espaco_id:p.espaco_id,pessoas:p.pessoas,momento_id:p.momento_id},aoProgresso).then(function(r){if(r.ok&&r.id!==id)return descartar(id).then(function(){return r});return r})}
     function descartar(id){return invocar({operacao:"abortar_envio",id:id}).then(function(r){tirar(id);return r},function(){tirar(id);return {ok:false,erro:"rede"}})}
 
-    raiz.RACarquivos={PARTE:PARTE,config:C,preparar:preparar,hashArquivo:hashArquivo,enviar:enviar,pendentes:pendentes,retomar:retomar,descartar:descartar,tipoDe:tipoDe,extDe:extDe,invocar:invocar};
+    raiz.RACarquivos={PARTE:PARTE,config:C,preparar:preparar,movInfo:movInfo,hashArquivo:hashArquivo,enviar:enviar,pendentes:pendentes,retomar:retomar,descartar:descartar,tipoDe:tipoDe,extDe:extDe,invocar:invocar};
 })(typeof window!=="undefined"?window:globalThis);

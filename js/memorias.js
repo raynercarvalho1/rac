@@ -57,7 +57,10 @@
   function mmImg(m,v,cls,alt){mmUrlsValidas();var im=h("img",{class:"mm-img"+(cls?" "+cls:""),alt:alt||"",loading:"lazy",decoding:"async","data-id":m.id,"data-v":v});
     var u=MMS.urls[v][m.id];if(u)im.src=u;else{(MMS.fila[v]=MMS.fila[v]||{})[m.id]=1;clearTimeout(MMS.tFila);MMS.tFila=setTimeout(mmBuscarUrls,30)}
     im.onerror=function(){im.removeAttribute("src");   /* URL vencida: tenta UMA vez com URL nova; sem prévia (ex.: HEIC no Chrome) fica o fundo neutro */
-      if(!im.getAttribute("data-retry")){im.setAttribute("data-retry","1");delete MMS.urls[v][m.id];(MMS.fila[v]=MMS.fila[v]||{})[m.id]=1;clearTimeout(MMS.tFila);MMS.tFila=setTimeout(mmBuscarUrls,30)}else im.classList.add("mm-img--sem")};return im}
+      if(!im.getAttribute("data-retry")){im.setAttribute("data-retry","1");delete MMS.urls[v][m.id];(MMS.fila[v]=MMS.fila[v]||{})[m.id]=1;clearTimeout(MMS.tFila);MMS.tFila=setTimeout(mmBuscarUrls,30)}else{im.classList.add("mm-img--sem");if(m.video)mmQuadro(m,im,cls)}};return im}
+  /* vídeo guardado sem capa (o aparelho não conseguiu fazê-la no envio): mostra o primeiro quadro do próprio original */
+  function mmQuadro(m,im,cls){var por=function(u){if(im.parentNode)im.parentNode.replaceChild(rkVideoMini(u,null,"mm-img"+(cls?" "+cls:"")),im)},u=MMS.urls.original[m.id];if(u){por(u);return}
+    RACarquivos.invocar({operacao:"urls_leitura",ids:[m.id],variante:"original"}).then(function(r){var x=r&&r.ok&&r.urls[m.id];if(!x)return;MMS.urls.original[m.id]=x;por(x)},function(){})}
   function mmBuscarUrls(){Object.keys(MMS.fila).forEach(function(v){var ids=Object.keys(MMS.fila[v]);MMS.fila[v]={};
     for(var i=0;i<ids.length;i+=120)(function(lote){RACarquivos.invocar({operacao:"urls_leitura",ids:lote,variante:v}).then(function(r){if(!r||!r.ok)return;
       Object.keys(r.urls||{}).forEach(function(id){MMS.urls[v][id]=r.urls[id]});

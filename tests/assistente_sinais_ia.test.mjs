@@ -124,7 +124,7 @@ async function ambiente(t = {}, opc = {}) {
   } catch (e) { await a.fechar(); throw e; }
   return a;
 }
-const abrirSinais = async (pag, hash = "#sinais") => { await pag.evaluate((h) => precisa(["sinais"]).then(() => { location.hash = h; route(); }), hash); await pag.waitForSelector("#sinais-view .rac-card, #sinais-view .rac-estado", { timeout: 15000 }); await pag.waitForFunction(() => !document.querySelector("#sinais-view .rac-estado--carregando")); };
+const abrirSinais = async (pag, hash = "#sinais") => { await pag.evaluate((h) => precisa(["sinais"]).then(() => { location.hash = h; route(); }), hash); await pag.waitForSelector("#sinais-view .rac-card, #sinais-view .rac-estado", { timeout: 15000 }); await pag.waitForFunction(() => (SGX.dados || SGX.erro) && !SGX.carregando && !document.querySelector("#sinais-view > .rac-estado[aria-busy]")); };
 const invoc = (pag) => pag.evaluate(() => window.__bd.invocacoes.length);
 const prefs = (valor) => [{ chave: "sinais-prefs", valor }];
 const dadosTend = () => {

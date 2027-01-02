@@ -4748,3 +4748,20 @@ Família e da Casa.
 ### 3. O que vamos fazer
 
 - Validação do dono no iPhone com o conjunto real de 31/12.
+
+## 01/01/2027 · O Fechar de Novo compromisso não sai do lugar
+
+### 1. O que fizemos
+
+- Autorizado pelo dono depois da recomendação do agente. Na primeira abertura da folha, o formulário chegava depois e o Fechar subia cerca de 400 px no iPhone. Os mesmos campos, invisíveis, agora guardam o lugar desde o início (`.comp-espera`), para novo, editar e dia inteiro. A primeira versão reservava uma altura fixa e o CI reprovou: em outro sistema a fonte muda e o botão andava 9 px.
+- O mesmo CI mostrou um teste dos Sinais que não esperava a leitura: procurava a marca `rac-estado--carregando`, que o site não usa (o carregando é `aria-busy`). Reproduzido com leitura lenta e corrigido no teste.
+- O teste da Agenda no iPhone voltou a tocar em Fechar sem esperar o formulário, e um teste novo mede o deslocamento com rede lenta.
+- Só site (versão 2027-01-01.8): sem migration, sem função, sem IA.
+
+### 2. O que estamos fazendo
+
+- PR próprio, depois do que separa conjuntos em Capturas (#385); CI e publicação são conferidos depois deste registro.
+
+### 3. O que vamos fazer
+
+- Validação do dono no iPhone.
